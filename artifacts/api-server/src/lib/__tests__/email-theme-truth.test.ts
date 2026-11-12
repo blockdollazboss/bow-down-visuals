@@ -140,6 +140,43 @@ describe("email palette — every themed shell token clears AA on its surface", 
       expect(contrastRatio(t.goldText, t.page)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(t.muted, t.page)).toBeGreaterThanOrEqual(4.5);
     });
+    /* Mini-website frame tokens (Nov 12, 2026): every text token of
+       the new frame surfaces clears AA on the surface it sits on. */
+    for (const [name, fg] of [
+      ["headBrand", t.headBrand],
+      ["headInk", t.headInk],
+      ["headMuted", t.headMuted],
+    ] as Array<[string, string]>) {
+      it(`${theme}: ${name} on the header bar ≥ 4.5`, () => {
+        expect(contrastRatio(fg, t.headBg)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+    for (const [name, fg] of [
+      ["stripValue", t.stripValue],
+      ["stripLabel", t.stripLabel],
+    ] as Array<[string, string]>) {
+      it(`${theme}: ${name} on the info strip ≥ 4.5`, () => {
+        expect(contrastRatio(fg, t.stripBg)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+    it(`${theme}: plateInk on the step plate ≥ 4.5`, () => {
+      expect(contrastRatio(t.plateInk, t.plateBg)).toBeGreaterThanOrEqual(4.5);
+    });
+    for (const [name, fg] of [
+      ["footBrand", t.footBrand],
+      ["footHead", t.footHead],
+      ["footLink", t.footLink],
+      ["footMuted", t.footMuted],
+    ] as Array<[string, string]>) {
+      it(`${theme}: ${name} on the sitemap footer ≥ 4.5`, () => {
+        expect(contrastRatio(fg, t.footBg)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+    it(`${theme}: the account pill's ink on the gold fill ≥ 4.5`, () => {
+      expect(
+        contrastRatio(EMAIL_THEME_COLORS.buttonInk, EMAIL_THEME_COLORS.goldButton),
+      ).toBeGreaterThanOrEqual(4.5);
+    });
   }
 });
 

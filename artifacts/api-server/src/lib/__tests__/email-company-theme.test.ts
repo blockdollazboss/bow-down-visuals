@@ -1,6 +1,8 @@
 /**
  * Company-theme automatic emails (owner-approved Nov 7, 2026,
- * re-approved Nov 11, 2026 — artifact "automatic-emails-company-theme"):
+ * re-approved Nov 11, 2026 — artifact "automatic-emails-company-theme";
+ * frame upgraded to that artifact's MINI-WEBSITE rebuild, owner-
+ * approved Nov 12, 2026):
  *
  *  1. The shell is a themed PAIR: marble splash header band + foot
  *     strip in the theme's stone, the theme's lockup as crest, and a
@@ -48,18 +50,28 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 describe("company-theme shell — the pair", () => {
   it("dark send: black marble splash top + foot, dark lockup crest, dark signature", () => {
     const html = emailShell("Hello", "<p>Body</p>", { theme: "dark" });
-    expect(html.split(EMAIL_MARBLE_URLS.dark).length - 1).toBeGreaterThanOrEqual(4); // band + strip, background attr + style each
+    /* Mini-website frame (Nov 12, 2026): the stone now rides as ONE
+       foreground <img> per placement (hero strip + foot strip), where
+       the Nov 11 shell repeated each placement twice (background attr
+       + background-image style) — the count pin moves 4 → 2 with the
+       mechanism; the intent (both placements, this theme's stone
+       only) is unchanged. */
+    expect(html.split(EMAIL_MARBLE_URLS.dark).length - 1).toBeGreaterThanOrEqual(2);
     expect(html).not.toContain(EMAIL_MARBLE_URLS.light);
     /* crest + signature both carry the dark lockup */
     expect(html.split(EMAIL_LOGO_URL).length - 1).toBe(2);
     expect(html).not.toContain(EMAIL_LOGO_LIGHT_URL);
     expect(html).toContain('height="30"'); // the foot strip
-    expect(html).toContain("border-bottom:2px solid #c9a227"); // gold line under the band
+    /* The Nov 11 shell's single 2px gold line under the band is now
+       the masters' hairline stack under the hero: 3px gold, 3px
+       ground, 1px gold. */
+    expect(html).toContain("background:#c9a227;height:3px");
+    expect(html).toContain("background:#c9a227;height:1px");
   });
 
   it("light send: golden marble splash top + foot, light lockup crest, light signature", () => {
     const html = emailShell("Hello", "<p>Body</p>", { theme: "light" });
-    expect(html.split(EMAIL_MARBLE_URLS.light).length - 1).toBeGreaterThanOrEqual(4);
+    expect(html.split(EMAIL_MARBLE_URLS.light).length - 1).toBeGreaterThanOrEqual(2);
     expect(html).not.toContain(EMAIL_MARBLE_URLS.dark);
     expect(html.split(EMAIL_LOGO_LIGHT_URL).length - 1).toBe(2);
     expect(html).not.toContain(EMAIL_LOGO_URL);
@@ -85,6 +97,48 @@ describe("company-theme shell — the pair", () => {
     expect(html).not.toContain("THY CHEAT CODE");
     expect(html).not.toContain("Your host at Bow Down Visuals");
   });
+});
+
+describe("mini-website frame (Nov 12, 2026) — transactional adaptation", () => {
+  for (const theme of ["dark", "light"] as const) {
+    it(`${theme}: header/nav, info strip, step strip and sitemap footer wrap the body`, () => {
+      const html = emailShell("Hello", "<p>Body</p>", { theme });
+      /* Site header/nav: brand + Studio / The World + the account pill */
+      expect(html).toContain("MY ACCOUNT");
+      expect(html).toContain('href="https://bowdownvisuals.com/dashboard"');
+      expect(html).toContain(">STUDIO</a>");
+      expect(html).toContain(">THE WORLD</a>");
+      /* The crest rides at the ruled email size */
+      expect(html).toContain('width="240"');
+      /* Slim info strip — the design's member-true cells */
+      expect(html).toContain("JAN 1, 2027");
+      expect(html).toContain("IS YOUR WEBSITE");
+      expect(html).toContain("YOUR VIRTUAL PALACE");
+      /* Step strip */
+      expect(html).toContain("GET PAID");
+      /* Sitemap footer columns */
+      expect(html).toContain("EXPLORE");
+      expect(html).toContain("ACCOUNT");
+      expect(html).toContain("My Dashboard");
+      expect(html).toContain("The Arcade");
+      expect(html).toContain("This email was sent by Bow Down Visuals.");
+    });
+
+    it(`${theme}: promo-only blocks never reach transactional mail`, () => {
+      const html = emailShell("Hello", "<p>Body</p>", { theme });
+      /* No Join List pill, no launch-list links at all — these
+         readers already have accounts */
+      expect(html).not.toContain("JOIN LIST");
+      expect(html).not.toContain("join.bowdownvisuals.com");
+      /* No promo sections: studio grid, starter-pack panel, claims */
+      expect(html).not.toContain("INSIDE THE STUDIO");
+      expect(html).not.toContain("Inside the Studio");
+      expect(html).not.toContain("STARTER PACK");
+      expect(html).not.toContain("Starter Pack");
+      expect(html).not.toContain("Claim");
+      expect(html).not.toContain("10 + 10");
+    });
+  }
 });
 
 describe("theme rotation — by customer, strict, flip only on verified send", () => {

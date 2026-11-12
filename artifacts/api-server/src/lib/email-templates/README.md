@@ -3,11 +3,17 @@
 The auth emails (signup confirmation, password reset, magic link, invite,
 email change) are sent by **Supabase Auth**, not by the api-server — their
 templates live in the Supabase dashboard. The files in this folder are the
-dashboard-ready versions of the company-theme design (owner-approved
-Nov 7, 2026, re-approved Nov 11, 2026), generated from the
-source-of-truth builders in `../email-templates.ts`. Do not hand-edit the
-`.html` files — edit the builder and regenerate
+dashboard-ready versions of the mini-website email design (owner-approved
+Nov 12, 2026, upgrading the Nov 7 + Nov 11, 2026 company-theme design),
+generated from the source-of-truth builders in `../email-templates.ts`.
+Do not hand-edit the `.html` files — edit the builder and regenerate
 (`email-templates.test.ts` fails if a file drifts from its builder).
+
+> **Status:** the Nov 12 mini-website files are regenerated in the repo
+> but are **not yet pasted into the Supabase dashboard** — the paste is a
+> separate owner-gated step that happens only after the owner's Gate-1
+> preview approval. Until then, the dashboard still sends the previous
+> (Nov 11) design.
 
 ## How to apply (dashboard step — owner/admin)
 
@@ -29,15 +35,20 @@ file's full contents, save.
   drives every action button and fallback link; `{{ .Token }}` (magic link)
   and `{{ .NewEmail }}` (change email) render exactly as before the redesign.
   Presentation only; no flow, trigger, or token behavior changes.
-- **The design** is the company-theme pair's LIGHT member, fixed: a
-  dashboard-pasted template has no send-time code, so it cannot take
+- **The design** is the mini-website pair's LIGHT (Ivory) member, fixed:
+  a dashboard-pasted template has no send-time code, so it cannot take
   part in the per-customer theme rotation the server-sent families
-  run (see `../email-theme-rotation.ts`). Golden-marble header band
-  with the light lockup floating on it as a crest at 138px (whole,
-  never cropped, never the app icon, no emoji anywhere in the
-  family), gold line under the band, ivory panel, gold button, the
-  themed closing signature (light lockup again), and a 30px marble
-  strip at the foot — marble is a splash only, never a ground.
+  run (see `../email-theme-rotation.ts`). The frame is the same one
+  `emailShell` renders, composed from the shared builders in
+  `../email.ts`: site header/nav (brand, Studio / The World, one
+  MY ACCOUNT pill — no Join List pill), marble King hero (golden
+  stone strip as a foreground image + the light lockup floating as
+  the crest at 240px — whole, never cropped, never the app icon, no
+  emoji anywhere in the family), the gold hairline stack, a slim
+  info strip, the template's own title + body, the Create → Brand →
+  Promote → Get Paid step strip, the themed closing signature (light
+  lockup again), a 3-column sitemap footer, and a 30px marble strip
+  at the foot — marble is a splash only, never a ground.
 - **Client-proofing:** every surface carries its own explicit
   background (page, band fallback, panel, signature plate), so the
   template renders as designed on light and dark client canvases.
