@@ -19,6 +19,18 @@ Do not hand-edit the `.html` files — edit the builder and regenerate
 > composite-hero revision must be re-pasted into the dashboard after
 > it lands**; until then the dashboard sends the pre-composite
 > revision of this same design.
+>
+> **Sign-off revision (owner ruling Nov 12, 2026, ~13:19 EST):** the
+> closing sign-off and signature plate were corrected everywhere —
+> the sign-off now reads "— Bow Down Visuals" over "Your host ·
+> Thy Cheat Code", the signature plate's big line is "BOW DOWN
+> VISUALS" over "Your host · Thy Cheat Code", and the signature
+> image is the REAL LOGO LOCKUP for the email's theme
+> (`EMAIL_SIGNATURE_LOCKUP_URLS` in `../email.ts`). This ruling
+> supersedes the same morning's F6 King-only signature mark, which
+> is retired. **This sign-off revision must be re-pasted into the
+> dashboard after it lands** (it rides the same re-paste as the
+> composite-hero revision above).
 
 ## How to apply (dashboard step — owner/admin)
 
@@ -53,16 +65,20 @@ file's full contents, save.
   emoji anywhere in the family), the gold hairline stack, a slim
   info strip, the template's own title + body, the Create → Brand →
   Promote → Get Paid step strip, the themed closing signature (the
-  King-only signature mark — the lockup cropped above its banner,
-  so the name is never duplicated beside the text plate), a
+  real logo lockup at 160px beside the plate — restored by the
+  owner's Nov 12, 2026 ruling, superseding the morning's King-only
+  signature mark), a
   3-column sitemap footer, and a 30px marble strip
   at the foot — marble is a splash only, never a ground.
 - **Client-proofing:** every surface carries its own explicit
   background (page, band fallback, panel, signature plate), so the
   template renders as designed on light and dark client canvases.
-- The hero composite and the signature mark are hosted assets on
+- The hero composite and the signature lockup are hosted assets on
   the theme-asset branch (`EMAIL_HERO_COMPOSITE_URLS` /
-  `EMAIL_SIGNATURE_MARK_URLS` in `../email.ts`), built from the
-  approved design's hosted light lockup export (`EMAIL_LOGO_LIGHT_URL`,
-  from `public/logo-light.webp`); if the lockup ever changes,
-  rebuild the composite and the mark from it and re-publish.
+  `EMAIL_SIGNATURE_LOCKUP_URLS` in `../email.ts`): the composite is
+  built from the approved design's hosted light lockup export
+  (`EMAIL_LOGO_LIGHT_URL`, from `public/logo-light.webp`), and the
+  signature image IS the theme's transparent lockup master
+  (`logo-email-light-transparent.png` here; the dark sends use the
+  dark master); if the lockup ever changes, rebuild the composite
+  from it and re-publish both.
