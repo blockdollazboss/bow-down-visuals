@@ -37,8 +37,9 @@ const EMOJI =
 function expectBranded(html: string) {
   /* Company-theme design (Nov 11, 2026): the shell's default render
      and the static auth family are the pair's LIGHT member, so the
-     crest + signature carry the LIGHT lockup; the dark lockup
-     constant keeps its own pin in email-branding.test.ts. */
+     signature carries the LIGHT lockup as an img (the hero carries
+     it baked into the composite image, Nov 12, 2026); the dark
+     lockup constant keeps its own pin in email-branding.test.ts. */
   expect(html).toContain(`<img src="${EMAIL_LOGO_LIGHT_URL}"`);
   expect(EMAIL_LOGO_URL).toContain("logo-email.png");
   expect(html).not.toMatch(/icon-\d+\.png/);

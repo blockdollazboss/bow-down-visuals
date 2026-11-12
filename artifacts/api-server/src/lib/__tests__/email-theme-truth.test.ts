@@ -7,8 +7,9 @@
  * the dark send (black marble splash, charcoal panel) and the light
  * send (golden marble splash, ivory panel), alternating per customer
  * (lib/email-theme-rotation.ts). These pins hold, for BOTH themes:
- *  1. The shell renders its marble header band + foot strip, the
- *     theme's own lockup in the crest AND the closing signature, and
+ *  1. The shell renders its marble hero (the composite with the
+ *     theme's lockup baked in) + foot strip, the theme's own lockup
+ *     in the closing signature, and
  *     explicit bgcolor surfaces — never naked text on a client canvas
  *     (the pre-shell digest/campaign failure shape: invisible text in
  *     one inbox mode or the other).
@@ -28,8 +29,8 @@ import {
   EMAIL_THEME_COLORS,
   emailButton,
   emailDetailBox,
+  emailHeroCompositeUrlForTheme,
   emailLogoUrlForTheme,
-  emailMarbleHeroUrlForTheme,
   emailMarbleUrlForTheme,
   emailShell,
   type EmailTheme,
@@ -86,12 +87,14 @@ function expectShellTruth(html: string, theme: EmailTheme) {
   expect(html).toContain("<!DOCTYPE html>");
   expect(html).toContain('<meta name="color-scheme" content="light dark">');
   expect(html).toContain('<meta name="supported-color-schemes" content="light dark">');
-  /* The theme's lockup rides in the header crest AND the signature. */
+  /* The theme's lockup rides as a standalone img in the signature;
+     in the hero it is baked into the composite below. */
   expect(html).toContain(`<img src="${emailLogoUrlForTheme(theme)}"`);
-  /* The marble splash: the hero's tall pre-cropped banner + the foot
-     strip — two DIFFERENT hosted stones since the Nov 12, 2026
-     hero-parity fix (previously one wide master sliced twice). */
-  expect(html).toContain(emailMarbleHeroUrlForTheme(theme));
+  /* The marble splash: the hero composite (tall banner + straddling
+     lockup as ONE image — the Nov 12, 2026 delivered-proof fix;
+     Gmail ignored the negative-margin straddle and flattened the
+     two-image construction) + the foot strip stone. */
+  expect(html).toContain(emailHeroCompositeUrlForTheme(theme));
   expect(html).toContain(emailMarbleUrlForTheme(theme));
   /* Text surfaces are explicit: the panel cell carries bgcolor. */
   expect(html).toContain(`bgcolor="${t.panel}"`);
@@ -204,16 +207,24 @@ describe("emailShell document — both themes of the pair", () => {
     const html = emailShell("Your receipt", "<p>Body copy</p>");
     expectShellTruth(html, "light");
   });
-  /* Hero parity + gradient CTA (Nov 12, 2026, promo v7): the hero is
-     the tall 620×118 banner with the 240px lockup straddling it
-     (−68px), and every primary button carries the gold gradient
-     over the flat-gold fallback with the approved ink. */
+  /* Hero parity + gradient CTA (Nov 12, 2026, promo v7): the hero
+     carries the approved geometry — tall banner, 240px lockup
+     straddling it by 68px — BAKED INTO ONE composite image, because
+     the delivered Gmail proof of Nov 12, 2026 showed Gmail ignores
+     the negative margin that seated the separate lockup img over
+     the banner, flattening the hero into stacked bands. The pins
+     below hold the composite construction and forbid the margin
+     mechanism from coming back. Every primary button carries the
+     gold gradient over the flat-gold fallback with the approved
+     ink. */
   for (const theme of ["dark", "light"] as const) {
-    it(`${theme}: hero geometry — 118px banner, lockup straddling at −68px`, () => {
+    it(`${theme}: hero is the composite — banner + straddling lockup in one image`, () => {
       const html = emailShell("Your receipt", "<p>Body copy</p>", { theme });
-      expect(html).toContain("height:118px");
-      expect(html).toContain("margin-top:-68px");
-      expect(html).toContain('width="240"');
+      expect(html).toContain(
+        `<img src="${emailHeroCompositeUrlForTheme(theme)}" width="620"`,
+      );
+      expect(html).not.toContain("margin-top:-68px");
+      expect(html).not.toContain("height:118px");
     });
     it(`${theme}: the primary button is the gold gradient over flat gold`, () => {
       const btn = emailButton("https://bowdownvisuals.com/dashboard", "Open");

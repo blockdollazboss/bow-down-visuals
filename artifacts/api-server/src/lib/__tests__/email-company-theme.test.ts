@@ -4,9 +4,10 @@
  * frame upgraded to that artifact's MINI-WEBSITE rebuild, owner-
  * approved Nov 12, 2026):
  *
- *  1. The shell is a themed PAIR: marble splash header band + foot
- *     strip in the theme's stone, the theme's lockup as crest, and a
- *     closing signature whose lockup FOLLOWS the send's theme.
+ *  1. The shell is a themed PAIR: marble composite hero (banner +
+ *     the theme's lockup baked in) + foot strip in the theme's
+ *     stone, and a closing signature whose lockup FOLLOWS the
+ *     send's theme.
  *  2. Rotation: automatic emails alternate theme BY CUSTOMER in
  *     strict rotation (dark, light, dark, light). Resolving a theme
  *     never advances it — only a VERIFIED sent email flips it, so a
@@ -27,7 +28,7 @@ import {
   EMAIL_COLORS,
   EMAIL_LOGO_URL,
   EMAIL_LOGO_LIGHT_URL,
-  EMAIL_MARBLE_HERO_URLS,
+  EMAIL_HERO_COMPOSITE_URLS,
   EMAIL_MARBLE_URLS,
   EMAIL_THEME_COLORS,
 } from "../email";
@@ -49,19 +50,21 @@ import {
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 describe("company-theme shell — the pair", () => {
-  it("dark send: black marble splash top + foot, dark lockup crest, dark signature", () => {
+  it("dark send: black marble composite hero + foot strip, dark signature", () => {
     const html = emailShell("Hello", "<p>Body</p>", { theme: "dark" });
-    /* Hero parity (Nov 12, 2026): the hero stone is now the tall
-       pre-cropped banner (EMAIL_MARBLE_HERO_URLS) and the foot strip
-       keeps EMAIL_MARBLE_URLS — two different hosted stones, one
-       foreground <img> each; this theme's pair only. (The earlier
-       pin counted the single wide master twice: hero + foot.) */
-    expect(html).toContain(EMAIL_MARBLE_HERO_URLS.dark);
+    /* Hero (Nov 12, 2026 delivered-proof fix): the tall banner and
+       the straddling lockup now ride as ONE composite image
+       (EMAIL_HERO_COMPOSITE_URLS) — Gmail ignored the negative
+       margin that seated the separate lockup over the banner and
+       flattened the hero. The foot strip keeps EMAIL_MARBLE_URLS.
+       This theme's pair only. */
+    expect(html).toContain(EMAIL_HERO_COMPOSITE_URLS.dark);
     expect(html).toContain(EMAIL_MARBLE_URLS.dark);
-    expect(html).not.toContain(EMAIL_MARBLE_HERO_URLS.light);
+    expect(html).not.toContain(EMAIL_HERO_COMPOSITE_URLS.light);
     expect(html).not.toContain(EMAIL_MARBLE_URLS.light);
-    /* crest + signature both carry the dark lockup */
-    expect(html.split(EMAIL_LOGO_URL).length - 1).toBe(2);
+    /* The dark lockup rides once as a standalone img — in the
+       signature; in the hero it is baked into the composite. */
+    expect(html.split(EMAIL_LOGO_URL).length - 1).toBe(1);
     expect(html).not.toContain(EMAIL_LOGO_LIGHT_URL);
     expect(html).toContain('height="30"'); // the foot strip
     /* The Nov 11 shell's single 2px gold line under the band is now
@@ -71,13 +74,13 @@ describe("company-theme shell — the pair", () => {
     expect(html).toContain("background:#c9a227;height:1px");
   });
 
-  it("light send: golden marble splash top + foot, light lockup crest, light signature", () => {
+  it("light send: golden marble composite hero + foot strip, light signature", () => {
     const html = emailShell("Hello", "<p>Body</p>", { theme: "light" });
-    expect(html).toContain(EMAIL_MARBLE_HERO_URLS.light);
+    expect(html).toContain(EMAIL_HERO_COMPOSITE_URLS.light);
     expect(html).toContain(EMAIL_MARBLE_URLS.light);
-    expect(html).not.toContain(EMAIL_MARBLE_HERO_URLS.dark);
+    expect(html).not.toContain(EMAIL_HERO_COMPOSITE_URLS.dark);
     expect(html).not.toContain(EMAIL_MARBLE_URLS.dark);
-    expect(html.split(EMAIL_LOGO_LIGHT_URL).length - 1).toBe(2);
+    expect(html.split(EMAIL_LOGO_LIGHT_URL).length - 1).toBe(1);
     expect(html).not.toContain(EMAIL_LOGO_URL);
     expect(html).toContain('height="30"');
   });
@@ -112,8 +115,11 @@ describe("mini-website frame (Nov 12, 2026) — transactional adaptation", () =>
       expect(html).toContain('href="https://bowdownvisuals.com/dashboard"');
       expect(html).toContain(">STUDIO</a>");
       expect(html).toContain(">THE WORLD</a>");
-      /* The crest rides at the ruled email size */
-      expect(html).toContain('width="240"');
+      /* The hero is this theme's composite: the lockup baked into
+         the tall banner at the ruled 240px display size inside the
+         image (Nov 12, 2026 delivered-proof fix — no standalone
+         lockup img remains in the hero to pin). */
+      expect(html).toContain(EMAIL_HERO_COMPOSITE_URLS[theme]);
       /* Slim info strip — the design's member-true cells */
       expect(html).toContain("JAN 1, 2027");
       expect(html).toContain("IS YOUR WEBSITE");

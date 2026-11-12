@@ -24,7 +24,8 @@ describe("email shell brand mark", () => {
   it("renders the real logo lockup as an image, not an emoji or the app icon", () => {
     /* Company-theme pair (Nov 11, 2026): the DARK send carries the
        dark lockup (EMAIL_LOGO_URL), the LIGHT send the light lockup —
-       in the header crest and the closing signature alike. */
+       as the closing signature's img (in the hero the lockup rides
+       baked into the composite image, Nov 12, 2026). */
     const dark = emailShell("Subject line", "<p>Body</p>", { theme: "dark" });
     expect(dark).toContain(`<img src="${EMAIL_LOGO_URL}"`);
     expect(EMAIL_LOGO_URL).toContain("logo-email.png");
