@@ -86,8 +86,8 @@ ${bodyHtml}
 </td></tr>
 ${emailStepStripHtml("light")}
 <tr><td style="padding:26px 42px 0;">
-<div style="font-family:${SERIF};font-style:italic;font-size:16px;color:${t.goldText};">— Thy Cheat Code</div>
-<div style="font-family:${SANS};font-size:12px;color:${t.muted};margin-top:3px;">Your host at Bow Down Visuals</div>
+<div style="font-family:${SERIF};font-style:italic;font-size:16px;color:${t.goldText};">— Bow Down Visuals</div>
+<div style="font-family:${SANS};font-size:12px;color:${t.muted};margin-top:3px;">Your host · Thy Cheat Code</div>
 </td></tr>
 <tr><td style="padding:18px 42px 0;">
 ${emailSignatureHtml("light")}

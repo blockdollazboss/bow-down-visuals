@@ -24,7 +24,7 @@ import {
   emailDetailBox,
   EMAIL_COLORS,
   EMAIL_LOGO_URL,
-  EMAIL_SIGNATURE_MARK_URLS,
+  EMAIL_SIGNATURE_LOCKUP_URLS,
 } from "../email";
 import { AUTH_EMAIL_TEMPLATES } from "../email-templates";
 
@@ -37,11 +37,12 @@ const EMOJI =
 function expectBranded(html: string) {
   /* Company-theme design (Nov 11, 2026): the shell's default render
      and the static auth family are the pair's LIGHT member, so the
-     signature carries the light King-only MARK as an img (the hero
-     carries the lockup baked into the composite image, Nov 12,
-     2026); the dark lockup constant keeps its own pin in
+     signature carries the light real logo LOCKUP as an img
+     (owner ruling Nov 12, 2026 — the theme-asset transparent
+     master; the hero carries the lockup baked into the composite
+     image too); the dark lockup constant keeps its own pin in
      email-branding.test.ts. */
-  expect(html).toContain(`<img src="${EMAIL_SIGNATURE_MARK_URLS.light}"`);
+  expect(html).toContain(`<img src="${EMAIL_SIGNATURE_LOCKUP_URLS.light}"`);
   expect(EMAIL_LOGO_URL).toContain("logo-email.png");
   expect(html).not.toMatch(/icon-\d+\.png/);
   expect(html).toContain("The Content Creator's Cheat Code");
@@ -55,13 +56,17 @@ describe("emailShell (Resend family)", () => {
   it("renders the branded system: marble band, ivory panel, brand line, King sign-off", () => {
     const html = emailShell("Your receipt", "<p>Body copy</p>");
     expectBranded(html);
-    expect(html).toContain("THY CHEAT CODE");
-    expect(html).toContain("— Thy Cheat Code");
+    expect(html).toContain("BOW DOWN VISUALS");
+    expect(html).toContain("— Bow Down Visuals");
+    expect(html).toContain("Your host · Thy Cheat Code");
+    expect(html).not.toContain("THY CHEAT CODE");
+    expect(html).not.toContain("— Thy Cheat Code");
     expect(html).toContain("Your receipt");
   });
 
   it("internal mail can opt out of the King sign-off", () => {
     const html = emailShell("Admin alert", "<p>x</p>", { signoff: false });
+    expect(html).not.toContain("Your host · Thy Cheat Code");
     expect(html).not.toContain("Your host at Bow Down Visuals");
   });
 

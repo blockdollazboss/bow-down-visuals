@@ -139,24 +139,24 @@ export function emailHeroCompositeUrlForTheme(theme: EmailTheme): string {
 }
 
 /**
- * The SIGNATURE mark (Nov 12, 2026, phone-width proof fix): the
- * King artwork ALONE — the theme's transparent lockup cropped
- * above its banner (880×546, the top ~62%: crown, chain, robe and
- * sash, no wordmark). The signature plate already prints THY
- * CHEAT CODE / BOW DOWN VISUALS as real text beside the image, so
- * the full lockup's baked-in banner duplicated the name at 160px
- * and its micro-text was illegible at that size. The mark keeps
- * the King's presence at the ruled 160px with no duplicated text.
- * PNG (transparency kept), same jsDelivr theme-asset home,
- * verified live.
+ * The SIGNATURE image (owner ruling Nov 12, 2026, ~13:19 EST —
+ * supersedes this morning's F6 King-only signature mark): the
+ * REAL LOGO LOCKUP for the email's theme, in the same 160px slot.
+ * The owner ordered the full lockup back in the closing signature
+ * ("Get it fixed everywhere"), so the King-only cropped mark
+ * (signature-king-*.png) is retired from this slot and its
+ * constant is removed — no other consumer existed. Both lockups
+ * are the theme-asset branch's 880×880 transparent masters,
+ * verified live before wiring (jsDelivr HTTP 200: light
+ * 1,169,755 bytes, dark 1,004,061 bytes, Nov 12, 2026).
  */
-export const EMAIL_SIGNATURE_MARK_URLS: Record<EmailTheme, string> = {
-  dark: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/signature-king-dark.png",
-  light: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/signature-king-light.png",
+export const EMAIL_SIGNATURE_LOCKUP_URLS: Record<EmailTheme, string> = {
+  dark: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/logo-email-dark-transparent.png",
+  light: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/logo-email-light-transparent.png",
 };
 
-export function emailSignatureMarkUrlForTheme(theme: EmailTheme): string {
-  return EMAIL_SIGNATURE_MARK_URLS[theme];
+export function emailSignatureLockupUrlForTheme(theme: EmailTheme): string {
+  return EMAIL_SIGNATURE_LOCKUP_URLS[theme];
 }
 
 let client: Resend | null = null;
@@ -516,14 +516,14 @@ export function emailButton(href: string, label: string): string {
 
 /**
  * The closing signature — the approved design's signature block,
- * themed to the send it rides in: its image is the theme's
- * King-only signature mark (EMAIL_SIGNATURE_MARK_URLS — the lockup
- * cropped above its banner, so the name the text plate prints is
- * never duplicated by baked-in micro-text), its plate is the
- * theme's calm ground, set off from the body only by a hairline
- * gold rule above it. No marble anywhere near it — the splash
- * lives only at the email's very top and foot. The King sits at
- * the ruled modest size (160px), floating, never boxed.
+ * themed to the send it rides in: its image is the theme's REAL
+ * LOGO LOCKUP (EMAIL_SIGNATURE_LOCKUP_URLS, restored by the
+ * owner's Nov 12, 2026 ruling — superseding the morning's
+ * King-only mark), its plate is the theme's calm ground, set off
+ * from the body only by a hairline gold rule above it. No marble
+ * anywhere near it — the splash lives only at the email's very
+ * top and foot. The lockup sits at the ruled modest size (160px),
+ * floating, never boxed.
  */
 export function emailSignatureHtml(theme: EmailTheme): string {
   const t = EMAIL_THEME_COLORS[theme];
@@ -533,10 +533,10 @@ export function emailSignatureHtml(theme: EmailTheme): string {
 <tr><td style="padding:18px 20px 22px;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
 <tr>
-<td style="vertical-align:middle;padding-right:18px;"><img src="${emailSignatureMarkUrlForTheme(theme)}" width="160" alt="Thy Cheat Code — Bow Down Visuals" style="display:block;width:160px;height:auto;border:0;"></td>
+<td style="vertical-align:middle;padding-right:18px;"><img src="${emailSignatureLockupUrlForTheme(theme)}" width="160" alt="Bow Down Visuals — The Content Creator's Cheat Code" style="display:block;width:160px;height:auto;border:0;"></td>
 <td style="vertical-align:middle;">
-<div style="font-family:${EMAIL_SERIF};font-size:23px;font-weight:700;letter-spacing:2px;color:${t.sigName};">THY CHEAT CODE</div>
-<div style="font-family:${EMAIL_SANS};font-size:12px;font-weight:700;letter-spacing:3px;color:${t.sigInk};padding-top:5px;">BOW DOWN VISUALS</div>
+<div style="font-family:${EMAIL_SERIF};font-size:23px;font-weight:700;letter-spacing:2px;color:${t.sigName};">BOW DOWN VISUALS</div>
+<div style="font-family:${EMAIL_SANS};font-size:12px;font-weight:700;letter-spacing:3px;color:${t.sigInk};padding-top:5px;">Your host · Thy Cheat Code</div>
 <div style="font-family:${EMAIL_SANS};font-size:13px;font-style:italic;color:${t.sigSub};padding-top:4px;">The Content Creation Cheat Code</div>
 <div style="font-family:${EMAIL_SANS};font-size:13px;font-weight:700;padding-top:9px;"><a href="${base}" style="color:${t.sigName};text-decoration:none;">bowdownvisuals.com</a><span style="color:${t.sigSub};">&nbsp;&nbsp;·&nbsp;&nbsp;</span><a href="mailto:hello@bowdownvisuals.com" style="color:${t.sigName};text-decoration:none;">hello@bowdownvisuals.com</a></div>
 </td>
@@ -715,8 +715,8 @@ export function emailShell(
     opts.signoff === false
       ? ""
       : `<tr><td style="padding:26px 42px 0;">
-<div style="font-family:${EMAIL_SERIF};font-style:italic;font-size:16px;color:${t.goldText};">${opts.signoff ?? "— Thy Cheat Code"}</div>
-<div style="font-family:${EMAIL_SANS};font-size:12px;color:${t.muted};margin-top:3px;">Your host at Bow Down Visuals</div>
+<div style="font-family:${EMAIL_SERIF};font-style:italic;font-size:16px;color:${t.goldText};">${opts.signoff ?? "— Bow Down Visuals"}</div>
+<div style="font-family:${EMAIL_SANS};font-size:12px;color:${t.muted};margin-top:3px;">Your host · Thy Cheat Code</div>
 </td></tr>
 <tr><td style="padding:18px 42px 0;">
 ${emailSignatureHtml(theme)}

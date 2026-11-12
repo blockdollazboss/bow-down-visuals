@@ -31,7 +31,7 @@ import {
   emailDetailBox,
   emailHeroCompositeUrlForTheme,
   emailMarbleUrlForTheme,
-  emailSignatureMarkUrlForTheme,
+  emailSignatureLockupUrlForTheme,
   emailShell,
   type EmailTheme,
 } from "../email";
@@ -90,12 +90,12 @@ function expectShellTruth(html: string, theme: EmailTheme) {
      invent an inversion (Nov 12, 2026 phone-width proof fix). */
   expect(html).toContain(`<meta name="color-scheme" content="${theme}">`);
   expect(html).toContain(`<meta name="supported-color-schemes" content="${theme}">`);
-  /* The King rides as a standalone img in the signature — the
-     King-only MARK (lockup cropped above its banner), never the
-     full lockup: the plate's text already prints the name, and the
-     baked-in wordmark duplicated it as illegible micro-text. In
-     the hero the lockup is baked into the composite below. */
-  expect(html).toContain(`<img src="${emailSignatureMarkUrlForTheme(theme)}"`);
+  /* The real logo lockup rides as a standalone img in the
+     signature — the theme's transparent theme-asset master,
+     restored by the owner's Nov 12, 2026 ruling (superseding the
+     morning's King-only cropped mark). In the hero the lockup is
+     baked into the composite below. */
+  expect(html).toContain(`<img src="${emailSignatureLockupUrlForTheme(theme)}"`);
   /* The marble splash: the hero composite (tall banner + straddling
      lockup as ONE image — the Nov 12, 2026 delivered-proof fix;
      Gmail ignored the negative-margin straddle and flattened the
