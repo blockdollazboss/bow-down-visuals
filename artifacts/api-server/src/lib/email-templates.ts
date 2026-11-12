@@ -25,6 +25,9 @@
  * dashboard template has no send-time code, so it cannot rotate —
  * the light member is its honest fixed form, and its body copy's
  * EMAIL_COLORS tokens are the light-surface tokens by design.
+ * The color-scheme metas declare "light" only for the same reason:
+ * declaring "dark" too would invite dark-mode clients to invent
+ * an inversion of this fixed ivory design.
  */
 import {
   EMAIL_COLORS,
@@ -47,8 +50,11 @@ const C = EMAIL_COLORS;
 
 function authButton(href: string, label: string): string {
   /* Same primary-CTA treatment as emailButton (email.ts): the gold
-     gradient over the flat house gold fallback. */
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px;"><tr><td align="center" bgcolor="${EMAIL_THEME_COLORS.goldButton}" style="border-radius:10px;background:${EMAIL_THEME_COLORS.goldButton};background:${EMAIL_GOLD_GRADIENT};"><a href="${href}" style="display:inline-block;padding:16px 38px;font-family:${SANS};font-size:16px;font-weight:700;letter-spacing:0.2px;color:${EMAIL_THEME_COLORS.buttonInk};text-decoration:none;border-radius:10px;">${label}</a></td></tr></table>`;
+     gradient over the flat house gold fallback, centered in its
+     column (align + auto margins — the delivered Nov 12, 2026
+     confirmation rendered the uncentered table flush left under
+     its centered headline). */
+  return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:8px auto 4px;"><tr><td align="center" bgcolor="${EMAIL_THEME_COLORS.goldButton}" style="border-radius:10px;background:${EMAIL_THEME_COLORS.goldButton};background:${EMAIL_GOLD_GRADIENT};"><a href="${href}" style="display:inline-block;padding:16px 38px;font-family:${SANS};font-size:16px;font-weight:700;letter-spacing:0.2px;color:${EMAIL_THEME_COLORS.buttonInk};text-decoration:none;border-radius:10px;">${label}</a></td></tr></table>`;
 }
 
 function authDetailBox(innerHtml: string): string {
@@ -63,7 +69,7 @@ function authDetailBox(innerHtml: string): string {
 function authShell(title: string, bodyHtml: string, preheader: string): string {
   const t = EMAIL_THEME_COLORS.light;
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${title}</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${title}</title></head>
 <body style="margin:0;padding:0;background:${t.page};">
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${t.page};">${preheader}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${t.page};">

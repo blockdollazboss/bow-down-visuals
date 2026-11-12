@@ -52,13 +52,17 @@ file's full contents, save.
   never cropped, never the app icon, no
   emoji anywhere in the family), the gold hairline stack, a slim
   info strip, the template's own title + body, the Create → Brand →
-  Promote → Get Paid step strip, the themed closing signature (light
-  lockup again), a 3-column sitemap footer, and a 30px marble strip
+  Promote → Get Paid step strip, the themed closing signature (the
+  King-only signature mark — the lockup cropped above its banner,
+  so the name is never duplicated beside the text plate), a
+  3-column sitemap footer, and a 30px marble strip
   at the foot — marble is a splash only, never a ground.
 - **Client-proofing:** every surface carries its own explicit
   background (page, band fallback, panel, signature plate), so the
   template renders as designed on light and dark client canvases.
-- The light lockup URL comes from `EMAIL_LOGO_LIGHT_URL` in
-  `../email.ts` (the approved design's hosted light export, from
-  `public/logo-light.webp`); if it ever changes, update it there
-  and regenerate.
+- The hero composite and the signature mark are hosted assets on
+  the theme-asset branch (`EMAIL_HERO_COMPOSITE_URLS` /
+  `EMAIL_SIGNATURE_MARK_URLS` in `../email.ts`), built from the
+  approved design's hosted light lockup export (`EMAIL_LOGO_LIGHT_URL`,
+  from `public/logo-light.webp`); if the lockup ever changes,
+  rebuild the composite and the mark from it and re-publish.

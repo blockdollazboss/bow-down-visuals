@@ -92,10 +92,16 @@ export function emailLogoUrlForTheme(theme: EmailTheme): string {
  * stone appears ONLY in the hero (baked into the composite —
  * EMAIL_HERO_COMPOSITE_URLS below) and the 30px foot strip (these
  * URLs) — a splash, never a ground or a frame.
+ *
+ * The foot URLs are the masters' purpose-cropped foot banners
+ * (marble-*-banner-foot.jpg, 1200×60 — the strip's own 20:1 ratio,
+ * veining defined at strip height). The wide v3 masters they
+ * replace read as pale straw streaks when squashed into 30px (the
+ * Nov 12, 2026 phone-width check of the delivered email).
  */
 export const EMAIL_MARBLE_URLS: Record<EmailTheme, string> = {
-  dark: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/marble-black-email-v3.jpg",
-  light: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/marble-gold-email-v3.jpg",
+  dark: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/marble-black-banner-foot.jpg",
+  light: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/marble-gold-banner-foot.jpg",
 };
 
 export function emailMarbleUrlForTheme(theme: EmailTheme): string {
@@ -130,6 +136,27 @@ export const EMAIL_HERO_COMPOSITE_URLS: Record<EmailTheme, string> = {
 
 export function emailHeroCompositeUrlForTheme(theme: EmailTheme): string {
   return EMAIL_HERO_COMPOSITE_URLS[theme];
+}
+
+/**
+ * The SIGNATURE mark (Nov 12, 2026, phone-width proof fix): the
+ * King artwork ALONE — the theme's transparent lockup cropped
+ * above its banner (880×546, the top ~62%: crown, chain, robe and
+ * sash, no wordmark). The signature plate already prints THY
+ * CHEAT CODE / BOW DOWN VISUALS as real text beside the image, so
+ * the full lockup's baked-in banner duplicated the name at 160px
+ * and its micro-text was illegible at that size. The mark keeps
+ * the King's presence at the ruled 160px with no duplicated text.
+ * PNG (transparency kept), same jsDelivr theme-asset home,
+ * verified live.
+ */
+export const EMAIL_SIGNATURE_MARK_URLS: Record<EmailTheme, string> = {
+  dark: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/signature-king-dark.png",
+  light: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/signature-king-light.png",
+};
+
+export function emailSignatureMarkUrlForTheme(theme: EmailTheme): string {
+  return EMAIL_SIGNATURE_MARK_URLS[theme];
 }
 
 let client: Resend | null = null;
@@ -480,17 +507,23 @@ export const EMAIL_GOLD_GRADIENT = `linear-gradient(165deg, ${EMAIL_THEME_COLORS
  * Presentation only — `href` is used verbatim as the anchor target.
  */
 export function emailButton(href: string, label: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px;"><tr><td align="center" bgcolor="${EMAIL_THEME_COLORS.goldButton}" style="border-radius:10px;background:${EMAIL_THEME_COLORS.goldButton};background:${EMAIL_GOLD_GRADIENT};"><a href="${href}" style="display:inline-block;padding:16px 38px;font-family:${EMAIL_SANS};font-size:16px;font-weight:700;letter-spacing:0.2px;color:${EMAIL_THEME_COLORS.buttonInk};text-decoration:none;border-radius:10px;">${label}</a></td></tr></table>`;
+  /* Centered in its column (align + auto margins): the approved
+     design centers its CTAs — a bare table seats flush left in
+     several clients (the delivered Nov 12, 2026 confirmation
+     showed exactly that under its centered headline). */
+  return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:8px auto 4px;"><tr><td align="center" bgcolor="${EMAIL_THEME_COLORS.goldButton}" style="border-radius:10px;background:${EMAIL_THEME_COLORS.goldButton};background:${EMAIL_GOLD_GRADIENT};"><a href="${href}" style="display:inline-block;padding:16px 38px;font-family:${EMAIL_SANS};font-size:16px;font-weight:700;letter-spacing:0.2px;color:${EMAIL_THEME_COLORS.buttonInk};text-decoration:none;border-radius:10px;">${label}</a></td></tr></table>`;
 }
 
 /**
  * The closing signature — the approved design's signature block,
- * themed to the send it rides in: its lockup is the theme's lockup
- * (dark logo on the dark send, light logo on the light send), its
- * plate is the theme's calm ground, set off from the body only by a
- * hairline gold rule above it. No marble anywhere near it — the
- * splash lives only at the email's very top and foot. The King sits
- * at the ruled modest size (160px), floating, never boxed.
+ * themed to the send it rides in: its image is the theme's
+ * King-only signature mark (EMAIL_SIGNATURE_MARK_URLS — the lockup
+ * cropped above its banner, so the name the text plate prints is
+ * never duplicated by baked-in micro-text), its plate is the
+ * theme's calm ground, set off from the body only by a hairline
+ * gold rule above it. No marble anywhere near it — the splash
+ * lives only at the email's very top and foot. The King sits at
+ * the ruled modest size (160px), floating, never boxed.
  */
 export function emailSignatureHtml(theme: EmailTheme): string {
   const t = EMAIL_THEME_COLORS[theme];
@@ -500,7 +533,7 @@ export function emailSignatureHtml(theme: EmailTheme): string {
 <tr><td style="padding:18px 20px 22px;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
 <tr>
-<td style="vertical-align:middle;padding-right:18px;"><img src="${emailLogoUrlForTheme(theme)}" width="160" alt="Thy Cheat Code — Bow Down Visuals" style="display:block;width:160px;height:auto;border:0;"></td>
+<td style="vertical-align:middle;padding-right:18px;"><img src="${emailSignatureMarkUrlForTheme(theme)}" width="160" alt="Thy Cheat Code — Bow Down Visuals" style="display:block;width:160px;height:auto;border:0;"></td>
 <td style="vertical-align:middle;">
 <div style="font-family:${EMAIL_SERIF};font-size:23px;font-weight:700;letter-spacing:2px;color:${t.sigName};">THY CHEAT CODE</div>
 <div style="font-family:${EMAIL_SANS};font-size:12px;font-weight:700;letter-spacing:3px;color:${t.sigInk};padding-top:5px;">BOW DOWN VISUALS</div>
@@ -544,7 +577,11 @@ export function emailDetailBox(innerHtml: string): string {
     already have accounts; the promo's Join List pill stays out). */
 export function emailSiteHeaderHtml(theme: EmailTheme, base: string): string {
   const t = EMAIL_THEME_COLORS[theme];
-  return `<tr><td bgcolor="${t.headBg}" style="background:${t.headBg};padding:18px 20px 14px;">
+  /* The header cell opens the card: it carries the card's top
+     corner radius itself, so its square dark ground can never poke
+     past the card table's rounded gold border as corner notches
+     (the Nov 12, 2026 phone-width proof defect). */
+  return `<tr><td bgcolor="${t.headBg}" style="background:${t.headBg};padding:18px 20px 14px;border-top-left-radius:14px;border-top-right-radius:14px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr><td align="center" style="font-family:${EMAIL_SERIF};font-size:15px;font-weight:700;letter-spacing:4px;color:${t.headBrand};">BOW DOWN VISUALS</td></tr>
 <tr><td align="center" style="padding-top:5px;font-family:${EMAIL_SANS};font-size:9px;font-weight:700;letter-spacing:3px;color:${t.headMuted};">THE CONTENT CREATOR'S CHEAT CODE</td></tr>
@@ -656,11 +693,14 @@ ${links([
 }
 
 /** The slim stone strip at the foot of the card — the theme's
-    marble as a foreground image, flat fallback behind it. */
+    marble as a foreground image, flat fallback behind it. The cell
+    closes the card, so cell AND image carry the card's bottom
+    corner radius (the header cell carries the top pair) — square
+    corners never notch past the rounded gold border. */
 export function emailFootStripHtml(theme: EmailTheme): string {
   const t = EMAIL_THEME_COLORS[theme];
   const marble = emailMarbleUrlForTheme(theme);
-  return `<tr><td bgcolor="${t.frame}" style="background:${t.frame};padding:0;font-size:0;line-height:0;"><img src="${marble}" width="620" height="30" alt="" style="display:block;width:100%;height:30px;border:0;"></td></tr>`;
+  return `<tr><td bgcolor="${t.frame}" style="background:${t.frame};padding:0;font-size:0;line-height:0;border-bottom-left-radius:14px;border-bottom-right-radius:14px;"><img src="${marble}" width="620" height="30" alt="" style="display:block;width:100%;height:30px;border:0;border-bottom-left-radius:14px;border-bottom-right-radius:14px;"></td></tr>`;
 }
 
 export function emailShell(
@@ -684,8 +724,12 @@ ${emailSignatureHtml(theme)}
   const preheader = opts.preheader
     ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${t.page};">${opts.preheader}</div>`
     : "";
+  /* The color-scheme metas declare THIS send's own theme only:
+     each send is one fixed design, and declaring the other scheme
+     invites dark-mode clients to invent an inversion of it (the
+     Nov 12, 2026 phone-width proof fix). */
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${title}</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="${theme}"><meta name="supported-color-schemes" content="${theme}"><title>${title}</title></head>
 <body style="margin:0;padding:0;background:${t.page};">
 ${preheader}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${t.page};">
