@@ -89,9 +89,21 @@ ${emailFootStripHtml("light")}
 </body></html>`;
 }
 
-/** Small-print fallback link under the gold button (never the naked primary). */
+/**
+ * Small-print fallback link under the gold button (never the naked
+ * primary). TIDY by construction (owner-named defect, Nov 12, 2026:
+ * in the delivered confirmation the raw verify URL printed as one
+ * giant wrapped token-soup line): the label sits on its own line
+ * and the URL gets its own small-print (11px) line inside the house
+ * detail box, with BOTH email-safe wrapping controls
+ * (word-break:break-all + overflow-wrap:anywhere) on the wrapper
+ * and the anchor — clients honor one or the other. The URL itself
+ * is byte-intact in href and text alike; only its presentation is
+ * contained.
+ */
 function fallbackLink(url: string): string {
-  return `<p style="margin:14px 0 0;color:${C.muted};font-size:12px;line-height:1.6;">Button not working? Paste this link into your browser:<br><a href="${url}" style="color:${C.goldDeep};word-break:break-all;">${url}</a></p>`;
+  return `<p style="margin:14px 0 0;color:${C.muted};font-size:12px;line-height:1.6;">Button not working? Paste this link into your browser:</p>
+<p style="margin:6px 0 0;background:${C.box};border:1px solid ${C.boxBorder};border-radius:8px;padding:10px 12px;font-size:11px;line-height:1.5;word-break:break-all;overflow-wrap:anywhere;"><a href="${url}" style="color:${C.goldDeep};text-decoration:underline;word-break:break-all;overflow-wrap:anywhere;">${url}</a></p>`;
 }
 
 interface AuthEmailTemplate {

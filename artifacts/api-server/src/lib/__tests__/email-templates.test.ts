@@ -22,6 +22,7 @@ import {
   emailShell,
   emailButton,
   emailDetailBox,
+  EMAIL_COLORS,
   EMAIL_LOGO_URL,
   EMAIL_LOGO_LIGHT_URL,
 } from "../email";
@@ -103,6 +104,23 @@ describe("Supabase auth templates", () => {
     it(`${t.file} on disk matches its builder exactly (no drift)`, () => {
       const onDisk = readFileSync(join(TEMPLATES_DIR, t.file), "utf8");
       expect(onDisk).toBe(t.html + "\n");
+    });
+  }
+
+  /* Tidy fallback link (owner-named defect, Nov 12, 2026): in the
+     delivered confirmation the raw verify URL printed as one giant
+     wrapped token-soup line. The fallback now carries BOTH email-safe
+     wrapping controls on its own small-print line inside the house
+     detail box, and the URL itself stays byte-intact — the token is
+     the href AND the link text, unchanged. */
+  for (const t of AUTH_EMAIL_TEMPLATES) {
+    it(`${t.file}: fallback link is tidy — wrapped, boxed, small — and byte-intact`, () => {
+      expect(t.html).toContain("overflow-wrap:anywhere");
+      expect(t.html).toContain("word-break:break-all");
+      expect(t.html).toContain(`background:${EMAIL_COLORS.box}`);
+      expect(t.html).toContain("font-size:11px");
+      expect(t.html).toContain('href="{{ .ConfirmationURL }}"');
+      expect(t.html).toContain(">{{ .ConfirmationURL }}</a>");
     });
   }
 
