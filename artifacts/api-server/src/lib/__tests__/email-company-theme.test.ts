@@ -89,7 +89,15 @@ describe("company-theme shell — the pair", () => {
     expect(html.split(EMAIL_SIGNATURE_LOCKUP_URLS.light).length - 1).toBe(1);
     expect(html).not.toContain(EMAIL_SIGNATURE_LOCKUP_URLS.dark);
     expect(html).not.toContain(EMAIL_LOGO_URL);
-    expect(html).not.toContain(EMAIL_LOGO_LIGHT_URL);
+    /* The light signature lockup IS the established light lockup
+       export (EMAIL_LOGO_LIGHT_URL's default is this same hosted
+       master) — restored by the owner's Nov 12, 2026 ruling, so
+       the old "lockup appears nowhere" pin is replaced by the
+       identity pin: the signature carries exactly that master,
+       once (the count pin above). */
+    if (!process.env.EMAIL_LOGO_LIGHT_URL) {
+      expect(EMAIL_SIGNATURE_LOCKUP_URLS.light).toBe(EMAIL_LOGO_LIGHT_URL);
+    }
     expect(html).toContain('height="30"');
   });
 
@@ -108,7 +116,10 @@ describe("company-theme shell — the pair", () => {
     const light = emailSignatureHtml("light");
     expect(light).toContain(EMAIL_SIGNATURE_LOCKUP_URLS.light);
     expect(light).not.toContain(EMAIL_SIGNATURE_LOCKUP_URLS.dark);
-    expect(light).not.toContain(EMAIL_LOGO_LIGHT_URL);
+    /* The light signature lockup is the light lockup export itself
+       (see the identity pin in the light-send test above) — what
+       must stay out is the DARK R2 crest export. */
+    expect(light).not.toContain(EMAIL_LOGO_URL);
     /* the King at the ruled modest signature size, never boxed */
     expect(dark).toContain('width="160"');
     expect(light).toContain('width="160"');
