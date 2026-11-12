@@ -9,11 +9,16 @@ generated from the source-of-truth builders in `../email-templates.ts`.
 Do not hand-edit the `.html` files — edit the builder and regenerate
 (`email-templates.test.ts` fails if a file drifts from its builder).
 
-> **Status:** the Nov 12 mini-website files are regenerated in the repo
-> but are **not yet pasted into the Supabase dashboard** — the paste is a
-> separate owner-gated step that happens only after the owner's Gate-1
-> preview approval. Until then, the dashboard still sends the previous
-> (Nov 11) design.
+> **Status:** the Nov 12 mini-website files **were pasted into the live
+> Supabase dashboard on Nov 12, 2026** and verified with a delivered
+> proof send. That proof caught one defect — Gmail ignores the
+> negative-margin straddle, so the hero lockup rendered below the
+> marble banner instead of overlapping it — and the hero is now a
+> single composite image with the straddle baked in (see
+> `EMAIL_HERO_COMPOSITE_URLS` in `../email.ts`). **This branch's
+> composite-hero revision must be re-pasted into the dashboard after
+> it lands**; until then the dashboard sends the pre-composite
+> revision of this same design.
 
 ## How to apply (dashboard step — owner/admin)
 
@@ -41,9 +46,10 @@ file's full contents, save.
   run (see `../email-theme-rotation.ts`). The frame is the same one
   `emailShell` renders, composed from the shared builders in
   `../email.ts`: site header/nav (brand, Studio / The World, one
-  MY ACCOUNT pill — no Join List pill), marble King hero (golden
-  stone strip as a foreground image + the light lockup floating as
-  the crest at 240px — whole, never cropped, never the app icon, no
+  MY ACCOUNT pill — no Join List pill), marble King hero (ONE
+  composite foreground image: the tall golden stone banner with
+  the light lockup baked in at 240px, straddling the band — whole,
+  never cropped, never the app icon, no
   emoji anywhere in the family), the gold hairline stack, a slim
   info strip, the template's own title + body, the Create → Brand →
   Promote → Get Paid step strip, the themed closing signature (light

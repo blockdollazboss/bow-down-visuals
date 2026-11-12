@@ -89,8 +89,8 @@ export function emailLogoUrlForTheme(theme: EmailTheme): string {
  * The marble splash stones, exactly as the approved design's export
  * carries them (same hosted masters the Brevo sends use): black
  * marble for the dark send, golden marble for the light send. The
- * stone appears ONLY in the hero (the tall pre-cropped banner —
- * EMAIL_MARBLE_HERO_URLS below) and the 30px foot strip (these
+ * stone appears ONLY in the hero (baked into the composite —
+ * EMAIL_HERO_COMPOSITE_URLS below) and the 30px foot strip (these
  * URLs) — a splash, never a ground or a frame.
  */
 export const EMAIL_MARBLE_URLS: Record<EmailTheme, string> = {
@@ -103,23 +103,33 @@ export function emailMarbleUrlForTheme(theme: EmailTheme): string {
 }
 
 /**
- * The HERO stone (Nov 12, 2026 hero-parity fix): a TALL pre-cropped
- * marble banner at the 620×118 email ratio — the owner-approved
- * promo v7 geometry (artifact "email-template-company-theme" +
- * the email masters), NOT a thin strip sliced out of the wide
- * master. Hosted on the same jsDelivr theme-asset permanent home
- * as the foot stone above (the masters' own banner files:
- * marble-*-banner-tall.jpg, verified live). The foot strip keeps
- * EMAIL_MARBLE_URLS — it is already the slim splash the design
- * wants at the foot.
+ * The HERO composite (Nov 12, 2026, delivered-proof fix): the tall
+ * pre-cropped marble banner (the masters' marble-*-banner-tall.jpg,
+ * 1200×236) with the theme's full 240px lockup BAKED INTO it as ONE
+ * image (1200×618) at the exact owner-approved promo v7 geometry —
+ * the lockup straddles the band by 68px, the rest floating on the
+ * theme's panel ground, which the composite paints itself.
+ *
+ * Why a composite instead of the banner <img> + a lockup pulled up
+ * over it by a negative top margin: the delivered proof run of
+ * Nov 12, 2026 (a real confirmation email read in a real Gmail
+ * inbox) showed Gmail IGNORES negative margins — the lockup seated
+ * itself entirely below the band and the approved overlapping hero
+ * flattened into three stacked bands. Baking the straddle into a
+ * single image is the only construction no client can flatten:
+ * every inbox renders the approved geometry pixel-for-pixel.
+ * Hosted on the same jsDelivr theme-asset permanent home as the
+ * stones above (theme-asset branch, verified live). The foot strip
+ * keeps EMAIL_MARBLE_URLS — it is already the slim splash the
+ * design wants at the foot.
  */
-export const EMAIL_MARBLE_HERO_URLS: Record<EmailTheme, string> = {
-  dark: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/marble-black-banner-tall.jpg",
-  light: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/marble-gold-banner-tall.jpg",
+export const EMAIL_HERO_COMPOSITE_URLS: Record<EmailTheme, string> = {
+  dark: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/hero-lockup-black.jpg",
+  light: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/hero-lockup-gold.jpg",
 };
 
-export function emailMarbleHeroUrlForTheme(theme: EmailTheme): string {
-  return EMAIL_MARBLE_HERO_URLS[theme];
+export function emailHeroCompositeUrlForTheme(theme: EmailTheme): string {
+  return EMAIL_HERO_COMPOSITE_URLS[theme];
 }
 
 let client: Resend | null = null;
@@ -551,24 +561,20 @@ export function emailSiteHeaderHtml(theme: EmailTheme, base: string): string {
 
 /**
  * Marble King hero — the owner-approved promo v7 geometry (Nov 12,
- * 2026 hero-parity fix; the email masters' own construction): a
- * TALL pre-cropped marble banner (displayed 620×118), then the
- * theme's full lockup at the ruled email size (240px) STRADDLING
- * the band — pulled up 68px over the stone by a negative top
- * margin, the rest floating on the panel below — then the masters'
- * gold hairline stack (3px gold / 3px ground / 1px gold). Clients
- * that ignore negative margins (Outlook desktop) simply seat the
- * lockup under the band; nothing clips either way. Foreground
- * <img> only — never a CSS background.
+ * 2026 hero-parity fix) carried as ONE composite image (Nov 12,
+ * 2026 delivered-proof fix; see EMAIL_HERO_COMPOSITE_URLS): the
+ * tall marble banner with the theme's full lockup baked in at the
+ * ruled email size (240px), STRADDLING the band — 68px over the
+ * stone, the rest floating on the panel ground the composite
+ * paints — then the masters' gold hairline stack (3px gold / 3px
+ * ground / 1px gold). A single foreground <img>: no negative
+ * margins for a client to ignore (Gmail ignored them in the
+ * delivered proof and flattened the hero), no CSS background.
  */
 export function emailHeroHtml(theme: EmailTheme): string {
   const t = EMAIL_THEME_COLORS[theme];
-  const marble = emailMarbleHeroUrlForTheme(theme);
-  const logo = emailLogoUrlForTheme(theme);
-  return `<tr><td bgcolor="${t.frame}" style="background:${t.frame};padding:0;font-size:0;line-height:0;"><img src="${marble}" width="620" alt="" style="display:block;width:100%;height:118px;border:0;"></td></tr>
-<tr><td bgcolor="${t.panel}" align="center" style="background:${t.panel};padding:0 24px 26px;">
-<div style="margin-top:-68px;text-align:center;"><img src="${logo}" width="240" alt="Bow Down Visuals — The Content Creator's Cheat Code" style="display:block;margin:0 auto;width:240px;max-width:88%;height:auto;border:0;"></div>
-</td></tr>
+  const hero = emailHeroCompositeUrlForTheme(theme);
+  return `<tr><td bgcolor="${t.frame}" style="background:${t.frame};padding:0;font-size:0;line-height:0;"><img src="${hero}" width="620" alt="Bow Down Visuals — The Content Creator's Cheat Code" style="display:block;width:100%;height:auto;border:0;"></td></tr>
 <tr><td bgcolor="${EMAIL_THEME_COLORS.goldHairline}" style="background:${EMAIL_THEME_COLORS.goldHairline};height:3px;line-height:3px;font-size:0;">&nbsp;</td></tr>
 <tr><td bgcolor="${t.panel}" style="background:${t.panel};height:3px;line-height:3px;font-size:0;">&nbsp;</td></tr>
 <tr><td bgcolor="${EMAIL_THEME_COLORS.goldHairline}" style="background:${EMAIL_THEME_COLORS.goldHairline};height:1px;line-height:1px;font-size:0;">&nbsp;</td></tr>`;
