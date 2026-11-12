@@ -195,6 +195,28 @@ describe("emailShell document — both themes of the pair", () => {
     const html = emailShell("Your receipt", "<p>Body copy</p>");
     expectShellTruth(html, "light");
   });
+  /* Inherited-colour guard (Nov 12, 2026 fix): the detail box is an
+     ivory surface inside BOTH shells. In the Midnight send the shell's
+     body colour is near-white, so any box line without an explicit
+     colour would inherit it and vanish on the ivory — the shipped
+     receipt card's byline + Paid lines did exactly that. The box now
+     declares the box palette's dark body colour itself, in both
+     themes, so inheritance inside the box is always box-correct. */
+  for (const theme of ["dark", "light"] as const) {
+    it(`${theme}: the detail box declares its own dark text colour`, () => {
+      const html = emailShell(
+        "Your receipt",
+        emailDetailBox("<div>by Thy Cheat Code</div>"),
+        { theme },
+      );
+      expect(html).toContain(
+        `background:${EMAIL_COLORS.box};border:1px solid ${EMAIL_COLORS.boxBorder};border-radius:10px;padding:18px 20px;margin:0 0 18px;color:${EMAIL_COLORS.body};`,
+      );
+      expect(
+        contrastRatio(EMAIL_COLORS.body, EMAIL_COLORS.box),
+      ).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });
 
 describe("tracked campaign dispatch (email-campaign-send path)", () => {

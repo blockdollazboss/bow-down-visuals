@@ -75,6 +75,11 @@ describe("emailShell (Resend family)", () => {
     const box = emailDetailBox("<div>CODE-42</div>");
     expect(box).toContain("CODE-42");
     expect(box).toContain("#d9c68d");
+    /* The box is a LIGHT surface in both themes, so it declares its own
+       text colour — uncoloured content inherits the box's dark body
+       token, never the shell's near-white Midnight body colour (the
+       Nov 12, 2026 invisible receipt-card defect). */
+    expect(box).toContain(`color:${EMAIL_COLORS.body}`);
   });
 });
 

@@ -465,9 +465,18 @@ export function emailSignatureHtml(theme: EmailTheme): string {
 </table>`;
 }
 
-/** Gold-bordered inset box for receipts / amounts / codes / report details. */
+/**
+ * Gold-bordered inset box for receipts / amounts / codes / report details.
+ * The box is a LIGHT surface (ivory) in BOTH themes, so it declares its
+ * own text colour: content without an explicit colour inherits the box's
+ * dark body token — never the shell's themed body colour, which is
+ * near-white in the Midnight send and would vanish on the ivory box
+ * (the Nov 12, 2026 receipt-card defect: byline + Paid lines invisible
+ * in the dark send). Lines inside still set their own box tokens
+ * (goldDeep / muted / ink) where they carry them.
+ */
 export function emailDetailBox(innerHtml: string): string {
-  return `<div style="background:${EMAIL_COLORS.box};border:1px solid ${EMAIL_COLORS.boxBorder};border-radius:10px;padding:18px 20px;margin:0 0 18px;">${innerHtml}</div>`;
+  return `<div style="background:${EMAIL_COLORS.box};border:1px solid ${EMAIL_COLORS.boxBorder};border-radius:10px;padding:18px 20px;margin:0 0 18px;color:${EMAIL_COLORS.body};">${innerHtml}</div>`;
 }
 
 /**

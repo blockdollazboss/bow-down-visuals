@@ -496,7 +496,7 @@ async function sendPayoutNotice(
     "Payout received",
     `<p style="margin:0 0 12px;">Money in. Your royalty payout just landed:</p>
 ${emailDetailBox(`<div style="color:${EMAIL_COLORS.goldDeep};font-weight:700;font-size:22px;">${escapeHtml(payout.amount)} ${escapeHtml(payout.currency)}</div>
-<div style="font-size:13px;margin-top:4px;">from ${escapeHtml(payout.distributor)}</div>
+<div style="color:${EMAIL_COLORS.body};font-size:13px;margin-top:4px;">from ${escapeHtml(payout.distributor)}</div>
 <div style="color:${EMAIL_COLORS.muted};font-size:12px;">Period ending ${escapeHtml(payout.periodEnd)}</div>`)}
 <p style="margin:0 0 16px;font-size:14px;">Track every dollar in your Money Tracker — the cheat code keeps the receipts.</p>
 ${emailButton(`${baseUrlForEmail()}/coach`, "Open Money Tracker")}`

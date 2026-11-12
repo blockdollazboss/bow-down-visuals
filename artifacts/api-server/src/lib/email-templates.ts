@@ -49,7 +49,10 @@ function authButton(href: string, label: string): string {
 }
 
 function authDetailBox(innerHtml: string): string {
-  return `<div style="background:${C.box};border:1px solid ${C.boxBorder};border-radius:10px;padding:18px 20px;margin:0 0 18px;">${innerHtml}</div>`;
+  /* Same rule as emailDetailBox (email.ts): the box is a light surface,
+     so it declares its own text colour — uncoloured content inherits the
+     box's dark body token, never a shell colour. */
+  return `<div style="background:${C.box};border:1px solid ${C.boxBorder};border-radius:10px;padding:18px 20px;margin:0 0 18px;color:${C.body};">${innerHtml}</div>`;
 }
 
 /** Static LIGHT twin of emailShell for dashboard-pasted templates —
