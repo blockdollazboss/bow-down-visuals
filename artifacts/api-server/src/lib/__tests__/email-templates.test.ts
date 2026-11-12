@@ -24,7 +24,7 @@ import {
   emailDetailBox,
   EMAIL_COLORS,
   EMAIL_LOGO_URL,
-  EMAIL_LOGO_LIGHT_URL,
+  EMAIL_SIGNATURE_MARK_URLS,
 } from "../email";
 import { AUTH_EMAIL_TEMPLATES } from "../email-templates";
 
@@ -37,10 +37,11 @@ const EMOJI =
 function expectBranded(html: string) {
   /* Company-theme design (Nov 11, 2026): the shell's default render
      and the static auth family are the pair's LIGHT member, so the
-     signature carries the LIGHT lockup as an img (the hero carries
-     it baked into the composite image, Nov 12, 2026); the dark
-     lockup constant keeps its own pin in email-branding.test.ts. */
-  expect(html).toContain(`<img src="${EMAIL_LOGO_LIGHT_URL}"`);
+     signature carries the light King-only MARK as an img (the hero
+     carries the lockup baked into the composite image, Nov 12,
+     2026); the dark lockup constant keeps its own pin in
+     email-branding.test.ts. */
+  expect(html).toContain(`<img src="${EMAIL_SIGNATURE_MARK_URLS.light}"`);
   expect(EMAIL_LOGO_URL).toContain("logo-email.png");
   expect(html).not.toMatch(/icon-\d+\.png/);
   expect(html).toContain("The Content Creator's Cheat Code");
@@ -70,6 +71,11 @@ describe("emailShell (Resend family)", () => {
     expect(btn).toContain(`href="${href}"`);
     expect(btn).toContain("Review my split");
     expect(btn).toContain("#c9a227");
+    /* Centered in its column — the approved design centers its
+       CTAs; an uncentered button table rendered flush left in the
+       delivered Nov 12, 2026 confirmation. */
+    expect(btn).toContain('align="center"');
+    expect(btn).toContain("margin:8px auto 4px;");
   });
 
   it("emailDetailBox renders its contents inside the gold-bordered box", () => {
@@ -105,6 +111,11 @@ describe("Supabase auth templates", () => {
       );
       expect(t.subject.length).toBeGreaterThan(0);
       expect(t.subject).not.toMatch(EMOJI);
+      /* The primary CTA table is centered in its column (align +
+         auto margins), same rule as the shell's emailButton. */
+      expect(t.html).toContain(
+        'align="center" cellpadding="0" cellspacing="0" border="0" style="margin:8px auto 4px;"',
+      );
     });
 
     it(`${t.file} on disk matches its builder exactly (no drift)`, () => {

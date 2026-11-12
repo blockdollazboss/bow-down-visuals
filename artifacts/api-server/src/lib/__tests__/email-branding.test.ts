@@ -17,22 +17,27 @@
  *    prepend for self-greeted bodies.
  */
 import { describe, expect, it } from "vitest";
-import { emailShell, houseFromAddress, EMAIL_LOGO_URL, EMAIL_LOGO_LIGHT_URL, EMAIL_FROM_NAME } from "../email";
+import { emailShell, houseFromAddress, EMAIL_LOGO_URL, EMAIL_LOGO_LIGHT_URL, EMAIL_HERO_COMPOSITE_URLS, EMAIL_SIGNATURE_MARK_URLS, EMAIL_FROM_NAME } from "../email";
 import { withWelcomeGreeting } from "../email-campaign-sender";
 
 describe("email shell brand mark", () => {
   it("renders the real logo lockup as an image, not an emoji or the app icon", () => {
-    /* Company-theme pair (Nov 11, 2026): the DARK send carries the
-       dark lockup (EMAIL_LOGO_URL), the LIGHT send the light lockup —
-       as the closing signature's img (in the hero the lockup rides
-       baked into the composite image, Nov 12, 2026). */
+    /* Company-theme pair (Nov 11, 2026): the real lockup reaches
+       the inbox as IMAGES — baked into the hero composite (the
+       theme's banner + lockup as one image) and as the King-only
+       signature mark — never an emoji, never the app icon
+       (Nov 12, 2026 construction). The standalone lockup exports
+       keep their own truth below: they are the masters these
+       images were built from. */
     const dark = emailShell("Subject line", "<p>Body</p>", { theme: "dark" });
-    expect(dark).toContain(`<img src="${EMAIL_LOGO_URL}"`);
+    expect(dark).toContain(`<img src="${EMAIL_HERO_COMPOSITE_URLS.dark}"`);
+    expect(dark).toContain(`<img src="${EMAIL_SIGNATURE_MARK_URLS.dark}"`);
     expect(EMAIL_LOGO_URL).toContain("logo-email.png");
     expect(EMAIL_LOGO_URL).not.toMatch(/icon-\d+\.png/);
     expect(dark).not.toContain("🦈");
     const light = emailShell("Subject line", "<p>Body</p>", { theme: "light" });
-    expect(light).toContain(`<img src="${EMAIL_LOGO_LIGHT_URL}"`);
+    expect(light).toContain(`<img src="${EMAIL_HERO_COMPOSITE_URLS.light}"`);
+    expect(light).toContain(`<img src="${EMAIL_SIGNATURE_MARK_URLS.light}"`);
     expect(EMAIL_LOGO_LIGHT_URL).not.toMatch(/icon-\d+\.png/);
     expect(light).not.toContain("🦈");
   });

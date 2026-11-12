@@ -6,8 +6,8 @@
  *
  *  1. The shell is a themed PAIR: marble composite hero (banner +
  *     the theme's lockup baked in) + foot strip in the theme's
- *     stone, and a closing signature whose lockup FOLLOWS the
- *     send's theme.
+ *     stone, and a closing signature whose King-only mark FOLLOWS
+ *     the send's theme.
  *  2. Rotation: automatic emails alternate theme BY CUSTOMER in
  *     strict rotation (dark, light, dark, light). Resolving a theme
  *     never advances it — only a VERIFIED sent email flips it, so a
@@ -29,6 +29,7 @@ import {
   EMAIL_LOGO_URL,
   EMAIL_LOGO_LIGHT_URL,
   EMAIL_HERO_COMPOSITE_URLS,
+  EMAIL_SIGNATURE_MARK_URLS,
   EMAIL_MARBLE_URLS,
   EMAIL_THEME_COLORS,
 } from "../email";
@@ -62,9 +63,14 @@ describe("company-theme shell — the pair", () => {
     expect(html).toContain(EMAIL_MARBLE_URLS.dark);
     expect(html).not.toContain(EMAIL_HERO_COMPOSITE_URLS.light);
     expect(html).not.toContain(EMAIL_MARBLE_URLS.light);
-    /* The dark lockup rides once as a standalone img — in the
-       signature; in the hero it is baked into the composite. */
-    expect(html.split(EMAIL_LOGO_URL).length - 1).toBe(1);
+    /* The King rides once as a standalone img — the King-only
+       signature MARK in the signature; in the hero he is baked
+       into the composite. The full lockup img appears nowhere:
+       beside the signature's text plate its baked-in wordmark
+       duplicated the printed name (Nov 12, 2026 proof fix). */
+    expect(html.split(EMAIL_SIGNATURE_MARK_URLS.dark).length - 1).toBe(1);
+    expect(html).not.toContain(EMAIL_SIGNATURE_MARK_URLS.light);
+    expect(html).not.toContain(EMAIL_LOGO_URL);
     expect(html).not.toContain(EMAIL_LOGO_LIGHT_URL);
     expect(html).toContain('height="30"'); // the foot strip
     /* The Nov 11 shell's single 2px gold line under the band is now
@@ -80,20 +86,27 @@ describe("company-theme shell — the pair", () => {
     expect(html).toContain(EMAIL_MARBLE_URLS.light);
     expect(html).not.toContain(EMAIL_HERO_COMPOSITE_URLS.dark);
     expect(html).not.toContain(EMAIL_MARBLE_URLS.dark);
-    expect(html.split(EMAIL_LOGO_LIGHT_URL).length - 1).toBe(1);
+    expect(html.split(EMAIL_SIGNATURE_MARK_URLS.light).length - 1).toBe(1);
+    expect(html).not.toContain(EMAIL_SIGNATURE_MARK_URLS.dark);
     expect(html).not.toContain(EMAIL_LOGO_URL);
+    expect(html).not.toContain(EMAIL_LOGO_LIGHT_URL);
     expect(html).toContain('height="30"');
   });
 
   it("the signature follows the theme it rides in", () => {
+    /* The signature image is the theme's King-only MARK — never
+       the full lockup, whose baked-in wordmark would duplicate
+       the plate's printed name (Nov 12, 2026 proof fix). */
     const dark = emailSignatureHtml("dark");
-    expect(dark).toContain(EMAIL_LOGO_URL);
-    expect(dark).not.toContain(EMAIL_LOGO_LIGHT_URL);
+    expect(dark).toContain(EMAIL_SIGNATURE_MARK_URLS.dark);
+    expect(dark).not.toContain(EMAIL_SIGNATURE_MARK_URLS.light);
+    expect(dark).not.toContain(EMAIL_LOGO_URL);
     expect(dark).toContain("THY CHEAT CODE");
     expect(dark).toContain("hello@bowdownvisuals.com");
     const light = emailSignatureHtml("light");
-    expect(light).toContain(EMAIL_LOGO_LIGHT_URL);
-    expect(light).not.toContain(EMAIL_LOGO_URL);
+    expect(light).toContain(EMAIL_SIGNATURE_MARK_URLS.light);
+    expect(light).not.toContain(EMAIL_SIGNATURE_MARK_URLS.dark);
+    expect(light).not.toContain(EMAIL_LOGO_LIGHT_URL);
     /* the King at the ruled modest signature size, never boxed */
     expect(dark).toContain('width="160"');
     expect(light).toContain('width="160"');
@@ -188,14 +201,16 @@ describe("theme rotation — by customer, strict, flip only on verified send", (
     expect(await resolveEmailThemeForRecipient("other@example.com")).toBe("dark");
   });
 
-  it("emailShellForRecipient renders the assigned theme, lockup included", async () => {
+  it("emailShellForRecipient renders the assigned theme, King included", async () => {
     const email = "fan@example.com";
     const first = await emailShellForRecipient(email, "Hi", "<p>x</p>");
-    expect(first.html).toContain(EMAIL_LOGO_URL); // dark first
+    expect(first.html).toContain(EMAIL_HERO_COMPOSITE_URLS.dark); // dark first
+    expect(first.html).toContain(EMAIL_SIGNATURE_MARK_URLS.dark);
     await recordEmailThemeSent(email, first.theme);
     const second = await emailShellForRecipient(email, "Hi", "<p>x</p>");
     expect(second.theme).toBe("light");
-    expect(second.html).toContain(EMAIL_LOGO_LIGHT_URL);
+    expect(second.html).toContain(EMAIL_HERO_COMPOSITE_URLS.light);
+    expect(second.html).toContain(EMAIL_SIGNATURE_MARK_URLS.light);
   });
 
   it("a failing store fails open to the safe default and never throws", async () => {

@@ -30,8 +30,8 @@ import {
   emailButton,
   emailDetailBox,
   emailHeroCompositeUrlForTheme,
-  emailLogoUrlForTheme,
   emailMarbleUrlForTheme,
+  emailSignatureMarkUrlForTheme,
   emailShell,
   type EmailTheme,
 } from "../email";
@@ -85,17 +85,36 @@ function expectPaletteOnly(html: string) {
 function expectShellTruth(html: string, theme: EmailTheme) {
   const t = EMAIL_THEME_COLORS[theme];
   expect(html).toContain("<!DOCTYPE html>");
-  expect(html).toContain('<meta name="color-scheme" content="light dark">');
-  expect(html).toContain('<meta name="supported-color-schemes" content="light dark">');
-  /* The theme's lockup rides as a standalone img in the signature;
-     in the hero it is baked into the composite below. */
-  expect(html).toContain(`<img src="${emailLogoUrlForTheme(theme)}"`);
+  /* Each send is ONE fixed design, so the scheme metas declare its
+     own theme only — declaring both invited dark-mode clients to
+     invent an inversion (Nov 12, 2026 phone-width proof fix). */
+  expect(html).toContain(`<meta name="color-scheme" content="${theme}">`);
+  expect(html).toContain(`<meta name="supported-color-schemes" content="${theme}">`);
+  /* The King rides as a standalone img in the signature — the
+     King-only MARK (lockup cropped above its banner), never the
+     full lockup: the plate's text already prints the name, and the
+     baked-in wordmark duplicated it as illegible micro-text. In
+     the hero the lockup is baked into the composite below. */
+  expect(html).toContain(`<img src="${emailSignatureMarkUrlForTheme(theme)}"`);
   /* The marble splash: the hero composite (tall banner + straddling
      lockup as ONE image — the Nov 12, 2026 delivered-proof fix;
      Gmail ignored the negative-margin straddle and flattened the
      two-image construction) + the foot strip stone. */
   expect(html).toContain(emailHeroCompositeUrlForTheme(theme));
   expect(html).toContain(emailMarbleUrlForTheme(theme));
+  /* The foot strip is the purpose-cropped foot banner at its own
+     ratio — the wide v3 master squashed into 30px read as straw
+     streaks in the phone-width proof. */
+  expect(html).toContain("banner-foot");
+  expect(html).not.toContain("email-v3");
+  /* Card silhouette: the header cell carries the card's top corner
+     radius and the foot cell its bottom radius, so no square cell
+     ground notches past the rounded gold border (phone-width
+     proof defect). */
+  expect(html).toContain("border-top-left-radius:14px");
+  expect(html).toContain("border-top-right-radius:14px");
+  expect(html).toContain("border-bottom-left-radius:14px");
+  expect(html).toContain("border-bottom-right-radius:14px");
   /* Text surfaces are explicit: the panel cell carries bgcolor. */
   expect(html).toContain(`bgcolor="${t.panel}"`);
   expectPaletteOnly(html);
