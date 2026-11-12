@@ -24,10 +24,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   EMAIL_COLORS,
+  EMAIL_GOLD_GRADIENT,
   EMAIL_THEME_COLORS,
   emailButton,
   emailDetailBox,
   emailLogoUrlForTheme,
+  emailMarbleHeroUrlForTheme,
   emailMarbleUrlForTheme,
   emailShell,
   type EmailTheme,
@@ -62,6 +64,10 @@ const PALETTE = new Set(
     EMAIL_THEME_COLORS.goldHairline,
     EMAIL_THEME_COLORS.goldButton,
     EMAIL_THEME_COLORS.buttonInk,
+    /* The approved CTA gradient's stops (Nov 12, 2026) — the mid
+       stop is EMAIL_COLORS.gold, already in the set above. */
+    EMAIL_THEME_COLORS.goldGradientLight,
+    EMAIL_THEME_COLORS.goldGradientDeep,
     ...Object.values(EMAIL_THEME_COLORS.dark),
     ...Object.values(EMAIL_THEME_COLORS.light),
   ].map((c) => c.toLowerCase()),
@@ -82,8 +88,11 @@ function expectShellTruth(html: string, theme: EmailTheme) {
   expect(html).toContain('<meta name="supported-color-schemes" content="light dark">');
   /* The theme's lockup rides in the header crest AND the signature. */
   expect(html).toContain(`<img src="${emailLogoUrlForTheme(theme)}"`);
-  /* The marble splash: header band + foot strip, this theme's stone. */
-  expect(html.split(emailMarbleUrlForTheme(theme)).length - 1).toBeGreaterThanOrEqual(2);
+  /* The marble splash: the hero's tall pre-cropped banner + the foot
+     strip — two DIFFERENT hosted stones since the Nov 12, 2026
+     hero-parity fix (previously one wide master sliced twice). */
+  expect(html).toContain(emailMarbleHeroUrlForTheme(theme));
+  expect(html).toContain(emailMarbleUrlForTheme(theme));
   /* Text surfaces are explicit: the panel cell carries bgcolor. */
   expect(html).toContain(`bgcolor="${t.panel}"`);
   expectPaletteOnly(html);
@@ -195,6 +204,28 @@ describe("emailShell document — both themes of the pair", () => {
     const html = emailShell("Your receipt", "<p>Body copy</p>");
     expectShellTruth(html, "light");
   });
+  /* Hero parity + gradient CTA (Nov 12, 2026, promo v7): the hero is
+     the tall 620×118 banner with the 240px lockup straddling it
+     (−68px), and every primary button carries the gold gradient
+     over the flat-gold fallback with the approved ink. */
+  for (const theme of ["dark", "light"] as const) {
+    it(`${theme}: hero geometry — 118px banner, lockup straddling at −68px`, () => {
+      const html = emailShell("Your receipt", "<p>Body copy</p>", { theme });
+      expect(html).toContain("height:118px");
+      expect(html).toContain("margin-top:-68px");
+      expect(html).toContain('width="240"');
+    });
+    it(`${theme}: the primary button is the gold gradient over flat gold`, () => {
+      const btn = emailButton("https://bowdownvisuals.com/dashboard", "Open");
+      expect(btn).toContain(`background:${EMAIL_GOLD_GRADIENT}`);
+      expect(btn).toContain(`bgcolor="${EMAIL_THEME_COLORS.goldButton}"`);
+      expect(btn).toContain(`color:${EMAIL_THEME_COLORS.buttonInk}`);
+      expect(EMAIL_GOLD_GRADIENT).toBe(
+        "linear-gradient(165deg, #f4de85, #d4af37 45%, #a37e22)",
+      );
+      expect(EMAIL_THEME_COLORS.buttonInk).toBe("#171106");
+    });
+  }
   /* Inherited-colour guard (Nov 12, 2026 fix): the detail box is an
      ivory surface inside BOTH shells. In the Midnight send the shell's
      body colour is near-white, so any box line without an explicit

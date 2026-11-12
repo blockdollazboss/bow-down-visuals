@@ -27,6 +27,7 @@ import {
   EMAIL_COLORS,
   EMAIL_LOGO_URL,
   EMAIL_LOGO_LIGHT_URL,
+  EMAIL_MARBLE_HERO_URLS,
   EMAIL_MARBLE_URLS,
   EMAIL_THEME_COLORS,
 } from "../email";
@@ -50,13 +51,14 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 describe("company-theme shell — the pair", () => {
   it("dark send: black marble splash top + foot, dark lockup crest, dark signature", () => {
     const html = emailShell("Hello", "<p>Body</p>", { theme: "dark" });
-    /* Mini-website frame (Nov 12, 2026): the stone now rides as ONE
-       foreground <img> per placement (hero strip + foot strip), where
-       the Nov 11 shell repeated each placement twice (background attr
-       + background-image style) — the count pin moves 4 → 2 with the
-       mechanism; the intent (both placements, this theme's stone
-       only) is unchanged. */
-    expect(html.split(EMAIL_MARBLE_URLS.dark).length - 1).toBeGreaterThanOrEqual(2);
+    /* Hero parity (Nov 12, 2026): the hero stone is now the tall
+       pre-cropped banner (EMAIL_MARBLE_HERO_URLS) and the foot strip
+       keeps EMAIL_MARBLE_URLS — two different hosted stones, one
+       foreground <img> each; this theme's pair only. (The earlier
+       pin counted the single wide master twice: hero + foot.) */
+    expect(html).toContain(EMAIL_MARBLE_HERO_URLS.dark);
+    expect(html).toContain(EMAIL_MARBLE_URLS.dark);
+    expect(html).not.toContain(EMAIL_MARBLE_HERO_URLS.light);
     expect(html).not.toContain(EMAIL_MARBLE_URLS.light);
     /* crest + signature both carry the dark lockup */
     expect(html.split(EMAIL_LOGO_URL).length - 1).toBe(2);
@@ -71,7 +73,9 @@ describe("company-theme shell — the pair", () => {
 
   it("light send: golden marble splash top + foot, light lockup crest, light signature", () => {
     const html = emailShell("Hello", "<p>Body</p>", { theme: "light" });
-    expect(html.split(EMAIL_MARBLE_URLS.light).length - 1).toBeGreaterThanOrEqual(2);
+    expect(html).toContain(EMAIL_MARBLE_HERO_URLS.light);
+    expect(html).toContain(EMAIL_MARBLE_URLS.light);
+    expect(html).not.toContain(EMAIL_MARBLE_HERO_URLS.dark);
     expect(html).not.toContain(EMAIL_MARBLE_URLS.dark);
     expect(html.split(EMAIL_LOGO_LIGHT_URL).length - 1).toBe(2);
     expect(html).not.toContain(EMAIL_LOGO_URL);

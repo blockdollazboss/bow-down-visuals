@@ -28,6 +28,7 @@
  */
 import {
   EMAIL_COLORS,
+  EMAIL_GOLD_GRADIENT,
   EMAIL_THEME_COLORS,
   emailFootStripHtml,
   emailHeroHtml,
@@ -45,7 +46,9 @@ const SITE = "https://bowdownvisuals.com";
 const C = EMAIL_COLORS;
 
 function authButton(href: string, label: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px;"><tr><td align="center" bgcolor="${EMAIL_THEME_COLORS.goldButton}" style="border-radius:10px;background:${EMAIL_THEME_COLORS.goldButton};"><a href="${href}" style="display:inline-block;padding:16px 38px;font-family:${SANS};font-size:16px;font-weight:700;letter-spacing:0.2px;color:${EMAIL_THEME_COLORS.buttonInk};text-decoration:none;border-radius:10px;">${label}</a></td></tr></table>`;
+  /* Same primary-CTA treatment as emailButton (email.ts): the gold
+     gradient over the flat house gold fallback. */
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px;"><tr><td align="center" bgcolor="${EMAIL_THEME_COLORS.goldButton}" style="border-radius:10px;background:${EMAIL_THEME_COLORS.goldButton};background:${EMAIL_GOLD_GRADIENT};"><a href="${href}" style="display:inline-block;padding:16px 38px;font-family:${SANS};font-size:16px;font-weight:700;letter-spacing:0.2px;color:${EMAIL_THEME_COLORS.buttonInk};text-decoration:none;border-radius:10px;">${label}</a></td></tr></table>`;
 }
 
 function authDetailBox(innerHtml: string): string {

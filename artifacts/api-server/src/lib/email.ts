@@ -89,8 +89,9 @@ export function emailLogoUrlForTheme(theme: EmailTheme): string {
  * The marble splash stones, exactly as the approved design's export
  * carries them (same hosted masters the Brevo sends use): black
  * marble for the dark send, golden marble for the light send. The
- * stone appears ONLY in the hero strip and the 30px foot strip —
- * a splash (~15% of the surface), never a ground or a frame.
+ * stone appears ONLY in the hero (the tall pre-cropped banner —
+ * EMAIL_MARBLE_HERO_URLS below) and the 30px foot strip (these
+ * URLs) — a splash, never a ground or a frame.
  */
 export const EMAIL_MARBLE_URLS: Record<EmailTheme, string> = {
   dark: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/marble-black-email-v3.jpg",
@@ -99,6 +100,26 @@ export const EMAIL_MARBLE_URLS: Record<EmailTheme, string> = {
 
 export function emailMarbleUrlForTheme(theme: EmailTheme): string {
   return EMAIL_MARBLE_URLS[theme];
+}
+
+/**
+ * The HERO stone (Nov 12, 2026 hero-parity fix): a TALL pre-cropped
+ * marble banner at the 620×118 email ratio — the owner-approved
+ * promo v7 geometry (artifact "email-template-company-theme" +
+ * the email masters), NOT a thin strip sliced out of the wide
+ * master. Hosted on the same jsDelivr theme-asset permanent home
+ * as the foot stone above (the masters' own banner files:
+ * marble-*-banner-tall.jpg, verified live). The foot strip keeps
+ * EMAIL_MARBLE_URLS — it is already the slim splash the design
+ * wants at the foot.
+ */
+export const EMAIL_MARBLE_HERO_URLS: Record<EmailTheme, string> = {
+  dark: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/marble-black-banner-tall.jpg",
+  light: "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/marble-gold-banner-tall.jpg",
+};
+
+export function emailMarbleHeroUrlForTheme(theme: EmailTheme): string {
+  return EMAIL_MARBLE_HERO_URLS[theme];
 }
 
 let client: Resend | null = null;
@@ -206,10 +227,12 @@ export async function sendEmail(opts: SendEmailOpts): Promise<SendEmailResult> {
  * a little website, in order: a SITE HEADER/NAV (brand line +
  * tagline + Studio / The World links and a single MY ACCOUNT pill —
  * transactional readers already have accounts, so the promo's Join
- * List pill never appears here), a marble KING HERO (a slim stone
- * strip as a foreground image layer + the full illustrated lockup
- * floating under it as the crest at the ruled email size, 240px —
- * never cropped, never boxed, never the app icon, never an emoji),
+ * List pill never appears here), a marble KING HERO (a tall
+ * pre-cropped stone banner, 620×118, as a foreground image layer +
+ * the full illustrated lockup at the ruled email size, 240px,
+ * STRADDLING the band — 68px over the stone, the rest floating on
+ * the panel below; never cropped, never boxed, never the app icon,
+ * never an emoji),
  * the masters' gold hairline stack, a slim INFO STRIP, the email's
  * own title + body in their unchanged slot, the CREATE → BRAND →
  * PROMOTE → GET PAID step strip, the closing SIGNATURE whose lockup
@@ -315,8 +338,17 @@ export const EMAIL_THEME_COLORS = {
   /** The gold of hairlines and the call-to-action fill, both themes. */
   goldHairline: "#c9a227",
   goldButton: "#c9a227",
-  /** Label ink on the gold button. */
-  buttonInk: "#171204",
+  /**
+   * The primary CTA's gold gradient (owner-approved promo v7,
+   * Nov 12, 2026): linear-gradient(165deg, light, EMAIL_COLORS.gold
+   * 45%, deep). The flat goldButton stays as the background-color
+   * fallback for clients that ignore gradients.
+   */
+  goldGradientLight: "#f4de85",
+  goldGradientDeep: "#a37e22",
+  /** Label ink on the gold button (the approved treatment's ink —
+      the promo's CTA and Join pill alike). */
+  buttonInk: "#171106",
   dark: {
     /** Outer page ground. */
     page: "#0b0b0b",
@@ -425,14 +457,20 @@ interface EmailShellOpts {
   theme?: EmailTheme;
 }
 
+/** The approved primary-CTA gradient (promo v7): light gold →
+    house gold at 45% → deep gold, at 165deg. */
+export const EMAIL_GOLD_GRADIENT = `linear-gradient(165deg, ${EMAIL_THEME_COLORS.goldGradientLight}, ${EMAIL_COLORS.gold} 45%, ${EMAIL_THEME_COLORS.goldGradientDeep})`;
+
 /**
  * The approved design's rich gold call-to-action (table-based so
- * Outlook renders it too): flat house gold, 10px radius, generous
- * padding — one clear action per send. Presentation only — `href`
- * is used verbatim as the anchor target.
+ * Outlook renders it too): the gold GRADIENT over the flat house
+ * gold (the flat fill is the fallback background-color — clients
+ * that ignore gradients, Outlook included, render the flat gold),
+ * 10px radius, generous padding — one clear action per send.
+ * Presentation only — `href` is used verbatim as the anchor target.
  */
 export function emailButton(href: string, label: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px;"><tr><td align="center" bgcolor="${EMAIL_THEME_COLORS.goldButton}" style="border-radius:10px;background:${EMAIL_THEME_COLORS.goldButton};"><a href="${href}" style="display:inline-block;padding:16px 38px;font-family:${EMAIL_SANS};font-size:16px;font-weight:700;letter-spacing:0.2px;color:${EMAIL_THEME_COLORS.buttonInk};text-decoration:none;border-radius:10px;">${label}</a></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px;"><tr><td align="center" bgcolor="${EMAIL_THEME_COLORS.goldButton}" style="border-radius:10px;background:${EMAIL_THEME_COLORS.goldButton};background:${EMAIL_GOLD_GRADIENT};"><a href="${href}" style="display:inline-block;padding:16px 38px;font-family:${EMAIL_SANS};font-size:16px;font-weight:700;letter-spacing:0.2px;color:${EMAIL_THEME_COLORS.buttonInk};text-decoration:none;border-radius:10px;">${label}</a></td></tr></table>`;
 }
 
 /**
@@ -511,17 +549,25 @@ export function emailSiteHeaderHtml(theme: EmailTheme, base: string): string {
 </td></tr>`;
 }
 
-/** Marble King hero: the theme's stone as a slim foreground-image
-    strip, the theme's full lockup floating under it as the crest at
-    the ruled email size (240px), then the masters' gold hairline
-    stack (3px gold / 3px ground / 1px gold). */
+/**
+ * Marble King hero — the owner-approved promo v7 geometry (Nov 12,
+ * 2026 hero-parity fix; the email masters' own construction): a
+ * TALL pre-cropped marble banner (displayed 620×118), then the
+ * theme's full lockup at the ruled email size (240px) STRADDLING
+ * the band — pulled up 68px over the stone by a negative top
+ * margin, the rest floating on the panel below — then the masters'
+ * gold hairline stack (3px gold / 3px ground / 1px gold). Clients
+ * that ignore negative margins (Outlook desktop) simply seat the
+ * lockup under the band; nothing clips either way. Foreground
+ * <img> only — never a CSS background.
+ */
 export function emailHeroHtml(theme: EmailTheme): string {
   const t = EMAIL_THEME_COLORS[theme];
-  const marble = emailMarbleUrlForTheme(theme);
+  const marble = emailMarbleHeroUrlForTheme(theme);
   const logo = emailLogoUrlForTheme(theme);
-  return `<tr><td bgcolor="${t.frame}" style="background:${t.frame};padding:0;font-size:0;line-height:0;"><img src="${marble}" width="620" height="64" alt="" style="display:block;width:100%;height:64px;border:0;"></td></tr>
-<tr><td bgcolor="${t.panel}" align="center" style="background:${t.panel};padding:20px 24px 22px;">
-<img src="${logo}" width="240" alt="Bow Down Visuals — The Content Creator's Cheat Code" style="display:block;width:240px;max-width:88%;height:auto;border:0;">
+  return `<tr><td bgcolor="${t.frame}" style="background:${t.frame};padding:0;font-size:0;line-height:0;"><img src="${marble}" width="620" alt="" style="display:block;width:100%;height:118px;border:0;"></td></tr>
+<tr><td bgcolor="${t.panel}" align="center" style="background:${t.panel};padding:0 24px 26px;">
+<div style="margin-top:-68px;text-align:center;"><img src="${logo}" width="240" alt="Bow Down Visuals — The Content Creator's Cheat Code" style="display:block;margin:0 auto;width:240px;max-width:88%;height:auto;border:0;"></div>
 </td></tr>
 <tr><td bgcolor="${EMAIL_THEME_COLORS.goldHairline}" style="background:${EMAIL_THEME_COLORS.goldHairline};height:3px;line-height:3px;font-size:0;">&nbsp;</td></tr>
 <tr><td bgcolor="${t.panel}" style="background:${t.panel};height:3px;line-height:3px;font-size:0;">&nbsp;</td></tr>
