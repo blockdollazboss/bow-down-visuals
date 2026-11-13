@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { AlertTriangle, ArrowLeft, ArrowUpRight, Download, Loader2, MousePointer2, Settings as SettingsIcon, Trash2 } from "lucide-react";
 import { SettingsCardBoundary } from "@/components/SettingsCardBoundary";
+import { AccountEmailSettings } from "@/components/AccountEmailSettings";
 import { ConnectedAccounts } from "@/components/ConnectedAccounts";
 import { BillingSettings } from "@/components/BillingSettings";
 import { ThemePacksDesk } from "@/components/theme-packs/ThemePacksDesk";
@@ -303,6 +304,12 @@ export default function Settings() {
             one card's render throw degrades that card alone (honest
             error + retry) and can never take down the cards below it,
             the theme desk included. */}
+        {/* EMAIL DOORS (Nov 13): the account-email card leads the stack —
+            the sign-in credential sits ahead of connected accounts. */}
+        <SettingsCardBoundary name="account-email">
+          <AccountEmailSettings />
+        </SettingsCardBoundary>
+
         <SettingsCardBoundary name="connected-accounts">
           <ConnectedAccounts />
         </SettingsCardBoundary>
