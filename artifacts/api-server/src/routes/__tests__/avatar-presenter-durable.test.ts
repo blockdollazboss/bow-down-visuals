@@ -332,7 +332,7 @@ describe("avatar-presenter durable jobs (0334)", () => {
     const row = state.rows.get(jobId);
     expect(row).toBeDefined();
     expect(row?.["userId"]).toBe(USER);
-    expect(row?.["creditsCharged"]).toBe(1200);
+    expect(row?.["creditsCharged"]).toBe(1500);
     expect(row?.["chargeKey"]).toBe(`avatar-presenter:${jobId}`);
     expect(row?.["creditsRefunded"]).toBe(false);
     expect((row?.["submitInput"] as { audioUrl?: string } | null)?.audioUrl).toBe(validBody().audioUrl);
@@ -370,7 +370,7 @@ describe("avatar-presenter durable jobs (0334)", () => {
        provider finishing — provider submits are keyed-idempotent
        by design. The money invariant is the pin: one charge. */
     expect(state.charges).toHaveLength(1);
-    expect(state.balance).toBe(3800);
+    expect(state.balance).toBe(3500);
     expect(state.refunds).toEqual([]);
     await flushDurable();
     expect(state.rows.get(jobId)?.["status"]).toBe("done");
@@ -394,7 +394,7 @@ describe("avatar-presenter durable jobs (0334)", () => {
     expect(job["status"]).toBe("failed");
     expect(String(job["error"])).toContain("bad audio");
     expect(state.charges).toHaveLength(1);
-    expect(state.refunds).toEqual([{ amount: 1200, action: "AI Avatar Presenter — Refund" }]);
+    expect(state.refunds).toEqual([{ amount: 1500, action: "AI Avatar Presenter — Refund" }]);
     expect(state.voids).toEqual([`avatar-presenter:${jobId}`]);
     expect(state.balance).toBe(5000); // net zero
     await flushDurable();
@@ -416,7 +416,7 @@ describe("avatar-presenter durable jobs (0334)", () => {
     expect(twin.json?.["replayed"]).toBe(true);
     expect(String(twin.json?.["replayNote"])).toMatch(/already being made/);
     expect(state.charges).toHaveLength(1);
-    expect(state.balance).toBe(3800);
+    expect(state.balance).toBe(3500);
   });
 
   it("TERMINAL: a finished job is answered from the table after a restart", async () => {
@@ -434,7 +434,7 @@ describe("avatar-presenter durable jobs (0334)", () => {
     expect(after.status).toBe(200);
     expect(after.json?.["status"]).toBe("done");
     expect(after.json?.["outputUrl"]).toBe(outputUrl);
-    expect(after.json?.["creditsCharged"]).toBe(1200);
+    expect(after.json?.["creditsCharged"]).toBe(1500);
     /* A terminal job never resumes a worker and never re-charges. */
     expect(state.submitCalls).toBe(1);
     expect(state.charges).toHaveLength(1);
@@ -450,7 +450,7 @@ describe("avatar-presenter durable jobs (0334)", () => {
     expect(job["status"]).toBe("done");
     expect(state.charges).toHaveLength(1);
     expect(state.submitCalls).toBe(1);
-    expect(state.balance).toBe(3800);
+    expect(state.balance).toBe(3500);
     expect(state.rows.size).toBe(0); // nothing persisted — and nothing broke
   });
 
@@ -463,7 +463,7 @@ describe("avatar-presenter durable jobs (0334)", () => {
       script: "Long finished.",
       outputUrl: "https://cdn.example/old.mp4",
       error: null,
-      creditsCharged: 1200,
+      creditsCharged: 1500,
       providerJobId: "hedra-old",
       createdAt: Date.now() - 3 * 60 * 60 * 1000, // 3h ago — past the TTL
       chargeKey: "avatar-presenter:old-job",
@@ -497,7 +497,7 @@ describe("avatar-presenter durable jobs — the persisted refund claim", () => {
       script: "Welcome back.",
       outputUrl: null,
       error: null,
-      creditsCharged: 1200,
+      creditsCharged: 1500,
       providerJobId: "hedra-job-1",
       createdAt: Date.now(),
       chargeKey: "avatar-presenter:refunded-job",
