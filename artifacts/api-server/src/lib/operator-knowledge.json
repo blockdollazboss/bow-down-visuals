@@ -1,13 +1,13 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "952e55e0af668f06bb29df08c658f3048ca1a3e1",
+  "baseCommit": "dde66666a303de0fa87128063bded22e2c33a2d6",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
     "description": "The AI studio for every creator — songs, videos, promo clips, branding, and business tools. Create, brand, promote, and get paid: pay only for what you create.",
     "source": "artifacts/bow-down-visuals/index.html (og:title / meta description)"
   },
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-13",
   "counts": {
     "routesInApp": 246,
     "pageFiles": 176,
