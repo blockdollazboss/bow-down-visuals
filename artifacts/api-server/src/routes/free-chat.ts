@@ -3,6 +3,15 @@ import { z } from "zod";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
 import { buildChatSystemPrompt } from "../lib/ai-chat-assistant";
+import {
+  createAiRouter,
+  createGeminiFlashLiteTier,
+  createGptSolTier,
+  createGroqTier,
+  createLocalFaqTier,
+  createOpenRouterFreeTier,
+} from "../lib/ai-router";
+import { isAdminEmail } from "../lib/admin";
 import { resolveOptionalSession } from "../lib/optional-auth";
 import { buildReplyDoors, processOperatorIntentTurn, processOperatorPreTurn, processOperatorReply } from "../lib/operator-chat";
 import {
@@ -29,12 +38,18 @@ const router = Router();
    quoted pre-x100 pack prices and stale claims, and the keyword-FAQ that
    backed it up carried the same era's facts. Both are deleted.
 
-   Answer path:
-   1. Free-tier model provider — if its API key env var is set. The reply
-      passes through the shared no-invention price guard before it ships.
+   Answer path (via the AI router, lib/ai-router.ts):
+   1. Free-tier model providers, cheapest first — Groq, then Gemini
+      Flash Lite, then OpenRouter free — each only if its API key env
+      var is set. The reply passes through the shared no-invention
+      price guard before it ships.
    2. Local fallback — a reply composed from the knowledge base itself
       (lib/operator-knowledge data, read at runtime), so it cannot drift
-      from the operator's facts. No external calls. */
+      from the operator's facts. No external calls.
+   The paid model tier is never reachable from this route (no
+   paidCreation flag is ever set here), and a member who reaches the
+   daily free cap gets the router's plain exhaustion message instead
+   of a silent paid upgrade. */
 
 const historyItemSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -153,25 +168,57 @@ function getKnowledgeReply(userMessage: string): string {
   return "I don't have that one — I'm Thy Cheat Code, and I can help with anything that IS on Bow Down Visuals: making songs and videos, branding, promoting your work, and getting paid. Ask me about a tool, what it costs, or how to get started. For account problems, the Contact page (/contact) is the fastest door. 🦈";
 }
 
-/** Try the model provider first (if its key is set), then fall back to the
-    knowledge-base reply. Returns the RAW reply: the handler runs the
-    Phase 2 action protocol over it first (a marker turn ships the
-    executor's code-composed outcome, not model text), and only then
-    applies the shared no-invention price guard to model-authored text —
-    the same treatment /api/chat gets (Cloud Operator Phase 1). */
-async function getChatReply(messages: ChatMessage[]): Promise<{ reply: string; provider: string }> {
-  const groqKey = process.env["GROQ_API_KEY"];
-  if (groqKey) {
-    try {
-      const reply = await callGroq(messages);
-      return { reply, provider: "groq" };
-    } catch (err) {
-      logger.warn({ err }, "[chat] Groq failed, falling back to knowledge base");
-    }
-  }
+/* Provider selection runs through the AI router (lib/ai-router.ts):
+   Groq first — the same call this route has always made, through
+   callGroq above — then the Gemini Flash Lite and OpenRouter free
+   tiers when their keys are configured, and the knowledge-base reply
+   as the terminal local tier, exactly where it has always sat. The
+   GPT-6 Sol tier is assembled but never unlocked here: this route
+   never sets paidCreation, so free chat cannot drift onto a paid
+   call, and when a user's daily free cap is reached the router's
+   plain exhaustion message becomes the reply. */
+const chatRouter = createAiRouter({
+  modelTiers: [
+    createGroqTier({
+      isConfigured: () => Boolean(process.env["GROQ_API_KEY"]),
+      complete: (messages) => callGroq(messages),
+    }),
+    createGeminiFlashLiteTier(),
+    createOpenRouterFreeTier(),
+  ],
+  solTier: createGptSolTier(),
+  faqTier: createLocalFaqTier((messages) => {
+    const lastUserMsg = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+    return getKnowledgeReply(lastUserMsg);
+  }),
+});
 
-  const lastUserMsg = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
-  return { reply: getKnowledgeReply(lastUserMsg), provider: "knowledge-base" };
+/** Route the conversation through the AI router. Returns the RAW
+    reply: the handler runs the Phase 2 action protocol over it first
+    (a marker turn ships the executor's code-composed outcome, not
+    model text), and only then applies the shared no-invention price
+    guard to model-authored text — the same treatment /api/chat gets
+    (Cloud Operator Phase 1). */
+async function getChatReply(
+  messages: ChatMessage[],
+  identity: { userId?: string | null; userKey: string; bypassDailyCap?: boolean },
+): Promise<{ reply: string; provider: string }> {
+  const routed = await chatRouter.route({
+    action: "free-chat",
+    userId: identity.userId ?? null,
+    userKey: identity.userKey,
+    messages,
+    vbCharged: 0,
+    bypassDailyCap: identity.bypassDailyCap,
+  });
+  if (routed.kind === "exhausted") {
+    logger.warn(
+      { userKey: identity.userKey },
+      "[chat] free AI exhausted for this user — honest exhaustion reply, no paid upgrade",
+    );
+    return { reply: routed.message, provider: "exhausted" };
+  }
+  return { reply: routed.reply, provider: routed.provider };
 }
 
 router.post("/free-chat", publicApiLimiter, async (req, res) => {
@@ -238,7 +285,11 @@ router.post("/free-chat", publicApiLimiter, async (req, res) => {
       { role: "user", content: message.trim() },
     ];
 
-    const { reply: rawReply, provider } = await getChatReply(messages);
+    const { reply: rawReply, provider } = await getChatReply(messages, {
+      userId: req.userId ?? null,
+      userKey: req.userId ?? `ip:${req.ip ?? "unknown"}`,
+      bypassDailyCap: isAdminEmail(req.userEmail),
+    });
 
     /* An action marker hands the turn to the executor — its outcome
        text is code-composed from rail results, so the price guard
