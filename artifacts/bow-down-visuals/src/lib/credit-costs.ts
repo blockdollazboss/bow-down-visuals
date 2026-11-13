@@ -116,9 +116,19 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   // 2026-10-24); mirrors GENERATIVE_UPSCALE_CREDIT_COST in the server
   // route (routes/generate/upscale-generative.ts). NOT a placeholder.
   "/api/ai-upscale": { cost: 1500, feature: "Generative AI Upscale" },
-  // PLACEHOLDER prices — the user must approve real prices before these go live (avatar-presenter, watermark-removal).
-  "/api/avatar-presenter": { cost: 1200, feature: "Avatar Presenter" },
+  /* Avatar Presenter is PER-MINUTE priced (owner ruling Nov 13 2026,
+     replacing the Oct 24 2026 flat 1,200 VB): 1,500 VB per minute of
+     output, rounded up, 5-minute maximum — the server estimates the
+     minutes from the script BEFORE charging (150 words/min, in
+     routes/generate/avatar-presenter.ts) and refuses a script
+     estimating over 5 minutes pre-charge. The registry records the
+     PER-MINUTE RATE (the video translator's convention); callers
+     that know the script pass avatarPresenterCostForScript(script)
+     as overrideCost so the confirmation quotes the exact price the
+     server will charge, never the bare rate for a long script. */
+  "/api/avatar-presenter": { cost: 1500, feature: "Avatar Presenter (1,500 VB per minute of video)" },
   "/api/singing-voice": { cost: 800, feature: "Singing-Voice Conversion" }, // RATIFIED — owner ruling 2026-11-07
+  // PLACEHOLDER price — the user must approve a real price before this goes live (watermark-removal).
   "/api/watermark-removal": { cost: 200, feature: "Remove Watermark" },
   "/api/video-translator/translate": { cost: 500, feature: "Video Translator (500 VB per minute per language)" },
   "/api/analyze-sections": { cost: 100, feature: "Analyze Song Sections" },
@@ -499,6 +509,39 @@ export function transcribeCostForDurationSec(durationSec: unknown): number {
     TRANSCRIBE_BASE_CREDIT_COST +
     (minutes - TRANSCRIBE_INCLUDED_MINUTES) * TRANSCRIBE_EXTRA_MINUTE_CREDIT_COST
   );
+}
+
+/** Avatar Presenter price per minute of output (owner ruling Nov 13 2026). */
+export const AVATAR_PRESENTER_CREDITS_PER_MINUTE = 1500;
+/** Longest Avatar Presenter video the rail will price or run, in minutes. */
+export const AVATAR_PRESENTER_MAX_MINUTES = 5;
+/** Speech-rate basis of the estimate — the server's own 150 words/min. */
+export const AVATAR_PRESENTER_WORDS_PER_MINUTE = 150;
+
+/**
+ * Estimated output minutes for a presenter script — the client
+ * mirror of the server estimate (estimateAvatarPresenterMinutes in
+ * artifacts/api-server/src/routes/generate/avatar-presenter.ts;
+ * keep the two in sync): words ÷ 150 per minute, rounded up, with
+ * a one-minute floor (an empty script is the audio-driven case,
+ * which the server also prices at the floor).
+ */
+export function avatarPresenterMinutesForScript(script: unknown): number {
+  const words = typeof script === "string" ? script.trim().split(/\s+/).filter(Boolean).length : 0;
+  if (words === 0) return 1;
+  return Math.max(1, Math.ceil(words / AVATAR_PRESENTER_WORDS_PER_MINUTE));
+}
+
+/**
+ * The Avatar Presenter charge for a script — minutes × the
+ * per-minute rate. Used as overrideCost wherever the caller knows
+ * the script, so the spend confirmation quotes the exact amount
+ * the server charges. A result beyond AVATAR_PRESENTER_MAX_MINUTES
+ * prices a script the server will refuse pre-charge; callers show
+ * the quote but the rail's refusal is the final word.
+ */
+export function avatarPresenterCostForScript(script: unknown): number {
+  return avatarPresenterMinutesForScript(script) * AVATAR_PRESENTER_CREDITS_PER_MINUTE;
 }
 
 /**

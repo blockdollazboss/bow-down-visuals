@@ -3,8 +3,9 @@
  * (census B-06) source-contract pins. The bench must stack
  * inside the Video Desk as an ({ isLight }) bench, read its
  * provider status from the panel's own rail, run a generate
- * through the confirmed spend seam at the registry's 1,200
- * ONLY when the server says configured — and in the ruled
+ * through the confirmed spend seam at the per-script quote
+ * (the registry's per-minute rate × estimated minutes) ONLY
+ * when the server says configured — and in the ruled
  * dark state render the honest unavailable surface with NO
  * generate control at all — and branch its surfaces on
  * isLight with the NativeStates trio wired.
@@ -48,10 +49,11 @@ describe("the dark state — B-06's hard condition", () => {
   });
 });
 
-describe("the lit run rides the confirmed-spend seam at the registry's 1,200", () => {
-  it("posts through confirmedFetch with the registry override", () => {
+describe("the lit run rides the confirmed-spend seam at the per-script quote", () => {
+  it("posts through confirmedFetch with the per-script quote as the override", () => {
     expect(bench).toContain('confirmedFetch("/api/avatar-presenter", {');
-    expect(bench).toContain("overrideCost: AVATAR_PRESENTER_COST");
+    expect(bench).toContain("const quote = avatarPresenterQuoteForScript(script);");
+    expect(bench).toContain("overrideCost: quote");
     expect(bench).toContain("overrideFeature: AVATAR_PRESENTER_FEATURE");
     expect(bench).toContain("JSON.stringify(payload)");
   });

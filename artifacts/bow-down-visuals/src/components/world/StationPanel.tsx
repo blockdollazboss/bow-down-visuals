@@ -1222,7 +1222,7 @@ export default function StationPanel(props: StationPanelProps) {
                       census B-06): the make-video flow's
                       presenter option native inside the Video
                       Desk — the panel's own rail behind the
-                      registry's 1,200-Bucs confirmation, and
+                      registry's per-minute confirmation, and
                       the panel's own honest dark state while
                       the avatar engine is unfunded (it ships
                       dark by the owner's ruling: no generate

@@ -2,8 +2,9 @@
  * avatar-client.ts — AI avatar / talking-head provider abstraction.
  *
  * Provider chosen at deploy time via env. Hedra (Character-3) is the wired
- * engine (owner ruling, Oct 24 2026: Hedra is THE avatar engine, priced
- * 1,200 VB per generation). HeyGen remains selectable but its submit is
+ * engine (owner ruling, Oct 24 2026: Hedra is THE avatar engine; pricing
+ * ruled Nov 13 2026: 1,500 VB per minute of output — see the route).
+ * HeyGen remains selectable but its submit is
  * not implemented — it fails honestly, never silently.
  *
  * Env:
