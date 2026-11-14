@@ -49,6 +49,11 @@ import {
   resolveAttributionFont,
   attributionDrawtext,
 } from "../../lib/attribution";
+import {
+  resolveScanSourceCredit,
+  sourceCreditMetadataArgs,
+  type StampedSourceCredit,
+} from "../../lib/source-credit";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
 import { tmpUploadStorage, createAdminAwareUpload } from "../../lib/upload-storage";
@@ -111,6 +116,12 @@ const cutBodySchema = z.object({
   videoRef: z.string().min(1).max(2000),
   clips: z.array(cutClipSchema).min(1).max(5),
   attribution: attributionOptIn(),
+  /* Step 6 (attribution carriage): the Auto-Clipper scan this cut
+     comes from. The scan ID is ALL the client sends — the source
+     credit itself is read server-side from the scan's own record
+     (lib/source-credit.ts); a creator name in the request body is
+     never read, so a forged one changes nothing. */
+  scanId: z.string().min(1).max(200).optional(),
 });
 
 const upload = createAdminAwareUpload({
@@ -140,6 +151,15 @@ export interface ClipCutAttributionOpts {
   attribution?: boolean;
   /** Resolved fontfile for the attribution tag; falls back to no tag when null. */
   attributionFontfile?: string | null;
+  /* Step 6: the job's server-stamped source credit (from the scan
+     record — never client-supplied). When it names a creator, the
+     credit line is written into the cut file's container metadata
+     (title/comment/description/copyright) — SEPARATE from the
+     opt-in "Made with Bow Down Visuals" burn above, which it never
+     replaces. Null / unknown credits stamp nothing. */
+  sourceCredit?: StampedSourceCredit | null;
+  /** The clip's own title, for the metadata title field. */
+  clipTitle?: string;
 }
 
 /** Build ffmpeg args that cut [startSec, endSec) and reframe to 720x1280 vertical. */
@@ -166,6 +186,7 @@ export function buildClipCutArgs(
     "-crf", "23",
     "-c:a", "aac",
     "-b:a", "128k",
+    ...sourceCreditMetadataArgs(opts.sourceCredit, opts.clipTitle),
     "-movflags", "+faststart",
     "-y",
     outputPath,
@@ -584,6 +605,12 @@ interface CutJob {
   createdAt: number;
   /** Virality: opt-in "Made with Bow Down Visuals" tag burned into the cut clips (paid export → opt-in). */
   attribution?: boolean;
+  /* Step 6: the source credit stamped at cut time from the scan's
+     server-side record (lib/source-credit.ts) — rides the durable
+     job payload, the cut file's metadata, and the job-status read
+     the clipper page builds its finished clips from. Null for cuts
+     not from an external scan (own content, Auto-Highlights). */
+  sourceCredit?: StampedSourceCredit | null;
   /* CA-5: the charge's idempotency key — the detached cut-failure refund
      VOIDS it so a failed cut's re-ask charges fresh. */
   chargeKey?: string;
@@ -652,6 +679,8 @@ async function runCutJob(job: CutJob, videoRef: string): Promise<void> {
         buildClipCutArgs(inputPath, outputPath, clip.startSec, clip.endSec, {
           attribution: job.attribution,
           attributionFontfile,
+          sourceCredit: job.sourceCredit ?? null,
+          clipTitle: clip.title,
         }),
         { timeout: 600_000 },
       );
@@ -714,6 +743,10 @@ export async function startStreamerCutJob(
   videoRef: string,
   clips: Array<{ startSec: number; endSec: number; title?: string }>,
   attribution?: boolean,
+  /* Step 6: the server-stamped source credit for cuts from an
+     Auto-Clipper scan (resolved by the caller from the scan record
+     via lib/source-credit.ts — never from the request body). */
+  sourceCredit?: StampedSourceCredit | null,
 ): Promise<StreamerCutJobStart> {
   const cost = CUT_CREDIT_COST * clips.length;
   /* CA-5: the cut's idempotency key derives from the exact job request
@@ -721,11 +754,14 @@ export async function startStreamerCutJob(
      suppressed by the durable ledger key inside chargeCredits itself —
      one charge, and the EXISTING job is returned instead of minting a
      second. Auto-Highlights (#172) starts cuts with distinct clips per
-     proposal, so legitimate distinct starts never collide. */
+     proposal, so legitimate distinct starts never collide. Step 6: the
+     stamped credit joins the key — the same windows cut from a
+     different source are a different job with a different credit. */
   const cutKey = buildChargeIdempotencyKey("streamer-clips-cut", userId, null, {
     videoRef,
     clips,
     attribution: attribution ?? null,
+    sourceCredit: sourceCredit ?? null,
   });
   const creditsRemaining = await chargeCredits(userId, cost, {
     action: `Streamer Clips — cut ${clips.length} clip${clips.length > 1 ? "s" : ""}`,
@@ -757,6 +793,7 @@ export async function startStreamerCutJob(
     creditsCharged: cost,
     createdAt: Date.now(),
     attribution,
+    sourceCredit: sourceCredit ?? null,
     chargeKey: cutKey,
     creditsRefunded: false,
     workerInput: { videoRef },
@@ -784,7 +821,7 @@ router.post("/streamer-clips/cut", requireAuth, publicApiLimiter, async (req: Re
     });
     return;
   }
-  const { videoRef, clips, attribution } = parsed.data;
+  const { videoRef, clips, attribution, scanId } = parsed.data;
   for (const c of clips) {
     const dur = c.endSec - c.startSec;
     if (!(dur >= 5 && dur <= 90) || !Number.isFinite(c.startSec)) {
@@ -795,6 +832,23 @@ router.post("/streamer-clips/cut", requireAuth, publicApiLimiter, async (req: Re
     }
   }
 
+  /* Step 6: stamp the source credit from the scan's SERVER-SIDE
+     record before anything is charged. The request carries only the
+     scan id — a creator name in the body is never read. A scan id
+     that doesn't resolve to this member's scan is a plain 400: the
+     cut never silently loses a credit it was asked to carry, and
+     never borrows another member's. Own-source scans (upload / Bow
+     Down broadcast) resolve to null — no credit, by design. */
+  let sourceCredit: StampedSourceCredit | null = null;
+  if (scanId) {
+    const resolved = await resolveScanSourceCredit(scanId, req.userId!);
+    if (resolved === undefined) {
+      res.status(400).json({ error: "That scan couldn't be found, so this cut can't carry its source credit." });
+      return;
+    }
+    sourceCredit = resolved;
+  }
+
   /* CA-5: durable replay pre-check BEFORE funding — the stored 202 body
      carries the SAME cut job id (startStreamerCutJob also dedupes by the
      same key for non-HTTP callers). */
@@ -802,6 +856,7 @@ router.post("/streamer-clips/cut", requireAuth, publicApiLimiter, async (req: Re
     videoRef,
     clips,
     attribution: attribution ?? null,
+    sourceCredit: sourceCredit ?? null,
   });
   const cutStored = await findStoredGenerationResult("streamer-clips-cut", cutKey, req.userId!);
   if (cutStored && typeof cutStored["jobId"] === "string" && cutStored["jobId"] !== "") {
@@ -820,7 +875,7 @@ router.post("/streamer-clips/cut", requireAuth, publicApiLimiter, async (req: Re
   }
   let started: StreamerCutJobStart;
   try {
-    started = await startStreamerCutJob(req.userId!, videoRef, clips, attribution);
+    started = await startStreamerCutJob(req.userId!, videoRef, clips, attribution, sourceCredit);
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
       res.status(402).json({
@@ -842,6 +897,9 @@ router.post("/streamer-clips/cut", requireAuth, publicApiLimiter, async (req: Re
     clipCount: started.job.clips.length,
     creditsCharged: started.creditsCharged,
     creditsRemaining: started.creditsRemaining,
+    /* Step 6: the credit stamped on the job, echoed so the caller
+       renders the same credit the server recorded. */
+    sourceCredit: started.job.sourceCredit ?? null,
   };
   /* Attach the creation body to a NEWLY minted job — runCutJob stores it
      durably when the cut lands, so a failed cut (refunded + voided)
@@ -866,6 +924,10 @@ router.get("/streamer-clips/cut/:jobId", requireAuth, async (req: Request, res: 
     jobId: job.id,
     status: job.status,
     clips: job.clips,
+    /* Step 6: the job's stamped source credit (null = own content /
+       no external source; external + creatorName null = "source
+       unknown" on the surfaces). */
+    sourceCredit: job.sourceCredit ?? null,
     error: job.error,
     createdAt: job.createdAt,
   });
