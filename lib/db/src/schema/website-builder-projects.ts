@@ -33,11 +33,48 @@ import { z } from "zod/v4";
 const WEBSITE_BUILD_SOURCES = ["generate", "regenerate", "edit", "restore", "save"] as const;
 export type WebsiteBuildSource = (typeof WEBSITE_BUILD_SOURCES)[number];
 
+/** The resolved design system a build used, persisted on the brief
+ *  (builder brand-system step 7, scope §3/§5): the exact snapshot the
+ *  build was resolved from, so re-opens, restores, and edits reuse it
+ *  instead of re-resolving against a kit that may have changed since.
+ *  Mirrors the api-server's DesignSystem (lib/website-builder-design-
+ *  system.ts) field for field — plain JSON data, carried inside the
+ *  existing brief JSONB, so it needs no migration either. */
+export interface WebsiteBuildDesignSystem {
+  palette: Array<{ hex: string; name: string; role: string }>;
+  paletteNote: string | null;
+  typography: { heading: string; body: string; usage: string; fontPairIndex: number } | null;
+  logo: { url: string; source: "kit" } | null;
+  logoCandidate: {
+    url: string;
+    source: "profile-avatar";
+    label: "profile photo";
+    needsConfirmation: true;
+  } | null;
+  brandName: string | null;
+  tagline: string | null;
+  voice: { vibe: string; bioLines: string[]; source: "kit" | "brief" } | null;
+  imageryStyle: string | null;
+  avoidList: string | null;
+  layoutDensity: "big-hero" | "balanced" | "compact" | null;
+}
+
 /** The brief/settings that produced a build (or one version of it). */
 export interface WebsiteBuildBrief {
   description: string;
   style: string;
   colorScheme: string;
+  /* Builder brand-system capture answers (step 1, scope §3): optional and
+     absent on briefs written before they existed — the brief is free-form
+     JSONB, so carrying them needs no migration. */
+  avoidList?: string;
+  imageryStyle?: string;
+  layoutDensity?: "big-hero" | "balanced" | "compact";
+  fontPairIndex?: number;
+  /* Builder brand-system step 7: the resolved design-system snapshot.
+     Optional and absent on briefs written before step 7 — readers must
+     keep those briefs' exact shape (nothing is synthesized for them). */
+  designSystem?: WebsiteBuildDesignSystem;
 }
 
 /** The generated site payload: file path -> full file contents. */

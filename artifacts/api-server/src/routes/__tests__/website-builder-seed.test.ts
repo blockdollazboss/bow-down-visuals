@@ -241,6 +241,17 @@ describe("POST /generate — seeded from the creator's real material", () => {
       videos: 1,
       products: 1,
       shows: 1,
+      /* Step 7: the design-system summary of the system this build
+         resolved from A's kit (2 colors, Cinzel / Inter, kit logo). */
+      designSystem: {
+        paletteCount: 2,
+        fontPair: "Cinzel / Inter",
+        logoPresent: true,
+        logoCandidatePresent: false,
+        brandName: "Nova Reign",
+        layoutDensity: null,
+        label: "2 colors · Cinzel / Inter · logo present",
+      },
     });
 
     const { system, user } = promptParts();
@@ -283,6 +294,17 @@ describe("POST /generate — seeded from the creator's real material", () => {
       videos: 0,
       products: 0,
       shows: 0,
+      /* Step 7: an empty account resolves an honestly empty system —
+         the summary says so instead of inventing a brand. */
+      designSystem: {
+        paletteCount: 0,
+        fontPair: null,
+        logoPresent: false,
+        logoCandidatePresent: false,
+        brandName: "Brand New",
+        layoutDensity: null,
+        label: "0 colors · no font pair · no logo",
+      },
     });
     const { system, user } = promptParts();
     expect(system).toContain("NEVER INVENT FACTS");

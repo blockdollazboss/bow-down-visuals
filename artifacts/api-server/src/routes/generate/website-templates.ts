@@ -1375,3 +1375,176 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
   },
 ];
 
+/* ═══ Brief-only templates ═══════════════════════════════════════════════
+   The three original builder templates have no starter build — a label,
+   a description, and the model generates fresh. Their definitions live
+   here (label + description moved verbatim from website-builder.ts) so
+   the skeleton renderer below treats all seven templates uniformly.
+
+   Each brief-only template's `sections` list is PINNED from what its
+   description already promises, in the description's own order — no
+   section the description does not name or plainly imply. */
+
+export const BRIEF_ONLY_TEMPLATE_IDS = [
+  "press-kit",
+  "link-in-bio",
+  "tour-page",
+] as const;
+export type BriefOnlyTemplateId = (typeof BRIEF_ONLY_TEMPLATE_IDS)[number];
+
+export interface BriefOnlyTemplate {
+  id: BriefOnlyTemplateId;
+  name: string;
+  description: string;
+  /** Pinned section list, in page order — derived from `description`. */
+  sections: string[];
+}
+
+export const BRIEF_ONLY_TEMPLATES: BriefOnlyTemplate[] = [
+  {
+    id: "press-kit",
+    name: "Press Kit",
+    description:
+      "Electronic press kit: bio, high-res photo placeholders, music/videos, press quotes, tour dates, contact for booking. What bookers and press actually want.",
+    sections: [
+      "Bio",
+      "Photos",
+      "Music & videos",
+      "Press quotes",
+      "Tour dates",
+      "Booking contact",
+    ],
+  },
+  {
+    id: "link-in-bio",
+    name: "Link-in-Bio Plus",
+    description:
+      "Link-in-bio on steroids: profile header, smart link cards (music, videos, merch, tour), latest release spotlight, social icons, newsletter capture.",
+    sections: [
+      "Profile header",
+      "Smart link cards",
+      "Latest release spotlight",
+      "Social icons",
+      "Newsletter capture",
+    ],
+  },
+  {
+    id: "tour-page",
+    name: "Tour Page",
+    description:
+      "Tour landing page: date list with ticket links, VIP package section, city-by-city details, mailing list for presale codes.",
+    sections: [
+      "Tour dates & tickets",
+      "VIP packages",
+      "City-by-city details",
+      "Presale mailing list",
+    ],
+  },
+];
+
+/* ═══ Template-as-skeleton rendering (brand-system step 3) ═══════════════
+   Layer 2 of the brand system: on generate-from-template, the template's
+   STRUCTURE rides into the prompt as the required skeleton — keep the
+   layout, re-skin it entirely with the member's design-system tokens.
+   The template owns the layout; the brand owns the look; the template's
+   own colors, fonts, and styling do NOT carry over.
+
+   Deterministic and pure: the gallery outline is extracted from the
+   template's own starter index.html at render time (landmark elements
+   and their id/class attributes only — never the full file text). */
+
+/** Hard cap on the rendered skeleton block, in characters. If a block
+    would exceed it, lines are dropped from the end of the structural
+    outline and an explicit truncation marker is appended. */
+export const SKELETON_BLOCK_MAX_CHARS = 4000;
+
+const SKELETON_TRUNCATION_MARKER =
+  "… [skeleton outline truncated to fit the prompt]";
+
+const LANDMARK_RE = /<(header|nav|main|section|footer|aside)\b[^>]*>/g;
+const LANDMARK_ATTR_RE = /\b(class|id)="([^"]*)"/g;
+
+/** Structural outline of a starter index.html: one line per landmark
+    element (header/nav/main/section/footer/aside) in document order,
+    carrying only its tag name and id/class attributes. */
+export function extractIndexOutline(indexHtml: string): string[] {
+  const outline: string[] = [];
+  for (const match of indexHtml.matchAll(LANDMARK_RE)) {
+    const tag = match[1]!;
+    const attrs: string[] = [];
+    for (const attr of match[0].matchAll(LANDMARK_ATTR_RE)) {
+      attrs.push(`${attr[1]}="${attr[2]}"`);
+    }
+    outline.push(attrs.length > 0 ? `<${tag} ${attrs.join(" ")}>` : `<${tag}>`);
+  }
+  return outline;
+}
+
+function renderSkeletonBlock(lines: string[], outline: string[]): string {
+  const marker = SKELETON_TRUNCATION_MARKER;
+  let body = [...lines, ...outline].join("\n");
+  if (body.length <= SKELETON_BLOCK_MAX_CHARS) return body;
+  /* Over the cap: drop outline lines from the end until the block plus
+     its truncation marker fits. The instruction, section list, and page
+     list (in `lines`) are never truncated away. */
+  const kept = [...outline];
+  while (kept.length > 0) {
+    body = [...lines, ...kept].join("\n");
+    if (body.length + marker.length + 1 <= SKELETON_BLOCK_MAX_CHARS) {
+      return `${body}\n${marker}`;
+    }
+    kept.pop();
+  }
+  body = lines.join("\n");
+  if (body.length + marker.length + 1 <= SKELETON_BLOCK_MAX_CHARS) {
+    return `${body}\n${marker}`;
+  }
+  return body.slice(0, SKELETON_BLOCK_MAX_CHARS);
+}
+
+const SKELETON_INSTRUCTION =
+  "Keep this structure and section order. Re-skin it entirely with the member's DESIGN SYSTEM tokens (palette, font pair, logo) from the creator material below: the template owns the layout, the brand owns the look. The template's own colors, fonts, and styling do NOT carry over.";
+
+/**
+ * Render the SKELETON block for a template key, for the generate prompt.
+ * Gallery templates render their ordered sections, their starter page
+ * list, and the structural outline of their starter index.html.
+ * Brief-only templates render their pinned section list. Returns "" for
+ * an unknown/absent template key, so a no-template prompt is unchanged.
+ */
+export function renderTemplateSkeleton(
+  templateId: string | null | undefined,
+): string {
+  if (!templateId) return "";
+
+  const gallery = WEBSITE_TEMPLATES.find((t) => t.id === templateId);
+  if (gallery) {
+    const lines = [
+      `TEMPLATE SKELETON — REQUIRED STRUCTURE (template: ${gallery.name})`,
+      SKELETON_INSTRUCTION,
+      "Sections, in order:",
+      ...gallery.sections.map((s, i) => `${i + 1}. ${s}`),
+      `Pages/files in the starter build: ${Object.keys(gallery.files).join(", ")}`,
+      "Structural outline of the starter index.html (landmarks and classes):",
+    ];
+    return renderSkeletonBlock(
+      lines,
+      extractIndexOutline(gallery.files["index.html"] ?? ""),
+    );
+  }
+
+  const briefOnly = BRIEF_ONLY_TEMPLATES.find((t) => t.id === templateId);
+  if (briefOnly) {
+    const lines = [
+      `TEMPLATE SKELETON — REQUIRED STRUCTURE (template: ${briefOnly.name})`,
+      SKELETON_INSTRUCTION,
+      "Sections, in order:",
+      ...briefOnly.sections.map((s, i) => `${i + 1}. ${s}`),
+      "Pages/files: the standard builder file set (index.html, about.html, styles.css, script.js, README.md) — structure index.html around the sections above, in order.",
+    ];
+    return renderSkeletonBlock(lines, []);
+  }
+
+  return "";
+}
+

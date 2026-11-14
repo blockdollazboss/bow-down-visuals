@@ -1782,9 +1782,12 @@ export default function StationPanel(props: StationPanelProps) {
                     Nothing is published or hosted on the site — the
                     member owns the files and hosts them on their own
                     domain, exactly as the 2D builder states. Members
-                    only, like the board itself. */}
+                    only, like the board itself. Brand-system step 5:
+                    the host's onOpenStation rides along so the brand
+                    step's no-kit door can go in-world to the native
+                    Branding Kit desk (station "branding-kit-desk"). */}
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
-                  <WebsiteBuilderDesk isLight={isLight} />
+                  <WebsiteBuilderDesk isLight={isLight} onOpenStation={props.onOpenStation} />
                 </DeskDoor></PanelBoundary>
                 {/* Admin benches (stack1500 parity wave #5, census
                     item 46): the website's /admin benches native in

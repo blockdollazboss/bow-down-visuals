@@ -1,5 +1,10 @@
 import { getCreditCost } from "../credit-costs";
 import { isGalleryTemplateKey } from "../website-builder-gallery";
+import {
+  generateBrandFields,
+  type BrandAnswers,
+  type DesignSystemSummary,
+} from "../website-builder-brand";
 
 /* ─── Website Builder desk seam (stack100 wave 4, item 23) ─────────
    The AI Website Builder native at My Studio, on the builder's own
@@ -53,6 +58,12 @@ export const WEBSITE_BUILDER_TEMPLATES_PATH = "/api/website-builder/templates";
 export const WEBSITE_BUILDER_GENERATE_PATH = "/api/website-builder/generate";
 export const WEBSITE_BUILDER_EDIT_PATH = "/api/website-builder/edit";
 export const WEBSITE_BUILDER_PROJECTS_PATH = "/api/website-builder/projects";
+/* The brand step's rail (brand-system step 5): the SAME shared
+   lib/brand-kit rail the 2D page's brand step reads and writes —
+   GET /api/brand-kit (free) is the read, PUT / POST logo the saves.
+   The constant exists so the desk's no-kit door price can be pinned
+   to the registry row for the rail's one charged call. */
+export const WEBSITE_BRAND_KIT_PATH = "/api/brand-kit";
 
 export function websiteProjectPath(id: string): string {
   return `${WEBSITE_BUILDER_PROJECTS_PATH}/${encodeURIComponent(id)}`;
@@ -77,6 +88,13 @@ export const WEBSITE_BUILD_FEATURE = getCreditCost(WEBSITE_BUILDER_GENERATE_PATH
 export const WEBSITE_EDIT_COST_VB = getCreditCost(WEBSITE_BUILDER_EDIT_PATH)?.cost ?? -1;
 export const WEBSITE_EDIT_FEATURE = getCreditCost(WEBSITE_BUILDER_EDIT_PATH)?.feature ?? "";
 export const WEBSITE_PROJECTS_COST_VB = getCreditCost(WEBSITE_BUILDER_PROJECTS_PATH)?.cost ?? -1;
+/** The no-kit door's price: the brand kit's existing registry row
+ *  (POST /api/brand-kit, 200 Visual Bucs — the kit GENERATION price;
+ *  reading and saving the kit from the builder is free). Derived
+ *  from the registry exactly like the build/edit prices above —
+ *  never a literal typed into the desk. */
+export const WEBSITE_BRAND_KIT_COST_VB = getCreditCost(WEBSITE_BRAND_KIT_PATH)?.cost ?? -1;
+export const WEBSITE_BRAND_KIT_FEATURE = getCreditCost(WEBSITE_BRAND_KIT_PATH)?.feature ?? "";
 
 /* ─── Templates ────────────────────────────────────────────────────
    The rail's template enum: the gallery keys (website-templates.ts)
@@ -308,18 +326,73 @@ export interface WebsiteSeededFrom {
   videos: number;
   products: number;
   shows: number;
+  /* Brand-system step 7 (surfaced in the desk by step 5): the
+     resolved design-system summary the build actually used — the
+     SAME DesignSystemSummary shape the 2D page renders through
+     lib/website-builder-brand's designSystemParts. Absent on
+     pre-step-7 responses, and the key stays ABSENT here too (never
+     a dressed-up null) so older payloads keep their exact shape. */
+  designSystem?: DesignSystemSummary;
+}
+
+/** The seededFrom.designSystem summary, read defensively: a partial
+ *  or mistyped summary is dropped whole rather than half-rendered. */
+export function normalizeWebsiteDesignSystem(v: unknown): DesignSystemSummary | null {
+  const r = asRecord(v);
+  if (!r) return null;
+  if (typeof r["paletteCount"] !== "number" || typeof r["logoPresent"] !== "boolean") return null;
+  return {
+    label: str(r["label"]),
+    paletteCount: r["paletteCount"],
+    fontPair: strOrNull(r["fontPair"]),
+    logoPresent: r["logoPresent"],
+  };
 }
 
 export function normalizeWebsiteSeededFrom(v: unknown): WebsiteSeededFrom | null {
   const r = asRecord(v);
   if (!r) return null;
-  return {
+  const out: WebsiteSeededFrom = {
     profile: r["profile"] === true,
     brandKit: r["brandKit"] === true,
     songs: num(r["songs"]),
     videos: num(r["videos"]),
     products: num(r["products"]),
     shows: num(r["shows"]),
+  };
+  const designSystem = normalizeWebsiteDesignSystem(r["designSystem"]);
+  if (designSystem) out.designSystem = designSystem;
+  return out;
+}
+
+/* ─── The brand check (brand-system step 6, surfaced by step 5) ────
+   POST /generate's additive brandCheck: the deterministic check of
+   the delivered files against the resolved design system, plus the
+   one in-charge repair pass when it fired. Statuses are the rail's
+   own words; "skipped" is the nothing-enforceable case and is never
+   dressed as a pass. */
+
+export const WEBSITE_BRAND_CHECK_STATUSES = ["passed", "repaired", "failed", "skipped"] as const;
+export type WebsiteBrandCheckStatus = (typeof WEBSITE_BRAND_CHECK_STATUSES)[number];
+
+export interface WebsiteBrandCheck {
+  status: WebsiteBrandCheckStatus;
+  /** The remaining violations, human-readable, named honestly. */
+  violations: string[];
+  checkedAgainst: string;
+}
+
+export function normalizeWebsiteBrandCheck(v: unknown): WebsiteBrandCheck | null {
+  const r = asRecord(v);
+  if (!r) return null;
+  const status = str(r["status"]);
+  if (!(WEBSITE_BRAND_CHECK_STATUSES as readonly string[]).includes(status)) return null;
+  return {
+    status: status as WebsiteBrandCheckStatus,
+    violations: Array.isArray(r["violations"])
+      ? r["violations"].filter((x): x is string => typeof x === "string")
+      : [],
+    checkedAgainst: str(r["checkedAgainst"]),
   };
 }
 
@@ -329,6 +402,9 @@ export interface WebsiteGenerateResult {
   businessName: string;
   fileCount: number;
   seededFrom: WebsiteSeededFrom | null;
+  /* The step-6 brand check, or null when the response carries none
+     (pre-step-6 responses — the desk simply shows no check line). */
+  brandCheck: WebsiteBrandCheck | null;
   ownership: string;
   projectId: string | null;
   version: number | null;
@@ -350,6 +426,7 @@ export function normalizeWebsiteGenerateResult(payload: unknown): WebsiteGenerat
     businessName: str(root["businessName"]),
     fileCount: num(root["fileCount"]) || Object.keys(files).length,
     seededFrom: normalizeWebsiteSeededFrom(root["seededFrom"]),
+    brandCheck: normalizeWebsiteBrandCheck(root["brandCheck"]),
     ownership: str(root["ownership"]),
     projectId: strOrNull(root["projectId"]),
     version: typeof root["version"] === "number" ? root["version"] : null,
@@ -461,6 +538,14 @@ export function buildWebsiteGenerateBody(args: {
   colorScheme: string;
   projectId?: string | null;
   clientRef: string;
+  /* Brand step (brand-system step 5): the picked font pair + the
+     capture answers, folded through lib/website-builder-brand's
+     generateBrandFields — the SAME helper the 2D page spreads into
+     its generate body, never a second copy of the field rules.
+     Blank answers are omitted; fontPairIndex rides only when a kit
+     is present (the helper's hasKit rule). Absent → the body is
+     byte-identical to the pre-brand-step body. */
+  brand?: BrandAnswers;
 }): Record<string, unknown> {
   return {
     template: args.template,
@@ -470,6 +555,7 @@ export function buildWebsiteGenerateBody(args: {
     colorScheme: args.colorScheme.trim(),
     ...(args.projectId ? { projectId: args.projectId } : {}),
     clientRef: args.clientRef,
+    ...(args.brand ? generateBrandFields(args.brand) : {}),
   };
 }
 
@@ -604,6 +690,7 @@ export const WEBSITE_BUILDER_DESK_FOLLOW_ONS = [
   "The zip download is a file act done in-desk with the page's own JSZip loader (cdnjs 3.10.1) — a download, not a page pull-up; World law forbids the exit, not the file",
   "The registry rows must move with the server env constants (WEBSITE_BUILD_CREDIT_COST / WEBSITE_EDIT_CREDIT_COST) if those ever change — the page, the desk and the rail all read the one registry/rail pair",
   "Gallery remix seeds from the GET /templates starter builds via lib/website-builder-gallery, exactly like the page — the desk keeps no second template source",
+  "Brand-system step 5: the desk's brand step reads/writes the member's kit through the SAME lib/brand-kit rail and lib/website-builder-brand helpers as the 2D page (no forked copy) — a brand fix on either surface is a fix on both",
 ] as const;
 
 /* Re-exported so the desk's gallery shelf speaks the gallery module's
