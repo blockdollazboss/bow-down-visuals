@@ -39,7 +39,7 @@ export default function Login() {
     password: z.string().min(6, t("auth.passwordMinLength")),
   });
   usePageTitle(t("auth.pageTitle"), t("auth.pageDescription"));
-  const { signIn, signInWithProvider, user, loading: authLoading } = useAuth();
+  const { signIn, signInWithProvider, signInWithOtp, user, loading: authLoading } = useAuth();
   const [, setLocation] = useLocation();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -49,6 +49,18 @@ export default function Login() {
   const [resetLoading, setResetLoading] = useState(false);
   const [resetSent, setResetSent] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
+
+  /* Magic-link sign-in (EMAIL DOORS, Nov 13): the third toolbar mode,
+   * shaped exactly like reset mode — the member enters their email, we
+   * ask Supabase to send the sign-in link (the dashboard's Magic Link
+   * template), and the mode swaps to a plain "check your email" state.
+   * Send failures and Supabase rate-limit refusals surface verbatim in
+   * magicError — never a silent spinner, never a fake success. */
+  const [magicMode, setMagicMode] = useState(false);
+  const [magicEmail, setMagicEmail] = useState("");
+  const [magicLoading, setMagicLoading] = useState(false);
+  const [magicSent, setMagicSent] = useState(false);
+  const [magicError, setMagicError] = useState<string | null>(null);
 
   /* Resend confirmation email (payfix Fix 3): sign-in failing as
    * "Email not confirmed" used to strand users — the only recovery
@@ -70,7 +82,7 @@ export default function Login() {
     return () => window.clearInterval(id);
   }, [resendCooldownUntil]);
   const resendCooldownLeft = cooldownSecondsLeft(resendCooldownUntil, cooldownNow);
-  const showResend = !resetMode && (unconfirmedEmail !== null || resendOpen);
+  const showResend = !resetMode && !magicMode && (unconfirmedEmail !== null || resendOpen);
 
   /* Session-expiry notice: the self-healing session guard lands here with
    * ?session=expired after clearing a dead session. Show a friendly banner
@@ -193,6 +205,30 @@ export default function Login() {
     }
   }
 
+  async function onMagicSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const email = magicEmail.trim();
+    if (!email) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setMagicError(t("auth.invalidEmail"));
+      return;
+    }
+    setMagicLoading(true);
+    setMagicError(null);
+    try {
+      const { error } = await signInWithOtp(email);
+      if (error) {
+        setMagicError(error);
+      } else {
+        setMagicSent(true);
+      }
+    } catch (err) {
+      setMagicError(plainErrorText(err, t("auth.somethingWentWrong")));
+    } finally {
+      setMagicLoading(false);
+    }
+  }
+
   /* The "Sign up free" link carries a valid ?next= across, so a guest
    * bounced from a locked page who creates an account instead of
    * signing in still lands where they were headed — signup honors
@@ -271,7 +307,7 @@ export default function Login() {
       {/* Bottom sign-in toolbar */}
       <footer className="auth-footer relative z-10 border-t border-[#c9a84c]/25 bg-[#171208]/65 backdrop-blur-xl px-4 py-3 animate-[fadeSlideIn_0.7s_ease-out_0.2s_both]">
         <div className="mx-auto max-w-4xl">
-          {(error || form.formState.errors.email || form.formState.errors.password) && !resetMode && (
+          {(error || form.formState.errors.email || form.formState.errors.password) && !resetMode && !magicMode && (
             <p className="mb-2 text-center text-xs text-destructive">
               {error || form.formState.errors.email?.message || form.formState.errors.password?.message}
             </p>
@@ -347,6 +383,40 @@ export default function Login() {
                 </button>
               </form>
             )
+          ) : magicMode ? (
+            magicSent ? (
+              <div className="flex items-center justify-center gap-3 text-sm flex-wrap">
+                <p data-testid="magic-link-sent" className="text-white/80">
+                  {t("auth.magicLinkSent", { email: magicEmail.trim(), defaultValue: "Sign-in link sent — check {{email}} and tap the link to sign in." })}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => { setMagicMode(false); setMagicSent(false); setMagicEmail(""); setMagicError(null); }}
+                  className="text-[#c9a84c] hover:underline font-medium py-2"
+                >
+                  {t("auth.backToSignIn")}
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={onMagicSubmit} className="flex items-center justify-center gap-2 flex-wrap">
+                <Input
+                  data-testid="input-magic-email"
+                  type="email"
+                  aria-label={t("auth.email")}
+                  placeholder={t("auth.emailPlaceholder")}
+                  className={`h-11 w-full sm:w-56 text-sm focus:border-[#c9a84c]/60 ${isLight ? "bg-[#FDFBF5] border-[#c9a84c]/40 text-[#2A2118] placeholder:text-[#8a6d2f]/50" : "bg-white/5 border-white/10 text-white placeholder:text-white/25"}`}
+                  value={magicEmail}
+                  onChange={(e) => { setMagicEmail(e.target.value); if (magicError) setMagicError(null); }}
+                />
+                {magicError && <span className="text-xs text-destructive">{magicError}</span>}
+                <Button data-testid="btn-magic-link" type="submit" className="h-11 w-full sm:w-auto text-sm font-semibold bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110" disabled={magicLoading}>
+                  {magicLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t("auth.sending")}</> : t("auth.magicLink", { defaultValue: "Email me a sign-in link" })}
+                </Button>
+                <button type="button" onClick={() => { setMagicMode(false); setMagicError(null); }} className="text-xs text-white/50 hover:text-white hover:underline font-medium py-2">
+                  {t("auth.backToSignIn")}
+                </button>
+              </form>
+            )
           ) : (
             <>
               <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-center justify-center gap-2 md:gap-3 flex-wrap md:flex-nowrap">
@@ -402,6 +472,15 @@ export default function Login() {
                   className="text-[#c9a84c]/80 hover:text-[#c9a84c] hover:underline font-medium py-2 -my-1"
                 >
                   {t("auth.resendConfirmation", { defaultValue: "Resend confirmation email" })}
+                </button>
+                <span aria-hidden className="text-white/20">·</span>
+                <button
+                  type="button"
+                  data-testid="link-magic-link"
+                  onClick={() => { setMagicMode(true); setMagicEmail(form.getValues("email")); setMagicError(null); }}
+                  className="text-[#c9a84c]/80 hover:text-[#c9a84c] hover:underline font-medium py-2 -my-1"
+                >
+                  {t("auth.magicLink", { defaultValue: "Email me a sign-in link" })}
                 </button>
                 <span aria-hidden className="text-white/20">·</span>
                 <span>

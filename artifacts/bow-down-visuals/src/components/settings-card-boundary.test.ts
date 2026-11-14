@@ -235,6 +235,9 @@ describe("SettingsCardBoundary — the catch contract (source pins)", () => {
 /* Every card the QC-200 G4 section protects, in page order — the page
    shell (header/back link) stays OUTSIDE the boundaries. */
 const CARDS: Array<[string, string]> = [
+  /* EMAIL DOORS (Nov 13): the account-email card joined at the head of
+     the stack — isolated like every other card. */
+  ["account-email", "AccountEmailSettings"],
   ["connected-accounts", "ConnectedAccounts"],
   /* JOIN2 (payfix billing-cancel): the Settings → Billing card joined the
      page after G4 was built — isolated like every other card. */
@@ -278,7 +281,7 @@ const CARDS: Array<[string, string]> = [
 ];
 
 describe("settings.tsx — every card is isolated (source pins)", () => {
-  it("wraps each of the 24 cards in its own boundary", () => {
+  it("wraps each of the 27 cards in its own boundary", () => {
     for (const [slug, component] of CARDS) {
       const pattern = new RegExp(
         `<SettingsCardBoundary name="${slug}">\\s*<${component}[ />]`,

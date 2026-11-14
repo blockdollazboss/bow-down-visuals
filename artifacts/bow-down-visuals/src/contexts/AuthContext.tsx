@@ -45,6 +45,7 @@ interface AuthContextValue {
   signInWithProvider: (
     provider: "google" | "apple" | "facebook",
   ) => Promise<{ error: string | null }>;
+  signInWithOtp: (email: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   getAccessToken: () => Promise<string | null>;
@@ -384,6 +385,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return signInWithProvider("google");
   }
 
+  /* Magic-link sign-in (EMAIL DOORS, Nov 13): Supabase emails a one-tap
+   * sign-in link (the dashboard's Magic Link template). No session is
+   * created here — it lands when the member taps the link and the
+   * redirect below brings them back signed in, so this only reports
+   * whether the email went out. Supabase's own refusal (bad address,
+   * send rate limit) passes through verbatim, like every other rail. */
+  async function signInWithOtp(email: string) {
+    try {
+      const client = getSupabase();
+      const { error } = await client.auth.signInWithOtp({
+        email,
+        options: {
+          /* The same landing the sign-up and social doors use; the
+           * app's own routing takes a fresh session from there
+           * (existing members skip straight past artist choice). */
+          emailRedirectTo: `${window.location.origin}/choose-artist`,
+        },
+      });
+      return { error: error?.message ?? null };
+    } catch (err) {
+      return { error: plainErrorText(err, "Could not send the sign-in link") };
+    }
+  }
+
   async function signOut() {
     /* Revoke the session server-side FIRST. Clearing localStorage alone
      * leaves the refresh token valid until it expires — a signed-out
@@ -508,7 +533,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   return (
-    <AuthContext.Provider value={{ user, profile, supabase, loading, signUp, signIn, signInWithGoogle, signInWithProvider, signOut, refreshProfile, getAccessToken }}>
+    <AuthContext.Provider value={{ user, profile, supabase, loading, signUp, signIn, signInWithGoogle, signInWithProvider, signInWithOtp, signOut, refreshProfile, getAccessToken }}>
       {children}
     </AuthContext.Provider>
   );

@@ -127,8 +127,11 @@ describe("login page — the control (source)", () => {
       "setUnconfirmedEmail(isUnconfirmedSignInError(error) ? values.email : null)",
     );
     expect(login).toContain('data-testid="resend-confirmation-panel"');
+    /* EMAIL DOORS (Nov 13): the gate gained !magicMode — the panel must
+       also stay out of the new magic-link toolbar mode. The pin still
+       covers the whole expression verbatim. */
     expect(login).toContain(
-      "const showResend = !resetMode && (unconfirmedEmail !== null || resendOpen);",
+      "const showResend = !resetMode && !magicMode && (unconfirmedEmail !== null || resendOpen);",
     );
   });
 
