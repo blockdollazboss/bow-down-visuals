@@ -27,7 +27,19 @@
  * retention_claim_records row (kind "streak_milestone", ref = the
  * milestone day count, amount = the reward paid); a refused claim
  * and a failed payout write none. (Quest claims stamp claimed_at on
- * their own progress row — they needed no record and write none.)
+ * their own progress row — they write no claim-record row.)
+ *
+ *  3. LEDGERLESS GRANTS (the Nov 14 +500). Both claims paid the
+ * profile balance with NO credit_usage row — and /credit-history
+ * reads credit_usage alone, so the member's balance rose with
+ * no history behind it. Both claims now write the strict ledger
+ * row after the payout (recordCreditUsageStrict: negative
+ * creditsUsed = a grant, claim-scoped idempotency key); a
+ * ledger failure rolls the claim back whole (clawback + guard
+ * release) so it can be retried. The fake db models credit_usage
+ * with its unique idempotency-key index applied (a duplicate
+ * key throws a 23505-shaped error, which the strict writer
+ * resolves as already-recorded).
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { PgDialect } from "drizzle-orm/pg-core";
@@ -44,8 +56,14 @@ const h = vi.hoisted(() => ({
     /** retention_claim_records rows the fake db accepted (migration
      *  0165), with the table's unique (user, kind, ref) applied. */
     claimRecords: [] as any[],
+    /** credit_usage rows the fake db accepted (the member ledger),
+     *  with the table's unique idempotency-key index applied. */
+    usageRows: [] as any[],
     /** When true, the atomic payout throws (payout-failure case). */
     payoutFails: false,
+    /** When true, the credit_usage insert throws a non-conflict
+     *  error (ledger-failure case). */
+    ledgerFails: false,
   },
 }));
 
@@ -66,7 +84,7 @@ vi.mock("../supabase-admin", () => ({
 
 vi.mock("@workspace/db", async (importOriginal) => {
   const actual = await importOriginal<any>();
-  const { creationStreaksTable, questProgressTable, retentionPrefsTable, retentionClaimRecordsTable } = actual;
+  const { creationStreaksTable, questProgressTable, retentionPrefsTable, retentionClaimRecordsTable, creditUsageTable } = actual;
   const state = h.state;
   const fakeDb = {
     select: (_fields?: unknown) => ({
@@ -87,16 +105,44 @@ vi.mock("@workspace/db", async (importOriginal) => {
     }),
     update: (table: unknown) => ({
       set: (vals: Record<string, unknown>) => ({
-        where: (cond: unknown) => ({
-          returning: async (_fields?: unknown) => {
-            state.updates.push({ table, set: vals, where: cond });
-            return state.claimUpdateRows;
-          },
-        }),
+        where: (cond: unknown) => {
+          // Record at where(): a real drizzle update is a thenable
+          // query, so rollback updates (awaited via .catch, no
+          // .returning) land here too.
+          state.updates.push({ table, set: vals, where: cond });
+          const done = Promise.resolve(state.claimUpdateRows);
+          return {
+            returning: async (_fields?: unknown) => state.claimUpdateRows,
+            then: (res: any, rej: any) => done.then(res, rej),
+            catch: (rej: any) => done.catch(rej),
+          };
+        },
       }),
     }),
     insert: (table: unknown) => {
-      // The only insert a claim may make is its per-claim record
+      // credit_usage (the member ledger): model the unique
+      // idempotency-key index — a duplicate key throws the
+      // 23505-shaped error the strict writer recognizes, and
+      // ledgerFails throws a plain (retryable, then fatal) error.
+      if (table === creditUsageTable) {
+        return {
+          values: async (v: any) => {
+            if (state.ledgerFails) throw new Error("credit_usage unavailable");
+            if (
+              v.idempotencyKey &&
+              state.usageRows.some((r) => r.idempotencyKey === v.idempotencyKey)
+            ) {
+              const err: any = new Error(
+                'duplicate key value violates unique constraint "credit_usage_idempotency_key_uidx"',
+              );
+              err.code = "23505";
+              throw err;
+            }
+            state.usageRows.push({ ...v });
+          },
+        };
+      }
+      // The only other insert a claim may make is its per-claim record
       // (migration 0165) — anything else is still a defect here.
       if (table !== retentionClaimRecordsTable) {
         throw new Error("claims must not insert");
@@ -140,7 +186,9 @@ beforeEach(() => {
   h.state.atomicCalls = [];
   h.state.rmwCalls = [];
   h.state.claimRecords = [];
+  h.state.usageRows = [];
   h.state.payoutFails = false;
+  h.state.ledgerFails = false;
 });
 
 describe("claimStreakMilestone", () => {
@@ -174,10 +222,53 @@ describe("claimStreakMilestone", () => {
     ]);
   });
 
+  it("a paid claim writes its member-ledger row: negative grant, action, claim-scoped key", async () => {
+    await claimStreakMilestone(USER, 7);
+    expect(h.state.usageRows).toEqual([
+      expect.objectContaining({
+        userId: USER,
+        action: "Creation Streak Milestone",
+        creditsUsed: -250,
+        idempotencyKey: `streak-milestone:${USER}:7`,
+      }),
+    ]);
+  });
+
+  it("a replayed claim pays nothing more and writes no second ledger row", async () => {
+    await claimStreakMilestone(USER, 7);
+    // The status read now shows the milestone claimed, as the real
+    // row does after the append landed.
+    h.state.streakRow.milestonesClaimed = [7];
+    await expect(claimStreakMilestone(USER, 7)).rejects.toThrow("Milestone already claimed");
+    expect(h.state.atomicCalls).toEqual([{ userId: USER, amount: 250 }]);
+    expect(h.state.usageRows).toHaveLength(1);
+    expect(h.state.claimRecords).toHaveLength(1);
+  });
+
+  it("a failed ledger write rolls the claim back whole — clawback, marker released, retry lands", async () => {
+    h.state.ledgerFails = true;
+    await expect(claimStreakMilestone(USER, 7)).rejects.toThrow("Visual Bucs payout failed");
+    expect(h.state.atomicCalls).toEqual([
+      { userId: USER, amount: 250 },
+      { userId: USER, amount: -250 },
+    ]);
+    expect(h.state.updates).toHaveLength(2);
+    const release = dialect.sqlToQuery(h.state.updates[1]!.set["milestonesClaimed"] as never);
+    expect(release.sql).toContain("array_remove");
+    expect(h.state.usageRows).toEqual([]);
+    expect(h.state.claimRecords).toEqual([]);
+    // The retry lands cleanly: one net grant, exactly one ledger row.
+    h.state.ledgerFails = false;
+    const res = await claimStreakMilestone(USER, 7);
+    expect(res).toEqual({ reward: 250, currentStreak: 10 });
+    expect(h.state.usageRows).toHaveLength(1);
+  });
+
   it("a failed payout records nothing — the record sits after the payout, not beside it", async () => {
     h.state.payoutFails = true;
     await expect(claimStreakMilestone(USER, 7)).rejects.toThrow("Visual Bucs payout failed");
     expect(h.state.claimRecords).toEqual([]);
+    expect(h.state.usageRows).toEqual([]);
   });
 
   it("CAS loss (zero rows updated) throws already-claimed and pays nothing", async () => {
@@ -238,6 +329,36 @@ describe("claimQuestReward", () => {
     expect(h.state.rmwCalls).toHaveLength(0);
   });
 
+  it("a paid claim writes its member-ledger row: negative grant, action, week-scoped key", async () => {
+    seedQuest();
+    await claimQuestReward(USER, "viral-sharer");
+    expect(h.state.usageRows).toEqual([
+      expect.objectContaining({
+        userId: USER,
+        action: "Weekly Quest Reward",
+        creditsUsed: -25,
+        idempotencyKey: `quest-reward:${USER}:${currentWeekStart()}:viral-sharer`,
+      }),
+    ]);
+  });
+
+  it("a failed ledger write rolls the quest claim back whole — clawback, claimed_at released, retry lands", async () => {
+    seedQuest();
+    h.state.ledgerFails = true;
+    await expect(claimQuestReward(USER, "viral-sharer")).rejects.toThrow("Visual Bucs payout failed");
+    expect(h.state.atomicCalls).toEqual([
+      { userId: USER, amount: 25 },
+      { userId: USER, amount: -25 },
+    ]);
+    expect(h.state.updates).toHaveLength(2);
+    expect(h.state.updates[1]!.set["claimedAt"]).toBeNull();
+    expect(h.state.usageRows).toEqual([]);
+    h.state.ledgerFails = false;
+    const res = await claimQuestReward(USER, "viral-sharer");
+    expect(res).toEqual({ reward: 25 });
+    expect(h.state.usageRows).toHaveLength(1);
+  });
+
   it("CAS loss throws already-claimed and pays nothing", async () => {
     seedQuest();
     h.state.claimUpdateRows = [];
@@ -245,6 +366,7 @@ describe("claimQuestReward", () => {
       "Quest reward already claimed",
     );
     expect(h.state.atomicCalls).toHaveLength(0);
+    expect(h.state.usageRows).toEqual([]);
   });
 
   it("incomplete quest is refused before any update", async () => {
