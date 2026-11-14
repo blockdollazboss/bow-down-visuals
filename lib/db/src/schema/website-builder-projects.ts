@@ -38,6 +38,13 @@ export interface WebsiteBuildBrief {
   description: string;
   style: string;
   colorScheme: string;
+  /* Builder brand-system capture answers (step 1, scope §3): optional and
+     absent on briefs written before they existed — the brief is free-form
+     JSONB, so carrying them needs no migration. */
+  avoidList?: string;
+  imageryStyle?: string;
+  layoutDensity?: "big-hero" | "balanced" | "compact";
+  fontPairIndex?: number;
 }
 
 /** The generated site payload: file path -> full file contents. */

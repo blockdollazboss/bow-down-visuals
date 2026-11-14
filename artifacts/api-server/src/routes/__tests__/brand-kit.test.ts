@@ -226,6 +226,31 @@ describe("brand kit linkage (DE-5)", () => {
     expect(get.brandKit.logoUrl).toBe("https://cdn.example/my-logo.png");
   });
 
+  it("PUT saves the builder brand-system save-back fields (imageryStyle, avoidList) — free, read back verbatim", async () => {
+    await generateKit();
+    state.charges = [];
+    const res = await fetch(`${base}/api/brand-kit`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        imageryStyle: "photo-forward, real artwork only",
+        avoidList: "no purple gradients, no autoplay",
+      }),
+    });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.brandKit.imageryStyle).toBe("photo-forward, real artwork only");
+    expect(data.brandKit.avoidList).toBe("no purple gradients, no autoplay");
+    expect(state.charges).toEqual([]);
+    const get = await (await fetch(`${base}/api/brand-kit`)).json();
+    expect(get.brandKit.imageryStyle).toBe("photo-forward, real artwork only");
+    expect(get.brandKit.avoidList).toBe("no purple gradients, no autoplay");
+    // A later re-generation does not wipe the saved-back answers.
+    const regen = await generateKit();
+    expect(regen.data.brandKit.imageryStyle).toBe("photo-forward, real artwork only");
+    expect(regen.data.brandKit.avoidList).toBe("no purple gradients, no autoplay");
+  });
+
   it("PUT with no profile is an honest 404 NO_PROFILE", async () => {
     state.profile = null;
     const res = await fetch(`${base}/api/brand-kit`, {

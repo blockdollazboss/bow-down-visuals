@@ -119,6 +119,15 @@ export const generateSchema = z.object({
     .max(3000),
   style: z.string().max(500).optional().default(""),
   colorScheme: z.string().max(200).optional().default(""),
+  /* Brand-system capture answers (step 1, scope §3) — all optional; a
+     request without them behaves exactly as before. They ride the stored
+     project brief (JSONB — no migration) and feed the design-system
+     resolver. fontPairIndex is the member's pick among the kit's font
+     pairs (0-based), not always pair 1. */
+  avoidList: z.string().max(1000).optional(),
+  imageryStyle: z.string().max(500).optional(),
+  layoutDensity: z.enum(["big-hero", "balanced", "compact"]).optional(),
+  fontPairIndex: z.number().int().min(0).optional(),
   /* Persistence targeting (optional): projectId re-generates INTO an
      existing owned project as a new version; clientRef is the builder
      client's per-build id so a retried generate lands on the same
@@ -212,18 +221,38 @@ const VERSION_COLUMNS = sql`id, project_id, version, source, note, brief, files,
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function briefOf(input: GenerateInput): WebsiteBuildBrief {
-  return {
+/* The stored brief: the db row's WebsiteBuildBrief plus the step-1
+   brand-system answers. lib/db's WebsiteBuildBrief carries these same
+   optional fields; declaring them here as well keeps this route's
+   stored shape self-describing at the exact place briefs are written
+   and read back (the brief column itself is free-form JSONB). */
+export interface WebsiteBuilderBrief extends WebsiteBuildBrief {
+  avoidList?: string;
+  imageryStyle?: string;
+  layoutDensity?: "big-hero" | "balanced" | "compact";
+  fontPairIndex?: number;
+}
+
+function briefOf(input: GenerateInput): WebsiteBuilderBrief {
+  const brief: WebsiteBuilderBrief = {
     description: input.description,
     style: input.style ?? "",
     colorScheme: input.colorScheme ?? "",
   };
+  /* Brand-system answers are carried only when the member actually
+     answered them — an unanswered brief keeps its exact pre-step-1
+     shape, so old and new briefs read identically downstream. */
+  if (input.avoidList !== undefined) brief.avoidList = input.avoidList;
+  if (input.imageryStyle !== undefined) brief.imageryStyle = input.imageryStyle;
+  if (input.layoutDensity !== undefined) brief.layoutDensity = input.layoutDensity;
+  if (input.fontPairIndex !== undefined) brief.fontPairIndex = input.fontPairIndex;
+  return brief;
 }
 
 /* jsonb read back from the store may arrive as a parsed value or (on
    some drivers) a string, and may predate a brief field — normalize
    so callers always see the full brief shape. */
-function normalizeBrief(raw: unknown): WebsiteBuildBrief {
+function normalizeBrief(raw: unknown): WebsiteBuilderBrief {
   let value = raw;
   if (typeof value === "string") {
     try {
@@ -232,12 +261,25 @@ function normalizeBrief(raw: unknown): WebsiteBuildBrief {
       value = null;
     }
   }
-  const b = (value ?? {}) as Partial<WebsiteBuildBrief>;
-  return {
+  const b = (value ?? {}) as Partial<WebsiteBuilderBrief>;
+  const brief: WebsiteBuilderBrief = {
     description: typeof b.description === "string" ? b.description : "",
     style: typeof b.style === "string" ? b.style : "",
     colorScheme: typeof b.colorScheme === "string" ? b.colorScheme : "",
   };
+  /* Brand-system answers survive the round-trip only when they are
+     present AND well-typed in the stored brief — garbage types are
+     dropped, never carried into a later build or edit. Absent fields
+     stay absent (see briefOf). */
+  if (typeof b.avoidList === "string") brief.avoidList = b.avoidList;
+  if (typeof b.imageryStyle === "string") brief.imageryStyle = b.imageryStyle;
+  if (b.layoutDensity === "big-hero" || b.layoutDensity === "balanced" || b.layoutDensity === "compact") {
+    brief.layoutDensity = b.layoutDensity;
+  }
+  if (typeof b.fontPairIndex === "number" && Number.isInteger(b.fontPairIndex) && b.fontPairIndex >= 0) {
+    brief.fontPairIndex = b.fontPairIndex;
+  }
+  return brief;
 }
 
 function asFiles(raw: unknown): WebsiteBuildFiles {
@@ -584,6 +626,12 @@ router.post("/generate", requireAuth, publicApiLimiter, async (req, res) => {
     description: input.description,
     style: input.style ?? "",
     colorScheme: input.colorScheme ?? "",
+    /* Brand-system answers are part of the build's intent: two builds
+       differing only in an answer are different builds, not replays. */
+    avoidList: input.avoidList ?? null,
+    imageryStyle: input.imageryStyle ?? null,
+    layoutDensity: input.layoutDensity ?? null,
+    fontPairIndex: input.fontPairIndex ?? null,
     projectId: input.projectId ?? null,
     clientRef: input.clientRef ?? null,
   });
@@ -845,6 +893,13 @@ const briefSchema = z.object({
   description: z.string().max(3000).optional().default(""),
   style: z.string().max(500).optional().default(""),
   colorScheme: z.string().max(200).optional().default(""),
+  /* Same brand-system answers as the generate schema, so an explicit
+     save round-trips the brief a generate stored instead of stripping
+     the answers (normalizeBrief validates them again on the way in). */
+  avoidList: z.string().max(1000).optional(),
+  imageryStyle: z.string().max(500).optional(),
+  layoutDensity: z.enum(["big-hero", "balanced", "compact"]).optional(),
+  fontPairIndex: z.number().int().min(0).optional(),
 });
 
 const filesSchema = z

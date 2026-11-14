@@ -18,6 +18,11 @@
  *     logoUrl: string | null,           // creator's logo (manual)
  *     bioLines: string[],               // short bio lines (manual)
  *     pressFacts: string[],             // achievements / press facts (manual)
+ *     imageryStyle: string | null,      // builder brand-system save-back (step 1):
+ *                                       // how imagery should feel, captured in the
+ *                                       // builder's brand step when the kit had none
+ *     avoidList: string | null,         // builder brand-system save-back (step 1):
+ *                                       // what a built site must never do
  *     generatedAt: ISO string,
  *     updatedAt: ISO string,
  *   }
@@ -53,6 +58,11 @@ export interface StoredBrandKit {
   logoUrl: string | null;
   bioLines: string[];
   pressFacts: string[];
+  /* Builder brand-system save-backs (scope §3): optional, absent/null by
+     default — populated only when the member answers the builder's
+     imagery-style / avoid-list capture questions and keeps them in the kit. */
+  imageryStyle?: string | null;
+  avoidList?: string | null;
   generatedAt: string | null;
   updatedAt: string | null;
 }
@@ -117,6 +127,8 @@ export function brandKitDto(raw: unknown): StoredBrandKit | null {
     logoUrl: strOrNull(r["logoUrl"], 2000),
     bioLines: strList(r["bioLines"], 8, 400),
     pressFacts: strList(r["pressFacts"], 16, 300),
+    imageryStyle: strOrNull(r["imageryStyle"], 500),
+    avoidList: strOrNull(r["avoidList"], 1000),
     generatedAt: strOrNull(r["generatedAt"], 64),
     updatedAt: strOrNull(r["updatedAt"], 64),
   };
@@ -127,6 +139,7 @@ export function brandKitDto(raw: unknown): StoredBrandKit | null {
   const hasContent =
     colors.length > 0 || fonts.length > 0 || taglines.length > 0 ||
     dto.logoUrl !== null || dto.bioLines.length > 0 || dto.pressFacts.length > 0 ||
+    dto.imageryStyle != null || dto.avoidList != null ||
     dto.brandName.trim().length > 0;
   return hasContent ? dto : null;
 }
@@ -146,6 +159,8 @@ export function blankBrandKit(nowIso: string): StoredBrandKit {
     logoUrl: null,
     bioLines: [],
     pressFacts: [],
+    imageryStyle: null,
+    avoidList: null,
     generatedAt: null,
     updatedAt: nowIso,
   };
@@ -175,6 +190,8 @@ export function mergeGeneratedKit(
     logoUrl: existing?.logoUrl ?? null,
     bioLines: existing?.bioLines ?? [],
     pressFacts: existing?.pressFacts ?? [],
+    imageryStyle: existing?.imageryStyle ?? null,
+    avoidList: existing?.avoidList ?? null,
     generatedAt: nowIso,
     updatedAt: nowIso,
   };
