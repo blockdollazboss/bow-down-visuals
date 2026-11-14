@@ -1,13 +1,13 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "952e55e0af668f06bb29df08c658f3048ca1a3e1",
+  "baseCommit": "ecf40530cc90c1dac6fc3a4799fb5a88e10ff923",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
     "description": "The AI studio for every creator — songs, videos, promo clips, branding, and business tools. Create, brand, promote, and get paid: pay only for what you create.",
     "source": "artifacts/bow-down-visuals/index.html (og:title / meta description)"
   },
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-13",
   "counts": {
     "routesInApp": 246,
     "pageFiles": 176,
@@ -194,8 +194,8 @@
         "/api/waitlist"
       ],
       "prices": [],
-      "description": "The AI studio for content creators: songs, music videos, promo clips, branding & business tools. 36 tools — pay only for what you create.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"home.pageDescription\" (page's own string)",
+      "description": "The front door to the AI studio for content creators, bringing songs, music videos, promo clips, branding and business tools into one place. Visitors can see how the studio works and step straight into creating.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -237,8 +237,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Free courses and tutorials to grow as a content creator — video, music, and branding masterclasses.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"academy.pageDescription\" (page's own string)",
+      "description": "Creator Academy is the education hub for members who want to grow as content creators. Browse courses and tutorials on production, growth, monetization, and branding, build a personalized learning path from your goals, work through lessons, and ask the coach questions about a course.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -382,8 +382,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "Listen to albums and EPs made with Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/albums/public.tsx usePageTitle meta description"
+      "description": "Listen to albums and EPs made with Bow Down Visuals on a public page built for sharing. Visitors can play every track in the tracklist, share the whole album or a single song, and follow the invitation to build and publish their own.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "analytics-hub",
@@ -741,8 +741,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Your live stats from every connected platform — free. Then the AI reads the tea leaves: what's working, what to post next, and when.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"analytics.heroSubtitle\""
+      "description": "See live stats from every platform you connect, pulled into one hub covering followers, posts, and top content. Then ask the AI what is working, what to make next, and when to post it for the best chance to grow.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-virality-check",
@@ -856,8 +856,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Score your post's viral readiness before you ship it — hook strength, caption, hashtags, and best posting time.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"viralityCheck.pageDescription\""
+      "description": "A pre-flight scorecard members run before posting, grading hook strength, caption, hashtags and best posting time. It returns an honest readiness score with concrete fixes to strengthen the weakest parts of the post.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "app",
@@ -871,8 +871,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "Get the Bow Down Visuals app — download the Android APK or the Chrome extension, or install the web app on iPhone, iPad, Windows and Mac.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/app.tsx usePageTitle meta description"
+      "description": "Get the App explains how to put Bow Down Visuals on every device a creator uses. Follow step-by-step guides to download the Android app, add the browser extension, or install the web app on phone, tablet, and desktop, then sign in so your projects and account carry over.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "arcade",
@@ -897,8 +897,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Play Shark King Endless Runner, Royal Skeet and Crownfall Run. Climb the arcade leaderboards and earn Shark Drops in Visual Bucs.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/arcade.tsx usePageTitle meta description"
+      "description": "Play the house games Shark King Endless Runner, Royal Skeet and Crownfall Run, including online Crownfall rooms. Scores save to your personal bests and the arcade leaderboards, and qualifying runs can earn Shark Drops you claim from the page.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "artist-setup",
@@ -959,8 +959,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Build your creator profile: AI page designer, themes, sections, and publishing.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/artist-setup.tsx usePageTitle meta description"
+      "description": "Build your creator profile into a public page with your profile, catalog, store, and tip jar all in one place. Use the AI designer for the heavy lifting, or shape themes, colors, fonts, sections, and their order yourself before publishing.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "artist-vault",
@@ -1035,8 +1035,8 @@
         "pageName": "Creator Vault",
         "route": "/artist-vault"
       },
-      "description": "Your artists' home base. Save profiles with photos and locked voices so every song and video the AI makes sounds and looks like them.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/guides/artist-vault.ts guide summary",
+      "description": "The home base for saved artist profiles, where members store photos, style notes and locked voices for each act they create. Every song and video the AI makes then draws on the active profile to keep the artist consistent.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -1105,8 +1105,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "A creator profile on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/artist-public.tsx usePageTitle meta description"
+      "description": "A public creator profile and storefront that anyone can visit without signing in. Visitors see the creator's bio, music, videos, and other profile sections in one place, can follow their work and links, and can reach the creator's shop and sponsor options from the page.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "audio-studio",
@@ -1337,8 +1337,8 @@
         "stems",
         "hum"
       ],
-      "description": "Clean up, split, and master your audio — every tool in one place.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"audioStudio.subtitle\" (page's own string)",
+      "description": "Clean up, split, and master your audio with every audio tool in one place. Members move between cleanup, stems, tuning, loudness, voiceover, podcast, and AI audio tabs, then hand finished tracks on toward video and branding work.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Branding Kit",
@@ -1585,8 +1585,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Cleanup, stems, voice, and mastering for your tracks.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Generate audio inside the Audio Studio: make beats, build sample packs, and create sound effects from a description. Arrange patterns, shape the sound with effects, and carry the result into your videos and releases.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Branding Kit",
@@ -2089,8 +2089,8 @@
           "source": "lib/desks.ts handoff (produces/accepts)"
         }
       ],
-      "description": "Clean up, split, and master your audio — every tool in one place.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"audioStudio.subtitle\""
+      "description": "The samples desk inside Audio Studio, where members generate sample packs and find sounds for their tracks. Finished audio can move on to the video editor for promo clips and lyric videos, or into branding work.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-sfx",
@@ -2330,8 +2330,8 @@
           "source": "lib/desks.ts handoff (produces/accepts)"
         }
       ],
-      "description": "Describe any sound effect in words — AI generates it. Impacts, whooshes, risers, UI sounds, ambient beds, foley.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"sfx.heroDescription\""
+      "description": "The SFX tool turns a written description into a generated sound effect for creators to use in songs and videos. Describe impacts, whooshes, risers, interface sounds, ambient beds, or foley, generate the sound, and keep it in your library to download or bundle into a pack.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "desk-cleanup",
@@ -2549,8 +2549,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Cleanup, stems, voice, and mastering for your tracks.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Upload a recording and strip out background noise, room hiss, and chatter with voice, music, and full denoise modes. Compare the original and cleaned versions side by side, then download the cleaned audio for your next release or episode.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "song",
         "beat"
@@ -2794,8 +2794,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Cleanup, stems, voice, and mastering for your tracks.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Mix and master your tracks: upload one finished stereo mix for a release-ready master shaped by genre sound, intensity, and a loudness target. Or send in separate stems and get a balanced, polished full mixdown back.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "song",
         "stems"
@@ -3061,8 +3061,8 @@
           "source": "lib/desks.ts handoff (produces/accepts)"
         }
       ],
-      "description": "Clean up, split, and master your audio — every tool in one place.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"audioStudio.subtitle\""
+      "description": "The quick mastering desk inside Audio Studio, where members upload a track and get an express, release-ready master. Polished audio can then flow into the video editor for promo clips and lyric videos.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-podcast",
@@ -3309,8 +3309,8 @@
           "source": "lib/desks.ts handoff (produces/accepts)"
         }
       ],
-      "description": "Clean up, split, and master your audio — every tool in one place.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"audioStudio.subtitle\""
+      "description": "The Podcast tab in Audio Studio is where members record, edit, and produce a podcast in one place. Work on episodes and dialogue, edit transcripts, and use the publish panel to prepare a finished show, with cleanup and mastering tools alongside in the same studio.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "desk-sounds",
@@ -3528,8 +3528,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Cleanup, stems, voice, and mastering for your tracks.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Find sounds trending right now for short videos, filtered by niche, mood, and platform. Browse the starter collection, save favorites, and ask for an AI sound match that explains why a sound fits your idea and when to use its hook.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Branding Kit",
@@ -3783,8 +3783,8 @@
           "source": "lib/desks.ts handoff (produces/accepts)"
         }
       ],
-      "description": "Clean up, split, and master your audio — every tool in one place.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"audioStudio.subtitle\""
+      "description": "Split any song into its separate parts, including vocals, drums, bass, and melody, or pull out just the instrumental or the vocal on its own. Use the separated stems for remixes, practice, backing tracks, and new productions.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "desk-stems",
@@ -4009,8 +4009,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Cleanup, stems, voice, and mastering for your tracks.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "The stem splitter inside Audio Studio, where members separate a song into its parts, such as vocals and instrumental, for remixing and reworking. The split stems can feed straight into mixing and mastering.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "song"
       ],
@@ -4253,8 +4253,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Cleanup, stems, voice, and mastering for your tracks.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Voiceover is the Audio Studio desk for studio-quality AI narration for your videos. Bring a script and generate spoken narration there, then carry the finished voice track into the video editor, promo clips, or a lyric video as the next step in the workflow.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "script"
       ],
@@ -4351,8 +4351,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Get early access to Bow Down Visuals — the AI content creation studio for content creators.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"betaAccess.pageSubtitle\""
+      "description": "Request early access to Bow Down Visuals, the AI content creation studio for creators. Tell the team what kind of creator you are and what you want to make, join the beta list, and get founding perks, community, and a vote on what gets built.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "bio--slug",
@@ -4365,8 +4365,8 @@
       "component": "BioPublic",
       "endpoints": [],
       "prices": [],
-      "description": "Creator link-in-bio pages built with Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"linkInBio.public.description\" (page's own string)",
+      "description": "A creator's public link-in-bio page, built with Bow Down Visuals. Fans find the creator's headline, bio, links, socials, and featured content in one place, and can share the page or drop a tip from it.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Promote",
@@ -4416,8 +4416,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Write, design, and publish books with AI assistance.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/books.tsx usePageTitle meta description"
+      "description": "An AI book studio where members write, design and publish books chapter by chapter. Writing help can continue a draft, rewrite a passage or outline a chapter, and finished books can get an AI cover and a printed copy.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "brand-calculator",
@@ -5020,8 +5020,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Everything your channel needs to look premium — logos, video stings, and a full stream bundle, all generated in one matching identity.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"brandingKit.subtitle\" (page's own string)",
+      "description": "Branding Kit is the brand stage where creators build one matching identity for their channel. Generate logos, intros and outros, headshots, stream bundles, merch, jewelry, and wallpapers from the kit's tabs, so everything a creator publishes looks like it belongs together.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Promote",
@@ -5165,8 +5165,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Everything your channel needs to look premium — logos, video stings, and a full stream bundle, all generated in one matching identity.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"brandingKit.subtitle\""
+      "description": "Generate matching video intros and outros for your channel from your channel name, tagline, and logo. Finished stings are saved to your project and ready to drop straight into the video editor, so every video opens and closes on brand.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-jewelry",
@@ -5303,8 +5303,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Everything your channel needs to look premium — logos, video stings, and a full stream bundle, all generated in one matching identity.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"brandingKit.subtitle\""
+      "description": "Design custom jewelry with AI guidance: choose metals, stones, and styles, talk through your idea in a consult, and get an estimate and a preview of your piece. Finished designs can be exported as a file ready for making.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-logo-maker",
@@ -5441,8 +5441,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "AI logo designer for creators — professional brand marks in seconds.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"logoMaker.pageDescription\""
+      "description": "The logo maker inside the Branding Kit, where members enter a brand name and style direction and generate professional logo marks for their channel. Finished logos anchor the rest of the member's visual identity.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-branding-shop",
@@ -5600,8 +5600,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "AI designs your logo and product mockups, you sell the merch, our dropship partners ship it straight to your fans. You never touch inventory.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"brandingShop.subtitle\""
+      "description": "The Branding Shop turns a creator's brand into merch fans can buy. AI designs the logo and product mockups, the creator sells the products from the shop, and fulfillment partners make and ship each order straight to fans, so the creator never handles inventory.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-merch",
@@ -5738,8 +5738,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Everything your channel needs to look premium — logos, video stings, and a full stream bundle, all generated in one matching identity.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"brandingKit.subtitle\""
+      "description": "Design and sell your own branded merch from the Branding Kit shop, with AI-designed logos and product mockups. Pick products, colors, and sizes, plan the drop, check out on the page, and track orders while makers ship directly to buyers.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-stream-pack",
@@ -5876,8 +5876,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Custom overlays, alerts, and panels for your live streams.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"streamPack.pageDescription\""
+      "description": "Generate a matching stream pack for your channel: overlays, alerts, panels, and screens in one chosen theme, with your channel name baked in. Save the pack to your library and drop the assets into your live stream setup.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "browse",
@@ -5897,8 +5897,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Browse what creators are making on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/discovery/browse.tsx usePageTitle meta description"
+      "description": "A discovery page where members browse what creators are making on Bow Down Visuals, organized by creator lane. From here members can move on to the charts, genres and search to dig deeper into the community's work.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "c--slug",
@@ -5912,8 +5912,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "Creator profile — tap in to connect.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/nfc-card-profile.tsx usePageTitle meta description"
+      "description": "This is the public profile behind a creator's tap-to-connect smart card. Anyone who taps or scans the card lands here to see the creator's name, photo, and links, save their contact details, and follow through to their profile, music, and shop.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "desk-caption-styler",
@@ -5926,8 +5926,8 @@
       "component": null,
       "endpoints": [],
       "prices": [],
-      "description": "The Visual Vibes editor — timeline, scenes, captions, export.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Upload a video and get animated word-by-word captions burned in, transcribed with word-level timing. Choose a caption style, position, and size, add optional auto-emoji, and download the finished video when the job completes.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "video",
         "clip"
@@ -5982,8 +5982,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Swipeable Instagram, TikTok & LinkedIn carousels — designed in seconds.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"carouselMaker.pageDescription\" (page's own string)",
+      "description": "Design swipeable carousels for Instagram, TikTok, and LinkedIn, starting from templates for lists, tutorials, quotes, stories, and more. Write each slide, apply your saved brand, then export the finished set or schedule it to post.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Branding Kit",
@@ -6047,8 +6047,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "A creator challenge on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/challenge.tsx usePageTitle meta description"
+      "description": "The public page for a single creator challenge, showing the theme, the entries and how the contest stands. Visitors can watch and vote for entries, share favorites to rally support, and see who takes the crown.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "challenge--slug-winners",
@@ -6073,8 +6073,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "The Winners' Circle: meet the creators taking home Bow Down Visuals challenge crowns, and see the winning work that earned them.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/winners.tsx DESCRIPTION constant"
+      "description": "The Winners Page is the public Winners' Circle for a finished creator challenge. It introduces the creators who took home the challenge crowns and shows the winning songs and videos that earned them, so visitors can see the work that won and who made it.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "charts",
@@ -6107,8 +6107,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "The hottest tracks, videos, and creators on Bow Down Visuals right now.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/discovery/charts.tsx usePageTitle meta description"
+      "description": "See the hottest tracks, videos, and creators on Bow Down Visuals right now. Browse the main charts alongside breaking creators, top earners, and creators brands want, filter by lane and time window, and follow the names that are rising.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "spotlight-takeover",
@@ -6197,8 +6197,8 @@
         "/api/referrals/apply"
       ],
       "prices": [],
-      "description": "Pick your artist — lights, camera, and we'll match their look, sound, and brand across everything you create.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"chooseArtist.subtitle\" (page's own string)",
+      "description": "Pick the artist you are creating for from your saved profiles, or set up a new profile in a couple of minutes. The chosen artist's look, sound, and brand are matched across the songs, videos, and visuals you make from there.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -6253,8 +6253,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "The money end of the creator loop: where you stand on every monetization program, what your niche actually pays, and your next 3 money moves.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"coach.subtitle\" (page's own string)",
+      "description": "The money end of the creator loop, showing members where they stand on monetization programs and what their niche pays. The coach turns that picture into a personal money plan with clear next moves to follow.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -6310,8 +6310,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Import your distributor CSVs and watch your catalog earn. The dashboard is free — only the AI earnings insights cost Visual Bucs.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"royalties.subtitle\""
+      "description": "Royalties is the dashboard where creators track what their catalog earns across platforms. Import distributor reports, watch totals and entries build up by song, platform, and period, record expected payouts, and get AI earnings insights drawn from your own imported numbers.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "collabs",
@@ -6345,8 +6345,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Browse creators by niche and audience, get an AI compatibility score before you reach out, and send collab requests — free.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"collabs.subtitle\" (page's own string)",
+      "description": "Browse creators by niche and audience, build your collab profile, and get an AI compatibility score before you reach out. Send and answer collab requests from your inbox, and use co-posts, co-releases, and feature verses to make the partnership real.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -6376,8 +6376,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Music and merch a fan collected on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/fan-collection.tsx usePageTitle meta description"
+      "description": "A fan's public collection page on Bow Down Visuals, showing the music and merch they have collected. Visitors can browse what the fan has gathered, and visit the page of the creators behind it from the same place.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "community",
@@ -6426,8 +6426,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Your AI community manager — moderation queue, smart reply drafts, sentiment dashboard, and superfan radar.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/community.tsx usePageTitle meta description"
+      "description": "An AI community manager for members, with a moderation queue, reply drafting, a sentiment dashboard and a superfan radar. It helps creators keep fan conversations healthy, on brand and moving without reading every comment alone.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "community-grants",
@@ -6500,8 +6500,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Paste your fan comments — get on-brand replies in your voice, engineered to keep the conversation (and the algorithm) going.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"commentReplies.subtitle\""
+      "description": "Comment Replies helps creators answer fans without starting from a blank box. Paste fan comments, pick a tone and add notes about your voice, and get on-brand reply drafts in your style that you can edit freely and copy back wherever the conversation is happening.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "contact",
@@ -6517,8 +6517,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Get in touch with the Bow Down Visuals team.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"contact.metaDescription\""
+      "description": "Get in touch with the Bow Down Visuals team for questions, feedback, or partnership inquiries. Send your name, email, and message from the form, and the team responds to every message at the address you gave.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "contests",
@@ -6570,8 +6570,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Run fan contests and giveaways with entry tracking and a provably fair winner draw.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/contests.tsx usePageTitle meta description"
+      "description": "Run fan contests and giveaways for your audience, with entry tracking as entries come in and a verifiable random draw to pick the winner. The seed, entry list, and draw are published in an audit log so anyone can check the result was fair.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "contracts",
@@ -6612,8 +6612,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Creator contracts on Bow Down Visuals — generate and manage agreements for brand deals, features and collaborations.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/contracts.tsx usePageTitle meta description"
+      "description": "A contracts desk where members generate and manage agreements for brand deals, features and collaborations. Members can also run an existing contract through the analyzer to see its terms, risks and obligations in plain words.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "copyright",
@@ -6649,8 +6649,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Protect your music — guided copyright registration help for creators.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"copyright.metaDescription\""
+      "description": "Copyright gives creators guided help registering and protecting their music. Answer questions about fees, timelines, and disputes, fill in your work's details to get a filing draft and checklist prepared for you, and track each work as it moves toward filing.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "create",
@@ -6928,8 +6928,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Generate the song, the video, and the cover — Turbo does the work.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Make cartoons in the Create studio: generate cartoon videos from a prompt, design cartoon character sheets, or cartoonize a photo you upload. Pick a style such as anime or comic book, set the format, and download the finished piece.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "script",
         "image"
@@ -7090,8 +7090,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Generate the song, the video, and the cover — Turbo does the work.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Create cover art for your song: pick a vibe in one tap, set the mood and genre, and add your song title and artist name in a chosen style. Download the clean artwork, animate it as a canvas, or send it on toward release.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "song"
       ],
@@ -7287,8 +7287,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Start anything: a song + video, a song, a video, or the guided Creation Hub.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"create.pageDescription\""
+      "description": "The starting hub for creating, where members launch a song with video, a song on its own, a video, or the guided Creation Hub. Every project started here feeds the wider studio and can move on to branding when it is ready.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "desk-song",
@@ -7490,8 +7490,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Describe your vibe and let AI write the lyrics, hooks, and verses — then generate a full AI-produced track in your artist's locked voice.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/guides/make-song.ts guide summary",
+      "description": "Make a Song takes a creator from a rough vibe to a finished track. Describe the title idea, genre, mood, and subject, let AI write structured lyrics with verses, hooks, and a bridge, revise any section, then generate the full produced song in your artist's locked voice.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "beat",
         "hum",
@@ -7657,8 +7657,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Generate the song, the video, and the cover — Turbo does the work.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Generate the song, the video, and the cover in one flow. Describe the track, pick a genre, mood, and video style, and the studio makes the full package, with section analysis, transcription, and editing tools to finish it before you share.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "beat",
         "script"
@@ -7840,8 +7840,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Turn your song into a full video plan — AI treatment, scene storyboards, and generated clips with your artist's face locked in.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/guides/make-video.ts guide summary",
+      "description": "Turn your song into a full video: build an AI treatment and video plan, storyboard the scenes, and generate clips with your artist's face and look locked in. Finished clips flow into the video editor for promo cuts and lyric videos.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "song",
         "script",
@@ -7964,8 +7964,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Creator plans for every level: compare ranks, Visual Buc rates, automation and control — go pro and keep more of your money.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/creator-pricing.tsx usePageTitle meta description"
+      "description": "The plans page where members compare creator tiers side by side, including ranks, credit rates, automation and control at each level. Members can choose, switch or gift a plan and check out without leaving the site.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "creator-domains",
@@ -7996,8 +7996,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Connect a custom domain to your Bow Down Visuals creator site and storefront.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/creator-domains.tsx usePageTitle meta description"
+      "description": "Creator Domains lets members connect a custom domain they own to their creator page and storefront. Claim the domain, add the verification and connection records where it is registered, and check the status here until your own address points at your Bow Down Visuals site.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "credit-history",
@@ -8018,8 +8018,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "View your Visual Bucs balance and transaction history.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"credit-history.metaDescription\""
+      "description": "View your Visual Bucs balance and transaction history in one ledger. Check how your balance breaks down, review past purchases with their status, and follow every credit earned, spent, granted, or refunded across the studio.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "cursor-lab",
@@ -8033,8 +8033,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "Cursor Lab — preview and tune the site's custom cursor styles.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/cursor-lab.tsx usePageTitle meta description"
+      "description": "Preview and tune the site's custom cursor styles, from crowns and coins to sharks, rockets, and music notes. Try styles out in the test area, pick your favorite, and your choice is saved and follows you across the whole site.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "dashboard",
@@ -8157,8 +8157,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Upload an image, video, or audio file — or paste a link — and get a forensic AI assessment: verdict, confidence score, and the exact tells it found.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"mediaDetector.subtitle\" (page's own string)",
+      "description": "A media checker where members upload an image, video or audio file, or paste a link, for a forensic AI assessment. Each check returns a verdict, a confidence score and the exact signals behind the call.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Branding Kit",
@@ -8265,8 +8265,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Distribute your music to streaming platforms — plan releases, build your catalog, and manage every release in one dashboard.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/distribute.tsx usePageTitle meta description"
+      "description": "Distribute Music is the release dashboard where creators plan releases and manage their catalog in one place. Build a release from songs in your library, complete its metadata, cover art, splits, and checklist, set up its pre-save page, and submit it toward streaming platforms.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-release-checklist",
@@ -8383,8 +8383,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Download Bow Down Visuals for Android and the Thy Cheat Code Chrome extension.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/download.tsx usePageTitle meta description"
+      "description": "Download Bow Down Visuals for Android and the Thy Cheat Code browser extension, with step-by-step install guides for each. Your account, credits, bonuses, and projects carry over, so the studio you use on the web travels with you.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "earnings",
@@ -8430,8 +8430,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Your money home on Bow Down Visuals: track what your songs, videos, beats, and shop sales earn, and watch every payout line up in one place.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/earnings.tsx usePageTitle meta description"
+      "description": "Your money home on Bow Down Visuals: track what your songs, videos, beats, memberships, tips, brand deals, and shop sales earn, all in one picture. Every source sits in one ledger, and each one links to the desk that grows it.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "email-list",
@@ -8479,8 +8479,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Own your audience: hosted signup pages, embeddable forms, AI newsletter drafts, and subscriber tools.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/email-list.tsx usePageTitle meta description"
+      "description": "Audience tools for members who want to own their fan list, with hosted signup pages, embeddable forms and subscriber management. Members can tag and segment subscribers, run campaigns and draft newsletters with AI help.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "email-automations",
@@ -8551,8 +8551,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Streams, drops, and premieres — RSVP free.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/events.tsx usePageTitle meta description"
+      "description": "Events is the public listing for streams, drops, and premieres happening on Bow Down Visuals. Browse upcoming events by kind, open one for its details, and RSVP to save your place, or, as a creator, host your own event and put its ticket link in front of the audience.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "events--id",
@@ -8576,8 +8576,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "An event on Bow Down Visuals — streams, drops, and premieres.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/event-detail.tsx usePageTitle meta description"
+      "description": "See one event on Bow Down Visuals — streams, drops, and premieres — with its cover, host, and a countdown to the start. RSVP from the page, add it to your calendar, and follow the links to tickets or the live stream when it begins.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "explore",
@@ -8595,8 +8595,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "The hottest shorts, rising creators, loudest posts, next events, and liveliest groups — all in one place.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/explore.tsx usePageTitle meta description"
+      "description": "Explore what is popping across Bow Down Visuals in one place: the hottest shorts, rising creators, loudest posts, upcoming events, and liveliest groups. Post in a group, drop a short, or host an event to earn your own spot on the page.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "extension",
@@ -8612,8 +8612,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Thy Cheat Code for Chrome — the whole Bow Down Visuals studio in one popup.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/extension.tsx usePageTitle meta description"
+      "description": "The page for the Thy Cheat Code browser extension, which puts the studio in a popup while members browse the web. It explains what the extension does, from page analysis to right-click saving, and walks through installing it.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "features",
@@ -8627,8 +8627,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "Every AI studio and tool in Bow Down Visuals, in one searchable list.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/features.tsx usePageTitle meta description"
+      "description": "Features is one searchable list of every AI studio and tool in Bow Down Visuals. Members can search the full catalog, filter it by category, read what each feature does, and jump straight into the tool they want instead of hunting through menus for it.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "for",
@@ -8656,8 +8656,8 @@
       "component": "VerticalHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "AI tools for educators: turn lessons into Shorts, write hooks that make learning scroll-stopping, and promote courses without a marketing team.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "AI tools for educators and course creators: turn lessons into short clips, write hooks that make learning scroll-stopping, and promote courses without a marketing team. The page walks through cutting lectures down and building a launch campaign from material already taught.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8671,8 +8671,8 @@
       "component": "VerticalHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "AI tools for musicians: generate songs, make music videos, write viral hooks and captions — the full pipeline from idea to release day.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "AI tools for musicians, joined into one pipeline from idea to release day: generate songs, make music videos, and write the hooks and captions that promote them. Start at the track or at the promo, and each tool hands off to the next.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8686,8 +8686,8 @@
       "component": "VerticalHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "AI tools for podcasters: turn episodes into viral clips, generate captions and hooks, and promote every episode without hiring an editor.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "A hub shaped for podcasters, showing how episodes become clips, captions and hooks without hiring an editor. Podcasters can see the workflow, the fitting tools and templates, and how each episode gets promoted.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8701,8 +8701,8 @@
       "component": "VerticalHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "AI tools for streamers: auto-cut stream highlights, viral clips from VODs, thumbnails, and hooks — turn every stream into a week of content.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "This hub shows streamers how Bow Down Visuals turns a finished stream into more content. Run a recording through highlight detection, cut the strongest moments into vertical clips with captions, and package them with thumbnails and hooks for posting between streams.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8716,8 +8716,8 @@
       "component": "VerticalHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "AI tools for TikTok creators: scroll-stopping hooks, caption packs with hashtags, and clip templates — post daily without burning out.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "AI tools for TikTok creators: scroll-stopping hooks, caption packs with hashtags, and clip templates that make daily posting sustainable. Work through picking an angle, generating opening lines, and pairing the matching caption before you post and repeat.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8731,8 +8731,8 @@
       "component": "VerticalHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "AI tools built for YouTubers: high-CTR thumbnail maker, viral hook generator, clip cutter, and caption packs — everything to grow your channel.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "AI tools built for channel creators: a thumbnail maker built for clicks, a hook generator written for retention, a clip cutter for short versions of long videos, and caption packs. Each output feeds the next, so a thumbnail style becomes a channel identity.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8755,8 +8755,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Browse music by genre — find creators, tracks, and beats in the style you love, gathered in one place.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/discovery/genre.tsx usePageTitle meta description"
+      "description": "A page gathering everything in one music genre, including the creators, tracks and videos tagged with that style. Fans and members can listen, watch and discover new artists working in the sound they love.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "genres",
@@ -8775,8 +8775,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Explore every genre hub — facts, sounds, and the AI pipeline for each.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/discovery/genres.tsx usePageTitle meta description"
+      "description": "Genres is the discovery index for every genre hub on Bow Down Visuals. Each hub gathers the facts and signature sounds of a genre, the creators and drops tagged in that lane, and the AI pipeline for making that style, so visitors can explore a sound before they create in it.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "genres-country",
@@ -8789,8 +8789,8 @@
       "component": "GenreHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Create country music with AI: storytelling lyrics, acoustic warmth, and heartfelt ballads. From classic country to modern country-pop.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "Create country music with AI: storytelling lyrics, acoustic warmth, and heartfelt ballads, from classic country to modern country-pop. Bring your own story and details, and the song pipeline builds scene-setting verses and singalong choruses around them, with visuals to follow.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8804,8 +8804,8 @@
       "component": "GenreHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Produce EDM with AI: massive drops, euphoric builds, and festival-ready masters. House, dubstep, techno, trance and more.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "Produce EDM with AI, from house and dubstep to techno and trance: tracks built with real dance structure, with intros that mix, builds that tighten, and drops that land hard. Pick the subgenre and the production follows it, ready for mastering and promo.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8819,8 +8819,8 @@
       "component": "GenreHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Create hip-hop with AI: hard-hitting beats, bar-for-bar lyrics, and cinematic music videos. From boom bap to trap to drill.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "A genre hub for making hip-hop with AI, covering hard-hitting beats, bar-for-bar lyrics and cinematic music videos across styles from boom bap to trap to drill. Creators pick a lane and start a track from here.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8834,8 +8834,8 @@
       "component": "GenreHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Create lo-fi beats with AI: dusty drums, jazzy chords, and cozy textures. Perfect for study playlists, streams, and relaxing content.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "The Lo-Fi hub explains how creators make lo-fi beats with AI on Bow Down Visuals. It covers the dusty drums, jazzy chords, vinyl texture, and cozy feel the Song Maker aims for, and points makers toward study playlists, streams, and relaxing background content.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8849,8 +8849,8 @@
       "component": "GenreHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Create pop music with AI: unforgettable hooks, polished production, and release-ready visuals. From dance-pop to bedroom pop.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "Create pop music with AI: unforgettable hooks, polished production, and release-ready visuals, from dance-pop to bedroom pop. The hub explains how pop songs are built and leads into making the track, its video, and the promo for release day.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8864,8 +8864,8 @@
       "component": "GenreHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Create R&B with AI: silky vocal runs, lush chords, and late-night grooves. From classic soul to modern alternative R&B.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "Create R&B with AI, from classic soul to modern alternative styles: silky vocal runs, lush chords, and late-night grooves that sit back in the pocket. Pick the era you love and the song, video, and promo pipeline follows the feeling.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8879,8 +8879,8 @@
       "component": "GenreHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Create rock with AI: driving riffs, anthemic choruses, and live-band energy. From garage rock to alt-rock to hard rock.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "A genre hub for making rock with AI, built around driving riffs, anthemic choruses and live-band energy from garage rock to alt-rock to hard rock. Creators describe the era and energy, then build the song and video to match.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8894,8 +8894,8 @@
       "component": "GenreHubBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Produce trap with AI: sliding 808s, rapid hi-hats, and dark atmospheric beats. From Atlanta trap to rage to drill-adjacent sounds.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "The Trap hub explains how creators produce trap with AI on Bow Down Visuals. It covers sliding bass, rapid hi-hats, half-time drums, and dark atmospheric melodies across trap's substyles, and leads into the Song Maker pipeline for building a full track in that sound.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -8980,8 +8980,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Stream dashboard — announce your Discord streams and hype your community.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"goLive.pageDescription\" (page's own string)",
+      "description": "Your stream dashboard: announce a stream to your community, schedule the next one, and review recent streams. Deeper tabs run the broadcast itself, with channels, song requests, guests, and battles, plus tools for finding shows to pitch.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Monetization Coach",
@@ -9145,8 +9145,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Wire up the Live Companion Bot: auto-announcements, watch parties, LIVE badge.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"discord-bot.metaDescription\""
+      "description": "Wire up the Live Companion Bot for your Discord server: install the bot, point it at your announcements channel, and set who it alerts when you go live. It handles stream announcements, watch parties, and the site's live badge for your community.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-gamers",
@@ -9237,8 +9237,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Stream dashboard — announce your Discord streams and hype your community.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"goLive.pageDescription\""
+      "description": "The gamers hub inside the stream dashboard, where gaming creators develop content ideas such as clickable stream titles and clip concepts. It sits alongside the announcement and scheduling tools that hype the community around each broadcast.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-shows",
@@ -9353,8 +9353,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Your stream remote: pair this screen with your studio and drive scenes, transitions, mic, camera, and recording from your phone.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/stream-controller.tsx usePageTitle meta description"
+      "description": "The Stream Controller is a phone-friendly remote for a creator's live studio. Pair this screen with the studio and drive scenes, transitions, microphone, camera, and recording from the phone while the stream runs, instead of reaching back to the main broadcast screen.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "group--slug",
@@ -9368,8 +9368,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "A duo / group creator page on Bow Down Visuals — the members credited, their published split terms, and one shared store under the group name.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/group-public.tsx usePageTitle meta description"
+      "description": "A public page for a duo or group on Bow Down Visuals, under one shared group name. It credits every member with a link to their own creator page, shows the group's published split terms in the open, and sells through one shared store.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "groups",
@@ -9390,8 +9390,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Crews and communities on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/groups.tsx usePageTitle meta description"
+      "description": "Find your crew among fan crews and creator squads on Bow Down Visuals, or start a group of your own and set the vibe. Members join, talk, and build a movement together, with crew badges and upcoming events along the way.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "groups--slug",
@@ -9433,8 +9433,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "A creator community on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/group-detail.tsx usePageTitle meta description"
+      "description": "The home page for one creator community group, with its member feed, discussion channels and membership. Members can post, join threads and follow the group, while owners manage the space and its tiers.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "hashtag--tag",
@@ -9448,8 +9448,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "Posts and videos under this hashtag on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/hashtag.tsx usePageTitle meta description"
+      "description": "A hashtag page gathers everything posted under that tag on Bow Down Visuals in one feed. Visitors and members open it to browse the posts and videos creators filed under the hashtag and to discover related work and creators through a shared topic.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "feed",
@@ -9495,8 +9495,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "The AI studio for content creators: songs, music videos, promo clips, branding & business tools. 36 tools — pay only for what you create.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"home.pageDescription\"",
+      "description": "Your creator timeline on Bow Down Visuals: stories on top, a composer docked and ready, and posts in chronological order by default. Switch to the boosted view when you want it, catch new drops from creators you follow, and post your own updates.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -9600,8 +9600,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Your money is made in the first 3 seconds. Generate scroll-stopping openers — then run your post through the pre-flight before you ship it.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"hooks.heroSub\""
+      "description": "Hook Studio helps your opening land in the first few seconds: generate scroll-stopping openers for your video, then get ready-to-post captions and tiered hashtags to match. Run the finished post through the virality pre-flight before you ship it.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-randomizer",
@@ -9919,8 +9919,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Hormozi-style animated captions, burned into your video.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"captionStyler.subtitle\""
+      "description": "A caption styling tool that transcribes a member's video and burns bold animated captions into it with word-level timing. Members pick a caption style, preview the result and export a clip ready to post.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-titles",
@@ -10037,8 +10037,8 @@
       "component": null,
       "endpoints": [],
       "prices": [],
-      "description": "Your active project — every desk reads and writes here.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "The Creation Hub is the home of a creator's one active project on Bow Down Visuals. Every desk in the studio reads from and writes to that same project here, so a song, its artwork, and its video stay connected as the work moves toward branding and release.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Branding Kit",
@@ -10069,8 +10069,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Import your existing media into Bow Down Visuals and turn it into new content.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/import.tsx usePageTitle meta description"
+      "description": "Import your existing media into Bow Down Visuals and turn it into new content. Paste a link to your own video or audio, confirm you hold the rights to it, choose the format to save, and the finished file lands in your library ready to reuse.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "interview-prep",
@@ -10111,8 +10111,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Prep for interviews and press with AI-coached answers.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/interview-prep.tsx usePageTitle meta description"
+      "description": "Prep for interviews and press with AI coaching: the studio predicts the questions you are likely to get, including the uncomfortable ones, based on your artist profile and latest project. Practice your answers and get scored feedback until they are quotable.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "invite--code",
@@ -10154,8 +10154,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "The Bow Down Visuals jewelry line — signature pieces for creators.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/jewelry-shop.tsx usePageTitle meta description"
+      "description": "The shop for the Bow Down Visuals jewelry line, presenting signature pieces made for creators. Members browse the collection, review each piece and reserve the items they want to wear or gift.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "join--handle",
@@ -10171,8 +10171,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Join Bow Down Visuals — the content creator's cheat code.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/join.tsx usePageTitle meta description"
+      "description": "A Join page is the personal invitation link a creator shares to bring new members to Bow Down Visuals. A visitor who opens it lands on a sign-up page tied to that creator's handle, creates an account, and starts creating in the AI studio for content creators.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "label-pitch",
@@ -10337,8 +10337,8 @@
         "/api/wishlists/:param/:param"
       ],
       "prices": [],
-      "description": "Templates, presets, and fonts for creators.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"library.pageDescription\" (page's own string)",
+      "description": "Templates, presets, and fonts for creators, gathered in one library. Every item deep-links into the exact tool with it pre-loaded, and your recent picks, favorites, saved items, and purchases stay organized in their own tabs.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -10383,8 +10383,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Sell products during live streams — pin products, fire purchase alerts, and track revenue per stream.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/live-shopping.tsx usePageTitle meta description"
+      "description": "Sell products during your live streams: build a product catalog, pin items while you are live, and fire purchase alerts as fans buy. Checkout happens right on the platform, and a sales dashboard tracks revenue per stream.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "live--id",
@@ -10433,8 +10433,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Live on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/live-watch.tsx usePageTitle meta description"
+      "description": "The watch page for a single live stream, opening the live feed, chat and replay in one place. Viewers can join the broadcast, talk with the room and, where a stream is ticketed, get in from this page.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "live-guest--token",
@@ -10466,8 +10466,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "You were invited to join a Bow Down Visuals live stream as a guest.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"liveGuests.pageDescription\" (page's own string)",
+      "description": "A Live Guest page is where an invited guest joins a creator's live stream through their personal invite link. The guest enters a private backstage first, gets ready with camera, microphone, and backstage chat, and goes on air only when the host brings them on stage.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -10502,8 +10502,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Start your music business right — step-by-step LLC formation guide for creators.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"llcGuide.pageDescription\" (page's own string)",
+      "description": "Start your creator business right with a step-by-step LLC formation guide. Ask questions, generate a filing plan tailored to your state and craft, compare state fees, and work through the formation checklist while your progress saves.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -10531,8 +10531,8 @@
         "/api/referrals/apply"
       ],
       "prices": [],
-      "description": "Sign in to Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"auth.pageDescription\" (page's own string)",
+      "description": "Sign in to Bow Down Visuals with your email and password, or continue with a social sign-in, passkey, or QR option shown on the page. New creators can join from the same screen, confirm their email, and get straight back to creating.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -10563,8 +10563,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Launch paid tiers for your biggest fans — exclusive content, early access, behind-the-scenes. Free to set up.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"memberships.subtitle\" (page's own string)",
+      "description": "A fan club desk where creators launch paid membership tiers with exclusive content, early access and behind-the-scenes perks. Creators design their tiers, track members as payments confirm and manage the club from one dashboard.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -10601,8 +10601,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Your Bow Down Visuals messages — chat with creators, collaborators and brands.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/messages.tsx usePageTitle meta description"
+      "description": "Messages is the member inbox for chatting with creators, collaborators, and brands on Bow Down Visuals. Start and search conversations, handle message requests, share beats, covers, clips, and images in a thread, and reach a creator's profile, store, and tip option from the chat.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "moderation",
@@ -10689,8 +10689,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Develop a movie or series concept with AI — or turn your streams into viral clips. Fully automated: describe it, AI does the rest.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"movies.subtitle\" (page's own string)",
+      "description": "Develop a movie or series concept with AI, or turn your streams into viral clips. Describe a raw idea and get a development package with a logline, characters, and structure, or point the clip detector at a past stream to find its best moments.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -10714,8 +10714,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "My Music — every song you've made or saved on Bow Down Visuals, in one library.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/my-music.tsx usePageTitle meta description"
+      "description": "My Music is the library of drops you own on Bow Down Visuals: tracks, courses, packs, and other digital purchases land here and stay here. Re-download anything anytime with a fresh secure link when you want it again.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "my-projects",
@@ -10819,8 +10819,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Saved projects, unsaved drafts, and all your generated scene clips — all in one place.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"myProjects.subheading\" (page's own string)",
+      "description": "A library of everything a member has made, including saved projects, auto-saved drafts, generated scene clips and generation history. Members can reopen work, recover drafts, download backups and pick up where they left off.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -10926,8 +10926,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "All your songs, videos, and creative projects in one place.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"myProjects.pageDescription\""
+      "description": "Generations is the history view inside My Projects, listing a member's AI generations newest first. Revisit songs, videos, and other generated work from here, see what each run produced, and pick past work back up instead of searching through the separate tools that made it.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-my-clips",
@@ -11032,8 +11032,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Your generated promo clips library.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"myClips.pageDescription\""
+      "description": "Your generated promo clips library, inside your projects. Revisit every clip you have made, check the project and scene it came from, and publish it to your profile or showcase, share it for review, or clear out the ones you no longer need.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-albums",
@@ -11145,8 +11145,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "All your songs, videos, and creative projects in one place.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"myProjects.pageDescription\""
+      "description": "All your songs, videos, and creative projects live in My Projects, and this view gathers the songs you have made. Open a project to keep working on it, check its progress, export the result, or share it for review.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-dj-set-prep",
@@ -11289,8 +11289,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "The Bow Down Visuals overlay for OBS and Streamlabs: a card pops on the creator's stream the moment a tip lands, a fan follows, or a member joins.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/overlay-alerts.tsx usePageTitle meta description"
+      "description": "A transparent overlay page creators add as a browser source in their streaming software. When a tip lands, a fan follows or a member joins, a card pops onto the stream so the moment is celebrated live.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "overlay-goal",
@@ -11304,8 +11304,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "The Bow Down Visuals overlay for OBS and Streamlabs: the creator's tip-goal bar for their current stream, filling live as tips land.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/overlay-goal.tsx usePageTitle meta description"
+      "description": "The Overlay Goal page is a clean, stream-ready view of a creator's current tip goal. It shows the goal bar for the live stream and fills in real time as tips land, so the creator can place it on their broadcast and viewers can watch progress toward the target.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "overlay-now-playing",
@@ -11342,8 +11342,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Play Party Trivia and Court Battle duels live with other creators. Server-run rooms, speed scoring, one crown.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/party.tsx usePageTitle meta description"
+      "description": "Play Party Trivia and Court Battle duels live with other creators in server-run rooms. Create a room and share its code, or join with one — fast answers score higher, categories rotate, and the winner takes the crown.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "photo-preset--slug",
@@ -11357,8 +11357,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "A shared photo look from a Bow Down Visuals creator — preview the preset here, then make it your own in the photo editor.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/photo-preset.tsx usePageTitle meta description"
+      "description": "A shared photo look from a Bow Down Visuals creator: preview the preset on this public page, then open it in the photo editor, add your own photo, and apply the same develop look from the preset packs to make it yours.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "pitch-fix",
@@ -11381,8 +11381,8 @@
         "/api/referrals/apply"
       ],
       "prices": [],
-      "description": "Pitch what we should build next, report what needs fixing, and watch it happen.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"pitchFix.subtitle\" (page's own string)",
+      "description": "A public board where members pitch what the site should build next and report what needs fixing. Submissions are reviewed before posting, the community can upvote pitches, and everyone can follow what ships.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -11397,8 +11397,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "A creator's content plan — validated idea, winning hook, niche analysis, and launch calendar.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/plan-public.tsx usePageTitle meta description"
+      "description": "A public content plan page shares the strategy behind a creator's next move. It presents the validated idea, the winning hook, the niche analysis, and the launch calendar in one readable page, so collaborators and fans can see what is coming and how it will roll out.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "playlist--id",
@@ -11421,8 +11421,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "A playlist on Bow Down Visuals — play through a creator's set of videos and episodes in order, right in your browser.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/stream/playlist.tsx DESCRIPTION constant"
+      "description": "A playlist on Bow Down Visuals: play through a creator's set of videos and episodes in order, right in your browser. Audio and video mix freely, series group by season and episode, and listeners can follow, share, and comment along the way.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "post--id",
@@ -11452,8 +11452,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "One post on Bow Down Visuals — replies, quotes and all.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/post.tsx usePageTitle meta description"
+      "description": "One post on Bow Down Visuals, shown on its own page with its replies and quotes gathered around it. Open a post from your timeline to read the full thread in context and add your own reply to the conversation.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "premiere--id",
@@ -11498,8 +11498,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "A scheduled first showing on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/premiere.tsx usePageTitle meta description"
+      "description": "The page for a scheduled first showing, where a finished video debuts at a set time with a countdown and live chat. Everyone watches in sync, and after it ends the page becomes the regular watch page for the video.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "presave--slug",
@@ -11518,8 +11518,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Pre-save the upcoming release on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/presave.tsx usePageTitle meta description"
+      "description": "A Pre-save page lets fans save a creator's upcoming release before it drops. Visitors open the page for everything about the release in one place, connect their account, and save it to their own library so the music is waiting for them the moment it is released.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "press-kit",
@@ -11620,8 +11620,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Official press kit — bio, photos, music, and booking info.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/press-public.tsx usePageTitle meta description"
+      "description": "A creator's official press kit — bio, photos, music, and booking info — on one public page bookers and press can open without signing in. Sections appear in the kit's saved order, with achievements, press quotes, and links out to the creator's profiles.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "pricing",
@@ -11664,8 +11664,8 @@
       "component": "Privacy",
       "endpoints": [],
       "prices": [],
-      "description": "How Bow Down Visuals handles your data.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"privacy.pageDescription\" (page's own string)",
+      "description": "How Bow Down Visuals handles your data: what information is collected when you register and create, how it is used to run and personalize the platform, and when it is shared. It also covers cookies, data retention, and how to request deletion of your account data.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -11747,8 +11747,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Promote your content — campaigns, shoutouts, and spotlight placements.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/promote.tsx usePageTitle meta description"
+      "description": "The promotion desk where members turn finished content into campaigns, shoutouts and spotlight placements. Members pick what to push, set the tone and audience, and generate ready-to-post promo material.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "publish",
@@ -11792,8 +11792,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Publish your content to your connected platforms from Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/publish.tsx usePageTitle meta description"
+      "description": "Publish is where members send finished work out from Bow Down Visuals to their connected platforms. Bring a creation or upload audio or video, add its title, artwork, description, and tags, choose where it goes, and post it or keep it as a draft from one screen.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "qr-login",
@@ -11813,8 +11813,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Sign in to Bow Down Visuals by scanning a QR code from a signed-in device.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/qr-login.tsx usePageTitle meta description"
+      "description": "Sign in to Bow Down Visuals by scanning a QR code from a signed-in device. The page opened by the scan asks the signed-in member to approve or deny, and approving signs the waiting session in on the other device.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "referrals",
@@ -11835,8 +11835,8 @@
         "/api/referrals/me"
       ],
       "prices": [],
-      "description": "One-click posts. Copy, blast, recruit.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"referrals.sharekit.subtitle\" (page's own string)",
+      "description": "Grow Bow Down Visuals with your personal referral link: grab ready-made one-tap posts for the channels you already use, copy and share them, and recruit new creators. Track your recruits and climb the recruiter leaderboard as they join.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Monetization Coach",
@@ -11856,8 +11856,8 @@
       "component": "RefundPolicy",
       "endpoints": [],
       "prices": [],
-      "description": "Our refund policy for Visual Bucs and purchases.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"refundPolicy.pageDescription\" (page's own string)",
+      "description": "The public refund policy explaining how refunds work for credit packs, subscriptions and marketplace purchases. It sets out the time windows, what spent and unspent credit means, and how to ask support for a refund.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -11872,8 +11872,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "Remix trending motions and styles with your character.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/remix.tsx usePageTitle meta description"
+      "description": "Remix lets members take trending motions and styles and make them their own. Pick a motion or style that is moving now, apply it with your own character in the lead, and turn a passing trend into a fresh piece of content built around your act.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "reset-password",
@@ -11889,8 +11889,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Set a new password for your Bow Down Visuals account.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/reset-password.tsx usePageTitle meta description"
+      "description": "Set a new password for your Bow Down Visuals account from the recovery link in your reset email. Enter and confirm the new password, and once it updates you are sent back to sign in and get back to creating.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "review--token",
@@ -11911,8 +11911,8 @@
         "/api/review-links/mine"
       ],
       "prices": [],
-      "description": "Watch the cut and leave timestamped feedback.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"review.pageDescription\" (page's own string)",
+      "description": "Watch a shared cut and leave timestamped feedback on it: notes are tied to the exact second, and tapping a note jumps straight to that moment. Reviewers need no account, and the creator sees approvals and change requests in one place.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -11944,8 +11944,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Your bookmarks — posts, creators, sounds, and videos.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/saved.tsx usePageTitle meta description"
+      "description": "A member's bookmark collection, gathering the posts, creators, sounds and videos they saved while browsing. Everything bookmarked sits one tap away, ready to revisit, use or share later.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "scenes",
@@ -11961,8 +11961,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Every city with a real scene — the creators who declared it, their real shows, and the city's own chart.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/discovery/scenes.tsx usePageTitle meta description"
+      "description": "Scenes is the directory of cities with a real creator scene on Bow Down Visuals. Each city page lists the creators who declared that city in their profile, their real shows, and the city's own chart, so members can find where the music around them is actually happening.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "scenes--slug",
@@ -11978,8 +11978,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "One city's scene page: the creators who declared the city, its real upcoming shows, and the city's own chart.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/discovery/scene.tsx usePageTitle meta description"
+      "description": "One city's scene page: the creators who declared the city on their profiles, its real upcoming shows, and the city's own chart. Counts come from the same rails as the main charts, and visitors can open the creators, tracks, and videos behind them.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "scheduler",
@@ -12112,8 +12112,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Schedule video posts across Instagram Reels, TikTok, and Facebook. Server-side and restart-safe — your queue fires even with the tab closed.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"scheduler.hero\""
+      "description": "Schedule video posts across your connected accounts from one calendar, including Instagram Reels, TikTok, and Facebook. The queue runs server-side, so posts fire on time even with the tab closed, and best-time tools help you pick the slot.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-content-calendar",
@@ -12239,8 +12239,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Schedule video posts across Instagram Reels, TikTok, and Facebook. Server-side and restart-safe — your queue fires even with the tab closed.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"scheduler.hero\""
+      "description": "A content calendar where members schedule video posts across their social platforms in advance. The queue runs server-side, so scheduled posts still go out even when the member's tab is closed.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tab-trends",
@@ -12393,8 +12393,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Search Bow Down Visuals — find creators, songs, videos, beats, and storefronts from one box.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/discovery/search.tsx usePageTitle meta description"
+      "description": "Discovery Search is the one search box for finding things across Bow Down Visuals. Members type a name or title and find creators, songs, videos, beats, playlists, and storefronts together, then open a result to listen, watch, follow, or shop from there.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "setlist",
@@ -12422,8 +12422,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Build your live show like a director — order the arc, time the runtime, and let AI place your opener, peaks, and closer.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"setlist.pageDescription\" (page's own string)",
+      "description": "Build your live show like a director: add songs from your library or by hand, set durations and energy, and drag them into an arc. The page times the total runtime, holds your stage notes, and can ask AI to place the opener, peaks, and closer.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Monetization Coach",
@@ -12553,8 +12553,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Manage your account, preferences, and connected accounts.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"settings.pageDescription\" (page's own string)",
+      "description": "Manage your account in one place: your plan and billing, connected accounts, notifications, theme packs, your cursor, and content and privacy preferences. Developer access and the danger-zone controls for permanent changes live here too.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -12579,8 +12579,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Verified audience numbers from your connected accounts, shown on your public profile with the date they were measured.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"social-proof.description\"",
+      "description": "A settings area where members connect accounts so verified audience numbers can show on their public profile. Only figures the platforms themselves report are displayed, each stamped with the date it was measured.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -12607,8 +12607,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "A creator storefront on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/shop.tsx usePageTitle meta description"
+      "description": "A creator's public shop storefront on Bow Down Visuals, open to anyone to browse. Visitors see the products that creator sells, add items to a cart, apply a discount or gift card code at checkout on the site, and receive purchases in their library after payment confirms.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "shorts",
@@ -12643,8 +12643,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Watch creator shorts on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/shorts.tsx usePageTitle meta description"
+      "description": "Watch creator shorts on Bow Down Visuals in a full-screen vertical feed. Swipe through clips, react and comment, follow the sounds and challenges moving through them, and post your own short when the stage calls.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "shoutouts",
@@ -12696,8 +12696,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "Browse thumbnails, videos, and songs made by the Bow Down Visuals creator community. Get inspired and make your own.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/showcase/index.tsx usePageTitle meta description"
+      "description": "Browse real thumbnails, videos, and songs made by the Bow Down Visuals creator community. Get inspired by what other creators are publishing, then make your own and get featured in the showcase yourself.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "showcase--slug",
@@ -12726,8 +12726,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Browse community creations made with Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/showcase/item.tsx usePageTitle meta description"
+      "description": "A page presenting one community creation made with Bow Down Visuals, whether a song or a video. Visitors can play the piece, appreciate the creator's work and follow the path to start creating their own.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "signup",
@@ -12748,8 +12748,8 @@
         "/api/waitlist"
       ],
       "prices": [],
-      "description": "Create your Bow Down Visuals account and start creating.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"signup.pageDescription\" (page's own string)",
+      "description": "Signup is where a new creator creates a Bow Down Visuals account and starts creating. Enter a display or artist name, email, and password, agree to the terms, confirm the email link that arrives, and then sign in to open the studio and build a creator profile.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -12766,8 +12766,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Listen and use this sound in your next video.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/sound.tsx usePageTitle meta description"
+      "description": "Listen to one sound and use it in your next video. The page plays the sound, counts the videos already running it, shows those videos, and hands the sound straight to the editor so your own version can join them.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "splits--slug",
@@ -12781,8 +12781,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "A royalty splits agreement on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/splits-agreement.tsx usePageTitle meta description"
+      "description": "A royalty splits agreement on Bow Down Visuals, showing the agreed shares for everyone credited on a work, from the artist and featured performers to producers, writers, and collaborators. Everyone named can see exactly how the split was set.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "sponsors--id",
@@ -12825,8 +12825,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Review this sponsorship deal on Bow Down Visuals — the offer, deliverables and terms, all in one place.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/sponsor-deal-detail.tsx usePageTitle meta description"
+      "description": "The detail page for one sponsorship deal, laying out the offer, deliverables and terms in one place. Brands and creators review applications here and fund the escrow on site so the deal can move forward.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "store-buy--kind--id",
@@ -12847,8 +12847,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Complete your purchase securely on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/store-buy.tsx usePageTitle meta description"
+      "description": "Store Buy is the on-site checkout page for a single product, episode, series, or bundle in the store. Review what the purchase includes, pay securely without leaving Bow Down Visuals, and get the item delivered to your library for watching, listening, or downloading.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "paid-series",
@@ -13001,8 +13001,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Order confirmed — your purchase details and next steps on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/store-success.tsx usePageTitle meta description"
+      "description": "Order confirmed: the moment after a store purchase on Bow Down Visuals. The page verifies the order, shows your purchase details and next steps, and hands you the download, your library, the creator's profile, and a way to share the drop.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "storefront-product--id",
@@ -13042,8 +13042,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Buy directly from the creator on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/storefront-product.tsx usePageTitle meta description"
+      "description": "Buy directly from a creator on Bow Down Visuals: this product page covers digital drops, courses, gift cards, and bookable one-to-one sessions, with reviews and a wishlist. Pay on the page and your purchase lands in your library.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "product-drops",
@@ -13081,8 +13081,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Every creator gets their own shop on Bow Down Visuals — merch, music, and digital drops, all in one gold-standard storefront.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"storefronts.heroSubtitle\""
+      "description": "A public directory of creator shops on Bow Down Visuals, where every creator runs a storefront for merch, music and digital drops. Visitors can search shops and creators, then step into any store to browse and buy.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "storefronts-builder",
@@ -13114,8 +13114,8 @@
         }
       ],
       "nextSteps": [],
-      "description": "Build your storefront: lay out your shop, arrange your products, and make your corner of Bow Down Visuals unmistakably yours.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/storefront-builder.tsx usePageTitle meta description"
+      "description": "Storefront Builder is the guided wizard creators use to build their shop on Bow Down Visuals. Work through naming the shop and writing its description, arranging products, and connecting a domain, then launch a storefront that looks unmistakably like your own corner of the site.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "sync-one-sheet--token",
@@ -13129,8 +13129,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "A sync licensing one-sheet for an independent song.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/sync-one-sheet-public.tsx usePageTitle meta description"
+      "description": "A sync licensing one-sheet for an independent song, opened from a share link with no sign-in. Supervisors see the pitch at a glance — logline, mood, tempo and key, comparable artists, placement ideas, and whether stems or an instrumental are available — plus how to reach the creator.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "team",
@@ -13160,8 +13160,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Shared credit pool, shared vaults, one crew.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"team.pageSubtitle\""
+      "description": "Run your crew as one team: a shared credit pool and shared vaults, with invites that anyone can accept at any rank to join. Fund the pool, manage members and roles, and choose whether spending falls back to personal balances when the pool runs low.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "templates",
@@ -13199,8 +13199,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "Browse free caption packs for launches, promos, and everyday posts. Click any pack to generate captions with AI.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/templates/captions.tsx usePageTitle meta description"
+      "description": "A library of caption packs for launches, promos and everyday posts that members can browse freely. Picking a pack opens AI caption generation, so members leave with ready-to-post words for their content.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "templates-hooks",
@@ -13214,8 +13214,8 @@
       "endpoints": [],
       "prices": [],
       "nextSteps": [],
-      "description": "Browse free video hook templates for Shorts, TikTok, and Reels. Click any template to generate scroll-stopping hooks with AI.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/templates/hooks.tsx usePageTitle meta description"
+      "description": "Hook Templates is a free gallery of opening ideas for short vertical videos. Browse proven hook templates, open any one of them, and generate scroll-stopping hooks with AI for your own clip, so a video starts with a strong first moment instead of a weak one.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "templates-thumbnails",
@@ -13228,8 +13228,8 @@
       "component": "ThumbnailTemplates",
       "endpoints": [],
       "prices": [],
-      "description": "Browse and manage your generated thumbnails.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"thumbnails.pageDescription\"",
+      "description": "Browse and manage your generated thumbnails in one library. Open any thumbnail full size, download it for your next post, jump back into the maker for a new one, or remove old versions from the library while the file itself stays kept.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -13274,8 +13274,8 @@
       "component": "Terms",
       "endpoints": [],
       "prices": [],
-      "description": "The terms governing your use of Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"terms.pageDescription\" (page's own string)",
+      "description": "The terms governing your use of Bow Down Visuals, covering accounts, subscriptions and billing, acceptable use, and ownership of the content you create with the tools. It also explains referral rewards, liability limits, and how changes to the terms take effect.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -13432,8 +13432,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Generate scroll-stopping thumbnails, A/B test them with AI, and browse your library — all in one studio.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"thumbnailStudio.subtitle\" (page's own string)",
+      "description": "A studio for video thumbnails where members generate scroll-stopping designs, test variants against each other with AI and browse their thumbnail library. Winning thumbnails are ready to attach to the next upload.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Branding Kit",
@@ -13596,8 +13596,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Thumbnails and stills that get the click.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Thumbnail A/B Test is the Thumbnail Studio desk for choosing the still image most likely to earn the click. Put thumbnail variants side by side, let AI judge them and suggest improvements, apply the winning direction, and keep the result with the rest of your thumbnails.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "thumbnail",
         "image"
@@ -13779,8 +13779,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Design scroll-stopping thumbnails with AI — platform-sized, style-matched to your artist, with bold text that pops in the feed.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/guides/thumbnail.ts guide summary",
+      "description": "Design scroll-stopping thumbnails with AI — platform-sized, style-matched to your artist, with bold text that pops in the feed. Pick the platform and art style, add short hook text, and compare the versions you generate before release day.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "video",
         "clip",
@@ -13968,8 +13968,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Thumbnails and stills that get the click.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Your library of thumbnails and stills that get the click: every thumbnail you generate is saved here with the project it belongs to. Reopen one to reuse or download it, put it into an A/B test, or jump back in to generate more.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Branding Kit",
@@ -14007,8 +14007,8 @@
         "/api/tips/settings"
       ],
       "prices": [],
-      "description": "Give fans a beautiful place to support you. Set up your page, share the link, and every tip shows up here. Free to set up.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"tips.subtitle\" (page's own string)",
+      "description": "A tip page desk where creators give fans a dedicated place to support them. Creators set up the page, share the link and set an optional goal, and every tip received shows up here in one feed.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -14045,8 +14045,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Tip your favorite creator on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/tip-page.tsx usePageTitle meta description"
+      "description": "A creator's tip page is the shared link fans use to tip that creator on Bow Down Visuals. A visitor opens the link, picks an amount, adds their support, and completes checkout, with the tip recorded for the creator whose handle the page carries.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "tools",
@@ -14074,8 +14074,8 @@
       "component": "ToolPageBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Write better captions with AI. 30 caption packs for releases, launches, tours, merch drops and more — with hashtag sets tuned for reach.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "Write better captions with AI from ready-made caption packs for releases, launches, tours, merch drops, and more. Add your own details, tune the tone until it sounds like you, and post with the hashtag set that ships with every pack.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -14089,8 +14089,8 @@
       "component": "ToolPageBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Repurpose long videos into Shorts, Reels, and TikToks with AI. Auto-find the best moments, cut vertical clips, and add captions in one flow.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "Repurpose a long video into short vertical clips with AI: the maker finds the strongest moments, cuts and reframes them for vertical feeds, and adds captions in one flow. Streamers, podcasters, and vloggers each get cutting built for their kind of footage.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -14104,8 +14104,8 @@
       "component": "ToolPageBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Generate scroll-stopping video hooks with AI. Pick a template for music promos, tutorials, announcements and more — 5 viral-ready hooks in seconds.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "A tool page for generating scroll-stopping opening hooks for videos with AI. Creators pick a template style, such as a music promo or tutorial, and get a set of ready-to-use hooks in seconds.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -14119,8 +14119,8 @@
       "component": "ToolPageBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Make music videos with AI: generate clips from text or images, sync lyric cuts to the beat, and export release-ready videos for any platform.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "The AI Music Video Maker page explains how a song becomes a release-ready music video on Bow Down Visuals. Generate cinematic clips from text or images, or start from a template, cut lyric lines to the beat, assemble the edit, and export it in the shape each platform needs.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -14134,8 +14134,8 @@
       "component": "ToolPageBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Create original songs with AI: lyrics, melodies, and full production in any genre. From a one-line idea to a release-ready track.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "Create original songs with AI: lyrics, melodies, and full production in any genre. Start from a one-line idea or bring your own lyrics, regenerate sections until the chorus lands, then master the track and add its cover and video in the same flow.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -14149,8 +14149,8 @@
       "component": "ToolPageBySlug",
       "endpoints": [],
       "prices": [],
-      "description": "Generate scroll-stopping YouTube thumbnails with AI. Pick a proven template style, describe your video, and get a high-CTR thumbnail in seconds.",
-      "descriptionSource": "data/seo-pages.ts metaDescription",
+      "description": "Generate scroll-stopping thumbnails with AI: pick a proven template style, describe your video, and get a bold, high-contrast thumbnail built to earn the click. Styles cover many creator niches, and compositions stay legible on small screens.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
     {
@@ -14187,8 +14187,8 @@
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ],
-      "description": "Map your dates, let AI find the smartest route, and budget the run — then promote every city like a headliner.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"tour.heroSubtitle\""
+      "description": "A tour planner where members map their show dates, let AI work out a smarter route and budget the whole run. Each city gets its own plan, so members can build the show and promote every stop like a headliner.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "track--id",
@@ -14211,8 +14211,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Stream creator audio on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/stream/track.tsx usePageTitle meta description"
+      "description": "A track page is where anyone can stream a creator's audio on Bow Down Visuals. Press play to listen, see the track's stats, like, repost, share, and comment on it, add it to a playlist, explore more from the same creator, and buy the download where the creator offers one.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "trending",
@@ -14235,8 +14235,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "The hashtags moving right now across posts and videos.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/trending.tsx usePageTitle meta description"
+      "description": "The hashtags moving right now across posts and videos on Bow Down Visuals. Each topic shows how much posting and video activity sits behind it and links to its own hashtag page, and a trend radar panel watches what is heating up beyond the house.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "unlock--slug",
@@ -14255,8 +14255,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Unlock exclusive content on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/unlock.tsx usePageTitle meta description"
+      "description": "Unlock exclusive content from a creator on Bow Down Visuals: complete the gate's step, such as following the creator or sharing the page, and the hidden content is revealed only after it is verified. Sign in, do the step, and tap to unlock.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "vertical--vertical",
@@ -14282,8 +14282,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Made for your kind of creator — see the tools, desks, and workflows Bow Down Visuals shapes around your craft.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/discovery/vertical.tsx usePageTitle meta description"
+      "description": "A lane page made for one kind of creator, gathering the top audio, top videos and leading creators in that craft. It shows the tools and workflows Bow Down Visuals shapes around that kind of work.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "video-editor",
@@ -14840,8 +14840,8 @@
         "beat",
         "stems"
       ],
-      "description": "A full timeline editor in your browser — arrange clips, add captions and transitions, then export your finished video.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/guides/video-editor.ts guide summary",
+      "description": "Visual Vibes is the full timeline video editor that runs in the browser. Arrange clips and scenes, trim and fine-tune in the inspector, add captions, transitions, effects, and branding, preview the cut as it will export, and render the finished video ready to publish.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Branding Kit",
@@ -15337,8 +15337,8 @@
           "source": "lib/desks.ts handoff (produces/accepts)"
         }
       ],
-      "description": "Manage your video shoot locations.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"locations.pageDescription\""
+      "description": "Manage your video shoot locations for the Visual Vibes editor. Save places with a name and a photo — throne rooms, stages, streets, skies — then pick them visually when you build scenes or cover art instead of typing descriptions from scratch.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "desk-lyric-video",
@@ -15737,8 +15737,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "The Visual Vibes editor — timeline, scenes, captions, export.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Build a lyric video in the Visual Vibes editor: pick a song from your library or upload the audio, paste in the lyrics, and align each line to its moment in the track. Check the timing, then render and download the finished video.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "song",
         "image"
@@ -16163,8 +16163,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Feed it your release and AI builds the whole promo campaign — teaser clips, captions, hashtags, and a posting schedule for every platform.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/guides/promo-clip.ts guide summary",
+      "description": "The promo clips desk in the video editor, where members feed in a release and AI builds teaser clips, captions, hashtags and a posting schedule. Campaigns can start from an existing project or be built fresh from a description.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "video",
         "clip",
@@ -16601,8 +16601,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "The Visual Vibes editor — timeline, scenes, captions, export.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Repurpose is the Visual Vibes desk for turning one finished video into fresh clips for other places. Bring an existing video or stream recording into the editor, find and cut its strongest moments, add captions, and export shorter versions shaped for posting elsewhere.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "video"
       ],
@@ -17026,8 +17026,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "The Visual Vibes editor — timeline, scenes, captions, export.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Translate and dub your videos inside the editor: upload a video, pick target languages, and choose the dubbing voice. AI transcribes, translates, and dubs with a voice-matched voice, and subtitle files for every language come along ready to download.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "video",
         "clip"
@@ -17452,8 +17452,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "The Visual Vibes editor — timeline, scenes, captions, export.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "Upscale a video or image in the Visual Vibes editor: drop in your file, choose a higher target quality, and compare the before and after side by side. Download the sharper result, or send it on into the rest of your project.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "video",
         "clip",
@@ -17493,8 +17493,8 @@
       "component": null,
       "endpoints": [],
       "prices": [],
-      "description": "Generate the song, the video, and the cover — Turbo does the work.",
-      "descriptionSource": "lib/desks.ts desk blurb",
+      "description": "The Video Studio desk, where members turn a song, script or images into a finished video inside the Create workspace. Finished videos move on to the video editor for promo clips, translation and final polish.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "inputs": [
         "song",
         "script",
@@ -17545,8 +17545,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "Watch creator video on Bow Down Visuals.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/stream/watch.tsx usePageTitle meta description"
+      "description": "A watch page is where anyone can view a creator's video on Bow Down Visuals. Play the video, see its views and likes, read and join the comments, share it, tip the creator from the page, and keep watching with the up-next queue and more work from the same creator.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "website-builder",
@@ -17618,8 +17618,8 @@
       ],
       "prices": [],
       "nextSteps": [],
-      "description": "The Winners' Circle: meet the creators taking home Bow Down Visuals challenge crowns, and see the winning work that earned them.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/winners.tsx DESCRIPTION constant"
+      "description": "The Winners' Circle: meet the creators taking home Bow Down Visuals challenge crowns, and see the winning work that earned them. Every winner card is shareable, winning entries can be turned into a reel, and the next open challenge is one tap away.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
     },
     {
       "id": "world",

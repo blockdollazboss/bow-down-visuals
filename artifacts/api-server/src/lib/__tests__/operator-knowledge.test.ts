@@ -767,6 +767,39 @@ describe("operator knowledge — takeover offers (wave 2 #2)", () => {
   });
 });
 
+describe("operator knowledge — description depth (Phase 1 completion)", () => {
+  /* Nov 13, 2026: the extracted page copy the earlier passes harvested
+     is snippet text — the median description ran ~110 chars and only
+     the 14 DOCKED_FEATURES literals were reviewed prose. The
+     generator's REVIEWED_PROSE pass replaced every thin entry with
+     hand-written full prose grounded in the feature's own page and
+     route code. The exemption set below is exactly the entries whose
+     text the suites above pin to their designated sources (the
+     deepening exemplars + the content-pinned entries): they keep
+     their extracted text by design. Any NEW thin entry — or a
+     reviewed entry slipping back under the floor — fails here. */
+  const DEPTH_EXEMPT = new Set([
+    "dashboard", "beats", "tools", "store-dashboard", "world",
+    "tab-guides", "tab-randomizer", "tab-sponsor-dashboard",
+    "smart-reframe", "templates-videos", "rtmp-ingest", "morning-brief",
+    "email-automations", "playlist-pitch-packet", "pricing", "templates",
+    "wallpapers-desk", "world-locks", "create", "spoken-replies",
+  ]);
+
+  it("every non-exempt description is full prose (at least 150 chars)", () => {
+    for (const f of OPERATOR_FEATURES) {
+      if (DEPTH_EXEMPT.has(f.id) || !f.description) continue;
+      expect(f.description.length, `${f.id} description is thin (${f.description.length} chars)`).toBeGreaterThanOrEqual(150);
+    }
+  });
+
+  it("reviewed-prose entries carry the REVIEWED_PROSE marker, never an exempt id", () => {
+    const reviewed = OPERATOR_FEATURES.filter((f) => f.descriptionSource?.includes("REVIEWED_PROSE"));
+    expect(reviewed.length).toBe(191);
+    for (const f of reviewed) expect(DEPTH_EXEMPT.has(f.id)).toBe(false);
+  });
+});
+
 describe("operator knowledge — Stack-20 surfaces", () => {
   const byId = (id: string) => OPERATOR_FEATURES.find((f) => f.id === id);
 
