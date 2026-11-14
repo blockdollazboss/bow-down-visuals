@@ -128,6 +128,24 @@ describe("the scan price shape — the same helper the server charges from", () 
     expect(calls[0]?.body.source.durationSec).toBe(3 * 3600);
   });
 
+  it("a broadcast submit carries the stream's own id for the room bridge (step 8)", async () => {
+    const { fetchFn, calls } = mockFetch(() =>
+      jsonRes({ scanId: "scan-10", status: "running", stage: "fetching-audio", priceVb: 300, creditsCharged: 300, creditsRemaining: 700 }, 202),
+    );
+    await submitClipperScan(fetchFn, {
+      kind: "bdv-live",
+      sourceUrl: "supabase://generated-clips/vod.mp4",
+      storageRef: "supabase://generated-clips/vod.mp4",
+      liveStreamId: "s1",
+      title: "Saved one",
+      creatorName: null,
+      durationSec: 3600,
+      thumbnailUrl: null,
+    });
+    expect(calls[0]?.body.source.liveStreamId).toBe("s1");
+    expect(calls[0]?.body.source.kind).toBe("bdv-live");
+  });
+
   it("a declined confirmation submits nothing and returns null", async () => {
     const fetchFn: ClipperFetch = async () => null;
     const result = await submitClipperScan(fetchFn, {
@@ -209,6 +227,26 @@ describe("scan views — stages, moments, honest outcomes", () => {
     expect(scan?.creditsRefunded).toBe(true);
   });
 
+  it("a room moment (own broadcast) keeps its 'room' signal + verbatim reason, no quote, no score", () => {
+    const roomMoment: ClipperMoment = {
+      id: "m3",
+      startSec: 1793,
+      endSec: 1838,
+      title: "Big tip moment — 30:00",
+      reason: "House pick from a 500 VB tip",
+      quote: null,
+      score: null,
+      signals: ["room"],
+      label: null,
+    };
+    const scan = parseClipperScan(scanView({ moments: [roomMoment] }));
+    expect(scan?.moments).toHaveLength(1);
+    expect(scan?.moments[0]?.signals).toEqual(["room"]);
+    expect(scan?.moments[0]?.reason).toBe("House pick from a 500 VB tip");
+    expect(scan?.moments[0]?.quote).toBeNull();
+    expect(isEnergyOnlyMoment(scan!.moments[0]!)).toBe(false);
+  });
+
   it("malformed moments drop instead of rendering invented values", () => {
     const scan = parseClipperScan(scanView({ moments: [{ id: "x" }, null, WORDS_MOMENT] }));
     expect(scan?.moments.map((m) => m.id)).toEqual(["m1"]);
@@ -265,7 +303,7 @@ describe("own broadcasts — saved recordings only", () => {
     const source = await broadcastToSource(fetchFn, {
       id: "s1", title: "Saved one", status: "ended", hasVod: true, startedAt: null, endedAt: null, durationSec: 7200,
     });
-    expect(source).toMatchObject({ kind: "bdv-live", storageRef: "supabase://generated-clips/vod.mp4", durationSec: 7200 });
+    expect(source).toMatchObject({ kind: "bdv-live", storageRef: "supabase://generated-clips/vod.mp4", durationSec: 7200, liveStreamId: "s1" });
     await expect(
       broadcastToSource(fetchFn, { id: "s2", title: "Unsaved one", status: "ended", hasVod: false, startedAt: null, endedAt: null, durationSec: 3600 }),
     ).rejects.toThrow("No recording was saved for this stream");

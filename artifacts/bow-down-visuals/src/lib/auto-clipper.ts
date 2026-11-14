@@ -102,6 +102,9 @@ export interface ClipperSource {
   durationSec: number | null;
   thumbnailUrl: string | null;
   storageRef?: string;
+  /** For 'bdv-live': the live_streams id of the member's own
+   *  broadcast — the scan's room bridge (step 8) keys off it. */
+  liveStreamId?: string;
 }
 
 export type ClipperScanStatus = "running" | "ready" | "empty" | "failed";
@@ -115,7 +118,9 @@ export interface ClipperMoment {
   reason: string;
   quote: string | null;
   score: number | null;
-  signals: Array<"words" | "energy">;
+  /** 'room' appears only on the member's own Bow Down broadcasts,
+   *  whose chat / tip / viewer rows the scan actually read. */
+  signals: Array<"words" | "energy" | "room">;
   label: string | null;
 }
 
@@ -224,6 +229,7 @@ export function parseClipperSource(raw: unknown): ClipperSource | null {
     durationSec: num(r["durationSec"]),
     thumbnailUrl: str(r["thumbnailUrl"]),
     ...(str(r["storageRef"]) ? { storageRef: str(r["storageRef"])! } : {}),
+    ...(str(r["liveStreamId"]) ? { liveStreamId: str(r["liveStreamId"])! } : {}),
   };
 }
 
@@ -235,7 +241,9 @@ export function parseClipperMoment(raw: unknown): ClipperMoment | null {
   const endSec = num(r["endSec"]);
   if (!id || startSec == null || endSec == null || endSec <= startSec) return null;
   const signalsRaw = Array.isArray(r["signals"]) ? r["signals"] : [];
-  const signals = signalsRaw.filter((s): s is "words" | "energy" => s === "words" || s === "energy");
+  const signals = signalsRaw.filter(
+    (s): s is "words" | "energy" | "room" => s === "words" || s === "energy" || s === "room",
+  );
   return {
     id,
     startSec,
@@ -382,6 +390,7 @@ export function buildScanBody(source: ClipperSource): Record<string, unknown> {
       creatorName: source.creatorName,
       durationSec: source.durationSec,
       ...(source.storageRef ? { storageRef: source.storageRef } : {}),
+      ...(source.liveStreamId ? { liveStreamId: source.liveStreamId } : {}),
     },
   };
 }
@@ -507,6 +516,9 @@ export async function broadcastToSource(
     kind: "bdv-live",
     sourceUrl: vodUrl,
     storageRef: vodUrl,
+    /* The stream's own id — the scan's room bridge (step 8) reads
+       this broadcast's chat / tips / viewers through it. */
+    liveStreamId: broadcast.id,
     title: broadcast.title || str(stream["title"]) || "Your Bow Down broadcast",
     creatorName: null,
     durationSec: broadcast.durationSec,
