@@ -60,6 +60,16 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   "/api/canvas/generate": { cost: 150, feature: "Spotify Canvas Generator" },
   "/api/streamer-clips/analyze": { cost: 300, feature: "Analyze Stream for Clips" },
   "/api/streamer-clips/cut": { cost: 200, feature: "Cut Stream Clip" },
+  /* Auto-Clipper scan (stack1600 step 4, the price-registry step
+     step 2 deferred here): the registry records the BASE price —
+     300 VB for the first hour. The scan is length-priced server-side
+     (autoClipperScanPriceVb in lib/clipper-scan.ts): +150 VB per
+     additional STARTED hour, so a 3-hour stream scans for 600.
+     Callers that know the source's duration pass
+     autoClipperScanPriceVb(durationSec) (lib/auto-clipper.ts) as
+     overrideCost so the confirmation quotes the exact tiered price
+     the server will charge — the transcription / lip-sync pattern. */
+  "/api/auto-clipper/scans": { cost: 300, feature: "Auto-Clipper Scan (300 Bucs first hour, +150 per extra hour)" },
   "/api/generate-video-plan": { cost: 200, feature: "Video Plan" },
   "/api/generate/ai-edit-plan": { cost: 100, feature: "Edit Plan" },
   "/api/auto-video-plan": { cost: 200, feature: "Auto Video Plan" },

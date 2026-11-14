@@ -1,6 +1,6 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "8ebe458b7b9076e4fb706817399e097c6ccf0ac5",
+  "baseCommit": "4d7f9670d2c8390b3703c740c8ef75b130b65ffb",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
@@ -9,22 +9,22 @@
   },
   "generatedAt": "2026-11-14",
   "counts": {
-    "routesInApp": 246,
-    "pageFiles": 176,
-    "features": 255,
+    "routesInApp": 247,
+    "pageFiles": 177,
+    "features": 256,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 260,
+    "pricedActions": 261,
     "routeFileEndpoints": 17,
     "guides": 11,
     "desks": 5,
     "takeoverOffers": 2,
-    "withDescriptions": 255,
+    "withDescriptions": 256,
     "withoutDescriptions": 0,
-    "serverRouteFiles": 434,
-    "serverEndpoints": 1757,
-    "serverEndpointsVisible": 1098,
-    "serverFilesClassified": 99
+    "serverRouteFiles": 436,
+    "serverEndpoints": 1764,
+    "serverEndpointsVisible": 1101,
+    "serverFilesClassified": 98
   },
   "packs": [
     {
@@ -4278,6 +4278,66 @@
           "label": "Lyric Video",
           "path": "/video-editor?tab=lyric-video",
           "source": "lib/desks.ts handoff (produces/accepts)"
+        }
+      ]
+    },
+    {
+      "id": "auto-clipper",
+      "name": "Auto-Clipper",
+      "nameSource": "app-sidebar.tsx nav label (en.json)",
+      "path": "/auto-clipper",
+      "stage": "create",
+      "access": "members",
+      "pageFile": "artifacts/bow-down-visuals/src/pages/auto-clipper.tsx",
+      "component": "AutoClipper",
+      "endpoints": [
+        "/api/auto-captions",
+        "/api/auto-clipper/resolve",
+        "/api/auto-clipper/scans",
+        "/api/auto-clipper/uploads/init",
+        "/api/auto-reframe",
+        "/api/export-final-video",
+        "/api/streamer-clips/cut"
+      ],
+      "prices": [
+        {
+          "feature": "Auto-Captions",
+          "vb": 300,
+          "endpoint": "/api/auto-captions",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Auto-Clipper Scan (300 Bucs first hour, +150 per extra hour)",
+          "vb": 300,
+          "endpoint": "/api/auto-clipper/scans",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Smart Reframe — Subject Tracking",
+          "vb": 200,
+          "endpoint": "/api/auto-reframe",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Export Final Video",
+          "vb": 400,
+          "endpoint": "/api/export-final-video",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Cut Stream Clip",
+          "vb": 200,
+          "endpoint": "/api/streamer-clips/cut",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        }
+      ],
+      "description": "Hand it a stream or a long video — it scans the whole thing, finds the moments worth clipping, and hands back finished vertical clips.",
+      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"autoClipper.pageDescription\" (page's own string)",
+      "nextSteps": [
+        {
+          "label": "Branding Kit",
+          "path": "/branding-kit",
+          "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ]
     },
@@ -19062,16 +19122,12 @@
       },
       {
         "file": "artifacts/api-server/src/routes/generate/auto-clipper.ts",
-        "endpoints": 2,
-        "visible": 0,
+        "endpoints": 3,
+        "visible": 1,
         "unseen": [
-          "/api/auto-clipper/scans",
-          "/api/auto-clipper/scans/:id"
-        ],
-        "classification": {
-          "surface": "creator-tools",
-          "reason": "The Auto-Clipper long-scan rail (submit/status/list for the durable scan job) — banked ahead of its creation-hub page (auto-clipper build step 4), so no page feature carries its endpoints yet; the scan charges 300 VB for the first hour + 150 per additional started hour from lib/clipper-scan.ts."
-        }
+          "/api/auto-clipper/scans/:id",
+          "/api/auto-clipper/scans/:id/find"
+        ]
       },
       {
         "file": "artifacts/api-server/src/routes/generate/auto-edit.ts",
@@ -19282,6 +19338,23 @@
         "visible": 1,
         "unseen": [
           "/api/clip-description-styles"
+        ]
+      },
+      {
+        "file": "artifacts/api-server/src/routes/generate/clipper-resolve.ts",
+        "endpoints": 1,
+        "visible": 1,
+        "unseen": []
+      },
+      {
+        "file": "artifacts/api-server/src/routes/generate/clipper-upload.ts",
+        "endpoints": 5,
+        "visible": 1,
+        "unseen": [
+          "/api/auto-clipper/uploads/abort",
+          "/api/auto-clipper/uploads/complete",
+          "/api/auto-clipper/uploads/part-url",
+          "/api/auto-clipper/uploads/parts"
         ]
       },
       {
