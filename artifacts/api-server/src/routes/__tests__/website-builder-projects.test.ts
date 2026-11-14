@@ -245,6 +245,23 @@ describe("website builder persistence", () => {
       description: BRIEF.description,
       style: BRIEF.style,
       colorScheme: BRIEF.colorScheme,
+      /* Step 7: this harness has no creator_profiles table, so the seed
+         is empty and the persisted snapshot is the honest build-time
+         brand resolved from the brief alone (palette text unparsed,
+         brand name + voice from the brief, the rest missing/null). */
+      designSystem: {
+        palette: [],
+        paletteNote: BRIEF.colorScheme,
+        typography: null,
+        logo: null,
+        logoCandidate: null,
+        brandName: BRIEF.businessName,
+        tagline: null,
+        voice: { vibe: BRIEF.style, bioLines: [], source: "brief" },
+        imageryStyle: null,
+        avoidList: null,
+        layoutDensity: null,
+      },
     });
     expect(reopened.json.files).toEqual(SITE_V1);
     /* Byte-identical, file by file — not merely deep-equal-ish.
@@ -274,6 +291,23 @@ describe("website builder persistence", () => {
       imageryStyle: "photo-forward",
       layoutDensity: "big-hero",
       fontPairIndex: 2,
+      /* Step 7: the resolved snapshot rides the same brief — here the
+         brief answers themselves are what the snapshot resolves from
+         (this harness seeds no kit), so imagery/avoid/density land in
+         the snapshot exactly as answered. */
+      designSystem: {
+        palette: [],
+        paletteNote: BRIEF.colorScheme,
+        typography: null,
+        logo: null,
+        logoCandidate: null,
+        brandName: BRIEF.businessName,
+        tagline: null,
+        voice: { vibe: BRIEF.style, bioLines: [], source: "brief" },
+        imageryStyle: "photo-forward",
+        avoidList: "no purple gradients, no autoplay",
+        layoutDensity: "big-hero",
+      },
     };
     const v1 = await req(OWNER, "GET", `/api/website-builder/projects/${projectId}/versions/1`);
     expect(v1.json.brief).toEqual(expectedBrief);

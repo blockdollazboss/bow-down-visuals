@@ -29,6 +29,10 @@ import {
 import {
   resolveDesignSystem,
   buildDesignSystemContext,
+  summarizeDesignSystem,
+  normalizeDesignSystem,
+  missingPiecesOfDesignSystem,
+  type DesignSystem,
 } from "../../lib/website-builder-design-system";
 import {
   WEBSITE_TEMPLATES,
@@ -233,12 +237,18 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
    brand-system answers. lib/db's WebsiteBuildBrief carries these same
    optional fields; declaring them here as well keeps this route's
    stored shape self-describing at the exact place briefs are written
-   and read back (the brief column itself is free-form JSONB). */
+   and read back (the brief column itself is free-form JSONB). The
+   step-7 designSystem snapshot is declared here too, for the same
+   reason: lib/db's WebsiteBuildBrief carries the identical field
+   (its WebsiteBuildDesignSystem mirrors the resolver's DesignSystem
+   field for field), and redeclaring keeps this route's stored shape
+   self-describing at the write/read site. */
 export interface WebsiteBuilderBrief extends WebsiteBuildBrief {
   avoidList?: string;
   imageryStyle?: string;
   layoutDensity?: "big-hero" | "balanced" | "compact";
   fontPairIndex?: number;
+  designSystem?: DesignSystem;
 }
 
 function briefOf(input: GenerateInput): WebsiteBuilderBrief {
@@ -260,7 +270,7 @@ function briefOf(input: GenerateInput): WebsiteBuilderBrief {
 /* jsonb read back from the store may arrive as a parsed value or (on
    some drivers) a string, and may predate a brief field — normalize
    so callers always see the full brief shape. */
-function normalizeBrief(raw: unknown): WebsiteBuilderBrief {
+export function normalizeBrief(raw: unknown): WebsiteBuilderBrief {
   let value = raw;
   if (typeof value === "string") {
     try {
@@ -287,6 +297,15 @@ function normalizeBrief(raw: unknown): WebsiteBuilderBrief {
   if (typeof b.fontPairIndex === "number" && Number.isInteger(b.fontPairIndex) && b.fontPairIndex >= 0) {
     brief.fontPairIndex = b.fontPairIndex;
   }
+  /* Step 7: the persisted design-system snapshot round-trips only when
+     it is a complete, well-typed system (normalizeDesignSystem in the
+     design-system lib owns the shape: an object with the known
+     top-level keys and valid nested shapes). Garbage is dropped to
+     absent — never a crash, never a partial snapshot — and an absent
+     snapshot stays absent, so pre-step-7 briefs keep their exact
+     shape. */
+  const designSystem = normalizeDesignSystem(b.designSystem);
+  if (designSystem) brief.designSystem = designSystem;
   return brief;
 }
 
@@ -657,26 +676,27 @@ router.post("/generate", requireAuth, publicApiLimiter, async (req, res) => {
        honest-placeholder path rather than failing a paid build. */
     const seed = await loadCreatorSeed(req.userId!);
 
-    /* Brand-system step 2 (scope §4 Layer 1): resolve the design
-       system from the loaded seed + this request's brief answers and
-       render it as binding tokens. Seam: the block rides into the
-       prompt as buildSeedContext's optional second argument, so the
-       facts and the tokens that constrain them travel as one context.
-       The resolver never throws — an empty system renders the honest
-       degraded note, never empty tokens. */
-    const designSystem = resolveDesignSystem({
+    /* Brand-system steps 2 + 7 (scope §4 Layer 1, §5 steps 2+7):
+       resolve the design system ONCE from the loaded seed + this
+       request's brief answers. The same resolved system is (a)
+       rendered as binding tokens into the prompt — the block rides
+       as buildSeedContext's optional second argument, so the facts
+       and the tokens that constrain them travel as one context —
+       and (b) PERSISTED as the snapshot on the stored brief: the
+       project row and the created version row share this one brief
+       payload, so both carry the exact system the build used, even
+       if the member's kit changes afterwards. The resolver never
+       throws — an empty system renders the honest degraded note,
+       never empty tokens, and an all-missing system is a valid,
+       honest snapshot of a build-time brand. */
+    const brief = briefOf(input);
+    const resolvedDesignSystem = resolveDesignSystem({
       seed,
-      brief: {
-        style: input.style ?? "",
-        colorScheme: input.colorScheme ?? "",
-        avoidList: input.avoidList ?? null,
-        imageryStyle: input.imageryStyle ?? null,
-        layoutDensity: input.layoutDensity ?? null,
-        fontPairIndex: input.fontPairIndex ?? null,
-      },
+      brief,
       businessName: input.businessName,
     });
-    const seedContext = buildSeedContext(seed, buildDesignSystemContext(designSystem));
+    brief.designSystem = resolvedDesignSystem.system;
+    const seedContext = buildSeedContext(seed, buildDesignSystemContext(resolvedDesignSystem));
 
     const openai = getOpenAI();
     const completion = await openai.chat.completions.create({
@@ -714,7 +734,7 @@ router.post("/generate", requireAuth, publicApiLimiter, async (req, res) => {
         clientRef: input.clientRef,
         name: input.businessName,
         template: input.template,
-        brief: briefOf(input),
+        brief,
         files,
       });
       savedProjectId = result.projectId;
@@ -731,7 +751,7 @@ router.post("/generate", requireAuth, publicApiLimiter, async (req, res) => {
       businessName: input.businessName,
       creditsCharged: WEBSITE_BUILD_CREDITS,
       fileCount: Object.keys(files).length,
-      seededFrom: seedSummary(seed),
+      seededFrom: { ...seedSummary(seed), designSystem: summarizeDesignSystem(resolvedDesignSystem.system) },
       ownership:
         "You own these files outright. Host them on your own domain — nothing is published or hosted on bowdownvisuals.com.",
       projectId: savedProjectId,
@@ -776,6 +796,15 @@ export const editSchema = z.object({
   businessName: z.string().min(1).max(120),
   currentFiles: z.record(z.string(), z.string()),
   editRequest: z.string().min(5).max(1000),
+  /* Brand-system answers (step 7, optional): an edit that supplies NEW
+     brand answers re-resolves the design system and stores the new
+     snapshot on the appended version's brief; an edit that supplies
+     none inherits the build's persisted snapshot untouched. Same
+     shapes as the generate schema. */
+  avoidList: z.string().max(1000).optional(),
+  imageryStyle: z.string().max(500).optional(),
+  layoutDensity: z.enum(["big-hero", "balanced", "compact"]).optional(),
+  fontPairIndex: z.number().int().min(0).optional(),
   /* Persistence targeting (optional): when the edit belongs to a
      saved project, the result is appended as that project's new head
      version. Without it the edit behaves exactly as before (the
@@ -804,6 +833,13 @@ router.post("/edit", requireAuth, publicApiLimiter, async (req, res) => {
     template,
     businessName,
     editRequest,
+    /* Brand answers are part of the edit's intent, exactly as on the
+       build rail: an edit carrying new answers is not a replay of the
+       same edit without them. */
+    avoidList: parsed.data.avoidList ?? null,
+    imageryStyle: parsed.data.imageryStyle ?? null,
+    layoutDensity: parsed.data.layoutDensity ?? null,
+    fontPairIndex: parsed.data.fontPairIndex ?? null,
     projectId: parsed.data.projectId ?? null,
     filesHash: createHash("sha256").update(JSON.stringify(currentFiles)).digest("hex"),
   });
@@ -816,31 +852,68 @@ router.post("/edit", requireAuth, publicApiLimiter, async (req, res) => {
     }, { idempotencyKey });
     charged = true;
 
-    /* Brand-system step 2 (scope §4 Layer 1 — the drift gap): an edit
-       re-anchors to the SAME design system the build used. The system
-       is resolved from the target project's stored brief (the brief
-       the edit already inherits below for persistence — normalized so
-       garbage-typed answers are dropped) plus a FRESH loadCreatorSeed
-       for the member's current kit; a browser-held edit with no
-       project resolves from the kit + the edit's business name alone.
-       Seed loading and resolving never throw, so this can never fail
-       a paid edit — worst case the block is the honest degraded note. */
+    /* Brand-system steps 2 + 7 (scope §4 Layer 1 — the drift gap,
+       closed on the build's OWN system): an edit re-anchors to the
+       same design system the build used, and the system rendered
+       into this prompt is exactly the one the appended version's
+       brief will carry below:
+       — this edit supplies NEW brand answers → they merge over the
+         inherited brief and the system is re-resolved from the
+         member's current seed (the same merge + re-resolution the
+         persistence path performs, so prompt and snapshot agree);
+       — the inherited brief carries the build's persisted snapshot
+         → the snapshot itself renders the block, even if the
+         member's kit has changed since the build (scope §3: edits
+         reuse the exact system the build used);
+       — a legacy project with no snapshot → resolve from the stored
+         brief's answers + the current kit, as step 2 first built it.
+       A browser-held edit with no project resolves from the kit +
+       the edit's business name plus any answers this request
+       carries. Seed loading and resolving never throw, so this can
+       never fail a paid edit — worst case the block is the honest
+       degraded note. */
     const editSeed = await loadCreatorSeed(req.userId!);
-    const editBrief = targetProject ? normalizeBrief(targetProject.brief) : null;
-    const editDesignSystem = resolveDesignSystem({
-      seed: editSeed,
-      brief: editBrief
+    const inheritedBrief = targetProject ? normalizeBrief(targetProject.brief) : null;
+    const editAnswers = parsed.data;
+    const editHasNewAnswers =
+      editAnswers.avoidList !== undefined ||
+      editAnswers.imageryStyle !== undefined ||
+      editAnswers.layoutDensity !== undefined ||
+      editAnswers.fontPairIndex !== undefined;
+    let editDesignSystem: ReturnType<typeof resolveDesignSystem>;
+    if (!editHasNewAnswers && inheritedBrief?.designSystem) {
+      const snapshot = inheritedBrief.designSystem;
+      editDesignSystem = { system: snapshot, missing: missingPiecesOfDesignSystem(snapshot) };
+    } else {
+      const baseAnswers = inheritedBrief
         ? {
-            style: editBrief.style,
-            colorScheme: editBrief.colorScheme,
-            avoidList: editBrief.avoidList ?? null,
-            imageryStyle: editBrief.imageryStyle ?? null,
-            layoutDensity: editBrief.layoutDensity ?? null,
-            fontPairIndex: editBrief.fontPairIndex ?? null,
+            style: inheritedBrief.style,
+            colorScheme: inheritedBrief.colorScheme,
+            avoidList: inheritedBrief.avoidList ?? null,
+            imageryStyle: inheritedBrief.imageryStyle ?? null,
+            layoutDensity: inheritedBrief.layoutDensity ?? null,
+            fontPairIndex: inheritedBrief.fontPairIndex ?? null,
           }
-        : null,
-      businessName,
-    });
+        : {
+            style: "",
+            colorScheme: "",
+            avoidList: null,
+            imageryStyle: null,
+            layoutDensity: null,
+            fontPairIndex: null,
+          };
+      if (editHasNewAnswers) {
+        if (editAnswers.avoidList !== undefined) baseAnswers.avoidList = editAnswers.avoidList;
+        if (editAnswers.imageryStyle !== undefined) baseAnswers.imageryStyle = editAnswers.imageryStyle;
+        if (editAnswers.layoutDensity !== undefined) baseAnswers.layoutDensity = editAnswers.layoutDensity;
+        if (editAnswers.fontPairIndex !== undefined) baseAnswers.fontPairIndex = editAnswers.fontPairIndex;
+      }
+      editDesignSystem = resolveDesignSystem({
+        seed: editSeed,
+        brief: baseAnswers,
+        businessName,
+      });
+    }
     const editDesignSystemContext = buildDesignSystemContext(editDesignSystem);
 
     const openai = getOpenAI();
@@ -883,11 +956,40 @@ router.post("/edit", requireAuth, publicApiLimiter, async (req, res) => {
     let saved = false;
     if (targetProject) {
       try {
+        /* An edit inherits the brief of the build it edited — and with
+           it, step 7's persisted design-system snapshot, untouched:
+           normalizeBrief round-trips the snapshot, so the new head
+           version (and the project brief mirrored from it) keeps the
+           EXACT system the build used. The one exception: when this
+           edit request itself supplies new brand answers, they are
+           merged over the inherited brief and the system is
+           re-resolved from the member's current seed + the merged
+           answers, and the NEW snapshot is stored instead. */
+        let brief = normalizeBrief(targetProject.brief);
+        const answers = parsed.data;
+        if (
+          answers.avoidList !== undefined ||
+          answers.imageryStyle !== undefined ||
+          answers.layoutDensity !== undefined ||
+          answers.fontPairIndex !== undefined
+        ) {
+          const merged: WebsiteBuilderBrief = { ...brief };
+          if (answers.avoidList !== undefined) merged.avoidList = answers.avoidList;
+          if (answers.imageryStyle !== undefined) merged.imageryStyle = answers.imageryStyle;
+          if (answers.layoutDensity !== undefined) merged.layoutDensity = answers.layoutDensity;
+          if (answers.fontPairIndex !== undefined) merged.fontPairIndex = answers.fontPairIndex;
+          const seed = await loadCreatorSeed(req.userId!);
+          merged.designSystem = resolveDesignSystem({
+            seed,
+            brief: merged,
+            businessName,
+          }).system;
+          brief = merged;
+        }
         savedVersion = await appendVersion(targetProject, {
           source: "edit",
           note: editRequest,
-          /* An edit inherits the brief of the build it edited. */
-          brief: normalizeBrief(targetProject.brief),
+          brief,
           files,
         });
         saved = true;
@@ -958,6 +1060,11 @@ const briefSchema = z.object({
   imageryStyle: z.string().max(500).optional(),
   layoutDensity: z.enum(["big-hero", "balanced", "compact"]).optional(),
   fontPairIndex: z.number().int().min(0).optional(),
+  /* Step 7: the persisted design-system snapshot rides through an
+     explicit save untouched when the client carries one — accepted
+     unvalidated here because normalizeBrief shape-validates it on the
+     way in (garbage is dropped there, never stored). */
+  designSystem: z.unknown().optional(),
 });
 
 const filesSchema = z

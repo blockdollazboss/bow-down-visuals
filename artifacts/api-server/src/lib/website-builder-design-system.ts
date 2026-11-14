@@ -289,6 +289,26 @@ export function resolveDesignSystem(input: ResolveDesignSystemInput): ResolvedDe
   }
 }
 
+/**
+ * The missing list for a system that already exists (e.g. a persisted
+ * snapshot being rendered without re-resolving): the same rules
+ * resolveInternal applies — a piece is missing exactly when the
+ * system carries nothing for it. Pure; never throws.
+ */
+export function missingPiecesOfDesignSystem(system: DesignSystem): DesignSystemMissingPiece[] {
+  const missing: DesignSystemMissingPiece[] = [];
+  if (!system || typeof system !== "object") return [...ALL_MISSING];
+  if (!Array.isArray(system.palette) || system.palette.length === 0) missing.push("palette");
+  if (!system.typography) missing.push("typography");
+  if (!system.logo) missing.push("logo");
+  if (!system.brandName) missing.push("brandName");
+  if (!system.voice) missing.push("voice");
+  if (!system.imageryStyle) missing.push("imageryStyle");
+  if (!system.avoidList) missing.push("avoidList");
+  if (!system.layoutDensity) missing.push("layoutDensity");
+  return missing;
+}
+
 /* ─── STEP 2 — the DESIGN SYSTEM prompt block (scope §4 Layer 1) ──────
    A resolved system rendered as BINDING design tokens, not material:
    the palette as named CSS variables, the font pair as the only
@@ -486,6 +506,155 @@ export function buildDesignSystemContext(resolved: ResolvedDesignSystem): string
 
 /** Alias matching the renderer's other natural name. */
 export const renderDesignSystemBlock = buildDesignSystemContext;
+/* ─── Step 7 — the persisted snapshot ──────────────────────────────────
+   A build stores its resolved DesignSystem inside the project brief
+   (JSONB — see routes/generate/website-builder.ts). These two helpers
+   are the ONLY way back out of storage: shape validation lives here so
+   every reader (the route's normalizeBrief, the edit lane, the page's
+   built-from line) validates a stored snapshot the exact same way.
+   Both NEVER throw and fabricate nothing: absent stays absent (a
+   pre-step-7 brief has no snapshot and gains none), and a value that
+   is not shaped like a resolver-produced system is dropped whole —
+   never partially repaired into something the build didn't use. */
+
+const DESIGN_SYSTEM_KEYS = [
+  "palette",
+  "paletteNote",
+  "typography",
+  "logo",
+  "logoCandidate",
+  "brandName",
+  "tagline",
+  "voice",
+  "imageryStyle",
+  "avoidList",
+  "layoutDensity",
+] as const;
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return !!v && typeof v === "object" && !Array.isArray(v);
+}
+
+function isStringOrNull(v: unknown): v is string | null {
+  return v === null || typeof v === "string";
+}
+
+/**
+ * Validate an unknown value as a persisted DesignSystem. Returns a
+ * clean copy carrying exactly the known top-level keys (in resolver
+ * order, nested shapes rebuilt the same way) when the value is a
+ * complete, well-typed system — and null for anything else: not an
+ * object, a missing top-level key, or a wrongly-typed field anywhere.
+ */
+export function normalizeDesignSystem(value: unknown): DesignSystem | null {
+  try {
+    if (!isRecord(value)) return null;
+    for (const key of DESIGN_SYSTEM_KEYS) {
+      if (!Object.prototype.hasOwnProperty.call(value, key)) return null;
+    }
+
+    if (!Array.isArray(value.palette)) return null;
+    const palette: DesignSystemColor[] = [];
+    for (const entry of value.palette) {
+      if (!isRecord(entry)) return null;
+      if (typeof entry.hex !== "string" || !entry.hex) return null;
+      if (typeof entry.name !== "string" || typeof entry.role !== "string") return null;
+      palette.push({ hex: entry.hex, name: entry.name, role: entry.role });
+    }
+
+    if (!isStringOrNull(value.paletteNote)) return null;
+    if (!isStringOrNull(value.brandName)) return null;
+    if (!isStringOrNull(value.tagline)) return null;
+    if (!isStringOrNull(value.imageryStyle)) return null;
+    if (!isStringOrNull(value.avoidList)) return null;
+
+    let typography: DesignSystemTypography | null = null;
+    if (value.typography !== null) {
+      const t = value.typography;
+      if (!isRecord(t)) return null;
+      if (typeof t.heading !== "string" || typeof t.body !== "string" || typeof t.usage !== "string") return null;
+      if (typeof t.fontPairIndex !== "number" || !Number.isInteger(t.fontPairIndex) || t.fontPairIndex < 0) return null;
+      typography = { heading: t.heading, body: t.body, usage: t.usage, fontPairIndex: t.fontPairIndex };
+    }
+
+    let logo: DesignSystem["logo"] = null;
+    if (value.logo !== null) {
+      const l = value.logo;
+      if (!isRecord(l)) return null;
+      if (typeof l.url !== "string" || !l.url || l.source !== "kit") return null;
+      logo = { url: l.url, source: "kit" };
+    }
+
+    let logoCandidate: DesignSystem["logoCandidate"] = null;
+    if (value.logoCandidate !== null) {
+      const c = value.logoCandidate;
+      if (!isRecord(c)) return null;
+      if (typeof c.url !== "string" || !c.url) return null;
+      if (c.source !== "profile-avatar" || c.label !== "profile photo" || c.needsConfirmation !== true) return null;
+      logoCandidate = { url: c.url, source: "profile-avatar", label: "profile photo", needsConfirmation: true };
+    }
+
+    let voice: DesignSystem["voice"] = null;
+    if (value.voice !== null) {
+      const v = value.voice;
+      if (!isRecord(v)) return null;
+      if (typeof v.vibe !== "string") return null;
+      if (!Array.isArray(v.bioLines) || v.bioLines.some((b) => typeof b !== "string")) return null;
+      if (v.source !== "kit" && v.source !== "brief") return null;
+      voice = { vibe: v.vibe, bioLines: [...(v.bioLines as string[])], source: v.source };
+    }
+
+    let layoutDensity: LayoutDensity | null = null;
+    if (value.layoutDensity !== null) {
+      if (
+        typeof value.layoutDensity !== "string" ||
+        !(LAYOUT_DENSITIES as readonly string[]).includes(value.layoutDensity)
+      ) {
+        return null;
+      }
+      layoutDensity = value.layoutDensity as LayoutDensity;
+    }
+
+    return {
+      palette,
+      paletteNote: value.paletteNote,
+      typography,
+      logo,
+      logoCandidate,
+      brandName: value.brandName,
+      tagline: value.tagline,
+      voice,
+      imageryStyle: value.imageryStyle,
+      avoidList: value.avoidList,
+      layoutDensity,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Extract the persisted DesignSystem from a stored brief (the project /
+ * version brief JSONB, as an object or its JSON string form). Returns
+ * the snapshot exactly as the build stored it, or null when the brief
+ * carries none (every pre-step-7 brief) or carries a malformed one.
+ */
+export function designSystemFromBrief(brief: unknown): DesignSystem | null {
+  try {
+    let value: unknown = brief;
+    if (typeof value === "string") {
+      try {
+        value = JSON.parse(value);
+      } catch {
+        return null;
+      }
+    }
+    if (!isRecord(value)) return null;
+    return normalizeDesignSystem(value["designSystem"]);
+  } catch {
+    return null;
+  }
+}
 
 export interface DesignSystemSummary {
   paletteCount: number;
