@@ -396,7 +396,7 @@ export function AutoClipperFlow({ variant, isLight }: { variant: "page" | "desk"
           if (!isCutJobSettled(job.status)) continue;
           pending.delete(jobId);
           if (job.status === "failed") {
-            setCutError(job.error ?? t("autoClipper.cutFailedRefunded"));
+            setCutError(plainErrorText(job.error, t("autoClipper.cutFailedRefunded")));
             continue;
           }
           /* Step 6: the finished clip's credit is the one the SERVER
@@ -727,6 +727,7 @@ export function AutoClipperFlow({ variant, isLight }: { variant: "page" | "desk"
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   id={variant === "desk" ? "ac-find-desk" : "ac-find-page"}
+                  aria-label={t("autoClipper.describeMoment")}
                   className={inputCls}
                   value={findText}
                   onChange={(e) => setFindText(e.target.value)}

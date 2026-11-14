@@ -119,10 +119,11 @@ const catalogs = Object.fromEntries(
 describe("sidebar door census — the extraction is not vacuous", () => {
   it("reads a real sidebar and a real route table", () => {
     expect(routePaths.size).toBeGreaterThan(150);
-    /* Exact census at this lane: 69 section doors (68 literal
+    /* Exact census at this lane: 70 section doors (69 literal
      * entries + the dynamic Shorts entry) and 5 footer doors.
-     * Adding or removing a sidebar door updates this pin. */
-    expect(sectionDoors.length).toBe(69);
+     * Adding or removing a sidebar door updates this pin — the
+     * Auto-Clipper door (/auto-clipper, CREATE) joined at join24. */
+    expect(sectionDoors.length).toBe(70);
     expect(footerDoors.length).toBe(5);
   });
 });

@@ -287,7 +287,7 @@ describe("CREDIT_COSTS spoken-reply row equals the chat-speak rail (QC-200 #14)"
   // mirrors the rail's CHAT_SPEAK_CREDITS default; this pin keeps
   // registry and rail from drifting apart.
   it("/api/chat/speak: registry == CHAT_SPEAK_CREDITS (100)", () => {
-    const rail = deriveServerConstant("routes/chat-speak.ts", "CHAT_SPEAK_CREDITS");
+    const rail = deriveServerConstant("routes/chat-speak-pricing.ts", "CHAT_SPEAK_CREDITS");
     expect(rail).toBe(100);
     expect(CREDIT_COSTS["/api/chat/speak"]?.cost).toBe(rail);
     expect(CREDIT_COSTS["/api/chat/speak"]?.feature).toBe("Spoken Reply");
