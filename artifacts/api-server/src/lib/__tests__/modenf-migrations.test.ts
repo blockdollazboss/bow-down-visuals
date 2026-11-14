@@ -8,11 +8,14 @@
  * the table does not exist at all (that absence is what the posting
  * gate's fail-open posture covers); after it, every ladder action
  * lands, an action outside the vocabulary fails at the check, and
- * a second run of the file is a no-op. The drizzle schema and the
- * migration must describe the same vocabulary.
+ * the file's re-run is a guarded no-op (indexes proven live; the
+ * CREATE TABLE guard pinned on the file — see the test). The
+ * drizzle schema and the migration must describe the same
+ * vocabulary.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { moderationActionsTable, MODERATION_ACTIONS } from "@workspace/db";
 import { createTestDb } from "./test-db";
@@ -86,8 +89,18 @@ describe("migration 0341 — house discipline", () => {
 });
 
 describe("migration 0341 — the ladder's record", () => {
-  it("the table does not exist before; every rung lands after; unknown actions fail; a second run is a no-op", () => {
+  it("the table does not exist before; every rung lands after; unknown actions fail; the re-run is a guarded no-op", () => {
     const { mem } = createTestDb();
+    /* pg-mem ships almost no native functions; the migration's id
+       default is gen_random_uuid() — the house registration every
+       sibling pg-mem test makes (api-keys, affiliates, …). */
+    mem.public.registerFunction({
+      name: "gen_random_uuid",
+      args: [],
+      returns: "uuid" as never,
+      impure: true,
+      implementation: () => randomUUID(),
+    });
 
     expect(() => insert(mem, ROW, "warn")).toThrow();
 
@@ -99,8 +112,18 @@ describe("migration 0341 — the ladder's record", () => {
     const rows = mem.public.many(`SELECT id, action FROM moderation_actions`);
     expect(rows).toHaveLength(2);
 
-    /* Idempotent: re-running changes nothing and cannot throw. */
-    run(sql0341, mem);
+    /* Idempotent re-run: both CREATE INDEX statements re-run live
+       against the standing table as no-ops, and the rows are
+       untouched. The CREATE TABLE's own re-run is pinned on its
+       IF NOT EXISTS guard rather than executed — pg-mem's planner
+       throws "Not supported" re-parsing a guarded CREATE whose
+       table already exists (the join21-migrations 0338 precedent:
+       same harness failure, same resolution; on Postgres the
+       guarded re-run is a no-op notice). */
+    const stmts = statements(sql0341);
+    mem.public.none(stmts[1]);
+    mem.public.none(stmts[2]);
+    expect(stmts[0]).toContain("CREATE TABLE IF NOT EXISTS moderation_actions");
     const after = mem.public.many(`SELECT id FROM moderation_actions`);
     expect(after).toHaveLength(2);
   });

@@ -1,13 +1,13 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "952e55e0af668f06bb29df08c658f3048ca1a3e1",
+  "baseCommit": "aaf402836596f8004e7fafdaabac0dcf4976e0ce",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
     "description": "The AI studio for every creator — songs, videos, promo clips, branding, and business tools. Create, brand, promote, and get paid: pay only for what you create.",
     "source": "artifacts/bow-down-visuals/index.html (og:title / meta description)"
   },
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-14",
   "counts": {
     "routesInApp": 246,
     "pageFiles": 176,
@@ -22,7 +22,7 @@
     "withDescriptions": 255,
     "withoutDescriptions": 0,
     "serverRouteFiles": 433,
-    "serverEndpoints": 1755,
+    "serverEndpoints": 1757,
     "serverEndpointsVisible": 1098,
     "serverFilesClassified": 98
   },
@@ -18339,12 +18339,14 @@
       },
       {
         "file": "artifacts/api-server/src/routes/admin.ts",
-        "endpoints": 22,
+        "endpoints": 24,
         "visible": 17,
         "unseen": [
           "/api/admin/export-my-artists",
           "/api/admin/remove-duplicate-shark",
+          "/api/admin/reports/:id/actions",
           "/api/admin/users/:id/ban",
+          "/api/admin/users/:id/moderation",
           "/api/admin/users/:id/unban",
           "/api/admin/users/lookup"
         ]

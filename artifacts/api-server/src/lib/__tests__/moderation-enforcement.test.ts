@@ -59,8 +59,12 @@ describe("deriveModerationState", () => {
   });
 
   it("rows are read in createdAt order, not array order", () => {
-    const later = row("lift_pause");
-    const earlier = row("pause_7d", { pauseEndsAt: inDays(7) });
+    /* The timestamps are stated explicitly: the row() helper stamps
+       createdAt from a shared sequence in CONSTRUCTION order, which
+       would make the first-built row the earlier one — the opposite
+       of what this test's names claim. */
+    const later = row("lift_pause", { createdAt: inDays(1) });
+    const earlier = row("pause_7d", { pauseEndsAt: inDays(7), createdAt: NOW });
     /* Hand them over newest-first: the derivation must still see
        pause → lift, i.e. no standing pause. */
     const state = deriveModerationState([later, earlier], NOW);
