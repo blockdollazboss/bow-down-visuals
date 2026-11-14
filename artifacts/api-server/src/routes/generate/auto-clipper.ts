@@ -44,6 +44,10 @@ const sourceSchema = z.object({
   creatorName: z.string().max(200).nullable(),
   durationSec: z.number().positive(),
   storageRef: z.string().max(2000).optional(),
+  /* Step 8: for kind 'bdv-live', the live_streams id of the
+     member's own broadcast — the room bridge's key. Optional:
+     a broadcast submitted without it scans words + energy only. */
+  liveStreamId: z.string().max(200).optional(),
 });
 
 const submitSchema = z.object({

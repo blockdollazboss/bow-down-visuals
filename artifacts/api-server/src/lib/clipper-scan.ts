@@ -9,6 +9,7 @@ import { desc, eq } from "drizzle-orm";
 import {
   db,
   autoClipperScansTable,
+  liveStreamsTable,
   type AutoClipperScanCredit,
   type AutoClipperScanMoment,
   type AutoClipperScanTranscript,
@@ -28,6 +29,13 @@ import {
 } from "./semantic-highlights";
 import { DurableJobStore } from "./durable-job-store";
 import { detectEnergyPeaks, LOUD_PEAK_LABEL, type EnergyPeak } from "./clipper-energy";
+import {
+  drizzleAutoHighlightsStore,
+  roomHighlightCandidates,
+  type AutoHighlightsStore,
+  type HighlightCandidate,
+  type HighlightStreamRow,
+} from "./auto-highlights";
 import { refreshSupabaseStorageUrl } from "./objectStorage";
 
 /* ─── Auto-Clipper long scan (step 2) ───────────────────────────────────
@@ -56,8 +64,18 @@ import { refreshSupabaseStorageUrl } from "./objectStorage";
      peak with no words becomes a moment labeled exactly
      'loud peak' with quote = null.
    - HONEST LABELS: external sources carry words + energy labels
-     ONLY. No chat/room label exists in this rail at all, and no
-     quote is ever invented for a moment the words didn't produce.
+     ONLY, and no quote is ever invented for a moment the words
+     didn't produce.
+   - THE ROOM (step 8, only where it truly exists): when the
+     source is the member's OWN Bow Down broadcast (kind
+     'bdv-live' + the stream's id), the stream's own chat / tip /
+     viewer rows are read through Auto-Highlights
+     (lib/auto-highlights.ts — its per-creator gate, its signal
+     math, its number-rendered titles/reasons, verbatim) and the
+     candidates merge into this scan's moments with the 'room'
+     signal. Any gate missing — not their stream, gate off, no
+     timeline, no signal rows — and the scan is words + energy
+     only, with nothing about the room claimed.
 
    An empty find (zero surviving candidates) is an honest outcome,
    not a failure dressed as weak clips: status 'empty' + FULL
@@ -112,6 +130,10 @@ export interface AutoClipperSource {
   durationSec: number;
   /** For 'upload' / 'bdv-live': identifies the stored file. */
   storageRef?: string;
+  /** For 'bdv-live' only: the live_streams row this broadcast is.
+   *  The step-8 room bridge keys off it — without it (or on any
+   *  other kind) no room signals are ever read. */
+  liveStreamId?: string;
 }
 
 export interface AutoClipperDirection {
@@ -202,6 +224,12 @@ export interface ClipperScanDeps {
   ) => Promise<SemanticHighlight[]>;
   /** The ebur128 energy pass over the media. */
   energyPeaks: (job: AutoClipperScanJob, mediaPath: string) => Promise<EnergyPeak[]>;
+  /** The step-8 room bridge: Auto-Highlights candidates for the
+   *  scan's own Bow Down broadcast. Consulted ONLY for kind
+   *  'bdv-live' with a liveStreamId; every gate (ownership, the
+   *  creator's auto-highlights switch, real signal rows) lives
+   *  behind this seam, and any miss returns []. */
+  roomProposals: (job: AutoClipperScanJob) => Promise<HighlightCandidate[]>;
   /** Reserve the scan price (the ledger's charge, CA idempotency key). */
   charge: (userId: string, amountVb: number, idempotencyKey: string) => Promise<number>;
   /** Guaranteed full refund (non-swallowing, one loud retry, voids
@@ -512,11 +540,78 @@ async function detectWindowDefault(
   });
 }
 
+/* ── Default seam: the step-8 room bridge ────────────────────────────────
+   The bridge fires only where the room truly exists, and every
+   condition is checked here, in order:
+     1. the source kind is 'bdv-live' and carries the stream's id;
+     2. that stream row exists and is the scanning member's OWN
+        (live_streams.user_id === the scan's user) — a borrowed id
+        reads nothing;
+     3. the creator's auto_highlights gate is on, the stream has a
+        usable timeline, and its chat / tip / viewer rows carry
+        real signal — all inside roomHighlightCandidates, the same
+        function the live-highlights proposal flow renders from.
+   Any miss returns [] and the scan proceeds words + energy only.
+   A bridge error degrades the same way (fail-open, logged): the
+   room is polish on the scan, never a reason to fail it. */
+
+export interface RoomBridgeDeps {
+  loadStream: (streamId: string) => Promise<HighlightStreamRow | null>;
+  store: AutoHighlightsStore;
+  prefsFor?: (userId: string) => Promise<{ auto_highlights_enabled: boolean }>;
+}
+
+const defaultRoomBridgeDeps: RoomBridgeDeps = {
+  loadStream: async (streamId) => {
+    const rows = await db
+      .select({
+        id: liveStreamsTable.id,
+        user_id: liveStreamsTable.user_id,
+        started_at: liveStreamsTable.started_at,
+        ended_at: liveStreamsTable.ended_at,
+      })
+      .from(liveStreamsTable)
+      .where(eq(liveStreamsTable.id, streamId))
+      .limit(1);
+    const row = rows[0];
+    return row ? { ...row, user_id: String(row.user_id) } : null;
+  },
+  store: drizzleAutoHighlightsStore,
+};
+
+/** The bridge's gate chain, exported so tests drive it with fakes
+ *  (a planted stream row + planted signal rows) end to end. */
+export async function roomCandidatesForScan(
+  job: Pick<AutoClipperScanJob, "userId" | "source">,
+  bridge: RoomBridgeDeps = defaultRoomBridgeDeps,
+): Promise<HighlightCandidate[]> {
+  if (job.source.kind !== "bdv-live") return [];
+  const streamId = job.source.liveStreamId;
+  if (!streamId) return [];
+  const stream = await bridge.loadStream(streamId);
+  if (!stream) return [];
+  if (stream.user_id !== job.userId) return [];
+  return roomHighlightCandidates(bridge.store, stream, bridge.prefsFor);
+}
+
+async function roomProposalsDefault(job: AutoClipperScanJob): Promise<HighlightCandidate[]> {
+  try {
+    return await roomCandidatesForScan(job);
+  } catch (err) {
+    logger.warn(
+      { err, scanId: job.id },
+      "[auto-clipper] room bridge failed — scan proceeds with words + energy only",
+    );
+    return [];
+  }
+}
+
 const defaultDeps: ClipperScanDeps = {
   fetchAudio: fetchAudioDefault,
   transcribe: transcribeDefault,
   detectWindow: detectWindowDefault,
   energyPeaks: async (_job, mediaPath) => detectEnergyPeaks(mediaPath),
+  roomProposals: roomProposalsDefault,
   charge: (userId, amountVb, idempotencyKey) =>
     chargeCredits(
       userId,
@@ -614,6 +709,16 @@ function windowsOverlapSec(
  *    signal to that candidate (agreement raises its rank);
  *  - a peak with no words becomes its own moment, labeled exactly
  *    'loud peak', quote null, score null;
+ *  - a room candidate (step 8 — own Bow Down broadcasts only, the
+ *    caller gates it) whose window overlaps a words candidate by
+ *    more than half the shorter window folds into it: the moment
+ *    carries both signals and the room's number-rendered reason is
+ *    appended verbatim after the words reason, so both provenances
+ *    stay readable. A room candidate with no words overlap stands
+ *    on its own with signals ['room'], its Auto-Highlights title +
+ *    reason verbatim, quote null, and score null (its weighted
+ *    signal score is not a model score and is never dressed as
+ *    one);
  *  - overlapping candidates dedupe (the higher-ranked survives);
  *  - rank order: score (null last), then signal agreement
  *    (words+energy above either alone), then direction match.
@@ -623,6 +728,7 @@ export function mergeAndRankMoments(
   wordsCandidates: SemanticHighlight[],
   peaks: EnergyPeak[],
   direction: AutoClipperDirection,
+  roomCandidates: HighlightCandidate[] = [],
 ): AutoClipperMoment[] {
   const ranked: RankedCandidate[] = wordsCandidates.map((h) => {
     const moment: AutoClipperMoment = {
@@ -661,6 +767,41 @@ export function mergeAndRankMoments(
       score: null,
       signals: ["energy"],
       label: LOUD_PEAK_LABEL,
+    };
+    ranked.push({ moment, directionMatch: directionMatches(moment, direction) });
+  }
+
+  for (const cand of roomCandidates) {
+    const hit = ranked.find((c) => {
+      if (!c.moment.signals.includes("words")) return false;
+      const overlap = windowsOverlapSec(c.moment, cand);
+      const shorter = Math.min(
+        c.moment.endSec - c.moment.startSec,
+        cand.endSec - cand.startSec,
+      );
+      return shorter > 0 && overlap / shorter > 0.5;
+    });
+    if (hit) {
+      if (!hit.moment.signals.includes("room")) {
+        hit.moment.signals = [...hit.moment.signals, "room"];
+      }
+      if (!hit.moment.reason.includes(cand.reason)) {
+        hit.moment.reason = hit.moment.reason
+          ? `${hit.moment.reason} ${cand.reason}`
+          : cand.reason;
+      }
+      continue;
+    }
+    const moment: AutoClipperMoment = {
+      id: randomUUID(),
+      startSec: cand.startSec,
+      endSec: cand.endSec,
+      title: cand.title,
+      reason: cand.reason,
+      quote: null,
+      score: null,
+      signals: ["room"],
+      label: null,
     };
     ranked.push({ moment, directionMatch: directionMatches(moment, direction) });
   }
@@ -811,7 +952,21 @@ async function runScanJob(job: AutoClipperScanJob): Promise<void> {
       await syncScan(job); // windows-scored progress is real, per window
     }
 
-    job.moments = mergeAndRankMoments(wordsCandidates, job.energyPeaks, job.direction);
+    // The room (step 8): only an own Bow Down broadcast can have
+    // one — the seam is not even consulted for any other kind, so
+    // an external source can never gain a room label here.
+    let roomCandidates: HighlightCandidate[] = [];
+    if (job.source.kind === "bdv-live" && job.source.liveStreamId) {
+      roomCandidates = await deps.roomProposals(job).catch((err) => {
+        logger.warn(
+          { err, scanId: job.id },
+          "[auto-clipper] room bridge failed — scan proceeds with words + energy only",
+        );
+        return [] as HighlightCandidate[];
+      });
+    }
+
+    job.moments = mergeAndRankMoments(wordsCandidates, job.energyPeaks, job.direction, roomCandidates);
     job.stage = "done";
     if (job.moments.length === 0) {
       job.status = "empty";

@@ -52,10 +52,15 @@ export interface AutoClipperScanMoment {
   /** Model-assessed strength 0–100, null when no model scored it. */
   score: number | null;
   /** The signals that actually produced this moment. External
-   *  sources carry 'words' and/or 'energy' only — no other label
-   *  exists on this rail. */
-  signals: Array<"words" | "energy">;
-  /** The exact signal label for energy-only moments: 'loud peak'. */
+   *  sources carry 'words' and/or 'energy' only. 'room' exists
+   *  ONLY on a member's own Bow Down broadcast (source kind
+   *  'bdv-live'), where the stream's own chat / tip / viewer rows
+   *  were actually read by Auto-Highlights (step 8 bridge) — it
+   *  never appears on a source whose room the site never read. */
+  signals: Array<"words" | "energy" | "room">;
+  /** The exact signal label for energy-only moments: 'loud peak'.
+   *  Room moments carry no label: their title + reason ARE the
+   *  Auto-Highlights rendering, verbatim from its numbers. */
   label: string | null;
 }
 
