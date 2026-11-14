@@ -10,21 +10,28 @@
  *
  * Party rules, stated on the tin because they differ from solo:
  * the floor is shared and so is the fighting; coins land in your
- * OWN purse; the golden door opens for the whole party at once and
- * the party descends together; a fallen King spectates and rises
- * at the next floor at half health; the world does not pause.
- * Scores submit through the existing arcade score route with the
- * room code attached — the server validates them against its own
- * run receipt, not against anything this page claims.
+ * OWN purse; progression is PER PLAYER (owner, Nov 14 2026) — the
+ * golden door opens for you when YOUR room is clear, you descend
+ * on your own, and a room a teammate cleared stays cleared so the
+ * player behind catches up; a fallen King spectates and rises at
+ * the next floor at half health; pausing freezes your own King
+ * (unhittable) while the run plays on for the others, and Exit
+ * ends your run on the spot. Quick Match (one tap) lets the
+ * server seat you with whoever is online; private room codes and
+ * the open-room list work exactly as they always have. Scores
+ * submit through the existing arcade score route with the room
+ * code attached — the server validates them against its own run
+ * receipt, not against anything this page claims.
  *
  * Members only (multiplayer is members' play — the World access
  * law). No Visual Bucs anywhere: no entry fee, no wager, no prize.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Crown, LogOut, Play, Plus, RefreshCw, Swords, Users } from "lucide-react";
+import { Crown, LogOut, Play, Plus, RefreshCw, Swords, Users, Zap } from "lucide-react";
 import CrownfallRunGame from "./CrownfallRunGame";
 import {
   CrownfallClient,
+  CROWNFALL_QUICK_MATCH_CODE,
   crownfallOverlay,
   defaultCrownfallSocketUrl,
   isCrownfallRoomCode,
@@ -212,8 +219,9 @@ export default function CrownfallLobby({ light }: { light: boolean }) {
           <Swords className="h-5 w-5 text-[#C9A84C]" /> Crownfall Run — Online
         </h2>
         <p className={`mt-1 text-sm ${muted}`}>
-          Descend together: up to four Kings share the floor, fight the same invaders, and race
-          for their own coin purses. Multiplayer is for members — sign in to open a room or join one.
+          Play together: up to four Kings share the floor, fight the same invaders, and race
+          for their own coin purses — everyone descends at their own pace. Multiplayer is for
+          members — sign in to quick-match, open a room, or join one.
         </p>
       </section>
     );
@@ -228,13 +236,23 @@ export default function CrownfallLobby({ light }: { light: boolean }) {
       </h2>
       <p className={`mb-4 mt-1 text-sm ${muted}`}>
         Up to four Kings share the floor and fight the same invaders — coins land in your own
-        purse, the golden door opens for everyone at once, and the party descends together. Fall,
-        and you spectate until the next floor, where you rise at half health. The world doesn't
-        pause in a party run.
+        purse. The golden door is yours alone: when your room is clear you walk through on your
+        own, and a room a teammate cleared stays cleared, so whoever is behind catches up. Fall
+        or step away mid-run, and you spectate until the next floor, where you rise at half
+        health. Pause freezes your King where it stands — nothing can hurt it — and Exit ends
+        your run on the spot.
       </p>
 
       {!client && (
         <>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <button type="button" className={goldBtn} onClick={() => enterRoom(CROWNFALL_QUICK_MATCH_CODE)}>
+              <Zap className="h-4 w-4" /> Quick Match
+            </button>
+            <p className={`text-xs ${muted}`}>
+              One tap — the game seats you with whoever's online, or opens a room for you to host.
+            </p>
+          </div>
           <div className="flex flex-wrap items-end gap-2">
             <div className="min-w-52 flex-1">
               <label htmlFor="crownfall-room-name" className={`mb-1 block text-xs font-bold ${muted}`}>Open a room</label>
@@ -326,17 +344,27 @@ export default function CrownfallLobby({ light }: { light: boolean }) {
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <p className={`text-base font-black ${ink}`}>{client.roomName || "Crownfall room"}</p>
-            <span className={`text-xs font-bold ${muted}`}>Code {client.code}</span>
+            {client.code && client.code !== CROWNFALL_QUICK_MATCH_CODE && (
+              <span className={`text-xs font-bold ${muted}`}>Code {client.code}</span>
+            )}
             <span className={`text-xs font-bold ${muted}`}>{inRun ? "Run live" : "Lobby"}</span>
             <button type="button" className={`${ghostBtn} ml-auto`} onClick={leaveRoom}>
               <LogOut className="h-4 w-4" /> Leave room
             </button>
           </div>
 
-          {overlay === "connecting" && <p className={`mt-3 text-sm ${muted}`}>Connecting to the room…</p>}
+          {overlay === "connecting" && (
+            <p className={`mt-3 text-sm ${muted}`}>{client.quickMatch ? "Finding players…" : "Connecting to the room…"}</p>
+          )}
           {overlay === "room-full" && (
             <p className="mt-3 text-sm font-bold text-[#e0654f]">
               That room is full — four Kings are already seated. <button type="button" className="underline" onClick={leaveRoom}>Back to the rooms</button>
+            </p>
+          )}
+          {overlay === "rooms-full" && (
+            <p className="mt-3 text-sm font-bold text-[#e0654f]">
+              {client.lastError ?? "Every room is full right now — try again in a bit or start a private room."}{" "}
+              <button type="button" className="underline" onClick={leaveRoom}>Back to the rooms</button>
             </p>
           )}
           {overlay === "no-room" && (

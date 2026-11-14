@@ -475,3 +475,54 @@ describe("crownfall v2: sound + prestige", () => {
     expect(src).toContain("claimPrestigeTier(g.meta)");
   });
 });
+
+describe("crownfall online: co-presence, per-player floors, pause + exit (owner, Nov 14 2026)", () => {
+  it("remote Kings are drawn with sprite, nameplate, and a PAUSED marker", () => {
+    const draw = slice("function drawRemoteKings(", "/* ─── player actions");
+    expect(draw).toContain("drawKingSprite(g, ctx, king.x, king.y");
+    expect(draw).toContain("king.displayName");
+    expect(draw).toContain('"PAUSED"');
+    expect(draw).toContain('"DOWN"');
+    /* and they ride the room transition's incoming pass + the minimap,
+       so a teammate never blinks out between rooms or off the map */
+    const transit = slice("/* ── the door passage: two rooms, one sliding view, no teleport ── */", "/* ── the live room, through the camera ── */");
+    expect(transit).toContain("drawRemoteKings(g, ctx)");
+    const minimap = slice("function drawMinimap(", "let vignetteCache");
+    expect(minimap).toContain("g.mp.remoteKings.values()");
+  });
+
+  it("a party run CAN pause now — the old undo is gone, and the pause reaches the server", () => {
+    expect(src).not.toContain("A party run does not pause");
+    expect(src).not.toContain("a local pause request is undone");
+    const toggle = slice("function togglePause(", "function hideJoy(");
+    expect(toggle).toContain("g.mp.setPaused(g.paused)");
+    /* my state stream carries the pause so every screen agrees */
+    const tick = slice("function mpTick(", "/* The party's Kings, drawn");
+    expect(tick).toContain("paused: g.paused");
+    /* a paused teammate is never prey on my screen either */
+    expect(src).toContain("king.down || king.away || king.paused");
+  });
+
+  it("exit ends the run on the spot: server leave in a party, outright close solo", () => {
+    const exit = slice("function exitRun(", "/* ─── gamepad");
+    expect(exit).toContain("g.mp.leaveRun()");
+    expect(exit).toContain("mpEndRun(g)");
+    expect(exit).toContain("die(g, null)");
+    /* the pause overlay offers it, with the party truth in words */
+    expect(src).toContain("Exit run — leave the party");
+    expect(src).toContain("Your King is frozen and can");
+    expect(src).toContain("takes your King out of the game");
+  });
+
+  it("progression is per player: a descent lays the server's floor truth over the fresh floor", () => {
+    const tick = slice("function mpTick(", "/* The party's Kings, drawn");
+    expect(tick).toContain("applyMpFloorSnapshot(g, mp, ev.floor)");
+    expect(tick).toContain("applyMpFloorSnapshot(g, mp, dir.snapshot)");
+    /* a seat that left mid-run and rejoined spectates until its
+       next floor — the resync directive's word is honored */
+    expect(tick).toContain("mp.selfDown || dir.spectating");
+    const apply = slice("function applyMpFloorSnapshot(", "function mpTick(");
+    expect(apply).toContain("snap.coinsTaken");
+    expect(apply).toContain("snap.coinsLive");
+  });
+});

@@ -22,7 +22,7 @@ import {
 /* Online multiplayer (CrownfallClient, lib/crownfall-net.ts) rides
    this game through a thin seam: the engine runs unchanged solo, and
    every `g.mp` guard below is inert when no party is connected. */
-import type { CrownfallClient } from "@/lib/crownfall-net";
+import type { CrownfallClient, CrownfallFloorSnapshot } from "@/lib/crownfall-net";
 import {
   claimPrestigeTier,
   claimRoyalBounty,
@@ -1150,7 +1150,7 @@ function mpTargetOf(g: G, e: Enemy): { x: number; y: number } {
     bestD = dist2(e.x, e.y, g.P.x, g.P.y);
   }
   for (const king of mp.remoteKings.values()) {
-    if (king.down || king.away) continue;
+    if (king.down || king.away || king.paused) continue;
     const d = dist2(e.x, e.y, king.x, king.y);
     if (d < bestD) { bestD = d; best = king; }
   }
@@ -1655,12 +1655,40 @@ function mpEndRun(g: G) {
   });
 }
 
+/** Lay the server's truth for a floor over the locally generated
+ *  one: foes already hurt or downed by the player ahead of you,
+ *  coins already taken, drops still lying live. Used by the
+ *  reconnect resync AND by every descent onto a floor a teammate
+ *  may have touched first (progression is per player now — the
+ *  floor you walk into is the floor as it truly stands). */
+function applyMpFloorSnapshot(g: G, mp: CrownfallClient, snap: CrownfallFloorSnapshot) {
+  for (const f of snap.foes) {
+    const idx = g.enemies.findIndex((e) => e.id === f.id);
+    if (idx < 0) continue;
+    if (f.down) {
+      const [gone] = g.enemies.splice(idx, 1);
+      if (gone === g.boss) g.boss = null;
+    } else {
+      g.enemies[idx]!.hp = f.hp;
+    }
+  }
+  if (snap.coinsTaken.length) {
+    const taken = new Set(snap.coinsTaken);
+    g.pickups = g.pickups.filter((pk) => !pk.mpId || !taken.has(pk.mpId));
+  }
+  for (const c of snap.coinsLive) {
+    if (c.onlyPeerId && c.onlyPeerId !== mp.selfPeerId) continue;
+    g.pickups.push({ x: c.x, y: c.y, r: c.kind === "heart" ? 10 : 11, kind: c.kind, bob: 0, mpId: c.coinId });
+  }
+}
+
 function mpTick(g: G, bg: HTMLCanvasElement | null, bgAlt: HTMLCanvasElement | null) {
   const mp = g.mp;
   if (!mp) return;
-  /* A party run does not pause: the room is live whether or not this
-     screen is looking at it, so a local pause request is undone. */
-  if (g.paused) { g.paused = false; g.ui.paused(false); }
+  /* Pausing in a party freezes MY King only (the loop already skips
+     my update while paused, and the server holds my roster pause —
+     I can neither act nor fall) while the run plays on for the
+     others: progression is per player, nobody waits on my screen. */
   mp.pruneRemoteKings();
 
   /* ── start / resync directive ── */
@@ -1668,34 +1696,16 @@ function mpTick(g: G, bg: HTMLCanvasElement | null, bgAlt: HTMLCanvasElement | n
   if (dir && (dir.resync || g.phase === "start" || g.phase === "dead")) {
     startRun(g, bg);
     if (dir.snapshot || dir.depth > 1) {
-      /* Reconnect: rebuild the party's current floor from the seed
-         and re-apply its server truth (dead/hurt foes, taken coins,
+      /* Reconnect: rebuild my current floor from the seed and
+         re-apply its server truth (dead/hurt foes, taken coins,
          live drops). The King re-enters at the entrance — a v1
          resync simplification, never a score event. */
       g.depth = dir.depth;
       genFloor(g, dir.depth, bg);
-      const snap = dir.snapshot;
-      if (snap) {
-        for (const f of snap.foes) {
-          const idx = g.enemies.findIndex((e) => e.id === f.id);
-          if (idx < 0) continue;
-          if (f.down) {
-            const [gone] = g.enemies.splice(idx, 1);
-            if (gone === g.boss) g.boss = null;
-          } else {
-            g.enemies[idx]!.hp = f.hp;
-          }
-        }
-        if (snap.coinsTaken.length) {
-          const taken = new Set(snap.coinsTaken);
-          g.pickups = g.pickups.filter((pk) => !pk.mpId || !taken.has(pk.mpId));
-        }
-        for (const c of snap.coinsLive) {
-          if (c.onlyPeerId && c.onlyPeerId !== mp.selfPeerId) continue;
-          g.pickups.push({ x: c.x, y: c.y, r: c.kind === "heart" ? 10 : 11, kind: c.kind, bob: 0, mpId: c.coinId });
-        }
-      }
-      if (mp.selfDown) g.mpDown = true;
+      if (dir.snapshot) applyMpFloorSnapshot(g, mp, dir.snapshot);
+      /* Down, or back as a spectator after leaving mid-run: the
+         King stays off the floor until the next floor begins. */
+      if (mp.selfDown || dir.spectating) g.mpDown = true;
       g.ui.hud();
     }
   }
@@ -1760,7 +1770,16 @@ function mpTick(g: G, bg: HTMLCanvasElement | null, bgAlt: HTMLCanvasElement | n
         if (g.phase === "playing" || g.phase === "upgrade") {
           /* beginTransit counts the floor it walks into. */
           g.depth = ev.depth - 1;
+          const wasInTransit = g.transit !== null;
           beginTransit(g, bg, bgAlt ?? bg);
+          /* The floor I just walked into, as it truly stands: a
+             teammate ahead of me may have already wounded its foes
+             or taken its coins (their cleared rooms stay cleared —
+             that is how the player behind catches up). beginTransit
+             has just generated the floor, so the snapshot lays
+             straight over it — but only when the transit actually
+             started (it refuses during the shop and mid-passage). */
+          if (!wasInTransit && g.transit && ev.floor) applyMpFloorSnapshot(g, mp, ev.floor);
         }
         break;
       }
@@ -1809,6 +1828,7 @@ function mpTick(g: G, bg: HTMLCanvasElement | null, bgAlt: HTMLCanvasElement | n
       faceX: g.P.faceX, faceY: g.P.faceY,
       hp: Math.max(0, Math.ceil(g.P.hp)), maxhp: g.P.maxhp,
       firing: g.aim.on, down: g.mpDown, away: g.phase === "upgrade",
+      paused: g.paused,
     });
   }
 }
@@ -1838,6 +1858,11 @@ function drawRemoteKings(g: G, ctx: CanvasRenderingContext2D) {
       ctx.font = "700 9px sans-serif";
       ctx.fillStyle = "#e5484d";
       ctx.fillText("DOWN", king.x, king.y + 32);
+    }
+    if (king.paused && !king.down) {
+      ctx.font = "700 9px sans-serif";
+      ctx.fillStyle = "#f0c94f";
+      ctx.fillText("PAUSED", king.x, king.y + 32);
     }
     ctx.restore();
   }
@@ -3207,6 +3232,13 @@ function drawMinimap(g: G, ctx: CanvasRenderingContext2D) {
     ctx.fillStyle = e.type === "boss" ? "#ff5347" : e.elite ? "#f0c94f" : "#e5484d";
     ctx.beginPath(); ctx.arc(mx + e.x * sx, my + e.y * sy, e.type === "boss" ? 4 : 2.4, 0, 6.283); ctx.fill();
   }
+  /* the party's Kings — gold dots beside mine (MP only) */
+  if (g.mp) {
+    ctx.fillStyle = "#f0c94f";
+    for (const king of g.mp.remoteKings.values()) {
+      ctx.beginPath(); ctx.arc(mx + king.x * sx, my + king.y * sy, 2.6, 0, 6.283); ctx.fill();
+    }
+  }
   /* the King */
   ctx.fillStyle = "#ffffff";
   ctx.strokeStyle = "#f0c94f"; ctx.lineWidth = 1.6;
@@ -3268,6 +3300,15 @@ function render(g: G, ctx: CanvasRenderingContext2D, bg: HTMLCanvasElement | nul
       bg: bgAlt, obstacles: g.obstacles, pickups: g.pickups, doorOpen: g.doorOpen,
       enemies: g.enemies, bolts: NO_BOLTS, ebolts: NO_EBOLTS, boss: g.boss,
     }, g.cam.x, g.cam.y);
+    /* MP: the Kings already standing in the room I'm entering ride
+       the same slide (the roster prune has already dropped everyone
+       who is not on this floor — no ghosts walk between rooms). */
+    if (g.mp) {
+      ctx.save();
+      ctx.translate(-g.cam.x, -g.cam.y);
+      drawRemoteKings(g, ctx);
+      ctx.restore();
+    }
     ctx.restore();
     /* the King, walking the passage in screen space */
     drawKing(g, ctx, tr.kingX, tr.kingY);
@@ -3354,6 +3395,33 @@ function togglePause(g: G) {
   if (g.phase !== "playing") return;
   g.paused = !g.paused;
   g.ui.paused(g.paused);
+  /* MP: the server holds the pause on my roster row — while it
+     stands, my King can neither act nor fall, and the party sees
+     PAUSED over my King. Solo, the local freeze is the whole story. */
+  if (g.mp) g.mp.setPaused(g.paused);
+}
+
+/** Exit the run, on the spot (owner, Nov 14 2026: "Once I start,
+ *  it's no way to stop it" — now there is). Solo: the run ends
+ *  outright, closed out like a fall. Party: the server ends MY run
+ *  (receipt first, then its run.ended closes me out) and my King
+ *  leaves the floor at once while the party plays on. If the room
+ *  connection is already gone, close locally — never trap the
+ *  player in a run they asked to leave. */
+function exitRun(g: G) {
+  if (g.paused) {
+    g.paused = false;
+    g.ui.paused(false);
+  }
+  if (g.mp) {
+    if (g.mp.status === "inside" && g.mp.started) {
+      g.mp.leaveRun();
+    } else {
+      mpEndRun(g);
+    }
+    return;
+  }
+  die(g, null);
 }
 function hideJoy(g: G) {
   g.joy.on = false; g.joy.id = null; g.joy.dx = 0; g.joy.dy = 0;
@@ -4383,10 +4451,28 @@ export default function CrownfallRunGame({
           <div data-overlay className="absolute inset-0 z-[5] overflow-y-auto" style={{ background: overlayBg, touchAction: "pan-y" }}>
             <div className="flex min-h-full w-full flex-col items-center justify-center px-4 py-4 text-center">
               <h3 className={`text-3xl font-black ${ink}`}>Paused</h3>
-              <p className={`mb-4 mt-1 max-w-[42ch] text-sm ${mutedInk}`}>The deep waits. Press P, Start, or tap Resume to keep going.</p>
+              {mp ? (
+                <p className={`mb-4 mt-1 max-w-[42ch] text-sm ${mutedInk}`}>
+                  Your King is frozen and can&apos;t be hurt. The run goes on for the others — nobody waits on you, and their cleared rooms stay cleared for you to catch up through.
+                </p>
+              ) : (
+                <p className={`mb-4 mt-1 max-w-[42ch] text-sm ${mutedInk}`}>The deep waits. Press P, Start, or tap Resume to keep going.</p>
+              )}
               <button type="button" className={btnGold} onClick={() => { const g = gRef.current; if (g) togglePause(g); }}>
                 Resume
               </button>
+              <button
+                type="button"
+                className={`mt-3 inline-flex min-h-[44px] items-center justify-center rounded-xl border px-6 py-2 text-sm font-black tracking-wide transition hover:brightness-110 ${cardCls}`}
+                onClick={() => { const g = gRef.current; if (g) exitRun(g); }}
+              >
+                {mp ? "Exit run — leave the party" : "Exit run"}
+              </button>
+              {mp && (
+                <p className={`mt-2 max-w-[42ch] text-xs ${mutedInk}`}>
+                  Exiting ends your run now and takes your King out of the game. The party keeps playing without you.
+                </p>
+              )}
             </div>
           </div>
         )}

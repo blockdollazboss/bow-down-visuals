@@ -32,12 +32,30 @@
  *     also earn a personal heart at 12%) and broadcast as `coin.spawn`.
  *     The first `coin.take` claim wins; the winner's PER-PLAYER purse
  *     is credited and `coin.taken` is broadcast.
- *   - The door opens party-wide when the whole roster is down
- *     (`floor.cleared`). When every alive + connected player has sent
- *     `door.enter`, the party descends together (`floor.begin`).
- *     Dead players spectate the floor out and revive at the next
- *     floor start at 50% max HP (client-applied; the fraction is
- *     CROWNFALL_REVIVE_HP_FRACTION, mirrored by the client).
+ *   - The door opens PER PLAYER when their floor's roster is down
+ *     (`floor.cleared` for that floor). Progression is independent
+ *     (owner directive, Nov 14 2026: "They should be able to move
+ *     forward without me and I should be able to catch up"): a
+ *     player sends `door.enter` and descends ALONE (`floor.begin` is
+ *     unicast, carrying the new floor's snapshot when a teammate has
+ *     already been there). Floors are state per depth, shared by
+ *     whoever is on them — a room a teammate cleared stays cleared,
+ *     so the player behind walks straight through. Dead players
+ *     spectate their floor out and are carried to the next floor —
+ *     revived at 50% max HP (client-applied; the fraction is
+ *     CROWNFALL_REVIVE_HP_FRACTION, mirrored by the client) — the
+ *     moment their floor clears.
+ *   - Pause is per player (same directive: "Should be able to pause,
+ *     exit"): `pause` freezes that player's King — the referee
+ *     accepts no hits, door entries or falls from a paused seat and
+ *     the roster shows the pause — while the run goes on for the
+ *     others. `leave` ends a player's run on the spot: their receipt
+ *     is issued, their King is removed from the floor at once, and
+ *     the run continues for the rest; when the last player leaves,
+ *     the run ends. A disconnect mid-run removes the King the same
+ *     way — the seat is kept as a SPECTATOR (purse, kills and depth
+ *     survive), and a reconnect rejoins as a spectator until their
+ *     next floor begins, per the fall rule.
  *   - A party wipe (every connected player down) ends the run:
  *     `run.ended` carries the final tallies and receipts are issued.
  *
@@ -53,12 +71,14 @@
  * Protocol (JSON frames; hub room name `crownfall:<CODE>`):
  *   client → server
  *     { type: "start" }                                host, lobby only
- *     { type: "state", x, y, faceX, faceY, hp, maxhp, firing, down, away }
+ *     { type: "state", x, y, faceX, faceY, hp, maxhp, firing, down, away, paused }
  *     { type: "foe.roster", depth, foes: [{ id, type, elite, maxHp }], placed }
  *     { type: "foe.hit", foeId, dmg, x, y }
  *     { type: "coin.take", coinId }
  *     { type: "door.enter" }
  *     { type: "player.down" }
+ *     { type: "pause", paused }                        freeze/unfreeze my King
+ *     { type: "leave" }                                end my run now
  *   server → client
  *     { type: "welcome", code, you, room, run }        snapshot on join
  *     { type: "players", players }                     roster/tallies
@@ -74,6 +94,14 @@
  *     { type: "player.down", peerId }
  *     { type: "run.ended", reason, players }
  *     { type: "error", code, message } / { type: "room_full", cap } + close
+ *
+ * QUICK MATCH (owner directive, Nov 14 2026: "it should be an automatic
+ * online connect with whoever's online like matchmaking — also with
+ * private invites like this"): a socket that arrives with the code
+ * CROWNFALL_QUICK_MATCH_CODE (or no code) names no room — the referee
+ * places the player instead (see quickMatch). Private invites — room
+ * codes and the lobby list — are untouched: quick match is a second
+ * door into the same lobbies, never a replacement for them.
  */
 import { RoomHub, WS_OPEN, type WsClientSocket } from "./live-ws";
 import { sweepTtlEntries, capMapSize } from "./sweep-map";
@@ -81,6 +109,10 @@ import { sweepTtlEntries, capMapSize } from "./sweep-map";
 /** Owner's cap: at most 30 Crownfall rooms live at once, site-wide. */
 export const CROWNFALL_MAX_ROOMS = 30;
 export const CROWNFALL_MAX_PLAYERS = 4;
+/** The handshake "code" that asks for matchmaking instead of naming a
+ *  room: 5 letters, never a real room code (codes are 6 chars and I is
+ *  outside their alphabet), so it can never collide with an invite. */
+export const CROWNFALL_QUICK_MATCH_CODE = "QUICK";
 /** A dead player revives at the next floor start with this fraction
  *  of their max HP (the brief's pick: 50%). Applied by the client;
  *  stated here so the protocol has one home. */
@@ -133,6 +165,7 @@ export interface CrownfallKingState {
   firing: boolean;
   down: boolean;
   away: boolean;
+  paused: boolean;
 }
 
 interface CrownfallPlayerDto {
@@ -144,6 +177,13 @@ interface CrownfallPlayerDto {
   connected: boolean;
   alive: boolean;
   down: boolean;
+  /** The floor this player is on — progression is per player. */
+  depth: number;
+  /** Frozen by their own pause: their King can't act or be hurt. */
+  paused: boolean;
+  /** Off the floor: left mid-run (seat kept) or rejoined and waiting
+   *  for their next floor. Their King is NOT in the room. */
+  spectating: boolean;
   purse: number;
   kills: number;
 }
@@ -172,9 +212,13 @@ export interface CrownfallFloorSnapshot {
 
 export interface CrownfallRunSnapshot {
   seed: number;
+  /** The reconnecting player's OWN floor (progression is per player). */
   depth: number;
   phase: CrownfallPhase;
   floor: CrownfallFloorSnapshot | null;
+  /** True when the seat rejoins as a spectator: their King watches
+   *  this floor and rises at the next one (the fall rule). */
+  spectating: boolean;
 }
 
 /** The server's own record of a finished run, kept briefly so the
@@ -213,9 +257,13 @@ interface Player extends CrownfallIdentity {
   joinedSeq: number;
   alive: boolean;
   down: boolean;
+  /** Their own current floor — players progress independently. */
+  depth: number;
+  paused: boolean;
+  spectating: boolean;
   purse: number;
   kills: number;
-  enteredDoor: boolean;
+  receiptIssued: boolean;
   lastState: CrownfallKingState | null;
 }
 
@@ -246,6 +294,9 @@ interface FloorState {
   foes: Map<number, FoeState>;
   coins: Map<string, CoinState>;
   coinSeq: number;
+  /** The whole roster is down: the door is open on this floor and
+   *  stays open — a player behind walks straight through. */
+  cleared: boolean;
 }
 
 interface Room {
@@ -257,10 +308,14 @@ interface Room {
   players: Player[];
   seq: number;
   seed: number;
-  depth: number;
-  floor: FloorState | null;
+  /** Live floor state per depth — several floors of one run can be
+   *  occupied at once now that players progress independently. */
+  floors: Map<number, FloorState>;
   runStartedAt: number;
-  recorded: boolean;
+  /** The run's party size as it stood when the run began — receipts
+   *  vouch for THIS, even for a player who leaves mid-run (they
+   *  played in the full party, however the room later thins). */
+  runPlayerCount: number;
   emptySince: number | null;
   lastActivityAt: number;
 }
@@ -285,7 +340,7 @@ export function crownfallMaxFoeHp(depth: number, type: CrownfallFoeType, elite: 
 }
 
 function freshFloor(depth: number): FloorState {
-  return { depth, rosterBy: null, foes: new Map(), coins: new Map(), coinSeq: 0 };
+  return { depth, rosterBy: null, foes: new Map(), coins: new Map(), coinSeq: 0, cleared: false };
 }
 
 function finite(v: unknown): v is number {
@@ -329,10 +384,9 @@ export class CrownfallRooms {
       players: [],
       seq: 0,
       seed: 0,
-      depth: 1,
-      floor: null,
+      floors: new Map(),
       runStartedAt: 0,
-      recorded: false,
+      runPlayerCount: 0,
       emptySince: null,
       lastActivityAt: this.now(),
     };
@@ -404,9 +458,12 @@ export class CrownfallRooms {
         joinedSeq: room.seq++,
         alive: false,
         down: false,
+        depth: 1,
+        paused: false,
+        spectating: false,
         purse: 0,
         kills: 0,
-        enteredDoor: false,
+        receiptIssued: false,
         lastState: null,
       };
       room.players.push(player);
@@ -431,15 +488,70 @@ export class CrownfallRooms {
     this.socketRoom.set(socket, room);
     this.hub.join(roomName(room), socket);
 
+    if (room.phase === "playing") {
+      /* A (re)connect is never paused. A seat that left mid-run
+         rejoins as a SPECTATOR (its King was removed from the floor
+         when it left) — unless its floor was cleared while it was
+         gone: then its next floor has already begun, the spectate is
+         over, and it rejoins as a fighter there. The settle is
+         silent — the welcome below carries the truth, so no
+         floor.begin precedes it. */
+      player.paused = false;
+      if (player.spectating && this.floorOf(room, player.depth).cleared) {
+        this.advancePlayer(room, player, false);
+      }
+    }
+
     this.send(player, {
       type: "welcome",
       code: room.code,
       you: this.playerDto(room, player),
       room: this.dto(room),
-      run: room.phase === "playing" || room.phase === "cleared" ? this.runSnapshot(room) : null,
+      run: room.phase === "playing" ? this.runSnapshot(room, player) : null,
     });
     this.broadcastPlayers(room);
     return true;
+  }
+
+  /** Quick match: seat a socket that named no room. Placement is ONE
+   *  synchronous act — pick the room and take the seat in the same
+   *  turn of the event loop — so two players matching at the same
+   *  moment can never be handed the same last chair: the second pick
+   *  already sees the first player's seat in the roster.
+   *
+   *  The pick, in order:
+   *    1. An open LOBBY with Kings already seated and a chair free —
+   *       the fullest such room first (parties consolidate instead of
+   *       scattering one-per-room), oldest first on a tie. Runs in
+   *       progress are never entered, and neither are lobbies nobody
+   *       has connected to yet (an HTTP-created room whose host is
+   *       still on their way in — its chairs belong to that host's
+   *       own party until they arrive).
+   *    2. No open chair anywhere: a fresh room with the caller as
+   *       host, waiting in its lobby for the next match.
+   *    3. No open chair AND the site-wide room cap is reached: an
+   *       honest refusal — no fake queue, no silent failure. */
+  quickMatch(socket: WsClientSocket, identity: CrownfallIdentity): boolean {
+    const candidate = [...this.rooms.values()]
+      .filter(
+        (r) => r.phase === "lobby" && r.players.length >= 1 && r.players.length < CROWNFALL_MAX_PLAYERS,
+      )
+      .sort((a, b) => b.players.length - a.players.length || a.createdAt - b.createdAt)[0];
+    if (candidate) return this.attach(socket, candidate.code, identity);
+    if (this.rooms.size < CROWNFALL_MAX_ROOMS) {
+      const dto = this.createRoom(identity);
+      return this.attach(socket, dto.code, identity);
+    }
+    this.refuse(
+      socket,
+      {
+        type: "error",
+        code: "rooms_full",
+        message: "Every room is full right now — try again in a bit or start a private room.",
+      },
+      4429,
+    );
+    return false;
   }
 
   detach(socket: WsClientSocket): void {
@@ -459,9 +571,15 @@ export class CrownfallRooms {
         room.players = room.players.filter((p) => p !== player);
         if (room.hostUserId === player.userId) this.migrateHost(room);
       } else {
+        /* Gone mid-run: their King leaves the floor RIGHT AWAY — no
+           idle King left standing in the room being beaten. The seat
+           itself is kept as a spectator (purse, kills, depth), and
+           the roster broadcast below is what lifts the King off
+           every other screen at once. A reconnect rejoins as a
+           spectator until their next floor begins. */
+        player.spectating = true;
+        player.paused = false;
         if (room.hostUserId === player.userId) this.migrateHost(room);
-        // A player who vanishes mid-door-wait no longer blocks it.
-        if (room.phase === "cleared") this.maybeAdvanceFloor(room);
         this.maybeWipe(room);
       }
       this.broadcastPlayers(room);
@@ -510,32 +628,37 @@ export class CrownfallRooms {
         return;
       }
       case "state": {
-        if (room.phase !== "playing" && room.phase !== "cleared") return;
+        if (room.phase !== "playing") return;
+        if (player.spectating) return; // a spectator has no King on the floor to stream
         const state = readKingState(frame);
         if (!state) return;
         player.lastState = state;
-        if (state.down && !player.down) this.markDown(room, player);
-        // Relay to the rest of the room, stamped with the SENDER's
-        // seat — a peerId inside the frame is never trusted.
+        // A paused King is frozen where it stands: it cannot fall.
+        if (state.down && !player.down && !player.paused) this.markDown(room, player);
+        // Relay to the players on the SAME floor (its spectators
+        // included — watching is their whole job), stamped with the
+        // SENDER's seat — a peerId inside the frame is never trusted.
         for (const other of room.players) {
-          if (other === player) continue;
+          if (other === player || other.depth !== player.depth) continue;
           this.send(other, { type: "state", peerId: player.peerId, ...state });
         }
         return;
       }
       case "foe.roster": {
-        if (room.phase !== "playing" || !room.floor || room.floor.rosterBy) return;
-        if (frame["depth"] !== room.depth) return;
+        if (room.phase !== "playing") return;
+        if (player.down || player.spectating) return; // fighters register their own floor
+        if (frame["depth"] !== player.depth) return;
+        if (this.floorOf(room, player.depth).rosterBy) return;
         this.registerRoster(room, player, frame);
         return;
       }
       case "foe.hit": {
-        if (room.phase !== "playing" || !room.floor) return;
-        if (player.down || !player.alive) return; // the fallen deal no damage
+        if (room.phase !== "playing") return;
+        if (player.down || !player.alive || player.spectating || player.paused) return; // only a live, present, unpaused King deals damage
         const foeId = frame["foeId"];
         const dmgRaw = frame["dmg"];
         if (!Number.isInteger(foeId) || !finite(dmgRaw)) return;
-        const foe = room.floor.foes.get(foeId as number);
+        const foe = this.floorOf(room, player.depth).foes.get(foeId as number);
         if (!foe || foe.down) return;
         const dmg = clamp(Math.round(dmgRaw), 1, MAX_HIT_DMG);
         foe.hp -= dmg;
@@ -545,41 +668,57 @@ export class CrownfallRooms {
           foe.hp = 0;
           foe.down = true;
           player.kills++;
-          this.broadcast(room, { type: "foe.down", foeId: foe.id, byPeerId: player.peerId, x, y });
+          this.sendToDepth(room, player.depth, { type: "foe.down", foeId: foe.id, byPeerId: player.peerId, x, y });
           this.rollDrops(room, player, foe, x, y);
           this.broadcastPlayers(room);
-          this.maybeClearFloor(room);
+          this.maybeClearFloor(room, player.depth);
         } else if (now - foe.lastHpSentAt >= FOE_HP_BROADCAST_MS) {
           foe.lastHpSentAt = now;
-          this.broadcast(room, { type: "foe.hp", foeId: foe.id, hp: foe.hp });
+          this.sendToDepth(room, player.depth, { type: "foe.hp", foeId: foe.id, hp: foe.hp });
         }
         return;
       }
       case "coin.take": {
-        if (room.phase !== "playing" && room.phase !== "cleared") return;
-        if (!room.floor || player.down || !player.alive) return;
+        if (room.phase !== "playing") return;
+        if (player.down || !player.alive || player.spectating || player.paused) return;
         const coinId = frame["coinId"];
         if (typeof coinId !== "string") return;
-        const coin = room.floor.coins.get(coinId);
+        const coin = this.floorOf(room, player.depth).coins.get(coinId);
         if (!coin || coin.takenBy) return; // first claim wins; later claims are silent no-ops
         if (coin.onlyPeerId && coin.onlyPeerId !== player.peerId) return;
         coin.takenBy = player.peerId;
         if (coin.kind === "crown") player.purse++;
-        this.broadcast(room, { type: "coin.taken", coinId, byPeerId: player.peerId, purse: player.purse });
+        this.sendToDepth(room, player.depth, { type: "coin.taken", coinId, byPeerId: player.peerId, purse: player.purse });
         this.broadcastPlayers(room);
         return;
       }
       case "door.enter": {
-        if (room.phase !== "cleared") return;
-        if (player.down || !player.alive) return; // the fallen are carried by the revive, not the door
-        player.enteredDoor = true;
-        this.maybeAdvanceFloor(room);
+        if (room.phase !== "playing") return;
+        if (player.down || !player.alive || player.spectating || player.paused) return; // the fallen are carried by the revive, not the door
+        /* Independent progression: the door on a cleared floor is
+           THIS player's alone — they descend now, nobody waits and
+           nobody is dragged. */
+        if (!this.floorOf(room, player.depth).cleared) return;
+        this.advancePlayer(room, player, true);
         return;
       }
       case "player.down": {
-        if (room.phase !== "playing" && room.phase !== "cleared") return;
-        if (player.down) return;
+        if (room.phase !== "playing") return;
+        if (player.down || player.spectating || player.paused) return; // a paused King cannot fall
         this.markDown(room, player);
+        return;
+      }
+      case "pause": {
+        if (room.phase !== "playing") return;
+        if (player.spectating) return; // spectators have no King to freeze
+        const paused = frame["paused"] === true;
+        if (player.paused === paused) return;
+        player.paused = paused;
+        this.broadcastPlayers(room);
+        return;
+      }
+      case "leave": {
+        this.leaveRun(socket);
         return;
       }
       default:
@@ -591,17 +730,19 @@ export class CrownfallRooms {
 
   private startRun(room: Room, now: number): void {
     room.seed = 1 + Math.floor(this.rng() * 999_999_999);
-    room.depth = 1;
-    room.floor = freshFloor(1);
+    room.floors.clear();
     room.runStartedAt = now;
-    room.recorded = false;
+    room.runPlayerCount = room.players.length;
     room.phase = "playing";
     for (const p of room.players) {
       p.alive = true;
       p.down = false;
+      p.depth = 1;
+      p.paused = false;
+      p.spectating = false;
       p.purse = 0;
       p.kills = 0;
-      p.enteredDoor = false;
+      p.receiptIssued = false;
       p.lastState = null;
     }
     this.broadcast(room, {
@@ -613,7 +754,7 @@ export class CrownfallRooms {
   }
 
   private registerRoster(room: Room, player: Player, frame: Record<string, unknown>): void {
-    const floor = room.floor!;
+    const floor = this.floorOf(room, player.depth);
     const foesRaw = frame["foes"];
     if (!Array.isArray(foesRaw) || foesRaw.length < 1 || foesRaw.length > MAX_FOES_PER_FLOOR) return;
     const foes = new Map<number, FoeState>();
@@ -626,7 +767,7 @@ export class CrownfallRooms {
       const maxHp = f["maxHp"];
       if (!Number.isInteger(id) || (id as number) < 0 || foes.has(id as number)) return;
       if (typeof type !== "string" || !(FOE_TYPES as readonly string[]).includes(type)) return;
-      if (!finite(maxHp) || maxHp <= 0 || maxHp > crownfallMaxFoeHp(room.depth, type as CrownfallFoeType, elite)) return;
+      if (!finite(maxHp) || maxHp <= 0 || maxHp > crownfallMaxFoeHp(player.depth, type as CrownfallFoeType, elite)) return;
       foes.set(id as number, {
         id: id as number,
         type: type as CrownfallFoeType,
@@ -642,7 +783,7 @@ export class CrownfallRooms {
     floor.foes = foes;
     floor.rosterBy = player.peerId;
     for (let i = 0; i < placed; i++) {
-      const coinId = `f${room.depth}:p${i}`;
+      const coinId = `f${player.depth}:p${i}`;
       floor.coins.set(coinId, { coinId, kind: "crown", x: 0, y: 0, onlyPeerId: null, takenBy: null, placed: true });
     }
   }
@@ -652,16 +793,16 @@ export class CrownfallRooms {
    *  1 coin at 30%. A hurt killer also earns a personal heart at 12%
    *  (hurt = their last state frame says hp < maxhp, as in SP). */
   private rollDrops(room: Room, killer: Player, foe: FoeState, x: number, y: number): void {
-    const floor = room.floor!;
+    const floor = this.floorOf(room, killer.depth);
     const spawn = (kind: "crown" | "heart", cx: number, cy: number, onlyPeerId: string | null) => {
-      const coinId = `f${room.depth}:d${floor.coinSeq++}`;
+      const coinId = `f${killer.depth}:d${floor.coinSeq++}`;
       floor.coins.set(coinId, { coinId, kind, x: cx, y: cy, onlyPeerId, takenBy: null, placed: false });
       const payload = { type: "coin.spawn", coinId, x: cx, y: cy, kind, onlyPeerId };
       if (onlyPeerId) {
         const owner = room.players.find((p) => p.peerId === onlyPeerId);
         if (owner) this.send(owner, payload);
       } else {
-        this.broadcast(room, payload);
+        this.sendToDepth(room, killer.depth, payload);
       }
     };
     if (foe.type === "boss" || foe.elite) {
@@ -676,58 +817,64 @@ export class CrownfallRooms {
     }
   }
 
-  private maybeClearFloor(room: Room): void {
-    const floor = room.floor;
-    if (!floor || floor.foes.size === 0) return;
+  /** A floor is cleared when its whole roster is down. The door
+   *  opens on THAT floor and stays open: its fighters walk through
+   *  whenever they choose (door.enter), and its fallen/spectating
+   *  players are carried to the next floor right away — that is the
+   *  moment they were spectating for. */
+  private maybeClearFloor(room: Room, depth: number): void {
+    const floor = this.floorOf(room, depth);
+    if (floor.cleared || floor.foes.size === 0) return;
     for (const foe of floor.foes.values()) if (!foe.down) return;
-    room.phase = "cleared";
-    for (const p of room.players) p.enteredDoor = false;
-    this.broadcast(room, { type: "floor.cleared", depth: room.depth });
-    // Everyone alive may already be standing in the doorway.
-    this.maybeAdvanceFloor(room);
+    floor.cleared = true;
+    this.sendToDepth(room, depth, { type: "floor.cleared", depth });
+    for (const p of [...room.players]) {
+      if (p.depth === depth && (p.down || p.spectating)) this.advancePlayer(room, p, true);
+    }
   }
 
-  /** The party descends together: every alive + connected player has
-   *  walked through the door. Down players don't block — they revive
-   *  on the new floor; disconnected players don't block either (their
-   *  seat's King is simply not on this screen anymore). */
-  private maybeAdvanceFloor(room: Room): void {
-    if (room.phase !== "cleared") return;
-    const blockers = room.players.filter((p) => p.connected && p.alive && !p.down && !p.enteredDoor);
-    if (blockers.length > 0) return;
-    if (!room.players.some((p) => p.connected && p.alive && !p.down)) return;
-    room.depth++;
-    room.floor = freshFloor(room.depth);
-    room.phase = "playing";
-    for (const p of room.players) {
-      p.enteredDoor = false;
-      if (p.down) {
-        p.down = false;
-        p.alive = true; // revived at 50% max HP, applied client-side
-      }
+  /** Move ONE player to the next floor — through their own door, or
+   *  carried there when their floor cleared under them. The new
+   *  floor's snapshot rides along when a teammate has already been
+   *  there (its foes may be hurt, down, or gone; its coins taken), so
+   *  the arriving King sees the floor as it truly is. Revive HP (50%
+   *  for the carried) is applied client-side. */
+  private advancePlayer(room: Room, player: Player, announce: boolean): void {
+    player.depth++;
+    player.down = false;
+    player.spectating = false;
+    player.alive = true;
+    player.paused = false;
+    if (announce) {
+      this.send(player, {
+        type: "floor.begin",
+        depth: player.depth,
+        seed: room.seed,
+        floor: this.floorSnapshot(room, player.depth),
+      });
     }
-    this.broadcast(room, { type: "floor.begin", depth: room.depth, seed: room.seed });
     this.broadcastPlayers(room);
   }
 
   private markDown(room: Room, player: Player): void {
     player.down = true;
     player.alive = false;
-    this.broadcast(room, { type: "player.down", peerId: player.peerId });
+    this.sendToDepth(room, player.depth, { type: "player.down", peerId: player.peerId });
     this.broadcastPlayers(room);
-    if (room.phase === "cleared") this.maybeAdvanceFloor(room);
     this.maybeWipe(room);
   }
 
-  /** The run ends when nobody watching can still fight: every
-   *  connected player is down. (A room where EVERYONE disconnected is
-   *  left for the sweep — a network blip shouldn't end a run nobody
-   *  is watching end.) */
+  /** The run ends when nobody connected can still fight: every
+   *  connected player is down or spectating. A PAUSED player still
+   *  counts as a fighter — they can resume at any moment. (A room
+   *  where EVERYONE disconnected is left for the sweep — a network
+   *  blip shouldn't end a run nobody is watching end; their seats
+   *  spectate until they return or the room is swept.) */
   private maybeWipe(room: Room): void {
-    if (room.phase !== "playing" && room.phase !== "cleared") return;
+    if (room.phase !== "playing") return;
     const connected = room.players.filter((p) => p.connected);
     if (connected.length === 0) return;
-    if (connected.some((p) => !p.down)) return;
+    if (connected.some((p) => p.alive && !p.down && !p.spectating)) return;
     this.endRun(room, "wipe");
   }
 
@@ -741,33 +888,72 @@ export class CrownfallRooms {
     // The table stays open: the room returns to a lobby for the next
     // run, tallies reset at the next start.
     room.phase = "lobby";
-    room.floor = null;
-    room.depth = 1;
+    room.floors.clear();
     for (const p of room.players) {
       p.alive = false;
       p.down = false;
-      p.enteredDoor = false;
+      p.depth = 1;
+      p.paused = false;
+      p.spectating = false;
     }
     this.broadcastPlayers(room);
   }
 
-  private issueReceipts(room: Room): void {
-    if (room.recorded || room.runStartedAt === 0) return;
-    room.recorded = true;
-    const endedAt = this.now();
-    for (const p of room.players) {
-      this.receipts.set(receiptKey(p.userId, room.code), {
-        userId: p.userId,
-        code: room.code,
-        playerCount: room.players.length,
-        startedAt: room.runStartedAt,
-        endedAt,
-        elapsedMs: Math.max(0, endedAt - room.runStartedAt),
-        depth: room.depth,
-        kills: p.kills,
-        coins: p.purse,
+  /** End ONE player's run on the spot (their `leave` frame): their
+   *  receipt is issued with the party as it stands, they hear the
+   *  run is over (reason "left"), and their seat is removed — their
+   *  King leaves the floor immediately and the run goes on for the
+   *  rest. When the last player leaves, the run ends with them. In
+   *  the lobby, leaving simply frees the chair (detach semantics,
+   *  but the socket is still open, so it is done by hand). */
+  leaveRun(socket: WsClientSocket): void {
+    const room = this.socketRoom.get(socket);
+    if (!room) return;
+    const player = room.players.find((p) => p.socket === socket);
+    if (!player) return;
+    const wasHost = room.hostUserId === player.userId;
+    if (room.phase === "playing") {
+      this.issueReceipt(room, player);
+      this.send(player, {
+        type: "run.ended",
+        reason: "left",
+        players: room.players.map((p) => this.playerDto(room, p)),
       });
     }
+    this.socketRoom.delete(socket);
+    this.hub.leave(roomName(room), socket);
+    player.socket = null;
+    player.connected = false;
+    room.players = room.players.filter((p) => p !== player);
+    if (wasHost) this.migrateHost(room);
+    if (room.phase === "playing" && room.players.length === 0) {
+      // Nobody remains in the run: the run ends.
+      room.phase = "lobby";
+      room.floors.clear();
+    }
+    if (!room.players.some((p) => p.connected)) room.emptySince = this.now();
+    this.broadcastPlayers(room);
+  }
+
+  private issueReceipts(room: Room): void {
+    for (const p of room.players) this.issueReceipt(room, p);
+  }
+
+  private issueReceipt(room: Room, p: Player): void {
+    if (p.receiptIssued || room.runStartedAt === 0) return;
+    p.receiptIssued = true;
+    const endedAt = this.now();
+    this.receipts.set(receiptKey(p.userId, room.code), {
+      userId: p.userId,
+      code: room.code,
+      playerCount: room.runPlayerCount || room.players.length,
+      startedAt: room.runStartedAt,
+      endedAt,
+      elapsedMs: Math.max(0, endedAt - room.runStartedAt),
+      depth: p.depth,
+      kills: p.kills,
+      coins: p.purse,
+    });
   }
 
   /* ── Helpers (Party-pattern) ───────────────────────────────────────── */
@@ -791,7 +977,7 @@ export class CrownfallRooms {
   private destroyRoom(room: Room): void {
     // A run abandoned mid-descent still earns its receipts — the
     // players did the work; only the room is gone.
-    if (room.phase === "playing" || room.phase === "cleared") this.issueReceipts(room);
+    if (room.phase === "playing") this.issueReceipts(room);
     for (const p of room.players) {
       if (p.socket) {
         this.socketRoom.delete(p.socket);
@@ -809,22 +995,39 @@ export class CrownfallRooms {
     return code;
   }
 
-  private runSnapshot(room: Room): CrownfallRunSnapshot {
-    const floor = room.floor;
+  /** The live state of one depth's floor, created on first touch —
+   *  floors exist per depth because players progress independently. */
+  private floorOf(room: Room, depth: number): FloorState {
+    let floor = room.floors.get(depth);
+    if (!floor) {
+      floor = freshFloor(depth);
+      room.floors.set(depth, floor);
+    }
+    return floor;
+  }
+
+  private floorSnapshot(room: Room, depth: number): CrownfallFloorSnapshot | null {
+    const floor = room.floors.get(depth);
+    if (!floor || !floor.rosterBy) return null;
+    return {
+      depth: floor.depth,
+      foes: [...floor.foes.values()].map((f) => ({ id: f.id, hp: f.hp, maxHp: f.maxHp, down: f.down })),
+      coinsTaken: [...floor.coins.values()].filter((c) => c.takenBy).map((c) => c.coinId),
+      coinsLive: [...floor.coins.values()]
+        .filter((c) => !c.takenBy && !c.placed)
+        .map((c) => ({ coinId: c.coinId, x: c.x, y: c.y, kind: c.kind, onlyPeerId: c.onlyPeerId })),
+    };
+  }
+
+  /** What a rejoining seat needs: the run as it stands on THEIR
+   *  floor — its foes, its coins, and whether they watch or fight. */
+  private runSnapshot(room: Room, player: Player): CrownfallRunSnapshot {
     return {
       seed: room.seed,
-      depth: room.depth,
+      depth: player.depth,
       phase: room.phase,
-      floor: floor
-        ? {
-            depth: floor.depth,
-            foes: [...floor.foes.values()].map((f) => ({ id: f.id, hp: f.hp, maxHp: f.maxHp, down: f.down })),
-            coinsTaken: [...floor.coins.values()].filter((c) => c.takenBy).map((c) => c.coinId),
-            coinsLive: [...floor.coins.values()]
-              .filter((c) => !c.takenBy && !c.placed)
-              .map((c) => ({ coinId: c.coinId, x: c.x, y: c.y, kind: c.kind, onlyPeerId: c.onlyPeerId })),
-          }
-        : null,
+      floor: this.floorSnapshot(room, player.depth),
+      spectating: player.spectating,
     };
   }
 
@@ -838,6 +1041,9 @@ export class CrownfallRooms {
       connected: p.connected,
       alive: p.alive,
       down: p.down,
+      depth: p.depth,
+      paused: p.paused,
+      spectating: p.spectating,
       purse: p.purse,
       kills: p.kills,
     };
@@ -850,10 +1056,21 @@ export class CrownfallRooms {
       phase: room.phase,
       hostPeerId: room.players.find((p) => p.userId === room.hostUserId)?.peerId ?? "",
       players: room.players.map((p) => this.playerDto(room, p)),
-      depth: room.depth,
+      /* The run's deepest floor (1 in a lobby, where everyone sits
+         on floor 1 by definition). */
+      depth: room.players.length ? Math.max(1, ...room.players.map((p) => p.depth)) : 1,
       maxPlayers: CROWNFALL_MAX_PLAYERS,
       createdAt: room.createdAt,
     };
+  }
+
+  /** A floor-scoped event goes to the players ON that floor —
+   *  fighters and its spectators alike — never room-wide: with
+   *  independent progression, another floor's fight is not yours. */
+  private sendToDepth(room: Room, depth: number, payload: unknown): void {
+    for (const p of room.players) {
+      if (p.depth === depth) this.send(p, payload);
+    }
   }
 
   private broadcastPlayers(room: Room): void {
@@ -917,6 +1134,7 @@ function readKingState(frame: Record<string, unknown>): CrownfallKingState | nul
     firing: frame["firing"] === true,
     down: frame["down"] === true,
     away: frame["away"] === true,
+    paused: frame["paused"] === true,
   };
 }
 
