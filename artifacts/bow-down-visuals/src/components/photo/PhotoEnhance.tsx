@@ -94,7 +94,14 @@ export function PhotoEnhance() {
     setUploading(true);
     try {
       const token = await getAccessToken().catch(() => null);
-      const key = `photo-enhance/${user?.id ?? "anon"}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      /* The R2 doors only accept keys under the caller's OWN prefix —
+         "<userId>/…" (api-server routes/r2-upload.ts, stack400 C-06) —
+         and the enhance rail stores its outputs in that same shape
+         ("<userId>/photo-enhance/…"). This key used to lead with the
+         feature name instead, so the door refused every upload with
+         "Key prefix not allowed." and the tab could never take a
+         photo (proven live on staging, Nov 14, 2026). */
+      const key = `${user?.id ?? "anon"}/photo-enhance/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
       const publicUrl = await r2UploadFile(key, file, file.type, token);
       /* An upload that "succeeds" without a URL is a failure — never
          set a falsy original (the tab would sit on the upload prompt
