@@ -11,23 +11,29 @@ import {
   submitAutoClipperScan,
   getAutoClipperScan,
   listAutoClipperScans,
+  findInAutoClipperScan,
   autoClipperScanPriceVb,
   type AutoClipperScanRecord,
 } from "../../lib/clipper-scan";
 
-/* ─── Auto-Clipper — scan endpoints (step 2) ────────────────────────────
+/* ─── Auto-Clipper — scan endpoints (steps 2 + 3) ───────────────────────
    POST /api/auto-clipper/scans        submit a long scan (charged,
                                         durable background job)
    GET  /api/auto-clipper/scans/:id    one scan: status, stage,
                                         moments, source credit
    GET  /api/auto-clipper/scans        the member's scans
+   POST /api/auto-clipper/scans/:id/find
+                                        Quick Find (step 3): describe
+                                        a moment, search the finished
+                                        scan's stored transcript —
+                                        FREE, unlimited re-asks
 
    The scan itself — stages, windowed scoring, energy merge, the
-   exactly-once refunds — lives in lib/clipper-scan.ts. Source
-   RESOLUTION (paste a link / name a creator → the found source)
-   is step 1's surface and is NOT here: this rail accepts step 1's
-   already-resolved source object. Quick Find re-asks over a
-   finished scan are step 3's surface, also not here. */
+   exactly-once refunds — lives in lib/clipper-scan.ts, and so does
+   the find (windowed direction search + transcript confirmation).
+   Source RESOLUTION (paste a link / name a creator → the found
+   source) is step 1's surface and is NOT here: this rail accepts
+   step 1's already-resolved source object. */
 
 const router = Router();
 
@@ -162,5 +168,69 @@ router.get("/auto-clipper/scans", requireAuth, async (req: Request, res: Respons
   const records = await listAutoClipperScans(req.userId!);
   res.json({ scans: records.map(scanView) });
 });
+
+const findSchema = z.object({
+  description: z.string().trim().min(1).max(500),
+});
+
+/* POST /api/auto-clipper/scans/:id/find — Quick Find (step 3).
+   FREE: there is deliberately no credits import on this path — a
+   re-ask reads the scan's already-paid-for persisted transcript
+   and never charges, refunds, or re-transcribes, however many
+   times the member asks. Only a completed scan can be searched:
+   'ready' and 'empty' both answer (an empty scan's find honestly
+   reports not-found); a still-running scan is a 409, a failed
+   scan its own honest error state, and another member's scan the
+   same 404 the reads give. Matches come back in the scan's moment
+   shape; zero confirmed matches is 200 + matches: [] +
+   notFound: true — "not in this one", never an invented window.
+   The scan's stored moments are untouched; the page merges. */
+router.post(
+  "/auto-clipper/scans/:id/find",
+  requireAuth,
+  publicApiLimiter,
+  async (req: Request, res: Response) => {
+    const parsed = findSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({
+        error: "Describe the moment you're looking for.",
+        details: parsed.error.issues.map((i) => ({
+          field: i.path.join("."),
+          message: i.message,
+        })),
+      });
+      return;
+    }
+    const id = Array.isArray(req.params.id) ? req.params.id[0]! : req.params.id!;
+    try {
+      const outcome = await findInAutoClipperScan(id, req.userId!, parsed.data.description);
+      switch (outcome.kind) {
+        case "missing":
+          res.status(404).json({ error: "Scan not found" });
+          return;
+        case "running":
+          res.status(409).json({
+            error: "This scan is still running — you can search it as soon as it finishes.",
+            status: "running",
+            stage: outcome.stage,
+          });
+          return;
+        case "failed":
+          res.status(409).json({
+            error: "This scan didn't finish, so there's nothing to search in it.",
+            status: "failed",
+            ...(outcome.error ? { scanError: outcome.error } : {}),
+          });
+          return;
+        case "ok":
+          res.json({ matches: outcome.matches, notFound: outcome.matches.length === 0 });
+          return;
+      }
+    } catch (err) {
+      logger.error({ err, scanId: id }, "[auto-clipper] quick find failed");
+      res.status(500).json({ error: "The moment search couldn't run just now — try again in a bit." });
+    }
+  },
+);
 
 export default router;
