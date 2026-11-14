@@ -46,6 +46,7 @@
 import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { db, dailyQuestProgressTable } from "@workspace/db";
 import { addCreditsAtomic } from "./supabase-admin";
+import { recordCreditUsageStrict } from "./payment-record";
 import {
   questPoolSpendVb,
   questPoolWeekStart,
@@ -179,6 +180,18 @@ export interface DailyQuestStore {
   unmarkClaimed(userId: string, questKey: string, dayKey: string): Promise<void>;
   /** Pay the VB — the site's atomic credit grant. */
   grant(userId: string, amountVb: number): Promise<void>;
+  /** Write the reward's member-facing ledger row (credit_usage) —
+   *  the strict house record every standard grant writes, so the
+   *  member's credit history shows the reward (the grant above
+   *  moves profiles.credits only, and /credit-history never reads
+   *  it). THROWS on failure; a replay's key conflict resolves
+   *  inside the strict writer as already-recorded, never a throw. */
+  recordRewardLedger(
+    userId: string,
+    questKey: string,
+    dayKey: string,
+    amountVb: number,
+  ): Promise<void>;
   /** Every mark the member has ever banked from the trio — a sum
    *  of the amounts the claim rows recorded, never a stored
    *  figure of our own. */
@@ -296,6 +309,15 @@ export const dbDailyQuestStore: DailyQuestStore = {
 
   async grant(userId, amountVb) {
     await addCreditsAtomic(userId, amountVb);
+  },
+
+  async recordRewardLedger(userId, questKey, dayKey, amountVb) {
+    await recordCreditUsageStrict({
+      userId,
+      action: "Daily Quest Reward",
+      creditsUsed: -amountVb,
+      idempotencyKey: `daily-quest-reward:${userId}:${dayKey}:${questKey}`,
+    });
   },
 
   async marksTotal(userId) {
@@ -481,6 +503,21 @@ export function createDailyClaimer(
       } catch (err) {
         await store.unmarkClaimed(userId, questKey, dayKey).catch(() => undefined);
         logger.error({ err, userId, questKey }, "[daily-quests] grant failed — claim rolled back");
+        return { ok: false, reason: "error" };
+      }
+      /* The member-facing ledger row: the grant above moves
+       * profiles.credits only, and /credit-history reads
+       * credit_usage alone — without this the reward lands with
+       * no history behind it (the ledgerless-grant defect). On
+       * failure the claim rolls back whole — grant reversed,
+       * stamp released — so the member retries instead of
+       * holding an unrecorded grant. */
+      try {
+        await store.recordRewardLedger(userId, questKey, dayKey, def.rewardVb);
+      } catch (err) {
+        await store.grant(userId, -def.rewardVb).catch(() => undefined);
+        await store.unmarkClaimed(userId, questKey, dayKey).catch(() => undefined);
+        logger.error({ err, userId, questKey }, "[daily-quests] ledger failed after grant — claim rolled back");
         return { ok: false, reason: "error" };
       }
       logger.info({ userId, questKey, rewardVb: def.rewardVb, marks: def.marks }, "[daily-quests] reward claimed");

@@ -11,6 +11,7 @@ import { db, creationStreaksTable, questProgressTable, retentionPrefsTable, noti
 import { eq, and, sql, desc, isNotNull } from "drizzle-orm";
 import { addCreditsAtomic } from "./supabase-admin";
 import { recordRetentionClaim } from "./claim-records";
+import { recordCreditUsageStrict } from "./payment-record";
 import {
   advanceDailyQuestsForUser,
   DAILY_QUEST_DEFS,
@@ -486,6 +487,39 @@ export async function claimStreakMilestone(
     logger.error({ err, userId, days }, "[retention] CRITICAL: streak milestone marked claimed but VB payout failed");
     throw new Error("Visual Bucs payout failed — contact support");
   }
+  /* The member-facing ledger row (credit_usage). The payout above
+     moves profiles.credits only, and /credit-history reads
+     credit_usage alone — without this row the balance rises with
+     no history behind it (the Nov 14 ledgerless +500: a 14-day
+     streak claim, balance 86,845 → 87,345, ledger unmoved). The
+     strict writer is the money-integrity path every standard
+     grant uses (admin grant, referral payout, trial grant):
+     negative creditsUsed is a grant, keyed by the claim's own
+     identity so a replay resolves already-recorded inside the
+     writer. On failure the claim rolls back whole — credits
+     clawed back, milestone marker released — the referral-payout /
+     shark-drop posture, so the member retries instead of holding
+     an unrecorded grant. */
+  try {
+    await recordCreditUsageStrict({
+      userId,
+      action: "Creation Streak Milestone",
+      creditsUsed: -milestone.reward,
+      idempotencyKey: `streak-milestone:${userId}:${days}`,
+    });
+  } catch (err) {
+    logger.error({ err, userId, days }, "[retention] CRITICAL: streak milestone paid but ledger write failed — rolling the claim back");
+    await addCreditsAtomic(userId, -milestone.reward).catch(() => undefined);
+    await db
+      .update(creationStreaksTable)
+      .set({
+        milestonesClaimed: sql`array_remove(${creationStreaksTable.milestonesClaimed}, ${days})`,
+        updatedAt: new Date(),
+      })
+      .where(eq(creationStreaksTable.userId, userId))
+      .catch(() => undefined);
+    throw new Error("Visual Bucs payout failed — contact support");
+  }
   /* Per-claim record (migration 0165): the milestones_claimed
      array keeps only WHICH milestone was claimed — this row stamps
      when and how much paid, for the Treasury ledger. Written after
@@ -531,6 +565,39 @@ export async function claimQuestReward(
     await addCreditsAtomic(userId, def.reward);
   } catch (err) {
     logger.error({ err, userId, questKey }, "[retention] CRITICAL: quest marked claimed but VB payout failed");
+    throw new Error("Visual Bucs payout failed — contact support");
+  }
+  /* The member-facing ledger row (credit_usage) — same defect and
+     same fix as the streak milestone above: this claim paid
+     profiles.credits with no credit_usage row, so the member's
+     credit history never showed the reward. Keyed by the claim's
+     own identity (week + quest) so a replay resolves
+     already-recorded inside the strict writer. On failure the
+     claim rolls back whole — credits clawed back, claimed_at
+     released — so the member retries instead of holding an
+     unrecorded grant. */
+  try {
+    await recordCreditUsageStrict({
+      userId,
+      action: "Weekly Quest Reward",
+      creditsUsed: -def.reward,
+      idempotencyKey: `quest-reward:${userId}:${status.weekStart}:${questKey}`,
+    });
+  } catch (err) {
+    logger.error({ err, userId, questKey }, "[retention] CRITICAL: quest reward paid but ledger write failed — rolling the claim back");
+    await addCreditsAtomic(userId, -def.reward).catch(() => undefined);
+    await db
+      .update(questProgressTable)
+      .set({ claimedAt: null, updatedAt: new Date() })
+      .where(
+        and(
+          eq(questProgressTable.userId, userId),
+          eq(questProgressTable.questKey, questKey),
+          eq(questProgressTable.weekStart, status.weekStart),
+          isNotNull(questProgressTable.claimedAt),
+        ),
+      )
+      .catch(() => undefined);
     throw new Error("Visual Bucs payout failed — contact support");
   }
   logger.info({ userId, questKey, reward: def.reward }, "[retention] quest reward claimed");

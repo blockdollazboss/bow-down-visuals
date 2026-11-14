@@ -17,6 +17,11 @@
  *   boundary pays exactly, and the claim stamps BEFORE the grant
  *   so a double claim can never double-pay; a failed grant rolls
  *   the stamp back for a retry.
+ * - The claim writes the member's ledger row (credit_usage) after
+ *   the grant — the grant alone moves profiles.credits, which
+ *   /credit-history never reads (the ledgerless-grant defect); a
+ *   failed ledger write reverses the grant and rolls the stamp
+ *   back whole, exactly like a failed grant.
  * - A past day's finish is NOT claimable today: the slate moved
  *   on ("not-active") — day-scoped means day-scoped.
  * - Marks bank alongside the VB: recorded on the claim row, summed
@@ -53,6 +58,8 @@ class FakeDailyStore implements DailyQuestStore {
   owners = new Map<string, string>();
   grants: { userId: string; amountVb: number }[] = [];
   grantFails = false;
+  ledger: { userId: string; questKey: string; dayKey: string; amountVb: number }[] = [];
+  ledgerFails = false;
   unmarks: string[] = [];
 
   private k(userId: string, questKey: string, dayKey: string) {
@@ -108,6 +115,13 @@ class FakeDailyStore implements DailyQuestStore {
   async grant(userId: string, amountVb: number) {
     if (this.grantFails) throw new Error("grant boom");
     this.grants.push({ userId, amountVb });
+  }
+  async recordRewardLedger(userId: string, questKey: string, dayKey: string, amountVb: number) {
+    if (this.ledgerFails) throw new Error("ledger boom");
+    // The strict writer's already-recorded semantics: a replayed
+    // key resolves without writing a second row.
+    if (this.ledger.some((r) => r.userId === userId && r.questKey === questKey && r.dayKey === dayKey)) return;
+    this.ledger.push({ userId, questKey, dayKey, amountVb });
   }
   async marksTotal(userId: string) {
     let sum = 0;
@@ -318,6 +332,9 @@ describe("the claimer (the shared pool is the law)", () => {
     const result = await claim("user-a", def.key, { enabled: true, now: SUN });
     expect(result).toEqual({ ok: true, amountVb: def.rewardVb, marks: def.marks });
     expect(store.grants).toEqual([{ userId: "user-a", amountVb: def.rewardVb }]);
+    expect(store.ledger).toEqual([
+      { userId: "user-a", questKey: def.key, dayKey: SUN_KEY, amountVb: def.rewardVb },
+    ]);
     expect(await store.marksTotal("user-a")).toBe(def.marks);
   });
 
@@ -365,6 +382,7 @@ describe("the claimer (the shared pool is the law)", () => {
       reason: "already",
     });
     expect(store.grants).toHaveLength(1);
+    expect(store.ledger).toHaveLength(1); // ledger row once, too
     expect(await store.marksTotal("user-a")).toBe(def.marks); // marks once, too
   });
 
@@ -416,6 +434,28 @@ describe("the claimer (the shared pool is the law)", () => {
     store.grantFails = false;
     expect((await claim("user-a", def.key, { enabled: true, now: SUN })).ok).toBe(true);
     expect(store.grants).toHaveLength(1);
+  });
+
+  it("a failed ledger write rolls the claim back whole — grant reversed, stamp released, retry lands", async () => {
+    const store = new FakeDailyStore();
+    const def = await completedToday(store);
+    const claim = createDailyClaimer(store, poolOf(NO_SPEND));
+    store.ledgerFails = true;
+    expect(await claim("user-a", def.key, { enabled: true, now: SUN })).toEqual({
+      ok: false,
+      reason: "error",
+    });
+    expect(store.grants).toEqual([
+      { userId: "user-a", amountVb: def.rewardVb },
+      { userId: "user-a", amountVb: -def.rewardVb },
+    ]);
+    expect(store.unmarks).toContain(def.key);
+    expect(store.ledger).toEqual([]);
+    store.ledgerFails = false;
+    expect((await claim("user-a", def.key, { enabled: true, now: SUN })).ok).toBe(true);
+    expect(store.ledger).toEqual([
+      { userId: "user-a", questKey: def.key, dayKey: SUN_KEY, amountVb: def.rewardVb },
+    ]);
   });
 });
 
