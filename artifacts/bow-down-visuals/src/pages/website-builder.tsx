@@ -22,6 +22,24 @@ import {
   type GalleryTemplate,
   type GalleryTemplateKey,
 } from "@/lib/website-builder-gallery";
+import {
+  fetchBrandKit,
+  saveBrandKit,
+  saveLogoToBrandKit,
+  brandKitColorRoleLabel,
+  type BrandKit,
+} from "@/lib/brand-kit";
+import {
+  captureQuestionsFor,
+  pickedTagline,
+  withEditedColor,
+  kitSavePatch,
+  generateBrandFields,
+  designSystemParts,
+  type DesignSystemSummary,
+  type LayoutDensity,
+} from "@/lib/website-builder-brand";
+import { Link } from "wouter";
 
 /* ─── AI Website Builder ─────────────────────────────────────────────────
    Export model: describe a site → AI builds a complete static site package
@@ -45,6 +63,10 @@ import {
    price-registry-single-source.test.ts (Stack 400 A-07). */
 const BUILD_COST = getCreditCost("/api/website-builder/generate")?.cost ?? 3000;
 const EDIT_COST = getCreditCost("/api/website-builder/edit")?.cost ?? 200;
+/* The "Make my brand first" door's price — the brand kit's existing
+   registry row (POST /api/brand-kit, 200 Visual Bucs), never a literal
+   typed into this page. Reading/saving the kit from here is free. */
+const BRAND_KIT_COST = getCreditCost("/api/brand-kit")?.cost ?? 200;
 
 const TEMPLATES = [
   {
@@ -85,6 +107,9 @@ interface SeededFrom {
   videos: number;
   products: number;
   shows: number;
+  /* Step 7: the resolved design-system summary the build actually
+     used (palette count, picked font pair, logo present). */
+  designSystem?: DesignSystemSummary;
 }
 
 interface GenerateResponse {
@@ -493,6 +518,111 @@ export default function WebsiteBuilder() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
+  /* ── Brand step (brand-system step 4) ──────────────────────────────
+     The panel reads the member's saved kit through the shared brand
+     rail (GET /api/brand-kit, free) and every adjustment writes back
+     through it (PUT /api/brand-kit / POST /api/brand-kit/logo, free) —
+     the builder never keeps a private copy of the brand. The capture
+     answers below ride the generate request; "keep these in my brand"
+     saves imageryStyle / avoidList back onto the kit. */
+  const [brandKit, setBrandKit] = useState<BrandKit | null>(null);
+  const [brandLoaded, setBrandLoaded] = useState(false);
+  const [brandLoadFailed, setBrandLoadFailed] = useState(false);
+  const [fontPairIndex, setFontPairIndex] = useState(0);
+  const [imageryStyle, setImageryStyle] = useState("");
+  const [avoidList, setAvoidList] = useState("");
+  const [layoutDensity, setLayoutDensity] = useState<LayoutDensity | null>(null);
+  const [brandSaveState, setBrandSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [editingColorIndex, setEditingColorIndex] = useState<number | null>(null);
+  const [colorHexDraft, setColorHexDraft] = useState("");
+  const [colorNameDraft, setColorNameDraft] = useState("");
+  const [logoUrlDraft, setLogoUrlDraft] = useState("");
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    fetchBrandKit(getAccessToken)
+      .then((kit) => {
+        if (cancelled) return;
+        setBrandKit(kit);
+        setBrandLoaded(true);
+        if (kit) {
+          if (kit.imageryStyle) setImageryStyle(kit.imageryStyle);
+          if (kit.avoidList) setAvoidList(kit.avoidList);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setBrandLoadFailed(true);
+          setBrandLoaded(true);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  const capture = captureQuestionsFor(brandKit);
+  const tagline = pickedTagline(brandKit);
+
+  /* One save path for every kit adjustment: PUT the read-modify-write
+     patch built from the GET shape, then adopt the server's record. */
+  async function saveKit(next: BrandKit) {
+    setBrandSaveState("saving");
+    try {
+      const saved = await saveBrandKit(getAccessToken, kitSavePatch(next));
+      setBrandKit(saved);
+      setBrandSaveState("saved");
+    } catch {
+      setBrandSaveState("error");
+    }
+  }
+
+  async function saveColorEdit() {
+    if (!brandKit || editingColorIndex === null) return;
+    if (!/^#[0-9a-fA-F]{6}$/.test(colorHexDraft.trim()) || !colorNameDraft.trim()) {
+      setBrandSaveState("error");
+      return;
+    }
+    await saveKit(
+      withEditedColor(brandKit, editingColorIndex, {
+        hex: colorHexDraft.trim(),
+        name: colorNameDraft.trim(),
+      }),
+    );
+    setEditingColorIndex(null);
+  }
+
+  async function saveTaglinePick(value: string) {
+    if (!brandKit) return;
+    await saveKit({ ...brandKit, selectedTagline: value });
+  }
+
+  async function saveLogoSwap() {
+    if (!logoUrlDraft.trim()) return;
+    setBrandSaveState("saving");
+    try {
+      const result = await saveLogoToBrandKit(getAccessToken, logoUrlDraft.trim());
+      setBrandKit(result.brandKit);
+      setLogoUrlDraft("");
+      setBrandSaveState("saved");
+    } catch {
+      setBrandSaveState("error");
+    }
+  }
+
+  /* "Keep these in my brand" — the capture answers become the kit's
+     saved imageryStyle / avoidList (same PUT rail, free). */
+  async function saveCaptureToBrand() {
+    if (!brandKit) return;
+    await saveKit({
+      ...brandKit,
+      imageryStyle: imageryStyle.trim() || null,
+      avoidList: avoidList.trim() || null,
+    });
+  }
+
   async function generate() {
     if (!canGenerate) return;
     setLoading(true);
@@ -517,6 +647,16 @@ export default function WebsiteBuilder() {
              build retry-safe. */
           projectId: projectId ?? undefined,
           clientRef: buildClientRef(),
+          /* Brand step answers (brand-system step 4): the picked font
+             pair + the capture answers the API resolves the design
+             system from. Blank answers are omitted by the helper. */
+          ...generateBrandFields({
+            imageryStyle,
+            avoidList,
+            layoutDensity,
+            fontPairIndex,
+            hasKit: !!brandKit,
+          }),
         }),
       });
       const data = (await res!.json()) as GenerateResponse;
@@ -616,6 +756,93 @@ export default function WebsiteBuilder() {
   }
 
   const fileNames = files ? Object.keys(files) : [];
+
+  /* The capture questions — only the pieces the account doesn't
+     already hold (scope §2 step 3). Shared by the kit and no-kit
+     panel states; in the no-kit state every question shows. */
+  const captureBlock = (
+    <div className="grid gap-4" data-testid="builder-brand-capture">
+      {capture.imagery && (
+        <div>
+          <label className="mb-1.5 block text-sm font-semibold text-white/70">
+            {t("websiteBuilder.brandImageryQuestion")}
+          </label>
+          <input aria-label={t("websiteBuilder.brandImageryQuestion")}
+            value={imageryStyle}
+            onChange={(e) => setImageryStyle(e.target.value)}
+            placeholder={t("websiteBuilder.brandImageryPlaceholder")}
+            maxLength={500}
+            className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+          />
+        </div>
+      )}
+      {capture.avoid && (
+        <div>
+          <label className="mb-1.5 block text-sm font-semibold text-white/70">
+            {t("websiteBuilder.brandAvoidQuestion")}
+          </label>
+          <input aria-label={t("websiteBuilder.brandAvoidQuestion")}
+            value={avoidList}
+            onChange={(e) => setAvoidList(e.target.value)}
+            placeholder={t("websiteBuilder.brandAvoidPlaceholder")}
+            maxLength={1000}
+            className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+          />
+        </div>
+      )}
+      {capture.density && (
+        <div>
+          <p className="mb-1.5 text-sm font-semibold text-white/70">
+            {t("websiteBuilder.brandDensityQuestion")}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ["big-hero", "websiteBuilder.brandDensityBigHero"],
+                ["balanced", "websiteBuilder.brandDensityBalanced"],
+                ["compact", "websiteBuilder.brandDensityCompact"],
+              ] as const
+            ).map(([value, key]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setLayoutDensity(value)}
+                aria-pressed={layoutDensity === value}
+                className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                  layoutDensity === value
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-white/15 bg-white/5 text-white/60 hover:border-primary/40"
+                }`}
+              >
+                {t(key)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {brandKit && (
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => void saveCaptureToBrand()}
+            disabled={brandSaveState === "saving"}
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/50 bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/20 disabled:opacity-40"
+          >
+            {t("websiteBuilder.brandKeepInBrand")}
+          </button>
+          {brandSaveState === "saving" && (
+            <span className="text-xs text-white/50">{t("websiteBuilder.brandSaving")}</span>
+          )}
+          {brandSaveState === "saved" && (
+            <span className="text-xs font-semibold text-primary">{t("websiteBuilder.brandSaved")}</span>
+          )}
+          {brandSaveState === "error" && (
+            <span className="text-xs font-semibold text-red-300">{t("websiteBuilder.brandSaveFailed")}</span>
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -830,6 +1057,220 @@ export default function WebsiteBuilder() {
         </div>
         </SectionBoundary>
 
+        {/* Brand step (brand-system step 4) — the brand we'll build
+            with, read from the member's saved kit; adjustments write
+            back through the kit rail, never a private copy. */}
+        {user && (
+          <SectionBoundary name="website-builder-brand-step">
+          <div className="mb-10" data-testid="builder-brand-panel">
+            <h2 className="mb-4 text-xl font-bold">{t("websiteBuilder.brandPanelTitle")}</h2>
+            <div className={`grid gap-5 rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
+              {!brandLoaded ? (
+                <p className="flex items-center gap-2 text-sm text-white/50">
+                  <Loader2 className="h-4 w-4 animate-spin" /> {t("websiteBuilder.brandLoading")}
+                </p>
+              ) : brandLoadFailed ? (
+                <p className="text-sm text-red-300">{t("websiteBuilder.brandLoadFailed")}</p>
+              ) : brandKit ? (
+                <>
+                  <div>
+                    <p className="text-lg font-bold">{brandKit.brandName}</p>
+                    {brandKit.vibe && <p className="text-sm text-white/55">{brandKit.vibe}</p>}
+                    {tagline && (
+                      <p className="mt-1 text-sm italic text-primary" data-testid="builder-brand-tagline">
+                        &ldquo;{tagline}&rdquo;
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Colors — swatch, name, role; edit writes the kit. */}
+                  <div>
+                    <p className="mb-2 text-sm font-semibold text-white/70">{t("websiteBuilder.brandColorsTitle")}</p>
+                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                      {brandKit.colors.map((c, i) => (
+                        <div key={c.role} className="rounded-xl border border-white/10 bg-white/5 p-3" data-testid="builder-brand-color">
+                          <div className="flex items-center gap-3">
+                            <span
+                              className="h-9 w-9 shrink-0 rounded-lg border border-white/20"
+                              style={{ backgroundColor: c.hex }}
+                            />
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold">{c.name}</p>
+                              <p className="text-xs text-white/45">
+                                {brandKitColorRoleLabel(c.role, {
+                                  primary: t("brandingKit.colorRole.primary"),
+                                  secondary: t("brandingKit.colorRole.secondary"),
+                                  accent: t("brandingKit.colorRole.accent"),
+                                  neutral: t("brandingKit.colorRole.neutral"),
+                                  background: t("brandingKit.colorRole.background"),
+                                })}
+                                {" · "}
+                                {c.hex}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingColorIndex(i);
+                                setColorHexDraft(c.hex);
+                                setColorNameDraft(c.name);
+                              }}
+                              className="ml-auto rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-semibold text-white/70 transition hover:border-primary/50 hover:text-white"
+                            >
+                              {t("websiteBuilder.brandEditColor")}
+                            </button>
+                          </div>
+                          {editingColorIndex === i && (
+                            <div className="mt-3 grid gap-2">
+                              <input aria-label={t("websiteBuilder.brandColorHexLabel")}
+                                value={colorHexDraft}
+                                onChange={(e) => setColorHexDraft(e.target.value)}
+                                maxLength={7}
+                                className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 font-mono text-sm text-white focus:border-primary/60 focus:outline-none"
+                              />
+                              <input aria-label={t("websiteBuilder.brandColorNameLabel")}
+                                value={colorNameDraft}
+                                onChange={(e) => setColorNameDraft(e.target.value)}
+                                maxLength={80}
+                                className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm text-white focus:border-primary/60 focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => void saveColorEdit()}
+                                disabled={brandSaveState === "saving"}
+                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-black transition hover:brightness-110 disabled:opacity-40"
+                              >
+                                {t("websiteBuilder.brandSaveColor")}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Logo — the kit's real image, never a substitute. */}
+                  <div>
+                    <p className="mb-2 text-sm font-semibold text-white/70">{t("websiteBuilder.brandLogoLabel")}</p>
+                    {brandKit.logoUrl ? (
+                      <img
+                        src={brandKit.logoUrl}
+                        alt={t("websiteBuilder.brandLogoLabel")}
+                        data-testid="builder-brand-logo"
+                        className="max-h-24 rounded-xl border border-white/10 bg-white/5 object-contain p-2"
+                      />
+                    ) : (
+                      <p className="text-sm text-white/45">{t("websiteBuilder.brandNoLogo")}</p>
+                    )}
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                      <input aria-label={t("websiteBuilder.brandLogoUrlLabel")}
+                        value={logoUrlDraft}
+                        onChange={(e) => setLogoUrlDraft(e.target.value)}
+                        placeholder={t("websiteBuilder.brandLogoUrlPlaceholder")}
+                        maxLength={2000}
+                        className="flex-1 rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void saveLogoSwap()}
+                        disabled={brandSaveState === "saving" || !logoUrlDraft.trim()}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/50 bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/20 disabled:opacity-40"
+                      >
+                        {t("websiteBuilder.brandSaveLogo")}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Font pairs — the pick rides the generate request. */}
+                  <div>
+                    <p className="mb-2 text-sm font-semibold text-white/70">{t("websiteBuilder.brandFontsTitle")}</p>
+                    <div className="grid gap-2">
+                      {brandKit.fonts.map((f, i) => (
+                        <button
+                          key={`${f.heading}-${f.body}-${i}`}
+                          type="button"
+                          onClick={() => setFontPairIndex(i)}
+                          aria-pressed={fontPairIndex === i}
+                          data-testid="builder-brand-font-pair"
+                          className={`rounded-xl border p-3 text-left transition ${
+                            fontPairIndex === i
+                              ? "border-primary bg-primary/10"
+                              : "border-white/10 bg-white/5 hover:border-primary/40"
+                          }`}
+                        >
+                          <span className="text-sm font-semibold">
+                            {t("websiteBuilder.brandFontPair", { heading: f.heading, body: f.body })}
+                          </span>
+                          {f.usage && <span className="block text-xs text-white/45">{f.usage}</span>}
+                          {fontPairIndex === i && (
+                            <span className="mt-1 flex items-center gap-1 text-xs font-semibold text-primary">
+                              <CheckCircle2 className="h-3.5 w-3.5" /> {t("websiteBuilder.brandFontPairSelected")}
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Tagline pick — writes the kit. */}
+                  {brandKit.taglines.length > 1 && (
+                    <div>
+                      <label className="mb-1.5 block text-sm font-semibold text-white/70">
+                        {t("websiteBuilder.brandTaglinePickLabel")}
+                      </label>
+                      <select aria-label={t("websiteBuilder.brandTaglinePickLabel")}
+                        value={tagline ?? ""}
+                        onChange={(e) => void saveTaglinePick(e.target.value)}
+                        className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white focus:border-primary/60 focus:outline-none"
+                      >
+                        {brandKit.taglines.map((line) => (
+                          <option key={line} value={line}>
+                            {line}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {brandSaveState !== "idle" && (
+                    <p className="text-xs">
+                      {brandSaveState === "saving" && <span className="text-white/50">{t("websiteBuilder.brandSaving")}</span>}
+                      {brandSaveState === "saved" && <span className="font-semibold text-primary">{t("websiteBuilder.brandSaved")}</span>}
+                      {brandSaveState === "error" && <span className="font-semibold text-red-300">{t("websiteBuilder.brandSaveFailed")}</span>}
+                    </p>
+                  )}
+
+                  {captureBlock}
+                </>
+              ) : (
+                <>
+                  <div>
+                    <p className="font-bold">{t("websiteBuilder.brandNoKitTitle")}</p>
+                    <p className="mt-1 text-sm text-white/55">{t("websiteBuilder.brandNoKitDesc")}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Link
+                      href="/branding-kit"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-black transition hover:brightness-110"
+                    >
+                      {t("websiteBuilder.brandMakeFirst")}
+                    </Link>
+                    <span className="text-sm font-semibold text-primary">
+                      {t("websiteBuilder.brandKitPrice", { cost: BRAND_KIT_COST })}
+                    </span>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+                    <p className="text-sm font-semibold">{t("websiteBuilder.brandBuildTimeLabel")}</p>
+                    <p className="mt-1 text-sm text-white/55">{t("websiteBuilder.brandBuildTimeDesc")}</p>
+                  </div>
+                  {captureBlock}
+                </>
+              )}
+            </div>
+          </div>
+          </SectionBoundary>
+        )}
+
         {/* Brief */}
         <h2 className="mb-4 text-xl font-bold">{t("websiteBuilder.stepDescribe")}</h2>
         <SectionBoundary name="website-builder-brief">
@@ -921,6 +1362,20 @@ export default function WebsiteBuilder() {
                     })
                   : t("websiteBuilder.seededNone")}
                 {seededFrom.brandKit && <> {t("websiteBuilder.seededBrandKit")}</>}
+                {seededFrom.designSystem && (
+                  <>
+                    {" "}
+                    {t("websiteBuilder.seededDesignSystem", {
+                      colors: designSystemParts(seededFrom.designSystem).colors,
+                      fontPair:
+                        designSystemParts(seededFrom.designSystem).fontPair ||
+                        t("websiteBuilder.seededDesignSystemNoFont"),
+                      logo: designSystemParts(seededFrom.designSystem).logoPresent
+                        ? t("websiteBuilder.seededDesignSystemLogo")
+                        : t("websiteBuilder.seededDesignSystemNoLogo"),
+                    })}
+                  </>
+                )}
               </p>
             )}
             {remixedFrom && (

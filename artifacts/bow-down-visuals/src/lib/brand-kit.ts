@@ -33,11 +33,18 @@ export interface BrandKit {
   logoUrl: string | null;
   bioLines: string[];
   pressFacts: string[];
+  /** Builder brand-system save-backs (step 1): the member's declared
+   *  imagery style / avoid-list, saved onto the kit from the website
+   *  builder's brand step. Optional in this client type because kits
+   *  stored before the save-back existed simply don't carry them —
+   *  the server normalizes them to null on read. */
+  imageryStyle?: string | null;
+  avoidList?: string | null;
   generatedAt: string | null;
   updatedAt: string | null;
 }
 
-interface BrandKitPatch {
+export interface BrandKitPatch {
   brandName?: string;
   logoUrl?: string | null;
   selectedTagline?: string | null;
@@ -48,6 +55,11 @@ interface BrandKitPatch {
   colors?: BrandKitColor[];
   /** Hand-tuned font pairings — replaces the stored pairings wholesale. */
   fonts?: BrandKitFont[];
+  /** Builder brand-system save-backs — the imagery-style / avoid-list
+   *  answers from the website builder's brand step (PUT whitelist on
+   *  the server; empty string / null clears the field). */
+  imageryStyle?: string | null;
+  avoidList?: string | null;
 }
 
 /** The palette roles the generator uses — the only roles consumers
