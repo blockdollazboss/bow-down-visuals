@@ -15,9 +15,10 @@
  * - the client sends intents only (damage numbers, coin claims) —
  *   tallies arrive from the server's players frames, never from us
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   CrownfallClient,
+  CROWNFALL_QUICK_MATCH_CODE,
   crownfallOverlay,
   defaultCrownfallSocketUrl,
   isCrownfallRoomCode,
@@ -54,6 +55,9 @@ const HOST = {
   connected: true,
   alive: false,
   down: false,
+  depth: 1,
+  paused: false,
+  spectating: false,
   purse: 0,
   kills: 0,
 };
@@ -191,7 +195,7 @@ describe("crownfall-net: the game bridge", () => {
     expect(client.started).toBe(true);
     expect(client.seed).toBe(424242);
     const dir = client.takeStartDirective();
-    expect(dir).toEqual({ seed: 424242, depth: 1, snapshot: null, resync: false });
+    expect(dir).toEqual({ seed: 424242, depth: 1, snapshot: null, resync: false, spectating: false });
     expect(client.takeStartDirective()).toBeNull();
 
     socket.receive({ type: "run.ended", reason: "wipe", players: [HOST, GUEST] });
@@ -273,5 +277,132 @@ describe("crownfall-net: the game bridge", () => {
     expect(events.map((e) => e.kind)).toEqual(["foeDown", "coinSpawn", "floorCleared"]);
     expect(client.drainEvents()).toEqual([]);
     expect(client.roomPhase).toBe("cleared");
+  });
+});
+
+describe("crownfall-net: quick match (owner, Nov 14 2026)", () => {
+  it("connecting with the quick-match code asks the server to place us, then adopts the room it names", async () => {
+    const { client, socket } = makeClient();
+    await client.connect(CROWNFALL_QUICK_MATCH_CODE);
+    expect(client.quickMatch).toBe(true);
+    expect(client.code).toBe("QUICK");
+    socket.receive({
+      type: "welcome",
+      code: "XYZ234",
+      you: HOST,
+      room: { name: "Host Royal's Run", phase: "lobby", players: [HOST], depth: 1, maxPlayers: 4 },
+      run: null,
+    });
+    expect(client.status).toBe("inside");
+    // The landed room is ours from here on (reconnects, score seam).
+    expect(client.code).toBe("XYZ234");
+  });
+
+  it("the honest rooms_full refusal lands on its own status and overlay", async () => {
+    const { client, socket } = makeClient();
+    await client.connect(CROWNFALL_QUICK_MATCH_CODE);
+    socket.receive({
+      type: "error",
+      code: "rooms_full",
+      message: "Every room is full right now — try again in a bit or start a private room.",
+    });
+    expect(client.status).toBe("rooms-full");
+    expect(crownfallOverlay(client.status)).toBe("rooms-full");
+    expect(client.lastError).toContain("Every room is full");
+    // The refusal survives the socket closing behind it.
+    socket.close();
+    expect(client.status).toBe("rooms-full");
+  });
+});
+
+describe("crownfall-net: per-player floors, pause, exit (owner, Nov 14 2026)", () => {
+  it("a resync onto a seat that left mid-run arrives as a spectator directive", async () => {
+    const { client, socket } = makeClient();
+    await client.connect("ABC234");
+    socket.receive({
+      type: "welcome",
+      code: "ABC234",
+      you: { ...HOST, alive: true, spectating: true },
+      room: { name: "Run", phase: "playing", players: [HOST, GUEST], depth: 1, maxPlayers: 4 },
+      run: { seed: 777, depth: 1, floor: null, spectating: true },
+    });
+    const dir = client.takeStartDirective();
+    expect(dir?.resync).toBe(true);
+    expect(dir?.spectating).toBe(true);
+  });
+
+  it("floor.begin carries the new floor's snapshot for the game to lay over its fresh floor", async () => {
+    const { client, socket } = await inside();
+    startRun(socket);
+    const floor = {
+      foes: [{ id: 0, hp: 27, maxHp: 32, down: false }],
+      coinsTaken: ["f2:p0"],
+      coinsLive: [],
+    };
+    socket.receive({ type: "floor.begin", depth: 2, seed: 424242, floor });
+    const events = client.drainEvents();
+    expect(events).toEqual([{ kind: "floorBegin", depth: 2, floor }]);
+  });
+
+  it("no ghosts: a King who leaves the floor, disconnects, or descends alone is dropped and never re-drawn", async () => {
+    const nowRef = { t: 50_000 };
+    const { client, socket } = await inside(nowRef);
+    startRun(socket);
+    const relay = { type: "state", peerId: "p-guest", x: 300, y: 400, faceX: 1, faceY: 0, hp: 55, maxhp: 100, firing: false, down: false, away: false };
+    socket.receive(relay);
+    expect(client.remoteKings.has("p-guest")).toBe(true);
+
+    // The guest descends alone to floor 2: gone from MY floor at once.
+    socket.receive({ type: "players", players: [HOST, { ...GUEST, depth: 2 }] });
+    expect(client.remoteKings.has("p-guest")).toBe(false);
+    socket.receive(relay);
+    expect(client.remoteKings.has("p-guest")).toBe(false);
+
+    // Back on my floor, then spectating (left mid-run): same rule.
+    socket.receive({ type: "players", players: [HOST, GUEST] });
+    socket.receive(relay);
+    expect(client.remoteKings.has("p-guest")).toBe(true);
+    socket.receive({ type: "players", players: [HOST, { ...GUEST, spectating: true }] });
+    expect(client.remoteKings.has("p-guest")).toBe(false);
+    socket.receive(relay);
+    expect(client.remoteKings.has("p-guest")).toBe(false);
+
+    // And a plain disconnect drops the King too.
+    socket.receive({ type: "players", players: [HOST, GUEST] });
+    socket.receive(relay);
+    expect(client.remoteKings.has("p-guest")).toBe(true);
+    socket.receive({ type: "players", players: [HOST, { ...GUEST, connected: false }] });
+    expect(client.remoteKings.has("p-guest")).toBe(false);
+  });
+
+  it("pause and leave intents reach the wire; the server's run.ended closes a left run", async () => {
+    const { client, socket } = await inside();
+    startRun(socket);
+    client.setPaused(true);
+    expect(socket.sent.find((f) => f.type === "pause")).toEqual({ type: "pause", paused: true });
+    client.setPaused(false);
+    expect(socket.sent.filter((f) => f.type === "pause")).toHaveLength(2);
+
+    client.leaveRun();
+    expect(socket.sent.find((f) => f.type === "leave")).toEqual({ type: "leave" });
+    socket.receive({ type: "run.ended", reason: "left", players: [HOST] });
+    expect(client.started).toBe(false);
+    expect(client.endedReason).toBe("left");
+    expect(client.drainEvents().map((e) => e.kind)).toEqual(["runEnded"]);
+  });
+
+  it("if the server's answer to a leave never comes, the run still stops locally", async () => {
+    vi.useFakeTimers();
+    try {
+      const { client, socket } = await inside();
+      startRun(socket);
+      client.leaveRun();
+      expect(client.started).toBe(true);
+      vi.advanceTimersByTime(1_300);
+      expect(client.started).toBe(false);
+      expect(client.endedReason).toBe("left");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
