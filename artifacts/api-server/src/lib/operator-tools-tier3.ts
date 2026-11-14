@@ -17,8 +17,10 @@
    invariants defensively before calling the rail.
 
    Deliberately NOT here (design §1 + lane brief): track publishing
-   (its price constant is unverified) and spoken replies (they ride
-   their own rail, routes/chat-speak.ts, outside the executor). */
+   (its price constant is unverified). Spoken replies (chat.speak)
+   joined this tier with the spoken-reply lane: they ride the
+   chat-speak rail's own exported core (runChatSpeak), the rail's
+   charge the only charge, its not-ready gate before any charge. */
 
 import { and, eq } from "drizzle-orm";
 import { bioPagesTable, db, ugcAdsTable } from "@workspace/db";
@@ -61,6 +63,10 @@ import {
   isSfxCategoryKey,
   clampSfxDuration,
 } from "../routes/generate/sfx-pricing";
+import {
+  CHAT_SPEAK_CREDITS,
+  MAX_SPEAK_TEXT_CHARS,
+} from "../routes/chat-speak-pricing";
 import {
   UGC_STYLES,
   UGC_PERSONA_CREDIT_COST,
@@ -911,6 +917,71 @@ const ugcVideoHandler: Handler = async (ctx) => {
   };
 };
 
+/* ── Spoken reply (chat-speak rail) ───────────────────────────────────
+   Rides the rail's exported core (runChatSpeak, dynamically loaded
+   like the bio-generator/sfx cores so registry load never drags the
+   route in): same not-ready gate BEFORE any charge (voice uncast →
+   503 voice_not_ready, zero charges), same charge-before-provider,
+   same refund + void on provider/storage failure. The
+   confirmation's idempotency key rides into the rail as its client
+   key, so the rail's derived charge key incorporates it — a
+   confirmed speak retried can never double-charge. */
+
+const speakValidator: Validator = async ({ args }) => {
+  const raw = args["text"];
+  if (typeof raw === "string" && raw.length > MAX_SPEAK_TEXT_CHARS) {
+    return {
+      ok: false,
+      askText:
+        `That text is too long to speak — the limit is ${MAX_SPEAK_TEXT_CHARS} characters and I won't cut it off mid-thought. ` +
+        `Give me a shorter piece to say and I'll set it up. 🦈`,
+    };
+  }
+  const text = str(raw);
+  if (!text) {
+    return {
+      ok: false,
+      askText:
+        "What should I say out loud? Give me the words — or ask me something first and then tell me to read my answer back — and I'll set it up. I won't invent words to speak for you. 🦈",
+    };
+  }
+  return { ok: true, args: { text } };
+};
+
+const speakHandler: Handler = async (ctx) => {
+  const text = str(ctx.args["text"]) ?? "";
+  /* Defensive mirror of the validator: refuse honestly above the
+     cap BEFORE the rail — never truncate a spoken reply. */
+  if (text.length > MAX_SPEAK_TEXT_CHARS) {
+    throw new Error(
+      `Speak text is ${text.length} characters — over the ${MAX_SPEAK_TEXT_CHARS}-character cap. Refused before the rail; nothing was charged.`,
+    );
+  }
+  const { runChatSpeak } = await import("../routes/chat-speak");
+  const result = await runChatSpeak(await railDeps(ctx), {
+    text,
+    idempotencyKey: ctx.idempotencyKey ?? undefined,
+  });
+  if (result.status !== 200) {
+    throw railFailure(result, "Spoken reply failed.");
+  }
+  const playUrl =
+    typeof result.body?.audioPlayUrl === "string" && result.body.audioPlayUrl
+      ? result.body.audioPlayUrl
+      : typeof result.body?.audioUrl === "string"
+        ? result.body.audioUrl
+        : "";
+  return {
+    summary: "Spoke a reply out loud",
+    target: typeof result.body?.audioRef === "string" ? result.body.audioRef : null,
+    priceCharged: CHAT_SPEAK_CREDITS,
+    idempotencyKey: ctx.idempotencyKey ?? null,
+    replyText: playUrl
+      ? `Here it is, out loud — press play: ${playUrl} 🦈`
+      : "Done — your spoken reply is ready in chat. 🦈",
+  };
+};
+
 /* ── The merged Lane E surface ──────────────────────────────────────── */
 
 export const TIER3_HANDLERS: Record<string, Handler> = {
@@ -927,6 +998,7 @@ export const TIER3_HANDLERS: Record<string, Handler> = {
   "streampack.asset": streamPackHandler,
   "ugc.video": ugcVideoHandler,
   "ugc.persona": ugcPersonaHandler,
+  "chat.speak": speakHandler,
 };
 
 export const TIER3_VALIDATORS: Record<string, Validator> = {
@@ -943,4 +1015,5 @@ export const TIER3_VALIDATORS: Record<string, Validator> = {
   "streampack.asset": streamPackValidator,
   "ugc.video": ugcVideoValidator,
   "ugc.persona": ugcPersonaValidator,
+  "chat.speak": speakValidator,
 };

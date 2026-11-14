@@ -29,6 +29,7 @@ import {
   UGC_PERSONA_CREDIT_COST,
   UGC_VIDEO_CREDIT_COST,
 } from "../routes/ugc-ads";
+import { CHAT_SPEAK_CREDITS } from "../routes/chat-speak-pricing";
 
 type OperatorTier = 0 | 1 | 2 | 3 | 4;
 
@@ -239,6 +240,14 @@ export const OPERATOR_TOOL_DEFS: readonly OperatorToolDef[] = [
     blurb:
       "the member asks you to generate the video for their UGC product ad. If they name an ad they already set up, mark with no details and the server finds it. To set up a new one in the same ask, include {\"productName\":\"the product\",\"style\":\"unboxing, honest-review, problem-fix, or grwm\",\"script\":{\"hook\":\"the opening line\",\"lines\":[\"spoken lines\"],\"cta\":\"the call to action\"}} — only with details the member actually gave; never write a script they didn't give you. If pieces are missing, ask instead of marking",
     priceVb: UGC_VIDEO_CREDIT_COST,
+  },
+  {
+    id: "chat.speak",
+    tier: 3,
+    name: "Say that out loud",
+    blurb:
+      "the member asks you to say something out loud, read it to them, or speak a reply. Include {\"text\":\"the exact words to speak — the reply text they asked to hear, or the words they gave you to say\"} in the marker. If there is no text to speak — they didn't give you words and there is no reply text to carry — ask instead of marking",
+    priceVb: CHAT_SPEAK_CREDITS,
   },
   {
     id: "ugc.persona",

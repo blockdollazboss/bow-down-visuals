@@ -481,12 +481,56 @@ function ugcVideoIntent(t: string): OperatorIntent | null {
   return { toolId: "ugc.video", args };
 }
 
+/* Spoken replies: a clear "say that out loud" is an order even
+   though it starts with none of the generic imperative openers.
+   The text to speak is carried ONLY when the member stated it
+   outright — quoted, after a colon, or as the words before
+   "out loud". A bare ask ("say that", "read it to me") carries NO
+   text: the deterministic turn then falls through on missing_args
+   and the marker path — which sees the reply being asked about —
+   supplies the words. This layer never fabricates text to speak. */
+function speakIntent(t: string): OperatorIntent | null {
+  const isSpeakAsk =
+    /\bsay\b[^.!?]*\b(out loud|aloud)\b/i.test(t) ||
+    /\bread\b[^.!?]*\b(out loud|aloud|to me|back)\b/i.test(t) ||
+    /\bspeak\s+(that|it|this)\b/i.test(t) ||
+    /\bsay\s+(that|it|this)\s*[.!?]?$/i.test(t);
+  if (!isSpeakAsk) return null;
+  const args: Record<string, unknown> = {};
+  const quoted = t.match(/["“]([^"”]+)["”]/);
+  const colon = t.match(/\b(?:say|speak|read)\b[^:]*:\s*(.+)$/i);
+  const inline = t.match(/\bsay\s+(.+?)\s+(?:out loud|aloud)\s*[.!?]?$/i);
+  /* Quoted or colon-dictated words are explicit dictation — the
+     member stated exactly what to speak, so they carry verbatim.
+     Only the inline form needs the referential guard: "say my
+     quests out loud" names a reply, not literal words — the text
+     is the reply, which only the marker path can know. */
+  const dictated = quoted?.[1] ?? colon?.[1];
+  if (dictated) {
+    const text = cleanPhrase(dictated);
+    if (text) args["text"] = text;
+  } else if (inline) {
+    const text = cleanPhrase(inline[1]!);
+    if (text && !/^(that|it|this|my|the|your)\b/i.test(text)) {
+      args["text"] = text;
+    }
+  }
+  return { toolId: "chat.speak", args };
+}
+
 /** Recognize a clear charged-action request, in code. Returns null for
     anything else — questions, small talk, and every free tool keep
     their existing paths. */
 export function detectOperatorIntent(message: string): OperatorIntent | null {
   const t = message.trim();
   if (!t || t.length > 2000) return null;
+  /* Spoken-reply asks first (their openers aren't generic
+     imperatives) — but informational questions about speaking are
+     NOT orders and keep the normal answer path. */
+  if (!/^(how|why|where|when)\b/i.test(t) && !/\bhow (do|can) i\b/i.test(t)) {
+    const speak = speakIntent(t);
+    if (speak) return speak;
+  }
   if (!isImperativeAsk(t)) return null;
   /* Order matters: specific surfaces before generic nouns. */
   if (/\bbios?\b/i.test(t) && (/\bpublish\b/i.test(t) || /\b(generate|make|create|write)\b/i.test(t))) return bioIntent(t);
