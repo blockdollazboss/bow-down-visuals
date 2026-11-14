@@ -165,9 +165,71 @@ export interface FinishedClip {
   thumbnailUrl: string | null;
   durationSec: number | null;
   projectId: string | null;
-  /** Source credit carried from the scan (step 5/§5 attribution):
-   *  rendered on the card and pre-filled in the Shorts post copy. */
+  /** Source credit (step 6, §5 attribution): stamped on the cut job
+   *  SERVER-SIDE from the scan's own record and read back off the
+   *  job — never taken from the client's scan view. Rendered on the
+   *  card and pre-filled in the Shorts post copy. */
   credit: { creatorName: string | null; sourceUrl: string | null } | null;
+  /** True when the clip came from an external source whose creator
+   *  metadata couldn't be captured: the card renders "Source
+   *  unknown" plainly (with the source link when one was captured)
+   *  instead of a guessed name, and no credit line is pre-filled. */
+  creditUnknown?: boolean;
+}
+
+/** The source credit as the SERVER stamps it on the cut job
+ *  (lib/source-credit.ts server-side): the scan record's credit plus
+ *  whether the source was external at all. */
+export interface ClipperSourceCredit {
+  creatorName: string | null;
+  sourceUrl: string | null;
+  external: boolean;
+}
+
+export function parseSourceCredit(raw: unknown): ClipperSourceCredit | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  if (r["external"] !== true) return null;
+  return {
+    creatorName: str(r["creatorName"]),
+    sourceUrl: str(r["sourceUrl"]),
+    external: true,
+  };
+}
+
+/** Map a server-stamped credit onto a finished clip's fields:
+ *  named → the credit (line + link render); external-but-unnamed →
+ *  the honest unknown state (link kept, name never guessed);
+ *  anything else → no credit at all (own content). */
+export function finishedClipCreditFields(
+  stamped: ClipperSourceCredit | null,
+): { credit: FinishedClip["credit"]; creditUnknown: boolean } {
+  if (!stamped) return { credit: null, creditUnknown: false };
+  if (stamped.creatorName) {
+    return {
+      credit: { creatorName: stamped.creatorName, sourceUrl: stamped.sourceUrl },
+      creditUnknown: false,
+    };
+  }
+  return {
+    credit: { creatorName: null, sourceUrl: stamped.sourceUrl },
+    creditUnknown: true,
+  };
+}
+
+/** What a clip's card renders for its source credit: the credit
+ *  line + link for a named source, the unknown state (label + any
+ *  captured link) for an uncaptured external source, nothing for
+ *  own content. */
+export function clipCreditDisplay(clip: Pick<FinishedClip, "credit" | "creditUnknown">): {
+  line: string;
+  sourceUrl: string | null;
+  unknown: boolean;
+} {
+  const line = clipperCreditLine(clip.credit);
+  if (line) return { line, sourceUrl: clip.credit?.sourceUrl ?? null, unknown: false };
+  if (clip.creditUnknown) return { line: "", sourceUrl: clip.credit?.sourceUrl ?? null, unknown: true };
+  return { line: "", sourceUrl: null, unknown: false };
 }
 
 export interface ClipperProject {
@@ -539,10 +601,15 @@ export function clipperVideoRef(scan: Pick<ClipperScan, "source">, source?: Clip
 export function buildCutBody(
   videoRef: string,
   moments: Array<Pick<ClipperMoment, "startSec" | "endSec" | "title">>,
+  scanId?: string | null,
 ): Record<string, unknown> {
   return {
     videoRef,
     clips: moments.map((m) => ({ startSec: m.startSec, endSec: m.endSec, title: m.title })),
+    /* Step 6: the scan id is ALL that rides — the server reads the
+       credit from its own scan record and stamps the cut job. No
+       creator name is ever sent (a sent one would be ignored). */
+    ...(scanId ? { scanId } : {}),
   };
 }
 
@@ -550,6 +617,9 @@ export interface CutJobView {
   jobId: string;
   status: string;
   clips: Array<{ title: string; startSec: number; endSec: number; outputUrl: string | null; outputRef: string | null }>;
+  /** The credit the server stamped on this job from the scan
+   *  record (step 6) — the finished clips' credit comes from HERE. */
+  sourceCredit: ClipperSourceCredit | null;
   error: string | null;
 }
 
@@ -571,6 +641,7 @@ export function parseCutJob(raw: unknown, jobId: string): CutJobView {
         };
       })
       .filter((c) => c.endSec > c.startSec),
+    sourceCredit: parseSourceCredit(r["sourceCredit"]),
     error: str(r["error"]),
   };
 }
@@ -587,6 +658,7 @@ export async function startClipperCuts(
   fetchFn: ClipperFetch,
   videoRef: string,
   moments: Array<Pick<ClipperMoment, "startSec" | "endSec" | "title">>,
+  scanId?: string | null,
 ): Promise<string[] | null> {
   const jobIds: string[] = [];
   for (let i = 0; i < moments.length; i += CUT_MAX_CLIPS_PER_JOB) {
@@ -597,7 +669,7 @@ export async function startClipperCuts(
       {
         method: "POST",
         headers: JSON_HEADERS,
-        body: JSON.stringify(buildCutBody(videoRef, batch)),
+        body: JSON.stringify(buildCutBody(videoRef, batch, scanId)),
         overrideCost: STREAMER_CUT_COST_PER_CLIP_VB * batch.length,
         overrideFeature: `Cut Stream Clip`,
       },
@@ -698,7 +770,14 @@ export function parseLibraryClips(raw: unknown): FinishedClip[] {
       thumbnailUrl: str(r["thumbnail_url"]),
       durationSec: null,
       projectId: str(r["project_id"]),
-      credit: null,
+      /* Step 6: the library row carries the credit ONLY if the
+         record has somewhere to hold it — generated_clips has no
+         credit column today (see the step-6 report: the persistent
+         library carriage is the one piece waiting on a migration
+         ruling), so rows answer without source_credit and this
+         parses to no credit, honestly. The day the column lands,
+         this reader picks it up with no further change. */
+      ...finishedClipCreditFields(parseSourceCredit(r["source_credit"])),
     });
   }
   return out;
@@ -722,13 +801,21 @@ export async function saveClipToLibrary(
 }
 
 /** The Shorts post copy's credit line (§5): pre-filled, from the
- *  scan's captured credit — "source unknown" is never guessed at;
- *  a clip with no captured creator gets no credit line at all. */
+ *  credit the server stamped on the cut job — "source unknown" is
+ *  never guessed at; a clip with no captured creator gets no credit
+ *  line at all. */
 export function clipperCreditLine(credit: { creatorName: string | null; sourceUrl: string | null } | null): string {
   if (!credit?.creatorName) return "";
   return credit.sourceUrl
     ? `Clip from ${credit.creatorName}'s stream — ${credit.sourceUrl}`
     : `Clip from ${credit.creatorName}'s stream`;
+}
+
+/** The Shorts door's copy pre-fill (step 6): exactly the credit
+ *  line, in the field BEFORE the member edits — they can write
+ *  their own words around it; the line is pre-filled, not locked. */
+export function shortsCopyPrefill(clip: Pick<FinishedClip, "credit">): string {
+  return clipperCreditLine(clip.credit);
 }
 
 export async function getMyProfileId(fetchFn: ClipperFetch): Promise<string | null> {
@@ -740,13 +827,18 @@ export async function postClipToShorts(
   fetchFn: ClipperFetch,
   profileId: string,
   clip: FinishedClip,
+  /* The member's edited post copy. The Shorts door PRE-FILLS its
+     copy field with shortsCopyPrefill(clip) — the credit line —
+     before the member touches anything; what they leave in the
+     field is what posts. Absent = the pre-fill itself. */
+  copy?: string,
 ): Promise<void> {
   const body = buildShortPostBody({
     profileId,
     title: clip.title || "Clip",
     videoUrl: clip.videoUrl,
     thumbnailUrl: clip.thumbnailUrl,
-    description: clipperCreditLine(clip.credit),
+    description: copy ?? clipperCreditLine(clip.credit),
     durationSec: clip.durationSec,
     publish: true,
   });
@@ -845,6 +937,14 @@ export async function startClipExport(
         clipUrls: [clip.videoUrl],
         aspectRatio: "9:16",
         addWatermark: branded,
+        /* Step 6: the clip's source credit rides into the export —
+           the rail stamps the credit line into the exported file's
+           container metadata, separate from the watermark and the
+           AI disclosure. Only a named credit rides; unknown / own
+           content sends nothing. */
+        ...(clip.credit?.creatorName
+          ? { sourceCredit: { creatorName: clip.credit.creatorName, sourceUrl: clip.credit.sourceUrl } }
+          : {}),
         quality: { enabled: true, resolution: "1080p", quality: 80, fps: 30, container: "mp4", codec: "h264" },
       }),
       ...(branded ? { overrideCost: 0, overrideFeature: "Export Final Video (branded — free)" } : {}),

@@ -23,6 +23,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { logger } from "../../lib/logger";
 import { recordCreation } from "../../lib/retention";
 import { stampVideoFileWithDisclosure } from "../../lib/disclosure-metadata";
+import { stampVideoFileWithSourceCredit } from "../../lib/source-credit";
 import { getActiveProducerTag } from "./producer-tag-lifecycle";
 import { probeDurationSeconds } from "./podcast";
 import { aiDisclosureMetadataText, PROVENANCE_PLATFORM } from "../../lib/provenance";
@@ -1057,6 +1058,19 @@ const exportFinalVideoSchema = z.object({
   /** AI disclosure (lane F7): absent = ON (the disclosure is stamped into
    *  the exported file's metadata); only an explicit false opts out. */
   aiDisclosure: z.boolean().optional(),
+  /** Source credit (Auto-Clipper step 6, scope §5 shape 1): the
+   *  credit stamped on the clip's cut job from its scan's server-side
+   *  record, carried through by the clipper page. When it names a
+   *  creator, the credit line is stamped into the exported file's
+   *  container metadata (step 7d) — SEPARATE from the AI disclosure
+   *  and from the "Made with Bow Down Visuals" watermark, neither of
+   *  which it replaces. Absent/null = no source credit to carry. */
+  sourceCredit: z
+    .object({
+      creatorName: z.string().min(1).max(200),
+      sourceUrl: z.string().max(2000).nullish(),
+    })
+    .nullish(),
   customWatermarkUrl: z.string().nullish(),
   watermarkTheme: z.enum(["light", "dark"]).default("dark"),
   watermarkPosition: z.string().default("bottom-right"),
@@ -1112,6 +1126,10 @@ export interface ExportRequestBody {
     addWatermark?: boolean;
     /** AI disclosure toggle (lane F7) — undefined means ON. */
     aiDisclosure?: boolean;
+    /** Source credit (Auto-Clipper step 6) — the clip's source
+     *  creator, stamped into the export's container metadata (7d)
+     *  when it names one; separate from the disclosure + watermark. */
+    sourceCredit?: { creatorName: string; sourceUrl?: string | null } | null;
     customWatermarkUrl?: string | null;
     /** Theme-matched default watermark: "light" = bronze logo, "dark" = gold logo. */
     watermarkTheme?: "light" | "dark";
@@ -1225,6 +1243,7 @@ async function executeExport(ctx: ExportJobContext): Promise<Record<string, unkn
     matchVideoLength = true,
     addWatermark = false,
     aiDisclosure,
+    sourceCredit,
     customWatermarkUrl,
     watermarkTheme = "dark",
     watermarkPosition = "bottom-right",
@@ -3169,6 +3188,36 @@ async function executeExport(ctx: ExportJobContext): Promise<Record<string, unkn
       );
     }
 
+    /* ── 7d: Source-credit stamp (Auto-Clipper step 6, §5 shape 1) ───
+       When the request carries a source credit that names a creator
+       (the credit the cut job was stamped with from its scan's
+       server-side record, carried through by the clipper page), the
+       credit line is written into the FINAL file's container
+       metadata — title/comment/description/copyright — by stream
+       copy, after every other pass so nothing overwrites it. It is
+       SEPARATE from the 7b AI disclosure and the watermark: neither
+       is replaced or altered. Same fail-open contract: a failed
+       stamp never fails the export; the result reports
+       sourceCredit:"stamp_failed" honestly. No credit in the
+       request → "none", and nothing is stamped. */
+    let sourceCreditState: "embedded" | "stamp_failed" | "none" = "none";
+    if (sourceCredit?.creatorName) {
+      const creditedPath = path.join(tmpDir, `bdv-export-${exportId}-credited.${outExt}`);
+      tmpFiles.push(creditedPath);
+      const stampedCredit = await stampVideoFileWithSourceCredit(finalPath, creditedPath, {
+        creatorName: sourceCredit.creatorName,
+        sourceUrl: sourceCredit.sourceUrl ?? null,
+        external: true,
+      });
+      if (stampedCredit) {
+        finalPath = creditedPath;
+        sourceCreditState = "embedded";
+      } else {
+        sourceCreditState = "stamp_failed";
+        ctx.log.warn({ exportId }, "[export] source-credit stamp failed; shipping unstamped");
+      }
+    }
+
     /* Fail fast on size: Supabase's plan-level per-file ceiling (50 MB on the
      * free tier) rejects oversized uploads with a cryptic 413. The bitrate
      * budget above should keep us under it — this is the backstop with a
@@ -3263,6 +3312,10 @@ async function executeExport(ctx: ExportJobContext): Promise<Record<string, unkn
       duration: outInfo.duration,
       testMode: !!testMode,
       aiDisclosure: aiDisclosureState,
+      /* Step 6: the source credit's carriage state for THIS export —
+         "embedded" (in the file's metadata), "stamp_failed" (asked
+         for, stamp failed, file shipped without it), "none". */
+      sourceCredit: sourceCreditState,
       producerTag: producerTagState,
       /* A-01 settlement ground truth: true when a watermark image was
          actually burned into this render. The background worker settles

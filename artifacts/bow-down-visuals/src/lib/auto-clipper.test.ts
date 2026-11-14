@@ -3,20 +3,29 @@ import {
   CLIPPER_SCAN_STAGES,
   autoClipperScanPriceVb,
   broadcastToSource,
+  buildCutBody,
   clampClipperTrim,
+  clipCreditDisplay,
   clipperCreditLine,
   findClipperMoments,
+  finishedClipCreditFields,
   getClipperCutJob,
   isEnergyOnlyMoment,
   listClipperBroadcasts,
   parseClipperScan,
+  parseLibraryClips,
   parseReframeResult,
+  parseSourceCredit,
+  postClipToShorts,
   reframeClipperClip,
   resolveClipperSource,
+  shortsCopyPrefill,
+  startClipExport,
   startClipperCuts,
   submitClipperScan,
   type ClipperFetch,
   type ClipperMoment,
+  type FinishedClip,
 } from "./auto-clipper";
 
 /* ─── Auto-Clipper client (step 4) — API mocked ───────────────────────
@@ -370,5 +379,112 @@ describe("trim + credit line", () => {
       .toBe("Clip from CreatorOne's stream — https://www.twitch.tv/videos/123");
     expect(clipperCreditLine({ creatorName: null, sourceUrl: null })).toBe("");
     expect(clipperCreditLine(null)).toBe("");
+  });
+});
+
+describe("step 6 — attribution carriage", () => {
+  const NAMED = { creatorName: "CreatorOne", sourceUrl: "https://www.twitch.tv/videos/123", external: true };
+  const CREDIT_LINE = "Clip from CreatorOne's stream — https://www.twitch.tv/videos/123";
+
+  it("the cut body carries the scan id only — never a creator name", () => {
+    const withScan = buildCutBody("r2://k/v.mp4", [{ startSec: 0, endSec: 30, title: "A" }], "scan-1");
+    expect(withScan["scanId"]).toBe("scan-1");
+    expect(JSON.stringify(withScan)).not.toContain("CreatorOne");
+    expect(JSON.stringify(withScan)).not.toContain("creatorName");
+    const without = buildCutBody("r2://k/v.mp4", [{ startSec: 0, endSec: 30, title: "A" }]);
+    expect("scanId" in without).toBe(false);
+  });
+
+  it("startClipperCuts sends the scan id on every batch", async () => {
+    const { fetchFn, calls } = mockFetch(() => jsonRes({ jobId: "job-1", status: "queued" }, 202));
+    await startClipperCuts(fetchFn, "r2://k/v.mp4", [{ startSec: 0, endSec: 30, title: "A" }], "scan-9");
+    expect(calls[0]?.body.scanId).toBe("scan-9");
+  });
+
+  it("the finished clip's credit comes from the JOB's server stamp", async () => {
+    const { fetchFn } = mockFetch(() =>
+      jsonRes({
+        jobId: "job-1",
+        status: "done",
+        clips: [{ title: "Clip 0", startSec: 0, endSec: 30, outputUrl: "https://cdn.example/c.mp4", outputRef: "supabase://clips/c.mp4" }],
+        sourceCredit: NAMED,
+        error: null,
+      }),
+    );
+    const job = await getClipperCutJob(fetchFn, "job-1");
+    expect(job.sourceCredit).toEqual(NAMED);
+    const fields = finishedClipCreditFields(job.sourceCredit);
+    expect(fields).toEqual({ credit: { creatorName: "CreatorOne", sourceUrl: NAMED.sourceUrl }, creditUnknown: false });
+    const clip: FinishedClip = {
+      id: "job-1-0", title: "Clip 0", videoUrl: "https://cdn.example/c.mp4", videoRef: null,
+      thumbnailUrl: null, durationSec: 30, projectId: null, ...fields,
+    };
+    expect(clipCreditDisplay(clip)).toEqual({ line: CREDIT_LINE, sourceUrl: NAMED.sourceUrl, unknown: false });
+  });
+
+  it("an external scan with no captured creator renders the honest unknown state — no line, no guessed name", () => {
+    const fields = finishedClipCreditFields({ creatorName: null, sourceUrl: "https://www.twitch.tv/videos/9", external: true });
+    expect(fields.creditUnknown).toBe(true);
+    const display = clipCreditDisplay({ credit: fields.credit, creditUnknown: fields.creditUnknown });
+    expect(display.unknown).toBe(true);
+    expect(display.line).toBe("");
+    expect(display.sourceUrl).toBe("https://www.twitch.tv/videos/9");
+    /* And no credit line is pre-filled for it. */
+    expect(shortsCopyPrefill({ credit: fields.credit })).toBe("");
+  });
+
+  it("own content (no stamp) shows and stamps nothing", () => {
+    expect(parseSourceCredit(null)).toBeNull();
+    expect(parseSourceCredit({ creatorName: "X", sourceUrl: null, external: false })).toBeNull();
+    const fields = finishedClipCreditFields(null);
+    expect(fields).toEqual({ credit: null, creditUnknown: false });
+    expect(clipCreditDisplay({ credit: null, creditUnknown: false })).toEqual({ line: "", sourceUrl: null, unknown: false });
+  });
+
+  it("Shorts create pre-fill contains the credit line; the member's edited copy is what posts", async () => {
+    const clip: FinishedClip = {
+      id: "c1", title: "Big moment", videoUrl: "https://cdn.example/c.mp4", videoRef: null,
+      thumbnailUrl: null, durationSec: 30, projectId: null,
+      credit: { creatorName: "CreatorOne", sourceUrl: NAMED.sourceUrl },
+    };
+    expect(shortsCopyPrefill(clip)).toBe(CREDIT_LINE);
+
+    const { fetchFn, calls } = mockFetch(() => jsonRes({ id: "short-1" }, 201));
+    /* Default (unedited) post = the pre-fill itself. */
+    await postClipToShorts(fetchFn, "profile-1", clip);
+    expect(calls[0]?.url).toBe("/api/shorts");
+    expect(calls[0]?.body.description).toBe(CREDIT_LINE);
+    /* Edited copy posts verbatim — the line was pre-filled, not locked. */
+    const edited = "my take on it\n" + CREDIT_LINE;
+    await postClipToShorts(fetchFn, "profile-1", clip, edited);
+    expect(calls[1]?.body.description).toBe(edited);
+    /* Own-content clip: no line appears. */
+    await postClipToShorts(fetchFn, "profile-1", { ...clip, credit: null });
+    expect(calls[2]?.body.description).toBe("");
+  });
+
+  it("the export job's inputs carry a named credit — and nothing for unknown/own clips", async () => {
+    const base: FinishedClip = {
+      id: "c1", title: "Big moment", videoUrl: "https://cdn.example/c.mp4", videoRef: null,
+      thumbnailUrl: null, durationSec: 30, projectId: "p1",
+      credit: { creatorName: "CreatorOne", sourceUrl: NAMED.sourceUrl },
+    };
+    const { fetchFn, calls } = mockFetch(() => jsonRes({ jobId: "exp-1" }, 202));
+    await startClipExport(fetchFn, "p1", base, false);
+    expect(calls[0]?.body.sourceCredit).toEqual({ creatorName: "CreatorOne", sourceUrl: NAMED.sourceUrl });
+    await startClipExport(fetchFn, "p1", { ...base, credit: null, creditUnknown: true }, false);
+    expect("sourceCredit" in (calls[1]?.body ?? {})).toBe(false);
+    await startClipExport(fetchFn, "p1", { ...base, credit: null }, true);
+    expect("sourceCredit" in (calls[2]?.body ?? {})).toBe(false);
+  });
+
+  it("library rows carry a credit only when the record itself carries one", () => {
+    const plain = parseLibraryClips({ clips: [{ id: "11111111-1111-4111-8111-111111111111", video_url: "https://x/v.mp4", title: "T" }] });
+    expect(plain[0]?.credit).toBeNull();
+    expect(plain[0]?.creditUnknown).toBe(false);
+    const stamped = parseLibraryClips({
+      clips: [{ id: "11111111-1111-4111-8111-111111111111", video_url: "https://x/v.mp4", title: "T", source_credit: NAMED }],
+    });
+    expect(stamped[0]?.credit).toEqual({ creatorName: "CreatorOne", sourceUrl: NAMED.sourceUrl });
   });
 });

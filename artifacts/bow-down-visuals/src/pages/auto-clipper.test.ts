@@ -133,7 +133,7 @@ describe("control census — every button on the page does real work", () => {
     expect(flow).not.toContain("onClick={() => {}}");
     expect(flow).not.toContain("TODO");
     /* The doors are real: shorts create, editor attach, export rail. */
-    expect(flow).toContain("postClipToShorts(plainFetch, profileId, clip)");
+    expect(flow).toContain("postClipToShorts(plainFetch, profileId, clip, shortsCopy)");
     expect(flow).toContain("attachClipToScene(plainFetch, selectedProject.id, clip, scene)");
     expect(flow).toContain("startClipExport(paidFetch, attachedProjectId, clip, branded)");
     expect(flow).toContain("pollExportJob({ jobId: started.jobId, getAccessToken");
@@ -142,5 +142,37 @@ describe("control census — every button on the page does real work", () => {
     expect(flow).toContain("burnClipperCaptions(paidFetch, clip.videoUrl)");
     /* No silence-trim control exists — no rail renders one (named gap). */
     expect(flow.toLowerCase()).not.toContain("silence");
+  });
+});
+
+describe("step 6 — attribution carriage on the surfaces", () => {
+  it("the cut rides the scan id (and only the scan id) into the cut rail", () => {
+    expect(flow).toContain("startClipperCuts(paidFetch, videoRef, pickedMoments, activeScan.id)");
+    /* No creator name is ever constructed client-side for the cut. */
+    expect(flow).not.toContain("creatorName: scan");
+    expect(flow).not.toContain("creatorName: activeScan");
+  });
+
+  it("finished clips take their credit from the cut job's server stamp, not the page's scan view", () => {
+    expect(flow).toContain("finishedClipCreditFields(job.sourceCredit)");
+    expect(flow).not.toContain("scan.credit?.creatorName ? scan.credit : null");
+  });
+
+  it("the clip card renders the credit line + source link, and 'Source unknown' for an uncaptured external source", () => {
+    expect(flow).toContain('data-testid="auto-clipper-clip-credit"');
+    expect(flow).toContain("clipCreditDisplay(clip)");
+    expect(flow).toContain('creditDisplay.unknown ? t("autoClipper.sourceUnknown") : creditDisplay.line');
+    expect(en.autoClipper.sourceUnknown).toBe("Source unknown");
+    expect(en.autoClipper.sourceLink).toBe("Source");
+  });
+
+  it("Post to Shorts opens a copy field pre-filled with the credit line — editable before anything posts", () => {
+    expect(flow).toContain("setShortsCopy(shortsCopyPrefill(clip))");
+    expect(flow).toContain('t("autoClipper.shortsCopyLabel")');
+    expect(flow).toContain('t("autoClipper.shortsCopyHint")');
+    expect(en.autoClipper.shortsCopyLabel).toBe("Your post copy");
+    expect(en.autoClipper.shortsCopyHint).toContain("credit line is filled in for you");
+    /* The edited copy is what posts. */
+    expect(flow).toContain("postClipToShorts(plainFetch, profileId, clip, shortsCopy)");
   });
 });
