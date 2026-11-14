@@ -27,6 +27,7 @@ import {
   findStoredGenerationResult,
   storeGenerationResult,
 } from "../../lib/generation-stored-results";
+import { DurableJobStore } from "../../lib/durable-job-store";
 
 /* CA-5 (EXPOSED-REPLAY): server-derived keys for the four repurposer charges. */
 const REPLAY_NOTE_ANALYZE =
@@ -485,7 +486,7 @@ export async function transcribeVideoFile(
   }
 }
 
-/* ── Background jobs (in-memory, server-owned) ─────────────────────────── */
+/* ── Background jobs (server-owned, durable under 0335) ────────────────── */
 
 interface JobClip {
   title: string;
@@ -501,7 +502,7 @@ interface JobThumb {
   imageRef: string | null;
 }
 
-interface RepurposeJob {
+export interface RepurposeJob {
   id: string;
   userId: string;
   kind: "clips" | "thumbnails";
@@ -512,10 +513,69 @@ interface RepurposeJob {
   createdAt: number;
   /** Virality: opt-in "Made with Bow Down Visuals" tag burned into the cut clips (paid export → opt-in). */
   attribution?: boolean;
+  /** Durable jobs (0335): the exactly-once refund claim field the
+   *  store contract carries. These jobs are INCLUDED in the pack
+   *  charge (no per-job charge), so the store's amount is 0 and no
+   *  refund ever moves from a job settle — the field exists so the
+   *  persisted shape matches every other converted rail. */
+  creditsRefunded?: boolean;
+  /** Durable jobs (0335): the clip worker's input — the durable
+   *  storage ref of the source video, re-passed to the worker on a
+   *  restart resume. Thumbnail jobs need only their prompts, which
+   *  already ride on the job. */
+  workerInput?: { videoRef: string };
 }
 
 const repurposeJobs = new Map<string, RepurposeJob>();
 attachJobMapTtl(repurposeJobs); // 2026-10-12 OOM fix: TTL eviction (lib/job-map-sweeper)
+
+/* ── Durable job storage (migration 0335) ─────────────────────────
+   The Map above is the working cache; generation_jobs is the
+   record. Jobs persist at creation, mirror on settle, and a lookup
+   that misses the Map rehydrates from the table — a job survives a
+   server restart. A clips job resumes from its persisted storage
+   ref; a thumbnails job resumes from its persisted prompts. A job
+   whose inputs did not survive settles failed — with NO refund:
+   these jobs carry no charge of their own (they are included in
+   the analyze pack's 500, which the synchronous analyze flow
+   already settled before the jobs were minted), so amountOf is 0
+   and the store's settle only marks the job failed. Fail-open
+   throughout (lib/generation-jobs). */
+const repurposeJobStore = new DurableJobStore<RepurposeJob>(repurposeJobs, {
+  rail: "repurpose",
+  statusOf: (j) => j.status,
+  isTerminalStatus: (s) => s === "done" || s === "failed",
+  setFailed: (j, error) => {
+    j.status = "failed";
+    j.error = error;
+  },
+  amountOf: () => 0, // included in the pack — no per-job charge to refund
+  chargeKeyOf: () => null,
+  refundAction: "Content Repurposer — Refund (job failed)",
+  settleError: "This job was interrupted by a server restart and couldn't be finished.",
+  resume: async (j) => {
+    if (j.kind === "clips") {
+      if (!j.workerInput) return false; // source ref gone — the store settles instead
+      await runClipJob(j, j.workerInput.videoRef);
+      return true; // the worker settled the job itself (store contract)
+    }
+    await runThumbnailJob(j);
+    return true;
+  },
+});
+
+/** Test hook: simulate a restart — the new process's empty Map over
+ *  the same durable table. */
+export function __resetRepurposeJobs(): void {
+  repurposeJobs.clear();
+}
+
+/** Test hook: register a job directly + persist its row (no worker
+ *  fires — recovery is what a later lookup triggers). */
+export function __putRepurposeJob(job: RepurposeJob): void {
+  repurposeJobs.set(job.id, job);
+  void repurposeJobStore.persist(job);
+}
 
 async function runClipJob(job: RepurposeJob, videoRef: string): Promise<void> {
   const workDir = await fs.mkdtemp(join(tmpdir(), "repcut-"));
@@ -551,6 +611,7 @@ async function runClipJob(job: RepurposeJob, videoRef: string): Promise<void> {
     job.error = err instanceof Error ? err.message : "Clip cutting failed";
     logger.error({ err, jobId: job.id }, "[repurpose] clip job failed");
   } finally {
+    void repurposeJobStore.sync(job); // durable: the settled state is the post-restart record
     await fs.rm(workDir, { recursive: true, force: true }).catch(() => {});
   }
 }
@@ -578,6 +639,8 @@ async function runThumbnailJob(job: RepurposeJob): Promise<void> {
     job.status = "failed";
     job.error = err instanceof Error ? err.message : "Thumbnail generation failed";
     logger.error({ err, jobId: job.id }, "[repurpose] thumbnail job failed");
+  } finally {
+    void repurposeJobStore.sync(job); // durable: the settled state is the post-restart record
   }
 }
 
@@ -768,6 +831,9 @@ router.post(
         error: null,
         createdAt: Date.now(),
         attribution,
+        /* Durable (0335): the source video's storage ref rides on the
+           job so a restart resume re-runs the cut against it. */
+        workerInput: { videoRef },
       };
       const thumbJob: RepurposeJob = {
         id: randomUUID(),
@@ -781,6 +847,9 @@ router.post(
       };
       repurposeJobs.set(clipJob.id, clipJob);
       repurposeJobs.set(thumbJob.id, thumbJob);
+      // Durable (0335): both rows land before the workers fire.
+      await repurposeJobStore.persist(clipJob);
+      await repurposeJobStore.persist(thumbJob);
       // Server-owned: run detached from the request/tab lifecycle.
       void runClipJob(clipJob, videoRef);
       void runThumbnailJob(thumbJob);
@@ -1003,9 +1072,9 @@ router.post("/repurpose", requireAuth, publicApiLimiter, async (req: Request, re
 });
 
 /* ── GET /api/repurpose/jobs/:jobId — poll a clip or thumbnail job ─────── */
-router.get("/repurpose/jobs/:jobId", requireAuth, (req: Request, res: Response) => {
+router.get("/repurpose/jobs/:jobId", requireAuth, async (req: Request, res: Response) => {
   const jobId = Array.isArray(req.params.jobId) ? req.params.jobId[0] : req.params.jobId;
-  const job = repurposeJobs.get(jobId);
+  const job = await repurposeJobStore.find(jobId); // Map first, durable store on a miss (0335)
   if (!job || job.userId !== req.userId) {
     res.status(404).json({ error: "Job not found" });
     return;
