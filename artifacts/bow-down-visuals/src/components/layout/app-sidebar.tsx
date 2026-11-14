@@ -268,6 +268,10 @@ const SECTIONS: NavSection[] = [
          page used to render outside the sidebar shell entirely. */
       { href: "/beats", labelKey: "nav.beatsMarketplace", icon: Disc3, searchTerms: "beats marketplace buy beats instrumental sell" },
       { href: "/video-editor", labelKey: "nav.videoEditor", icon: Clapperboard, tour: "nav-video-editor", searchTerms: "video editor visual vibes edit clips subtitles captions translate dub" },
+      /* Auto-Clipper (stack1600 step 4): the unified clipper's front
+         door in CREATE, beside the editor it feeds — scan a stream or
+         long video, pick the moments, cut finished vertical clips. */
+      { href: "/auto-clipper", labelKey: "nav.autoClipper", icon: Scissors, searchTerms: "auto clipper clips stream vod twitch youtube scan moments shorts" },
       { href: "/audio-studio", labelKey: "nav.audioStudio", icon: AudioWaveform, searchTerms: "audio studio music sound voice podcast mastering" },
       { href: "/hooks", labelKey: "nav.hookStudio", icon: Lightbulb, searchTerms: "hook hooks studio ideas titles scripts" },
       { href: "/thumbnail-studio", labelKey: "nav.thumbnailStudio", icon: Sparkles, searchTerms: "thumbnail thumbnails studio click image duels" },

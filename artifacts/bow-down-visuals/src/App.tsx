@@ -114,6 +114,7 @@ const Create        = lazyWithRetry(() => import("@/pages/create"));
 const ArtistVault   = lazyWithRetry(() => import("@/pages/artist-vault"));
 const MyProjects    = lazyWithRetry(() => import("@/pages/my-projects"));
 const VideoEditor   = lazyWithRetry(() => import("@/pages/video-editor"));
+const AutoClipper   = lazyWithRetry(() => import("@/pages/auto-clipper"));
 const BetaAccess    = lazyWithRetry(() => import("@/pages/beta-access"));
 const InvitePage    = lazyWithRetry(() => import("@/pages/invite"));
 const Contact       = lazyWithRetry(() => import("@/pages/contact"));
@@ -813,6 +814,10 @@ function AppShell() {
                 <Route path="/video-studio"><Redirect to="/video-editor" /></Route>
                 <Route path="/song-and-video"><CreateRedirect to="/create?panel=song-video" /></Route>
                 <Route path="/create"><ProtectedRoute><Create /></ProtectedRoute></Route>
+                {/* Auto-Clipper (stack1600 step 4): the unified clipper
+                    docked in CREATE — one front door over the scan,
+                    Quick Find, cut, reframe, captions and export rails. */}
+                <Route path="/auto-clipper"><ProtectedRoute><AutoClipper /></ProtectedRoute></Route>
                 <Route path="/promo-clip"><QueryPreservingRedirect to="/video-editor?tab=promo-clips" /></Route>
                 <Route path="/thumbnail"><QueryPreservingRedirect to="/thumbnail-studio?tab=generate" /></Route>
                 <Route path="/thumbnails"><QueryPreservingRedirect to="/thumbnail-studio?tab=library" /></Route>
