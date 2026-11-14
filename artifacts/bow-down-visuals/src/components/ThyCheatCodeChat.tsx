@@ -226,6 +226,14 @@ export function ThyCheatCodeChat() {
   const [speakStatusFailed, setSpeakStatusFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   // creditCost removed: chat is now free
+  /* Channel fidelity: set ONLY by the mic handler below, read and
+     cleared at the top of the very next send() — that send's request
+     then carries inputChannel: "voice" so a voice-originated command
+     is audited as voice, not chat_text. Typing, quick prompts,
+     surprise picks and event-bus prompts never set it. The server
+     maps only the exact "voice" label through; it can never produce
+     admin_command/automatic (see lib/operator-chat arrival mapping). */
+  const voiceArrivalRef = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -297,6 +305,11 @@ export function ThyCheatCodeChat() {
   async function send(text: string) {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
+    /* Consume the mic flag exactly once, whatever path this send
+       takes (even a canned local answer), so it can never leak onto
+       a later typed message. */
+    const inputChannel = voiceArrivalRef.current ? "voice" : undefined;
+    voiceArrivalRef.current = false;
     const userMsg: ChatMessage = { role: "user", content: trimmed };
     const history = [...messages, userMsg]
       .filter((m) => m !== GREETING)
@@ -339,6 +352,7 @@ export function ThyCheatCodeChat() {
         body: JSON.stringify({
           message: trimmed,
           history: history.map((m) => ({ role: m.role, content: m.content })),
+          ...(inputChannel ? { inputChannel } : {}),
         }),
       });
       // Free version: no confirmation dialog
@@ -385,17 +399,22 @@ export function ThyCheatCodeChat() {
 
   /* Voice input (lib/chat-voice transport): interim words stream into
      the input box so the user sees what was heard; the finished
-     transcript goes through the very same send() a typed message uses —
-     same request, same payload shape, nothing voice-specific reaches
-     the server. If a reply is already loading, send() would refuse the
-     message, so the transcript waits in the input box instead of
-     being lost. */
+     transcript goes through the very same send() a typed message uses.
+     Both mic transports — browser Web Speech AND the server
+     transcription fallback (routes/chat-voice.ts) — converge on this
+     ONE handler (ChatVoiceButton's onTranscript), so this is the only
+     place the voice flag is set: the send that follows carries
+     inputChannel: "voice", and no other send does. If a reply is
+     already loading, send() would refuse the message, so the
+     transcript waits in the input box instead of being lost (and the
+     flag is not set — that later send is the member's own tap). */
   const handleVoiceInterim = (text: string) => setInput(text);
   const handleVoiceFinal = (text: string) => {
     if (loading) {
       setInput(text);
       return;
     }
+    voiceArrivalRef.current = true;
     send(text);
   };
 

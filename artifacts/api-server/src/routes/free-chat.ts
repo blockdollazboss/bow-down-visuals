@@ -5,6 +5,7 @@ import { logger } from "../lib/logger";
 import { buildChatSystemPrompt } from "../lib/ai-chat-assistant";
 import { resolveOptionalSession } from "../lib/optional-auth";
 import { buildReplyDoors, processOperatorIntentTurn, processOperatorPreTurn, processOperatorReply } from "../lib/operator-chat";
+import { arrivalChannelFromInput } from "../lib/operator-channel";
 import {
   OPERATOR_KB,
   findFeatures,
@@ -44,6 +45,13 @@ const historyItemSchema = z.object({
 const chatSchema = z.object({
   message: z.string().min(1, "Message is required.").max(2000, "Message is too long (max 2000 characters)."),
   history: z.array(historyItemSchema).max(6, "Too many history turns (max 6).").optional().default([]),
+  /* Channel fidelity — identical to /api/chat: the client may label
+     its OWN arrival inputChannel: "voice" when the text came from
+     the mic (this surface's drawer is the one with the mic seam).
+     NOT an enum: any other value — including a forged
+     "admin_command"/"automatic" — falls back to "chat_text" via
+     arrivalChannelFromInput and never reaches an audit row. */
+  inputChannel: z.unknown().optional(),
 });
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
@@ -185,6 +193,12 @@ router.post("/free-chat", publicApiLimiter, async (req, res) => {
   }
 
   const { message, history } = parsed.data;
+  /* The arrival channel for every operator turn in this request,
+     validated server-side (see the schema note): "voice" only for a
+     mic-labelled message, else "chat_text". Tier-4 admin_command is
+     derived later, in the shared operator layer, from the tool's
+     tier — never from here. */
+  const channel = arrivalChannelFromInput(parsed.data.inputChannel);
 
   /* Tier 1 doors (Phase 2 Lane C): computed once from the member's own
      message by the shared chat implementation — the same doors /api/chat
@@ -203,7 +217,7 @@ router.post("/free-chat", publicApiLimiter, async (req, res) => {
     const preTurn = await processOperatorPreTurn({
       userId: req.userId,
       userEmail: req.userEmail,
-      channel: "chat_text",
+      channel,
       message: message.trim(),
     }).catch((err) => {
       logger.error({ err }, "[chat] operator pre-turn failed — falling through to the model");
@@ -221,7 +235,7 @@ router.post("/free-chat", publicApiLimiter, async (req, res) => {
     const intentTurn = await processOperatorIntentTurn({
       userId: req.userId,
       userEmail: req.userEmail,
-      channel: "chat_text",
+      channel,
       message: message.trim(),
     }).catch((err) => {
       logger.error({ err }, "[chat] operator intent turn failed — falling through to the model");
@@ -246,7 +260,7 @@ router.post("/free-chat", publicApiLimiter, async (req, res) => {
     const actionTurn = await processOperatorReply({
       userId: req.userId,
       userEmail: req.userEmail,
-      channel: "chat_text",
+      channel,
       modelReply: rawReply,
     }).catch((err) => {
       logger.error({ err }, "[chat] operator action turn failed — answering without hands");
