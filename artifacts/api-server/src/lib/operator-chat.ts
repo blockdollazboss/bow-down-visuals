@@ -316,7 +316,7 @@ function isImperativeAsk(t: string): boolean {
   if (/^(how|why|where|when)\b/i.test(t)) return false;
   if (/\bhow (do|can) i\b/i.test(t)) return false;
   if (/^(can|could|will|would) you\b/i.test(t)) return true;
-  if (/^(please\b|make\b|create\b|generate\b|write\b|publish\b|run\b|build\b|do\b|give me\b|i want\b|i need\b|let'?s\b)/i.test(t)) return true;
+  if (/^(please\b|make\b|create\b|generate\b|write\b|publish\b|put\b|post\b|upload\b|run\b|build\b|do\b|give me\b|i want\b|i need\b|let'?s\b)/i.test(t)) return true;
   /* Bare noun orders: "SFX: thunder crash", "sound effect of rain". */
   if (/^(sfx|sound effect|song|video|bio|headshot|brand kit)\b/i.test(t)) return true;
   return false;
@@ -333,6 +333,32 @@ function songIntent(t: string): OperatorIntent | null {
   if (about) args["prompt"] = cleanPhrase(stripDuration(about[1]!));
   const tier = seconds === null || seconds <= 60 ? SONG_TIERS[0] : seconds <= 180 ? SONG_TIERS[1] : seconds <= 300 ? SONG_TIERS[2] : SONG_TIERS[3];
   return { toolId: tier, args };
+}
+
+/** "Publish my track" — the FREE Tier-3 publish hand. Fires only on
+    a publish verb (publish / put … up / post / upload) tied to a
+    track or song noun: a plain "make me a song/track" is a SONG
+    order and keeps the song tools, and "publish my bio page" is
+    claimed by bioIntent before this is consulted. Only details the
+    member actually stated are extracted — a title (quoted, or after
+    titled/named/called) and an audio link stated in the message.
+    Anything missing stays missing: the validator asks, and the
+    intent turn falls through to the model path, which can carry a
+    link from earlier in the conversation (e.g. a song just made). */
+function publishTrackIntent(t: string): OperatorIntent | null {
+  if (!/\b(track|song)\b/i.test(t)) return null;
+  if (!/\bpublish\b/i.test(t) && !/\bput\b[^.]*\bup\b/i.test(t) && !/\b(post|upload)\b/i.test(t)) return null;
+  if (/\b(make|create|generate|write)\b[^.]*\b(song|track)\b/i.test(t) && !/\bpublish\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const url = t.match(/https?:\/\/[^\s"'<>]+/i);
+  if (url) args["audioUrl"] = url[0]!.replace(/[.,;!?]+$/, "");
+  const quoted = t.match(/["“]([^"”]{1,160})["”]/);
+  const titled = t.match(/\b(?:titled|named|called)\s+([^,.;]+)$/i);
+  if (quoted) args["title"] = cleanPhrase(quoted[1]!);
+  else if (titled) args["title"] = cleanPhrase(titled[1]!.replace(/\s+https?:\/\/\S+$/i, ""));
+  const genre = t.match(/\bgenre\s*(?:is|:)\s*([a-z0-9 -]+)$/i);
+  if (genre) args["genre"] = cleanPhrase(genre[1]!);
+  return { toolId: "publish.track", args };
 }
 
 function bioIntent(t: string): OperatorIntent | null {
@@ -518,9 +544,11 @@ function speakIntent(t: string): OperatorIntent | null {
   return { toolId: "chat.speak", args };
 }
 
-/** Recognize a clear charged-action request, in code. Returns null for
-    anything else — questions, small talk, and every free tool keep
-    their existing paths. */
+/** Recognize a clear action request, in code. Returns null for
+    anything else — questions, small talk, and the other free tools
+    keep their existing paths. (publish.track is the one free tool
+    recognized here: it is a Tier-3 hand whose price is verified
+    free, and the intent turn above runs it only when complete.) */
 export function detectOperatorIntent(message: string): OperatorIntent | null {
   const t = message.trim();
   if (!t || t.length > 2000) return null;
@@ -534,6 +562,10 @@ export function detectOperatorIntent(message: string): OperatorIntent | null {
   if (!isImperativeAsk(t)) return null;
   /* Order matters: specific surfaces before generic nouns. */
   if (/\bbios?\b/i.test(t) && (/\bpublish\b/i.test(t) || /\b(generate|make|create|write)\b/i.test(t))) return bioIntent(t);
+  /* Publish-a-track before the song tools: "publish my track" names
+     the song noun, but it is a publish order, never a generation. */
+  const publishTrack = publishTrackIntent(t);
+  if (publishTrack) return publishTrack;
   if (/\bpersona\b/i.test(t)) return ugcPersonaIntent(t);
   if (/\b(ugc|product ad)\b/i.test(t)) return ugcVideoIntent(t);
   if (/\bbrand kit\b/i.test(t)) return brandKitIntent(t);
@@ -636,7 +668,35 @@ export async function processOperatorIntentTurn(input: {
   const tool = getTool(intent.toolId);
   if (!tool) return null;
   if (!input.userId) return null;
-  if (!toolIsCharged(tool)) return null;
+  if (!toolIsCharged(tool)) {
+    /* Free tools normally keep their existing paths — the ONE
+       exception is a free tool carrying a proposal-time validator
+       (publish.track, the free Tier-3 hand): a COMPLETE order (the
+       validator accepts the extracted args) runs right here through
+       the executor's normal free path, and an INCOMPLETE one falls
+       through untouched, exactly like a charged incomplete order —
+       the model path can still carry details from the conversation. */
+    if (!tool.validateArgs) return null;
+    const verdict = await tool.validateArgs({ userId: input.userId, args: intent.args });
+    if (!verdict.ok) return null;
+    const outcome = await executeAction({
+      userId: input.userId,
+      userEmail: input.userEmail,
+      toolId: tool.id,
+      args: verdict.args,
+      channel: input.channel,
+    });
+    return {
+      replyText: outcome.replyText,
+      action: {
+        toolId: outcome.toolId,
+        status: outcome.status,
+        reason: outcome.reason,
+        priceQuoted: outcome.priceQuoted,
+        priceCharged: outcome.priceCharged,
+      },
+    };
+  }
   const proposal = await proposeAction({
     userId: input.userId,
     toolId: tool.id,
@@ -679,11 +739,28 @@ export async function processOperatorReply(input: {
   }
 
   if (!toolIsCharged(tool)) {
+    /* A free tool with a proposal-time validator (publish.track)
+       validates here, at its proposal moment: an incomplete marker
+       asks for the missing piece and executes nothing — the member
+       is never charged (the tool is free) and nothing is published
+       on invented details. Free tools without a validator keep the
+       direct path below, unchanged. */
+    let freeArgs = marker.args;
+    if (tool.validateArgs) {
+      const verdict = await tool.validateArgs({ userId: input.userId, args: marker.args });
+      if (!verdict.ok) {
+        return {
+          replyText: verdict.askText,
+          action: { toolId: tool.id, status: "refused", reason: "missing_args" },
+        };
+      }
+      freeArgs = verdict.args;
+    }
     const outcome = await executeAction({
       userId: input.userId,
       userEmail: input.userEmail,
       toolId: tool.id,
-      args: marker.args,
+      args: freeArgs,
       channel: input.channel,
     });
     return {
