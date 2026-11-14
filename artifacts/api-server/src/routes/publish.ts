@@ -22,8 +22,9 @@ import { NextFunction, Request, Response, Router } from "express";
 import { randomUUID } from "crypto";
 import { unlink } from "node:fs/promises";
 import multer from "multer";
-import { sql } from "drizzle-orm";
-import { db } from "@workspace/db";
+import { eq, sql } from "drizzle-orm";
+import { db, creatorProfilesTable } from "@workspace/db";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../lib/rail-core";
 import { requireAuth } from "../middlewares/require-auth";
 import {
   uploadFileStreamToSupabaseStorage,
@@ -142,6 +143,22 @@ interface CreatorProfileRef {
  * publish routes fail closed with a clear message instead of leaking data.
  */
 async function getMyProfiles(req: Request): Promise<CreatorProfileRef[]> {
+  /* In-process rail-core invocation (the operator's publish.track
+     hand, via runPublishTrack below): the captured request carries
+     no host/header accessors and no bearer token to self-call with,
+     so ownership resolves straight from the same creator_profiles
+     table GET /api/creator-profiles reads — keyed by the caller's
+     own userId, which the executor resolved from their session.
+     Real HTTP requests keep the self-call path below, unchanged. */
+  const loose = req as unknown as { get?: unknown; userId?: string };
+  if (typeof loose.get !== "function") {
+    if (!loose.userId) return [];
+    const rows = await db
+      .select({ id: creatorProfilesTable.id, slug: creatorProfilesTable.slug })
+      .from(creatorProfilesTable)
+      .where(eq(creatorProfilesTable.userId, loose.userId));
+    return rows.map((r) => ({ id: r.id, slug: r.slug }));
+  }
   const base = `${req.protocol}://${req.get("host")}`;
   const res = await fetch(`${base}/api/creator-profiles`, {
     headers: { Authorization: req.headers["authorization"] ?? "" },
@@ -277,13 +294,29 @@ function cleanTags(v: unknown): string[] {
 
 /* ─── Tracks (audio content) ─────────────────────────────────────────────── */
 
+/** The rail's real input shape for POST /publish/track (snake_case,
+    exactly as the HTTP body carries it). */
+export interface PublishTrackInput {
+  profile_id?: unknown;
+  title?: unknown;
+  audio_url?: unknown;
+  artwork_url?: unknown;
+  genre?: unknown;
+  category?: unknown;
+  tags?: unknown;
+  isrc?: unknown;
+  duration_sec?: unknown;
+  download_price_cents?: unknown;
+  is_published?: unknown;
+}
+
 /**
  * POST /publish/track
  * Body: { profile_id, title, audio_url, artwork_url?, genre?, category?,
  *         tags?, isrc?, duration_sec?, download_price_cents?, is_published? }
  * Free — no credits charged.
  */
-router.post("/track", requireAuth, async (req: Request, res: Response) => {
+const publishTrackHandler = async (req: Request, res: Response) => {
   try {
     const b = (req.body ?? {}) as Record<string, unknown>;
     const profileId = cleanStr(b["profile_id"], 64);
@@ -330,7 +363,22 @@ router.post("/track", requireAuth, async (req: Request, res: Response) => {
   } catch (err) {
     publishError(res, req, err, "POST /publish/track");
   }
-});
+};
+
+router.post("/track", requireAuth, publishTrackHandler);
+
+/* Operator core (Phase 2 build-order item ①): the Tier 3
+   publish.track tool runs this exact handler in-process
+   (lib/rail-core) — same validation, same ownership check, same
+   mirror-on-save, same INSERT, same refreshed response. Publishing
+   a track is FREE: no credits are charged here, and the operator
+   adds no charge of its own. */
+export async function runPublishTrack(
+  deps: RailCoreDeps,
+  input: PublishTrackInput,
+): Promise<RailCoreResult> {
+  return invokeRailHandler(publishTrackHandler as never, deps, { body: input });
+}
 
 /** GET /publish/tracks — my tracks across all my profiles (drafts + published). */
 router.get("/tracks", requireAuth, async (req: Request, res: Response) => {
