@@ -491,8 +491,13 @@ describe("GET /api/admin/reports — the queue", () => {
     const res = await req("GET", "/api/admin/reports", ADMIN);
     expect(res.status).toBe(200);
     expect(res.json.reports.map((r: any) => r.targetSummary)).toEqual(["newer", "older"]);
+    /* The row's key set includes "moderation" since the ladder
+       build (moderation-enforcement 2/4): every queue row carries
+       its content owner's ladder state (or null) so the bench can
+       show the next rung. Pinned here so the DTO can't grow a
+       silent extra field either way. */
     expect(Object.keys(res.json.reports[0]).sort()).toEqual(
-      ["createdAt", "id", "note", "reason", "reporterUserId", "status", "targetId", "targetOwnerUserId", "targetSummary", "targetType"].sort(),
+      ["createdAt", "id", "moderation", "note", "reason", "reporterUserId", "status", "targetId", "targetOwnerUserId", "targetSummary", "targetType"].sort(),
     );
   });
 

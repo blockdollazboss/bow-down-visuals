@@ -1,6 +1,6 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "8b7dabf6fcd39c4e46f22cf1c903906e705c71fb",
+  "baseCommit": "2ea478997180f6a8c85d8f76b62344d741ef58f9",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
@@ -22,7 +22,7 @@
     "withDescriptions": 255,
     "withoutDescriptions": 0,
     "serverRouteFiles": 433,
-    "serverEndpoints": 1755,
+    "serverEndpoints": 1757,
     "serverEndpointsVisible": 1098,
     "serverFilesClassified": 98
   },
@@ -165,7 +165,7 @@
       "constant": "CHAT_SPEAK_CREDITS",
       "endpoint": "/api/chat/speak",
       "serverValue": 100,
-      "serverSource": "artifacts/api-server/src/routes/chat-speak.ts",
+      "serverSource": "artifacts/api-server/src/routes/chat-speak-pricing.ts",
       "registryValue": 100,
       "agree": true
     }
@@ -17560,6 +17560,9 @@
       "endpoints": [
         "/api/admin/import-artists",
         "/api/admin/status",
+        "/api/brand-kit",
+        "/api/brand-kit/apply",
+        "/api/brand-kit/logo",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
         "/api/referrals/apply",
@@ -17572,6 +17575,12 @@
         "/api/website-builder/templates"
       ],
       "prices": [
+        {
+          "feature": "Brand Kit",
+          "vb": 200,
+          "endpoint": "/api/brand-kit",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
         {
           "feature": "Website Edit",
           "vb": 200,
@@ -18339,12 +18348,14 @@
       },
       {
         "file": "artifacts/api-server/src/routes/admin.ts",
-        "endpoints": 22,
+        "endpoints": 24,
         "visible": 17,
         "unseen": [
           "/api/admin/export-my-artists",
           "/api/admin/remove-duplicate-shark",
+          "/api/admin/reports/:id/actions",
           "/api/admin/users/:id/ban",
+          "/api/admin/users/:id/moderation",
           "/api/admin/users/:id/unban",
           "/api/admin/users/lookup"
         ]

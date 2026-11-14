@@ -16,6 +16,7 @@ import { fetchComments, postComment, profileUrl, type ProfileComment } from "@/l
 import { merchShopHref } from "@/lib/profile-shop-link";
 import { RichText } from "@/lib/safe-richtext";
 import { apiJson, type Story, type StoryHighlight } from "@/lib/social-api";
+import { plainErrorText } from "@/lib/api-error";
 import { StoryViewer } from "@/components/social/StoryViewer";
 import { ReportButton } from "@/components/social/ReportButton";
 import { useAuth } from "@/contexts/AuthContext";
@@ -683,6 +684,11 @@ export function ShoutWallSection({ title, slug, preview }: { title: string; slug
      the owner gets inline pin/hide/approve/reject + the settings panel. */
   const [viewerIsOwner, setViewerIsOwner] = useState(false);
   const [heldNotice, setHeldNotice] = useState<string | null>(null);
+  /* A refused shout must SAY why: the server's refusal is the
+     member-facing surface on every other posting seam (a moderation
+     pause names itself and its end date in the API error), and this
+     composer used to swallow it — the draft just sat there. */
+  const [sendError, setSendError] = useState<string | null>(null);
   const [actingId, setActingId] = useState<string | null>(null);
 
   const loadWall = async () => {
@@ -722,12 +728,17 @@ export function ShoutWallSection({ title, slug, preview }: { title: string; slug
     if (!body || sending) return;
     setSending(true);
     setHeldNotice(null);
+    setSendError(null);
     try {
       const c = await postComment(slug, body);
       setComments((prev) => [c, ...prev]);
       setDraft("");
       if (c.status === "held") setHeldNotice(c.held_copy ?? HELD_COPY);
-    } catch { /* auth wall or error — leave the draft in place */ }
+    } catch (e) {
+      /* The draft stays (nothing the member wrote is lost) — and now
+         the refusal says why, in the server's own words. */
+      setSendError(plainErrorText(e, "Couldn't post that shout — your words are still here; try again."));
+    }
     finally { setSending(false); }
   };
 
@@ -776,6 +787,11 @@ export function ShoutWallSection({ title, slug, preview }: { title: string; slug
             <MessageSquare className="h-4 w-4" /> Shout
           </button>
         </div>
+      )}
+      {!preview && user && sendError && (
+        <p role="alert" className="mb-3 rounded-lg border px-3 py-2 text-sm" style={{ backgroundColor: "var(--ap-surface)", borderColor: "var(--ap-border)", color: "var(--ap-text)" }}>
+          {sendError}
+        </p>
       )}
       {loadError && comments.length === 0 ? (
         <div className="rounded-lg border p-4 text-center" style={{ backgroundColor: "var(--ap-card)", borderColor: "var(--ap-border)" }}>

@@ -29,6 +29,7 @@ import {
 } from "@workspace/db";
 import { eq, and, or, desc, asc, sql, ne, gt, gte, lt, inArray } from "drizzle-orm";
 import { requireAuth } from "../middlewares/require-auth";
+import { postingGate } from "../lib/moderation-enforcement";
 import { canGroupAction, canAssignRole, normalizeGroupRole, GROUP_ROLE_RANK } from "../lib/group-roles";
 import { matchesSearchText, searchTextCondition } from "../lib/search-match";
 import { isUndefinedColumn } from "../lib/pg-errors";
@@ -857,7 +858,7 @@ router.get("/groups/:slug/feed", async (req, res) => {
 });
 
 /** Post to the group (members + owner). */
-router.post("/groups/:slug/posts", requireAuth, async (req, res) => {
+router.post("/groups/:slug/posts", requireAuth, postingGate, async (req, res) => {
   try {
     const group = await getGroupBySlug(param(req, "slug"));
     if (!group) { res.status(404).json({ error: "Group not found." }); return; }
@@ -1657,7 +1658,7 @@ router.get("/groups/:slug/forum/channels/:channelId/threads", async (req, res) =
 /** Start a thread. Members only (the group's own posting rule) —
  *  and, in a gated channel, qualifying fan members only: group
  *  membership alone never opens a members-only room. */
-router.post("/groups/:slug/forum/channels/:channelId/threads", requireAuth, async (req, res) => {
+router.post("/groups/:slug/forum/channels/:channelId/threads", requireAuth, postingGate, async (req, res) => {
   try {
     const ctx = await resolveForumWriteGroup(req, res);
     if (!ctx) return;
@@ -1726,7 +1727,7 @@ router.get("/groups/:slug/forum/threads/:threadId", async (req, res) => {
 
 /** Reply in a thread. Members only; a locked thread is closed to
  *  regular members (moderator+ can still post — the moderation rail). */
-router.post("/groups/:slug/forum/threads/:threadId/replies", requireAuth, async (req, res) => {
+router.post("/groups/:slug/forum/threads/:threadId/replies", requireAuth, postingGate, async (req, res) => {
   try {
     const ctx = await resolveForumWriteGroup(req, res);
     if (!ctx) return;

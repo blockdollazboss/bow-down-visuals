@@ -26,6 +26,7 @@ import {
 import { liveChatHub } from "./live-chat";
 import { eq, and, desc, sql, count, inArray, gt } from "drizzle-orm";
 import { requireAuth } from "../middlewares/require-auth";
+import { postingGate } from "../lib/moderation-enforcement";
 import { freeAiLimiter } from "../lib/rate-limit";
 import { resolveOptionalSession } from "../lib/optional-auth";
 import type { RequestHandler } from "express";
@@ -1907,7 +1908,7 @@ router.get("/creator-profiles/:id/comments", async (req, res) => {
   }
 });
 
-router.post("/creator-profiles/:id/comments", requireAuth, async (req, res) => {
+router.post("/creator-profiles/:id/comments", requireAuth, postingGate, async (req, res) => {
   try {
     const profile = await getProfileBySlugOrId(String(req.params["id"]));
     if (!profile || !profile.isPublic) {
@@ -2015,7 +2016,7 @@ router.get("/media/:kind/:id/comments", async (req, res) => {
   }
 });
 
-router.post("/media/:kind/:id/comments", requireAuth, async (req, res) => {
+router.post("/media/:kind/:id/comments", requireAuth, postingGate, async (req, res) => {
   try {
     const kind = parseKind(req.params["kind"]);
     if (!kind) {
