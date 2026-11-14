@@ -201,6 +201,18 @@ export const OPERATOR_TOOL_DEFS: readonly OperatorToolDef[] = [
     priceVb: SFX_CREDIT_COST,
   },
   {
+    id: "publish.track",
+    tier: 3,
+    name: "Publish my track",
+    blurb:
+      "the member asks you to publish their track or song on their artist profile. Include {\"title\":\"the track's title, in the member's words\",\"audioUrl\":\"the link to the song or clip they made\"} in the marker, plus \"genre\", \"artworkUrl\", \"category\", or \"tags\" only if they gave them. If they gave no title or no audio link, ask instead of marking",
+    /* FREE — verified against the rail itself: POST /api/publish/track
+       charges nothing ("Free — no credits charged" in routes/publish.ts)
+       and no price-book entry exists for it. null is the truth, not a
+       placeholder: the executor's free path runs it with no confirmation. */
+    priceVb: null,
+  },
+  {
     id: "bio.publish",
     tier: 3,
     name: "Publish my bio page",

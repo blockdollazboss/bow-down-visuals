@@ -16,12 +16,19 @@
    confirmed is exactly what runs. Handlers re-check their money
    invariants defensively before calling the rail.
 
-   Deliberately NOT here (design §1 + lane brief): track publishing
-   (its price constant is unverified) and spoken replies (they ride
-   their own rail, routes/chat-speak.ts, outside the executor). */
+   Track publishing (publish.track) IS here as of the operator
+   build-order item ①: its price is now verified — there is none.
+   The rail (POST /api/publish/track) charges nothing and no
+   price-book entry exists for it, so the tool is Tier 3 by the
+   scope table with priceVb null and runs the executor's free path
+   (no confirmation, no charge — exactly like its 2D twin).
+
+   Deliberately NOT here (design §1 + lane brief): spoken replies
+   (they ride their own rail, routes/chat-speak.ts, outside the
+   executor). */
 
 import { and, eq } from "drizzle-orm";
-import { bioPagesTable, db, ugcAdsTable } from "@workspace/db";
+import { bioPagesTable, creatorProfilesTable, db, ugcAdsTable } from "@workspace/db";
 import { getCreditBalance } from "./credits";
 import { isAdminUserId } from "./admin";
 import { logger } from "./logger";
@@ -480,6 +487,141 @@ const bioHandler: Handler = async (ctx) => {
   };
 };
 
+/* ── Publish track (FREE — the scope table's missing Tier-3 row) ──────
+   Rides POST /api/publish/track through its extracted core
+   (runPublishTrack in routes/publish.ts): same validation, same
+   ownership check, same mirror-on-save, same INSERT into
+   profile_tracks, same refreshed response — and the same price,
+   which is none. Loaded dynamically (the bioGenerate/sfx convention)
+   so registry load never drags the publish route's upload stack in.
+
+   PROFILE RESOLUTION: the member never names a profile id in chat.
+   creator_profiles carries one profile per member (user_id UNIQUE,
+   and GET /api/creator-profiles returns that single profile), and
+   the Publish page publishes to the FIRST profile its list read
+   returns (publish.tsx: list[0]). The validator mirrors both facts:
+   the member's owned profiles are read server-side, an explicitly
+   named profileId is honored only when it is one of theirs, and
+   otherwise the first owned profile is used. No profile at all is
+   an honest ask — create the artist profile first — never a guess. */
+
+async function ownedCreatorProfiles(userId: string) {
+  return db
+    .select()
+    .from(creatorProfilesTable)
+    .where(eq(creatorProfilesTable.userId, userId));
+}
+
+const publishTrackValidator: Validator = async ({ userId, args }) => {
+  const title = str(args["title"]);
+  if (!title) {
+    return {
+      ok: false,
+      askText:
+        "What's the track's title? Tell me the name it should go live under and I'll publish it — I won't invent one for you. 🦈",
+    };
+  }
+  const audioUrl = str(args["audioUrl"]) ?? str(args["audio_url"]);
+  if (!audioUrl) {
+    return {
+      ok: false,
+      askText:
+        "I need the track itself — the link to the song or clip you made (for example the one I just made for you). Give me that link and I'll put it up. 🦈",
+    };
+  }
+  const profiles = await ownedCreatorProfiles(userId);
+  if (profiles.length === 0) {
+    return {
+      ok: false,
+      askText:
+        "You don't have an artist profile yet — create your artist profile first (on the Publish page), and then I can publish your track onto it. 🦈",
+    };
+  }
+  const namedProfileId = str(args["profileId"]) ?? str(args["profile_id"]);
+  let profileId: string;
+  if (namedProfileId) {
+    if (!profiles.some((p) => p.id === namedProfileId)) {
+      return {
+        ok: false,
+        askText:
+          "That profile isn't on your account — I can only publish to your own artist profile. Ask me again and I'll use yours. 🦈",
+      };
+    }
+    profileId = namedProfileId;
+  } else {
+    /* First owned profile — the Publish page's own rule (list[0]);
+       creator_profiles is one-per-member, so this is normally the
+       member's only profile. */
+    profileId = profiles[0]!.id;
+  }
+  const normalized: Record<string, unknown> = {
+    profileId,
+    title,
+    audioUrl,
+    isPublished: true,
+  };
+  const genre = str(args["genre"]);
+  if (genre) normalized["genre"] = genre;
+  const artworkUrl = str(args["artworkUrl"]) ?? str(args["artwork_url"]);
+  if (artworkUrl) normalized["artworkUrl"] = artworkUrl;
+  const category = str(args["category"]);
+  if (category) normalized["category"] = category;
+  const tags = strList(args["tags"]);
+  if (tags.length > 0) normalized["tags"] = tags;
+  return { ok: true, args: normalized };
+};
+
+const publishTrackHandler: Handler = async (ctx) => {
+  /* Defensive mirror of the validator: the executor's free path
+     runs handlers without a proposal gate, so the same refusals
+     live here — a title or audio link is never invented, and the
+     profile is re-resolved server-side when none was baked in. */
+  const title = str(ctx.args["title"]);
+  if (!title) {
+    throw new Error("I need the track's title before I can publish it — name it and I'll put it up.");
+  }
+  const audioUrl = str(ctx.args["audioUrl"]) ?? str(ctx.args["audio_url"]);
+  if (!audioUrl) {
+    throw new Error("I need the track's audio link — the song or clip you made — before I can publish it.");
+  }
+  let profileId = str(ctx.args["profileId"]) ?? str(ctx.args["profile_id"]);
+  if (!profileId) {
+    const profiles = await ownedCreatorProfiles(ctx.userId);
+    if (profiles.length === 0) {
+      throw new Error("You don't have an artist profile yet — create your artist profile first, and then I can publish your track onto it.");
+    }
+    profileId = profiles[0]!.id;
+  }
+  const body: Record<string, unknown> = {
+    profile_id: profileId,
+    title,
+    audio_url: audioUrl,
+    is_published: true,
+  };
+  const genre = str(ctx.args["genre"]);
+  if (genre) body["genre"] = genre;
+  const artworkUrl = str(ctx.args["artworkUrl"]) ?? str(ctx.args["artwork_url"]);
+  if (artworkUrl) body["artwork_url"] = artworkUrl;
+  const category = str(ctx.args["category"]);
+  if (category) body["category"] = category;
+  const tags = strList(ctx.args["tags"]);
+  if (tags.length > 0) body["tags"] = tags;
+
+  const { runPublishTrack } = await import("../routes/publish");
+  const result = await runPublishTrack(await railDeps(ctx), body);
+  if (result.status !== 201) {
+    throw railFailure(result, "Publishing the track failed.");
+  }
+  const track = (result.body?.track ?? {}) as Record<string, unknown>;
+  return {
+    summary: `Published track "${title}"`,
+    target: typeof track["id"] === "string" || typeof track["id"] === "number" ? String(track["id"]) : profileId,
+    /* The rail charges nothing — the audit must say exactly that. */
+    priceCharged: 0,
+    replyText: `Published — "${title}" is live on your artist profile now, ready to play and share. Publishing a track is free, so nothing was charged. 🦈`,
+  };
+};
+
 /* ── Bio generate (payfix lane: the PASS-4 gap) ────────────────────────
    The Bio Generator rail's shared core (generateBiosForUser) is the
    SAME function the page and the public API call: one BIO_COST charge
@@ -919,6 +1061,7 @@ export const TIER3_HANDLERS: Record<string, Handler> = {
   "generate.song.long": songHandler(creditCostForLength(300_000)),
   "generate.song.max": songMaxHandler(),
   "generate.video": videoHandler,
+  "publish.track": publishTrackHandler,
   "bio.publish": bioHandler,
   "bio.generate": bioGenerateHandler,
   "sfx.generate": sfxHandler,
@@ -935,6 +1078,7 @@ export const TIER3_VALIDATORS: Record<string, Validator> = {
   "generate.song.long": songValidator(creditCostForLength(300_000)),
   "generate.song.max": songMaxValidator(),
   "generate.video": videoValidator,
+  "publish.track": publishTrackValidator,
   "bio.publish": bioValidator,
   "bio.generate": bioGenerateValidator,
   "sfx.generate": sfxValidator,
