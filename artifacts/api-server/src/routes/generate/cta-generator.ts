@@ -8,6 +8,7 @@ import { requireAuth } from "../../middlewares/require-auth";
 import { chargeCredits, refundCredits,
   refundCreditsGuaranteed, OutOfCreditsError, buildChargeIdempotencyKey, voidChargeIdempotencyKey } from "../../lib/credits";
 import { findStoredGenerationResult, storeGenerationResult } from "../../lib/generation-stored-results";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../../lib/rail-core";
 
 const router = Router();
 
@@ -35,7 +36,7 @@ const GOAL_DIRECTION: Record<CtaGoal, string> = {
   stream: "drive streams/plays of the song or release being featured",
 };
 
-const CTA_GENERATOR_CREDITS = Number(process.env["CTA_GENERATOR_CREDITS"]) || 50;
+export const CTA_GENERATOR_CREDITS = Number(process.env["CTA_GENERATOR_CREDITS"]) || 50;
 
 const ctaSchema = z.object({
   videoTopic: z.string().min(1, "Tell us what the video is about.").max(300),
@@ -54,7 +55,7 @@ interface CtaVariant {
    → 200 { ctas: [{ text, placement, strength }] (ranked desc), creditsUsed, creditsRemaining }
    Paid: 50 Visual Bucs per generation. Auth required. 402 pre-check, then
    chargeCredits BEFORE the model call, auto-refund on model failure. */
-router.post("/generate-cta", requireAuth, publicApiLimiter, async (req, res) => {
+const generateCtaHandler = async (req, res) => {
   const parsed = ctaSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({
@@ -177,6 +178,13 @@ router.post("/generate-cta", requireAuth, publicApiLimiter, async (req, res) => 
     logger.error({ err }, "[cta-generator] generation failed");
     res.status(502).json({ error: "The studio hiccupped — try again." });
   }
-});
+};
+
+router.post("/generate-cta", requireAuth, publicApiLimiter, generateCtaHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator write.cta tool runs this exact handler in-process (lib/rail-core) - same CTA_GENERATOR_CREDITS charge and refund-on-failure the page gets. */
+export async function runGenerateCta(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(generateCtaHandler as never, deps, { body });
+}
 
 export default router;

@@ -20,10 +20,12 @@ import {
 const BEAT_REPLAY_NOTE =
   "This is the beat you already made for this request — change the vibe or settings for a fresh one.";
 import { r2Upload, r2PublicUrl } from "../../lib/r2-client";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../../lib/rail-core";
 
 const router = Router();
 const BUCKET = "audio-stems";
-const CREDIT_COST = 300;
+export const BEAT_CREDIT_COST = 300;
+const CREDIT_COST = BEAT_CREDIT_COST;
 const MIN_LENGTH_MS = 10_000;
 const MAX_LENGTH_MS = 180_000;
 const DEFAULT_LENGTH_MS = 60_000;
@@ -73,7 +75,7 @@ const beatGenerateSchema = z.object({
   beatTitle: z.string().max(200).optional(),
 });
 
-router.post("/beat/generate", requireAuth, async (req, res) => {
+const generateBeatHandler = async (req, res) => {
   const parsed = beatGenerateSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({
@@ -246,6 +248,13 @@ router.post("/beat/generate", requireAuth, async (req, res) => {
     await refundCharge();
     res.status(500).json({ error: message });
   }
-});
+};
+
+router.post("/beat/generate", requireAuth, generateBeatHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator generate.beat tool runs this exact handler in-process (lib/rail-core) - same BEAT_CREDIT_COST charge and refund-on-failure the page gets. */
+export async function runGenerateBeat(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(generateBeatHandler as never, deps, { body });
+}
 
 export default router;

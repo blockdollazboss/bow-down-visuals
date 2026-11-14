@@ -17,6 +17,7 @@ import {
 import { r2Upload } from "../../lib/r2-client";
 import { logger } from "../../lib/logger";
 import { attributionOptIn, burnAttributionIntoImage } from "../../lib/attribution";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../../lib/rail-core";
 
 const router = Router();
 
@@ -471,7 +472,7 @@ async function uploadCoverArt(userId: string, buffer: Buffer): Promise<{ url: st
    4. GPT-6 art direction → GPT Image artwork → Supabase upload.
    5. On ANY provider/storage failure after charging → automatic refund.
 ───────────────────────────────────────────────────────────────────────────── */
-router.post("/cover-art", requireAuth, async (req, res) => {
+const generateCoverArtHandler = async (req, res) => {
   const parsed = coverArtSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({
@@ -630,6 +631,13 @@ router.post("/cover-art", requireAuth, async (req, res) => {
     const msg = err instanceof Error ? err.message : "Cover art generation failed";
     await refundAndFail(500, msg, { userId: req.userId, err: msg, input });
   }
-});
+};
+
+router.post("/cover-art", requireAuth, generateCoverArtHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator generate.coverart tool runs this exact handler in-process (lib/rail-core) - same COVER_ART_STANDARD_CREDITS charge and refund-on-failure the page gets. */
+export async function runGenerateCoverArt(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(generateCoverArtHandler as never, deps, { body });
+}
 
 export default router;

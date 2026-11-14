@@ -4,6 +4,7 @@ import OpenAI from "openai";
 import { getOpenAI, getTextModel, LOW_REASONING_PARAMS } from "../../lib/ai-clients";
 import { publicApiLimiter } from "../../lib/rate-limit";
 import { logger } from "../../lib/logger";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../../lib/rail-core";
 import { requireAuth } from "../../middlewares/require-auth";
 import {
   chargeCredits,
@@ -152,7 +153,7 @@ export function parseTitleStudioResponse(raw: string): TitleStudioResult | null 
    Paid: 1 credit per generation. Auth required; credits are deducted BEFORE
    the model call and REFUNDED when the provider call fails (charge → try →
    refund pattern). 402 out_of_credits when the balance can't cover it. */
-router.post("/title-studio", requireAuth, publicApiLimiter, async (req, res) => {
+const titleStudioHandler = async (req, res) => {
   const parsed = titleStudioSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({
@@ -261,6 +262,13 @@ router.post("/title-studio", requireAuth, publicApiLimiter, async (req, res) => 
     logger.error({ err }, "[title-studio] generation failed");
     res.status(502).json({ error: "The studio hiccupped — try again. Your Visual Buc was refunded." });
   }
-});
+};
+
+router.post("/title-studio", requireAuth, publicApiLimiter, titleStudioHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator write.titles tool runs this exact handler in-process (lib/rail-core) - same TITLE_STUDIO_CREDITS charge and refund-on-failure the page gets. */
+export async function runTitleStudio(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(titleStudioHandler as never, deps, { body });
+}
 
 export default router;

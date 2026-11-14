@@ -4,6 +4,7 @@ import OpenAI from "openai";
 import { getOpenAI, getTextModel } from "../../lib/ai-clients";
 import { publicApiLimiter } from "../../lib/rate-limit";
 import { logger } from "../../lib/logger";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../../lib/rail-core";
 import { requireAuth } from "../../middlewares/require-auth";
 import { chargeCredits, refundCredits, OutOfCreditsError, buildChargeIdempotencyKey, voidChargeIdempotencyKey } from "../../lib/credits";
 import {
@@ -117,7 +118,7 @@ export function buildScriptPrompt(input: z.infer<typeof scriptWriterSchema>): st
    → 200 { title, hook, beats, retentionBeats, cta, teleprompter, creditsUsed, creditsRemaining }
    Paid: 2 credits per script. Auth required; credits are deducted BEFORE the
    model call and REFUNDED if the provider fails (money-integrity rule). */
-router.post("/script-writer", requireAuth, publicApiLimiter, async (req, res) => {
+const scriptWriterHandler = async (req, res) => {
   const parsed = scriptWriterSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({
@@ -293,6 +294,13 @@ router.post("/script-writer", requireAuth, publicApiLimiter, async (req, res) =>
     logger.error({ err }, "[script-writer] generation failed");
     res.status(502).json({ error: "The studio hiccupped — your Visual Bucs were refunded. Try again." });
   }
-});
+};
+
+router.post("/script-writer", requireAuth, publicApiLimiter, scriptWriterHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator write.script tool runs this exact handler in-process (lib/rail-core) - same SCRIPT_WRITER_CREDIT_COST charge and refund-on-failure the page gets. */
+export async function runScriptWriter(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(scriptWriterHandler as never, deps, { body });
+}
 
 export default router;
