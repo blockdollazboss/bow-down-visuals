@@ -38,6 +38,7 @@ import {
 } from "@workspace/db";
 import { getTool, type OperatorTool } from "./operator-tools";
 import { toolIsCharged } from "./operator-tool-catalog";
+import { effectiveOperatorChannel } from "./operator-channel";
 import { isAdminEmail } from "./admin";
 import { logger } from "./logger";
 
@@ -68,6 +69,16 @@ export function operatorHandsEnabled(): boolean {
 function isOperatorAdminEmail(email: string | undefined | null): boolean {
   return isAdminEmail(email);
 }
+
+/* ── Channel fidelity ─────────────────────────────────────────────────
+   The audit channel is derived SERVER-side, never taken on a client's
+   word beyond its own arrival. The derivation itself lives in
+   lib/operator-channel.ts (shared with the chat layer and both
+   routes, re-exported here): Tier 4 → "admin_command", applied at
+   the one auditBase below so it covers every gate — execution,
+   not_admin, hands_disabled, handler failure. Every other tier
+   keeps its arrival channel; "automatic" is never produced here. */
+export { effectiveOperatorChannel };
 
 /* ── Types ──────────────────────────────────────────────────────────── */
 
@@ -211,7 +222,12 @@ export async function proposeAction(input: {
       args,
       argsHash: hashOperatorArgs(args),
       priceQuoted: tool.priceVb!,
-      channel: input.channel,
+      /* Tier 4 tools are free (priceVb null), so proposeAction has
+         already refused them as not_charged above — no pending row
+         for an admin command ever exists. The derivation is applied
+         anyway so a hypothetical future priced Tier-4 tool could
+         never store a client-claimed channel on its pending row. */
+      channel: effectiveOperatorChannel(tool, input.channel),
       status: "pending",
       expiresAt,
     })
@@ -302,7 +318,11 @@ export async function executeAction(input: ExecuteInput): Promise<ExecutorOutcom
     tier: tool.tier,
     toolId: tool.id,
     summary: tool.name,
-    channel: input.channel,
+    /* Derived from the tool's tier (see effectiveOperatorChannel):
+       a Tier-4 execution AND a Tier-4 refusal (not_admin,
+       hands_disabled, handler failure) all record "admin_command";
+       every other tool records its true arrival channel. */
+    channel: effectiveOperatorChannel(tool, input.channel),
   };
 
   /* Gate 1 — the kill switch stills every hand. */

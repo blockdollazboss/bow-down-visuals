@@ -46,6 +46,28 @@ import {
   proposeAction,
   type ExecutorOutcome,
 } from "./operator-executor";
+import { effectiveOperatorChannel } from "./operator-channel";
+
+/* ── Channel fidelity ─────────────────────────────────────────────────
+   The mapping + derivation live in lib/operator-channel.ts (shared
+   with both routes and the executor; re-exported here for callers
+   of this layer). ARRIVAL: only the exact inputChannel "voice"
+   maps to "voice" — a client can label its own arrival and nothing
+   more. ADMIN COMMANDS: "admin_command" is derived from the tool's
+   tier, here and again in the executor — never from client input. */
+export { arrivalChannelFromInput } from "./operator-channel";
+
+/** The channel an action for THIS tool must be audited under: Tier 4
+    is "admin_command" by derivation; every other tool keeps the
+    arrival channel. Shared by the pre-turn, the intent turn and the
+    marker turn so both chat routes get the same truth from this one
+    layer (the executor re-derives it at write time as well). */
+export function channelForOperatorTool(
+  tool: { tier: number } | null | undefined,
+  arrival: OperatorChannel,
+): OperatorChannel {
+  return effectiveOperatorChannel(tool, arrival);
+}
 
 interface OperatorTurnResult {
   replyText: string;
@@ -249,7 +271,11 @@ export async function processOperatorPreTurn(input: {
     userEmail: input.userEmail,
     toolId: pending.toolId,
     args: (pending.args as Record<string, unknown>) ?? {},
-    channel: input.channel,
+    /* Pending rows exist only for charged (Tier-3) tools — Tier 4 is
+       free and never proposes — so this derivation is a safeguard:
+       the confirmed tool's tier, not the confirmation's arrival,
+       decides if this were ever an admin command. */
+    channel: channelForOperatorTool(getTool(pending.toolId), input.channel),
     pendingId: pending.id,
   });
   return {
@@ -538,7 +564,7 @@ async function proposeTurn(input: {
     userId: input.userId,
     toolId: tool.id,
     args: input.args,
-    channel: input.channel,
+    channel: channelForOperatorTool(tool, input.channel),
   });
   if (proposal.status !== "proposed") {
     return {
@@ -597,7 +623,7 @@ export async function processOperatorIntentTurn(input: {
     userId: input.userId,
     toolId: tool.id,
     args: intent.args,
-    channel: input.channel,
+    channel: channelForOperatorTool(tool, input.channel),
   });
   if (proposal.status !== "proposed") {
     /* Incomplete order → fall through to the model/marker path
@@ -640,7 +666,10 @@ export async function processOperatorReply(input: {
       userEmail: input.userEmail,
       toolId: tool.id,
       args: marker.args,
-      channel: input.channel,
+      /* Tier 4 rides this branch (free, priceVb null): its channel
+         is derived from the tier here — an admin's spoken or typed
+         World verb is an admin_command in the trail either way. */
+      channel: channelForOperatorTool(tool, input.channel),
     });
     return {
       replyText: outcome.replyText,
