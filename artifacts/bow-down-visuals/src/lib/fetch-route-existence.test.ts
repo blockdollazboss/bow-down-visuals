@@ -160,8 +160,16 @@ function emitExport(file: string, exportName: string, prefix: string, stack: Set
   const P = apiParsed.get(file);
   if (!P) return;
   const ident = P.exportsMap.get(exportName);
-  if (ident) return emitRouter(file, ident, prefix, stack);
+  /* A default export that CALLS a factory (export default
+   * createClipperResolveRouter()) names the factory, not a router
+   * ident — the routes live on the factory's inner router. When the
+   * captured ident owns no registrations and the file has exactly
+   * one router ident, that router is the export (stack1600
+   * auto-clipper: the step-1 resolve and step-5 upload routers are
+   * factory-built; without this they were invisible to the walk). */
+  if (ident && P.routes.some((r) => r.ident === ident)) return emitRouter(file, ident, prefix, stack);
   if (P.routerIdents.size === 1) return emitRouter(file, [...P.routerIdents][0], prefix, stack);
+  if (ident) return emitRouter(file, ident, prefix, stack);
 }
 
 /* app.ts is the root: its own verb registrations are absolute, and
