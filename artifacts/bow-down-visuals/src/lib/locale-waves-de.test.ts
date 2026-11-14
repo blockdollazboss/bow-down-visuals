@@ -1302,6 +1302,10 @@ const W6_LEGIT_IDENTICAL = new Set([
   "websiteBuilder.seededDesignSystemNoFont",
   "websiteBuilder.seededDesignSystemLogo",
   "websiteBuilder.seededDesignSystemNoLogo",
+  "websiteBuilder.brandCheckFailed",
+  "websiteBuilder.brandCheckPassed",
+  "websiteBuilder.brandCheckRepaired",
+  "websiteBuilder.brandCheckSkipped",
 ]);
 describe("de W6 namespaces (Stack-28 appendix)", () => {
   it("every en key exists non-empty in de and no untranslated residue remains", () => checkWave(W6_NAMESPACES, W6_LEGIT_IDENTICAL));

@@ -1315,6 +1315,10 @@ const W6_LEGIT = new Set([
   "websiteBuilder.seededDesignSystemNoFont",
   "websiteBuilder.seededDesignSystemLogo",
   "websiteBuilder.seededDesignSystemNoLogo",
+  "websiteBuilder.brandCheckFailed",
+  "websiteBuilder.brandCheckPassed",
+  "websiteBuilder.brandCheckRepaired",
+  "websiteBuilder.brandCheckSkipped",
 ]);
 
 describe("fr W6 namespaces (Stack-28 appendix)", () => {

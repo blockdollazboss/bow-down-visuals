@@ -27,9 +27,11 @@ const seam = read("./website-builder-desk.ts");
 
 describe("the board-desk shape + the My Studio mount", () => {
   it("is a named board desk rooted at its testid", () => {
-    expect(desk).toContain(
-      "export function WebsiteBuilderDesk({ isLight }: { isLight: boolean })",
-    );
+    /* Brand-system step 5: the desk gains the host's optional
+       onOpenStation so its brand step's no-kit door can go in-world
+       to the native Branding Kit desk. */
+    expect(desk).toContain("export function WebsiteBuilderDesk({");
+    expect(desk).toContain("onOpenStation?: (stationId: string) => void;");
     expect(desk).toContain('data-testid="world-website-builder-desk"');
     expect(desk).toContain('worldDeskRemainder.bldTitle');
   });
@@ -38,9 +40,9 @@ describe("the board-desk shape + the My Studio mount", () => {
     expect(panel).toContain(
       'const WebsiteBuilderDesk = lazy(() => import("@/components/world/native/WebsiteBuilderDesk")',
     );
-    expect(panel).toContain("<WebsiteBuilderDesk isLight={isLight} />");
+    expect(panel).toContain("<WebsiteBuilderDesk isLight={isLight} onOpenStation={props.onOpenStation} />");
     const boardAt = panel.indexOf('station.id === "my-studio"');
-    const deskAt = panel.indexOf("<WebsiteBuilderDesk isLight={isLight} />");
+    const deskAt = panel.indexOf("<WebsiteBuilderDesk isLight={isLight} onOpenStation={props.onOpenStation} />");
     const identityAt = panel.indexOf("<IdentitySetsDesk");
     const adminAt = panel.indexOf("<AdminDesk");
     expect(boardAt).toBeGreaterThan(-1);
@@ -190,8 +192,15 @@ describe("honest states + the full flow in-panel", () => {
 });
 
 describe("World law: nothing leaves the room", () => {
-  it("no hrefs, no location changes, no page pull-ups", () => {
-    expect(desk).not.toContain("href=");
+  it("no location changes, no page pull-ups — and exactly one href: the brand door's fallback", () => {
+    /* Brand-system step 5 (labeled pin change): the brand step's
+       no-kit door goes in-world via onOpenStation whenever the host
+       offers it; the ONLY href in the desk is that door's prescribed
+       fallback for a host without navigation — a new-tab anchor to
+       /branding-kit (the Branding Kit station's own websitePath),
+       never a redirect and never the builder's own page. */
+    expect(desk.match(/href=/g)).toHaveLength(1);
+    expect(desk).toContain('href="/branding-kit"');
     expect(desk).not.toContain("window.location");
     expect(desk).not.toContain("history.replaceState");
     expect(desk).not.toContain('"/website-builder"');
