@@ -43,24 +43,18 @@ import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
 import { refreshSupabaseStorageUrl, uploadMediaToSupabaseStorage } from "../lib/objectStorage";
 import { buildTtsRequest } from "./generate/voiceover";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../lib/rail-core";
+import { CHAT_SPEAK_CREDITS, MAX_SPEAK_TEXT_CHARS, forSpeech } from "./chat-speak-pricing";
+
+export { CHAT_SPEAK_CREDITS, MAX_SPEAK_TEXT_CHARS, forSpeech };
 
 const router = Router();
 
 /* ── Pricing + voice config ──────────────────────────────────────────── */
 
-/** Visual Bucs per spoken reply (owner ruling Oct 20, 2026). */
-export const CHAT_SPEAK_CREDITS =
-  Number(process.env["CHAT_SPEAK_CREDITS"]) || 100;
-
-/**
- * Hard cap on reply text, derived from the chat contract itself:
- * both chat routes cap message/history content at 2,000 chars and the
- * assistant's output is capped at CHAT_MAX_OUTPUT_TOKENS = 500
- * (lib/ai-chat-assistant.ts), so no real reply can exceed ~2,000
- * chars. Longer input is refused honestly — never truncated, since
- * truncating mid-reply would charge for a partial read.
- */
-export const MAX_SPEAK_TEXT_CHARS = 2_000;
+/* Pricing + the speech-text contract live in ./chat-speak-pricing
+   (imported above, re-exported for existing callers) so the operator
+   catalog can pin to the constant without loading this route. */
 
 /** Thy Cheat Code's ElevenLabs voice id — unset = still being cast. */
 function kingVoiceId(): string | undefined {
@@ -74,25 +68,6 @@ function elevenKey(): string | undefined {
 /** Readiness = the voice is cast AND the voice service is configured. */
 function chatSpeakReady(): boolean {
   return Boolean(kingVoiceId() && elevenKey());
-}
-
-/* ── Brand pronunciation guard ───────────────────────────────────────── */
-
-/**
- * "Bow" in Bow Down Visuals is BOWING — it rhymes with "how", never
- * bow-and-arrow (owner law, Oct 20, 2026). A TTS voice reading the
- * brand name cold can land the wrong vowel, so the fix lives at the
- * speak rail: ONLY the text handed to synthesis is respelled
- * ("Bough"), which forces the bowing read. The displayed/stored reply
- * text is never touched — members keep seeing the real brand name.
- * The bare .com form is expanded to words because a voice reading
- * "bowdownvisuals.com" cold hits the same wrong vowel.
- */
-export function forSpeech(text: string): string {
-  return text
-    .replace(/\bbowdownvisuals\.com\b/gi, "Bough Down Visuals dot com")
-    .replace(/\bbow\s+down\s+visuals\b/gi, "Bough Down Visuals")
-    .replace(/\bbow\s+down\b/gi, "Bough Down");
 }
 
 /* ── Request validation ──────────────────────────────────────────────── */
@@ -116,11 +91,13 @@ router.get("/chat/speak/status", (_req, res) => {
 
 /* ── POST /api/chat/speak ────────────────────────────────────────────── */
 
-router.post(
-  "/chat/speak",
-  requireAuth,
-  publicApiLimiter,
-  async (req, res) => {
+/* The speak handler proper — one body, two transports: the HTTP
+   route below (behind requireAuth + the public limiter) and the
+   operator core (runChatSpeak) the Tier 3 chat.speak tool rides.
+   Same validation, same not-ready gate before any charge, same
+   charge-before-provider with the derived idempotency key, same
+   refund-and-void on failure. */
+const speakHandler = async (req: any, res: any) => {
     const parsed = speakSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       res.status(400).json({
@@ -275,7 +252,25 @@ router.post(
       creditsUsed: CHAT_SPEAK_CREDITS,
       creditsRemaining,
     });
-  },
-);
+};
+
+router.post("/chat/speak", requireAuth, publicApiLimiter, speakHandler);
+
+/* Operator core (Phase 2, spoken-reply lane): the Tier 3 chat.speak
+   tool runs this exact handler in-process (lib/rail-core) — same
+   not-ready gate, same CHAT_SPEAK_CREDITS charge, same refund +
+   void on failure. The caller's client idempotency key (the
+   operator passes its confirmation key) rides the body's
+   idempotencyKey field, so the rail's derived charge key
+   incorporates it: a confirmed speak retried can never
+   double-charge. */
+export async function runChatSpeak(
+  deps: RailCoreDeps,
+  input: { text: string; idempotencyKey?: string },
+): Promise<RailCoreResult> {
+  const body: Record<string, unknown> = { text: input.text };
+  if (input.idempotencyKey) body["idempotencyKey"] = input.idempotencyKey;
+  return invokeRailHandler(speakHandler as never, deps, { body });
+}
 
 export default router;
