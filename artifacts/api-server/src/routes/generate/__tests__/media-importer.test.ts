@@ -32,9 +32,14 @@ vi.mock("child_process", () => ({
 import {
   MEDIA_IMPORT_CREDIT_COST,
   MAX_IMPORT_BYTES,
+  CLIPPER_MAX_IMPORT_BYTES,
+  CLIPPER_YTDLP_TIMEOUT_MS,
+  capsForImportJob,
   validateImportUrl,
   resolveImportFormat,
   buildYtDlpArgs,
+  parseYtDlpPrintMeta,
+  importJobSourceMeta,
   sanitizeFileName,
   runMediaImportJob,
   getMediaImportJob,
@@ -153,6 +158,130 @@ describe("validateImportUrl", () => {
   });
 });
 
+describe("validateImportUrl — Twitch (Auto-Clipper Step 1)", () => {
+  it("accepts Twitch VOD URLs as platform sources", () => {
+    const r = validateImportUrl("https://www.twitch.tv/videos/1234567890");
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.value.source).toBe("platform");
+      expect(r.value.host).toBe("www.twitch.tv");
+    }
+  });
+
+  it("accepts Twitch channel URLs (bare and www, with /videos)", () => {
+    for (const u of [
+      "https://twitch.tv/somechannel",
+      "https://www.twitch.tv/somechannel",
+      "https://www.twitch.tv/somechannel/videos",
+    ]) {
+      expect(validateImportUrl(u).ok).toBe(true);
+    }
+  });
+
+  it("still rejects Twitch lookalike hosts", () => {
+    for (const u of [
+      "https://twitch.tv.evil.com/videos/123",
+      "https://nottwitch.tv/videos/123",
+      "https://evil-twitch.tv/somechannel",
+    ]) {
+      expect(validateImportUrl(u).ok).toBe(false);
+    }
+  });
+});
+
+describe("parseYtDlpPrintMeta", () => {
+  it("maps title, uploader, canonical URL, and duration positionally", () => {
+    const meta = parseYtDlpPrintMeta(
+      "Big Stream Night\nsomechannel\nhttps://www.twitch.tv/videos/1234567890\n7542.4\nNA\n",
+    );
+    expect(meta).toEqual({
+      title: "Big Stream Night",
+      creatorName: "somechannel",
+      canonicalUrl: "https://www.twitch.tv/videos/1234567890",
+      durationSec: 7542,
+    });
+  });
+
+  it("maps NA fields to null — never guessed", () => {
+    const meta = parseYtDlpPrintMeta("Only A Title\nNA\nNA\nNA\nNA\n");
+    expect(meta.title).toBe("Only A Title");
+    expect(meta.creatorName).toBeNull();
+    expect(meta.canonicalUrl).toBeNull();
+    expect(meta.durationSec).toBeNull();
+  });
+
+  it("yields all nulls on empty output", () => {
+    expect(parseYtDlpPrintMeta("")).toEqual({
+      title: null, creatorName: null, canonicalUrl: null, durationSec: null,
+    });
+  });
+});
+
+describe("importJobSourceMeta", () => {
+  it("reads {title, creatorName, sourceUrl, durationSec} off the job record", () => {
+    const job = makeJob({
+      title: "Big Stream Night",
+      creatorName: "somechannel",
+      canonicalSourceUrl: "https://www.twitch.tv/videos/1234567890",
+      durationSec: 7542,
+    });
+    expect(importJobSourceMeta(job)).toEqual({
+      title: "Big Stream Night",
+      creatorName: "somechannel",
+      sourceUrl: "https://www.twitch.tv/videos/1234567890",
+      durationSec: 7542,
+    });
+  });
+
+  it("falls back to the pasted URL and nulls when nothing was captured", () => {
+    const job = makeJob();
+    const meta = importJobSourceMeta(job);
+    expect(meta.sourceUrl).toBe("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    expect(meta.creatorName).toBeNull();
+    expect(meta.durationSec).toBeNull();
+  });
+});
+
+describe("buildYtDlpArgs — clipper options", () => {
+  it("prints the attribution metadata fields in order", () => {
+    const args = buildYtDlpArgs("https://www.twitch.tv/videos/1", "video", "/tmp/dl.%(ext)s");
+    const prints = args.filter((a, i) => args[i - 1] === "--print");
+    expect(prints).toEqual(["%(title)s", "%(uploader)s", "%(webpage_url)s", "%(duration)s", "NA"]);
+  });
+
+  it("audio mode selects the audio-only format and skips extraction", () => {
+    const args = buildYtDlpArgs("https://www.twitch.tv/videos/1", "video", "/tmp/dl.%(ext)s", { mode: "audio" });
+    const fIdx = args.indexOf("-f");
+    expect(args[fIdx + 1]).toBe("bestaudio/best");
+    expect(args).not.toContain("--extract-audio");
+    expect(args).not.toContain("--merge-output-format");
+    expect(args[args.length - 1]).toBe("https://www.twitch.tv/videos/1");
+  });
+
+  it("honors a raised byte cap only when one is passed", () => {
+    const raised = buildYtDlpArgs("https://www.twitch.tv/videos/1", "video", "/tmp/dl.%(ext)s", { maxBytes: CLIPPER_MAX_IMPORT_BYTES });
+    expect(raised[raised.indexOf("--max-filesize") + 1]).toBe(String(CLIPPER_MAX_IMPORT_BYTES));
+    const standard = buildYtDlpArgs("https://www.twitch.tv/videos/1", "video", "/tmp/dl.%(ext)s");
+    expect(standard[standard.indexOf("--max-filesize") + 1]).toBe(String(MAX_IMPORT_BYTES));
+  });
+});
+
+describe("capsForImportJob", () => {
+  it("keeps standard caps for unflagged jobs", () => {
+    const caps = capsForImportJob({});
+    expect(caps.maxBytes).toBe(MAX_IMPORT_BYTES);
+    expect(caps.maxLabel).toBe("500 MB");
+  });
+
+  it("raises caps only for clipper-flagged jobs", () => {
+    const caps = capsForImportJob({ clipper: true });
+    expect(caps.maxBytes).toBe(CLIPPER_MAX_IMPORT_BYTES);
+    expect(caps.timeoutMs).toBe(CLIPPER_YTDLP_TIMEOUT_MS);
+    expect(CLIPPER_MAX_IMPORT_BYTES).toBeGreaterThan(MAX_IMPORT_BYTES);
+    expect(CLIPPER_YTDLP_TIMEOUT_MS).toBeGreaterThan(8 * 60_000);
+  });
+});
+
 describe("resolveImportFormat", () => {
   it("accepts video and audio", () => {
     expect(resolveImportFormat("video")).toBe("video");
@@ -197,6 +326,49 @@ describe("sanitizeFileName", () => {
 
   it("falls back to a safe default", () => {
     expect(sanitizeFileName("///")).toBe("import");
+  });
+});
+
+describe("runMediaImportJob success — metadata capture", () => {
+  it("captures creator, canonical URL, and duration onto the job", async () => {
+    const { execFile } = await import("child_process");
+    const { writeFile } = await import("fs/promises");
+    const objectStorage = await import("../../../lib/objectStorage");
+    vi.mocked(objectStorage.uploadMediaToSupabaseStorage).mockResolvedValue("media-imports/u/x.mp4" as never);
+    vi.mocked(objectStorage.refreshSupabaseStorageUrl).mockResolvedValue("https://storage.example/x.mp4" as never);
+
+    vi.mocked(execFile).mockImplementation(((_cmd: unknown, args: unknown, opts: unknown, cb: unknown) => {
+      const callback = (typeof opts === "function" ? opts : cb) as (err: Error | null, out?: { stdout: string; stderr: string }) => void;
+      const argList = args as string[];
+      if (argList.includes("--version")) { callback(null, { stdout: "2026.01.01", stderr: "" }); return {} as never; }
+      // Download invocation: emit the --print metadata block and write the file.
+      const template = argList[argList.indexOf("-o") + 1]!;
+      void writeFile(template.replace("%(ext)s", "mp4"), Buffer.from("fake-video-bytes")).then(() => {
+        callback(null, {
+          stdout: "Big Stream Night\nsomechannel\nhttps://www.twitch.tv/videos/1234567890\n7542\nNA\n",
+          stderr: "",
+        });
+      });
+      return {} as never;
+    }) as never);
+
+    const job = makeJob({
+      sourceUrl: "https://www.twitch.tv/videos/1234567890",
+      sourceHost: "www.twitch.tv",
+    });
+    await runMediaImportJob(job);
+
+    expect(job.status).toBe("done");
+    expect(job.title).toBe("Big Stream Night");
+    expect(job.creatorName).toBe("somechannel");
+    expect(job.canonicalSourceUrl).toBe("https://www.twitch.tv/videos/1234567890");
+    expect(job.durationSec).toBe(7542);
+    expect(importJobSourceMeta(job)).toEqual({
+      title: "Big Stream Night",
+      creatorName: "somechannel",
+      sourceUrl: "https://www.twitch.tv/videos/1234567890",
+      durationSec: 7542,
+    });
   });
 });
 
