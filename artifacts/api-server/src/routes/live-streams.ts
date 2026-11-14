@@ -15,7 +15,7 @@ import {
   type CreatorProfile,
   type LiveIngestKey,
 } from "@workspace/db";
-import { serializeProduct } from "./live-shopping";
+import { serializeProduct, reconcileStaleShopSessions } from "./live-shopping";
 import { isCheckoutTestMode } from "../lib/stripe-checkout";
 import { requireAuth } from "../middlewares/require-auth";
 import { verifyAccessToken } from "../lib/live-ws";
@@ -563,7 +563,16 @@ async function getProfileBySlug(slug: string): Promise<CreatorProfile | null> {
   return rows[0] ?? null;
 }
 
+/* live_streams.id is a Postgres uuid column: binding a non-UUID string
+   (a title slug, a truncated link) makes Postgres raise 22P02, which
+   the handlers' generic catch dressed up as a 500 "on our end" error —
+   for an address that simply doesn't exist. The id shape is checked
+   before the query (same guard shape as lib/order-bumps), so every
+   caller takes its honest not-found branch instead. */
+const STREAM_ID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 async function getStreamById(id: string): Promise<LiveStream | null> {
+  if (!STREAM_ID_SHAPE.test(id)) return null;
   const rows = await db
     .select()
     .from(liveStreamsTable)
@@ -1768,12 +1777,17 @@ router.get("/live-streams/:id/shop", publicApiLimiter, async (req: Request, res:
       res.json({ shop: null });
       return;
     }
-    const sessions = await db
-      .select()
-      .from(liveShopStreamsTable)
-      .where(eq(liveShopStreamsTable.user_id, sellerUserId))
-      .orderBy(desc(liveShopStreamsTable.created_at))
-      .limit(10);
+    /* Reconciled before the pick: a session past the shop cap reads
+       as ended here too, so the panel never presents a zombie
+       session as the live one. */
+    const sessions = await reconcileStaleShopSessions(
+      await db
+        .select()
+        .from(liveShopStreamsTable)
+        .where(eq(liveShopStreamsTable.user_id, sellerUserId))
+        .orderBy(desc(liveShopStreamsTable.created_at))
+        .limit(10),
+    );
     const session = sessions.find((s) => s.status === "live") ?? sessions[0] ?? null;
     if (!session) {
       res.json({ shop: null });

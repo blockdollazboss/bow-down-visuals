@@ -108,6 +108,53 @@ export function isLiveStreamStatus(status: unknown): boolean {
 const STREAM_NOT_LIVE_ERROR =
   "This stream has ended — purchases are closed. Live shopping is only available while the stream is live.";
 
+/* ── Shop-session expiry (parity with broadcasts) ──────────────────────
+   A selling session used to stay 'live' forever: the only transition
+   out was the seller pressing End Stream, so a closed tab left a
+   session the seller surface — and the money rail's STREAM_NOT_LIVE
+   check — trusted indefinitely (an October session was still "live"
+   in November, with no broadcast anywhere behind it). Broadcasts
+   solved the same zombie problem with a 12h cap reconciled lazily on
+   read (routes/live-streams reconcileStale); shop sessions get the
+   identical discipline and the identical cap: a 'live' session older
+   than the cap is ended (status + ended_at persisted) wherever it is
+   read, before the read answers. */
+export const SHOP_SESSION_MAX_LIVE_MS = 12 * 60 * 60 * 1000;
+
+type LiveShopStreamRow = typeof liveShopStreamsTable.$inferSelect;
+
+function shopSessionStartMs(row: LiveShopStreamRow): number {
+  /* started_at is stamped when a session goes live; a row without one
+     falls back to its creation time. */
+  const t = row.started_at ?? row.created_at;
+  return t instanceof Date ? t.getTime() : Date.parse(String(t));
+}
+
+async function endShopSessionRow(row: LiveShopStreamRow): Promise<LiveShopStreamRow> {
+  const now = new Date();
+  const updated = await db
+    .update(liveShopStreamsTable)
+    .set({ status: "ended", ended_at: now, updated_at: now })
+    .where(eq(liveShopStreamsTable.id, row.id))
+    .returning();
+  return updated[0] ?? { ...row, status: "ended", ended_at: now, updated_at: now };
+}
+
+/** A 'live' shop session past the 12h cap is a zombie (the seller
+ *  closed the tab) — end it lazily wherever it's read, so no surface
+ *  and no money check ever trusts it as live. Sessions inside the
+ *  cap, and sessions that are not live, pass through untouched. */
+export async function reconcileStaleShopSession(row: LiveShopStreamRow): Promise<LiveShopStreamRow> {
+  if (row.status !== "live") return row;
+  const started = shopSessionStartMs(row);
+  if (!Number.isFinite(started) || Date.now() - started <= SHOP_SESSION_MAX_LIVE_MS) return row;
+  return endShopSessionRow(row);
+}
+
+export async function reconcileStaleShopSessions(rows: LiveShopStreamRow[]): Promise<LiveShopStreamRow[]> {
+  return Promise.all(rows.map((r) => reconcileStaleShopSession(r)));
+}
+
 export const productSchema = z.object({
   name: z.string().trim().min(1, "Product name is required").max(120),
   price_cents: z.number().int().min(0).max(10_000_000),
@@ -311,11 +358,13 @@ router.delete(
 /* ── Streams (selling sessions) ──────────────────────────────────────── */
 
 router.get("/live-shopping/streams", requireAuth, async (req: Request, res: Response) => {
-  const rows = await db
-    .select()
-    .from(liveShopStreamsTable)
-    .where(eq(liveShopStreamsTable.user_id, req.userId!))
-    .orderBy(desc(liveShopStreamsTable.created_at));
+  const rows = await reconcileStaleShopSessions(
+    await db
+      .select()
+      .from(liveShopStreamsTable)
+      .where(eq(liveShopStreamsTable.user_id, req.userId!))
+      .orderBy(desc(liveShopStreamsTable.created_at)),
+  );
   res.json({ streams: rows });
 });
 
@@ -433,7 +482,7 @@ router.post(
       res.status(404).json({ error: "Stream not found." });
       return;
     }
-    if (!isLiveStreamStatus(stream[0]!.status)) {
+    if (!isLiveStreamStatus((await reconcileStaleShopSession(stream[0]!)).status)) {
       res.status(409).json({ error: STREAM_NOT_LIVE_ERROR, code: "STREAM_NOT_LIVE" });
       return;
     }
@@ -546,7 +595,7 @@ router.post(
     }
     if (parsed.data.stream_id) {
       const stream = await db
-        .select({ id: liveShopStreamsTable.id, status: liveShopStreamsTable.status })
+        .select()
         .from(liveShopStreamsTable)
         .where(
           and(
@@ -559,7 +608,7 @@ router.post(
         res.status(400).json({ error: "Stream not found." });
         return;
       }
-      if (!isLiveStreamStatus(stream[0]!.status)) {
+      if (!isLiveStreamStatus((await reconcileStaleShopSession(stream[0]!)).status)) {
         res.status(409).json({ error: STREAM_NOT_LIVE_ERROR, code: "STREAM_NOT_LIVE" });
         return;
       }
@@ -623,7 +672,7 @@ router.post(
     }
     if (parsed.data.stream_id) {
       const stream = await db
-        .select({ id: liveShopStreamsTable.id, status: liveShopStreamsTable.status })
+        .select()
         .from(liveShopStreamsTable)
         .where(
           and(
@@ -636,8 +685,10 @@ router.post(
         res.status(400).json({ error: "Stream not found." });
         return;
       }
-      /* Q150: refuse BEFORE any Stripe session exists — zero charge. */
-      if (!isLiveStreamStatus(stream[0]!.status)) {
+      /* Q150: refuse BEFORE any Stripe session exists — zero charge.
+         The gate reads the reconciled row: a session past the 12h cap
+         is ended here first, so a zombie session can never sell. */
+      if (!isLiveStreamStatus((await reconcileStaleShopSession(stream[0]!)).status)) {
         res.status(409).json({ error: STREAM_NOT_LIVE_ERROR, code: "STREAM_NOT_LIVE" });
         return;
       }
@@ -803,7 +854,7 @@ export async function settleLiveShopSession(
          this check only guards UNRECORDED sessions. */
       if (!existing[0] && meta["stream_id"]) {
         const streamRows = await db
-          .select({ id: liveShopStreamsTable.id, status: liveShopStreamsTable.status })
+          .select()
           .from(liveShopStreamsTable)
           .where(
             and(
@@ -812,7 +863,11 @@ export async function settleLiveShopSession(
             ),
           )
           .limit(1);
-        const streamRow = streamRows[0];
+        /* The gate reads the reconciled row: a session that crossed
+           the 12h cap since checkout is ended here first, so the
+           refusal + refund below fire exactly as if the seller had
+           ended it by hand. */
+        const streamRow = streamRows[0] ? await reconcileStaleShopSession(streamRows[0]) : undefined;
         if (!streamRow || !isLiveStreamStatus(streamRow.status)) {
           const refunded = await refundCheckoutSessionPayment(session);
           logger.error(
@@ -940,11 +995,13 @@ router.post(
 );
 
 router.get("/live-shopping/dashboard", requireAuth, async (req: Request, res: Response) => {
-  const streams = await db
-    .select()
-    .from(liveShopStreamsTable)
-    .where(eq(liveShopStreamsTable.user_id, req.userId!))
-    .orderBy(desc(liveShopStreamsTable.created_at));
+  const streams = await reconcileStaleShopSessions(
+    await db
+      .select()
+      .from(liveShopStreamsTable)
+      .where(eq(liveShopStreamsTable.user_id, req.userId!))
+      .orderBy(desc(liveShopStreamsTable.created_at)),
+  );
   const sales = await db
     .select()
     .from(liveShopSalesTable)

@@ -16,6 +16,7 @@
 import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
+import { randomUUID } from "node:crypto";
 import { PgDialect } from "drizzle-orm/pg-core";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
@@ -264,7 +265,10 @@ vi.mock("@workspace/db", async (importOriginal) => {
           state.seq += 1;
           if (table === liveStreamsTable) {
             const row: Record<string, unknown> = {
-              id: `stream-${state.seq}`,
+              /* Real rows carry uuid ids (the column is a Postgres
+                 uuid) — the fake mints the same shape so the
+                 router's id-shape guard sees what production sees. */
+              id: randomUUID(),
               viewer_count: 0,
               peak_viewers: 0,
               vod_url: null,
@@ -377,7 +381,10 @@ async function postSegment(id: string, seq: number | null, user: string | null =
 }
 
 function seedRow(patch: Record<string, unknown>): string {
-  const id = `seed-${h.state.streams.size + 1}`;
+  /* Real rows carry uuid ids (the column is a Postgres uuid) — the
+     seed mints the same shape so the router's id-shape guard sees
+     what production sees. */
+  const id = randomUUID();
   h.state.streams.set(id, {
     id,
     user_id: AUTH_USER,

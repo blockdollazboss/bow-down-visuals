@@ -419,6 +419,30 @@ describe("live-shopping native checkout", () => {
     expect(h.stores.get("live_shop_sales")).toHaveLength(0);
   });
 
+  it("Q150: checkout against a stale 'live' session past the 12h cap is refused — the gate reads the reconciled row", async () => {
+    const product = seedProduct();
+    /* A zombie session: started 13h ago, never ended by the seller.
+       Broadcasts force-end at 12h; shop sessions reconcile to the
+       same cap on read, so the money gate must see this as ended. */
+    const stream = seedStream({
+      status: "live",
+      started_at: new Date(Date.now() - 13 * 60 * 60 * 1000),
+    });
+    const co = await call("POST", "/live-shopping/checkout", {
+      product_id: product.id,
+      stream_id: stream.id,
+      quantity: 1,
+    });
+    expect(co.status).toBe(409);
+    expect(co.data.code).toBe("STREAM_NOT_LIVE");
+    /* Zero charge: no Stripe session was ever created, no sale row. */
+    expect(h.checkoutCalls).toHaveLength(0);
+    expect(h.stores.get("live_shop_sales")).toHaveLength(0);
+    /* And the reconcile persisted: the stored row now reads ended. */
+    expect(h.stores.get("live_shop_streams")![0]!.status).toBe("ended");
+    expect(h.stores.get("live_shop_streams")![0]!.ended_at).toBeInstanceOf(Date);
+  });
+
   it("Q150: verify refuses + refunds when the stream ended after checkout", async () => {
     const product = seedProduct();
     const stream = seedStream({ status: "live" });
