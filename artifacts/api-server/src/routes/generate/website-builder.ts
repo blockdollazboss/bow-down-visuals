@@ -35,6 +35,10 @@ import {
   type DesignSystem,
 } from "../../lib/website-builder-design-system";
 import {
+  checkBrandCompliance,
+  type BrandCheckResult,
+} from "../../lib/website-builder-brand-check";
+import {
   WEBSITE_TEMPLATES,
   WEBSITE_TEMPLATE_IDS,
   BRIEF_ONLY_TEMPLATES,
@@ -722,6 +726,105 @@ router.post("/generate", requireAuth, publicApiLimiter, async (req, res) => {
       throw new Error("AI output missing required files (index.html / styles.css)");
     }
 
+    /* Brand-system step 6 (scope §4 Layer 3, §6): the deterministic
+       brand check runs on the schema-valid file map BEFORE save and
+       delivery, against the same resolved system the prompt was
+       constrained by. On violations there is exactly ONE repair
+       pass — a second model call in the /edit shape (current files
+       + an instruction naming the violations + the DESIGN SYSTEM
+       block, carried here inside the seed context it rides in) —
+       INSIDE this same 3,000 VB charge: no new charge, no second
+       idempotency key, and because it all happens inside this
+       replay-protected body, a replayed build returns the stored
+       result and never re-runs the check or the repair. Whatever
+       happens, the build itself must not fail over the check: a
+       still-violating repair is delivered as-is with the remaining
+       violations recorded, a failed repair call delivers the
+       ORIGINAL files, and a checker exception is caught and
+       recorded the same way. /edit is deliberately NOT checked
+       here — §6 keeps edits at one 200 VB call each, so the
+       checker + repair ride the build rail only. */
+    const checkedAgainst = summarizeDesignSystem(resolvedDesignSystem.system).label;
+    let brandCheck: {
+      status: "passed" | "repaired" | "failed" | "skipped";
+      violations: string[];
+      checkedAgainst: string;
+    };
+    try {
+      const firstCheck: BrandCheckResult = checkBrandCompliance(files, resolvedDesignSystem.system);
+      if (!firstCheck.checked) {
+        /* Nothing enforceable resolved (no palette, font pair, logo,
+           or avoid-list) — an honest "skipped", never a fake pass. */
+        brandCheck = { status: "skipped", violations: [], checkedAgainst };
+      } else if (firstCheck.passed) {
+        brandCheck = { status: "passed", violations: [], checkedAgainst };
+      } else {
+        try {
+          const repairCompletion = await openai.chat.completions.create({
+            model: getTextModel(),
+            messages: [
+              { role: "system", content: SYSTEM_PROMPT },
+              {
+                role: "user",
+                content:
+                  `Template: ${TEMPLATE_LABELS[input.template]}\nSite owner: ${input.businessName}\n\n` +
+                  `Here is the current site (JSON of file path -> contents):\n${JSON.stringify(files).slice(0, 60000)}\n\n` +
+                  `${seedContext}\n\n` +
+                  `BRAND CHECK — REPAIR PASS: the site above was checked against the member's design system (the DESIGN SYSTEM in the material above) and FAILED. Fix EVERY violation below and change nothing else:\n` +
+                  firstCheck.violations.map((v) => `- ${v.detail}`).join("\n") +
+                  `\n\nThe repaired site must use ONLY the palette colors (plus neutrals derived from them), ONLY the brand font pair, the member's exact logo in the header, and nothing on the avoid-list. ` +
+                  `Do not introduce any new facts (dates, prices, titles, quotes, stats) that are not already in the current site — the FACT RULES still apply. ` +
+                  `Return the FULL corrected site as JSON (same shape: file path -> complete file contents). ` +
+                  `Only valid JSON, no other text.`,
+              },
+            ],
+            response_format: { type: "json_object" },
+            max_tokens: 16000,
+          });
+          const repairRaw = repairCompletion.choices[0]?.message?.content ?? "{}";
+          let repairedFiles: Record<string, string>;
+          try {
+            repairedFiles = JSON.parse(repairRaw);
+          } catch {
+            throw new Error("AI returned unparseable site files on the brand-repair pass");
+          }
+          if (!siteFilesSchema.safeParse(repairedFiles).success) {
+            throw new Error("AI output missing required files (index.html / styles.css) on the brand-repair pass");
+          }
+          const secondCheck = checkBrandCompliance(repairedFiles, resolvedDesignSystem.system);
+          /* The repaired files are delivered either way — a paid
+             build is never failed over the check. */
+          files = repairedFiles;
+          brandCheck = secondCheck.passed
+            ? { status: "repaired", violations: [], checkedAgainst }
+            : {
+                status: "failed",
+                violations: secondCheck.violations.map((v) => v.detail),
+                checkedAgainst,
+              };
+        } catch (repairErr) {
+          /* The repair call itself failed: deliver the ORIGINAL
+             files with the first-pass violations recorded. */
+          logger.error({ err: repairErr }, "[website-builder] brand-repair pass failed — delivering original files");
+          brandCheck = {
+            status: "failed",
+            violations: firstCheck.violations.map((v) => v.detail),
+            checkedAgainst,
+          };
+        }
+      }
+    } catch (checkErr) {
+      /* checkBrandCompliance never throws by contract; this is the
+         belt-and-braces guard so even a contract break cannot eat
+         a paid build. The original files are delivered. */
+      logger.error({ err: checkErr }, "[website-builder] brand check failed — delivering unchecked files");
+      brandCheck = {
+        status: "failed",
+        violations: ["The brand check could not be completed on this build"],
+        checkedAgainst,
+      };
+    }
+
     /* Persist the build. A save failure never eats a paid-for site:
        the member still receives the files, with saved:false so the
        client can retry the save explicitly. */
@@ -752,6 +855,10 @@ router.post("/generate", requireAuth, publicApiLimiter, async (req, res) => {
       creditsCharged: WEBSITE_BUILD_CREDITS,
       fileCount: Object.keys(files).length,
       seededFrom: { ...seedSummary(seed), designSystem: summarizeDesignSystem(resolvedDesignSystem.system) },
+      /* Step 6: the honest brand-check result line — passed /
+         repaired / failed (remaining violations named) / skipped
+         (nothing enforceable was resolved to check against). */
+      brandCheck,
       ownership:
         "You own these files outright. Host them on your own domain — nothing is published or hosted on bowdownvisuals.com.",
       projectId: savedProjectId,
