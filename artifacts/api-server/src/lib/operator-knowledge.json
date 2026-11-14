@@ -1,6 +1,6 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "1d61eaee6e4f3aeec7a41fb21142be4cf0c3437d",
+  "baseCommit": "96336053ac88bd46be72ada2a6d209f31ba0ccf8",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
@@ -4331,8 +4331,8 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "description": "Hand it a stream or a long video — it scans the whole thing, finds the moments worth clipping, and hands back finished vertical clips.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"autoClipper.pageDescription\" (page's own string)",
+      "description": "Auto-Clipper turns streams and videos into short clips. Feed it a Twitch or YouTube link, an upload, or your broadcasts, and it scans the full source for moments worth clipping. Describe a moment in plain words to find it, then cut, reframe, caption and export — clips keep credit to their source.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Branding Kit",

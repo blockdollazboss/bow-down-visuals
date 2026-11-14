@@ -795,7 +795,9 @@ describe("operator knowledge — description depth (Phase 1 completion)", () => 
 
   it("reviewed-prose entries carry the REVIEWED_PROSE marker, never an exempt id", () => {
     const reviewed = OPERATOR_FEATURES.filter((f) => f.descriptionSource?.includes("REVIEWED_PROSE"));
-    expect(reviewed.length).toBe(191);
+    // 191 from the Phase-1 completion pass + auto-clipper (join24 gate fix:
+    // the clipper's extracted page copy was 134 chars, under the depth floor).
+    expect(reviewed.length).toBe(192);
     for (const f of reviewed) expect(DEPTH_EXEMPT.has(f.id)).toBe(false);
   });
 });
