@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod/v4";
 import { eq, and, desc } from "drizzle-orm";
 import { db, pressKitsTable, artistVaultsTable, pressKitHandleSchema, pressKitReleaseSchema, pressKitLayoutSchema } from "@workspace/db";
@@ -18,6 +18,7 @@ import {
   storeGenerationResult,
 } from "../../lib/generation-stored-results";
 import { publicApiLimiter } from "../../lib/rate-limit";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../../lib/rail-core";
 import { mirrorExternalMediaUrl } from "../../lib/mirrorMedia";
 import { refreshSupabaseStorageUrl } from "../../lib/objectStorage";
 
@@ -211,7 +212,7 @@ async function handleExists(handle: string, excludeId?: string): Promise<boolean
 }
 
 /* POST /api/press-kit/generate — 3 credits. AI bio + kit creation. */
-router.post("/press-kit/generate", requireAuth, publicApiLimiter, async (req, res) => {
+const generatePressKitHandler = async (req: Request, res: Response) => {
   const parsed = generatePressKitSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({
@@ -346,7 +347,14 @@ router.post("/press-kit/generate", requireAuth, publicApiLimiter, async (req, re
         : "The press kit couldn't be generated — you weren't charged.",
     });
   }
-});
+};
+
+router.post("/press-kit/generate", requireAuth, publicApiLimiter, generatePressKitHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator presskit.generate tool runs this exact handler in-process (lib/rail-core) - same PRESS_KIT_GENERATE_CREDITS charge and refund-on-failure the page gets. */
+export async function runGeneratePressKit(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(generatePressKitHandler as never, deps, { body });
+}
 
 /* POST /api/press-kit/:id/regenerate-bio — 1 credit. Bio refresh only. */
 router.post("/press-kit/:id/regenerate-bio", requireAuth, publicApiLimiter, async (req, res) => {

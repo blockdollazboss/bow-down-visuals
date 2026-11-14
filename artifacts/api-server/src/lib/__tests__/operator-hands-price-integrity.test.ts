@@ -171,6 +171,20 @@ vi.mock("../../routes/ugc-ads", () => ({
 }));
 
 import { executeAction, proposeAction } from "../operator-executor";
+import { OPERATOR_TOOL_DEFS } from "../operator-tool-catalog";
+import { BEAT_CREDIT_COST } from "../../routes/generate/beat";
+import { COVER_ART_STANDARD_CREDITS } from "../../routes/generate/cover-art";
+import { BATCH_CREDIT_COST } from "../../routes/generate/thumbnail-generator";
+import { SCRIPT_WRITER_CREDIT_COST } from "../../routes/generate/script-writer";
+import { TITLE_STUDIO_CREDITS } from "../../routes/generate/title-studio";
+import { SPONSOR_AI_CREDIT_COST } from "../../routes/generate/sponsors";
+import { INVOICE_CREDIT_COST } from "../../routes/generate/invoice";
+import { ALBUM_PUBLISH_COST } from "../../routes/albums";
+import { PRESS_KIT_GENERATE_CREDITS } from "../../routes/generate/press-kit";
+import { BRAND_DEAL_CREDIT_COST } from "../../routes/generate/brand-deals";
+import { HOOK_STUDIO_CREDITS } from "../../routes/generate/hook-studio";
+import { CTA_GENERATOR_CREDITS } from "../../routes/generate/cta-generator";
+import { SHOP_AI_CREDIT_COST } from "../../routes/generate/shops";
 
 function auditRows() {
   return h.fake.store("operatorActions").rows;
@@ -275,5 +289,43 @@ describe("a proposal naming a wrong price cannot change what is charged", () => 
     expect(outcome.status).toBe("refused");
     expect(outcome.reason).toBe("confirmation_mismatch");
     expect(state.cores.song).not.toHaveBeenCalled();
+  });
+});
+
+/* Wave 1 (build-order item 6): the tripwire mapping extended — every
+   Wave-1 registry price IS its rail's own exported constant (the
+   rail modules are NOT mocked in this suite, so these are the live
+   values), and each equals its price-book price. */
+describe("Wave 1 registry prices are the rails' own constants", () => {
+  it("pins every Wave-1 tool to its rail constant + price-book price", () => {
+    const price = (id: string) => OPERATOR_TOOL_DEFS.find((t) => t.id === id)!.priceVb;
+    expect(price("generate.beat")).toBe(BEAT_CREDIT_COST);
+    expect(price("generate.beat")).toBe(300);
+    expect(price("generate.coverart")).toBe(COVER_ART_STANDARD_CREDITS);
+    expect(price("generate.coverart")).toBe(200);
+    expect(price("generate.thumbnail")).toBe(BATCH_CREDIT_COST);
+    expect(price("generate.thumbnail")).toBe(200);
+    expect(price("write.script")).toBe(SCRIPT_WRITER_CREDIT_COST);
+    expect(price("write.script")).toBe(200);
+    expect(price("write.titles")).toBe(TITLE_STUDIO_CREDITS);
+    expect(price("write.titles")).toBe(100);
+    expect(price("sponsors.match")).toBe(SPONSOR_AI_CREDIT_COST);
+    expect(price("sponsors.match")).toBe(100);
+    expect(price("sponsors.pitch")).toBe(SPONSOR_AI_CREDIT_COST);
+    expect(price("sponsors.pitch")).toBe(100);
+    expect(price("money.invoice")).toBe(INVOICE_CREDIT_COST);
+    expect(price("money.invoice")).toBe(50);
+    expect(price("publish.album")).toBe(ALBUM_PUBLISH_COST);
+    expect(price("publish.album")).toBe(300);
+    expect(price("presskit.generate")).toBe(PRESS_KIT_GENERATE_CREDITS);
+    expect(price("presskit.generate")).toBe(300);
+    expect(price("deals.find")).toBe(BRAND_DEAL_CREDIT_COST);
+    expect(price("deals.find")).toBe(200);
+    expect(price("write.hook")).toBe(HOOK_STUDIO_CREDITS);
+    expect(price("write.hook")).toBe(100);
+    expect(price("write.cta")).toBe(CTA_GENERATOR_CREDITS);
+    expect(price("write.cta")).toBe(50);
+    expect(price("shops.product-description")).toBe(SHOP_AI_CREDIT_COST);
+    expect(price("shops.product-description")).toBe(100);
   });
 });

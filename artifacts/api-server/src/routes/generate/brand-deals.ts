@@ -3,6 +3,7 @@ import { z } from "zod";
 import OpenAI from "openai";
 import { getOpenAI, getTextModel } from "../../lib/ai-clients";
 import { publicApiLimiter } from "../../lib/rate-limit";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../../lib/rail-core";
 import { logger } from "../../lib/logger";
 import { requireAuth } from "../../middlewares/require-auth";
 import {
@@ -189,7 +190,7 @@ async function refund(userId: string, cost: number, action: string, idempotencyK
    → 200 { deals[], disclaimer, creditsUsed, creditsRemaining }
    Paid: 200 credits per search. Auth required; credits are deducted BEFORE the
    model call and refunded if generation fails. */
-router.post("/brand-deals", requireAuth, publicApiLimiter, async (req, res) => {
+const brandDealsFinderHandler = async (req: Request, res: Response) => {
   const parsed = finderSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({
@@ -288,7 +289,14 @@ router.post("/brand-deals", requireAuth, publicApiLimiter, async (req, res) => {
     logger.error({ err }, "[brand-deals] generation failed, Visual Bucs refunded");
     res.status(502).json({ error: "The scout hiccupped — Visual Bucs refunded, try again." });
   }
-});
+};
+
+router.post("/brand-deals", requireAuth, publicApiLimiter, brandDealsFinderHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator deals.find tool runs this exact handler in-process (lib/rail-core) - same BRAND_DEAL_CREDIT_COST charge and refund-on-failure the page gets. */
+export async function runFindBrandDeals(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(brandDealsFinderHandler as never, deps, { body });
+}
 
 /* POST /api/brand-deals/outreach { brand, dealType, creatorName, niche, audienceSize, platforms, contentStyle }
    → 200 { outreach: { subject, message }, tips[], creditsUsed, creditsRemaining }

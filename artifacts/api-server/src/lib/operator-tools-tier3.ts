@@ -16,12 +16,19 @@
    confirmed is exactly what runs. Handlers re-check their money
    invariants defensively before calling the rail.
 
-   Deliberately NOT here (design §1 + lane brief): track publishing
-   (its price constant is unverified) and spoken replies (they ride
-   their own rail, routes/chat-speak.ts, outside the executor). */
+   Both former exclusions are closed by the operator build-order
+   lanes: track publishing (publish.track) is here — its price is
+   verified, and there is none: the rail (POST /api/publish/track)
+   charges nothing and no price-book entry exists for it, so the
+   tool is Tier 3 by the scope table with priceVb null and runs the
+   executor's free path (no confirmation, no charge — exactly like
+   its 2D twin). Spoken replies (chat.speak) are here too: they
+   ride the chat-speak rail's own exported core (runChatSpeak),
+   the rail's charge the only charge, its not-ready gate before
+   any charge. */
 
 import { and, eq } from "drizzle-orm";
-import { bioPagesTable, db, ugcAdsTable } from "@workspace/db";
+import { albumsTable, bioPagesTable, creatorProfilesTable, db, pressKitHandleSchema, ugcAdsTable } from "@workspace/db";
 import { getCreditBalance } from "./credits";
 import { isAdminUserId } from "./admin";
 import { logger } from "./logger";
@@ -61,6 +68,10 @@ import {
   isSfxCategoryKey,
   clampSfxDuration,
 } from "../routes/generate/sfx-pricing";
+import {
+  CHAT_SPEAK_CREDITS,
+  MAX_SPEAK_TEXT_CHARS,
+} from "../routes/chat-speak-pricing";
 import {
   UGC_STYLES,
   UGC_PERSONA_CREDIT_COST,
@@ -477,6 +488,141 @@ const bioHandler: Handler = async (ctx) => {
     target: typeof result.body?.slug === "string" ? result.body.slug : pageId,
     priceCharged: PUBLISH_COST,
     replyText: `Published — your bio page is live at ${result.body?.url ?? "your bio page"}. 🦈`,
+  };
+};
+
+/* ── Publish track (FREE — the scope table's missing Tier-3 row) ──────
+   Rides POST /api/publish/track through its extracted core
+   (runPublishTrack in routes/publish.ts): same validation, same
+   ownership check, same mirror-on-save, same INSERT into
+   profile_tracks, same refreshed response — and the same price,
+   which is none. Loaded dynamically (the bioGenerate/sfx convention)
+   so registry load never drags the publish route's upload stack in.
+
+   PROFILE RESOLUTION: the member never names a profile id in chat.
+   creator_profiles carries one profile per member (user_id UNIQUE,
+   and GET /api/creator-profiles returns that single profile), and
+   the Publish page publishes to the FIRST profile its list read
+   returns (publish.tsx: list[0]). The validator mirrors both facts:
+   the member's owned profiles are read server-side, an explicitly
+   named profileId is honored only when it is one of theirs, and
+   otherwise the first owned profile is used. No profile at all is
+   an honest ask — create the artist profile first — never a guess. */
+
+async function ownedCreatorProfiles(userId: string) {
+  return db
+    .select()
+    .from(creatorProfilesTable)
+    .where(eq(creatorProfilesTable.userId, userId));
+}
+
+const publishTrackValidator: Validator = async ({ userId, args }) => {
+  const title = str(args["title"]);
+  if (!title) {
+    return {
+      ok: false,
+      askText:
+        "What's the track's title? Tell me the name it should go live under and I'll publish it — I won't invent one for you. 🦈",
+    };
+  }
+  const audioUrl = str(args["audioUrl"]) ?? str(args["audio_url"]);
+  if (!audioUrl) {
+    return {
+      ok: false,
+      askText:
+        "I need the track itself — the link to the song or clip you made (for example the one I just made for you). Give me that link and I'll put it up. 🦈",
+    };
+  }
+  const profiles = await ownedCreatorProfiles(userId);
+  if (profiles.length === 0) {
+    return {
+      ok: false,
+      askText:
+        "You don't have an artist profile yet — create your artist profile first (on the Publish page), and then I can publish your track onto it. 🦈",
+    };
+  }
+  const namedProfileId = str(args["profileId"]) ?? str(args["profile_id"]);
+  let profileId: string;
+  if (namedProfileId) {
+    if (!profiles.some((p) => p.id === namedProfileId)) {
+      return {
+        ok: false,
+        askText:
+          "That profile isn't on your account — I can only publish to your own artist profile. Ask me again and I'll use yours. 🦈",
+      };
+    }
+    profileId = namedProfileId;
+  } else {
+    /* First owned profile — the Publish page's own rule (list[0]);
+       creator_profiles is one-per-member, so this is normally the
+       member's only profile. */
+    profileId = profiles[0]!.id;
+  }
+  const normalized: Record<string, unknown> = {
+    profileId,
+    title,
+    audioUrl,
+    isPublished: true,
+  };
+  const genre = str(args["genre"]);
+  if (genre) normalized["genre"] = genre;
+  const artworkUrl = str(args["artworkUrl"]) ?? str(args["artwork_url"]);
+  if (artworkUrl) normalized["artworkUrl"] = artworkUrl;
+  const category = str(args["category"]);
+  if (category) normalized["category"] = category;
+  const tags = strList(args["tags"]);
+  if (tags.length > 0) normalized["tags"] = tags;
+  return { ok: true, args: normalized };
+};
+
+const publishTrackHandler: Handler = async (ctx) => {
+  /* Defensive mirror of the validator: the executor's free path
+     runs handlers without a proposal gate, so the same refusals
+     live here — a title or audio link is never invented, and the
+     profile is re-resolved server-side when none was baked in. */
+  const title = str(ctx.args["title"]);
+  if (!title) {
+    throw new Error("I need the track's title before I can publish it — name it and I'll put it up.");
+  }
+  const audioUrl = str(ctx.args["audioUrl"]) ?? str(ctx.args["audio_url"]);
+  if (!audioUrl) {
+    throw new Error("I need the track's audio link — the song or clip you made — before I can publish it.");
+  }
+  let profileId = str(ctx.args["profileId"]) ?? str(ctx.args["profile_id"]);
+  if (!profileId) {
+    const profiles = await ownedCreatorProfiles(ctx.userId);
+    if (profiles.length === 0) {
+      throw new Error("You don't have an artist profile yet — create your artist profile first, and then I can publish your track onto it.");
+    }
+    profileId = profiles[0]!.id;
+  }
+  const body: Record<string, unknown> = {
+    profile_id: profileId,
+    title,
+    audio_url: audioUrl,
+    is_published: true,
+  };
+  const genre = str(ctx.args["genre"]);
+  if (genre) body["genre"] = genre;
+  const artworkUrl = str(ctx.args["artworkUrl"]) ?? str(ctx.args["artwork_url"]);
+  if (artworkUrl) body["artwork_url"] = artworkUrl;
+  const category = str(ctx.args["category"]);
+  if (category) body["category"] = category;
+  const tags = strList(ctx.args["tags"]);
+  if (tags.length > 0) body["tags"] = tags;
+
+  const { runPublishTrack } = await import("../routes/publish");
+  const result = await runPublishTrack(await railDeps(ctx), body);
+  if (result.status !== 201) {
+    throw railFailure(result, "Publishing the track failed.");
+  }
+  const track = (result.body?.track ?? {}) as Record<string, unknown>;
+  return {
+    summary: `Published track "${title}"`,
+    target: typeof track["id"] === "string" || typeof track["id"] === "number" ? String(track["id"]) : profileId,
+    /* The rail charges nothing — the audit must say exactly that. */
+    priceCharged: 0,
+    replyText: `Published — "${title}" is live on your artist profile now, ready to play and share. Publishing a track is free, so nothing was charged. 🦈`,
   };
 };
 
@@ -911,6 +1057,958 @@ const ugcVideoHandler: Handler = async (ctx) => {
   };
 };
 
+/* ── Spoken reply (chat-speak rail) ───────────────────────────────────
+   Rides the rail's exported core (runChatSpeak, dynamically loaded
+   like the bio-generator/sfx cores so registry load never drags the
+   route in): same not-ready gate BEFORE any charge (voice uncast →
+   503 voice_not_ready, zero charges), same charge-before-provider,
+   same refund + void on provider/storage failure. The
+   confirmation's idempotency key rides into the rail as its client
+   key, so the rail's derived charge key incorporates it — a
+   confirmed speak retried can never double-charge. */
+
+const speakValidator: Validator = async ({ args }) => {
+  const raw = args["text"];
+  if (typeof raw === "string" && raw.length > MAX_SPEAK_TEXT_CHARS) {
+    return {
+      ok: false,
+      askText:
+        `That text is too long to speak — the limit is ${MAX_SPEAK_TEXT_CHARS} characters and I won't cut it off mid-thought. ` +
+        `Give me a shorter piece to say and I'll set it up. 🦈`,
+    };
+  }
+  const text = str(raw);
+  if (!text) {
+    return {
+      ok: false,
+      askText:
+        "What should I say out loud? Give me the words — or ask me something first and then tell me to read my answer back — and I'll set it up. I won't invent words to speak for you. 🦈",
+    };
+  }
+  return { ok: true, args: { text } };
+};
+
+const speakHandler: Handler = async (ctx) => {
+  const text = str(ctx.args["text"]) ?? "";
+  /* Defensive mirror of the validator: refuse honestly above the
+     cap BEFORE the rail — never truncate a spoken reply. */
+  if (text.length > MAX_SPEAK_TEXT_CHARS) {
+    throw new Error(
+      `Speak text is ${text.length} characters — over the ${MAX_SPEAK_TEXT_CHARS}-character cap. Refused before the rail; nothing was charged.`,
+    );
+  }
+  const { runChatSpeak } = await import("../routes/chat-speak");
+  const result = await runChatSpeak(await railDeps(ctx), {
+    text,
+    idempotencyKey: ctx.idempotencyKey ?? undefined,
+  });
+  if (result.status !== 200) {
+    throw railFailure(result, "Spoken reply failed.");
+  }
+  const playUrl =
+    typeof result.body?.audioPlayUrl === "string" && result.body.audioPlayUrl
+      ? result.body.audioPlayUrl
+      : typeof result.body?.audioUrl === "string"
+        ? result.body.audioUrl
+        : "";
+  return {
+    summary: "Spoke a reply out loud",
+    target: typeof result.body?.audioRef === "string" ? result.body.audioRef : null,
+    priceCharged: CHAT_SPEAK_CREDITS,
+    idempotencyKey: ctx.idempotencyKey ?? null,
+    replyText: playUrl
+      ? `Here it is, out loud — press play: ${playUrl} 🦈`
+      : "Done — your spoken reply is ready in chat. 🦈",
+  };
+};
+/* ── Tier-3 Expansion Wave 1 (operator build-order item 6) ────────────
+   Fourteen more charged rails, each riding its rail's EXPORTED CORE
+   in the same style as Lane E above: the rail's charge is the only
+   charge, its refund behavior is unchanged, and each validator asks
+   (never invents) when a required detail is missing. Handlers reach
+   their rail cores by dynamic import (the bio.generate convention),
+   so registry load never drags a route module in.
+
+   Deliberately NOT in this wave (bar failures, named in the lane
+   report): generate.voiceover (per-minute pricing — no fixed
+   priceVb can express it), generate.logo (two tier prices, 100
+   async-reserve / 200 sync, and the route charges through its own
+   env-overridden locals, not the exported pricing constants), and
+   posts.assist (funding is not a fixed charge — plan boosts and the
+   admin path can fund an assist for 0 VB, so a fixed registry price
+   would misstate what the rail charges). */
+
+/* ── Beat (fixed BEAT_CREDIT_COST) ──────────────────────────────────── */
+
+const beatValidator: Validator = async ({ args }) => {
+  const vibe = str(args["vibe"]);
+  if (!vibe || vibe.length < 3) {
+    return {
+      ok: false,
+      askText:
+        "What vibe should the beat carry — dark trap, smooth lofi, bouncy afrobeats? Describe it in your words and I'll set it up. 🦈",
+    };
+  }
+  const normalized: Record<string, unknown> = { vibe };
+  const genre = str(args["genre"]);
+  if (genre) normalized["genre"] = genre;
+  const bpm = num(args["bpm"]);
+  if (bpm !== undefined) normalized["bpm"] = bpm;
+  const musicalKey = str(args["musicalKey"]);
+  if (musicalKey) normalized["musicalKey"] = musicalKey;
+  const lengthSeconds = num(args["lengthSeconds"]);
+  if (lengthSeconds !== undefined) normalized["lengthSeconds"] = lengthSeconds;
+  const beatTitle = str(args["beatTitle"]);
+  if (beatTitle) normalized["beatTitle"] = beatTitle;
+  return { ok: true, args: normalized };
+};
+
+const beatHandler: Handler = async (ctx) => {
+  const { runGenerateBeat } = await import("../routes/generate/beat");
+  const { BEAT_CREDIT_COST } = await import("../routes/generate/beat");
+  const body: Record<string, unknown> = { vibe: str(ctx.args["vibe"]) ?? "" };
+  const genre = str(ctx.args["genre"]);
+  if (genre) body["genre"] = genre;
+  const bpm = num(ctx.args["bpm"]);
+  if (bpm !== undefined) body["bpm"] = bpm;
+  const musicalKey = str(ctx.args["musicalKey"]);
+  if (musicalKey) body["musicalKey"] = musicalKey;
+  const lengthSeconds = num(ctx.args["lengthSeconds"]);
+  if (lengthSeconds !== undefined) body["lengthSeconds"] = lengthSeconds;
+  const beatTitle = str(ctx.args["beatTitle"]);
+  if (beatTitle) body["beatTitle"] = beatTitle;
+  const result = await runGenerateBeat(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "Beat generation failed.");
+  }
+  return {
+    summary: `Made a beat (${body["vibe"]})`,
+    target: typeof result.body?.storagePath === "string" ? result.body.storagePath : null,
+    priceCharged: BEAT_CREDIT_COST,
+    replyText: `Done — your beat is made and saved in your generation history: ${result.body?.url ?? "open the Beat Maker page to hear it"}. 🦈`,
+  };
+};
+
+/* ── Cover art (standard tier only — the fixed 200 VB price) ──────────
+   The rail's other tier (premium, 300 VB) is a different price, so
+   this tool runs the standard tier ONLY: the validator refuses a
+   premium ask instead of quoting 200 and charging 300. */
+
+const COVER_ART_STYLE_KEYS = ["luxury-gold", "dark-moody", "vibrant-pop", "retro", "minimal", "chrome-y2k"];
+const COVER_ART_RATIO_KEYS = ["1:1", "16:9", "9:16"];
+
+const coverArtValidator: Validator = async ({ args }) => {
+  const tier = str(args["tier"]);
+  if (tier && tier !== "standard") {
+    return {
+      ok: false,
+      askText:
+        "In chat I run cover art at the standard tier (200 Visual Bucs). The premium tier is 300 and lives on the Cover Art page — ask me for standard here, or open that page for premium. 🦈",
+    };
+  }
+  const songTitle = str(args["songTitle"]);
+  if (!songTitle) {
+    return { ok: false, askText: "What's the song title for the cover? Tell me and I'll set it up. 🦈" };
+  }
+  const artistName = str(args["artistName"]);
+  if (!artistName) {
+    return { ok: false, askText: "What artist name should the cover carry? Tell me and I'll set it up. 🦈" };
+  }
+  const style = str(args["style"]);
+  if (style && !COVER_ART_STYLE_KEYS.includes(style)) {
+    return {
+      ok: false,
+      askText: `That style isn't one of the cover art styles — pick one of: ${COVER_ART_STYLE_KEYS.join(", ")}. 🦈`,
+    };
+  }
+  const aspectRatio = str(args["aspectRatio"]);
+  if (aspectRatio && !COVER_ART_RATIO_KEYS.includes(aspectRatio)) {
+    return {
+      ok: false,
+      askText: `That ratio isn't one of the cover art ratios — pick one of: ${COVER_ART_RATIO_KEYS.join(", ")}. 🦈`,
+    };
+  }
+  const normalized: Record<string, unknown> = { songTitle, artistName, tier: "standard" };
+  const mood = str(args["mood"]);
+  if (mood) normalized["mood"] = mood;
+  if (style) normalized["style"] = style;
+  if (aspectRatio) normalized["aspectRatio"] = aspectRatio;
+  const layout = str(args["layout"]);
+  if (layout) normalized["layout"] = layout;
+  return { ok: true, args: normalized };
+};
+
+const coverArtHandler: Handler = async (ctx) => {
+  const { runGenerateCoverArt } = await import("../routes/generate/cover-art");
+  const { COVER_ART_STANDARD_CREDITS } = await import("../routes/generate/cover-art");
+  const body: Record<string, unknown> = {
+    songTitle: str(ctx.args["songTitle"]) ?? "",
+    artistName: str(ctx.args["artistName"]) ?? "",
+    tier: "standard",
+  };
+  const mood = str(ctx.args["mood"]);
+  if (mood) body["mood"] = mood;
+  const style = str(ctx.args["style"]);
+  if (style) body["style"] = style;
+  const aspectRatio = str(ctx.args["aspectRatio"]);
+  if (aspectRatio) body["aspectRatio"] = aspectRatio;
+  const layout = str(ctx.args["layout"]);
+  if (layout) body["layout"] = layout;
+  const result = await runGenerateCoverArt(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "Cover art generation failed.");
+  }
+  return {
+    summary: `Made cover art for ${body["songTitle"]}`,
+    target: typeof result.body?.path === "string" ? result.body.path : null,
+    priceCharged: COVER_ART_STANDARD_CREDITS,
+    replyText: `Done — your cover art for "${body["songTitle"]}" is ready: ${result.body?.url ?? "check your library"}. 🦈`,
+  };
+};
+
+/* ── Thumbnail (fixed BATCH_CREDIT_COST per 4-variation batch) ──────── */
+
+const THUMBNAIL_STYLE_KEYS = ["bold-text-pop", "shocked-face", "before-after", "luxury", "gaming", "vlog"];
+
+const thumbnailValidator: Validator = async ({ args }) => {
+  const prompt = str(args["prompt"]);
+  if (!prompt || prompt.length < 3) {
+    return {
+      ok: false,
+      askText:
+        "What should the thumbnail show? Describe the scene in your words and I'll set it up — I won't invent one for you. 🦈",
+    };
+  }
+  const stylePreset = str(args["stylePreset"]);
+  if (stylePreset && !THUMBNAIL_STYLE_KEYS.includes(stylePreset)) {
+    return {
+      ok: false,
+      askText: `That style isn't one of the thumbnail styles — pick one of: ${THUMBNAIL_STYLE_KEYS.join(", ")}. 🦈`,
+    };
+  }
+  const aspectRatio = str(args["aspectRatio"]);
+  if (aspectRatio && !["16:9", "9:16"].includes(aspectRatio)) {
+    return { ok: false, askText: "Thumbnails come in 16:9 (YouTube) or 9:16 (Shorts) — which one? 🦈" };
+  }
+  const normalized: Record<string, unknown> = { prompt };
+  if (stylePreset) normalized["stylePreset"] = stylePreset;
+  if (aspectRatio) normalized["aspectRatio"] = aspectRatio;
+  const overlayText = str(args["overlayText"]);
+  if (overlayText) normalized["overlayText"] = overlayText;
+  const overlayFont = str(args["overlayFont"]);
+  if (overlayFont) normalized["overlayFont"] = overlayFont;
+  return { ok: true, args: normalized };
+};
+
+const thumbnailHandler: Handler = async (ctx) => {
+  const { runGenerateThumbnail } = await import("../routes/generate/thumbnail-generator");
+  const { BATCH_CREDIT_COST } = await import("../routes/generate/thumbnail-generator");
+  const body: Record<string, unknown> = { prompt: str(ctx.args["prompt"]) ?? "" };
+  const stylePreset = str(ctx.args["stylePreset"]);
+  if (stylePreset) body["stylePreset"] = stylePreset;
+  const aspectRatio = str(ctx.args["aspectRatio"]);
+  if (aspectRatio) body["aspectRatio"] = aspectRatio;
+  const overlayText = str(ctx.args["overlayText"]);
+  if (overlayText) body["overlayText"] = overlayText;
+  const overlayFont = str(ctx.args["overlayFont"]);
+  if (overlayFont) body["overlayFont"] = overlayFont;
+  const result = await runGenerateThumbnail(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "Thumbnail generation failed.");
+  }
+  const images = Array.isArray(result.body?.images) ? result.body.images : [];
+  const first = images[0] as { url?: unknown } | undefined;
+  return {
+    summary: `Made a thumbnail batch (${body["prompt"]})`,
+    target: typeof first?.url === "string" ? first.url : null,
+    priceCharged: BATCH_CREDIT_COST,
+    replyText: `Done — your thumbnail batch of ${images.length || 4} variations is made and saved in your thumbnail library${typeof first?.url === "string" ? `: ${first.url}` : ""}. 🦈`,
+  };
+};
+
+/* ── Script writer (fixed SCRIPT_WRITER_CREDIT_COST) ────────────────── */
+
+const SCRIPT_PLATFORMS = ["youtube", "tiktok", "reels"];
+const SCRIPT_LENGTHS = ["short", "medium", "long", "deep"];
+const SCRIPT_TONES = ["educational", "entertaining", "inspirational", "controversial"];
+
+const scriptValidator: Validator = async ({ args }) => {
+  const topic = str(args["topic"]);
+  if (!topic) {
+    return { ok: false, askText: "What should the script be about? Give me the topic in your words and I'll set it up. 🦈" };
+  }
+  const platform = str(args["platform"]);
+  if (!platform || !SCRIPT_PLATFORMS.includes(platform)) {
+    return { ok: false, askText: `Which platform is the script for — ${SCRIPT_PLATFORMS.join(", ")}? 🦈` };
+  }
+  const length = str(args["length"]);
+  if (!length || !SCRIPT_LENGTHS.includes(length)) {
+    return {
+      ok: false,
+      askText: "How long should the script run — short (under a minute), medium (1-3 minutes), long (3-10), or deep (10+)? 🦈",
+    };
+  }
+  const tone = str(args["tone"]);
+  if (!tone || !SCRIPT_TONES.includes(tone)) {
+    return { ok: false, askText: `What tone should it carry — ${SCRIPT_TONES.join(", ")}? 🦈` };
+  }
+  const normalized: Record<string, unknown> = { topic, platform, length, tone };
+  const audience = str(args["audience"]);
+  if (audience) normalized["audience"] = audience;
+  const ctaGoal = str(args["ctaGoal"]);
+  if (ctaGoal) normalized["ctaGoal"] = ctaGoal;
+  return { ok: true, args: normalized };
+};
+
+const scriptHandler: Handler = async (ctx) => {
+  const { runScriptWriter } = await import("../routes/generate/script-writer");
+  const { SCRIPT_WRITER_CREDIT_COST } = await import("../routes/generate/script-writer");
+  const body: Record<string, unknown> = {
+    topic: str(ctx.args["topic"]) ?? "",
+    platform: str(ctx.args["platform"]) ?? "",
+    length: str(ctx.args["length"]) ?? "",
+    tone: str(ctx.args["tone"]) ?? "",
+  };
+  const audience = str(ctx.args["audience"]);
+  if (audience) body["audience"] = audience;
+  const ctaGoal = str(ctx.args["ctaGoal"]);
+  if (ctaGoal) body["ctaGoal"] = ctaGoal;
+  const result = await runScriptWriter(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "Script writing failed.");
+  }
+  const title = typeof result.body?.title === "string" ? result.body.title : "your script";
+  const hook = typeof result.body?.hook === "string" ? result.body.hook : "";
+  const teleprompter = typeof result.body?.teleprompter === "string" ? result.body.teleprompter : "";
+  return {
+    summary: `Wrote a script (${body["topic"]})`,
+    target: title,
+    priceCharged: SCRIPT_WRITER_CREDIT_COST,
+    replyText:
+      `Done — your script "${title}" is written.${hook ? ` It opens with: "${hook}"` : ""} 🦈` +
+      (teleprompter ? `\n${teleprompter}` : ""),
+  };
+};
+
+/* ── Title studio (fixed TITLE_STUDIO_CREDITS) ──────────────────────── */
+
+const TITLE_PLATFORMS = ["youtube", "tiktok", "instagram"];
+const TITLE_TONES = ["hype", "professional", "funny"];
+
+const titlesValidator: Validator = async ({ args }) => {
+  const topic = str(args["topic"]);
+  if (!topic) {
+    return { ok: false, askText: "What is the video about? Give me the topic in your words and I'll package it. 🦈" };
+  }
+  const platform = str(args["platform"]);
+  if (!platform || !TITLE_PLATFORMS.includes(platform)) {
+    return { ok: false, askText: `Which platform are the titles for — ${TITLE_PLATFORMS.join(", ")}? 🦈` };
+  }
+  const tone = str(args["tone"]);
+  if (tone && !TITLE_TONES.includes(tone)) {
+    return { ok: false, askText: `That tone isn't one of the title tones — pick one of: ${TITLE_TONES.join(", ")}. 🦈` };
+  }
+  const normalized: Record<string, unknown> = { topic, platform };
+  if (tone) normalized["tone"] = tone;
+  const keywords = str(args["keywords"]);
+  if (keywords) normalized["keywords"] = keywords;
+  return { ok: true, args: normalized };
+};
+
+const titlesHandler: Handler = async (ctx) => {
+  const { runTitleStudio } = await import("../routes/generate/title-studio");
+  const { TITLE_STUDIO_CREDITS } = await import("../routes/generate/title-studio");
+  const body: Record<string, unknown> = {
+    topic: str(ctx.args["topic"]) ?? "",
+    platform: str(ctx.args["platform"]) ?? "",
+  };
+  const tone = str(ctx.args["tone"]);
+  if (tone) body["tone"] = tone;
+  const keywords = str(ctx.args["keywords"]);
+  if (keywords) body["keywords"] = keywords;
+  const result = await runTitleStudio(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "Title packaging failed.");
+  }
+  const titles = Array.isArray(result.body?.titles) ? result.body.titles : [];
+  const lines = titles
+    .slice(0, 5)
+    .map((t: { title?: unknown }) => (typeof t?.title === "string" ? `• ${t.title}` : ""))
+    .filter(Boolean)
+    .join("\n");
+  return {
+    summary: `Packaged titles (${body["topic"]})`,
+    target: typeof titles[0]?.title === "string" ? titles[0].title : null,
+    priceCharged: TITLE_STUDIO_CREDITS,
+    replyText: `Done — your title pack is ready. Top picks:\n${lines} 🦈`,
+  };
+};
+
+/* ── Sponsor deal matcher (fixed SPONSOR_AI_CREDIT_COST) ────────────── */
+
+const sponsorMatchValidator: Validator = async ({ args }) => {
+  const niche = str(args["niche"]);
+  if (!niche) {
+    return { ok: false, askText: "What's your niche — what do you create? A few words and I'll find your matches. 🦈" };
+  }
+  const normalized: Record<string, unknown> = { niche };
+  const followers = num(args["followers"]);
+  if (followers !== undefined) normalized["followers"] = Math.max(0, Math.round(followers));
+  const platforms = strList(args["platforms"]);
+  if (platforms.length > 0) normalized["platforms"] = platforms;
+  return { ok: true, args: normalized };
+};
+
+const sponsorMatchHandler: Handler = async (ctx) => {
+  const { runSponsorMatch } = await import("../routes/generate/sponsors");
+  const { SPONSOR_AI_CREDIT_COST } = await import("../routes/generate/sponsors");
+  const body: Record<string, unknown> = { niche: str(ctx.args["niche"]) ?? "" };
+  const followers = num(ctx.args["followers"]);
+  if (followers !== undefined) body["followers"] = Math.max(0, Math.round(followers));
+  const platforms = strList(ctx.args["platforms"]);
+  if (platforms.length > 0) body["platforms"] = platforms;
+  const result = await runSponsorMatch(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "Deal matching failed.");
+  }
+  const matches = Array.isArray(result.body?.matches) ? result.body.matches : [];
+  if (matches.length === 0) {
+    /* The rail refunds in full when there are no active deals —
+       report exactly that: no charge. */
+    return {
+      summary: "Ran the deal matcher (no active deals)",
+      priceCharged: 0,
+      replyText: "No active sponsor deals right now — nothing was charged. Check back soon and I'll run it again. 🦈",
+    };
+  }
+  const lines = matches
+    .map((m: { brandName?: unknown; score?: unknown }) =>
+      typeof m?.brandName === "string" ? `• ${m.brandName}${typeof m.score === "number" ? ` — ${m.score}/100 fit` : ""}` : "",
+    )
+    .filter(Boolean)
+    .join("\n");
+  return {
+    summary: `Found sponsor matches for ${body["niche"]}`,
+    priceCharged: SPONSOR_AI_CREDIT_COST,
+    replyText: `Done — your best sponsor matches:\n${lines} 🦈`,
+  };
+};
+
+/* ── Sponsor pitch writer (fixed SPONSOR_AI_CREDIT_COST) ────────────── */
+
+const SPONSOR_PITCH_TONES = ["professional", "bold", "friendly"];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const sponsorPitchValidator: Validator = async ({ args }) => {
+  const dealId = str(args["dealId"]);
+  if (!dealId || !UUID_RE.test(dealId)) {
+    return {
+      ok: false,
+      askText:
+        "Which deal should I pitch for? Give me the deal's id (it's on the deal's page in Brand Deals) and I'll set it up — I won't pick a deal for you. 🦈",
+    };
+  }
+  const niche = str(args["niche"]);
+  if (!niche) {
+    return { ok: false, askText: "What's your niche — what do you create? A few words and I'll write the pitch. 🦈" };
+  }
+  const tone = str(args["tone"]);
+  if (tone && !SPONSOR_PITCH_TONES.includes(tone)) {
+    return { ok: false, askText: `That tone isn't one of the pitch tones — pick one of: ${SPONSOR_PITCH_TONES.join(", ")}. 🦈` };
+  }
+  const normalized: Record<string, unknown> = { dealId, niche };
+  const creatorName = str(args["creatorName"]);
+  if (creatorName) normalized["creatorName"] = creatorName;
+  const followers = num(args["followers"]);
+  if (followers !== undefined) normalized["followers"] = Math.max(0, Math.round(followers));
+  const platforms = strList(args["platforms"]);
+  if (platforms.length > 0) normalized["platforms"] = platforms;
+  const achievements = str(args["achievements"]);
+  if (achievements) normalized["achievements"] = achievements;
+  if (tone) normalized["tone"] = tone;
+  return { ok: true, args: normalized };
+};
+
+const sponsorPitchHandler: Handler = async (ctx) => {
+  const { runSponsorPitch } = await import("../routes/generate/sponsors");
+  const { SPONSOR_AI_CREDIT_COST } = await import("../routes/generate/sponsors");
+  const body: Record<string, unknown> = {
+    dealId: str(ctx.args["dealId"]) ?? "",
+    niche: str(ctx.args["niche"]) ?? "",
+  };
+  const creatorName = str(ctx.args["creatorName"]);
+  if (creatorName) body["creatorName"] = creatorName;
+  const followers = num(ctx.args["followers"]);
+  if (followers !== undefined) body["followers"] = Math.max(0, Math.round(followers));
+  const platforms = strList(ctx.args["platforms"]);
+  if (platforms.length > 0) body["platforms"] = platforms;
+  const achievements = str(ctx.args["achievements"]);
+  if (achievements) body["achievements"] = achievements;
+  const tone = str(ctx.args["tone"]);
+  if (tone) body["tone"] = tone;
+  const result = await runSponsorPitch(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "Pitch writing failed.");
+  }
+  const pitch = typeof result.body?.pitch === "string" ? result.body.pitch : "";
+  const subject = typeof result.body?.subject === "string" ? result.body.subject : "";
+  return {
+    summary: "Wrote a sponsor pitch",
+    target: body["dealId"] as string,
+    priceCharged: SPONSOR_AI_CREDIT_COST,
+    replyText: `Done — your pitch is written.${subject ? ` Subject: ${subject}` : ""} 🦈\n${pitch}`,
+  };
+};
+
+/* ── Invoice (fixed INVOICE_CREDIT_COST) ──────────────────────────────
+   The amount and the client come from the member, never from the
+   operator: the validator accepts either full lineItems or a single
+   described item + its amount, and asks when either is missing. */
+
+interface InvoiceLine {
+  description: string;
+  quantity: number;
+  rateCents: number;
+}
+
+function normalizeInvoiceLines(args: Record<string, unknown>): InvoiceLine[] | null {
+  if (Array.isArray(args["lineItems"])) {
+    const lines: InvoiceLine[] = [];
+    for (const raw of args["lineItems"]) {
+      if (!raw || typeof raw !== "object") continue;
+      const item = raw as Record<string, unknown>;
+      const description = str(item["description"]);
+      const rateCents = num(item["rateCents"]) ?? num(item["amountCents"]);
+      if (!description || rateCents === undefined || rateCents < 0) continue;
+      const quantity = num(item["quantity"]);
+      lines.push({
+        description,
+        quantity: quantity !== undefined && quantity > 0 ? quantity : 1,
+        rateCents: Math.round(rateCents),
+      });
+    }
+    return lines.length > 0 ? lines : null;
+  }
+  const description = str(args["itemDescription"]) ?? str(args["description"]);
+  const amountCents =
+    num(args["amountCents"]) ?? (num(args["amount"]) !== undefined ? Math.round(num(args["amount"])! * 100) : undefined);
+  if (description && amountCents !== undefined && amountCents >= 0) {
+    return [{ description, quantity: 1, rateCents: amountCents }];
+  }
+  return null;
+}
+
+const invoiceValidator: Validator = async ({ args }) => {
+  const brandName = str(args["brandName"]);
+  if (!brandName) {
+    return { ok: false, askText: "Who is the invoice for — what brand or client name goes on it? 🦈" };
+  }
+  const creatorName = str(args["creatorName"]);
+  if (!creatorName) {
+    return { ok: false, askText: "What creator name should the invoice be from — your name or artist name? 🦈" };
+  }
+  const lineItems = normalizeInvoiceLines(args);
+  if (!lineItems) {
+    return {
+      ok: false,
+      askText:
+        "What am I billing for, and how much? Give me each item and its amount (like \"sponsored post, $500\") — I won't invent a charge for you. 🦈",
+    };
+  }
+  const dueDate = str(args["dueDate"]);
+  if (!dueDate || Number.isNaN(Date.parse(dueDate))) {
+    return { ok: false, askText: "When is the invoice due? Give me a date (like 2026-12-20) and I'll set it up. 🦈" };
+  }
+  const normalized: Record<string, unknown> = { brandName, creatorName, lineItems, dueDate };
+  const brandEmail = str(args["brandEmail"]);
+  if (brandEmail) normalized["brandEmail"] = brandEmail;
+  const creatorEmail = str(args["creatorEmail"]);
+  if (creatorEmail) normalized["creatorEmail"] = creatorEmail;
+  const paymentDetails = str(args["paymentDetails"]);
+  if (paymentDetails) normalized["paymentDetails"] = paymentDetails;
+  const currency = str(args["currency"]);
+  if (currency) normalized["currency"] = currency.toUpperCase();
+  const notes = str(args["notes"]);
+  if (notes) normalized["notes"] = notes;
+  return { ok: true, args: normalized };
+};
+
+const invoiceHandler: Handler = async (ctx) => {
+  const { runGenerateInvoiceCore } = await import("../routes/generate/invoice");
+  const { INVOICE_CREDIT_COST } = await import("../routes/generate/invoice");
+  const body: Record<string, unknown> = {
+    brandName: str(ctx.args["brandName"]) ?? "",
+    creatorName: str(ctx.args["creatorName"]) ?? "",
+    lineItems: Array.isArray(ctx.args["lineItems"]) ? ctx.args["lineItems"] : [],
+    dueDate: str(ctx.args["dueDate"]) ?? "",
+  };
+  const brandEmail = str(ctx.args["brandEmail"]);
+  if (brandEmail) body["brandEmail"] = brandEmail;
+  const creatorEmail = str(ctx.args["creatorEmail"]);
+  if (creatorEmail) body["creatorEmail"] = creatorEmail;
+  const paymentDetails = str(ctx.args["paymentDetails"]);
+  if (paymentDetails) body["paymentDetails"] = paymentDetails;
+  const currency = str(ctx.args["currency"]);
+  if (currency) body["currency"] = currency;
+  const notes = str(ctx.args["notes"]);
+  if (notes) body["notes"] = notes;
+  const result = await runGenerateInvoiceCore(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "Invoice generation failed.");
+  }
+  const invoice = (result.body?.invoice ?? {}) as { invoiceNumber?: unknown; totalCents?: unknown; currency?: unknown };
+  const number = typeof invoice.invoiceNumber === "string" ? invoice.invoiceNumber : "your invoice";
+  const total =
+    typeof invoice.totalCents === "number"
+      ? ` for $${(invoice.totalCents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      : "";
+  return {
+    summary: `Generated invoice ${number}`,
+    target: number,
+    priceCharged: INVOICE_CREDIT_COST,
+    replyText: `Done — invoice ${number}${total} is generated and saved in your invoice list, ready to send. 🦈`,
+  };
+};
+
+/* ── Album publish (fixed ALBUM_PUBLISH_COST) ─────────────────────────
+   Mirrors bio.publish: resolve the member's own album by id, title,
+   or slug at proposal time with the exactly-one-or-ask discipline. */
+
+const albumValidator: Validator = async ({ userId, args }) => {
+  const rows = await db
+    .select()
+    .from(albumsTable)
+    .where(eq(albumsTable.user_id, userId));
+  const albumArg = str(args["album"]);
+  if (albumArg) {
+    const wanted = albumArg.toLowerCase();
+    const album = rows.find(
+      (r) =>
+        r.id === albumArg ||
+        (r.slug ?? "").toLowerCase() === wanted ||
+        r.title.toLowerCase() === wanted,
+    );
+    if (!album) {
+      return {
+        ok: false,
+        askText: `I couldn't find an album matching "${albumArg}" on your account — check the name and ask me again. 🦈`,
+      };
+    }
+    if (album.status === "published") {
+      return { ok: false, askText: `Your album "${album.title}" is already published — it's live. 🦈` };
+    }
+    return { ok: true, args: { albumId: album.id } };
+  }
+  const drafts = rows.filter((r) => r.status !== "published");
+  if (drafts.length === 0) {
+    return {
+      ok: false,
+      askText:
+        rows.length > 0
+          ? "All your albums are already published — there's nothing waiting to go live. 🦈"
+          : "You don't have an album yet — build one on the Albums page first, and then I can publish it for you. 🦈",
+    };
+  }
+  if (drafts.length > 1) {
+    const names = drafts.map((r) => `"${r.title}"`).join(", ");
+    return {
+      ok: false,
+      askText: `You have ${drafts.length} unpublished albums: ${names}. Which one should I publish? Name it and ask me again. 🦈`,
+    };
+  }
+  return { ok: true, args: { albumId: drafts[0]!.id } };
+};
+
+const albumHandler: Handler = async (ctx) => {
+  const { runPublishAlbum } = await import("../routes/albums");
+  const { ALBUM_PUBLISH_COST } = await import("../routes/albums");
+  const albumId = str(ctx.args["albumId"]) ?? "";
+  const result = await runPublishAlbum(await railDeps(ctx), albumId);
+  if (result.status !== 200) {
+    throw railFailure(result, "Publishing the album failed.");
+  }
+  const album = (result.body?.album ?? {}) as { slug?: unknown; title?: unknown };
+  const slug = typeof album.slug === "string" ? album.slug : null;
+  const title = typeof album.title === "string" ? album.title : "your album";
+  return {
+    summary: `Published album ${title}`,
+    target: slug ?? albumId,
+    priceCharged: ALBUM_PUBLISH_COST,
+    replyText: `Published — your album "${title}" is live${slug ? ` at /album/${slug}` : ""}. 🦈`,
+  };
+};
+
+/* ── Press kit (fixed PRESS_KIT_GENERATE_CREDITS) ───────────────────── */
+
+const pressKitValidator: Validator = async ({ args }) => {
+  const artistName = str(args["artist_name"]) ?? str(args["artistName"]);
+  if (!artistName) {
+    return { ok: false, askText: "What artist name goes on the press kit? Tell me and I'll set it up. 🦈" };
+  }
+  const handleRaw = str(args["handle"]);
+  if (!handleRaw) {
+    return {
+      ok: false,
+      askText:
+        "What handle should the press kit live at — like /press/your-handle (lowercase letters, numbers, hyphens)? Pick one and I'll set it up. 🦈",
+    };
+  }
+  const handle = handleRaw.toLowerCase().replace(/^@/, "");
+  if (!pressKitHandleSchema.safeParse(handle).success) {
+    return {
+      ok: false,
+      askText:
+        "That handle won't work — handles are 3-30 characters of lowercase letters, numbers, and hyphens, with no hyphen at either end. Pick another and ask me again. 🦈",
+    };
+  }
+  const normalized: Record<string, unknown> = { handle, artist_name: artistName };
+  const tagline = str(args["tagline"]);
+  if (tagline) normalized["tagline"] = tagline;
+  const genre = str(args["genre"]);
+  if (genre) normalized["genre"] = genre;
+  const location = str(args["location"]);
+  if (location) normalized["location"] = location;
+  const bookingEmail = str(args["booking_email"]) ?? str(args["bookingEmail"]);
+  if (bookingEmail) normalized["booking_email"] = bookingEmail;
+  const achievements = strList(args["achievements"]);
+  if (achievements.length > 0) normalized["achievements"] = achievements;
+  return { ok: true, args: normalized };
+};
+
+const pressKitHandler: Handler = async (ctx) => {
+  const { runGeneratePressKit } = await import("../routes/generate/press-kit");
+  const { PRESS_KIT_GENERATE_CREDITS } = await import("../routes/generate/press-kit");
+  const body: Record<string, unknown> = {
+    handle: str(ctx.args["handle"]) ?? "",
+    artist_name: str(ctx.args["artist_name"]) ?? "",
+  };
+  const tagline = str(ctx.args["tagline"]);
+  if (tagline) body["tagline"] = tagline;
+  const genre = str(ctx.args["genre"]);
+  if (genre) body["genre"] = genre;
+  const location = str(ctx.args["location"]);
+  if (location) body["location"] = location;
+  const bookingEmail = str(ctx.args["booking_email"]);
+  if (bookingEmail) body["booking_email"] = bookingEmail;
+  const achievements = strList(ctx.args["achievements"]);
+  if (achievements.length > 0) body["achievements"] = achievements;
+  const result = await runGeneratePressKit(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "Press kit generation failed.");
+  }
+  const kit = (result.body?.kit ?? {}) as { handle?: unknown };
+  const handle = typeof kit.handle === "string" ? kit.handle : body["handle"];
+  return {
+    summary: `Made a press kit (${handle})`,
+    target: typeof handle === "string" ? handle : null,
+    priceCharged: PRESS_KIT_GENERATE_CREDITS,
+    replyText: `Done — your press kit is live at /press/${handle}. 🦈`,
+  };
+};
+
+/* ── Brand deal finder (fixed BRAND_DEAL_CREDIT_COST) ───────────────── */
+
+const DEAL_AUDIENCE_SIZES = ["under-1k", "1k-10k", "10k-50k", "50k-250k", "250k-plus"];
+const DEAL_TYPE_KEYS = ["sponsored-post", "affiliate", "ambassadorship", "product-gifting", "usage-licensing"];
+
+const dealsFindValidator: Validator = async ({ args }) => {
+  const niche = str(args["niche"]);
+  if (!niche) {
+    return { ok: false, askText: "What's your niche — what do you create? A few words and I'll hunt for deals. 🦈" };
+  }
+  const audienceSize = str(args["audienceSize"]);
+  if (!audienceSize || !DEAL_AUDIENCE_SIZES.includes(audienceSize)) {
+    return {
+      ok: false,
+      askText: `How big is your audience — ${DEAL_AUDIENCE_SIZES.join(", ")}? Pick the band you're in. 🦈`,
+    };
+  }
+  const platforms = strList(args["platforms"]);
+  if (platforms.length === 0) {
+    return { ok: false, askText: "Which platforms do you post on — YouTube, TikTok, Instagram? Name at least one. 🦈" };
+  }
+  const contentStyle = str(args["contentStyle"]);
+  if (!contentStyle) {
+    return { ok: false, askText: "What's your content style in a few words — reviews, skits, tutorials, live sessions? 🦈" };
+  }
+  const dealTypes = strList(args["dealTypes"]).filter((d) => DEAL_TYPE_KEYS.includes(d));
+  const normalized: Record<string, unknown> = { niche, audienceSize, platforms, contentStyle };
+  if (dealTypes.length > 0) normalized["dealTypes"] = dealTypes;
+  return { ok: true, args: normalized };
+};
+
+const dealsFindHandler: Handler = async (ctx) => {
+  const { runFindBrandDeals } = await import("../routes/generate/brand-deals");
+  const { BRAND_DEAL_CREDIT_COST } = await import("../routes/generate/brand-deals");
+  const body: Record<string, unknown> = {
+    niche: str(ctx.args["niche"]) ?? "",
+    audienceSize: str(ctx.args["audienceSize"]) ?? "",
+    platforms: strList(ctx.args["platforms"]),
+    contentStyle: str(ctx.args["contentStyle"]) ?? "",
+  };
+  const dealTypes = strList(ctx.args["dealTypes"]);
+  if (dealTypes.length > 0) body["dealTypes"] = dealTypes;
+  const result = await runFindBrandDeals(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "Brand deal search failed.");
+  }
+  const deals = Array.isArray(result.body?.deals) ? result.body.deals : [];
+  const lines = deals
+    .slice(0, 5)
+    .map((d: { brand?: unknown; fitScore?: unknown }) =>
+      typeof d?.brand === "string" ? `• ${d.brand}${typeof d.fitScore === "number" ? ` — ${d.fitScore}/100 fit` : ""}` : "",
+    )
+    .filter(Boolean)
+    .join("\n");
+  return {
+    summary: `Found brand deals for ${body["niche"]}`,
+    priceCharged: BRAND_DEAL_CREDIT_COST,
+    replyText: `Done — brand opportunities that fit you:\n${lines}\nVerify each program on the brand's own pages before you pitch — programs and payouts change. 🦈`,
+  };
+};
+
+/* ── Hook studio, hooks mode (fixed HOOK_STUDIO_CREDITS) ────────────── */
+
+const HOOK_VIDEO_TYPES = ["music-promo", "behind-the-scenes", "tutorial", "announcement"];
+
+const hookValidator: Validator = async ({ args }) => {
+  const videoType = str(args["videoType"]);
+  if (!videoType || !HOOK_VIDEO_TYPES.includes(videoType)) {
+    return {
+      ok: false,
+      askText: `What kind of video are the hooks for — ${HOOK_VIDEO_TYPES.join(", ")}? 🦈`,
+    };
+  }
+  const normalized: Record<string, unknown> = { mode: "hooks", videoType };
+  const topic = str(args["topic"]);
+  if (topic) normalized["topic"] = topic;
+  return { ok: true, args: normalized };
+};
+
+const hookHandler: Handler = async (ctx) => {
+  const { runHookStudio } = await import("../routes/generate/hook-studio");
+  const { HOOK_STUDIO_CREDITS } = await import("../routes/generate/hook-studio");
+  const body: Record<string, unknown> = {
+    mode: "hooks",
+    videoType: str(ctx.args["videoType"]) ?? "",
+  };
+  const topic = str(ctx.args["topic"]);
+  if (topic) body["topic"] = topic;
+  const result = await runHookStudio(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "Hook generation failed.");
+  }
+  const hooks = Array.isArray(result.body?.hooks) ? result.body.hooks : [];
+  const lines = hooks
+    .filter((h: unknown): h is string => typeof h === "string")
+    .map((h: string) => `• ${h}`)
+    .join("\n");
+  return {
+    summary: "Wrote video hooks",
+    priceCharged: HOOK_STUDIO_CREDITS,
+    replyText: `Done — your opening hooks:\n${lines} 🦈`,
+  };
+};
+
+/* ── CTA generator (fixed CTA_GENERATOR_CREDITS) ────────────────────── */
+
+const CTA_GOALS = ["subscribe", "comment", "share", "follow", "buy", "stream"];
+const CTA_PLATFORMS = ["tiktok", "instagram", "youtube", "twitter", "facebook"];
+
+const ctaValidator: Validator = async ({ args }) => {
+  const videoTopic = str(args["videoTopic"]);
+  if (!videoTopic) {
+    return { ok: false, askText: "What is the video about? Give me the topic in your words and I'll write the CTAs. 🦈" };
+  }
+  const ctaGoal = str(args["ctaGoal"]);
+  if (!ctaGoal || !CTA_GOALS.includes(ctaGoal)) {
+    return { ok: false, askText: `What should the call to action drive — ${CTA_GOALS.join(", ")}? 🦈` };
+  }
+  const platform = str(args["platform"]);
+  if (platform && !CTA_PLATFORMS.includes(platform)) {
+    return { ok: false, askText: `That platform isn't one of the CTA platforms — pick one of: ${CTA_PLATFORMS.join(", ")}. 🦈` };
+  }
+  const normalized: Record<string, unknown> = { videoTopic, ctaGoal };
+  if (platform) normalized["platform"] = platform;
+  const tone = str(args["tone"]);
+  if (tone) normalized["tone"] = tone;
+  return { ok: true, args: normalized };
+};
+
+const ctaHandler: Handler = async (ctx) => {
+  const { runGenerateCta } = await import("../routes/generate/cta-generator");
+  const { CTA_GENERATOR_CREDITS } = await import("../routes/generate/cta-generator");
+  const body: Record<string, unknown> = {
+    videoTopic: str(ctx.args["videoTopic"]) ?? "",
+    ctaGoal: str(ctx.args["ctaGoal"]) ?? "",
+  };
+  const platform = str(ctx.args["platform"]);
+  if (platform) body["platform"] = platform;
+  const tone = str(ctx.args["tone"]);
+  if (tone) body["tone"] = tone;
+  const result = await runGenerateCta(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "CTA generation failed.");
+  }
+  const ctas = Array.isArray(result.body?.ctas) ? result.body.ctas : [];
+  const lines = ctas
+    .slice(0, 5)
+    .map((c: { text?: unknown }) => (typeof c?.text === "string" ? `• ${c.text}` : ""))
+    .filter(Boolean)
+    .join("\n");
+  return {
+    summary: `Wrote CTAs (${body["videoTopic"]})`,
+    priceCharged: CTA_GENERATOR_CREDITS,
+    replyText: `Done — your strongest calls to action:\n${lines} 🦈`,
+  };
+};
+
+/* ── Shop product description (fixed SHOP_AI_CREDIT_COST) ───────────── */
+
+const SHOP_DESC_TONES = ["luxury", "playful", "minimal", "bold"];
+
+const shopDescValidator: Validator = async ({ args }) => {
+  const productName = str(args["productName"]);
+  if (!productName) {
+    return { ok: false, askText: "What's the product's name? Tell me and I'll write its description. 🦈" };
+  }
+  const tone = str(args["tone"]);
+  if (tone && !SHOP_DESC_TONES.includes(tone)) {
+    return { ok: false, askText: `That tone isn't one of the description tones — pick one of: ${SHOP_DESC_TONES.join(", ")}. 🦈` };
+  }
+  const normalized: Record<string, unknown> = { productName };
+  const details = str(args["details"]);
+  if (details) normalized["details"] = details;
+  const price = str(args["price"]);
+  if (price) normalized["price"] = price;
+  if (tone) normalized["tone"] = tone;
+  return { ok: true, args: normalized };
+};
+
+const shopDescHandler: Handler = async (ctx) => {
+  const { runShopProductDescription } = await import("../routes/generate/shops");
+  const { SHOP_AI_CREDIT_COST } = await import("../routes/generate/shops");
+  const body: Record<string, unknown> = { productName: str(ctx.args["productName"]) ?? "" };
+  const details = str(ctx.args["details"]);
+  if (details) body["details"] = details;
+  const price = str(ctx.args["price"]);
+  if (price) body["price"] = price;
+  const tone = str(ctx.args["tone"]);
+  if (tone) body["tone"] = tone;
+  const result = await runShopProductDescription(await railDeps(ctx), body);
+  if (result.status !== 200) {
+    throw railFailure(result, "Product description writing failed.");
+  }
+  const description = typeof result.body?.description === "string" ? result.body.description : "";
+  return {
+    summary: `Wrote a product description (${body["productName"]})`,
+    target: body["productName"] as string,
+    priceCharged: SHOP_AI_CREDIT_COST,
+    replyText: `Done — your product description:\n${description} 🦈`,
+  };
+};
+
+
 /* ── The merged Lane E surface ──────────────────────────────────────── */
 
 export const TIER3_HANDLERS: Record<string, Handler> = {
@@ -919,6 +2017,7 @@ export const TIER3_HANDLERS: Record<string, Handler> = {
   "generate.song.long": songHandler(creditCostForLength(300_000)),
   "generate.song.max": songMaxHandler(),
   "generate.video": videoHandler,
+  "publish.track": publishTrackHandler,
   "bio.publish": bioHandler,
   "bio.generate": bioGenerateHandler,
   "sfx.generate": sfxHandler,
@@ -927,6 +2026,21 @@ export const TIER3_HANDLERS: Record<string, Handler> = {
   "streampack.asset": streamPackHandler,
   "ugc.video": ugcVideoHandler,
   "ugc.persona": ugcPersonaHandler,
+  "chat.speak": speakHandler,
+  "generate.beat": beatHandler,
+  "generate.coverart": coverArtHandler,
+  "generate.thumbnail": thumbnailHandler,
+  "write.script": scriptHandler,
+  "write.titles": titlesHandler,
+  "sponsors.match": sponsorMatchHandler,
+  "sponsors.pitch": sponsorPitchHandler,
+  "money.invoice": invoiceHandler,
+  "publish.album": albumHandler,
+  "presskit.generate": pressKitHandler,
+  "deals.find": dealsFindHandler,
+  "write.hook": hookHandler,
+  "write.cta": ctaHandler,
+  "shops.product-description": shopDescHandler,
 };
 
 export const TIER3_VALIDATORS: Record<string, Validator> = {
@@ -935,6 +2049,7 @@ export const TIER3_VALIDATORS: Record<string, Validator> = {
   "generate.song.long": songValidator(creditCostForLength(300_000)),
   "generate.song.max": songMaxValidator(),
   "generate.video": videoValidator,
+  "publish.track": publishTrackValidator,
   "bio.publish": bioValidator,
   "bio.generate": bioGenerateValidator,
   "sfx.generate": sfxValidator,
@@ -943,4 +2058,19 @@ export const TIER3_VALIDATORS: Record<string, Validator> = {
   "streampack.asset": streamPackValidator,
   "ugc.video": ugcVideoValidator,
   "ugc.persona": ugcPersonaValidator,
+  "chat.speak": speakValidator,
+  "generate.beat": beatValidator,
+  "generate.coverart": coverArtValidator,
+  "generate.thumbnail": thumbnailValidator,
+  "write.script": scriptValidator,
+  "write.titles": titlesValidator,
+  "sponsors.match": sponsorMatchValidator,
+  "sponsors.pitch": sponsorPitchValidator,
+  "money.invoice": invoiceValidator,
+  "publish.album": albumValidator,
+  "presskit.generate": pressKitValidator,
+  "deals.find": dealsFindValidator,
+  "write.hook": hookValidator,
+  "write.cta": ctaValidator,
+  "shops.product-description": shopDescValidator,
 };

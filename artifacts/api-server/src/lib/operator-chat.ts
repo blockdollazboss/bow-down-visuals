@@ -46,6 +46,28 @@ import {
   proposeAction,
   type ExecutorOutcome,
 } from "./operator-executor";
+import { effectiveOperatorChannel } from "./operator-channel";
+
+/* ── Channel fidelity ─────────────────────────────────────────────────
+   The mapping + derivation live in lib/operator-channel.ts (shared
+   with both routes and the executor; re-exported here for callers
+   of this layer). ARRIVAL: only the exact inputChannel "voice"
+   maps to "voice" — a client can label its own arrival and nothing
+   more. ADMIN COMMANDS: "admin_command" is derived from the tool's
+   tier, here and again in the executor — never from client input. */
+export { arrivalChannelFromInput } from "./operator-channel";
+
+/** The channel an action for THIS tool must be audited under: Tier 4
+    is "admin_command" by derivation; every other tool keeps the
+    arrival channel. Shared by the pre-turn, the intent turn and the
+    marker turn so both chat routes get the same truth from this one
+    layer (the executor re-derives it at write time as well). */
+export function channelForOperatorTool(
+  tool: { tier: number } | null | undefined,
+  arrival: OperatorChannel,
+): OperatorChannel {
+  return effectiveOperatorChannel(tool, arrival);
+}
 
 interface OperatorTurnResult {
   replyText: string;
@@ -249,7 +271,11 @@ export async function processOperatorPreTurn(input: {
     userEmail: input.userEmail,
     toolId: pending.toolId,
     args: (pending.args as Record<string, unknown>) ?? {},
-    channel: input.channel,
+    /* Pending rows exist only for charged (Tier-3) tools — Tier 4 is
+       free and never proposes — so this derivation is a safeguard:
+       the confirmed tool's tier, not the confirmation's arrival,
+       decides if this were ever an admin command. */
+    channel: channelForOperatorTool(getTool(pending.toolId), input.channel),
     pendingId: pending.id,
   });
   return {
@@ -316,7 +342,7 @@ function isImperativeAsk(t: string): boolean {
   if (/^(how|why|where|when)\b/i.test(t)) return false;
   if (/\bhow (do|can) i\b/i.test(t)) return false;
   if (/^(can|could|will|would) you\b/i.test(t)) return true;
-  if (/^(please\b|make\b|create\b|generate\b|write\b|publish\b|run\b|build\b|do\b|give me\b|i want\b|i need\b|let'?s\b)/i.test(t)) return true;
+  if (/^(please\b|make\b|create\b|generate\b|write\b|publish\b|put\b|post\b|upload\b|run\b|build\b|do\b|give me\b|i want\b|i need\b|let'?s\b)/i.test(t)) return true;
   /* Bare noun orders: "SFX: thunder crash", "sound effect of rain". */
   if (/^(sfx|sound effect|song|video|bio|headshot|brand kit)\b/i.test(t)) return true;
   return false;
@@ -333,6 +359,32 @@ function songIntent(t: string): OperatorIntent | null {
   if (about) args["prompt"] = cleanPhrase(stripDuration(about[1]!));
   const tier = seconds === null || seconds <= 60 ? SONG_TIERS[0] : seconds <= 180 ? SONG_TIERS[1] : seconds <= 300 ? SONG_TIERS[2] : SONG_TIERS[3];
   return { toolId: tier, args };
+}
+
+/** "Publish my track" — the FREE Tier-3 publish hand. Fires only on
+    a publish verb (publish / put … up / post / upload) tied to a
+    track or song noun: a plain "make me a song/track" is a SONG
+    order and keeps the song tools, and "publish my bio page" is
+    claimed by bioIntent before this is consulted. Only details the
+    member actually stated are extracted — a title (quoted, or after
+    titled/named/called) and an audio link stated in the message.
+    Anything missing stays missing: the validator asks, and the
+    intent turn falls through to the model path, which can carry a
+    link from earlier in the conversation (e.g. a song just made). */
+function publishTrackIntent(t: string): OperatorIntent | null {
+  if (!/\b(track|song)\b/i.test(t)) return null;
+  if (!/\bpublish\b/i.test(t) && !/\bput\b[^.]*\bup\b/i.test(t) && !/\b(post|upload)\b/i.test(t)) return null;
+  if (/\b(make|create|generate|write)\b[^.]*\b(song|track)\b/i.test(t) && !/\bpublish\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const url = t.match(/https?:\/\/[^\s"'<>]+/i);
+  if (url) args["audioUrl"] = url[0]!.replace(/[.,;!?]+$/, "");
+  const quoted = t.match(/["“]([^"”]{1,160})["”]/);
+  const titled = t.match(/\b(?:titled|named|called)\s+([^,.;]+)$/i);
+  if (quoted) args["title"] = cleanPhrase(quoted[1]!);
+  else if (titled) args["title"] = cleanPhrase(titled[1]!.replace(/\s+https?:\/\/\S+$/i, ""));
+  const genre = t.match(/\bgenre\s*(?:is|:)\s*([a-z0-9 -]+)$/i);
+  if (genre) args["genre"] = cleanPhrase(genre[1]!);
+  return { toolId: "publish.track", args };
 }
 
 function bioIntent(t: string): OperatorIntent | null {
@@ -481,15 +533,312 @@ function ugcVideoIntent(t: string): OperatorIntent | null {
   return { toolId: "ugc.video", args };
 }
 
-/** Recognize a clear charged-action request, in code. Returns null for
-    anything else — questions, small talk, and every free tool keep
-    their existing paths. */
+/* Spoken replies: a clear "say that out loud" is an order even
+   though it starts with none of the generic imperative openers.
+   The text to speak is carried ONLY when the member stated it
+   outright — quoted, after a colon, or as the words before
+   "out loud". A bare ask ("say that", "read it to me") carries NO
+   text: the deterministic turn then falls through on missing_args
+   and the marker path — which sees the reply being asked about —
+   supplies the words. This layer never fabricates text to speak. */
+function speakIntent(t: string): OperatorIntent | null {
+  const isSpeakAsk =
+    /\bsay\b[^.!?]*\b(out loud|aloud)\b/i.test(t) ||
+    /\bread\b[^.!?]*\b(out loud|aloud|to me|back)\b/i.test(t) ||
+    /\bspeak\s+(that|it|this)\b/i.test(t) ||
+    /\bsay\s+(that|it|this)\s*[.!?]?$/i.test(t);
+  if (!isSpeakAsk) return null;
+  const args: Record<string, unknown> = {};
+  const quoted = t.match(/["“]([^"”]+)["”]/);
+  const colon = t.match(/\b(?:say|speak|read)\b[^:]*:\s*(.+)$/i);
+  const inline = t.match(/\bsay\s+(.+?)\s+(?:out loud|aloud)\s*[.!?]?$/i);
+  /* Quoted or colon-dictated words are explicit dictation — the
+     member stated exactly what to speak, so they carry verbatim.
+     Only the inline form needs the referential guard: "say my
+     quests out loud" names a reply, not literal words — the text
+     is the reply, which only the marker path can know. */
+  const dictated = quoted?.[1] ?? colon?.[1];
+  if (dictated) {
+    const text = cleanPhrase(dictated);
+    if (text) args["text"] = text;
+  } else if (inline) {
+    const text = cleanPhrase(inline[1]!);
+    if (text && !/^(that|it|this|my|the|your)\b/i.test(text)) {
+      args["text"] = text;
+    }
+  }
+  return { toolId: "chat.speak", args };
+}
+
+/* ── Tier-3 Expansion Wave 1 intents (build-order item 6) ─────────────
+   Same discipline as the intents above: extract ONLY what the member
+   stated, in the shapes the Wave-1 validators accept. Specific
+   surfaces are checked before the generic song/video nouns so a
+   cover-art, thumbnail, script, hook or CTA ask about a song/video
+   is never hijacked into a song or video generation. */
+
+function statedScan(t: string, pairs: Array<[RegExp, string]>): string | undefined {
+  for (const [re, key] of pairs) if (re.test(t)) return key;
+  return undefined;
+}
+
+function beatIntent(t: string): OperatorIntent | null {
+  if (!/\bbeat\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const vibe =
+    t.match(/\bvibe\s*(?:is|:)\s*(.+)$/i) ??
+    t.match(/\bbeat\s+(?:with\s+)?(?:a\s+|an\s+)?(.+?)\s+vibe\b/i) ??
+    t.match(/\bbeat\s*:\s*(.+)$/i);
+  if (vibe) args["vibe"] = cleanPhrase(vibe[1]!.split(",")[0]!);
+  const bpm = t.match(/(\d{2,3})\s*bpm\b/i);
+  if (bpm) args["bpm"] = Number(bpm[1]);
+  const genre = statedScan(t, [
+    [/\bhip-hop\b/i, "hip-hop"], [/\btrap\b/i, "trap"], [/\bdrill\b/i, "drill"],
+    [/\br&b\b/i, "r&b"], [/\bafrobeats\b/i, "afrobeats"], [/\bpop\b/i, "pop"],
+    [/\bedm\b/i, "edm"], [/\blofi\b/i, "lofi"], [/\brock\b/i, "rock"],
+    [/\blatin\b/i, "latin"], [/\bdancehall\b/i, "dancehall"], [/\bjersey-club\b/i, "jersey-club"],
+  ]);
+  if (genre) args["genre"] = genre;
+  return { toolId: "generate.beat", args };
+}
+
+function coverArtIntent(t: string): OperatorIntent | null {
+  if (!/\bcover art\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const quoted = t.match(/["“]([^"”]+)["”]\s+by\s+([^,.]+?)\s*$/i);
+  const plain = t.match(/\bfor\s+(?:my\s+)?(?:song\s+)?(.+?)\s+by\s+([^,.]+?)\s*$/i);
+  if (quoted) {
+    args["songTitle"] = cleanPhrase(quoted[1]!);
+    args["artistName"] = cleanPhrase(quoted[2]!);
+  } else if (plain && !/\bcover art\b/i.test(plain[1]!)) {
+    args["songTitle"] = cleanPhrase(plain[1]!);
+    args["artistName"] = cleanPhrase(plain[2]!);
+  }
+  const style = statedScan(t, [
+    [/\bluxury-gold\b/i, "luxury-gold"], [/\bdark-moody\b/i, "dark-moody"],
+    [/\bvibrant-pop\b/i, "vibrant-pop"], [/\bretro\b/i, "retro"],
+    [/\bminimal\b/i, "minimal"], [/\bchrome-y2k\b/i, "chrome-y2k"],
+  ]);
+  if (style) args["style"] = style;
+  return { toolId: "generate.coverart", args };
+}
+
+function thumbnailIntent(t: string): OperatorIntent | null {
+  if (!/\bthumbnails?\b/i.test(t)) return null;
+  /* "Make a video about thumbnail styles" is a video ask, not this. */
+  const videoAt = t.search(/\bvideo\b/i);
+  const thumbAt = t.search(/\bthumbnails?\b/i);
+  if (videoAt >= 0 && videoAt < thumbAt && !/\b(?:make|create|generate)\s+(?:me\s+)?(?:a\s+)?thumbnails?\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const m =
+    t.match(/\bthumbnails?\s+(?:showing|of)\s+(.+)$/i) ??
+    t.match(/\bthumbnails?\s*:\s*(.+)$/i) ??
+    t.match(/\babout\s+(.+)$/i);
+  if (m) args["prompt"] = cleanPhrase(m[1]!);
+  const style = statedScan(t, [
+    [/\bbold-text-pop\b/i, "bold-text-pop"], [/\bshocked-face\b/i, "shocked-face"],
+    [/\bbefore-after\b/i, "before-after"], [/\bluxury\b/i, "luxury"],
+    [/\bgaming\b/i, "gaming"], [/\bvlog\b/i, "vlog"],
+  ]);
+  if (style) args["stylePreset"] = style;
+  return { toolId: "generate.thumbnail", args };
+}
+
+function scriptIntent(t: string): OperatorIntent | null {
+  if (!/\bscript\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const topic = t.match(/\babout\s+(.+?)(?:,|\s+for\s+(?:youtube|tiktok|reels)\b|\s+(?:short|medium|long|deep)\s+length\b|$)/i);
+  if (topic) args["topic"] = cleanPhrase(topic[1]!);
+  const platform = statedScan(t, [[/\byoutube\b/i, "youtube"], [/\btiktok\b/i, "tiktok"], [/\breels\b/i, "reels"]]);
+  if (platform) args["platform"] = platform;
+  const length = statedScan(t, [[/\bshort\b/i, "short"], [/\bmedium\b/i, "medium"], [/\blong\b/i, "long"], [/\bdeep\b/i, "deep"]]);
+  if (length) args["length"] = length;
+  const tone = statedScan(t, [
+    [/\beducational\b/i, "educational"], [/\bentertaining\b/i, "entertaining"],
+    [/\binspirational\b/i, "inspirational"], [/\bcontroversial\b/i, "controversial"],
+  ]);
+  if (tone) args["tone"] = tone;
+  return { toolId: "write.script", args };
+}
+
+function titlesIntent(t: string): OperatorIntent | null {
+  if (!/\b(titles|packaging|title pack)\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const topic = t.match(/\babout\s+(.+?)(?:,|\s+for\s+(?:youtube|tiktok|instagram)\b|$)/i);
+  if (topic) args["topic"] = cleanPhrase(topic[1]!);
+  const platform = statedScan(t, [[/\byoutube\b/i, "youtube"], [/\btiktok\b/i, "tiktok"], [/\binstagram\b/i, "instagram"]]);
+  if (platform) args["platform"] = platform;
+  const tone = statedScan(t, [[/\bhype\b/i, "hype"], [/\bprofessional\b/i, "professional"], [/\bfunny\b/i, "funny"]]);
+  if (tone) args["tone"] = tone;
+  return { toolId: "write.titles", args };
+}
+
+function hookIntent(t: string): OperatorIntent | null {
+  if (!/\bhooks?\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const videoType = statedScan(t, [
+    [/\bbehind[ -]the[ -]scenes\b/i, "behind-the-scenes"],
+    [/\bmusic[ -]promo\b/i, "music-promo"],
+    [/\btutorial\b/i, "tutorial"],
+    [/\bannouncement\b/i, "announcement"],
+  ]);
+  if (videoType) args["videoType"] = videoType;
+  const topic = t.match(/\babout\s+(.+)$/i);
+  if (topic) args["topic"] = cleanPhrase(topic[1]!);
+  return { toolId: "write.hook", args };
+}
+
+function ctaIntent(t: string): OperatorIntent | null {
+  if (!/\b(ctas?|calls? to action)\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const topic = t.match(/\babout\s+(.+?)(?:,|\s+to\s+(?:get|drive)\b|$)/i);
+  if (topic) args["videoTopic"] = cleanPhrase(topic[1]!);
+  const goal = statedScan(t, [
+    [/\bsubscri/i, "subscribe"], [/\bcomments?\b/i, "comment"], [/\bshare[sd]?\b/i, "share"],
+    [/\bfollow/i, "follow"], [/\b(buy|purchase)\b/i, "buy"], [/\bstreams?\b/i, "stream"],
+  ]);
+  if (goal) args["ctaGoal"] = goal;
+  const platform = statedScan(t, [
+    [/\btiktok\b/i, "tiktok"], [/\binstagram\b/i, "instagram"], [/\byoutube\b/i, "youtube"],
+    [/\btwitter\b/i, "twitter"], [/\bfacebook\b/i, "facebook"],
+  ]);
+  if (platform) args["platform"] = platform;
+  return { toolId: "write.cta", args };
+}
+
+const DEAL_UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+function statedNiche(t: string): string | undefined {
+  const byLabel = t.match(/\bniche\s*(?:is|:)\s*([^,.]+)/i);
+  if (byLabel) return cleanPhrase(byLabel[1]!);
+  const forCreator = t.match(/\bfor\s+(?:a\s+|an\s+)?(.+?\bcreator)\b/i);
+  if (forCreator) return cleanPhrase(forCreator[1]!);
+  return undefined;
+}
+
+function sponsorPitchIntent(t: string): OperatorIntent | null {
+  if (!/\bpitch\b/i.test(t) || !/\b(sponsor|deal)\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const deal = t.match(DEAL_UUID_RE);
+  if (deal) args["dealId"] = deal[0];
+  const niche = statedNiche(t);
+  if (niche) args["niche"] = niche;
+  const tone = statedScan(t, [[/\bprofessional\b/i, "professional"], [/\bbold\b/i, "bold"], [/\bfriendly\b/i, "friendly"]]);
+  if (tone) args["tone"] = tone;
+  return { toolId: "sponsors.pitch", args };
+}
+
+function sponsorMatchIntent(t: string): OperatorIntent | null {
+  if (!/\bsponsors?\b/i.test(t) || /\bbrand deals?\b/i.test(t)) return null;
+  if (!/\b(match|matches|deals?)\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const niche = statedNiche(t);
+  if (niche) args["niche"] = niche;
+  return { toolId: "sponsors.match", args };
+}
+
+function dealsFindIntent(t: string): OperatorIntent | null {
+  if (!/\bbrand deals?\b/i.test(t) || /\bpitch\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const niche = statedNiche(t);
+  if (niche) args["niche"] = niche;
+  const size = t.match(/\b(under-1k|1k-10k|10k-50k|50k-250k|250k-plus)\b/i);
+  if (size) args["audienceSize"] = size[1]!.toLowerCase();
+  const plats = t.match(/\bplatforms?\s*(?:are|:)?\s*(.+?)(?:,\s*(?:content style|style)\b|$)/i);
+  if (plats) {
+    const list = plats[1]!.split(/\s*,\s*|\s+and\s+/).map((x) => cleanPhrase(x)).filter(Boolean);
+    if (list.length > 0) args["platforms"] = list;
+  }
+  const style = t.match(/\bcontent style\s*(?:is|:)?\s*(.+)$/i);
+  if (style) args["contentStyle"] = cleanPhrase(style[1]!);
+  return { toolId: "deals.find", args };
+}
+
+function invoiceIntent(t: string): OperatorIntent | null {
+  if (!/\binvoice\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const rest = t.match(/\binvoice\s+for\s+(.+)$/i);
+  if (rest) {
+    const segments = rest[1]!;
+    const [brandSeg, afterFrom] = segments.split(/\s+from\s+/i);
+    if (brandSeg && !afterFrom) args["brandName"] = cleanPhrase(brandSeg.split(",")[0]!);
+    if (afterFrom) {
+      args["brandName"] = cleanPhrase(brandSeg!);
+      const [creatorSeg, itemSeg] = afterFrom.split(/\s+for\s+(?:a\s+|an\s+)?/i);
+      if (creatorSeg) args["creatorName"] = cleanPhrase(creatorSeg);
+      if (itemSeg) args["itemDescription"] = cleanPhrase(itemSeg.split(",")[0]!);
+    }
+  }
+  const amount = t.match(/\$\s*(\d+(?:\.\d{1,2})?)/);
+  if (amount) args["amount"] = Number(amount[1]);
+  const due = t.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+  if (due) args["dueDate"] = due[1];
+  return { toolId: "money.invoice", args };
+}
+
+function albumPublishIntent(t: string): OperatorIntent | null {
+  if (!/\bpublish\b/i.test(t) || !/\balbum\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const named =
+    t.match(/\balbum\s+["“]([^"”]+)["”]/i) ??
+    t.match(/\balbum\s+(?:called|named)\s+(.+)$/i) ??
+    t.match(/\bpublish\s+(?:my\s+)?album\s+(.+)$/i);
+  if (named) {
+    const name = cleanPhrase(named[1]!);
+    if (name && !/^(it|my album|the album|album)$/i.test(name)) args["album"] = name;
+  }
+  return { toolId: "publish.album", args };
+}
+
+function pressKitIntent(t: string): OperatorIntent | null {
+  if (!/\bpress kit\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const handle = t.match(/\/press\/([a-z0-9][a-z0-9-]*)/i) ?? t.match(/\bhandle\s*(?:is|:)?\s*@?([a-z0-9][a-z0-9-]*)/i);
+  if (handle) args["handle"] = handle[1]!.toLowerCase();
+  const artist = t.match(/\bartist name\s*(?:is|:)?\s*([^,.]+)/i);
+  if (artist) args["artist_name"] = cleanPhrase(artist[1]!);
+  return { toolId: "presskit.generate", args };
+}
+
+function shopDescIntent(t: string): OperatorIntent | null {
+  if (!/\bproduct description\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const quoted = t.match(/\bfor\s+["“]([^"”]+)["”]/i);
+  const plain = t.match(/\bfor\s+(?:my\s+|a\s+|the\s+)?(.+?)\s*$/i);
+  if (quoted) args["productName"] = cleanPhrase(quoted[1]!);
+  else if (plain) args["productName"] = cleanPhrase(plain[1]!);
+  const tone = statedScan(t, [[/\bluxury\b/i, "luxury"], [/\bplayful\b/i, "playful"], [/\bminimal\b/i, "minimal"], [/\bbold\b/i, "bold"]]);
+  if (tone) args["tone"] = tone;
+  return { toolId: "shops.product-description", args };
+}
+
+/** Recognize a clear action request, in code. Returns null for
+    anything else — questions, small talk, and the other free tools
+    keep their existing paths. (publish.track is the one free tool
+    recognized here: it is a Tier-3 hand whose price is verified
+    free, and the intent turn above runs it only when complete.) */
 export function detectOperatorIntent(message: string): OperatorIntent | null {
   const t = message.trim();
   if (!t || t.length > 2000) return null;
+  /* Spoken-reply asks first (their openers aren't generic
+     imperatives) — but informational questions about speaking are
+     NOT orders and keep the normal answer path. */
+  if (!/^(how|why|where|when)\b/i.test(t) && !/\bhow (do|can) i\b/i.test(t)) {
+    const speak = speakIntent(t);
+    if (speak) return speak;
+  }
+  /* Find-led orders name only the two finder tools (the imperative
+     gate below has never treated "find" as an order verb). */
+  if (/^(find|search)\b/i.test(t)) {
+    return dealsFindIntent(t) ?? sponsorMatchIntent(t);
+  }
   if (!isImperativeAsk(t)) return null;
   /* Order matters: specific surfaces before generic nouns. */
   if (/\bbios?\b/i.test(t) && (/\bpublish\b/i.test(t) || /\b(generate|make|create|write)\b/i.test(t))) return bioIntent(t);
+  /* Publish-a-track before the song tools: "publish my track" names
+     the song noun, but it is a publish order, never a generation. */
+  const publishTrack = publishTrackIntent(t);
+  if (publishTrack) return publishTrack;
   if (/\bpersona\b/i.test(t)) return ugcPersonaIntent(t);
   if (/\b(ugc|product ad)\b/i.test(t)) return ugcVideoIntent(t);
   if (/\bbrand kit\b/i.test(t)) return brandKitIntent(t);
@@ -497,6 +846,21 @@ export function detectOperatorIntent(message: string): OperatorIntent | null {
   if (/\b(sfx|sound effect)\b/i.test(t)) return sfxIntent(t);
   const sp = streamPackIntent(t);
   if (sp && sp.args["asset"]) return sp;
+  /* Wave 1 — specific surfaces before the generic song/video nouns. */
+  if (/\binvoice\b/i.test(t)) return invoiceIntent(t);
+  if (/\bpublish\b/i.test(t) && /\balbum\b/i.test(t)) return albumPublishIntent(t);
+  if (/\bpress kit\b/i.test(t)) return pressKitIntent(t);
+  if (/\bcover art\b/i.test(t)) return coverArtIntent(t);
+  if (/\bthumbnails?\b/i.test(t)) { const ti = thumbnailIntent(t); if (ti) return ti; }
+  if (/\bproduct description\b/i.test(t)) return shopDescIntent(t);
+  if (/\bpitch\b/i.test(t) && /\b(sponsor|deal)\b/i.test(t)) return sponsorPitchIntent(t);
+  if (/\bbrand deals?\b/i.test(t)) return dealsFindIntent(t);
+  if (/\bsponsors?\b/i.test(t) && /\b(match|matches)\b/i.test(t)) return sponsorMatchIntent(t);
+  if (/\bbeat\b/i.test(t)) return beatIntent(t);
+  if (/\bscript\b/i.test(t)) return scriptIntent(t);
+  if (/\b(titles|packaging|title pack)\b/i.test(t)) return titlesIntent(t);
+  if (/\bhooks?\b/i.test(t)) return hookIntent(t);
+  if (/\b(ctas?|calls? to action)\b/i.test(t)) return ctaIntent(t);
   if (/\b(song|track)\b/i.test(t)) return songIntent(t);
   if (/\b(video|clip)\b/i.test(t)) return videoIntent(t);
   if (sp) return sp;
@@ -538,7 +902,7 @@ async function proposeTurn(input: {
     userId: input.userId,
     toolId: tool.id,
     args: input.args,
-    channel: input.channel,
+    channel: channelForOperatorTool(tool, input.channel),
   });
   if (proposal.status !== "proposed") {
     return {
@@ -592,12 +956,40 @@ export async function processOperatorIntentTurn(input: {
   const tool = getTool(intent.toolId);
   if (!tool) return null;
   if (!input.userId) return null;
-  if (!toolIsCharged(tool)) return null;
+  if (!toolIsCharged(tool)) {
+    /* Free tools normally keep their existing paths — the ONE
+       exception is a free tool carrying a proposal-time validator
+       (publish.track, the free Tier-3 hand): a COMPLETE order (the
+       validator accepts the extracted args) runs right here through
+       the executor's normal free path, and an INCOMPLETE one falls
+       through untouched, exactly like a charged incomplete order —
+       the model path can still carry details from the conversation. */
+    if (!tool.validateArgs) return null;
+    const verdict = await tool.validateArgs({ userId: input.userId, args: intent.args });
+    if (!verdict.ok) return null;
+    const outcome = await executeAction({
+      userId: input.userId,
+      userEmail: input.userEmail,
+      toolId: tool.id,
+      args: verdict.args,
+      channel: channelForOperatorTool(tool, input.channel),
+    });
+    return {
+      replyText: outcome.replyText,
+      action: {
+        toolId: outcome.toolId,
+        status: outcome.status,
+        reason: outcome.reason,
+        priceQuoted: outcome.priceQuoted,
+        priceCharged: outcome.priceCharged,
+      },
+    };
+  }
   const proposal = await proposeAction({
     userId: input.userId,
     toolId: tool.id,
     args: intent.args,
-    channel: input.channel,
+    channel: channelForOperatorTool(tool, input.channel),
   });
   if (proposal.status !== "proposed") {
     /* Incomplete order → fall through to the model/marker path
@@ -635,12 +1027,32 @@ export async function processOperatorReply(input: {
   }
 
   if (!toolIsCharged(tool)) {
+    /* A free tool with a proposal-time validator (publish.track)
+       validates here, at its proposal moment: an incomplete marker
+       asks for the missing piece and executes nothing — the member
+       is never charged (the tool is free) and nothing is published
+       on invented details. Free tools without a validator keep the
+       direct path below, unchanged. */
+    let freeArgs = marker.args;
+    if (tool.validateArgs) {
+      const verdict = await tool.validateArgs({ userId: input.userId, args: marker.args });
+      if (!verdict.ok) {
+        return {
+          replyText: verdict.askText,
+          action: { toolId: tool.id, status: "refused", reason: "missing_args" },
+        };
+      }
+      freeArgs = verdict.args;
+    }
     const outcome = await executeAction({
       userId: input.userId,
       userEmail: input.userEmail,
       toolId: tool.id,
-      args: marker.args,
-      channel: input.channel,
+      args: freeArgs,
+      /* Tier 4 rides this branch (free, priceVb null): its channel
+         is derived from the tier here — an admin's spoken or typed
+         World verb is an admin_command in the trail either way. */
+      channel: channelForOperatorTool(tool, input.channel),
     });
     return {
       replyText: outcome.replyText,

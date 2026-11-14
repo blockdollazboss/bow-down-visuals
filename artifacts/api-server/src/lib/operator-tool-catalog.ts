@@ -29,6 +29,20 @@ import {
   UGC_PERSONA_CREDIT_COST,
   UGC_VIDEO_CREDIT_COST,
 } from "../routes/ugc-ads";
+import { CHAT_SPEAK_CREDITS } from "../routes/chat-speak-pricing";
+import { BEAT_CREDIT_COST } from "../routes/generate/beat";
+import { COVER_ART_STANDARD_CREDITS } from "../routes/generate/cover-art";
+import { BATCH_CREDIT_COST } from "../routes/generate/thumbnail-generator";
+import { SCRIPT_WRITER_CREDIT_COST } from "../routes/generate/script-writer";
+import { TITLE_STUDIO_CREDITS } from "../routes/generate/title-studio";
+import { SPONSOR_AI_CREDIT_COST } from "../routes/generate/sponsors";
+import { INVOICE_CREDIT_COST } from "../routes/generate/invoice";
+import { ALBUM_PUBLISH_COST } from "../routes/albums";
+import { PRESS_KIT_GENERATE_CREDITS } from "../routes/generate/press-kit";
+import { BRAND_DEAL_CREDIT_COST } from "../routes/generate/brand-deals";
+import { HOOK_STUDIO_CREDITS } from "../routes/generate/hook-studio";
+import { CTA_GENERATOR_CREDITS } from "../routes/generate/cta-generator";
+import { SHOP_AI_CREDIT_COST } from "../routes/generate/shops";
 
 type OperatorTier = 0 | 1 | 2 | 3 | 4;
 
@@ -201,6 +215,18 @@ export const OPERATOR_TOOL_DEFS: readonly OperatorToolDef[] = [
     priceVb: SFX_CREDIT_COST,
   },
   {
+    id: "publish.track",
+    tier: 3,
+    name: "Publish my track",
+    blurb:
+      "the member asks you to publish their track or song on their artist profile. Include {\"title\":\"the track's title, in the member's words\",\"audioUrl\":\"the link to the song or clip they made\"} in the marker, plus \"genre\", \"artworkUrl\", \"category\", or \"tags\" only if they gave them. If they gave no title or no audio link, ask instead of marking",
+    /* FREE — verified against the rail itself: POST /api/publish/track
+       charges nothing ("Free — no credits charged" in routes/publish.ts)
+       and no price-book entry exists for it. null is the truth, not a
+       placeholder: the executor's free path runs it with no confirmation. */
+    priceVb: null,
+  },
+  {
     id: "bio.publish",
     tier: 3,
     name: "Publish my bio page",
@@ -241,12 +267,138 @@ export const OPERATOR_TOOL_DEFS: readonly OperatorToolDef[] = [
     priceVb: UGC_VIDEO_CREDIT_COST,
   },
   {
+    id: "chat.speak",
+    tier: 3,
+    name: "Say that out loud",
+    blurb:
+      "the member asks you to say something out loud, read it to them, or speak a reply. Include {\"text\":\"the exact words to speak — the reply text they asked to hear, or the words they gave you to say\"} in the marker. If there is no text to speak — they didn't give you words and there is no reply text to carry — ask instead of marking",
+    priceVb: CHAT_SPEAK_CREDITS,
+  },
+  {
     id: "ugc.persona",
     tier: 3,
     name: "Make a UGC Persona",
     blurb:
       "the member asks you to create a UGC persona (the on-camera face for their product ads). Include {\"description\":\"who the persona is, in the member's words\"} in the marker. If they didn't describe the persona, ask instead of marking",
     priceVb: UGC_PERSONA_CREDIT_COST,
+  },
+  /* ── Tier-3 Expansion Wave 1 (build-order item 6) ─────────────────
+     Fourteen more charged rails, each priced by its rail's own
+     exported constant. NOT here, by the bar: generate.voiceover
+     (per-minute pricing), generate.logo (two tier prices + the
+     route charges through env-overridden locals), posts.assist
+     (boost/admin funding can make the rail charge 0). */
+  {
+    id: "generate.beat",
+    tier: 3,
+    name: "Make a Beat",
+    blurb:
+      "the member asks you to make a beat. Include {\"vibe\":\"the vibe, in the member's words\"} in the marker, plus \"genre\", \"bpm\", \"musicalKey\", \"lengthSeconds\", or \"beatTitle\" only if they named them. If they didn't describe the vibe, ask instead of marking",
+    priceVb: BEAT_CREDIT_COST,
+  },
+  {
+    id: "generate.coverart",
+    tier: 3,
+    name: "Make Cover Art (standard)",
+    blurb:
+      "the member asks you to make cover art. Include {\"songTitle\":\"the song title\",\"artistName\":\"the artist name\"} in the marker, plus \"mood\", \"style\", or \"aspectRatio\" only if they named them. This runs the standard tier only. If they gave no song title or no artist name, ask instead of marking",
+    priceVb: COVER_ART_STANDARD_CREDITS,
+  },
+  {
+    id: "generate.thumbnail",
+    tier: 3,
+    name: "Make Thumbnails (batch of 4)",
+    blurb:
+      "the member asks you to make a thumbnail or thumbnails. Include {\"prompt\":\"what the thumbnail shows, in the member's words\"} in the marker, plus \"stylePreset\", \"aspectRatio\", or \"overlayText\" only if they named them. If they didn't say what it should show, ask instead of marking",
+    priceVb: BATCH_CREDIT_COST,
+  },
+  {
+    id: "write.script",
+    tier: 3,
+    name: "Write a Script",
+    blurb:
+      "the member asks you to write a video script. Include {\"topic\":\"what the video is about\",\"platform\":\"youtube, tiktok, or reels\",\"length\":\"short, medium, long, or deep\",\"tone\":\"educational, entertaining, inspirational, or controversial\"} in the marker. If any of those four is missing, ask instead of marking",
+    priceVb: SCRIPT_WRITER_CREDIT_COST,
+  },
+  {
+    id: "write.titles",
+    tier: 3,
+    name: "Write Titles & Packaging",
+    blurb:
+      "the member asks you to write titles or packaging for a video. Include {\"topic\":\"what the video is about\",\"platform\":\"youtube, tiktok, or instagram\"} in the marker, plus \"tone\" (hype, professional, funny) or \"keywords\" only if they named them. If they gave no topic or no platform, ask instead of marking",
+    priceVb: TITLE_STUDIO_CREDITS,
+  },
+  {
+    id: "sponsors.match",
+    tier: 3,
+    name: "Find my Sponsor Matches",
+    blurb:
+      "the member asks you to find or match them with sponsor deals. Include {\"niche\":\"their niche, in their words\"} in the marker, plus \"followers\" (a number) or \"platforms\" only if they gave them. If they gave no niche, ask instead of marking",
+    priceVb: SPONSOR_AI_CREDIT_COST,
+  },
+  {
+    id: "sponsors.pitch",
+    tier: 3,
+    name: "Write a Sponsor Pitch",
+    blurb:
+      "the member asks you to write a pitch for a sponsor deal. Include {\"dealId\":\"the deal's id, exactly as the member gave it\",\"niche\":\"their niche\"} in the marker, plus \"creatorName\", \"followers\", \"platforms\", \"achievements\", or \"tone\" (professional, bold, friendly) only if they gave them. If they gave no deal id or no niche, ask instead of marking",
+    priceVb: SPONSOR_AI_CREDIT_COST,
+  },
+  {
+    id: "money.invoice",
+    tier: 3,
+    name: "Generate an Invoice",
+    blurb:
+      "the member asks you to make or generate an invoice. Include {\"brandName\":\"the client or brand being billed\",\"creatorName\":\"the member's name on the invoice\",\"lineItems\":[{\"description\":\"what is being billed\",\"quantity\":1,\"rateCents\":the amount in cents}],\"dueDate\":\"the due date they gave\"} in the marker. Amounts and the client come from the member only — if any piece is missing, ask instead of marking",
+    priceVb: INVOICE_CREDIT_COST,
+  },
+  {
+    id: "publish.album",
+    tier: 3,
+    name: "Publish my Album",
+    blurb:
+      "the member asks you to publish their album. Include {\"album\":\"the title or name they mentioned\"} in the marker only if they named a specific album; otherwise mark with no details",
+    priceVb: ALBUM_PUBLISH_COST,
+  },
+  {
+    id: "presskit.generate",
+    tier: 3,
+    name: "Make my Press Kit",
+    blurb:
+      "the member asks you to make a press kit. Include {\"handle\":\"the handle they picked for /press/<handle>\",\"artist_name\":\"their artist name\"} in the marker, plus \"tagline\", \"genre\", \"location\", or \"achievements\" only if they gave them. If they gave no handle or no artist name, ask instead of marking",
+    priceVb: PRESS_KIT_GENERATE_CREDITS,
+  },
+  {
+    id: "deals.find",
+    tier: 3,
+    name: "Find Brand Deals",
+    blurb:
+      "the member asks you to find brand deals or sponsorship opportunities for them (the finder, not the on-site deal matcher). Include {\"niche\":\"their niche\",\"audienceSize\":\"under-1k, 1k-10k, 10k-50k, 50k-250k, or 250k-plus\",\"platforms\":[\"platforms they post on\"],\"contentStyle\":\"their content style\"} in the marker. If any of those four is missing, ask instead of marking",
+    priceVb: BRAND_DEAL_CREDIT_COST,
+  },
+  {
+    id: "write.hook",
+    tier: 3,
+    name: "Write Video Hooks",
+    blurb:
+      "the member asks you to write hooks or opening lines for a video. Include {\"videoType\":\"music-promo, behind-the-scenes, tutorial, or announcement\"} in the marker, plus \"topic\" only if they named one. If they didn't say what kind of video, ask instead of marking",
+    priceVb: HOOK_STUDIO_CREDITS,
+  },
+  {
+    id: "write.cta",
+    tier: 3,
+    name: "Write Calls to Action",
+    blurb:
+      "the member asks you to write a call to action or CTAs for a video. Include {\"videoTopic\":\"what the video is about\",\"ctaGoal\":\"subscribe, comment, share, follow, buy, or stream\"} in the marker, plus \"platform\" or \"tone\" only if they named them. If they gave no topic or no goal, ask instead of marking",
+    priceVb: CTA_GENERATOR_CREDITS,
+  },
+  {
+    id: "shops.product-description",
+    tier: 3,
+    name: "Write a Product Description",
+    blurb:
+      "the member asks you to write a description for a product in their shop. Include {\"productName\":\"the product's name\"} in the marker, plus \"details\", \"price\", or \"tone\" (luxury, playful, minimal, bold) only if they gave them. If they didn't name the product, ask instead of marking",
+    priceVb: SHOP_AI_CREDIT_COST,
   },
   /* ── Tier 4 — admin-only authority (Lane F). The World's verbs,
      worked by Thy Cheat Code ONLY on an admin account's command:

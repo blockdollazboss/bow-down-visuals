@@ -24,6 +24,7 @@ import {
 } from "../lib/ai-chat-assistant";
 import { findInventedPrice, PRICE_FALLBACK_REPLY } from "../lib/operator-knowledge";
 import { buildReplyDoors, processOperatorIntentTurn, processOperatorPreTurn, processOperatorReply } from "../lib/operator-chat";
+import { arrivalChannelFromInput } from "../lib/operator-channel";
 import { resolveOptionalSession } from "../lib/optional-auth";
 
 const router = Router();
@@ -43,6 +44,14 @@ const historyItemSchema = z.object({
 const chatSchema = z.object({
   message: z.string().min(1, "Message is required.").max(2000, "Message is too long (max 2000 characters)."),
   history: z.array(historyItemSchema).max(12).optional().default([]),
+  /* Channel fidelity: the client may label its OWN arrival —
+     inputChannel: "voice" when the message text came from the mic.
+     Deliberately NOT an enum here: any other value (including a
+     forged "admin_command"/"automatic") must fall back to chat_text,
+     never fail the request and never reach an audit row.
+     arrivalChannelFromInput is the only mapping, and it can only
+     ever produce "voice" or "chat_text". */
+  inputChannel: z.unknown().optional(),
 });
 
 /* POST /api/chat { message, history? } → 200 { reply, model }
@@ -84,6 +93,12 @@ router.post("/chat", maybeAuth, publicApiLimiter, async (req, res) => {
 
   const { message } = parsed.data;
   const history = parsed.data.history.slice(-MAX_HISTORY_TURNS);
+  /* The arrival channel for every operator turn in this request,
+     validated server-side (see the schema note): "voice" only when
+     the client labelled this message as mic-originated, else
+     "chat_text". Tier-4 admin_command is derived later, in the
+     shared operator layer, from the tool's tier — never from here. */
+  const channel = arrivalChannelFromInput(parsed.data.inputChannel);
 
   /* Tier 1 doors (Phase 2 Lane C): computed once from the member's own
      message by the shared chat implementation — a door rides the reply
@@ -99,7 +114,7 @@ router.post("/chat", maybeAuth, publicApiLimiter, async (req, res) => {
   const preTurn = await processOperatorPreTurn({
     userId: req.userId,
     userEmail: req.userEmail,
-    channel: "chat_text",
+    channel,
     message: message.trim(),
   }).catch((err) => {
     logger.error({ err }, "[chat] operator pre-turn failed — falling through to the model");
@@ -118,7 +133,7 @@ router.post("/chat", maybeAuth, publicApiLimiter, async (req, res) => {
   const intentTurn = await processOperatorIntentTurn({
     userId: req.userId,
     userEmail: req.userEmail,
-    channel: "chat_text",
+    channel,
     message: message.trim(),
   }).catch((err) => {
     logger.error({ err }, "[chat] operator intent turn failed — falling through to the model");
@@ -246,7 +261,7 @@ router.post("/chat", maybeAuth, publicApiLimiter, async (req, res) => {
     const actionTurn = await processOperatorReply({
       userId: req.userId,
       userEmail: req.userEmail,
-      channel: "chat_text",
+      channel,
       modelReply: reply,
     }).catch((err) => {
       logger.error({ err }, "[chat] operator action turn failed — answering without hands");

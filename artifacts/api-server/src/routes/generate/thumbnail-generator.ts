@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import multer from "multer";
 import { randomUUID, createHash } from "crypto";
@@ -10,6 +10,7 @@ import {
   findStoredGenerationResult,
   storeGenerationResult,
 } from "../../lib/generation-stored-results";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../../lib/rail-core";
 import {
   uploadMediaToSupabaseStorage,
   refreshSupabaseStorageUrl,
@@ -24,7 +25,7 @@ import {
 const router = Router();
 
 /** Credits per generation batch (4 variations). Env-overridable without a deploy. */
-const BATCH_CREDIT_COST =
+export const BATCH_CREDIT_COST =
   Number(process.env["THUMBNAIL_GENERATOR_CREDITS"]) || 200;
 
 /** Newest OpenAI image model — env-overridable so upgrades are one-line changes. */
@@ -164,11 +165,7 @@ const thumbnailGeneratorSchema = z.object({
   attribution: attributionOptIn(),
 });
 
-router.post(
-  "/thumbnail-generator",
-  requireAuth,
-  upload.single("facePhoto"),
-  async (req, res) => {
+const thumbnailGeneratorHandler = async (req: Request, res: Response) => {
     const parsed = thumbnailGeneratorSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       res.status(400).json({
@@ -321,8 +318,19 @@ router.post(
     }
 
     res.json(body);
-  },
+};
+
+router.post(
+  "/thumbnail-generator",
+  requireAuth,
+  upload.single("facePhoto"),
+  thumbnailGeneratorHandler,
 );
+
+/* Operator core (Tier-3 Wave 1): the operator generate.thumbnail tool runs this exact handler in-process (lib/rail-core) - same BATCH_CREDIT_COST charge and refund-on-failure the page gets. The optional face photo is a page upload; the operator path runs without one. */
+export async function runGenerateThumbnail(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(thumbnailGeneratorHandler as never, deps, { body });
+}
 
 /**
  * Charge → generate → (refund + void on failure) for one batch. Runs
