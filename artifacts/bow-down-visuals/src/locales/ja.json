@@ -25581,6 +25581,8 @@
     "exportNoJob": "The export didn't start — try again.",
     "postToShorts": "Post to Shorts",
     "postedToShorts": "Posted to Shorts",
+    "shortsCopyHint": "The credit line is filled in for you — add your own words around it.",
+    "shortsCopyLabel": "Your post copy",
     "postedToast": "Posted to Shorts",
     "postShortsFailed": "The short didn't post — try again.",
     "noProfileForShorts": "Claim your creator profile first — Shorts post under your profile.",

@@ -22,10 +22,11 @@ import {
   broadcastToSource,
   burnClipperCaptions,
   clampClipperTrim,
-  clipperCreditLine,
+  clipCreditDisplay,
   clipperStageIndex,
   clipperVideoRef,
   findClipperMoments,
+  finishedClipCreditFields,
   formatClipperDuration,
   formatClipperTimestamp,
   getClipperCutJob,
@@ -41,6 +42,7 @@ import {
   reframeClipperClip,
   resolveClipperSource,
   saveClipToLibrary,
+  shortsCopyPrefill,
   startClipExport,
   startClipperCuts,
   submitClipperScan,
@@ -383,7 +385,7 @@ export function AutoClipperFlow({ variant, isLight }: { variant: "page" | "desk"
       .map(({ m, ui }) => ({ ...m, startSec: ui.startSec, endSec: ui.endSec }));
   }, [activeScan, findMoments, uiFor]);
 
-  async function pollCutJobs(jobIds: string[], scan: ClipperScan) {
+  async function pollCutJobs(jobIds: string[]) {
     const pending = new Set(jobIds);
     const deadline = Date.now() + 15 * 60_000;
     while (pending.size > 0 && Date.now() < deadline) {
@@ -397,7 +399,11 @@ export function AutoClipperFlow({ variant, isLight }: { variant: "page" | "desk"
             setCutError(job.error ?? t("autoClipper.cutFailedRefunded"));
             continue;
           }
-          const credit = scan.credit?.creatorName ? scan.credit : null;
+          /* Step 6: the finished clip's credit is the one the SERVER
+             stamped on the cut job from the scan record — not this
+             page's scan view. Unknown (external, uncaptured) rides
+             as its own honest state. */
+          const creditFields = finishedClipCreditFields(job.sourceCredit);
           for (const [i, c] of job.clips.entries()) {
             if (!c.outputUrl) continue;
             const clip: FinishedClip = {
@@ -408,7 +414,7 @@ export function AutoClipperFlow({ variant, isLight }: { variant: "page" | "desk"
               thumbnailUrl: null,
               durationSec: Math.round(c.endSec - c.startSec),
               projectId: null,
-              credit,
+              ...creditFields,
             };
             setFinished((prev) => (prev.some((p) => p.id === clip.id) ? prev : [...prev, clip]));
             /* Land it in the member's library (the my-clips data) —
@@ -440,10 +446,12 @@ export function AutoClipperFlow({ variant, isLight }: { variant: "page" | "desk"
     setCutError(null);
     setCutNote(null);
     try {
-      const jobIds = await startClipperCuts(paidFetch, videoRef, pickedMoments);
+      /* Step 6: the scan id rides the cut so the server stamps the
+         job with the scan record's own credit. */
+      const jobIds = await startClipperCuts(paidFetch, videoRef, pickedMoments, activeScan.id);
       if (jobIds === null) return; // declined — nothing charged
       setCutNote(t("autoClipper.cutStarted"));
-      void pollCutJobs(jobIds, activeScan);
+      void pollCutJobs(jobIds);
     } catch (err) {
       setCutError(plainErrorText(err, t("autoClipper.cutStartFailed")));
     } finally {
@@ -915,7 +923,11 @@ function ClipDoors({
   const goldBtn =
     "inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-3.5 py-1.5 text-xs font-bold text-black transition hover:scale-105 disabled:opacity-50 disabled:hover:scale-100";
 
-  const [panel, setPanel] = useState<"none" | "download" | "editor">("none");
+  const [panel, setPanel] = useState<"none" | "download" | "editor" | "shorts">("none");
+  /* Step 6: the Shorts post copy — PRE-FILLED with the clip's credit
+     line when the member opens the door, theirs to edit around
+     before anything posts (pre-filled, never locked). */
+  const [shortsCopy, setShortsCopy] = useState("");
   const [projects, setProjects] = useState<ClipperProject[] | null>(null);
   const [projectsError, setProjectsError] = useState<string | null>(null);
   const [projectId, setProjectId] = useState<string | null>(clip.projectId);
@@ -930,7 +942,7 @@ function ClipDoors({
   const [working, setWorking] = useState<"reframe" | "captions" | null>(null);
   const [finishNote, setFinishNote] = useState<string | null>(null);
 
-  const creditLine = clipperCreditLine(clip.credit);
+  const creditDisplay = clipCreditDisplay(clip);
   const selectedProject = (projects ?? []).find((p) => p.id === projectId) ?? null;
 
   async function openPanel(next: "download" | "editor") {
@@ -962,6 +974,15 @@ function ClipDoors({
     }
   }
 
+  /* Opening the Shorts door pre-fills the copy field with the
+     credit line (step 6, §5) — before the member edits anything.
+     Posting sends the field's contents as edited. */
+  function openShortsPanel() {
+    setPanel((prev) => (prev === "shorts" ? "none" : "shorts"));
+    setDoorError(null);
+    setShortsCopy(shortsCopyPrefill(clip));
+  }
+
   async function handlePostShorts() {
     setPosting(true);
     setDoorError(null);
@@ -971,7 +992,7 @@ function ClipDoors({
         setDoorError(t("autoClipper.noProfileForShorts"));
         return;
       }
-      await postClipToShorts(plainFetch, profileId, clip);
+      await postClipToShorts(plainFetch, profileId, clip, shortsCopy);
       setPosted(true);
       toast({ title: t("autoClipper.postedToast") });
     } catch (err) {
@@ -1053,13 +1074,13 @@ function ClipDoors({
       {clip.videoUrl && (
         <video src={clip.videoUrl} controls preload="metadata" className="w-full max-w-[220px] rounded-lg" />
       )}
-      {creditLine && (
-        <p className={`text-xs ${muted}`}>
-          {creditLine}
-          {clip.credit?.sourceUrl ? (
+      {(creditDisplay.line || creditDisplay.unknown) && (
+        <p className={`text-xs ${muted}`} data-testid="auto-clipper-clip-credit">
+          {creditDisplay.unknown ? t("autoClipper.sourceUnknown") : creditDisplay.line}
+          {creditDisplay.sourceUrl ? (
             <>
               {" · "}
-              <a href={clip.credit.sourceUrl} target="_blank" rel="noreferrer" className="underline">{t("autoClipper.sourceLink")}</a>
+              <a href={creditDisplay.sourceUrl} target="_blank" rel="noreferrer" className="underline">{t("autoClipper.sourceLink")}</a>
             </>
           ) : null}
         </p>
@@ -1071,8 +1092,8 @@ function ClipDoors({
         <button type="button" className={chipCls} aria-expanded={panel === "download"} onClick={() => void openPanel("download")}>
           <Download className="h-3.5 w-3.5" /> {t("autoClipper.download")}
         </button>
-        <button type="button" className={chipCls} disabled={posting || posted} onClick={() => void handlePostShorts()}>
-          {posting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+        <button type="button" className={chipCls} disabled={posted} aria-expanded={panel === "shorts"} onClick={() => openShortsPanel()}>
+          <Send className="h-3.5 w-3.5" />
           {posted ? t("autoClipper.postedToShorts") : t("autoClipper.postToShorts")}
         </button>
         <button type="button" className={chipCls} aria-expanded={panel === "editor"} onClick={() => void openPanel("editor")}>
@@ -1087,6 +1108,26 @@ function ClipDoors({
           {t("autoClipper.burnCaptions", { price: captionsCost })}
         </button>
       </div>
+
+      {panel === "shorts" && (
+        <div className="space-y-2 pt-1">
+          <label className={`block text-xs font-bold ${strong}`} htmlFor={`shorts-copy-${clip.id}`}>
+            {t("autoClipper.shortsCopyLabel")}
+          </label>
+          <textarea
+            id={`shorts-copy-${clip.id}`}
+            className={`w-full rounded-lg border p-2 text-xs ${isLight ? "border-[#7A5A12]/30 bg-white/60 text-[#2a1e07]" : "border-white/15 bg-black/30 text-white"}`}
+            rows={3}
+            value={shortsCopy}
+            onChange={(e) => setShortsCopy(e.target.value)}
+          />
+          <p className={`text-xs ${muted}`}>{t("autoClipper.shortsCopyHint")}</p>
+          <button type="button" className={goldBtn} disabled={posting || posted} onClick={() => void handlePostShorts()}>
+            {posting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+            {t("autoClipper.postToShorts")}
+          </button>
+        </div>
+      )}
 
       {panel === "download" && (
         <div className="space-y-2 pt-1">
