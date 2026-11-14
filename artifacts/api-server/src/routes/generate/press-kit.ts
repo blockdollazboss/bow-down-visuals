@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod/v4";
 import { eq, and, desc } from "drizzle-orm";
 import { db, pressKitsTable, artistVaultsTable, pressKitHandleSchema, pressKitReleaseSchema, pressKitLayoutSchema } from "@workspace/db";
@@ -212,7 +212,7 @@ async function handleExists(handle: string, excludeId?: string): Promise<boolean
 }
 
 /* POST /api/press-kit/generate — 3 credits. AI bio + kit creation. */
-const generatePressKitHandler = async (req, res) => {
+const generatePressKitHandler = async (req: Request, res: Response) => {
   const parsed = generatePressKitSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({

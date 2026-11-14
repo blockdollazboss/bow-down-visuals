@@ -434,7 +434,7 @@ router.post("/sponsors/deals/:id/apply", requireAuth, publicApiLimiter, async (r
 
 /* POST /api/sponsors/pitch — AI pitch writer. Paid: 100 credits, charged BEFORE
    the model call, auto-refunded on provider failure. */
-const sponsorPitchHandler = async (req, res) => {
+const sponsorPitchHandler = async (req: Request, res: Response) => {
   const parsed = pitchWriterSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     invalidBody(res, parsed);
@@ -574,7 +574,7 @@ export async function runSponsorPitch(deps: RailCoreDeps, body: unknown): Promis
 
 /* POST /api/sponsors/match — AI deal matcher. Paid: 100 credits, charged BEFORE
    the model call, auto-refunded on provider failure. */
-const sponsorMatchHandler = async (req, res) => {
+const sponsorMatchHandler = async (req: Request, res: Response) => {
   const parsed = matcherSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     invalidBody(res, parsed);

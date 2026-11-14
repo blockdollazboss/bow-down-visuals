@@ -17,7 +17,7 @@
  * Queries use raw SQL via db.execute(sql``) — pg-mem (vitest) cannot
  * handle the drizzle query builder's rowMode:'array'.
  */
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import multer from "multer";
 import { z } from "zod";
 import { randomUUID, createHash } from "crypto";
@@ -1863,7 +1863,7 @@ router.post("/shops/ai/shop-description", requireAuth, publicApiLimiter, async (
 });
 
 /* ── AI: product description generator — 1 credit ─────────────────────────── */
-const shopProductDescriptionHandler = async (req, res) => {
+const shopProductDescriptionHandler = async (req: Request, res: Response) => {
   const parsed = productDescriptionSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({

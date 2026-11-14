@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { randomUUID } from "crypto";
 import { getOpenAI, getTextModel } from "../../lib/ai-clients";
@@ -472,7 +472,7 @@ async function uploadCoverArt(userId: string, buffer: Buffer): Promise<{ url: st
    4. GPT-6 art direction → GPT Image artwork → Supabase upload.
    5. On ANY provider/storage failure after charging → automatic refund.
 ───────────────────────────────────────────────────────────────────────────── */
-const generateCoverArtHandler = async (req, res) => {
+const generateCoverArtHandler = async (req: Request, res: Response) => {
   const parsed = coverArtSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({

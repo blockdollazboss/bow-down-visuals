@@ -13,7 +13,7 @@
  * Credit flow on publish: 402 pre-check via chargeCredits → charge 300 VB →
  * mark published + mint slug → refund on any failure after the charge.
  */
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { randomBytes } from "crypto";
 import { z } from "zod";
 import { requireAuth } from "../middlewares/require-auth";
@@ -299,7 +299,7 @@ router.delete("/albums/:id", requireAuth, async (req, res) => {
 });
 
 /* ── POST /api/album-publish/:id — publish (300 Visual Bucs) ──────────── */
-const publishAlbumHandler = async (req, res) => {
+const publishAlbumHandler = async (req: Request, res: Response) => {
   const { id } = req.params as { id: string };
   try {
     const [album] = await db

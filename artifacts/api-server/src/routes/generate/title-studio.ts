@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import OpenAI from "openai";
 import { getOpenAI, getTextModel, LOW_REASONING_PARAMS } from "../../lib/ai-clients";
@@ -153,7 +153,7 @@ export function parseTitleStudioResponse(raw: string): TitleStudioResult | null 
    Paid: 1 credit per generation. Auth required; credits are deducted BEFORE
    the model call and REFUNDED when the provider call fails (charge → try →
    refund pattern). 402 out_of_credits when the balance can't cover it. */
-const titleStudioHandler = async (req, res) => {
+const titleStudioHandler = async (req: Request, res: Response) => {
   const parsed = titleStudioSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({

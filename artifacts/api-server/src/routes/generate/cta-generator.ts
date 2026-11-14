@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import OpenAI from "openai";
 import { getOpenAI, getTextModel, LOW_REASONING_PARAMS } from "../../lib/ai-clients";
@@ -55,7 +55,7 @@ interface CtaVariant {
    → 200 { ctas: [{ text, placement, strength }] (ranked desc), creditsUsed, creditsRemaining }
    Paid: 50 Visual Bucs per generation. Auth required. 402 pre-check, then
    chargeCredits BEFORE the model call, auto-refund on model failure. */
-const generateCtaHandler = async (req, res) => {
+const generateCtaHandler = async (req: Request, res: Response) => {
   const parsed = ctaSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({

@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import OpenAI from "openai";
 import { getOpenAI, getTextModel, LOW_REASONING_PARAMS } from "../../lib/ai-clients";
@@ -88,7 +88,7 @@ async function refundOnFailure(userId: string, action: string, idempotencyKey: s
    Paid: 1 credit per generation (all modes). Auth required; credits are
    deducted BEFORE the model call using the same pre-check + deductCredits +
    recordCreditUsage pattern as the randomizer and chat paid mode. */
-const hookStudioHandler = async (req, res) => {
+const hookStudioHandler = async (req: Request, res: Response) => {
   const parsed = hookStudioSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({

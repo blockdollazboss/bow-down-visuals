@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { requireAuth } from "../../middlewares/require-auth";
 import { recordGenerationHistory, markGenerationHistoryCharged } from "../../lib/payment-record";
@@ -75,7 +75,7 @@ const beatGenerateSchema = z.object({
   beatTitle: z.string().max(200).optional(),
 });
 
-const generateBeatHandler = async (req, res) => {
+const generateBeatHandler = async (req: Request, res: Response) => {
   const parsed = beatGenerateSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({

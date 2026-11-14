@@ -1,4 +1,4 @@
-import { Router, type Response } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { publicApiLimiter } from "../../lib/rate-limit";
 import { logger } from "../../lib/logger";
@@ -346,7 +346,7 @@ async function runGenerateInvoice(
 /* POST /api/generate-invoice { brandName, creatorName, lineItems[], dueDate, … }
    → 200 { invoice, pdfBase64, pdfFilename, creditsUsed, creditsRemaining }
    Paid: 50 Visual Bucs. Auth required; charge first, refund on failure. */
-const generateInvoiceHandler = async (req, res) => {
+const generateInvoiceHandler = async (req: Request, res: Response) => {
   const parsed = invoiceRequestSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({

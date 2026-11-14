@@ -190,7 +190,7 @@ async function refund(userId: string, cost: number, action: string, idempotencyK
    → 200 { deals[], disclaimer, creditsUsed, creditsRemaining }
    Paid: 200 credits per search. Auth required; credits are deducted BEFORE the
    model call and refunded if generation fails. */
-const brandDealsFinderHandler = async (req, res) => {
+const brandDealsFinderHandler = async (req: Request, res: Response) => {
   const parsed = finderSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({

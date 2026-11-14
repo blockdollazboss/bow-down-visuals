@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import OpenAI from "openai";
 import { getOpenAI, getTextModel } from "../../lib/ai-clients";
@@ -118,7 +118,7 @@ export function buildScriptPrompt(input: z.infer<typeof scriptWriterSchema>): st
    → 200 { title, hook, beats, retentionBeats, cta, teleprompter, creditsUsed, creditsRemaining }
    Paid: 2 credits per script. Auth required; credits are deducted BEFORE the
    model call and REFUNDED if the provider fails (money-integrity rule). */
-const scriptWriterHandler = async (req, res) => {
+const scriptWriterHandler = async (req: Request, res: Response) => {
   const parsed = scriptWriterSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({
