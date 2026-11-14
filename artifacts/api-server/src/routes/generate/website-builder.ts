@@ -26,6 +26,10 @@ import {
   seedSummary,
   BUILDER_FACT_RULES,
 } from "../../lib/website-builder-seed";
+import {
+  resolveDesignSystem,
+  buildDesignSystemContext,
+} from "../../lib/website-builder-design-system";
 import { WEBSITE_TEMPLATES, WEBSITE_TEMPLATE_IDS, siteFilesSchema } from "./website-templates";
 
 /* ─── AI Website Builder ─────────────────────────────────────────────────
@@ -138,7 +142,7 @@ export const generateSchema = z.object({
 
 type GenerateInput = z.infer<typeof generateSchema>;
 
-const SYSTEM_PROMPT = `You are an expert web designer and front-end developer building complete static websites for creators (musicians, podcasters, streamers, video creators, and more). You output a full multi-page static site as JSON.
+export const SYSTEM_PROMPT = `You are an expert web designer and front-end developer building complete static websites for creators (musicians, podcasters, streamers, video creators, and more). You output a full multi-page static site as JSON.
 
 CRITICAL RULES:
 - Output ONLY valid JSON. No markdown fences, no commentary, no explanations.
@@ -163,7 +167,7 @@ JSON shape (keys are file paths, values are full file contents as strings):
 
 For press-kit and link-in-bio templates, index.html alone may suffice plus about.html — but ALWAYS include all 5 files. Extra pages (shows.html, gallery.html) are welcome when the template calls for them.
 
-Design bar: dark, premium aesthetic suited to the creator's niche and the requested color scheme. Generous whitespace, big typography, smooth hover states. This must look like a $2,000 custom site, not a template.`;
+Design bar: the look is set by the DESIGN SYSTEM in the brief — follow it exactly. A light brand builds a light site, a bright brand builds a bright site, a dark brand builds a dark site; no default look of your own overrides the member's brand. When no design system is resolved, choose a look that fits the creator's niche and the brief's own style and color notes, and do not claim it is their official brand. The quality bar never moves: generous whitespace, big typography, smooth hover states, polished spacing and detail. This must look like a $2,000 custom site, not a template.`;
 
 function buildUserPrompt(input: GenerateInput, seedContext: string): string {
   const { template, businessName, description, style, colorScheme } = input;
@@ -649,12 +653,33 @@ router.post("/generate", requireAuth, publicApiLimiter, async (req, res) => {
        honest-placeholder path rather than failing a paid build. */
     const seed = await loadCreatorSeed(req.userId!);
 
+    /* Brand-system step 2 (scope §4 Layer 1): resolve the design
+       system from the loaded seed + this request's brief answers and
+       render it as binding tokens. Seam: the block rides into the
+       prompt as buildSeedContext's optional second argument, so the
+       facts and the tokens that constrain them travel as one context.
+       The resolver never throws — an empty system renders the honest
+       degraded note, never empty tokens. */
+    const designSystem = resolveDesignSystem({
+      seed,
+      brief: {
+        style: input.style ?? "",
+        colorScheme: input.colorScheme ?? "",
+        avoidList: input.avoidList ?? null,
+        imageryStyle: input.imageryStyle ?? null,
+        layoutDensity: input.layoutDensity ?? null,
+        fontPairIndex: input.fontPairIndex ?? null,
+      },
+      businessName: input.businessName,
+    });
+    const seedContext = buildSeedContext(seed, buildDesignSystemContext(designSystem));
+
     const openai = getOpenAI();
     const completion = await openai.chat.completions.create({
       model: getTextModel(),
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: buildUserPrompt(input, buildSeedContext(seed)) },
+        { role: "user", content: buildUserPrompt(input, seedContext) },
       ],
       response_format: { type: "json_object" },
       max_tokens: 16000,
@@ -787,6 +812,33 @@ router.post("/edit", requireAuth, publicApiLimiter, async (req, res) => {
     }, { idempotencyKey });
     charged = true;
 
+    /* Brand-system step 2 (scope §4 Layer 1 — the drift gap): an edit
+       re-anchors to the SAME design system the build used. The system
+       is resolved from the target project's stored brief (the brief
+       the edit already inherits below for persistence — normalized so
+       garbage-typed answers are dropped) plus a FRESH loadCreatorSeed
+       for the member's current kit; a browser-held edit with no
+       project resolves from the kit + the edit's business name alone.
+       Seed loading and resolving never throw, so this can never fail
+       a paid edit — worst case the block is the honest degraded note. */
+    const editSeed = await loadCreatorSeed(req.userId!);
+    const editBrief = targetProject ? normalizeBrief(targetProject.brief) : null;
+    const editDesignSystem = resolveDesignSystem({
+      seed: editSeed,
+      brief: editBrief
+        ? {
+            style: editBrief.style,
+            colorScheme: editBrief.colorScheme,
+            avoidList: editBrief.avoidList ?? null,
+            imageryStyle: editBrief.imageryStyle ?? null,
+            layoutDensity: editBrief.layoutDensity ?? null,
+            fontPairIndex: editBrief.fontPairIndex ?? null,
+          }
+        : null,
+      businessName,
+    });
+    const editDesignSystemContext = buildDesignSystemContext(editDesignSystem);
+
     const openai = getOpenAI();
     const completion = await openai.chat.completions.create({
       model: getTextModel(),
@@ -797,7 +849,9 @@ router.post("/edit", requireAuth, publicApiLimiter, async (req, res) => {
           content:
             `Template: ${TEMPLATE_LABELS[template]}\nSite owner: ${businessName}\n\n` +
             `Here is the current site (JSON of file path -> contents):\n${JSON.stringify(currentFiles).slice(0, 60000)}\n\n` +
+            `${editDesignSystemContext}\n\n` +
             `Apply this edit: "${editRequest}"\n\n` +
+            `The edit must stay INSIDE the design system above: it may restyle within the palette (including neutrals derived from it) and the font pair, but it cannot introduce a color outside the palette, a font outside the pair, a different logo, or anything on the avoid-list. ` +
             `Do not introduce any new facts (dates, prices, titles, quotes, stats) that are not already in the current site or this edit request — the FACT RULES still apply. ` +
             `Return the FULL updated site as JSON (same shape: file path -> complete file contents). ` +
             `Only valid JSON, no other text.`,
