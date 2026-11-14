@@ -312,6 +312,10 @@ interface Room {
    *  occupied at once now that players progress independently. */
   floors: Map<number, FloorState>;
   runStartedAt: number;
+  /** The run's party size as it stood when the run began — receipts
+   *  vouch for THIS, even for a player who leaves mid-run (they
+   *  played in the full party, however the room later thins). */
+  runPlayerCount: number;
   emptySince: number | null;
   lastActivityAt: number;
 }
@@ -382,6 +386,7 @@ export class CrownfallRooms {
       seed: 0,
       floors: new Map(),
       runStartedAt: 0,
+      runPlayerCount: 0,
       emptySince: null,
       lastActivityAt: this.now(),
     };
@@ -727,6 +732,7 @@ export class CrownfallRooms {
     room.seed = 1 + Math.floor(this.rng() * 999_999_999);
     room.floors.clear();
     room.runStartedAt = now;
+    room.runPlayerCount = room.players.length;
     room.phase = "playing";
     for (const p of room.players) {
       p.alive = true;
@@ -940,7 +946,7 @@ export class CrownfallRooms {
     this.receipts.set(receiptKey(p.userId, room.code), {
       userId: p.userId,
       code: room.code,
-      playerCount: room.players.length,
+      playerCount: room.runPlayerCount || room.players.length,
       startedAt: room.runStartedAt,
       endedAt,
       elapsedMs: Math.max(0, endedAt - room.runStartedAt),

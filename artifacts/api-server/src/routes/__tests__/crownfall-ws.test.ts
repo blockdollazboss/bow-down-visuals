@@ -123,6 +123,18 @@ describe("crownfall ws: admission", () => {
     await expect(forged.closed).resolves.toBe(4401);
   });
 
+  it("refuses guests on the quick-match handshake too — no token, no match", async () => {
+    const anon = connect(`/api/arcade/crownfall/ws?code=QUICK`);
+    const err = await waitFor(anon, (m) => m.type === "error");
+    expect(err.code).toBe("auth_required");
+    await expect(anon.closed).resolves.toBe(4401);
+
+    const noCode = connect(`/api/arcade/crownfall/ws`);
+    const err2 = await waitFor(noCode, (m) => m.type === "error");
+    expect(err2.code).toBe("auth_required");
+    await expect(noCode.closed).resolves.toBe(4401);
+  });
+
   it("refuses the fifth seat at a full table", async () => {
     const dto = rooms.createRoom(identity(HOST), {});
     const seated = [
@@ -137,6 +149,29 @@ describe("crownfall ws: admission", () => {
     expect(full.cap).toBe(4);
     await expect(fifth.closed).resolves.toBe(4429);
     for (const c of seated) c.ws.close();
+  });
+});
+
+describe("crownfall ws: quick match over the wire", () => {
+  it("two members who name no room are matched into the same lobby", async () => {
+    const first = connect(`/api/arcade/crownfall/ws?token=tok-host&code=QUICK`);
+    const firstWelcome = await waitFor(first, (m) => m.type === "welcome");
+    expect(firstWelcome.you.isHost).toBe(true);
+    expect(firstWelcome.room.phase).toBe("lobby");
+
+    const second = connect(`/api/arcade/crownfall/ws?token=tok-guest&code=QUICK`);
+    const secondWelcome = await waitFor(second, (m) => m.type === "welcome");
+    // Same room the referee opened for the first — the welcome names it.
+    expect(secondWelcome.code).toBe(firstWelcome.code);
+    expect(secondWelcome.you.isHost).toBe(false);
+    expect(secondWelcome.room.players).toHaveLength(2);
+
+    // The first player sees the party arrive.
+    const roster = await waitFor(first, (m) => m.type === "players" && m.players.length === 2);
+    expect(roster.players.map((p: any) => p.displayName)).toContain("Guest Gold");
+
+    first.ws.close();
+    second.ws.close();
   });
 });
 

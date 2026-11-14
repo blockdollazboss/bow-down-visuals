@@ -6,8 +6,9 @@
  *    its honest refusal, join/leave/empty-close, host migration, and
  *    the full floor-sync state machine (roster → refereed damage →
  *    kill credit → server-rolled drops → first-claim coins →
- *    floor cleared → party door → next floor → revive → wipe →
- *    receipts).
+ *    floor cleared → per-player door → next floor → revive → wipe →
+ *    receipts), quick-match placement, and the pause / leave /
+ *    spectator rules (owner directives, Nov 14 2026).
  *  - The caps (lib/arcade-rules.ts): the party pacing bound
  *    decomposes the solo 4,000 ms floor (2,300 crossing + 1,700 of
  *    killing split across the party); P = 1 is the solo bound exactly;
@@ -30,6 +31,8 @@ const OTHER = "22222222-2222-4222-8222-222222222222";
 const THIRD = "33333333-3333-4333-8333-333333333333";
 const FOURTH = "44444444-4444-4444-8444-444444444444";
 const FIFTH = "55555555-5555-4555-8555-555555555555";
+const SIXTH = "66666666-6666-4666-8666-666666666666";
+const SEVENTH = "77777777-7777-4777-8777-777777777777";
 
 const h = vi.hoisted(() => ({
   fake: null as any,
@@ -148,6 +151,14 @@ function joinRoom(rooms: CrownfallRooms, code: string, userId: string, name: str
   const ok = rooms.attach(s.socket, code, identity(userId, name));
   const peerId = s.last("welcome")?.["you"]?.peerId as string;
   return Object.assign(s, { ok, peerId });
+}
+
+/** Quick-match a player in: the referee picks (or opens) the room. */
+function quickJoin(rooms: CrownfallRooms, userId: string, name: string) {
+  const s = fakeSocket();
+  const ok = rooms.quickMatch(s.socket, identity(userId, name));
+  const welcome = s.last("welcome");
+  return Object.assign(s, { ok, peerId: welcome?.["you"]?.peerId as string, code: welcome?.["code"] as string });
 }
 
 /** Drive a 2-player room to a started run on floor 1. */
@@ -412,34 +423,67 @@ describe("crownfall rooms: floor sync", () => {
     expect(a.last("coin.taken")?.["purse"]).toBe(0);
   });
 
-  it("the party descends together; a down player spectates and revives on the new floor", () => {
+  it("progression is per player: A descends alone, B's floor is unchanged, B catches up through the cleared room", () => {
     const { rooms, code, a, b } = startedRun();
+    const depths = () => {
+      const rows = rooms.getRoom(code)?.players ?? [];
+      return {
+        a: rows.find((p) => p.peerId === a.peerId)?.depth,
+        b: rows.find((p) => p.peerId === b.peerId)?.depth,
+      };
+    };
     send(rooms, a, rosterFrame([{ id: 0, type: "chaser", elite: false, maxHp: 26 }], 0));
     send(rooms, a, { type: "foe.hit", foeId: 0, dmg: 200, x: 1, y: 1 });
     expect(b.last("floor.cleared")).toBeTruthy();
-    // A alone at the door is not a party move.
+    // A walks through the door ALONE (owner, Nov 14 2026: "They
+    // should be able to move forward without me"): A begins floor 2,
+    // B hears nothing and stays exactly where they were.
     send(rooms, a, { type: "door.enter" });
-    expect(b.frames("floor.begin")).toHaveLength(0);
-    send(rooms, b, { type: "door.enter" });
     expect(a.last("floor.begin")?.["depth"]).toBe(2);
-
-    // Floor 2: B falls. The fallen deal no damage and claim no coins.
+    expect(b.frames("floor.begin")).toHaveLength(0);
+    expect(depths()).toEqual({ a: 2, b: 1 });
+    // A is already fighting floor 2 and wounds its foe…
     send(rooms, a, rosterFrame([{ id: 0, type: "chaser", elite: false, maxHp: 32 }], 1, 2));
+    send(rooms, a, { type: "foe.hit", foeId: 0, dmg: 5, x: 1, y: 1 });
+    // …while B's hits still land on B's floor — floor 1's foe is
+    // already down there, so nothing happens and nobody is dragged.
+    send(rooms, b, { type: "foe.hit", foeId: 0, dmg: 200, x: 1, y: 1 });
+    expect(depths()).toEqual({ a: 2, b: 1 });
+    // B walks through the room A cleared — it stayed cleared — and
+    // catches up. B's floor.begin carries floor 2 as it truly is:
+    // the foe A wounded is at 27 HP, not a fresh 32.
+    send(rooms, b, { type: "door.enter" });
+    const bBegin = b.last("floor.begin");
+    expect(bBegin?.["depth"]).toBe(2);
+    expect(bBegin?.["floor"]?.foes).toEqual([{ id: 0, hp: 27, maxHp: 32, down: false }]);
+    expect(depths()).toEqual({ a: 2, b: 2 });
+  });
+
+  it("a down player spectates their floor and is carried — revived — the moment it clears", () => {
+    const { rooms, code, a, b } = startedRun();
+    send(rooms, a, rosterFrame([{ id: 0, type: "chaser", elite: false, maxHp: 26 }], 1));
     send(rooms, b, { type: "player.down" });
     expect(a.last("player.down")?.["peerId"]).toBe(b.peerId);
+    // The fallen deal no damage and claim no coins.
     send(rooms, b, { type: "foe.hit", foeId: 0, dmg: 200, x: 1, y: 1 });
     expect(a.frames("foe.down").filter((f) => f["foeId"] === 0 && f["byPeerId"] === b.peerId)).toHaveLength(0);
-    // A finishes the floor alone; B doesn't block the door…
+    send(rooms, b, { type: "coin.take", coinId: "f1:p0" });
+    expect(a.frames("coin.taken")).toHaveLength(0);
+    // A finishes the floor alone. The clear itself carries B: B's
+    // next floor begins without B touching a door — and A has NOT
+    // moved (A still chooses when to walk through).
     send(rooms, a, { type: "foe.hit", foeId: 0, dmg: 200, x: 1, y: 1 });
-    send(rooms, a, { type: "door.enter" });
-    expect(b.last("floor.begin")?.["depth"]).toBe(3);
-    // …and B is alive again on floor 3 (revive applied by the server
-    // state machine; the 50% HP itself is applied client-side).
+    expect(b.last("floor.begin")?.["depth"]).toBe(2);
+    expect(a.frames("floor.begin")).toHaveLength(0);
     const players = a.last("players")?.["players"] as any[];
     const bRow = players.find((p) => p.peerId === b.peerId);
     expect(bRow?.down).toBe(false);
     expect(bRow?.alive).toBe(true);
-    expect(rooms.getRoom(code)?.depth).toBe(3);
+    expect(bRow?.depth).toBe(2);
+    // A follows through the cleared room whenever A is ready.
+    send(rooms, a, { type: "door.enter" });
+    expect(a.last("floor.begin")?.["depth"]).toBe(2);
+    expect(rooms.getRoom(code)?.depth).toBe(2);
   });
 
   it("a party wipe ends the run, issues receipts, and reopens the table", () => {
@@ -494,6 +538,256 @@ describe("crownfall rooms: floor sync", () => {
   });
 });
 
+
+/* ─── Quick match (owner, Nov 14 2026) ─────────────────────────────── */
+
+describe("crownfall rooms: quick match", () => {
+  it("seats the player in the fullest open lobby with a free chair", () => {
+    const rooms = new CrownfallRooms(new RoomHub(), {});
+    const busy = rooms.createRoom(identity(ME, "Host Royal"), {});
+    joinRoom(rooms, busy.code, ME, "Host Royal");
+    joinRoom(rooms, busy.code, OTHER, "Guest Gold");
+    const quiet = rooms.createRoom(identity(THIRD, "Third Voice"), {});
+    joinRoom(rooms, quiet.code, THIRD, "Third Voice");
+
+    const q = quickJoin(rooms, FOURTH, "Fourth Bell");
+    expect(q.ok).toBe(true);
+    // The 2-King lobby, not the 1-King one: parties consolidate.
+    expect(q.code).toBe(busy.code);
+    const room = rooms.getRoom(busy.code);
+    expect(room?.players).toHaveLength(3);
+    expect(room?.players.find((p) => p.peerId === q.peerId)?.isHost).toBe(false);
+    expect(rooms.getRoom(quiet.code)?.players).toHaveLength(1);
+  });
+
+  it("opens a fresh room with the caller as host when no lobby has a chair", () => {
+    const rooms = new CrownfallRooms(new RoomHub(), {});
+    const q = quickJoin(rooms, ME, "Host Royal");
+    expect(q.ok).toBe(true);
+    expect(rooms.roomCount()).toBe(1);
+    const room = rooms.getRoom(q.code);
+    expect(room?.phase).toBe("lobby");
+    expect(room?.players).toHaveLength(1);
+    expect(room?.players[0]?.isHost).toBe(true);
+  });
+
+  it("never drops a quick match into a run already in progress", () => {
+    const rooms = new CrownfallRooms(new RoomHub(), {});
+    const dto = rooms.createRoom(identity(ME, "Host Royal"), {});
+    const host = joinRoom(rooms, dto.code, ME, "Host Royal");
+    send(rooms, host, { type: "start" });
+    expect(rooms.getRoom(dto.code)?.phase).toBe("playing");
+
+    const q = quickJoin(rooms, OTHER, "Guest Gold");
+    expect(q.ok).toBe(true);
+    expect(q.code).not.toBe(dto.code);
+    expect(rooms.getRoom(q.code)?.players[0]?.isHost).toBe(true);
+    expect(rooms.getRoom(q.code)?.players).toHaveLength(1);
+    // The running room is untouched: still just its host, mid-run.
+    expect(rooms.getRoom(dto.code)?.players).toHaveLength(1);
+    expect(rooms.getRoom(dto.code)?.phase).toBe("playing");
+  });
+
+  it("skips a full lobby and opens a fresh room instead", () => {
+    const rooms = new CrownfallRooms(new RoomHub(), {});
+    const dto = rooms.createRoom(identity(ME, "Host Royal"), {});
+    joinRoom(rooms, dto.code, ME, "Host Royal");
+    joinRoom(rooms, dto.code, OTHER, "Guest Gold");
+    joinRoom(rooms, dto.code, THIRD, "Third Voice");
+    joinRoom(rooms, dto.code, FOURTH, "Fourth Bell");
+
+    const q = quickJoin(rooms, FIFTH, "Fifth Wheel");
+    expect(q.ok).toBe(true);
+    expect(q.code).not.toBe(dto.code);
+    expect(rooms.getRoom(dto.code)?.players).toHaveLength(4);
+    expect(rooms.getRoom(q.code)?.players[0]?.isHost).toBe(true);
+  });
+
+  it("two matches racing for the last chair: exactly one gets it, the other hosts a new room", () => {
+    const rooms = new CrownfallRooms(new RoomHub(), {});
+    const dto = rooms.createRoom(identity(ME, "Host Royal"), {});
+    joinRoom(rooms, dto.code, ME, "Host Royal");
+    joinRoom(rooms, dto.code, OTHER, "Guest Gold");
+    joinRoom(rooms, dto.code, THIRD, "Third Voice");
+
+    // Back-to-back in one turn of the event loop — the same race two
+    // simultaneous connections would run. Placement + seating are
+    // one synchronous act, so the second pick sees the chair taken.
+    const first = quickJoin(rooms, SIXTH, "Sixth Sense");
+    const second = quickJoin(rooms, SEVENTH, "Seventh Son");
+    expect(first.code).toBe(dto.code);
+    expect(rooms.getRoom(dto.code)?.players).toHaveLength(4);
+    expect(second.code).not.toBe(dto.code);
+    expect(rooms.getRoom(second.code)?.players).toHaveLength(1);
+    expect(rooms.getRoom(second.code)?.players[0]?.isHost).toBe(true);
+    expect(rooms.roomCount()).toBe(2);
+  });
+
+  it("at the room cap, a lobby with a free chair still seats a quick match", () => {
+    let n = 0;
+    const rooms = new CrownfallRooms(new RoomHub(), { rng: () => ((n += 0.031) % 0.99) + 0.005 });
+    for (let i = 0; i < CROWNFALL_MAX_ROOMS; i++) {
+      rooms.createRoom(identity(ME, "Host Royal"), {});
+    }
+    // Seat 3 of 4 chairs in one of the 30 (an HTTP-created room only
+    // becomes matchable once its host is actually in it).
+    const target = rooms.listOpenRooms()[0]!;
+    joinRoom(rooms, target.code, ME, "Host Royal");
+    joinRoom(rooms, target.code, OTHER, "Guest Gold");
+    joinRoom(rooms, target.code, THIRD, "Third Voice");
+
+    const q = quickJoin(rooms, FOURTH, "Fourth Bell");
+    expect(q.ok).toBe(true);
+    expect(q.code).toBe(target.code);
+    expect(rooms.roomCount()).toBe(CROWNFALL_MAX_ROOMS);
+  });
+
+  it("cap reached with every chair taken: the honest rooms_full refusal, no fake queue", () => {
+    let n = 0;
+    const rooms = new CrownfallRooms(new RoomHub(), { rng: () => ((n += 0.031) % 0.99) + 0.005 });
+    for (let i = 0; i < CROWNFALL_MAX_ROOMS; i++) {
+      const dto = rooms.createRoom(identity(ME, "Host Royal"), {});
+      joinRoom(rooms, dto.code, ME, "Host Royal");
+      joinRoom(rooms, dto.code, OTHER, "Guest Gold");
+      joinRoom(rooms, dto.code, THIRD, "Third Voice");
+      joinRoom(rooms, dto.code, FOURTH, "Fourth Bell");
+    }
+    expect(rooms.roomCount()).toBe(CROWNFALL_MAX_ROOMS);
+
+    const q = quickJoin(rooms, FIFTH, "Fifth Wheel");
+    expect(q.ok).toBe(false);
+    const err = q.last("error");
+    expect(err?.["code"]).toBe("rooms_full");
+    expect(err?.["message"]).toBe("Every room is full right now — try again in a bit or start a private room.");
+    expect(q.closeCode).toBe(4429);
+    expect(rooms.roomCount()).toBe(CROWNFALL_MAX_ROOMS);
+  });
+
+  it("private invites are untouched: a code join lands in exactly the named room", () => {
+    const rooms = new CrownfallRooms(new RoomHub(), {});
+    const dto = rooms.createRoom(identity(ME, "Host Royal"), { name: "Invite Only" });
+    const joined = joinRoom(rooms, dto.code, OTHER, "Guest Gold");
+    expect(joined.ok).toBe(true);
+    expect(rooms.getRoom(dto.code)?.players).toHaveLength(1);
+    expect(rooms.getRoom(dto.code)?.name).toBe("Invite Only");
+  });
+});
+
+/* ─── Pause, leave, spectators (owner, Nov 14 2026) ────────────────── */
+
+describe("crownfall rooms: pause, leave, spectators", () => {
+  it("a paused King cannot act or fall while the run goes on for the others; resume restores them", () => {
+    const { rooms, a, b } = startedRun();
+    send(rooms, a, rosterFrame([{ id: 0, type: "chaser", elite: false, maxHp: 26 }], 0));
+    send(rooms, b, { type: "pause", paused: true });
+    const bRow = (a.last("players")?.["players"] as any[]).find((p) => p.peerId === b.peerId);
+    expect(bRow?.paused).toBe(true);
+
+    // Frozen: B's hits do nothing, and B cannot fall while paused.
+    send(rooms, b, { type: "foe.hit", foeId: 0, dmg: 200, x: 1, y: 1 });
+    expect(a.frames("foe.down")).toHaveLength(0);
+    send(rooms, b, { type: "player.down" });
+    send(rooms, b, {
+      type: "state", x: 10, y: 10, faceX: 0, faceY: 1, hp: 0, maxhp: 100,
+      firing: false, down: true, away: false,
+    });
+    const bRow2 = (a.last("players")?.["players"] as any[]).find((p) => p.peerId === b.peerId);
+    expect(bRow2?.down).toBe(false);
+
+    // The world goes on: A's hits still land, and B still sees them.
+    send(rooms, a, { type: "foe.hit", foeId: 0, dmg: 5, x: 1, y: 1 });
+    expect(b.last("foe.hp")?.["hp"]).toBe(21);
+
+    // Resume: B acts again.
+    send(rooms, b, { type: "pause", paused: false });
+    const bRow3 = (a.last("players")?.["players"] as any[]).find((p) => p.peerId === b.peerId);
+    expect(bRow3?.paused).toBe(false);
+    send(rooms, b, { type: "foe.hit", foeId: 0, dmg: 200, x: 1, y: 1 });
+    expect(a.last("foe.down")?.["byPeerId"]).toBe(b.peerId);
+  });
+
+  it("leave ends that player's run on the spot — receipt issued, King gone, the rest play on", () => {
+    const { rooms, code, a, b } = startedRun();
+    send(rooms, a, rosterFrame([{ id: 0, type: "chaser", elite: false, maxHp: 26 }], 0));
+    send(rooms, a, { type: "foe.hit", foeId: 0, dmg: 200, x: 1, y: 1 });
+
+    send(rooms, b, { type: "leave" });
+    expect(b.last("run.ended")?.["reason"]).toBe("left");
+    // B's receipt was issued with the party as it stood (2 Kings).
+    const receipt = rooms.getReceipt(OTHER, code);
+    expect(receipt?.playerCount).toBe(2);
+    expect(receipt?.depth).toBe(1);
+    // B's seat — and King — are gone at once; the run continues.
+    expect(rooms.getRoom(code)?.players).toHaveLength(1);
+    expect(rooms.getRoom(code)?.phase).toBe("playing");
+    // B's late disconnect (their client closing) changes nothing.
+    rooms.detach(b.socket);
+    expect(rooms.getRoom(code)?.players).toHaveLength(1);
+
+    // …and when the last player leaves, the run ends with them.
+    send(rooms, a, { type: "leave" });
+    expect(rooms.getRoom(code)?.players).toHaveLength(0);
+    expect(rooms.getRoom(code)?.phase).toBe("lobby");
+    expect(rooms.getReceipt(ME, code)?.playerCount).toBe(2);
+  });
+
+  it("a solo player's exit ends their run outright", () => {
+    const rooms = new CrownfallRooms(new RoomHub(), {});
+    const dto = rooms.createRoom(identity(ME, "Host Royal"), {});
+    const a = joinRoom(rooms, dto.code, ME, "Host Royal");
+    send(rooms, a, { type: "start" });
+    send(rooms, a, { type: "leave" });
+    expect(a.last("run.ended")?.["reason"]).toBe("left");
+    expect(rooms.getRoom(dto.code)?.phase).toBe("lobby");
+    expect(rooms.getRoom(dto.code)?.players).toHaveLength(0);
+    expect(rooms.getReceipt(ME, dto.code)?.playerCount).toBe(1);
+  });
+
+  it("disconnect mid-run removes the King at once; the seat spectates, and the floor's clear carries it", () => {
+    const { rooms, code, a, b } = startedRun();
+    rooms.detach(b.socket);
+    // The roster A sees: B is disconnected and spectating — no King
+    // left standing on the floor to be beaten.
+    const gone = (a.last("players")?.["players"] as any[]).find((p) => p.peerId === b.peerId);
+    expect(gone?.connected).toBe(false);
+    expect(gone?.spectating).toBe(true);
+    expect(rooms.getRoom(code)?.phase).toBe("playing");
+
+    // B reconnects mid-run: a spectator on their own floor, not a
+    // fighter — their hits do nothing.
+    const b2 = joinRoom(rooms, code, OTHER, "Guest Gold");
+    expect(b2.ok).toBe(true);
+    expect(b2.peerId).toBe(b.peerId);
+    expect(b2.last("welcome")?.["run"]?.spectating).toBe(true);
+    send(rooms, a, rosterFrame([{ id: 0, type: "chaser", elite: false, maxHp: 26 }], 0));
+    send(rooms, b2, { type: "foe.hit", foeId: 0, dmg: 200, x: 1, y: 1 });
+    expect(a.frames("foe.down")).toHaveLength(0);
+
+    // A clears the floor: the clear carries the spectator — B's next
+    // floor begins and B is a fighter again.
+    send(rooms, a, { type: "foe.hit", foeId: 0, dmg: 200, x: 1, y: 1 });
+    expect(b2.last("floor.begin")?.["depth"]).toBe(2);
+    const back = (a.last("players")?.["players"] as any[]).find((p) => p.peerId === b.peerId);
+    expect(back?.spectating).toBe(false);
+    expect(back?.alive).toBe(true);
+    expect(back?.depth).toBe(2);
+  });
+
+  it("a floor that clears while a player is gone seats them as a fighter on the next floor when they return", () => {
+    const { rooms, code, a, b } = startedRun();
+    rooms.detach(b.socket);
+    send(rooms, a, rosterFrame([{ id: 0, type: "chaser", elite: false, maxHp: 26 }], 0));
+    send(rooms, a, { type: "foe.hit", foeId: 0, dmg: 200, x: 1, y: 1 });
+    // B was carried while away: floor 2, spectate over.
+    const b2 = joinRoom(rooms, code, OTHER, "Guest Gold");
+    const run = b2.last("welcome")?.["run"];
+    expect(run?.spectating).toBe(false);
+    expect(run?.depth).toBe(2);
+    const row = (b2.last("welcome")?.["room"]?.players as any[]).find((p) => p.peerId === b.peerId);
+    expect(row?.depth).toBe(2);
+    expect(row?.alive).toBe(true);
+  });
+});
 
 /* ─── HTTP: rooms + the score receipt seam ─────────────────────────── */
 
