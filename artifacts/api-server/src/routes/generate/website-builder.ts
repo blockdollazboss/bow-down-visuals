@@ -26,7 +26,14 @@ import {
   seedSummary,
   BUILDER_FACT_RULES,
 } from "../../lib/website-builder-seed";
-import { WEBSITE_TEMPLATES, WEBSITE_TEMPLATE_IDS, siteFilesSchema } from "./website-templates";
+import {
+  WEBSITE_TEMPLATES,
+  WEBSITE_TEMPLATE_IDS,
+  BRIEF_ONLY_TEMPLATES,
+  BRIEF_ONLY_TEMPLATE_IDS,
+  renderTemplateSkeleton,
+  siteFilesSchema,
+} from "./website-templates";
 
 /* ─── AI Website Builder ─────────────────────────────────────────────────
    Export model: the customer describes a site, AI builds a complete static
@@ -76,34 +83,24 @@ export { WEBSITE_EDIT_CREDITS };
    website-templates.ts) + the original brief-only templates. */
 const TEMPLATES = [
   ...WEBSITE_TEMPLATE_IDS,
-  "press-kit",
-  "link-in-bio",
-  "tour-page",
+  ...BRIEF_ONLY_TEMPLATE_IDS,
 ] as const;
 type TemplateKey = (typeof TEMPLATES)[number];
 
-/* Gallery labels/descriptions come from the canonical gallery data;
-   the cast is safe because WEBSITE_TEMPLATE_IDS covers every remaining
-   TemplateKey (pinned by the gallery tests). */
+/* Labels/descriptions for all seven templates come from the canonical
+   template data in website-templates.ts (gallery + brief-only); the
+   cast is safe because the two id lists cover every TemplateKey
+   (pinned by the gallery tests). */
 const TEMPLATE_LABELS = ((): Record<TemplateKey, string> => {
-  const labels: Record<string, string> = {
-    "press-kit": "Press Kit",
-    "link-in-bio": "Link-in-Bio Plus",
-    "tour-page": "Tour Page",
-  };
+  const labels: Record<string, string> = {};
+  for (const t of BRIEF_ONLY_TEMPLATES) labels[t.id] = t.name;
   for (const t of WEBSITE_TEMPLATES) labels[t.id] = t.name;
   return labels as Record<TemplateKey, string>;
 })();
 
 const TEMPLATE_DESCRIPTIONS = ((): Record<TemplateKey, string> => {
-  const descriptions: Record<string, string> = {
-    "press-kit":
-      "Electronic press kit: bio, high-res photo placeholders, music/videos, press quotes, tour dates, contact for booking. What bookers and press actually want.",
-    "link-in-bio":
-      "Link-in-bio on steroids: profile header, smart link cards (music, videos, merch, tour), latest release spotlight, social icons, newsletter capture.",
-    "tour-page":
-      "Tour landing page: date list with ticket links, VIP package section, city-by-city details, mailing list for presale codes.",
-  };
+  const descriptions: Record<string, string> = {};
+  for (const t of BRIEF_ONLY_TEMPLATES) descriptions[t.id] = t.description;
   for (const t of WEBSITE_TEMPLATES) descriptions[t.id] = t.description;
   return descriptions as Record<TemplateKey, string>;
 })();
@@ -167,9 +164,16 @@ Design bar: dark, premium aesthetic suited to the creator's niche and the reques
 
 function buildUserPrompt(input: GenerateInput, seedContext: string): string {
   const { template, businessName, description, style, colorScheme } = input;
+  /* Brand-system step 3 (template-as-skeleton): when the request names
+     a template, its structure rides into the prompt as the required
+     SKELETON block, in addition to the label + description it has
+     always contributed. An unknown/absent template renders no block,
+     leaving the prompt exactly as before. The remix flow seeds from
+     real files client-side and never routes through this prompt. */
+  const skeleton = renderTemplateSkeleton(template);
   return `Template: ${TEMPLATE_LABELS[template]}
 ${TEMPLATE_DESCRIPTIONS[template]}
-
+${skeleton ? `\n${skeleton}\n` : ""}
 Site owner / business name: ${businessName}
 
 Creator's brief:
