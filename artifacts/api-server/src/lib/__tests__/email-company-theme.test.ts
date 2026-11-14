@@ -1,10 +1,13 @@
 /**
  * Company-theme automatic emails (owner-approved Nov 7, 2026,
- * re-approved Nov 11, 2026 — artifact "automatic-emails-company-theme"):
+ * re-approved Nov 11, 2026 — artifact "automatic-emails-company-theme";
+ * frame upgraded to that artifact's MINI-WEBSITE rebuild, owner-
+ * approved Nov 12, 2026):
  *
- *  1. The shell is a themed PAIR: marble splash header band + foot
- *     strip in the theme's stone, the theme's lockup as crest, and a
- *     closing signature whose lockup FOLLOWS the send's theme.
+ *  1. The shell is a themed PAIR: marble composite hero (banner +
+ *     the theme's lockup baked in) + foot strip in the theme's
+ *     stone, and a closing signature whose real logo lockup
+ *     FOLLOWS the send's theme (owner ruling Nov 12, 2026).
  *  2. Rotation: automatic emails alternate theme BY CUSTOMER in
  *     strict rotation (dark, light, dark, light). Resolving a theme
  *     never advances it — only a VERIFIED sent email flips it, so a
@@ -25,6 +28,8 @@ import {
   EMAIL_COLORS,
   EMAIL_LOGO_URL,
   EMAIL_LOGO_LIGHT_URL,
+  EMAIL_HERO_COMPOSITE_URLS,
+  EMAIL_SIGNATURE_LOCKUP_URLS,
   EMAIL_MARBLE_URLS,
   EMAIL_THEME_COLORS,
 } from "../email";
@@ -46,34 +51,74 @@ import {
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 describe("company-theme shell — the pair", () => {
-  it("dark send: black marble splash top + foot, dark lockup crest, dark signature", () => {
+  it("dark send: black marble composite hero + foot strip, dark signature", () => {
     const html = emailShell("Hello", "<p>Body</p>", { theme: "dark" });
-    expect(html.split(EMAIL_MARBLE_URLS.dark).length - 1).toBeGreaterThanOrEqual(4); // band + strip, background attr + style each
+    /* Hero (Nov 12, 2026 delivered-proof fix): the tall banner and
+       the straddling lockup now ride as ONE composite image
+       (EMAIL_HERO_COMPOSITE_URLS) — Gmail ignored the negative
+       margin that seated the separate lockup over the banner and
+       flattened the hero. The foot strip keeps EMAIL_MARBLE_URLS.
+       This theme's pair only. */
+    expect(html).toContain(EMAIL_HERO_COMPOSITE_URLS.dark);
+    expect(html).toContain(EMAIL_MARBLE_URLS.dark);
+    expect(html).not.toContain(EMAIL_HERO_COMPOSITE_URLS.light);
     expect(html).not.toContain(EMAIL_MARBLE_URLS.light);
-    /* crest + signature both carry the dark lockup */
-    expect(html.split(EMAIL_LOGO_URL).length - 1).toBe(2);
+    /* The lockup rides once as a standalone img — the theme's
+       real logo lockup in the signature (owner ruling Nov 12,
+       2026, restoring the lockup and superseding the morning's
+       King-only mark); in the hero he is baked into the
+       composite. The R2 crest lockup exports appear nowhere. */
+    expect(html.split(EMAIL_SIGNATURE_LOCKUP_URLS.dark).length - 1).toBe(1);
+    expect(html).not.toContain(EMAIL_SIGNATURE_LOCKUP_URLS.light);
+    expect(html).not.toContain(EMAIL_LOGO_URL);
     expect(html).not.toContain(EMAIL_LOGO_LIGHT_URL);
     expect(html).toContain('height="30"'); // the foot strip
-    expect(html).toContain("border-bottom:2px solid #c9a227"); // gold line under the band
+    /* The Nov 11 shell's single 2px gold line under the band is now
+       the masters' hairline stack under the hero: 3px gold, 3px
+       ground, 1px gold. */
+    expect(html).toContain("background:#c9a227;height:3px");
+    expect(html).toContain("background:#c9a227;height:1px");
   });
 
-  it("light send: golden marble splash top + foot, light lockup crest, light signature", () => {
+  it("light send: golden marble composite hero + foot strip, light signature", () => {
     const html = emailShell("Hello", "<p>Body</p>", { theme: "light" });
-    expect(html.split(EMAIL_MARBLE_URLS.light).length - 1).toBeGreaterThanOrEqual(4);
+    expect(html).toContain(EMAIL_HERO_COMPOSITE_URLS.light);
+    expect(html).toContain(EMAIL_MARBLE_URLS.light);
+    expect(html).not.toContain(EMAIL_HERO_COMPOSITE_URLS.dark);
     expect(html).not.toContain(EMAIL_MARBLE_URLS.dark);
-    expect(html.split(EMAIL_LOGO_LIGHT_URL).length - 1).toBe(2);
+    expect(html.split(EMAIL_SIGNATURE_LOCKUP_URLS.light).length - 1).toBe(1);
+    expect(html).not.toContain(EMAIL_SIGNATURE_LOCKUP_URLS.dark);
     expect(html).not.toContain(EMAIL_LOGO_URL);
+    /* The light signature lockup IS the established light lockup
+       export (EMAIL_LOGO_LIGHT_URL's default is this same hosted
+       master) — restored by the owner's Nov 12, 2026 ruling, so
+       the old "lockup appears nowhere" pin is replaced by the
+       identity pin: the signature carries exactly that master,
+       once (the count pin above). */
+    if (!process.env.EMAIL_LOGO_LIGHT_URL) {
+      expect(EMAIL_SIGNATURE_LOCKUP_URLS.light).toBe(EMAIL_LOGO_LIGHT_URL);
+    }
     expect(html).toContain('height="30"');
   });
 
   it("the signature follows the theme it rides in", () => {
+    /* The signature image is the theme's REAL LOGO LOCKUP —
+       the transparent theme-asset master (owner ruling Nov 12,
+       2026, superseding the morning's King-only mark). */
     const dark = emailSignatureHtml("dark");
-    expect(dark).toContain(EMAIL_LOGO_URL);
-    expect(dark).not.toContain(EMAIL_LOGO_LIGHT_URL);
-    expect(dark).toContain("THY CHEAT CODE");
+    expect(dark).toContain(EMAIL_SIGNATURE_LOCKUP_URLS.dark);
+    expect(dark).not.toContain(EMAIL_SIGNATURE_LOCKUP_URLS.light);
+    expect(dark).not.toContain(EMAIL_LOGO_URL);
+    expect(dark).toContain("BOW DOWN VISUALS");
+    expect(dark).toContain("Your host · Thy Cheat Code");
+    expect(dark).not.toContain("THY CHEAT CODE");
     expect(dark).toContain("hello@bowdownvisuals.com");
     const light = emailSignatureHtml("light");
-    expect(light).toContain(EMAIL_LOGO_LIGHT_URL);
+    expect(light).toContain(EMAIL_SIGNATURE_LOCKUP_URLS.light);
+    expect(light).not.toContain(EMAIL_SIGNATURE_LOCKUP_URLS.dark);
+    /* The light signature lockup is the light lockup export itself
+       (see the identity pin in the light-send test above) — what
+       must stay out is the DARK R2 crest export. */
     expect(light).not.toContain(EMAIL_LOGO_URL);
     /* the King at the ruled modest signature size, never boxed */
     expect(dark).toContain('width="160"');
@@ -82,9 +127,56 @@ describe("company-theme shell — the pair", () => {
 
   it("internal mail (signoff: false) carries no sign-off and no signature", () => {
     const html = emailShell("Admin alert", "<p>x</p>", { signoff: false, theme: "dark" });
-    expect(html).not.toContain("THY CHEAT CODE");
+    expect(html).not.toContain(EMAIL_SIGNATURE_LOCKUP_URLS.dark);
+    expect(html).not.toContain("— Bow Down Visuals");
+    expect(html).not.toContain("Your host · Thy Cheat Code");
     expect(html).not.toContain("Your host at Bow Down Visuals");
   });
+});
+
+describe("mini-website frame (Nov 12, 2026) — transactional adaptation", () => {
+  for (const theme of ["dark", "light"] as const) {
+    it(`${theme}: header/nav, info strip, step strip and sitemap footer wrap the body`, () => {
+      const html = emailShell("Hello", "<p>Body</p>", { theme });
+      /* Site header/nav: brand + Studio / The World + the account pill */
+      expect(html).toContain("MY ACCOUNT");
+      expect(html).toContain('href="https://bowdownvisuals.com/dashboard"');
+      expect(html).toContain(">STUDIO</a>");
+      expect(html).toContain(">THE WORLD</a>");
+      /* The hero is this theme's composite: the lockup baked into
+         the tall banner at the ruled 240px display size inside the
+         image (Nov 12, 2026 delivered-proof fix — no standalone
+         lockup img remains in the hero to pin). */
+      expect(html).toContain(EMAIL_HERO_COMPOSITE_URLS[theme]);
+      /* Slim info strip — the design's member-true cells */
+      expect(html).toContain("JAN 1, 2027");
+      expect(html).toContain("IS YOUR WEBSITE");
+      expect(html).toContain("YOUR VIRTUAL PALACE");
+      /* Step strip */
+      expect(html).toContain("GET PAID");
+      /* Sitemap footer columns */
+      expect(html).toContain("EXPLORE");
+      expect(html).toContain("ACCOUNT");
+      expect(html).toContain("My Dashboard");
+      expect(html).toContain("The Arcade");
+      expect(html).toContain("This email was sent by Bow Down Visuals.");
+    });
+
+    it(`${theme}: promo-only blocks never reach transactional mail`, () => {
+      const html = emailShell("Hello", "<p>Body</p>", { theme });
+      /* No Join List pill, no launch-list links at all — these
+         readers already have accounts */
+      expect(html).not.toContain("JOIN LIST");
+      expect(html).not.toContain("join.bowdownvisuals.com");
+      /* No promo sections: studio grid, starter-pack panel, claims */
+      expect(html).not.toContain("INSIDE THE STUDIO");
+      expect(html).not.toContain("Inside the Studio");
+      expect(html).not.toContain("STARTER PACK");
+      expect(html).not.toContain("Starter Pack");
+      expect(html).not.toContain("Claim");
+      expect(html).not.toContain("10 + 10");
+    });
+  }
 });
 
 describe("theme rotation — by customer, strict, flip only on verified send", () => {
@@ -124,14 +216,16 @@ describe("theme rotation — by customer, strict, flip only on verified send", (
     expect(await resolveEmailThemeForRecipient("other@example.com")).toBe("dark");
   });
 
-  it("emailShellForRecipient renders the assigned theme, lockup included", async () => {
+  it("emailShellForRecipient renders the assigned theme, King included", async () => {
     const email = "fan@example.com";
     const first = await emailShellForRecipient(email, "Hi", "<p>x</p>");
-    expect(first.html).toContain(EMAIL_LOGO_URL); // dark first
+    expect(first.html).toContain(EMAIL_HERO_COMPOSITE_URLS.dark); // dark first
+    expect(first.html).toContain(EMAIL_SIGNATURE_LOCKUP_URLS.dark);
     await recordEmailThemeSent(email, first.theme);
     const second = await emailShellForRecipient(email, "Hi", "<p>x</p>");
     expect(second.theme).toBe("light");
-    expect(second.html).toContain(EMAIL_LOGO_LIGHT_URL);
+    expect(second.html).toContain(EMAIL_HERO_COMPOSITE_URLS.light);
+    expect(second.html).toContain(EMAIL_SIGNATURE_LOCKUP_URLS.light);
   });
 
   it("a failing store fails open to the safe default and never throws", async () => {

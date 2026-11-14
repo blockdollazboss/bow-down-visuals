@@ -1962,9 +1962,9 @@ ${licenseRows.map(({ title, view }) => `<div style="margin:0 0 10px;"><div style
           "Purchase confirmed",
           `<p style="margin:0 0 12px;">You're in. Your purchase is ready:</p>
 ${emailDetailBox(`<div style="color:${EMAIL_COLORS.goldDeep};font-weight:700;font-size:17px;">${escapeHtml(itemTitle)}</div>
-${artistName ? `<div style="font-size:13px;">by ${escapeHtml(artistName)}</div>` : ""}
-${splits.bump ? `<div style="font-size:13px;margin-top:4px;">Includes add-on: ${escapeHtml(bumpTitle)} — ${emailMoney(splits.bump.grossCents)}</div>` : ""}
-<div style="font-size:14px;margin-top:8px;">Paid: <strong>${emailMoney(amountCents)}</strong></div>
+${artistName ? `<div style="color:${EMAIL_COLORS.body};font-size:13px;">by ${escapeHtml(artistName)}</div>` : ""}
+${splits.bump ? `<div style="color:${EMAIL_COLORS.body};font-size:13px;margin-top:4px;">Includes add-on: ${escapeHtml(bumpTitle)} — ${emailMoney(splits.bump.grossCents)}</div>` : ""}
+<div style="color:${EMAIL_COLORS.ink};font-size:14px;margin-top:8px;">Paid: <strong>${emailMoney(amountCents)}</strong></div>
 <div style="color:${EMAIL_COLORS.muted};font-size:12px;">Receipt ID: ${escapeHtml(saleId)}</div>`)}
 ${bundleReceiptHtml}
 ${licenseReceiptHtml}

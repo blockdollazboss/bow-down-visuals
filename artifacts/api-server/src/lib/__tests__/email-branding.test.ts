@@ -17,21 +17,27 @@
  *    prepend for self-greeted bodies.
  */
 import { describe, expect, it } from "vitest";
-import { emailShell, houseFromAddress, EMAIL_LOGO_URL, EMAIL_LOGO_LIGHT_URL, EMAIL_FROM_NAME } from "../email";
+import { emailShell, houseFromAddress, EMAIL_LOGO_URL, EMAIL_LOGO_LIGHT_URL, EMAIL_HERO_COMPOSITE_URLS, EMAIL_SIGNATURE_LOCKUP_URLS, EMAIL_FROM_NAME } from "../email";
 import { withWelcomeGreeting } from "../email-campaign-sender";
 
 describe("email shell brand mark", () => {
   it("renders the real logo lockup as an image, not an emoji or the app icon", () => {
-    /* Company-theme pair (Nov 11, 2026): the DARK send carries the
-       dark lockup (EMAIL_LOGO_URL), the LIGHT send the light lockup —
-       in the header crest and the closing signature alike. */
+    /* Company-theme pair (Nov 11, 2026): the real lockup reaches
+       the inbox as IMAGES — baked into the hero composite (the
+       theme's banner + lockup as one image) and as the theme's
+       real logo lockup in the signature — never an emoji, never the app icon
+       (Nov 12, 2026 construction). The standalone lockup exports
+       keep their own truth below: they are the masters these
+       images were built from. */
     const dark = emailShell("Subject line", "<p>Body</p>", { theme: "dark" });
-    expect(dark).toContain(`<img src="${EMAIL_LOGO_URL}"`);
+    expect(dark).toContain(`<img src="${EMAIL_HERO_COMPOSITE_URLS.dark}"`);
+    expect(dark).toContain(`<img src="${EMAIL_SIGNATURE_LOCKUP_URLS.dark}"`);
     expect(EMAIL_LOGO_URL).toContain("logo-email.png");
     expect(EMAIL_LOGO_URL).not.toMatch(/icon-\d+\.png/);
     expect(dark).not.toContain("🦈");
     const light = emailShell("Subject line", "<p>Body</p>", { theme: "light" });
-    expect(light).toContain(`<img src="${EMAIL_LOGO_LIGHT_URL}"`);
+    expect(light).toContain(`<img src="${EMAIL_HERO_COMPOSITE_URLS.light}"`);
+    expect(light).toContain(`<img src="${EMAIL_SIGNATURE_LOCKUP_URLS.light}"`);
     expect(EMAIL_LOGO_LIGHT_URL).not.toMatch(/icon-\d+\.png/);
     expect(light).not.toContain("🦈");
   });
@@ -48,11 +54,15 @@ describe("email shell brand mark", () => {
     expect(EMAIL_LOGO_URL).not.toContain("jsdelivr");
   });
 
-  it("keeps the THY CHEAT CODE / BOW DOWN VISUALS brand text in both themes", () => {
+  it("keeps the BOW DOWN VISUALS / Your host · Thy Cheat Code signature text in both themes (owner ruling Nov 12, 2026)", () => {
     for (const theme of ["dark", "light"] as const) {
       const html = emailShell("Subject line", "<p>Body</p>", { theme });
-      expect(html).toContain("THY CHEAT CODE");
       expect(html).toContain("BOW DOWN VISUALS");
+      expect(html).toContain("Your host · Thy Cheat Code");
+      expect(html).toContain("— Bow Down Visuals");
+      expect(html).not.toContain("THY CHEAT CODE");
+      expect(html).not.toContain("— Thy Cheat Code");
+      expect(html).not.toContain("Your host at Bow Down Visuals");
     }
   });
 });

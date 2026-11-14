@@ -7,8 +7,9 @@
  * the dark send (black marble splash, charcoal panel) and the light
  * send (golden marble splash, ivory panel), alternating per customer
  * (lib/email-theme-rotation.ts). These pins hold, for BOTH themes:
- *  1. The shell renders its marble header band + foot strip, the
- *     theme's own lockup in the crest AND the closing signature, and
+ *  1. The shell renders its marble hero (the composite with the
+ *     theme's lockup baked in) + foot strip, the theme's own lockup
+ *     in the closing signature, and
  *     explicit bgcolor surfaces — never naked text on a client canvas
  *     (the pre-shell digest/campaign failure shape: invisible text in
  *     one inbox mode or the other).
@@ -24,11 +25,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   EMAIL_COLORS,
+  EMAIL_GOLD_GRADIENT,
   EMAIL_THEME_COLORS,
   emailButton,
   emailDetailBox,
-  emailLogoUrlForTheme,
+  emailHeroCompositeUrlForTheme,
   emailMarbleUrlForTheme,
+  emailSignatureLockupUrlForTheme,
   emailShell,
   type EmailTheme,
 } from "../email";
@@ -62,6 +65,10 @@ const PALETTE = new Set(
     EMAIL_THEME_COLORS.goldHairline,
     EMAIL_THEME_COLORS.goldButton,
     EMAIL_THEME_COLORS.buttonInk,
+    /* The approved CTA gradient's stops (Nov 12, 2026) — the mid
+       stop is EMAIL_COLORS.gold, already in the set above. */
+    EMAIL_THEME_COLORS.goldGradientLight,
+    EMAIL_THEME_COLORS.goldGradientDeep,
     ...Object.values(EMAIL_THEME_COLORS.dark),
     ...Object.values(EMAIL_THEME_COLORS.light),
   ].map((c) => c.toLowerCase()),
@@ -78,12 +85,36 @@ function expectPaletteOnly(html: string) {
 function expectShellTruth(html: string, theme: EmailTheme) {
   const t = EMAIL_THEME_COLORS[theme];
   expect(html).toContain("<!DOCTYPE html>");
-  expect(html).toContain('<meta name="color-scheme" content="light dark">');
-  expect(html).toContain('<meta name="supported-color-schemes" content="light dark">');
-  /* The theme's lockup rides in the header crest AND the signature. */
-  expect(html).toContain(`<img src="${emailLogoUrlForTheme(theme)}"`);
-  /* The marble splash: header band + foot strip, this theme's stone. */
-  expect(html.split(emailMarbleUrlForTheme(theme)).length - 1).toBeGreaterThanOrEqual(2);
+  /* Each send is ONE fixed design, so the scheme metas declare its
+     own theme only — declaring both invited dark-mode clients to
+     invent an inversion (Nov 12, 2026 phone-width proof fix). */
+  expect(html).toContain(`<meta name="color-scheme" content="${theme}">`);
+  expect(html).toContain(`<meta name="supported-color-schemes" content="${theme}">`);
+  /* The real logo lockup rides as a standalone img in the
+     signature — the theme's transparent theme-asset master,
+     restored by the owner's Nov 12, 2026 ruling (superseding the
+     morning's King-only cropped mark). In the hero the lockup is
+     baked into the composite below. */
+  expect(html).toContain(`<img src="${emailSignatureLockupUrlForTheme(theme)}"`);
+  /* The marble splash: the hero composite (tall banner + straddling
+     lockup as ONE image — the Nov 12, 2026 delivered-proof fix;
+     Gmail ignored the negative-margin straddle and flattened the
+     two-image construction) + the foot strip stone. */
+  expect(html).toContain(emailHeroCompositeUrlForTheme(theme));
+  expect(html).toContain(emailMarbleUrlForTheme(theme));
+  /* The foot strip is the purpose-cropped foot banner at its own
+     ratio — the wide v3 master squashed into 30px read as straw
+     streaks in the phone-width proof. */
+  expect(html).toContain("banner-foot");
+  expect(html).not.toContain("email-v3");
+  /* Card silhouette: the header cell carries the card's top corner
+     radius and the foot cell its bottom radius, so no square cell
+     ground notches past the rounded gold border (phone-width
+     proof defect). */
+  expect(html).toContain("border-top-left-radius:14px");
+  expect(html).toContain("border-top-right-radius:14px");
+  expect(html).toContain("border-bottom-left-radius:14px");
+  expect(html).toContain("border-bottom-right-radius:14px");
   /* Text surfaces are explicit: the panel cell carries bgcolor. */
   expect(html).toContain(`bgcolor="${t.panel}"`);
   expectPaletteOnly(html);
@@ -140,6 +171,43 @@ describe("email palette — every themed shell token clears AA on its surface", 
       expect(contrastRatio(t.goldText, t.page)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(t.muted, t.page)).toBeGreaterThanOrEqual(4.5);
     });
+    /* Mini-website frame tokens (Nov 12, 2026): every text token of
+       the new frame surfaces clears AA on the surface it sits on. */
+    for (const [name, fg] of [
+      ["headBrand", t.headBrand],
+      ["headInk", t.headInk],
+      ["headMuted", t.headMuted],
+    ] as Array<[string, string]>) {
+      it(`${theme}: ${name} on the header bar ≥ 4.5`, () => {
+        expect(contrastRatio(fg, t.headBg)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+    for (const [name, fg] of [
+      ["stripValue", t.stripValue],
+      ["stripLabel", t.stripLabel],
+    ] as Array<[string, string]>) {
+      it(`${theme}: ${name} on the info strip ≥ 4.5`, () => {
+        expect(contrastRatio(fg, t.stripBg)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+    it(`${theme}: plateInk on the step plate ≥ 4.5`, () => {
+      expect(contrastRatio(t.plateInk, t.plateBg)).toBeGreaterThanOrEqual(4.5);
+    });
+    for (const [name, fg] of [
+      ["footBrand", t.footBrand],
+      ["footHead", t.footHead],
+      ["footLink", t.footLink],
+      ["footMuted", t.footMuted],
+    ] as Array<[string, string]>) {
+      it(`${theme}: ${name} on the sitemap footer ≥ 4.5`, () => {
+        expect(contrastRatio(fg, t.footBg)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+    it(`${theme}: the account pill's ink on the gold fill ≥ 4.5`, () => {
+      expect(
+        contrastRatio(EMAIL_THEME_COLORS.buttonInk, EMAIL_THEME_COLORS.goldButton),
+      ).toBeGreaterThanOrEqual(4.5);
+    });
   }
 });
 
@@ -158,6 +226,58 @@ describe("emailShell document — both themes of the pair", () => {
     const html = emailShell("Your receipt", "<p>Body copy</p>");
     expectShellTruth(html, "light");
   });
+  /* Hero parity + gradient CTA (Nov 12, 2026, promo v7): the hero
+     carries the approved geometry — tall banner, 240px lockup
+     straddling it by 68px — BAKED INTO ONE composite image, because
+     the delivered Gmail proof of Nov 12, 2026 showed Gmail ignores
+     the negative margin that seated the separate lockup img over
+     the banner, flattening the hero into stacked bands. The pins
+     below hold the composite construction and forbid the margin
+     mechanism from coming back. Every primary button carries the
+     gold gradient over the flat-gold fallback with the approved
+     ink. */
+  for (const theme of ["dark", "light"] as const) {
+    it(`${theme}: hero is the composite — banner + straddling lockup in one image`, () => {
+      const html = emailShell("Your receipt", "<p>Body copy</p>", { theme });
+      expect(html).toContain(
+        `<img src="${emailHeroCompositeUrlForTheme(theme)}" width="620"`,
+      );
+      expect(html).not.toContain("margin-top:-68px");
+      expect(html).not.toContain("height:118px");
+    });
+    it(`${theme}: the primary button is the gold gradient over flat gold`, () => {
+      const btn = emailButton("https://bowdownvisuals.com/dashboard", "Open");
+      expect(btn).toContain(`background:${EMAIL_GOLD_GRADIENT}`);
+      expect(btn).toContain(`bgcolor="${EMAIL_THEME_COLORS.goldButton}"`);
+      expect(btn).toContain(`color:${EMAIL_THEME_COLORS.buttonInk}`);
+      expect(EMAIL_GOLD_GRADIENT).toBe(
+        "linear-gradient(165deg, #f4de85, #d4af37 45%, #a37e22)",
+      );
+      expect(EMAIL_THEME_COLORS.buttonInk).toBe("#171106");
+    });
+  }
+  /* Inherited-colour guard (Nov 12, 2026 fix): the detail box is an
+     ivory surface inside BOTH shells. In the Midnight send the shell's
+     body colour is near-white, so any box line without an explicit
+     colour would inherit it and vanish on the ivory — the shipped
+     receipt card's byline + Paid lines did exactly that. The box now
+     declares the box palette's dark body colour itself, in both
+     themes, so inheritance inside the box is always box-correct. */
+  for (const theme of ["dark", "light"] as const) {
+    it(`${theme}: the detail box declares its own dark text colour`, () => {
+      const html = emailShell(
+        "Your receipt",
+        emailDetailBox("<div>by Thy Cheat Code</div>"),
+        { theme },
+      );
+      expect(html).toContain(
+        `background:${EMAIL_COLORS.box};border:1px solid ${EMAIL_COLORS.boxBorder};border-radius:10px;padding:18px 20px;margin:0 0 18px;color:${EMAIL_COLORS.body};`,
+      );
+      expect(
+        contrastRatio(EMAIL_COLORS.body, EMAIL_COLORS.box),
+      ).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });
 
 describe("tracked campaign dispatch (email-campaign-send path)", () => {

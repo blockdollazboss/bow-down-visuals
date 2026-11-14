@@ -75,6 +75,7 @@ import {
 import {
   sendEmail as defaultSendEmail,
   isEmailConfigured as defaultIsEmailConfigured,
+  emailButton,
   emailShell,
   escapeHtml,
   baseUrlForEmail,
@@ -196,8 +197,17 @@ export function listUnsubscribeHeaders(unsubscribeUrl: string): Record<string, s
 }
 
 /** Plain-text body → branded HTML: escaped paragraphs + unsubscribe footer.
- *  `theme` is the recipient's rotation theme (company-theme pair). */
-export function buildEmailHtml(subject: string, bodyText: string, unsubscribeUrl: string, theme?: EmailTheme): string {
+ *  `theme` is the recipient's rotation theme (company-theme pair).
+ *  `cta` (optional) renders the shell's gradient primary button
+ *  between the body and the footer — the welcome sequence passes
+ *  its dashboard call-to-action (Nov 12, 2026); campaigns pass none. */
+export function buildEmailHtml(
+  subject: string,
+  bodyText: string,
+  unsubscribeUrl: string,
+  theme?: EmailTheme,
+  cta?: { href: string; label: string },
+): string {
   /* Small print sits directly on the panel — the shell's themed
      tokens, so it stays AA-legible in the dark send too (the
      light-surface EMAIL_COLORS accents are box-only tokens). */
@@ -211,11 +221,12 @@ export function buildEmailHtml(subject: string, bodyText: string, unsubscribeUrl
         `<p style="margin:0 0 14px;line-height:1.6;">${escapeHtml(p).replace(/\n/g, "<br>")}</p>`,
     )
     .join("");
+  const button = cta ? emailButton(cta.href, cta.label) : "";
   const footer =
     `<p style="margin:20px 0 0;font-size:12px;color:${t.muted};">` +
     `Don't want these emails? <a href="${unsubscribeUrl}" style="color:${t.goldText};">Unsubscribe</a>` +
     `</p>`;
-  return emailShell(subject, paragraphs + footer, { theme });
+  return emailShell(subject, paragraphs + button + footer, { theme });
 }
 
 /** The stored template for one sequence step, or null if unconfigured. */
@@ -469,6 +480,9 @@ async function sendToRecipient(
     subscriber: EmailSubscriber;
     subject: string;
     bodyText: string;
+    /** Optional primary CTA rendered as the gradient button —
+        the welcome sequence's dashboard call-to-action. */
+    cta?: { href: string; label: string };
   },
 ): Promise<boolean> {
   const url = unsubscribeUrlFor(d.baseUrl(), ensureUnsubscribeToken(args.subscriber));
@@ -478,7 +492,7 @@ async function sendToRecipient(
   const result = await d.send({
     to: args.subscriber.email,
     subject: args.subject,
-    html: buildEmailHtml(args.subject, args.bodyText, url, theme),
+    html: buildEmailHtml(args.subject, args.bodyText, url, theme, args.cta),
     text: `${args.bodyText}\n\nUnsubscribe: ${url}`,
     headers: listUnsubscribeHeaders(url),
     theme,
@@ -570,6 +584,15 @@ async function sendOneDelivery(
     subscriber,
     subject: tpl.subject,
     bodyText: body,
+    /* The welcome sequence's call-to-action is the dashboard — the
+       destination its copy already points the new member to ("start
+       from your dashboard"), presented as the shell's gradient
+       primary button (Nov 12, 2026). No new destination, no new
+       claims — the button names the place the copy names. */
+    cta: {
+      href: `${baseUrlForEmail().replace(/\/$/, "")}/dashboard`,
+      label: "Open my dashboard",
+    },
   });
   await d.updateDelivery(delivery.id, {
     status: ok ? "sent" : "failed",

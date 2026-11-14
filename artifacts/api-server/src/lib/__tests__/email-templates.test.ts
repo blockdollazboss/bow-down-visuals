@@ -22,8 +22,9 @@ import {
   emailShell,
   emailButton,
   emailDetailBox,
+  EMAIL_COLORS,
   EMAIL_LOGO_URL,
-  EMAIL_LOGO_LIGHT_URL,
+  EMAIL_SIGNATURE_LOCKUP_URLS,
 } from "../email";
 import { AUTH_EMAIL_TEMPLATES } from "../email-templates";
 
@@ -36,9 +37,12 @@ const EMOJI =
 function expectBranded(html: string) {
   /* Company-theme design (Nov 11, 2026): the shell's default render
      and the static auth family are the pair's LIGHT member, so the
-     crest + signature carry the LIGHT lockup; the dark lockup
-     constant keeps its own pin in email-branding.test.ts. */
-  expect(html).toContain(`<img src="${EMAIL_LOGO_LIGHT_URL}"`);
+     signature carries the light real logo LOCKUP as an img
+     (owner ruling Nov 12, 2026 — the theme-asset transparent
+     master; the hero carries the lockup baked into the composite
+     image too); the dark lockup constant keeps its own pin in
+     email-branding.test.ts. */
+  expect(html).toContain(`<img src="${EMAIL_SIGNATURE_LOCKUP_URLS.light}"`);
   expect(EMAIL_LOGO_URL).toContain("logo-email.png");
   expect(html).not.toMatch(/icon-\d+\.png/);
   expect(html).toContain("The Content Creator's Cheat Code");
@@ -52,13 +56,17 @@ describe("emailShell (Resend family)", () => {
   it("renders the branded system: marble band, ivory panel, brand line, King sign-off", () => {
     const html = emailShell("Your receipt", "<p>Body copy</p>");
     expectBranded(html);
-    expect(html).toContain("THY CHEAT CODE");
-    expect(html).toContain("— Thy Cheat Code");
+    expect(html).toContain("BOW DOWN VISUALS");
+    expect(html).toContain("— Bow Down Visuals");
+    expect(html).toContain("Your host · Thy Cheat Code");
+    expect(html).not.toContain("THY CHEAT CODE");
+    expect(html).not.toContain("— Thy Cheat Code");
     expect(html).toContain("Your receipt");
   });
 
   it("internal mail can opt out of the King sign-off", () => {
     const html = emailShell("Admin alert", "<p>x</p>", { signoff: false });
+    expect(html).not.toContain("Your host · Thy Cheat Code");
     expect(html).not.toContain("Your host at Bow Down Visuals");
   });
 
@@ -68,12 +76,22 @@ describe("emailShell (Resend family)", () => {
     expect(btn).toContain(`href="${href}"`);
     expect(btn).toContain("Review my split");
     expect(btn).toContain("#c9a227");
+    /* Centered in its column — the approved design centers its
+       CTAs; an uncentered button table rendered flush left in the
+       delivered Nov 12, 2026 confirmation. */
+    expect(btn).toContain('align="center"');
+    expect(btn).toContain("margin:8px auto 4px;");
   });
 
   it("emailDetailBox renders its contents inside the gold-bordered box", () => {
     const box = emailDetailBox("<div>CODE-42</div>");
     expect(box).toContain("CODE-42");
     expect(box).toContain("#d9c68d");
+    /* The box is a LIGHT surface in both themes, so it declares its own
+       text colour — uncoloured content inherits the box's dark body
+       token, never the shell's near-white Midnight body colour (the
+       Nov 12, 2026 invisible receipt-card defect). */
+    expect(box).toContain(`color:${EMAIL_COLORS.body}`);
   });
 });
 
@@ -98,11 +116,33 @@ describe("Supabase auth templates", () => {
       );
       expect(t.subject.length).toBeGreaterThan(0);
       expect(t.subject).not.toMatch(EMOJI);
+      /* The primary CTA table is centered in its column (align +
+         auto margins), same rule as the shell's emailButton. */
+      expect(t.html).toContain(
+        'align="center" cellpadding="0" cellspacing="0" border="0" style="margin:8px auto 4px;"',
+      );
     });
 
     it(`${t.file} on disk matches its builder exactly (no drift)`, () => {
       const onDisk = readFileSync(join(TEMPLATES_DIR, t.file), "utf8");
       expect(onDisk).toBe(t.html + "\n");
+    });
+  }
+
+  /* Tidy fallback link (owner-named defect, Nov 12, 2026): in the
+     delivered confirmation the raw verify URL printed as one giant
+     wrapped token-soup line. The fallback now carries BOTH email-safe
+     wrapping controls on its own small-print line inside the house
+     detail box, and the URL itself stays byte-intact — the token is
+     the href AND the link text, unchanged. */
+  for (const t of AUTH_EMAIL_TEMPLATES) {
+    it(`${t.file}: fallback link is tidy — wrapped, boxed, small — and byte-intact`, () => {
+      expect(t.html).toContain("overflow-wrap:anywhere");
+      expect(t.html).toContain("word-break:break-all");
+      expect(t.html).toContain(`background:${EMAIL_COLORS.box}`);
+      expect(t.html).toContain("font-size:11px");
+      expect(t.html).toContain('href="{{ .ConfirmationURL }}"');
+      expect(t.html).toContain(">{{ .ConfirmationURL }}</a>");
     });
   }
 
