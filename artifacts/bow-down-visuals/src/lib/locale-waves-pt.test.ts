@@ -769,6 +769,10 @@ const W6_LEGIT = new Set([
   "websiteBuilder.seededDesignSystemNoFont",
   "websiteBuilder.seededDesignSystemLogo",
   "websiteBuilder.seededDesignSystemNoLogo",
+  "websiteBuilder.brandCheckFailed",
+  "websiteBuilder.brandCheckPassed",
+  "websiteBuilder.brandCheckRepaired",
+  "websiteBuilder.brandCheckSkipped",
 ]);
 const W5_NAMESPACES = ["myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "scriptWriter", "randomizer", "library", "artistVault", "catalogVault", "streamPack", "viralityCheck", "titles", "interviewPrep", "audit", "trends", "email-list", "importPage", "chooseArtist", "analytics", "retention", "introsOutros", "setlist", "generations", "hub", "linkInBio", "weekly_contest", "shows", "discord-bot", "contests", "team", "extension", "shoutouts", "community", "collabs", "gamers", "tour", "commentReplies", "goLive", "nfcCards"] as const;
 const W5_LEGIT: ReadonlySet<string> = new Set([

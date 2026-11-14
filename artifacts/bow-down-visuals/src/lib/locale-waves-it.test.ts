@@ -1049,6 +1049,10 @@ const W6_LEGIT: string[] = [
   "websiteBuilder.seededDesignSystemNoFont",
   "websiteBuilder.seededDesignSystemLogo",
   "websiteBuilder.seededDesignSystemNoLogo",
+  "websiteBuilder.brandCheckFailed",
+  "websiteBuilder.brandCheckPassed",
+  "websiteBuilder.brandCheckRepaired",
+  "websiteBuilder.brandCheckSkipped",
 ];
 describe("it W6 namespaces (Stack-28 appendix)", () => {
   const r = checkWave(W6_NAMESPACES, [...W6_LEGIT]);
