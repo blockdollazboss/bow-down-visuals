@@ -74,6 +74,14 @@
  *     { type: "player.down", peerId }
  *     { type: "run.ended", reason, players }
  *     { type: "error", code, message } / { type: "room_full", cap } + close
+ *
+ * QUICK MATCH (owner directive, Nov 14 2026: "it should be an automatic
+ * online connect with whoever's online like matchmaking — also with
+ * private invites like this"): a socket that arrives with the code
+ * CROWNFALL_QUICK_MATCH_CODE (or no code) names no room — the referee
+ * places the player instead (see quickMatch). Private invites — room
+ * codes and the lobby list — are untouched: quick match is a second
+ * door into the same lobbies, never a replacement for them.
  */
 import { RoomHub, WS_OPEN, type WsClientSocket } from "./live-ws";
 import { sweepTtlEntries, capMapSize } from "./sweep-map";
@@ -81,6 +89,10 @@ import { sweepTtlEntries, capMapSize } from "./sweep-map";
 /** Owner's cap: at most 30 Crownfall rooms live at once, site-wide. */
 export const CROWNFALL_MAX_ROOMS = 30;
 export const CROWNFALL_MAX_PLAYERS = 4;
+/** The handshake "code" that asks for matchmaking instead of naming a
+ *  room: 5 letters, never a real room code (codes are 6 chars and I is
+ *  outside their alphabet), so it can never collide with an invite. */
+export const CROWNFALL_QUICK_MATCH_CODE = "QUICK";
 /** A dead player revives at the next floor start with this fraction
  *  of their max HP (the brief's pick: 50%). Applied by the client;
  *  stated here so the protocol has one home. */
@@ -440,6 +452,47 @@ export class CrownfallRooms {
     });
     this.broadcastPlayers(room);
     return true;
+  }
+
+  /** Quick match: seat a socket that named no room. Placement is ONE
+   *  synchronous act — pick the room and take the seat in the same
+   *  turn of the event loop — so two players matching at the same
+   *  moment can never be handed the same last chair: the second pick
+   *  already sees the first player's seat in the roster.
+   *
+   *  The pick, in order:
+   *    1. An open LOBBY with Kings already seated and a chair free —
+   *       the fullest such room first (parties consolidate instead of
+   *       scattering one-per-room), oldest first on a tie. Runs in
+   *       progress are never entered, and neither are lobbies nobody
+   *       has connected to yet (an HTTP-created room whose host is
+   *       still on their way in — its chairs belong to that host's
+   *       own party until they arrive).
+   *    2. No open chair anywhere: a fresh room with the caller as
+   *       host, waiting in its lobby for the next match.
+   *    3. No open chair AND the site-wide room cap is reached: an
+   *       honest refusal — no fake queue, no silent failure. */
+  quickMatch(socket: WsClientSocket, identity: CrownfallIdentity): boolean {
+    const candidate = [...this.rooms.values()]
+      .filter(
+        (r) => r.phase === "lobby" && r.players.length >= 1 && r.players.length < CROWNFALL_MAX_PLAYERS,
+      )
+      .sort((a, b) => b.players.length - a.players.length || a.createdAt - b.createdAt)[0];
+    if (candidate) return this.attach(socket, candidate.code, identity);
+    if (this.rooms.size < CROWNFALL_MAX_ROOMS) {
+      const dto = this.createRoom(identity);
+      return this.attach(socket, dto.code, identity);
+    }
+    this.refuse(
+      socket,
+      {
+        type: "error",
+        code: "rooms_full",
+        message: "Every room is full right now — try again in a bit or start a private room.",
+      },
+      4429,
+    );
+    return false;
   }
 
   detach(socket: WsClientSocket): void {

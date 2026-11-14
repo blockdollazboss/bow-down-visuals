@@ -10,6 +10,11 @@
  *   PUT  /api/arcade/crownfall/meta         sync it (monotonic merge)
  *   WS   /api/arcade/crownfall/ws?token=<JWT>&code=…  join + play
  *        (engine: lib/crownfall-rooms.ts)
+ *        code=CROWNFALL_QUICK_MATCH_CODE (or no code) asks for
+ *        matchmaking instead: the referee seats the player in the
+ *        fullest open lobby, or opens a fresh room for them — the
+ *        welcome frame names the room they landed in. Private room
+ *        codes work exactly as before.
  *
  * Rooms are ephemeral socket state — no room rows, no migration. The
  * durable output of a run is the score each player submits through
@@ -42,6 +47,7 @@ import {
   CrownfallRooms,
   CrownfallRoomCapError,
   CROWNFALL_MAX_ROOMS,
+  CROWNFALL_QUICK_MATCH_CODE,
   normalizeCode,
   type CrownfallIdentity,
 } from "../lib/crownfall-rooms";
@@ -217,7 +223,8 @@ export function registerCrownfallWs(gateway: LiveWsGateway, deps: CrownfallWsDep
   const rooms = deps.rooms ?? crownfallRooms;
 
   gateway.register("/api/arcade/crownfall/ws", async ({ socket, query }) => {
-    const code = normalizeCode(query.get("code") ?? "");
+    const rawCode = query.get("code");
+    const code = normalizeCode(rawCode ?? "");
     const token = query.get("token");
     const auth = token ? await verify(token).catch(() => null) : null;
     const client = socket as unknown as WsClientSocket;
@@ -245,7 +252,17 @@ export function registerCrownfallWs(gateway: LiveWsGateway, deps: CrownfallWsDep
         }))
       : await defaultResolveIdentity(auth.userId, auth.email);
 
-    if (!rooms.attach(client, code, identity)) return; // refusal already sent
+    /* Quick match names no room (the QUICK sentinel, or no code at
+       * all): the referee places the player. Placement + seating are
+       * one synchronous act inside quickMatch — no await sits between
+       * the pick and the seat, so simultaneous matches can't collide.
+       * Auth above already refused guests: matchmaking is members'
+       * play exactly like a code join. */
+    const placed =
+      rawCode === null || code === "" || code === CROWNFALL_QUICK_MATCH_CODE
+        ? rooms.quickMatch(client, identity)
+        : rooms.attach(client, code, identity);
+    if (!placed) return; // refusal already sent
     socket.on("message", (data) => {
       try {
         rooms.handleFrame(client, data.toString());
