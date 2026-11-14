@@ -19,17 +19,32 @@
  * GENERATIVE_UPSCALE_CREDIT_COST in routes/generate/upscale-generative.ts.)
  */
 
-/** True only when a provider key is configured. The UI gates on this. */
+/**
+ * The live submit call is deliberately NOT implemented yet
+ * (submitGenerativeUpscale below throws): no provider has been
+ * approved for this surface. Key presence alone therefore does NOT
+ * make the capability available — a key landing in the environment
+ * must never flip this surface into charge-then-fail. Flip this to
+ * true in the same change that writes the real provider call.
+ */
+const PROVIDER_CALL_IMPLEMENTED = false;
+
+/**
+ * True only when an upscale can actually run end to end: the
+ * provider call is implemented AND a provider key is configured.
+ * The UI gates on this, and the POST route refuses (before any
+ * charge) whenever it is false.
+ */
 export function generativeUpscaleConfigured(): boolean {
-  return !!process.env["GENERATIVE_UPSCALE_API_KEY"];
+  return PROVIDER_CALL_IMPLEMENTED && !!process.env["GENERATIVE_UPSCALE_API_KEY"];
 }
 
 export class GenerativeUpscaleNotConfiguredError extends Error {
   readonly code = "GENERATIVE_UPSCALE_NOT_CONFIGURED";
   constructor() {
     super(
-      "Generative AI upscaling is not connected yet — no GENERATIVE_UPSCALE_API_KEY is configured on the server. " +
-        "The classic ffmpeg upscaler remains available.",
+      "AI Upscale isn't available yet — we're still finishing it. " +
+        "You haven't been charged. The standard video upscaler still works.",
     );
     this.name = "GenerativeUpscaleNotConfiguredError";
   }
@@ -58,10 +73,12 @@ interface GenerativeUpscaleResult {
 
 /**
  * Submits a generative upscale to the configured provider.
- * NOT IMPLEMENTED — throws GenerativeUpscaleNotConfiguredError until a key
- * exists, and throws "not implemented" once configured until the provider
- * call is written (requires user approval of the provider first; the
- * 1,500 VB price is already official — ruling A-05).
+ * NOT IMPLEMENTED — generativeUpscaleConfigured() stays false until
+ * the provider call is written (requires user approval of the
+ * provider first; the 1,500 VB price is already official — ruling
+ * A-05), so the route refuses before any charge and this stays
+ * unreachable from the API; the throws here are the second line of
+ * defense.
  */
 export async function submitGenerativeUpscale(_req: GenerativeUpscaleRequest): Promise<GenerativeUpscaleResult> {
   requireConfigured();

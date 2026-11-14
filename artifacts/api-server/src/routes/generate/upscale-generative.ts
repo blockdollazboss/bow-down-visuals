@@ -174,13 +174,15 @@ router.get("/ai-upscale/status", requireAuth, async (_req: Request, res: Respons
  * Premium GENERATIVE video upscale (Topaz-shaped): the model reconstructs
  * plausible detail — different product from POST /api/upscale (ffmpeg
  * Lanczos resampling, 300 VB). GATED: returns 503
- * GENERATIVE_UPSCALE_NOT_CONFIGURED when no provider key exists — the UI
- * shows a clear disabled message instead of charging or failing silently.
+ * GENERATIVE_UPSCALE_NOT_CONFIGURED while the capability isn't
+ * available — the UI shows a clear disabled message instead of
+ * charging or failing silently.
  *
- * NOTE: the live provider submit is not implemented yet (no provider
- * key configured). The price is NOT the blocker — 1,500 VB is official
- * (ruling A-05 above). When unconfigured, no job is created and no
- * credits are charged.
+ * NOTE: the live provider submit is not implemented yet (no approved
+ * provider), so generativeUpscaleConfigured() is false even if a key
+ * is present in the environment — the refusal always lands BEFORE
+ * any charge. The price is NOT the blocker — 1,500 VB is official
+ * (ruling A-05 above). No job is created and no credits are charged.
  */
 router.post("/ai-upscale", requireAuth, async (req: Request, res: Response) => {
   if (!generativeUpscaleConfigured()) {

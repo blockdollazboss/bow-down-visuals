@@ -62,6 +62,32 @@ const profileUpdateSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
+/* The public API speaks camelCase; nfc_profiles columns are snake_case
+   (lib/db schema + supabase/migrations/0057 agree). PostgREST rejects
+   unknown column names, so the update payload must be mapped
+   explicitly — spreading the parsed body sent displayName/avatarUrl/
+   isActive straight at columns that do not exist under those names,
+   and every profile edit failed against the real store. */
+const PROFILE_UPDATE_COLUMNS = {
+  displayName: "display_name",
+  title: "title",
+  bio: "bio",
+  avatarUrl: "avatar_url",
+  links: "links",
+  isActive: "is_active",
+} as const;
+
+function toProfileUpdateRow(
+  data: z.infer<typeof profileUpdateSchema>,
+): Record<string, unknown> {
+  const row: Record<string, unknown> = {};
+  for (const [key, column] of Object.entries(PROFILE_UPDATE_COLUMNS)) {
+    const value = data[key as keyof typeof PROFILE_UPDATE_COLUMNS];
+    if (value !== undefined) row[column] = value;
+  }
+  return row;
+}
+
 function slugify(name: string): string {
   const s = name
     .toLowerCase()
@@ -237,7 +263,7 @@ router.put("/nfc-cards/profile/:slug", requireAuth, async (req: Request, res: Re
   }
   const { data, error } = await supabase
     .from("nfc_profiles")
-    .update({ ...parsed.data, updated_at: new Date().toISOString() })
+    .update({ ...toProfileUpdateRow(parsed.data), updated_at: new Date().toISOString() })
     .eq("id", existing.id)
     .select("slug, display_name, title, bio, avatar_url, links, theme, tap_count")
     .single();

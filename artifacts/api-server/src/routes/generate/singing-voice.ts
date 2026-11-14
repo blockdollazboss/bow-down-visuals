@@ -183,12 +183,14 @@ router.get("/singing-voice/voices", requireAuth, async (_req: Request, res: Resp
  * POST /api/singing-voice
  *
  * Singing-voice conversion (Jammable-shaped). GATED: returns 503
- * SINGING_VOICE_NOT_CONFIGURED when no provider key exists — the UI shows
- * a clear disabled message instead of charging or failing silently.
+ * SINGING_VOICE_NOT_CONFIGURED while the capability isn't available —
+ * the UI shows a clear disabled message instead of charging or
+ * failing silently.
  *
- * NOTE: the live provider conversion is not implemented yet (no key, no
- * approved pricing). When unconfigured, no job is created and no credits
- * are charged.
+ * NOTE: the live provider conversion is not implemented yet (no
+ * approved provider), so singingVoiceConfigured() is false even if a
+ * key is present in the environment — the refusal always lands
+ * BEFORE any charge, no job is created, and no credits move.
  */
 router.post("/singing-voice", requireAuth, async (req: Request, res: Response) => {
   if (!singingVoiceConfigured()) {

@@ -16,17 +16,32 @@
  * has approved the provider + pricing.
  */
 
-/** True only when a provider key is configured. The UI gates on this. */
+/**
+ * The live conversion call is deliberately NOT implemented yet
+ * (submitSingingConversion below throws): no provider has been
+ * approved for this surface. Key presence alone therefore does NOT
+ * make the capability available — a key landing in the environment
+ * must never flip this surface into charge-then-fail. Flip this to
+ * true in the same change that writes the real provider call.
+ */
+const PROVIDER_CALL_IMPLEMENTED = false;
+
+/**
+ * True only when a conversion can actually run end to end: the
+ * provider call is implemented AND a provider key is configured.
+ * The UI gates on this, and the POST route refuses (before any
+ * charge) whenever it is false.
+ */
 export function singingVoiceConfigured(): boolean {
-  return !!process.env["SINGING_VOICE_API_KEY"];
+  return PROVIDER_CALL_IMPLEMENTED && !!process.env["SINGING_VOICE_API_KEY"];
 }
 
 export class SingingVoiceNotConfiguredError extends Error {
   readonly code = "SINGING_VOICE_NOT_CONFIGURED";
   constructor() {
     super(
-      "Singing-voice conversion is not connected yet — no SINGING_VOICE_API_KEY is configured on the server. " +
-        "Add the provider key to enable AI singing voices.",
+      "Singing-voice conversion isn't available yet — we're still finishing it. " +
+        "You haven't been charged.",
     );
     this.name = "SingingVoiceNotConfiguredError";
   }
@@ -78,9 +93,11 @@ interface SingingConversionResult {
 
 /**
  * Submits a singing-voice conversion to the configured provider.
- * NOT IMPLEMENTED — throws SingingVoiceNotConfiguredError until a key
- * exists, and throws "not implemented" once configured until the provider
- * call is written (requires user approval of provider + pricing first).
+ * NOT IMPLEMENTED — singingVoiceConfigured() stays false until the
+ * provider call is written (requires user approval of provider +
+ * pricing first), so the route refuses before any charge and this
+ * stays unreachable from the API; the throws here are the second
+ * line of defense.
  */
 export async function submitSingingConversion(_req: SingingConversionRequest): Promise<SingingConversionResult> {
   requireConfigured();
