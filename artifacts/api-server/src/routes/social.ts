@@ -45,6 +45,7 @@ import { queueKeywordComment } from "../lib/keyword-automations";
 import { isMissingSchemaError } from "../lib/pg-errors";
 import { resolveCreatorTier } from "../middlewares/require-tier";
 import { isAdminUserId } from "../lib/admin";
+import { postingGate } from "../lib/moderation-enforcement";
 import {
   fundingFor,
   getAiBoostState,
@@ -2508,7 +2509,7 @@ router.post("/stories/highlights/:id/stories", requireAuth, w8WriteLimiter, asyn
 
 /* ════════════════ POSTS ════════════════ */
 
-router.post("/posts", requireAuth, w8WriteLimiter, async (req: Request, res: Response) => {
+router.post("/posts", requireAuth, postingGate, w8WriteLimiter, async (req: Request, res: Response) => {
   try {
     const me = await myProfile(req.userId!);
     if (!me) return res.status(403).json({ error: "no_profile", message: "Create your creator profile first — posting is free, the profile is your stage." });
@@ -2902,7 +2903,7 @@ router.get("/posts/:id/replies", async (req: Request, res: Response) => {
 
 const replySchema = z.object({ body: z.string().trim().min(1).max(500) });
 
-router.post("/posts/:id/reply", requireAuth, w8WriteLimiter, async (req: Request, res: Response) => {
+router.post("/posts/:id/reply", requireAuth, postingGate, w8WriteLimiter, async (req: Request, res: Response) => {
   try {
     const me = await myProfile(req.userId!);
     if (!me) return res.status(403).json({ error: "no_profile" });

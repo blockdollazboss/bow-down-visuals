@@ -29,7 +29,8 @@ import { z } from "zod";
 import { requireAuth } from "../middlewares/require-auth";
 import { getSupabaseAdmin } from "../lib/supabase-admin";
 import { recordCreditUsageStrict } from "../lib/payment-record";
-import { db, artistVaultsTable, spotlightInquiriesTable, contactMessagesTable, dmcaReportsTable, contentReportsTable, CONTENT_REPORT_STATUSES, postsTable, creatorProfilesTable, POST_REMOVAL_REASONS } from "@workspace/db";
+import { db, artistVaultsTable, spotlightInquiriesTable, contactMessagesTable, dmcaReportsTable, contentReportsTable, CONTENT_REPORT_STATUSES, moderationActionsTable, MODERATION_ACTIONS, MODERATION_PAUSE_DAYS, postsTable, creatorProfilesTable, POST_REMOVAL_REASONS } from "@workspace/db";
+import { getModerationState, getModerationStates, moderationStateDto, formatPauseEnd } from "../lib/moderation-enforcement";
 import { eq, isNull, isNotNull, inArray, and, sql, desc } from "drizzle-orm";
 import { refreshSupabaseStorageUrlsDeep } from "../lib/objectStorage";
 import { spendableBalance } from "../lib/credits";
@@ -667,7 +668,26 @@ router.get("/admin/reports", requireAuth, requireAdmin, async (req, res) => {
     const reports = parsed.data.status
       ? await base.where(eq(contentReportsTable.status, parsed.data.status)).orderBy(desc(contentReportsTable.createdAt)).limit(200)
       : await base.orderBy(desc(contentReportsTable.createdAt)).limit(200);
-    res.json({ reports });
+    /* Each row carries its content owner's LADDER STATE (warnings /
+       pauses counted, the active pause, closed-or-not) so the next
+       rung is obvious from the queue itself. The enrichment is
+       fail-open: on a database where migration 0341 has not landed
+       the queue still serves, with moderation null — the bench
+       never goes dark because its newest table is missing. */
+    let states: Map<string, ReturnType<typeof moderationStateDto>> | null = null;
+    try {
+      const ownerIds = reports.map((r) => r.targetOwnerUserId).filter((v): v is string => !!v);
+      const raw = await getModerationStates(ownerIds);
+      states = new Map([...raw].map(([id, s]) => [id, moderationStateDto(s)]));
+    } catch (enrichErr) {
+      req.log.error({ err: enrichErr }, "admin: moderation state enrichment failed — serving the queue without it");
+    }
+    res.json({
+      reports: reports.map((r) => ({
+        ...r,
+        moderation: r.targetOwnerUserId ? (states?.get(r.targetOwnerUserId) ?? null) : null,
+      })),
+    });
   } catch (err) {
     req.log.error({ err }, "admin: list content reports failed");
     res.status(500).json({ error: "Could not load content reports." });
@@ -712,6 +732,218 @@ router.patch("/admin/reports/:id", requireAuth, requireAdmin, async (req, res) =
   } catch (err) {
     req.log.error({ err }, "admin: update content report failed");
     res.status(500).json({ error: "Could not update the report." });
+  }
+});
+
+/* ─── Moderation bench: ladder enforcement actions ────────────────────
+   The machinery behind the published Moderation and Takedown Rules'
+   ladder — warning → 7-day posting pause → 30-day posting pause →
+   account closure. Until this rail existed, upholding a report was
+   a status flip with nothing behind it: no pause could be imposed
+   and no closure recorded. Each action lands as one append-only
+   moderation_actions row (migration 0341): who acted (the admin's
+   allowlist email), when, against whom, which report prompted it.
+   The member's state is derived from those rows by
+   lib/moderation-enforcement.ts and binds at the shared posting
+   gate; a pause expires on its own when pause_ends_at passes.
+
+   NOTHING here is automatic — the approved rules say every report
+   is reviewed by a person, so every rung is a human admin's click.
+   Closure rides the ban rail's existing mechanism (Supabase
+   ban_duration ~100 years, the same call POST /admin/users/:id/ban
+   makes) and reopen_account lifts it; lift_pause ends an active
+   pause early. Illegal transitions are 409s in the removal rail's
+   discipline — pausing a closed account, stacking a second pause,
+   lifting a pause that is not running — never silent no-ops. An
+   upholding action (warn / pause / close) also moves its report to
+   "actioned": the report WAS acted on, and the queue should say so. */
+
+const moderationActionDto = {
+  id: moderationActionsTable.id,
+  subjectUserId: moderationActionsTable.subjectUserId,
+  reportId: moderationActionsTable.reportId,
+  action: moderationActionsTable.action,
+  note: moderationActionsTable.note,
+  adminEmail: moderationActionsTable.adminEmail,
+  pauseEndsAt: moderationActionsTable.pauseEndsAt,
+  createdAt: moderationActionsTable.createdAt,
+};
+
+const ModerationActionSchema = z.object({
+  action: z.enum(MODERATION_ACTIONS),
+  note: z.string().trim().max(500).optional(),
+});
+
+/** The ban rail's guard, in moderation terms: an admin never acts on
+ *  their own account or another admin's, and the subject must be a
+ *  real account. Resolves the subject's email through the auth
+ *  record (the authoritative source, as the user lookup does). */
+async function moderationTargetForbidden(
+  supabase: ReturnType<typeof getSupabaseAdmin>,
+  subjectUserId: string,
+  requesterUserId: string,
+): Promise<{ status: number; error: string } | null> {
+  if (subjectUserId === requesterUserId) {
+    return { status: 403, error: "You cannot take moderation action on your own account." };
+  }
+  const { data: authData, error } = await supabase.auth.admin.getUserById(subjectUserId);
+  if (error || !authData.user) return { status: 404, error: "User not found." };
+  const targetEmail = (authData.user.email ?? "").toLowerCase();
+  if (targetEmail && adminEmails().includes(targetEmail)) {
+    return { status: 403, error: "Admin accounts cannot be moderated here." };
+  }
+  return null;
+}
+
+/**
+ * POST /api/admin/reports/:id/actions
+ * { action: warn | pause_7d | pause_30d | lift_pause |
+ *   close_account | reopen_account, note? }
+ * Take one ladder step against the report's content owner.
+ */
+router.post("/admin/reports/:id/actions", requireAuth, requireAdmin, async (req, res) => {
+  const parsedParams = IdParamSchema.safeParse(req.params);
+  if (!parsedParams.success) {
+    res.status(400).json({ error: "Invalid report id." });
+    return;
+  }
+  const parsed = ModerationActionSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: `Invalid action. Must be one of: ${MODERATION_ACTIONS.join(", ")}.` });
+    return;
+  }
+  const { action, note } = parsed.data;
+  try {
+    const [report] = await db
+      .select(contentReportDto)
+      .from(contentReportsTable)
+      .where(eq(contentReportsTable.id, parsedParams.data.id));
+    if (!report) {
+      res.status(404).json({ error: "Report not found." });
+      return;
+    }
+    const subjectUserId = report.targetOwnerUserId;
+    if (!subjectUserId) {
+      res.status(400).json({ error: "This report's target has no identified account to act on." });
+      return;
+    }
+    const supabase = getSupabaseAdmin();
+    const forbidden = await moderationTargetForbidden(supabase, subjectUserId, req.userId!);
+    if (forbidden) {
+      res.status(forbidden.status).json({ error: forbidden.error });
+      return;
+    }
+
+    const state = await getModerationState(subjectUserId);
+    if (action === "warn" && state.closed) {
+      res.status(409).json({ error: "This account is closed — reopen it before issuing a warning." });
+      return;
+    }
+    if ((action === "pause_7d" || action === "pause_30d") && state.closed) {
+      res.status(409).json({ error: "This account is closed." });
+      return;
+    }
+    if ((action === "pause_7d" || action === "pause_30d") && state.activePauseEndsAt) {
+      res.status(409).json({
+        error: `This member is already paused until ${formatPauseEnd(state.activePauseEndsAt)} — lift that pause first if it should change.`,
+      });
+      return;
+    }
+    if (action === "lift_pause" && !state.activePauseEndsAt) {
+      res.status(409).json({ error: "This member has no active pause to lift." });
+      return;
+    }
+    if (action === "close_account" && state.closed) {
+      res.status(409).json({ error: "This account is already closed." });
+      return;
+    }
+    if (action === "reopen_account" && !state.closed) {
+      res.status(409).json({ error: "This account is not closed." });
+      return;
+    }
+
+    /* Closure and reopening move the member's actual sign-in state
+       through the ban rail's mechanism BEFORE the record is written:
+       if Supabase refuses, nothing is recorded and the admin gets an
+       honest failure instead of a record that claims a closure the
+       account never felt. */
+    if (action === "close_account") {
+      const { error } = await supabase.auth.admin.updateUserById(subjectUserId, { ban_duration: "876000h" });
+      if (error) throw error;
+    }
+    if (action === "reopen_account") {
+      const { error } = await supabase.auth.admin.updateUserById(subjectUserId, { ban_duration: "none" });
+      if (error) throw error;
+    }
+
+    const pauseDays = MODERATION_PAUSE_DAYS[action];
+    const [recorded] = await db
+      .insert(moderationActionsTable)
+      .values({
+        subjectUserId,
+        reportId: report.id,
+        action,
+        note: note && note.length > 0 ? note : null,
+        adminEmail: req.userEmail ?? "",
+        adminUserId: req.userId ?? null,
+        pauseEndsAt: pauseDays ? new Date(Date.now() + pauseDays * 24 * 60 * 60 * 1000) : null,
+      })
+      .returning(moderationActionDto);
+
+    /* An upholding action moves its report to "actioned" — the
+       restore-half actions (lift / reopen) leave the report's own
+       workflow state alone. */
+    let updatedReport = report;
+    const upholds = action === "warn" || action === "pause_7d" || action === "pause_30d" || action === "close_account";
+    if (upholds && report.status !== "actioned") {
+      const [moved] = await db
+        .update(contentReportsTable)
+        .set({ status: "actioned" })
+        .where(eq(contentReportsTable.id, report.id))
+        .returning(contentReportDto);
+      if (moved) updatedReport = moved;
+    }
+
+    const fresh = await getModerationState(subjectUserId);
+    req.log.info(
+      { admin: req.userEmail, reportId: report.id, subjectUserId, action },
+      "admin: moderation ladder action recorded",
+    );
+    res.status(201).json({
+      action: recorded,
+      moderation: moderationStateDto(fresh),
+      report: updatedReport,
+    });
+  } catch (err) {
+    req.log.error({ err }, "admin: record moderation action failed");
+    res.status(500).json({ error: "Could not record that moderation action." });
+  }
+});
+
+/**
+ * GET /api/admin/users/:id/moderation
+ * One member's ladder record: the derived state (warnings, pauses,
+ * the active pause, closed) plus the full action history, newest
+ * first — the record the queue enrichment summarizes, in full.
+ */
+router.get("/admin/users/:id/moderation", requireAuth, requireAdmin, async (req, res) => {
+  const parsed = UserIdParamSchema.safeParse(req.params);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid user id." });
+    return;
+  }
+  try {
+    const actions = await db
+      .select(moderationActionDto)
+      .from(moderationActionsTable)
+      .where(eq(moderationActionsTable.subjectUserId, parsed.data.id))
+      .orderBy(desc(moderationActionsTable.createdAt))
+      .limit(200);
+    const state = await getModerationState(parsed.data.id);
+    res.json({ userId: parsed.data.id, moderation: moderationStateDto(state), actions });
+  } catch (err) {
+    req.log.error({ err }, "admin: load moderation record failed");
+    res.status(500).json({ error: "Could not load that member's moderation record." });
   }
 });
 

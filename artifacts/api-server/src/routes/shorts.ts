@@ -13,6 +13,7 @@ import {
 } from "@workspace/db";
 import { eq, and, desc, sql, inArray } from "drizzle-orm";
 import { requireAuth } from "../middlewares/require-auth";
+import { postingGate } from "../lib/moderation-enforcement";
 import { effectiveStatus, optionalViewerId, slugify, requireOwnProfile, toChallengeDto, totalViewsByChallenge } from "./challenge-engine";
 import { mirrorExternalMediaUrl } from "../lib/mirrorMedia";
 import { refreshSupabaseStorageUrlsDeep } from "../lib/objectStorage";
@@ -535,7 +536,7 @@ async function insertShort(
   return { short: await refreshSupabaseStorageUrlsDeep(inserted) };
 }
 
-router.post("/shorts", requireAuth, writeLimiter, async (req, res) => {
+router.post("/shorts", requireAuth, postingGate, writeLimiter, async (req, res) => {
   try {
     const parsed = postShortSchema.safeParse(req.body);
     if (!parsed.success) {
