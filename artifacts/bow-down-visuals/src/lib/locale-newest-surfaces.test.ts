@@ -494,8 +494,16 @@ describe("wave-3/4 newest surfaces — full parity in all 10 catalogs", () => {
        catalog for the podcast key — UNREVIEWED as a
        translation. (The tranche's other two new keys sit
        outside this derived set: vocalTune.errorDoneNoResult
-       and loopExchange.listFailed.) */
-    expect(REQUIRED.length).toBe(5073);
+       and loopExchange.listFailed.)
+       Plus the Auto-Clipper step-4 door (stack1600): nav
+       .autoClipper ×1 — the CREATE sidebar door's label for
+       /auto-clipper — in all ten catalogs = 5074. A product
+       name, spelled identically in every catalog. (The
+       autoClipper.* namespace itself sits outside this derived
+       set; it carries its own parity suite,
+       locale-auto-clipper.test.ts, English-verbatim UNREVIEWED
+       in the nine non-en catalogs.) */
+    expect(REQUIRED.length).toBe(5074);
   });
 
   it.each(ALL)("%s carries every newest-surface key", (locale) => {

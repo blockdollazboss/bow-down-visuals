@@ -50,7 +50,7 @@ interface SignalBucket {
   score: number;
 }
 
-interface HighlightCandidate {
+export interface HighlightCandidate {
   startSec: number;
   endSec: number;
   title: string;
@@ -324,11 +324,36 @@ export const streamerClipsCutRail: HighlightCutRail = {
 
 /* ── Orchestration ───────────────────────────────────────────────────── */
 
-interface HighlightStreamRow {
+export interface HighlightStreamRow {
   id: string;
   user_id: string;
   started_at: Date | string | null;
   ended_at: Date | string | null;
+}
+
+/**
+ * The room's candidates for one stream, WITHOUT persisting them:
+ * the same gate, the same timeline rule, the same signal math and
+ * the same number-rendered titles/reasons as the proposal flow —
+ * the Auto-Clipper's own-live bridge (step 8) reads candidates
+ * through here so a broadcast's scan and its highlight proposals
+ * can never drift into two renderings. Gate off, no usable
+ * timeline, or no signal rows → an honest empty list.
+ */
+export async function roomHighlightCandidates(
+  store: AutoHighlightsStore,
+  stream: HighlightStreamRow,
+  prefsFor: (userId: string) => Promise<{ auto_highlights_enabled: boolean }> = (uid) =>
+    getLivePrefs(drizzleLivePrefsStore, uid),
+): Promise<HighlightCandidate[]> {
+  const prefs = await prefsFor(stream.user_id);
+  if (!prefs.auto_highlights_enabled) return [];
+  if (!stream.started_at || !stream.ended_at) return [];
+  const startedAt = new Date(stream.started_at);
+  const endedAt = new Date(stream.ended_at);
+  if (!(endedAt.getTime() > startedAt.getTime())) return [];
+  const signals = await store.signalsFor(stream.id, startedAt, endedAt);
+  return pickHighlightCandidates(signals);
 }
 
 /**
@@ -344,14 +369,7 @@ export async function generateHighlightProposals(
   prefsFor: (userId: string) => Promise<{ auto_highlights_enabled: boolean }> = (uid) =>
     getLivePrefs(drizzleLivePrefsStore, uid),
 ): Promise<number> {
-  const prefs = await prefsFor(stream.user_id);
-  if (!prefs.auto_highlights_enabled) return 0;
-  if (!stream.started_at || !stream.ended_at) return 0;
-  const startedAt = new Date(stream.started_at);
-  const endedAt = new Date(stream.ended_at);
-  if (!(endedAt.getTime() > startedAt.getTime())) return 0;
-  const signals = await store.signalsFor(stream.id, startedAt, endedAt);
-  const candidates = pickHighlightCandidates(signals);
+  const candidates = await roomHighlightCandidates(store, stream, prefsFor);
   let inserted = 0;
   for (const c of candidates) {
     const ok = await store.insertProposal({

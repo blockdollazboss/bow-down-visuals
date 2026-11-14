@@ -1149,6 +1149,7 @@ const W7_LEGIT: string[] = [
   "nav.account",
   "nav.analytics",
   "nav.arcade",
+  "nav.autoClipper",
   "nav.branding",
   "nav.contentCalendar",
   "nav.copyright",

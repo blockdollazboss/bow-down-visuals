@@ -210,6 +210,7 @@ const PublishDesk = lazy(() => import("@/components/world/native/PublishDesk").t
 const TemplatesDesk = lazy(() => import("@/components/world/native/TemplatesDesk").then((m) => ({ default: m.TemplatesDesk })));
 const RemixDesk = lazy(() => import("@/components/world/native/RemixDesk").then((m) => ({ default: m.RemixDesk })));
 const RepurposeDesk = lazy(() => import("@/components/world/native/RepurposeDesk").then((m) => ({ default: m.RepurposeDesk })));
+const AutoClipperDesk = lazy(() => import("@/components/world/native/AutoClipperDesk").then((m) => ({ default: m.AutoClipperDesk })));
 const VideoStudioDesk = lazy(() => import("@/components/world/native/VideoStudioDesk").then((m) => ({ default: m.VideoStudioDesk })));
 const CatalogImportDesk = lazy(() => import("@/components/world/native/CatalogImportDesk").then((m) => ({ default: m.CatalogImportDesk })));
 const TeamDesk = lazy(() => import("@/components/world/native/TeamDesk").then((m) => ({ default: m.TeamDesk })));
@@ -1632,6 +1633,17 @@ export default function StationPanel(props: StationPanelProps) {
                     isolation.) */}
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                   <RepurposeDesk isLight={isLight} />
+                </DeskDoor></PanelBoundary>
+                {/* Auto-Clipper (stack1600 auto-clipper step 4): the
+                    unified clipper page as a native desk — source
+                    picker, found-source confirmation, the durable
+                    scan with its real stages, moments + Quick Find,
+                    cut + finish and the finished clips' doors — the
+                    same flow component the /auto-clipper page renders,
+                    stacked at the board right after Repurpose, where
+                    a finished stream's next step lives. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:auto-clipper`}><DeskDoor isLight={isLight}>
+                  <AutoClipperDesk isLight={isLight} />
                 </DeskDoor></PanelBoundary>
                 {/* Stream Highlight Auto-Editor (Stack 400
                     world parity, census B-19): the Repurpose

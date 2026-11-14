@@ -19,6 +19,7 @@ import {
   findStoredGenerationResult,
   storeGenerationResult,
 } from "../../lib/generation-stored-results";
+import { DurableJobStore } from "../../lib/durable-job-store";
 
 /* CA-5 (EXPOSED-REPLAY): server-derived key for the split-screen charge. */
 const REPLAY_NOTE =
@@ -103,18 +104,28 @@ function normalizeHex(hex: string): string {
   return `0x${h}`;
 }
 
-/* ─── Job store (in-memory) + serial render queue ───
+/* ─── Job store (in-memory Map + durable rows) + serial render queue ───
    One ffmpeg render at a time so concurrent renders never fight for memory
    on the small instance — same discipline as the video-template queue. */
 
 type SplitScreenJobState = "queued" | "active" | "done" | "failed";
 
-interface SplitScreenJob {
+export interface SplitScreenJob {
   id: string;
   userId: string;
+  /* The Bucs charged for this render (SPLIT_SCREEN_COST at creation) —
+     the durable store's settle path refunds exactly this amount. */
+  creditsCharged: number;
   /* CA-5: the charge's idempotency key, so the detached render's refund
      can void it (a refunded job must not replay as a stored result). */
   chargeKey?: string;
+  /** Durable jobs (0335): the exactly-once refund claim — claimed in
+   *  the persisted row before any refund moves. */
+  creditsRefunded?: boolean;
+  /** Durable jobs (0335): the worker's inputs — the validated render
+   *  ask (clip URLs + layout), re-passed to the render on a restart
+   *  resume. JSON-safe by construction (the zod-parsed body). */
+  workerInput?: ApplyInput;
   /* CA-5: the exact 202 body answered at creation. Stored durably ONLY
      when the render completes (renderSplitScreen) — a failed render
      refunds + voids and must never leave a stored body behind. */
@@ -159,6 +170,49 @@ function pumpQueue(): void {
 function setProgress(job: SplitScreenJob, stage: string, progress: number): void {
   job.stage = stage;
   job.progress = progress;
+}
+
+/* ── Durable job storage (migration 0335) ─────────────────────────
+   The Map above is the working cache; generation_jobs is the
+   record. Jobs persist at creation, mirror on settle, and a lookup
+   that misses the Map rehydrates from the table — a job survives a
+   server restart. The worker's inputs are the clip URLs + layout
+   (workerInput), so a rehydrated in-flight job RESUMES the render
+   through the serial queue; a job whose inputs did not survive
+   settles instead: failed + refunded exactly once (claim first).
+   Fail-open throughout (lib/generation-jobs). */
+const jobStore = new DurableJobStore<SplitScreenJob>(jobs, {
+  rail: "split-screen",
+  statusOf: (j) => j.state,
+  isTerminalStatus: (s) => s === "done" || s === "failed",
+  setFailed: (j, error) => {
+    j.state = "failed";
+    j.error = error;
+    setProgress(j, "failed", 100);
+  },
+  amountOf: (j) => j.creditsCharged,
+  chargeKeyOf: (j) => j.chargeKey ?? null,
+  refundAction: "Split-Screen Grid — Refund",
+  settleError: "Split-screen render was interrupted by a server restart — your Visual Bucs were refunded.",
+  resume: async (j) => {
+    if (!j.workerInput) return false; // inputs gone — the store settles instead
+    renderQueue.push(() => renderSplitScreen(j, j.workerInput!));
+    pumpQueue();
+    return true; // the queued render settles the job itself from here
+  },
+});
+
+/** Test hook: simulate a restart — the new process's empty Map over
+ *  the same durable table. */
+export function __resetSplitScreenJobs(): void {
+  jobs.clear();
+}
+
+/** Test hook: register a job directly + persist its row (no worker
+ *  fires — recovery is what a later lookup triggers). */
+export function __putSplitScreenJob(job: SplitScreenJob): void {
+  jobs.set(job.id, job);
+  void jobStore.persist(job);
 }
 
 /* ─── ffmpeg helpers ─── */
@@ -432,14 +486,20 @@ async function renderSplitScreen(job: SplitScreenJob, input: ApplyInput): Promis
     job.error = message;
     setProgress(job, "failed", 100);
     /* Auto-refund: the user paid for a video they didn't get.
-       CA-5: a landed refund also VOIDS the charge's idempotency key. */
-    /* Guaranteed refund (charge-on-failure lane): retried once on
-       failure, logged loudly, and the key voids inside the helper
-       only when the refund landed (CA-5). */
-    await refundCreditsGuaranteed(job.userId, SPLIT_SCREEN_COST, {
-      action: "Split-Screen Grid — Refund",
-    }, { idempotencyKey: job.chargeKey });
+       Durable (0335): claim the refund BEFORE it moves — a job whose
+       refund already landed (e.g. claimed by a restart settle on a
+       twin record) never refunds twice. */
+    const claimed = await jobStore.claimRefund(job);
+    if (claimed) {
+      /* Guaranteed refund (charge-on-failure lane): retried once on
+         failure, logged loudly, and the key voids inside the helper
+         only when the refund landed (CA-5). */
+      await refundCreditsGuaranteed(job.userId, SPLIT_SCREEN_COST, {
+        action: "Split-Screen Grid — Refund",
+      }, { idempotencyKey: job.chargeKey });
+    }
   } finally {
+    void jobStore.sync(job); // durable: the settled state is the post-restart record
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }
 }
@@ -532,9 +592,18 @@ router.post("/split-screen/apply", requireAuth, async (req, res) => {
      finished in this process) — rejoin it instead of charging for a
      second one. Failed jobs are skipped: they refunded + voided, so a
      re-ask falls through and charges fresh. */
-  const existingJob = [...jobs.values()].find(
-    (j) => j.chargeKey === idempotencyKey && j.userId === req.userId! && j.state !== "failed",
-  );
+  const existingJob =
+    [...jobs.values()].find(
+      (j) => j.chargeKey === idempotencyKey && j.userId === req.userId! && j.state !== "failed",
+    ) ??
+    /* Durable (0335): after a restart the in-process scan misses —
+       the persisted row answers by charge key instead (and its
+       recovery resumes the render). */
+    (await jobStore
+      .findByChargeKey(idempotencyKey)
+      .then((j) =>
+        j && j.userId === req.userId! && j.state !== "failed" ? j : undefined,
+      ));
   if (existingJob?.chargeBody) {
     res.json({ ...existingJob.chargeBody, replayed: true, replayNote: REPLAY_NOTE });
     return;
@@ -562,6 +631,15 @@ router.post("/split-screen/apply", requireAuth, async (req, res) => {
     throw err;
   }
 
+  const input: ApplyInput = {
+    ...parsed.data,
+    /* Normalize hex to always carry a leading # for the UI echo. */
+    borderColor: parsed.data.borderColor.startsWith("#") ? parsed.data.borderColor : `#${parsed.data.borderColor}`,
+    backgroundColor: parsed.data.backgroundColor.startsWith("#")
+      ? parsed.data.backgroundColor
+      : `#${parsed.data.backgroundColor}`,
+  };
+
   const body = {
     jobId: "",
     state: "queued",
@@ -571,8 +649,13 @@ router.post("/split-screen/apply", requireAuth, async (req, res) => {
   const job: SplitScreenJob = {
     id: randomUUID(),
     userId: req.userId!,
+    creditsCharged: SPLIT_SCREEN_COST,
     chargeKey: idempotencyKey,
     chargeBody: body,
+    creditsRefunded: false,
+    /* Durable (0335): the render inputs ride on the job so a restart
+       resume re-runs the exact same render. */
+    workerInput: input,
     state: "queued",
     stage: "queued",
     progress: 0,
@@ -580,15 +663,8 @@ router.post("/split-screen/apply", requireAuth, async (req, res) => {
   };
   body.jobId = job.id;
   jobs.set(job.id, job);
+  await jobStore.persist(job); // durable (0335): the row lands before the worker fires
 
-  const input: ApplyInput = {
-    ...parsed.data,
-    /* Normalize hex to always carry a leading # for the UI echo. */
-    borderColor: parsed.data.borderColor.startsWith("#") ? parsed.data.borderColor : `#${parsed.data.borderColor}`,
-    backgroundColor: parsed.data.backgroundColor.startsWith("#")
-      ? parsed.data.backgroundColor
-      : `#${parsed.data.backgroundColor}`,
-  };
   renderQueue.push(() => renderSplitScreen(job, input));
   pumpQueue();
 
@@ -598,9 +674,9 @@ router.post("/split-screen/apply", requireAuth, async (req, res) => {
   res.status(202).json(body);
 });
 
-router.get("/split-screen/job/:jobId", requireAuth, (req, res) => {
+router.get("/split-screen/job/:jobId", requireAuth, async (req, res) => {
   const rawId = req.params.jobId;
-  const job = jobs.get(Array.isArray(rawId) ? rawId[0] ?? "" : rawId);
+  const job = await jobStore.find(Array.isArray(rawId) ? rawId[0] ?? "" : rawId); // Map first, durable store on a miss (0335)
   if (!job) {
     res.status(404).json({ error: "Job not found." });
     return;

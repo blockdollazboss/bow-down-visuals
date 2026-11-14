@@ -1202,6 +1202,18 @@ const TIERED_PRICE_LINKS = [
     ProRes / DNxHR / FCPXML — ride), and the free size estimate
     attached to NO feature until this link landed. */
 const FEATURE_PRICE_LINKS = [
+  /* Auto-Clipper scan (stack1600 step 4): the scan submit rides the
+     page's shared lib/auto-clipper.ts helper (submitClipperScan)
+     through the flow component — two hops below the page — so the
+     one-hop page scan cannot attribute /api/auto-clipper/scans to
+     the auto-clipper feature. The registry row records the 300 VB
+     base; the rail's per-hour shape (300 first hour + 150 per
+     additional started hour, lib/clipper-scan.ts) rides the
+     registry feature label itself. */
+  {
+    endpoint: "/api/auto-clipper/scans",
+    attachToFeatureIds: ["auto-clipper"],
+  },
   /* Price-coherence backfill (2026-11-03 census): three rails whose
      registry rows were added by the census lane charge from surfaces
      the one-hop page scan does not attribute to their features — the
@@ -1486,6 +1498,22 @@ const FEATURE_PRICE_LINKS = [
     absent from the video-editor entry, so the operator's grounding
     skipped the middle of the export story entirely. */
 const FEATURE_ENDPOINT_LINKS = [
+  /* Auto-Clipper ingest sub-steps (stack1600 step 4 census): the
+     step-1 resolve door and the step-5 chunked-upload doors are
+     FREE, unpriced sub-steps of the scan flow, called from the
+     page's shared helpers (lib/auto-clipper.ts resolveClipperSource
+     and lib/clipper-upload.ts) past the page scan's one hop. One
+     link per family makes each family feature-visible; the
+     families' remaining upload doors ride the census as named
+     endpoints of the same feature's rail family. */
+  {
+    endpoint: "/api/auto-clipper/resolve",
+    attachToFeatureIds: ["auto-clipper"],
+  },
+  {
+    endpoint: "/api/auto-clipper/uploads/init",
+    attachToFeatureIds: ["auto-clipper"],
+  },
   {
     endpoint: "/api/prepare-export-files",
     attachToFeatureIds: ["video-editor"],
@@ -1623,6 +1651,12 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
     surface: "creator-tools",
     reason: "Beat Studio sample-library rail (create/list/delete + presigned upload) — a creator's durable uploaded sounds, called from Beat Studio through the shared lib/beat-sample-library helper past the page scan's one hop; no page of its own.",
   },
+  /* The auto-clipper scan family (routes/generate/auto-clipper.ts)
+     carried a creator-tools classification while it was banked ahead
+     of its page (steps 2–3); step 4's /auto-clipper page + the
+     FEATURE_PRICE_LINKS entry above now carry its endpoints, so the
+     family is feature-visible and the classification is retired —
+     a classification on a visible family is stale by the census law. */
   "artifacts/api-server/src/routes/generate/aspect-convert.ts": {
     surface: "creator-tools",
     reason: "Aspect-ratio converter rail (ratio list + convert) — an editor tool called through shared helpers; no page of its own.",

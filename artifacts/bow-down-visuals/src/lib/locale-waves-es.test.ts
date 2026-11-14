@@ -970,6 +970,7 @@ const W6_LEGIT = new Set([
   "moveHome.verticalTv",
   "moveHome.verticalVideo",
   "nav.admin",
+  "nav.autoClipper",
   "nav.analytics",
   "nav.arcade",
   "nav.branding",

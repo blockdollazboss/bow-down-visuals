@@ -38,16 +38,55 @@ export const MAX_IMPORT_BYTES = 500 * 1024 * 1024; // 500 MB
 const YTDLP_TIMEOUT_MS = 8 * 60_000;   // 8 min for the download itself
 const FFMPEG_TIMEOUT_MS = 5 * 60_000;  // 5 min for audio extraction
 
+/* ─── Auto-Clipper job caps ─────────────────────────────────────────────
+   Hours-long stream VODs don't fit the song-sized caps above. Jobs
+   flagged for the Auto-Clipper (job.clipper) get these raised caps —
+   and ONLY those jobs; every existing caller keeps the defaults. */
+export const CLIPPER_MAX_IMPORT_BYTES = 2 * 1024 * 1024 * 1024; // 2 GB
+export const CLIPPER_YTDLP_TIMEOUT_MS = 30 * 60_000;            // 30 min
+
+interface ImportCaps {
+  maxBytes: number;
+  timeoutMs: number;
+  /** Human label for the size cap, used in over-limit error copy. */
+  maxLabel: string;
+}
+
+const STANDARD_CAPS: ImportCaps = {
+  maxBytes: MAX_IMPORT_BYTES,
+  timeoutMs: YTDLP_TIMEOUT_MS,
+  maxLabel: "500 MB",
+};
+
+const CLIPPER_CAPS: ImportCaps = {
+  maxBytes: CLIPPER_MAX_IMPORT_BYTES,
+  timeoutMs: CLIPPER_YTDLP_TIMEOUT_MS,
+  maxLabel: "2 GB",
+};
+
+/** The caps a job runs under — raised only for clipper-flagged jobs. */
+export function capsForImportJob(job: { clipper?: boolean }): ImportCaps {
+  return job.clipper ? CLIPPER_CAPS : STANDARD_CAPS;
+}
+
 /* ─── URL validation ────────────────────────────────────────────────────
    Two accepted classes:
-   1. Platform URLs (YouTube, SoundCloud, TikTok, Instagram, X, Vimeo)
-      → downloaded with yt-dlp.
+   1. Platform URLs (YouTube, SoundCloud, TikTok, Instagram, X, Vimeo,
+      Twitch) → downloaded with yt-dlp.
    2. Direct media links (.mp3/.mp4/.wav/.m4a/.webm/.mov/.ogg/.flac)
       → fetched directly with a content-type sanity check.
 
-   Everything else is rejected. This keeps the importer pointed at
-   creators' own uploads, backups, and royalty-free material — not a
-   general-purpose piracy pipe. */
+   Everything else is rejected.
+
+   Scope (owner ruling, Nov 14, 2026): public sources are in scope for
+   the Auto-Clipper — including other creators' public streams and
+   videos, not just the member's own uploads. Attribution is carried by
+   design: every import captures the source creator's name, the
+   canonical source URL, and the duration (see the yt-dlp --print
+   fields below), and clips keep that credit end-to-end. A creator who
+   objects has the DMCA rail (POST /api/dmca/report, worked in the
+   admin moderation bench) as the objection path. Public links only —
+   nothing here signs in anywhere to fetch a source. */
 
 const PLATFORM_HOSTS = new Set([
   "youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be",
@@ -57,6 +96,7 @@ const PLATFORM_HOSTS = new Set([
   "instagram.com", "www.instagram.com",
   "twitter.com", "www.twitter.com", "x.com", "www.x.com",
   "vimeo.com", "www.vimeo.com", "player.vimeo.com",
+  "twitch.tv", "www.twitch.tv",
 ]);
 
 const DIRECT_MEDIA_EXTENSIONS = new Set([
@@ -114,7 +154,7 @@ export function validateImportUrl(raw: string): { ok: true; value: ValidatedUrl 
   return {
     ok: false,
     reason:
-      "This link isn't from a supported source. Import from YouTube, SoundCloud, TikTok, Instagram, X, Vimeo, " +
+      "This link isn't from a supported source. Import from YouTube, SoundCloud, TikTok, Instagram, X, Vimeo, Twitch, " +
       "or paste a direct link to an audio/video file (MP3, MP4, WAV, …).",
   };
 }
@@ -145,29 +185,52 @@ async function findYtDlp(): Promise<{ cmd: string; args: string[] } | null> {
   return null;
 }
 
+export interface YtDlpArgsOptions {
+  /**
+   * Audio-first fetch (Auto-Clipper scan jobs): select the audio-only
+   * format — no video stream is downloaded. The worker normalizes the
+   * result to MP3 like any other audio import.
+   */
+  mode?: "audio";
+  /** Byte cap for --max-filesize. Defaults to MAX_IMPORT_BYTES. */
+  maxBytes?: number;
+}
+
 /**
  * Build the yt-dlp argument list for a platform import.
  * - video: best MP4 (or best available) with metadata + thumbnail embedded.
  * - audio: best audio, converted to MP3.
+ * - mode "audio" (clipper scans): the audio-only format, unconverted —
+ *   the scan needs ears, not eyes.
  * Never writes playlists, never exceeds the byte cap, no login cookies.
+ *
+ * Metadata prints, in order (parsed by parseYtDlpPrintMeta): title,
+ * uploader/channel, canonical webpage URL, duration in seconds, then
+ * the "NA" sentinel the parser tolerates missing fields against.
  */
 export function buildYtDlpArgs(
   validatedUrl: string,
   format: ImportFormat,
   outputTemplate: string,
+  opts: YtDlpArgsOptions = {},
 ): string[] {
   const args = [
     "--no-playlist",
     "--no-warnings",
     "--no-progress",
-    "--max-filesize", `${MAX_IMPORT_BYTES}`,
+    "--max-filesize", `${opts.maxBytes ?? MAX_IMPORT_BYTES}`,
     "--socket-timeout", "30",
     "--retries", "3",
     "--print", "%(title)s",
+    "--print", "%(uploader)s",
+    "--print", "%(webpage_url)s",
+    "--print", "%(duration)s",
     "--print", "NA",
     "-o", outputTemplate,
   ];
-  if (format === "audio") {
+  if (opts.mode === "audio") {
+    args.push("-f", "bestaudio/best");
+  } else if (format === "audio") {
     args.push(
       "-f", "bestaudio/best",
       "--extract-audio",
@@ -180,6 +243,37 @@ export function buildYtDlpArgs(
   }
   args.push(validatedUrl);
   return args;
+}
+
+/** Source metadata captured from yt-dlp's --print fields at import. */
+export interface YtDlpPrintMeta {
+  title: string | null;
+  /** Uploader / channel name — the attribution credit. */
+  creatorName: string | null;
+  /** Canonical source URL as the platform itself reports it. */
+  canonicalUrl: string | null;
+  /** Source duration in seconds, when the platform reports one. */
+  durationSec: number | null;
+}
+
+/**
+ * Parse the --print block buildYtDlpArgs requests. Fields yt-dlp can't
+ * fill print as "NA" and map to null — never guessed.
+ */
+export function parseYtDlpPrintMeta(stdout: string): YtDlpPrintMeta {
+  const lines = (stdout ?? "").split("\n").map((s) => s.trim());
+  const field = (i: number): string | null => {
+    const v = lines[i];
+    return v && v !== "NA" ? v : null;
+  };
+  const rawDuration = field(3);
+  const durationNum = rawDuration === null ? NaN : Number(rawDuration);
+  return {
+    title: field(0),
+    creatorName: field(1),
+    canonicalUrl: field(2),
+    durationSec: Number.isFinite(durationNum) && durationNum >= 0 ? Math.round(durationNum) : null,
+  };
 }
 
 /** Sanitize a filename for the Supabase object name. */
@@ -203,6 +297,17 @@ export interface MediaImportJob {
   sourceHost: string;
   format: ImportFormat;
   title: string | null;
+  /** Source creator (uploader/channel) captured from yt-dlp metadata —
+   *  the Auto-Clipper's attribution credit. Null when not captured. */
+  creatorName?: string | null;
+  /** Canonical source URL as reported by the platform, when captured. */
+  canonicalSourceUrl?: string | null;
+  /** Source duration in seconds, when captured. */
+  durationSec?: number | null;
+  /** Auto-Clipper scan job: raised size/timeout caps apply. */
+  clipper?: boolean;
+  /** Auto-Clipper scan job: audio-first fetch (audio-only format). */
+  mode?: "audio";
   mediaType: "video" | "audio" | null;
   outputUrl: string | null;
   outputRef: string | null;
@@ -250,6 +355,27 @@ export function getMediaImportJob(id: string): MediaImportJob | undefined {
   return jobs.get(id);
 }
 
+/**
+ * The source record downstream consumers (the Auto-Clipper's scan,
+ * attribution carriage) read off a finished import: the title, the
+ * source creator's name, the canonical source URL (the platform's own
+ * URL when captured, else the validated URL the member pasted), and
+ * the duration. Uncaptured fields are null — never guessed.
+ */
+export function importJobSourceMeta(job: MediaImportJob): {
+  title: string | null;
+  creatorName: string | null;
+  sourceUrl: string;
+  durationSec: number | null;
+} {
+  return {
+    title: job.title,
+    creatorName: job.creatorName ?? null,
+    sourceUrl: job.canonicalSourceUrl ?? job.sourceUrl,
+    durationSec: job.durationSec ?? null,
+  };
+}
+
 /** Test hook: clear the in-memory job store. */
 export function __clearMediaImportJobs(): void {
   jobs.clear();
@@ -257,19 +383,19 @@ export function __clearMediaImportJobs(): void {
 
 /* ─── Direct media fetch ──────────────────────────────────────────────── */
 
-async function fetchDirectMedia(url: string, workDir: string, jobId: string): Promise<{ path: string; size: number; contentType: string | null }> {
+async function fetchDirectMedia(url: string, workDir: string, jobId: string, caps: ImportCaps = STANDARD_CAPS): Promise<{ path: string; size: number; contentType: string | null }> {
   const res = await fetch(url, {
     redirect: "follow",
     headers: { "User-Agent": "BowDownVisuals-MediaImporter/1.0" },
-    signal: AbortSignal.timeout(YTDLP_TIMEOUT_MS),
+    signal: AbortSignal.timeout(caps.timeoutMs),
   });
   if (!res.ok || !res.body) {
     throw new Error(`Couldn't download that file (HTTP ${res.status}). Check the link and try again.`);
   }
   const contentType = res.headers.get("content-type");
   const lengthHeader = res.headers.get("content-length");
-  if (lengthHeader && Number(lengthHeader) > MAX_IMPORT_BYTES) {
-    throw new Error("That file is over the 500 MB import limit.");
+  if (lengthHeader && Number(lengthHeader) > caps.maxBytes) {
+    throw new Error(`That file is over the ${caps.maxLabel} import limit.`);
   }
   const ext = (new URL(url).pathname.split(".").pop() ?? "bin").toLowerCase().split("?")[0] || "bin";
   const outPath = join(workDir, `direct-${jobId}.${ext.replace(/[^a-z0-9]/g, "") || "bin"}`);
@@ -284,9 +410,9 @@ async function fetchDirectMedia(url: string, workDir: string, jobId: string): Pr
       reader.read().then(({ done, value }) => {
         if (done) { stream.end(); resolve(); return; }
         bytes += value.byteLength;
-        if (bytes > MAX_IMPORT_BYTES) {
+        if (bytes > caps.maxBytes) {
           stream.destroy();
-          reject(new Error("That file is over the 500 MB import limit."));
+          reject(new Error(`That file is over the ${caps.maxLabel} import limit.`));
           return;
         }
         stream.write(Buffer.from(value), (err) => {
@@ -315,6 +441,7 @@ async function transcodeToMp3(inputPath: string, outputPath: string): Promise<vo
 /** Exported for tests. */
 export async function runMediaImportJob(job: MediaImportJob): Promise<void> {
   const workDir = await fs.mkdtemp(join(tmpdir(), "media-import-"));
+  const caps = capsForImportJob(job);
   try {
     job.status = "processing";
 
@@ -327,18 +454,21 @@ export async function runMediaImportJob(job: MediaImportJob): Promise<void> {
         throw new Error("The media downloader isn't available on this server right now — try again later.");
       }
       const outTemplate = join(workDir, `dl-${job.id}.%(ext)s`);
-      const args = buildYtDlpArgs(job.sourceUrl, job.format, outTemplate);
+      const args = buildYtDlpArgs(job.sourceUrl, job.format, outTemplate, {
+        mode: job.mode,
+        maxBytes: caps.maxBytes,
+      });
       let stdout = "";
       try {
         const result = await execFileAsync(ytdlp.cmd, [...ytdlp.args, ...args], {
-          timeout: YTDLP_TIMEOUT_MS,
+          timeout: caps.timeoutMs,
           maxBuffer: 4 * 1024 * 1024,
         });
         stdout = result.stdout ?? "";
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         if (/max-filesize|File is too big/i.test(msg)) {
-          throw new Error("That media is over the 500 MB import limit.");
+          throw new Error(`That media is over the ${caps.maxLabel} import limit.`);
         }
         if (/private|login|sign in|age/i.test(msg)) {
           throw new Error("That link needs a login or is age/private — import only content you can access publicly.");
@@ -348,9 +478,14 @@ export async function runMediaImportJob(job: MediaImportJob): Promise<void> {
         }
         throw new Error("The download failed — the link may be private, removed, or region-locked.");
       }
-      // yt-dlp --print emits the title on the first line.
-      const firstLine = stdout.split("\n").map((s) => s.trim()).find((s) => s.length > 0);
-      if (firstLine && firstLine !== "NA") job.title = firstLine.slice(0, 200);
+      // yt-dlp --print emits the source metadata first: title, then the
+      // uploader/channel, canonical URL, and duration the Auto-Clipper's
+      // attribution and source card are made of.
+      const meta = parseYtDlpPrintMeta(stdout);
+      if (meta.title) job.title = meta.title.slice(0, 200);
+      if (meta.creatorName) job.creatorName = meta.creatorName.slice(0, 200);
+      if (meta.canonicalUrl && meta.canonicalUrl.length <= 2048) job.canonicalSourceUrl = meta.canonicalUrl;
+      if (meta.durationSec !== null) job.durationSec = meta.durationSec;
 
       const files = (await fs.readdir(workDir)).filter((f) => f.startsWith(`dl-${job.id}.`));
       if (files.length === 0) {
@@ -359,11 +494,19 @@ export async function runMediaImportJob(job: MediaImportJob): Promise<void> {
       localPath = join(workDir, files[0]!);
       const stat = await fs.stat(localPath);
       fileSize = stat.size;
+      if (job.mode === "audio" && !/\.mp3$/i.test(localPath)) {
+        // Audio-first fetch keeps the native audio container — normalize
+        // to MP3 so the scan hears the same file every other rail uses.
+        const mp3Path = join(workDir, `audio-${job.id}.mp3`);
+        await transcodeToMp3(localPath, mp3Path);
+        localPath = mp3Path;
+        fileSize = (await fs.stat(localPath)).size;
+      }
     } else {
-      const fetched = await fetchDirectMedia(job.sourceUrl, workDir, job.id);
+      const fetched = await fetchDirectMedia(job.sourceUrl, workDir, job.id, caps);
       localPath = fetched.path;
       fileSize = fetched.size;
-      if (job.format === "audio" && !/\.(mp3|m4a|aac|opus)$/i.test(localPath)) {
+      if ((job.format === "audio" || job.mode === "audio") && !/\.(mp3|m4a|aac|opus)$/i.test(localPath)) {
         // Normalize direct audio downloads to MP3 for the song library.
         const mp3Path = join(workDir, `audio-${job.id}.mp3`);
         await transcodeToMp3(localPath, mp3Path);
@@ -374,7 +517,7 @@ export async function runMediaImportJob(job: MediaImportJob): Promise<void> {
 
     if (fileSize <= 0) throw new Error("The downloaded file was empty — try a different link.");
 
-    const mediaType: "video" | "audio" = job.format === "audio" ? "audio" : "video";
+    const mediaType: "video" | "audio" = job.format === "audio" || job.mode === "audio" ? "audio" : "video";
     job.mediaType = mediaType;
     const outExt = mediaType === "audio" ? "mp3" : "mp4";
     const mime = mediaType === "audio" ? "audio/mpeg" : "video/mp4";
@@ -427,6 +570,11 @@ const importSchema = z.object({
   rightsConfirmed: z.boolean().refine((v) => v === true, {
     message: "Please confirm you own this content or have the rights to import it.",
   }),
+  /* Auto-Clipper scan jobs only: raised size/timeout caps, and the
+     audio-first fetch mode (the scan needs the audio track first).
+     Absent for every existing caller — defaults are unchanged. */
+  clipper: z.boolean().optional(),
+  mode: z.enum(["audio"]).optional(),
 });
 
 /**
@@ -439,8 +587,12 @@ const importSchema = z.object({
  * poll GET /api/media-import/:jobId → preview/download the imported file.
  * Failed jobs are refunded automatically.
  *
- * Legal framing (also in the UI): this is for the user's OWN content,
- * backups, and royalty-free material — not a piracy tool.
+ * Scope framing (owner ruling, Nov 14, 2026): public sources are in
+ * scope — a member's own uploads and backups, royalty-free material,
+ * and other creators' public streams and videos for the Auto-Clipper.
+ * Attribution is carried by design (creator name + canonical source
+ * URL are captured on every job), and the DMCA rail is the objection
+ * path for any creator who objects.
  */
 router.post("/media-import", requireAuth, async (req, res) => {
   const parsed = importSchema.safeParse(req.body ?? {});
@@ -452,6 +604,8 @@ router.post("/media-import", requireAuth, async (req, res) => {
     return;
   }
   const { url, format } = parsed.data;
+  const clipper = parsed.data.clipper === true;
+  const mode = parsed.data.mode;
 
   const validated = validateImportUrl(url);
   if (!validated.ok) {
@@ -468,7 +622,13 @@ router.post("/media-import", requireAuth, async (req, res) => {
   const idempotencyKey = buildChargeIdempotencyKey(
     "media-importer", req.userId!,
     (req.body as Record<string, unknown> | undefined)?.["idempotencyKey"],
-    { url: validated.value.url, format, source: validated.value.source, host: validated.value.host },
+    {
+      url: validated.value.url, format, source: validated.value.source, host: validated.value.host,
+      /* Clipper flags join the ask only when set, so existing callers'
+         derived job ids are unchanged. */
+      ...(clipper ? { clipper: true } : {}),
+      ...(mode ? { mode } : {}),
+    },
   );
   const jobId = createHash("sha256").update(idempotencyKey).digest("hex").slice(0, 32);
   const existingJob = await jobStore.find(jobId); // Map first, durable store on a miss (0335)
@@ -522,6 +682,11 @@ router.post("/media-import", requireAuth, async (req, res) => {
     sourceHost: validated.value.host,
     format,
     title: null,
+    creatorName: null,
+    canonicalSourceUrl: null,
+    durationSec: null,
+    ...(clipper ? { clipper: true } : {}),
+    ...(mode ? { mode } : {}),
     mediaType: null,
     outputUrl: null,
     outputRef: null,
@@ -565,6 +730,12 @@ router.get("/media-import/:jobId", requireAuth, async (req, res) => {
     jobId: job.id,
     status: job.status,
     title: job.title,
+    /* Source record (Auto-Clipper attribution + source card): the
+       creator's name, the canonical source URL, and the duration,
+       captured from yt-dlp metadata — null until/unless captured. */
+    creatorName: job.creatorName ?? null,
+    sourceUrl: job.canonicalSourceUrl ?? job.sourceUrl,
+    durationSec: job.durationSec ?? null,
     mediaType: job.mediaType,
     format: job.format,
     outputUrl: job.outputUrl,

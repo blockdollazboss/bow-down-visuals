@@ -1421,6 +1421,7 @@ const W7_LEGIT_IDENTICAL = new Set([
   "moveHome.verticalPodcast",
   "moveHome.verticalVideo",
   "nav.admin",
+  "nav.autoClipper",
   "nav.analytics",
   "nav.arcade",
   "nav.beatMaker",

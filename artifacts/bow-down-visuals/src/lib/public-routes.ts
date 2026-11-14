@@ -382,6 +382,7 @@ export const ROUTE_MATRIX: readonly RouteMatrixEntry[] = [
   { path: "/channel-audit", disposition: "redirect", redirectTo: "/analytics-hub?tab=channel-audit", targetDisposition: "locked" },
   { path: "/contracts", disposition: "locked" },
   { path: "/movies", disposition: "locked" },
+  { path: "/auto-clipper", disposition: "locked" },
   { path: "/website-builder", disposition: "locked" },
   { path: "/detector", disposition: "locked" },
   { path: "/sponsorship-outreach", disposition: "redirect", redirectTo: "/brand-deals?tab=pitch", targetDisposition: "locked" },

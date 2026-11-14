@@ -1,6 +1,6 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "2ea478997180f6a8c85d8f76b62344d741ef58f9",
+  "baseCommit": "1d61eaee6e4f3aeec7a41fb21142be4cf0c3437d",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
@@ -9,21 +9,21 @@
   },
   "generatedAt": "2026-11-14",
   "counts": {
-    "routesInApp": 246,
-    "pageFiles": 176,
-    "features": 255,
+    "routesInApp": 247,
+    "pageFiles": 177,
+    "features": 256,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 260,
+    "pricedActions": 261,
     "routeFileEndpoints": 17,
     "guides": 11,
     "desks": 5,
     "takeoverOffers": 2,
-    "withDescriptions": 255,
+    "withDescriptions": 256,
     "withoutDescriptions": 0,
-    "serverRouteFiles": 433,
-    "serverEndpoints": 1757,
-    "serverEndpointsVisible": 1098,
+    "serverRouteFiles": 436,
+    "serverEndpoints": 1766,
+    "serverEndpointsVisible": 1101,
     "serverFilesClassified": 98
   },
   "packs": [
@@ -4278,6 +4278,66 @@
           "label": "Lyric Video",
           "path": "/video-editor?tab=lyric-video",
           "source": "lib/desks.ts handoff (produces/accepts)"
+        }
+      ]
+    },
+    {
+      "id": "auto-clipper",
+      "name": "Auto-Clipper",
+      "nameSource": "app-sidebar.tsx nav label (en.json)",
+      "path": "/auto-clipper",
+      "stage": "create",
+      "access": "members",
+      "pageFile": "artifacts/bow-down-visuals/src/pages/auto-clipper.tsx",
+      "component": "AutoClipper",
+      "endpoints": [
+        "/api/auto-captions",
+        "/api/auto-clipper/resolve",
+        "/api/auto-clipper/scans",
+        "/api/auto-clipper/uploads/init",
+        "/api/auto-reframe",
+        "/api/export-final-video",
+        "/api/streamer-clips/cut"
+      ],
+      "prices": [
+        {
+          "feature": "Auto-Captions",
+          "vb": 300,
+          "endpoint": "/api/auto-captions",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Auto-Clipper Scan (300 Bucs first hour, +150 per extra hour)",
+          "vb": 300,
+          "endpoint": "/api/auto-clipper/scans",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Smart Reframe — Subject Tracking",
+          "vb": 200,
+          "endpoint": "/api/auto-reframe",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Export Final Video",
+          "vb": 400,
+          "endpoint": "/api/export-final-video",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Cut Stream Clip",
+          "vb": 200,
+          "endpoint": "/api/streamer-clips/cut",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        }
+      ],
+      "description": "Hand it a stream or a long video — it scans the whole thing, finds the moments worth clipping, and hands back finished vertical clips.",
+      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"autoClipper.pageDescription\" (page's own string)",
+      "nextSteps": [
+        {
+          "label": "Branding Kit",
+          "path": "/branding-kit",
+          "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
       ]
     },
@@ -19072,6 +19132,15 @@
         "unseen": []
       },
       {
+        "file": "artifacts/api-server/src/routes/generate/auto-clipper.ts",
+        "endpoints": 3,
+        "visible": 1,
+        "unseen": [
+          "/api/auto-clipper/scans/:id",
+          "/api/auto-clipper/scans/:id/find"
+        ]
+      },
+      {
         "file": "artifacts/api-server/src/routes/generate/auto-edit.ts",
         "endpoints": 1,
         "visible": 0,
@@ -19280,6 +19349,23 @@
         "visible": 1,
         "unseen": [
           "/api/clip-description-styles"
+        ]
+      },
+      {
+        "file": "artifacts/api-server/src/routes/generate/clipper-resolve.ts",
+        "endpoints": 1,
+        "visible": 1,
+        "unseen": []
+      },
+      {
+        "file": "artifacts/api-server/src/routes/generate/clipper-upload.ts",
+        "endpoints": 5,
+        "visible": 1,
+        "unseen": [
+          "/api/auto-clipper/uploads/abort",
+          "/api/auto-clipper/uploads/complete",
+          "/api/auto-clipper/uploads/part-url",
+          "/api/auto-clipper/uploads/parts"
         ]
       },
       {
