@@ -256,6 +256,43 @@ describe("website builder persistence", () => {
     expect(Object.keys(reopened.json.files).sort()).toEqual(Object.keys(SITE_V1).sort());
   });
 
+  it("brand-system brief answers (step 1) flow into the stored brief and survive an edit's inheritance", async () => {
+    const gen = await generateAs(OWNER, {
+      clientRef: "brand-brief-1",
+      avoidList: "no purple gradients, no autoplay",
+      imageryStyle: "photo-forward",
+      layoutDensity: "big-hero",
+      fontPairIndex: 2,
+    });
+    expect(gen.status).toBe(200);
+    const projectId = gen.json.projectId as string;
+    const expectedBrief = {
+      description: BRIEF.description,
+      style: BRIEF.style,
+      colorScheme: BRIEF.colorScheme,
+      avoidList: "no purple gradients, no autoplay",
+      imageryStyle: "photo-forward",
+      layoutDensity: "big-hero",
+      fontPairIndex: 2,
+    };
+    const v1 = await req(OWNER, "GET", `/api/website-builder/projects/${projectId}/versions/1`);
+    expect(v1.json.brief).toEqual(expectedBrief);
+    const detail = await req(OWNER, "GET", `/api/website-builder/projects/${projectId}`);
+    expect(detail.json.project.brief).toEqual(expectedBrief);
+
+    testState.aiFiles = SITE_V2;
+    const edit = await req(OWNER, "POST", "/api/website-builder/edit", {
+      template: BRIEF.template,
+      businessName: BRIEF.businessName,
+      currentFiles: SITE_V1,
+      editRequest: "Make the hero darker",
+      projectId,
+    });
+    expect(edit.status).toBe(200);
+    const v2 = await req(OWNER, "GET", `/api/website-builder/projects/${projectId}/versions/2`);
+    expect(v2.json.brief).toEqual(expectedBrief);
+  });
+
   it("edit appends version 2 with the request as its note; version 1 is untouched", async () => {
     const projectId = await seedTwoVersions(OWNER);
 

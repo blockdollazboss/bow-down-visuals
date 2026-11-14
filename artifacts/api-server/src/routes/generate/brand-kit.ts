@@ -132,6 +132,12 @@ const brandKitPatchSchema = z
     selectedTagline: z.string().trim().max(240).nullable().optional(),
     bioLines: z.array(z.string().trim().min(1).max(400)).max(8).optional(),
     pressFacts: z.array(z.string().trim().min(1).max(300)).max(16).optional(),
+    /* Builder brand-system save-backs (step 1): the builder's brand step
+       writes the member's imagery-style / avoid-list answers back through
+       this same save — free, like every manual field above. Empty string
+       clears the field (stored as null, same as logoUrl/tagline). */
+    imageryStyle: z.string().trim().max(500).nullable().optional(),
+    avoidList: z.string().trim().max(1000).nullable().optional(),
     colors: z
       .array(brandColorPatchSchema)
       .min(1)
@@ -163,6 +169,8 @@ router.put("/brand-kit", requireAuth, async (req, res) => {
     if (patch.selectedTagline !== undefined) next.selectedTagline = patch.selectedTagline || null;
     if (patch.bioLines !== undefined) next.bioLines = patch.bioLines;
     if (patch.pressFacts !== undefined) next.pressFacts = patch.pressFacts;
+    if (patch.imageryStyle !== undefined) next.imageryStyle = patch.imageryStyle || null;
+    if (patch.avoidList !== undefined) next.avoidList = patch.avoidList || null;
     if (patch.colors !== undefined) next.colors = patch.colors;
     if (patch.fonts !== undefined) next.fonts = patch.fonts;
     const saved = await writeBrandKit(req.userId!, next);
