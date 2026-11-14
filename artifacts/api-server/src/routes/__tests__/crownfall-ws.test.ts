@@ -217,7 +217,8 @@ describe("crownfall ws: a co-op floor over the wire", () => {
     expect(relayed.peerId).toBe(hostPeer);
     expect(relayed.x).toBe(300);
 
-    // The party descends only when both have walked through.
+    // Each King walks through on their own (per-player progression):
+    // the host's door begins the host's floor 2, the guest's theirs.
     host.send({ type: "door.enter" });
     guest.send({ type: "door.enter" });
     const begin = await waitFor(host, (m) => m.type === "floor.begin");
