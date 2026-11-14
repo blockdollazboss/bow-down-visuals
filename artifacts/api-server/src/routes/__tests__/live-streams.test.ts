@@ -21,6 +21,7 @@
 import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
+import { randomUUID } from "node:crypto";
 import { PgDialect } from "drizzle-orm/pg-core";
 
 const AUTH_USER = "00000000-0000-4000-8000-0000000000aa";
@@ -43,6 +44,8 @@ const h = vi.hoisted(() => ({
     configured: true,
     profiles: [] as Array<Record<string, unknown>>,
     streams: new Map<string, Record<string, unknown>>(),
+    shopStreams: [] as Array<Record<string, unknown>>,
+    shopProducts: [] as Array<Record<string, unknown>>,
     clips: [] as Array<Record<string, unknown>>,
     deletedInputs: [] as string[],
     createdInputs: [] as string[],
@@ -118,7 +121,8 @@ vi.mock("../../lib/cloudflare-stream", () => {
 vi.mock("@workspace/db", async (importOriginal) => {
   const actual = await importOriginal<any>();
   const state = h.state;
-  const { liveStreamsTable, creatorProfilesTable, generatedClipsTable } = actual;
+  const { liveStreamsTable, creatorProfilesTable, generatedClipsTable, liveShopStreamsTable, liveShopProductsTable } =
+    actual;
 
   function matchStream(cond: unknown): Array<Record<string, unknown>> {
     const { sql, params } = render(cond);
@@ -149,6 +153,15 @@ vi.mock("@workspace/db", async (importOriginal) => {
       return rows;
     }
     if (table === liveStreamsTable) return matchStream(cond);
+    if (table === liveShopStreamsTable || table === liveShopProductsTable) {
+      /* Shop rows carry DB column names, like the stream rows. */
+      const pairs = eqPairs(sql, params);
+      let rows = [...(table === liveShopStreamsTable ? state.shopStreams : state.shopProducts)];
+      for (const [col, val] of pairs) {
+        rows = rows.filter((r) => String(r[col] ?? "") === String(val ?? ""));
+      }
+      return rows;
+    }
     return [];
   }
 
@@ -163,6 +176,16 @@ vi.mock("@workspace/db", async (importOriginal) => {
   }
 
   function applyUpdate(table: unknown, patch: Record<string, unknown>, cond: unknown) {
+    if (table === liveShopStreamsTable) {
+      /* The shop-session reconcile writes by id. */
+      const { sql, params } = render(cond);
+      const pairs = eqPairs(sql, params);
+      const targets = state.shopStreams.filter((r) =>
+        pairs.every(([col, val]) => String(r[col] ?? "") === String(val ?? "")),
+      );
+      for (const row of targets) Object.assign(row, patch);
+      return targets;
+    }
     if (table !== liveStreamsTable) return [];
     const { sql, params } = render(cond);
     let targets: Array<Record<string, unknown>>;
@@ -207,7 +230,10 @@ vi.mock("@workspace/db", async (importOriginal) => {
           state.seq += 1;
           if (table === liveStreamsTable) {
             const row: Record<string, unknown> = {
-              id: `stream-${state.seq}`,
+              /* Real rows carry uuid ids (the column is a Postgres
+                 uuid) — the fake mints the same shape so the
+                 router's id-shape guard sees what production sees. */
+              id: randomUUID(),
               viewer_count: 0,
               peak_viewers: 0,
               vod_url: null,
@@ -272,6 +298,8 @@ beforeEach(() => {
     },
   ];
   s.streams = new Map();
+  s.shopStreams = [];
+  s.shopProducts = [];
   s.clips = [];
   s.deletedInputs = [];
   s.createdInputs = [];
@@ -467,6 +495,95 @@ describe("public watch reads", () => {
     const { json } = await call("GET", "/live-streams/live");
     expect(json.streams).toHaveLength(0);
     expect(h.state.streams.get(created.stream.id)!["status"]).toBe("ended");
+  });
+});
+
+describe("watch addressing — honest not-found for a bad id", () => {
+  /* The production mechanism this pins: live_streams.id is a uuid
+     column, so binding a slug made Postgres throw 22P02 and the
+     handlers' catch answered 500 "Could not load that stream." —
+     the watch page showed its "on our end" error for an address
+     that simply doesn't exist. getStreamById now checks the id
+     shape before querying, so a bad id takes the same 404 branch
+     as a well-formed-but-absent one on every endpoint that shares
+     it. (This fake never emulated the uuid throw; the pins are on
+     the wire contract the fix guarantees.) */
+  it("a title slug 404s with the honest message on the watch, shop, and heartbeat endpoints", async () => {
+    const watch = await call("GET", "/live-streams/q150-retest-stream-2");
+    expect(watch.status).toBe(404);
+    expect(watch.json.error).toBe("That stream doesn't exist.");
+
+    const shop = await call("GET", "/live-streams/q150-retest-stream-2/shop");
+    expect(shop.status).toBe(404);
+    expect(shop.json.error).toBe("That stream doesn't exist.");
+
+    const beat = await call("POST", "/live-streams/q150-retest-stream-2/heartbeat", {
+      session_id: "viewer-session-1",
+    });
+    expect(beat.status).toBe(404);
+    expect(beat.json.error).toBe("That stream doesn't exist.");
+  });
+
+  it("a garbage id 404s, and a well-formed but absent uuid 404s the same way", async () => {
+    const garbage = await call("GET", "/live-streams/bogus-id-123");
+    expect(garbage.status).toBe(404);
+    expect(garbage.json.error).toBe("That stream doesn't exist.");
+
+    const absent = await call("GET", `/live-streams/${randomUUID()}`);
+    expect(absent.status).toBe(404);
+    expect(absent.json.error).toBe("That stream doesn't exist.");
+
+    const absentBeat = await call("POST", `/live-streams/${randomUUID()}/heartbeat`, {
+      session_id: "viewer-session-1",
+    });
+    expect(absentBeat.status).toBe(404);
+  });
+
+  it("a real id still loads exactly as before", async () => {
+    const { json: created } = await goLive();
+    const watch = await call("GET", `/live-streams/${created.stream.id}`);
+    expect(watch.status).toBe(200);
+    expect(watch.json.stream.status).toBe("live");
+  });
+});
+
+describe("viewer shop read — stale shop sessions reconcile", () => {
+  function seedShopSession(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+    const row: Record<string, unknown> = {
+      id: randomUUID(),
+      user_id: AUTH_USER,
+      title: "Merch session",
+      status: "live",
+      pinned_product_id: null,
+      started_at: new Date(),
+      ended_at: null,
+      created_at: new Date(),
+      updated_at: new Date(),
+      ...overrides,
+    };
+    h.state.shopStreams.push(row);
+    return row;
+  }
+
+  it("a fresh live session is presented as live and left untouched", async () => {
+    const { json: created } = await goLive();
+    const session = seedShopSession();
+    const { status, json } = await call("GET", `/live-streams/${created.stream.id}/shop`);
+    expect(status).toBe(200);
+    expect(json.shop.session.id).toBe(session["id"]);
+    expect(json.shop.session.status).toBe("live");
+    expect(h.state.shopStreams[0]!["status"]).toBe("live");
+    expect(h.state.shopStreams[0]!["ended_at"]).toBeNull();
+  });
+
+  it("a session past the 12h cap is ended by the read — and the end is persisted", async () => {
+    const { json: created } = await goLive();
+    seedShopSession({ started_at: new Date(Date.now() - 13 * 60 * 60 * 1000) });
+    const { status, json } = await call("GET", `/live-streams/${created.stream.id}/shop`);
+    expect(status).toBe(200);
+    expect(json.shop.session.status).toBe("ended");
+    expect(h.state.shopStreams[0]!["status"]).toBe("ended");
+    expect(h.state.shopStreams[0]!["ended_at"]).toBeInstanceOf(Date);
   });
 });
 
