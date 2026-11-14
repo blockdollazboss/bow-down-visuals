@@ -184,6 +184,7 @@ export * from "./creator-courses";
 export * from "./ugc-ads";
 export * from "./coach-tracker";
 export * from "./content-reports";
+export * from "./moderation-actions";
 export * from "./operator-actions";
 export * from "./payment-reversals";
 export * from "./payment-reversal-resolutions";
