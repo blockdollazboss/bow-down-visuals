@@ -969,6 +969,149 @@ export async function listAutoClipperScans(
   return [...byId.values()].sort((a, b) => b.createdAt - a.createdAt);
 }
 
+/* ── Quick Find (step 3) ─────────────────────────────────────────────────
+   The describe-a-moment re-ask over a COMPLETED scan (scope §3's
+   "Quick Find", §8 step 4): the member's description becomes the
+   semantic detector's direction and runs per window over the
+   scan's PERSISTED word-timed transcript — the words the scan
+   already paid to transcribe. A find therefore NEVER charges,
+   NEVER refunds, and NEVER re-transcribes: it reads the stored
+   transcript and calls the text model only, through the same
+   injectable detectWindow seam the scan scores with.
+
+   Honesty rules, same as the scan's:
+   - a candidate is returned only when it is CONFIRMED against the
+     transcript text — the words it rests on must actually be in
+     the stored words inside (or right beside) its window. A match
+     whose supporting words aren't in the transcript is discarded,
+     never approximated into existence.
+   - zero confirmed matches is an honest "not in this one"
+     (matches: [] + notFound at the route), never invented windows.
+   - find results are a separate list: the scan record's stored
+     moments are the scan's truth and are NOT mutated here — the
+     page merges the two lists client-side. */
+
+/** Cap on returned matches — a described moment is a pinpoint ask,
+ *  and the Smart Clips propose flow caps its proposals at 10 too. */
+export const QUICK_FIND_MAX_MATCHES = 10;
+
+/** ± seconds of slack when checking a candidate's window against
+ *  the spoken words — the detector's windows are normalized to a
+ *  clip length, so a quote can sit a breath outside the edges. */
+const FIND_CONFIRM_SLACK_SEC = 5;
+
+function normalizeSpokenText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** The normalized spoken text inside [startSec, endSec] (± slack),
+ *  from the transcript's WORD timings — the persisted truth. Falls
+ *  back to segment text when a transcript carries no words. */
+function spokenTextInWindow(
+  transcript: AutoClipperTranscript,
+  startSec: number,
+  endSec: number,
+): string {
+  const lo = startSec - FIND_CONFIRM_SLACK_SEC;
+  const hi = endSec + FIND_CONFIRM_SLACK_SEC;
+  if (transcript.words.length > 0) {
+    return normalizeSpokenText(
+      transcript.words
+        .filter((w) => w.end >= lo && w.start <= hi)
+        .map((w) => w.word)
+        .join(" "),
+    );
+  }
+  return normalizeSpokenText(
+    transcript.segments
+      .filter((s) => s.end >= lo && s.start <= hi)
+      .map((s) => s.text)
+      .join(" "),
+  );
+}
+
+/**
+ * Confirm one detector candidate against the transcript text
+ * (scope §3: "matches are confirmed against the transcript text
+ * before they're shown"). The candidate's quote — the line it
+ * claims to rest on — must appear in the words actually spoken in
+ * its window. A candidate with no quote is confirmed only by words
+ * genuinely spoken inside its window; a window over silence (or
+ * words that were never said) confirms nothing. Pure — exported
+ * for tests.
+ */
+export function confirmFindCandidate(
+  candidate: Pick<SemanticHighlight, "startSec" | "endSec" | "quote">,
+  transcript: AutoClipperTranscript,
+): boolean {
+  const spoken = spokenTextInWindow(transcript, candidate.startSec, candidate.endSec);
+  if (!spoken) return false; // nothing was said there — nothing to rest on
+  const quote = candidate.quote ? normalizeSpokenText(candidate.quote) : "";
+  if (!quote) return true; // no line claimed; spoken words in the window are the support
+  return spoken.includes(quote);
+}
+
+export type AutoClipperFindOutcome =
+  | { kind: "ok"; matches: AutoClipperMoment[] }
+  | { kind: "missing" }
+  | { kind: "running"; stage: AutoClipperScanStage }
+  | { kind: "failed"; error: string | null };
+
+/**
+ * Quick Find over one scan, owner-scoped exactly like the reads
+ * (another member's scan is "missing", never a leak). Runs only
+ * over a completed scan: 'ready' searches the moments' source
+ * words; 'empty' searches too — an empty scan's transcript is
+ * real, and a find over it honestly answers not-found. A running
+ * scan and a failed scan are reported as their own states, never
+ * searched half-way. The scan record is read, never written.
+ */
+export async function findInAutoClipperScan(
+  id: string,
+  userId: string,
+  description: string,
+): Promise<AutoClipperFindOutcome> {
+  const record = await getAutoClipperScan(id, userId);
+  if (!record) return { kind: "missing" };
+  if (record.status === "running") return { kind: "running", stage: record.stage };
+  if (record.status === "failed") return { kind: "failed", error: record.error };
+
+  const transcript = record.transcript;
+  if (!transcript) {
+    // A completed scan always persists its transcript before
+    // scoring; a record without one has no words to search, and
+    // the honest answer is the same not-found a wordless scan gives.
+    return { kind: "ok", matches: [] };
+  }
+  const segments =
+    transcript.segments.length > 0
+      ? transcript.segments
+      : buildSegmentsFromWords(transcript.words).map((s) => ({
+          start: s.start,
+          end: s.end,
+          text: s.text,
+        }));
+  const windows = splitSegmentsIntoWindows(segments);
+  const candidates: SemanticHighlight[] = [];
+  for (const windowSegments of windows) {
+    const found = await deps.detectWindow(buildWindowTranscript(windowSegments), {
+      direction: { text: description },
+      durationSec: record.durationSec,
+    });
+    candidates.push(...found);
+  }
+  const confirmed = candidates.filter((c) => confirmFindCandidate(c, transcript));
+  const matches = mergeAndRankMoments(confirmed, [], { text: description }).slice(
+    0,
+    QUICK_FIND_MAX_MATCHES,
+  );
+  return { kind: "ok", matches };
+}
+
 /** Test hook: run a scan job to completion in-process (the worker
  *  normally runs detached from the submit request). */
 export async function __runAutoClipperScanForTests(id: string): Promise<void> {
