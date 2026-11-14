@@ -826,6 +826,7 @@ export function detectOperatorIntent(message: string): OperatorIntent | null {
   if (!/^(how|why|where|when)\b/i.test(t) && !/\bhow (do|can) i\b/i.test(t)) {
     const speak = speakIntent(t);
     if (speak) return speak;
+  }
   /* Find-led orders name only the two finder tools (the imperative
      gate below has never treated "find" as an order verb). */
   if (/^(find|search)\b/i.test(t)) {

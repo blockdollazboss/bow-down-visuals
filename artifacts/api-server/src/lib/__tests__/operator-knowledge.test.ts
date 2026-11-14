@@ -1373,14 +1373,17 @@ describe("operator knowledge — spoken replies (QC-200 fix #14)", () => {
   const API_SRC = path.resolve(HERE, "..", "..");
 
   /* Independent re-derivation of the rail's price: parse the
-     CHAT_SPEAK_CREDITS default out of routes/chat-speak.ts itself
-     rather than trusting the generator's extractor. */
+     CHAT_SPEAK_CREDITS default out of the rail's own pricing
+     module rather than trusting the generator's extractor. */
   function deriveSpeakRailCost() {
-    const src = read(path.join(API_SRC, "routes", "chat-speak.ts"));
+    /* The constant's canonical home is the light pricing module
+       (routes/chat-speak-pricing.ts — the jewelry/sample-pack
+       pricing-module pattern); routes/chat-speak.ts re-exports it. */
+    const src = read(path.join(API_SRC, "routes", "chat-speak-pricing.ts"));
     const m = src.match(
       /export const CHAT_SPEAK_CREDITS\s*=\s*Number\(process\.env\["CHAT_SPEAK_CREDITS"\]\)\s*\|\|\s*(\d+)/,
     );
-    expect(m, "CHAT_SPEAK_CREDITS default in routes/chat-speak.ts").toBeTruthy();
+    expect(m, "CHAT_SPEAK_CREDITS default in routes/chat-speak-pricing.ts").toBeTruthy();
     return Number(m![1]);
   }
 
