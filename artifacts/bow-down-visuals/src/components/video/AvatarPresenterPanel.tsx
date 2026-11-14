@@ -88,7 +88,7 @@ export function AvatarPresenterPanel({ value, onChange }: AvatarPresenterPanelPr
         </div>
         {cost != null && (
           <span className="text-[10px] font-black text-primary/80 uppercase tracking-widest border border-primary/30 bg-primary/10 rounded-full px-2.5 py-1 shrink-0">
-            {t("avatarPresenter.costBadge", { defaultValue: "{{cost}} VB", cost })}
+            {t("avatarPresenter.costBadge", { defaultValue: "{{cost}} VB per minute", cost })}
           </span>
         )}
       </div>

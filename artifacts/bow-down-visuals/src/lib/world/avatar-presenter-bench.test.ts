@@ -1,11 +1,12 @@
 /**
  * avatar-presenter-bench — Stack 400 world parity (census
  * B-06) seam pins. The bench mirrors the 2D panel: the
- * registry's 1,200 as the confirmation override, the status
- * gate as the ONLY dark-state truth (configured:false →
- * generation can never be offered), the route's payload
- * shape and caps, and honest poll reads — a "done" with no
- * clip is never dressed up as a success.
+ * registry's per-minute rate (1,500 VB, owner ruling Nov 13
+ * 2026) with the per-script quote as the confirmation
+ * override, the status gate as the ONLY dark-state truth
+ * (configured:false → generation can never be offered), the
+ * route's payload shape and caps, and honest poll reads — a
+ * "done" with no clip is never dressed up as a success.
  */
 import { describe, expect, it } from "vitest";
 import { getCreditCost } from "@/lib/credit-costs";
@@ -18,6 +19,7 @@ import {
   AVATAR_PRESENTER_STATUS_PATH,
   avatarPresenterCanGenerate,
   avatarPresenterJobPath,
+  avatarPresenterQuoteForScript,
   buildAvatarPresenterPayload,
   parseAvatarPresenterJob,
   parseAvatarPresenterStatus,
@@ -26,14 +28,21 @@ import {
 } from "./avatar-presenter-bench";
 
 describe("the rail + the price", () => {
-  it("posts where the panel posts, at the registry's 1,200", () => {
+  it("posts where the panel posts, at the registry's per-minute rate", () => {
     expect(AVATAR_PRESENTER_PATH).toBe("/api/avatar-presenter");
     expect(AVATAR_PRESENTER_STATUS_PATH).toBe("/api/avatar-presenter/status");
-    expect(AVATAR_PRESENTER_COST).toBe(1200);
-    expect(getCreditCost("/api/avatar-presenter")?.cost).toBe(1200);
+    expect(AVATAR_PRESENTER_COST).toBe(1500);
+    expect(getCreditCost("/api/avatar-presenter")?.cost).toBe(1500);
     expect(AVATAR_PRESENTER_COST).toBe(getCreditCost(AVATAR_PRESENTER_PATH)?.cost);
     expect(AVATAR_PRESENTER_FEATURE).toBe(getCreditCost(AVATAR_PRESENTER_PATH)?.feature);
-    expect(AVATAR_PRESENTER_FEATURE).toBe("Avatar Presenter");
+    expect(AVATAR_PRESENTER_FEATURE).toBe("Avatar Presenter (1,500 VB per minute of video)");
+  });
+
+  it("quotes the exact per-script price the server will charge", () => {
+    const words = (n: number) => Array.from({ length: n }, () => "word").join(" ");
+    expect(avatarPresenterQuoteForScript("Welcome back.")).toBe(1500); // ~1 minute
+    expect(avatarPresenterQuoteForScript(words(375))).toBe(4500); // ~2.5 min, rounded up to 3
+    expect(avatarPresenterQuoteForScript(words(750))).toBe(7500); // exactly the 5-minute max
   });
 
   it("carries the route's own caps", () => {
@@ -46,10 +55,10 @@ describe("the dark-state pin (B-06's hard condition)", () => {
   it("generation is offered ONLY when the server says configured", () => {
     expect(avatarPresenterCanGenerate(null)).toBe(false);
     expect(
-      avatarPresenterCanGenerate({ configured: false, provider: null, catalog: [], creditCost: 1200 }),
+      avatarPresenterCanGenerate({ configured: false, provider: null, catalog: [], creditCost: 1500 }),
     ).toBe(false);
     expect(
-      avatarPresenterCanGenerate({ configured: true, provider: "hedra", catalog: [], creditCost: 1200 }),
+      avatarPresenterCanGenerate({ configured: true, provider: "hedra", catalog: [], creditCost: 1500 }),
     ).toBe(true);
   });
 
@@ -65,14 +74,14 @@ describe("the dark-state pin (B-06's hard condition)", () => {
       configured: false,
       provider: null,
       catalog: [{ id: "host-1", name: "The Host", style: "Studio" }],
-      creditCost: 1200,
+      creditCost: 1500,
       pricePlaceholder: false,
     });
     expect(s).toEqual({
       configured: false,
       provider: null,
       catalog: [{ id: "host-1", name: "The Host", style: "Studio" }],
-      creditCost: 1200,
+      creditCost: 1500,
     });
   });
 
@@ -81,7 +90,7 @@ describe("the dark-state pin (B-06's hard condition)", () => {
       configured: true,
       provider: "hedra",
       catalog: [{ name: "No id" }, { id: "x" }, null, { id: "ok", name: "Ok" }],
-      creditCost: "1200",
+      creditCost: "1500",
     });
     expect(s.catalog).toEqual([{ id: "ok", name: "Ok", style: "" }]);
     expect(s.creditCost).toBe(0);
@@ -112,7 +121,7 @@ describe("the payload — the route's presenter schema", () => {
 
 describe("the submit + the poll reads", () => {
   it("takes only a real job id as the poll handle", () => {
-    expect(presenterSubmitOf({ jobId: "job-1", status: "queued", creditsCharged: 1200 })).toBe("job-1");
+    expect(presenterSubmitOf({ jobId: "job-1", status: "queued", creditsCharged: 1500 })).toBe("job-1");
     expect(presenterSubmitOf({})).toBeNull();
     expect(presenterSubmitOf({ jobId: "" })).toBeNull();
     expect(presenterSubmitOf(null)).toBeNull();

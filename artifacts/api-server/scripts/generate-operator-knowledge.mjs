@@ -1375,7 +1375,8 @@ const FEATURE_PRICE_LINKS = [
   /* Stack-900 KB triage (Lane K4): the Make a Video module's rails.
      The Create video panel renders MakeVideoModule from the legacy
      pages/make-video.tsx; its Avatar Presenter panel (the
-     owner-ruled 1,200 VB Hedra rail, dark until funded) and the
+     Hedra rail, per-minute priced by the Nov 13 2026 ruling,
+     dark until funded) and the
      Scene Studio's Character Director + Camera Move Planner sit two
      hops below pages/create.tsx — past the scan. */
   {

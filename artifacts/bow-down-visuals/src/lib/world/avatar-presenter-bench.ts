@@ -14,11 +14,14 @@
      GET  /api/avatar-presenter/:jobId
        → { job: { status, outputUrl, error } }
 
-   Price: the registry's own row — /api/avatar-presenter at
-   1,200 Bucs (owner ruling Oct 24, 2026: Hedra Character-3
-   engine) — read through getCreditCost, never a local
-   constant, and passed to the confirmation as the override
-   exactly as the proven in-World benches do.
+   Price: PER-MINUTE — the registry's own row records the
+   1,500-Buc per-minute rate (owner ruling Nov 13 2026,
+   replacing the Oct 24 flat 1,200: Hedra Character-3 engine).
+   The rate is read through getCreditCost, never a local
+   constant; the confirmation's override is the per-script
+   quote (rate × estimated minutes, the price book's own
+   mirror of the server estimate), exactly as the proven
+   in-World benches pass their overrides.
 
    DARK STATE (the lane's hard condition): the engine is
    ruled SHIPS DARK — wallet $0, funding declined, do not
@@ -33,10 +36,11 @@
    provider. When the owner funds the engine and the status
    flips, the same bench lights up with no code change.
 
-   Money discipline once lit: the route RESERVES the full
-   1,200 at submit (charge-before-provider, keyed on the job
-   id) and refunds in full on any failure — the bench only
-   shows the outcome the poll reports.
+   Money discipline once lit: the route RESERVES the
+   script's full per-minute price at submit
+   (charge-before-provider, keyed on the job id) and refunds
+   in full on any failure — the bench only shows the outcome
+   the poll reports.
 
    Copy rides the worldAvatarPresenterBench.* catalog
    namespace — new to the catalogs with this bench. Its en
@@ -44,18 +48,29 @@
    panel has wording, so bench and panel can never drift;
    the other nine catalogs carry them English-verbatim
    UNREVIEWED, the house convention. */
-import { getCreditCost } from "@/lib/credit-costs";
+import { avatarPresenterCostForScript, getCreditCost } from "@/lib/credit-costs";
 
 export const AVATAR_PRESENTER_PATH = "/api/avatar-presenter";
 export const AVATAR_PRESENTER_STATUS_PATH = "/api/avatar-presenter/status";
 
-/** The registry's price + feature name for the presenter rail
- *  (1,200 Bucs) — the confirmation's override, read from the
- *  one price book, never retyped here. */
+/** The registry's per-minute rate + feature name for the
+ *  presenter rail (1,500 Bucs per minute of video) — read from
+ *  the one price book, never retyped here. The header badge
+ *  shows this rate; the confirmation's override is the
+ *  per-script quote below. */
 export const AVATAR_PRESENTER_COST =
   getCreditCost(AVATAR_PRESENTER_PATH)?.cost ?? 0;
 export const AVATAR_PRESENTER_FEATURE =
   getCreditCost(AVATAR_PRESENTER_PATH)?.feature ?? "Avatar Presenter";
+
+/** The exact price the server will charge for this script —
+ *  the price book's mirror of the server estimate (rate ×
+ *  estimated minutes, rounded up). Passed to the spend
+ *  confirmation as the override so the member confirms the
+ *  real amount for THEIR script, never the bare rate. */
+export function avatarPresenterQuoteForScript(script: string): number {
+  return avatarPresenterCostForScript(script);
+}
 
 /** The route's own caps: the script is 4,000 chars (the
  *  presenter schema's max), and the frame is one of three
@@ -83,7 +98,7 @@ export interface AvatarPresenterStatus {
   configured: boolean;
   provider: string | null;
   catalog: AvatarPresenterCatalogEntry[];
-  /** The server's own price word (the registry's 1,200). */
+  /** The server's own price word (the per-minute rate). */
   creditCost: number;
 }
 

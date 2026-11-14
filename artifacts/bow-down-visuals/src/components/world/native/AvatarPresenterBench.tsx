@@ -7,9 +7,9 @@
  *
  * The 2D panel's own flow on its own rail (lib/world/
  * avatar-presenter-bench.ts): read the provider status, pick
- * a catalog avatar, write the script, generate — 1,200 Bucs
- * behind the spend confirmation, the registry's price — and
- * poll the job to its clip.
+ * a catalog avatar, write the script, generate — per-minute
+ * priced (1,500 Bucs × the script's estimated minutes) behind
+ * the spend confirmation — and poll the job to its clip.
  *
  * DARK STATE: the engine is ruled SHIPS DARK (Hedra wallet
  * $0, funding declined). While the status reads
@@ -42,6 +42,7 @@ import {
   AVATAR_PRESENTER_STATUS_PATH,
   avatarPresenterCanGenerate,
   avatarPresenterJobPath,
+  avatarPresenterQuoteForScript,
   buildAvatarPresenterPayload,
   parseAvatarPresenterJob,
   parseAvatarPresenterStatus,
@@ -109,6 +110,11 @@ export function AvatarPresenterBench({ isLight }: { isLight: boolean }) {
 
   const canGenerate = avatarPresenterCanGenerate(status);
   const payload = buildAvatarPresenterPayload({ avatarId, script, aspect });
+  /* The exact price for THIS script (per-minute rate × its
+     estimated minutes) — the confirmation's override and the
+     generate button's number, so the member always sees the
+     real charge for the words they wrote. */
+  const quote = avatarPresenterQuoteForScript(script);
 
   function stopPolling() {
     if (pollRef.current) clearTimeout(pollRef.current);
@@ -168,7 +174,7 @@ export function AvatarPresenterBench({ isLight }: { isLight: boolean }) {
       const res = await confirmedFetch("/api/avatar-presenter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        overrideCost: AVATAR_PRESENTER_COST,
+        overrideCost: quote,
         overrideFeature: AVATAR_PRESENTER_FEATURE,
         body: JSON.stringify(payload),
       });
@@ -314,7 +320,7 @@ export function AvatarPresenterBench({ isLight }: { isLight: boolean }) {
 
           {outOfCredits ? (
             <p data-testid="world-avatar-presenter-out" className={`text-xs font-bold ${strong}`}>
-              {t("worldAvatarPresenterBench.outOfCredits", { cost: AVATAR_PRESENTER_COST })}
+              {t("worldAvatarPresenterBench.outOfCredits", { cost: quote })}
             </p>
           ) : null}
           {error ? (
@@ -336,7 +342,7 @@ export function AvatarPresenterBench({ isLight }: { isLight: boolean }) {
             )}
             {run === "running"
               ? t("worldAvatarPresenterBench.generating")
-              : t("worldAvatarPresenterBench.generate", { cost: AVATAR_PRESENTER_COST })}
+              : t("worldAvatarPresenterBench.generate", { cost: quote })}
           </button>
 
           {run === "done" && clipUrl ? (

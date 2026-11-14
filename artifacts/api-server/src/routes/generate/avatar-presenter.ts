@@ -33,12 +33,50 @@ import { logger } from "../../lib/logger";
 const router = Router();
 
 /**
- * Avatar presenter price — Visual Bucs per generation.
- * RULED by the owner (Oct 24 2026): 1,200 VB, Hedra Character-3 engine.
- * RESERVE-AT-SUBMIT (stack1400 ruling #43 Part B): charged in full at
- * submit; refunded in full on any failure (see the charge rail below).
+ * Avatar presenter price — PER-MINUTE, ruled by the owner
+ * (Nov 13 2026, replacing the Oct 24 2026 flat 1,200 VB): 1,500 VB
+ * per minute of output, rounded up, 5-minute maximum. The Nov 13
+ * cost audit proved the flat price lost money on long scripts (the
+ * 4,000-char cap allows ~4–5 min of video at $12–15 of provider
+ * cost against $10.80 of flat price); the per-minute shape holds
+ * the margin at every length. Hedra Character-3 engine.
+ * RESERVE-AT-SUBMIT (stack1400 ruling #43 Part B): the computed
+ * price is charged in full at submit; refunded in full on any
+ * failure (see the charge rail below).
  */
-export const AVATAR_PRESENTER_CREDIT_COST = 1200;
+export const AVATAR_PRESENTER_CREDITS_PER_MINUTE = 1500;
+/** Longest presenter video the rail will price or run, in minutes. */
+export const AVATAR_PRESENTER_MAX_MINUTES = 5;
+/**
+ * Speech-rate basis for the pre-charge estimate: 150 words per
+ * minute — the same estimator the podcast and voiceover rails use
+ * (their WORDS_PER_MINUTE), ≈850 characters per minute at average
+ * word length, the Nov 13 audit's basis.
+ */
+export const AVATAR_PRESENTER_WORDS_PER_MINUTE = 150;
+
+/**
+ * Estimated output minutes for a presenter script, rounded up.
+ * Pure — exported for tests. An empty script estimates the
+ * one-minute floor: the only script-less job the rail accepts is
+ * audio-driven (a driving audio file instead of a script), whose
+ * length the server cannot measure, so it prices at the floor.
+ */
+export function estimateAvatarPresenterMinutes(script: string): number {
+  const words = script.trim().split(/\s+/).filter(Boolean).length;
+  if (words === 0) return 1;
+  return Math.max(1, Math.ceil(words / AVATAR_PRESENTER_WORDS_PER_MINUTE));
+}
+
+/**
+ * The presenter price in Visual Bucs for a script: estimated
+ * minutes × the per-minute rate. Pure — exported for tests. The
+ * client mirror is avatarPresenterCostForScript in the frontend
+ * price book (lib/credit-costs.ts) — keep the two in sync.
+ */
+export function avatarPresenterCreditCost(script: string): number {
+  return estimateAvatarPresenterMinutes(script) * AVATAR_PRESENTER_CREDITS_PER_MINUTE;
+}
 
 const httpUrl = z
   .string()
@@ -173,8 +211,8 @@ export function __putAvatarJob(job: AvatarJob): void {
 
 /* ── Charge rail ──────────────────────────────────────────────────────
    RESERVE-AT-SUBMIT, exactly once (stack1400 ruling #43 Part B):
-   - POST reserves the full 1,200 VB via chargeCredits (which re-reads
-     the balance fresh) BEFORE any provider call, under the per-job
+   - POST reserves the script's full per-minute price via chargeCredits
+     (which re-reads the balance fresh) BEFORE any provider call, under the per-job
      idempotency key `avatar-presenter:<jobId>` — an under-funded
      request is refused 402 and never reaches the provider, and a
      replayed submit charge can never double-charge.
@@ -215,17 +253,17 @@ async function refundAvatarJobCharge(job: AvatarJob): Promise<void> {
 }
 
 /** Balance gate for POST: returns the 402 payload, or null when funded. */
-function avatarBalanceGate(balance: number): {
+function avatarBalanceGate(balance: number, cost: number): {
   error: string;
   message: string;
   creditsNeeded: number;
   creditsRemaining: number;
 } | null {
-  if (balance >= AVATAR_PRESENTER_CREDIT_COST) return null;
+  if (balance >= cost) return null;
   return {
     error: "OUT_OF_CREDITS",
-    message: `You need ${AVATAR_PRESENTER_CREDIT_COST} Visual Bucs for an AI avatar presenter.`,
-    creditsNeeded: AVATAR_PRESENTER_CREDIT_COST,
+    message: `You need ${cost} Visual Bucs for an AI avatar presenter.`,
+    creditsNeeded: cost,
     creditsRemaining: balance,
   };
 }
@@ -344,7 +382,12 @@ router.get("/avatar-presenter/status", requireAuth, async (_req: Request, res: R
     configured: avatarProviderConfigured(),
     provider: avatarProviderName(),
     catalog: AVATAR_PLACEHOLDER_CATALOG,
-    creditCost: AVATAR_PRESENTER_CREDIT_COST,
+    // Per-minute pricing (Nov 13 2026 ruling): creditCost is the
+    // per-minute rate; a job's full price is rate × estimated
+    // minutes of its script, capped at maxMinutes.
+    creditCost: AVATAR_PRESENTER_CREDITS_PER_MINUTE,
+    creditsPerMinute: AVATAR_PRESENTER_CREDITS_PER_MINUTE,
+    maxMinutes: AVATAR_PRESENTER_MAX_MINUTES,
     pricePlaceholder: false,
   });
 });
@@ -355,8 +398,10 @@ router.get("/avatar-presenter/status", requireAuth, async (_req: Request, res: R
  * Talking-head presenter generation (Hedra Character-3). GATED: returns
  * 503 AVATAR_PROVIDER_NOT_CONFIGURED when no provider key exists — the UI
  * shows a clear disabled message instead of charging or failing silently.
- * The 1,200 VB is RESERVED at submit (before any provider call) and
- * refunded in full if the job fails for any reason.
+ * The script's per-minute price (1,500 VB × estimated minutes, 5-minute
+ * max) is RESERVED at submit (before any provider call) and refunded in
+ * full if the job fails for any reason. A script estimating over the
+ * 5-minute max is refused up front, before any charge.
  */
 router.post("/avatar-presenter", requireAuth, generationLimiter, async (req: Request, res: Response) => {
   if (!avatarProviderConfigured()) {
@@ -377,6 +422,24 @@ router.post("/avatar-presenter", requireAuth, generationLimiter, async (req: Req
     });
     return;
   }
+
+  /* Per-minute price (Nov 13 2026 ruling): the estimate comes from
+     the script BEFORE any charge, and a script estimating over the
+     5-minute max is refused right here — pre-charge, the same
+     refusal shape the song rail uses past its 10-minute cap. The
+     4,000-char schema cap stays as the outer bound; an average
+     script at that cap estimates ~5 minutes, and a denser one is
+     refused by this check, never charged and cut off mid-job. */
+  const estimatedMinutes = estimateAvatarPresenterMinutes(parsed.data.script);
+  if (estimatedMinutes > AVATAR_PRESENTER_MAX_MINUTES) {
+    res.status(400).json({
+      error: "SCRIPT_TOO_LONG",
+      message:
+        "Avatar presenter videos can be up to about 5 minutes of speech — shorten the script and try again. Nothing was charged.",
+    });
+    return;
+  }
+  const creditCost = avatarPresenterCreditCost(parsed.data.script);
 
   /* CA-KEY: the job id derives from the request's INTENT, never from
      a per-request random value. The old code minted a fresh randomUUID
@@ -419,15 +482,15 @@ router.post("/avatar-presenter", requireAuth, generationLimiter, async (req: Req
   }
 
   try {
-    await chargeCredits(req.userId!, AVATAR_PRESENTER_CREDIT_COST, {
+    await chargeCredits(req.userId!, creditCost, {
       action: "AI Avatar Presenter",
     }, { idempotencyKey: chargeKey });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
-      const gate = avatarBalanceGate(req.userCredits ?? 0) ?? {
+      const gate = avatarBalanceGate(req.userCredits ?? 0, creditCost) ?? {
         error: "OUT_OF_CREDITS",
-        message: `You need ${AVATAR_PRESENTER_CREDIT_COST} Visual Bucs for an AI avatar presenter.`,
-        creditsNeeded: AVATAR_PRESENTER_CREDIT_COST,
+        message: `You need ${creditCost} Visual Bucs for an AI avatar presenter.`,
+        creditsNeeded: creditCost,
         creditsRemaining: req.userCredits ?? 0,
       };
       res.status(402).json(gate);
@@ -457,7 +520,7 @@ router.post("/avatar-presenter", requireAuth, generationLimiter, async (req: Req
     script: parsed.data.script,
     outputUrl: null,
     error: null,
-    creditsCharged: AVATAR_PRESENTER_CREDIT_COST,
+    creditsCharged: creditCost,
     providerJobId: null,
     createdAt: Date.now(),
     chargeKey,

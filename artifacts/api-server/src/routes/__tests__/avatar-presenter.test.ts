@@ -1,18 +1,26 @@
 /**
  * Avatar presenter — Hedra wiring, money-path pins.
  *
- * The 1,200 VB price is owner-ruled (Oct 24 2026). RESERVE-AT-SUBMIT
- * (stack1400 ruling #43 Part B): charged in full at submit, before any
- * provider call, exactly once; refunded in full exactly once on any
- * failure. Provider + credits + storage are faked at their module
- * seams; the router runs over real HTTP.
+ * The price is PER-MINUTE, owner-ruled Nov 13 2026 (replacing the
+ * Oct 24 2026 flat 1,200 VB): 1,500 VB per estimated minute of
+ * output, rounded up, 5-minute max — the estimate comes from the
+ * script (150 words/minute) before any charge, and a script
+ * estimating over 5 minutes is refused pre-charge. RESERVE-AT-SUBMIT
+ * (stack1400 ruling #43 Part B): the computed price is charged in
+ * full at submit, before any provider call, exactly once; refunded
+ * in full exactly once on any failure. Provider + credits + storage
+ * are faked at their module seams; the router runs over real HTTP.
  *
- *  - status reports the real 1,200 price, pricePlaceholder: false
+ *  - status reports the real 1,500 per-minute rate, pricePlaceholder: false
  *  - no provider key → 503 AVATAR_PROVIDER_NOT_CONFIGURED, no charge
- *  - balance < 1,200 → 402 and the provider is NEVER called, no charge
+ *  - balance < the script's price → 402 and the provider is NEVER
+ *    called, no charge
+ *  - a ~1-minute script charges 1,500; a ~2.5-minute script charges
+ *    4,500 (rounded up to 3 minutes); a >5-minute script is refused
+ *    400 with NOTHING charged and the provider never called
  *  - charge precedes the provider call (event order)
- *  - success → exactly one 1,200 charge under `avatar-presenter:<jobId>`,
- *    no refund
+ *  - success → exactly one charge of the computed price under
+ *    `avatar-presenter:<jobId>`, no refund
  *  - a replayed completion cannot double-charge or double-refund
  *  - provider failure → job failed, one charge + one full refund, net 0
  */
@@ -113,7 +121,9 @@ vi.mock("../../lib/objectStorage", () => ({
 }));
 
 import avatarPresenterRouter, {
-  AVATAR_PRESENTER_CREDIT_COST,
+  AVATAR_PRESENTER_CREDITS_PER_MINUTE,
+  estimateAvatarPresenterMinutes,
+  avatarPresenterCreditCost,
   processAvatarJob,
   __putAvatarJob,
   __resetAvatarJobs,
@@ -200,13 +210,22 @@ const validBody = {
 };
 
 describe("GET /avatar-presenter/status", () => {
-  it("reports the ruled 1,200 VB price as final (not a placeholder)", async () => {
+  it("reports the ruled 1,500 VB per-minute rate as final (not a placeholder)", async () => {
     const res = await realFetch(`${base}/avatar-presenter/status`);
-    const json = (await res.json()) as { configured: boolean; provider: string; creditCost: number; pricePlaceholder: boolean };
+    const json = (await res.json()) as {
+      configured: boolean;
+      provider: string;
+      creditCost: number;
+      creditsPerMinute: number;
+      maxMinutes: number;
+      pricePlaceholder: boolean;
+    };
     expect(json.configured).toBe(true);
     expect(json.provider).toBe("hedra");
-    expect(json.creditCost).toBe(1200);
-    expect(json.creditCost).toBe(AVATAR_PRESENTER_CREDIT_COST);
+    expect(json.creditCost).toBe(1500);
+    expect(json.creditCost).toBe(AVATAR_PRESENTER_CREDITS_PER_MINUTE);
+    expect(json.creditsPerMinute).toBe(1500);
+    expect(json.maxMinutes).toBe(5);
     expect(json.pricePlaceholder).toBe(false);
   });
 });
@@ -221,28 +240,28 @@ describe("POST /avatar-presenter — gates", () => {
     expect(state.charges).toEqual([]);
   });
 
-  it("balance below 1,200 → 402 BEFORE the provider is called", async () => {
-    state.balance = 1199;
+  it("balance below the script's 1,500 price → 402 BEFORE the provider is called", async () => {
+    state.balance = 1499;
     const r = await post("/avatar-presenter", validBody);
     expect(r.status).toBe(402);
     expect(r.json?.["error"]).toBe("OUT_OF_CREDITS");
-    expect(r.json?.["creditsNeeded"]).toBe(1200);
+    expect(r.json?.["creditsNeeded"]).toBe(1500);
     expect(state.submitCalls).toBe(0);
     expect(state.charges).toEqual([]);
   });
 
-  it("exact balance of 1,200 is allowed through the gate", async () => {
-    state.balance = 1200;
+  it("exact balance of 1,500 is allowed through the gate", async () => {
+    state.balance = 1500;
     state.statusImpl = async () => ({ providerJobId: "hedra-job-1", status: "failed", error: "provider said no" });
     const r = await post("/avatar-presenter", validBody);
     expect(r.status).toBe(202);
-    expect(r.json?.["creditsCharged"]).toBe(1200); // reserved at submit
+    expect(r.json?.["creditsCharged"]).toBe(1500); // reserved at submit
     const job = await waitForTerminal(String(r.json?.["jobId"]));
     expect(job["status"]).toBe("failed");
     // Reserved at submit, then refunded in full on failure — net zero.
     expect(state.charges).toHaveLength(1);
-    expect(state.refunds).toEqual([{ amount: 1200, action: "AI Avatar Presenter — Refund" }]);
-    expect(state.balance).toBe(1200);
+    expect(state.refunds).toEqual([{ amount: 1500, action: "AI Avatar Presenter — Refund" }]);
+    expect(state.balance).toBe(1500);
   });
 });
 
@@ -268,7 +287,7 @@ describe("POST /avatar-presenter — CA-KEY intent keying", () => {
     expect(job["status"]).toBe("done");
     expect(state.charges).toHaveLength(1);
     expect(state.submitCalls).toBe(1);
-    expect(state.balance).toBe(3800);
+    expect(state.balance).toBe(3500);
   });
 
   it("a DIFFERENT script is a different intent — it charges and submits as its own job", async () => {
@@ -287,7 +306,7 @@ describe("POST /avatar-presenter — CA-KEY intent keying", () => {
 });
 
 describe("POST /avatar-presenter — money path", () => {
-  it("success charges exactly 1,200 VB once and surfaces the stored video", async () => {
+  it("success charges exactly the script's 1,500 VB price once and surfaces the stored video", async () => {
     let polls = 0;
     state.statusImpl = async () => {
       polls += 1;
@@ -299,11 +318,11 @@ describe("POST /avatar-presenter — money path", () => {
     const jobId = String(r.json?.["jobId"]);
     const job = await waitForTerminal(jobId);
     expect(job["status"]).toBe("done");
-    expect(job["creditsCharged"]).toBe(1200);
+    expect(job["creditsCharged"]).toBe(1500);
     expect(String(job["outputUrl"])).toContain("cdn.example/play");
-    expect(state.charges).toEqual([{ amount: 1200, key: `avatar-presenter:${jobId}` }]);
+    expect(state.charges).toEqual([{ amount: 1500, key: `avatar-presenter:${jobId}` }]);
     expect(state.refunds).toEqual([]); // success keeps the reserve
-    expect(state.balance).toBe(3800);
+    expect(state.balance).toBe(3500);
     // The charge landed BEFORE the provider was ever called.
     expect(state.events.indexOf("charge")).toBeGreaterThanOrEqual(0);
     expect(state.events.indexOf("charge")).toBeLessThan(state.events.indexOf("provider-submit"));
@@ -337,7 +356,7 @@ describe("POST /avatar-presenter — money path", () => {
     await processAvatarJob(replay, { imageUrl: validBody.imageUrl, audioUrl: validBody.audioUrl });
     expect(replay.status).toBe("done");
     expect(state.charges).toHaveLength(1); // still exactly one charge
-    expect(state.balance).toBe(3800);
+    expect(state.balance).toBe(3500);
   });
 
   it("provider failure → job failed with the provider's message, reserve refunded exactly once", async () => {
@@ -351,7 +370,7 @@ describe("POST /avatar-presenter — money path", () => {
     expect(job["status"]).toBe("failed");
     expect(String(job["error"])).toContain("bad audio");
     expect(state.charges).toHaveLength(1);
-    expect(state.refunds).toEqual([{ amount: 1200, action: "AI Avatar Presenter — Refund" }]);
+    expect(state.refunds).toEqual([{ amount: 1500, action: "AI Avatar Presenter — Refund" }]);
     expect(state.balance).toBe(5000); // net zero
   });
 
@@ -391,7 +410,7 @@ describe("POST /avatar-presenter — money path", () => {
       script: "Welcome back.",
       outputUrl: null,
       error: null,
-      creditsCharged: 1200,
+      creditsCharged: 1500,
       providerJobId: null,
       createdAt: Date.now(),
       chargeKey: `avatar-presenter:${jobId}`,
@@ -413,5 +432,73 @@ describe("POST /avatar-presenter — money path", () => {
     expect(state.charges).toHaveLength(1);
     expect(state.refunds).toHaveLength(1);
     expect(state.balance).toBe(5000);
+  });
+});
+
+/* ── Per-minute pricing (owner ruling Nov 13 2026) ─────────────────
+   1,500 VB × estimated minutes (150 words/min, rounded up), from
+   the script BEFORE any charge; over the 5-minute max the rail
+   refuses pre-charge and nothing moves. */
+const wordsScript = (n: number) => Array.from({ length: n }, () => "word").join(" ");
+
+describe("per-minute pricing — the estimator", () => {
+  it("estimates minutes from the script at 150 words/min, rounded up", () => {
+    expect(estimateAvatarPresenterMinutes("Welcome back.")).toBe(1); // 2 words
+    expect(estimateAvatarPresenterMinutes(wordsScript(150))).toBe(1);
+    expect(estimateAvatarPresenterMinutes(wordsScript(151))).toBe(2);
+    expect(estimateAvatarPresenterMinutes(wordsScript(375))).toBe(3); // ~2.5 min rounds up
+    expect(estimateAvatarPresenterMinutes(wordsScript(750))).toBe(5); // exactly at the max
+    expect(estimateAvatarPresenterMinutes(wordsScript(751))).toBe(6); // over the max
+  });
+
+  it("prices minutes × 1,500 VB; an empty (audio-driven) script prices at the floor", () => {
+    expect(avatarPresenterCreditCost("Welcome back.")).toBe(1500);
+    expect(avatarPresenterCreditCost(wordsScript(375))).toBe(4500);
+    expect(avatarPresenterCreditCost("")).toBe(1500);
+  });
+});
+
+describe("per-minute pricing — the rail", () => {
+  it("a ~2.5-minute script charges 4,500 VB once (rounded up to 3 minutes)", async () => {
+    state.balance = 10000;
+    state.statusImpl = async () => ({
+      providerJobId: "hedra-job-1",
+      status: "done",
+      videoUrl: "https://provider.example/finished.mp4",
+    });
+    const r = await post("/avatar-presenter", { avatarId: "avatar-host-male", script: wordsScript(375) });
+    expect(r.status).toBe(202);
+    expect(r.json?.["creditsCharged"]).toBe(4500);
+    const jobId = String(r.json?.["jobId"]);
+    const job = await waitForTerminal(jobId);
+    expect(job["status"]).toBe("done");
+    expect(state.charges).toEqual([{ amount: 4500, key: `avatar-presenter:${jobId}` }]);
+    expect(state.balance).toBe(5500);
+  });
+
+  it("a >5-minute script is refused BEFORE any charge — nothing charged, provider never called", async () => {
+    const r = await post("/avatar-presenter", { avatarId: "avatar-host-male", script: wordsScript(800) });
+    expect(r.status).toBe(400);
+    expect(r.json?.["error"]).toBe("SCRIPT_TOO_LONG");
+    expect(String(r.json?.["message"])).toMatch(/Nothing was charged/);
+    expect(state.charges).toEqual([]);
+    expect(state.submitCalls).toBe(0);
+    expect(state.balance).toBe(5000);
+  });
+
+  it("a failed 4,500 VB job refunds the full 4,500 exactly once", async () => {
+    state.balance = 10000;
+    state.statusImpl = async () => ({
+      providerJobId: "hedra-job-1",
+      status: "failed",
+      error: "provider said no",
+    });
+    const r = await post("/avatar-presenter", { avatarId: "avatar-host-male", script: wordsScript(375) });
+    expect(r.status).toBe(202);
+    const job = await waitForTerminal(String(r.json?.["jobId"]));
+    expect(job["status"]).toBe("failed");
+    expect(state.charges).toEqual([{ amount: 4500, key: `avatar-presenter:${String(r.json?.["jobId"])}` }]);
+    expect(state.refunds).toEqual([{ amount: 4500, action: "AI Avatar Presenter — Refund" }]);
+    expect(state.balance).toBe(10000); // net zero
   });
 });

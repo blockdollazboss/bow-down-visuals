@@ -1,7 +1,7 @@
 /**
  * AvatarPresenterBench — honest load standard (deep-pins tranche
  * 4, batch E). This bench rides the Hedra avatar presenter
- * (1,200 Bucs), which the owner has ruled SHIPS DARK — wallet $0,
+ * (per-minute priced), which the owner has ruled SHIPS DARK — wallet $0,
  * funding declined. That dark state is a standing ruling, not a
  * defect, and this pin holds the bench to exactly its current
  * honest behaviour in it: the status read is the only source of

@@ -25452,7 +25452,7 @@
   "worldAvatarPresenterBench": {
     "title": "Avatar Presenter",
     "subtitle": "A talking-head host that presents your video.",
-    "costBadge": "{{cost}} VB",
+    "costBadge": "{{cost}} VB per minute",
     "checking": "Checking avatar provider…",
     "notConfigured": "AI avatars aren't connected yet — the site owner needs to add a HeyGen or Hedra API key before talking-head presenters can generate. Your video plan will note the presenter choice for later.",
     "ready": "Avatar provider connected ({{provider}}).",
