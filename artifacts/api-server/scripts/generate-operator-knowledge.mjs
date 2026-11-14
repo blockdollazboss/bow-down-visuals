@@ -1617,6 +1617,10 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
     surface: "creator-tools",
     reason: "Beat Studio sample-library rail (create/list/delete + presigned upload) — a creator's durable uploaded sounds, called from Beat Studio through the shared lib/beat-sample-library helper past the page scan's one hop; no page of its own.",
   },
+  "artifacts/api-server/src/routes/generate/auto-clipper.ts": {
+    surface: "creator-tools",
+    reason: "The Auto-Clipper long-scan rail (submit/status/list for the durable scan job) — banked ahead of its creation-hub page (auto-clipper build step 4), so no page feature carries its endpoints yet; the scan charges 300 VB for the first hour + 150 per additional started hour from lib/clipper-scan.ts.",
+  },
   "artifacts/api-server/src/routes/generate/aspect-convert.ts": {
     surface: "creator-tools",
     reason: "Aspect-ratio converter rail (ratio list + convert) — an editor tool called through shared helpers; no page of its own.",
