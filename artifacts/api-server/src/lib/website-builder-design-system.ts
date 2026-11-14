@@ -289,6 +289,204 @@ export function resolveDesignSystem(input: ResolveDesignSystemInput): ResolvedDe
   }
 }
 
+/* ─── STEP 2 — the DESIGN SYSTEM prompt block (scope §4 Layer 1) ──────
+   A resolved system rendered as BINDING design tokens, not material:
+   the palette as named CSS variables, the font pair as the only
+   permitted font-family values, the logo as the header image, the
+   imagery rule, and the avoid-list as HARD PROHIBITIONS in the same
+   voice as BUILDER_FACT_RULES. Missing pieces are stated as plainly
+   as present ones — an unparsed paletteNote is direction, never
+   tokens, and an unconfirmed profile photo is never the logo. When
+   no visual tokens resolve at all, the block degrades to a short
+   honest note instead of empty token tables. Pure and deterministic;
+   never throws (garbage degrades to the honest note). */
+
+const MISSING_LABELS: Record<DesignSystemMissingPiece, string> = {
+  palette: "palette — no saved brand colors were resolved",
+  typography: "typography — no saved font pair was resolved",
+  logo: "logo — no confirmed logo was resolved (the site ships a text wordmark)",
+  brandName: "brand name — use the site name from the brief",
+  voice: "voice — no saved brand voice; write in the brief's own tone",
+  imageryStyle: "imagery style — the member has not stated one",
+  avoidList: "avoid-list — the member has not named anything the site must never do",
+  layoutDensity: "layout density — the member has not picked one",
+};
+
+const DENSITY_GUIDANCE: Record<LayoutDensity, string> = {
+  "big-hero": "lead with a large hero section; give the opening screen room to breathe",
+  balanced: "a balanced layout — a clear hero, then evenly weighted sections",
+  compact: "a compact layout — tighter sections, more content per screen, less empty space",
+};
+
+function sanitizeRole(role: string, index: number): string {
+  const cleaned = role
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return cleaned || `color-${index + 1}`;
+}
+
+/** The CSS variable for a palette color, derived from its role
+ *  (`primary` → `--brand-primary`), sanitized, and de-duplicated
+ *  within the palette so two same-role colors never collide. */
+function cssVarFor(color: DesignSystemColor, index: number, used: Set<string>): string {
+  const base = `--brand-${sanitizeRole(color.role, index)}`;
+  let name = base;
+  let n = 2;
+  while (used.has(name)) {
+    name = `${base}-${n}`;
+    n += 1;
+  }
+  used.add(name);
+  return name;
+}
+
+function renderBlock(system: DesignSystem, missing: DesignSystemMissingPiece[]): string {
+  const palette = Array.isArray(system?.palette) ? system.palette : [];
+  const missingList = Array.isArray(missing) ? missing : [];
+  const hasVisualTokens = palette.length > 0 || !!system?.typography || !!system?.logo;
+  const lines: string[] = [];
+
+  lines.push(
+    "DESIGN SYSTEM — THE MEMBER'S OWN BRAND, AS BINDING DESIGN TOKENS:",
+    "This is the design system resolved from the member's Bow Down Visuals account and the answers on this build. It is LAW for the look of the site, not inspiration: where it speaks, it overrides any default look of yours.",
+  );
+
+  if (!hasVisualTokens) {
+    lines.push(
+      "",
+      "NO SAVED BRAND TOKENS WERE RESOLVED FOR THIS BUILD — no palette, no font pair, and no confirmed logo. " +
+        "Build the look from the brief's own style and color notes and the creator's niche; use a text wordmark for the header (never draw or invent a logo), " +
+        "and do not claim any palette, font, or logo on the site is the member's official brand.",
+    );
+  }
+
+  /* ── Palette ─────────────────────────────────────────────────────── */
+  if (palette.length > 0) {
+    const used = new Set<string>();
+    const vars = palette.map((c, i) => ({ c, varName: cssVarFor(c, i, used) }));
+    lines.push(
+      "",
+      "Palette — styles.css MUST define these tokens in :root and USE them for the site's colors:",
+      ":root {",
+      ...vars.map(
+        ({ c, varName }) =>
+          `  ${varName}: ${c.hex};${c.name || c.role ? ` /* ${[c.name, c.role].filter(Boolean).join(" — ")} */` : ""}`,
+      ),
+      "}",
+      "TOKEN RULE: no color outside this palette may appear anywhere in the site, except neutrals derived from these palette colors (tints, shades, and mixes of them toward black, white, or gray). Do not introduce any other hue.",
+    );
+  } else if (system?.paletteNote) {
+    lines.push(
+      "",
+      `Color direction (NOT tokens): the member described their colors as "${system.paletteNote}". ` +
+        "Treat these words as direction for choosing colors, NOT as a palette — no hex was taken from them, they are not CSS variables, and do not claim the chosen colors are the member's saved palette.",
+    );
+  }
+
+  /* ── Typography ──────────────────────────────────────────────────── */
+  if (system?.typography) {
+    const t = system.typography;
+    lines.push(
+      "",
+      "Typography — the ONLY permitted font-family values are this pair (load both from Google Fonts):",
+    );
+    if (t.heading) lines.push(`- Headings: "${t.heading}" — font-family: '${t.heading}', sans-serif;`);
+    if (t.body) lines.push(`- Body: "${t.body}" — font-family: '${t.body}', sans-serif;`);
+    lines.push(
+      "FONT RULE: no font-family outside this pair may appear anywhere in the site (generic fallbacks — sans-serif, serif — at the END of one of these two stacks are fine).",
+    );
+  }
+
+  /* ── Brand name / tagline / voice ────────────────────────────────── */
+  if (system?.brandName) lines.push("", `Brand name: ${system.brandName}`);
+  if (system?.tagline) lines.push(`Tagline: "${system.tagline}"`);
+  if (system?.voice && (system.voice.vibe || system.voice.bioLines.length > 0)) {
+    const bits: string[] = [];
+    if (system.voice.vibe) bits.push(`vibe: ${system.voice.vibe}`);
+    if (system.voice.bioLines.length > 0) bits.push(`their words: ${system.voice.bioLines.map((b) => `"${b}"`).join(" · ")}`);
+    lines.push(`Voice (write in this voice): ${bits.join(" — ")}`);
+  }
+
+  /* ── Logo — the exact image, or an honest wordmark ───────────────── */
+  lines.push("");
+  if (system?.logo) {
+    lines.push(
+      `Logo: ${system.logo.url} (use THIS logo image in the header; never draw, redraw, or substitute a different logo)`,
+    );
+  } else if (system?.logoCandidate) {
+    lines.push(
+      `Logo: NONE confirmed. The member's profile photo (${system.logoCandidate.url}) is labeled a profile photo, NOT a logo, and has not been confirmed as one — do NOT use it as the logo. The site ships a text wordmark: the brand name set in the heading font.`,
+    );
+  } else {
+    lines.push(
+      "Logo: NONE resolved — the site ships a text wordmark: the brand name set in the heading font. Never draw, redraw, or invent a logo.",
+    );
+  }
+
+  /* ── Imagery ─────────────────────────────────────────────────────── */
+  if (system?.imageryStyle) {
+    lines.push(
+      `Imagery rule: ${system.imageryStyle}. Use the member's real artwork, cover art, photos, and thumbnails from their material for imagery; anything they have not provided stays a visibly labeled placeholder (see FACT RULES).`,
+    );
+  }
+
+  /* ── Layout density ──────────────────────────────────────────────── */
+  if (system?.layoutDensity) {
+    lines.push(`Layout density: ${system.layoutDensity} — ${DENSITY_GUIDANCE[system.layoutDensity]}.`);
+  }
+
+  /* ── Avoid-list — hard prohibitions, FACT-RULES voice ────────────── */
+  if (system?.avoidList) {
+    lines.push(
+      "",
+      "HARD PROHIBITIONS — THE SITE MUST NEVER DO ANY OF THE FOLLOWING:",
+      `- NEVER: ${system.avoidList}`,
+      "These prohibitions override style preferences, template habits, and your own defaults. If an edit or a section idea conflicts with one, the prohibition wins.",
+    );
+  }
+
+  /* ── What's missing, stated as plainly as what's present ─────────── */
+  if (missingList.length > 0) {
+    lines.push(
+      "",
+      "NOT RESOLVED — the member's account and this brief do not provide the following. Do not invent them or claim them as the member's brand:",
+      ...missingList.map((m) => `- ${MISSING_LABELS[m] ?? m}`),
+    );
+  }
+
+  if (hasVisualTokens) {
+    lines.push(
+      "",
+      "TOKEN LAW: styles.css MUST define the tokens above and the site MUST be built from them — colors and fonts come from this design system, not from your defaults.",
+    );
+  }
+
+  return lines.join("\n");
+}
+
+/**
+ * Render a resolved DesignSystem (the resolver's `{ system, missing }`)
+ * as the prompt's DESIGN SYSTEM section. NEVER throws.
+ */
+export function buildDesignSystemContext(resolved: ResolvedDesignSystem): string {
+  try {
+    if (!resolved || typeof resolved !== "object" || !resolved.system) {
+      return renderBlock(emptySystem(), [...ALL_MISSING]);
+    }
+    return renderBlock(resolved.system, resolved.missing);
+  } catch (err) {
+    logger.error({ err }, "[website-builder] design-system block render failed — honest note");
+    return [
+      "DESIGN SYSTEM — NO SAVED BRAND TOKENS WERE RESOLVED FOR THIS BUILD:",
+      "Build the look from the brief's own style and color notes; use a text wordmark and do not claim any palette, font, or logo is the member's official brand.",
+    ].join("\n");
+  }
+}
+
+/** Alias matching the renderer's other natural name. */
+export const renderDesignSystemBlock = buildDesignSystemContext;
+
 export interface DesignSystemSummary {
   paletteCount: number;
   /** "Heading / Body" for the resolved pair, or null when there is none. */

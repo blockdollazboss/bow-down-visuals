@@ -258,7 +258,7 @@ function formatPrice(cents: number): string {
  * States what exists AND what is missing — the missing list is what keeps
  * the model on the honest-placeholder path (BUILDER_FACT_RULES).
  */
-export function buildSeedContext(seed: CreatorSeed): string {
+export function buildSeedContext(seed: CreatorSeed, designSystemContext?: string): string {
   const lines: string[] = [];
   const missing: string[] = [];
 
@@ -362,6 +362,14 @@ export function buildSeedContext(seed: CreatorSeed): string {
       "NOT PROVIDED — the creator has not given Bow Down Visuals this material. Where the template calls for it, use an honest placeholder visibly labeled as a placeholder in the rendered page (for example: [Placeholder — add your upcoming show dates]) and list it in the README's \"Placeholders to replace\" section:",
       ...missing.map((m) => `- ${m}`),
     );
+  }
+
+  /* Brand-system step 2 (scope §4 Layer 1): the resolved DESIGN SYSTEM
+     block rides at the END of the seed context, after the facts it
+     constrains, when the caller resolved one. Callers that pass no
+     block get the exact pre-step-2 rendering. */
+  if (designSystemContext && designSystemContext.trim().length > 0) {
+    lines.push("", designSystemContext);
   }
 
   return lines.join("\n");
