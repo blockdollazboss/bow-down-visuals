@@ -259,8 +259,10 @@ describe("registry + price tripwire", () => {
     expect(price("streampack.asset")).toBe(100);
     expect(price("ugc.video")).toBe(400);
     expect(price("ugc.persona")).toBe(100);
-    /* Excluded on purpose: no publish-track tool exists at all. */
-    expect(OPERATOR_TOOL_DEFS.some((t) => t.id.includes("publish.track"))).toBe(false);
+    /* publish.track exists, but it is NOT a priced tool: the rail
+       charges nothing, so it carries no price here (its own suite —
+       operator-publish-track.test.ts — pins tier 3 + priceVb null). */
+    expect(OPERATOR_TOOL_DEFS.find((t) => t.id === "publish.track")!.priceVb).toBeNull();
     expect(getTool("generate.track")).toBeUndefined();
   });
 });
