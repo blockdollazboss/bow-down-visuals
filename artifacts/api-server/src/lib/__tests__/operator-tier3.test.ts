@@ -263,6 +263,28 @@ describe("registry + price tripwire", () => {
        charges nothing, so it carries no price here (its own suite —
        operator-publish-track.test.ts — pins tier 3 + priceVb null). */
     expect(OPERATOR_TOOL_DEFS.find((t) => t.id === "publish.track")!.priceVb).toBeNull();
+    /* Wave 1 (build-order item 6): the catalog imports each rail's
+       own constant — these pins are the price-book values the real
+       (unmocked, in this suite) rail modules export. */
+    expect(price("generate.beat")).toBe(300);
+    expect(price("generate.coverart")).toBe(200);
+    expect(price("generate.thumbnail")).toBe(200);
+    expect(price("write.script")).toBe(200);
+    expect(price("write.titles")).toBe(100);
+    expect(price("sponsors.match")).toBe(100);
+    expect(price("sponsors.pitch")).toBe(100);
+    expect(price("money.invoice")).toBe(50);
+    expect(price("publish.album")).toBe(300);
+    expect(price("presskit.generate")).toBe(300);
+    expect(price("deals.find")).toBe(200);
+    expect(price("write.hook")).toBe(100);
+    expect(price("write.cta")).toBe(50);
+    expect(price("shops.product-description")).toBe(100);
+    /* Dropped by the bar: per-minute voiceover, two-price logo,
+       boost-funded posts.assist — no tool exists for any of them. */
+    expect(getTool("generate.voiceover")).toBeUndefined();
+    expect(getTool("generate.logo")).toBeUndefined();
+    expect(getTool("posts.assist")).toBeUndefined();
     expect(getTool("generate.track")).toBeUndefined();
   });
 });

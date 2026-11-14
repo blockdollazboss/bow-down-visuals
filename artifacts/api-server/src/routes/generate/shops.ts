@@ -40,6 +40,7 @@ import {
   findStoredGenerationResult,
   storeGenerationResult,
 } from "../../lib/generation-stored-results";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../../lib/rail-core";
 
 /* CA-5 (EXPOSED-REPLAY): one replay note per shops AI rail. */
 const REPLAY_NOTE_SHOP_DESC =
@@ -1862,7 +1863,7 @@ router.post("/shops/ai/shop-description", requireAuth, publicApiLimiter, async (
 });
 
 /* ── AI: product description generator — 1 credit ─────────────────────────── */
-router.post("/shops/ai/product-description", requireAuth, publicApiLimiter, async (req, res) => {
+const shopProductDescriptionHandler = async (req, res) => {
   const parsed = productDescriptionSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({
@@ -1960,7 +1961,14 @@ router.post("/shops/ai/product-description", requireAuth, publicApiLimiter, asyn
     logger.error({ err }, "[shops] product-description generation failed");
     res.status(502).json({ error: "The studio hiccupped — your Visual Buc was refunded. Try again." });
   }
-});
+};
+
+router.post("/shops/ai/product-description", requireAuth, publicApiLimiter, shopProductDescriptionHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator shops.product-description tool runs this exact handler in-process (lib/rail-core) - same SHOP_AI_CREDIT_COST charge and refund-on-failure the page gets. */
+export async function runShopProductDescription(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(shopProductDescriptionHandler as never, deps, { body });
+}
 
 /* ── AI: product image — 100 credits standard / 200 credits premium ────────────── */
 router.post("/shops/ai/product-image", requireAuth, publicApiLimiter, async (req, res) => {

@@ -18,6 +18,7 @@ import {
 import { db, invoicesTable, INVOICE_STATUSES, type Invoice } from "@workspace/db";
 import { eq, and, desc, sql } from "drizzle-orm";
 import { renderInvoicePdf } from "../../lib/invoice-render";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../../lib/rail-core";
 
 const router = Router();
 
@@ -345,7 +346,7 @@ async function runGenerateInvoice(
 /* POST /api/generate-invoice { brandName, creatorName, lineItems[], dueDate, … }
    → 200 { invoice, pdfBase64, pdfFilename, creditsUsed, creditsRemaining }
    Paid: 50 Visual Bucs. Auth required; charge first, refund on failure. */
-router.post("/generate-invoice", requireAuth, publicApiLimiter, async (req, res) => {
+const generateInvoiceHandler = async (req, res) => {
   const parsed = invoiceRequestSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({
@@ -364,7 +365,14 @@ router.post("/generate-invoice", requireAuth, publicApiLimiter, async (req, res)
     idempotencyKey,
     run: () => runGenerateInvoice(req.userId!, req.userCredits ?? 0, parsed.data, idempotencyKey),
   });
-});
+};
+
+router.post("/generate-invoice", requireAuth, publicApiLimiter, generateInvoiceHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator money.invoice tool runs this exact handler in-process (lib/rail-core) - same INVOICE_CREDIT_COST charge and refund-on-failure the page gets. */
+export async function runGenerateInvoiceCore(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(generateInvoiceHandler as never, deps, { body });
+}
 
 /* GET /api/invoices — the creator's invoice list (free, no credits). */
 router.get("/invoices", requireAuth, publicApiLimiter, async (req, res) => {

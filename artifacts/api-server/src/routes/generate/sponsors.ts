@@ -22,6 +22,7 @@ import {
   findStoredGenerationResult,
   storeGenerationResult,
 } from "../../lib/generation-stored-results";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../../lib/rail-core";
 import { buildCheckoutSessionIdempotencyKey, createGuardedStripeClient, fingerprintStripeRequestParams } from "../../lib/stripe-client";
 import { checkoutBaseUrl } from "../../lib/stripe-checkout";
 import { isEmbeddedCheckoutEnabled } from "../../lib/embedded-checkout";
@@ -433,7 +434,7 @@ router.post("/sponsors/deals/:id/apply", requireAuth, publicApiLimiter, async (r
 
 /* POST /api/sponsors/pitch — AI pitch writer. Paid: 100 credits, charged BEFORE
    the model call, auto-refunded on provider failure. */
-router.post("/sponsors/pitch", requireAuth, publicApiLimiter, async (req, res) => {
+const sponsorPitchHandler = async (req, res) => {
   const parsed = pitchWriterSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     invalidBody(res, parsed);
@@ -562,11 +563,18 @@ router.post("/sponsors/pitch", requireAuth, publicApiLimiter, async (req, res) =
     }
     res.status(502).json({ error: "The pitch writer hiccupped — Visual Buc refunded, try again." });
   }
-});
+};
+
+router.post("/sponsors/pitch", requireAuth, publicApiLimiter, sponsorPitchHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator sponsors.pitch tool runs this exact handler in-process (lib/rail-core) - same SPONSOR_AI_CREDIT_COST charge and refund-on-failure the page gets. */
+export async function runSponsorPitch(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(sponsorPitchHandler as never, deps, { body });
+}
 
 /* POST /api/sponsors/match — AI deal matcher. Paid: 100 credits, charged BEFORE
    the model call, auto-refunded on provider failure. */
-router.post("/sponsors/match", requireAuth, publicApiLimiter, async (req, res) => {
+const sponsorMatchHandler = async (req, res) => {
   const parsed = matcherSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     invalidBody(res, parsed);
@@ -721,7 +729,14 @@ router.post("/sponsors/match", requireAuth, publicApiLimiter, async (req, res) =
     }
     res.status(502).json({ error: "The matcher hiccupped — Visual Buc refunded, try again." });
   }
-});
+};
+
+router.post("/sponsors/match", requireAuth, publicApiLimiter, sponsorMatchHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator sponsors.match tool runs this exact handler in-process (lib/rail-core) - same SPONSOR_AI_CREDIT_COST charge and refund-on-failure the page gets. */
+export async function runSponsorMatch(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(sponsorMatchHandler as never, deps, { body });
+}
 
 /* ── v2: deal lifecycle + escrow ─────────────────────────────────────────
    Deal statuses: active → funded → in_progress → completed → paid

@@ -544,6 +544,248 @@ function speakIntent(t: string): OperatorIntent | null {
   return { toolId: "chat.speak", args };
 }
 
+/* ── Tier-3 Expansion Wave 1 intents (build-order item 6) ─────────────
+   Same discipline as the intents above: extract ONLY what the member
+   stated, in the shapes the Wave-1 validators accept. Specific
+   surfaces are checked before the generic song/video nouns so a
+   cover-art, thumbnail, script, hook or CTA ask about a song/video
+   is never hijacked into a song or video generation. */
+
+function statedScan(t: string, pairs: Array<[RegExp, string]>): string | undefined {
+  for (const [re, key] of pairs) if (re.test(t)) return key;
+  return undefined;
+}
+
+function beatIntent(t: string): OperatorIntent | null {
+  if (!/\bbeat\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const vibe =
+    t.match(/\bvibe\s*(?:is|:)\s*(.+)$/i) ??
+    t.match(/\bbeat\s+(?:with\s+)?(?:a\s+|an\s+)?(.+?)\s+vibe\b/i) ??
+    t.match(/\bbeat\s*:\s*(.+)$/i);
+  if (vibe) args["vibe"] = cleanPhrase(vibe[1]!.split(",")[0]!);
+  const bpm = t.match(/(\d{2,3})\s*bpm\b/i);
+  if (bpm) args["bpm"] = Number(bpm[1]);
+  const genre = statedScan(t, [
+    [/\bhip-hop\b/i, "hip-hop"], [/\btrap\b/i, "trap"], [/\bdrill\b/i, "drill"],
+    [/\br&b\b/i, "r&b"], [/\bafrobeats\b/i, "afrobeats"], [/\bpop\b/i, "pop"],
+    [/\bedm\b/i, "edm"], [/\blofi\b/i, "lofi"], [/\brock\b/i, "rock"],
+    [/\blatin\b/i, "latin"], [/\bdancehall\b/i, "dancehall"], [/\bjersey-club\b/i, "jersey-club"],
+  ]);
+  if (genre) args["genre"] = genre;
+  return { toolId: "generate.beat", args };
+}
+
+function coverArtIntent(t: string): OperatorIntent | null {
+  if (!/\bcover art\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const quoted = t.match(/["“]([^"”]+)["”]\s+by\s+([^,.]+?)\s*$/i);
+  const plain = t.match(/\bfor\s+(?:my\s+)?(?:song\s+)?(.+?)\s+by\s+([^,.]+?)\s*$/i);
+  if (quoted) {
+    args["songTitle"] = cleanPhrase(quoted[1]!);
+    args["artistName"] = cleanPhrase(quoted[2]!);
+  } else if (plain && !/\bcover art\b/i.test(plain[1]!)) {
+    args["songTitle"] = cleanPhrase(plain[1]!);
+    args["artistName"] = cleanPhrase(plain[2]!);
+  }
+  const style = statedScan(t, [
+    [/\bluxury-gold\b/i, "luxury-gold"], [/\bdark-moody\b/i, "dark-moody"],
+    [/\bvibrant-pop\b/i, "vibrant-pop"], [/\bretro\b/i, "retro"],
+    [/\bminimal\b/i, "minimal"], [/\bchrome-y2k\b/i, "chrome-y2k"],
+  ]);
+  if (style) args["style"] = style;
+  return { toolId: "generate.coverart", args };
+}
+
+function thumbnailIntent(t: string): OperatorIntent | null {
+  if (!/\bthumbnails?\b/i.test(t)) return null;
+  /* "Make a video about thumbnail styles" is a video ask, not this. */
+  const videoAt = t.search(/\bvideo\b/i);
+  const thumbAt = t.search(/\bthumbnails?\b/i);
+  if (videoAt >= 0 && videoAt < thumbAt && !/\b(?:make|create|generate)\s+(?:me\s+)?(?:a\s+)?thumbnails?\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const m =
+    t.match(/\bthumbnails?\s+(?:showing|of)\s+(.+)$/i) ??
+    t.match(/\bthumbnails?\s*:\s*(.+)$/i) ??
+    t.match(/\babout\s+(.+)$/i);
+  if (m) args["prompt"] = cleanPhrase(m[1]!);
+  const style = statedScan(t, [
+    [/\bbold-text-pop\b/i, "bold-text-pop"], [/\bshocked-face\b/i, "shocked-face"],
+    [/\bbefore-after\b/i, "before-after"], [/\bluxury\b/i, "luxury"],
+    [/\bgaming\b/i, "gaming"], [/\bvlog\b/i, "vlog"],
+  ]);
+  if (style) args["stylePreset"] = style;
+  return { toolId: "generate.thumbnail", args };
+}
+
+function scriptIntent(t: string): OperatorIntent | null {
+  if (!/\bscript\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const topic = t.match(/\babout\s+(.+?)(?:,|\s+for\s+(?:youtube|tiktok|reels)\b|\s+(?:short|medium|long|deep)\s+length\b|$)/i);
+  if (topic) args["topic"] = cleanPhrase(topic[1]!);
+  const platform = statedScan(t, [[/\byoutube\b/i, "youtube"], [/\btiktok\b/i, "tiktok"], [/\breels\b/i, "reels"]]);
+  if (platform) args["platform"] = platform;
+  const length = statedScan(t, [[/\bshort\b/i, "short"], [/\bmedium\b/i, "medium"], [/\blong\b/i, "long"], [/\bdeep\b/i, "deep"]]);
+  if (length) args["length"] = length;
+  const tone = statedScan(t, [
+    [/\beducational\b/i, "educational"], [/\bentertaining\b/i, "entertaining"],
+    [/\binspirational\b/i, "inspirational"], [/\bcontroversial\b/i, "controversial"],
+  ]);
+  if (tone) args["tone"] = tone;
+  return { toolId: "write.script", args };
+}
+
+function titlesIntent(t: string): OperatorIntent | null {
+  if (!/\b(titles|packaging|title pack)\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const topic = t.match(/\babout\s+(.+?)(?:,|\s+for\s+(?:youtube|tiktok|instagram)\b|$)/i);
+  if (topic) args["topic"] = cleanPhrase(topic[1]!);
+  const platform = statedScan(t, [[/\byoutube\b/i, "youtube"], [/\btiktok\b/i, "tiktok"], [/\binstagram\b/i, "instagram"]]);
+  if (platform) args["platform"] = platform;
+  const tone = statedScan(t, [[/\bhype\b/i, "hype"], [/\bprofessional\b/i, "professional"], [/\bfunny\b/i, "funny"]]);
+  if (tone) args["tone"] = tone;
+  return { toolId: "write.titles", args };
+}
+
+function hookIntent(t: string): OperatorIntent | null {
+  if (!/\bhooks?\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const videoType = statedScan(t, [
+    [/\bbehind[ -]the[ -]scenes\b/i, "behind-the-scenes"],
+    [/\bmusic[ -]promo\b/i, "music-promo"],
+    [/\btutorial\b/i, "tutorial"],
+    [/\bannouncement\b/i, "announcement"],
+  ]);
+  if (videoType) args["videoType"] = videoType;
+  const topic = t.match(/\babout\s+(.+)$/i);
+  if (topic) args["topic"] = cleanPhrase(topic[1]!);
+  return { toolId: "write.hook", args };
+}
+
+function ctaIntent(t: string): OperatorIntent | null {
+  if (!/\b(ctas?|calls? to action)\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const topic = t.match(/\babout\s+(.+?)(?:,|\s+to\s+(?:get|drive)\b|$)/i);
+  if (topic) args["videoTopic"] = cleanPhrase(topic[1]!);
+  const goal = statedScan(t, [
+    [/\bsubscri/i, "subscribe"], [/\bcomments?\b/i, "comment"], [/\bshare[sd]?\b/i, "share"],
+    [/\bfollow/i, "follow"], [/\b(buy|purchase)\b/i, "buy"], [/\bstreams?\b/i, "stream"],
+  ]);
+  if (goal) args["ctaGoal"] = goal;
+  const platform = statedScan(t, [
+    [/\btiktok\b/i, "tiktok"], [/\binstagram\b/i, "instagram"], [/\byoutube\b/i, "youtube"],
+    [/\btwitter\b/i, "twitter"], [/\bfacebook\b/i, "facebook"],
+  ]);
+  if (platform) args["platform"] = platform;
+  return { toolId: "write.cta", args };
+}
+
+const DEAL_UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+function statedNiche(t: string): string | undefined {
+  const byLabel = t.match(/\bniche\s*(?:is|:)\s*([^,.]+)/i);
+  if (byLabel) return cleanPhrase(byLabel[1]!);
+  const forCreator = t.match(/\bfor\s+(?:a\s+|an\s+)?(.+?\bcreator)\b/i);
+  if (forCreator) return cleanPhrase(forCreator[1]!);
+  return undefined;
+}
+
+function sponsorPitchIntent(t: string): OperatorIntent | null {
+  if (!/\bpitch\b/i.test(t) || !/\b(sponsor|deal)\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const deal = t.match(DEAL_UUID_RE);
+  if (deal) args["dealId"] = deal[0];
+  const niche = statedNiche(t);
+  if (niche) args["niche"] = niche;
+  const tone = statedScan(t, [[/\bprofessional\b/i, "professional"], [/\bbold\b/i, "bold"], [/\bfriendly\b/i, "friendly"]]);
+  if (tone) args["tone"] = tone;
+  return { toolId: "sponsors.pitch", args };
+}
+
+function sponsorMatchIntent(t: string): OperatorIntent | null {
+  if (!/\bsponsors?\b/i.test(t) || /\bbrand deals?\b/i.test(t)) return null;
+  if (!/\b(match|matches|deals?)\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const niche = statedNiche(t);
+  if (niche) args["niche"] = niche;
+  return { toolId: "sponsors.match", args };
+}
+
+function dealsFindIntent(t: string): OperatorIntent | null {
+  if (!/\bbrand deals?\b/i.test(t) || /\bpitch\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const niche = statedNiche(t);
+  if (niche) args["niche"] = niche;
+  const size = t.match(/\b(under-1k|1k-10k|10k-50k|50k-250k|250k-plus)\b/i);
+  if (size) args["audienceSize"] = size[1]!.toLowerCase();
+  const plats = t.match(/\bplatforms?\s*(?:are|:)?\s*(.+?)(?:,\s*(?:content style|style)\b|$)/i);
+  if (plats) {
+    const list = plats[1]!.split(/\s*,\s*|\s+and\s+/).map((x) => cleanPhrase(x)).filter(Boolean);
+    if (list.length > 0) args["platforms"] = list;
+  }
+  const style = t.match(/\bcontent style\s*(?:is|:)?\s*(.+)$/i);
+  if (style) args["contentStyle"] = cleanPhrase(style[1]!);
+  return { toolId: "deals.find", args };
+}
+
+function invoiceIntent(t: string): OperatorIntent | null {
+  if (!/\binvoice\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const rest = t.match(/\binvoice\s+for\s+(.+)$/i);
+  if (rest) {
+    const segments = rest[1]!;
+    const [brandSeg, afterFrom] = segments.split(/\s+from\s+/i);
+    if (brandSeg && !afterFrom) args["brandName"] = cleanPhrase(brandSeg.split(",")[0]!);
+    if (afterFrom) {
+      args["brandName"] = cleanPhrase(brandSeg!);
+      const [creatorSeg, itemSeg] = afterFrom.split(/\s+for\s+(?:a\s+|an\s+)?/i);
+      if (creatorSeg) args["creatorName"] = cleanPhrase(creatorSeg);
+      if (itemSeg) args["itemDescription"] = cleanPhrase(itemSeg.split(",")[0]!);
+    }
+  }
+  const amount = t.match(/\$\s*(\d+(?:\.\d{1,2})?)/);
+  if (amount) args["amount"] = Number(amount[1]);
+  const due = t.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+  if (due) args["dueDate"] = due[1];
+  return { toolId: "money.invoice", args };
+}
+
+function albumPublishIntent(t: string): OperatorIntent | null {
+  if (!/\bpublish\b/i.test(t) || !/\balbum\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const named =
+    t.match(/\balbum\s+["“]([^"”]+)["”]/i) ??
+    t.match(/\balbum\s+(?:called|named)\s+(.+)$/i) ??
+    t.match(/\bpublish\s+(?:my\s+)?album\s+(.+)$/i);
+  if (named) {
+    const name = cleanPhrase(named[1]!);
+    if (name && !/^(it|my album|the album|album)$/i.test(name)) args["album"] = name;
+  }
+  return { toolId: "publish.album", args };
+}
+
+function pressKitIntent(t: string): OperatorIntent | null {
+  if (!/\bpress kit\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const handle = t.match(/\/press\/([a-z0-9][a-z0-9-]*)/i) ?? t.match(/\bhandle\s*(?:is|:)?\s*@?([a-z0-9][a-z0-9-]*)/i);
+  if (handle) args["handle"] = handle[1]!.toLowerCase();
+  const artist = t.match(/\bartist name\s*(?:is|:)?\s*([^,.]+)/i);
+  if (artist) args["artist_name"] = cleanPhrase(artist[1]!);
+  return { toolId: "presskit.generate", args };
+}
+
+function shopDescIntent(t: string): OperatorIntent | null {
+  if (!/\bproduct description\b/i.test(t)) return null;
+  const args: Record<string, unknown> = {};
+  const quoted = t.match(/\bfor\s+["“]([^"”]+)["”]/i);
+  const plain = t.match(/\bfor\s+(?:my\s+|a\s+|the\s+)?(.+?)\s*$/i);
+  if (quoted) args["productName"] = cleanPhrase(quoted[1]!);
+  else if (plain) args["productName"] = cleanPhrase(plain[1]!);
+  const tone = statedScan(t, [[/\bluxury\b/i, "luxury"], [/\bplayful\b/i, "playful"], [/\bminimal\b/i, "minimal"], [/\bbold\b/i, "bold"]]);
+  if (tone) args["tone"] = tone;
+  return { toolId: "shops.product-description", args };
+}
+
 /** Recognize a clear action request, in code. Returns null for
     anything else — questions, small talk, and the other free tools
     keep their existing paths. (publish.track is the one free tool
@@ -558,6 +800,10 @@ export function detectOperatorIntent(message: string): OperatorIntent | null {
   if (!/^(how|why|where|when)\b/i.test(t) && !/\bhow (do|can) i\b/i.test(t)) {
     const speak = speakIntent(t);
     if (speak) return speak;
+  /* Find-led orders name only the two finder tools (the imperative
+     gate below has never treated "find" as an order verb). */
+  if (/^(find|search)\b/i.test(t)) {
+    return dealsFindIntent(t) ?? sponsorMatchIntent(t);
   }
   if (!isImperativeAsk(t)) return null;
   /* Order matters: specific surfaces before generic nouns. */
@@ -573,6 +819,21 @@ export function detectOperatorIntent(message: string): OperatorIntent | null {
   if (/\b(sfx|sound effect)\b/i.test(t)) return sfxIntent(t);
   const sp = streamPackIntent(t);
   if (sp && sp.args["asset"]) return sp;
+  /* Wave 1 — specific surfaces before the generic song/video nouns. */
+  if (/\binvoice\b/i.test(t)) return invoiceIntent(t);
+  if (/\bpublish\b/i.test(t) && /\balbum\b/i.test(t)) return albumPublishIntent(t);
+  if (/\bpress kit\b/i.test(t)) return pressKitIntent(t);
+  if (/\bcover art\b/i.test(t)) return coverArtIntent(t);
+  if (/\bthumbnails?\b/i.test(t)) { const ti = thumbnailIntent(t); if (ti) return ti; }
+  if (/\bproduct description\b/i.test(t)) return shopDescIntent(t);
+  if (/\bpitch\b/i.test(t) && /\b(sponsor|deal)\b/i.test(t)) return sponsorPitchIntent(t);
+  if (/\bbrand deals?\b/i.test(t)) return dealsFindIntent(t);
+  if (/\bsponsors?\b/i.test(t) && /\b(match|matches)\b/i.test(t)) return sponsorMatchIntent(t);
+  if (/\bbeat\b/i.test(t)) return beatIntent(t);
+  if (/\bscript\b/i.test(t)) return scriptIntent(t);
+  if (/\b(titles|packaging|title pack)\b/i.test(t)) return titlesIntent(t);
+  if (/\bhooks?\b/i.test(t)) return hookIntent(t);
+  if (/\b(ctas?|calls? to action)\b/i.test(t)) return ctaIntent(t);
   if (/\b(song|track)\b/i.test(t)) return songIntent(t);
   if (/\b(video|clip)\b/i.test(t)) return videoIntent(t);
   if (sp) return sp;

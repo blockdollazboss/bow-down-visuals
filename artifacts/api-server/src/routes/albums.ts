@@ -20,6 +20,7 @@ import { requireAuth } from "../middlewares/require-auth";
 import { db, albumsTable, albumTracksTable, songsTable } from "@workspace/db";
 import { eq, and, desc, asc, sql } from "drizzle-orm";
 import { chargeCredits, refundCredits, OutOfCreditsError, LedgerWriteError } from "../lib/credits";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../lib/rail-core";
 import { getSupabaseAdmin } from "../lib/supabase-admin";
 import { shouldCountView, viewKey } from "../lib/view-counting";
 import { mirrorExternalMediaUrl } from "../lib/mirrorMedia";
@@ -298,7 +299,7 @@ router.delete("/albums/:id", requireAuth, async (req, res) => {
 });
 
 /* ── POST /api/album-publish/:id — publish (300 Visual Bucs) ──────────── */
-router.post("/album-publish/:id", requireAuth, async (req, res) => {
+const publishAlbumHandler = async (req, res) => {
   const { id } = req.params as { id: string };
   try {
     const [album] = await db
@@ -402,6 +403,13 @@ router.post("/album-publish/:id", requireAuth, async (req, res) => {
     req.log.error({ err }, "[albums] publish failed");
     res.status(500).json({ error: "Could not publish album." });
   }
-});
+};
+
+router.post("/album-publish/:id", requireAuth, publishAlbumHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator publish.album tool runs this exact handler in-process (lib/rail-core) - same ALBUM_PUBLISH_COST charge and refund-on-failure the page gets. */
+export async function runPublishAlbum(deps: RailCoreDeps, albumId: string): Promise<RailCoreResult> {
+  return invokeRailHandler(publishAlbumHandler as never, deps, { params: { id: albumId } });
+}
 
 export default router;

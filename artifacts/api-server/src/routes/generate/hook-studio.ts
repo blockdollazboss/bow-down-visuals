@@ -15,6 +15,7 @@ import {
   storeGenerationResult,
 } from "../../lib/generation-stored-results";
 import { recordCreditUsage } from "../../lib/payment-record";
+import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../../lib/rail-core";
 
 const router = Router();
 
@@ -38,7 +39,7 @@ const VIDEO_TYPE_DIRECTION: Record<VideoType, string> = {
    pre-flight call is a short GPT-6 Sol completion (a fraction of a cent in
    provider fees), so 1 credit holds a deep margin while staying an impulse
    buy — and honors the standing rule that every AI feature costs a fee. */
-const HOOK_STUDIO_CREDITS = Number(process.env["HOOK_STUDIO_CREDIT_COST"]) || 100;
+export const HOOK_STUDIO_CREDITS = Number(process.env["HOOK_STUDIO_CREDIT_COST"]) || 100;
 
 const hooksSchema = z.object({
   mode: z.literal("hooks"),
@@ -87,7 +88,7 @@ async function refundOnFailure(userId: string, action: string, idempotencyKey: s
    Paid: 1 credit per generation (all modes). Auth required; credits are
    deducted BEFORE the model call using the same pre-check + deductCredits +
    recordCreditUsage pattern as the randomizer and chat paid mode. */
-router.post("/hook-studio", requireAuth, publicApiLimiter, async (req, res) => {
+const hookStudioHandler = async (req, res) => {
   const parsed = hookStudioSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({
@@ -365,6 +366,13 @@ router.post("/hook-studio", requireAuth, publicApiLimiter, async (req, res) => {
     logger.error({ err, mode: parsed.data.mode }, "[hook-studio] generation failed");
     res.status(502).json({ error: "The studio hiccupped — try again." });
   }
-});
+};
+
+router.post("/hook-studio", requireAuth, publicApiLimiter, hookStudioHandler);
+
+/* Operator core (Tier-3 Wave 1): the operator write.hook tool runs this exact handler in-process (lib/rail-core) - same HOOK_STUDIO_CREDITS charge and refund-on-failure the page gets. */
+export async function runHookStudio(deps: RailCoreDeps, body: unknown): Promise<RailCoreResult> {
+  return invokeRailHandler(hookStudioHandler as never, deps, { body });
+}
 
 export default router;
