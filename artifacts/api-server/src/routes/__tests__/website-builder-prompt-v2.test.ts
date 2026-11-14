@@ -351,6 +351,9 @@ describe("step 2 — (d) no kit, no answers: honest degraded block, still genera
       description: "Homepage for my music — latest single up front, videos, store, and my upcoming shows.",
     });
     expect(r.status).toBe(200);
+    /* Step 7's merge added the design-system summary to seededFrom:
+       for an empty member it is the honest all-absent summary of the
+       build-time brand (name only, from the brief). */
     expect(r.json.seededFrom).toEqual({
       profile: false,
       brandKit: false,
@@ -358,6 +361,15 @@ describe("step 2 — (d) no kit, no answers: honest degraded block, still genera
       videos: 0,
       products: 0,
       shows: 0,
+      designSystem: {
+        brandName: "Brand New",
+        fontPair: null,
+        label: "0 colors · no font pair · no logo",
+        layoutDensity: null,
+        logoCandidatePresent: false,
+        logoPresent: false,
+        paletteCount: 0,
+      },
     });
     const { user } = promptParts();
     expect(user).toContain("DESIGN SYSTEM");
