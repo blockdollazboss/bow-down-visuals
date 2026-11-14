@@ -1113,6 +1113,7 @@ const W6_LEGIT = new Set([
   "moveHome.starterProductPh",
   "moveHome.verticalPodcast",
   "nav.admin",
+  "nav.autoClipper",
   "nav.analytics",
   "nav.arcade",
   "nav.branding",

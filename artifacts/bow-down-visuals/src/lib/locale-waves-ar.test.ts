@@ -710,6 +710,7 @@ const W6_ALLOW = new Set([
   "moveHome.handlePh",
   "moveHome.locationPh",
   "moveHome.starterProductPh",
+  "nav.autoClipper",
   "nav.bowRace",
   "nav.contentCalendar",
   "nav.credits",
