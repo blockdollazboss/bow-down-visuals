@@ -64,3 +64,23 @@ describe("the upload state's errors are actually VISIBLE (Nov 11 probe defect)",
     expect(src).toContain("setOriginalUrl(publicUrl);");
   });
 });
+
+describe("the upload key lives under the member's own prefix (Nov 14 live proof)", () => {
+  /* Proven live on staging Nov 14, 2026: the tab built its R2 key
+     feature-first ("photo-enhance/<userId>/…"). The R2 doors only
+     accept "<userId>/…" or "audio-stems/<userId>/…" (api-server
+     routes/r2-upload.ts, stack400 C-06), so the upload door refused
+     every pick 403 "Key prefix not allowed." and the dropzone could
+     never register a photo. The key now leads with the member id —
+     the same shape the enhance rail itself uses for its outputs
+     ("<userId>/photo-enhance/…", api-server
+     routes/generate/photo-enhance.ts). The fix conforms the client;
+     the server's prefix policy gained no new namespace — that half is
+     pinned in the api-server r2-storage-security suite. */
+  it("the key leads with the member id, then the photo-enhance namespace", () => {
+    expect(src).toContain(
+      'const key = `${user?.id ?? "anon"}/photo-enhance/${Date.now()}-',
+    );
+    expect(src).not.toContain("`photo-enhance/${user?.id");
+  });
+});

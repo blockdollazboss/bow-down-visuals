@@ -191,6 +191,61 @@ describe("C-06 — per-member key isolation on every door", () => {
   });
 });
 
+describe("photo enhance upload keys — the corrected shape passes, the old shape stays refused", () => {
+  /* The Enhance tab's upload key (FE fix, Nov 14, 2026): the tab used
+     to build its key feature-first ("photo-enhance/<userId>/…") and
+     this door refused it 403 "Key prefix not allowed." — proven live
+     on staging, the tab could never take a photo. The fix conforms
+     the CLIENT to C-06: the key now leads with the member id, exactly
+     where the enhance rail stores its own outputs
+     ("<userId>/photo-enhance/…", routes/generate/photo-enhance.ts).
+     These pins hold both halves: the corrected request is accepted,
+     and the feature-first shape is STILL refused — the policy gained
+     no new namespace. */
+  it("upload door: <userId>/photo-enhance/… is presigned", async () => {
+    const key = `${A}/photo-enhance/1731600000-shark-king.png`;
+    const { status, json } = await post("/api/r2/upload", { key, contentType: "image/png" });
+    expect(status).toBe(200);
+    expect(json.key).toBe(key);
+    expect(h.presign).toHaveBeenCalledWith(key, "image/png");
+  });
+
+  it("presign door: <userId>/photo-enhance/… is presigned there too", async () => {
+    const key = `${A}/photo-enhance/1731600000-shark-king.png`;
+    const { status } = await post("/api/r2/presign-upload", { key, contentType: "image/png" });
+    expect(status).toBe(200);
+    expect(h.presign).toHaveBeenCalledWith(key, "image/png");
+  });
+
+  it("upload door: the old feature-first shape is still 403 and never reaches R2", async () => {
+    const { status, json } = await post("/api/r2/upload", {
+      key: `photo-enhance/${A}/1731600000-shark-king.png`,
+      contentType: "image/png",
+    });
+    expect(status).toBe(403);
+    expect(json.error).toBe("Key prefix not allowed.");
+    expect(h.presign).not.toHaveBeenCalled();
+  });
+
+  it("multipart init: the old feature-first shape is still 403", async () => {
+    const { status } = await post("/api/r2/multipart/init", {
+      key: `photo-enhance/${A}/big.png`,
+      contentType: "image/png",
+    });
+    expect(status).toBe(403);
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it("another member's photo-enhance key is still 403", async () => {
+    const { status } = await post("/api/r2/upload", {
+      key: `${B}/photo-enhance/1731600000-shark-king.png`,
+      contentType: "image/png",
+    });
+    expect(status).toBe(403);
+    expect(h.presign).not.toHaveBeenCalled();
+  });
+});
+
 describe("C-07 — multipart session/part/byte caps", () => {
   const initFor = (user: string, n: number) =>
     post("/api/r2/multipart/init", { key: `${user}/big-${n}.mp4`, contentType: "video/mp4" }, user);
