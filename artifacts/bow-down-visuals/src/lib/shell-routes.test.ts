@@ -105,6 +105,45 @@ const STAYS_OUTSIDE = [
   "/video-editor",
 ] as const;
 
+/* Stack-50 find-shell wave: the discovery family (census items 8–10).
+   Explore and Trending already sat inside the shell while their own
+   Search / Browse / genre / vertical / Showcase pages rendered
+   outside it; two of the sidebar's own My Studio doors (/extension,
+   /app) ejected members into shell-less marketing pages; and Cursor
+   Lab — a Settings sub-page — lived outside with no way back. All
+   ten moved inside, placement only, exact element bodies preserved.
+   Guest access is judged by GuestGate from the route matrix by path,
+   above both Switches, so no disposition changed with the move. */
+const FINDSHELL_MOVED: Array<[string, string]> = [
+  // Discovery ring (census item 8).
+  ["/search", "<DiscoverySearch />"],
+  ["/browse", "<Browse />"],
+  ["/vertical/:vertical", "<VerticalPage />"],
+  ["/genres", "<Genres />"],
+  ["/genre/:genre", "<GenrePage />"],
+  ["/showcase", "<Showcase />"],
+  ["/showcase/:slug", "<ShowcaseItemPage />"],
+  // My Studio doors (census item 9).
+  ["/extension", "<Extension />"],
+  ["/app", "<AppPage />"],
+  // Settings sub-page (census item 10).
+  ["/cursor-lab", "<CursorLab />"],
+];
+
+/* The find-shell wave deliberately leaves these outside: public
+   /charts and the Local Scenes family, the prerendered SEO hubs
+   (/for/<slug> and /genres/<slug> — a separate family from the
+   member /genres index that moved), and /download's marketing
+   placement. */
+const FINDSHELL_STAYS_OUTSIDE = [
+  "/charts",
+  "/scenes",
+  "/scenes/:slug",
+  "/for/youtubers",
+  "/genres/hip-hop",
+  "/download",
+] as const;
+
 describe("shell routes — audit §1a rank 2 (stack1400 org wave)", () => {
   it("finds the AuthedLayout span and a real route table in both zones", () => {
     expect(innerStart).toBeGreaterThan(-1);
@@ -135,6 +174,21 @@ describe("shell routes — audit §1a rank 2 (stack1400 org wave)", () => {
 
   it("keeps the by-design exceptions outside the shell", () => {
     for (const path of STAYS_OUTSIDE) {
+      expect(outer.has(path), `${path} stays outside`).toBe(true);
+      expect(inner.has(path), `${path} not wrapped`).toBe(false);
+    }
+  });
+
+  it("renders every stack-50 find-shell route inside AuthedLayout, exactly once, bodies preserved", () => {
+    for (const [path, body] of FINDSHELL_MOVED) {
+      expect(inner.has(path), `${path} inside AuthedLayout`).toBe(true);
+      expect(outer.has(path), `${path} not outside AuthedLayout`).toBe(false);
+      expect(inner.get(path), `${path} element body`).toBe(body);
+    }
+  });
+
+  it("keeps the find-shell by-design exceptions outside the shell", () => {
+    for (const path of FINDSHELL_STAYS_OUTSIDE) {
       expect(outer.has(path), `${path} stays outside`).toBe(true);
       expect(inner.has(path), `${path} not wrapped`).toBe(false);
     }

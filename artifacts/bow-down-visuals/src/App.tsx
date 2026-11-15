@@ -644,9 +644,10 @@ function AppShell() {
           <Route path="/pricing"><Pricing /></Route>
           <Route path="/creator-pricing"><CreatorPricing /></Route>
           <Route path="/waitlist"><Redirect to="/beta-access" /></Route>
-          <Route path="/extension"><Extension /></Route>
+          {/* /extension and /app moved inside AuthedLayout with the
+              other My Studio doors (stack-50 find-shell) — /download
+              keeps its outer marketing placement. */}
           <Route path="/download"><Download /></Route>
-          <Route path="/app"><AppPage /></Route>
           <Route path="/templates"><TemplatesHub /></Route>
           <Route path="/templates/videos"><VideoTemplates /></Route>
           <Route path="/templates/thumbnails"><ThumbnailTemplates /></Route>
@@ -675,18 +676,15 @@ function AppShell() {
           <Route path="/genres/lofi"><GenreHubBySlug slug="lofi" /></Route>
           <Route path="/genres/country"><GenreHubBySlug slug="country" /></Route>
           <Route path="/genres/trap"><GenreHubBySlug slug="trap" /></Route>
-          {/* Discovery — public, no login: charts, search, browse, vertical + genre hubs */}
+          {/* Discovery — public, no login: charts + Local Scenes stay
+              out here. The member discovery family (search, browse,
+              vertical + genre hubs, showcase) moved inside
+              AuthedLayout with Explore and Trending — see the
+              discovery ring in the inner Switch (stack-50 find-shell). */}
           <Route path="/charts"><Charts /></Route>
           {/* Local Scenes (Stack-200 N10) — declared-city pages inside the discovery family */}
           <Route path="/scenes"><ScenesDirectory /></Route>
           <Route path="/scenes/:slug"><SceneCityPage /></Route>
-          <Route path="/search"><DiscoverySearch /></Route>
-          <Route path="/browse"><Browse /></Route>
-          <Route path="/vertical/:vertical"><VerticalPage /></Route>
-          <Route path="/genres"><Genres /></Route>
-          <Route path="/genre/:genre"><GenrePage /></Route>
-          <Route path="/showcase"><Showcase /></Route>
-          <Route path="/showcase/:slug"><ShowcaseItemPage /></Route>
           <Route path="/albums/:slug"><PublicAlbumPage /></Route>
           <Route path="/plan/:slug"><PlanPublic /></Route>
           <Route path="/beta-access"><BetaAccess /></Route>
@@ -740,8 +738,6 @@ function AppShell() {
           <Route path="/hashtag"><Redirect to="/trending" /></Route>
           <Route path="/playlist/:id"><StreamPlaylistPage /></Route>
           <Route path="/comment-replies"><QueryPreservingRedirect to="/community?tab=replies" /></Route>
-          {/* Cursor Settings — permanent page (linked from Settings; no sidebar link) */}
-          <Route path="/cursor-lab"><CursorLab /></Route>
           <Route path="/content-calendar"><QueryPreservingRedirect to="/scheduler?tab=calendar" /></Route>
           <Route path="/sponsors"><Redirect to="/brand-deals?tab=marketplace" /></Route>
           <Route path="/shows"><Redirect to="/go-live?tab=shows" /></Route>
@@ -823,6 +819,14 @@ function AppShell() {
                 <Route path="/thumbnails"><QueryPreservingRedirect to="/thumbnail-studio?tab=library" /></Route>
                 <Route path="/credit-history"><ProtectedRoute><CreditHistory /></ProtectedRoute></Route>
                 <Route path="/settings"><ProtectedRoute><Settings /></ProtectedRoute></Route>
+                {/* Cursor Settings — permanent page (linked from
+                    Settings; no sidebar link). One-website shell
+                    (stack-50 find-shell): it used to render OUTSIDE
+                    the shell with no door back, stranding the member
+                    on a chrome-less page — now inside AuthedLayout
+                    like its sibling Settings surfaces, and the page
+                    itself carries a back door to /settings. */}
+                <Route path="/cursor-lab"><CursorLab /></Route>
                 <Route path="/my-clips"><Redirect to="/my-projects?tab=myclips" /></Route>
                 <Route path="/admin"><ProtectedRoute><Admin /></ProtectedRoute></Route>
                 <Route path="/songs"><QueryPreservingRedirect to="/my-projects?tab=songs" /></Route>
@@ -916,6 +920,39 @@ function AppShell() {
                 <Route path="/groups/:slug"><GroupDetail /></Route>
                 <Route path="/events"><Events /></Route>
                 <Route path="/events/:id"><EventDetailPage /></Route>
+                {/* One-website shell, discovery ring (stack-50
+                    find-shell): Explore and Trending already live
+                    inside the shell, but their own family — Search,
+                    Browse, the genre and vertical hubs, Showcase —
+                    rendered OUTSIDE it, so one tap on Explore's own
+                    Browse/Search doors threw the member out of the
+                    sidebar mid-flow and the family pinballed in and
+                    out of the shell. Same pages, same elements —
+                    placement only. GuestGate judges by path above
+                    both Switches, so the signed-out lock on every
+                    one of these paths is unchanged; the prerendered
+                    SEO hubs (/for/* and /genres/<slug>) are a
+                    separate family and stay outside by design, as
+                    does public /charts. */}
+                <Route path="/search"><DiscoverySearch /></Route>
+                <Route path="/browse"><Browse /></Route>
+                <Route path="/vertical/:vertical"><VerticalPage /></Route>
+                <Route path="/genres"><Genres /></Route>
+                <Route path="/genre/:genre"><GenrePage /></Route>
+                <Route path="/showcase"><Showcase /></Route>
+                <Route path="/showcase/:slug"><ShowcaseItemPage /></Route>
+                {/* One-website shell, My Studio doors (stack-50
+                    find-shell): "Chrome Extension" and "Get the App"
+                    are sidebar doors in My Studio, but both pages
+                    rendered OUTSIDE the sidebar layout in marketing
+                    dress — clicking a nav door made the whole
+                    navigation vanish. Same pages, same elements —
+                    placement only. /extension stays locked and /app
+                    stays public in the route matrix (GuestGate
+                    judges by path above both Switches); /download
+                    keeps its outer marketing placement. */}
+                <Route path="/extension"><Extension /></Route>
+                <Route path="/app"><AppPage /></Route>
                 <Route path="/live-shopping"><ProtectedRoute><LiveShopping /></ProtectedRoute></Route>
                 {/* One-website shell (findability fix, 2026-10-18): the
                     money-ops doors and the feature registry used to render
