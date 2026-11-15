@@ -278,6 +278,59 @@ describe("CREDIT_COSTS price-coherence backfill rows equal the rails' charges (2
   });
 });
 
+describe("CREDIT_COSTS stack50 money-rails rows equal the rails' charges", () => {
+  // Stack-50 census (Area A, items 2 + 5): Podcast Multiply charged
+  // 300 with NO registry row — so its spend confirmation never fired —
+  // and seven more rails charged with no row at all, invisible to the
+  // operator. The rows now exist at exactly the charged amounts; these
+  // pins re-derive every figure from the server source so registry
+  // and rail cannot drift apart silently. No charge moved.
+  const MONEY_RAILS = [
+    { endpoint: "/api/podcast/multiply", file: "routes/generate/podcast-multiplier.ts", constant: "PODCAST_MULTIPLIER_CREDITS", cost: 300 },
+    { endpoint: "/api/comment-to-video/scripts", file: "routes/generate/comment-to-video.ts", constant: "SCRIPTS_CREDITS", cost: 200 },
+    { endpoint: "/api/dream-collab/concept", file: "routes/generate/dream-collab.ts", constant: "CONCEPT_CREDITS", cost: 200 },
+    { endpoint: "/api/link-to-hit/analyze", file: "routes/generate/link-to-hit.ts", constant: "ANALYZE_CREDITS", cost: 300 },
+    { endpoint: "/api/podcast-intro", file: "routes/generate/podcast-intro.ts", constant: "PODCAST_INTRO_COST", cost: 300 },
+    { endpoint: "/api/show-notes", file: "routes/generate/show-notes.ts", constant: "SHOW_NOTES_COST", cost: 100 },
+    { endpoint: "/api/fan-decoder/decode", file: "routes/generate/fan-decoder.ts", constant: "DECODE_CREDITS", cost: 100 },
+    { endpoint: "/api/ai-copilot/analyze", file: "routes/generate/ai-copilot.ts", constant: "COPILOT_COST", cost: 50 },
+  ] as const;
+
+  for (const spec of MONEY_RAILS) {
+    it(`${spec.endpoint}: registry == ${spec.constant} (${spec.cost})`, () => {
+      const rail = deriveServerConstant(spec.file, spec.constant);
+      expect(rail).toBe(spec.cost);
+      expect(CREDIT_COSTS[spec.endpoint]?.cost).toBe(rail);
+    });
+  }
+
+  // Stack-50 census (Area A, items 3 + 4): the watermark-removal and
+  // background-removal rows carried PLACEHOLDER / unapproved flags in
+  // the registry while both rails were live and charging 200. The
+  // flags are resolved to the standing charged prices — the amounts
+  // never changed — and these pins hold display == charge and keep
+  // the flags from coming back.
+  const RESOLVED_PLACEHOLDERS = [
+    { endpoint: "/api/watermark-removal", file: "routes/generate/watermark-removal.ts", constant: "WATERMARK_REMOVAL_CREDIT_COST", cost: 200 },
+    { endpoint: "/api/remove-background", file: "routes/generate/background-removal.ts", constant: "BG_REMOVAL_COST", cost: 200 },
+  ] as const;
+
+  for (const spec of RESOLVED_PLACEHOLDERS) {
+    it(`${spec.endpoint}: registry == ${spec.constant} (${spec.cost}) and no PLACEHOLDER flag stands over the row`, () => {
+      const rail = deriveServerConstant(spec.file, spec.constant);
+      expect(rail).toBe(spec.cost);
+      expect(CREDIT_COSTS[spec.endpoint]?.cost).toBe(rail);
+
+      const registrySrc = readFileSync(new URL("./credit-costs.ts", import.meta.url), "utf8");
+      const idx = registrySrc.indexOf(`"${spec.endpoint}"`);
+      expect(idx).toBeGreaterThanOrEqual(0);
+      const before = registrySrc.slice(Math.max(0, idx - 400), idx);
+      expect(before).toContain("Price RESOLVED (stack50 money-rails)");
+      expect(before).not.toContain("PLACEHOLDER");
+    });
+  }
+});
+
 describe("CREDIT_COSTS spoken-reply row equals the chat-speak rail (QC-200 #14)", () => {
   // The chat drawer's speak button never reads its price from this
   // registry — it reads GET /api/chat/speak/status live — but the
