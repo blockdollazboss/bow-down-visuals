@@ -1,3 +1,5 @@
+import { logger } from "./logger";
+
 /* Postgres error-shape helpers.
  *
  * @workspace/db runs on drizzle-orm/node-postgres, which wraps EVERY
@@ -53,6 +55,53 @@ export function isUndefinedColumn(err: unknown): boolean {
 export function isMissingSchemaError(err: unknown): boolean {
   if (isUndefinedTable(err) || isUndefinedColumn(err)) return true;
   return /(relation|column) "[^"]+" does not exist/i.test(pgErrorText(err));
+}
+
+/* ── The launch gate for the missing-schema → empty-success family ────
+ *
+ * All over the API, read endpoints answer a missing table/column with a
+ * successful EMPTY result ("you have nothing here") instead of an
+ * error. That was a deliberate safety net while migrations were still
+ * landing: a held migration must not 500 a surface that can honestly
+ * read as empty. The net has a dark side after launch — a dropped or
+ * broken table would present as honest-looking emptiness on money and
+ * content surfaces alike, with no alarm.
+ *
+ * This is the ONE posture switch for the whole family. Every fallback
+ * site routes its predicate through schemaFallbackAllowed():
+ *
+ *   DISARMED (default — staging and today): the fallback is allowed,
+ *   byte-for-byte the behavior the site has always had. The switch
+ *   ships disarmed; nothing about staging changes.
+ *
+ *   ARMED (SCHEMA_FALLBACK_STRICT=1 — set once the launch migration
+ *   run is verified applied): a missing-schema error is logged at
+ *   error level with its site label and the fallback is REFUSED, so
+ *   the caller's ordinary error path runs (throw / logged 500). Real
+ *   breakage can no longer dress up as an empty account.
+ *
+ * The env is read at call time so the posture can be flipped by a
+ * restart-time env change alone — and so tests can pin both postures. */
+export function schemaFallbackStrict(): boolean {
+  const v = process.env["SCHEMA_FALLBACK_STRICT"];
+  return v === "1" || v === "true";
+}
+
+/** Gate one missing-schema fallback site. `matched` is the site's own
+ *  predicate result (isUndefinedTable / isMissingSchemaError / a local
+ *  pre-migration seam) — the gate never widens or narrows what a site
+ *  considers missing schema; it only decides whether the site may act
+ *  on it silently. Returns false for non-matching errors in both
+ *  postures, true for matching errors while disarmed, and false (after
+ *  an error-level log) for matching errors while armed. */
+export function schemaFallbackAllowed(matched: boolean, err: unknown, site: string): boolean {
+  if (!matched) return false;
+  if (!schemaFallbackStrict()) return true;
+  logger.error(
+    { err, site },
+    "[schema-fallback] launch gate ARMED: missing-schema error surfaced instead of an empty success",
+  );
+  return false;
 }
 
 /* Every message along the cause chain, outermost first. For checks
