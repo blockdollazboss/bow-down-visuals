@@ -21177,7 +21177,6 @@
     "subtitle": "The hashtags moving right now across posts and videos — counted over the last 24 hours. This is the site's own board: not the Predictor's forecasts, not the Radar's play counts.",
     "loading": "Reading the board…",
     "loadError": "Couldn't load what's trending.",
-    "loadErrorDetail": "Something went wrong on our end — that's not the same as nothing trending.",
     "empty": "Nothing trending yet",
     "emptyDetail": "Start a hashtag in your next post and watch it climb.",
     "postsCount": "{{count}} posts",
