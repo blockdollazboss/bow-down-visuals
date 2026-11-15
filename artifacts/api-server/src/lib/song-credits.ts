@@ -37,7 +37,7 @@
    - Shares are shown per rail (publishing vs master vs co-release):
      they are different rights and are NEVER blended into one number. */
 
-import { pgErrorCode, pgErrorText } from "./pg-errors";
+import { pgErrorCode, pgErrorText, schemaFallbackAllowed } from "./pg-errors";
 import {
   validateWriterSplits,
   PublishingSplitError,
@@ -89,11 +89,15 @@ export const SONG_CREDITS_NOT_READY = {
 /** Postgres "undefined table" (42P01) scoped to OUR tables — same
  *  detector pattern as the publishing registry. */
 export function isMissingSongCreditTable(err: unknown): boolean {
-  if (pgErrorCode(err) === "42P01") {
-    return /song_credit_/.test(pgErrorText(err)) || pgErrorText(err) === "";
-  }
   const text = pgErrorText(err);
-  return /song_credit_/.test(text) && /(does not exist|undefined table|no such table)/i.test(text);
+  const missing =
+    pgErrorCode(err) === "42P01"
+      ? /song_credit_/.test(text) || text === ""
+      : /song_credit_/.test(text) && /(does not exist|undefined table|no such table)/i.test(text);
+  /* Launch gate (lib/pg-errors): disarmed = the detector it always was;
+   * armed = a missing credits table surfaces as an error, not an
+   * empty/not-ready answer. */
+  return schemaFallbackAllowed(missing, err, "song-credits:table");
 }
 
 export class SongCreditError extends Error {

@@ -125,7 +125,7 @@ router.post("/generate-promo-clips", requireAuth, async (req, res) => {
   const currentCredits = req.userCredits ?? 0;
 
   if (process.env["NODE_ENV"] === "development") {
-    console.log(`[generate-promo-clips] userId=${req.userId} credits=${currentCredits} required=${CREDIT_COST}`);
+    req.log.info({ userId: req.userId, credits: currentCredits, required: CREDIT_COST }, "[generate-promo-clips] credit check");
   }
 
   const isDev = process.env["NODE_ENV"] === "development";
@@ -245,7 +245,7 @@ Write a specific description of the perfect thumbnail or cover frame for this pr
     const content = completion.choices[0]?.message?.content ?? "";
     // (The charge already landed at reserve-at-start, above.)
     if (process.env["NODE_ENV"] === "development") {
-      console.log(`[generate-promo-clips] success userId=${req.userId} creditsAfter=${creditsAfter}`);
+      req.log.info({ userId: req.userId, creditsAfter }, "[generate-promo-clips] success");
     }
 
     const body = { result: content, creditsRemaining: creditsAfter };

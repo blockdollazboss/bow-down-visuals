@@ -21,6 +21,7 @@ import {
   HELD_COPY,
   type CommentControlAction,
 } from "../lib/comment-controls";
+import { schemaFallbackAllowed } from "../lib/pg-errors";
 
 /**
  * Creator comment controls (Stack-100 #3, #27) — the creator-owned half
@@ -98,8 +99,12 @@ router.get("/creator-profiles/me/comment-settings", requireAuth, async (req, res
         .where(eq(creatorCommentSettingsTable.profileId, profile.id)).limit(1);
       settings = normalizeSettings(row ?? null);
     } catch (err) {
-      if (!isMissingCommentControlsSchema(err)) throw err;
-      /* pre-migration: defaults (OFF) are the truth */
+      /* Launch gate (lib/pg-errors): while disarmed, pre-migration
+         defaults (OFF) are the truth, as they have always been; once
+         armed, a missing comment-controls schema throws into the
+         route's logged 500 instead of silently answering defaults.
+         (The write paths below keep their honest 503s, ungated.) */
+      if (!schemaFallbackAllowed(isMissingCommentControlsSchema(err), err, "comment-controls:settings-read")) throw err;
     }
     res.json({
       settings: {

@@ -59,7 +59,7 @@ import {
 } from "@workspace/db";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { recordCreditUsageStrict } from "./payment-record";
-import { isUniqueViolation, isUndefinedTable } from "./pg-errors";
+import { isUniqueViolation, isUndefinedTable, schemaFallbackAllowed } from "./pg-errors";
 import { notifyUserEvent, type UserEventInput } from "./push-events";
 import { logger } from "./logger";
 
@@ -684,5 +684,8 @@ export async function updateRoundWindows(
 /** Pre-migration honesty: the 9999 tables may not exist yet. Reads
  *  degrade to the empty surface; writes answer an honest 503. */
 export function isGrantsNotReady(err: unknown): boolean {
-  return isUndefinedTable(err);
+  /* Launch gate (lib/pg-errors): disarmed = the detector it always was;
+   * armed = missing grants tables surface as errors, not the empty
+   * surface / not-ready answer. */
+  return schemaFallbackAllowed(isUndefinedTable(err), err, "community-grants");
 }

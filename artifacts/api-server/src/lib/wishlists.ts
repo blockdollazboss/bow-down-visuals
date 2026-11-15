@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { db as defaultDb } from "@workspace/db";
 import { formatUsd } from "./platform-fees";
 import { logger } from "./logger";
-import { isUndefinedTable } from "./pg-errors";
+import { isUndefinedTable, schemaFallbackAllowed } from "./pg-errors";
 
 /* ── Wishlists + price-drop alerts (Wave 4 #38, migration 0237) ──────────
    A fan saves a product for later; a price drop tells them, once.
@@ -297,7 +297,10 @@ export async function detectWishlistPriceDrop(
     }
     return { alerted };
   } catch (err) {
-    if (!isUndefinedTable(err)) {
+    /* Launch gate (lib/pg-errors): while disarmed a missing wishlists
+       table stays silent here as it always has; once armed, the warn
+       below fires for it too — the sweep's failure is on the record. */
+    if (!schemaFallbackAllowed(isUndefinedTable(err), err, "wishlists:price-drop-sweep")) {
       logger.warn({ err, itemKind, itemId }, "[wishlists] price-drop detection failed");
     }
     return { alerted: 0 };

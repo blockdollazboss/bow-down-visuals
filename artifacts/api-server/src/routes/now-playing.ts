@@ -5,7 +5,7 @@ import { db, liveStreamsTable, type LiveStream } from "@workspace/db";
 import { requireAuth } from "../middlewares/require-auth";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
-import { isUndefinedTable } from "../lib/pg-errors";
+import { isUndefinedTable, schemaFallbackAllowed } from "../lib/pg-errors";
 import {
   reportNowPlaying,
   clearNowPlaying,
@@ -129,7 +129,7 @@ router.post("/live/:id/now-playing", requireAuth, async (req: Request, res: Resp
     });
     res.json({ nowPlaying: toNowPlayingDto(row) } satisfies OverlayNowPlayingDto);
   } catch (err) {
-    if (isUndefinedTable(err)) return notMigrated(res);
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "now-playing:report")) return notMigrated(res);
     logger.error({ err }, "now-playing report failed");
     res.status(500).json({ error: "That report didn't land. Try again." });
   }
@@ -161,7 +161,7 @@ router.delete("/live/:id/now-playing", requireAuth, async (req: Request, res: Re
     await clearNowPlaying(stream.id);
     res.json({ ok: true });
   } catch (err) {
-    if (isUndefinedTable(err)) return notMigrated(res);
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "now-playing:clear")) return notMigrated(res);
     logger.error({ err }, "now-playing clear failed");
     res.status(500).json({ error: "That clear didn't land. Try again." });
   }
@@ -187,7 +187,7 @@ router.get("/overlay/now-playing", publicApiLimiter, async (req: Request, res: R
     try {
       nowPlaying = await readNowPlayingForCreator(userId);
     } catch (err) {
-      if (!isUndefinedTable(err)) throw err;
+      if (!schemaFallbackAllowed(isUndefinedTable(err), err, "now-playing:overlay-read")) throw err;
       nowPlaying = null; // pre-migration: the honest empty state
     }
     const dto: OverlayNowPlayingDto = { nowPlaying };

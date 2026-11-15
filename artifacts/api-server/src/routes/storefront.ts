@@ -170,7 +170,7 @@ import { mirrorExternalMediaUrl } from "../lib/mirrorMedia";
 import { emitNewSaleWebhook } from "../lib/api-webhooks";
 import { notifyBookingEvent } from "../lib/booking-notify";
 import { refreshSupabaseStorageUrl } from "../lib/objectStorage";
-import { isUndefinedTable, isMissingSchemaError, pgErrorText } from "../lib/pg-errors";
+import { isUndefinedTable, isMissingSchemaError, pgErrorText, schemaFallbackAllowed } from "../lib/pg-errors";
 /* Make-an-offer (Wave 4 #43): an accepted offer's agreed price can
    price this checkout — the resolution, claim and consumption live in
    lib/product-offers.ts; this rail only charges what it resolves. */
@@ -860,7 +860,13 @@ interface DropRow extends Record<string, unknown> {
 }
 
 function isMissingDropTables(err: unknown): boolean {
-  return isUndefinedTable(err) || /relation .* does not exist|undefined_table/i.test(pgErrorText(err));
+  /* Launch gate (lib/pg-errors): disarmed = the seam it always was;
+   * armed = missing drop tables surface as errors, not "no drop". */
+  return schemaFallbackAllowed(
+    isUndefinedTable(err) || /relation .* does not exist|undefined_table/i.test(pgErrorText(err)),
+    err,
+    "storefront:product-drops",
+  );
 }
 
 async function loadDropForProduct(productId: string): Promise<DropRow | null> {
@@ -2035,7 +2041,7 @@ router.post("/storefront/checkout", requireAuth, publicApiLimiter, async (req, r
           claimRef: provisionalClaimRef,
         });
       } catch (err) {
-        if (isUndefinedTable(err)) {
+        if (schemaFallbackAllowed(isUndefinedTable(err), err, "storefront:offer-checkout")) {
           res.status(503).json({ error: "PRODUCT_OFFERS_NOT_DEPLOYED", message: "Make-an-offer is not available yet — check out at the listed price." });
           return;
         }
@@ -5156,7 +5162,7 @@ router.get("/storefront/orders/sales", requireAuth, async (req, res) => {
         shopSaleShape(row as Record<string, unknown>, profile.slug),
       );
     } catch (err) {
-      if (!isMissingSchemaError(err)) throw err;
+      if (!schemaFallbackAllowed(isMissingSchemaError(err), err, "storefront:shop-orders")) throw err;
     }
     const orders = [...storeOrders, ...shopOrders]
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
@@ -5296,7 +5302,7 @@ router.post("/storefront/orders/:id/log-to-tracker", requireAuth, publicApiLimit
         `);
         erowSale = shopSale.rows[0] as Record<string, unknown> | undefined;
       } catch (err) {
-        if (!isMissingSchemaError(err)) throw err;
+        if (!schemaFallbackAllowed(isMissingSchemaError(err), err, "storefront:order-detail")) throw err;
       }
       if (!erowSale) {
         res.status(404).json({ error: "Order not found." });
@@ -5775,7 +5781,7 @@ async function shopSalesTotals(userId: string): Promise<{ n: number; gross: numb
       net: Number(row["net"]),
     };
   } catch (err) {
-    if (isMissingSchemaError(err)) return { n: 0, gross: 0, fee: 0, net: 0 };
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "storefront:sales-totals")) return { n: 0, gross: 0, fee: 0, net: 0 };
     throw err;
   }
 }
@@ -5797,7 +5803,7 @@ async function shopUnloggedSalesCount(userId: string): Promise<number> {
     `);
     return Number((r.rows[0] as Record<string, unknown>)["n"]);
   } catch (err) {
-    if (isMissingSchemaError(err)) return 0;
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "storefront:unlogged-sales")) return 0;
     throw err;
   }
 }
@@ -5825,7 +5831,7 @@ async function shopProductCounts(userId: string): Promise<{ total: number; activ
     const row = r.rows[0] as Record<string, unknown>;
     return { total: Number(row["total"]), active: Number(row["active"]) };
   } catch (err) {
-    if (isMissingSchemaError(err)) return { total: 0, active: 0 };
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "storefront:product-counts")) return { total: 0, active: 0 };
     throw err;
   }
 }

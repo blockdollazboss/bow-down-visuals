@@ -32,7 +32,7 @@
 
 import { sql, eq, and } from "drizzle-orm";
 import { db, globalDropPackagesTable } from "@workspace/db";
-import { isUndefinedColumn } from "./pg-errors";
+import { isUndefinedColumn, schemaFallbackAllowed } from "./pg-errors";
 
 export const GLOBAL_DROP_LANGUAGES = [
   { code: "es", label: "Spanish" },
@@ -207,8 +207,9 @@ export const drizzleGlobalDropStore: GlobalDropStore = {
       return d && typeof d === "object" ? (d as Record<string, string>) : {};
     } catch (err) {
       /* The routing column's migration was held — until it lands the
-         honest read is "no destinations", never a crash. */
-      if (isUndefinedColumn(err)) return {};
+         honest read is "no destinations", never a crash. (Launch gate:
+         armed, a missing column surfaces instead — lib/pg-errors.) */
+      if (schemaFallbackAllowed(isUndefinedColumn(err), err, "global-drop:language-destinations")) return {};
       throw err;
     }
   },

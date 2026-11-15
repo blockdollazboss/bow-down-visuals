@@ -26,7 +26,7 @@ import { db } from "@workspace/db";
 import { requireAuth } from "../middlewares/require-auth";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
-import { isUndefinedTable } from "../lib/pg-errors";
+import { isUndefinedTable, schemaFallbackAllowed } from "../lib/pg-errors";
 import {
   addWishlistItem,
   removeWishlistItem,
@@ -61,7 +61,7 @@ router.get("/wishlists", requireAuth, publicApiLimiter, async (req, res) => {
     const items = await listWishlistItems(req.userId!);
     res.json({ items });
   } catch (err) {
-    if (isUndefinedTable(err)) {
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "wishlists:list")) {
       res.json({ items: [] });
       return;
     }
@@ -85,7 +85,7 @@ router.get("/wishlists/check", requireAuth, publicApiLimiter, async (req, res) =
     `);
     res.json({ wishlisted: r.rows.length > 0 });
   } catch (err) {
-    if (isUndefinedTable(err)) {
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "wishlists:check")) {
       res.json({ wishlisted: false });
       return;
     }
@@ -113,7 +113,7 @@ router.post("/wishlists", requireAuth, publicApiLimiter, async (req, res) => {
     }
     res.status(result.created ? 201 : 200).json({ wishlist: result.wishlist, created: result.created });
   } catch (err) {
-    if (isUndefinedTable(err)) {
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "wishlists:add")) {
       migrationPending(res);
       return;
     }
@@ -133,7 +133,7 @@ router.delete("/wishlists/:itemKind/:itemId", requireAuth, publicApiLimiter, asy
     const removed = await removeWishlistItem(req.userId!, itemKind, itemId);
     res.json({ ok: true, removed });
   } catch (err) {
-    if (isUndefinedTable(err)) {
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "wishlists:remove")) {
       res.json({ ok: true, removed: false });
       return;
     }

@@ -27,7 +27,11 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    runtimeErrorOverlay(),
+    // Launch hardening: the Replit runtime-error overlay is a DEV tool —
+    // it must never ride the production build's plugin list. (The
+    // cartographer/dev-banner pair below is likewise dev-only, behind
+    // the REPL_ID check.)
+    ...(process.env.NODE_ENV !== "production" ? [runtimeErrorOverlay()] : []),
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
       ? [

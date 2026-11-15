@@ -46,7 +46,7 @@ import {
 } from "@workspace/db";
 import { requireAuth } from "../middlewares/require-auth";
 import { logger } from "../lib/logger";
-import { isUndefinedColumn, isUndefinedTable } from "../lib/pg-errors";
+import { isUndefinedColumn, isUndefinedTable, schemaFallbackAllowed } from "../lib/pg-errors";
 import { verifyAccessToken, type LiveWsGateway, type WsClientSocket } from "../lib/live-ws";
 import { videoCallHub, type SignalingCallView } from "../lib/video-call-signaling";
 import {
@@ -64,7 +64,9 @@ function param(req: Request, name: string): string {
 }
 
 function callsTableMissing(err: unknown): boolean {
-  return isUndefinedTable(err) || isUndefinedColumn(err);
+  /* Launch gate (lib/pg-errors): disarmed = the seam it always was;
+   * armed = missing calls tables surface as errors, not empty lists. */
+  return schemaFallbackAllowed(isUndefinedTable(err) || isUndefinedColumn(err), err, "video-calls:table");
 }
 
 /* ── Ledger helpers ────────────────────────────────────────────────── */

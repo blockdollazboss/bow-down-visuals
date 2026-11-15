@@ -248,7 +248,7 @@ router.post("/generate-song", requireAuth, async (req, res) => {
   const currentCredits = req.userCredits ?? 0;
 
   if (process.env["NODE_ENV"] === "development") {
-    console.log(`[generate-song] userId=${req.userId} credits=${currentCredits} required=${creditCost}`);
+    req.log.info({ userId: req.userId, credits: currentCredits, required: creditCost }, "[generate-song] credit check");
   }
 
   const isDev = process.env["NODE_ENV"] === "development";
