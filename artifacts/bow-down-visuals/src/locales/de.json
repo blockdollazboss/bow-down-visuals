@@ -3451,6 +3451,7 @@
     "breakdown_summary": "Permanent: {{permanent}} · Temporary: {{temporary}}"
   },
   "cursor-lab": {
+    "back_to_settings": "Back to Settings",
     "cursor_style": "Cursor-Stil",
     "pick_your_cursor_it_s_saved_and": "Wählen Sie Ihren Cursor. Er wird gespeichert und begleitet Sie auf der gesamten Website.",
     "test_area_hover_and_click_these": "Testbereich — fahren Sie darüber und klicken Sie",

@@ -3564,6 +3564,7 @@
     "breakdown_summary": "Permanent: {{permanent}} · Temporary: {{temporary}}"
   },
   "cursor-lab": {
+    "back_to_settings": "Back to Settings",
     "cursor_style": "Style de curseur",
     "pick_your_cursor_it_s_saved_and": "Choisis ton curseur. Il est enregistré et te suit sur tout le site.",
     "you_re_on_a_touch_device_custom": "Tu es sur un appareil tactile — les curseurs personnalisés ne fonctionnent qu'avec une souris. Ouvre cette page sur ordinateur pour les essayer.",

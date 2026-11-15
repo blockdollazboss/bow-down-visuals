@@ -3649,6 +3649,7 @@
     "breakdown_summary": "Permanent: {{permanent}} · Temporary: {{temporary}}"
   },
   "cursor-lab": {
+    "back_to_settings": "Back to Settings",
     "cursor_style": "Cursor Style",
     "pick_your_cursor_it_s_saved_and": "Pick your cursor. It's saved and follows you across the whole site.",
     "you_re_on_a_touch_device_custom": "You're on a touch device — custom cursors only work with a mouse. Open this page on desktop to try them.",
