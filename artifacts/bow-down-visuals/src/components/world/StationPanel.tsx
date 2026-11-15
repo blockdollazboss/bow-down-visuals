@@ -260,7 +260,8 @@ const LinkToHitBench = lazy(() => import("@/components/world/native/LinkToHitBen
    Thy/operator surface). Lazy like every stacked bench. */
 const AvatarPresenterBench = lazy(() => import("@/components/world/native/AvatarPresenterBench").then((m) => ({ default: m.AvatarPresenterBench })));
 const ChatSpeakBench = lazy(() => import("@/components/world/native/ChatSpeakBench").then((m) => ({ default: m.ChatSpeakBench })));
-const TranslatorBench = lazy(() => import("@/components/world/native/TranslatorBench").then((m) => ({ default: m.TranslatorBench })));/* Stack 400 world parity (census B-18): the Wave9 family's
+const TranslatorBench = lazy(() => import("@/components/world/native/TranslatorBench").then((m) => ({ default: m.TranslatorBench })));
+const LyricVideoBench = lazy(() => import("@/components/world/native/LyricVideoBench").then((m) => ({ default: m.LyricVideoBench })));/* Stack 400 world parity (census B-18): the Wave9 family's
    eight benches — Structure + Lyrics stacked at the Song
    Desk, Beats / Recipes / Background charge / Direct /
    Camera / Director stacked at the Video Desk. Lazy like
@@ -1399,6 +1400,18 @@ export default function StationPanel(props: StationPanelProps) {
                       under the Song Desk. */}
                   <PanelBoundary isLight={isLight} resetKey={`${station.id}:wave9-lyrics`}><DeskDoor isLight={isLight}>
                     <Wave9LyricsBench isLight={isLight} />
+                  </DeskDoor></PanelBoundary>
+                  {/* Lyric Video maker (Stack-50 world-tools,
+                      census item 5): the /lyric-video page's own
+                      flow native under the Song Desk — library
+                      pick or upload, the align on its rail at
+                      the registry's 200 confirmed in-desk, the
+                      free timing review with the .lrc export,
+                      and the render on its job rail at the
+                      page's 500, confirmed at the same figure;
+                      the finished video plays here. */}
+                  <PanelBoundary isLight={isLight} resetKey={`${station.id}:lyric-video`}><DeskDoor isLight={isLight}>
+                    <LyricVideoBench isLight={isLight} />
                   </DeskDoor></PanelBoundary>
                 </div>
               ) : (
