@@ -25,7 +25,15 @@
    and inline inboxes alike — each rides the page's rails in the
    page's shapes; strict parsers live here or in lib/admin-benches,
    re-exported below so the desk rides ONE seam):
-     - Content reports    GET /api/admin/reports · PATCH …/:id { status }
+     - Content reports    GET /api/admin/reports · PATCH …/:id { status } ·
+                          POST …/:id/actions { action, note? } — the
+                          moderation LADDER (join24's enforcement
+                          rail: warn / pause_7d / pause_30d /
+                          lift_pause / close_account /
+                          reopen_account; stack-50 census item 11).
+                          Queue rows carry the owner's derived
+                          ladder state ({ warnings, pauses, closed,
+                          activePauseEndsAt } | null, fail-open).
      - DMCA reports       GET /api/admin/dmca-reports · PATCH …/:id { status }
      - Content removal    GET /api/admin/content/removed ·
                           GET /api/admin/content/:id ·
@@ -337,6 +345,28 @@ export function adminReportPath(id: string): string {
  *  REPORT_STATUSES: the only statuses the rail's zod enum accepts. */
 export const REPORT_STATUSES = ["new", "reviewing", "actioned", "dismissed"] as const;
 
+/** The report target's derived ladder state, as the queue rail
+ *  serves it (api-server moderationStateDto): counts all time,
+ *  the active pause's end as an ISO string, closed-or-not. The
+ *  rail is fail-open — null when the owner is unidentified or
+ *  the ladder's table has not landed on that database yet. */
+export interface ModerationState {
+  warnings: number;
+  pauses: number;
+  closed: boolean;
+  activePauseEndsAt: string | null;
+}
+
+function parseModerationState(v: unknown): ModerationState | null {
+  if (!isRecord(v)) return null;
+  const warnings = num(v["warnings"]);
+  const pauses = num(v["pauses"]);
+  if (warnings === null || pauses === null || typeof v["closed"] !== "boolean") return null;
+  const endsAt = v["activePauseEndsAt"];
+  if (endsAt !== null && typeof endsAt !== "string") return null;
+  return { warnings, pauses, closed: v["closed"], activePauseEndsAt: endsAt };
+}
+
 export interface ContentReportRow {
   id: string;
   reporterUserId: string;
@@ -348,6 +378,10 @@ export interface ContentReportRow {
   note: string | null;
   status: string;
   createdAt: string | null;
+  /** The target owner's ladder state (null = unknown / not yet
+   *  landed — the bench then offers no ladder actions and says
+   *  the state is unknown rather than guessing). */
+  moderation: ModerationState | null;
 }
 
 function parseContentReportRow(v: unknown): ContentReportRow | null {
@@ -365,6 +399,7 @@ function parseContentReportRow(v: unknown): ContentReportRow | null {
     note: str(v["note"]),
     status: strOr(v["status"], ""),
     createdAt: str(v["createdAt"]),
+    moderation: parseModerationState(v["moderation"]),
   };
 }
 
@@ -382,6 +417,56 @@ export function parseContentReports(json: unknown): ContentReportRow[] | null {
 
 export function buildStatusPatch(status: string): { status: string } {
   return { status };
+}
+
+/* ─── the moderation ladder (POST /api/admin/reports/:id/actions) ──
+   Join24's enforcement rail (stack-50 census item 11): one ladder
+   step against the report's content owner — the owner-approved
+   ladder warn → 7-day posting pause → 30-day posting pause →
+   account closure, plus the two reversals (lift_pause,
+   reopen_account). The rail enforces legality itself (409s with
+   plain sentences) and refuses admins acting on their own or an
+   admin's account (403); the bench mirrors the legality only to
+   offer the right buttons — the server's word stays final, and
+   its refusal copy surfaces verbatim. */
+
+export function adminReportActionsPath(id: string): string {
+  return `/api/admin/reports/${encodeURIComponent(id)}/actions`;
+}
+
+/** lib/db MODERATION_ACTIONS, pinned — the rail's zod enum. */
+export const MODERATION_ACTIONS = [
+  "warn",
+  "pause_7d",
+  "pause_30d",
+  "lift_pause",
+  "close_account",
+  "reopen_account",
+] as const;
+export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
+
+/** The rail's body: the action, and the admin's note only when
+ *  they wrote one (the rail trims and caps it at 500). */
+export function buildModerationActionBody(
+  action: ModerationAction,
+  note: string,
+): { action: ModerationAction; note?: string } {
+  const trimmed = note.trim();
+  return trimmed ? { action, note: trimmed } : { action };
+}
+
+/** Which ladder steps the bench offers for a row — the rail's
+ *  own legality, mirrored: no identified owner → none; unknown
+ *  state (fail-open null) → none (the bench never guesses at a
+ *  ladder); closed → reopen only; an active pause → warn, lift
+ *  the pause, or close; otherwise the full ascending ladder. */
+export function moderationActionsFor(
+  row: Pick<ContentReportRow, "targetOwnerUserId" | "moderation">,
+): ModerationAction[] {
+  if (!row.targetOwnerUserId || !row.moderation) return [];
+  if (row.moderation.closed) return ["reopen_account"];
+  if (row.moderation.activePauseEndsAt) return ["warn", "lift_pause", "close_account"];
+  return ["warn", "pause_7d", "pause_30d", "close_account"];
 }
 
 /** Rows still waiting on a human: the open end of the queue. */

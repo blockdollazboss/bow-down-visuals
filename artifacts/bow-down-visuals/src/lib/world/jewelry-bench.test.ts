@@ -7,7 +7,11 @@
  * from GET /api/jewelry/status (registry figures only as the fallback
  * while it loads), every charge rides confirmedFetch, and the one
  * step the website itself hands off (ordering in the Jewelry Shop)
- * keeps the page's own localStorage handoff.
+ * keeps the page's own localStorage handoff. Stack-50 item 9 adds
+ * the shop's order rail natively: the reservation flow below rides
+ * POST/GET /api/jewelry/order(s) in the page's exact shapes — the
+ * rail is reservation-only (no charge, no Bucs), so the bench's
+ * order flow carries no money moment at all.
  */
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
@@ -27,6 +31,14 @@ import {
   parseJewelryConsultReply,
   buildJewelryShopHandoff,
   JEWELRY_HANDOFF_KEY,
+  JEWELRY_ORDER_PATH,
+  JEWELRY_ORDERS_PATH,
+  buildJewelryOrderPayload,
+  jewelryOrderPlacedId,
+  jewelryOrderStepReady,
+  jewelryStudioNote,
+  mintJewelryOrderKey,
+  parseJewelryOrders,
   type JewelryOpts,
   type ApparelOpts,
 } from "./jewelry-bench";
@@ -165,6 +177,141 @@ describe("jewelry bench — response parsers tolerate the wire", () => {
     expect(est!.turnaroundWeeks).toEqual([3, 5]);
     expect(parseJewelryEstimate({ estimate: {} })).toBeNull();
     expect(parseJewelryEstimate(null)).toBeNull();
+  });
+});
+
+describe("jewelry bench — native ordering on the shop's rail (stack-50 item 9)", () => {
+  const form = {
+    sizeOption: '20" chain',
+    fullName: "Ada Gold",
+    email: "ada@example.com",
+    street: "1 Palace Way",
+    city: "Atlanta",
+    state: "GA",
+    zip: "30301",
+  };
+
+  it("the order paths are the shop rail's own", () => {
+    expect(JEWELRY_ORDER_PATH).toBe("/api/jewelry/order");
+    expect(JEWELRY_ORDERS_PATH).toBe("/api/jewelry/orders");
+  });
+
+  it("the step gate is the page's canNext, step for step", () => {
+    expect(jewelryOrderStepReady("piece", { ...form, sizeOption: "" })).toBe(true);
+    expect(jewelryOrderStepReady("review", form)).toBe(true);
+    expect(jewelryOrderStepReady("customize", form)).toBe(true);
+    expect(jewelryOrderStepReady("customize", { ...form, sizeOption: "" })).toBe(false);
+    expect(jewelryOrderStepReady("shipping", form)).toBe(true);
+    expect(jewelryOrderStepReady("shipping", { ...form, fullName: "  " })).toBe(false);
+    expect(jewelryOrderStepReady("shipping", { ...form, email: "ada.example.com" })).toBe(false);
+    expect(jewelryOrderStepReady("shipping", { ...form, email: "ada@example" })).toBe(false);
+    expect(jewelryOrderStepReady("shipping", { ...form, street: "" })).toBe(false);
+    expect(jewelryOrderStepReady("shipping", { ...form, city: "" })).toBe(false);
+    expect(jewelryOrderStepReady("shipping", { ...form, state: "" })).toBe(false);
+    expect(jewelryOrderStepReady("shipping", { ...form, zip: "" })).toBe(false);
+  });
+
+  it("the order body is the page's verbatim: trims text, raw address, USA, key last", () => {
+    const body = buildJewelryOrderPayload({
+      productKey: "logo-pendant",
+      finish: "gold-14k",
+      sizeOption: '20" chain',
+      engraving: "  BDV  ",
+      designNotes: "  chunky links  ",
+      quantity: 2,
+      fullName: "  Ada Gold ",
+      email: " ada@example.com ",
+      phone: " 555 ",
+      street: " 1 Palace Way ",
+      city: "Atlanta",
+      state: "GA",
+      zip: "30301",
+      idempotencyKey: "k-12345678",
+    });
+    expect(body).toEqual({
+      productKey: "logo-pendant",
+      finish: "gold-14k",
+      sizeOption: '20" chain',
+      engraving: "BDV",
+      designNotes: "chunky links",
+      quantity: 2,
+      fullName: "Ada Gold",
+      email: "ada@example.com",
+      phone: "555",
+      shippingAddress: { street: " 1 Palace Way ", city: "Atlanta", state: "GA", zip: "30301", country: "USA" },
+      idempotencyKey: "k-12345678",
+    });
+  });
+
+  it("the fallback key keeps the page's shape and the rail's length floor", () => {
+    const key = mintJewelryOrderKey(1760000000000, 0.123456789);
+    expect(key.startsWith("1760000000000-")).toBe(true);
+    expect(key.length).toBeGreaterThanOrEqual(8);
+  });
+
+  it("a placement reads its id; anything else is not a placement", () => {
+    expect(jewelryOrderPlacedId({ ok: true, order: { id: "o1" } })).toBe("o1");
+    expect(jewelryOrderPlacedId({ ok: true, deduped: true, order: { id: "o1" } })).toBe("o1");
+    expect(jewelryOrderPlacedId({ ok: false, error: "nope" })).toBeNull();
+    expect(jewelryOrderPlacedId({ ok: true, order: {} })).toBeNull();
+    expect(jewelryOrderPlacedId(null)).toBeNull();
+  });
+
+  it("reservations parse strictly — a broken row fails the read, never a fake list", () => {
+    const rows = parseJewelryOrders({
+      ok: true,
+      orders: [
+        {
+          id: "o1", product_key: "logo-pendant", finish: "gold-14k", size_option: '20" chain',
+          engraving: "BDV", avatar_url: null, quantity: 2, status: "reserved",
+          total_cents: 0, created_at: "2026-11-14T00:00:00.000Z",
+        },
+      ],
+    });
+    expect(rows).toEqual([
+      {
+        id: "o1", productKey: "logo-pendant", finish: "gold-14k", sizeOption: '20" chain',
+        engraving: "BDV", quantity: 2, status: "reserved", totalCents: 0,
+        createdAt: "2026-11-14T00:00:00.000Z",
+      },
+    ]);
+    expect(parseJewelryOrders({ ok: false, orders: [] })).toBeNull();
+    expect(parseJewelryOrders({ ok: true, orders: [{ product_key: "x" }] })).toBeNull();
+    expect(parseJewelryOrders({ ok: true })).toBeNull();
+    expect(parseJewelryOrders(null)).toBeNull();
+  });
+
+  it("the studio note is the page's carried-design sentence, word for word", () => {
+    expect(jewelryStudioNote({ category: "jewelry", jewelry: JOPTS, apparel: AOPTS, estimate: null })).toBe(
+      "Design from the studio — Category: jewelry · Piece: chain · Metal: yellow-14k · Stone: diamond · Style: iced-out",
+    );
+    expect(
+      jewelryStudioNote({
+        category: "apparel",
+        jewelry: JOPTS,
+        apparel: AOPTS,
+        estimate: {
+          lines: [], totalLowUSD: 1200, totalHighUSD: 1800, weightG: 10, stoneCount: 3,
+          turnaroundWeeks: [3, 5], disclaimer: "",
+        },
+      }),
+    ).toBe(
+      "Design from the studio — Category: apparel · Piece: chain · Metal: yellow-14k · Stone: diamond · Style: iced-out · Apparel: t-shirt · Black · Studio estimate: $1,200–$1,800 USD",
+    );
+  });
+
+  it("the bench wires the order flow + reservations natively (source pins)", () => {
+    const bench = readFileSync(new URL("../../components/world/native/JewelryBench.tsx", import.meta.url), "utf8");
+    expect(bench).toContain("confirmedFetch(JEWELRY_ORDER_PATH");
+    expect(bench).toContain("confirmedFetch(JEWELRY_ORDERS_PATH");
+    expect(bench).toContain("buildJewelryOrderPayload(");
+    expect(bench).toContain("jewelryOrderStepReady(");
+    expect(bench).toContain("parseJewelryOrders(");
+    expect(bench).toContain('data-testid="world-jewelry-order-flow"');
+    expect(bench).toContain('data-testid="world-jewelry-order-reserve"');
+    /* Reservation-only: the order flow never carries a Buc price —
+       the rail charges nothing and the bench invents no confirm. */
+    expect(bench).toContain("skipConfirm: true");
   });
 });
 

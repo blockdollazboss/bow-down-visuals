@@ -84,7 +84,11 @@ describe("AdminDesk family extraction (unit 36)", () => {
   });
 
   it("every extracted key is referenced by the family (no orphans, no remainder)", () => {
-    expect(enKeys.length).toBe(395);
+    /* 395 + 17 stack-50 item-11 keys: the moderation ladder's
+       state lines, note field, done/arm copy and six action
+       labels — English-verbatim in every catalog (rail-facing
+       enforcement copy, never agent-translated). */
+    expect(enKeys.length).toBe(412);
     for (const key of enKeys) {
       expect(family, `worldAdminDesk.${key}`).toContain(`worldAdminDesk.${key}`);
     }

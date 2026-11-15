@@ -11,6 +11,10 @@
 import { describe, expect, it } from "vitest";
 import { getCreditCost } from "../credit-costs";
 import {
+  AI_UPSCALE_NOT_CONFIGURED_CODE,
+  AI_UPSCALE_PATH,
+  AI_UPSCALE_STATUS_PATH,
+  AI_UPSCALE_TARGETS,
   ARTIST_IMAGE_PATH,
   AUTOPILOT_ENHANCE_OPS,
   BACKDROP_PROVIDERS,
@@ -34,11 +38,19 @@ import {
   PRODUCT_RATIOS,
   PRODUCT_STYLE_MODES,
   REMOVE_BACKGROUND_PATH,
+  WATERMARK_MAX_BYTES,
+  WATERMARK_PRESETS,
+  WATERMARK_REMOVAL_PATH,
+  aiUpscaleCost,
+  aiUpscaleJobOf,
+  aiUpscaleJobPath,
+  aiUpscaleStatusOf,
   backdropStatusOf,
   bgGenerateCost,
   bgGenerateStatusOf,
   bgGenerateReplayNoteOf,
   bgGenerateUrlOf,
+  buildAiUpscalePayload,
   buildBgGeneratePayload,
   buildCartoonizePayload,
   buildHeadshotPayload,
@@ -46,6 +58,7 @@ import {
   buildPhotoEnhancePayload,
   buildProductPhotoPayload,
   buildRemoveBackgroundPayload,
+  buildWatermarkFormFields,
   cartoonizeCost,
   cartoonizeFileVerdict,
   cartoonizePrompt,
@@ -67,6 +80,11 @@ import {
   productPhotoResultOf,
   productScenePresets,
   removeBackgroundCost,
+  watermarkCustomValid,
+  watermarkFileVerdict,
+  watermarkJobOf,
+  watermarkJobPath,
+  watermarkRemovalCost,
 } from "./photo-desk";
 
 describe("prices — the registry's, read live (B-04 + B-23)", () => {
@@ -87,6 +105,10 @@ describe("prices — the registry's, read live (B-04 + B-23)", () => {
     expect(cartoonizeCost()).toBe(getCreditCost(ARTIST_IMAGE_PATH)!.cost);
     expect(photoUploadCost()).toBe(0);
     expect(photoUploadCost()).toBe(getCreditCost(PHOTO_UPLOAD_PATH)!.cost);
+    expect(aiUpscaleCost()).toBe(1500);
+    expect(aiUpscaleCost()).toBe(getCreditCost(AI_UPSCALE_PATH)!.cost);
+    expect(watermarkRemovalCost()).toBe(200);
+    expect(watermarkRemovalCost()).toBe(getCreditCost(WATERMARK_REMOVAL_PATH)!.cost);
   });
 
   it("the product shot prices by type — packshot 100, lifestyle 150 (the page's ratified constant)", () => {
@@ -414,5 +436,107 @@ describe("cartoonize (B-23) — the Cartoonize tab's rail, verbatim", () => {
     expect(cartoonizeFileVerdict({ type: "image/png", size: CARTOONIZE_MAX_BYTES })).toBe("ok");
     expect(cartoonizeFileVerdict({ type: "image/png", size: CARTOONIZE_MAX_BYTES + 1 })).toBe("too-large");
     expect(cartoonizeFileVerdict({ type: "video/mp4", size: 10 })).toBe("not-image");
+  });
+});
+
+describe("ai-upscale — the /upscale page's generative rail (Stack-50 item 15)", () => {
+  it("the paths are the rail's own", () => {
+    expect(AI_UPSCALE_PATH).toBe("/api/ai-upscale");
+    expect(AI_UPSCALE_STATUS_PATH).toBe("/api/ai-upscale/status");
+    expect(aiUpscaleJobPath("job 1")).toBe("/api/ai-upscale/job%201");
+  });
+
+  it("the targets are the page's two, verbatim", () => {
+    expect(AI_UPSCALE_TARGETS).toEqual(["1080p", "4k"]);
+  });
+
+  it("the status parser demands a boolean configured; the price falls back to the registry", () => {
+    expect(aiUpscaleStatusOf({ configured: false, creditCost: 1500 })).toEqual({
+      configured: false,
+      creditCost: 1500,
+    });
+    expect(aiUpscaleStatusOf({ configured: true })).toEqual({ configured: true, creditCost: 1500 });
+    expect(aiUpscaleStatusOf({ creditCost: 1500 })).toBeNull();
+    expect(aiUpscaleStatusOf(null)).toBeNull();
+  });
+
+  it("the post body is the page's: the trimmed source URL + the picked target", () => {
+    expect(buildAiUpscalePayload("  https://cdn.example.com/v.mp4 ", "4k")).toEqual({
+      sourceVideoUrl: "https://cdn.example.com/v.mp4",
+      target: "4k",
+    });
+  });
+
+  it("the refusal code is the rail's honest not-available code", () => {
+    expect(AI_UPSCALE_NOT_CONFIGURED_CODE).toBe("GENERATIVE_UPSCALE_NOT_CONFIGURED");
+  });
+
+  it("the job reader takes the create + poll shape; drift is null", () => {
+    expect(aiUpscaleJobOf({ jobId: "j1", status: "queued" })).toEqual({
+      jobId: "j1",
+      status: "queued",
+      outputUrl: null,
+      error: null,
+    });
+    expect(aiUpscaleJobOf({ jobId: "j1", status: "done", outputUrl: "https://x/v.mp4" })).toEqual({
+      jobId: "j1",
+      status: "done",
+      outputUrl: "https://x/v.mp4",
+      error: null,
+    });
+    expect(aiUpscaleJobOf({ status: "done" })).toBeNull();
+    expect(aiUpscaleJobOf({ jobId: "j1" })).toBeNull();
+    expect(aiUpscaleJobOf(null)).toBeNull();
+  });
+});
+
+describe("watermark-removal — the /upscale page's Enhance tab (Stack-50 item 15)", () => {
+  it("the path + poll path are the rail's own", () => {
+    expect(WATERMARK_REMOVAL_PATH).toBe("/api/watermark-removal");
+    expect(watermarkJobPath("job 1")).toBe("/api/watermark-removal/job%201");
+  });
+
+  it("the presets are the page's five, verbatim", () => {
+    expect(WATERMARK_PRESETS).toEqual(["bottom-right", "bottom-left", "top-right", "top-left", "custom"]);
+  });
+
+  it("the pick rules are the page's — video files, ≤ 80 MB", () => {
+    expect(watermarkFileVerdict({ type: "video/mp4", size: WATERMARK_MAX_BYTES })).toBe("ok");
+    expect(watermarkFileVerdict({ type: "video/mp4", size: WATERMARK_MAX_BYTES + 1 })).toBe("too-large");
+    expect(watermarkFileVerdict({ type: "image/png", size: 10 })).toBe("not-video");
+  });
+
+  it("the custom-region rule is the page's, verbatim", () => {
+    expect(watermarkCustomValid({ x: "10", y: "10", w: "20", h: "15" })).toBe(true);
+    expect(watermarkCustomValid({ x: "90", y: "10", w: "20", h: "15" })).toBe(false);
+    expect(watermarkCustomValid({ x: "10", y: "10", w: "0", h: "15" })).toBe(false);
+    expect(watermarkCustomValid({ x: "-1", y: "10", w: "20", h: "15" })).toBe(false);
+    expect(watermarkCustomValid({ x: "a", y: "10", w: "20", h: "15" })).toBe(false);
+  });
+
+  it("the form fields: preset always rides; custom rides only on the custom preset, as JSON numbers", () => {
+    expect(buildWatermarkFormFields("bottom-right", { x: "10", y: "10", w: "20", h: "15" })).toEqual([
+      ["preset", "bottom-right"],
+    ]);
+    expect(buildWatermarkFormFields("custom", { x: "10", y: "10", w: "20", h: "15" })).toEqual([
+      ["preset", "custom"],
+      ["custom", JSON.stringify({ x: 10, y: 10, w: 20, h: 15 })],
+    ]);
+  });
+
+  it("the job reader takes the shared job shape; drift is null", () => {
+    expect(watermarkJobOf({ jobId: "j9", status: "processing" })).toEqual({
+      jobId: "j9",
+      status: "processing",
+      outputUrl: null,
+      error: null,
+    });
+    expect(watermarkJobOf({ jobId: "j9", status: "failed", error: "boom" })).toEqual({
+      jobId: "j9",
+      status: "failed",
+      outputUrl: null,
+      error: "boom",
+    });
+    expect(watermarkJobOf({})).toBeNull();
   });
 });

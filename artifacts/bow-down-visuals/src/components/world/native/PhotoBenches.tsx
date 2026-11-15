@@ -3,14 +3,20 @@
  * the Photo Desk (Stack 400 world parity, census Lane B item
  * B-04): BgStudio's background pair (remove + AI backdrop),
  * the editor's background-plate rail, PhotoEnhance, the
- * Headshot Studio and the Product Photo Studio — each on its
- * 2D twin's own rail (lib/world/photo-desk.ts), each charged
- * call on the registry-priced spend confirmation, each bench
- * rendering the NativeStates trio for its loading / empty /
- * failed moments and its twin's own catalog copy wherever the
- * twin has it (bgStudio.*, photoEnhance.*, headshotStudio.*,
- * productPhotoStudio.*, wave9.bgReplace.ai.*), so a bench's
- * words can never drift from its page's.
+ * Headshot Studio and the Product Photo Studio — plus the
+ * /upscale page's two video tools (stack-50 census item 15):
+ * generative AI upscale (1,500, behind the rail's status gate —
+ * the honest not-available state while the rail is closed) and
+ * watermark removal (200, the delogo tool with its presets and
+ * honest framing) — each on its 2D twin's own rail
+ * (lib/world/photo-desk.ts), each charged call on the
+ * registry-priced spend confirmation, each bench rendering the
+ * NativeStates trio for its loading / empty / failed moments
+ * and its twin's own catalog copy wherever the twin has it
+ * (bgStudio.*, photoEnhance.*, headshotStudio.*,
+ * productPhotoStudio.*, wave9.bgReplace.ai.*, upscale.*,
+ * watermarkRemoval.*), so a bench's words can never drift from
+ * its page's.
  *
  * One photo feeds the desk: the intake at the top uploads
  * through the family's own free door (POST
@@ -23,9 +29,13 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
   Camera,
   CheckCircle2,
+  Download,
+  Droplets,
   Eraser,
   ImagePlus,
   Loader2,
+  MonitorUp,
+  RefreshCw,
   Sparkles,
   Upload,
   Wand2,
@@ -38,6 +48,10 @@ import { AdvancedExpander, DeskSelectField, DeskTextField, deskInputCls } from "
 import { ImageResult } from "./CreateResultLeaf";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "./NativeStates";
 import {
+  AI_UPSCALE_NOT_CONFIGURED_CODE,
+  AI_UPSCALE_PATH,
+  AI_UPSCALE_STATUS_PATH,
+  AI_UPSCALE_TARGETS,
   AUTOPILOT_ENHANCE_OPS,
   BACKDROP_PROVIDERS,
   BACKDROP_RATIOS,
@@ -63,17 +77,25 @@ import {
   PRODUCT_RATIOS,
   PRODUCT_STYLE_MODES,
   REMOVE_BACKGROUND_PATH,
+  WATERMARK_PRESETS,
+  WATERMARK_REMOVAL_PATH,
+  aiUpscaleCost,
+  aiUpscaleJobOf,
+  aiUpscaleJobPath,
+  aiUpscaleStatusOf,
   backdropStatusOf,
   bgGenerateCost,
   bgGenerateStatusOf,
   bgGenerateReplayNoteOf,
   bgGenerateUrlOf,
+  buildAiUpscalePayload,
   buildBgGeneratePayload,
   buildHeadshotPayload,
   buildPhotoBackdropPayload,
   buildPhotoEnhancePayload,
   buildProductPhotoPayload,
   buildRemoveBackgroundPayload,
+  buildWatermarkFormFields,
   closestBackdropRatio,
   defaultBackdropProvider,
   enhanceResultOf,
@@ -90,6 +112,12 @@ import {
   productPhotoResultOf,
   productScenePresets,
   removeBackgroundCost,
+  watermarkCustomValid,
+  watermarkFileVerdict,
+  watermarkJobOf,
+  watermarkJobPath,
+  watermarkRemovalCost,
+  type AiUpscaleTarget,
   type BackdropProvider,
   type BackdropRatio,
   type BgGenerateStyle,
@@ -103,6 +131,8 @@ import {
   type ProductScenePreset,
   type ProductShotType,
   type ProductStyleMode,
+  type WatermarkCustom,
+  type WatermarkPreset,
 } from "@/lib/world/photo-desk";
 
 /* ─── Shared bench chrome ────────────────────────────────────── */
@@ -1356,6 +1386,553 @@ export function ProductPhotoBench({
           >
             {t("productPhotoStudio.usePhoto")}
           </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* ─── AI Upscale (the /upscale page's generative mode) ─────────
+   Stack-50 census item 15: the standalone AI Upscale rail at the
+   Photo Desk, in the page's own shape — a status gate first
+   (GET /api/ai-upscale/status), the honest not-available state
+   with the 1,500 Buc price intact while the rail is closed
+   (join24: the rail refuses BEFORE any charge in every
+   environment, and the bench never pretends otherwise), and
+   when the gate opens: a source-video link, the page's two
+   targets, the registry-priced spend confirmation, and the
+   page's own 3-second job poll. */
+
+type AiUpscaleJobState = "idle" | "uploading" | "queued" | "processing" | "done" | "failed";
+
+export function AiUpscaleBench({ isLight }: { isLight: boolean }) {
+  const { t } = useTranslation();
+  const { confirmedFetch } = useConfirmedApi();
+  const { addAsset } = useHubProject();
+  const [gate, setGate] = useState<GateState>("loading");
+  /* The server's own refusal sentence when a POST races the gate
+     closed — shown verbatim in the closed state (rail words). */
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [target, setTarget] = useState<AiUpscaleTarget>("1080p");
+  const [status, setStatus] = useState<AiUpscaleJobState>("idle");
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [outputUrl, setOutputUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [outOfCredits, setOutOfCredits] = useState(false);
+  const [creditsRemaining, setCreditsRemaining] = useState<number | null>(null);
+  const cost = aiUpscaleCost();
+  const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
+  const strong = isLight ? "text-[#2a1e07]" : "text-white";
+
+  async function loadGate() {
+    setGate("loading");
+    try {
+      const res = await confirmedFetch(AI_UPSCALE_STATUS_PATH, { skipConfirm: true });
+      if (!res) {
+        setGate("error");
+        return;
+      }
+      const data: unknown = await res.json().catch(() => null);
+      const parsed = aiUpscaleStatusOf(data);
+      if (!res.ok || !parsed) {
+        setGate("error");
+        return;
+      }
+      setGate(parsed.configured ? "ready" : "closed");
+    } catch {
+      setGate("error");
+    }
+  }
+
+  useEffect(() => {
+    void loadGate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* The page's own poll: the job lives on the server, so the
+     bench polls it every 3 seconds until it settles. */
+  useEffect(() => {
+    if (!jobId || (status !== "queued" && status !== "processing")) return;
+    const timer = window.setInterval(async () => {
+      try {
+        const res = await confirmedFetch(aiUpscaleJobPath(jobId), { skipConfirm: true });
+        if (!res) return;
+        const data: unknown = await res.json().catch(() => null);
+        if (!res.ok) {
+          setStatus("failed");
+          setError(apiErrorMessage(data, t("upscale.jobNotFound")));
+          return;
+        }
+        const job = aiUpscaleJobOf(data);
+        if (!job) return; /* transient drift — keep polling, like the page */
+        if (job.status === "done") {
+          setStatus("done");
+          setOutputUrl(job.outputUrl);
+          if (job.outputUrl) {
+            try {
+              addAsset({ kind: "video", url: job.outputUrl, label: `AI-upscaled video (${target})`, detail: "Photo Desk · AI Upscale" });
+            } catch { /* non-fatal */ }
+          }
+        } else if (job.status === "failed") {
+          setStatus("failed");
+          setError(apiErrorMessage(data, t("upscale.videoUpscaleFailedRefunded")));
+        } else {
+          setStatus(job.status === "processing" ? "processing" : "queued");
+        }
+      } catch {
+        /* keep polling on transient network errors — the page's rule */
+      }
+    }, 3000);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jobId, status]);
+
+  async function run() {
+    if (!sourceUrl.trim() || status === "uploading" || status === "queued" || status === "processing") return;
+    setStatus("uploading");
+    setError(null);
+    setOutOfCredits(false);
+    setOutputUrl(null);
+    setJobId(null);
+    try {
+      const res = await confirmedFetch(AI_UPSCALE_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildAiUpscalePayload(sourceUrl, target)),
+        overrideCost: cost,
+        overrideFeature: "Generative AI Upscale",
+      });
+      if (!res) {
+        setStatus("idle");
+        return;
+      }
+      const data: unknown = await res.json().catch(() => null);
+      if (res.status === 402) {
+        setOutOfCredits(true);
+        setStatus("idle");
+        return;
+      }
+      if (res.status === 503 && photoErrorCodeOf(data) === AI_UPSCALE_NOT_CONFIGURED_CODE) {
+        /* The gate raced closed between the check and the run:
+           the rail refused before any charge — close the bench
+           and show the rail's own sentence. */
+        setRefusal(apiErrorMessage(data, t("upscale.genNotConfigured")));
+        setGate("closed");
+        setStatus("idle");
+        return;
+      }
+      const job = aiUpscaleJobOf(data);
+      if (!res.ok || !job) {
+        setError(apiErrorMessage(data, t("upscale.startFailed")));
+        setStatus("failed");
+        return;
+      }
+      const remaining = (data as { creditsRemaining?: unknown }).creditsRemaining;
+      if (typeof remaining === "number") setCreditsRemaining(remaining);
+      setJobId(job.jobId);
+      setStatus(job.status === "processing" ? "processing" : "queued");
+    } catch (err) {
+      setError(plainErrorText(err, t("upscale.networkError")));
+      setStatus("failed");
+    }
+  }
+
+  function reset() {
+    setJobId(null);
+    setStatus("idle");
+    setOutputUrl(null);
+    setError(null);
+    setOutOfCredits(false);
+  }
+
+  const busy = status === "uploading" || status === "queued" || status === "processing";
+  const targetLabel = target === "4k" ? "4K" : "1080p";
+
+  return (
+    <div className="space-y-3" data-testid="world-photo-ai-upscale-bench">
+      <BenchHead isLight={isLight} icon={MonitorUp} title={t("worldPhotoDesk.aiUpscaleTitle", { defaultValue: "Generative AI Upscale" })} cost={cost} />
+      <p className={`text-[11px] leading-relaxed ${muted}`}>{t("upscale.genFraming")}</p>
+      {gate === "loading" ? <NativeLoadingState isLight={isLight} message={t("upscale.genChecking")} /> : null}
+      {gate === "error" ? (
+        <NativeErrorState isLight={isLight} message={t("upscale.genStatusFailed")} onRetry={() => void loadGate()} />
+      ) : null}
+      {gate === "closed" ? (
+        <>
+          <NativeEmptyState isLight={isLight} message={refusal ?? t("upscale.genNotConfigured")} />
+          <button type="button" disabled className={`${goldBtn} w-full justify-center opacity-50`}>
+            {t("upscale.genButton", { target: targetLabel, cost })}
+          </button>
+          <p className={`text-center text-[11px] ${muted}`}>{t("upscale.genPriceNote")}</p>
+        </>
+      ) : null}
+      {gate === "ready" ? (
+        <>
+          <DeskTextField
+            isLight={isLight}
+            label={t("worldPhotoDesk.aiUpscaleSourceLabel", { defaultValue: "Your video's link" })}
+            value={sourceUrl}
+            onChange={setSourceUrl}
+            placeholder={t("worldPhotoDesk.aiUpscaleSourcePlaceholder", { defaultValue: "Paste a link to your video" })}
+          />
+          <div>
+            <p className={`mb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
+              {t("upscale.upscaleTo")}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {AI_UPSCALE_TARGETS.map((tg) => (
+                <button key={tg} type="button" aria-pressed={target === tg} onClick={() => setTarget(tg)} className={chipCls(isLight, target === tg)}>
+                  <span className="block text-xs font-bold">{t(tg === "1080p" ? "upscale.target1080p" : "upscale.target4k")}</span>
+                  <span className={`mt-0.5 block text-[11px] ${muted}`}>{t(tg === "1080p" ? "upscale.target1080pBlurb" : "upscale.target4kBlurb")}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          {status !== "done" ? (
+            <div className="flex">
+              <button type="button" data-testid="world-photo-ai-upscale-run" onClick={() => void run()} disabled={busy || !sourceUrl.trim()} className={`${goldBtn} ml-auto`}>
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MonitorUp className="h-4 w-4" />}
+                {t("upscale.genButton", { target: targetLabel, cost })}
+              </button>
+            </div>
+          ) : null}
+          {creditsRemaining != null ? (
+            <p className={`text-[11px] ${muted}`}>{t("upscale.creditsRemaining", { count: creditsRemaining })}</p>
+          ) : null}
+        </>
+      ) : null}
+      {busy ? (
+        <NativeLoadingState
+          isLight={isLight}
+          message={
+            status === "uploading"
+              ? t("upscale.statusUploading")
+              : status === "queued"
+                ? t("upscale.statusQueued")
+                : t("upscale.statusUpscalingVideo")
+          }
+        />
+      ) : null}
+      {busy ? <p className={`text-[11px] ${muted}`}>{t("upscale.videoProgressNote")}</p> : null}
+      {outOfCredits ? <OutOfBucsLine isLight={isLight} feature="Generative AI Upscale" /> : null}
+      {status === "failed" && error ? <NativeErrorState isLight={isLight} message={error} onRetry={() => void run()} /> : null}
+      {status === "done" && outputUrl ? (
+        <div className="space-y-2">
+          <p className={`inline-flex items-center gap-1.5 text-sm font-semibold ${strong}`}>
+            <CheckCircle2 className="h-4 w-4 text-green-500" /> {t("upscale.videoUpscaleComplete", { target: targetLabel })}
+          </p>
+          <video src={outputUrl} controls className="w-full rounded-xl border border-white/10 bg-black" />
+          <div className="flex flex-wrap gap-2">
+            <a href={outputUrl} download={`ai-upscaled-${target}.mp4`} className={goldBtn}>
+              <Download className="h-4 w-4" /> {t("upscale.download")}
+            </a>
+            <button type="button" onClick={reset} className={goldBtn}>
+              <RefreshCw className="h-4 w-4" /> {t("upscale.newUpscale")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* ─── Watermark Removal (the /upscale page's Enhance tab) ──────
+   Stack-50 census item 15: the page's delogo tool at the Photo
+   Desk — the page's own pick rules (a video, ≤ 80 MB), its five
+   location presets + custom region with the page's validation,
+   the registry-priced spend confirmation (200 Bucs), and its
+   server-owned job poll. The honest framing rides verbatim: it
+   works on small, static corner watermarks and says so. */
+
+type WatermarkJobState = "idle" | "uploading" | "queued" | "processing" | "done" | "failed";
+
+const WATERMARK_PRESET_KEYS: Record<WatermarkPreset, { label: string; blurb: string }> = {
+  "bottom-right": { label: "watermarkRemoval.presetBottomRight", blurb: "watermarkRemoval.presetBottomRightBlurb" },
+  "bottom-left": { label: "watermarkRemoval.presetBottomLeft", blurb: "watermarkRemoval.presetBottomLeftBlurb" },
+  "top-right": { label: "watermarkRemoval.presetTopRight", blurb: "watermarkRemoval.presetTopRightBlurb" },
+  "top-left": { label: "watermarkRemoval.presetTopLeft", blurb: "watermarkRemoval.presetTopLeftBlurb" },
+  custom: { label: "watermarkRemoval.presetCustom", blurb: "watermarkRemoval.presetCustomBlurb" },
+};
+
+export function WatermarkBench({ isLight }: { isLight: boolean }) {
+  const { t } = useTranslation();
+  const { confirmedFetch } = useConfirmedApi();
+  const { addAsset } = useHubProject();
+  const [file, setFile] = useState<File | null>(null);
+  const [preset, setPreset] = useState<WatermarkPreset>("bottom-right");
+  const [custom, setCustom] = useState<WatermarkCustom>({ x: "10", y: "10", w: "20", h: "15" });
+  const [status, setStatus] = useState<WatermarkJobState>("idle");
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [outputUrl, setOutputUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [outOfCredits, setOutOfCredits] = useState(false);
+  const [creditsRemaining, setCreditsRemaining] = useState<number | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const cost = watermarkRemovalCost();
+  const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
+  const strong = isLight ? "text-[#2a1e07]" : "text-white";
+  const customOk = watermarkCustomValid(custom);
+
+  /* The page's own poll: server-owned job, 3-second interval. */
+  useEffect(() => {
+    if (!jobId || (status !== "queued" && status !== "processing")) return;
+    const timer = window.setInterval(async () => {
+      try {
+        const res = await confirmedFetch(watermarkJobPath(jobId), { skipConfirm: true });
+        if (!res) return;
+        const data: unknown = await res.json().catch(() => null);
+        if (!res.ok) {
+          setStatus("failed");
+          setError(apiErrorMessage(data, t("watermarkRemoval.jobNotFound")));
+          return;
+        }
+        const job = watermarkJobOf(data);
+        if (!job) return; /* transient drift — keep polling, like the page */
+        if (job.status === "done") {
+          setStatus("done");
+          setOutputUrl(job.outputUrl);
+          if (job.outputUrl) {
+            try {
+              addAsset({ kind: "video", url: job.outputUrl, label: "Watermark-free video", detail: "Watermark removal" });
+            } catch { /* non-fatal */ }
+          }
+        } else if (job.status === "failed") {
+          setStatus("failed");
+          setError(apiErrorMessage(data, t("watermarkRemoval.removalFailedRefunded", { bucs: cost })));
+        } else {
+          setStatus(job.status === "processing" ? "processing" : "queued");
+        }
+      } catch {
+        /* keep polling on transient network errors — the page's rule */
+      }
+    }, 3000);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jobId, status]);
+
+  function pickFile(f: File | undefined) {
+    if (!f) return;
+    const verdict = watermarkFileVerdict(f);
+    if (verdict === "not-video") {
+      setError(t("watermarkRemoval.videoFileError"));
+      return;
+    }
+    if (verdict === "too-large") {
+      setError(t("watermarkRemoval.videoSizeError"));
+      return;
+    }
+    setFile(f);
+    setError(null);
+    setOutputUrl(null);
+    setJobId(null);
+    setStatus("idle");
+  }
+
+  async function run() {
+    if (!file || status === "uploading" || status === "queued" || status === "processing") return;
+    if (preset === "custom" && !customOk) {
+      setError(t("watermarkRemoval.customRegionError"));
+      return;
+    }
+    setStatus("uploading");
+    setError(null);
+    setOutOfCredits(false);
+    setOutputUrl(null);
+    setJobId(null);
+    try {
+      const form = new FormData();
+      form.append("video", file);
+      for (const [k, v] of buildWatermarkFormFields(preset, custom)) form.append(k, v);
+      const res = await confirmedFetch(WATERMARK_REMOVAL_PATH, {
+        method: "POST",
+        body: form,
+        overrideCost: cost,
+        overrideFeature: "Remove Watermark",
+      });
+      if (!res) {
+        setStatus("idle");
+        return;
+      }
+      const data: unknown = await res.json().catch(() => null);
+      if (res.status === 402) {
+        setOutOfCredits(true);
+        setStatus("idle");
+        return;
+      }
+      const job = watermarkJobOf(data);
+      if (!res.ok || !job) {
+        setError(apiErrorMessage(data, t("watermarkRemoval.startFailedError")));
+        setStatus("failed");
+        return;
+      }
+      const remaining = (data as { creditsRemaining?: unknown }).creditsRemaining;
+      if (typeof remaining === "number") setCreditsRemaining(remaining);
+      setJobId(job.jobId);
+      setStatus(job.status === "processing" ? "processing" : "queued");
+    } catch (err) {
+      setError(plainErrorText(err, t("watermarkRemoval.networkError")));
+      setStatus("failed");
+    }
+  }
+
+  function reset() {
+    setFile(null);
+    setJobId(null);
+    setStatus("idle");
+    setOutputUrl(null);
+    setError(null);
+    setOutOfCredits(false);
+  }
+
+  const busy = status === "uploading" || status === "queued" || status === "processing";
+
+  return (
+    <div className="space-y-3" data-testid="world-photo-watermark-bench">
+      <BenchHead isLight={isLight} icon={Droplets} title={t("watermarkRemoval.toolTitle")} cost={cost} />
+      <p className={`text-[11px] ${muted}`}>{t("watermarkRemoval.toolSub", { cost })}</p>
+      <p className={`text-[11px] leading-relaxed ${muted}`}>
+        {t("watermarkRemoval.honestFraming1")}{" "}
+        <span className={`font-semibold ${strong}`}>{t("watermarkRemoval.honestFramingStrong1")}</span>
+        {t("watermarkRemoval.honestFramingMid")}{" "}
+        <span className={`font-semibold ${strong}`}>{t("watermarkRemoval.honestFramingStrong2")}</span>
+        {t("watermarkRemoval.honestFraming2")}
+      </p>
+
+      {status === "idle" || status === "failed" ? (
+        <>
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className={`w-full rounded-xl border-2 border-dashed p-5 text-center transition bdv-touch-target ${
+              isLight ? "border-[#C9A84C]/40 hover:border-[#C9A84C]/70" : "border-white/15 hover:border-amber-500/50"
+            }`}
+          >
+            <Upload className={`mx-auto h-6 w-6 ${isLight ? "text-[#7A5A12]" : "text-amber-400"}`} />
+            {file ? (
+              <>
+                <span className={`mt-2 block text-sm font-medium ${strong}`}>{file.name}</span>
+                <span className={`mt-1 block text-xs ${muted}`}>
+                  {t("watermarkRemoval.fileChosen", { size: (file.size / 1024 / 1024).toFixed(1) })}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className={`mt-2 block text-sm font-medium ${strong}`}>{t("watermarkRemoval.dropPrompt")}</span>
+                <span className={`mt-1 block text-xs ${muted}`}>{t("watermarkRemoval.dropHint")}</span>
+              </>
+            )}
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="video/*"
+            className="hidden"
+            data-testid="world-photo-watermark-upload"
+            onChange={(e) => {
+              pickFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+
+          <div>
+            <p className={`mb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
+              {t("watermarkRemoval.locationLabel")}
+            </p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {WATERMARK_PRESETS.map((p) => (
+                <button key={p} type="button" aria-pressed={preset === p} onClick={() => setPreset(p)} className={chipCls(isLight, preset === p)}>
+                  <span className="block text-xs font-bold">{t(WATERMARK_PRESET_KEYS[p].label)}</span>
+                  <span className={`mt-0.5 block text-[11px] ${muted}`}>{t(WATERMARK_PRESET_KEYS[p].blurb)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {preset === "custom" ? (
+            <div className={`rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}>
+              <p className={`mb-2 text-[11px] font-bold uppercase tracking-[0.12em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
+                {t("watermarkRemoval.customRegionLabel")}
+              </p>
+              <div className="grid grid-cols-4 gap-2">
+                {(["x", "y", "w", "h"] as const).map((k) => (
+                  <label key={k} className="block">
+                    <span className={`text-[11px] font-bold uppercase ${muted}`}>{k}</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={custom[k]}
+                      aria-label={k}
+                      onChange={(e) => setCustom((c) => ({ ...c, [k]: e.target.value }))}
+                      className={deskInputCls(isLight)}
+                    />
+                  </label>
+                ))}
+              </div>
+              {!customOk ? (
+                <p className={`mt-2 text-[11px] font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>
+                  {t("watermarkRemoval.customRegionHint")}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className="flex">
+            <button
+              type="button"
+              data-testid="world-photo-watermark-run"
+              onClick={() => void run()}
+              disabled={busy || !file || (preset === "custom" && !customOk)}
+              className={`${goldBtn} ml-auto`}
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Droplets className="h-4 w-4" />}
+              {t("watermarkRemoval.removeButton", { cost })}
+            </button>
+          </div>
+          {creditsRemaining != null ? (
+            <p className={`text-[11px] ${muted}`}>{t("watermarkRemoval.creditsRemaining", { count: creditsRemaining })}</p>
+          ) : null}
+        </>
+      ) : null}
+
+      {busy ? (
+        <NativeLoadingState
+          isLight={isLight}
+          message={
+            status === "uploading"
+              ? t("watermarkRemoval.statusUploading")
+              : status === "queued"
+                ? t("watermarkRemoval.statusQueued")
+                : t("watermarkRemoval.statusProcessing")
+          }
+        />
+      ) : null}
+      {busy ? <p className={`text-[11px] ${muted}`}>{t("watermarkRemoval.progressNote")}</p> : null}
+      {outOfCredits ? <OutOfBucsLine isLight={isLight} feature="Remove Watermark" /> : null}
+      {status === "failed" && error ? <NativeErrorState isLight={isLight} message={error} onRetry={() => void run()} /> : null}
+      {error && status !== "failed" ? (
+        <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
+      ) : null}
+      {status === "done" && outputUrl ? (
+        <div className="space-y-2">
+          <p className={`inline-flex items-center gap-1.5 text-sm font-semibold ${strong}`}>
+            <CheckCircle2 className="h-4 w-4 text-green-500" /> {t("watermarkRemoval.removalComplete")}
+          </p>
+          <video src={outputUrl} controls className="w-full rounded-xl border border-white/10 bg-black" />
+          <div className="flex flex-wrap gap-2">
+            <a href={outputUrl} download="watermark-removed.mp4" className={goldBtn}>
+              <Download className="h-4 w-4" /> {t("watermarkRemoval.download")}
+            </a>
+            <button type="button" onClick={reset} className={goldBtn}>
+              <RefreshCw className="h-4 w-4" /> {t("watermarkRemoval.newVideo")}
+            </button>
+          </div>
+          <a
+            href={`/video-editor?video=${encodeURIComponent(outputUrl)}`}
+            className={`text-xs font-bold underline-offset-2 hover:underline ${muted}`}
+          >
+            {t("watermarkRemoval.sendToVideoEditor")}
+          </a>
         </div>
       ) : null}
     </div>

@@ -227,7 +227,11 @@ describe("Commerce stands extraction (unit 41)", () => {
   it("the namespace holds the family's full extracted key set", () => {
     // 872 at unit 41; +2 for Stack 200 E-3 (checkoutTransfer,
     // contactForQuote — the shop-stands seam constants, extracted).
-    expect(enKeys.length).toBe(874);
+    // +6 for stack-50 item 9 (the Jewelry Bench's native order
+    // flow: intro, reservations loading/failed/empty lines and
+    // the quantity steppers' aria labels — English-verbatim in
+    // every catalog; the flow's field copy reuses jewelryShop.*).
+    expect(enKeys.length).toBe(880);
   });
 
   it("every catalog key is referenced by a component or seam (no orphans, no remainder)", () => {

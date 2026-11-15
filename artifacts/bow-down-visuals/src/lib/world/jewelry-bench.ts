@@ -27,6 +27,15 @@
  * (/jewelry-shop, a storefront with its own order rail) carrying the
  * design in localStorage — the bench keeps that honest handoff as its
  * transfer footer and completes everything the bench itself owns.
+ *
+ * Stack-50 census item 9: the bench ALSO orders natively, on the
+ * shop's own order rail (POST /api/jewelry/order · GET
+ * /api/jewelry/orders, below). The rail is reservation-only — it
+ * takes no charge and no Bucs; payment is collected when production
+ * is confirmed with the manufacturer, off the rail, exactly as the
+ * shop page's own honesty contract states — so there is no money
+ * moment to hand off: the whole order flow is native, and the shop
+ * handoff stays as the website door beside it.
  */
 
 /* ─── Costs (Visual Bucs, x100 — the credit registry's own entries;
@@ -318,3 +327,168 @@ export function buildJewelryShopHandoff(input: {
 
 export const JEWELRY_HANDOFF_KEY = "bdv_jewelry_handoff";
 export const JEWELRY_SHOP_PATH = "/jewelry-shop";
+
+/* ─── Ordering — the shop's own rail, native at the bench ───────────
+   POST /api/jewelry/order · GET /api/jewelry/orders (requireAuth).
+   Reservation-only: no charge, no Bucs, no payment page — the final
+   price is confirmed with the buyer before production and payment
+   is collected then, off this rail (the shop page's contract). */
+
+export const JEWELRY_ORDER_PATH = "/api/jewelry/order";
+export const JEWELRY_ORDERS_PATH = "/api/jewelry/orders";
+
+export type JewelryOrderStep = "piece" | "customize" | "shipping" | "review";
+
+export interface JewelryOrderForm {
+  sizeOption: string;
+  fullName: string;
+  email: string;
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+}
+
+/** The page's own step gate (its canNext): a piece is always
+ *  picked; customize needs a size; shipping needs a name, a
+ *  plausible email and the full street address. */
+export function jewelryOrderStepReady(step: JewelryOrderStep, form: JewelryOrderForm): boolean {
+  if (step === "piece" || step === "review") return true;
+  if (step === "customize") return form.sizeOption.length > 0;
+  return (
+    form.fullName.trim().length > 0 &&
+    /.+@.+\..+/.test(form.email) &&
+    form.street.trim().length > 0 &&
+    form.city.trim().length > 0 &&
+    form.state.trim().length > 0 &&
+    form.zip.trim().length > 0
+  );
+}
+
+/** The idempotency key's fallback form — the page's own
+ *  `${Date.now()}-${random}` shape for browsers without
+ *  crypto.randomUUID. The rail dedupes on this key (8–100 chars),
+ *  so a double-tap can never place the same reservation twice. */
+export function mintJewelryOrderKey(now: number, random: number): string {
+  return `${now}-${random.toString(36).slice(2)}`;
+}
+
+/** POST /api/jewelry/order — the page's body verbatim: the text
+ *  fields trimmed, the address fields raw (the rail trims),
+ *  country pinned to the page's "USA", the caller's key last. */
+export function buildJewelryOrderPayload(input: {
+  productKey: string;
+  finish: string;
+  sizeOption: string;
+  engraving: string;
+  designNotes: string;
+  quantity: number;
+  fullName: string;
+  email: string;
+  phone: string;
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+  idempotencyKey: string;
+}): Record<string, unknown> {
+  return {
+    productKey: input.productKey,
+    finish: input.finish,
+    sizeOption: input.sizeOption,
+    engraving: input.engraving.trim(),
+    designNotes: input.designNotes.trim(),
+    quantity: input.quantity,
+    fullName: input.fullName.trim(),
+    email: input.email.trim(),
+    phone: input.phone.trim(),
+    shippingAddress: {
+      street: input.street,
+      city: input.city,
+      state: input.state,
+      zip: input.zip,
+      country: "USA",
+    },
+    idempotencyKey: input.idempotencyKey,
+  };
+}
+
+/** The placed order's id out of the rail's answer ({ ok, order })
+ *  — null when the answer is not a placement, so the caller
+ *  surfaces the rail's own error words instead. */
+export function jewelryOrderPlacedId(data: unknown): string | null {
+  const d = asRecord(data);
+  if (d["ok"] !== true) return null;
+  return str(asRecord(d["order"])["id"]);
+}
+
+export interface JewelryOrderRow {
+  id: string;
+  productKey: string;
+  finish: string;
+  sizeOption: string;
+  engraving: string | null;
+  quantity: number;
+  status: string;
+  totalCents: number;
+  createdAt: string;
+}
+
+/** GET /api/jewelry/orders — the member's reservations, newest
+ *  first as the rail serves them. Strict like the desk's other
+ *  parsers: a broken answer is null (an honest failure with a
+ *  retry), never a painted-over empty list. */
+export function parseJewelryOrders(data: unknown): JewelryOrderRow[] | null {
+  const d = asRecord(data);
+  if (d["ok"] !== true || !Array.isArray(d["orders"])) return null;
+  const out: JewelryOrderRow[] = [];
+  for (const raw of d["orders"]) {
+    const o = asRecord(raw);
+    const id = str(o["id"]);
+    const createdAt = str(o["created_at"]);
+    if (!id || !createdAt) return null;
+    out.push({
+      id,
+      productKey: str(o["product_key"]) ?? "",
+      finish: str(o["finish"]) ?? "",
+      sizeOption: str(o["size_option"]) ?? "",
+      engraving: str(o["engraving"]),
+      quantity: num(o["quantity"]) ?? 0,
+      status: str(o["status"]) ?? "",
+      totalCents: num(o["total_cents"]) ?? 0,
+      createdAt,
+    });
+  }
+  return out;
+}
+
+/** The design note the shop page composes from the studio
+ *  handoff — the same words, built from the bench's live picks,
+ *  so a design made at this bench lands in the order's notes the
+ *  way a carried design lands on the page. */
+export function jewelryStudioNote(input: {
+  category: JewelryCategory;
+  jewelry: JewelryOpts;
+  apparel: ApparelOpts;
+  estimate: JewelryEstimate | null;
+}): string {
+  const bits: string[] = [
+    `Category: ${input.category}`,
+    `Piece: ${input.jewelry.piece} · Metal: ${input.jewelry.metal} · Stone: ${input.jewelry.stone} · Style: ${input.jewelry.style}`,
+  ];
+  if (input.category === "apparel") {
+    bits.push(`Apparel: ${input.apparel.product} · ${input.apparel.color}`);
+  }
+  if (input.estimate) {
+    const handoff = buildJewelryShopHandoff({
+      category: input.category,
+      jewelry: input.jewelry,
+      apparel: input.apparel,
+      estimate: input.estimate,
+      at: 0,
+    });
+    const est = asRecord(handoff["estimate"]);
+    bits.push(`Studio estimate: ${String(est["total"])} ${String(est["currency"])}`);
+  }
+  return `Design from the studio — ${bits.join(" · ")}`;
+}

@@ -3,19 +3,23 @@
  * Create Wing (Stack 400 world parity, census Lane B item
  * B-04), dispatched by CreateDeskPanel for the photo-desk
  * station. One shared intake (the family's own free upload
- * door) feeds six benches, each the in-World form of a 2D
+ * door) feeds eight benches, each the in-World form of a 2D
  * Photo Studio rail: BgStudio's background removal + AI
  * backdrop, the editor's background-plate rail, PhotoEnhance,
- * the Headshot Studio and the Product Photo Studio — every
+ * the Headshot Studio and the Product Photo Studio — plus the
+ * /upscale page's two video tools (stack-50 census item 15):
+ * generative AI upscale (1,500) behind its status gate, and
+ * watermark removal (200) with its own video intake — every
  * charged run on the registry-priced spend confirmation, on
  * the family's own rails (lib/world/photo-desk.ts).
  */
 import { useState } from "react";
-import { Camera, Eraser, ImagePlus, Sparkles, User, Wand2 } from "lucide-react";
+import { Camera, Droplets, Eraser, ImagePlus, MonitorUp, Sparkles, User, Wand2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PanelBoundary } from "@/components/world/panel-boundary";
 import type { CreateDeskProps } from "./CreateDesks";
 import {
+  AiUpscaleBench,
   BgPlateBench,
   HeadshotBench,
   PhotoBackdropBench,
@@ -23,10 +27,19 @@ import {
   PhotoIntake,
   ProductPhotoBench,
   RemoveBackgroundBench,
+  WatermarkBench,
   type DeskPhoto,
 } from "./PhotoBenches";
 
-type PhotoBenchId = "remove" | "backdrop" | "plate" | "enhance" | "headshot" | "product";
+type PhotoBenchId =
+  | "remove"
+  | "backdrop"
+  | "plate"
+  | "enhance"
+  | "headshot"
+  | "product"
+  | "ai-upscale"
+  | "watermark";
 
 export function PhotoDesk(props: CreateDeskProps) {
   const { isLight } = props;
@@ -43,6 +56,8 @@ export function PhotoDesk(props: CreateDeskProps) {
     { id: "enhance", icon: Sparkles, label: t("photoEnhance.featureName") },
     { id: "headshot", icon: User, label: t("headshotStudio.title") },
     { id: "product", icon: Camera, label: t("productPhotoStudio.title") },
+    { id: "ai-upscale", icon: MonitorUp, label: t("worldPhotoDesk.aiUpscaleTitle", { defaultValue: "Generative AI Upscale" }) },
+    { id: "watermark", icon: Droplets, label: t("watermarkRemoval.toolTitle") },
   ];
 
   return (
@@ -55,7 +70,7 @@ export function PhotoDesk(props: CreateDeskProps) {
         <p className={`mt-1 text-xs ${muted}`}>
           {t("worldPhotoDesk.subtitle", {
             defaultValue:
-              "The Photo Studio, in-world — cutouts, backdrops, plates, enhancement, headshots and product shots, each on the studio's own rail at its own price.",
+              "The Photo Studio, in-world — cutouts, backdrops, plates, enhancement, headshots and product shots, plus generative AI upscale and watermark removal for video, each on the studio's own rail at its own price.",
           })}
         </p>
       </div>
@@ -95,6 +110,8 @@ export function PhotoDesk(props: CreateDeskProps) {
         {bench === "product" ? (
           <ProductPhotoBench isLight={isLight} photo={photo} onUsePhoto={(url) => setPhoto({ url, dims: null })} />
         ) : null}
+        {bench === "ai-upscale" ? <AiUpscaleBench isLight={isLight} /> : null}
+        {bench === "watermark" ? <WatermarkBench isLight={isLight} /> : null}
       </PanelBoundary>
     </div>
   );

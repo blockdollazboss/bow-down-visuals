@@ -120,6 +120,30 @@ describe("paths ride the seam — nothing hand-typed", () => {
   });
 });
 
+describe("the moderation ladder rides the reports bench (stack-50 item 11)", () => {
+  it("each queue row renders as a card carrying the ladder block", () => {
+    expect(desk).toContain("function ReportRowCard(");
+    expect(desk).toContain('t("worldAdminDesk.reportsLadderTitle")');
+    expect(desk).toContain("moderationActionsFor(row)");
+  });
+
+  it("ladder steps POST through the seam's path + body builder", () => {
+    expect(desk).toContain("adminReportActionsPath(row.id)");
+    expect(desk).toContain("buildModerationActionBody(action, note)");
+    expect(desk).toContain('"POST"');
+  });
+
+  it("closing an account takes a second, arming tap", () => {
+    expect(desk).toContain('action === "close_account" && !armClose');
+    expect(desk).toContain('t("worldAdminDesk.reportsArmClose")');
+  });
+
+  it("the ladder state line names the pause end in the walker's language", () => {
+    expect(desk).toContain('t("worldAdminDesk.reportsLadderPausedUntil"');
+    expect(desk).toContain("new Date(mod.activePauseEndsAt).toLocaleString(i18n.language)");
+  });
+});
+
 describe("errors ride the shared plain-text rail", () => {
   it("the bits unwrap failures through apiErrorMessage and plainErrorText", () => {
     expect(bits).toContain("apiErrorMessage(");
