@@ -195,7 +195,7 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
           <div className="mt-2 text-2xl font-bold">Connect your bank to get paid</div>
           <p className="mt-1 text-sm text-muted-foreground">
             Your sales pile up as the pending balance above. Connect a bank once — setup runs on
-            Stripe&apos;s secure pages, because your bank and ID details never touch this site — and
+            secure pages, because your bank and ID details never touch this site — and
             cash out whenever you want. (That&apos;s payout setup, not a checkout: buyers always pay
             right here on Bow Down Visuals.)
           </p>
@@ -212,9 +212,9 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
 
       {status.state === "action_needed" && (
         <>
-          <div className="mt-2 text-2xl font-bold">Stripe needs a little more from you</div>
+          <div className="mt-2 text-2xl font-bold">Payout setup needs a little more from you</div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your payout setup is paused until Stripe gets the items below — finish them to unlock payouts.
+            Your payout setup is paused until the items below are in — finish them to unlock payouts.
           </p>
           {status.actionNeeded.length > 0 && (
             <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-amber-600 dark:text-amber-300">
@@ -236,10 +236,10 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
 
       {status.state === "pending" && (
         <>
-          <div className="mt-2 text-2xl font-bold">Stripe is checking your details</div>
+          <div className="mt-2 text-2xl font-bold">Your payout details are being checked</div>
           <p className="mt-1 text-sm text-muted-foreground">
-            You&apos;ve submitted everything — Stripe is verifying it now. This page updates itself the
-            moment Stripe flips you to ready; if anything else is needed, the exact reason shows here.
+            You&apos;ve submitted everything — it&apos;s being verified now. This page updates itself the
+            moment you&apos;re flipped to ready; if anything else is needed, the exact reason shows here.
             Still mid-form? Continue your setup instead.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">

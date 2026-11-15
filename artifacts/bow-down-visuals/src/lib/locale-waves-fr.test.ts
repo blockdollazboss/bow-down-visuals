@@ -34,6 +34,8 @@ const FR = flat(load("fr"));
 const W1_NAMESPACES = ["brandDeals", "brandingShop", "contracts", "credit-history", "distribute", "jewelry", "jewelryShop", "labelPitch", "liveShopping", "llcGuide", "memberships", "merch", "moneyTracker", "myShop", "pricing", "referrals", "refundPolicy", "royalties", "shop", "storefrontBuilder", "storefronts", "syncPitch", "tipPage", "tips"] as const;
 const W1_LEGIT: ReadonlySet<string> = new Set([
   "brandDeals.audiences.k10_50k",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "brandingShop.fulfillmentText",
   "brandDeals.audiences.k1_10k",
   "brandDeals.audiences.k250plus",
   "brandDeals.audiences.k50_250k",
@@ -1020,6 +1022,7 @@ describe("fr W5 (Stack-28 appendix) — namespaces closed whole", () => {
 const W6_NAMESPACES: string[] = ["privacy", "promote", "coach", "nfcCardProfile", "qrLogin", "notFound", "terms", "copyright", "contact", "locations", "websiteBuilder", "download", "milestones", "lufs", "presave", "release", "videoEditor", "stabilize", "create", "press-kit", "press-public", "wave8", "podcast", "videoExport", "moveHome", "nav", "captionSuite", "contentIntelligence", "outreach", "hubSpine", "wave9", "cover-art", "analyticsHub", "admin", "proFinishing", "djSets", "share", "brandingKit", "catalogImport", "dashboard", "paidSeries", "playlist", "review", "settings", "showcasePublish", "smartClips", "tutorials"];
 const W6_LEGIT = new Set([
   "admin.challenges.amountLabel",
+  "videoExport.skipProvider",
   "admin.challenges.pickPlaceLabel",
   "admin.challenges.placeLabel",
   "admin.challenges.prizeDescriptionLabel",

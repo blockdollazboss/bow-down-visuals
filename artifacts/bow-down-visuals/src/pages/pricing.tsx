@@ -220,7 +220,7 @@ const FAQ = [
   },
   {
     q: "Is this Visual Bucs?",
-    a: "Plans are real USD subscriptions via Stripe (test mode). Visual Bucs are the separate AI-credit system — the packs below top them up, and the two never mix.",
+    a: "Plans are real USD subscriptions (test mode — no real money is charged until launch). Visual Bucs are the separate AI-credit system — the packs below top them up, and the two never mix.",
   },
   {
     q: "What are Visual Bucs?",

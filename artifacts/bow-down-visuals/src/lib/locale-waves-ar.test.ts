@@ -80,6 +80,8 @@ const W1_NS = [
 ];
 const W1_ALLOW = new Set([
   "brandDeals.audiences.k10_50k",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "brandingShop.fulfillmentText",
   "brandDeals.audiences.k1_10k",
   "brandDeals.audiences.k250plus",
   "brandDeals.audiences.k50_250k",
@@ -658,6 +660,7 @@ describe("ar-W5 (Stack-28 appendix) link-in-bio/nfc/privacy + promo namespaces f
 const W6_NS = ["promote", "coach", "nfcCardProfile", "qrLogin", "notFound", "copyright", "locations", "milestones", "lufs", "presave", "release", "stabilize", "create", "press-public", "captionSuite", "outreach", "press-kit", "videoEditor", "contentIntelligence", "moveHome", "podcast", "hubSpine", "admin", "nav", "cover-art", "videoExport", "analyticsHub", "djSets", "share", "wave9", "brandingKit", "dashboard", "paidSeries", "proFinishing", "review", "tutorials", "wave8"];
 const W6_ALLOW = new Set([
   "coach.tabActionTracker",
+  "videoExport.skipProvider",
   "coach.tabContracts",
   "coach.tabManageDeals",
   "locations.errImageTooLarge", "locations.retryLoad",

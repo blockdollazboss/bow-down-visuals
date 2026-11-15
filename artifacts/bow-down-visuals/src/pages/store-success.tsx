@@ -278,7 +278,7 @@ export default function StoreSuccess() {
             <>
               <Loader2 className="mx-auto h-10 w-10 animate-spin text-amber-400" />
               <h1 className="mt-4 text-2xl font-bold text-amber-200">Locking in your purchase…</h1>
-              <p className="mt-2 text-amber-100/60">Confirming payment with Stripe.</p>
+              <p className="mt-2 text-amber-100/60">Confirming your payment.</p>
             </>
           )}
           {state === "error" && (

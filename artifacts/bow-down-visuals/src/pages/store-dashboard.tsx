@@ -372,7 +372,7 @@ function ConnectPayoutCard() {
 
       {justReturned && (
         <p className="mt-2 flex items-center gap-2 text-xs font-bold text-green-300">
-          <CheckCircle2 className="h-4 w-4" /> Welcome back — checking your Stripe setup…
+          <CheckCircle2 className="h-4 w-4" /> Welcome back — checking your payout setup…
         </p>
       )}
 
@@ -380,7 +380,7 @@ function ConnectPayoutCard() {
         <>
           <h3 className="mt-2 text-xl font-black text-white">Connect your bank. Get your money.</h3>
           <p className="mt-1 text-sm leading-relaxed text-white/60">
-            Your sales pile up as a pending balance. Connect a bank through Stripe (2 minutes, secure, Stripe-hosted)
+            Your sales pile up as a pending balance. Connect your bank (2 minutes, secure)
             and cash out whenever you want. This is the guide to the money — all the way to your account.
           </p>
           <button
@@ -398,9 +398,9 @@ function ConnectPayoutCard() {
         <>
           {(status.state ?? "pending") === "action_needed" ? (
             <>
-              <h3 className="mt-2 text-xl font-black text-white">Stripe needs a little more from you.</h3>
+              <h3 className="mt-2 text-xl font-black text-white">Payout setup needs a little more from you.</h3>
               <p className="mt-1 text-sm leading-relaxed text-white/60">
-                Your setup is paused until Stripe gets the items below — finish them to unlock payouts.
+                Your setup is paused until the items below are in — finish them to unlock payouts.
               </p>
               {(status.actionNeeded ?? []).length > 0 && (
                 <ul className="mt-3 space-y-1.5">
@@ -414,10 +414,10 @@ function ConnectPayoutCard() {
             </>
           ) : (
             <>
-              <h3 className="mt-2 text-xl font-black text-white">Stripe is checking your details.</h3>
+              <h3 className="mt-2 text-xl font-black text-white">Your payout details are being checked.</h3>
               <p className="mt-1 text-sm leading-relaxed text-white/60">
-                You&apos;ve submitted everything — Stripe is verifying it now. This page updates itself the
-                moment Stripe flips you to verified; if anything else is needed, the exact reason shows here.
+                You&apos;ve submitted everything — it&apos;s being verified now. This page updates itself the
+                moment you&apos;re flipped to verified; if anything else is needed, the exact reason shows here.
                 Still mid-form? Finish your setup instead.
               </p>
             </>
@@ -1857,7 +1857,7 @@ function OrdersTab() {
         </div>
       )}
       <p className="mt-3 text-[11px] text-white/35">
-        Honest math on every row: what the buyer paid, what the platform kept ({totals?.platformFeePct ?? 5}%), what's yours. Real dollars via Stripe — never Visual Bucs.
+        Honest math on every row: what the buyer paid, what the platform kept ({totals?.platformFeePct ?? 5}%), what's yours. Real dollars — never Visual Bucs.
       </p>
     </div>
   );

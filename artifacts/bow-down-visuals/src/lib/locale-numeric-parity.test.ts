@@ -188,7 +188,7 @@ const NUMERIC_ALLOWLIST: Record<string, Record<string, string>> = {
     ["LEGIT: en's '1M' abbreviated as '1 M' — verified value-equal", ["outreach.winsPlaceholder"]],
     ["LEGIT: en's '7pm' rendered on the 24-hour clock ('19 h') — verified value-equal", ["press-kit.pressRelease.placeholders.topic"]],
     [T_SPELL, ["home.studio.2.tools.1.description", "llcGuide.ongoingNote", "tour.needTwoDates", "videoExport.oneClipWarning"]],
-    [T_PCT, ["beatMaker.sequencerNote", "brandingShop.fulfillmentText"]],
+    [T_PCT, ["beatMaker.sequencerNote"]],
     [T_KARAT, ["contests.e_g_24k_gold_chain_shoutout"]],
     [T_AMBIG_GATE, ["beatMaker.gateTitle"]],
     [T_AMBIG_DRIFT, []],
@@ -206,7 +206,6 @@ const NUMERIC_ALLOWLIST: Record<string, Record<string, string>> = {
     ["LEGIT: en's '7pm' rendered on the 24-hour clock ('19h') — verified value-equal", ["press-kit.pressRelease.placeholders.topic"]],
     [T_SPELL, ["collabs.matchDescription"]],
     [T_SPLIT, ["llcGuide.checklistTitleEnd", "llcGuide.checklistTitleStart"]],
-    [T_PCT, ["brandingShop.fulfillmentText"]],
     [T_AMBIG_DRIFT, []],
   ),
   ja: grouped(
