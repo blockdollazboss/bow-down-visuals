@@ -24,6 +24,12 @@
        150 Bucs lifestyle (the page's own LIFESTYLE_CREDITS —
        owner-ratified Nov 7, 2026: product photo 100, lifestyle 150)
 
+   Stack-50 item 15 adds the standalone /upscale page's two
+   premium rails at the same desk (below): POST /api/ai-upscale
+   (generative AI upscale, 1,500 Bucs, with its honest
+   not-available gate) and POST /api/watermark-removal (200
+   Bucs, job-polled) — both confirmed at their registry prices.
+
    Photo intake rides the family's own free upload door —
    POST /api/ai-page-designer/upload (multipart { file, kind },
    registry cost 0) — the exact door BgStudio and the profile
@@ -455,6 +461,179 @@ export function productPhotoResultOf(data: unknown): ProductPhotoResult | null {
   const url = photoResultUrlOf(data);
   if (!url) return null;
   return { url, path: typeof d.path === "string" ? d.path : null };
+}
+
+/* ─── AI Upscale + Watermark Removal (the standalone /upscale
+   page's two premium rails — Stack-50 census item 15) ─────────
+   The /upscale page carries three tabs; two of its rails had no
+   World door at all (the desk's enhance "upscale" op is a
+   different, photo-enhance operation and stays exactly as it
+   was):
+
+     GET  /api/ai-upscale/status → { configured, creditCost,
+       classicCost } — the rail's own gate check.
+     POST /api/ai-upscale       { sourceVideoUrl, target?,
+       creativity? } → 202 { jobId, status, creditsRemaining }
+       — 1,500 Bucs (registry), confirmed before anything runs.
+       While the capability isn't available the rail refuses
+       BEFORE any charge: 503 GENERATIVE_UPSCALE_NOT_CONFIGURED
+       with its own plain sentence ("AI Upscale isn't available
+       yet — … You haven't been charged."), and the status gate
+       reports configured: false — the bench renders that honest
+       closed state with the price intact, exactly like the page.
+     GET  /api/ai-upscale/:jobId → { jobId, status, outputUrl,
+       error, creditsCharged } — the poll.
+
+     POST /api/watermark-removal  multipart { video, preset,
+       custom? } → { jobId, status, creditsRemaining }
+       — 200 Bucs (registry), confirmed first.
+     GET  /api/watermark-removal/:jobId → { jobId, status,
+       outputUrl, error, … } — the poll. */
+
+export const AI_UPSCALE_PATH = "/api/ai-upscale";
+export const AI_UPSCALE_STATUS_PATH = "/api/ai-upscale/status";
+
+/** POST /api/ai-upscale — registry 1,500 (ruling A-05). */
+export function aiUpscaleCost(): number {
+  const entry = getCreditCost(AI_UPSCALE_PATH);
+  if (!entry) throw new Error(`No registered credit cost for ${AI_UPSCALE_PATH}`);
+  return entry.cost;
+}
+
+export const AI_UPSCALE_TARGETS = ["1080p", "4k"] as const;
+export type AiUpscaleTarget = (typeof AI_UPSCALE_TARGETS)[number];
+
+/** The rail's honest not-available error code (join24: the
+ *  refusal lands before any charge, in every environment). */
+export const AI_UPSCALE_NOT_CONFIGURED_CODE = "GENERATIVE_UPSCALE_NOT_CONFIGURED";
+
+export interface AiUpscaleStatus {
+  configured: boolean;
+  creditCost: number;
+}
+
+/** GET /api/ai-upscale/status — null on drift; the price falls
+ *  back to the registry row, never an invented figure. */
+export function aiUpscaleStatusOf(data: unknown): AiUpscaleStatus | null {
+  if (!data || typeof data !== "object") return null;
+  const d = data as Record<string, unknown>;
+  if (typeof d.configured !== "boolean") return null;
+  return {
+    configured: d.configured,
+    creditCost: typeof d.creditCost === "number" ? d.creditCost : aiUpscaleCost(),
+  };
+}
+
+/** The page's own post body: the source video's URL and the
+ *  picked target (the rail defaults an omitted target to 1080p;
+ *  the bench always sends its pick, like the page's button). */
+export function buildAiUpscalePayload(sourceVideoUrl: string, target: AiUpscaleTarget) {
+  return { sourceVideoUrl: sourceVideoUrl.trim(), target };
+}
+
+export function aiUpscaleJobPath(jobId: string): string {
+  return `${AI_UPSCALE_PATH}/${encodeURIComponent(jobId)}`;
+}
+
+/* ─── Watermark Removal (the /upscale page's Enhance tab) ────── */
+
+export const WATERMARK_REMOVAL_PATH = "/api/watermark-removal";
+
+/** POST /api/watermark-removal — registry 200. */
+export function watermarkRemovalCost(): number {
+  const entry = getCreditCost(WATERMARK_REMOVAL_PATH);
+  if (!entry) throw new Error(`No registered credit cost for ${WATERMARK_REMOVAL_PATH}`);
+  return entry.cost;
+}
+
+/** The page's preset ids, verbatim. */
+export const WATERMARK_PRESETS = ["bottom-right", "bottom-left", "top-right", "top-left", "custom"] as const;
+export type WatermarkPreset = (typeof WATERMARK_PRESETS)[number];
+
+/** The page's own ceiling on the video: 80 MB. */
+export const WATERMARK_MAX_BYTES = 80 * 1024 * 1024;
+
+export type WatermarkFileVerdict = "ok" | "not-video" | "too-large";
+
+/** The page's pick rules: a video file, ≤ 80 MB. */
+export function watermarkFileVerdict(file: { type: string; size: number }): WatermarkFileVerdict {
+  if (!file.type.startsWith("video/")) return "not-video";
+  if (file.size > WATERMARK_MAX_BYTES) return "too-large";
+  return "ok";
+}
+
+export interface WatermarkCustom {
+  x: string;
+  y: string;
+  w: string;
+  h: string;
+}
+
+/** The page's custom-region rule, verbatim: four finite numbers,
+ *  a positive box that stays inside the frame (percent coords). */
+export function watermarkCustomValid(custom: WatermarkCustom): boolean {
+  const x = Number(custom.x), y = Number(custom.y);
+  const w = Number(custom.w), h = Number(custom.h);
+  return [x, y, w, h].every(Number.isFinite)
+    && w > 0 && h > 0 && x >= 0 && y >= 0 && x + w <= 100 && y + h <= 100;
+}
+
+/** The page's FormData fields after the video file itself (the
+ *  caller appends the file first, exactly as the page does): the
+ *  preset always rides; the custom region rides only on the
+ *  custom preset, as JSON of the four numbers. */
+export function buildWatermarkFormFields(
+  preset: WatermarkPreset,
+  custom: WatermarkCustom,
+): Array<[string, string]> {
+  const fields: Array<[string, string]> = [["preset", preset]];
+  if (preset === "custom") {
+    fields.push(["custom", JSON.stringify({
+      x: Number(custom.x), y: Number(custom.y),
+      w: Number(custom.w), h: Number(custom.h),
+    })]);
+  }
+  return fields;
+}
+
+export function watermarkJobPath(jobId: string): string {
+  return `${WATERMARK_REMOVAL_PATH}/${encodeURIComponent(jobId)}`;
+}
+
+/* ─── The two rails' shared job shape ────────────────────────── */
+
+export interface PhotoVideoJob {
+  jobId: string;
+  status: string;
+  outputUrl: string | null;
+  error: string | null;
+}
+
+/** { jobId, status, outputUrl, error } off either job rail (the
+ *  create answers and the polls share the shape) — null on
+ *  drift, so a bench shows its error copy, never a dressed-up
+ *  job that doesn't exist. */
+function photoVideoJobOf(data: unknown): PhotoVideoJob | null {
+  if (!data || typeof data !== "object") return null;
+  const d = data as Record<string, unknown>;
+  if (typeof d.jobId !== "string" || d.jobId.length === 0) return null;
+  if (typeof d.status !== "string" || d.status.length === 0) return null;
+  return {
+    jobId: d.jobId,
+    status: d.status,
+    outputUrl: typeof d.outputUrl === "string" && d.outputUrl.length > 0 ? d.outputUrl : null,
+    error: typeof d.error === "string" && d.error.length > 0 ? d.error : null,
+  };
+}
+
+/** POST /api/ai-upscale's 202 + GET /api/ai-upscale/:jobId. */
+export function aiUpscaleJobOf(data: unknown): PhotoVideoJob | null {
+  return photoVideoJobOf(data);
+}
+
+/** POST /api/watermark-removal's create + its job poll. */
+export function watermarkJobOf(data: unknown): PhotoVideoJob | null {
+  return photoVideoJobOf(data);
 }
 
 /* ─── B-23: Cartoonize (the Cover Art bench's photo mode) ────── */
