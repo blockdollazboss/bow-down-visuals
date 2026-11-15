@@ -229,28 +229,57 @@ async function submitRugItems(
     const logoBuffer = Buffer.from(await logoRes.arrayBuffer());
     const fileName = `rug-logo-${order.id}.png`;
 
-    // Map size to PrintKK product (default to rectangle)
-    const rugProduct = PRINTKK_RUG_PRODUCTS.rectangle;
+    // Map size to PrintKK product (default to rectangle). An operator
+    // who verified the real codes against the PrintKK catalog pins
+    // them via env — the pin is both what gets submitted and what the
+    // printkk verification gate treats as operator-verified.
+    const rugProduct = {
+      ...PRINTKK_RUG_PRODUCTS.rectangle,
+      code: process.env.PRINTKK_RUG_PRODUCT_CODE || PRINTKK_RUG_PRODUCTS.rectangle.code,
+      printAreaCode:
+        process.env.PRINTKK_RUG_PRINT_AREA_CODE || PRINTKK_RUG_PRODUCTS.rectangle.printAreaCode,
+    };
 
     const [firstName, ...lastNameParts] = order.name.split(" ");
-    const result = await fulfillRugOrder(
-      logoBuffer,
-      fileName,
-      rugProduct.code,
-      rugProduct.printAreaCode,
-      rug.qty,
-      {
-        firstName: firstName || "Customer",
-        lastName: lastNameParts.join(" ") || "Customer",
-        phone: "",
-        email: order.email,
-        address1: order.address,
-        city: order.city,
-        state: order.state,
-        zip: order.zip,
-        country: "US",
-      }
+    /* The branding checkout collects no phone number and branding_orders
+       has no phone column, so the PrintKK shipping address goes out
+       with an empty phone. That gap used to be invisible; it is logged
+       on every rug submission until checkout collects a phone. */
+    logger.warn(
+      { orderId: order.id },
+      "[branding] rug order has no customer phone on file — PrintKK shipping address phone will be empty (checkout does not collect one)"
     );
+    let result: Awaited<ReturnType<typeof fulfillRugOrder>>;
+    try {
+      result = await fulfillRugOrder(
+        logoBuffer,
+        fileName,
+        rugProduct.code,
+        rugProduct.printAreaCode,
+        rug.qty,
+        {
+          firstName: firstName || "Customer",
+          lastName: lastNameParts.join(" ") || "Customer",
+          phone: "",
+          email: order.email,
+          address1: order.address,
+          city: order.city,
+          state: order.state,
+          zip: order.zip,
+          country: "US",
+        }
+      );
+    } catch (err) {
+      /* A refusal here (above all PrintKKUnverifiedProductError — the
+         rug product codes are unverified placeholders) means a PAID
+         order is waiting on a human. Say so at error level, then let
+         the claim machinery release the claim for a later retry. */
+      logger.error(
+        { err, orderId: order.id },
+        "[branding] CRITICAL: rug fulfillment failed — paid order NOT submitted to PrintKK; needs human review"
+      );
+      throw err;
+    }
     items[idx] = { ...rug, providerOrderId: result.orderId, designCode: result.designCode };
     lastOrderId = result.orderId;
     lastDesignCode = result.designCode;
