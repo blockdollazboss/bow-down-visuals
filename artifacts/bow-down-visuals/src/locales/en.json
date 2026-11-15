@@ -25629,5 +25629,11 @@
     "burnCaptions": "Burn in captions — {{price}} Visual Bucs",
     "captionsDone": "Captions burned in — the captioned clip is added below.",
     "captionsFailed": "Caption burn-in couldn't run on this clip — try again."
+  },
+  "worldTranslatorBench": {
+    "addedToProject": "Finished dubs are added to your project, ready for the editor and the scheduler.",
+    "costBadge": "{{cost}} Visual Bucs / min · per language",
+    "subtitle": "The website's translator, at this desk: dub a video into up to six languages with one voice — priced by the minute, per language, exactly as the page quotes it.",
+    "title": "Video Translator"
   }
 }

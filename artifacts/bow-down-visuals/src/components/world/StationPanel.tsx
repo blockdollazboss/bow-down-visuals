@@ -259,7 +259,8 @@ const LinkToHitBench = lazy(() => import("@/components/world/native/LinkToHitBen
    Speak bench at the My Studio board (the in-World
    Thy/operator surface). Lazy like every stacked bench. */
 const AvatarPresenterBench = lazy(() => import("@/components/world/native/AvatarPresenterBench").then((m) => ({ default: m.AvatarPresenterBench })));
-const ChatSpeakBench = lazy(() => import("@/components/world/native/ChatSpeakBench").then((m) => ({ default: m.ChatSpeakBench })));/* Stack 400 world parity (census B-18): the Wave9 family's
+const ChatSpeakBench = lazy(() => import("@/components/world/native/ChatSpeakBench").then((m) => ({ default: m.ChatSpeakBench })));
+const TranslatorBench = lazy(() => import("@/components/world/native/TranslatorBench").then((m) => ({ default: m.TranslatorBench })));/* Stack 400 world parity (census B-18): the Wave9 family's
    eight benches — Structure + Lyrics stacked at the Song
    Desk, Beats / Recipes / Background charge / Direct /
    Camera / Director stacked at the Video Desk. Lazy like
@@ -1270,6 +1271,18 @@ export default function StationPanel(props: StationPanelProps) {
                       rail. */}
                   <PanelBoundary isLight={isLight} resetKey={`${station.id}:wave9-director`}><DeskDoor isLight={isLight}>
                     <Wave9DirectorBench isLight={isLight} />
+                  </DeskDoor></PanelBoundary>
+                  {/* Video Translator (Stack-50 world-tools,
+                      census item 3): the /translate page's own
+                      flow native under the Video Desk — upload,
+                      up to six languages, the dubbing voice,
+                      and the page's own per-minute-per-language
+                      estimate confirmed through the same
+                      CreditConfirm the page shows; finished
+                      dubs play and download here and flow into
+                      the hub project. */}
+                  <PanelBoundary isLight={isLight} resetKey={`${station.id}:translator`}><DeskDoor isLight={isLight}>
+                    <TranslatorBench isLight={isLight} />
                   </DeskDoor></PanelBoundary>
                 </div>
               ) : station.id === "hook-desk" ? (
