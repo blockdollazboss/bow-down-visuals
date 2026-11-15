@@ -218,6 +218,16 @@ export const SITE_FEATURES: SiteFeature[] = [
     creditCost: "From 100 Visual Bucs",
     icon: BookOpen,
   },
+  {
+    key: "template-library",
+    name: "Template Library",
+    tagline: "Start from a proven template instead of a blank page",
+    keywords: "templates library layouts starter designs",
+    route: "/templates",
+    category: "create",
+    creditCost: "250 Visual Bucs to apply",
+    icon: LayoutGrid,
+  },
 
   /* ── Branding ── */
   {
@@ -795,6 +805,26 @@ export const SITE_FEATURES: SiteFeature[] = [
     creditCost: "Free",
     icon: Users,
   },
+  {
+    key: "store-dashboard",
+    name: "Store Dashboard",
+    tagline: "Your shop's sales, orders & products in one place",
+    keywords: "store dashboard shop sales orders earnings",
+    route: "/store/dashboard",
+    category: "business",
+    creditCost: "Free",
+    icon: Store,
+  },
+  {
+    key: "brand-calculator",
+    name: "Brand Calculator",
+    tagline: "Price your brand deals with real numbers",
+    keywords: "brand calculator pricing deals sponsorship rate",
+    route: "/brand-calculator",
+    category: "business",
+    creditCost: "Free",
+    icon: BarChart3,
+  },
 
   /* ── My Studio ── */
   {
@@ -883,6 +913,26 @@ export const SITE_FEATURES: SiteFeature[] = [
     category: "studio",
     creditCost: "Free",
     icon: Smartphone,
+  },
+  {
+    key: "move-home",
+    name: "Move Home",
+    tagline: "Bring your creator home over to Bow Down Visuals",
+    keywords: "move home migrate relocate switch platform",
+    route: "/move-home",
+    category: "studio",
+    creditCost: "Free",
+    icon: MapPin,
+  },
+  {
+    key: "catalog-import",
+    name: "Catalog Import",
+    tagline: "Import your existing catalog in one pass",
+    keywords: "catalog import upload library existing music",
+    route: "/catalog-import",
+    category: "studio",
+    creditCost: "Free",
+    icon: Upload,
   },
 ];
 

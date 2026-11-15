@@ -4410,6 +4410,26 @@
       "get-the-app": {
         "name": "Get the App",
         "tagline": "The full studio as an app on your phone & computer"
+      },
+      "template-library": {
+        "name": "Template Library",
+        "tagline": "Start from a proven template instead of a blank page"
+      },
+      "store-dashboard": {
+        "name": "Store Dashboard",
+        "tagline": "Your shop's sales, orders & products in one place"
+      },
+      "brand-calculator": {
+        "name": "Brand Calculator",
+        "tagline": "Price your brand deals with real numbers"
+      },
+      "move-home": {
+        "name": "Move Home",
+        "tagline": "Bring your creator home over to Bow Down Visuals"
+      },
+      "catalog-import": {
+        "name": "Catalog Import",
+        "tagline": "Import your existing catalog in one pass"
       }
     },
     "category": {
