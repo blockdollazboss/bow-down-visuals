@@ -255,34 +255,91 @@ router.get("/referrals/me", requireAuth, async (req, res) => {
 
 /* ── Milestone bonuses ─────────────────────────────────────────────────────
    When a promoter's referral count crosses a tier threshold, award the
-   one-time milestone bonus. Idempotent: UNIQUE(referrer_user_id, stars)
-   means retries can never double-award. Returns newly awarded tiers. */
-async function awardMilestoneBonuses(referrerUserId: string): Promise<PromoterTier[]> {
+   one-time milestone bonus. Returns newly awarded tiers.
+
+   The referral_milestones row is the CLAIM — UNIQUE(referrer_user_id,
+   stars) makes the bonus exactly-once — and the award follows the
+   claim discipline of awardReferralPayout below:
+
+   - claim-insert conflict (23505) = already awarded — skip;
+   - any OTHER claim-insert error is logged at error level, never
+     swallowed (the old catch-all catch hid every failure here,
+     the same silent-loss shape as the Oct–Nov 2026 referral break);
+   - after the claim lands, the grant AND its credit_usage ledger row
+     (recordCreditUsageStrict, claim-scoped idempotency key — the row
+     is what makes the bonus visible on /credit-history) must both
+     land. If either fails, credits that moved are clawed back and
+     the claim row is DELETED, so the next apply retries the award
+     instead of the bonus being stranded forever behind its own
+     record. */
+/* Exported for routes/__tests__/referral-milestones.test.ts. */
+export async function awardMilestoneBonuses(referrerUserId: string): Promise<PromoterTier[]> {
+  const supabase = getSupabaseAdmin();
+  let total = 0;
   try {
-    const supabase = getSupabaseAdmin();
-    const { count } = await supabase
+    const { count, error: countError } = await supabase
       .from("referrals")
       .select("id", { count: "exact", head: true })
       .eq("referrer_user_id", referrerUserId);
-    const total = count ?? 0;
-    const awarded: PromoterTier[] = [];
-    for (const t of PROMOTER_TIERS) {
-      if (total < t.minReferrals || t.milestoneBonus <= 0) continue;
-      const { error } = await supabase.from("referral_milestones").insert({
-        referrer_user_id: referrerUserId,
-        stars: t.stars,
-        bonus_credits: t.milestoneBonus,
-      });
-      if (!error) {
-        await addCreditsToProfile(referrerUserId, t.milestoneBonus);
-        awarded.push(t);
-      }
-      // Conflict = already awarded — skip silently
-    }
-    return awarded;
-  } catch {
+    if (countError) throw countError;
+    total = count ?? 0;
+  } catch (err) {
+    logger.error(
+      { err, referrerUserId },
+      "referral milestones: could not count referrals — no bonuses evaluated this pass"
+    );
     return [];
   }
+  const awarded: PromoterTier[] = [];
+  for (const t of PROMOTER_TIERS) {
+    if (total < t.minReferrals || t.milestoneBonus <= 0) continue;
+    const { error: claimError } = await supabase.from("referral_milestones").insert({
+      referrer_user_id: referrerUserId,
+      stars: t.stars,
+      bonus_credits: t.milestoneBonus,
+    });
+    if (claimError) {
+      if (claimError.code === "23505") continue; // already awarded — exactly-once holds
+      logger.error(
+        { err: claimError, referrerUserId, stars: t.stars },
+        "referral milestones: claim insert failed — bonus not awarded; will retry on a later apply"
+      );
+      continue;
+    }
+    let granted = false;
+    try {
+      await addCreditsToProfile(referrerUserId, t.milestoneBonus);
+      granted = true;
+      await recordCreditUsageStrict({
+        userId: referrerUserId,
+        action: "Referral Milestone Bonus",
+        creditsUsed: -t.milestoneBonus,
+        idempotencyKey: `referral-milestone:${referrerUserId}:${t.stars}`,
+      });
+    } catch (payErr) {
+      if (granted) {
+        await addCreditsToProfile(referrerUserId, -t.milestoneBonus).catch(() => {});
+      }
+      let releaseError: string | null = null;
+      try {
+        const { error } = await supabase
+          .from("referral_milestones")
+          .delete()
+          .eq("referrer_user_id", referrerUserId)
+          .eq("stars", t.stars);
+        releaseError = error?.message ?? null;
+      } catch (releaseErr) {
+        releaseError = releaseErr instanceof Error ? releaseErr.message : String(releaseErr);
+      }
+      logger.error(
+        { err: payErr, releaseError, referrerUserId, stars: t.stars, bonus: t.milestoneBonus },
+        "referral milestones: bonus failed after claim — claim released for retry"
+      );
+      continue;
+    }
+    awarded.push(t);
+  }
+  return awarded;
 }
 
 /* POST /api/referrals/apply — apply a referral code for the caller (after signup).
