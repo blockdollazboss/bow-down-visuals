@@ -5,7 +5,7 @@ import { ThemedLogo } from "@/components/ThemedLogo";
 import { JsonLd } from "@/components/seo/json-ld";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
-import { APP_DOWNLOADS, formatDownloadSize } from "@/lib/app-downloads";
+import { APP_DOWNLOADS, formatDownloadSize, APK_STEPS, EXT_STEPS, IOS_STEPS, DESKTOP_STEPS } from "@/lib/app-downloads";
 import { markExtensionDownloaded, usePwaInstall } from "@/lib/extension-promo";
 import { markAndroidDownloaded, isAndroidDevice } from "@/lib/android-promo";
 import { markIOSInstalled, isIOSDevice } from "@/lib/ios-promo";
@@ -37,36 +37,9 @@ import { useTranslation } from "react-i18next";
    where no file exists (iPhone / desktop) the Download slot says
    so plainly instead of inventing one. ─── */
 
-const APK_STEPS = [
-  { title: "Download the APK", body: "Hit the gold Download button. It's the full Bow Down Visuals studio, packaged for Android." },
-  { title: "Allow unknown apps", body: "When prompted, allow your browser to install unknown apps. This is standard for sideloading — the APK is signed by us." },
-  { title: "Tap to install", body: "Open the downloaded file and tap Install. The Bow Down Visuals icon appears on your home screen." },
-  { title: "Sign in", body: "Open the app and sign in with your Bow Down Visuals account — your credits, bonuses and projects carry over." },
-];
-
-const EXT_STEPS = [
-  { title: "Download the zip", body: "Hit the Download button for the extension. It's a tiny file (under 100KB)." },
-  { title: "Unzip it", body: "Extract the zip — you'll get a folder called bow-down-visuals-extension-v2." },
-  { title: "Open chrome://extensions", body: "Type chrome://extensions in your address bar and hit Enter." },
-  { title: "Turn on Developer mode", body: "Top-right corner toggle, then click “Load unpacked” and select the unzipped folder." },
-  { title: "Pin it", body: "Click the puzzle-piece icon in Chrome's toolbar and pin Thy Cheat Code." },
-];
-
-const IOS_STEPS = [
-  { title: "Open in Safari", body: "Visit bowdownvisuals.com in Safari on your iPhone or iPad (it must be Safari, not Chrome)." },
-  { title: "Tap the Share button", body: "Tap the Share icon at the bottom of the screen (the square with an arrow pointing up)." },
-  { title: "Add to Home Screen", body: "Scroll down in the share sheet and tap “Add to Home Screen”, then tap Add." },
-  { title: "Open from your home screen", body: "The Bow Down Visuals icon appears alongside your apps — tap it to launch the full studio, full-screen." },
-  { title: "Sign in", body: "Sign in with your Bow Down Visuals account — your credits, bonuses and projects carry over." },
-];
-
-const DESKTOP_STEPS = [
-  { title: "Open in Chrome or Edge", body: "Visit bowdownvisuals.com in Chrome or Edge on Windows, Mac or Linux. On a Mac, Safari works too — see step 3." },
-  { title: "Hit Install", body: "Click the install icon at the right end of the address bar. No icon? Open the browser menu and choose the Install option for Thy Cheat Code (in Edge it's under Apps → “Install this site as an app”)." },
-  { title: "Safari on Mac", body: "In Safari, choose File → Add to Dock instead — same result: the app lands in your Dock." },
-  { title: "Launch it like any app", body: "Bow Down Visuals opens in its own window from your Start menu, Dock or Applications folder — no browser bar, no tabs." },
-  { title: "Sign in", body: "Sign in with your Bow Down Visuals account — your credits, bonuses and projects carry over." },
-];
+/* Install step lists are single-sourced in lib/app-downloads
+   (Stack-50 census, item 15) — this page and /download render the
+   same lists from there so the two can never drift apart. */
 
 const FAQS = [
   { q: "Is the app free?", a: "Yes — the app itself is free on every platform. AI features inside use your site's Visual Bucs at the same rates as the website." },
