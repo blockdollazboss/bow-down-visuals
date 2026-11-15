@@ -10,6 +10,7 @@ import {
   FileEdit, Play, ExternalLink, Clock, RefreshCcw, History, Globe,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useIsAdmin } from "@/lib/use-is-admin";
 import { downloadTxt, downloadPdf } from "@/lib/export-utils";
 import type { SongStructure } from "@/lib/song-structure";
 import { SongSectionAnalysis } from "@/components/SongSectionAnalysis";
@@ -759,6 +760,11 @@ export default function MyProjects() {
   const { t } = useTranslation();
   usePageTitle(t("myProjects.pageTitle"), t("myProjects.pageDescription"));
   const { user, getAccessToken } = useAuth();
+  /* The Website Builder stays AdminRoute-gated until launch (the
+     owner's call) — the Websites tab mirrors that gate with
+     useIsAdmin so members get an honest state instead of a door
+     that silently bounces them to the dashboard. */
+  const isAdmin = useIsAdmin();
   /* Every tab is deep-linkable: shipped redirects promise specific
      tabs (/generations → ?tab=history, /my-clips → ?tab=myclips,
      /songs → ?tab=songs), and the parser honors all seven ids. */
@@ -1173,9 +1179,15 @@ export default function MyProjects() {
                   {t("myProjects.noWebsitesHint")}
                 </p>
               </div>
-              <Link href="/website-builder">
-                <Button className="gold-glow font-semibold gap-2"><Globe className="h-4 w-4" /> {t("myProjects.buildWebsite")}</Button>
-              </Link>
+              {isAdmin ? (
+                <Link href="/website-builder">
+                  <Button className="gold-glow font-semibold gap-2"><Globe className="h-4 w-4" /> {t("myProjects.buildWebsite")}</Button>
+                </Link>
+              ) : (
+                <p className="max-w-xs text-sm text-white/45" data-testid="my-projects-builder-opens-at-launch">
+                  {t("myProjects.builderOpensAtLaunch")}
+                </p>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
