@@ -604,7 +604,7 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
               </button>
               {scratchAdvancedOpen && (
                 <div className={`border-t px-4 pb-4 pt-3 ${isLight ? "border-[#C9A84C]/20" : "border-white/[0.05]"}`}>
-                  <textarea value={scratch.specialInstructions}
+                  <textarea aria-label={t("promo-clip.advanced.specialInstructions")} value={scratch.specialInstructions}
                     onChange={(e) => setScratch((s) => ({ ...s, specialInstructions: e.target.value }))}
                     placeholder={t("promo-clip.advanced.instructionsPlaceholderScratch")}
                     className={`${deskInputCls(isLight)} min-h-[70px] resize-none`} />

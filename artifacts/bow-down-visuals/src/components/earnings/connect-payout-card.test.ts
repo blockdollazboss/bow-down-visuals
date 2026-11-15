@@ -76,8 +76,8 @@ describe("ConnectPayoutCard covers the server state machine", () => {
 
 describe("ConnectPayoutCard copy + theming honesty", () => {
   const src = read("./ConnectPayoutCard.tsx");
-  it("says bank setup is Stripe-hosted and is not a checkout", () => {
-    expect(src).toContain("Stripe&apos;s secure pages");
+  it("says bank setup runs on secure hosted pages and is not a checkout", () => {
+    expect(src).toContain("secure pages, because your bank and ID details never touch this site");
     expect(src).toContain("not a checkout");
   });
   it("says payouts move only when the seller asks", () => {
