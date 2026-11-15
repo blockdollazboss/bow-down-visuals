@@ -177,6 +177,7 @@ const PanelEditor = lazy(() => import("@/pages/video-editor"));
 const PostOfficeDesk = lazy(() => import("@/components/world/native/SocialDesk").then((m) => ({ default: m.PostOfficeDesk })));
 const CommunityHallBoard = lazy(() => import("@/components/world/native/SocialDesk").then((m) => ({ default: m.CommunityHallBoard })));
 const ExploreDesk = lazy(() => import("@/components/world/native/SocialWave2").then((m) => ({ default: m.ExploreDesk })));
+const ShortsDesk = lazy(() => import("@/components/world/native/ShortsDesk").then((m) => ({ default: m.ShortsDesk })));
 const MyProfileDesk = lazy(() => import("@/components/world/native/SocialWave2").then((m) => ({ default: m.MyProfileDesk })));
 const GroupsDesk = lazy(() => import("@/components/world/native/GroupsDesk").then((m) => ({ default: m.GroupsDesk })));
 const EventsDesk = lazy(() => import("@/components/world/native/EventsDesk").then((m) => ({ default: m.EventsDesk })));
@@ -340,11 +341,13 @@ function DeskDoor({ isLight, children }: { isLight: boolean; children: ReactNode
 function StepThroughEditor({
   projectId,
   preset,
+  shortSeed,
 }: {
   projectId: string | null;
   preset?: { param: "fx" | "textstyle" | "transition" | "remix"; slug: string } | null;
+  shortSeed?: { mode: "duet" | "stitch" | "sound"; id: string } | null;
 }) {
-  const search = editorStepthroughSearch(projectId, preset ?? null);
+  const search = editorStepthroughSearch(projectId, preset ?? null, shortSeed ?? null);
   const loc = useMemo(
     () => memoryLocation({ path: "/video-editor", searchPath: search }),
     [search],
@@ -1016,6 +1019,21 @@ export default function StationPanel(props: StationPanelProps) {
         : stepPayload?.kind === "remix-preset"
           ? { param: "remix" as const, slug: stepPayload.slug }
           : null;
+    /* A Shorts seed (stack50 world-shorts): the Shorts desk's
+       duet / stitch / use-this-sound doors — the step-through
+       seeds the editor with the 2D deep link's own query
+       (tab=repurpose&duet=video:<id> and its siblings), taken
+       from lib/short-publish's builders by station-panel's
+       editorShortSearch, so the Repurpose tab lands exactly
+       where the website's buttons land it. */
+    const shortSeed =
+      stepPayload?.kind === "short-duet"
+        ? { mode: "duet" as const, id: stepPayload.videoId }
+        : stepPayload?.kind === "short-stitch"
+          ? { mode: "stitch" as const, id: stepPayload.videoId }
+          : stepPayload?.kind === "short-sound"
+            ? { mode: "sound" as const, id: stepPayload.soundId }
+            : null;
     return (
       <div className="fixed inset-0 z-[70] flex flex-col bg-black" data-testid="world-station-stepthrough">
         <div
@@ -1048,7 +1066,7 @@ export default function StationPanel(props: StationPanelProps) {
                 </div>
               }
             >
-              <StepThroughEditor projectId={props.editorProjectId ?? null} preset={presetSeed} />
+              <StepThroughEditor projectId={props.editorProjectId ?? null} preset={presetSeed} shortSeed={shortSeed} />
             </Suspense>
           </PanelBoundary>
         </div>
@@ -1148,6 +1166,20 @@ export default function StationPanel(props: StationPanelProps) {
                 <div className="flex flex-col gap-6">
                   <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                     <CommunityHallBoard isLight={isLight} isGuest={isGuest} />
+                  </DeskDoor></PanelBoundary>
+                  {/* Shorts (stack50 world parity, census item 1):
+                      the whole /shorts surface native in the Hall —
+                      the feed as a player (watch, like, comment,
+                      follow, share), the duet / stitch / sound
+                      doors stepping through into the editor on the
+                      page's own deep-link seeds, the tip jar and
+                      the priced download on their in-world money
+                      rails, the owner's duet switch, and Duet the
+                      King with the house pick — on the /api/shorts
+                      rails. Guests watch; member actions answer a
+                      guest's reach with the sign-in ask. */}
+                  <PanelBoundary isLight={isLight} resetKey={`${station.id}:shorts`}><DeskDoor isLight={isLight}>
+                    <ShortsDesk isLight={isLight} isGuest={isGuest} onOpenStation={props.onOpenStation} />
                   </DeskDoor></PanelBoundary>
                   {/* Explore + creator/work search (stack-100 #81):
                       the blended scene and the discovery box, on the
