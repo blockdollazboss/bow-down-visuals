@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { Mail, Sparkles } from "lucide-react";
 import { JsonLd, ORGANIZATION_JSON_LD, WEBSITE_JSON_LD } from "@/components/seo/json-ld";
 import { useTiltOnHover } from "@/hooks/use-tilt-on-hover";
-import { InstagramIcon, TikTokIcon, YouTubeIcon, SOCIAL_HANDLE } from "@/components/social-icons";
+import { InstagramIcon, TikTokIcon, YouTubeIcon, ThreadsIcon, SOCIAL_HANDLE, SOCIAL_PROFILES, type SocialProfileKey } from "@/components/social-icons";
 import { ThemedLogo } from "@/components/ThemedLogo";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { SHORTS_NAV_ENTRY } from "@/lib/shorts-navigation";
@@ -91,14 +91,15 @@ const CREATOR_LINKS = [
   { label: "Browse Genres", href: "/genres" },
 ];
 
-/* Social channels — accounts are being created; links go live with real URLs then.
- * To make clickable: replace the <span> with <a href="URL"> in the bottom
- * social row below (marked with data-social-link). */
-const SOCIALS_COMING_SOON = [
-  { label: "Instagram", Icon: InstagramIcon, key: "instagram" },
-  { label: "TikTok",    Icon: TikTokIcon,    key: "tiktok" },
-  { label: "YouTube",   Icon: YouTubeIcon,   key: "youtube" },
-];
+/* Social channels — the brand's accounts are live; the bottom social
+ * row links straight to the real profiles (SOCIAL_PROFILES in
+ * social-icons.tsx, built from the owner's own handles). */
+const SOCIAL_ICONS: Record<SocialProfileKey, typeof InstagramIcon> = {
+  instagram: InstagramIcon,
+  tiktok: TikTokIcon,
+  youtube: YouTubeIcon,
+  threads: ThreadsIcon,
+};
 
 export function SiteFooter() {
   /* Same cursor-tilt + gold-glow treatment as the header brand mark. */
@@ -274,23 +275,35 @@ export function SiteFooter() {
         <div className={`border-t ${T.border} pt-6 flex flex-col sm:flex-row items-center justify-between gap-3`}>
           <p className={`${T.copy} text-xs pl-[14%] sm:pl-[10%]`}>© 2026 Bow Down Visuals. All rights reserved.</p>
           <p className={`${T.fine} text-[10px] pl-[14%] sm:pl-[10%] mt-1`}>All game titles, trademarks, and platform names are property of their respective owners. No affiliation or endorsement implied.</p>
-          {/* Social row — swap <span> for <a href="…"> to go live (see data-social-link) */}
+          {/* Social row — real links to the brand's live profiles */}
           <div className="flex flex-col items-center gap-2" aria-label="Social media">
             <div className="flex items-center gap-3">
-              {SOCIALS_COMING_SOON.map(({ label, Icon, key }) => (
-                <span
-                  key={key}
-                  data-social-link={key}
-                  title={`${label} — coming soon`}
-                  aria-label={`${label} (coming soon)`}
-                  aria-disabled="true"
-                  className={`h-10 w-10 rounded-full border ${T.socialBorder} inline-flex items-center justify-center ${T.icon} cursor-not-allowed hover:text-primary hover:border-primary/40 transition-colors`}
-                >
-                  <Icon className="h-5 w-5" />
-                </span>
-              ))}
+              {SOCIAL_PROFILES.map(({ label, handle, href, key }) => {
+                const Icon = SOCIAL_ICONS[key];
+                return (
+                  <a
+                    key={key}
+                    data-social-link={key}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={`${label} — ${handle}`}
+                    aria-label={`${label} — ${handle}`}
+                    className={`h-10 w-10 rounded-full border ${T.socialBorder} inline-flex items-center justify-center ${T.icon} hover:text-primary hover:border-primary/40 transition-colors`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </a>
+                );
+              })}
             </div>
-            <p className={`${T.muted} text-xs`}>@BowDownVisuals</p>
+            <a
+              href={SOCIAL_PROFILES[0].href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${T.muted} text-xs`}
+            >
+              {SOCIAL_HANDLE}
+            </a>
           </div>
           <p className={`${T.fine} text-[10px] select-none`} title="every arcade has its secrets">
             psst&hellip; this site has a cheat code
