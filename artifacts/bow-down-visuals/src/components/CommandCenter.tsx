@@ -460,7 +460,7 @@ export default function CommandCenter({ getToken, isLight }: {
                 ) : (
                   <p className="mt-3 border-t border-white/[0.07] pt-3 text-[11px] font-medium text-white/35">
                     {t("command.aud_connect_hint", { defaultValue: "Connect Instagram, TikTok or Facebook and their audiences show up here too." })}{" "}
-                    <Link href="/analytics"><span className="font-bold text-primary/70 hover:text-primary cursor-pointer">{t("command.aud_connect_link", { defaultValue: "Connect" })}</span></Link>
+                    <Link href="/analytics-hub?tab=connected"><span className="font-bold text-primary/70 hover:text-primary cursor-pointer">{t("command.aud_connect_link", { defaultValue: "Connect" })}</span></Link>
                   </p>
                 )}
                 {audience.partial && <PartialNote />}

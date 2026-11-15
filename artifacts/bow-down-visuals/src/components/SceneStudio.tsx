@@ -1003,7 +1003,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
             to the creator's library by autoSaveClip. */}
         <div className="flex items-center gap-2">
           <Link
-            href="/promo-clip"
+            href="/video-editor?tab=promo-clips"
             data-testid="link-make-promo-clip"
             className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full border border-primary/50 bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
           >

@@ -339,13 +339,13 @@ function SingleShotCoverArt() {
         <div className="mt-10">
           <div className="flex items-center justify-between mb-4">
             <h2 className={isLight ? "text-lg font-bold text-black/80" : "text-lg font-bold text-white"}>{t("thumbnail.recentTitle")}</h2>
-            <Link href="/thumbnails" className="text-xs font-semibold text-primary hover:underline">{t("thumbnail.viewLibrary")}</Link>
+            <Link href="/thumbnail-studio?tab=library" className="text-xs font-semibold text-primary hover:underline">{t("thumbnail.viewLibrary")}</Link>
           </div>
           <div className="flex gap-3 overflow-x-auto pb-2">
             {recentThumbs.map((thumb) => (
               <Link
                 key={thumb.id}
-                href="/thumbnails"
+                href="/thumbnail-studio?tab=library"
                 className={isLight ? "shrink-0 w-44 rounded-xl border border-black/10 bg-[#F7F1E3] overflow-hidden hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300" : "shrink-0 w-44 rounded-xl border border-white/10 bg-[#0a0a0a] overflow-hidden hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300"}
               >
                 {thumb.thumbnail_url ? (
@@ -381,11 +381,11 @@ function SingleShotCoverArt() {
               />
               <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
                 <div className="flex gap-3 flex-wrap">
-                  <Link href="/video-studio">
+                  <Link href="/video-editor">
                     <Button variant="outline" size="sm" className="border-primary/30 bg-primary/[0.06] text-primary hover:bg-primary/[0.12] gap-2">
                       <Clapperboard className="h-4 w-4" />{t("thumbnailMaker.sendToVideoStudio")}</Button>
                   </Link>
-                  <Link href="/thumbnails">
+                  <Link href="/thumbnail-studio?tab=library">
                     <Button variant="outline" size="sm" className={isLight ? "border-black/10 bg-black/5 text-black/80 hover:bg-black/10" : "border-white/10 bg-white/5 text-white hover:bg-white/10"}>{t("thumbnail.viewLibrary")}</Button>
                   </Link>
                 </div>
@@ -989,7 +989,7 @@ export function ThumbnailMakerModule() {
                   <RasterVectorExportNote kindLabel="thumbnail" tone={isLight ? "light" : "dark"} />
                   {/* Spine reverse handoff: the thumbnail is already in the hub
                       project — Video Studio picks it up as an image reference. */}
-                  <Link href="/video-studio">
+                  <Link href="/video-editor">
                     <Button variant="outline" size="sm" className="border-primary/30 bg-primary/[0.06] text-primary hover:bg-primary/[0.12] gap-2">
                       <Clapperboard className="h-4 w-4" />{t("thumbnailMaker.sendToVideoStudio")}
                     </Button>
@@ -1123,7 +1123,7 @@ export function ThumbnailMakerModule() {
                         <span className="text-primary font-bold">{t("wave8.thumbnailAb.winnerLabel")}</span> — {t("wave8.thumbnailAb.winnerSaved")}
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
-                        <Link href="/video-studio">
+                        <Link href="/video-editor">
                           <Button variant="outline" size="sm" className="border-primary/30 bg-primary/[0.06] text-primary hover:bg-primary/[0.12] gap-2">
                             <Clapperboard className="h-4 w-4" /> {t("wave8.thumbnailAb.useInVideoPackaging")}
                           </Button>

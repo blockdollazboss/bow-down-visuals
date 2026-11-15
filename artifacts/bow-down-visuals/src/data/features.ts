@@ -263,7 +263,7 @@ export const SITE_FEATURES: SiteFeature[] = [
     name: "Show Finder",
     tagline: "Gigs and performance opportunities matched to you",
     keywords: "book a show booking gigs live performance venues",
-    route: "/shows",
+    route: "/go-live?tab=shows",
     category: "promote",
     creditCost: "200 Visual Bucs/search",
     icon: Search,

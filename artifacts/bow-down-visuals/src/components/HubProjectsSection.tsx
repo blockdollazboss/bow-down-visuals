@@ -173,7 +173,7 @@ export default function HubProjectsSection() {
                   </div>
                   {current ? (
                     <Link
-                      href="/hub"
+                      href="/create?panel=hub"
                       className="text-xs font-semibold text-primary hover:underline shrink-0"
                     >
                       {t("myProjects.hubProjectsOpenInHub")}

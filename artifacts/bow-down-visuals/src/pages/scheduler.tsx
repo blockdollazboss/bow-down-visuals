@@ -2393,7 +2393,7 @@ function ComposerModal(props: {
           {hubProject.attribution ? (
             <p className="mt-1.5 text-[11px] text-white/35">
               {t("hubSpine.madeWith")} · {t("scheduler.composer.attributionNote")}{" "}
-              <a href="/hub" className="text-primary/80 hover:underline">{t("scheduler.composer.attributionChange")}</a>
+              <a href="/create?panel=hub" className="text-primary/80 hover:underline">{t("scheduler.composer.attributionChange")}</a>
             </p>
           ) : null}
         </div>

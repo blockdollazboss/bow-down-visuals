@@ -1639,7 +1639,7 @@ export function MakeVideoModule() {
                       <p className="text-xs text-white/40 mt-0.5">{t("makeVideo.promoClipsHint")}</p>
                     </div>
                   </div>
-                  <Link href="/promo-clip">
+                  <Link href="/video-editor?tab=promo-clips">
                     <Button variant="outline" className="border-white/10 bg-white/5 text-white/80 hover:bg-white/10 gap-2 shrink-0">
                       <ExternalLink className="h-4 w-4" /> {t("makeVideo.makePromoClips")}
                     </Button>
