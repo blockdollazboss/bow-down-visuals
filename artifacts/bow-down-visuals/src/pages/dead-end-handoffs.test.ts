@@ -103,7 +103,7 @@ describe("Tour — onward hand-offs at the end of the planner", () => {
   it("carries doors to setlist, shows, go-live and promote", () => {
     const block = blockAfter(tour, 'data-testid="tour-next-steps"');
     expect(block).toContain('href="/setlist"');
-    expect(block).toContain('href="/shows"');
+    expect(block).toContain('href="/go-live?tab=shows"');
     expect(block).toContain('href="/go-live"');
     expect(block).toContain('href="/promote"');
   });
@@ -134,7 +134,7 @@ describe("Setlist — onward hand-offs after the setlist", () => {
   it("carries doors to tour, shows, go-live and promote", () => {
     const block = blockAfter(setlist, 'data-testid="setlist-next-steps"');
     expect(block).toContain('href="/tour"');
-    expect(block).toContain('href="/shows"');
+    expect(block).toContain('href="/go-live?tab=shows"');
     expect(block).toContain('href="/go-live"');
     expect(block).toContain('href="/promote"');
   });
