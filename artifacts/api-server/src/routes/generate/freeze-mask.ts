@@ -22,6 +22,7 @@ import {
 } from "../../lib/objectStorage";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { logger } from "../../lib/logger";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -134,9 +135,7 @@ const jobStore = new DurableJobStore<FreezeMaskJob>(jobs, {
   settleError: "The render was interrupted by a server restart — your Visual Bucs were refunded.",
   resume: async (j) => {
     if (!j.workerInput) return false;
-    void runJob(j, j.workerInput.params, (obj: object, msg: string) => {
-      console.error(msg, obj);
-    });
+    void runJob(j, j.workerInput.params, logger.error.bind(logger));
     return true;
   },
   ttlMs: JOB_TTL_MS,

@@ -23,7 +23,7 @@
       writers start pending; writers with no account link are
       'unlinked' and can never confirm or dispute. */
 
-import { pgErrorCode, pgErrorText } from "./pg-errors";
+import { pgErrorCode, pgErrorText, schemaFallbackAllowed } from "./pg-errors";
 
 export const PUBLISHING_SONG_KINDS = ["release", "song"] as const;
 export type PublishingSongKind = (typeof PUBLISHING_SONG_KINDS)[number];
@@ -60,9 +60,14 @@ export const PUBLISHING_SPLITS_NOT_READY = {
  *  is never mistaken for "registry not migrated yet" (co-release
  *  lane's detector pattern). */
 export function isMissingPublishingTable(err: unknown): boolean {
-  if (pgErrorCode(err) === "42P01") return true;
   const text = pgErrorText(err);
-  return /publishing_split_/.test(text) && /(does not exist|undefined table|no such table)/i.test(text);
+  const missing =
+    pgErrorCode(err) === "42P01" ||
+    (/publishing_split_/.test(text) && /(does not exist|undefined table|no such table)/i.test(text));
+  /* Launch gate (lib/pg-errors): disarmed = the detector it always was;
+   * armed = a missing registry table surfaces as an error, not a
+   * not-ready/empty answer. */
+  return schemaFallbackAllowed(missing, err, "publishing-splits:registry");
 }
 
 export class PublishingSplitError extends Error {

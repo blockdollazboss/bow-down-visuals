@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@workspace/db";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { refreshSupabaseStorageUrlsDeep } from "../lib/objectStorage";
-import { isMissingSchemaError } from "../lib/pg-errors";
+import { isMissingSchemaError, schemaFallbackAllowed } from "../lib/pg-errors";
 import {
   aggregateSceneDirectory,
   aggregateShowCounts,
@@ -159,7 +159,7 @@ router.get("/scenes", publicApiLimiter, asyncHandler(async (_req, res) => {
         showRows.rows as unknown as Array<{ city: string | null; show_count: number }>,
       );
     } catch (err) {
-      if (!isMissingSchemaError(err)) throw err;
+      if (!schemaFallbackAllowed(isMissingSchemaError(err), err, "scenes:show-counts")) throw err;
       /* tour_dates predates the held migration by years; a missing
          table here just means no shows to count yet. */
     }
@@ -169,7 +169,7 @@ router.get("/scenes", publicApiLimiter, asyncHandler(async (_req, res) => {
     );
     res.json(await refreshSupabaseStorageUrlsDeep({ cities }));
   } catch (err) {
-    if (isMissingSchemaError(err)) {
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "scenes:directory")) {
       /* declared_city not migrated yet: the honest directory is empty. */
       res.json({ cities: [] });
       return;
@@ -201,7 +201,7 @@ router.get("/scenes/:slug", publicApiLimiter, asyncHandler(async (req, res) => {
       (row) => cityKey(row.declared_city) === key,
     );
   } catch (err) {
-    if (isMissingSchemaError(err)) {
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "scenes:city")) {
       noScene(res);
       return;
     }
@@ -217,7 +217,7 @@ router.get("/scenes/:slug", publicApiLimiter, asyncHandler(async (req, res) => {
   try {
     shows = (await loadShows()).filter((row) => cityKey(row.city) === key);
   } catch (err) {
-    if (!isMissingSchemaError(err)) throw err;
+    if (!schemaFallbackAllowed(isMissingSchemaError(err), err, "scenes:shows")) throw err;
     shows = [];
   }
 

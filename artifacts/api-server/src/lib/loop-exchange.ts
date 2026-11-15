@@ -33,7 +33,7 @@
 import { db, loopExchangeLoopsTable, loopExchangeBuildsTable, loopExchangeSalesTable, loopExchangeSplitLedgerTable, creditUsageTable } from "@workspace/db";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { logger } from "./logger";
-import { pgErrorCode, pgErrorText, isUniqueViolation } from "./pg-errors";
+import { pgErrorCode, pgErrorText, isUniqueViolation, schemaFallbackAllowed } from "./pg-errors";
 import {
   validateProductSplits,
   allocateSplitCents,
@@ -359,10 +359,15 @@ export const defaultRecordLoopSaleDeps: RecordLoopSaleDeps = {
 
 export function isMissingLoopExchangeStorage(err: unknown): boolean {
   const code = pgErrorCode(err);
-  if (code === "42P01" || code === "42703") return true;
-  const text = pgErrorText(err);
-  return /loop_exchange_/.test(text) &&
-    /(does not exist|undefined table|undefined column|no such table|no such column)/i.test(text);
+  const missing =
+    code === "42P01" ||
+    code === "42703" ||
+    (/loop_exchange_/.test(pgErrorText(err)) &&
+      /(does not exist|undefined table|undefined column|no such table|no such column)/i.test(pgErrorText(err)));
+  /* Launch gate (lib/pg-errors): while disarmed this is the detector it
+   * always was; once armed for launch, a missing loop-exchange table is
+   * surfaced as an error instead of an empty surface. */
+  return schemaFallbackAllowed(missing, err, "loop-exchange:storage");
 }
 
 let readyCache: boolean | null = null;

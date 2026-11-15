@@ -29,7 +29,7 @@ import { z } from "zod";
 import { requireAuth } from "../middlewares/require-auth";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
-import { isUndefinedTable } from "../lib/pg-errors";
+import { isUndefinedTable, schemaFallbackAllowed } from "../lib/pg-errors";
 import {
   createOffer,
   actOnOffer,
@@ -84,7 +84,7 @@ router.post("/product-offers", requireAuth, publicApiLimiter, async (req, res) =
     }
     res.status(201).json({ offer: result.offer });
   } catch (err) {
-    if (isUndefinedTable(err)) { migrationPending(res); return; }
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "product-offers:create")) { migrationPending(res); return; }
     logger.error({ err, userId: req.userId }, "[product-offers] create failed");
     res.status(500).json({ error: "Could not make that offer." });
   }
@@ -94,7 +94,7 @@ router.get("/product-offers/mine", requireAuth, publicApiLimiter, async (req, re
   try {
     res.json({ offers: await listBuyerOffers(req.userId!) });
   } catch (err) {
-    if (isUndefinedTable(err)) { res.json({ offers: [] }); return; }
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "product-offers:mine")) { res.json({ offers: [] }); return; }
     logger.error({ err, userId: req.userId }, "[product-offers] mine failed");
     res.status(500).json({ error: "Could not load your offers." });
   }
@@ -104,7 +104,7 @@ router.get("/product-offers/received", requireAuth, publicApiLimiter, async (req
   try {
     res.json({ offers: await listSellerOffers(req.userId!) });
   } catch (err) {
-    if (isUndefinedTable(err)) { res.json({ offers: [] }); return; }
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "product-offers:received")) { res.json({ offers: [] }); return; }
     logger.error({ err, userId: req.userId }, "[product-offers] received failed");
     res.status(500).json({ error: "Could not load offers on your products." });
   }
@@ -121,7 +121,7 @@ router.get("/product-offers/for-item", requireAuth, publicApiLimiter, async (req
     const offer = await getOfferForBuyer(req.userId!, kindParsed.data as ProductOfferItemKind, itemId);
     res.json({ offer });
   } catch (err) {
-    if (isUndefinedTable(err)) { res.json({ offer: null }); return; }
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "product-offers:for-item")) { res.json({ offer: null }); return; }
     logger.error({ err, userId: req.userId }, "[product-offers] for-item failed");
     res.status(500).json({ error: "Could not load your offer." });
   }
@@ -155,7 +155,7 @@ router.post("/product-offers/:id/act", requireAuth, publicApiLimiter, async (req
     }
     res.json({ offer: result.offer });
   } catch (err) {
-    if (isUndefinedTable(err)) { migrationPending(res); return; }
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "product-offers:act")) { migrationPending(res); return; }
     logger.error({ err, userId: req.userId, offerId }, "[product-offers] act failed");
     res.status(500).json({ error: "Could not update that offer." });
   }

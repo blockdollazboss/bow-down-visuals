@@ -241,12 +241,12 @@ router.post("/analyze", requireAuth, async (req, res) => {
       });
     } catch (refundErr) {
       refunded = false;
-      console.error("[ai-copilot] CRITICAL: refund failed after analysis failure:", refundErr);
+      req.log.error({ err: refundErr }, "[ai-copilot] CRITICAL: refund failed after analysis failure");
     }
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey);
     }
-    console.error("[ai-copilot] analyze failed:", err);
+    req.log.error({ err }, "[ai-copilot] analyze failed");
     res.status(500).json({ error: "analysis_failed", message: "Copilot analysis failed. Try again." });
   }
 });

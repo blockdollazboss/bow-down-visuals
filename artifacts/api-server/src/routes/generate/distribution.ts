@@ -42,7 +42,7 @@ import {
 } from "../../lib/smartlink-routing";
 import { fanOutToFollowers } from "../../lib/notify-fanout";
 import { drizzleSampleClearanceStore, preShipCheck } from "../../lib/sample-clearance";
-import { isMissingSchemaError } from "../../lib/pg-errors";
+import { isMissingSchemaError, schemaFallbackAllowed } from "../../lib/pg-errors";
 import { APP_PUBLIC_URL, presaveUrl } from "../../lib/presave-url";
 import { loadCanonicalCredits } from "../../lib/song-credits-db";
 import { publicCreditsDto } from "../../lib/song-credits";
@@ -1622,7 +1622,7 @@ router.post("/distribution/releases/:id/submit", requireAuth, async (req, res) =
           return;
         }
       } catch (err) {
-        if (!isMissingSchemaError(err)) throw err;
+        if (!schemaFallbackAllowed(isMissingSchemaError(err), err, "distribution:pre-ship-check")) throw err;
         logger.warn("[distribution] sample-clearance pre-ship check unavailable (schema not live) — shipping without it");
       }
     }

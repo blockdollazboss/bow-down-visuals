@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireAuth } from "../middlewares/require-auth";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
-import { isMissingSchemaError } from "../lib/pg-errors";
+import { isMissingSchemaError, schemaFallbackAllowed } from "../lib/pg-errors";
 import { SAMPLE_CLEARANCE_STATUSES, SAMPLE_USE_KINDS } from "@workspace/db";
 import {
   SampleClearanceError,
@@ -89,7 +89,7 @@ router.get("/sample-clearance/songs/:songId/declarations", requireAuth, async (r
     const declarations = await listMyDeclarations(store, req.userId!, param(req, "songId"));
     res.json({ declarations });
   } catch (err) {
-    if (isMissingSchemaError(err)) {
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "sample-clearance:list")) {
       res.json({ declarations: [], notReady: true });
       return;
     }
@@ -147,7 +147,7 @@ router.get("/sample-clearance/releases/:releaseId/pre-ship", requireAuth, async 
     }
     res.json({ ok: result.ok, blocking: result.blocking, warnings: result.warnings });
   } catch (err) {
-    if (isMissingSchemaError(err)) {
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "sample-clearance:pre-ship")) {
       /* Degrade open with the truth stated: the check could not run. */
       res.json({ ok: true, blocking: [], warnings: [], checkUnavailable: true });
       return;
@@ -166,7 +166,7 @@ router.get("/sample-clearance/songs/:songId/credits-summary", requireAuth, async
     const declarations = await listDeclarations(store, songId);
     res.json({ credits: summarizeForCredits(songId, declarations) });
   } catch (err) {
-    if (isMissingSchemaError(err)) {
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "sample-clearance:credits")) {
       res.json({ credits: { songId: param(req, "songId"), samplesDeclared: false, lines: [], worstFlagLevel: "none" }, notReady: true });
       return;
     }

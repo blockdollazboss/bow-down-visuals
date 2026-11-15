@@ -5,7 +5,7 @@ import { db, liveChatMessagesTable, liveStreamsTable } from "@workspace/db";
 import { requireAuth } from "../middlewares/require-auth";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
-import { isUndefinedTable } from "../lib/pg-errors";
+import { isUndefinedTable, schemaFallbackAllowed } from "../lib/pg-errors";
 import { LIVE_TIP_MINIMUM_VB, LIVE_TIP_MAXIMUM_VB } from "../lib/live-config";
 import { liveChatHub, chatMessageDtos } from "./live-chat";
 import {
@@ -98,7 +98,7 @@ router.get("/live/:id/song-requests", publicApiLimiter, async (req: Request, res
       rules = await getCreatorRequestRules(stream.user_id);
       queue = await listQueue(stream.id);
     } catch (err) {
-      if (!isUndefinedTable(err)) throw err;
+      if (!schemaFallbackAllowed(isUndefinedTable(err), err, "song-requests:board")) throw err;
       available = false; // pre-migration: honest empty state, page still renders
     }
     const catalog = await getCreatorCatalog(stream.user_id).catch(() => []);
@@ -168,7 +168,7 @@ router.post("/live/:id/song-requests", requireAuth, async (req: Request, res: Re
     }
     res.status(result.duplicate ? 200 : 201).json({ request: result.request, duplicate: result.duplicate });
   } catch (err) {
-    if (isUndefinedTable(err)) return notMigrated(res);
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "song-requests:submit")) return notMigrated(res);
     logger.error({ err }, "song request submit failed");
     res.status(500).json({ error: "That request didn't go through. Try again." });
   }
@@ -199,7 +199,7 @@ router.post("/live/:id/song-requests/play-next", requireAuth, async (req: Reques
     await broadcastAnnouncement(stream.id, result.announcementMessageId);
     res.json({ finished: result.finished, nowPlaying: result.nowPlaying, queue: await listQueue(stream.id) });
   } catch (err) {
-    if (isUndefinedTable(err)) return notMigrated(res);
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "song-requests:play-next")) return notMigrated(res);
     logger.error({ err }, "song request play-next failed");
     res.status(500).json({ error: "The queue couldn't advance. Try again." });
   }
@@ -230,7 +230,7 @@ router.post("/live/:id/song-requests/close", requireAuth, async (req: Request, r
     liveChatHub.broadcast(stream.id, { type: "song_requests_updated" });
     res.json({ ...summary, queue: await listQueue(stream.id) });
   } catch (err) {
-    if (isUndefinedTable(err)) return notMigrated(res);
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "song-requests:queue-close")) return notMigrated(res);
     logger.error({ err }, "song request queue close failed");
     res.status(500).json({ error: "The queue couldn't close. Try again." });
   }
@@ -256,7 +256,7 @@ router.post("/live/:id/song-requests/:requestId/skip", requireAuth, async (req: 
     liveChatHub.broadcast(param(req, "id"), { type: "song_requests_updated" });
     res.json({ request: result.request });
   } catch (err) {
-    if (isUndefinedTable(err)) return notMigrated(res);
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "song-requests:skip")) return notMigrated(res);
     logger.error({ err }, "song request skip failed");
     res.status(500).json({ error: "That skip didn't go through. Try again." });
   }
@@ -274,7 +274,7 @@ router.get("/song-request-rules", requireAuth, async (req: Request, res: Respons
     try {
       rules = await getCreatorRequestRules(creatorUserId);
     } catch (err) {
-      if (!isUndefinedTable(err)) throw err;
+      if (!schemaFallbackAllowed(isUndefinedTable(err), err, "song-requests:rules-read")) throw err;
       available = false;
     }
     const catalog = await getCreatorCatalog(creatorUserId).catch(() => []);
@@ -339,7 +339,7 @@ router.put("/song-request-rules", requireAuth, async (req: Request, res: Respons
     });
     res.json({ rules, refundCopy: SONG_REQUEST_REFUND_COPY });
   } catch (err) {
-    if (isUndefinedTable(err)) return notMigrated(res);
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "song-requests:rules-write")) return notMigrated(res);
     logger.error({ err }, "song request rules write failed");
     res.status(500).json({ error: "Your rules couldn't be saved. Try again." });
   }

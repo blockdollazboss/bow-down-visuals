@@ -27,7 +27,7 @@ import { publicApiLimiter } from "../../lib/rate-limit";
 import { isAdminUserId } from "../../lib/admin";
 import { searchTextCondition } from "../../lib/search-match";
 import { logger } from "../../lib/logger";
-import { isUniqueViolation, isUndefinedTable, pgErrorText } from "../../lib/pg-errors";
+import { isUniqueViolation, isUndefinedTable, pgErrorText, schemaFallbackAllowed } from "../../lib/pg-errors";
 import { requireAuth } from "../../middlewares/require-auth";
 import {
   chargeCredits,
@@ -2700,7 +2700,7 @@ router.post("/storefronts/checkout", publicApiLimiter, async (req, res) => {
         offerId: parsed.data.offerId, itemId: soleProductId, shopId,
       });
     } catch (err) {
-      if (isUndefinedTable(err)) {
+      if (schemaFallbackAllowed(isUndefinedTable(err), err, "shops:offer-checkout")) {
         res.status(503).json({ error: "PRODUCT_OFFERS_NOT_DEPLOYED", message: "Make-an-offer is not available yet — check out at the listed price." });
         return;
       }
