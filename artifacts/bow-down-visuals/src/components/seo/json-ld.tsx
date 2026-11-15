@@ -5,6 +5,8 @@
  * scripts/prerender.mjs) and after client hydration, so crawlers see the
  * schema.org markup directly in the HTML response.
  */
+import { SOCIAL_PROFILES } from "@/components/social-icons";
+
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script
@@ -28,7 +30,10 @@ export const ORGANIZATION_JSON_LD = {
      description contradicting the cards (W3 lane 16, D-10). */
   description:
     "The AI studio for every creator — songs, videos, promo clips, branding, and business tools. Create, brand, promote, and get paid: pay only for what you create.",
-  sameAs: [],
+  /* sameAs = the house social profiles, read from the SOCIAL_PROFILES
+     registry (social-icons.tsx) so this can never drift from the footer's
+     real links. Filled by join26 (the find-doors lane's named leftover). */
+  sameAs: SOCIAL_PROFILES.map((profile) => profile.href),
 };
 
 export const WEBSITE_JSON_LD = {
