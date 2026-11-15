@@ -528,6 +528,8 @@ const W3_NAMESPACES = ["movies", "motionGraphics", "cartoonStudio", "bgStudio", 
 const W3_LEGIT_IDENTICAL = new Set([
   "bgStudio.freeColorsNote", "avatarPresenter.avatarLabel",
   "avatarPresenter.title",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "avatarPresenter.notConfigured", "avatarPresenter.savedNote",
   "captionStyler.positionLabel",
   "captionStyler.styles.hormozi.label",
   "captionStyler.styles.karaoke.label",
@@ -793,6 +795,7 @@ const W4_LEGIT_IDENTICAL = new Set([
   "beats.titlePlaceholder",
   "bgReplace.ai.presetsTab",
   "bgReplace.ai.styleStudio",
+  "bgReplace.ai.notConfigured",
   "deverb.abOriginal",
   "deverb.featureName",
   "deverb.labelOriginal",

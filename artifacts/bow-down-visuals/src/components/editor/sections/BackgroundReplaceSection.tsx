@@ -284,7 +284,7 @@ export function BackgroundReplaceSection({
   const aiCost = aiStatus?.creditCost ?? AI_GENERATE_COST_FALLBACK;
   const aiGateMessage = t(`${ns}.ai.notConfigured`, {
     defaultValue:
-      "AI background generation isn't connected yet — the site owner needs to add an image-generation API key before AI backgrounds can generate. Presets and uploads keep working.",
+      "AI background generation isn't available yet. Presets and uploads keep working.",
   });
 
   /** Load a generated plate URL into an HTMLImage. CORS-clean first so the

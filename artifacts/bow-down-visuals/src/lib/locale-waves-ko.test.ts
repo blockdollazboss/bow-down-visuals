@@ -399,6 +399,8 @@ export const KO_WAVE_ALLOW: Record<string, string[]> = {
     "splitScreen.modeSimple",
   ],
   W3: [
+    // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+    "avatarPresenter.notConfigured", "avatarPresenter.savedNote",
     "bgStudio.freeColorsNote", // brand currency / placeholder-only / punctuation
     // Stack 400 scene packs — English-verbatim UNREVIEWED until real translations land
     "photoShoot.scenePacks.packs.desertMirage.name", "photoShoot.scenePacks.packs.desertMirage.blurb",
@@ -420,6 +422,8 @@ export const KO_WAVE_ALLOW: Record<string, string[]> = {
     "songAndVideo.simpleTabLabel", "mixMaster.stemTypes.fx", "harmony.modeAiShort",
   ],
   W4: [
+    // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+    "bgReplace.ai.notConfigured",
     // genre / platform / format names and abbreviations
     "samples.genres.rnb", "samples.bpm", "stems.midi", "stems.wav",
     "beatMaker.bpmLabel", "beatMaker.track808", "beats.bpmLabel",

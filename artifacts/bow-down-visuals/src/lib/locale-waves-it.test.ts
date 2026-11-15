@@ -482,6 +482,8 @@ const W3_LEGIT = new Set([
   "cartoonStudio.pageTitle", "cartoonStudio.title", "cartoonStudio.styleAnimeName",
   "motionGraphics.templates.typewriter",
   "avatarPresenter.title", "avatarPresenter.avatarLabel",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "avatarPresenter.notConfigured", "avatarPresenter.savedNote",
   "headshotStudio.presetNames.studio", "headshotStudio.presetNames.stage",
   "headshotStudio.presetNames.street", "headshotStudio.presetNames.luxury",
   "headshotStudio.featureName", "headshotStudio.visualBucs",
@@ -611,6 +613,7 @@ const W4_LEGIT = new Set([
   "beats.tierPremiumLabel",
   "beats.titlePlaceholder",
   "bgReplace.ai.styleStudio",
+  "bgReplace.ai.notConfigured",
   "makeSong.cleanOption",
   "makeSong.explicitOption",
   "makeSong.genreAfrobeats",

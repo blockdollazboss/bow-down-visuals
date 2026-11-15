@@ -424,6 +424,8 @@ const W2_LEGIT: ReadonlySet<string> = new Set([
 const W3_NAMESPACES = ["avatarPresenter", "bgStudio", "captionStyler", "captionTemplates", "cartoonStudio", "clipMaker", "colorGrade", "deverb", "fillerRemover", "harmony", "headshotStudio", "logoMaker", "lrcExport", "makeVideo", "mixMaster", "photoEnhance", "photoShoot", "songAndVideo", "speedRamp", "thumbnail", "thumbnailMaker", "thumbnailStudio", "thumbnailTest", "thumbnails", "upscale", "videoTemplatesPage", "watermarkRemoval"] as const;
 const W3_LEGIT: ReadonlySet<string> = new Set([
   "bgStudio.freeColorsNote", "avatarPresenter.avatarLabel",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "avatarPresenter.notConfigured", "avatarPresenter.savedNote",
   "photoShoot.scenePacks.packs.desertMirage.name",
   "photoShoot.scenePacks.packs.desertMirage.blurb",
   "photoShoot.scenePacks.packs.galleryOpening.name",
@@ -617,6 +619,7 @@ const W4_LEGIT: ReadonlySet<string> = new Set([
   "beats.soldExclusively",
   "vocalTune.styleHardtuneLabel",
   "bgReplace.ai.styleLabel",
+  "bgReplace.ai.notConfigured",
   "scheduler.bestTime.score",
   "scheduler.tabs.plan",
   "songRework.sectionLabel",

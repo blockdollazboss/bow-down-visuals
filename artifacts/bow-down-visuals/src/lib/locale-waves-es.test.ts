@@ -417,6 +417,8 @@ const W3_LEGIT: ReadonlySet<string> = new Set([
   "photoShoot.scenePacks.packs.galleryOpening.name",
   "photoShoot.scenePacks.packs.galleryOpening.blurb",
   "avatarPresenter.avatarLabel",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "avatarPresenter.notConfigured", "avatarPresenter.savedNote",
   "bgStudio.kind.color", "bgStudio.freeColorsNote",
   "captionStyler.autoEmoji",
   "captionStyler.styles.hormozi.label",
@@ -580,6 +582,7 @@ const W4_LEGIT: ReadonlySet<string> = new Set([
   "beats.tierPremiumLabel",
   "beats.titlePlaceholder",
   "bgReplace.ai.presetsTab",
+  "bgReplace.ai.notConfigured",
   "makeSong.genreAfrobeats",
   "makeSong.genreCountry",
   "makeSong.genreDancehall",

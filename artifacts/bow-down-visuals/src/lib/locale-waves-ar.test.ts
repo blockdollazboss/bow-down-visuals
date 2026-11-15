@@ -380,6 +380,8 @@ const W3_NS = [
   "deverb", "fillerRemover", "lrcExport", "mastering", "samples",
 ];
 const W3_ALLOW = new Set([
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "avatarPresenter.notConfigured", "avatarPresenter.savedNote",
   "bgStudio.freeColorsNote", "captionStyler.styles.hormozi.label",
   "photoShoot.scenePacks.packs.desertMirage.name",
   "photoShoot.scenePacks.packs.desertMirage.blurb",
@@ -431,6 +433,7 @@ const W4_NS = [
   "scheduler", "myProjects", "mashup", "repurpose",
 ];
 const W4_ALLOW = new Set([
+  "bgReplace.ai.notConfigured",
   "beatMaker.bpmLabel",
   "beatMaker.bpmValue",
   "beatMaker.presetJerseyClub",

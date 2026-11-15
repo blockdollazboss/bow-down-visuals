@@ -428,6 +428,8 @@ describe("pt W2 (Stack-28 #87) — namespaces closed whole", () => {
 const W3_NAMESPACES = ["cartoonStudio", "bgStudio", "headshotStudio", "colorGrade", "photoEnhance", "speedRamp", "captionTemplates", "videoTemplatesPage", "photoShoot", "upscale", "makeVideo", "songAndVideo", "avatarPresenter", "thumbnailMaker", "thumbnail", "thumbnailStudio", "clipMaker", "thumbnailTest", "thumbnails", "logoMaker", "captionStyler", "watermarkRemoval", "mixMaster", "harmony", "deverb", "fillerRemover", "mastering"] as const;
 const W3_LEGIT: ReadonlySet<string> = new Set([
   "bgStudio.freeColorsNote", "avatarPresenter.avatarLabel",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "avatarPresenter.notConfigured", "avatarPresenter.savedNote",
   "photoShoot.scenePacks.packs.desertMirage.name",
   "photoShoot.scenePacks.packs.desertMirage.blurb",
   "photoShoot.scenePacks.packs.galleryOpening.name",
@@ -552,6 +554,7 @@ const W4_LEGIT: ReadonlySet<string> = new Set([
   "beats.soldExclusively",
   "vocalTune.styleHardtuneLabel",
   "bgReplace.ai.presetsTab",
+  "bgReplace.ai.notConfigured",
   "lrcExport.aiCost",
   "stems.instrumentalHubAssetLabel",
   "aiAudio.tabs.beats",
