@@ -24,8 +24,10 @@ import {
   resolveStationPanel,
   TRANSFER_BUTTON_LABEL,
   newestEditorProjectId,
+  editorShortSearch,
   editorStepthroughSearch,
 } from "./station-panel";
+import { duetEditorHref, shortSoundEditorHref, stitchEditorHref } from "../short-publish";
 import { STATION_BY_ID, PALACE_STATIONS } from "./stations";
 
 describe("resolveStationPanel — registry v2 resolution (pins b, d, e)", () => {
@@ -214,6 +216,23 @@ describe("editorStepthroughSearch", () => {
       "project=proj-1&textstyle=bold-caps",
     );
     expect(editorStepthroughSearch("proj-1", null)).toBe("project=proj-1");
+  });
+  it("carries a Shorts seed as the 2D deep link's own query (stack50 world-shorts)", () => {
+    /* The seed is not a translation of the page's link — it is the
+       link's own search half, from the same builders, so the two
+       can never drift apart. */
+    expect(editorShortSearch({ mode: "duet", id: "vid-1" })).toBe(duetEditorHref("vid-1").split("?")[1]);
+    expect(editorShortSearch({ mode: "stitch", id: "vid-2" })).toBe(stitchEditorHref("vid-2").split("?")[1]);
+    expect(editorShortSearch({ mode: "sound", id: "snd-1" })).toBe(shortSoundEditorHref("snd-1").split("?")[1]);
+    expect(editorShortSearch({ mode: "duet", id: "vid-1" })).toBe("tab=repurpose&duet=video:vid-1");
+    expect(editorShortSearch({ mode: "stitch", id: "vid-2" })).toBe("tab=repurpose&stitch=video:vid-2");
+    expect(editorShortSearch({ mode: "sound", id: "snd-1" })).toBe("tab=repurpose&sound=short:snd-1");
+    expect(editorStepthroughSearch(null, null, { mode: "duet", id: "vid-1" })).toBe(
+      "tab=repurpose&duet=video:vid-1",
+    );
+    expect(editorStepthroughSearch("proj-1", null, { mode: "sound", id: "snd-1" })).toBe(
+      "project=proj-1&tab=repurpose&sound=short:snd-1",
+    );
   });
 });
 

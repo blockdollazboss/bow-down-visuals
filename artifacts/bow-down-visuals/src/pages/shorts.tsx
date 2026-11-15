@@ -747,7 +747,11 @@ function LinkageList({ videoId, kind }: { videoId: string; kind: "duet" | "stitc
     let cancelled = false;
     (async () => {
       try {
-        const data = await apiGet(`/api/videos/${videoId}/${kind}s`);
+        /* The server's routes are /duets and /stitches — spelled
+           out, never pluralized by suffix ("stitchs" is a route
+           that does not exist; the stitch list could only ever
+           read empty). */
+        const data = await apiGet(`/api/videos/${videoId}/${kind === "duet" ? "duets" : "stitches"}`);
         if (!cancelled) setKids(data.items ?? []);
       } catch { /* empty */ }
       finally { if (!cancelled) setLoading(false); }

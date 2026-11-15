@@ -12,6 +12,7 @@
  * itself: nothing in the palace can mount a website page anymore.
  */
 import type { NativePattern, PalaceStation } from "./stations";
+import { duetEditorHref, shortSoundEditorHref, stitchEditorHref } from "../short-publish";
 
 /** A members-only door, met by a guest: the station still shows —
  *  its name, its pitch, and the sign-in ask — it just doesn't open.
@@ -159,15 +160,45 @@ export interface EditorPresetSeed {
   slug: string;
 }
 
+/** A Shorts handoff seed for the step-through (stack50
+ *  world-shorts): the Shorts desk's duet / stitch / use-this-sound
+ *  doors. The seed is not a translation of the 2D deep link — it
+ *  IS the 2D deep link's own query, taken from the same builders
+ *  (lib/short-publish) the website's buttons use, so the editor's
+ *  Repurpose tab receives exactly what the page would send. */
+export interface EditorShortSeed {
+  mode: "duet" | "stitch" | "sound";
+  /** The short's profile-video id (duet/stitch) or the Shorts
+   *  sound_id (sound) — the reference the mode's href carries. */
+  id: string;
+}
+
+/** The query string a Shorts seed contributes: the search half of
+ *  the mode's own editor href (tab=repurpose&duet=video:<id> and
+ *  its siblings), verbatim. */
+export function editorShortSearch(seed: EditorShortSeed): string {
+  const href =
+    seed.mode === "duet"
+      ? duetEditorHref(seed.id)
+      : seed.mode === "stitch"
+        ? stitchEditorHref(seed.id)
+        : shortSoundEditorHref(seed.id);
+  const q = href.indexOf("?");
+  return q >= 0 ? href.slice(q + 1) : "";
+}
+
 /** The search the step-through seeds for the editor: the project
  *  deep link when one exists, empty (a fresh editor) when not —
- *  plus the Library preset seed when a desk handed one over. */
+ *  plus the Library preset seed when a desk handed one over, plus
+ *  the Shorts seed when the Shorts desk handed one over. */
 export function editorStepthroughSearch(
   projectId: string | null,
   preset?: EditorPresetSeed | null,
+  shortSeed?: EditorShortSeed | null,
 ): string {
   const parts: string[] = [];
   if (projectId) parts.push(`project=${encodeURIComponent(projectId)}`);
   if (preset) parts.push(`${preset.param}=${encodeURIComponent(preset.slug)}`);
+  if (shortSeed) parts.push(editorShortSearch(shortSeed));
   return parts.join("&");
 }

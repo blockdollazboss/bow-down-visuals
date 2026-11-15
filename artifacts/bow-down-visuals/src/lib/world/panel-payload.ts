@@ -60,6 +60,22 @@
                            desk seeds its prompt from the URL the
                            same way the page does. Still a state
                            reference — never money.
+     short-duet          → the Visual Vibes Editor step-through
+                           (stack50 world-shorts): the Shorts desk's
+                           "Duet" door, carrying the short's video id
+                           — the exact reference the 2D door carries
+                           in /video-editor?tab=repurpose&duet=
+                           video:<id> (lib/short-publish's
+                           duetEditorHref). The step-through seeds
+                           that same query and the editor's Repurpose
+                           tab resolves it there, exactly as on the
+                           page. No new editor plumbing.
+     short-stitch        → the same door for stitches: the id the
+                           2D stitchEditorHref carries in
+                           ?tab=repurpose&stitch=video:<id>.
+     short-sound         → the same door for a short's sound: the
+                           sound id the 2D shortSoundEditorHref
+                           carries in ?tab=repurpose&sound=short:<id>.
 
    A desk applies a payload ONLY through parsePanelPayloadFor with
    its OWN station id: a payload addressed to another desk, a kind
@@ -92,6 +108,27 @@ export type PanelPayload =
        *  coverArtSceneUrl) — the reference the Cover Art desk
        *  seeds its prompt from, mirroring /cover-art?scene=. */
       sceneUrl: string;
+    }
+  | {
+      kind: "short-duet";
+      /** The short's profile-video id — the reference the 2D
+       *  duet door carries as duet=video:<id> on the editor's
+       *  Repurpose tab (short-publish.ts duetEditorHref). */
+      videoId: string;
+    }
+  | {
+      kind: "short-stitch";
+      /** The short's profile-video id — the reference the 2D
+       *  stitch door carries as stitch=video:<id>
+       *  (short-publish.ts stitchEditorHref). */
+      videoId: string;
+    }
+  | {
+      kind: "short-sound";
+      /** A Shorts sound id (sound_id, not a track id) — the
+       *  reference the 2D "use this sound" door carries as
+       *  sound=short:<id> (short-publish.ts shortSoundEditorHref). */
+      soundId: string;
     };
 
 type PanelPayloadKind = PanelPayload["kind"];
@@ -104,6 +141,9 @@ const PAYLOAD_KINDS: ReadonlySet<string> = new Set([
   "library-preset",
   "remix-preset",
   "cover-art-scene",
+  "short-duet",
+  "short-stitch",
+  "short-sound",
 ]);
 
 /** Which payload kinds each station's desk can honestly apply.
@@ -113,7 +153,7 @@ const STATION_PAYLOAD_KINDS: Readonly<Record<string, ReadonlySet<PanelPayloadKin
   "hook-desk": new Set<PanelPayloadKind>(["hook-template", "caption-pack"]),
   "thumbnail-desk": new Set<PanelPayloadKind>(["thumbnail-template"]),
   "video-desk": new Set<PanelPayloadKind>(["video-template"]),
-  "visual-vibes-editor": new Set<PanelPayloadKind>(["library-preset", "remix-preset"]),
+  "visual-vibes-editor": new Set<PanelPayloadKind>(["library-preset", "remix-preset", "short-duet", "short-stitch", "short-sound"]),
   "cover-art-desk": new Set<PanelPayloadKind>(["cover-art-scene"]),
 };
 
@@ -149,6 +189,16 @@ export function parsePanelPayloadFor(stationId: string, raw: unknown): PanelPayl
     const sceneUrl = raw["sceneUrl"];
     if (typeof sceneUrl !== "string" || sceneUrl.trim().length === 0) return null;
     return { kind: "cover-art-scene", sceneUrl };
+  }
+  if (kind === "short-duet" || kind === "short-stitch") {
+    const videoId = raw["videoId"];
+    if (typeof videoId !== "string" || videoId.trim().length === 0) return null;
+    return { kind, videoId };
+  }
+  if (kind === "short-sound") {
+    const soundId = raw["soundId"];
+    if (typeof soundId !== "string" || soundId.trim().length === 0) return null;
+    return { kind: "short-sound", soundId };
   }
   const slug = raw["templateSlug"];
   if (typeof slug !== "string" || slug.trim().length === 0) return null;
@@ -208,4 +258,28 @@ export function remixPresetPayload(slug: string): PanelPayload {
  *  prompt seed, exactly as the page seeds from the param. */
 export function coverArtScenePayload(sceneUrl: string): PanelPayload {
   return { kind: "cover-art-scene", sceneUrl };
+}
+
+/** The short-duet payload (the Shorts desk's "Duet" door, stack50
+ *  world-shorts): the video id is the short's profile-video id —
+ *  the same reference the page's duet door carries in
+ *  /video-editor?tab=repurpose&duet=video:<id> — seeded by the
+ *  step-through host into the editor's search; the editor's
+ *  Repurpose tab resolves it there. */
+export function shortDuetPayload(videoId: string): PanelPayload {
+  return { kind: "short-duet", videoId };
+}
+
+/** The short-stitch payload (the Shorts desk's "Stitch" door):
+ *  the same shape as the duet door, on the stitch reference the
+ *  page carries in ?tab=repurpose&stitch=video:<id>. */
+export function shortStitchPayload(videoId: string): PanelPayload {
+  return { kind: "short-stitch", videoId };
+}
+
+/** The short-sound payload (the Shorts desk's "Use this sound"
+ *  door): the sound id is a Shorts sound_id — the reference the
+ *  page carries in ?tab=repurpose&sound=short:<id>. */
+export function shortSoundPayload(soundId: string): PanelPayload {
+  return { kind: "short-sound", soundId };
 }
