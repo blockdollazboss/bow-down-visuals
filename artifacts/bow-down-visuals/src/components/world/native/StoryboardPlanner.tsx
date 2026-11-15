@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, Clapperboard, ImagePlus, Loader2, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import {
   artistImageCost,
   buildArtistImagePayload,
@@ -59,6 +60,7 @@ export function StoryboardPlanner(props: {
   const { isLight } = props;
   const { t, i18n } = useTranslation();
   const { refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const authHeaders = useDeskAuthHeaders();
   const quest = useQuestProgressChip();
 
@@ -300,11 +302,18 @@ export function StoryboardPlanner(props: {
     setFrameStates((s) => ({ ...s, [panel.id]: "running" }));
     setFrameErrors((e) => ({ ...e, [panel.id]: "" }));
     try {
-      const res = await fetch("/api/generate-artist-image", {
+      const res = await confirmedFetch("/api/generate-artist-image", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildArtistImagePayload(prompt, DEFAULT_ARTIST_IMAGE_MODEL, STORYBOARD_FRAME_RATIO)),
       });
+      if (!res) {
+        /* Cancelled at the CreditConfirm — nothing was charged and
+           the panel stays exactly as it was (a cancel is not a
+           failure, so no frame error is named). */
+        setFrameStates((s) => ({ ...s, [panel.id]: "idle" }));
+        return;
+      }
       const data = (await res.json().catch(() => ({}))) as { taskId?: string; status?: string; url?: string | null; error?: string; message?: string };
       if (!res.ok || !data.taskId) throw new Error(apiErrorMessage(data, t("worldCreateMedia.plErrFrameStart")));
 

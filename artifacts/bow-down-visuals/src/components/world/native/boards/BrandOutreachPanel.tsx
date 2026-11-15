@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { Check, Copy, Megaphone, Send, Sparkles } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import {
   BRAND_OUTREACH_AUDIENCE_SIZES,
   BRAND_OUTREACH_COST_VB,
@@ -30,7 +31,9 @@ import { copyText } from "@/lib/streaming";
    - the PITCH: POST /api/brand-deals/outreach, the Brand Deals
      page's draft rail. It charges BRAND_OUTREACH_COST_VB per draft
      (the credit registry's pin, stated on the button before the
-     tap — the World's price-up-front discipline), and a failed
+     tap — the World's price-up-front discipline), confirmed
+     through the same CreditConfirm the page shows before the
+     charge (stack-50 world-confirm), and a failed
      generation is auto-refunded server-side. The answer renders
      here: subject, message, a Copy for the walker's own sending,
      the rail's tips, and the Bucs it actually moved.
@@ -72,6 +75,7 @@ const AUDIENCE_LABEL_KEYS: Record<string, string> = {
 export function BrandOutreachPanel({ isLight }: { isLight: boolean }) {
   const { t } = useTranslation();
   const { getAccessToken, user } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   /* The seam bundle for the outreach/brief error fallbacks. */
   const chStrings: ChartsBoardStrings = {
     windowNounToday: t("worldBoards.chWindowNounToday"),
@@ -138,11 +142,12 @@ export function BrandOutreachPanel({ isLight }: { isLight: boolean }) {
     setDrafting(true);
     setOutreachError(null);
     try {
-      const res = await fetch("/api/brand-deals/outreach", {
+      const res = await confirmedFetch("/api/brand-deals/outreach", {
         method: "POST",
-        headers: { ...(await authHeaders()), "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(outreachPayload),
       });
+      if (!res) return; // user cancelled the credit confirmation — a no-op, as on the Brand Deals page
       const body: unknown = await res.json().catch(() => null);
       const result = res.ok ? normalizeBrandOutreachResult(body) : null;
       if (result) {

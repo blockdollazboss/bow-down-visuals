@@ -175,7 +175,12 @@ describe("storyboard-planner component — source pins", () => {
     expect(planner).toContain("storyboardPanelsPath");
     expect(planner).toContain("storyboardPanelPath");
     expect(planner).toContain("storyboardPanelMovePath");
-    expect(planner).toContain('fetch("/api/generate-artist-image"');
+    /* Stack-50 world-confirm (item 13): the frame POST rides the
+       confirmed-spend path — the 200-Buc rail shows the CreditConfirm
+       before charging, like its 2D twin; the plain fetch that charged
+       silently is gone. (The status poll below stays a plain read.) */
+    expect(planner).toContain('confirmedFetch("/api/generate-artist-image"');
+    expect(planner).not.toContain('fetch("/api/generate-artist-image"');
     expect(planner).toContain("buildArtistImagePayload");
     expect(planner).toContain("STORYBOARD_FRAME_RATIO");
     expect(planner).toContain("interpretTaskPoll");

@@ -18,8 +18,11 @@
  * The rest pins as-is:
  * - SongInspoBench's presets read is the page's own documented
  *   nice-to-have pattern (its comment mirrors InspoTab's); analyze
- *   throws on non-ok AND on a DNA-less body; generate treats a null
- *   generate result as "didn't start" — an error, never a success.
+ *   throws on non-ok AND on a DNA-less body; generate rides the
+ *   confirmed-spend path exactly like InspoTab (stack-50
+ *   world-confirm): a null generate result is the member
+ *   cancelling the CreditConfirm — a silent no-op, never a
+ *   success and no longer dressed as a "didn't start" error.
  *   Its savePreset is best-effort BY THE PAGE'S OWN DESIGN ("as the
  *   page treats it") — no success is claimed anywhere for it (no
  *   toast, no note), the preset simply doesn't appear; pinned as
@@ -100,10 +103,12 @@ describe("SongInspoBench — presets are the documented nice-to-have; the paid p
     expect(body.indexOf("setDna(parsed)")).toBeGreaterThan(body.indexOf("if (!parsed) throw"));
   });
 
-  it("generate treats a null generate result as an error, never a success", () => {
+  it("generate rides confirmedFetch like InspoTab; a null result is the cancelled confirmation — a silent no-op", () => {
     const body = slice(src, "const generate = async () => {", "const savePreset = async () => {");
-    expect(body).toContain('if (!result) throw new Error(t("worldAudioDesk.inspoDidntStart"));');
-    expect(body.indexOf("setRawResult(result.rawResult)")).toBeGreaterThan(body.indexOf("if (!result) throw"));
+    expect(body).toContain("confirmedFetch,");
+    expect(body).toContain("if (!result) return; // user cancelled the credit confirmation");
+    expect(body).not.toContain("inspoDidntStart");
+    expect(body.indexOf("setRawResult(result.rawResult)")).toBeGreaterThan(body.indexOf("if (!result) return;"));
   });
 
   it("savePreset is best-effort by the page's own design and claims no success anywhere", () => {

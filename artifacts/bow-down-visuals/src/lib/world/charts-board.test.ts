@@ -422,8 +422,12 @@ describe("the ChartsBoard surface (source pins)", () => {
     expect(boardSrc).not.toContain("Scouting only here");
     expect(boardSrc).toContain("<BrandOutreachPanel isLight={isLight} />");
     expect(boardSrc).toContain('tab === "brands" && !isGuest');
-    /* The panel rides the site's own two rails and no other write. */
-    expect(outreachPanelSrc).toContain('fetch("/api/brand-deals/outreach"');
+    /* The panel rides the site's own two rails and no other write.
+       Stack-50 world-confirm (item 14): the priced outreach rail
+       rides confirmedFetch — the same CreditConfirm the Brand Deals
+       page shows — while the free brief rail stays a plain fetch. */
+    expect(outreachPanelSrc).toContain('confirmedFetch("/api/brand-deals/outreach"');
+    expect(outreachPanelSrc).not.toContain('fetch("/api/brand-deals/outreach"');
     expect(outreachPanelSrc).toContain('fetch("/api/ugc-briefs"');
     expect(outreachPanelSrc).toContain("buildBrandOutreachPayload");
     expect(outreachPanelSrc).toContain("buildUgcBriefPayload");
