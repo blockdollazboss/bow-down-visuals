@@ -42,7 +42,7 @@ describe("B-04 — the Photo Desk station + dispatch", () => {
     expect(createPanel).toContain("return <PhotoDesk {...props} />;");
   });
 
-  it("the desk renders the shared intake + all six benches behind its tabs", () => {
+  it("the desk renders the shared intake + all eight benches behind its tabs", () => {
     expect(desk).toContain("export function PhotoDesk(props: CreateDeskProps)");
     expect(desk).toContain('data-testid="world-photo-desk"');
     expect(desk).toContain("<PhotoIntake isLight={isLight} photo={photo} onPhoto={setPhoto} />");
@@ -53,6 +53,10 @@ describe("B-04 — the Photo Desk station + dispatch", () => {
       "PhotoEnhanceBench",
       "HeadshotBench",
       "ProductPhotoBench",
+      /* Stack-50 census item 15: the /upscale page's two video
+         tools joined the desk as benches of their own. */
+      "AiUpscaleBench",
+      "WatermarkBench",
     ]) {
       expect(desk, bench).toContain(`<${bench} isLight={isLight}`);
       expect(benches, bench).toContain(`export function ${bench}(`);
@@ -115,8 +119,31 @@ describe("B-04 — every bench rides the confirmed-spend seam at the registry pr
     expect(benches).toContain('data-testid="world-photo-product-run"');
   });
 
+  it("ai-upscale (stack-50 item 15): the status gate, then the confirmed post at the registry price", () => {
+    expect(benches).toContain("confirmedFetch(AI_UPSCALE_STATUS_PATH, { skipConfirm: true })");
+    expect(benches).toContain("confirmedFetch(AI_UPSCALE_PATH, {");
+    expect(benches).toContain("buildAiUpscalePayload(sourceUrl, target)");
+    expect(benches).toContain('overrideFeature: "Generative AI Upscale"');
+    expect(benches).toContain("const cost = aiUpscaleCost();");
+    expect(benches).toContain("AI_UPSCALE_NOT_CONFIGURED_CODE");
+    expect(benches).toContain("aiUpscaleJobOf(data)");
+    expect(benches).toContain('data-testid="world-photo-ai-upscale-run"');
+  });
+
+  it("watermark removal (stack-50 item 15): the confirmed multipart post + the page's poll", () => {
+    expect(benches).toContain("confirmedFetch(WATERMARK_REMOVAL_PATH, {");
+    expect(benches).toContain("buildWatermarkFormFields(preset, custom)");
+    expect(benches).toContain('overrideFeature: "Remove Watermark"');
+    expect(benches).toContain("const cost = watermarkRemovalCost();");
+    expect(benches).toContain("watermarkFileVerdict(f)");
+    expect(benches).toContain("watermarkJobOf(data)");
+    expect(benches).toContain('data-testid="world-photo-watermark-run"');
+  });
+
   it("402s land on the shared out-of-Bucs line; finished work flows into the hub project", () => {
-    expect(benches.split("res.status === 402").length - 1).toBe(6);
+    /* 6 photo benches + the item-15 AI Upscale and Watermark
+       benches each land their 402 on the shared line. */
+    expect(benches.split("res.status === 402").length - 1).toBe(8);
     expect(benches).toContain('t("worldBenches300.outOfBucs", { feature })');
     expect(benches).toContain('addAsset({ kind: "image", url');
   });
