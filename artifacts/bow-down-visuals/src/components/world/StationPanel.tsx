@@ -266,7 +266,11 @@ const LinkToHitBench = lazy(() => import("@/components/world/native/LinkToHitBen
    Speak bench at the My Studio board (the in-World
    Thy/operator surface). Lazy like every stacked bench. */
 const AvatarPresenterBench = lazy(() => import("@/components/world/native/AvatarPresenterBench").then((m) => ({ default: m.AvatarPresenterBench })));
-const ChatSpeakBench = lazy(() => import("@/components/world/native/ChatSpeakBench").then((m) => ({ default: m.ChatSpeakBench })));/* Stack 400 world parity (census B-18): the Wave9 family's
+const ChatSpeakBench = lazy(() => import("@/components/world/native/ChatSpeakBench").then((m) => ({ default: m.ChatSpeakBench })));
+const TranslatorBench = lazy(() => import("@/components/world/native/TranslatorBench").then((m) => ({ default: m.TranslatorBench })));
+const LyricVideoBench = lazy(() => import("@/components/world/native/LyricVideoBench").then((m) => ({ default: m.LyricVideoBench })));
+const PromoClipBench = lazy(() => import("@/components/world/native/PromoClipBench").then((m) => ({ default: m.PromoClipBench })));
+const MediaImportBench = lazy(() => import("@/components/world/native/MediaImportBench").then((m) => ({ default: m.MediaImportBench })));/* Stack 400 world parity (census B-18): the Wave9 family's
    eight benches — Structure + Lyrics stacked at the Song
    Desk, Beats / Recipes / Background charge / Direct /
    Camera / Director stacked at the Video Desk. Lazy like
@@ -1324,6 +1328,18 @@ export default function StationPanel(props: StationPanelProps) {
                   <PanelBoundary isLight={isLight} resetKey={`${station.id}:wave9-director`}><DeskDoor isLight={isLight}>
                     <Wave9DirectorBench isLight={isLight} />
                   </DeskDoor></PanelBoundary>
+                  {/* Video Translator (Stack-50 world-tools,
+                      census item 3): the /translate page's own
+                      flow native under the Video Desk — upload,
+                      up to six languages, the dubbing voice,
+                      and the page's own per-minute-per-language
+                      estimate confirmed through the same
+                      CreditConfirm the page shows; finished
+                      dubs play and download here and flow into
+                      the hub project. */}
+                  <PanelBoundary isLight={isLight} resetKey={`${station.id}:translator`}><DeskDoor isLight={isLight}>
+                    <TranslatorBench isLight={isLight} />
+                  </DeskDoor></PanelBoundary>
                 </div>
               ) : station.id === "hook-desk" ? (
                 <div className="flex flex-col gap-6">
@@ -1439,6 +1455,18 @@ export default function StationPanel(props: StationPanelProps) {
                       under the Song Desk. */}
                   <PanelBoundary isLight={isLight} resetKey={`${station.id}:wave9-lyrics`}><DeskDoor isLight={isLight}>
                     <Wave9LyricsBench isLight={isLight} />
+                  </DeskDoor></PanelBoundary>
+                  {/* Lyric Video maker (Stack-50 world-tools,
+                      census item 5): the /lyric-video page's own
+                      flow native under the Song Desk — library
+                      pick or upload, the align on its rail at
+                      the registry's 200 confirmed in-desk, the
+                      free timing review with the .lrc export,
+                      and the render on its job rail at the
+                      page's 500, confirmed at the same figure;
+                      the finished video plays here. */}
+                  <PanelBoundary isLight={isLight} resetKey={`${station.id}:lyric-video`}><DeskDoor isLight={isLight}>
+                    <LyricVideoBench isLight={isLight} />
                   </DeskDoor></PanelBoundary>
                 </div>
               ) : (
@@ -1705,6 +1733,18 @@ export default function StationPanel(props: StationPanelProps) {
                 <PanelBoundary isLight={isLight} resetKey={`${station.id}:auto-clipper`}><DeskDoor isLight={isLight}>
                   <AutoClipperDesk isLight={isLight} />
                 </DeskDoor></PanelBoundary>
+                {/* Media Importer (Stack-50 world-tools, census
+                    item 6): the /import page's own flow native
+                    at the board right after the Auto-Clipper —
+                    the clipper pulls a link in to clip it, this
+                    bench pulls a link in to KEEP it: rights
+                    framing + per-import confirmation, the
+                    server-owned job at the page's 200 Bucs
+                    confirmed in-desk, and the finished file in
+                    the library and the hub project. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:media-import`}><DeskDoor isLight={isLight}>
+                  <MediaImportBench isLight={isLight} />
+                </DeskDoor></PanelBoundary>
                 {/* Stream Highlight Auto-Editor (Stack 400
                     world parity, census B-19): the Repurpose
                     family's Wave8 single — scored moments + a
@@ -1970,6 +2010,18 @@ export default function StationPanel(props: StationPanelProps) {
                     neighbours, per D5's per-desk isolation.) */}
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                   <TrendsRadarDesk isLight={isLight} isGuest={isGuest} />
+                </DeskDoor></PanelBoundary>
+                {/* Promo Clip generator (Stack-50 world-tools,
+                    census item 4): the /promo-clip page's own
+                    flow native in the Promote Room — both modes
+                    (from a project, from scratch) on the
+                    /api/generate-promo-clips rail at the
+                    registry's 100 Bucs, confirmed in-desk
+                    through the page's own seam; the finished
+                    pack renders here and the plan lands in the
+                    hub project as a script. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:promo-clip`}><DeskDoor isLight={isLight}>
+                  <PromoClipBench isLight={isLight} />
                 </DeskDoor></PanelBoundary>
               </div>
             ) : (
