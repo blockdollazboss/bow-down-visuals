@@ -84,7 +84,7 @@ export default function ChallengePage() {
   const [data, setData] = useState<ChallengeData | null>(null);
   const [loading, setLoading] = useState(true);
   /* Stack-28 #29 / A3-F7: 404-only → not-found; anything else is a
-     load error with retry (lib/public-load). */
+     load error with retry. */
   const [loadError, setLoadError] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
   const [more, setMore] = useState<TrendingChallenge[]>([]);

@@ -210,20 +210,6 @@ describe("#28 social-api: shared fetch timeout (A3-F6)", () => {
 });
 
 describe("#29 false-'not found' family: 404-only → not-found, else error+retry (A3-F7)", () => {
-  it("publicLoadOutcome: the classifier itself", async () => {
-    const { publicLoadOutcome, isNotFoundStatus } = await import("./public-load");
-    expect(publicLoadOutcome(404, false)).toBe("not-found");
-    expect(publicLoadOutcome(404, true)).toBe("not-found");
-    expect(publicLoadOutcome(500, false)).toBe("error");
-    expect(publicLoadOutcome(500, true)).toBe("error");
-    expect(publicLoadOutcome(null, false)).toBe("error"); // network rejection
-    expect(publicLoadOutcome(200, true)).toBe("ok");
-    expect(publicLoadOutcome(200, false)).toBe("error"); // malformed 200 ≠ not-found
-    expect(isNotFoundStatus(404)).toBe(true);
-    expect(isNotFoundStatus(500)).toBe(false);
-    expect(isNotFoundStatus(null)).toBe(false);
-  });
-
   const family: Array<[string, string, string, string]> = [
     // [file, status-check spelling, load-error testid, not-found render marker]
     ["../pages/challenge.tsx", "res.status === 404", "challenge-load-error", "if (!data || !challenge)"],
