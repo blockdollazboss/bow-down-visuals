@@ -90,6 +90,7 @@ const W1_ALLOW = new Set([
   "distribute.bow_down_records",
   "distribute.isrc",
   "distribute.isrc_2",
+  "distribute.make_a_song",
   "distribute.midnight_frequencies",
   "distribute.shark_king",
   "distribute.tier.ep.label",
@@ -470,6 +471,7 @@ const W4_ALLOW = new Set([
   "mashup.songsRetry",
   "mashup.modeSimple",
   "mashup.priceBadge",
+  "myProjects.builderOpensAtLaunch",
   "myProjects.visualBucsUsed",
   "scheduler.bestTime.bucs",
   "scheduler.bestTime.cost",
@@ -530,6 +532,11 @@ describe("ar-W4 (Stack-28 #97) audio + scheduler/projects namespaces fully trans
    URLs/example identifiers, pure formats, house feature names. */
 const W5_NS = ["myClips", "hooks", "mediaDetector", "randomizer", "scriptWriter", "library", "artistVault", "catalogVault", "streamPack", "viralityCheck", "importPage", "audit", "titles", "email-list", "interviewPrep", "trends", "chooseArtist", "retention", "generations", "analytics", "setlist", "linkInBio", "weekly_contest", "discord-bot", "shoutouts", "community", "collabs", "goLive", "contests", "team", "extension", "shows", "tour", "nfcCards", "privacy"];
 const W5_ALLOW = new Set([
+  "interviewPrep.handoffLabelPitch",
+  "interviewPrep.handoffPressKit",
+  "interviewPrep.handoffPromote",
+  "interviewPrep.nextStepsBlurb",
+  "interviewPrep.nextStepsTitle",
   "linkInBio.tipJar.placeholder",
   "linkInBio.links.urlPlaceholder",
   "linkInBio.profile.avatarUrlPlaceholder",

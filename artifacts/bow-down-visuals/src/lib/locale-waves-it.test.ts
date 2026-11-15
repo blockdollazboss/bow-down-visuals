@@ -285,6 +285,7 @@ const W2_LEGIT = new Set([
   "productPhotoStudio.packshot", "productPhotoStudio.lifestyle",
   "productPhotoStudio.preset.infinityWhite", "productPhotoStudio.preset.streetStyle",
   "productPhotoStudio.preset.goldenHour", "productPhotoStudio.credits",
+  "distribute.make_a_song",
   "productPhotoStudio.confirmFeature",
   "auth.email", "auth.password", "auth.passwordPlaceholder",
   "common.beta", "common.premium", "common.visualBucs",
@@ -740,6 +741,12 @@ describe("it-W4 (Stack-28 appendix) — audio + tools namespaces fully Italian",
 // ---- W5 (Stack-28 appendix): scheduler + projects/promo band closed
 const W5_NAMESPACES: string[] = ["scheduler", "myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "scriptWriter", "randomizer", "library", "artistVault", "catalogVault", "streamPack", "importPage", "viralityCheck", "email-list", "titles", "interviewPrep", "trends", "audit", "chooseArtist", "introsOutros", "generations", "hub", "analytics", "retention", "setlist", "content-calendar"];
 const W5_LEGIT: string[] = [
+  "interviewPrep.handoffLabelPitch",
+  "interviewPrep.handoffPressKit",
+  "interviewPrep.handoffPromote",
+  "interviewPrep.nextStepsBlurb",
+  "interviewPrep.nextStepsTitle",
+  "myProjects.builderOpensAtLaunch",
   "scheduler.communityPosts.platformLabels.youtube-community",
   "scheduler.communityPosts.badge",
   "scheduler.queue.remixLabel",

@@ -62,6 +62,7 @@ const W1_LEGIT: ReadonlySet<string> = new Set([
   "distribute.hip_hop_trap",
   "distribute.isrc",
   "distribute.label",
+  "distribute.make_a_song",
   "distribute.tier.album.label",
   "distribute.tier.ep.label",
   "distribute.tier.single.label",
@@ -810,6 +811,11 @@ describe("fr W4 (Stack-28 appendix) — namespaces closed whole", () => {
 // ---- W5 (Stack-28 appendix): the projects/promo + link-in-bio/nfc band closed
 const W5_NAMESPACES = ["myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "scriptWriter", "randomizer", "library", "artistVault", "catalogVault", "streamPack", "titles", "interviewPrep", "trends", "email-list", "viralityCheck", "retention", "importPage", "chooseArtist", "audit", "generations", "hub", "introsOutros", "setlist", "analytics", "linkInBio", "weekly_contest", "community", "shows", "discord-bot", "collabs", "tour", "extension", "shoutouts", "contests", "gamers", "team", "commentReplies", "goLive", "nfcCards"] as const;
 const W5_LEGIT: ReadonlySet<string> = new Set([
+  "interviewPrep.handoffLabelPitch",
+  "interviewPrep.handoffPressKit",
+  "interviewPrep.handoffPromote",
+  "interviewPrep.nextStepsBlurb",
+  "interviewPrep.nextStepsTitle",
   "library.tabPresets",
   "linkInBio.theme.onyxMinimal",
   "linkInBio.theme.cobaltStage",
@@ -823,6 +829,7 @@ const W5_LEGIT: ReadonlySet<string> = new Set([
   "linkInBio.theme.skyAtrium",
   "linkInBio.theme.skyAtriumBlurb", "linkInBio.theme.sandstoneDune", "linkInBio.theme.sandstoneDuneBlurb", "linkInBio.theme.graphitePro", "linkInBio.theme.graphiteProBlurb",
   "linkInBio.profile.bio",
+  "myProjects.builderOpensAtLaunch",
   "scriptWriter.teleprompterPause",
   "analytics.creditsPerRun",
   "artistVault.creditsCount",
