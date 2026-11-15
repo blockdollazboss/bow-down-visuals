@@ -389,7 +389,19 @@ export function formatFeatureFacts(f: OperatorFeature): string {
   lines.push(f.access === "public" ? "  Access: open to everyone, no sign-in needed." : "  Access: members — sign-in required.");
   if (f.inputs?.length) lines.push(`  Works with: ${f.inputs.join(", ")}.`);
   if (f.prices.length) {
-    for (const p of f.prices.slice(0, 6)) {
+    /* The six-fact cap keeps a feature's fact block compact, but a
+       length-tiered price must never be the fact the cap evicts:
+       quoting the flat neighbours while the tiered line is cut tells
+       the member a shorter job's price story with the length tiers
+       missing (stack50 money-rails: registering dream-collab and
+       link-to-hit pushed the song rails' tiered facts past the cap
+       on the shared Create-family entries, and the operator stopped
+       quoting song tiers). Tiered facts beyond the cap are appended
+       after the first six, in their recorded order — the cap still
+       bounds the flat facts exactly as before. */
+    const capped = f.prices.slice(0, 6);
+    const tieredBeyondCap = f.prices.slice(6).filter((p) => p.tiers?.length);
+    for (const p of [...capped, ...tieredBeyondCap]) {
       if (p.tiers?.length) {
         // A length-tiered price replaces the flat line entirely: quoting
         // only the first tier's figure under-quotes every longer job.

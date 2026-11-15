@@ -1,20 +1,20 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "96336053ac88bd46be72ada2a6d209f31ba0ccf8",
+  "baseCommit": "4dd497b515cc1a54208a4549e6d271218676041d",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
     "description": "The AI studio for every creator — songs, videos, promo clips, branding, and business tools. Create, brand, promote, and get paid: pay only for what you create.",
     "source": "artifacts/bow-down-visuals/index.html (og:title / meta description)"
   },
-  "generatedAt": "2026-11-14",
+  "generatedAt": "2026-11-15",
   "counts": {
     "routesInApp": 247,
     "pageFiles": 177,
     "features": 256,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 261,
+    "pricedActions": 269,
     "routeFileEndpoints": 17,
     "guides": 11,
     "desks": 5,
@@ -23,8 +23,8 @@
     "withoutDescriptions": 0,
     "serverRouteFiles": 436,
     "serverEndpoints": 1766,
-    "serverEndpointsVisible": 1101,
-    "serverFilesClassified": 98
+    "serverEndpointsVisible": 1104,
+    "serverFilesClassified": 95
   },
   "packs": [
     {
@@ -492,6 +492,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Fan Decoder",
+          "vb": 100,
+          "endpoint": "/api/fan-decoder/decode",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "AI Retention Doctor",
           "vb": 150,
           "endpoint": "/api/retention-doctor",
@@ -604,6 +610,12 @@
           "feature": "Competitor Tracker",
           "vb": 200,
           "endpoint": "/api/competitor-analysis",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Fan Decoder",
+          "vb": 100,
+          "endpoint": "/api/fan-decoder/decode",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -722,6 +734,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Fan Decoder",
+          "vb": 100,
+          "endpoint": "/api/fan-decoder/decode",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "AI Retention Doctor",
           "vb": 150,
           "endpoint": "/api/retention-doctor",
@@ -834,6 +852,12 @@
           "feature": "Competitor Tracker",
           "vb": 200,
           "endpoint": "/api/competitor-analysis",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Fan Decoder",
+          "vb": 100,
+          "endpoint": "/api/fan-decoder/decode",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -3100,9 +3124,11 @@
         "/api/mix-master/mix",
         "/api/podcast-feed/me",
         "/api/podcast-feed/me/settings",
+        "/api/podcast-intro",
         "/api/podcast/dialogue",
         "/api/podcast/dialogue/status",
         "/api/podcast/generate",
+        "/api/podcast/multiply",
         "/api/rate-my-mix/analyze",
         "/api/referrals/apply",
         "/api/referrals/me",
@@ -3114,6 +3140,7 @@
         "/api/sample-pack/generate",
         "/api/sample-pack/zip",
         "/api/sfx/library",
+        "/api/show-notes",
         "/api/sound-finder/match",
         "/api/stems",
         "/api/stems/:param",
@@ -3221,6 +3248,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Podcast Intro",
+          "vb": 300,
+          "endpoint": "/api/podcast-intro",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Podcast Dialogue",
           "vb": 300,
           "endpoint": "/api/podcast/dialogue",
@@ -3230,6 +3263,12 @@
           "feature": "Generate Podcast",
           "vb": 300,
           "endpoint": "/api/podcast/generate",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Podcast Multiply",
+          "vb": 300,
+          "endpoint": "/api/podcast/multiply",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -3248,6 +3287,12 @@
           "feature": "Sample Pack Generator",
           "vb": 500,
           "endpoint": "/api/sample-pack/generate",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Show Notes",
+          "vb": 100,
+          "endpoint": "/api/show-notes",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -6766,6 +6811,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Dream Collab — Concept",
+          "vb": 200,
+          "endpoint": "/api/dream-collab/concept",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
           "endpoint": "/api/generate-artist-image",
@@ -6818,6 +6869,12 @@
           "feature": "Edit Plan",
           "vb": 100,
           "endpoint": "/api/generate/ai-edit-plan",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Link to Hit — Analyze",
+          "vb": 300,
+          "endpoint": "/api/link-to-hit/analyze",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -6909,6 +6966,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Dream Collab — Concept",
+          "vb": 200,
+          "endpoint": "/api/dream-collab/concept",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
           "endpoint": "/api/generate-artist-image",
@@ -6961,6 +7024,12 @@
           "feature": "Edit Plan",
           "vb": 100,
           "endpoint": "/api/generate/ai-edit-plan",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Link to Hit — Analyze",
+          "vb": 300,
+          "endpoint": "/api/link-to-hit/analyze",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -7071,6 +7140,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Dream Collab — Concept",
+          "vb": 200,
+          "endpoint": "/api/dream-collab/concept",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
           "endpoint": "/api/generate-artist-image",
@@ -7123,6 +7198,12 @@
           "feature": "Edit Plan",
           "vb": 100,
           "endpoint": "/api/generate/ai-edit-plan",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Link to Hit — Analyze",
+          "vb": 300,
+          "endpoint": "/api/link-to-hit/analyze",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -7249,6 +7330,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Dream Collab — Concept",
+          "vb": 200,
+          "endpoint": "/api/dream-collab/concept",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
           "endpoint": "/api/generate-artist-image",
@@ -7301,6 +7388,12 @@
           "feature": "Edit Plan",
           "vb": 100,
           "endpoint": "/api/generate/ai-edit-plan",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Link to Hit — Analyze",
+          "vb": 300,
+          "endpoint": "/api/link-to-hit/analyze",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -7410,6 +7503,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Dream Collab — Concept",
+          "vb": 200,
+          "endpoint": "/api/dream-collab/concept",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
           "endpoint": "/api/generate-artist-image",
@@ -7493,6 +7592,12 @@
           "feature": "Edit Plan",
           "vb": 100,
           "endpoint": "/api/generate/ai-edit-plan",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Link to Hit — Analyze",
+          "vb": 300,
+          "endpoint": "/api/link-to-hit/analyze",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -7638,6 +7743,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Dream Collab — Concept",
+          "vb": 200,
+          "endpoint": "/api/dream-collab/concept",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
           "endpoint": "/api/generate-artist-image",
@@ -7690,6 +7801,12 @@
           "feature": "Edit Plan",
           "vb": 100,
           "endpoint": "/api/generate/ai-edit-plan",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Link to Hit — Analyze",
+          "vb": 300,
+          "endpoint": "/api/link-to-hit/analyze",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -7809,6 +7926,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Dream Collab — Concept",
+          "vb": 200,
+          "endpoint": "/api/dream-collab/concept",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
           "endpoint": "/api/generate-artist-image",
@@ -7861,6 +7984,12 @@
           "feature": "Edit Plan",
           "vb": 100,
           "endpoint": "/api/generate/ai-edit-plan",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Link to Hit — Analyze",
+          "vb": 300,
+          "endpoint": "/api/link-to-hit/analyze",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -9611,6 +9740,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Comment to Video — Scripts",
+          "vb": 200,
+          "endpoint": "/api/comment-to-video/scripts",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate CTA",
           "vb": 50,
           "endpoint": "/api/generate-cta",
@@ -9712,6 +9847,12 @@
           "feature": "Caption Styler",
           "vb": 300,
           "endpoint": "/api/caption-styler",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Comment to Video — Scripts",
+          "vb": 200,
+          "endpoint": "/api/comment-to-video/scripts",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -9819,6 +9960,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Comment to Video — Scripts",
+          "vb": 200,
+          "endpoint": "/api/comment-to-video/scripts",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate CTA",
           "vb": 50,
           "endpoint": "/api/generate-cta",
@@ -9921,6 +10068,12 @@
           "feature": "Caption Styler",
           "vb": 300,
           "endpoint": "/api/caption-styler",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Comment to Video — Scripts",
+          "vb": 200,
+          "endpoint": "/api/comment-to-video/scripts",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -10031,6 +10184,12 @@
           "feature": "Caption Styler",
           "vb": 300,
           "endpoint": "/api/caption-styler",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Comment to Video — Scripts",
+          "vb": 200,
+          "endpoint": "/api/comment-to-video/scripts",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -14482,6 +14641,12 @@
       ],
       "prices": [
         {
+          "feature": "AI Copilot Analysis",
+          "vb": 50,
+          "endpoint": "/api/ai-copilot/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generative AI Upscale",
           "vb": 1500,
           "endpoint": "/api/ai-upscale",
@@ -15112,6 +15277,12 @@
       ],
       "prices": [
         {
+          "feature": "AI Copilot Analysis",
+          "vb": 50,
+          "endpoint": "/api/ai-copilot/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generative AI Upscale",
           "vb": 1500,
           "endpoint": "/api/ai-upscale",
@@ -15515,6 +15686,12 @@
         "/api/wave9c/direct/edit"
       ],
       "prices": [
+        {
+          "feature": "AI Copilot Analysis",
+          "vb": 50,
+          "endpoint": "/api/ai-copilot/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
         {
           "feature": "Generative AI Upscale",
           "vb": 1500,
@@ -15941,6 +16118,12 @@
         "/api/wave9c/direct/edit"
       ],
       "prices": [
+        {
+          "feature": "AI Copilot Analysis",
+          "vb": 50,
+          "endpoint": "/api/ai-copilot/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
         {
           "feature": "Generative AI Upscale",
           "vb": 1500,
@@ -16374,6 +16557,12 @@
       ],
       "prices": [
         {
+          "feature": "AI Copilot Analysis",
+          "vb": 50,
+          "endpoint": "/api/ai-copilot/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generative AI Upscale",
           "vb": 1500,
           "endpoint": "/api/ai-upscale",
@@ -16805,6 +16994,12 @@
       ],
       "prices": [
         {
+          "feature": "AI Copilot Analysis",
+          "vb": 50,
+          "endpoint": "/api/ai-copilot/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generative AI Upscale",
           "vb": 1500,
           "endpoint": "/api/ai-upscale",
@@ -17230,6 +17425,12 @@
         "/api/wave9c/direct/edit"
       ],
       "prices": [
+        {
+          "feature": "AI Copilot Analysis",
+          "vb": 50,
+          "endpoint": "/api/ai-copilot/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
         {
           "feature": "Generative AI Upscale",
           "vb": 1500,
@@ -19987,27 +20188,16 @@
       {
         "file": "artifacts/api-server/src/routes/generate/podcast-intro.ts",
         "endpoints": 2,
-        "visible": 0,
+        "visible": 1,
         "unseen": [
-          "/api/podcast-intro",
           "/api/podcast-intro-styles"
-        ],
-        "classification": {
-          "surface": "creator-tools",
-          "reason": "Podcast intro generator rail (+ styles) — behind the podcast surfaces; no page of its own."
-        }
+        ]
       },
       {
         "file": "artifacts/api-server/src/routes/generate/podcast-multiplier.ts",
         "endpoints": 1,
-        "visible": 0,
-        "unseen": [
-          "/api/podcast/multiply"
-        ],
-        "classification": {
-          "surface": "creator-tools",
-          "reason": "Podcast Multiplier rail (300 VB in the registry) — turns one episode into many assets; no page of its own."
-        }
+        "visible": 1,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/generate/podcast.ts",
@@ -20266,14 +20456,8 @@
       {
         "file": "artifacts/api-server/src/routes/generate/show-notes.ts",
         "endpoints": 1,
-        "visible": 0,
-        "unseen": [
-          "/api/show-notes"
-        ],
-        "classification": {
-          "surface": "creator-tools",
-          "reason": "Podcast show-notes generator rail — behind the podcast surfaces; no page of its own."
-        }
+        "visible": 1,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/generate/silence-removal.ts",

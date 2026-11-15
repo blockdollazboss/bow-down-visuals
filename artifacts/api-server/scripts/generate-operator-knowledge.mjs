@@ -1202,6 +1202,27 @@ const TIERED_PRICE_LINKS = [
     ProRes / DNxHR / FCPXML — ride), and the free size estimate
     attached to NO feature until this link landed. */
 const FEATURE_PRICE_LINKS = [
+  /* Stack50 money-rails registration: three podcast rails whose
+     registry rows were added by the money-rails lane charge from
+     components two hops below the Audio Studio page — Podcast
+     Multiply from components/audio-studio/PodcastMultiplyPanel.tsx
+     (inside PodcastStudio) and the intro / show-notes steps from
+     components/GuestQuestions.tsx (also inside PodcastStudio) — so
+     the one-hop page scan attributes none of them to the Podcast
+     tab feature. Without these links the new registry prices would
+     be invisible to the operator. */
+  {
+    endpoint: "/api/podcast/multiply",
+    attachToFeatureIds: ["tab-podcast"],
+  },
+  {
+    endpoint: "/api/podcast-intro",
+    attachToFeatureIds: ["tab-podcast"],
+  },
+  {
+    endpoint: "/api/show-notes",
+    attachToFeatureIds: ["tab-podcast"],
+  },
   /* Auto-Clipper scan (stack1600 step 4): the scan submit rides the
      page's shared lib/auto-clipper.ts helper (submitClipperScan)
      through the flow component — two hops below the page — so the
@@ -1741,14 +1762,13 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
     surface: "creator-tools",
     reason: "AI lyrics generator rail (100 VB per its header) — behind the song surfaces; no page of its own.",
   },
-  "artifacts/api-server/src/routes/generate/podcast-intro.ts": {
-    surface: "creator-tools",
-    reason: "Podcast intro generator rail (+ styles) — behind the podcast surfaces; no page of its own.",
-  },
-  "artifacts/api-server/src/routes/generate/podcast-multiplier.ts": {
-    surface: "creator-tools",
-    reason: "Podcast Multiplier rail (300 VB in the registry) — turns one episode into many assets; no page of its own.",
-  },
+  /* Stack50 money-rails: podcast-intro.ts and podcast-multiplier.ts
+     carried classifications here until the money-rails lane linked
+     their priced endpoints to the Podcast tab feature
+     (FEATURE_PRICE_LINKS) — both families are now partly
+     feature-visible, so the census publishes them with their unseen
+     remainders by name and the classifications came out (the census
+     throws on a stale entry). */
   "artifacts/api-server/src/routes/generate/producer-tag-lifecycle.ts": {
     surface: "creator-tools",
     reason: "Producer-tag lifecycle rails (draft / approve / mine / settings) — the tag maker's ownership half; no page of its own.",
@@ -1773,10 +1793,11 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
     surface: "creator-tools",
     reason: "Script-to-video rail — a create tool called through shared helpers; no page of its own.",
   },
-  "artifacts/api-server/src/routes/generate/show-notes.ts": {
-    surface: "creator-tools",
-    reason: "Podcast show-notes generator rail — behind the podcast surfaces; no page of its own.",
-  },
+  /* Stack50 money-rails: show-notes.ts carried a classification here
+     until the money-rails lane linked /api/show-notes to the Podcast
+     tab feature (FEATURE_PRICE_LINKS) — the family is now
+     feature-visible, so the census publishes it directly and the
+     classification came out (the census throws on a stale entry). */
   "artifacts/api-server/src/routes/generate/silence-removal.ts": {
     surface: "creator-tools",
     reason: "Silence-removal rail (remove-silence) — an editor tool called through shared helpers; no page of its own.",

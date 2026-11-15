@@ -138,8 +138,16 @@ function describeFeature(f: OperatorFeature): string {
   const sentences: string[] = [`${f.name} — ${f.path}`];
   if (f.description) sentences.push(f.description);
   if (f.prices.length > 0) {
-    const prices = f.prices
-      .slice(0, 6)
+    /* Same eviction guard as the operator's fact renderer
+       (lib/operator-knowledge.ts): the six-price window must never
+       evict a length-tiered price — registering new rails ahead of
+       the song facts pushed Generate Song out of this window and the
+       fallback stopped naming the song price at all (stack50
+       money-rails). Tiered facts beyond the window are appended in
+       their recorded order; the window still bounds the flat facts. */
+    const capped = f.prices.slice(0, 6);
+    const tieredBeyondCap = f.prices.slice(6).filter((p) => p.tiers?.length);
+    const prices = [...capped, ...tieredBeyondCap]
       .map((p) => (p.vb === 0 ? `${p.feature}: free` : `${p.feature}: ${p.vb.toLocaleString("en-US")} Visual Bucs`));
     sentences.push(`Prices: ${prices.join("; ")}.`);
   }
