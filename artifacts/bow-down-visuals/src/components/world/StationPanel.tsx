@@ -197,6 +197,7 @@ const JewelryBench = lazy(() => import("@/components/world/native/JewelryBench")
 const SmartCardsStand = lazy(() => import("@/components/world/native/SmartCardsStand").then((m) => ({ default: m.SmartCardsStand })));
 const MerchBench = lazy(() => import("@/components/world/native/MerchBench").then((m) => ({ default: m.MerchBench })));
 const AccountDesk = lazy(() => import("@/components/world/native/TailDesks").then((m) => ({ default: m.AccountDesk })));
+const AccountSettingsDesk = lazy(() => import("@/components/world/native/AccountSettingsDesk").then((m) => ({ default: m.AccountSettingsDesk })));
 const AcademyDesk = lazy(() => import("@/components/world/native/AcademyDesk").then((m) => ({ default: m.AcademyDesk })));
 const AnalyticsDesk = lazy(() => import("@/components/world/native/AnalyticsDesk").then((m) => ({ default: m.AnalyticsDesk })));
 const BriefDesk = lazy(() => import("@/components/world/native/BriefDesk").then((m) => ({ default: m.BriefDesk })));
@@ -1512,6 +1513,18 @@ export default function StationPanel(props: StationPanelProps) {
                     settings confirmations by design. */}
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                   <AccountDesk isLight={isLight} />
+                </DeskDoor></PanelBoundary>
+                {/* Account settings — the rest (STACK-50 census
+                    item 10): the Settings page remainder the first
+                    account slice never covered — change-email,
+                    sounds, device push, Month Wrapped, currency,
+                    viral spike, Second Life, feedback prompts,
+                    group digest, content warnings, the Discord
+                    webhook, developer API keys + webhooks, and the
+                    Vault — each on its 2D card's own rails, stacked
+                    at the My Studio board under the Account Desk. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:account-settings`}><DeskDoor isLight={isLight}>
+                  <AccountSettingsDesk isLight={isLight} />
                 </DeskDoor></PanelBoundary>
                 {/* Social Proof (stack1500 parity wave #3): the
                     verified audience figures + their off switches
