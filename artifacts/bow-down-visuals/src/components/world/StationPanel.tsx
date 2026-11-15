@@ -183,6 +183,12 @@ const EventsDesk = lazy(() => import("@/components/world/native/EventsDesk").the
 const CollabsDesk = lazy(() => import("@/components/world/native/CollabsDesk").then((m) => ({ default: m.CollabsDesk })));
 const ScenesDesk = lazy(() => import("@/components/world/native/ScenesDesk").then((m) => ({ default: m.ScenesDesk })));
 const GrantsDesk = lazy(() => import("@/components/world/native/GrantsDesk").then((m) => ({ default: m.GrantsDesk })));
+/* Stack-50 world-social: the Stories desk + Trending Topics
+   board in the Community Hall stack, and the Fan Collection
+   desk at the My Studio board. Lazy like every stacked desk. */
+const StoriesDesk = lazy(() => import("@/components/world/native/StoriesDesk").then((m) => ({ default: m.StoriesDesk })));
+const TrendingTopicsDesk = lazy(() => import("@/components/world/native/TrendingTopicsDesk").then((m) => ({ default: m.TrendingTopicsDesk })));
+const CollectionDesk = lazy(() => import("@/components/world/native/CollectionDesk").then((m) => ({ default: m.CollectionDesk })));
 const TakeoversDesk = lazy(() => import("@/components/world/native/TakeoversDesk").then((m) => ({ default: m.TakeoversDesk })));
 const LlcDesk = lazy(() => import("@/components/world/native/LlcDesk").then((m) => ({ default: m.LlcDesk })));
 const CopyrightDesk = lazy(() => import("@/components/world/native/CopyrightDesk").then((m) => ({ default: m.CopyrightDesk })));
@@ -1146,6 +1152,13 @@ export default function StationPanel(props: StationPanelProps) {
                 </div>
               ) : station.id === "community-hall" ? (
                 <div className="flex flex-col gap-6">
+                  {/* Stories (stack-50 census item 2): the rail,
+                      the viewer and posting on the /api/stories
+                      rails, leading the Hall stack the way
+                      stories lead the 2D feed. */}
+                  <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
+                    <StoriesDesk isLight={isLight} isGuest={isGuest} />
+                  </DeskDoor></PanelBoundary>
                   <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                     <CommunityHallBoard isLight={isLight} isGuest={isGuest} />
                   </DeskDoor></PanelBoundary>
@@ -1154,6 +1167,14 @@ export default function StationPanel(props: StationPanelProps) {
                       /api/explore + /api/discovery/search rails. */}
                   <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                     <ExploreDesk isLight={isLight} />
+                  </DeskDoor></PanelBoundary>
+                  {/* Trending Topics (stack-50 census item 8):
+                      the site's own live hashtag board on the
+                      public /api/trending/topics rail — not the
+                      Promote Room's Predictor or Radar, which
+                      are different products. */}
+                  <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
+                    <TrendingTopicsDesk isLight={isLight} />
                   </DeskDoor></PanelBoundary>
                   {/* Groups + forums (stack-100 #76/#77): the Hall's
                       promised crews, on the /api/groups rails. */}
@@ -1558,6 +1579,13 @@ export default function StationPanel(props: StationPanelProps) {
                     board. */}
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                   <SavedDesk isLight={isLight} />
+                </DeskDoor></PanelBoundary>
+                {/* Fan Collection (stack-50 census item 7): your
+                    own collection shelf + its visibility switch
+                    on the /api/collections/me rails, through the
+                    2D page's own profile-website helpers. */}
+                <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
+                  <CollectionDesk isLight={isLight} />
                 </DeskDoor></PanelBoundary>
                 {/* Thy Library (stack1600 wave 4, item 26 — desk
                     #99): the /library page's three un-carried tabs

@@ -101,7 +101,7 @@ describe("StationPanel.tsx — census-31 structure (source pins)", () => {
     expect(panelSource).toContain("{boundedBody}");
   });
 
-  it("every DeskDoor in the Community Hall + native-stacks regions rides its own PanelBoundary (56 desks)", () => {
+  it("every DeskDoor in the Community Hall + native-stacks regions rides its own PanelBoundary (59 desks)", () => {
     /* 46 at the D5 lane; JOIN12: the four Stack-200 World-parity
        desks (Trend Radar bench, Remix feed, Repurpose, Video
        Studio) joined the same regions, each riding its own
@@ -123,12 +123,16 @@ describe("StationPanel.tsx — census-31 structure (source pins)", () => {
        and world-wave9's, each with its own pattern-matching
        CreateDeskPanel opener — where the composed chain keeps
        ONE video-desk branch whose single opener serves both
-       lanes' benches. The honest joined count is 56. */
+       lanes' benches. The honest joined count is 56.
+       Stack-50 world-social: three more mounts ride the same
+       pattern — Stories + Trending Topics in the Community
+       Hall stack, Fan Collection at the My Studio board —
+       the honest joined count is 59. */
     expect(
       panelSource.match(
         /<PanelBoundary isLight=\{isLight\} resetKey=\{station\.id\}><DeskDoor isLight=\{isLight\}>/g,
       ) ?? [],
-    ).toHaveLength(56);
+    ).toHaveLength(59);
   });
 
   it("NowPlayingCard is wrapped in its own boundary", () => {
