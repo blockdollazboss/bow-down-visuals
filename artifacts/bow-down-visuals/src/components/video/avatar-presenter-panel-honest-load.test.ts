@@ -6,7 +6,7 @@
  * closed-gate shape: the provider reads as connected ONLY when the
  * server actually answered ok and said configured — a non-ok
  * response or a network failure leaves the status null, and the
- * panel renders the "aren't connected yet" notice after its loading
+ * panel renders the "aren't available yet" notice after its loading
  * branch. A failed read can never dress up as a connected provider,
  * a price, or an avatar catalog: the cost badge renders only when
  * the server sent a cost, and the catalog derives from the loaded
@@ -59,6 +59,6 @@ describe("render order — checking, then the closed gate, then ready", () => {
     expect(loadingAt).toBeGreaterThan(-1);
     expect(closedAt).toBeGreaterThan(loadingAt);
     expect(readyAt).toBeGreaterThan(closedAt);
-    expect(panel).toContain("AI avatars aren't connected yet");
+    expect(panel).toContain("AI avatars aren't available yet");
   });
 });

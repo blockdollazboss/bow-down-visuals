@@ -61,6 +61,8 @@ function waveSuite(wave: string, namespaces: readonly string[], legit: ReadonlyS
 const W1_NAMESPACES = ["pricing", "referrals", "memberships", "merch", "royalties", "moneyTracker", "refundPolicy", "llcGuide", "tips", "myShop", "jewelry", "storefrontBuilder", "liveShopping", "brandingShop", "jewelryShop", "contracts", "tipPage", "credit-history", "shop", "storefronts", "syncPitch", "labelPitch", "distribute", "brandDeals", "playlistPitch", "brandCalculator"] as const;
 const W1_LEGIT: ReadonlySet<string> = new Set([
   "brandCalculator.niches.fitness",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "brandingShop.fulfillmentText",
   "brandCalculator.niches.tech",
   "brandDeals.niches.fitness",
   "brandDeals.niches.tech",
@@ -428,6 +430,8 @@ describe("pt W2 (Stack-28 #87) — namespaces closed whole", () => {
 const W3_NAMESPACES = ["cartoonStudio", "bgStudio", "headshotStudio", "colorGrade", "photoEnhance", "speedRamp", "captionTemplates", "videoTemplatesPage", "photoShoot", "upscale", "makeVideo", "songAndVideo", "avatarPresenter", "thumbnailMaker", "thumbnail", "thumbnailStudio", "clipMaker", "thumbnailTest", "thumbnails", "logoMaker", "captionStyler", "watermarkRemoval", "mixMaster", "harmony", "deverb", "fillerRemover", "mastering"] as const;
 const W3_LEGIT: ReadonlySet<string> = new Set([
   "bgStudio.freeColorsNote", "avatarPresenter.avatarLabel",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "avatarPresenter.notConfigured", "avatarPresenter.savedNote",
   "photoShoot.scenePacks.packs.desertMirage.name",
   "photoShoot.scenePacks.packs.desertMirage.blurb",
   "photoShoot.scenePacks.packs.galleryOpening.name",
@@ -552,6 +556,7 @@ const W4_LEGIT: ReadonlySet<string> = new Set([
   "beats.soldExclusively",
   "vocalTune.styleHardtuneLabel",
   "bgReplace.ai.presetsTab",
+  "bgReplace.ai.notConfigured",
   "lrcExport.aiCost",
   "stems.instrumentalHubAssetLabel",
   "aiAudio.tabs.beats",
@@ -705,6 +710,8 @@ describe("pt W4 (Stack-28 appendix) — namespaces closed whole", () => {
 
 const W6_NAMESPACES: string[] = ["privacy", "promote", "coach", "nfcCardProfile", "qrLogin", "notFound", "copyright", "locations", "websiteBuilder", "milestones", "lufs", "presave", "release", "stabilize", "create", "videoEditor", "press-public", "press-kit", "wave8", "nav", "outreach", "moveHome", "videoExport", "captionSuite", "podcast", "admin", "contentIntelligence", "hubSpine", "wave9", "cover-art", "playlist", "dashboard", "djSets", "proFinishing", "review", "share", "analyticsHub", "brandingKit", "paidSeries", "smartClips", "tutorials", "wallpapers"];
 const W6_LEGIT = new Set([
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "videoExport.skipProvider",
   "admin.challenges.amountLabel",
   "admin.challenges.statusLabel",
   "admin.remixKing.splitsSum",

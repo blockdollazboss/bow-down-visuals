@@ -650,7 +650,7 @@ export function BgPlateBench({ isLight }: { isLight: boolean }) {
 
   const gateMessage = t("wave9.bgReplace.ai.notConfigured", {
     defaultValue:
-      "AI background generation isn't connected yet — the site owner needs to add an image-generation API key before AI backgrounds can generate. Presets and uploads keep working.",
+      "AI background generation isn't available yet. Presets and uploads keep working.",
   });
 
   async function loadGate() {

@@ -104,7 +104,7 @@ export function AvatarPresenterPanel({ value, onChange }: AvatarPresenterPanelPr
           <p className="text-xs text-white/60 leading-relaxed">
             {t("avatarPresenter.notConfigured", {
               defaultValue:
-                "AI avatars aren't connected yet — the site owner needs to add a HeyGen or Hedra API key before talking-head presenters can generate. Your video plan will note the presenter choice for later.",
+                "AI avatars aren't available yet — talking-head presenters can't generate right now. Your video plan will note the presenter choice for later.",
             })}
           </p>
         </div>

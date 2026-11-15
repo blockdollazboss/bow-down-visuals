@@ -245,7 +245,7 @@ export default function PosMode({ shop, products, authed }: PosModeProps) {
         <span>
           {t("myShop.pos.scopeNote", {
             defaultValue:
-              "In-person selling here works by QR code or payment link: your customer pays on their own phone with their card, through the same secure checkout as your online shop. There is no card reader and no tap-to-pay — card readers need Stripe Terminal hardware, which this version doesn't include.",
+              "In-person selling here works by QR code or payment link: your customer pays on their own phone with their card, through the same secure checkout as your online shop. There is no card reader and no tap-to-pay — card readers need separate reader hardware, which this version doesn't include.",
           })}
         </span>
       </p>

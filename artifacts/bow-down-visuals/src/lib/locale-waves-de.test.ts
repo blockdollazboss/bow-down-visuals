@@ -43,6 +43,8 @@ function checkWave(namespaces: string[], allowlist: Set<string>) {
 const W1_NAMESPACES = ["pricing", "referrals", "merch", "memberships", "royalties", "moneyTracker", "refundPolicy", "brandingShop", "liveShopping", "myShop", "llcGuide", "storefrontBuilder", "tips", "jewelry", "contracts", "credit-history", "storefronts", "jewelryShop", "tipPage", "shop", "syncPitch", "brandDeals"];
 const W1_LEGIT_IDENTICAL = new Set([
   "brandDeals.audiences.k10_50k",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "brandingShop.fulfillmentText",
   "brandDeals.audiences.k1_10k",
   "brandDeals.audiences.k250plus",
   "brandDeals.audiences.k50_250k",
@@ -528,6 +530,8 @@ const W3_NAMESPACES = ["movies", "motionGraphics", "cartoonStudio", "bgStudio", 
 const W3_LEGIT_IDENTICAL = new Set([
   "bgStudio.freeColorsNote", "avatarPresenter.avatarLabel",
   "avatarPresenter.title",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "avatarPresenter.notConfigured", "avatarPresenter.savedNote",
   "captionStyler.positionLabel",
   "captionStyler.styles.hormozi.label",
   "captionStyler.styles.karaoke.label",
@@ -793,6 +797,7 @@ const W4_LEGIT_IDENTICAL = new Set([
   "beats.titlePlaceholder",
   "bgReplace.ai.presetsTab",
   "bgReplace.ai.styleStudio",
+  "bgReplace.ai.notConfigured",
   "deverb.abOriginal",
   "deverb.featureName",
   "deverb.labelOriginal",
@@ -1314,6 +1319,7 @@ describe("de W6 namespaces (Stack-28 appendix)", () => {
 const W7_NAMESPACES: string[] = ["videoEditor", "lufs", "presave", "release", "stabilize", "nav", "create", "moveHome", "press-kit", "press-public", "wave9", "wave8", "podcast", "outreach", "admin", "contentIntelligence", "captionSuite", "dashboard", "videoExport", "analyticsHub", "brandingKit", "cover-art", "hubSpine", "proFinishing", "playlist", "review", "settings", "tutorials", "djSets", "paidSeries", "share", "smartClips", "wallpapers", "catalogImport", "create-simple", "liveGuests", "showcasePublish"];
 const W7_LEGIT_IDENTICAL = new Set([
   "settings.billing.status.free",
+  "videoExport.skipProvider",
   "podcast.publish.appleHeading",
   "podcast.publish.spotifyHeading",
   "lufs.labelOriginal",

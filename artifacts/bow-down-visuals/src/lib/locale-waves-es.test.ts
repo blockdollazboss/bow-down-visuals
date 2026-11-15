@@ -40,6 +40,8 @@ const nonEmpty = (v: unknown): boolean =>
 const W1_NAMESPACES = ["pricing", "referrals", "merch", "memberships", "royalties", "moneyTracker", "refundPolicy", "myShop", "jewelry", "llcGuide", "brandingShop", "tips", "storefrontBuilder", "liveShopping", "contracts", "jewelryShop", "tipPage", "shop", "storefronts", "syncPitch", "brandDeals", "labelPitch", "distribute", "brandCalculator", "sponsors", "sponsorsPost", "sponsorDealDetail", "playlistPitch"] as const;
 const W1_LEGIT: ReadonlySet<string> = new Set([
   "brandCalculator.niches.fitness",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "brandingShop.fulfillmentText",
   "brandCalculator.niches.gaming",
   "brandDeals.audiences.k10_50k",
   "brandDeals.audiences.k1_10k",
@@ -417,6 +419,8 @@ const W3_LEGIT: ReadonlySet<string> = new Set([
   "photoShoot.scenePacks.packs.galleryOpening.name",
   "photoShoot.scenePacks.packs.galleryOpening.blurb",
   "avatarPresenter.avatarLabel",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "avatarPresenter.notConfigured", "avatarPresenter.savedNote",
   "bgStudio.kind.color", "bgStudio.freeColorsNote",
   "captionStyler.autoEmoji",
   "captionStyler.styles.hormozi.label",
@@ -580,6 +584,7 @@ const W4_LEGIT: ReadonlySet<string> = new Set([
   "beats.tierPremiumLabel",
   "beats.titlePlaceholder",
   "bgReplace.ai.presetsTab",
+  "bgReplace.ai.notConfigured",
   "makeSong.genreAfrobeats",
   "makeSong.genreCountry",
   "makeSong.genreDancehall",
@@ -896,6 +901,7 @@ describe("es W5 (Stack-28 appendix) — namespaces closed whole", () => {
 const W6_NAMESPACES: string[] = ["privacy", "promote", "coach", "nfcCardProfile", "qrLogin", "notFound", "copyright", "locations", "milestones", "lufs", "presave", "release", "stabilize", "videoEditor", "create", "press-public", "videoExport", "nav", "moveHome", "press-kit", "outreach", "wave8", "podcast", "captionSuite", "contentIntelligence", "hubSpine", "wave9", "admin", "cover-art", "dashboard", "djSets", "share", "tutorials", "analyticsHub", "brandingKit", "command", "paidSeries", "playlist", "proFinishing", "review", "smartClips"];
 const W6_LEGIT = new Set([
   "admin.challenges.amountLabel",
+  "videoExport.skipProvider",
   "admin.remixKing.splitsSum",
   "admin.remixKing.title",
   "coach.tabActionTracker",

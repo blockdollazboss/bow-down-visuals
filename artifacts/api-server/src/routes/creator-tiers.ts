@@ -161,7 +161,10 @@ router.get("/creator-tiers/plans", publicApiLimiter, (_req, res) => {
       breakEvenSalesUsd: p.tier === "free" ? null : breakEvenSalesUsd(p.tier),
       savingsAt1kUsd: p.tier === "free" ? 0 : monthlySavingsUsd(p.tier, 1000),
     })),
-    note: "Prices approved 2026-10-07; the platform fee is a flat 5% on every tier (owner ruling 2026-10-23). Stripe TEST mode only.",
+    // Internal record (not served): prices approved 2026-10-07; the flat
+    // 5% platform fee on every tier is the owner ruling of 2026-10-23.
+    // The served note below is customer wording only.
+    note: "The platform fee is a flat 5% on every tier. Checkout is open in test mode — no real money is charged until launch.",
   });
 });
 

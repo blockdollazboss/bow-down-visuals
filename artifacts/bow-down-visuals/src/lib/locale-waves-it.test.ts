@@ -81,6 +81,8 @@ const W1_NAMESPACES = [
    Marketplace, Merch, Design, Logo, Host, Branding, Management, Creator…). */
 const W1_LEGIT = new Set([
   "brandDeals.related.brandCalculator",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "brandingShop.fulfillmentText",
   "brandDeals.tabs.marketplace",
   "referrals.contest.hours",
   "referrals.contest.secs",
@@ -482,6 +484,8 @@ const W3_LEGIT = new Set([
   "cartoonStudio.pageTitle", "cartoonStudio.title", "cartoonStudio.styleAnimeName",
   "motionGraphics.templates.typewriter",
   "avatarPresenter.title", "avatarPresenter.avatarLabel",
+  // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
+  "avatarPresenter.notConfigured", "avatarPresenter.savedNote",
   "headshotStudio.presetNames.studio", "headshotStudio.presetNames.stage",
   "headshotStudio.presetNames.street", "headshotStudio.presetNames.luxury",
   "headshotStudio.featureName", "headshotStudio.visualBucs",
@@ -611,6 +615,7 @@ const W4_LEGIT = new Set([
   "beats.tierPremiumLabel",
   "beats.titlePlaceholder",
   "bgReplace.ai.styleStudio",
+  "bgReplace.ai.notConfigured",
   "makeSong.cleanOption",
   "makeSong.explicitOption",
   "makeSong.genreAfrobeats",
@@ -1071,6 +1076,7 @@ describe("it W6 namespaces (Stack-28 appendix)", () => {
 const W7_NAMESPACES: string[] = ["lufs", "presave", "videoEditor", "release", "stabilize", "create", "nav", "press-public", "press-kit", "moveHome", "videoExport", "wave8", "outreach", "podcast", "admin", "analyticsHub", "captionSuite", "wave9", "contentIntelligence", "hubSpine", "cover-art", "playlist", "dashboard", "liveGuests", "proFinishing", "review", "wallpapers", "djSets", "settings", "share", "tutorials", "brandingKit", "paidSeries", "smartClips", "socialProof"];
 const W7_LEGIT: string[] = [
   "admin.challenges.amountLabel",
+  "videoExport.skipProvider",
   "admin.challenges.status.live",
   "admin.remixKing.title",
   "settings.billing.status.free",
