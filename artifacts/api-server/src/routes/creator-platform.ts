@@ -43,6 +43,8 @@ const optionalAuth: RequestHandler = async (req, _res, next) => {
   next();
 };
 import { getOpenAI, getTextModel } from "../lib/ai-clients";
+import { logger } from "../lib/logger";
+import { isMissingSchemaError } from "../lib/pg-errors";
 import { notifyUserEvent, type UserEventInput } from "../lib/push-events";
 import { pricePointFor } from "./store";
 import { getRecruiterBadgeForUser } from "./referrals";
@@ -793,28 +795,50 @@ async function loadPinnedMediaRow(
  * -> has_audience. Vertical-agnostic: a gamer's VODs are products, a
  * podcaster's episodes are products, an educator's course videos too.
  */
+/* Per-source settle for public-profile sub-reads (S27-38): one failing
+   source degrades only its own section instead of taking the whole
+   public profile down. The degrade is no longer SILENT (s50-hardening,
+   the scenes.ts / song-credits.ts sibling standard): a missing-schema
+   error means a held migration has not landed yet — an expected
+   pre-launch state, logged at warn. Any OTHER failure is real
+   breakage (database down, bad query): logged at error level with
+   its source before degrading, so a public profile stripped bare by
+   an outage is diagnosable from the logs instead of masquerading as
+   an empty creator. */
+async function safeProfileRows<T>(source: string, q: PromiseLike<T[]>): Promise<T[]> {
+  try {
+    return await q;
+  } catch (err) {
+    if (isMissingSchemaError(err)) {
+      logger.warn(
+        { err, source },
+        "[creator-platform] profile sub-read skipped — schema not migrated yet"
+      );
+    } else {
+      logger.error(
+        { err, source },
+        "[creator-platform] profile sub-read FAILED — section degraded to empty; investigate"
+      );
+    }
+    return [];
+  }
+}
+
 async function profileExtras(profile: typeof creatorProfilesTable.$inferSelect) {
   /* S27-38: each source settles on its own (the handler's existing
      best-effort pattern for the recruiter badge / referral code) — one
      failing read degrades only its own flags to their empty defaults
      instead of taking the whole public profile down with it. */
-  const safeRows = async <T,>(q: PromiseLike<T[]>): Promise<T[]> => {
-    try {
-      return await q;
-    } catch {
-      return [];
-    }
-  };
   const [tracks, videos, domainShops, shopRows] = await Promise.all([
-    safeRows(db.select({ price: profileTracksTable.downloadPriceCents }).from(profileTracksTable).where(and(
+    safeProfileRows("profileExtras:tracks", db.select({ price: profileTracksTable.downloadPriceCents }).from(profileTracksTable).where(and(
       eq(profileTracksTable.profileId, profile.id),
       eq(profileTracksTable.isPublished, true),
     ))),
-    safeRows(db.select({ price: profileVideosTable.downloadPriceCents }).from(profileVideosTable).where(and(
+    safeProfileRows("profileExtras:videos", db.select({ price: profileVideosTable.downloadPriceCents }).from(profileVideosTable).where(and(
       eq(profileVideosTable.profileId, profile.id),
       eq(profileVideosTable.isPublished, true),
     ))),
-    safeRows(db.select({ id: shopsTable.id }).from(shopsTable).where(and(
+    safeProfileRows("profileExtras:domainShops", db.select({ id: shopsTable.id }).from(shopsTable).where(and(
       eq(shopsTable.user_id, profile.userId),
       eq(shopsTable.domain_verified, true),
     )).limit(1)),
@@ -823,7 +847,7 @@ async function profileExtras(profile: typeof creatorProfilesTable.$inferSelect) 
        shelf had nowhere public to point. Any shop counts: the public
        storefront page serves by handle regardless of custom-domain
        verification. */
-    safeRows(db.select({ handle: shopsTable.handle }).from(shopsTable).where(
+    safeProfileRows("profileExtras:shopHandle", db.select({ handle: shopsTable.handle }).from(shopsTable).where(
       eq(shopsTable.user_id, profile.userId),
     ).limit(1)),
   ]);
@@ -1114,19 +1138,12 @@ async function resolvePlaylistItems(
      items for that source; entitlements fail CLOSED to an empty set, so
      a paid series still reads locked, never leaked) instead of taking
      the whole public profile down. */
-  const safeRows = async <T,>(q: PromiseLike<T[]>): Promise<T[]> => {
-    try {
-      return await q;
-    } catch {
-      return [];
-    }
-  };
   const [tracks, videos] = await Promise.all([
     trackIds.size
-      ? safeRows(db.select().from(profileTracksTable).where(inArray(profileTracksTable.id, [...trackIds])))
+      ? safeProfileRows("playlistItems:tracks", db.select().from(profileTracksTable).where(inArray(profileTracksTable.id, [...trackIds])))
       : Promise.resolve([] as TrackRow[]),
     videoIds.size
-      ? safeRows(db.select().from(profileVideosTable).where(inArray(profileVideosTable.id, [...videoIds])))
+      ? safeProfileRows("playlistItems:videos", db.select().from(profileVideosTable).where(inArray(profileVideosTable.id, [...videoIds])))
       : Promise.resolve([] as VideoRow[]),
   ]);
   /* Item artists: batch-resolve each item profile's slug + owner user id so
@@ -1134,7 +1151,7 @@ async function resolvePlaylistItems(
      artists), falling back to the playlist owner's slug when unknown. */
   const profileIds = [...new Set([...tracks, ...videos].map((r) => r.profileId))];
   const profiles = profileIds.length
-    ? await safeRows(db.select().from(creatorProfilesTable)
+    ? await safeProfileRows("playlistItems:profiles", db.select().from(creatorProfilesTable)
       .where(inArray(creatorProfilesTable.id, profileIds)))
     : [] as Array<typeof creatorProfilesTable.$inferSelect>;
   const metaByProfile = new Map(profiles.map((pr) => [pr.id, { slug: pr.slug, userId: pr.userId }]));
