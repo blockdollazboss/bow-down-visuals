@@ -261,7 +261,8 @@ const LinkToHitBench = lazy(() => import("@/components/world/native/LinkToHitBen
 const AvatarPresenterBench = lazy(() => import("@/components/world/native/AvatarPresenterBench").then((m) => ({ default: m.AvatarPresenterBench })));
 const ChatSpeakBench = lazy(() => import("@/components/world/native/ChatSpeakBench").then((m) => ({ default: m.ChatSpeakBench })));
 const TranslatorBench = lazy(() => import("@/components/world/native/TranslatorBench").then((m) => ({ default: m.TranslatorBench })));
-const LyricVideoBench = lazy(() => import("@/components/world/native/LyricVideoBench").then((m) => ({ default: m.LyricVideoBench })));/* Stack 400 world parity (census B-18): the Wave9 family's
+const LyricVideoBench = lazy(() => import("@/components/world/native/LyricVideoBench").then((m) => ({ default: m.LyricVideoBench })));
+const PromoClipBench = lazy(() => import("@/components/world/native/PromoClipBench").then((m) => ({ default: m.PromoClipBench })));/* Stack 400 world parity (census B-18): the Wave9 family's
    eight benches — Structure + Lyrics stacked at the Song
    Desk, Beats / Recipes / Background charge / Direct /
    Camera / Director stacked at the Video Desk. Lazy like
@@ -1936,6 +1937,18 @@ export default function StationPanel(props: StationPanelProps) {
                     neighbours, per D5's per-desk isolation.) */}
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                   <TrendsRadarDesk isLight={isLight} isGuest={isGuest} />
+                </DeskDoor></PanelBoundary>
+                {/* Promo Clip generator (Stack-50 world-tools,
+                    census item 4): the /promo-clip page's own
+                    flow native in the Promote Room — both modes
+                    (from a project, from scratch) on the
+                    /api/generate-promo-clips rail at the
+                    registry's 100 Bucs, confirmed in-desk
+                    through the page's own seam; the finished
+                    pack renders here and the plan lands in the
+                    hub project as a script. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:promo-clip`}><DeskDoor isLight={isLight}>
+                  <PromoClipBench isLight={isLight} />
                 </DeskDoor></PanelBoundary>
               </div>
             ) : (

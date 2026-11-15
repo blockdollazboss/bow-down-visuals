@@ -25662,5 +25662,14 @@
     "costBadge": "Align {{align}} · Render {{render}} Visual Bucs",
     "subtitle": "The website's lyric video maker, at this desk: align a song's lyrics word-by-word, fine-tune the timing free, then render the finished video in your style.",
     "title": "Lyric Video Maker"
+  },
+  "worldPromoClipBench": {
+    "costBadge": "{{cost}} Visual Bucs a pack",
+    "fontLabel": "On-screen text font",
+    "makeAnother": "Make another promo pack",
+    "planSaved": "The plan is saved to your project as a script — the Hook Studio and Scheduler desks can build on it from here.",
+    "resultTitle": "Your promo pack",
+    "subtitle": "The website's promo clip maker, in the Promote Room: turn a project — or a song you describe — into scripts, captions, hashtags and shot lists.",
+    "title": "Promo Clip Maker"
   }
 }
