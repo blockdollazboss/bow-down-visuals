@@ -60,6 +60,7 @@ const W1_LEGIT: ReadonlySet<string> = new Set([
   "distribute.hip_hop_trap",
   "distribute.isrc",
   "distribute.isrc_2",
+  "distribute.make_a_song",
   "distribute.midnight_frequencies",
   "distribute.shark_king",
   "distribute.tier.ep.label",
@@ -723,6 +724,11 @@ describe("es W4 (Stack-28 appendix) — namespaces closed whole", () => {
 
 const W5_NAMESPACES = ["myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "scriptWriter", "randomizer", "library", "artistVault", "catalogVault", "streamPack", "importPage", "titles", "viralityCheck", "retention", "interviewPrep", "trends", "email-list", "chooseArtist", "analytics", "audit", "generations", "introsOutros", "setlist", "hub", "linkInBio", "weekly_contest", "community", "shows", "discord-bot", "collabs", "extension", "contests", "team", "commentReplies", "shoutouts", "tour", "nfcCards"] as const;
 const W5_LEGIT: ReadonlySet<string> = new Set([
+  "interviewPrep.handoffLabelPitch",
+  "interviewPrep.handoffPressKit",
+  "interviewPrep.handoffPromote",
+  "interviewPrep.nextStepsBlurb",
+  "interviewPrep.nextStepsTitle",
   "library.tabPresets",
   "linkInBio.profile.bio",
   "linkInBio.theme.cobaltStage",
@@ -795,6 +801,7 @@ const W5_LEGIT: ReadonlySet<string> = new Set([
   "mashup.styleCrossfade",
   "mashup.tabMashup",
   "myClips.extractAudioCost",
+  "myProjects.builderOpensAtLaunch",
   "myProjects.editor",
   "myProjects.typePromoClip",
   "myProjects.typeThumbnail",

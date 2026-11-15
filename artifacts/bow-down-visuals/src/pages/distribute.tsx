@@ -676,7 +676,16 @@ function NewReleaseWizard(props: {
               </button>
             </div>
           ) : songs.length === 0 ? (
-            <p className={`rounded-2xl border p-4 text-sm ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/40"}`}>{t("distribute.no_songs_in_your_library_yet_gen")}</p>
+            <div className={`rounded-2xl border p-4 text-sm flex flex-wrap items-center gap-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/40"}`}>
+              <span className="flex-1">{t("distribute.no_songs_in_your_library_yet_gen")}</span>
+              <Link
+                href="/create?panel=song"
+                data-testid="distribute-make-song-door"
+                className="font-semibold text-primary hover:underline shrink-0"
+              >
+                {t("distribute.make_a_song")}
+              </Link>
+            </div>
           ) : (
             <ul className="max-h-64 space-y-2 overflow-y-auto pr-1">
               {songs.map((s) => (

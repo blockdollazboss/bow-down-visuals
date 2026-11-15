@@ -77,6 +77,7 @@ const W1_LEGIT: ReadonlySet<string> = new Set([
   "distribute.hip_hop_trap",
   "distribute.isrc",
   "distribute.isrc_2",
+  "distribute.make_a_song",
   "distribute.midnight_frequencies",
   "distribute.shark_king",
   "distribute.tier.ep.label",
@@ -783,6 +784,11 @@ const W6_LEGIT = new Set([
 ]);
 const W5_NAMESPACES = ["myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "scriptWriter", "randomizer", "library", "artistVault", "catalogVault", "streamPack", "viralityCheck", "titles", "interviewPrep", "audit", "trends", "email-list", "importPage", "chooseArtist", "analytics", "retention", "introsOutros", "setlist", "generations", "hub", "linkInBio", "weekly_contest", "shows", "discord-bot", "contests", "team", "extension", "shoutouts", "community", "collabs", "gamers", "tour", "commentReplies", "goLive", "nfcCards"] as const;
 const W5_LEGIT: ReadonlySet<string> = new Set([
+  "interviewPrep.handoffLabelPitch",
+  "interviewPrep.handoffPressKit",
+  "interviewPrep.handoffPromote",
+  "interviewPrep.nextStepsBlurb",
+  "interviewPrep.nextStepsTitle",
   "linkInBio.links.title",
   "linkInBio.theme.onyxMinimal",
   "linkInBio.theme.cobaltStage",
@@ -796,6 +802,7 @@ const W5_LEGIT: ReadonlySet<string> = new Set([
   "linkInBio.theme.skyAtrium",
   "linkInBio.theme.skyAtriumBlurb", "linkInBio.theme.sandstoneDune", "linkInBio.theme.sandstoneDuneBlurb", "linkInBio.theme.graphitePro", "linkInBio.theme.graphiteProBlurb",
   "linkInBio.profile.bio",
+  "myProjects.builderOpensAtLaunch",
   "nfcCards.bio",
   "nfcCards.total",
   "myProjects.typePromoClip",

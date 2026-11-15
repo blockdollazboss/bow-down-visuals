@@ -216,13 +216,19 @@ export default function PressKitBuilder() {
      imported as a press photo: a logo is not a photo. */
   const [importingBrand, setImportingBrand] = useState(false);
   const [brandImportNote, setBrandImportNote] = useState<string | null>(null);
+  /* True only for the "no brand kit yet" note — that note names its
+     fix (generate one in Branding), so it renders with a real door
+     to the Branding Kit beside it (dead-end-doors pattern). */
+  const [brandImportNeedsKit, setBrandImportNeedsKit] = useState(false);
   async function importFromBrandKit() {
     setImportingBrand(true);
     setBrandImportNote(null);
+    setBrandImportNeedsKit(false);
     try {
       const kit = await fetchBrandKit(getAccessToken);
       if (!kit) {
         setBrandImportNote(t("press-kit.brandKit.none", { defaultValue: "No brand kit yet — generate one in Branding and it can fill this in for you." }));
+        setBrandImportNeedsKit(true);
         return;
       }
       const f = pressKitFieldsFromBrandKit(kit);
@@ -630,6 +636,15 @@ export default function PressKitBuilder() {
                     {t("press-kit.brandKit.import", { defaultValue: "Import from my brand kit" })}
                   </Button>
                   {brandImportNote && <span className={`text-xs ${isLight ? "text-[#8A7A56]" : "text-white/40"}`}>{brandImportNote}</span>}
+                  {brandImportNote && brandImportNeedsKit && (
+                    <Link
+                      href="/branding-kit"
+                      data-testid="press-kit-brand-kit-door"
+                      className="text-xs font-semibold text-primary underline hover:brightness-110"
+                    >
+                      {t("press-kit.brandKit.open", { defaultValue: "Open the Branding Kit" })}
+                    </Link>
+                  )}
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-4">
