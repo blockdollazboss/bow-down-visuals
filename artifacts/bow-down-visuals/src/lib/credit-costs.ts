@@ -138,7 +138,11 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
      server will charge, never the bare rate for a long script. */
   "/api/avatar-presenter": { cost: 1500, feature: "Avatar Presenter (1,500 VB per minute of video)" },
   "/api/singing-voice": { cost: 800, feature: "Singing-Voice Conversion" }, // RATIFIED — owner ruling 2026-11-07
-  // PLACEHOLDER price — the user must approve a real price before this goes live (watermark-removal).
+  // Price RESOLVED (stack50 money-rails): the rail is live and has
+  // always charged 200 (WATERMARK_REMOVAL_CREDIT_COST in
+  // routes/generate/watermark-removal.ts); the registry records that
+  // standing charged price — no amount changed. Display is pinned to
+  // the rail by credit-costs-rail-truth.test.ts.
   "/api/watermark-removal": { cost: 200, feature: "Remove Watermark" },
   "/api/video-translator/translate": { cost: 500, feature: "Video Translator (500 VB per minute per language)" },
   "/api/analyze-sections": { cost: 100, feature: "Analyze Song Sections" },
@@ -202,7 +206,12 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   // the stems?mode=instrumental variant-key precedent.
   "/api/generate-product-photo?shotType=lifestyle": { cost: 150, feature: "Product Photo (Lifestyle)" },
   "/api/photo-enhance": { cost: 100, feature: "Photo Enhance" },
-  // PLACEHOLDER price — the user must approve the real price before this goes live.
+  // Price RESOLVED (stack50 money-rails): the rail is live and has
+  // always charged 200 (BG_REMOVAL_COST in
+  // routes/generate/background-removal.ts); the registry records that
+  // standing charged price — no amount changed. Display is pinned to
+  // the rail by credit-costs-rail-truth.test.ts. (Distinct from the
+  // ratified "Background generate 200" on /api/bg-generate.)
   "/api/remove-background": { cost: 200, feature: "Background Removal" },
   "/api/photo-backdrop": { cost: 100, feature: "Photo Backdrop" },
   // Priced by pack size on the rail (routes/generate/
@@ -490,6 +499,23 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   "/api/distribution/metadata": { cost: 100, feature: "Distribution Metadata AI" }, // AI_CREDIT_COST, routes/generate/distribution.ts
   "/api/distribution/strategy": { cost: 100, feature: "Distribution Strategy AI" }, // AI_CREDIT_COST, routes/generate/distribution.ts
   "/api/distribution/releases/:id/submit": { cost: 1000, feature: "Distribution Release Submission (base tier)" }, // DISTRIBUTION_RELEASE_CREDITS base; Growth 2000 / Scale 3000 tiers via override
+
+  // ── Stack-50 money-rails registration: these rails always charged;
+  // they had no registry row at all, so the operator could not quote
+  // them and (for Podcast Multiply) the spend confirmation never
+  // fired — confirmedFetch only confirms when the registry or an
+  // override names a cost. Every figure below is the server
+  // constant's own default, pinned by credit-costs-rail-truth.test.ts.
+  // Adding a row never changes a charge — it only makes the price
+  // quotable and confirmable.
+  "/api/podcast/multiply": { cost: 300, feature: "Podcast Multiply" }, // PODCAST_MULTIPLIER_CREDITS, routes/generate/podcast-multiplier.ts
+  "/api/comment-to-video/scripts": { cost: 200, feature: "Comment to Video — Scripts" }, // SCRIPTS_CREDITS, routes/generate/comment-to-video.ts
+  "/api/dream-collab/concept": { cost: 200, feature: "Dream Collab — Concept" }, // CONCEPT_CREDITS, routes/generate/dream-collab.ts
+  "/api/link-to-hit/analyze": { cost: 300, feature: "Link to Hit — Analyze" }, // ANALYZE_CREDITS, routes/generate/link-to-hit.ts
+  "/api/podcast-intro": { cost: 300, feature: "Podcast Intro" }, // PODCAST_INTRO_COST, routes/generate/podcast-intro.ts
+  "/api/show-notes": { cost: 100, feature: "Show Notes" }, // SHOW_NOTES_COST, routes/generate/show-notes.ts
+  "/api/fan-decoder/decode": { cost: 100, feature: "Fan Decoder" }, // DECODE_CREDITS, routes/generate/fan-decoder.ts
+  "/api/ai-copilot/analyze": { cost: 50, feature: "AI Copilot Analysis" }, // COPILOT_COST, routes/generate/ai-copilot.ts
 };
 
 /** Flat transcription price covering the first TRANSCRIBE_INCLUDED_MINUTES. */
