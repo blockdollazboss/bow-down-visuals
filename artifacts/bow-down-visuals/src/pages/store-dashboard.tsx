@@ -1402,7 +1402,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
               Cancel
             </button>
           </div>
-          <p className="mt-2 text-[10px] text-white/30">Real-money listing via Stripe · {usd(0).slice(0, 1)}5% platform fee comes out of your cut · never Visual Bucs.</p>
+          <p className="mt-2 text-[10px] text-white/30">Real-money listing · 5% platform fee comes out of your cut · never Visual Bucs.</p>
         </div>
       )}
 
