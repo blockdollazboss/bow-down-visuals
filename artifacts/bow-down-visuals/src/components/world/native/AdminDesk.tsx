@@ -48,12 +48,15 @@ import {
   adminContentPath,
   adminDmcaPath,
   adminPitchFixPath,
+  adminReportActionsPath,
   adminReportPath,
   buildContentRemovalPatch,
+  buildModerationActionBody,
   buildPitchFixDuplicate,
   buildPitchFixModeration,
   buildPitchFixStatus,
   buildStatusPatch,
+  moderationActionsFor,
   openReports,
   parseAdminStatus,
   parseContentAnswer,
@@ -70,6 +73,7 @@ import {
   type AdminContentState,
   type ContentReportRow,
   type DmcaReportRow,
+  type ModerationAction,
   type PitchFixRow,
 } from "@/lib/world/admin-desk";
 
@@ -191,7 +195,7 @@ export function AdminDesk({ isLight }: { isLight: boolean }) {
 /* ═── Content reports ════════════════════════════════════════════ */
 
 function ReportsBench({ isLight }: { isLight: boolean }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const cls = adminCls(isLight);
   const api = useAdminApi();
   const { phase, data: rows, failMessage, reload } = useBench(
@@ -224,48 +228,14 @@ function ReportsBench({ isLight }: { isLight: boolean }) {
           ) : (
             <div className="flex flex-col gap-2">
               {rows?.map((row: ContentReportRow) => (
-                <div key={row.id} className={cls.rowCls}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatusPill status={row.status} isLight={isLight} />
-                    <span className={`text-xs font-bold uppercase tracking-wide ${cls.subCls}`}>
-                      {row.targetType}
-                    </span>
-                    <span className={`text-xs ${cls.subCls}`}>{t("worldAdminDesk.reportsReason", { reason: row.reason })}</span>
-                  </div>
-                  <p className={`mt-1 text-sm font-semibold ${cls.titleCls}`}>
-                    {row.targetSummary || row.targetId}
-                  </p>
-                  {row.note ? <p className={`mt-1 text-xs ${cls.subCls}`}>{row.note}</p> : null}
-                  <p className={`mt-1 text-xs ${cls.subCls}`}>
-                    {t("worldAdminDesk.reportsBy", { id: shortId(row.reporterUserId) ?? "—" })}
-                    {row.createdAt
-                      ? t("worldAdminDesk.dateSuffix", {
-                          date: new Date(row.createdAt).toLocaleString(i18n.language),
-                        })
-                      : ""}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {REPORT_STATUSES.filter((s) => s !== row.status).map((status) => (
-                      <button
-                        key={status}
-                        type="button"
-                        className={cls.smallBtn}
-                        disabled={act.busy !== null}
-                        onClick={() =>
-                          void act.run(`report:${row.id}:${status}`, async () => {
-                            await api.send(adminReportPath(row.id), "PATCH", buildStatusPatch(status));
-                            reload();
-                            return t("worldAdminDesk.reportsMarked", { status });
-                          })
-                        }
-                      >
-                        <BusyLabel busy={act.busy === `report:${row.id}:${status}`}>
-                          {t("worldAdminDesk.markStatus", { status })}
-                        </BusyLabel>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <ReportRowCard
+                  key={row.id}
+                  row={row}
+                  isLight={isLight}
+                  api={api}
+                  act={act}
+                  reload={reload}
+                />
               ))}
             </div>
           )}
@@ -273,6 +243,172 @@ function ReportsBench({ isLight }: { isLight: boolean }) {
         </BenchStates>
       )}
     </BenchSection>
+  );
+}
+
+/** The ladder steps' button labels — the family's own catalog
+ *  keys, one per rail action (stack-50 census item 11). */
+const MODERATION_ACTION_LABEL_KEYS: Record<ModerationAction, string> = {
+  warn: "worldAdminDesk.reportsAction_warn",
+  pause_7d: "worldAdminDesk.reportsAction_pause_7d",
+  pause_30d: "worldAdminDesk.reportsAction_pause_30d",
+  lift_pause: "worldAdminDesk.reportsAction_lift_pause",
+  close_account: "worldAdminDesk.reportsAction_close_account",
+  reopen_account: "worldAdminDesk.reportsAction_reopen_account",
+};
+
+/** One queue row: the triage controls it always had, plus the
+ *  moderation ladder (join24's enforcement rail) — the target's
+ *  derived ladder state from the queue row itself, the admin's
+ *  optional note, and exactly the steps the rail would accept
+ *  for that state (moderationActionsFor mirrors its legality;
+ *  the rail's own 409 sentences still surface verbatim through
+ *  the shared outcome line). Closing an account takes a second
+ *  confirming tap — it is the ladder's final rung. The card owns
+ *  its note + arm state so rows never share them. */
+function ReportRowCard({
+  row,
+  isLight,
+  api,
+  act,
+  reload,
+}: {
+  row: ContentReportRow;
+  isLight: boolean;
+  api: ReturnType<typeof useAdminApi>;
+  act: ReturnType<typeof useBenchAction>;
+  reload: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const cls = adminCls(isLight);
+  const [note, setNote] = useState("");
+  const [armClose, setArmClose] = useState(false);
+  const actions = moderationActionsFor(row);
+  const mod = row.moderation;
+
+  return (
+    <div className={cls.rowCls}>
+      <div className="flex flex-wrap items-center gap-2">
+        <StatusPill status={row.status} isLight={isLight} />
+        <span className={`text-xs font-bold uppercase tracking-wide ${cls.subCls}`}>
+          {row.targetType}
+        </span>
+        <span className={`text-xs ${cls.subCls}`}>{t("worldAdminDesk.reportsReason", { reason: row.reason })}</span>
+      </div>
+      <p className={`mt-1 text-sm font-semibold ${cls.titleCls}`}>
+        {row.targetSummary || row.targetId}
+      </p>
+      {row.note ? <p className={`mt-1 text-xs ${cls.subCls}`}>{row.note}</p> : null}
+      <p className={`mt-1 text-xs ${cls.subCls}`}>
+        {t("worldAdminDesk.reportsBy", { id: shortId(row.reporterUserId) ?? "—" })}
+        {row.createdAt
+          ? t("worldAdminDesk.dateSuffix", {
+              date: new Date(row.createdAt).toLocaleString(i18n.language),
+            })
+          : ""}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {REPORT_STATUSES.filter((s) => s !== row.status).map((status) => (
+          <button
+            key={status}
+            type="button"
+            className={cls.smallBtn}
+            disabled={act.busy !== null}
+            onClick={() =>
+              void act.run(`report:${row.id}:${status}`, async () => {
+                await api.send(adminReportPath(row.id), "PATCH", buildStatusPatch(status));
+                reload();
+                return t("worldAdminDesk.reportsMarked", { status });
+              })
+            }
+          >
+            <BusyLabel busy={act.busy === `report:${row.id}:${status}`}>
+              {t("worldAdminDesk.markStatus", { status })}
+            </BusyLabel>
+          </button>
+        ))}
+      </div>
+
+      <div className={`mt-3 border-t pt-2 ${isLight ? "border-[#C9A84C]/30" : "border-white/10"}`}>
+        <p
+          className={`text-[11px] font-black uppercase tracking-[0.14em] ${
+            isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"
+          }`}
+        >
+          {t("worldAdminDesk.reportsLadderTitle")}
+        </p>
+        {!row.targetOwnerUserId ? (
+          <p className={`mt-1 text-xs ${cls.subCls}`}>{t("worldAdminDesk.reportsLadderNoAccount")}</p>
+        ) : mod === null ? (
+          <p className={`mt-1 text-xs ${cls.subCls}`}>{t("worldAdminDesk.reportsLadderUnknown")}</p>
+        ) : (
+          <>
+            <p className={`mt-1 text-xs ${cls.subCls}`}>
+              {t("worldAdminDesk.reportsLadderWarnings", { count: mod.warnings })}
+              {" · "}
+              {t("worldAdminDesk.reportsLadderPauses", { count: mod.pauses })}
+              {mod.activePauseEndsAt
+                ? ` · ${t("worldAdminDesk.reportsLadderPausedUntil", {
+                    date: new Date(mod.activePauseEndsAt).toLocaleString(i18n.language),
+                  })}`
+                : ""}
+              {mod.closed ? ` · ${t("worldAdminDesk.reportsLadderClosed")}` : ""}
+            </p>
+            {actions.length > 0 ? (
+              <>
+                <input
+                  type="text"
+                  value={note}
+                  maxLength={500}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder={t("worldAdminDesk.reportsNotePlaceholder")}
+                  aria-label={t("worldAdminDesk.reportsNoteAria")}
+                  className={`${deskInputCls(isLight)} mt-2 w-full`}
+                />
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {actions.map((action) => {
+                    const armed = action === "close_account" && armClose;
+                    return (
+                      <button
+                        key={action}
+                        type="button"
+                        className={cls.smallBtn}
+                        disabled={act.busy !== null}
+                        onClick={() => {
+                          if (action === "close_account" && !armClose) {
+                            setArmClose(true);
+                            return;
+                          }
+                          void act.run(`ladder:${row.id}:${action}`, async () => {
+                            await api.send(
+                              adminReportActionsPath(row.id),
+                              "POST",
+                              buildModerationActionBody(action, note),
+                            );
+                            setNote("");
+                            setArmClose(false);
+                            reload();
+                            return t("worldAdminDesk.reportsActionDone", {
+                              action: t(MODERATION_ACTION_LABEL_KEYS[action]),
+                            });
+                          });
+                        }}
+                      >
+                        <BusyLabel busy={act.busy === `ladder:${row.id}:${action}`}>
+                          {armed
+                            ? t("worldAdminDesk.reportsArmClose")
+                            : t(MODERATION_ACTION_LABEL_KEYS[action])}
+                        </BusyLabel>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            ) : null}
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 
