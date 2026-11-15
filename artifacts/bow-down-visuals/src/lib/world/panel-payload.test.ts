@@ -20,6 +20,9 @@ import {
   hookTemplatePayload,
   libraryPresetPayload,
   parsePanelPayloadFor,
+  shortDuetPayload,
+  shortSoundPayload,
+  shortStitchPayload,
   thumbnailTemplatePayload,
   videoTemplatePayload,
 } from "./panel-payload";
@@ -295,5 +298,51 @@ describe("the channel is threaded end to end (source pins)", () => {
     expect(hookDeskSrc).toContain('parsePanelPayloadFor(HOOK_DESK_STATION_ID, props.panelPayload)');
     expect(benchesSrc).toContain('parsePanelPayloadFor("thumbnail-desk", panelPayload)');
     expect(createDesksSrc).toContain("panelPayload={props.panelPayload ?? null}");
+  });
+});
+
+describe("the Shorts kinds — duet / stitch / sound (stack50 world-shorts)", () => {
+  it("builders carry an id and nothing else", () => {
+    expect(shortDuetPayload("vid-1")).toEqual({ kind: "short-duet", videoId: "vid-1" });
+    expect(shortStitchPayload("vid-2")).toEqual({ kind: "short-stitch", videoId: "vid-2" });
+    expect(shortSoundPayload("snd-1")).toEqual({ kind: "short-sound", soundId: "snd-1" });
+  });
+
+  it("parse for the editor step-through, the only station that speaks them", () => {
+    expect(parsePanelPayloadFor("visual-vibes-editor", shortDuetPayload("vid-1"))).toEqual({
+      kind: "short-duet",
+      videoId: "vid-1",
+    });
+    expect(parsePanelPayloadFor("visual-vibes-editor", shortStitchPayload("vid-2"))).toEqual({
+      kind: "short-stitch",
+      videoId: "vid-2",
+    });
+    expect(parsePanelPayloadFor("visual-vibes-editor", shortSoundPayload("snd-1"))).toEqual({
+      kind: "short-sound",
+      soundId: "snd-1",
+    });
+  });
+
+  it("no other station may apply them — a Shorts seed addressed elsewhere opens blank", () => {
+    expect(parsePanelPayloadFor("video-desk", shortDuetPayload("vid-1"))).toBeNull();
+    expect(parsePanelPayloadFor("hook-desk", shortSoundPayload("snd-1"))).toBeNull();
+    expect(parsePanelPayloadFor("community-hall", shortStitchPayload("vid-2"))).toBeNull();
+  });
+
+  it("shape drift parses to null — missing, blank, or wrong-field ids", () => {
+    expect(parsePanelPayloadFor("visual-vibes-editor", { kind: "short-duet" })).toBeNull();
+    expect(parsePanelPayloadFor("visual-vibes-editor", { kind: "short-duet", videoId: "" })).toBeNull();
+    expect(parsePanelPayloadFor("visual-vibes-editor", { kind: "short-duet", videoId: "   " })).toBeNull();
+    expect(parsePanelPayloadFor("visual-vibes-editor", { kind: "short-duet", soundId: "snd-1" })).toBeNull();
+    expect(parsePanelPayloadFor("visual-vibes-editor", { kind: "short-sound", videoId: "vid-1" })).toBeNull();
+    expect(parsePanelPayloadFor("visual-vibes-editor", { kind: "short-sound", soundId: 42 })).toBeNull();
+  });
+
+  it("StationPanel seeds the three kinds into the step-through (source pin)", () => {
+    const panelSrc = read("../../components/world/StationPanel.tsx");
+    expect(panelSrc).toContain('stepPayload?.kind === "short-duet"');
+    expect(panelSrc).toContain('stepPayload?.kind === "short-stitch"');
+    expect(panelSrc).toContain('stepPayload?.kind === "short-sound"');
+    expect(panelSrc).toContain("shortSeed={shortSeed}");
   });
 });
