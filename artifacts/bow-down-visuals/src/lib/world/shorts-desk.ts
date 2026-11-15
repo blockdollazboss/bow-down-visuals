@@ -71,7 +71,11 @@ export function duetSettingsPath(id: string): string {
 }
 
 export function shortChildrenPath(id: string, kind: "duet" | "stitch"): string {
-  return `/api/videos/${encodeURIComponent(id)}/${kind}s`;
+  /* The server's route names are duets / stitches — spelled out
+     here, never pluralized by suffix: the 2D page's `${kind}s`
+     construction built "/stitchs", a route that does not exist,
+     so its stitch linkage could only ever read empty. */
+  return `/api/videos/${encodeURIComponent(id)}/${kind === "duet" ? "duets" : "stitches"}`;
 }
 
 export const MY_PROFILE_PATH = "/api/creator-profiles/me";
