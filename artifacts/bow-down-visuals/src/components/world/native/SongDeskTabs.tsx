@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { callGenerateApi } from "@/lib/generate-api";
 import { fetchLibrarySongs, type LibrarySong } from "@/lib/song-library";
 import {
@@ -57,6 +58,7 @@ const goldBtn =
 export function SongInspoBench({ isLight }: { isLight: boolean }) {
   const { t, i18n } = useTranslation();
   const { getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const authHeaders = useDeskAuthHeaders();
   const quest = useQuestProgressChip();
   const [playlistInput, setPlaylistInput] = useState("");
@@ -121,8 +123,9 @@ export function SongInspoBench({ isLight }: { isLight: boolean }) {
         "/api/song-inspo/generate",
         buildInspoGeneratePayload({ styleDna: dna, notes, artistName, songTitle }),
         token,
+        confirmedFetch,
       );
-      if (!result) throw new Error(t("worldAudioDesk.inspoDidntStart"));
+      if (!result) return; // user cancelled the credit confirmation
       setRawResult(result.rawResult);
       if (result.creditsRemaining !== undefined) refreshProfile();
       void quest.checkAfter();
@@ -219,7 +222,7 @@ export function SongInspoBench({ isLight }: { isLight: boolean }) {
 export function SongMashupBench({ isLight }: { isLight: boolean }) {
   const { t, i18n } = useTranslation();
   const { getAccessToken, refreshProfile } = useAuth();
-  const authHeaders = useDeskAuthHeaders();
+  const { confirmedFetch } = useConfirmedApi();
   const quest = useQuestProgressChip();
   const [songs, setSongs] = useState<LibrarySong[] | null>(null);
   const [songsFailed, setSongsFailed] = useState(false);
@@ -264,11 +267,12 @@ export function SongMashupBench({ isLight }: { isLight: boolean }) {
     setError(null);
     void quest.snapshot();
     try {
-      const res = await fetch("/api/mashup", {
+      const res = await confirmedFetch("/api/mashup", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildMashupPayload({ songAId: songA, songBId: songB, style, balance, crossfadeSec, title })),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(apiErrorMessage(data, t("worldAudioDesk.mashupDidntLand")));
       const parsed = mashupResultOfResponse(data);
@@ -331,7 +335,7 @@ export function SongMashupBench({ isLight }: { isLight: boolean }) {
 export function SongHumBench({ isLight }: { isLight: boolean }) {
   const { t, i18n } = useTranslation();
   const { refreshProfile } = useAuth();
-  const authHeaders = useDeskAuthHeaders();
+  const { confirmedFetch } = useConfirmedApi();
   const quest = useQuestProgressChip();
   const [file, setFile] = useState<File | null>(null);
   const [humRef, setHumRef] = useState<string | null>(null);
@@ -352,7 +356,12 @@ export function SongHumBench({ isLight }: { isLight: boolean }) {
       const form = new FormData();
       form.append(HUM_FORM_FIELD, file);
       for (const [k, v] of humAnalyzeFields()) form.append(k, v);
-      const res = await fetch("/api/hum-to-song", { method: "POST", headers: await authHeaders(), body: form });
+      const res = await confirmedFetch("/api/hum-to-song", {
+        method: "POST",
+        body: form,
+        skipConfirm: true, // analysis is free — no credit prompt
+      });
+      if (!res) return;
       const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
       if (!res.ok) throw new Error(apiErrorMessage(data, t("worldAudioDesk.humAnalyzeAudioFailed")));
       const parsed = humAnalysisOfResponse(data);
@@ -374,7 +383,8 @@ export function SongHumBench({ isLight }: { isLight: boolean }) {
     try {
       const form = new FormData();
       for (const [k, v] of humGenerateFields({ humRef, mode, stylePrompt, songTitle, artistName })) form.append(k, v);
-      const res = await fetch("/api/hum-to-song", { method: "POST", headers: await authHeaders(), body: form });
+      const res = await confirmedFetch("/api/hum-to-song", { method: "POST", body: form });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
       if (!res.ok) throw new Error(apiErrorMessage(data, t("worldAudioDesk.humSongFailed")));
       const url = humSongUrlOfResponse(data);
