@@ -110,8 +110,13 @@ describe("2.5 song desk tab contracts", () => {
     expect(songTabs).toContain('fetch("/api/song-inspo/analyze"');
     expect(songTabs).toContain('"/api/song-inspo/generate"');
     expect(songTabs).toContain('fetch("/api/song-inspo/presets"');
-    expect(songTabs).toContain('fetch("/api/mashup"');
-    expect(songTabs).toContain('fetch("/api/hum-to-song"');
+    /* Stack-50 world-confirm (item 12): the two PRICED tab rails
+       ride the same endpoints through confirmedFetch — the
+       CreditConfirm their 2D twins show — not plain fetch. */
+    expect(songTabs).toContain('confirmedFetch("/api/mashup"');
+    expect(songTabs).toContain('confirmedFetch("/api/hum-to-song"');
+    expect(songTabs).not.toContain('fetch("/api/mashup"');
+    expect(songTabs).not.toContain('fetch("/api/hum-to-song"');
     expect(desks).toContain('fetch("/api/artist-vaults"');
     expect(desks).toContain("withArtistVault");
     expect(desks).toContain('confirmedFetch("/api/transcribe"');
