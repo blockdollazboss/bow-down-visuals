@@ -3,11 +3,14 @@ import {
   ADMIN_NOT_AUTHORIZED_MESSAGE,
   ADMIN_STATUS_PATH,
   DMCA_STATUSES,
+  MODERATION_ACTIONS,
   PLAN_TIERS,
   REPORT_STATUSES,
+  adminReportActionsPath,
   bowConfigReady,
   buildContentRemovalPatch,
   buildGrantBody,
+  buildModerationActionBody,
   buildJudgeByPicks,
   buildJudgeByVotes,
   buildLifecycleBody,
@@ -24,6 +27,7 @@ import {
   isNotAuthorized,
   isoToLocalInput,
   localInputToIso,
+  moderationActionsFor,
   openReports,
   parseAdminStatus,
   parseBowChallenge,
@@ -125,6 +129,96 @@ describe("content reports + dmca", () => {
     expect(parseDmcaReports({ reports: [good] })?.[0]?.infringingUrls).toEqual(["https://example.com/x"]);
     expect(parseDmcaReports({ reports: [{ ...good, infringingUrls: [42] }] })).toBeNull();
     expect(DMCA_STATUSES).toEqual(["new", "reviewing", "actioned", "dismissed"]);
+  });
+});
+
+describe("the moderation ladder (stack-50 item 11)", () => {
+  const base = {
+    id: "r1",
+    reporterUserId: "u1",
+    targetType: "post",
+    targetId: "p1",
+    targetOwnerUserId: "owner1",
+    targetSummary: "a post",
+    reason: "spam",
+    note: null,
+    status: "new",
+    createdAt: "2026-11-01T00:00:00.000Z",
+  };
+
+  it("the action path and the pinned enum are the rail's own", () => {
+    expect(adminReportActionsPath("r 1")).toBe("/api/admin/reports/r%201/actions");
+    expect(MODERATION_ACTIONS).toEqual([
+      "warn",
+      "pause_7d",
+      "pause_30d",
+      "lift_pause",
+      "close_account",
+      "reopen_account",
+    ]);
+  });
+
+  it("queue rows carry the ladder state; absent or malformed state reads as unknown", () => {
+    const rows = parseContentReports({
+      reports: [
+        {
+          ...base,
+          moderation: { warnings: 2, pauses: 1, closed: false, activePauseEndsAt: "2026-11-21T00:00:00.000Z" },
+        },
+        { ...base, id: "r2", moderation: null },
+        { ...base, id: "r3" },
+        { ...base, id: "r4", moderation: { warnings: "2", pauses: 1, closed: false, activePauseEndsAt: null } },
+        { ...base, id: "r5", moderation: { warnings: 0, pauses: 0, closed: "yes", activePauseEndsAt: null } },
+      ],
+    });
+    expect(rows?.[0]?.moderation).toEqual({
+      warnings: 2,
+      pauses: 1,
+      closed: false,
+      activePauseEndsAt: "2026-11-21T00:00:00.000Z",
+    });
+    expect(rows?.[1]?.moderation).toBeNull();
+    expect(rows?.[2]?.moderation).toBeNull();
+    expect(rows?.[3]?.moderation).toBeNull();
+    expect(rows?.[4]?.moderation).toBeNull();
+  });
+
+  it("the body builder trims the note and omits a blank one", () => {
+    expect(buildModerationActionBody("warn", "  first warning  ")).toEqual({
+      action: "warn",
+      note: "first warning",
+    });
+    expect(buildModerationActionBody("pause_7d", "")).toEqual({ action: "pause_7d" });
+    expect(buildModerationActionBody("close_account", "   ")).toEqual({ action: "close_account" });
+  });
+
+  it("the offered steps mirror the rail's legality for each state", () => {
+    const clean = { warnings: 0, pauses: 0, closed: false, activePauseEndsAt: null };
+    const warned = { warnings: 1, pauses: 0, closed: false, activePauseEndsAt: null };
+    const paused = { warnings: 1, pauses: 1, closed: false, activePauseEndsAt: "2026-11-21T00:00:00.000Z" };
+    const closed = { warnings: 2, pauses: 1, closed: true, activePauseEndsAt: null };
+    expect(moderationActionsFor({ targetOwnerUserId: "o", moderation: clean })).toEqual([
+      "warn",
+      "pause_7d",
+      "pause_30d",
+      "close_account",
+    ]);
+    expect(moderationActionsFor({ targetOwnerUserId: "o", moderation: warned })).toEqual([
+      "warn",
+      "pause_7d",
+      "pause_30d",
+      "close_account",
+    ]);
+    expect(moderationActionsFor({ targetOwnerUserId: "o", moderation: paused })).toEqual([
+      "warn",
+      "lift_pause",
+      "close_account",
+    ]);
+    expect(moderationActionsFor({ targetOwnerUserId: "o", moderation: closed })).toEqual(["reopen_account"]);
+    /* No identified owner, or a state the rail could not serve:
+       the bench offers nothing rather than guessing. */
+    expect(moderationActionsFor({ targetOwnerUserId: null, moderation: clean })).toEqual([]);
+    expect(moderationActionsFor({ targetOwnerUserId: "o", moderation: null })).toEqual([]);
   });
 });
 
