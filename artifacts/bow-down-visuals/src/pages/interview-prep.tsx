@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -477,6 +478,40 @@ export default function InterviewPrep() {
             </p>
           </div>
         )}
+
+        {/* Hand-off — prep is one step of PROMOTE; the page ends by
+            handing on to its family, the dead-end-handoffs pattern
+            its siblings (Tour / Setlist) already carry. */}
+        <section
+          data-testid="interview-prep-next-steps"
+          className={`relative mt-12 overflow-hidden rounded-3xl border p-6 md:p-8 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}
+        >
+          <h2 className="text-lg font-bold">{t("interviewPrep.nextStepsTitle")}</h2>
+          <p className="mt-1 text-sm text-white/45">{t("interviewPrep.nextStepsBlurb")}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link
+              href="/press-kit"
+              data-testid="interview-prep-handoff-press-kit"
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-black transition hover:brightness-110"
+            >
+              {t("interviewPrep.handoffPressKit")}
+            </Link>
+            <Link
+              href="/label-pitch"
+              data-testid="interview-prep-handoff-label-pitch"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-5 py-2.5 text-sm font-bold text-white/80 transition hover:border-white/30 hover:text-white"
+            >
+              {t("interviewPrep.handoffLabelPitch")}
+            </Link>
+            <Link
+              href="/promote"
+              data-testid="interview-prep-handoff-promote"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-5 py-2.5 text-sm font-bold text-white/80 transition hover:border-white/30 hover:text-white"
+            >
+              {t("interviewPrep.handoffPromote")}
+            </Link>
+          </div>
+        </section>
       </main>
 
 
