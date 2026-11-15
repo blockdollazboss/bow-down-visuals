@@ -6,7 +6,7 @@ import {
 import { sendEmail, emailShell, emailButton, escapeHtml, baseUrlForEmail, type SendEmailResult, type EmailTheme, EMAIL_THEME_COLORS } from "./email";
 import { resolveEmailThemeForRecipient } from "./email-theme-rotation";
 import { logger } from "./logger";
-import { isUndefinedTable, pgErrorText } from "./pg-errors";
+import { isUndefinedTable, pgErrorText, schemaFallbackAllowed } from "./pg-errors";
 
 /** Missing-table detection for the pre-migration window: the strict
     42P01 check plus the message shape some engines (the verification
@@ -15,6 +15,15 @@ import { isUndefinedTable, pgErrorText } from "./pg-errors";
 function isMissingStockAlertsTable(err: unknown): boolean {
   return isUndefinedTable(err) || /relation .* does not exist|undefined_table/i.test(pgErrorText(err));
 }
+
+/* Launch gate (lib/pg-errors): the READ helpers below (is-waiting,
+   waiting counts) and the restock fan-out's log guards route this
+   predicate through schemaFallbackAllowed() — while disarmed they
+   degrade exactly as they always have; once armed, a missing
+   stock-alerts table surfaces as an error instead of an empty answer.
+   Deliberately NOT gated: subscribe (its {ok:false,"unavailable"}
+   already becomes an honest 503 at the route) and unsubscribe (the
+   reported end state — not subscribed — is true either way). */
 
 /* ── Back-in-stock alerts (Wave 4 #37, migration 0236) ──────────────────
    "Tell me when it's back." A signed-in fan taps once on a sold-out
@@ -322,7 +331,7 @@ export async function isWaitingOnStockAlert(
   try {
     return (await d.store.getSubscriptionStatus(input.userId, input.productId)) === "waiting";
   } catch (err) {
-    if (isMissingStockAlertsTable(err)) return false;
+    if (schemaFallbackAllowed(isMissingStockAlertsTable(err), err, "stock-alerts:is-waiting")) return false;
     throw err;
   }
 }
@@ -336,7 +345,7 @@ export async function countWaitingStockAlerts(
   try {
     return await d.store.countWaiting(productId);
   } catch (err) {
-    if (isMissingStockAlertsTable(err)) return 0;
+    if (schemaFallbackAllowed(isMissingStockAlertsTable(err), err, "stock-alerts:count-waiting")) return 0;
     throw err;
   }
 }
@@ -350,7 +359,7 @@ export async function countWaitingStockAlertsForProducts(
   try {
     return await d.store.countWaitingForProducts(productIds);
   } catch (err) {
-    if (isMissingStockAlertsTable(err)) return new Map();
+    if (schemaFallbackAllowed(isMissingStockAlertsTable(err), err, "stock-alerts:count-waiting-batch")) return new Map();
     throw err;
   }
 }
@@ -410,7 +419,7 @@ export async function fireRestockAlerts(
   try {
     product = await d.store.getProduct(productId);
   } catch (err) {
-    if (!isMissingStockAlertsTable(err)) {
+    if (!schemaFallbackAllowed(isMissingStockAlertsTable(err), err, "stock-alerts:fanout-product")) {
       logger.error({ err, productId }, "[stock-alerts] product read failed — no alerts fired");
     }
     return result;
@@ -421,7 +430,7 @@ export async function fireRestockAlerts(
   try {
     claimed = await d.store.claimWaiting(productId, d.now);
   } catch (err) {
-    if (!isMissingStockAlertsTable(err)) {
+    if (!schemaFallbackAllowed(isMissingStockAlertsTable(err), err, "stock-alerts:fanout-claim")) {
       logger.error({ err, productId }, "[stock-alerts] claim failed — no alerts fired");
     }
     return result;

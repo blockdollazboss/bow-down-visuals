@@ -7,7 +7,7 @@ import {
 import { sendEmail, emailShell, emailButton, escapeHtml, baseUrlForEmail, type SendEmailResult, type EmailTheme, EMAIL_THEME_COLORS } from "./email";
 import { resolveEmailThemeForRecipient } from "./email-theme-rotation";
 import { logger } from "./logger";
-import { isUndefinedTable } from "./pg-errors";
+import { isUndefinedTable, schemaFallbackAllowed } from "./pg-errors";
 
 /* ── Drop-day product notifications (Stack-100 #3 #25) ───────────────────
    The drop page promises every fan who joins the capture list: "You'll
@@ -383,7 +383,7 @@ export async function notifyDropFansForDrop(
   try {
     captures = await d.store.listEligibleCaptures(drop.id, cutoff);
   } catch (err) {
-    if (isUndefinedTable(err)) return result;
+    if (schemaFallbackAllowed(isUndefinedTable(err), err, "product-drop-notify:capture-read")) return result;
     logger.error({ err, dropId: drop.id }, "[product-drop-notify] capture read failed — no emails sent this pass");
     return result;
   }
@@ -454,7 +454,7 @@ export async function sweepDueProductDrops(
   try {
     drops = await d.store.listDueDrops(d.now);
   } catch (err) {
-    if (!isUndefinedTable(err)) {
+    if (!schemaFallbackAllowed(isUndefinedTable(err), err, "product-drop-notify:due-scan")) {
       logger.error({ err }, "[product-drop-notify] due-drop scan failed");
     }
     return totals;
@@ -477,7 +477,7 @@ export async function sweepDueProductDrops(
         );
       }
     } catch (err) {
-      if (isUndefinedTable(err)) return totals;
+      if (schemaFallbackAllowed(isUndefinedTable(err), err, "product-drop-notify:fanout")) return totals;
       logger.error({ err, dropId: drop.id }, "[product-drop-notify] drop fan-out crashed — continuing with the next drop");
     }
   }
@@ -497,7 +497,7 @@ export async function sweepDueProductDrops(
       }
     }
   } catch (err) {
-    if (!isUndefinedTable(err)) {
+    if (!schemaFallbackAllowed(isUndefinedTable(err), err, "product-drop-notify:retry-scan")) {
       logger.error({ err }, "[product-drop-notify] retry-drop scan failed");
     }
   }

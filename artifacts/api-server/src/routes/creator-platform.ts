@@ -64,6 +64,7 @@ import {
   type StemDescriptor,
 } from "../lib/stems-player";
 import { getStemJob } from "./generate/stem-splitter";
+import { schemaFallbackAllowed } from "../lib/pg-errors";
 
 /* Mirror-on-save (2026-10-13 law): profile avatar/banner are re-hosted
    into permanent storage at save time. The media-designated blobs
@@ -2423,7 +2424,11 @@ async function loadTrackStemRefs(trackId: string): Promise<unknown> {
       .where(eq(trackStemsTable.trackId, trackId)).limit(1);
     return row?.stems ?? null;
   } catch (err) {
-    if (isMissingTrackStemsSchema(err)) return null;
+    /* Launch gate (lib/pg-errors): while disarmed a missing track_stems
+       table reads as "no stems" as it always has; once armed it surfaces
+       as an error instead. (The stems ATTACH write below keeps its own
+       honest 503 and is not gated.) */
+    if (schemaFallbackAllowed(isMissingTrackStemsSchema(err), err, "creator-platform:track-stem-refs")) return null;
     throw err;
   }
 }

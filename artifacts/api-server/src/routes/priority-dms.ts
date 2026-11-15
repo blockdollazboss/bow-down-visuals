@@ -14,6 +14,7 @@ import { addCreditsToProfile } from "../lib/supabase-admin";
 import { recordCreditUsageStrict } from "../lib/payment-record";
 import { notifyUserEvent } from "../lib/push-events";
 import { logger } from "../lib/logger";
+import { schemaFallbackAllowed } from "../lib/pg-errors";
 import {
   isPriorityDmPlatformEnabled,
   evaluateSellable,
@@ -383,7 +384,12 @@ router.get("/priority-dms/inbox", requireAuth, async (req, res) => {
       .orderBy(desc(priorityDmsTable.createdAt)).limit(50);
     res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: rows.map((r) => rowDto(toRow(r))) });
   } catch (err) {
-    if (isMissingTable(err)) { res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: [] }); return; }
+    /* Launch gate (lib/pg-errors): while disarmed a missing priority_dms
+       table reads as an empty inbox as it always has; once armed it
+       surfaces through the logged 500 below instead. (The /status and
+       /my-settings reads answer with an explicit not_ready flag in the
+       payload, and the writes answer 503 — all honest already, ungated.) */
+    if (schemaFallbackAllowed(isMissingTable(err), err, "priority-dms:inbox")) { res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: [] }); return; }
     console.error("[priority-dms] GET /inbox failed", err);
     res.status(500).json({ error: "Couldn't load your priority inbox — try again." });
   }
@@ -398,7 +404,8 @@ router.get("/priority-dms/mine", requireAuth, async (req, res) => {
       .orderBy(desc(priorityDmsTable.createdAt)).limit(50);
     res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: rows.map((r) => rowDto(toRow(r))) });
   } catch (err) {
-    if (isMissingTable(err)) { res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: [] }); return; }
+    /* Launch gate (lib/pg-errors): same posture as /inbox above. */
+    if (schemaFallbackAllowed(isMissingTable(err), err, "priority-dms:mine")) { res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: [] }); return; }
     console.error("[priority-dms] GET /mine failed", err);
     res.status(500).json({ error: "Couldn't load your priority DMs — try again." });
   }
