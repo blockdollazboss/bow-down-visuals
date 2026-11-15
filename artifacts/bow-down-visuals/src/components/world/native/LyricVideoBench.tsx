@@ -213,7 +213,7 @@ export function LyricVideoBench({ isLight }: { isLight: boolean }) {
         setRendering(false);
         refreshProfile().catch(() => {});
         if (parsed.status === "failed") {
-          setError(parsed.error || t("lyricVideo.renderFailedRefunded"));
+          setError(apiErrorMessage(data, t("lyricVideo.renderFailedRefunded")));
         }
       }
     } catch {

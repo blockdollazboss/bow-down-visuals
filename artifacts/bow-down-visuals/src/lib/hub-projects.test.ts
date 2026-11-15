@@ -254,7 +254,7 @@ describe("HubProjectsSection wiring — the honesty rules are in the source", ()
     expect(section).toContain("isCurrentHubProject(index)");
     expect(section).toContain('t("myProjects.hubProjectsCurrent")');
     /* The current row links straight to the Hub… */
-    expect(section).toContain('href="/hub"');
+    expect(section).toContain('href="/create?panel=hub"');
     /* …and every other row opens through the by-id rail. */
     expect(section).toContain("hubProjectByIdRequest(row.id)");
     expect(section).toContain('t("myProjects.hubProjectsOpenInHub")');
