@@ -262,7 +262,8 @@ const AvatarPresenterBench = lazy(() => import("@/components/world/native/Avatar
 const ChatSpeakBench = lazy(() => import("@/components/world/native/ChatSpeakBench").then((m) => ({ default: m.ChatSpeakBench })));
 const TranslatorBench = lazy(() => import("@/components/world/native/TranslatorBench").then((m) => ({ default: m.TranslatorBench })));
 const LyricVideoBench = lazy(() => import("@/components/world/native/LyricVideoBench").then((m) => ({ default: m.LyricVideoBench })));
-const PromoClipBench = lazy(() => import("@/components/world/native/PromoClipBench").then((m) => ({ default: m.PromoClipBench })));/* Stack 400 world parity (census B-18): the Wave9 family's
+const PromoClipBench = lazy(() => import("@/components/world/native/PromoClipBench").then((m) => ({ default: m.PromoClipBench })));
+const MediaImportBench = lazy(() => import("@/components/world/native/MediaImportBench").then((m) => ({ default: m.MediaImportBench })));/* Stack 400 world parity (census B-18): the Wave9 family's
    eight benches — Structure + Lyrics stacked at the Song
    Desk, Beats / Recipes / Background charge / Direct /
    Camera / Director stacked at the Video Desk. Lazy like
@@ -1671,6 +1672,18 @@ export default function StationPanel(props: StationPanelProps) {
                     a finished stream's next step lives. */}
                 <PanelBoundary isLight={isLight} resetKey={`${station.id}:auto-clipper`}><DeskDoor isLight={isLight}>
                   <AutoClipperDesk isLight={isLight} />
+                </DeskDoor></PanelBoundary>
+                {/* Media Importer (Stack-50 world-tools, census
+                    item 6): the /import page's own flow native
+                    at the board right after the Auto-Clipper —
+                    the clipper pulls a link in to clip it, this
+                    bench pulls a link in to KEEP it: rights
+                    framing + per-import confirmation, the
+                    server-owned job at the page's 200 Bucs
+                    confirmed in-desk, and the finished file in
+                    the library and the hub project. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:media-import`}><DeskDoor isLight={isLight}>
+                  <MediaImportBench isLight={isLight} />
                 </DeskDoor></PanelBoundary>
                 {/* Stream Highlight Auto-Editor (Stack 400
                     world parity, census B-19): the Repurpose

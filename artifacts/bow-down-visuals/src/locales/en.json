@@ -25650,5 +25650,11 @@
     "resultTitle": "Your promo pack",
     "subtitle": "The website's promo clip maker, in the Promote Room: turn a project — or a song you describe — into scripts, captions, hashtags and shot lists.",
     "title": "Promo Clip Maker"
+  },
+  "worldMediaImportBench": {
+    "costBadge": "{{cost}} Visual Bucs an import",
+    "deskTitle": "Media Importer",
+    "inLibraryNote": "It's in your library and this project now — the clipper, the editor and the song desks here can all pick it up.",
+    "subtitle": "The website's importer, at this desk: pull a video or audio link into your library as a working asset — for content that's yours."
   }
 }
