@@ -92,6 +92,11 @@ const CONVERTED: Array<[file: string, name: string, route: string, fallback: num
   ["pages/brand-deals.tsx", "SEARCH_COST", "/api/brand-deals", 200],
   ["pages/caption-styler.tsx", "CREDIT_COST", "/api/caption-styler", 300],
   ["pages/cartoon-studio.tsx", "IMAGE_COST", "/api/generate-artist-image", 200],
+  // Stack50 money-rails: the cartoon video quote used to be a local
+  // per-second constant (300 VB/sec × 5s/10s) for a rail that charges
+  // the flat 400 — the page now reads the registry like every other
+  // converted surface, so its quote and confirmation ARE the charge.
+  ["pages/cartoon-studio.tsx", "VIDEO_COST", "/api/generate-runway-clip", 400],
   ["pages/coach.tsx", "CREDIT_COST", "/api/monetization-coach", 100],
   ["pages/collabs.tsx", "MATCH_CREDIT_COST", "/api/collabs/match", 100],
   ["pages/community.tsx", "REPLY_CREDIT_COST", "/api/comment-replies", 100],
@@ -137,7 +142,7 @@ function readSource(rel: string): string {
 
 describe("price-registry single source (Stack 400 A-07)", () => {
   it("covers the full converted set", () => {
-    expect(CONVERTED.length).toBe(112);
+    expect(CONVERTED.length).toBe(113);
   });
 
   it.each(CONVERTED)("%s: %s reads the registry", (file, name, route, fallback) => {

@@ -64,12 +64,19 @@ const STYLE_PRESETS = [
   },
 ] as const;
 
-const SEEDANCE_VB_PER_SEC = 300; // must match backend clip-pricing.ts SEEDANCE_720P_CREDITS_PER_SEC_DEFAULT
-/* Price single-sourced from the FE credit registry (src/lib/credit-costs.ts):
-   the literal is only the fallback for a missing registry row, and the
+/* Prices single-sourced from the FE credit registry (src/lib/credit-costs.ts):
+   the literals are only the fallbacks for a missing registry row, and the
    x100-off-registry bug family dies here — pinned by
-   price-registry-single-source.test.ts (Stack 400 A-07). */
+   price-registry-single-source.test.ts (Stack 400 A-07). The video rail
+   this page calls (/api/generate-runway-clip, no model named) charges
+   the flat GEN45_CREDIT_COST of 400 and always renders a 5-second
+   clip — stack50 money-rails aligned this page's quote, confirmation,
+   and options to that truth (the old per-second quote of 1,500/3,000
+   VB for 5s/10s described a priced model this page never selects). */
+const VIDEO_COST = getCreditCost("/api/generate-runway-clip")?.cost ?? 400;
 const IMAGE_COST = getCreditCost("/api/generate-artist-image")?.cost ?? 200;
+/** The one clip length the video rail renders for this page. */
+const CLIP_DURATION_SEC = 5;
 
 interface PollResult {
   status: string;
@@ -114,7 +121,6 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
   // ── shared form state ──
   const [styleId, setStyleId] = useState<string>("anime");
   const [prompt, setPrompt] = useState("");
-  const [duration, setDuration] = useState<5 | 10>(5);
   const [aspect, setAspect] = useState<"16:9" | "9:16">("16:9");
   const [uploadPreview, setUploadPreview] = useState<string | null>(null);
   const [uploadFile, setUploadFile] = useState<File | null>(null);
@@ -184,12 +190,11 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
     refreshProfile();
   }
 
-  // ── Tab 1: cartoon video (Seedance pipeline, 300 VB/sec — matches backend) ──
+  // ── Tab 1: cartoon video (flat 400 VB, one 5-second clip — matches the rail) ──
   async function generateVideo() {
     if (!prompt.trim() || busy) return;
     resetResult();
     setBusy(true);
-    const videoCost = duration * SEEDANCE_VB_PER_SEC;
     try {
       const token = await getAccessToken();
       const fullPrompt = `${prompt.trim()}, ${style.direction}`;
@@ -200,9 +205,9 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
           promptText: fullPrompt,
           negativePrompt: "photorealistic, live action, blurry, distorted",
           ratio: aspect === "9:16" ? "720:1280" : "1280:720",
-          durationSec: duration,
+          durationSec: CLIP_DURATION_SEC,
         }),
-        overrideCost: videoCost,
+        overrideCost: VIDEO_COST,
         overrideFeature: t("cartoonStudio.videoFeatureName"),
       });
       if (!res) {
@@ -446,20 +451,12 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
                   {t("cartoonStudio.durationLabel")}
                 </p>
                 <div className="flex gap-2">
-                  {[5, 10].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setDuration(d as 5 | 10)}
-                      className={`px-4 py-2 rounded-xl border text-sm font-bold transition ${
-                        duration === d
-                          ? "border-primary/60 bg-primary/15 text-primary"
-                          : "border-white/10 bg-white/[0.03] text-white/60 hover:text-white"
-                      }`}
-                    >
-                      {d}s
-                    </button>
-                  ))}
+                  {/* One honest length: the rail renders a 5-second
+                      clip — a fixed fact, not a picker (the old 10s
+                      option quoted a duration that never existed). */}
+                  <span className="px-4 py-2 rounded-xl border border-primary/60 bg-primary/15 text-primary text-sm font-bold">
+                    {CLIP_DURATION_SEC}s
+                  </span>
                 </div>
               </div>
               <div>
@@ -494,7 +491,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Film className="h-4 w-4" />}
               {busy
                 ? t("cartoonStudio.generating")
-                : t("cartoonStudio.generateVideo", { cost: duration * SEEDANCE_VB_PER_SEC })}
+                : t("cartoonStudio.generateVideo", { cost: VIDEO_COST })}
             </button>
 
             {error && <p className="mt-4 text-sm text-red-300">{error}</p>}
