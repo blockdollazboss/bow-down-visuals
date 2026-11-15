@@ -34,4 +34,21 @@ export function YouTubeIcon({ className }: IconProps) {  return (
 
 export const SOCIAL_HANDLE = "@bowdownvisuals";
 
+/** The brand's TikTok account runs under a different handle than the
+ *  rest of the set (owner-stated) — @bdboss3200, not @bowdownvisuals. */
+export const TIKTOK_HANDLE = "@bdboss3200";
+
+/** The brand's live social profiles, built from the handles above.
+ *  These are the URLs the site footer's social row links to — the
+ *  accounts are set up and live (Instagram / YouTube / Threads under
+ *  SOCIAL_HANDLE; TikTok under TIKTOK_HANDLE). */
+export const SOCIAL_PROFILES = [
+  { key: "instagram", label: "Instagram", handle: SOCIAL_HANDLE, href: `https://www.instagram.com/${SOCIAL_HANDLE.slice(1)}` },
+  { key: "tiktok", label: "TikTok", handle: TIKTOK_HANDLE, href: `https://www.tiktok.com/${TIKTOK_HANDLE}` },
+  { key: "youtube", label: "YouTube", handle: SOCIAL_HANDLE, href: `https://www.youtube.com/${SOCIAL_HANDLE}` },
+  { key: "threads", label: "Threads", handle: SOCIAL_HANDLE, href: `https://www.threads.net/${SOCIAL_HANDLE}` },
+] as const;
+
+export type SocialProfileKey = (typeof SOCIAL_PROFILES)[number]["key"];
+
 /** Upload/share destinations. Instagram has no web upload intent, so it opens the app homepage. */

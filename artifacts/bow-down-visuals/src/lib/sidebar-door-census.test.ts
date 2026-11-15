@@ -119,11 +119,13 @@ const catalogs = Object.fromEntries(
 describe("sidebar door census — the extraction is not vacuous", () => {
   it("reads a real sidebar and a real route table", () => {
     expect(routePaths.size).toBeGreaterThan(150);
-    /* Exact census at this lane: 70 section doors (69 literal
+    /* Exact census at this lane: 75 section doors (74 literal
      * entries + the dynamic Shorts entry) and 5 footer doors.
      * Adding or removing a sidebar door updates this pin — the
-     * Auto-Clipper door (/auto-clipper, CREATE) joined at join24. */
-    expect(sectionDoors.length).toBe(70);
+     * Auto-Clipper door (/auto-clipper, CREATE) joined at join24;
+     * the five Stack-50 findability doors (STACK50_DOORS below)
+     * joined after join25. */
+    expect(sectionDoors.length).toBe(75);
     expect(footerDoors.length).toBe(5);
   });
 });
@@ -156,6 +158,61 @@ describe("sidebar door census — the 13 Stack100 wave-1 doors", () => {
 
   it("every door's label is the page's own name in en and exists in all ten catalogs", () => {
     for (const d of NEW_DOORS) {
+      expect(catalogs.en.nav?.[d.key], `en nav.${d.key}`).toBe(d.en);
+      for (const l of LOCALES) {
+        const v = catalogs[l].nav?.[d.key];
+        expect(typeof v, `${l} nav.${d.key}`).toBe("string");
+        expect(v!.trim().length, `${l} nav.${d.key} non-empty`).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+/* The five Stack-50 findability doors (org-design census items
+ * 4–7): routes that were reachable only from in-flow page links or
+ * not at all. Labels ride English-verbatim in the non-EN catalogs,
+ * registered on each locale's nav-wave legit-identical allowlist
+ * until the translation wave reaches them. */
+const STACK50_DOORS: Array<{ href: string; key: string; en: string; section: string }> = [
+  // Item 4 — My Studio
+  { href: "/move-home", key: "moveHome", en: "Move Home", section: "nav.myStudio" },
+  { href: "/catalog-import", key: "catalogImport", en: "Catalog Import", section: "nav.myStudio" },
+  // Item 5 — Get Paid
+  { href: "/store/dashboard", key: "storeDashboard", en: "Store Dashboard", section: "nav.getPaid" },
+  // Item 6 — Get Paid
+  { href: "/brand-calculator", key: "brandCalculator", en: "Brand Calculator", section: "nav.getPaid" },
+  // Item 7 — Create
+  { href: "/templates", key: "templateLibrary", en: "Template Library", section: "nav.create" },
+];
+
+describe("sidebar door census — the five Stack-50 findability doors", () => {
+  it("every door is present in the sidebar with its label key", () => {
+    for (const d of STACK50_DOORS) {
+      const found = sectionDoors.find((x) => x.href === d.href);
+      expect(found, `door ${d.href}`).toBeDefined();
+      expect(found!.labelKey).toBe(`nav.${d.key}`);
+    }
+  });
+
+  it("every door hangs in its home workflow group", () => {
+    for (const d of STACK50_DOORS) {
+      expect(
+        sectionSlice(d.section),
+        `${d.href} in ${d.section}`,
+      ).toContain(`{ href: "${d.href}", labelKey: "nav.${d.key}"`);
+    }
+  });
+
+  it("every door carries search terms for the shell search", () => {
+    for (const d of STACK50_DOORS) {
+      const found = sectionDoors.find((x) => x.href === d.href)!;
+      expect(found.searchTerms, `searchTerms on ${d.href}`).toBeTruthy();
+      expect(found.searchTerms!.length).toBeGreaterThan(10);
+    }
+  });
+
+  it("every door's label is the page's own name in en and exists in all ten catalogs", () => {
+    for (const d of STACK50_DOORS) {
       expect(catalogs.en.nav?.[d.key], `en nav.${d.key}`).toBe(d.en);
       for (const l of LOCALES) {
         const v = catalogs[l].nav?.[d.key];

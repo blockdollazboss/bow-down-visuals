@@ -112,6 +112,11 @@ import {
   GalleryHorizontal,
   ScanSearch,
   Upload,
+  HousePlus,
+  Import,
+  LayoutTemplate,
+  Calculator,
+  ChartColumn,
   Bookmark,
   Globe,
   type LucideIcon,
@@ -250,6 +255,12 @@ const SECTIONS: NavSection[] = [
          (Stack100 wave 1): both routes lived on page links only. */
       { href: "/my-music", labelKey: "nav.myMusic", icon: Disc, searchTerms: "my music songs tracks albums library mine" },
       { href: "/import", labelKey: "nav.mediaImport", icon: Upload, searchTerms: "import media upload files bring in migrate" },
+      /* Move Home + Catalog Import — the bring-your-catalog doors
+         (Stack-50 findability): Move Home's only door was a dashboard
+         card, and Catalog Import hung off the bottom of that page —
+         neither was reachable from the shell or its search. */
+      { href: "/move-home", labelKey: "nav.moveHome", icon: HousePlus, searchTerms: "move home relocate switch platform migrate home base" },
+      { href: "/catalog-import", labelKey: "nav.catalogImport", icon: Import, searchTerms: "catalog import bring catalog songs albums tracks migrate library" },
       { href: "/extension", labelKey: "nav.chromeExtension", icon: Puzzle, badge: "NEW", searchTerms: "chrome extension browser" },
       { href: "/app", labelKey: "nav.getTheApp", icon: Smartphone, searchTerms: "app mobile android download phone" },
     ],
@@ -275,6 +286,11 @@ const SECTIONS: NavSection[] = [
       { href: "/audio-studio", labelKey: "nav.audioStudio", icon: AudioWaveform, searchTerms: "audio studio music sound voice podcast mastering" },
       { href: "/hooks", labelKey: "nav.hookStudio", icon: Lightbulb, searchTerms: "hook hooks studio ideas titles scripts" },
       { href: "/thumbnail-studio", labelKey: "nav.thumbnailStudio", icon: Sparkles, searchTerms: "thumbnail thumbnails studio click image duels" },
+      /* Template Library — the member front door to /templates
+         (Stack-50 findability): signed-in members could reach it
+         only from the marketing footer, a homepage link, or one
+         panel inside the video editor. */
+      { href: "/templates", labelKey: "nav.templateLibrary", icon: LayoutTemplate, searchTerms: "templates template library gallery hooks thumbnails captions videos" },
       /* Carousel Maker + Media Detector — the two Create tools with no
          shell door (Stack100 wave 1). Carousel Maker reuses the
          existing nav.carouselMaker key, present in all 10 catalogs. */
@@ -377,10 +393,20 @@ const SECTIONS: NavSection[] = [
          2026-10-18): Earnings had NO website link anywhere; Memberships
          and Tips were footer-only; Team hid inside the Coach. */
       { href: "/earnings", labelKey: "nav.earnings", icon: Wallet, searchTerms: "earnings money payouts revenue income paid get" },
+      /* Store Dashboard — the seller's sales home (Stack-50
+         findability): store sales, orders, gift cards and discounts
+         had no shell door; the only ways in were a link inside
+         Earnings and the finale/promote components. It docks in
+         Get Paid, beside Earnings — the finale its own page names. */
+      { href: "/store/dashboard", labelKey: "nav.storeDashboard", icon: ChartColumn, searchTerms: "store dashboard sales orders products discounts gift cards seller shop" },
       { href: "/memberships", labelKey: "nav.memberships", icon: Ticket, searchTerms: "memberships members subscribers fans plans" },
       { href: "/team", labelKey: "nav.team", icon: Users, searchTerms: "team workspace collaborators staff" },
       { href: "/tips", labelKey: "nav.tips", icon: HeartHandshake, searchTerms: "tips tip jar donations fans" },
       { href: "/brand-deals", labelKey: "nav.brandDeals", icon: Handshake, searchTerms: "brand deals sponsors sponsorships money" },
+      /* Brand Calculator — the what-should-I-charge tool (Stack-50
+         findability), beside Brand Deals, its family; its only door
+         was one inline text link on that page. */
+      { href: "/brand-calculator", labelKey: "nav.brandCalculator", icon: Calculator, searchTerms: "brand calculator charge price rate worth sponsorship deal quote" },
       { href: "/distribute", labelKey: "nav.distributeMusic", icon: Rocket, searchTerms: "distribute distribution music release streaming platforms" },
       { href: "/analytics-hub", labelKey: "nav.analyticsHub", icon: BarChart3, searchTerms: "analytics hub stats insights views numbers" },
       { href: "/academy", labelKey: "nav.creatorAcademy", icon: GraduationCap, searchTerms: "academy learn courses creator academy playbook guides" },
