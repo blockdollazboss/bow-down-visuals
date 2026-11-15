@@ -4258,6 +4258,158 @@
       "photo-shoot": {
         "name": "Artist Photo Shoot",
         "tagline": "Pro artist photos in any style or location"
+      },
+      "auto-clipper": {
+        "name": "Auto-Clipper",
+        "tagline": "AI finds the best moments in your streams & cuts ready clips"
+      },
+      "carousel-maker": {
+        "name": "Carousel Maker",
+        "tagline": "Swipeable multi-slide posts for your socials"
+      },
+      "media-detector": {
+        "name": "Media Detector",
+        "tagline": "Check whether a photo, video or song was made by AI"
+      },
+      "thy-books": {
+        "name": "Thy Books",
+        "tagline": "Write, design & publish your own books"
+      },
+      "jewelry-shop": {
+        "name": "Jewelry Shop",
+        "tagline": "Rings, chains & gold pieces in the shop"
+      },
+      "nfc-cards": {
+        "name": "NFC Cards",
+        "tagline": "Tap-to-share cards that open your profile"
+      },
+      "creator-domains": {
+        "name": "Creator Domains",
+        "tagline": "Your own custom domain for your page"
+      },
+      "live-shopping": {
+        "name": "Live Shopping",
+        "tagline": "Sell your products live on stream"
+      },
+      "publish": {
+        "name": "Publish",
+        "tagline": "Release & post your work to every platform"
+      },
+      "press-kit": {
+        "name": "Press Kit",
+        "tagline": "Your media kit — bio, photos & stats in one link"
+      },
+      "tour-planner": {
+        "name": "Tour Planner",
+        "tagline": "Plan your tour dates, routes & budgets"
+      },
+      "setlist-builder": {
+        "name": "Setlist Builder",
+        "tagline": "Build the perfect setlist for your show"
+      },
+      "interview-prep": {
+        "name": "Interview Prep",
+        "tagline": "Practice interviews & get scored feedback"
+      },
+      "label-pitch": {
+        "name": "Label Pitch",
+        "tagline": "Pitch your demo kit to record labels"
+      },
+      "email-list": {
+        "name": "Email List",
+        "tagline": "Grow your list & send newsletters to your fans"
+      },
+      "shorts": {
+        "name": "Shorts",
+        "tagline": "Quick vertical clips from creators"
+      },
+      "trending": {
+        "name": "Trending",
+        "tagline": "What's hot on the platform right now"
+      },
+      "movies": {
+        "name": "Movies",
+        "tagline": "Watch movies & series from creators"
+      },
+      "saved": {
+        "name": "Saved",
+        "tagline": "Everything you've bookmarked for later"
+      },
+      "events": {
+        "name": "Events",
+        "tagline": "Shows, bookings & events near you"
+      },
+      "messages": {
+        "name": "Messages",
+        "tagline": "Your inbox — fans, collabs & priority messages"
+      },
+      "collabs": {
+        "name": "Collabs",
+        "tagline": "Find creators to make something with"
+      },
+      "fan-shoutouts": {
+        "name": "Fan Shoutouts",
+        "tagline": "Fans book personal shoutouts from you"
+      },
+      "arcade": {
+        "name": "Arcade",
+        "tagline": "Games — Crownfall, Shark Runner & more"
+      },
+      "party-games": {
+        "name": "Party Games",
+        "tagline": "Play live party games with friends"
+      },
+      "pitch-fix": {
+        "name": "Pitch & Fix",
+        "tagline": "Share ideas, report bugs & earn Visual Bucs when they ship"
+      },
+      "community-grants": {
+        "name": "Community Grants",
+        "tagline": "The community funds creator projects with Visual Bucs"
+      },
+      "winners-circle": {
+        "name": "Winners' Circle",
+        "tagline": "The champions board — top creators & contest winners"
+      },
+      "the-world": {
+        "name": "The World",
+        "tagline": "Step into the virtual world — your room, your stage"
+      },
+      "analytics-hub": {
+        "name": "Analytics Hub",
+        "tagline": "Your numbers across every platform in one hub"
+      },
+      "contracts": {
+        "name": "Contracts",
+        "tagline": "Generate & check contracts in plain words"
+      },
+      "team": {
+        "name": "Team",
+        "tagline": "Your workspace — invite your team & work together"
+      },
+      "my-projects": {
+        "name": "My Projects",
+        "tagline": "Every project you're building, in one place"
+      },
+      "library": {
+        "name": "Library",
+        "tagline": "All your uploads, saved media & files"
+      },
+      "my-music": {
+        "name": "My Music",
+        "tagline": "Your songs, albums & tracks"
+      },
+      "import-media": {
+        "name": "Import Media",
+        "tagline": "Bring your music & videos in from anywhere"
+      },
+      "chrome-extension": {
+        "name": "Chrome Extension",
+        "tagline": "Thy Cheat Code in your browser toolbar"
+      },
+      "get-the-app": {
+        "name": "Get the App",
+        "tagline": "The full studio as an app on your phone & computer"
       }
     },
     "category": {

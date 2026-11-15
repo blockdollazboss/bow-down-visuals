@@ -9,6 +9,7 @@ import { markExtensionDownloaded } from "@/lib/extension-promo";
 import { markAndroidDownloaded, isAndroidDevice } from "@/lib/android-promo";
 import { markIOSInstalled, isIOSDevice } from "@/lib/ios-promo";
 import { markChromeInstalled, isChromeMobile } from "@/lib/chrome-promo";
+import { APK_STEPS, EXT_STEPS, IOS_STEPS, CHROME_STEPS } from "@/lib/app-downloads";
 import {
   Smartphone, Puzzle, Download as DownloadIcon, Check, ShieldCheck,
   Zap, BellRing, MessageCircle, Share, Globe,
@@ -16,38 +17,10 @@ import {
 import { useTranslation } from "react-i18next";
 import { SocialProofBand } from "@/components/SocialProofBand";
 
-/* ─── Unified download page: Android app + Chrome extension ─── */
-
-const APK_STEPS = [
-  { title: "Download the APK", body: "Hit the gold Download button. It's the full Bow Down Visuals studio, packaged for Android." },
-  { title: "Allow unknown apps", body: "When prompted, allow your browser to install unknown apps. This is standard for sideloading — the APK is signed by us." },
-  { title: "Tap to install", body: "Open the downloaded file and tap Install. The Bow Down Visuals icon appears on your home screen." },
-  { title: "Sign in", body: "Open the app and sign in with your Bow Down Visuals account — your credits, bonuses and projects carry over." },
-];
-
-const EXT_STEPS = [
-  { title: "Download the zip", body: "Hit the Download button for the extension. It's a tiny file (under 100KB)." },
-  { title: "Unzip it", body: "Extract the zip — you'll get a folder called bow-down-visuals-extension-v2." },
-  { title: "Open chrome://extensions", body: "Type chrome://extensions in your address bar and hit Enter." },
-  { title: "Turn on Developer mode", body: "Top-right corner toggle, then click “Load unpacked” and select the unzipped folder." },
-  { title: "Pin it", body: "Click the puzzle-piece icon in Chrome's toolbar and pin Thy Cheat Code." },
-];
-
-const IOS_STEPS = [
-  { title: "Open in Safari", body: "Visit bowdownvisuals.com in Safari on your iPhone or iPad (it must be Safari, not Chrome)." },
-  { title: "Tap the Share button", body: "Tap the Share icon at the bottom of the screen (the square with an arrow pointing up)." },
-  { title: "Add to Home Screen", body: "Scroll down in the share sheet and tap “Add to Home Screen”, then tap Add." },
-  { title: "Open from your home screen", body: "The Bow Down Visuals icon appears alongside your apps — tap it to launch the full studio, full-screen." },
-  { title: "Sign in", body: "Sign in with your Bow Down Visuals account — your credits, bonuses and projects carry over." },
-];
-
-const CHROME_STEPS = [
-  { title: "Open in Chrome", body: "Visit bowdownvisuals.com in Chrome on your Android phone." },
-  { title: "Tap the menu", body: "Tap the three-dot menu (⋮) in the top-right corner of Chrome." },
-  { title: "Install app", body: "Tap “Install app” (or “Add to Home Screen”), then tap Install on the confirmation." },
-  { title: "Open from your home screen", body: "The Bow Down Visuals icon appears alongside your apps — tap it to launch the full studio, full-screen, no browser bar." },
-  { title: "Sign in", body: "Sign in with your Bow Down Visuals account — your credits, bonuses and projects carry over." },
-];
+/* ─── Unified download page: Android app + Chrome extension ───
+   Install step lists are single-sourced in lib/app-downloads
+   (Stack-50 census, item 15) — this page and /app render the same
+   lists from there so the two can never drift apart. */
 
 const FAQS = [
   { q: "Is the Android app free?", a: "Yes — the app itself is free. AI features inside use your site's Visual Bucs at the same rates as the website." },

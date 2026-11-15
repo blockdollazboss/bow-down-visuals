@@ -1,4 +1,5 @@
-/* app-downloads.ts — the ONE place the /app page's download facts live.
+/* app-downloads.ts — the ONE place the download facts and install
+ * step lists for BOTH download pages (/app and /download) live.
  *
  * Every version, size and checksum below was read from the artifact
  * itself — never from release titles or memory:
@@ -72,3 +73,55 @@ export function formatDownloadSize(bytes: number): string {
   if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${bytes} B`;
 }
+
+/* ─── Install step lists — single-sourced (Stack-50 census, item 15).
+   /app (the app's public home) and /download (the members' download
+   desk) each carried their own copy of the Android, extension and
+   iPhone steps, word-for-word identical — a standing drift hazard on
+   the install moment. The lists live here now, next to the download
+   facts above; both pages render from this one source. Edit a step
+   HERE and both pages change together. ─── */
+
+export interface InstallStep {
+  title: string;
+  body: string;
+}
+
+export const APK_STEPS: InstallStep[] = [
+  { title: "Download the APK", body: "Hit the gold Download button. It's the full Bow Down Visuals studio, packaged for Android." },
+  { title: "Allow unknown apps", body: "When prompted, allow your browser to install unknown apps. This is standard for sideloading — the APK is signed by us." },
+  { title: "Tap to install", body: "Open the downloaded file and tap Install. The Bow Down Visuals icon appears on your home screen." },
+  { title: "Sign in", body: "Open the app and sign in with your Bow Down Visuals account — your credits, bonuses and projects carry over." },
+];
+
+export const EXT_STEPS: InstallStep[] = [
+  { title: "Download the zip", body: "Hit the Download button for the extension. It's a tiny file (under 100KB)." },
+  { title: "Unzip it", body: "Extract the zip — you'll get a folder called bow-down-visuals-extension-v2." },
+  { title: "Open chrome://extensions", body: "Type chrome://extensions in your address bar and hit Enter." },
+  { title: "Turn on Developer mode", body: "Top-right corner toggle, then click “Load unpacked” and select the unzipped folder." },
+  { title: "Pin it", body: "Click the puzzle-piece icon in Chrome's toolbar and pin Thy Cheat Code." },
+];
+
+export const IOS_STEPS: InstallStep[] = [
+  { title: "Open in Safari", body: "Visit bowdownvisuals.com in Safari on your iPhone or iPad (it must be Safari, not Chrome)." },
+  { title: "Tap the Share button", body: "Tap the Share icon at the bottom of the screen (the square with an arrow pointing up)." },
+  { title: "Add to Home Screen", body: "Scroll down in the share sheet and tap “Add to Home Screen”, then tap Add." },
+  { title: "Open from your home screen", body: "The Bow Down Visuals icon appears alongside your apps — tap it to launch the full studio, full-screen." },
+  { title: "Sign in", body: "Sign in with your Bow Down Visuals account — your credits, bonuses and projects carry over." },
+];
+
+export const DESKTOP_STEPS: InstallStep[] = [
+  { title: "Open in Chrome or Edge", body: "Visit bowdownvisuals.com in Chrome or Edge on Windows, Mac or Linux. On a Mac, Safari works too — see step 3." },
+  { title: "Hit Install", body: "Click the install icon at the right end of the address bar. No icon? Open the browser menu and choose the Install option for Thy Cheat Code (in Edge it's under Apps → “Install this site as an app”)." },
+  { title: "Safari on Mac", body: "In Safari, choose File → Add to Dock instead — same result: the app lands in your Dock." },
+  { title: "Launch it like any app", body: "Bow Down Visuals opens in its own window from your Start menu, Dock or Applications folder — no browser bar, no tabs." },
+  { title: "Sign in", body: "Sign in with your Bow Down Visuals account — your credits, bonuses and projects carry over." },
+];
+
+export const CHROME_STEPS: InstallStep[] = [
+  { title: "Open in Chrome", body: "Visit bowdownvisuals.com in Chrome on your Android phone." },
+  { title: "Tap the menu", body: "Tap the three-dot menu (⋮) in the top-right corner of Chrome." },
+  { title: "Install app", body: "Tap “Install app” (or “Add to Home Screen”), then tap Install on the confirmation." },
+  { title: "Open from your home screen", body: "The Bow Down Visuals icon appears alongside your apps — tap it to launch the full studio, full-screen, no browser bar." },
+  { title: "Sign in", body: "Sign in with your Bow Down Visuals account — your credits, bonuses and projects carry over." },
+];

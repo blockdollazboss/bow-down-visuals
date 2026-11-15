@@ -8,8 +8,17 @@
  * verified against the artifacts on 2026-10-24 — see the provenance
  * comment in app-downloads.ts before changing any of them.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { APP_DOWNLOADS, formatDownloadSize } from "./app-downloads";
+import {
+  APP_DOWNLOADS,
+  formatDownloadSize,
+  APK_STEPS,
+  EXT_STEPS,
+  IOS_STEPS,
+  DESKTOP_STEPS,
+  CHROME_STEPS,
+} from "./app-downloads";
 
 describe("app-downloads config", () => {
   it("android points at the GitHub Releases asset (the codebase's APK pattern)", () => {
@@ -51,5 +60,50 @@ describe("app-downloads config", () => {
     expect(formatDownloadSize(512)).toBe("512 B");
     expect(formatDownloadSize(-1)).toBe("");
     expect(formatDownloadSize(Number.NaN)).toBe("");
+  });
+});
+
+/* ─── Install steps single-source (Stack-50 census, item 15) ──────
+   /app and /download each used to carry a private copy of the same
+   step lists. The lists live in app-downloads.ts now; these pins keep
+   them complete and keep either page from growing a private copy
+   again. */
+describe("install step lists — one source for both download pages", () => {
+  const LISTS = { APK_STEPS, EXT_STEPS, IOS_STEPS, DESKTOP_STEPS, CHROME_STEPS };
+
+  it("every list is complete: 4+ steps, each with a title and a body", () => {
+    for (const [name, steps] of Object.entries(LISTS)) {
+      expect(steps.length, `${name} length`).toBeGreaterThanOrEqual(4);
+      for (const s of steps) {
+        expect(s.title.length, `${name} title`).toBeGreaterThan(0);
+        expect(s.body.length, `${name} body`).toBeGreaterThan(0);
+      }
+    }
+    // The app-install paths end at the same door — sign in; the
+    // extension path ends where an extension install ends: pinned.
+    for (const name of ["APK_STEPS", "IOS_STEPS", "DESKTOP_STEPS", "CHROME_STEPS"] as const) {
+      expect(LISTS[name][LISTS[name].length - 1]!.title, `${name} last step`).toBe("Sign in");
+    }
+    expect(EXT_STEPS[EXT_STEPS.length - 1]!.title).toBe("Pin it");
+  });
+
+  it("both pages import the shared lists and declare no private copies", () => {
+    const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
+    const app = read("../pages/app.tsx");
+    const download = read("../pages/download.tsx");
+    for (const page of [app, download]) {
+      expect(page).toContain('from "@/lib/app-downloads"');
+      for (const name of Object.keys(LISTS)) {
+        expect(page, `page declares a private ${name}`).not.toMatch(
+          new RegExp(`const ${name}\\s*=`),
+        );
+      }
+    }
+    for (const name of ["APK_STEPS", "EXT_STEPS", "IOS_STEPS", "DESKTOP_STEPS"]) {
+      expect(app, `/app imports ${name}`).toContain(name);
+    }
+    for (const name of ["APK_STEPS", "EXT_STEPS", "IOS_STEPS", "CHROME_STEPS"]) {
+      expect(download, `/download imports ${name}`).toContain(name);
+    }
   });
 });

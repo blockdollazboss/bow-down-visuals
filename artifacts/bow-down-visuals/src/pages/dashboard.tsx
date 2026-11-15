@@ -464,7 +464,7 @@ export default function Dashboard() {
   const quickTiles = [
     { icon: Music2, label: t("dashboard.tile_song"), href: "/create?panel=song", grad: "from-emerald-500/[0.16] to-transparent" },
     { icon: Clapperboard, label: t("dashboard.tile_video"), href: "/create?panel=video", grad: "from-sky-500/[0.16] to-transparent" },
-    { icon: Sparkles, label: t("dashboard.tile_cartoon"), href: "/cartoon-studio", grad: "from-fuchsia-500/[0.16] to-transparent" },
+    { icon: Sparkles, label: t("dashboard.tile_cartoon"), href: "/create?panel=cartoon", grad: "from-fuchsia-500/[0.16] to-transparent" },
     { icon: ScissorsIcon, label: t("dashboard.tile_vibes"), href: "/video-editor", grad: "from-amber-500/[0.16] to-transparent" },
     { icon: ImageIcon, label: t("dashboard.tile_thumbnail"), href: "/thumbnail-studio", grad: "from-orange-500/[0.16] to-transparent" },
     { icon: Lightbulb, label: t("dashboard.tile_hook"), href: "/hooks", grad: "from-yellow-500/[0.16] to-transparent" },

@@ -1544,7 +1544,7 @@ export default function HookStudio() {
  {/* Cross-link: this tab writes TEXT captions — burned-in video captions
      live in Clip Maker (the Caption Styler). */}
  <Link
- href="/promo-clip"
+ href="/video-editor?tab=promo-clips"
  className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white/60 transition hover:border-primary/40 hover:text-white"
  >
  <span>{t("hooks.captions.needBurnedIn", { defaultValue: "Need burned-in video captions?" })}</span>
@@ -1835,7 +1835,7 @@ export default function HookStudio() {
  </button>
  {scriptAdded[i] && (
  <a
- href="/script-writer"
+ href="/hooks?tab=scripts"
  className="flex items-center gap-1 rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-white/60 transition hover:border-primary/40 hover:text-primary"
  >
  <PenLine className="h-3 w-3" aria-hidden="true" /> {t("hooks.sendToScriptWriter")}

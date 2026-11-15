@@ -613,7 +613,7 @@ export default function SetlistBuilder() {
               Plan the tour
             </Link>
             <Link
-              href="/shows"
+              href="/go-live?tab=shows"
               data-testid="setlist-handoff-shows"
               className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
             >

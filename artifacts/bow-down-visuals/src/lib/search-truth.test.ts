@@ -81,7 +81,10 @@ const TABLE: Array<[string, string, string]> = [
   ["thumbnail", "/thumbnail-studio", "/thumbnail-studio"],
   ["get paid", "/earnings", "/earnings"],
   ["memberships", "/memberships", "/memberships"],
-  ["book a show", "/events", "/shows"],
+  /* Show Finder's registry route names the shows desk's real home —
+     /go-live?tab=shows — since Stack-50 item 2 retired the /shows
+     redirect from the registry (its own rule: never a legacy redirect). */
+  ["book a show", "/events", "/go-live?tab=shows"],
   ["sell beats", "/beats", "/beats"],
   ["subtitles", "/video-editor", "/video-editor"],
   ["translate my video", "/video-editor", "/video-editor?tab=translate"],
