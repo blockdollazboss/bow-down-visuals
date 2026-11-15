@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Link } from "wouter";
+import { ArrowLeft } from "lucide-react";
 import { CURSOR_OPTIONS, getCursorChoice, setCursorChoice, type CursorId } from "@/lib/cursor-settings";
 import { mediaUrl } from "@/lib/media-cdn";
 import { useTranslation } from "react-i18next";
@@ -216,6 +218,12 @@ export default function CursorLab() {
       }}
     >
       <div className="max-w-6xl mx-auto rounded-2xl border border-white/10 bg-black/70 p-6 md:p-8 shadow-2xl">
+      {/* Back door to Settings (stack-50 find-shell): this page is a
+          Settings sub-page — the way back rides at the top of the card,
+          next to the sidebar the shell now keeps around it. */}
+      <Link href="/settings" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#e8c86a] hover:underline mb-4">
+        <ArrowLeft className="h-4 w-4" /> {t("cursor-lab.back_to_settings")}
+      </Link>
       <h1 className="text-3xl md:text-4xl font-black text-[#e8c86a] mb-2" style={{ textShadow: "0 2px 12px rgba(0,0,0,0.9)" }}>{t("cursor-lab.cursor_style")}</h1>
       <p className="text-white/85 mb-8 text-base">{t("cursor-lab.pick_your_cursor_it_s_saved_and")}</p>
 

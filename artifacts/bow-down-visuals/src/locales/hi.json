@@ -3456,6 +3456,7 @@
     "breakdown_summary": "Permanent: {{permanent}} · Temporary: {{temporary}}"
   },
   "cursor-lab": {
+    "back_to_settings": "Back to Settings",
     "cursor_style": "कर्सर स्टाइल",
     "pick_your_cursor_it_s_saved_and": "अपना कर्सर चुनें। यह सहेजा जाता है और पूरी साइट पर आपके साथ रहता है।",
     "test_area_hover_and_click_these": "टेस्ट क्षेत्र — इन पर होवर करें और क्लिक करें",

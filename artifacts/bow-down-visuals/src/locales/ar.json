@@ -3484,6 +3484,7 @@
     "breakdown_summary": "Permanent: {{permanent}} · Temporary: {{temporary}}"
   },
   "cursor-lab": {
+    "back_to_settings": "Back to Settings",
     "cursor_style": "نمط المؤشر",
     "pick_your_cursor_it_s_saved_and": "اختر مؤشرك. يُحفظ ويتبعك في كل الموقع.",
     "you_re_on_a_touch_device_custom": "أنت على جهاز لمس — المؤشرات المخصصة تعمل بالفأرة فقط. افتح هذه الصفحة على سطح المكتب لتجربتها.",
