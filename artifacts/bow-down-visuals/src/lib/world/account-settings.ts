@@ -97,7 +97,9 @@ export function pickGroupDigestPrefs(
 /* ── { enabled } prefs — feedback prompts / viral spike / wrapped ──── */
 
 export function enabledOf(d: { enabled?: unknown } | null | undefined): boolean {
-  return d?.enabled ?? true;
+  /* The cards' rule (d.enabled ?? true) with the strict edge made
+     explicit: only a literal false turns the card off. */
+  return d?.enabled !== false;
 }
 
 /* ── Push categories — the PushNotificationSettings card's own rows.
