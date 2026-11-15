@@ -150,7 +150,7 @@ describe("SecondLifeSection — decisions complete in-World", () => {
 
   it("watch toggle is optimistic with revert; prefs and queue load together", () => {
     expect(life).toContain("setPrefs({ watch_enabled: prev }); // revert on failure");
-    expect(life).toContain("Promise.all(["));
+    expect(life).toContain("Promise.all(");
     expect(life).toContain("SECOND_LIFE_REVIVALS_PATH");
   });
 
@@ -254,7 +254,7 @@ describe("DeveloperWebhooks — independent load, honest history", () => {
 });
 
 describe("VaultSection — start, poll on the card's tick, stop at the end", () => {
-  const vault = slice(src, "function VaultSection", "/* ═══ The desk");
+  const vault = slice(src, "/* ═══ The Vault", "/* ═══ The desk");
 
   it("starts on the POST rail and polls the job path every 3 seconds", () => {
     expect(vault).toContain("const VAULT_POLL_MS = 3000;");
