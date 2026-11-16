@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { skipIfAdmin } from "./admin";
 
@@ -177,6 +178,67 @@ export const apiKeyGenerationLimiter = rateLimit({
     return keyId || userId || (req.ip ? ipKeyGenerator(req.ip) : "unknown");
   },
   message: { error: "rate_limited", message: "Too many generation requests for this key. Please wait a minute." },
+});
+
+/**
+ * Per-IP limiter for Crownfall Run link-code creation
+ * (POST /api/game/link-code, lib/game-bucs). The door is
+ * unauthenticated by design (the game holds no credential yet),
+ * so the bucket is the abuse wall: 10 code requests per minute
+ * per IP is far above a person linking their installs and far
+ * below a code-farming loop. No admin skip — there is no session
+ * identity on this door at all.
+ */
+export const gameLinkCodeLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many link codes requested. Please wait a minute and try again." },
+});
+
+/**
+ * Per-IP limiter for the game's link poll (POST /api/game/link-poll).
+ * A linking game polls every few seconds for up to the code's
+ * 10-minute life, so the bucket is sized for that cadence —
+ * 120/minute — while still capping a poll flood.
+ */
+export const gameLinkPollLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 120,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many link checks. Please wait a moment." },
+});
+
+/**
+ * Per-INSTALL limiter for the token-authenticated game doors
+ * (run receipts, purchases, balance, revoke — lib/game-bucs).
+ * Like the per-API-KEY limiters above it carries NO admin skip:
+ * the install token is a bearer credential and its runaway-loop
+ * protection must hold no matter whose install it is. Keys on a
+ * hash of the presented token (the raw token never becomes a
+ * bucket name), falling back to IP when no token is presented.
+ * 60/minute is far above real play (a receipt per finished run,
+ * a purchase per shelf tap) and far below a drain loop — the
+ * weekly quest pool and the balance are the harder walls behind
+ * it.
+ */
+export const gameTokenLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    const header = req.headers["authorization"];
+    const token =
+      typeof header === "string" && header.toLowerCase().startsWith("bearer ")
+        ? header.slice(7).trim()
+        : "";
+    if (token) return `game:${createHash("sha256").update(token, "utf8").digest("hex").slice(0, 32)}`;
+    return req.ip ? ipKeyGenerator(req.ip) : "unknown";
+  },
+  message: { error: "Too many game requests. Please wait a minute." },
 });
 
 /**
