@@ -77,6 +77,7 @@ function poolOf(store: FakeKingStore): QuestPoolStore {
     },
     tutorialClaimsVb: async () => 0,
     dailyClaimsVb: async () => 0,
+    gameClaimsVb: async () => 0,
   };
 }
 

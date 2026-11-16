@@ -9,7 +9,11 @@
  *   - the King's daily audience gifts (lib/world-king-moment),
  *   - the "Your First 10 Minutes" completion reward
  *     (lib/world-tutorial),
- *   - the Daily Quest Trio's claims (lib/daily-quests, Ring 4).
+ *   - the Daily Quest Trio's claims (lib/daily-quests, Ring 4),
+ *   - Crownfall Run game receipts (lib/game-bucs, Stack D — the
+ *     downloadable game's real-Bucs earnings draw from this SAME
+ *     envelope, per the owner's Oct 17 ruling the design cites;
+ *     game_receipts rows carry their pool week on week_start).
  * Every payer checks the SAME sum through this module before it
  * pays: spend + amount ≤ WEEKLY_QUEST_POOL_VB, or the claim
  * refuses with the pool reason. (The Daily Drop / bonus rail is a
@@ -30,6 +34,7 @@ import {
   kingMomentClaimsTable,
   worldTutorialProgressTable,
   dailyQuestProgressTable,
+  gameReceiptsTable,
 } from "@workspace/db";
 import { QUEST_DEFS } from "./retention";
 import { nyWeekStartKey, nyWeekWindow } from "./period-anchors";
@@ -49,13 +54,14 @@ export function questPoolWeekStart(now: Date): string {
   return nyWeekStartKey(now);
 }
 
-/** The pool's four source sums for one member + week. Injectable
+/** The pool's five source sums for one member + week. Injectable
  *  so payers' pool math is unit-testable without a database. */
 export interface QuestPoolStore {
   questClaimsVb(userId: string, weekStart: string): Promise<number>;
   kingClaimsVb(userId: string, weekStart: string): Promise<number>;
   tutorialClaimsVb(userId: string, weekStart: string): Promise<number>;
   dailyClaimsVb(userId: string, weekStart: string): Promise<number>;
+  gameClaimsVb(userId: string, weekStart: string): Promise<number>;
 }
 
 /** The week window a daily row's day must fall in: [weekStart,
@@ -130,6 +136,22 @@ export const dbQuestPoolStore: QuestPoolStore = {
       );
     return rows.reduce((sum, r) => sum + (r.rewardVb ?? 0), 0);
   },
+  async gameClaimsVb(userId, weekStart) {
+    /* Crownfall Run receipts (lib/game-bucs): the credited_vb each
+     * receipt row RECORDED at claim time, attributed to its pool
+     * week on the row itself (week_start — the King's-gift pattern
+     * of summing what was actually paid, keyed exactly). */
+    const rows = await db
+      .select({ creditedVb: gameReceiptsTable.creditedVb })
+      .from(gameReceiptsTable)
+      .where(
+        and(
+          eq(gameReceiptsTable.userId, userId),
+          eq(gameReceiptsTable.weekStart, weekStart),
+        ),
+      );
+    return rows.reduce((sum, r) => sum + r.creditedVb, 0);
+  },
 };
 
 /** What one member has already drawn from this week's pool,
@@ -139,11 +161,12 @@ export async function questPoolSpendVb(
   userId: string,
   weekStart: string,
 ): Promise<number> {
-  const [quests, king, tutorial, daily] = await Promise.all([
+  const [quests, king, tutorial, daily, game] = await Promise.all([
     store.questClaimsVb(userId, weekStart),
     store.kingClaimsVb(userId, weekStart),
     store.tutorialClaimsVb(userId, weekStart),
     store.dailyClaimsVb(userId, weekStart),
+    store.gameClaimsVb(userId, weekStart),
   ]);
-  return quests + king + tutorial + daily;
+  return quests + king + tutorial + daily + game;
 }

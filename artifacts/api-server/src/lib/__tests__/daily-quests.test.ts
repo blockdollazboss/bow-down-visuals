@@ -153,6 +153,7 @@ interface PoolSums {
   king: number;
   tutorial: number;
   daily: number;
+  game: number;
 }
 
 function poolOf(sums: PoolSums): QuestPoolStore {
@@ -161,10 +162,11 @@ function poolOf(sums: PoolSums): QuestPoolStore {
     kingClaimsVb: async () => sums.king,
     tutorialClaimsVb: async () => sums.tutorial,
     dailyClaimsVb: async () => sums.daily,
+    gameClaimsVb: async () => sums.game,
   };
 }
 
-const NO_SPEND: PoolSums = { quests: 0, king: 0, tutorial: 0, daily: 0 };
+const NO_SPEND: PoolSums = { quests: 0, king: 0, tutorial: 0, daily: 0, game: 0 };
 
 /* 2026-10-18 is a Sunday; 2026-10-19 the Monday after. */
 const SUN = new Date("2026-10-18T12:00:00.000Z");
@@ -293,7 +295,7 @@ describe("status shaping", () => {
     const store = new FakeDailyStore();
     const status = await getDailyQuestsStatus(
       store,
-      poolOf({ quests: 120, king: 25, tutorial: 30, daily: 10 }),
+      poolOf({ quests: 120, king: 25, tutorial: 30, daily: 10, game: 0 }),
       "user-a",
       SUN,
     );
@@ -344,7 +346,7 @@ describe("the claimer (the shared pool is the law)", () => {
     // A 10 VB daily claim would take the week to 305 — refused.
     const store = new FakeDailyStore();
     const def = await completedToday(store);
-    const claim = createDailyClaimer(store, poolOf({ quests: 240, king: 25, tutorial: 30, daily: 0 }));
+    const claim = createDailyClaimer(store, poolOf({ quests: 240, king: 25, tutorial: 30, daily: 0, game: 0 }));
     expect(await claim("user-a", def.key, { enabled: true, now: SUN })).toEqual({
       ok: false,
       reason: "pool",
@@ -356,7 +358,7 @@ describe("the claimer (the shared pool is the law)", () => {
     const store = new FakeDailyStore();
     const def = await completedToday(store);
     // 260 weekly + 30 tutorial + this claim's 10 == 300 on the nose.
-    const claim = createDailyClaimer(store, poolOf({ quests: 260, king: 0, tutorial: 30, daily: 0 }));
+    const claim = createDailyClaimer(store, poolOf({ quests: 260, king: 0, tutorial: 30, daily: 0, game: 0 }));
     const result = await claim("user-a", def.key, { enabled: true, now: SUN });
     expect(result.ok).toBe(true);
   });
@@ -365,7 +367,7 @@ describe("the claimer (the shared pool is the law)", () => {
     const store = new FakeDailyStore();
     const def = await completedToday(store);
     // Two dailies already paid this week (20) + 275 weekly = 295.
-    const claim = createDailyClaimer(store, poolOf({ quests: 275, king: 0, tutorial: 0, daily: 20 }));
+    const claim = createDailyClaimer(store, poolOf({ quests: 275, king: 0, tutorial: 0, daily: 20, game: 0 }));
     expect(await claim("user-a", def.key, { enabled: true, now: SUN })).toEqual({
       ok: false,
       reason: "pool",
@@ -464,7 +466,7 @@ describe("the claimer (the shared pool is the law)", () => {
 describe("lib/quest-pool with the daily source", () => {
   it("sums all four sources — dailies included", async () => {
     const spent = await questPoolSpendVb(
-      poolOf({ quests: 100, king: 25, tutorial: 30, daily: 20 }),
+      poolOf({ quests: 100, king: 25, tutorial: 30, daily: 20, game: 0 }),
       "user-a",
       "2026-10-12",
     );

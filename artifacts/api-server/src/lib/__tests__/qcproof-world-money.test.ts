@@ -89,12 +89,14 @@ function pool(spend: {
   king?: number;
   tutorial?: number;
   daily?: number;
+  game?: number;
 }): QuestPoolStore {
   return {
     questClaimsVb: async () => spend.quests ?? 0,
     kingClaimsVb: async () => spend.king ?? 0,
     tutorialClaimsVb: async () => spend.tutorial ?? 0,
     dailyClaimsVb: async () => spend.daily ?? 0,
+    gameClaimsVb: async () => spend.game ?? 0,
   };
 }
 

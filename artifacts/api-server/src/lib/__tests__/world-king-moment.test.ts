@@ -147,6 +147,7 @@ function poolOf(store: FakeKingStore, tutorialVb = 0): import("../quest-pool").Q
     kingClaimsVb: (u, w) => store.kingClaimsVb(u, w),
     tutorialClaimsVb: async () => tutorialVb,
     dailyClaimsVb: async () => 0,
+    gameClaimsVb: async () => 0,
   };
 }
 
