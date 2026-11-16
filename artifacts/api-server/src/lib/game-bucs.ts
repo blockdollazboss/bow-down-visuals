@@ -729,9 +729,13 @@ export async function pollGameLinkCode(
    * game ever collected its credentials — the poll answers
    * honestly instead of pretending a delivery happened. */
   if (link.revokedAt) return { status: "revoked" };
+  /* Capture the plaintext BEFORE the delivery stamp: the stamp
+   * wipes it in the same write, and a store whose reads alias its
+   * rows would otherwise hand back the wiped value. */
+  const tokenPlain = row.tokenPlain;
   const delivered = await store.markCodeDelivered(code, now);
   if (!delivered) return { status: "already-delivered" };
-  return { status: "linked", token: row.tokenPlain, signingSecret: link.signingSecret };
+  return { status: "linked", token: tokenPlain, signingSecret: link.signingSecret };
 }
 
 /**
