@@ -366,6 +366,7 @@ export const ROUTE_MATRIX: readonly RouteMatrixEntry[] = [
   { path: "/thumbnails", disposition: "redirect", redirectTo: "/thumbnail-studio?tab=library", targetDisposition: "locked" },
   { path: "/credit-history", disposition: "locked" },
   { path: "/settings", disposition: "locked" },
+  { path: "/link-game", disposition: "locked" },
   { path: "/my-clips", disposition: "redirect", redirectTo: "/my-projects?tab=myclips", targetDisposition: "locked" },
   { path: "/admin", disposition: "locked" },
   { path: "/songs", disposition: "redirect", redirectTo: "/my-projects?tab=songs", targetDisposition: "locked" },

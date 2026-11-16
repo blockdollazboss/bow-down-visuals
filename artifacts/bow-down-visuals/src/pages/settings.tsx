@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowLeft, ArrowUpRight, Download, Loader2, MousePointer
 import { SettingsCardBoundary } from "@/components/SettingsCardBoundary";
 import { AccountEmailSettings } from "@/components/AccountEmailSettings";
 import { ConnectedAccounts } from "@/components/ConnectedAccounts";
+import { GameLinksSettings } from "@/components/GameLinksSettings";
 import { BillingSettings } from "@/components/BillingSettings";
 import { ThemePacksDesk } from "@/components/theme-packs/ThemePacksDesk";
 import { SocialProofSettings } from "@/components/SocialProofSettings";
@@ -312,6 +313,13 @@ export default function Settings() {
 
         <SettingsCardBoundary name="connected-accounts">
           <ConnectedAccounts />
+        </SettingsCardBoundary>
+
+        {/* Crownfall Run installs (Stack D): the game links to this
+            account — its installs and their unlink door live here,
+            beside the other connected-account surfaces. */}
+        <SettingsCardBoundary name="game-links">
+          <GameLinksSettings />
         </SettingsCardBoundary>
 
         <SettingsCardBoundary name="billing">

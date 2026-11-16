@@ -184,6 +184,7 @@ const BioPublic = lazyWithRetry(() => import("@/pages/bio-public"));
 const ReviewPage = lazyWithRetry(() => import("@/pages/review"));
 const SyncOneSheetPublic = lazyWithRetry(() => import("@/pages/sync-one-sheet-public"));
 const Settings = lazyWithRetry(() => import("@/pages/settings"));
+const LinkGame = lazyWithRetry(() => import("@/pages/link-game"));
 const ThumbnailStudio = lazyWithRetry(() => import("@/pages/thumbnail-studio"));
 const CarouselMaker = lazyWithRetry(() => import("@/pages/carousel-maker"));
 const Books = lazyWithRetry(() => import("@/pages/books"));
@@ -819,6 +820,13 @@ function AppShell() {
                 <Route path="/thumbnails"><QueryPreservingRedirect to="/thumbnail-studio?tab=library" /></Route>
                 <Route path="/credit-history"><ProtectedRoute><CreditHistory /></ProtectedRoute></Route>
                 <Route path="/settings"><ProtectedRoute><Settings /></ProtectedRoute></Route>
+                {/* Link Crownfall Run (Stack D): the short path the
+                    game names on its link screen — the member enters
+                    the game's device code here and the install is
+                    bound to their account. Locked route (access law):
+                    signed-out visitors get the sign-in door with the
+                    return-to this page. */}
+                <Route path="/link-game"><ProtectedRoute><LinkGame /></ProtectedRoute></Route>
                 {/* Cursor Settings — permanent page (linked from
                     Settings; no sidebar link). One-website shell
                     (stack-50 find-shell): it used to render OUTSIDE
