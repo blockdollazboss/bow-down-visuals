@@ -125,10 +125,14 @@ export interface GameShopItem {
 /**
  * The shelf, priced inside the owner's ruled bands (skins
  * 250–500 VB one-time owned forever; Second Wind 100 VB per
- * charge, max 1 per run — the max is the game's to enforce, the
- * charge is held in its save game; the server sells charges).
- * Item ids are the contract the game side builds to — stable,
- * canonical strings, relayed verbatim.
+ * charge, max 1 per run — the charge is held in the game's save
+ * game, and since migration 0347 the server enforces the max
+ * itself whenever the purchase carries a run id: a second
+ * Second Wind for the same (user, run) refuses with no debit.
+ * A purchase WITHOUT a run id sells exactly as it always did —
+ * the field is optional, so the game side adopts it on its own
+ * schedule. Item ids are the contract the game side builds
+ * to — stable, canonical strings, relayed verbatim.
  */
 export const GAME_SHOP_ITEMS: readonly GameShopItem[] = [
   { id: "skin_robe_crimson",    label: "Crimson Robe",          kind: "skin",   priceVb: 250 },
@@ -145,6 +149,9 @@ export const GAME_SHOP_ITEMS: readonly GameShopItem[] = [
 export const GAME_SHOP_ITEM_BY_ID: ReadonlyMap<string, GameShopItem> = new Map(
   GAME_SHOP_ITEMS.map((item) => [item.id, item]),
 );
+
+/** The one charge with a per-run cap (max 1 per run). */
+export const SECOND_WIND_ITEM_ID = "second_wind";
 
 /* ── The link flow's numbers ────────────────────────────────────── */
 
@@ -406,6 +413,9 @@ export interface GameBucsStore {
     itemId: string;
     priceVb: number;
     grantNonce: string;
+    /** The run the charge was bought for (migration 0347), or
+     *  null when the purchase arrived without a run id. */
+    runId: string | null;
   }): Promise<void>;
   deletePurchase(grantNonce: string): Promise<void>;
   listPurchasesForUser(userId: string): Promise<GamePurchaseRow[]>;
@@ -573,6 +583,7 @@ export const dbGameBucsStore: GameBucsStore = {
       itemId: row.itemId,
       priceVb: row.priceVb,
       grantNonce: row.grantNonce,
+      runId: row.runId,
     });
   },
 
@@ -915,20 +926,35 @@ export type GamePurchaseResult =
         | "malformed"
         | "unknown-item"
         | "already-owned"
+        | "second-wind-run-used"
         | "insufficient"
         | "credits-disabled"
         | "error";
     };
 
 /**
- * Sell one shelf item. The game sends an item id ONLY — the price
- * is the server table's. Skins are one-time: an owned skin refuses
- * as already-owned with NO debit (ownership is restored from the
- * balance read, never re-bought). The debit rides chargeCredits
- * keyed by the grant nonce; the ownership row is written after
- * the debit lands, and if that write fails the debit is reversed
- * through the guaranteed refund rail before the error answers —
- * a failed purchase never keeps a debit.
+ * Sell one shelf item. The game sends an item id — the price is
+ * the server table's — plus, optionally, the run id the buy is
+ * for. Skins are one-time: an owned skin refuses as
+ * already-owned with NO debit (ownership is restored from the
+ * balance read, never re-bought). Second Wind is max 1 per run:
+ * when the purchase carries a run id, a prior Second Wind row
+ * for the same (user, run) refuses as second-wind-run-used with
+ * NO debit, before any charge is attempted; when it carries
+ * none, the sale is exactly the pre-0347 behavior (back-compat —
+ * the game side adopts the field on its own schedule). The run
+ * id is stored on the purchase row ONLY: it never enters the
+ * signed grant, whose canonical form stays
+ * JSON.stringify({ itemId, nonce, userId }) per the §7 contract
+ * the game verifies — adding a field would break every shipped
+ * verifier. The debit rides chargeCredits keyed by the grant
+ * nonce; the ownership row is written after the debit lands,
+ * and if that write fails the debit is reversed through the
+ * guaranteed refund rail before the error answers — a failed
+ * purchase never keeps a debit. (The partial unique index on
+ * (user, item, run) is the race backstop for the cap: a
+ * concurrent twin's row write fails and its debit refunds the
+ * same way.)
  */
 export async function purchaseGameItem(
   store: GameBucsStore,
@@ -949,9 +975,29 @@ export async function purchaseGameItem(
     const item = GAME_SHOP_ITEM_BY_ID.get(itemId);
     if (!item) return { ok: false, reason: "unknown-item" };
 
+    /* The OPTIONAL run id (migration 0347): absent or null keeps
+     * the pre-0347 behavior exactly; present it must be a run
+     * UUID, the same shape receipts carry — anything else is a
+     * malformed purchase, refused before any debit. */
+    const runIdRaw = input.rawBody["runId"];
+    let runId: string | null = null;
+    if (runIdRaw !== undefined && runIdRaw !== null) {
+      if (typeof runIdRaw !== "string" || !UUID_RE.test(runIdRaw)) {
+        return { ok: false, reason: "malformed" };
+      }
+      runId = runIdRaw;
+    }
+
     if (item.kind === "skin") {
       const owned = await store.listPurchasesForUser(link.userId);
       if (owned.some((p) => p.itemId === item.id)) return { ok: false, reason: "already-owned" };
+    }
+
+    if (item.id === SECOND_WIND_ITEM_ID && runId !== null) {
+      const prior = await store.listPurchasesForUser(link.userId);
+      if (prior.some((p) => p.itemId === item.id && p.runId === runId)) {
+        return { ok: false, reason: "second-wind-run-used" };
+      }
     }
 
     const nonce = randomUUID();
@@ -972,6 +1018,7 @@ export async function purchaseGameItem(
         itemId: item.id,
         priceVb: item.priceVb,
         grantNonce: nonce,
+        runId,
       });
     } catch (err) {
       logger.error(

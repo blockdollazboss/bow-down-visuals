@@ -22,8 +22,11 @@
  *                                run and by the shared weekly
  *                                quest pool).
  *   POST /api/game/purchase      token-authenticated shelf buy
- *                                (item id only — server price
- *                                table; returns the signed grant).
+ *                                (item id + optional run id —
+ *                                server price table; returns the
+ *                                signed grant; a run id makes
+ *                                Second Wind max-1-per-run
+ *                                server-side).
  *   GET  /api/game/balance       token-authenticated balance +
  *                                owned items + pool state.
  *   GET  /api/game/my-links      the member's linked installs
@@ -260,6 +263,9 @@ router.post("/game/purchase", gameTokenLimiter, async (req: Request, res: Respon
           return;
         case "already-owned":
           res.status(409).json({ error: "Already owned — it is on the account for good.", code: "ALREADY_OWNED" });
+          return;
+        case "second-wind-run-used":
+          res.status(409).json({ error: "Second Wind is already yours for this run — one per run.", code: "SECOND_WIND_RUN_USED" });
           return;
         case "insufficient":
           res.status(402).json({ error: "Not enough Visual Bucs for that item.", code: "INSUFFICIENT_BUCS" });

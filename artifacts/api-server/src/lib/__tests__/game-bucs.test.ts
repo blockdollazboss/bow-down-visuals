@@ -27,6 +27,12 @@
  *   install secret and every grant nonce is unique; insufficient
  *   balance refuses before any row; a failed ownership write
  *   reverses the debit through the refund rail.
+ * - Second Wind's per-run cap (0347): a purchase MAY carry a run
+ *   id — with one, a second Second Wind for the same run refuses
+ *   with NO debit, a different run sells, and the run id is
+ *   stored on the row but NEVER enters the signed grant (the §7
+ *   canonical form stays { itemId, nonce, userId }); without
+ *   one, the sale is exactly the pre-0347 repeatable behavior.
  * - The kill switch declines receipts and purchases with no
  *   state change; a revoked install's token authenticates
  *   nothing.
@@ -196,6 +202,11 @@ class FakeGameStore implements GameBucsStore {
   }
   async insertPurchase(row: Parameters<GameBucsStore["insertPurchase"]>[0]) {
     if (this.insertPurchaseFails) throw new Error("db write failed");
+    /* Mirror the partial unique index on (user, item, run): a
+     * second row for the same run cannot land. */
+    if (row.runId !== null && this.purchases.some((p) => p.userId === row.userId && p.itemId === row.itemId && p.runId === row.runId)) {
+      throw new Error("unique violation");
+    }
     this.purchases.push({
       id: randomUUID(),
       userId: row.userId,
@@ -203,6 +214,7 @@ class FakeGameStore implements GameBucsStore {
       itemId: row.itemId,
       priceVb: row.priceVb,
       grantNonce: row.grantNonce,
+      runId: row.runId,
       createdAt: NOW,
     });
   }
@@ -617,6 +629,80 @@ describe("the second shelf", () => {
     expect(one.grant.nonce).not.toBe(two.grant.nonce);
     expect(store.balanceOf(USER)).toBe(800);
     expect(store.purchases.filter((p) => p.itemId === "second_wind")).toHaveLength(2);
+  });
+
+  it("Second Wind with a run id: a second buy for the SAME run refuses with NO debit", async () => {
+    const store = new FakeGameStore();
+    store.setBalance(USER, 1000);
+    const { link } = await linkedInstall(store);
+    const first = await purchaseGameItem(store, { link, rawBody: { itemId: "second_wind", runId: RUN_1 }, layerEnabled: true, now: NOW });
+    expect(first.ok).toBe(true);
+    expect(store.purchases.map((p) => p.runId)).toEqual([RUN_1]);
+    const second = await purchaseGameItem(store, { link, rawBody: { itemId: "second_wind", runId: RUN_1 }, layerEnabled: true, now: NOW });
+    expect(second).toEqual({ ok: false, reason: "second-wind-run-used" });
+    /* No second debit, no second row, balance untouched by the refusal. */
+    expect(store.charges).toHaveLength(1);
+    expect(store.purchases).toHaveLength(1);
+    expect(store.balanceOf(USER)).toBe(900);
+  });
+
+  it("Second Wind with a run id: a DIFFERENT run sells normally", async () => {
+    const store = new FakeGameStore();
+    store.setBalance(USER, 1000);
+    const { link } = await linkedInstall(store);
+    const one = await purchaseGameItem(store, { link, rawBody: { itemId: "second_wind", runId: RUN_1 }, layerEnabled: true, now: NOW });
+    const two = await purchaseGameItem(store, { link, rawBody: { itemId: "second_wind", runId: RUN_2 }, layerEnabled: true, now: NOW });
+    expect(one.ok && two.ok).toBe(true);
+    expect(store.balanceOf(USER)).toBe(800);
+    expect(store.purchases.map((p) => p.runId)).toEqual([RUN_1, RUN_2]);
+  });
+
+  it("Second Wind WITHOUT a run id is today's behavior exactly — repeatable, and it neither blocks nor is blocked by run buys", async () => {
+    const store = new FakeGameStore();
+    store.setBalance(USER, 1000);
+    const { link } = await linkedInstall(store);
+    const bare1 = await purchaseGameItem(store, { link, rawBody: { itemId: "second_wind" }, layerEnabled: true, now: NOW });
+    const bare2 = await purchaseGameItem(store, { link, rawBody: { itemId: "second_wind" }, layerEnabled: true, now: NOW });
+    const withRun = await purchaseGameItem(store, { link, rawBody: { itemId: "second_wind", runId: RUN_1 }, layerEnabled: true, now: NOW });
+    const bare3 = await purchaseGameItem(store, { link, rawBody: { itemId: "second_wind" }, layerEnabled: true, now: NOW });
+    expect([bare1, bare2, withRun, bare3].every((r) => r.ok)).toBe(true);
+    expect(store.purchases.map((p) => p.runId)).toEqual([null, null, RUN_1, null]);
+    expect(store.balanceOf(USER)).toBe(600);
+  });
+
+  it("a malformed run id refuses as malformed before any debit; another user's same run is their own cap", async () => {
+    const store = new FakeGameStore();
+    store.setBalance(USER, 1000);
+    store.setBalance(USER_B, 1000);
+    const a = await linkedInstall(store, USER, "install-1");
+    const b = await linkedInstall(store, USER_B, "install-2");
+    await expect(
+      purchaseGameItem(store, { link: a.link, rawBody: { itemId: "second_wind", runId: "not-a-run" }, layerEnabled: true, now: NOW }),
+    ).resolves.toEqual({ ok: false, reason: "malformed" });
+    await expect(
+      purchaseGameItem(store, { link: a.link, rawBody: { itemId: "second_wind", runId: 42 }, layerEnabled: true, now: NOW }),
+    ).resolves.toEqual({ ok: false, reason: "malformed" });
+    expect(store.charges).toEqual([]);
+    /* The cap is per (user, run): user B buying for the same run
+     * id is a different account's run and sells. */
+    const aBuy = await purchaseGameItem(store, { link: a.link, rawBody: { itemId: "second_wind", runId: RUN_1 }, layerEnabled: true, now: NOW });
+    const bBuy = await purchaseGameItem(store, { link: b.link, rawBody: { itemId: "second_wind", runId: RUN_1 }, layerEnabled: true, now: NOW });
+    expect(aBuy.ok && bBuy.ok).toBe(true);
+  });
+
+  it("the run id never enters the signed grant — the §7 canonical form stays { itemId, nonce, userId }", async () => {
+    const store = new FakeGameStore();
+    store.setBalance(USER, 1000);
+    const { link, signingSecret } = await linkedInstall(store);
+    const result = await purchaseGameItem(store, { link, rawBody: { itemId: "second_wind", runId: RUN_1 }, layerEnabled: true, now: NOW });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(Object.keys(result.grant)).toEqual(["itemId", "nonce", "userId"]);
+    expect(JSON.stringify(result.grant)).not.toContain(RUN_1);
+    expect(canonicalGameGrant(result.grant)).toBe(
+      JSON.stringify({ itemId: "second_wind", nonce: result.grant.nonce, userId: USER }),
+    );
+    expect(verifyGameSignature(signingSecret, canonicalGameGrant(result.grant), result.signature)).toBe(true);
   });
 
   it("insufficient balance refuses before any debit or row; unknown items and amount fields refuse too", async () => {

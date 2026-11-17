@@ -1,4 +1,5 @@
 import { pgTable, uuid, text, integer, boolean, timestamp, jsonb, uniqueIndex, index } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -36,7 +37,11 @@ import { z } from "zod/v4";
  * server price actually charged; grant_nonce is UNIQUE so a
  * replayed grant fails. Skin rows are ownership (owned forever,
  * restored on any relink); second_wind rows are consumable
- * charges the game burns locally.
+ * charges the game burns locally. run_id (migration 0347) is the
+ * run the charge was bought for when the buyer sent one — the
+ * server-side anchor for Second Wind's max-1-per-run cap; it is
+ * NULL on purchases that arrive without a run id (the field is
+ * optional for back-compat) and never enters the signed grant.
  */
 
 export const gameLinksTable = pgTable("game_links", {
@@ -98,10 +103,12 @@ export const gamePurchasesTable = pgTable("game_purchases", {
   itemId:     text("item_id").notNull(),
   priceVb:    integer("price_vb").notNull(),
   grantNonce: text("grant_nonce").notNull(),
+  runId:      uuid("run_id"),
   createdAt:  timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [
   uniqueIndex("game_purchases_nonce_idx").on(t.grantNonce),
   index("game_purchases_user_idx").on(t.userId, t.createdAt),
+  uniqueIndex("game_purchases_user_item_run_idx").on(t.userId, t.itemId, t.runId).where(sql`${t.runId} IS NOT NULL`),
 ]);
 
 const insertGameLinkSchema = createInsertSchema(gameLinksTable).omit({ id: true, createdAt: true });
