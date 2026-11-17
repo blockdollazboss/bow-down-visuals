@@ -26074,5 +26074,29 @@
     "deskTitle": "Media Importer",
     "inLibraryNote": "It's in your library and this project now — the clipper, the editor and the song desks here can all pick it up.",
     "subtitle": "The website's importer, at this desk: pull a video or audio link into your library as a working asset — for content that's yours."
+  },
+  "calendarSync": {
+    "title": "Google Calendar",
+    "blurb": "Connect your Google Calendar so confirmed bookings land on it, and busy times on that calendar block booking slots here — you'll never be double-booked.",
+    "googleOnly": "Google Calendar only for now — Apple Calendar isn't supported yet.",
+    "pollNote": "Sync checks run on a regular poll, so a new busy event blocks slots at the next check — usually within about 15 minutes.",
+    "loading": "Loading calendar sync…",
+    "loadFailed": "Couldn't load calendar sync status.",
+    "notAvailableTitle": "Calendar sync isn't available yet",
+    "notAvailableBody": "The Google Calendar connection isn't set up on this site yet. Your bookings still work exactly as before.",
+    "disconnectedNote": "Not connected. Bookings won't appear on an external calendar, and external busy times won't block slots.",
+    "connect": "Connect Google Calendar",
+    "connecting": "Opening Google…",
+    "connectedAs": "Connected as {{email}}",
+    "connectedNoEmail": "Connected to Google Calendar",
+    "disconnect": "Disconnect",
+    "disconnecting": "Disconnecting…",
+    "syncNow": "Sync now",
+    "syncing": "Syncing…",
+    "lastSync": "Last synced {{time}}",
+    "errorTitle": "Calendar sync needs attention",
+    "errorBody": "The last sync hit a problem: {{error}}",
+    "returnedConnected": "Google Calendar connected.",
+    "returnedError": "The calendar connection didn't finish — try again."
   }
 }

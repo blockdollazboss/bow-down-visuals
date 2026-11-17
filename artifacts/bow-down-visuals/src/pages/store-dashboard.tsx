@@ -48,6 +48,7 @@ import {
   type SplitCoSellerDraft, type SplitsDraftError,
 } from "@/lib/splits-editor";
 import PromoteButton from "@/components/storefront/PromoteButton";
+import CalendarSyncCard from "@/components/storefront/CalendarSyncCard";
 import SellerReviewsPanel from "@/components/product-reviews/SellerReviewsPanel";
 import { AltTextField } from "@/components/accessibility/AltTextField";
 import CourseBuilderPanel from "@/components/courses/CourseBuilderPanel";
@@ -2440,6 +2441,11 @@ export default function StoreDashboard() {
           )}
 
           <SectionBoundary name="store-connect-payout"><div className="mt-5"><ConnectPayoutCard /></div></SectionBoundary>
+
+          {/* Bookings settings: Google Calendar connect (Google-only
+              v1, 0346) — confirmed bookings land on the creator's
+              Google calendar; its busy times block slots here. */}
+          <SectionBoundary name="store-calendar-sync"><div className="mt-5"><CalendarSyncCard /></div></SectionBoundary>
 
           <div className="mb-6 mt-6 flex gap-2 overflow-x-auto border-b border-white/10 pb-px">
             {tabs.map((t) => (

@@ -81,6 +81,7 @@ export async function recordLipSyncOutcome(
   }
 }
 import { notifyDueBookingReminders } from "./booking-reminders";
+import { runCalendarReconcileSweep } from "./calendar-sync";
 import {
   MAX_SUBMIT_DEFERRALS,
   PROVIDER_LIMIT_SEC,
@@ -446,6 +447,14 @@ export async function runPollerTick(): Promise<void> {
        the 24h lead window (DB-backed, restart-safe, exactly-once). */
     await notifyDueBookingReminders().catch((err) =>
       logger.error({ err }, "[job-poller] booking reminder phase failed"),
+    );
+    /* Google Calendar sync (0346, Google-only v1): poll-based
+       reconcile on this existing cadence — NO new cron, NO webhook
+       channel in v1. Internally throttled to the reconcile interval:
+       pulls external busy (blocks slots), retries failed booking →
+       event syncs, and heals missed event deletes. */
+    await runCalendarReconcileSweep().catch((err) =>
+      logger.error({ err }, "[job-poller] calendar sync reconcile phase failed"),
     );
     /* Viral Spike Watch: baseline-relative spike detection over
        play_events, alerting through the notifications bell rail.

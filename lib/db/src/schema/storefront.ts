@@ -74,8 +74,11 @@ export interface BookingAvailability {
 /** service_details shape for kind='service'. Native calendar booking is
  *  REAL (booking_enabled + availability): buyers pick an open slot and
  *  pay through storefront checkout. booking_calendar_link survives as an
- *  optional external link only — two-way sync with external calendars
- *  (Google/Apple) is still a later build. */
+ *  optional external link only. Two-way sync with external calendars is
+ *  GOOGLE-ONLY v1 (Stack 20 item 7, migration 0346, schema/calendar-sync.ts):
+ *  confirmed bookings land on the creator's Google Calendar, cancellations
+ *  delete the event, and Google busy times block slots. Apple has no
+ *  equivalent open write API and is not part of v1. */
 export interface ServiceDetails {
   duration_min?: number;
   location?: string;

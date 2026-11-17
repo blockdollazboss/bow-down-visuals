@@ -169,6 +169,11 @@ import {
 import { mirrorExternalMediaUrl } from "../lib/mirrorMedia";
 import { emitNewSaleWebhook } from "../lib/api-webhooks";
 import { notifyBookingEvent } from "../lib/booking-notify";
+import {
+  deleteBookingCalendarEvent,
+  fetchExternalBusyRanges,
+  syncBookingToCalendar,
+} from "../lib/calendar-sync";
 import { refreshSupabaseStorageUrl } from "../lib/objectStorage";
 import { isUndefinedTable, isMissingSchemaError, pgErrorText, schemaFallbackAllowed } from "../lib/pg-errors";
 /* Make-an-offer (Wave 4 #43): an accepted offer's agreed price can
@@ -602,9 +607,14 @@ async function fetchTakenRanges(run: SqlRunner, productId: string, now: Date): P
     }
     trailerCandidates.push({ orderId, startUtc: rec.s, endUtc: rec.e });
   }
+  /* Google Calendar busy ranges (0346): the creator's external busy
+     times block slots exactly like a booking — external busy wins, so
+     the creator is never double-booked. Empty pre-migration / when no
+     calendar is connected. */
+  const externalBusy = await fetchExternalBusyRanges(run, productId).catch(() => []);
   const covered = await fetchServiceBookingOrderIds(run, productId);
   if (covered.size === 0) {
-    return trailerCandidates.map(({ startUtc, endUtc }) => ({ startUtc, endUtc }));
+    return [...trailerCandidates.map(({ startUtc, endUtc }) => ({ startUtc, endUtc })), ...externalBusy];
   }
   const hardened = await fetchServiceBookingRanges(run, productId, now);
   const taken: TakenRange[] = hardened
@@ -613,6 +623,7 @@ async function fetchTakenRanges(run: SqlRunner, productId: string, now: Date): P
   for (const t of trailerCandidates) {
     if (!covered.has(t.orderId)) taken.push({ startUtc: t.startUtc, endUtc: t.endUtc });
   }
+  taken.push(...externalBusy);
   return taken;
 }
 
@@ -1382,6 +1393,11 @@ router.post("/storefront/product/:id/office-hours/book", requireAuth, publicApiL
     await confirmServiceBooking(db, hold.orderId).catch((e) =>
       logger.error({ err: e, orderId: hold.orderId }, "[storefront] office-hours: hardened confirm failed"),
     );
+    /* Google Calendar sync (0346, Google-only v1): the confirmed
+       booking lands on the creator's Google calendar. Best-effort by
+       design — the helper records its own visible sync state and
+       never throws, so a Google outage never fails a paid booking. */
+    await syncBookingToCalendar(db, hold.orderId).catch(() => undefined);
     if (sellerUserId) {
       await notifyBookingParty(db, {
         userId: sellerUserId,
@@ -3127,6 +3143,11 @@ export async function settleStorefrontSession(
           logger.error({ err: e, orderId }, "[storefront] verify: service_bookings confirm failed");
           return "missing" as const;
         });
+        /* Google Calendar sync (0346, Google-only v1): mirror the
+           confirmed booking onto the creator's Google calendar.
+           The helper records a visible sync state per booking and
+           never throws — a sync failure never fails a payment. */
+        await syncBookingToCalendar(db, orderId).catch(() => undefined);
         if (sbConfirm === "conflict") {
           logger.warn({ orderId, sessionId }, "[storefront] verify: hardened slot already re-sold after hold lapse — honoring paid booking, clash notice follows");
         }
@@ -5564,6 +5585,10 @@ router.post("/storefront/orders/:id/booking-cancel", requireAuth, publicApiLimit
     await cancelServiceBooking(db, id).catch((e) =>
       logger.error({ err: e, orderId: id }, "[storefront] booking-cancel: service_bookings cancel failed"),
     );
+    /* Google Calendar sync (0346): delete the mirrored Google event.
+       Best-effort — a failed delete is recorded on the booking's sync
+       link and the reconcile sweep retries it until it lands. */
+    await deleteBookingCalendarEvent(db, id).catch(() => undefined);
 
     /* Tell the other side. */
     const otherUserId = isBuyer
