@@ -27,7 +27,7 @@ const placeholders = (v: string) => (v.match(/\{\{\w+\}\}/g) ?? []).sort();
 
 const SURFACES: Record<string, { files: string[]; minKeys: number }> = {
   worldStories: { files: ["../components/world/native/StoriesDesk.tsx"], minKeys: 29 },
-  worldCollection: { files: ["../components/world/native/CollectionDesk.tsx"], minKeys: 14 },
+  worldCollection: { files: ["../components/world/native/CollectionDesk.tsx"], minKeys: 17 },
   worldTrendingTopics: {
     files: ["../components/world/native/TrendingTopicsDesk.tsx"],
     minKeys: 9,

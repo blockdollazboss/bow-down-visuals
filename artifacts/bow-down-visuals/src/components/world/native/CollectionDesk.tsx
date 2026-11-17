@@ -16,13 +16,23 @@
  * shelf says so plainly. Free rails — no spend, no confirm,
  * exactly like the page.
  *
+ * The share door (stack-20 item 15): the visibility card
+ * also carries the page's copy-share-link action, native
+ * to the desk — the owner's public collection address
+ * (collectionDeskShareUrl over the page's own
+ * collectionSharePath) copied in one tap, with the usual
+ * copied confirmation and the page's honest private note.
+ * A failed clipboard write shows no fake "copied", exactly
+ * like the page. No page bounce: the link is copied from
+ * inside the World, per the interaction law.
+ *
  * Members only by construction: My Studio is a members-only
  * station, so a guest resolves to the guest pitch long
  * before this desk mounts.
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Clapperboard, Lock, Music2, Package, ShoppingBag } from "lucide-react";
+import { Check, Clapperboard, Link2, Lock, Music2, Package, ShoppingBag } from "lucide-react";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "./NativeStates";
 import {
   collectionMoney,
@@ -31,6 +41,7 @@ import {
   type FanCollection,
 } from "@/lib/profile-website";
 import {
+  collectionDeskShareUrl,
   collectionDeskView,
   nextCollectionVisibility,
 } from "@/lib/world/collection-desk";
@@ -43,6 +54,7 @@ export function CollectionDesk({ isLight }: { isLight: boolean }) {
   const [failed, setFailed] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
   const [savingVisibility, setSavingVisibility] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -61,6 +73,22 @@ export function CollectionDesk({ isLight }: { isLight: boolean }) {
       cancelled = true;
     };
   }, [retryNonce]);
+
+  /* The share door, the page's own pattern: copy the public
+     address, flash the confirmation, and never fake it when
+     the clipboard refuses. */
+  const copyShareLink = async () => {
+    if (!collection) return;
+    try {
+      await navigator.clipboard.writeText(
+        collectionDeskShareUrl(window.location.origin, collection.fan.slug),
+      );
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      /* Clipboard unavailable — no fake "copied". */
+    }
+  };
 
   const flipVisibility = async () => {
     if (!collection || savingVisibility) return;
@@ -129,6 +157,20 @@ export function CollectionDesk({ isLight }: { isLight: boolean }) {
                 ? t("worldCollection.makePrivate")
                 : t("worldCollection.makePublic")}
             </button>
+            <button
+              type="button"
+              onClick={() => void copyShareLink()}
+              data-testid="world-collection-copy-share-link"
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold transition hover:scale-105 ${
+                isLight ? "border-[#C9A84C]/60 text-[#6B5B36]" : "border-[#d4af37]/60 text-[#d4af37]"
+              }`}
+            >
+              {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
+              {copiedLink ? t("worldCollection.shareCopied") : t("worldCollection.shareLink")}
+            </button>
+            {collection.visibility === "private" && (
+              <p className={`w-full text-[11px] ${muted}`}>{t("worldCollection.sharePrivateNote")}</p>
+            )}
           </div>
 
           {collectionDeskView(collection) === "empty" ? (

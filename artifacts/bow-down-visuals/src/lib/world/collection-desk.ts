@@ -24,8 +24,17 @@
  * in words, with the flip riding the twin's own saver and
  * the SAVED value (never the optimistic guess) landing back
  * on the desk.
+ *
+ * The share door (stack-20 item 15, the 2D parity gap the
+ * stack-50 lane named): the page's owner copies the public
+ * address of their shelf — collectionSharePath(slug) under
+ * the site origin — from the page itself. The desk carries
+ * the SAME action natively (World interaction law: no page
+ * bounce to copy a link), building the address through the
+ * page's own helper so the two surfaces can never hand out
+ * different links. Copying is free, like every rail here.
  */
-import type { FanCollection } from "@/lib/profile-website";
+import { collectionSharePath, type FanCollection } from "@/lib/profile-website";
 
 export const COLLECTION_ME_PATH = "/api/collections/me";
 export const COLLECTION_VISIBILITY_PATH = "/api/collections/me/visibility";
@@ -36,6 +45,13 @@ export type CollectionVisibility = FanCollection["visibility"];
  *  accepts, so the flip is total by construction. */
 export function nextCollectionVisibility(v: CollectionVisibility): CollectionVisibility {
   return v === "public" ? "private" : "public";
+}
+
+/** The full address the desk's copy action puts on the
+ *  clipboard: the page's own share path under the caller's
+ *  origin — byte-identical to what the 2D page copies. */
+export function collectionDeskShareUrl(origin: string, slug: string): string {
+  return `${origin}${collectionSharePath(slug)}`;
 }
 
 export type CollectionDeskView = "items" | "empty";

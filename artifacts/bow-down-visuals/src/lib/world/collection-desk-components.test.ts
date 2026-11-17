@@ -12,6 +12,13 @@
  * - prices shown through the page's own collectionMoney
  *   (real purchase dollars, as the page shows them);
  * - no confirmed-spend seam: the rails are free.
+ *
+ * Stack-20 item 15: the desk also carries the 2D page's
+ * share door — a native copy-share-link button in the
+ * visibility card, building its address through the
+ * collection-desk seam (the page's own collectionSharePath)
+ * and flashing the copied confirmation, with the page's
+ * honest private note while the shelf is private.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -44,6 +51,15 @@ describe("the shelf + the switch ride the page's own helpers", () => {
 
   it("money renders through the page's own formatter", () => {
     expect(desk).toContain("collectionMoney(item.amountCents)");
+  });
+
+  it("the share door sits in the desk: copy button, seam-built address, copied state", () => {
+    expect(desk).toContain('data-testid="world-collection-copy-share-link"');
+    expect(desk).toContain("collectionDeskShareUrl(window.location.origin, collection.fan.slug)");
+    expect(desk).toContain("const [copiedLink, setCopiedLink] = useState(false);");
+    expect(desk).toContain('t("worldCollection.shareLink")');
+    expect(desk).toContain('t("worldCollection.shareCopied")');
+    expect(desk).toContain('t("worldCollection.sharePrivateNote")');
   });
 
   it("no spend seam: the collection rails are free on both surfaces", () => {
