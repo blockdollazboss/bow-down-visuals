@@ -177,6 +177,37 @@ export async function listPendingNotifications(limit = 20): Promise<JobNotificat
 }
 
 /**
+ * Retention for delivered notifications, in days. The notification file
+ * itself suggests no window and the sibling job stores disagree (export
+ * jobs prune at 2 hours, lip-sync/vault jobs at 7 days), so delivered
+ * rows — the exactly-once audit trail — get the conservative 30 days.
+ * The clock runs from `delivered_at`, never `created_at`: a row that sat
+ * undelivered for weeks and was only just pinged is not old yet.
+ */
+export const DELIVERED_NOTIFICATION_RETENTION_DAYS = 30;
+
+/**
+ * Prune delivered notifications past the retention window. Rows with
+ * `delivered_at IS NULL` are NEVER touched, whatever their age — an
+ * undelivered row is still owed to the user. Returns how many rows were
+ * deleted. Runs on the job-poller tick (see lib/job-poller.ts), in the
+ * same best-effort spirit as the sibling job-store prunes.
+ */
+export async function pruneDeliveredJobNotifications(): Promise<number> {
+  const res = await db().execute(sql`
+    DELETE FROM job_notifications
+    WHERE delivered_at IS NOT NULL
+      AND delivered_at < now() - interval '30 days'
+    RETURNING id
+  `);
+  const pruned = res.rows.length;
+  if (pruned > 0) {
+    logger.info({ pruned }, "[job-notifications] pruned delivered notifications past retention");
+  }
+  return pruned;
+}
+
+/**
  * Atomically mark a notification delivered. Returns false when the row is
  * missing or was already delivered — two relays racing the same row still
  * produce exactly one user-facing ping.

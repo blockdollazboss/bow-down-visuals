@@ -29,6 +29,7 @@ import {
   notifyTerminalExportJobs,
   notifyTerminalMusicExportJobs,
   notifyTerminalMultiRatioJobs,
+  pruneDeliveredJobNotifications,
 } from "./job-notifications";
 import { notifyUserEvent, type UserEventInput } from "./push-events";
 
@@ -417,6 +418,13 @@ export async function runPollerTick(): Promise<void> {
     );
     await notifyTerminalMultiRatioJobs().catch((err) =>
       logger.error({ err }, "[job-poller] multi-ratio notification backfill failed"),
+    );
+    /* Notification retention: delivered job_notifications rows past the
+       retention window are pruned on the same tick as the backfills
+       above (the way the sibling job stores prune their terminal rows).
+       Undelivered rows are never pruned — they are still owed. */
+    await pruneDeliveredJobNotifications().catch((err) =>
+      logger.error({ err }, "[job-poller] delivered notification prune failed"),
     );
     /* Lip-sync failure refunds: retry the ones that never landed (a
        refund write that threw, a process that died mid-failure) —
