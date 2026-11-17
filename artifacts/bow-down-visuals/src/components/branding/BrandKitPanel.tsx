@@ -12,6 +12,7 @@ import {
   brandKitColorRoleLabel,
   BrandKitRequestError,
   fetchBrandKit,
+  fetchLogoSvg,
   generateBrandKit,
   saveBrandKit,
   type BrandKit,
@@ -67,6 +68,7 @@ export function BrandKitPanel() {
   const [bioLines, setBioLines] = useState<string[]>([]);
   const [pressFacts, setPressFacts] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [svgBusy, setSvgBusy] = useState(false);
   const [applying, setApplying] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -211,6 +213,37 @@ export function BrandKitPanel() {
             defaultValue: `Brand sheet (SVG) downloaded — true vectors for ${result.included.join(", ")}, ready for print and Illustrator.`,
           }),
     );
+  }
+
+  /* ── Logo SVG (traced): the server traces the logo picture into
+     true vector paths and returns the file. Free, like the PNG
+     download beside it — generation charged, downloads never do.
+     Labelled "traced" everywhere: the logo is a generated picture,
+     and this is a tracing of it, not the original artwork. */
+  async function downloadLogoSvg() {
+    const url = logoUrl.trim();
+    if (!url || svgBusy) return;
+    setSvgBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const blob = await fetchLogoSvg(getAccessToken, url);
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objUrl;
+      a.download = "my-logo.svg";
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+      setNotice(t("brandingKit.brand.downloadLogoSvgDone", {
+        defaultValue: "Logo SVG (traced) downloaded — a vector tracing of your generated picture, so it scales cleanly for print and merch.",
+      }));
+    } catch (err) {
+      setError(plainErrorText(err, t("brandingKit.brand.downloadLogoSvgFailed", {
+        defaultValue: "Couldn't trace that logo into an SVG. Your PNG download still works.",
+      })));
+    } finally {
+      setSvgBusy(false);
+    }
   }
 
   async function handleApply() {
@@ -605,6 +638,19 @@ export function BrandKitPanel() {
                   <Download className="h-3.5 w-3.5" />
                   {t("brandingKit.brand.downloadLogo", { defaultValue: "Download logo" })}
                 </a>
+              )}
+              {logoUrl.trim() && (
+                <button
+                  type="button"
+                  onClick={() => void downloadLogoSvg()}
+                  disabled={svgBusy}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/60 transition hover:border-primary/50 hover:text-primary disabled:opacity-50"
+                >
+                  {svgBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                  {svgBusy
+                    ? t("brandingKit.brand.downloadLogoSvgBusy", { defaultValue: "Tracing…" })
+                    : t("brandingKit.brand.downloadLogoSvg", { defaultValue: "SVG (traced)" })}
+                </button>
               )}
             </div>
           </div>

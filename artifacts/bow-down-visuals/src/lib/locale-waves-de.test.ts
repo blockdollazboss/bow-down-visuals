@@ -1661,7 +1661,7 @@ const W7_LEGIT_IDENTICAL = new Set([
   "brandingKit.colorRole.secondary",
   "brandingKit.colorRole.accent",
   "brandingKit.colorRole.neutral",
-  "brandingKit.colorRole.background",
+  "brandingKit.colorRole.background", "brandingKit.brand.downloadLogoSvg", "brandingKit.brand.downloadLogoSvgBusy", "brandingKit.brand.downloadLogoSvgDone", "brandingKit.brand.downloadLogoSvgFailed",
   // Stack-300 item 92 (A7): the corrected podcast dialogue
   // headline rides English verbatim (never agent-translated)
   // until a reviewed translation lands.

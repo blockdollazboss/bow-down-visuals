@@ -21,7 +21,12 @@ import {
   generationChargeKey,
   type ResolvedPendingCharge,
 } from "../../lib/generation-charge-intents";
-import { uploadPublicMediaToR2 } from "../../lib/objectStorage";
+import { uploadPublicMediaToR2, downloadStorageObjectBuffer } from "../../lib/objectStorage";
+import {
+  resolveOwnedLogoRef,
+  traceLogoRasterToSvg,
+  LOGO_SVG_MAX_BYTES,
+} from "../../lib/logo-vectorize";
 import {
   resolveLogoPlan,
   buildLogoPrompt,
@@ -425,6 +430,76 @@ router.get("/generate-logo/:taskId", requireAuth, async (req, res) => {
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to poll logo task";
     res.status(500).json({ error: msg });
+  }
+});
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   POST /generate-logo/svg-export
+   Trace an OWNED logo generation into a true SVG (real vector paths,
+   never a raster embed — lib/logo-vectorize.ts pins that) and return
+   it as a file download.
+
+   Ownership: the input must resolve to `logos/<userId>/…` in the
+   logos bucket — the same ownership the PNG download implies; another
+   member's logo is a 403, a non-logo ref a 400.
+
+   PRICE: free, exactly like the PNG download beside it. Generation
+   charges; downloads never have. No credit rail is touched here.
+───────────────────────────────────────────────────────────────────────────── */
+const logoSvgExportSchema = z.object({
+  logoUrl: z.string().trim().max(2000).optional(),
+  path: z.string().trim().max(2000).optional(),
+});
+
+router.post("/generate-logo/svg-export", requireAuth, async (req, res) => {
+  const parsed = logoSvgExportSchema.safeParse(req.body ?? {});
+  if (!parsed.success || (!parsed.data.logoUrl && !parsed.data.path)) {
+    res.status(400).json({ error: "Give the logo to export — its download URL or storage path." });
+    return;
+  }
+  const resolution = resolveOwnedLogoRef(req.userId!, parsed.data);
+  if (!resolution.ok) {
+    if (resolution.reason === "not_owned") {
+      res.status(403).json({ error: "That logo isn't yours to export." });
+    } else {
+      res.status(400).json({ error: "That isn't a generated logo we can trace — paste the logo from your brand kit or Logo Studio." });
+    }
+    return;
+  }
+
+  let buffer = await downloadStorageObjectBuffer(resolution.ref).catch(() => null);
+  if (!buffer && parsed.data.logoUrl && /^https?:\/\//i.test(parsed.data.logoUrl)) {
+    /* Stored-URL fallback (the house pattern): the ref missed both
+       stores, so read the public URL the kit actually holds. */
+    try {
+      const dl = await fetch(parsed.data.logoUrl, { signal: AbortSignal.timeout(60_000) });
+      if (dl.ok) {
+        const declared = Number(dl.headers.get("content-length") ?? 0);
+        if (declared <= LOGO_SVG_MAX_BYTES) {
+          buffer = Buffer.from(await dl.arrayBuffer());
+        }
+      }
+    } catch {
+      /* falls through to the 404 below */
+    }
+  }
+  if (!buffer || buffer.length === 0) {
+    res.status(404).json({ error: "We couldn't find that logo file — it may have been removed." });
+    return;
+  }
+  if (buffer.length > LOGO_SVG_MAX_BYTES) {
+    res.status(413).json({ error: "That image is too large to trace into an SVG." });
+    return;
+  }
+
+  try {
+    const svg = await traceLogoRasterToSvg(buffer);
+    res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="my-logo-traced.svg"');
+    res.send(svg);
+  } catch (err: unknown) {
+    req.log.error({ err }, "[logo] SVG trace failed");
+    res.status(422).json({ error: "We couldn't trace that logo into an SVG. Your PNG download still works." });
   }
 });
 

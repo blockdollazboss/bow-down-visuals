@@ -786,7 +786,7 @@ const W6_ALLOW = new Set([
   "wave9.cameraMovePlanner.buildCost",
   "wave9.characterDirector.planCost",
   "brandingKit.colorRole.accent",
-  "brandingKit.colorRole.background",
+  "brandingKit.colorRole.background", "brandingKit.brand.downloadLogoSvg", "brandingKit.brand.downloadLogoSvgBusy", "brandingKit.brand.downloadLogoSvgDone", "brandingKit.brand.downloadLogoSvgFailed",
   "brandingKit.colorRole.neutral",
   "brandingKit.colorRole.primary",
   "brandingKit.colorRole.secondary",

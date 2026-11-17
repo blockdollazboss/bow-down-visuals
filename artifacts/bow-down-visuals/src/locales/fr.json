@@ -2639,6 +2639,12 @@
     }
   },
   "brandingKit": {
+    "brand": {
+      "downloadLogoSvg": "SVG (traced)",
+      "downloadLogoSvgBusy": "Tracing…",
+      "downloadLogoSvgDone": "Logo SVG (traced) downloaded — a vector tracing of your generated picture, so it scales cleanly for print and merch.",
+      "downloadLogoSvgFailed": "Couldn't trace that logo into an SVG. Your PNG download still works."
+    },
     "colorRole": {
       "primary": "Primary",
       "secondary": "Secondary",

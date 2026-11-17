@@ -169,6 +169,39 @@ async function brandKitFetch(
   return data;
 }
 
+/**
+ * Trace one of the creator's OWN generated logos into a true SVG and
+ * return it as a downloadable Blob (POST /api/generate-logo/svg-export).
+ * The result is a vector TRACING of the generated picture — real paths,
+ * never the raster embedded in an SVG wrapper (the server pins that).
+ * Free, exactly like the PNG download beside it: generation charges,
+ * downloads never have. Throws BrandKitRequestError on failure so the
+ * panel can show the server's honest reason.
+ */
+export async function fetchLogoSvg(
+  getAccessToken: GetAccessToken,
+  logoUrl: string,
+): Promise<Blob> {
+  const token = await getAccessToken();
+  const res = await fetch("/api/generate-logo/svg-export", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ logoUrl }),
+  });
+  if (!res.ok) {
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    throw new BrandKitRequestError(
+      res.status,
+      typeof data["error"] === "string" ? (data["error"] as string) : `logo SVG export failed: ${res.status}`,
+      typeof data["error"] === "string" ? (data["error"] as string) : null,
+    );
+  }
+  return res.blob();
+}
+
 /** The creator's saved kit, or null when they haven't got one yet. */
 export async function fetchBrandKit(getAccessToken: GetAccessToken): Promise<BrandKit | null> {
   const data = await brandKitFetch(getAccessToken, "/api/brand-kit");
