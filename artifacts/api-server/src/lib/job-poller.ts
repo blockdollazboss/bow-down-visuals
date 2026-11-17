@@ -108,6 +108,7 @@ import {
 } from "./wavespeed";
 import { recordLipSyncHistory } from "./payment-record";
 import { runViralSpikeWatch } from "./viral-spike-watch";
+import { drainDiscordRoleSyncQueue, runDiscordRoleReconcile } from "./discord-role-sync";
 import { runGroupDigestSweep } from "./group-digest";
 import { mirrorExternalMediaUrl } from "./mirrorMedia";
 
@@ -470,6 +471,17 @@ export async function runPollerTick(): Promise<void> {
        unreadable prefs, and never throws — this catch is belt-and-braces. */
     await runGroupDigestSweep().catch((err) =>
       logger.error({ err }, "[job-poller] group digest phase failed"),
+    );
+    /* Discord membership role sync (Stack 20 item 2): drain queued
+       tier-change intents, then the throttled reconcile re-enqueues
+       every linked pair so missed events and read-time expiries
+       self-heal. Both are DB-backed, restart-safe, and never throw —
+       these catches are belt-and-braces like every phase. */
+    await drainDiscordRoleSyncQueue().catch((err) =>
+      logger.error({ err }, "[job-poller] discord role sync drain phase failed"),
+    );
+    await runDiscordRoleReconcile().catch((err) =>
+      logger.error({ err }, "[job-poller] discord role reconcile phase failed"),
     );
   } finally {
     tickInFlight = false;

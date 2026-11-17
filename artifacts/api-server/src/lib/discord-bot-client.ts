@@ -31,6 +31,28 @@ import type {
 const GOLD = 0xd4af37;
 const RECAP_COLOR = 0x2b2d31;
 
+/* Gateway intents for the in-process bot. GuildMembers is a
+   PRIVILEGED intent: Discord rejects the login entirely when a bot
+   requests it without the portal toggle, which would take the whole
+   Go-Live companion down. Membership role sync does NOT need it —
+   grants/revokes and link-code DMs run over REST with the bot token
+   (lib/discord-role-bot.ts), gated by the Manage Roles permission
+   instead. So GuildMembers stays OPT-IN via
+   DISCORD_BOT_GUILD_MEMBERS_INTENT=1, for an owner who has enabled
+   the Server Members Intent in the Developer Portal and wants the
+   gateway member cache; the default set is exactly the historical
+   Guilds + GuildVoiceStates pair, so a default boot can never newly
+   fail login over an intent the role sync never uses. */
+export function discordBotIntents(
+  env: Record<string, string | undefined> = process.env,
+): GatewayIntentBits[] {
+  const intents = [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates];
+  if (env["DISCORD_BOT_GUILD_MEMBERS_INTENT"] === "1") {
+    intents.push(GatewayIntentBits.GuildMembers);
+  }
+  return intents;
+}
+
 type FetchImpl = typeof fetch;
 
 export function createDiscordBotRuntime(
@@ -135,7 +157,7 @@ export function createDiscordBotRuntime(
   }
 
   const client = new Client({
-    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates],
+    intents: discordBotIntents(),
   });
 
   // streamerId → stream start timestamp (in-memory; the site DB is the durable record)

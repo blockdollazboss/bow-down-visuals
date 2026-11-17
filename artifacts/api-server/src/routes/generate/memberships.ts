@@ -54,6 +54,7 @@ import {
   storeGenerationResult,
 } from "../../lib/generation-stored-results";
 import { emitNewMemberWebhook } from "../../lib/api-webhooks";
+import { enqueueDiscordRoleSync } from "../../lib/discord-role-sync";
 import { notifyUserEvent, type UserEventInput } from "../../lib/push-events";
 import { emitOverlayMemberAlert } from "../../lib/overlay-events";
 
@@ -661,6 +662,10 @@ router.patch("/memberships/members/:id", requireAuth, publicApiLimiter, async (r
     res.status(404).json({ error: "Member not found." });
     return;
   }
+  /* Discord role sync (Stack 20 item 2): a status change can grant
+     or revoke the tier's Discord role. Fire-and-forget enqueue — the
+     drain recomputes from the live row, and the helper never throws. */
+  void enqueueDiscordRoleSync(member.fan_user_id, req.userId!, "member_status_changed");
   res.json({ member: { id: member.id, status: member.status } });
 });
 
@@ -669,11 +674,13 @@ router.delete("/memberships/members/:id", requireAuth, publicApiLimiter, async (
   const deleted = await db
     .delete(fanMembersTable)
     .where(and(eq(fanMembersTable.id, param(req.params.id)), eq(fanMembersTable.user_id, req.userId!)))
-    .returning({ id: fanMembersTable.id });
+    .returning({ id: fanMembersTable.id, fan_user_id: fanMembersTable.fan_user_id });
   if (deleted.length === 0) {
     res.status(404).json({ error: "Member not found." });
     return;
   }
+  /* Discord role sync: removing the member revokes the tier role. */
+  void enqueueDiscordRoleSync(deleted[0]!.fan_user_id, req.userId!, "member_removed");
   res.json({ deleted: true });
 });
 
@@ -966,6 +973,8 @@ router.post("/memberships/checkout", requireAuth, publicApiLimiter, async (req, 
       // the creator's stream overlay too. Fire-and-forget.
       void emitOverlayMemberAlert(tier.user_id, recipientUserId, tier.name);
     }
+    /* Discord role sync: a free join grants the tier role. */
+    void enqueueDiscordRoleSync(recipientUserId, tier.user_id, "membership_joined");
     res.status(201).json({ free: true, membership: toMemberJson(member, tier.name) });
     return;
   }
@@ -1225,6 +1234,9 @@ export async function settleMembershipSession(
         .where(eq(fanMembershipGiftsTable.stripe_session_id, sessionId));
     }
     logger.info({ sessionId, memberId: member.id, amountCents }, "[memberships] membership activated");
+    /* Discord role sync: activation / renewal / trial conversion all
+       land here — grant (or re-grant) the tier role. */
+    await enqueueDiscordRoleSync(fanUserId, tier.user_id, "membership_activated");
     return { httpStatus: 200, body: { success: true, duplicate: false, membership: toMemberJson(member, tier.name) } };
   } catch (err) {
     logger.error({ err, sessionId }, "[memberships] verify failed");
@@ -1332,6 +1344,8 @@ router.post("/memberships/join-trial", requireAuth, publicApiLimiter, async (req
   // Stream overlays (stack900 C2): a trial start is a join — the
   // creator's stream overlay pops it too. Fire-and-forget.
   void emitOverlayMemberAlert(tier.user_id, req.userId!, tier.name);
+  /* Discord role sync: a trialing member holds the tier role. */
+  void enqueueDiscordRoleSync(req.userId!, tier.user_id, "trial_started");
   res.status(201).json({
     membership: toMemberJson(member!, tier.name),
     trialDays: MEMBERSHIP_TRIAL_DAYS,
@@ -1432,6 +1446,8 @@ router.post("/memberships/mine/:memberId/cancel", requireAuth, publicApiLimiter,
     .where(eq(fanMembersTable.id, member.id))
     .returning();
   const tier = await findTierById(member.tier_id);
+  /* Discord role sync: canceling revokes the tier role. */
+  void enqueueDiscordRoleSync(req.userId!, member.user_id, "membership_canceled");
   res.json({
     membership: toMemberJson(updated!, tier?.name, { tierPauseEnabled: tier?.pause_enabled ?? false }),
   });
@@ -1516,6 +1532,9 @@ router.post("/memberships/mine/:memberId/pause", requireAuth, publicApiLimiter, 
     { memberId: member.id, months: parsed.data.months, resumesAt: resumesAt.toISOString() },
     "[memberships] membership paused",
   );
+  /* Discord role sync: a paused seat admits nowhere (fan-tier-gate),
+     so its Discord role is revoked until resume. */
+  void enqueueDiscordRoleSync(req.userId!, member.user_id, "membership_paused");
   res.json({
     membership: toMemberJson(updated!, tier.name, { tierPauseEnabled: tier.pause_enabled }),
     months: parsed.data.months,
@@ -1569,6 +1588,8 @@ router.post("/memberships/mine/:memberId/resume", requireAuth, publicApiLimiter,
     .where(eq(fanMembersTable.id, member.id))
     .returning();
   logger.info({ memberId: member.id, shiftMs }, "[memberships] membership resumed");
+  /* Discord role sync: resume re-grants the tier role. */
+  void enqueueDiscordRoleSync(req.userId!, member.user_id, "membership_resumed");
   res.json({
     membership: toMemberJson(updated!, tier?.name, { tierPauseEnabled: tier?.pause_enabled ?? false }),
   });
@@ -1640,6 +1661,8 @@ router.post("/memberships/mine/:memberId/update-payment", requireAuth, publicApi
       })
       .where(eq(fanMembersTable.id, member.id))
       .returning();
+    /* Discord role sync: a free reactivation re-grants the tier role. */
+    void enqueueDiscordRoleSync(req.userId!, member.user_id, "membership_reactivated");
     res.json({ free: true, membership: toMemberJson(updated!, tier.name) });
     return;
   }

@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, timestamp, boolean, index } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, timestamp, boolean, integer, jsonb, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -123,3 +123,106 @@ const insertDiscordLiveStateSchema = createInsertSchema(discordLiveStateTable).o
   id: true,
   updated_at: true,
 });
+
+/* Discord membership role sync (migration 0345, Stack 20 item 2).
+   A fan links their Discord account (bot-DM code proof), creators map
+   each fan tier to a Discord role, and membership changes grant /
+   revoke that role through the bot. Every sync outcome is recorded
+   honestly — a bot that cannot act leaves 'not_connected' / 'failed',
+   never a claimed success. See lib/discord-role-sync.ts. */
+
+export const userDiscordLinksTable = pgTable(
+  "user_discord_links",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    user_id: uuid("user_id").notNull(),
+    /* The claimed Discord account (snowflake id, as text). */
+    discord_user_id: text("discord_user_id").notNull(),
+    discord_username: text("discord_username"),
+    /* 'pending' until the DM code is confirmed, then 'linked'. */
+    link_state: text("link_state").notNull().default("pending"),
+    /* SHA-256 of the one-time link code — the plaintext transits the
+       bot's DM only and is never stored. */
+    link_code_hash: text("link_code_hash"),
+    link_code_expires_at: timestamp("link_code_expires_at", { withTimezone: true }),
+    linked_at: timestamp("linked_at", { withTimezone: true }),
+    last_sync_at: timestamp("last_sync_at", { withTimezone: true }),
+    /* 'synced' | 'not_connected' | 'failed' | null (never synced). */
+    last_sync_status: text("last_sync_status"),
+    last_sync_error: text("last_sync_error"),
+    created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("user_discord_links_user_ux").on(t.user_id),
+    uniqueIndex("user_discord_links_discord_ux").on(t.discord_user_id),
+  ],
+);
+
+export type UserDiscordLink = typeof userDiscordLinksTable.$inferSelect;
+
+/* Creator tier → Discord role mapping. One role per tier. */
+export const discordTierRolesTable = pgTable(
+  "discord_tier_roles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    creator_user_id: uuid("creator_user_id").notNull(),
+    tier_id: uuid("tier_id").notNull(),
+    guild_id: text("guild_id").notNull(),
+    discord_role_id: text("discord_role_id").notNull(),
+    created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("discord_tier_roles_tier_ux").on(t.tier_id),
+    index("discord_tier_roles_creator_idx").on(t.creator_user_id),
+  ],
+);
+
+export type DiscordTierRole = typeof discordTierRolesTable.$inferSelect;
+
+/* Durable sync intents: membership writes enqueue, the job-poller
+   drains, and the reconcile pass re-enqueues so missed events heal. */
+export const discordRoleSyncQueueTable = pgTable(
+  "discord_role_sync_queue",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    fan_user_id: uuid("fan_user_id").notNull(),
+    creator_user_id: uuid("creator_user_id").notNull(),
+    reason: text("reason").notNull().default("membership_change"),
+    /* 'pending' | 'done' | 'failed' */
+    status: text("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    last_error: text("last_error"),
+    created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    processed_at: timestamp("processed_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("discord_role_sync_queue_pending_idx").on(t.status, t.created_at),
+    index("discord_role_sync_queue_pair_idx").on(t.fan_user_id, t.creator_user_id),
+  ],
+);
+
+/* Per (fan, creator) record of the roles the bot has ACTUALLY applied
+   — the drain diffs desired roles against this set, and its status is
+   the honest sync state surfaced to members and creators. */
+export const discordRoleSyncStateTable = pgTable(
+  "discord_role_sync_state",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    fan_user_id: uuid("fan_user_id").notNull(),
+    creator_user_id: uuid("creator_user_id").notNull(),
+    guild_id: text("guild_id"),
+    applied_role_ids: jsonb("applied_role_ids").$type<string[]>().notNull().default([]),
+    /* 'pending' | 'synced' | 'not_connected' | 'failed' */
+    last_status: text("last_status").notNull().default("pending"),
+    last_error: text("last_error"),
+    last_synced_at: timestamp("last_synced_at", { withTimezone: true }),
+    created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("discord_role_sync_state_pair_ux").on(t.fan_user_id, t.creator_user_id),
+    index("discord_role_sync_state_fan_idx").on(t.fan_user_id),
+  ],
+);

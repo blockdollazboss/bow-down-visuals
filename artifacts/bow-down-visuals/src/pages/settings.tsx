@@ -20,6 +20,7 @@ import { FeedbackPromptSettings } from "@/components/FeedbackPromptSettings";
 import { GroupDigestSettings } from "@/components/GroupDigestSettings";
 import { ContentWarningSettings } from "@/components/ContentWarningSettings";
 import { DiscordWebhookSettings } from "@/components/DiscordWebhookSettings";
+import { DiscordRoleSyncSettings } from "@/components/DiscordRoleSyncSettings";
 import { DeveloperApiSettings } from "@/components/DeveloperApiSettings";
 import { TeamSeats } from "@/components/TeamSeats";
 import { VaultSettings } from "@/components/VaultSettings";
@@ -375,6 +376,10 @@ export default function Settings() {
 
         <SettingsCardBoundary name="discord-webhook">
           <DiscordWebhookSettings />
+        </SettingsCardBoundary>
+
+        <SettingsCardBoundary name="discord-role-sync">
+          <DiscordRoleSyncSettings />
         </SettingsCardBoundary>
 
         <SettingsCardBoundary name="developer-api">

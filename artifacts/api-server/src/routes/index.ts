@@ -315,6 +315,7 @@ import productOffersRouter from "./product-offers";
 import analyticsRouter from "./analytics";
 import discordRouter from "./discord";
 import discordBotRouter from "./discord-bot";
+import discordRolesRouter from "./discord-roles";
 import jobNotificationsRouter from "./job-notifications";
 import distributionRouter from "./generate/distribution";
 import distributionLegacyRouter from "./distribution-legacy";
@@ -740,6 +741,7 @@ router.use(productOffersRouter);            // /api/product-offers* (Wave 4 #43 
 router.use(analyticsRouter);
 router.use(discordRouter);
 router.use(discordBotRouter);
+router.use(discordRolesRouter);
 router.use(jobNotificationsRouter);
 router.use(distributionRouter);
 router.use(distributionLegacyRouter);        // Stack 11: /api/distribution/{landing-content, spotify, toolost, splits/statements, lyrics-package, change-requests, permanence, roster} + /api/promote/unlock-gates
