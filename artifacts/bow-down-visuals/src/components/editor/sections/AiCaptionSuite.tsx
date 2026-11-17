@@ -1011,11 +1011,14 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                 </div>
               </div>
 
-              {/* Live style preview — original video with the chosen style overlaid in sync */}
+              {/* Live style preview — original video with the chosen style overlaid in sync.
+                  The frame is data-dark-lock: it is a video surface in both themes, and
+                  locking it keeps the caption overlay chips (word-by-word bg-black/80,
+                  end-card bg-black/70) and their white ink exempt from the light remap. */}
               {videoUrl && (
                 <div className="space-y-2">
                   <p className="text-[10px] font-black text-white/45 uppercase tracking-widest">{t("captionSuite.previewLabel")}</p>
-                  <div className="relative rounded-xl overflow-hidden border border-white/10 bg-black max-w-md">
+                  <div data-dark-lock className="relative rounded-xl overflow-hidden border border-white/10 bg-black max-w-md">
                     <video
                       src={burnResultUrl ?? videoUrl}
                       controls

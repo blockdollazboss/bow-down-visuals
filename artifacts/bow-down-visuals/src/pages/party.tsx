@@ -263,6 +263,7 @@ function CategoryIntro({ category, index }: { category: PartyCategory; index: nu
   return (
     <div
       key={`${category}-${index}`}
+      data-dark-lock
       className="party-cat-intro pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-2xl bg-black/45 backdrop-blur-[1px]"
       aria-hidden
     >

@@ -149,7 +149,11 @@ export function CaptionStyler({ initialTranscript = "" }: { initialTranscript?: 
   }
 
   return (
-    <div id="caption-styler" className="mt-10 rounded-2xl border border-primary/25 bg-black/60 p-5 md:p-6">
+    /* Always-dark surface (data-dark-lock): the styler's preview boxes are
+       video-frame simulations — the light-theme remap must not repaint them
+       or the white caption text they carry. Locking the root covers the
+       preset mini-previews and the result preview panel inside. */
+    <div id="caption-styler" data-dark-lock className="mt-10 rounded-2xl border border-primary/25 bg-black/60 p-5 md:p-6">
       <div className="mb-1">
         <h2 className="text-lg font-bold text-white">{t("wave8.captionStyler.title")}</h2>
         <p className="text-sm text-white/50 mt-1">{t("wave8.captionStyler.subtitle")}</p>

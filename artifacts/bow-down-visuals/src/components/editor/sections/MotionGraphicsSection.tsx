@@ -221,7 +221,11 @@ interface MotionGraphicsSectionProps {
   activeArtist?: ArtistVault | null;
 }
 
-/* ─── Preview renderer ─── */
+/* ─── Preview renderer ───
+   Every tile root carries data-dark-lock: a tile is a video-frame
+   simulation (bg-black/80 with the graphic's own ink on top), so the
+   light-theme remap must not repaint it — same treatment as the
+   CaptionTemplatesSection demo box. */
 
 function TemplatePreview({
   template,
@@ -242,7 +246,7 @@ function TemplatePreview({
   switch (template.previewKind) {
     case "title":
       return (
-        <div className="w-full h-full flex items-center justify-center bg-black/80 px-4">
+        <div data-dark-lock className="w-full h-full flex items-center justify-center bg-black/80 px-4">
           <div
             style={{ ...anim, color: textColor, fontWeight: 900, fontSize: "clamp(18px,4vw,34px)", textAlign: "center", textShadow: "2px 2px 8px rgba(0,0,0,0.9)", letterSpacing: "0.06em" }}
           >
@@ -252,7 +256,7 @@ function TemplatePreview({
       );
     case "lower-third":
       return (
-        <div className="w-full h-full flex items-end justify-start bg-black/80 p-4">
+        <div data-dark-lock className="w-full h-full flex items-end justify-start bg-black/80 p-4">
           <div style={anim} className="max-w-full">
             <div style={{ borderLeft: `4px solid ${accent}`, paddingLeft: 12 }}>
               <div style={{ color: textColor, fontWeight: 900, fontSize: "clamp(14px,3vw,22px)" }}>{name}</div>
@@ -263,7 +267,7 @@ function TemplatePreview({
       );
     case "subscribe":
       return (
-        <div className="w-full h-full flex items-end justify-end bg-black/80 p-4">
+        <div data-dark-lock className="w-full h-full flex items-end justify-end bg-black/80 p-4">
           <div
             style={{ ...anim, background: accent, color: "#fff", fontWeight: 900, fontSize: "clamp(13px,2.8vw,18px)", padding: "10px 22px", borderRadius: 999, letterSpacing: "0.08em" }}
           >
@@ -273,13 +277,13 @@ function TemplatePreview({
       );
     case "bell":
       return (
-        <div className="w-full h-full flex items-start justify-end bg-black/80 p-4">
+        <div data-dark-lock className="w-full h-full flex items-start justify-end bg-black/80 p-4">
           <div style={{ ...anim, fontSize: "clamp(28px,6vw,48px)" }}>{line1}</div>
         </div>
       );
     case "transition-wipe":
       return (
-        <div className="w-full h-full bg-black/80 overflow-hidden relative">
+        <div data-dark-lock className="w-full h-full bg-black/80 overflow-hidden relative">
           <div
             style={{ ...anim, position: "absolute", top: "-20%", bottom: "-20%", width: "38%", background: `linear-gradient(105deg, transparent, ${accent}, transparent)` }}
           />
@@ -287,13 +291,13 @@ function TemplatePreview({
       );
     case "transition-zoom":
       return (
-        <div className="w-full h-full bg-black/80 flex items-center justify-center overflow-hidden">
+        <div data-dark-lock className="w-full h-full bg-black/80 flex items-center justify-center overflow-hidden">
           <div style={{ ...anim, width: 120, height: 120, borderRadius: "50%", background: `radial-gradient(circle, ${accent} 0%, transparent 70%)` }} />
         </div>
       );
     case "logo":
       return (
-        <div className="w-full h-full flex items-center justify-center bg-black/80 px-4">
+        <div data-dark-lock className="w-full h-full flex items-center justify-center bg-black/80 px-4">
           <div
             style={{ ...anim, color: textColor, fontWeight: 900, fontSize: "clamp(20px,5vw,40px)", textAlign: "center", textShadow: `0 0 30px ${accent}88`, letterSpacing: "0.1em" }}
           >
@@ -414,8 +418,9 @@ export function MotionGraphicsSection({ playheadTimeSec, onAddToTimeline, active
           {t("motionGraphics.customize", { defaultValue: "Customize" })}
         </h4>
 
-        {/* Live preview */}
-        <div className="rounded-lg overflow-hidden border border-white/10 aspect-video bg-black">
+        {/* Live preview — the stage frame is dark-locked with its tiles:
+            it is the video frame the graphic composites over. */}
+        <div data-dark-lock className="rounded-lg overflow-hidden border border-white/10 aspect-video bg-black">
           <TemplatePreview
             key={`${selectedId}-${replayKey}-${JSON.stringify(tplTexts)}-${tplColors.text}-${tplColors.accent}`}
             template={template}
