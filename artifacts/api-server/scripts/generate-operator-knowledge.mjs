@@ -1589,6 +1589,26 @@ const ROUTE_FILE_FEATURE_LINKS = [
     pathPrefix: "/ugc-briefs",
     attachToFeatureIds: ["tab-hub"],
   },
+  /* FINAL STACK (Nov 17, 2026): the fan call-ins family
+     (routes/live-callins.ts — request queue + host accept/decline/
+     mute/remove + fan cancel/leave on the Video Calls Phase-2 rails)
+     is called by the Go Live page's CallInQueuePanel and the live
+     watch page's CallInPanel through the shared lib/go-live/callin-api
+     seam — two hops past the page scan, so no feature carried any of
+     its 10 endpoints and the server census threw on the unclassified
+     family. The entry attaches the family to its two home surfaces.
+     The declared prefix carries the harvest's normalized ":param"
+     (not the route file's ":id") and runs to "call-in" so it covers
+     call-ins + call-in-config while the reverse registry check can
+     never claim the sibling /api/live-streams keys (guest invites,
+     ingest key) that other route files serve. */
+  {
+    routeFile: "routes/live-callins.ts",
+    routeImport: "./live-callins",
+    routerVar: "liveCallInsRouter",
+    pathPrefix: "/live-streams/:param/call-in",
+    attachToFeatureIds: ["go-live", "live--id"],
+  },
 ];
 
 /** ─── Server-family classifications (stack800 lane 9 — board #36) ────────
@@ -3296,6 +3316,11 @@ const REVIEWED_PROSE = {
   "jewelry-shop": "The shop for the Bow Down Visuals jewelry line, presenting signature pieces made for creators. Members browse the collection, review each piece and reserve the items they want to wear or gift.",
   "join--handle": "A Join page is the personal invitation link a creator shares to bring new members to Bow Down Visuals. A visitor who opens it lands on a sign-up page tied to that creator's handle, creates an account, and starts creating in the AI studio for content creators.",
   "library": "Templates, presets, and fonts for creators, gathered in one library. Every item deep-links into the exact tool with it pre-loaded, and your recent picks, favorites, saved items, and purchases stay organized in their own tabs.",
+  /* Final stack (Nov 17, 2026): the Link Game page's own extracted
+     copy (the gameLink subtitle) runs 115 chars — under the full-prose
+     floor — so the entry takes reviewed prose written from the page
+     and routes/game.ts, like the auto-clipper entry before it. */
+  "link-game": "Link Crownfall Run to your account: the game shows a short code, you type it here while signed in, and the game picks up the link on its own — no password ever goes into the game. Linked installs earn Visual Bucs from finished runs, and you can review or unlink installs any time in Settings.",
   "live--id": "The watch page for a single live stream, opening the live feed, chat and replay in one place. Viewers can join the broadcast, talk with the room and, where a stream is ticketed, get in from this page.",
   "live-guest--token": "A Live Guest page is where an invited guest joins a creator's live stream through their personal invite link. The guest enters a private backstage first, gets ready with camera, microphone, and backstage chat, and goes on air only when the host brings them on stage.",
   "live-shopping": "Sell products during your live streams: build a product catalog, pin items while you are live, and fire purchase alerts as fans buy. Checkout happens right on the platform, and a sales dashboard tracks revenue per stream.",

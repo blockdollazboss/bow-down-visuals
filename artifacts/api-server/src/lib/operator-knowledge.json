@@ -1,29 +1,29 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "4dd497b515cc1a54208a4549e6d271218676041d",
+  "baseCommit": "5dd2a262c9e60591afd51f37d641ca7811a191dc",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
     "description": "The AI studio for every creator — songs, videos, promo clips, branding, and business tools. Create, brand, promote, and get paid: pay only for what you create.",
     "source": "artifacts/bow-down-visuals/index.html (og:title / meta description)"
   },
-  "generatedAt": "2026-11-15",
+  "generatedAt": "2026-11-17",
   "counts": {
-    "routesInApp": 247,
-    "pageFiles": 177,
-    "features": 256,
+    "routesInApp": 248,
+    "pageFiles": 178,
+    "features": 257,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
     "pricedActions": 269,
-    "routeFileEndpoints": 17,
+    "routeFileEndpoints": 27,
     "guides": 11,
     "desks": 5,
     "takeoverOffers": 2,
-    "withDescriptions": 256,
+    "withDescriptions": 257,
     "withoutDescriptions": 0,
-    "serverRouteFiles": 436,
-    "serverEndpoints": 1766,
-    "serverEndpointsVisible": 1104,
+    "serverRouteFiles": 441,
+    "serverEndpoints": 1797,
+    "serverEndpointsVisible": 1127,
     "serverFilesClassified": 95
   },
   "packs": [
@@ -4526,10 +4526,10 @@
     },
     {
       "id": "brand-calculator",
-      "name": "Brand Deal Calculator",
-      "nameSource": "App.tsx component name",
+      "name": "Brand Calculator",
+      "nameSource": "app-sidebar.tsx nav label (en.json)",
       "path": "/brand-calculator",
-      "stage": "studio",
+      "stage": "money",
       "access": "members",
       "pageFile": "artifacts/bow-down-visuals/src/pages/brand-calculator.tsx",
       "component": "BrandDealCalculator",
@@ -6100,7 +6100,7 @@
     {
       "id": "catalog-import",
       "name": "Catalog Import",
-      "nameSource": "App.tsx component name",
+      "nameSource": "app-sidebar.tsx nav label (en.json)",
       "path": "/catalog-import",
       "stage": "studio",
       "access": "members",
@@ -9111,6 +9111,16 @@
         "/api/gamers/ideas",
         "/api/generated-clips",
         "/api/live-streams/:param",
+        "/api/live-streams/:param/call-in-config",
+        "/api/live-streams/:param/call-ins",
+        "/api/live-streams/:param/call-ins/:param/accept",
+        "/api/live-streams/:param/call-ins/:param/cancel",
+        "/api/live-streams/:param/call-ins/:param/decline",
+        "/api/live-streams/:param/call-ins/:param/leave",
+        "/api/live-streams/:param/call-ins/:param/mute",
+        "/api/live-streams/:param/call-ins/:param/remove",
+        "/api/live-streams/:param/call-ins/:param/unmute",
+        "/api/live-streams/:param/call-ins/mine",
         "/api/live-streams/:param/end",
         "/api/live-streams/:param/vod",
         "/api/live-streams/ingest-key",
@@ -10546,6 +10556,7 @@
         "/api/content-warning/preferences",
         "/api/credits/claim-trial",
         "/api/posts/:param/content-warning/reveal",
+        "/api/preorders/:param/cancel",
         "/api/product-gifts/:param/:param",
         "/api/product-gifts/mine",
         "/api/referrals/apply",
@@ -10557,6 +10568,29 @@
       ],
       "prices": [],
       "description": "Templates, presets, and fonts for creators, gathered in one library. Every item deep-links into the exact tool with it pre-loaded, and your recent picks, favorites, saved items, and purchases stay organized in their own tabs.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
+      "nextSteps": []
+    },
+    {
+      "id": "link-game",
+      "name": "Link Game",
+      "nameSource": "App.tsx component name",
+      "path": "/link-game",
+      "stage": "studio",
+      "access": "members",
+      "pageFile": "artifacts/bow-down-visuals/src/pages/link-game.tsx",
+      "component": "LinkGame",
+      "endpoints": [
+        "/api/admin/import-artists",
+        "/api/admin/status",
+        "/api/content-warning/preferences",
+        "/api/credits/claim-trial",
+        "/api/game/link-redeem",
+        "/api/posts/:param/content-warning/reveal",
+        "/api/referrals/apply"
+      ],
+      "prices": [],
+      "description": "Link Crownfall Run to your account: the game shows a short code, you type it here while signed in, and the game picks up the link on its own — no password ever goes into the game. Linked installs earn Visual Bucs from finished runs, and you can review or unlink installs any time in Settings.",
       "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": []
     },
@@ -10624,6 +10658,16 @@
         "/api/live-guest/session/leave",
         "/api/live-streams/:param",
         "/api/live-streams/:param/backstage/messages",
+        "/api/live-streams/:param/call-in-config",
+        "/api/live-streams/:param/call-ins",
+        "/api/live-streams/:param/call-ins/:param/accept",
+        "/api/live-streams/:param/call-ins/:param/cancel",
+        "/api/live-streams/:param/call-ins/:param/decline",
+        "/api/live-streams/:param/call-ins/:param/leave",
+        "/api/live-streams/:param/call-ins/:param/mute",
+        "/api/live-streams/:param/call-ins/:param/remove",
+        "/api/live-streams/:param/call-ins/:param/unmute",
+        "/api/live-streams/:param/call-ins/mine",
         "/api/live-streams/:param/guest-invites",
         "/api/live-streams/:param/guest-invites/:param",
         "/api/live-streams/:param/guests",
@@ -10841,7 +10885,7 @@
     {
       "id": "move-home",
       "name": "Move Home",
-      "nameSource": "App.tsx component name",
+      "nameSource": "app-sidebar.tsx nav label (en.json)",
       "path": "/move-home",
       "stage": "studio",
       "access": "members",
@@ -11758,6 +11802,7 @@
         "/api/brand-kit/logo",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
+        "/api/generate-logo/svg-export",
         "/api/hub/project",
         "/api/press-kit/:id/regenerate-bio",
         "/api/press-kit/:param",
@@ -11774,6 +11819,12 @@
           "feature": "Brand Kit",
           "vb": 200,
           "endpoint": "/api/brand-kit",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Logo Generator",
+          "vb": 100,
+          "endpoint": "/api/generate-logo",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -12689,6 +12740,11 @@
         "/api/creator-tiers/portal",
         "/api/creator-tiers/resume",
         "/api/credits/claim-trial",
+        "/api/discord-roles/link",
+        "/api/discord-roles/link/confirm",
+        "/api/discord-roles/link/start",
+        "/api/discord-roles/mappings",
+        "/api/discord-roles/mappings/:param",
         "/api/discord/status",
         "/api/discord/webhook",
         "/api/distribution/permanence",
@@ -12696,6 +12752,8 @@
         "/api/distribution/releases/:param/permanence",
         "/api/earnings/statements/:param",
         "/api/earnings/statements/:param/pdf",
+        "/api/game/my-links",
+        "/api/game/my-links/:param/revoke",
         "/api/group-digest-prefs",
         "/api/legacy/contact",
         "/api/legacy/designation",
@@ -12857,7 +12915,6 @@
         "/api/shorts/feed",
         "/api/shorts/king-duet",
         "/api/sounds/trending",
-        "/api/videos/:param/:params",
         "/api/videos/:param/duet-settings"
       ],
       "prices": [],
@@ -13089,15 +13146,18 @@
     {
       "id": "store-dashboard",
       "name": "Store Dashboard",
-      "nameSource": "App.tsx component name",
+      "nameSource": "app-sidebar.tsx nav label (en.json)",
       "path": "/store/dashboard",
-      "stage": "discover",
+      "stage": "money",
       "access": "members",
       "pageFile": "artifacts/bow-down-visuals/src/pages/store-dashboard.tsx",
       "component": "StoreDashboard",
       "endpoints": [
         "/api/admin/import-artists",
         "/api/admin/status",
+        "/api/calendar-sync/disconnect",
+        "/api/calendar-sync/reconcile",
+        "/api/calendar-sync/status",
         "/api/connect/onboard",
         "/api/connect/payout",
         "/api/connect/payouts",
@@ -13138,7 +13198,7 @@
       "name": "Lead Magnets",
       "nameSource": "scripts/generate-operator-knowledge.mjs DOCKED_FEATURES (the surface's own panel heading)",
       "path": "/store/dashboard",
-      "stage": "discover",
+      "stage": "money",
       "access": "members",
       "pageFile": "artifacts/bow-down-visuals/src/pages/store-dashboard.tsx",
       "component": null,
@@ -13269,7 +13329,7 @@
       "name": "Product Drops",
       "nameSource": "scripts/generate-operator-knowledge.mjs DOCKED_FEATURES (the surface's own panel heading)",
       "path": "/storefront/product/:id",
-      "stage": "discover",
+      "stage": "money",
       "access": "members",
       "pageFile": "artifacts/bow-down-visuals/src/pages/store-dashboard.tsx",
       "component": null,
@@ -13384,10 +13444,10 @@
     },
     {
       "id": "templates",
-      "name": "Templates Hub",
-      "nameSource": "App.tsx component name",
+      "name": "Template Library",
+      "nameSource": "app-sidebar.tsx nav label (en.json)",
       "path": "/templates",
-      "stage": "discover",
+      "stage": "create",
       "access": "members",
       "pageFile": "artifacts/bow-down-visuals/src/pages/templates/index.tsx",
       "component": "TemplatesHub",
@@ -13402,7 +13462,13 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
-      "nextSteps": [],
+      "nextSteps": [
+        {
+          "label": "Branding Kit",
+          "path": "/branding-kit",
+          "source": "CREATE → BRAND → PROMOTE → MONEY journey"
+        }
+      ],
       "description": "Templates for creators: YouTube thumbnail templates, video hook templates, and caption packs. Free to browse with your account — click any template to generate it with AI; credits apply when you generate.",
       "descriptionSource": "artifacts/bow-down-visuals/src/pages/templates/index.tsx usePageTitle meta description"
     },
@@ -17826,6 +17892,7 @@
         "/api/brand-kit/logo",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
+        "/api/generate-logo/svg-export",
         "/api/referrals/apply",
         "/api/website-builder/edit",
         "/api/website-builder/generate",
@@ -17840,6 +17907,12 @@
           "feature": "Brand Kit",
           "vb": 200,
           "endpoint": "/api/brand-kit",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Logo Generator",
+          "vb": 100,
+          "endpoint": "/api/generate-logo",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -18746,6 +18819,15 @@
         "unseen": []
       },
       {
+        "file": "artifacts/api-server/src/routes/calendar-sync.ts",
+        "endpoints": 5,
+        "visible": 3,
+        "unseen": [
+          "/api/calendar-sync/callback",
+          "/api/calendar-sync/connect"
+        ]
+      },
+      {
         "file": "artifacts/api-server/src/routes/carousel.ts",
         "endpoints": 1,
         "visible": 1,
@@ -19040,6 +19122,12 @@
         ]
       },
       {
+        "file": "artifacts/api-server/src/routes/discord-roles.ts",
+        "endpoints": 5,
+        "visible": 5,
+        "unseen": []
+      },
+      {
         "file": "artifacts/api-server/src/routes/discord.ts",
         "endpoints": 6,
         "visible": 5,
@@ -19231,6 +19319,19 @@
           "surface": "operator",
           "reason": "The signed-out free-chat rail — the operator's public front door; the conversation surface itself, not a page feature."
         }
+      },
+      {
+        "file": "artifacts/api-server/src/routes/game.ts",
+        "endpoints": 9,
+        "visible": 3,
+        "unseen": [
+          "/api/game/balance",
+          "/api/game/link-code",
+          "/api/game/link-poll",
+          "/api/game/link-revoke",
+          "/api/game/purchase",
+          "/api/game/run-receipt"
+        ]
       },
       {
         "file": "artifacts/api-server/src/routes/generate/academy.ts",
@@ -19993,8 +20094,8 @@
       },
       {
         "file": "artifacts/api-server/src/routes/generate/logo.ts",
-        "endpoints": 2,
-        "visible": 2,
+        "endpoints": 3,
+        "visible": 3,
         "unseen": []
       },
       {
@@ -21222,6 +21323,12 @@
         }
       },
       {
+        "file": "artifacts/api-server/src/routes/live-callins.ts",
+        "endpoints": 10,
+        "visible": 10,
+        "unseen": []
+      },
+      {
         "file": "artifacts/api-server/src/routes/live-captions.ts",
         "endpoints": 4,
         "visible": 0,
@@ -21586,6 +21693,12 @@
           "/api/podcast-feed/:slug",
           "/api/podcast-feed/:slug/episodes/:file"
         ]
+      },
+      {
+        "file": "artifacts/api-server/src/routes/preorders.ts",
+        "endpoints": 1,
+        "visible": 1,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/priority-dms.ts",
