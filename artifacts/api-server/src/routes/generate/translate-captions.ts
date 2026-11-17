@@ -25,7 +25,8 @@ const router = Router();
 const TRANSLATE_COST_PER_LANG = 50;
 
 /** Canonical catalog (lib/dub-caption-languages.ts) — shared with the
- *  video translator + video dub; widened 10 → 15 (adds en/nl/pl/ru/tr).
+ *  video translator + video dub; widened 10 → 15, then 15 → 29
+ *  (Stack 20 item 4, provider-verified list — see the catalog header).
  *  One list for UI + validation. */
 export const SUPPORTED_LANGUAGES = DUB_CAPTION_LANGUAGES.map((l) => ({
   code: l.code,

@@ -8,20 +8,32 @@
  *   - translate-captions SUPPORTED:      10 (no en/nl/pl/ru/tr, and no
  *     validation — unknown codes were silently skipped after charging)
  *
- * The canonical set is the UNION of those three lists: 15 languages.
- * Every language any part of the rail already supported is now supported
- * everywhere, and no surface can drift from the others again — the
- * routes re-export this list and the frontend mirrors it (parity is
- * pinned by tests on both sides).
+ * The first canonical set was the UNION of those three lists: 15
+ * languages. Every language any part of the rail already supported was
+ * supported everywhere, and no surface could drift from the others
+ * again — the routes re-export this list and the frontend mirrors it
+ * (parity is pinned by tests on both sides).
  *
- * Source of the set: the provider rail's supported languages are not
- * pinned in code/config (the ElevenLabs TTS model is env-overridable
- * via ELEVENLABS_TTS_MODEL and translation runs through GPT, which
- * takes no language list), so the set is sourced from the repo itself:
- * the union above contains all 10 repo i18n locales
- * (ar de en es fr hi it ja ko pt) plus the five additional codes the
- * translator rail already shipped (nl pl zh ru tr). Nothing here is
- * invented, and nothing previously supported was dropped.
+ * WIDENING 15 → 29 (Stack 20, item 4 — 2026-11-17): the set is now the
+ * ElevenLabs Multilingual v2 language list, verified against
+ * ElevenLabs' own model documentation
+ * (https://elevenlabs.io/docs/models — "Eleven Multilingual v2",
+ * 29 languages; list cross-checked 2026-11-17). Why this list and not
+ * a bigger one: the dub/translator TTS rail calls ElevenLabs with an
+ * env-overridable model (ELEVENLABS_TTS_MODEL, default eleven_v4), and
+ * the translation step runs through GPT, which publishes no language
+ * list. The Multilingual v2 set is the intersection that EVERY current
+ * ElevenLabs multilingual model supports — it is a subset of Flash
+ * v2.5 (32), Eleven v3 (74) and Eleven v4 (87) — so every code below
+ * works no matter which model the env selects. Codes NOT in the v2
+ * set (e.g. Hungarian, Norwegian, Vietnamese — Flash/v3/v4 only) stay
+ * out: they would break if the rail were pointed at Multilingual v2.
+ * The 14 added codes: bg cs da el fi fil hr id ms ro sk sv ta uk.
+ * Nothing previously supported was dropped.
+ *
+ * Code form: ISO 639-1 lowercase, with ONE provider exception —
+ * Filipino has no ISO 639-1 code, so it carries ElevenLabs' documented
+ * code "fil". Validation accepts exactly the codes below, nothing else.
  *
  * Display names: `label` is the English name, `nativeLabel` is the
  * language's own name for itself (autonym) for picker display.
@@ -31,7 +43,8 @@
  */
 
 interface DubCaptionLanguage {
-  /** ISO 639-1 code, lowercase — the only form validation accepts. */
+  /** ISO 639-1 code, lowercase — the only form validation accepts.
+   *  Sole exception: "fil" (Filipino), ElevenLabs' documented code. */
   code: string;
   /** English display name. */
   label: string;
@@ -57,12 +70,26 @@ export const DUB_CAPTION_LANGUAGES: readonly DubCaptionLanguage[] = [
   { code: "ar", label: "Arabic", nativeLabel: "العربية", elevenLabsCode: "ar" },
   { code: "ru", label: "Russian", nativeLabel: "Русский", elevenLabsCode: "ru" },
   { code: "tr", label: "Turkish", nativeLabel: "Türkçe", elevenLabsCode: "tr" },
+  { code: "bg", label: "Bulgarian", nativeLabel: "Български", elevenLabsCode: "bg" },
+  { code: "cs", label: "Czech", nativeLabel: "Čeština", elevenLabsCode: "cs" },
+  { code: "da", label: "Danish", nativeLabel: "Dansk", elevenLabsCode: "da" },
+  { code: "el", label: "Greek", nativeLabel: "Ελληνικά", elevenLabsCode: "el" },
+  { code: "fi", label: "Finnish", nativeLabel: "Suomi", elevenLabsCode: "fi" },
+  { code: "fil", label: "Filipino", nativeLabel: "Filipino", elevenLabsCode: "fil" },
+  { code: "hr", label: "Croatian", nativeLabel: "Hrvatski", elevenLabsCode: "hr" },
+  { code: "id", label: "Indonesian", nativeLabel: "Bahasa Indonesia", elevenLabsCode: "id" },
+  { code: "ms", label: "Malay", nativeLabel: "Bahasa Melayu", elevenLabsCode: "ms" },
+  { code: "ro", label: "Romanian", nativeLabel: "Română", elevenLabsCode: "ro" },
+  { code: "sk", label: "Slovak", nativeLabel: "Slovenčina", elevenLabsCode: "sk" },
+  { code: "sv", label: "Swedish", nativeLabel: "Svenska", elevenLabsCode: "sv" },
+  { code: "ta", label: "Tamil", nativeLabel: "தமிழ்", elevenLabsCode: "ta" },
+  { code: "uk", label: "Ukrainian", nativeLabel: "Українська", elevenLabsCode: "uk" },
 ] as const;
 
 export const DUB_CAPTION_LANGUAGE_CODES: readonly string[] =
   DUB_CAPTION_LANGUAGES.map((l) => l.code);
 
-/** Exact-match validation: codes are ISO 639-1 lowercase, as the UI sends. */
+/** Exact-match validation: codes are lowercase, as the UI sends. */
 export function isDubCaptionLanguage(code: string): boolean {
   return DUB_CAPTION_LANGUAGES.some((l) => l.code === code);
 }

@@ -50,14 +50,15 @@ describe("video-translator lib", () => {
     for (const c of ["es", "fr", "pt", "de"]) expect(codes).toContain(c);
   });
 
-  it("mirrors the canonical 15-language catalog (UI/API parity)", () => {
+  it("mirrors the canonical 29-language catalog (UI/API parity)", () => {
     // The ONE list: api-server lib/dub-caption-languages.ts. The video
     // translator, video dub, and caption translation all validate
     // against the same codes + labels; this pin fails if either side drifts.
     expect(TARGET_LANGUAGES.map((l) => l.code)).toEqual([
       "en", "es", "fr", "pt", "de", "it", "nl", "pl", "ja", "ko", "zh", "hi", "ar", "ru", "tr",
+      "bg", "cs", "da", "el", "fi", "fil", "hr", "id", "ms", "ro", "sk", "sv", "ta", "uk",
     ]);
-    expect(TARGET_LANGUAGES).toHaveLength(15);
+    expect(TARGET_LANGUAGES).toHaveLength(29);
     for (const lang of TARGET_LANGUAGES) {
       expect(lang.label.length).toBeGreaterThan(0);
       expect(lang.nativeLabel.length).toBeGreaterThan(0);
@@ -65,6 +66,10 @@ describe("video-translator lib", () => {
     }
     // The widening gain on this surface: English.
     expect(languageLabel("en")).toBe("English");
+    // Stack 20 item 4 widening gain (15 → 29, provider-verified):
+    expect(languageLabel("uk")).toBe("Ukrainian");
+    expect(languageLabel("fil")).toBe("Filipino");
+    expect(TARGET_LANGUAGES.find((l) => l.code === "id")?.nativeLabel).toBe("Bahasa Indonesia");
     expect(TARGET_LANGUAGES.find((l) => l.code === "zh")?.label).toBe("Chinese (Mandarin)");
     expect(TARGET_LANGUAGES.find((l) => l.code === "es")?.nativeLabel).toBe("Español");
     // Garbage still rejected.

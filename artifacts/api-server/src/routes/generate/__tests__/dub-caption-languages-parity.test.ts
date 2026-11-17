@@ -55,8 +55,8 @@ describe("dub/caption language parity across routes", () => {
     }
   });
 
-  it("video dub exposes exactly the canonical set (11 → 15)", () => {
-    expect(DUB_LANGUAGES).toHaveLength(15);
+  it("video dub exposes exactly the canonical set (11 → 15 → 29)", () => {
+    expect(DUB_LANGUAGES).toHaveLength(29);
     expect(DUB_LANGUAGES.map((l) => l.code).sort()).toEqual(canonicalCodes);
     for (const l of DUB_LANGUAGES) expect(l.label).toBe(canonicalLabels[l.code]);
     // The four languages dub used to miss:
@@ -65,8 +65,8 @@ describe("dub/caption language parity across routes", () => {
     }
   });
 
-  it("caption translation exposes exactly the canonical set (10 → 15)", () => {
-    expect(SUPPORTED_LANGUAGES).toHaveLength(15);
+  it("caption translation exposes exactly the canonical set (10 → 15 → 29)", () => {
+    expect(SUPPORTED_LANGUAGES).toHaveLength(29);
     expect(SUPPORTED_LANGUAGES.map((l) => l.code).sort()).toEqual(canonicalCodes);
     for (const l of SUPPORTED_LANGUAGES) expect(l.label).toBe(canonicalLabels[l.code]);
     // The five languages captions used to miss:
@@ -82,6 +82,12 @@ describe("dub/caption language parity across routes", () => {
     }
     // English is the translator's widening gain (14 → 15):
     expect(isSupportedLanguage("en")).toBe(true);
+    // Stack 20 item 4 widening gain (15 → 29), on every surface:
+    for (const code of ["bg", "cs", "da", "el", "fi", "fil", "hr", "id", "ms", "ro", "sk", "sv", "ta", "uk"]) {
+      expect(isSupportedLanguage(code)).toBe(true);
+      expect(DUB_LANGUAGES.some((l) => l.code === code)).toBe(true);
+      expect(SUPPORTED_LANGUAGES.some((l) => l.code === code)).toBe(true);
+    }
     for (const bad of ["xx", "", "klingon", "zh-CN"]) {
       expect(isSupportedLanguage(bad)).toBe(false);
     }

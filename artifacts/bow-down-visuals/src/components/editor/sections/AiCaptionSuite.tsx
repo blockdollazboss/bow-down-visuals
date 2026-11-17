@@ -31,7 +31,7 @@ import {
  *   1. GENERATE  → POST /api/auto-captions      (Whisper word timings + editable transcript)
  *   2. STYLE     → POST /api/caption-styler      (AI word-sync burn, async job w/ polled status)
  *              → POST /api/style-subtitles       (burn the step-1 transcript, SRT-based)
- *   3. TRANSLATE → POST /api/translate-captions  (15-language translations of the captions)
+ *   3. TRANSLATE → POST /api/translate-captions  (29-language translations of the captions)
  * No backend routes were renamed or removed — the panel is the one place
  * users think about captions. */
 
@@ -106,7 +106,8 @@ const TRANSCRIPT_STYLES = [
 
 /* The ONE canonical dub/caption catalog (lib/video-translator.ts,
  * mirroring api-server lib/dub-caption-languages.ts) — widened
- * 10 → 15 languages, shared with the translator + dub surfaces. */
+ * 10 → 15, then 15 → 29 languages (Stack 20 item 4), shared with the
+ * translator + dub surfaces. */
 const LANGUAGES = TARGET_LANGUAGES;
 
 /* ── SRT / VTT builders ─────────────────────────────────────────────── */

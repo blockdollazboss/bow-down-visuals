@@ -80,8 +80,9 @@ const TTS_TIMEOUT_MS = 180_000;
 /* ── Supported languages ───────────────────────────────────────────────
  * The canonical catalog lives in lib/dub-caption-languages.ts and is
  * shared with video-dub + translate-captions (ONE list for UI +
- * validation; widened to 15 with English added here). The exports below
- * keep this route's established shape for its importers/tests. */
+ * validation; widened to 15 with English added, then to 29 in Stack 20
+ * item 4 — provider-verified list, see the catalog header). The exports
+ * below keep this route's established shape for its importers/tests. */
 
 export interface TargetLanguage {
   code: string;

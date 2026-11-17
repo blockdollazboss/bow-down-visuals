@@ -118,10 +118,14 @@ describe("language catalog", () => {
     expect(languageLabel("xx")).toBe("xx");
   });
 
-  it("exposes the widened canonical 15-language catalog (incl. English)", () => {
-    expect(TARGET_LANGUAGES).toHaveLength(15);
+  it("exposes the widened canonical 29-language catalog (incl. English)", () => {
+    expect(TARGET_LANGUAGES).toHaveLength(29);
     expect(isSupportedLanguage("en")).toBe(true);
     expect(languageLabel("en")).toBe("English");
+    // Stack 20 item 4 widening (15 → 29, provider-verified):
+    for (const code of ["bg", "cs", "da", "el", "fi", "fil", "hr", "id", "ms", "ro", "sk", "sv", "ta", "uk"]) {
+      expect(isSupportedLanguage(code)).toBe(true);
+    }
   });
 
   it("every language has an ElevenLabs BCP-47 hint", () => {

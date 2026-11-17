@@ -20,8 +20,10 @@ export interface TargetLanguage {
  * Mirror of the ONE canonical catalog — api-server
  * lib/dub-caption-languages.ts (DUB_CAPTION_LANGUAGES), shared by the
  * video translator, video dub, and caption translation. Widened
- * 14 → 15 (English added). Parity is pinned by
- * lib/video-translator.test.ts; change both sides together.
+ * 15 → 29 (Stack 20 item 4, 2026-11-17) to the provider-verified
+ * ElevenLabs Multilingual v2 list — see the canonical file for the
+ * source. Parity is pinned by lib/video-translator.test.ts; change
+ * both sides together.
  */
 export const TARGET_LANGUAGES: TargetLanguage[] = [
   { code: "en", label: "English", nativeLabel: "English" },
@@ -39,6 +41,20 @@ export const TARGET_LANGUAGES: TargetLanguage[] = [
   { code: "ar", label: "Arabic", nativeLabel: "العربية" },
   { code: "ru", label: "Russian", nativeLabel: "Русский" },
   { code: "tr", label: "Turkish", nativeLabel: "Türkçe" },
+  { code: "bg", label: "Bulgarian", nativeLabel: "Български" },
+  { code: "cs", label: "Czech", nativeLabel: "Čeština" },
+  { code: "da", label: "Danish", nativeLabel: "Dansk" },
+  { code: "el", label: "Greek", nativeLabel: "Ελληνικά" },
+  { code: "fi", label: "Finnish", nativeLabel: "Suomi" },
+  { code: "fil", label: "Filipino", nativeLabel: "Filipino" },
+  { code: "hr", label: "Croatian", nativeLabel: "Hrvatski" },
+  { code: "id", label: "Indonesian", nativeLabel: "Bahasa Indonesia" },
+  { code: "ms", label: "Malay", nativeLabel: "Bahasa Melayu" },
+  { code: "ro", label: "Romanian", nativeLabel: "Română" },
+  { code: "sk", label: "Slovak", nativeLabel: "Slovenčina" },
+  { code: "sv", label: "Swedish", nativeLabel: "Svenska" },
+  { code: "ta", label: "Tamil", nativeLabel: "தமிழ்" },
+  { code: "uk", label: "Ukrainian", nativeLabel: "Українська" },
 ];
 
 export const TRANSLATOR_CREDITS_PER_MIN_PER_LANG = 500;

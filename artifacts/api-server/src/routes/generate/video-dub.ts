@@ -39,8 +39,9 @@ const MAX_VIDEO_BYTES = 200 * 1024 * 1024;
 const FFMPEG_TIMEOUT_MS = 600_000;
 
 /** Canonical catalog (lib/dub-caption-languages.ts) — shared with the
- *  video translator + caption translation; widened 11 → 15 (adds
- *  nl/pl/ru/tr). One list for UI + validation. */
+ *  video translator + caption translation; widened 11 → 15, then
+ *  15 → 29 (Stack 20 item 4, provider-verified list — see the catalog
+ *  header). One list for UI + validation. */
 export const DUB_LANGUAGES = DUB_CAPTION_LANGUAGES.map((l) => ({
   code: l.code,
   label: l.label,

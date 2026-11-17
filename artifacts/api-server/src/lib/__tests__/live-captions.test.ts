@@ -48,9 +48,11 @@ describe("languages — from the translator rail, never invented", () => {
 
   it("rejects languages the rail does not support", () => {
     expect(isSupportedViewerLanguage("xx")).toBe(false);
-    expect(isSupportedViewerLanguage("sv")).toBe(false); // not on the rail today
+    expect(isSupportedViewerLanguage("hu")).toBe(false); // Flash-only on the provider — not on the shared rail
     expect(isSupportedSourceLanguage("xx")).toBe(false);
     expect(isSupportedSourceLanguage("es")).toBe(true);
+    // Stack 20 item 4: the rail widened 15 → 29, so Swedish rides it now.
+    expect(isSupportedViewerLanguage("sv")).toBe(true);
   });
 });
 

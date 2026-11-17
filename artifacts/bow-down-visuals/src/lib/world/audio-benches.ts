@@ -467,7 +467,7 @@ export function translateCaptionsCost(languageCount: number): number {
 }
 
 /** The caption languages the desk offers — the ten most-used of
- *  the suite's own ladder (its full 15-language list stays on
+ *  the suite's own ladder (its full 29-language list stays on
  *  the 2D page; the bench offers the same rail at the same
  *  per-language price). */
 export const TRANSLATE_LANGUAGE_CODES: readonly string[] = ["es", "fr", "de", "pt", "it", "ja", "ko", "ar", "hi", "zh"];
