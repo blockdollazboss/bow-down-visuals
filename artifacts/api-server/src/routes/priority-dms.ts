@@ -262,7 +262,7 @@ router.get("/priority-dms/status", requireAuth, async (req, res) => {
     });
   } catch (err) {
     if (isMissingTable(err)) { res.json({ platform_enabled: isPriorityDmPlatformEnabled(), available: false, reason: "not_ready" }); return; }
-    console.error("[priority-dms] GET /status failed", err);
+    logger.error({ err }, "[priority-dms] GET /status failed");
     res.status(500).json({ error: "Couldn't check priority DMs — try again." });
   }
 });
@@ -286,7 +286,7 @@ router.get("/priority-dms/my-settings", requireAuth, async (req, res) => {
       res.json({ platform_enabled: isPriorityDmPlatformEnabled(), opted_in: false, min_price_vb: null, price_vb: priorityDmPriceVb(), reply_window_hours: 48, not_ready: true });
       return;
     }
-    console.error("[priority-dms] GET /my-settings failed", err);
+    logger.error({ err }, "[priority-dms] GET /my-settings failed");
     res.status(500).json({ error: "Couldn't load your priority DM settings — try again." });
   }
 });
@@ -324,7 +324,7 @@ router.put("/priority-dms/my-settings", requireAuth, async (req, res) => {
   } catch (err) {
     if (err instanceof z.ZodError) { res.status(400).json({ error: "Invalid settings." }); return; }
     if (isMissingTable(err)) { res.status(503).json({ error: "Priority DMs aren't ready yet — try again soon." }); return; }
-    console.error("[priority-dms] PUT /my-settings failed", err);
+    logger.error({ err }, "[priority-dms] PUT /my-settings failed");
     res.status(500).json({ error: "Couldn't save your priority DM settings — try again." });
   }
 });
@@ -368,7 +368,7 @@ router.post("/priority-dms/send", requireAuth, async (req, res) => {
     if (err instanceof CreditsDisabledError) { res.status(403).json({ error: "credits_disabled" }); return; }
     if (err instanceof LedgerWriteError) { res.status(500).json({ error: "ledger_write_failed" }); return; }
     if (isMissingTable(err)) { res.status(503).json({ error: "Priority DMs aren't ready yet — try again soon." }); return; }
-    console.error("[priority-dms] POST /send failed", err);
+    logger.error({ err }, "[priority-dms] POST /send failed");
     res.status(500).json({ error: "Couldn't send your priority DM — try again. You were not charged twice; a retry with the same tap is safe." });
   }
 });
@@ -390,7 +390,7 @@ router.get("/priority-dms/inbox", requireAuth, async (req, res) => {
        /my-settings reads answer with an explicit not_ready flag in the
        payload, and the writes answer 503 — all honest already, ungated.) */
     if (schemaFallbackAllowed(isMissingTable(err), err, "priority-dms:inbox")) { res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: [] }); return; }
-    console.error("[priority-dms] GET /inbox failed", err);
+    logger.error({ err }, "[priority-dms] GET /inbox failed");
     res.status(500).json({ error: "Couldn't load your priority inbox — try again." });
   }
 });
@@ -406,7 +406,7 @@ router.get("/priority-dms/mine", requireAuth, async (req, res) => {
   } catch (err) {
     /* Launch gate (lib/pg-errors): same posture as /inbox above. */
     if (schemaFallbackAllowed(isMissingTable(err), err, "priority-dms:mine")) { res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: [] }); return; }
-    console.error("[priority-dms] GET /mine failed", err);
+    logger.error({ err }, "[priority-dms] GET /mine failed");
     res.status(500).json({ error: "Couldn't load your priority DMs — try again." });
   }
 });
@@ -424,7 +424,7 @@ router.post("/priority-dms/settle", requireAuth, async (req, res) => {
     });
   } catch (err) {
     if (isMissingTable(err)) { res.json({ replied: 0, refunded_expired: 0, refunded_blocked: 0, still_held: 0 }); return; }
-    console.error("[priority-dms] POST /settle failed", err);
+    logger.error({ err }, "[priority-dms] POST /settle failed");
     res.status(500).json({ error: "Couldn't settle priority DMs — try again." });
   }
 });

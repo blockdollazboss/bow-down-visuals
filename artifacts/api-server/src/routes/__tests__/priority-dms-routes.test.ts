@@ -13,6 +13,7 @@
  */
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 import express from "express";
+import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 
 const ME = "11111111-1111-4111-8111-111111111111";
@@ -132,5 +133,27 @@ describe("gate OFF (the PRIORITY_DM_ENABLED=false kill switch)", () => {
     expect(res.status).toBe(403);
     expect(body.error).toBe("priority_dm_unavailable");
     expect(h.chargeCalls).toBe(0);
+  });
+});
+
+describe("house logger pin (hardening-2 follow-on)", () => {
+  const src = readFileSync(new URL("../priority-dms.ts", import.meta.url), "utf8");
+
+  it("no raw console.* remains in the route file", () => {
+    expect(src).not.toMatch(/console\.(error|warn|log|info|debug)\b/);
+  });
+
+  it("every 500 path logs through the structured house logger", () => {
+    for (const label of [
+      "[priority-dms] GET /status failed",
+      "[priority-dms] GET /my-settings failed",
+      "[priority-dms] PUT /my-settings failed",
+      "[priority-dms] POST /send failed",
+      "[priority-dms] GET /inbox failed",
+      "[priority-dms] GET /mine failed",
+      "[priority-dms] POST /settle failed",
+    ]) {
+      expect(src).toContain(`logger.error({ err }, "${label}");`);
+    }
   });
 });
