@@ -372,7 +372,11 @@ export function SongWorkflow({
           </Button>
         </div>
 
-        {/* ── File too large notice ── */}
+        {/* ── File too large notice ──
+            Large songs are transcribed automatically in parts
+            (auto-chunking) and no longer land here for their size;
+            this notice remains only for a file beyond the largest
+            size transcription can take at all. */}
         {txState === "too-large" && txError && (
           <div className="rounded-lg border border-amber-500/25 bg-amber-500/[0.06] p-3 space-y-2">
             <div className="flex items-start gap-2">
@@ -380,7 +384,7 @@ export function SongWorkflow({
               <p className="text-[11px] text-amber-200/90 leading-relaxed">{txError}</p>
             </div>
             <p className="text-[10px] text-amber-300/60 pl-5">
-              Large song transcription (auto-chunking) — coming soon. For now, paste your lyrics below.
+              For now, paste your lyrics below.
             </p>
           </div>
         )}

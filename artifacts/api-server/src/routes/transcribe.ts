@@ -1,7 +1,11 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
 import { createHash } from "crypto";
 import { getOpenAI, getPlainTranscribeModel } from "../lib/ai-clients";
-import { transcribeAudioTimed } from "../lib/transcription";
+import {
+  splitAudioIntoChunks,
+  transcribeAudioPlainChunked,
+  transcribeAudioTimedChunked,
+} from "../lib/transcription-chunking";
 import { toFile } from "openai";
 import multer from "multer";
 import { requireAuth } from "../middlewares/require-auth";
@@ -108,13 +112,21 @@ async function priceTranscription(
   return { cost: transcribeCreditCost(durationSeconds), durationSeconds };
 }
 
-/** Whisper's hard file-size limit */
-const WHISPER_MAX_BYTES = 25 * 1024 * 1024; // 25 MB
+/**
+ * The provider's hard per-request file-size limit. Files over it are
+ * no longer rejected: lib/transcription-chunking splits them into
+ * chunks under this limit, transcribes the chunks in order, and
+ * stitches the results back together (auto-chunking). The ceiling
+ * below is only the memory-safety bound on what one request may
+ * carry at all — far above any real song.
+ */
+const TRANSCRIBE_UPLOAD_MAX_BYTES = 200 * 1024 * 1024; // 200 MB request ceiling
 
 /**
- * Bound the Whisper call so a slow/stalled transcription never hangs the
- * request forever. The frontend uses a slightly longer timeout so this
- * server-side error (with its clearer message) wins the race.
+ * Bound one provider call so a slow/stalled transcription never hangs
+ * the request forever. Chunked transcriptions make one such call per
+ * chunk, sequentially. The frontend uses a slightly longer timeout so
+ * this server-side error (with its clearer message) wins the race.
  */
 const WHISPER_TIMEOUT_MS = 240_000; // 4 minutes
 
@@ -131,13 +143,13 @@ function timeoutResponse(res: Response) {
   res.status(504).json({
     error: "TRANSCRIBE_TIMEOUT",
     message:
-      "Transcription took too long. Try a shorter audio file (or a lower-bitrate MP3), or paste your lyrics manually.",
+      "Transcription took too long. Please try again, or paste your lyrics manually.",
   });
 }
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: WHISPER_MAX_BYTES },
+  limits: { fileSize: TRANSCRIBE_UPLOAD_MAX_BYTES },
   fileFilter: (_req, file, cb) => {
     if (file.mimetype.startsWith("audio/") || file.mimetype.startsWith("video/")) {
       cb(null, true);
@@ -168,25 +180,34 @@ router.post("/transcribe", requireAuth, freeAiLimiter, upload.single("audio"), a
   );
   if (creditsAfter === null) return; // error response already sent
   try {
-    const audioFile = await toFile(
-      req.file.buffer,
-      req.file.originalname || "audio.mp3",
-      { type: req.file.mimetype },
-    );
-    const transcription = await getOpenAI().audio.transcriptions.create(
+    /* Plain text only — this route returns just the transcript, so it
+       runs on the plain-transcription model (gpt-transcribe). Files
+       over the provider's per-request limit are auto-chunked by
+       lib/transcription-chunking: split under the limit, one plain
+       call per chunk in order, texts joined. The /transcribe-url
+       route below uses the timed seam (lib/transcription.ts): its
+       clients align captions to the word timestamps it returns. */
+    const transcript = await transcribeAudioPlainChunked(
+      { buffer: req.file.buffer, filename: req.file.originalname || "audio.mp3" },
       {
-        file: audioFile,
-        // Plain text only — this route returns just the transcript, so it
-        // runs on the plain-transcription model (gpt-transcribe). The
-        // /transcribe-url route below uses the timed seam
-        // (lib/transcription.ts): its clients align captions to the word
-        // timestamps it returns.
-        model: getPlainTranscribeModel(),
-        response_format: "json",
+        split: splitAudioIntoChunks,
+        transcribeOne: async ({ buffer, filename }) => {
+          const audioFile = await toFile(buffer, filename, {
+            type: req.file!.mimetype,
+          });
+          const transcription = await getOpenAI().audio.transcriptions.create(
+            {
+              file: audioFile,
+              model: getPlainTranscribeModel(),
+              response_format: "json",
+            },
+            { signal: AbortSignal.timeout(WHISPER_TIMEOUT_MS) },
+          );
+          return transcription.text;
+        },
       },
-      { signal: AbortSignal.timeout(WHISPER_TIMEOUT_MS) },
     );
-    res.json({ transcript: transcription.text, creditsRemaining: creditsAfter });
+    res.json({ transcript, creditsRemaining: creditsAfter });
   } catch (err) {
     req.log.error({ err }, "Transcription failed");
     /* Provider failure after the charge — refund with a ledger trace. */
@@ -240,17 +261,22 @@ router.post("/transcribe-url", requireAuth, freeAiLimiter, async (req, res) => {
   let charged = false;
   let chargedCost = 0;
   try {
-    /* ── HEAD request: check Content-Length before downloading ── */
+    /* ── HEAD request: check Content-Length before downloading ──
+       Size no longer rejects the song — files over the provider's
+       per-request limit are auto-chunked after download (see the
+       transcription call below). The HEAD check only enforces the
+       request ceiling above, so an absurd file is refused before
+       its bytes are pulled into memory. */
     const headRes = await fetch(audioUrl, {
       method: "HEAD",
       signal: AbortSignal.timeout(15_000),
     });
     const contentLength = headRes.headers.get("content-length");
-    if (contentLength && Number(contentLength) > WHISPER_MAX_BYTES) {
+    if (contentLength && Number(contentLength) > TRANSCRIBE_UPLOAD_MAX_BYTES) {
       const sizeMB = (Number(contentLength) / (1024 * 1024)).toFixed(1);
       res.status(413).json({
         error: "FILE_TOO_LARGE",
-        message: `This song file is ${sizeMB} MB, which exceeds the 25 MB transcription limit. Please upload a smaller MP3 or paste your lyrics manually.`,
+        message: `This song file is ${sizeMB} MB, which is beyond the largest file transcription can take. Please upload a smaller file or paste your lyrics manually.`,
       });
       return;
     }
@@ -265,12 +291,12 @@ router.post("/transcribe-url", requireAuth, freeAiLimiter, async (req, res) => {
     const contentType = audioRes.headers.get("content-type") ?? "audio/mpeg";
     const buffer = Buffer.from(await audioRes.arrayBuffer());
 
-    /* ── Size guard (catches files where Content-Length was missing) ── */
-    if (buffer.length > WHISPER_MAX_BYTES) {
+    /* ── Ceiling guard (catches files where Content-Length was missing) ── */
+    if (buffer.length > TRANSCRIBE_UPLOAD_MAX_BYTES) {
       const sizeMB = (buffer.length / (1024 * 1024)).toFixed(1);
       res.status(413).json({
         error: "FILE_TOO_LARGE",
-        message: `This song file is ${sizeMB} MB, which exceeds the 25 MB transcription limit. Please upload a smaller MP3 or paste your lyrics manually.`,
+        message: `This song file is ${sizeMB} MB, which is beyond the largest file transcription can take. Please upload a smaller file or paste your lyrics manually.`,
       });
       return;
     }
@@ -301,12 +327,23 @@ router.post("/transcribe-url", requireAuth, freeAiLimiter, async (req, res) => {
     // sung vocals (melisma, held notes, word stretching) accurately.
     // Word timestamps let the client align each caption line to the
     // actual words being sung rather than the whole segment they fall
-    // within. The timed seam returns exactly this shape.
-    const transcription = await transcribeAudioTimed({
+    // within. The timed seam returns exactly this shape — and for a
+    // song over the provider's per-request size limit, the chunked
+    // runner splits it, transcribes each chunk through that same seam,
+    // and stitches the results with timestamps preserved, so a large
+    // song transcribes whole instead of failing into the paste-your-
+    // lyrics workaround. The price charged above is unchanged: it was
+    // priced once from the whole file's duration, chunking adds no
+    // further charge, and any chunk failure lands in the catch below
+    // and refunds that charge in full.
+    const transcription = await transcribeAudioTimedChunked({
       buffer,
       filename: decodeURIComponent(fileName),
       mimeType: contentType,
-      signal: AbortSignal.timeout(WHISPER_TIMEOUT_MS),
+      /* Per-chunk budget, not one budget for the whole song: a large
+         song is several provider calls in sequence, and each gets
+         the same bound a single-pass call always had. */
+      chunkTimeoutMs: WHISPER_TIMEOUT_MS,
     });
 
     res.json({
@@ -335,11 +372,14 @@ router.post("/transcribe-url", requireAuth, freeAiLimiter, async (req, res) => {
       timeoutResponse(res);
       return;
     }
-    /* Surface OpenAI's own 413 / content-length errors cleanly */
+    /* A provider size rejection should be unreachable now that
+       oversize songs are auto-chunked under the per-request limit —
+       but if one ever surfaces, answer it cleanly rather than as a
+       raw provider error. The charge was already refunded above. */
     if (msg.toLowerCase().includes("413") || msg.toLowerCase().includes("content size") || msg.toLowerCase().includes("too large")) {
       res.status(413).json({
         error: "FILE_TOO_LARGE",
-        message: "This song file is too large to transcribe. Please upload a smaller MP3 or paste your lyrics manually.",
+        message: "This song file could not be transcribed. Please try again or paste your lyrics manually.",
       });
       return;
     }
@@ -354,7 +394,7 @@ router.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
       res.status(413).json({
         error: "FILE_TOO_LARGE",
         message:
-          "This song file exceeds the 25 MB transcription limit. Please upload a smaller MP3 or paste your lyrics manually.",
+          "This song file is beyond the largest file transcription can take. Please upload a smaller file or paste your lyrics manually.",
       });
       return;
     }

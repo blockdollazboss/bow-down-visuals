@@ -7,7 +7,10 @@
  * The sibling POST /api/transcribe-url route in the same file DOES
  * consume word timestamps (its clients align caption lines to them),
  * so it runs on the shared timed seam (lib/transcription.ts,
- * transcribeAudioTimed) — whisper-1 is gone from this file entirely.
+ * transcribeAudioTimed) — via the auto-chunking runner in
+ * lib/transcription-chunking.ts, which calls that seam once per
+ * chunk and stitches the results with timestamps preserved.
+ * whisper-1 is gone from this file entirely.
  * Source-shape guards below pin that split so a future "helpful"
  * sweep can't silently break caption alignment or re-break this route.
  *
@@ -147,7 +150,21 @@ describe("transcribe.ts — the plain/timed split stays intact", () => {
   });
 
   it("the timed /transcribe-url route goes through the shared timed seam", () => {
-    expect(src).toContain('from "../lib/transcription"');
-    expect(src).toContain("transcribeAudioTimed(");
+    // The route calls the chunking runner; the runner is the thing
+    // that calls the shared timed seam, once per chunk.
+    expect(src).toContain('from "../lib/transcription-chunking"');
+    expect(src).toContain("transcribeAudioTimedChunked(");
+    const chunking = readFileSync(
+      path.join(
+        path.dirname(fileURLToPath(import.meta.url)),
+        "..",
+        "..",
+        "lib",
+        "transcription-chunking.ts",
+      ),
+      "utf8",
+    );
+    expect(chunking).toContain('from "./transcription"');
+    expect(chunking).toContain("transcribeAudioTimed");
   });
 });

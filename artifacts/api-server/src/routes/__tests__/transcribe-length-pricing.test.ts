@@ -88,18 +88,26 @@ vi.mock("../../lib/ai-clients", () => ({
 
 }));
 
-vi.mock("../../lib/transcription", () => ({
-  transcribeAudioTimed: async () => {
-    if (state.timedShouldFail) throw new Error("timed provider boom");
-    return {
-      text: "timed hello",
-      duration: state.probeSeconds,
-      language: "en",
-      words: [],
-      segments: [],
-    };
-  },
-}));
+/* Spread the REAL seam and stub only the provider call: the
+   auto-chunking runner (lib/transcription-chunking) also imports
+   buildSegmentsFromWords from this module, and its single-chunk
+   path must reach the stubbed transcribeAudioTimed below. */
+vi.mock("../../lib/transcription", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../lib/transcription")>();
+  return {
+    ...actual,
+    transcribeAudioTimed: async () => {
+      if (state.timedShouldFail) throw new Error("timed provider boom");
+      return {
+        text: "timed hello",
+        duration: state.probeSeconds,
+        language: "en",
+        words: [],
+        segments: [],
+      };
+    },
+  };
+});
 
 /* Keep the REAL price function; stub only the ffprobe probe so each
    case states its duration directly. */
