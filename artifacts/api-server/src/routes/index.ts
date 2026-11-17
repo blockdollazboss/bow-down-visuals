@@ -146,6 +146,7 @@ import contestsRouter from "./generate/contests";
 import copyrightRouter from "./generate/copyright";
 import coverArtRouter from "./generate/cover-art";
 import emailListRouter from "./generate/email-list";
+import smsFansRouter from "./generate/sms-fans";
 import fanGraphRouter from "./generate/fan-graph";
 import fanSegmentsRouter from "./generate/fan-segments";
 import liveShoppingRouter from "./live-shopping";
@@ -576,6 +577,7 @@ router.use(contestsRouter);
 router.use(copyrightRouter);
 router.use(coverArtRouter);
 router.use(emailListRouter);
+router.use(smsFansRouter);                     // /api/email-list/sms/* + subscribe-sms (Final Stack item 11 — SMS fan channel, activation line)
 router.use(fanGraphRouter);                    // /api/email-list/fan-graph (One Fan Graph — unified fan view)
 router.use(fanSegmentsRouter);                 // /api/email-list/fan-segments (fan-graph phase 2 — saved segments + desk send)
 router.use(keywordAutomationsRouter);          // /api/keyword-automations/* (Wave 4 #32 — keyword → DM rules + audit log)

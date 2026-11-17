@@ -10,6 +10,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import FanGraphTab from "@/components/FanGraphTab";
+import SmsFanDesk from "@/components/SmsFanDesk";
 import { useTranslation } from "react-i18next";
 
 /* ─── Thy Cheat Code's Email List Builder ────────────────────────────────
@@ -30,7 +31,7 @@ import { useTranslation } from "react-i18next";
  subscribers carry tags, saved segments aim campaigns, and
  unsubscribed fans are never emailed again. */
 
-type TabKey = "dashboard" | "lists" | "fans" | "newsletter" | "forms";
+type TabKey = "dashboard" | "lists" | "fans" | "newsletter" | "forms" | "texts";
 
 interface EmailList {
  id: string;
@@ -886,6 +887,8 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <PenLine className="h-4 w-4" />{t("email-list.ai_newsletter_100_visual_bucs")}</button>
  <button className={tabBtn(tab === "forms")} onClick={() => setTab("forms")}>
  <Code2 className="h-4 w-4" />{t("email-list.signup_forms")}</button>
+ <button className={tabBtn(tab === "texts")} onClick={() => setTab("texts")}>
+ <MessageSquare className="h-4 w-4" />{t("smsDesk.tabLabel")}</button>
  </div>
 
  {error && (
@@ -1751,6 +1754,9 @@ const [engagementNonce, setEngagementNonce] = useState(0);
 
  {/* ── fan graph (One Fan Graph: followers + subscribers + members + buyers, one record per fan) ── */}
  {tab === "fans" && <FanGraphTab />}
+
+ {/* ── texts (SMS fan channel — capture/consent/drafts real; sending at the activation line) ── */}
+ {tab === "texts" && <SmsFanDesk />}
 
  {/* honesty footer */}
  <div className="mx-auto mt-10 max-w-3xl rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-xs leading-relaxed text-white/40">
