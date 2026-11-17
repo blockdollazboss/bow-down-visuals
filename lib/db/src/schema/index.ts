@@ -222,3 +222,4 @@ export * from "./generation-jobs";
 export * from "./auto-clipper-scans";
 export * from "./game-bucs";
 export * from "./ai-router";
+export * from "./lead-magnet";

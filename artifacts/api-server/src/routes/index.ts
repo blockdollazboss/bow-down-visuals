@@ -217,6 +217,7 @@ import bgMusicRouter from "./generate/bg-music";
 import translateCaptionsRouter from "./generate/translate-captions";
 import socialAnalyticsRouter from "./generate/social-analytics";
 import hookAnalyzerRouter from "./generate/hook-analyzer";
+import leadMagnetRouter from "./lead-magnet";
 import showNotesRouter from "./generate/show-notes";
 import autoChaptersRouter from "./generate/auto-chapters";
 import chaptersRouter from "./generate/chapters";
@@ -646,6 +647,7 @@ router.use(bgMusicRouter);
 router.use(translateCaptionsRouter);
 router.use(socialAnalyticsRouter);
 router.use(hookAnalyzerRouter);
+router.use(leadMagnetRouter); // /api/free-tools/* (Final Stack item 12: public capped lead-magnet checks)
 router.use(showNotesRouter);
 router.use(autoChaptersRouter);
 router.use(chaptersRouter);

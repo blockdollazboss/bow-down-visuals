@@ -376,6 +376,7 @@ describe("isPublicPath — representative positives from every public family", (
     ["D2 funnel — NFC card profile", "/c/king-shark"],
     ["D2 funnel — tip jar", "/tips/king-shark"],
     ["D2 funnel — the app's download home", "/app"],
+    ["D2 funnel — free lead-magnet tools (Final Stack 12)", "/free-tools"],
     ["D5 marketplace — beats", "/beats"],
     ["D5 marketplace — shoutouts", "/shoutouts"],
     ["D5 marketplace — memberships", "/memberships"],
@@ -467,11 +468,15 @@ describe("the shipped allowlist itself", () => {
     expect(new Set(PUBLIC_ROUTES).size).toBe(PUBLIC_ROUTES.length);
   });
 
-  it("contains exactly the approved public set (53 patterns)", () => {
+  it("contains exactly the approved public set (54 patterns)", () => {
     /* 52 → 53: /moderation joined the legal family with the public
        Moderation and Takedown Rules page (owner-approved Nov 11,
-       2026) — a policy page is public like terms/privacy/refunds. */
-    expect(PUBLIC_ROUTES).toHaveLength(53);
+       2026) — a policy page is public like terms/privacy/refunds.
+       53 → 54: /free-tools joined the D2 conversion family with the
+       bounded free lead-magnet surface (Final Stack item 12,
+       owner-approved Nov 17, 2026) — a guest must be able to land,
+       run the capped free checks, and reach the sign-up door. */
+    expect(PUBLIC_ROUTES).toHaveLength(54);
   });
 
   it("judges a path with a query string the same as the bare path", () => {

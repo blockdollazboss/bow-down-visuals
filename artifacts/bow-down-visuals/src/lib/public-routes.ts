@@ -88,6 +88,11 @@ export const PUBLIC_ROUTES: readonly string[] = [
   // be able to land on it and download straight from the page — the
   // D2 conversion logic; the app itself signs in after install.
   "/app",
+  // Free lead-magnet tools (Final Stack item 12): the acquisition
+  // front door for the member hook/title analyzers — a guest must
+  // be able to land, run the capped free checks, and hit the
+  // sign-up door; the D2 conversion logic, like /app.
+  "/free-tools",
   // Marketplace browse (D5).
   "/beats",
   "/shoutouts",
@@ -210,6 +215,7 @@ export const ROUTE_MATRIX: readonly RouteMatrixEntry[] = [
   { path: "/tools/ai-caption-generator", disposition: "locked" },
   { path: "/tools/ai-clip-maker", disposition: "locked" },
   { path: "/tools/ai-song-maker", disposition: "locked" },
+  { path: "/free-tools", disposition: "public" },
   { path: "/for", disposition: "locked" },
   { path: "/for/youtubers", disposition: "locked" },
   { path: "/for/podcasters", disposition: "locked" },

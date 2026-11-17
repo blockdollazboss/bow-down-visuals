@@ -82,6 +82,7 @@ const HookTemplates = lazyWithRetry(() => import("@/pages/templates/hooks"));
 const CaptionPacks = lazyWithRetry(() => import("@/pages/templates/captions"));
 /* SEO programmatic pages (Worker 9, virality wave) — lazy since Stack-28 #49. */
 const ToolsIndex = lazyWithRetry(() => import("@/pages/seo/tools-index"));
+const FreeTools = lazyWithRetry(() => import("@/pages/free-tools"));
 const ForIndex = lazyWithRetry(() => import("@/pages/seo/for-index"));
 const ToolPageBySlug = lazyWithRetry(() => import("@/pages/seo/tool-page").then((m) => ({ default: m.ToolPageBySlug })));
 const VerticalHubBySlug = lazyWithRetry(() => import("@/pages/seo/vertical-hub").then((m) => ({ default: m.VerticalHubBySlug })));
@@ -662,6 +663,7 @@ function AppShell() {
           <Route path="/tools/ai-caption-generator"><ToolPageBySlug slug="ai-caption-generator" /></Route>
           <Route path="/tools/ai-clip-maker"><ToolPageBySlug slug="ai-clip-maker" /></Route>
           <Route path="/tools/ai-song-maker"><ToolPageBySlug slug="ai-song-maker" /></Route>
+          <Route path="/free-tools"><FreeTools /></Route>
           <Route path="/for"><ForIndex /></Route>
           <Route path="/for/youtubers"><VerticalHubBySlug slug="youtubers" /></Route>
           <Route path="/for/podcasters"><VerticalHubBySlug slug="podcasters" /></Route>

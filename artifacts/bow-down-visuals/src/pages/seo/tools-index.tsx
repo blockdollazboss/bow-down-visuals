@@ -51,6 +51,23 @@ export default function ToolsIndex() {
 
       <section className="mb-14">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Link
+            href="/free-tools"
+            className={`group flex flex-col rounded-2xl border p-6 transition-colors hover:border-[#e8c86a]/40 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}
+          >
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#e8c86a]/12">
+              <Wrench className="h-5 w-5 text-[#e8c86a]" />
+            </div>
+            <h2 className="text-lg font-bold mb-2 group-hover:text-[#e8c86a] transition-colors">
+              Free Hook &amp; Title Check
+            </h2>
+            <p className="text-sm text-white/50 mb-5 flex-1">
+              Score your video&apos;s opening hook or title instantly — 3 free checks a day, no account needed.
+            </p>
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#e8c86a]">
+              Try it free <ArrowRight className="h-4 w-4" />
+            </span>
+          </Link>
           {TOOL_PAGES.map((t) => (
             <Link
               key={t.slug}

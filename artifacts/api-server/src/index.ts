@@ -17,6 +17,7 @@ import { registerStageWs } from "./routes/trust";
 import { ensureCheatCodeTables } from "./lib/ensure-cheat-code-tables";
 import { installDbEmailThemeRotationStore } from "./lib/email-theme-rotation-db";
 import { installDbAiRouterStore } from "./lib/ai-router-db";
+import { installDbLeadMagnetStore } from "./lib/lead-magnet-db";
 import { recoverInterruptedExportJobs } from "./routes/generate/export-video";
 import { recoverInterruptedVaultJobsBoot } from "./lib/vault-runner";
 import { recoverInterruptedLipSyncRuns } from "./routes/lip-sync";
@@ -110,6 +111,14 @@ const server = app.listen(port, (err) => {
   // lazy per call and fail-open if the tables have not landed yet.
   // Tests never run this entry, so they keep the in-memory default.
   installDbAiRouterStore();
+
+  // Lead-magnet durable usage (migration 0351, Final Stack item 12):
+  // swap the free-tools in-memory usage store for the durable table
+  // layered over the same mirror, so the 3-a-day free-check cap
+  // survives restarts. Fail-closed to the mirror if the table has
+  // not landed yet — the cap never degrades to unlimited. Tests
+  // never run this entry, so they keep the in-memory default.
+  installDbLeadMagnetStore();
 
   // Re-queue export jobs orphaned by a previous process (deploy/restart/crash).
   // Runs after listen so the server is already serving polls for recovered jobs.
