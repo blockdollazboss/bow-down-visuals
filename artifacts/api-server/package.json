@@ -16,7 +16,7 @@
     "@google-cloud/storage": "^8.2.0",
     "@neplex/vectorizer": "^0.1.0",
     "@runwayml/sdk": "^4.20.0",
-    "@simplewebauthn/server": "^12.0.0",
+    "@simplewebauthn/server": "^13.3.2",
     "@supabase/supabase-js": "^2.117.0",
     "@types/multer": "^2.2.0",
     "@types/pg": "^8.23.1",

@@ -18,8 +18,14 @@ import { describe, expect, it } from "vitest";
  * advisories, incl. critical GHSA-cg2g-xh64-v4q7). The vulnerable 3.4.13
  * existed only in the stale worktree install. Full record:
  * docs/dependency-decisions.md (which also records the C-24 exclusions —
- * glob / minimatch / @simplewebauthn/server — whose only fixes are
- * breaking majors, deliberately not taken here).
+ * glob / minimatch — whose only fixes are breaking majors, deliberately
+ * not taken there).
+ *
+ * C-24 (@simplewebauthn/server) was an exclusion of that same kind until
+ * the owner-approved final stack (2026-11-17, lane 08) took the major on
+ * purpose: 12.0.0 → ^13.3.2 (resolves 13.3.3), clearing
+ * GHSA-6hxq-p678-4hr2. The pin below holds the floor so the passkey
+ * library can never silently slide back to the vulnerable 12.x line.
  */
 const workspaceYaml = readFileSync(
   new URL("../../../../../pnpm-workspace.yaml", import.meta.url),
@@ -77,5 +83,14 @@ describe("dependency security pins (census C-18…C-23)", () => {
     expect(workspaceYaml).toContain("qs: 6.16.1");
     expect(lockfile).toContain("qs@6.16.1:");
     expect(lockfile).not.toContain("qs@6.16.0");
+  });
+
+  it("C-24: @simplewebauthn/server is on the v13 line at/above the GHSA-6hxq-p678-4hr2 fix (13.3.2)", () => {
+    expect(apiPackageJson).toContain('"@simplewebauthn/server": "^13.3.2"');
+    expect(lockfile).toContain("'@simplewebauthn/server@13.3.3':");
+    // The vulnerable 12.x line and its retired types package stay gone.
+    expect(lockfile).not.toContain("@simplewebauthn/server@12.0.0");
+    expect(lockfile).not.toContain("@simplewebauthn/types");
+    expect(apiPackageJson).not.toContain('"@simplewebauthn/server": "^12');
   });
 });

@@ -4,15 +4,18 @@ import { randomBytes } from "crypto";
 import {
   verifyRegistrationResponse,
   verifyAuthenticationResponse,
+  type WebAuthnCredential,
 } from "@simplewebauthn/server";
 
-/** Matches @simplewebauthn/types WebAuthnCredential. */
-interface WebAuthnCredential {
-  id: string;
-  publicKey: Uint8Array;
-  counter: number;
-  transports?: any[];
-}
+/**
+ * SimpleWebAuthn v13: the separate @simplewebauthn/types package was
+ * retired and its types (incl. WebAuthnCredential — { id: Base64URLString,
+ * publicKey: Uint8Array, counter: number, transports? }) are now exported
+ * from @simplewebauthn/server itself. The credential shape is unchanged
+ * from v12, so credentials stored by v12 keep verifying under v13 with
+ * no data migration: credential_id stays the base64url id, public_key
+ * stays the base64url-encoded COSE public key, counter stays a number.
+ */
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { publicApiLimiter } from "../lib/rate-limit";
@@ -49,6 +52,30 @@ function getOrigin(req: any): string {
 
 function bufferToBase64url(buf: Buffer): string {
   return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+}
+
+/**
+ * Convert a stored webauthn_credentials row into the WebAuthnCredential
+ * shape @simplewebauthn/server v13's verifyAuthenticationResponse expects.
+ * The stored format (base64url credential id, base64url-encoded COSE
+ * public key, numeric counter) is identical under v12 and v13, so rows
+ * written before the upgrade verify unchanged — no data migration.
+ */
+export function storedCredentialToWebAuthnCredential(
+  credentialId: string,
+  publicKeyBase64url: string,
+  counter: unknown,
+): WebAuthnCredential {
+  return {
+    id: credentialId,
+    publicKey: new Uint8Array(
+      Buffer.from(
+        publicKeyBase64url.replace(/-/g, "+").replace(/_/g, "/"),
+        "base64",
+      ),
+    ),
+    counter: Number(counter ?? 0),
+  };
 }
 
 /** Verify the caller's Supabase JWT. Returns the user id or null. */
@@ -193,14 +220,14 @@ router.post("/auth/webauthn/register-verify", publicApiLimiter, async (req, res)
       return;
     }
 
-    const { credentialID, credentialPublicKey, counter } = (() => {
-      const c: WebAuthnCredential = verification.registrationInfo!.credential;
-      return {
-        credentialID: c.id,
-        credentialPublicKey: c.publicKey,
-        counter: c.counter,
-      };
-    })();
+    // v13 types VerifiedRegistrationResponse as a discriminated union:
+    // after the guard above, registrationInfo is present and its
+    // `credential` is the v13 WebAuthnCredential ({ id, publicKey, counter }).
+    const {
+      id: credentialID,
+      publicKey: credentialPublicKey,
+      counter,
+    } = verification.registrationInfo.credential;
 
     // Store the real credential public key (base64url) — this is what
     // assertion verification needs. The credential ID from the response.
@@ -330,16 +357,11 @@ router.post("/auth/webauthn/login-verify", publicApiLimiter, async (req, res) =>
     // Real signature verification.
     let verification;
     try {
-      const credential: WebAuthnCredential = {
-        id: authResponse.id,
-        publicKey: new Uint8Array(
-          Buffer.from(
-            (cred.public_key as string).replace(/-/g, "+").replace(/_/g, "/"),
-            "base64"
-          )
-        ),
-        counter: Number(cred.counter ?? 0),
-      };
+      const credential = storedCredentialToWebAuthnCredential(
+        authResponse.id,
+        cred.public_key as string,
+        cred.counter,
+      );
       verification = await verifyAuthenticationResponse({
         response: authResponse,
         expectedChallenge,

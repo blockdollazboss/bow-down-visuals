@@ -25,7 +25,7 @@ they are NOT oversights and must not be re-laned as patch items.
 |---|---|---|---|---|---|
 | `glob` | 13.0.6 | GHSA-3g3m-2fjr-6pw4 (moderate) | 14.0.2 (major) | build/test chain only | accepted until a planned major |
 | `minimatch` | 10.2.6 | GHSA-g3hv-75wg-m249 (moderate) | 11.0.1 (major) | build/test chain only | accepted until a planned major |
-| `@simplewebauthn/server` | 12.0.0 | GHSA-6hxq-p678-4hr2 (low) | 13.3.2 (major) | passkey server library (production) | **own post-launch item:** evaluate the 13.x upgrade as a dedicated lane after launch — a passkey-library major is never a patch-wave passenger |
+| `@simplewebauthn/server` | 12.0.0 | GHSA-6hxq-p678-4hr2 (low) | 13.3.2 (major) | passkey server library (production) | **TAKEN 2026-11-17 (final stack lane 08, owner-approved):** upgraded to `^13.3.2`, resolving 13.3.3. v13 retires @simplewebauthn/types (types now exported from the server package — the route's hand-rolled WebAuthnCredential interface now imports the real type) and drops the `cross-fetch` dep, adding `@peculiar/x509`. The credential shape ({ id, publicKey, counter }) and stored format are unchanged from v12, so existing passkeys verify with no data migration. Pins: `webauthn-v13-migration.test.ts` (API suite) + C-24 pin in `dependency-security-pins.test.ts` (FE suite). Post-push staging auth retest with a real authenticator still owed — a passkey ceremony cannot be proven headless. |
 
 ## C-18 — dompurify: verified, not bumped
 
