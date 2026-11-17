@@ -104,8 +104,12 @@ import MixerPanel from "./studio/MixerPanel";
    - Publish runs through a StreamTransport (transport.ts), chosen by
      the server's /status selection: the site's own stage by default
      (chunked publish; the server keeps the replay itself), WHIP when
-     the server selects it. The destinations model rides along — v1
-     broadcasts to the creator's profile only, and says so.
+     the server selects it. The destinations model rides along:
+     the profile always, plus every destination the creator has
+     saved a stream key for (see the destinations panel below) —
+     the server's fan-out relays the feed to those while live and
+     records each destination's real state (live / error with the
+     reason / pending) on the stream.
    - While live on a transport that doesn't keep its own recording, the
      browser records the Program feed (StreamRecorder); on End Stream it
      uploads through the site's storage path and registers on the
@@ -128,6 +132,14 @@ interface LiveStreamOwnerDto {
 interface WatchDto {
   viewer_count: number;
   status: string;
+  /* Multistream destinations as the server recorded them on this
+     stream (written by the fan-out worker): the studio's live poll
+     reads each destination's real state from here — never guessed. */
+  destinations?: Array<{
+    platform: string;
+    status: string;
+    error_reason?: string | null;
+  }>;
   /* Ticketed live (#31): the public door facts ride the watch DTO —
      the studio's live poll reads the sold count from here. */
   ticket?: { price_vb: number; sold: number; seats_left: number | null } | null;
@@ -380,6 +392,14 @@ export default function BroadcastStudio() {
   const [viewerCount, setViewerCount] = useState(0);
   const [recordNote, setRecordNote] = useState<"saved" | "failed" | "saving" | null>(null);
   const [recordWarning, setRecordWarning] = useState<string | null>(null);
+  /* Multistream: the platforms this creator has a saved stream key
+     for (from /api/reach/destinations — the same keys the
+     DestinationKeysPanel below manages), and, while live, each
+     destination's server-recorded state on this stream. */
+  const [savedDestinations, setSavedDestinations] = useState<string[]>([]);
+  const [liveDestinations, setLiveDestinations] = useState<
+    Array<{ platform: string; status: string; error_reason?: string | null }>
+  >([]);
   const [discordReady, setDiscordReady] = useState(false);
   const [announcedLive, setAnnouncedLive] = useState(false);
   const [announcedEnd, setAnnouncedEnd] = useState(false);
@@ -512,6 +532,26 @@ export default function BroadcastStudio() {
     return token ? { Authorization: `Bearer ${token}` } : {};
   }, [getAccessToken]);
 
+  /* The creator's saved multistream destination keys (platforms
+     only — keys themselves are write-only and never come back).
+     Best-effort: a failed load just leaves the panel saying no key
+     is saved, and Go Live re-reads the list before it counts. */
+  const fetchSavedDestinations = useCallback(async (): Promise<string[]> => {
+    try {
+      const headers = await authed();
+      const res = await fetch("/api/reach/destinations", { headers });
+      if (!res.ok) return [];
+      const d = (await res.json()) as { destinations?: Array<{ platform?: unknown }> };
+      const platforms = (Array.isArray(d.destinations) ? d.destinations : [])
+        .map((x) => (typeof x.platform === "string" ? x.platform.trim().toLowerCase() : ""))
+        .filter(Boolean);
+      setSavedDestinations(platforms);
+      return platforms;
+    } catch {
+      return [];
+    }
+  }, [authed]);
+
   /* ── Pre-flight: is broadcasting switched on? Is a stream already
         marked live (e.g. the tab closed mid-stream)? Is Discord linked? */
   const loadStatus = useCallback(async () => {
@@ -533,10 +573,11 @@ export default function BroadcastStudio() {
         const d = (await dRes.json()) as { configured: boolean };
         setDiscordReady(d.configured);
       }
+      await fetchSavedDestinations();
     } catch {
       /* pre-flight is best-effort; Go Live reports its own errors */
     }
-  }, [authed]);
+  }, [authed, fetchSavedDestinations]);
 
   useEffect(() => {
     WhipTransport.api.getAccessToken = getAccessToken;
@@ -638,6 +679,7 @@ export default function BroadcastStudio() {
         if (res.ok) {
           const d = (await res.json()) as { stream: WatchDto };
           setViewerCount(d.stream.viewer_count);
+          if (Array.isArray(d.stream.destinations)) setLiveDestinations(d.stream.destinations);
           if (d.stream.ticket) setLiveTicketsSold(d.stream.ticket.sold);
           /* Item 98: adopt the server-written start (goLiveStartedAt)
              as the clock's source the moment the rail reports it —
@@ -1029,6 +1071,7 @@ export default function BroadcastStudio() {
     }
     const stream = assembleStream();
     if (!stream) return;
+    setLiveDestinations([]);
     setRecordNote(null);
     setLastVodUrl(null);
     setAnnouncedLive(false);
@@ -1040,7 +1083,26 @@ export default function BroadcastStudio() {
       if (s === "failed" && phaseRef.current === "connecting") setPhase("preview");
     });
     try {
-      await transport.start(stream, { title: title.trim(), destinations: [{ ...SITE_DESTINATION }], ...(ticket ? { ticket } : {}) });
+      /* Multistream: every destination with a saved stream key rides
+         along as a pending destination. The server stores them on
+         the stream, and its fan-out worker starts the RTMP relay to
+         each one when the feed lands (and records live / error with
+         the reason on the destination itself). The list is re-read
+         here so a key saved in the panel below counts even if the
+         studio was opened before it was saved. */
+      const savedPlatforms = await fetchSavedDestinations();
+      /* The create call accepts at most 8 destinations including the
+         site itself — cap the extras so a creator with many saved
+         keys can still go live (the first seven relay). */
+      const extraDestinations = savedPlatforms.slice(0, 7).map((platform) => ({
+        platform,
+        label: DESTINATION_PLATFORMS.find((p) => p.platform === platform)?.label ?? platform,
+        status: "pending" as const,
+        saveRecording: true,
+        vodUrl: null,
+        vodState: null,
+      }));
+      await transport.start(stream, { title: title.trim(), destinations: [{ ...SITE_DESTINATION }, ...extraDestinations], ...(ticket ? { ticket } : {}) });
       const id = transport.streamId;
       setLiveId(id ?? null);
       setLiveSince(Date.now());
@@ -1094,6 +1156,7 @@ export default function BroadcastStudio() {
     await transport.stop();
     transportRef.current = null;
     setPhase("preview");
+    setLiveDestinations([]);
     setLiveId(null);
     setLiveSince(null);
     setHealth(null);
@@ -2049,9 +2112,13 @@ export default function BroadcastStudio() {
           )}
         </div>
 
-        {/* Destinations — v1 broadcasts to the profile; fan-out is coming
-            and is labeled as such, with each platform's real recording
-            behavior spelled out. No dead toggles. */}
+        {/* Destinations — the profile always, plus every platform
+            with a saved stream key: Go Live names those destinations
+            on the stream and the server's fan-out relays the feed to
+            them, recording each one's real state (live / error with
+            the reason / pending) for the rows below. A platform with
+            no key saved says exactly that — never "coming soon" for
+            something that already works, and never a fake live. */}
         <div className={`mt-4 rounded-xl border p-3.5 ${isLight ? "border-[#C9A84C]/30 bg-white/40" : "border-white/10 bg-white/[0.03]"}`}>
           <p className="text-xs font-bold uppercase tracking-wider opacity-60">Broadcasting to</p>
           <div className="mt-2 flex items-center gap-2 text-sm">
@@ -2067,20 +2134,56 @@ export default function BroadcastStudio() {
             </p>
           )}
           <div className="mt-3 space-y-1.5 border-t border-dashed border-[#C9A84C]/25 pt-3">
-            {DESTINATION_PLATFORMS.filter((p) => p.platform !== "site").map((p) => (
-              <div key={p.platform} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm opacity-70">
-                <span className="font-semibold">{p.label}</span>
-                <span className="rounded-full border border-current px-1.5 py-px text-[10px] font-bold uppercase tracking-wide">
-                  Coming soon
-                </span>
-                <span className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{p.recordingNote}</span>
-              </div>
-            ))}
+            {[
+              ...DESTINATION_PLATFORMS.filter((p) => p.platform !== "site"),
+              ...savedDestinations
+                .filter((platform) => !DESTINATION_PLATFORMS.some((p) => p.platform === platform))
+                .map((platform) => ({
+                  platform,
+                  label: platform.charAt(0).toUpperCase() + platform.slice(1),
+                  recordingNote: "Whether this destination keeps a recording is up to that platform's own settings.",
+                })),
+            ].map((p) => {
+              const liveDest = liveDestinations.find((d) => d.platform === p.platform);
+              const hasKey = savedDestinations.includes(p.platform);
+              const badge =
+                liveDest?.status === "live"
+                  ? "Live now"
+                  : liveDest?.status === "error"
+                    ? "Couldn't relay"
+                    : liveDest?.status === "ended"
+                      ? "Ended"
+                      : liveDest && isLivePhase
+                        ? "Starting relay…"
+                        : hasKey
+                          ? "Key saved — relays when you go live"
+                          : "No key saved";
+              return (
+                <div key={p.platform} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm opacity-70">
+                  <span className="font-semibold">{p.label}</span>
+                  <span className="rounded-full border border-current px-1.5 py-px text-[10px] font-bold uppercase tracking-wide">
+                    {badge}
+                  </span>
+                  <span className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{p.recordingNote}</span>
+                  {liveDest?.status === "error" && liveDest.error_reason && (
+                    <span className="w-full text-xs font-bold text-red-400">{liveDest.error_reason}</span>
+                  )}
+                </div>
+              );
+            })}
           </div>
           <p className={`mt-2.5 text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-            Streaming to other platforms at the same time is on the way. When it lands, each platform you connect will
-            save the stream its own way — the notes above are how they really work.
+            Multistreaming is on: save a destination's stream key in Multistream destinations below and your
+            broadcast relays there while you're live here. The relay copies your feed as-is — a destination that
+            can't take it (a browser feed in WebM, for example) shows the reason on its row instead of pretending
+            to be live. Each platform saves the stream its own way — the notes above are how they really work.
           </p>
+          {transportKind !== "own" && (
+            <p className={`mt-1.5 text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+              Right now this site sends broadcasts through the hosted transport, whose feed never passes through
+              this server — relays can't start from it, and a saved destination will show that reason while you're live.
+            </p>
+          )}
         </div>
 
         {/* Standalone recording — the Program feed, no broadcast needed */}
