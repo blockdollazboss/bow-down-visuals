@@ -17,7 +17,7 @@
  *      the healthy passthrough, and the retry handler's state math;
  *  (b) composition: a failed card's fallback rendered alongside a
  *      healthy card and page content — all three present in one tree;
- *  (c) source pins that settings.tsx wraps EVERY card (all 23 on the joined tree) and
+ *  (c) source pins that settings.tsx wraps EVERY card (all 29 on the joined tree) and
  *      that the boundary carries the catch contract. The client-side
  *      catch itself is React's documented class-boundary behavior —
  *      the same mechanism the production RouteErrorBoundary relies on.
@@ -239,6 +239,11 @@ const CARDS: Array<[string, string]> = [
      the stack — isolated like every other card. */
   ["account-email", "AccountEmailSettings"],
   ["connected-accounts", "ConnectedAccounts"],
+  /* STACK D (game-bucs web surfaces, the base commit itself): the
+     Crownfall installs card joined — the 28th wrap. This pin was
+     already failing at the Stack 20 base (28 wraps vs the 27 listed
+     here) because this entry was never added. */
+  ["game-links", "GameLinksSettings"],
   /* JOIN2 (payfix billing-cancel): the Settings → Billing card joined the
      page after G4 was built — isolated like every other card. */
   ["billing", "BillingSettings"],
@@ -265,6 +270,10 @@ const CARDS: Array<[string, string]> = [
   ["group-digest", "GroupDigestSettings"],
   ["content-warnings", "ContentWarningSettings"],
   ["discord-webhook", "DiscordWebhookSettings"],
+  /* STACK 20 item 2 (Discord membership role sync): its Settings card
+     joined the page after the webhook card — the 29th wrap, isolated
+     like every other card. */
+  ["discord-role-sync", "DiscordRoleSyncSettings"],
   ["developer-api", "DeveloperApiSettings"],
   ["team-seats", "TeamSeats"],
   ["theme-packs", "ThemePacksDesk"],
@@ -281,7 +290,12 @@ const CARDS: Array<[string, string]> = [
 ];
 
 describe("settings.tsx — every card is isolated (source pins)", () => {
-  it("wraps each of the 27 cards in its own boundary", () => {
+  it("wraps each of the 29 cards in its own boundary", () => {
+    /* Count history: 27 when this pin was written; the 28th wrap is
+       Stack D's GameLinksSettings (already present — and already
+       failing — at the Stack 20 base) and the 29th is Stack 20
+       item 2's DiscordRoleSyncSettings. Both cards are real and
+       belong on the page; the list above now names all 29. */
     for (const [slug, component] of CARDS) {
       const pattern = new RegExp(
         `<SettingsCardBoundary name="${slug}">\\s*<${component}[ />]`,

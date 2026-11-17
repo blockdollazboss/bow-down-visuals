@@ -92,6 +92,10 @@ describe("store-dashboard.tsx — census-34 structure (source pins)", () => {
     "store-earnings-hero",
     "store-push-prompt",
     "store-connect-payout",
+    /* Stack 20 item 7 (calendar-sync): the CalendarSyncCard mounted
+       between the payout card and the overview grid — isolated like
+       every other section. */
+    "store-calendar-sync",
     "store-overview-grid",
     "store-pixels",
     "store-tab-products",
@@ -106,7 +110,10 @@ describe("store-dashboard.tsx — census-34 structure (source pins)", () => {
     expect(pageSource).toContain(`<SectionBoundary name="${slug}">`);
   });
 
-  it("carries exactly 14 boundary usages", () => {
-    expect(pageSource.match(/<SectionBoundary name="store-/g) ?? []).toHaveLength(14);
+  it("carries exactly 15 boundary usages", () => {
+    /* 14 at the census-34 pin; +1 for Stack 20 item 7 (calendar-sync),
+       which mounted CalendarSyncCard in its own store-calendar-sync
+       boundary without bumping this pin. */
+    expect(pageSource.match(/<SectionBoundary name="store-/g) ?? []).toHaveLength(15);
   });
 });
