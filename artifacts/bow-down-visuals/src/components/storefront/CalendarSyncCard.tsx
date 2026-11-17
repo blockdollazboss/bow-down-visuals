@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSearch } from "wouter";
 import { CalendarClock, CheckCircle2, AlertCircle, Loader2, Unplug } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { apiErrorMessage } from "@/lib/api-error";
+import { apiErrorMessage, plainErrorText } from "@/lib/api-error";
 import {
   calendarCardModel,
   calendarConnectEndpoint,
@@ -74,7 +74,7 @@ export default function CalendarSyncCard() {
       if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, t("calendarSync.loadFailed")));
       window.location.href = data.url;
     } catch (e) {
-      setActionErr(e instanceof Error ? e.message : String(e));
+      setActionErr(plainErrorText(e, t("calendarSync.loadFailed")));
       setBusy(null);
     }
   };
@@ -91,7 +91,7 @@ export default function CalendarSyncCard() {
       if (!res.ok) throw new Error(apiErrorMessage(data, t("calendarSync.loadFailed")));
       setStatus(data);
     } catch (e) {
-      setActionErr(e instanceof Error ? e.message : String(e));
+      setActionErr(plainErrorText(e, t("calendarSync.loadFailed")));
     } finally { setBusy(null); }
   };
 
@@ -107,7 +107,7 @@ export default function CalendarSyncCard() {
       if (!res.ok) throw new Error(apiErrorMessage(data, t("calendarSync.loadFailed")));
       setStatus(data);
     } catch (e) {
-      setActionErr(e instanceof Error ? e.message : String(e));
+      setActionErr(plainErrorText(e, t("calendarSync.loadFailed")));
     } finally { setBusy(null); }
   };
 

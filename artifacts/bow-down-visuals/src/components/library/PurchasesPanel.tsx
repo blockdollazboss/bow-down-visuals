@@ -3,6 +3,7 @@ import { Download, Loader2, ShoppingBag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { apiErrorMessage } from "@/lib/api-error";
 
 /* ─── Purchases — the buyer's downloads home (stack400 lane 2) ─────────
    Every digital product this account bought from a creator shop, with
@@ -60,8 +61,8 @@ export default function PurchasesPanel({ onCountChange }: { onCountChange?: (n: 
         method: "POST",
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
-      const data = (await res.json().catch(() => ({}))) as { message?: string };
-      if (!res.ok) throw new Error(data.message ?? "cancel failed");
+      const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string } & Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("library.preorderCancelFailed")));
       setPurchases((ps) => (ps ?? []).filter((x) => x.preorderId !== p.preorderId));
       setCancelMsg(t("library.preorderRefunded"));
     } catch {

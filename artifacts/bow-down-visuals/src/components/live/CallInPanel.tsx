@@ -13,6 +13,7 @@ import {
   CallInApiError,
 } from "@/lib/go-live/callin-api";
 import { VideoCallPeer, buildSignalFrame, type IceConfig } from "@/lib/video-call";
+import { plainErrorText } from "@/lib/api-error";
 
 /* ─── Fan call-ins (Video Calls Phase 2) — docked on the live watch
    surface. A signed-in fan asks to join the stream by video; the
@@ -198,7 +199,7 @@ export default function CallInPanel({ streamId, isLive }: { streamId: string; is
       setRequests((prev) => [request, ...prev.filter((r) => r.id !== request.id)]);
     } catch (err) {
       if (err instanceof CallInApiError && err.code === "own_stream") { setOwnStream(true); return; }
-      setErrorText(err instanceof Error ? err.message : null);
+      setErrorText(plainErrorText(err, t("liveCallIns.errorBody")));
       setFailed(true);
     } finally {
       setSending(false);
