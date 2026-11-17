@@ -99,6 +99,7 @@ overrides:
   esbuild>@esbuild/win32-x64: '-'
   fast-uri: 3.1.9
   fast-xml-parser: 5.12.0
+  glob: 14.0.3
   ip-address: 10.7.4
   js-yaml: ^4.3.2
   lightningcss>lightningcss-android-arm64: '-'
@@ -113,6 +114,7 @@ overrides:
   lightningcss>lightningcss-win32-x64-msvc: '-'
   linkify-it: 5.0.2
   markdown-it: 14.3.1
+  minimatch: 11.0.8
   nanoid: 3.3.18
   postcss: 8.5.23
   postcss-selector-parser: 6.1.5
