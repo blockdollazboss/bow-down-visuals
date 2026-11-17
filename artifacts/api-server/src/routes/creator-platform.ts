@@ -825,6 +825,34 @@ async function safeProfileRows<T>(source: string, q: PromiseLike<T[]>): Promise<
   }
 }
 
+/* The same settle treatment for resolvePlaylistItems' two non-row
+   reads (stack20): the sound map and the Paid Series entitlement set
+   are not row lists, so safeProfileRows does not fit them — this twin
+   takes an explicit empty default. Missing-schema degrades at warn
+   (held migration, expected pre-launch); any OTHER failure logs at
+   error level with the source name before degrading, so real breakage
+   is diagnosable instead of silent. Behavior is otherwise unchanged:
+   for entitlements the default is the empty set, so a failure still
+   fails CLOSED to locked — a paid series never leaks on a bad read. */
+async function safePlaylistSettle<T>(source: string, q: PromiseLike<T>, fallback: T): Promise<T> {
+  try {
+    return await q;
+  } catch (err) {
+    if (isMissingSchemaError(err)) {
+      logger.warn(
+        { err, source },
+        "[creator-platform] playlist sub-read skipped — schema not migrated yet"
+      );
+    } else {
+      logger.error(
+        { err, source },
+        "[creator-platform] playlist sub-read FAILED — source degraded to its empty default; investigate"
+      );
+    }
+    return fallback;
+  }
+}
+
 async function profileExtras(profile: typeof creatorProfilesTable.$inferSelect) {
   /* S27-38: each source settles on its own (the handler's existing
      best-effort pattern for the recruiter badge / referral code) — one
@@ -1138,7 +1166,10 @@ async function resolvePlaylistItems(
      sound/entitlement read degrades to its empty default (no resolved
      items for that source; entitlements fail CLOSED to an empty set, so
      a paid series still reads locked, never leaked) instead of taking
-     the whole public profile down. */
+     the whole public profile down. The settles are not silent: row
+     reads go through safeProfileRows and the sound/entitlement reads
+     through safePlaylistSettle — both discriminate missing-schema
+     (warn) from real failures (error log with the source name). */
   const [tracks, videos] = await Promise.all([
     trackIds.size
       ? safeProfileRows("playlistItems:tracks", db.select().from(profileTracksTable).where(inArray(profileTracksTable.id, [...trackIds])))
@@ -1156,15 +1187,22 @@ async function resolvePlaylistItems(
       .where(inArray(creatorProfilesTable.id, profileIds)))
     : [] as Array<typeof creatorProfilesTable.$inferSelect>;
   const metaByProfile = new Map(profiles.map((pr) => [pr.id, { slug: pr.slug, userId: pr.userId }]));
-  const sounds = await soundMapFor(videos, profileSlug)
-    .catch((): Awaited<ReturnType<typeof soundMapFor>> => new Map());
+  const sounds = await safePlaylistSettle(
+    "playlistItems:sounds",
+    soundMapFor(videos, profileSlug),
+    new Map() as Awaited<ReturnType<typeof soundMapFor>>,
+  );
   const trackById = new Map(tracks.map((t) => [t.id, t]));
   const videoById = new Map(videos.map((v) => [v.id, v]));
   /* Paid Series: one batched entitlement read for every priced series in
      the batch (completed digital_sales rows only — refunds lock again). */
-  const purchased = await purchasedSeriesIds(
-    viewer.userId, playlists.filter(isPaidSeriesRow).map((p) => p.id),
-  ).catch(() => new Set<string>());
+  const purchased = await safePlaylistSettle(
+    "playlistItems:entitlements",
+    purchasedSeriesIds(
+      viewer.userId, playlists.filter(isPaidSeriesRow).map((p) => p.id),
+    ),
+    new Set<string>(),
+  );
   /* Stored media values may be storage refs (mirrored at save) — mint
      fresh URLs for covers + resolved artwork on every read. */
   return await refreshSupabaseStorageUrlsDeep(
