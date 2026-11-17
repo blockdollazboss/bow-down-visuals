@@ -34,6 +34,7 @@ import {
 } from "../../lib/video-template-engine";
 import { logger } from "../../lib/logger";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
+import { DurableJobStore } from "../../lib/durable-job-store";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -75,6 +76,14 @@ interface TemplateJob {
      stored/replayed verbatim. */
   idempotencyKey?: string;
   creditsRemaining?: number;
+  /** Durable jobs (0335): the exactly-once refund claim — claimed in
+   *  the persisted row before any refund moves. */
+  creditsRefunded?: boolean;
+  /** Durable jobs (0335): the worker's params (the apply input —
+   *  JSON-safe slot/music URLs), re-passed to the worker on a
+   *  restart resume. The slot media is re-downloaded from these
+   *  URLs, so a rehydrated in-flight job can finish its render. */
+  workerInput?: { input: ApplyInput };
 }
 
 const jobs = new Map<string, TemplateJob>();
@@ -100,6 +109,39 @@ function pumpQueue(): void {
     }
   })();
 }
+
+/* ── Durable job storage (migration 0335) ─────────────────────────
+   The Map above is the working cache; generation_jobs is the
+   record (the store is generic — rail-namespaced rows over the
+   0335 table, no new migration). Jobs persist at creation, mirror
+   on settle, and a lookup that misses the Map rehydrates from the
+   table — a job survives a server restart. The worker's params
+   carry the slot media URLs, so a rehydrated in-flight job RESUMES
+   its render through the same serial queue (the media is
+   re-downloaded); if the job carries no resumable input it settles
+   instead: failed + refunded exactly once (claim first). Fail-open
+   throughout (lib/generation-jobs). */
+const jobStore = new DurableJobStore<TemplateJob>(jobs, {
+  rail: "video-template",
+  statusOf: (j) => j.state,
+  isTerminalStatus: (s) => s === "done" || s === "failed",
+  setFailed: (j, error) => {
+    j.state = "failed";
+    j.error = error;
+    j.stage = "failed";
+    j.progress = 100;
+  },
+  amountOf: () => TEMPLATE_COST,
+  chargeKeyOf: (j) => j.idempotencyKey ?? null,
+  refundAction: "Video Template — Refund",
+  settleError: "The template render was interrupted by a server restart — your Visual Bucs were refunded.",
+  resume: async (j) => {
+    if (!j.workerInput) return false; // inputs gone — the store settles instead
+    renderQueue.push(() => renderTemplateVideo(j, j.workerInput!.input));
+    pumpQueue();
+    return true;
+  },
+});
 
 function setProgress(job: TemplateJob, stage: string, progress: number): void {
   job.stage = stage;
@@ -274,21 +316,31 @@ async function renderTemplateVideo(job: TemplateJob, input: ApplyInput): Promise
   } catch (err) {
     const message = err instanceof Error ? err.message : "Template render failed.";
     logger.error({ err: message, template: input.template }, "[video-template] render failed");
+    /* Auto-refund: the user paid for a video they didn't get.
+       Durable (0335): claim the refund BEFORE it moves — a job whose
+       refund already landed (in this process, or settled from the
+       persisted row after a restart) never refunds twice. The job
+       only turns visibly "failed" after the refund has settled
+       (the freeze-mask order), so a poll that sees "failed" always
+       sees the refund already landed. */
+    const claimed = await jobStore.claimRefund(job);
+    if (claimed) {
+      /* Guaranteed refund (charge-on-failure lane): retried once on
+         failure, logged loudly, and the key voids inside the helper
+         only when the refund landed (CA-6). */
+      const refunded = await refundCreditsGuaranteed(job.userId, TEMPLATE_COST, {
+        action: "Video Template — Refund",
+      }, { idempotencyKey: job.idempotencyKey });
+      /* CA-6: a landed refund voids the key, so the retry re-charges. */
+      if (refunded && job.idempotencyKey) {
+        await storeCompletedJobResult("video-template", job.idempotencyKey, job.userId, null);
+      }
+    }
     job.state = "failed";
     job.error = message;
     setProgress(job, "failed", 100);
-    /* Auto-refund: the user paid for a video they didn't get. */
-    /* Guaranteed refund (charge-on-failure lane): retried once on
-       failure, logged loudly, and the key voids inside the helper
-       only when the refund landed (CA-6). */
-    const refunded = await refundCreditsGuaranteed(job.userId, TEMPLATE_COST, {
-      action: "Video Template — Refund",
-    }, { idempotencyKey: job.idempotencyKey });
-    /* CA-6: a landed refund voids the key, so the retry re-charges. */
-    if (refunded && job.idempotencyKey) {
-      await storeCompletedJobResult("video-template", job.idempotencyKey, job.userId, null);
-    }
   } finally {
+    void jobStore.sync(job); // durable: the settled state is the post-restart record
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }
 }
@@ -369,6 +421,26 @@ router.post("/video-template/apply", requireAuth, async (req, res) => {
     title: parsed.data.title ?? null,
     endCard: parsed.data.endCard ?? null,
   });
+  /* Durable (0335): the replay lookup goes through the store first,
+     so after a restart the persisted job answers (and an in-flight
+     one resumes/settles via the store's recovery) instead of
+     re-charging. A FAILED job (refunded + key voided by the runner)
+     is dropped so this request runs fresh below. */
+  const durableExisting = await jobStore.find(deterministicJobId(idempotencyKey));
+  if (durableExisting && durableExisting.userId === req.userId!) {
+    if (durableExisting.state !== "failed") {
+      res.status(202).json({
+        jobId: durableExisting.id,
+        state: durableExisting.state,
+        price: TEMPLATE_COST,
+        creditsRemaining: durableExisting.creditsRemaining,
+        replayed: true,
+      });
+      return;
+    }
+    jobs.delete(durableExisting.id);
+  }
+
   const replay = await findJobCreateReplay(
     "video-template",
     idempotencyKey,
@@ -411,7 +483,7 @@ router.post("/video-template/apply", requireAuth, async (req, res) => {
 
   /* Concurrent twin: the ledger deduped this charge — answer with
      the twin's job instead of queueing a second render. */
-  const twin = jobs.get(deterministicJobId(idempotencyKey));
+  const twin = await jobStore.find(deterministicJobId(idempotencyKey));
   if (twin && twin.userId === req.userId! && twin.state !== "failed") {
     res.status(202).json({
       jobId: twin.id,
@@ -423,6 +495,15 @@ router.post("/video-template/apply", requireAuth, async (req, res) => {
     return;
   }
 
+  const input: ApplyInput = {
+    template: recipe.key,
+    slots: parsed.data.slots,
+    overlays: parsed.data.overlays,
+    musicBedUrl: parsed.data.musicBedUrl,
+    title: parsed.data.title,
+    endCard: parsed.data.endCard,
+  };
+
   const job: TemplateJob = {
     id: deterministicJobId(idempotencyKey),
     userId: req.userId!,
@@ -432,17 +513,12 @@ router.post("/video-template/apply", requireAuth, async (req, res) => {
     createdAt: Date.now(),
     idempotencyKey,
     creditsRemaining: creditsAfter,
+    creditsRefunded: false,
+    workerInput: { input },
   };
   jobs.set(job.id, job);
+  await jobStore.persist(job); // durable (0335): the row lands before the worker fires
 
-  const input: ApplyInput = {
-    template: recipe.key,
-    slots: parsed.data.slots,
-    overlays: parsed.data.overlays,
-    musicBedUrl: parsed.data.musicBedUrl,
-    title: parsed.data.title,
-    endCard: parsed.data.endCard,
-  };
   renderQueue.push(() => renderTemplateVideo(job, input));
   pumpQueue();
 
@@ -454,9 +530,9 @@ router.post("/video-template/apply", requireAuth, async (req, res) => {
   });
 });
 
-router.get("/video-template/job/:jobId", requireAuth, (req, res) => {
+router.get("/video-template/job/:jobId", requireAuth, async (req, res) => {
   const rawId = req.params.jobId;
-  const job = jobs.get(Array.isArray(rawId) ? rawId[0] ?? "" : rawId);
+  const job = await jobStore.find(Array.isArray(rawId) ? rawId[0] ?? "" : rawId); // Map first, durable store on a miss (0335)
   if (!job) {
     res.status(404).json({ error: "Job not found." });
     return;
