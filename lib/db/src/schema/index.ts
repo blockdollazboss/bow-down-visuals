@@ -218,3 +218,4 @@ export * from "./avatar-presenter-jobs";
 export * from "./generation-jobs";
 export * from "./auto-clipper-scans";
 export * from "./game-bucs";
+export * from "./ai-router";

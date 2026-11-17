@@ -69,14 +69,18 @@
  *   rate, flagged as such in the entry (costIsEstimate).
  *
  * ── Where the state lives ────────────────────────────────────────
- * v1 is process-local, behind the same fail-open store seam the
- * email theme rotation uses (lib/email-theme-rotation.ts): counters
- * and the ledger ring live in memory; a store/sink error never
- * breaks or blocks a reply (bookkeeping fails open — a counter read
- * error reads as zero usage, a write error is swallowed). A restart
- * resets the day's counters — budgets re-open, never lock anyone
- * out. NAMED FOLLOW-ON (not this step): a DB-backed budget store +
- * ledger sink via the set* seams below, and operator Phase 2 wiring.
+ * The default store/sink are process-local, behind the same
+ * fail-open store seam the email theme rotation uses
+ * (lib/email-theme-rotation.ts): counters and the ledger ring live
+ * in memory; a store/sink error never breaks or blocks a reply
+ * (bookkeeping fails open — a counter read error reads as zero
+ * usage, a write error is swallowed). On the in-memory default a
+ * restart resets the day's counters — budgets re-open, never lock
+ * anyone out. The DB-backed budget store + ledger sink landed as
+ * the named follow-on (migration 0343, lib/ai-router-db.ts) and
+ * are plugged into the set* seams below at server boot
+ * (src/index.ts), so production counters survive restarts and the
+ * ledger persists; tests keep the in-memory default.
  */
 
 import { getOpenAI, getTextModel } from "./ai-clients";
@@ -173,8 +177,8 @@ class InMemoryAiRouterBudgetStore implements AiRouterBudgetStore {
 const inMemoryBudgetStore = new InMemoryAiRouterBudgetStore();
 let activeBudgetStore: AiRouterBudgetStore = inMemoryBudgetStore;
 
-/** Plug in a durable budget store (named follow-on). Null restores
-    the in-memory default. */
+/** Plug in a durable budget store (lib/ai-router-db.ts, wired at
+    boot). Null restores the in-memory default. */
 export function setAiRouterBudgetStore(store: AiRouterBudgetStore | null): void {
   activeBudgetStore = store ?? inMemoryBudgetStore;
 }
@@ -230,8 +234,9 @@ class DefaultAiCostLedgerSink implements AiCostLedgerSink {
 const defaultLedgerSink = new DefaultAiCostLedgerSink();
 let activeLedgerSink: AiCostLedgerSink = defaultLedgerSink;
 
-/** Plug in a durable ledger sink (named follow-on). Null restores
-    the default (structured log + in-memory ring). */
+/** Plug in a durable ledger sink (lib/ai-router-db.ts, wired at
+    boot). Null restores the default (structured log + in-memory
+    ring). */
 export function setAiCostLedgerSink(sink: AiCostLedgerSink | null): void {
   activeLedgerSink = sink ?? defaultLedgerSink;
 }

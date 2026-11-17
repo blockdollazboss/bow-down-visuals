@@ -15,6 +15,7 @@ import { registerVideoCallWs } from "./routes/video-calls";
 import { registerStageWs } from "./routes/trust";
 import { ensureCheatCodeTables } from "./lib/ensure-cheat-code-tables";
 import { installDbEmailThemeRotationStore } from "./lib/email-theme-rotation-db";
+import { installDbAiRouterStore } from "./lib/ai-router-db";
 import { recoverInterruptedExportJobs } from "./routes/generate/export-video";
 import { recoverInterruptedVaultJobsBoot } from "./lib/vault-runner";
 import { recoverInterruptedLipSyncRuns } from "./routes/lip-sync";
@@ -99,6 +100,15 @@ const server = app.listen(port, (err) => {
   // Synchronous plug-in at the seam — the store is lazy per call and
   // fail-open if the table has not landed yet.
   installDbEmailThemeRotationStore();
+
+  // AI router durable store (migration 0343, Stack 20 item 11):
+  // swap the router's in-memory budget store + ring-buffer ledger
+  // sink for the durable tables, so the per-day budget counters
+  // survive restarts and the cost-ledger history persists.
+  // Synchronous plug-in at the seams — both implementations are
+  // lazy per call and fail-open if the tables have not landed yet.
+  // Tests never run this entry, so they keep the in-memory default.
+  installDbAiRouterStore();
 
   // Re-queue export jobs orphaned by a previous process (deploy/restart/crash).
   // Runs after listen so the server is already serving polls for recovered jobs.
