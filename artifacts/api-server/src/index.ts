@@ -12,6 +12,7 @@ import { registerWorldContestAnnouncer } from "./lib/world-contests";
 import { registerPartyWs } from "./routes/party";
 import { registerCrownfallWs } from "./routes/crownfall";
 import { registerVideoCallWs } from "./routes/video-calls";
+import { registerLiveCallInWs } from "./routes/live-callins";
 import { registerStageWs } from "./routes/trust";
 import { ensureCheatCodeTables } from "./lib/ensure-cheat-code-tables";
 import { installDbEmailThemeRotationStore } from "./lib/email-theme-rotation-db";
@@ -258,5 +259,6 @@ registerWorldContestAnnouncer((announcement) => worldPalace.announce(announcemen
 registerPartyWs(wsGateway);
 registerCrownfallWs(wsGateway);
 registerVideoCallWs(wsGateway);
+registerLiveCallInWs(wsGateway);
 registerStageWs(wsGateway);
 wsGateway.attach(server);

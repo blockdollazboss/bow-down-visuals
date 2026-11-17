@@ -72,6 +72,7 @@ import BroadcastStudio from "@/components/go-live/BroadcastStudio";
 import BroadcastChannelsPanel from "@/components/go-live/BroadcastChannelsPanel";
 import { SongRequestDesk } from "@/components/live/SongRequests";
 import GuestPanel from "@/components/go-live/GuestPanel";
+import CallInQueuePanel from "@/components/go-live/CallInQueuePanel";
 import LiveBattlesPanel from "@/components/live/LiveBattlesPanel";
 import DestinationKeysPanel from "@/components/reach/DestinationKeysPanel";
 import IngestKeyPanel from "@/components/reach/IngestKeyPanel";
@@ -624,7 +625,7 @@ export default function GoLive() {
       <div id="golive-panel" role="tabpanel" aria-labelledby={`golive-tab-${tab}`} tabIndex={0}>
         <Suspense fallback={<LiveTabFallback />}>
           <SectionBoundary key={tab} name={`go-live-tab-${tab}`}>
-          {tab === "broadcast" ? <><SectionBoundary name="go-live-broadcast-studio"><BroadcastStudio /></SectionBoundary><SectionBoundary name="go-live-broadcast-channels"><BroadcastChannelsPanel /></SectionBoundary><SectionBoundary name="go-live-song-requests"><SongRequestDesk /></SectionBoundary><SectionBoundary name="go-live-guest-panel"><GuestPanel /></SectionBoundary><SectionBoundary name="go-live-battles"><LiveBattlesPanel showMine /></SectionBoundary><SectionBoundary name="go-live-ingest-keys"><IngestKeyPanel /></SectionBoundary><SectionBoundary name="go-live-destination-keys"><DestinationKeysPanel /></SectionBoundary><SectionBoundary name="go-live-loyalty-settings"><LoyaltySettingsPanel /></SectionBoundary></> : tab === "golive" ? <GoLiveMain /> : tab === "shows" ? <ShowFinder /> : tab === "discord" ? <DiscordBotSetup /> : tab === "gamers" ? <GamersHub /> : <StreamCopilotSection />}
+          {tab === "broadcast" ? <><SectionBoundary name="go-live-broadcast-studio"><BroadcastStudio /></SectionBoundary><SectionBoundary name="go-live-broadcast-channels"><BroadcastChannelsPanel /></SectionBoundary><SectionBoundary name="go-live-song-requests"><SongRequestDesk /></SectionBoundary><SectionBoundary name="go-live-guest-panel"><GuestPanel /></SectionBoundary><SectionBoundary name="go-live-callin-queue"><CallInQueuePanel /></SectionBoundary><SectionBoundary name="go-live-battles"><LiveBattlesPanel showMine /></SectionBoundary><SectionBoundary name="go-live-ingest-keys"><IngestKeyPanel /></SectionBoundary><SectionBoundary name="go-live-destination-keys"><DestinationKeysPanel /></SectionBoundary><SectionBoundary name="go-live-loyalty-settings"><LoyaltySettingsPanel /></SectionBoundary></> : tab === "golive" ? <GoLiveMain /> : tab === "shows" ? <ShowFinder /> : tab === "discord" ? <DiscordBotSetup /> : tab === "gamers" ? <GamersHub /> : <StreamCopilotSection />}
           </SectionBoundary>
         </Suspense>
       </div>

@@ -17,6 +17,7 @@ import { replayStateFor } from "@/lib/live-replay";
 import PartyTableSection from "@/components/artist/PartyTableSection";
 import { SongRequestPanel } from "@/components/live/SongRequests";
 import LiveShopPanel from "@/components/live/LiveShopPanel";
+import CallInPanel from "@/components/live/CallInPanel";
 import { publicOnStageGuests } from "@/lib/go-live/guest-api";
 import { SectionBoundary } from "@/components/SectionBoundary";
 
@@ -623,6 +624,13 @@ export default function LiveWatch() {
             selling session. */}
         <SectionBoundary name="live-watch-shop">
           <LiveShopPanel streamId={stream.id} broadcastLive={!!isLive} />
+        </SectionBoundary>
+        {/* Fan call-ins (Video Calls Phase 2) docked on the watch
+            surface: a signed-in fan asks to join by video, the
+            creator's queue decides. Renders nothing unless the
+            stream is live and the viewer isn't the host. */}
+        <SectionBoundary name="live-watch-call-in">
+          <CallInPanel streamId={stream.id} isLive={!!isLive} />
         </SectionBoundary>
           </div>
           <SectionBoundary name="live-watch-chat">

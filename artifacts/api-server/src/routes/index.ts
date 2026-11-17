@@ -154,6 +154,7 @@ import liveChatRouter from "./live-chat";
 import liveCaptionsRouter from "./live-captions";
 import keywordAutomationsRouter from "./keyword-automations";
 import liveGuestsRouter from "./live-guests";
+import liveCallInsRouter from "./live-callins";
 import pushRouter from "./push";
 import liveTipsRouter from "./live-tips";
 import songRequestsRouter from "./song-requests";
@@ -581,6 +582,7 @@ router.use(liveStreamsRouter);              // /api/live-streams/* (Go Live broa
 router.use(liveChatRouter);                 // /api/live/:id/chat (stream chat + moderation)
 router.use(liveCaptionsRouter);             // /api/live/:id/captions/* + /api/live-captions/languages (Stack-200 #160 — live captions, per-viewer translation)
 router.use(liveGuestsRouter);               // /api/live-streams/:id/guest-invites + /api/live-guest/* (guest invites + backstage)
+router.use(liveCallInsRouter);              // /api/live-streams/:id/call-ins* (fan call-ins, Video Calls Phase 2 — request queue on Phase-1 rails)
 router.use(pushRouter);                      // /api/push/* (web-push subscriptions)
 router.use(liveTipsRouter);                  // /api/live/:id/tips (stream tips + paid pins)
 router.use(songRequestsRouter);              // /api/live/:id/song-requests + /api/song-request-rules (N18 tipped song-request queue)
