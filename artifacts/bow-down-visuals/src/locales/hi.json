@@ -37,7 +37,17 @@
     "signupFailed": "साइनअप विफल रहा — पुनः प्रयास करें।",
     "somethingWentWrong": "कुछ गड़बड़ हुई। पुनः प्रयास करें।",
     "watchInbox": "। अपने इनबॉक्स पर नज़र रखें।",
-    "welcomeTo": " में आपका स्वागत है"
+    "welcomeTo": " में आपका स्वागत है",
+    "resendNeedsEmail": "Enter your email above first, then resend.",
+    "resendUnconfirmedTitle": "Your email isn't confirmed yet.",
+    "resendPrompt": "Didn't get the confirmation email?",
+    "resendSent": "Confirmation email sent — check your inbox and tap the link to finish signing up.",
+    "resendSending": "Sending…",
+    "resendCooldown": "Resend again in {{seconds}}s",
+    "resendAgain": "Resend again",
+    "resendConfirmation": "Resend confirmation email",
+    "magicLinkSent": "Sign-in link sent — check {{email}} and tap the link to sign in.",
+    "magicLink": "Email me a sign-in link"
   },
   "commercePixels": {
     "title": "ट्रैकिंग पिक्सेल",
@@ -6882,7 +6892,21 @@
       "recut": "शॉर्ट के रूप में फिर से काटें",
       "freshCover": "नया कवर",
       "neverAutoPost": "मंज़ूरी देने से कभी कुछ पोस्ट नहीं होता। योजना Create में खुलती है, उभरते आइटम के साथ पहले से लोड — आप वहीं से समीक्षा करके प्रकाशित करते हैं।"
-    }
+    },
+    "emailSameAsCurrent": "That's the email already on this account — enter a different one.",
+    "emailTitle": "Account email",
+    "emailDescription": "The email you sign in with — and where your account emails go.",
+    "emailCurrentLabel": "Current email",
+    "emailPendingTitle": "Check your new inbox",
+    "emailPendingBody": "We sent a confirmation email to {{email}}. Tap the link in it to finish the change — until then, you keep signing in with your current email.",
+    "emailNewPlaceholder": "New email address",
+    "emailSending": "Sending…",
+    "emailSaveButton": "Change email",
+    "cursorTitle": "Cursor",
+    "cursorDescription": "Pick the custom cursor that follows you around the site.",
+    "cursorButton": "Choose cursor",
+    "kicker": "Account",
+    "jumpThemePacks": "Theme packs & device kits ↓"
   },
   "social-proof": {
     "title": "सामाजिक प्रमाण",

@@ -37,7 +37,17 @@
     "signupFailed": "가입에 실패했습니다 — 다시 시도해 주세요.",
     "somethingWentWrong": "문제가 발생했습니다. 다시 시도해 주세요.",
     "watchInbox": ". 받은편지함을 확인해 주세요.",
-    "welcomeTo": "환영합니다 "
+    "welcomeTo": "환영합니다 ",
+    "resendNeedsEmail": "Enter your email above first, then resend.",
+    "resendUnconfirmedTitle": "Your email isn't confirmed yet.",
+    "resendPrompt": "Didn't get the confirmation email?",
+    "resendSent": "Confirmation email sent — check your inbox and tap the link to finish signing up.",
+    "resendSending": "Sending…",
+    "resendCooldown": "Resend again in {{seconds}}s",
+    "resendAgain": "Resend again",
+    "resendConfirmation": "Resend confirmation email",
+    "magicLinkSent": "Sign-in link sent — check {{email}} and tap the link to sign in.",
+    "magicLink": "Email me a sign-in link"
   },
   "commercePixels": {
     "title": "추적 픽셀",
@@ -6882,7 +6892,21 @@
       "recut": "쇼츠로 다시 자르기",
       "freshCover": "새 커버",
       "neverAutoPost": "승인해도 아무것도 게시되지 않습니다. 계획은 만들기에서 열리고 급상승 중인 항목이 미리 로드됩니다 — 거기서 검토하고 게시하세요."
-    }
+    },
+    "emailSameAsCurrent": "That's the email already on this account — enter a different one.",
+    "emailTitle": "Account email",
+    "emailDescription": "The email you sign in with — and where your account emails go.",
+    "emailCurrentLabel": "Current email",
+    "emailPendingTitle": "Check your new inbox",
+    "emailPendingBody": "We sent a confirmation email to {{email}}. Tap the link in it to finish the change — until then, you keep signing in with your current email.",
+    "emailNewPlaceholder": "New email address",
+    "emailSending": "Sending…",
+    "emailSaveButton": "Change email",
+    "cursorTitle": "Cursor",
+    "cursorDescription": "Pick the custom cursor that follows you around the site.",
+    "cursorButton": "Choose cursor",
+    "kicker": "Account",
+    "jumpThemePacks": "Theme packs & device kits ↓"
   },
   "social-proof": {
     "title": "소셜 프루프",

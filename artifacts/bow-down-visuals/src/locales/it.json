@@ -37,7 +37,17 @@
     "sendResetLink": "Invia link di reset",
     "signingIn": "Accesso in corso...",
     "signInButton": "Accedi",
-    "signUpFree": "Registrati gratis"
+    "signUpFree": "Registrati gratis",
+    "resendNeedsEmail": "Enter your email above first, then resend.",
+    "resendUnconfirmedTitle": "Your email isn't confirmed yet.",
+    "resendPrompt": "Didn't get the confirmation email?",
+    "resendSent": "Confirmation email sent — check your inbox and tap the link to finish signing up.",
+    "resendSending": "Sending…",
+    "resendCooldown": "Resend again in {{seconds}}s",
+    "resendAgain": "Resend again",
+    "resendConfirmation": "Resend confirmation email",
+    "magicLinkSent": "Sign-in link sent — check {{email}} and tap the link to sign in.",
+    "magicLink": "Email me a sign-in link"
   },
   "commercePixels": {
     "title": "Pixel di tracciamento",
@@ -6894,7 +6904,21 @@
       "recut": "Rimonta come corto",
       "freshCover": "Copertina nuova",
       "neverAutoPost": "Approvare non pubblica mai nulla. Il piano si apre in Crea, già caricato con l'elemento in impennata — lo rivedi e lo pubblichi da lì."
-    }
+    },
+    "emailSameAsCurrent": "That's the email already on this account — enter a different one.",
+    "emailTitle": "Account email",
+    "emailDescription": "The email you sign in with — and where your account emails go.",
+    "emailCurrentLabel": "Current email",
+    "emailPendingTitle": "Check your new inbox",
+    "emailPendingBody": "We sent a confirmation email to {{email}}. Tap the link in it to finish the change — until then, you keep signing in with your current email.",
+    "emailNewPlaceholder": "New email address",
+    "emailSending": "Sending…",
+    "emailSaveButton": "Change email",
+    "cursorTitle": "Cursor",
+    "cursorDescription": "Pick the custom cursor that follows you around the site.",
+    "cursorButton": "Choose cursor",
+    "kicker": "Account",
+    "jumpThemePacks": "Theme packs & device kits ↓"
   },
   "social-proof": {
     "title": "Prova sociale",
