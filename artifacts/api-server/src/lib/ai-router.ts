@@ -27,6 +27,14 @@
  *                             can never reach it — there is no code
  *                             path from an unflagged request to this
  *                             tier (pinned by ai-router tests).
+ *                             PAID-ENTRY MODE (paidOnly, the operator
+ *                             /api/chat route): the request enters
+ *                             HERE and nowhere else — free tiers, the
+ *                             FAQ and the free daily cap are all
+ *                             skipped, and a paid-tier failure is
+ *                             returned to the caller with its error
+ *                             attached, never flattened into a
+ *                             free-tier answer (see AiRouteRequest).
  *   5. Local FAQ (terminal) — the free chat's knowledge-base reply,
  *                             composed locally from the operator
  *                             knowledge base. $0, no external call,
@@ -81,6 +89,10 @@
  * are plugged into the set* seams below at server boot
  * (src/index.ts), so production counters survive restarts and the
  * ledger persists; tests keep the in-memory default.
+ * Operator Phase 2 wiring also landed (paidOnly paid-entry mode):
+ * routes/chat.ts routes through this module, so the budget store
+ * and ledger sink plugged in through the set* seams see operator
+ * traffic too, with no change to these seams.
  */
 
 import { getOpenAI, getTextModel } from "./ai-clients";
@@ -292,8 +304,30 @@ export interface AiRouteRequest {
   messages: AiChatMessage[];
   /** TRUE only when a charging route designates this request a paid
       creation action — the sole key that unlocks the GPT-6 Sol
-      tier. Defaults to false; chat/operator traffic never sets it. */
+      tier. Defaults to false; free chat/operator traffic never
+      sets it. (A paidCreation request still walks the free tiers
+      first — see paidOnly for the paid-surface entry mode.) */
   paidCreation?: boolean;
+  /** Explicit PAID-ENTRY mode for paid surfaces (the operator
+      /api/chat route): the request enters at the paid tier and is
+      NEVER served by a free tier or the local FAQ. Semantics:
+      - implies the paidCreation gate (the Sol tier is the ONLY
+        tier consulted; modelTiers and faqTier are skipped even
+        when the router was built with them);
+      - the per-user daily cap is NOT applied — that cap protects
+        the free tiers' quotas, and a paid surface was never
+        subject to it (applying it would silently cap paid
+        traffic at the free budget);
+      - a successful answer does not bump the per-user counter
+        (paid turns must not consume a member's free-chat cap);
+      - on failure/unavailability the router still writes its
+        ledger entry (tier "none") and returns the exhausted
+        result CARRYING the tier's error (`error`), so the caller
+        can apply its own failure semantics exactly (the operator
+        route's charge-then-refund + 429/500 mapping) instead of
+        the failure being flattened into a free-tier exhaustion
+        reply. */
+  paidOnly?: boolean;
   /** Visual Bucs charged for this request (ledger only). */
   vbCharged?: number;
   /** Output token ceiling handed to the model tiers. */
@@ -319,6 +353,11 @@ export type AiRouteResult =
       /** The exhausted scope: the free tiers as a whole. */
       tier: "free";
       message: string;
+      /** Paid-entry mode only: the paid tier's failure (or an
+          unavailability error), carried so the paid caller can
+          run its own refund/status semantics on the real error.
+          Absent on ordinary free-tier exhaustion. */
+      error?: unknown;
     };
 
 export interface AiRouter {
@@ -436,9 +475,86 @@ export function createAiRouter(options: AiRouterOptions): AiRouter {
     };
   }
 
+  /* Paid-entry mode (req.paidOnly): the Sol tier is the only tier
+     consulted. Unlike tryTier, a failure is NOT flattened into the
+     walk — the exhausted result carries the real error back to the
+     caller (see the paidOnly doc on AiRouteRequest). The ledger
+     still sees every paid-entry request exactly once: the paid
+     tier's entry on success, a tier-"none" entry on failure. The
+     per-user counter is never bumped here. */
+  async function routePaidOnly(req: AiRouteRequest, dayKey: string): Promise<AiRouteResult> {
+    const fail = async (error: unknown): Promise<AiRouteResult> => {
+      await writeLedger({
+        timestamp: now().toISOString(),
+        userId: req.userId ?? "anon",
+        action: req.action,
+        tier: "none",
+        provider: "none",
+        model: "",
+        estimatedProviderCostUsd: 0,
+        costIsEstimate: false,
+        vbCharged: req.vbCharged ?? 0,
+      });
+      return {
+        kind: "exhausted",
+        exhausted: true,
+        tier: "free",
+        message: AI_ROUTER_EXHAUSTION_MESSAGE,
+        error,
+      };
+    };
+
+    const tier = options.solTier;
+    if (!tier) return fail(new Error("paidOnly request but no paid tier is configured"));
+    if (!tier.available()) return fail(new Error(`Paid tier ${tier.id} is unavailable`));
+    if (tier.dailyBudget !== null) {
+      const spent = await readCount(dayKey, `tier:${tier.id}`);
+      if (spent >= tier.dailyBudget) {
+        return fail(new Error(`Paid tier ${tier.id} daily budget reached`));
+      }
+    }
+    let completion: AiTierCompletion | null;
+    try {
+      completion = await tier.complete(req);
+    } catch (err) {
+      return fail(err);
+    }
+    if (!completion || !completion.reply) {
+      return fail(new Error(`Paid tier ${tier.id} returned no reply`));
+    }
+    if (tier.dailyBudget !== null) {
+      await bumpCount(dayKey, `tier:${tier.id}`);
+    }
+    const isPaidTier = tier.id === "gpt-6-sol";
+    const estimatedProviderCostUsd = isPaidTier ? estimateSolCostUsd(completion) : 0;
+    await writeLedger({
+      timestamp: now().toISOString(),
+      userId: req.userId ?? "anon",
+      action: req.action,
+      tier: tier.id,
+      provider: tier.provider,
+      model: tier.model,
+      estimatedProviderCostUsd,
+      costIsEstimate: isPaidTier,
+      vbCharged: req.vbCharged ?? 0,
+    });
+    return {
+      kind: "answer",
+      reply: completion.reply,
+      tier: tier.id,
+      provider: tier.provider,
+      model: tier.model,
+      estimatedProviderCostUsd,
+    };
+  }
+
   return {
     async route(req: AiRouteRequest): Promise<AiRouteResult> {
       const dayKey = utcDayKey(now());
+
+      /* Paid-entry mode short-circuits the whole cascade before
+         the daily cap and the free tiers are even considered. */
+      if (req.paidOnly) return routePaidOnly(req, dayKey);
       const userKey = req.userKey ?? req.userId ?? "anon";
       const userCounterKey = `user:${userKey}`;
 
@@ -692,13 +808,19 @@ export function createOpenRouterFreeTier(deps?: {
     The completion is injectable so tests never call the provider. */
 export function createGptSolTier(deps?: {
   complete?: (req: AiRouteRequest) => Promise<AiTierCompletion>;
+  /** Override the key-presence availability check. The operator
+      route passes () => true: its caller (getOpenAI) is itself the
+      lazy gate that throws a clear error when the key is missing,
+      and that error must reach the route's refund/status handling
+      rather than being pre-empted by an availability skip. */
+  available?: () => boolean;
 }): AiTierAdapter {
   return {
     id: "gpt-6-sol",
     provider: "openai",
     model: getTextModel(),
     dailyBudget: null,
-    available: () => Boolean(process.env["OPENAI_API_KEY"]),
+    available: deps?.available ?? (() => Boolean(process.env["OPENAI_API_KEY"])),
     async complete(req: AiRouteRequest) {
       if (deps?.complete) return deps.complete(req);
       const completion = await getOpenAI().chat.completions.create({

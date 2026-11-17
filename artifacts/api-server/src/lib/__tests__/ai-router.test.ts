@@ -371,6 +371,107 @@ describe("ai-router — no paid escalation, ever", () => {
   });
 });
 
+describe("ai-router — paid-entry mode (paidOnly, the operator /api/chat entry)", () => {
+  it("never lands on a free tier or the FAQ, even when they would answer", async () => {
+    const order: string[] = [];
+    const groq = fakeTier("groq", {}, order);
+    const faq = fakeTier("local-faq", { provider: "knowledge-base" }, order);
+    const sol = fakeTier("gpt-6-sol", { provider: "openai" }, order);
+    const sink = capturingSink();
+    const router = createAiRouter({
+      modelTiers: [groq],
+      solTier: sol,
+      faqTier: faq,
+      store: fakeStore(),
+      ledgerSink: sink,
+      now,
+    });
+
+    const result = await router.route(req({ action: "operator-chat", paidOnly: true, vbCharged: 0 }));
+    expect(result.kind).toBe("answer");
+    if (result.kind !== "answer") throw new Error("unreachable");
+    expect(result.tier).toBe("gpt-6-sol");
+    expect(order).toEqual(["gpt-6-sol"]);
+    expect(groq.calls).toHaveLength(0);
+    expect(faq.calls).toHaveLength(0);
+    /* The operator turn is recorded by the ledger seam. */
+    expect(sink.entries).toHaveLength(1);
+    expect(sink.entries[0]).toMatchObject({
+      action: "operator-chat",
+      tier: "gpt-6-sol",
+      provider: "openai",
+      costIsEstimate: true,
+    });
+  });
+
+  it("the free daily cap does not apply, and paid answers do not consume it", async () => {
+    const sol = fakeTier("gpt-6-sol", {});
+    const groq = fakeTier("groq", {});
+    const store = fakeStore();
+    const router = createAiRouter({
+      modelTiers: [groq],
+      solTier: sol,
+      store,
+      ledgerSink: capturingSink(),
+      now,
+      userDailyCap: 1,
+    });
+
+    /* Two paid-entry answers in a row — the cap (1) never blocks. */
+    expect((await router.route(req({ paidOnly: true }))).kind).toBe("answer");
+    expect((await router.route(req({ paidOnly: true }))).kind).toBe("answer");
+    /* And the member's free bucket is untouched by those paid turns:
+       a free request from the same user still answers. */
+    const free = await router.route(req());
+    expect(free.kind === "answer" && free.tier).toBe("groq");
+  });
+
+  it("a paid-tier failure surfaces the real error on the result and ledgers tier none", async () => {
+    const boom = new Error("provider down");
+    const groq = fakeTier("groq", {});
+    const faq = fakeTier("local-faq", { provider: "knowledge-base" });
+    const sol = fakeTier("gpt-6-sol", { onComplete: () => { throw boom; } });
+    const sink = capturingSink();
+    const router = createAiRouter({
+      modelTiers: [groq],
+      solTier: sol,
+      faqTier: faq,
+      store: fakeStore(),
+      ledgerSink: sink,
+      now,
+    });
+
+    const result = await router.route(req({ action: "operator-chat", paidOnly: true }));
+    expect(result.kind).toBe("exhausted");
+    if (result.kind !== "exhausted") throw new Error("unreachable");
+    expect(result.error).toBe(boom);
+    /* Failure never falls through to a free tier or the FAQ. */
+    expect(groq.calls).toHaveLength(0);
+    expect(faq.calls).toHaveLength(0);
+    expect(sink.entries).toHaveLength(1);
+    expect(sink.entries[0]).toMatchObject({ action: "operator-chat", tier: "none", provider: "none" });
+  });
+
+  it("an unavailable paid tier fails with an error, never a free-tier answer", async () => {
+    const groq = fakeTier("groq", {});
+    const sol = fakeTier("gpt-6-sol", { available: () => false });
+    const router = createAiRouter({
+      modelTiers: [groq],
+      solTier: sol,
+      store: fakeStore(),
+      ledgerSink: capturingSink(),
+      now,
+    });
+
+    const result = await router.route(req({ paidOnly: true }));
+    expect(result.kind).toBe("exhausted");
+    if (result.kind !== "exhausted") throw new Error("unreachable");
+    expect(result.error).toBeInstanceOf(Error);
+    expect(groq.calls).toHaveLength(0);
+    expect(sol.calls).toHaveLength(0);
+  });
+});
+
 describe("ai-router — per-user daily cap", () => {
   it("at the cap, no tier is touched and the answer is the honest exhaustion", async () => {
     const groq = fakeTier("groq", {});
@@ -521,5 +622,17 @@ describe("ai-router — provider adapters (fake fetch only)", () => {
     });
     expect(tier.id).toBe("gpt-6-sol");
     expect((await tier.complete(req()))?.reply).toBe("sol reply");
+  });
+
+  it("Sol factory: the availability seam is injectable (the operator route's getOpenAI gate)", async () => {
+    const saved = process.env["OPENAI_API_KEY"];
+    delete process.env["OPENAI_API_KEY"];
+    try {
+      expect(createGptSolTier().available()).toBe(false);
+      expect(createGptSolTier({ available: () => true }).available()).toBe(true);
+    } finally {
+      if (saved === undefined) delete process.env["OPENAI_API_KEY"];
+      else process.env["OPENAI_API_KEY"] = saved;
+    }
   });
 });

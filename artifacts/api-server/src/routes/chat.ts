@@ -2,6 +2,7 @@ import { Router, type Request, type Response, type NextFunction } from "express"
 import { z } from "zod";
 import OpenAI from "openai";
 import { getOpenAI, getTextModel } from "../lib/ai-clients";
+import { createAiRouter, createGptSolTier } from "../lib/ai-router";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
 import { requireAuth } from "../middlewares/require-auth";
@@ -32,6 +33,50 @@ const router = Router();
 /* Text model: centralized in getTextModel() (default gpt-6.1-sol, env-overridable
    via OPENAI_TEXT_MODEL). Called per-request like every other route —
    do not hardcode model IDs. */
+
+/* The operator's model call rides the AI router (lib/ai-router.ts)
+   in its PAID-ENTRY mode (paidOnly) — one routing/budget/ledger path
+   for both chat surfaces, without bending this surface's semantics:
+   - /api/chat is a PAID surface (its model has always been the paid
+     OpenAI text model; the per-message VB charge below is a separate
+     rail that defaults to 0). Its turns therefore enter the router
+     as paid turns ONLY: no free tier and no local FAQ can ever serve
+     one, and the router's free per-user daily cap does not apply.
+   - The route's own OpenAI call is injected as the Sol tier's
+     completion — the same injection pattern free-chat uses for its
+     Groq caller — so the call itself (model, messages, token
+     ceiling, the empty-reply fallback below) is byte-for-byte the
+     call this route has always made. Availability is not pre-checked:
+     getOpenAI() is the lazy gate, and its error (like any provider
+     error) comes back on the router result so the catch below keeps
+     the exact charge-then-refund + 429/500 semantics.
+   The router is built per request so the tier's model label is the
+   per-request getTextModel(), exactly as before. */
+const OPERATOR_EMPTY_REPLY = "My fins slipped — could you ask that again? 🦈";
+function buildOperatorRouter() {
+  return createAiRouter({
+    modelTiers: [],
+    solTier: createGptSolTier({
+      available: () => true,
+      complete: async (req) => {
+        const completion = await getOpenAI().chat.completions.create({
+          model: getTextModel(),
+          messages: req.messages.map((m) => ({
+            role: m.role as "system" | "user" | "assistant",
+            content: m.content,
+          })),
+          max_completion_tokens: req.maxOutputTokens ?? CHAT_MAX_OUTPUT_TOKENS,
+        });
+        return {
+          reply: completion.choices[0]?.message?.content?.trim() || OPERATOR_EMPTY_REPLY,
+          inputTokens: completion.usage?.prompt_tokens,
+          outputTokens: completion.usage?.completion_tokens,
+        };
+      },
+    }),
+    faqTier: null,
+  });
+}
 
 /* Cap client-supplied history so a long conversation can't inflate token cost. */
 const MAX_HISTORY_TURNS = 6;
@@ -238,19 +283,33 @@ router.post("/chat", maybeAuth, publicApiLimiter, async (req, res) => {
 
   try {
     const model = getTextModel();
-    const completion = await getOpenAI().chat.completions.create({
-      model,
+    const routed = await buildOperatorRouter().route({
+      action: "operator-chat",
+      userId: req.userId ?? null,
+      userKey: req.userId ?? `ip:${req.ip ?? "unknown"}`,
       messages: [
         { role: "system", content: buildChatSystemPrompt(message) },
         ...history.map((h) => ({ role: h.role as "user" | "assistant", content: h.content })),
         { role: "user", content: message.trim() },
       ],
-      max_completion_tokens: CHAT_MAX_OUTPUT_TOKENS,
+      /* Paid-entry mode: paidCreation states the tier gate,
+         paidOnly states the entry point (paid tier only — see
+         lib/ai-router.ts). Both are set so the intent reads at
+         the call site without knowing the router's internals. */
+      paidCreation: true,
+      paidOnly: true,
+      vbCharged: chatCreditCost,
+      maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
     });
+    if (routed.kind === "exhausted") {
+      /* Paid-entry failure: rethrow the tier's REAL error so the
+         catch below refunds a charged turn and maps 429/quota to
+         503 exactly as the direct call did. The router's free-tier
+         exhaustion message is never served on this surface. */
+      throw routed.error ?? new Error("Paid operator tier did not answer");
+    }
 
-    let reply =
-      completion.choices[0]?.message?.content?.trim() ||
-      "My fins slipped — could you ask that again? 🦈";
+    let reply = routed.reply;
 
     /* Operator Phase 2 — an action marker in the reply hands the turn
        to the executor: free tools run now and the reply becomes the
