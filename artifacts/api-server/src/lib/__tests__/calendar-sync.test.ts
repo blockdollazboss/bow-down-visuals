@@ -90,6 +90,12 @@ function makeMockGoogle() {
       calls.freeBusy += 1;
       return busy;
     },
+    /* v2 watch-channel stubs (exercised by calendar-webhook.test.ts
+       with its own mock; these keep this suite's mock complete). */
+    async watchEvents() {
+      return { resourceId: "mock-resource", expirationMs: Date.now() + 604_800_000 };
+    },
+    async stopChannel() { /* no-op */ },
   };
   return { client, events, calls, flags, setBusy: (b: typeof busy) => { busy = b; } };
 }

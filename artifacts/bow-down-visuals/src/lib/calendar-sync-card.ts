@@ -21,6 +21,7 @@ export interface CalendarSyncStatusResponse {
   lastSyncAt?: unknown;
   lastError?: unknown;
   note?: unknown;
+  reconcileMode?: unknown;
 }
 
 export interface CalendarCardModel {
@@ -30,6 +31,10 @@ export interface CalendarCardModel {
   lastError: string | null;
   canConnect: boolean;
   canDisconnect: boolean;
+  /** v2: 'webhook' only when the API reports a live watch channel;
+   *  anything else (including a missing field) honestly reads as
+   *  the v1 poll. */
+  reconcileMode: "poll" | "webhook";
 }
 
 export function calendarCardModel(status: CalendarSyncStatusResponse | null | undefined): CalendarCardModel {
@@ -45,6 +50,7 @@ export function calendarCardModel(status: CalendarSyncStatusResponse | null | un
     lastError: typeof status?.lastError === "string" && status.lastError ? status.lastError : null,
     canConnect: state === "disconnected" || state === "error",
     canDisconnect: state === "connected" || state === "error",
+    reconcileMode: status?.reconcileMode === "webhook" ? "webhook" : "poll",
   };
 }
 

@@ -17,8 +17,11 @@ import {
  *  - disconnected: a real connect button (POST → Google OAuth URL);
  *  - connected: "Connected as <email>", disconnect + sync now;
  *  - error: the last sync problem, visible, reconnect offered.
- * Copy states plainly that sync is poll-based (a new busy event
- * blocks slots at the next check) and Google-only (no Apple).
+ * Copy is honest about how updates arrive: with a live v2 watch
+ * channel they come right away when the calendar changes (regular
+ * checks still run as backup); without one, sync is poll-based (a
+ * new busy event blocks slots at the next check). Google-only
+ * (no Apple).
  */
 export default function CalendarSyncCard() {
   const { t } = useTranslation();
@@ -119,7 +122,7 @@ export default function CalendarSyncCard() {
       </div>
       <p className="mt-2 text-sm text-white/60">{t("calendarSync.blurb")}</p>
       <p className="mt-1 text-xs text-white/40">{t("calendarSync.googleOnly")}</p>
-      <p className="mt-1 text-xs text-white/40">{t("calendarSync.pollNote")}</p>
+      <p className="mt-1 text-xs text-white/40">{model.reconcileMode === "webhook" ? t("calendarSync.webhookNote") : t("calendarSync.pollNote")}</p>
 
       {justConnected && (
         <p className="mt-3 flex items-center gap-1.5 text-sm font-bold text-emerald-300">

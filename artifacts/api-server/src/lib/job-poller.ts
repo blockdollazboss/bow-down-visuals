@@ -450,11 +450,14 @@ export async function runPollerTick(): Promise<void> {
     await notifyDueBookingReminders().catch((err) =>
       logger.error({ err }, "[job-poller] booking reminder phase failed"),
     );
-    /* Google Calendar sync (0346, Google-only v1): poll-based
-       reconcile on this existing cadence — NO new cron, NO webhook
-       channel in v1. Internally throttled to the reconcile interval:
-       pulls external busy (blocks slots), retries failed booking →
-       event syncs, and heals missed event deletes. */
+    /* Google Calendar sync (0346; webhook channel v2 in 0349):
+       reconcile on this existing cadence — NO new cron. Internally
+       throttled to the reconcile interval: pulls external busy
+       (blocks slots), retries failed booking → event syncs, heals
+       missed event deletes, and registers/renews the v2 watch
+       channels. The poll stays as the fallback whenever a channel
+       is absent or expired; verified doorbell notifications sync
+       in between passes. */
     await runCalendarReconcileSweep().catch((err) =>
       logger.error({ err }, "[job-poller] calendar sync reconcile phase failed"),
     );

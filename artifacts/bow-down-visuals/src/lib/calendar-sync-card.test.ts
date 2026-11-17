@@ -47,6 +47,13 @@ describe("calendarCardModel", () => {
     expect(m.canDisconnect).toBe(true);
   });
 
+  it("v2 reconcileMode: 'webhook' only when the API says so — anything else is the poll", () => {
+    expect(calendarCardModel({ state: "connected", configured: true, reconcileMode: "webhook" }).reconcileMode).toBe("webhook");
+    expect(calendarCardModel({ state: "connected", configured: true, reconcileMode: "poll" }).reconcileMode).toBe("poll");
+    expect(calendarCardModel({ state: "connected", configured: true }).reconcileMode).toBe("poll");
+    expect(calendarCardModel({ state: "connected", configured: true, reconcileMode: "instant" }).reconcileMode).toBe("poll");
+  });
+
   it("garbage payloads map to error — never to a fake connected", () => {
     for (const bad of [null, undefined, {}, { state: "synced" }, { state: 42 }]) {
       expect(calendarCardModel(bad as never).state).toBe("error");

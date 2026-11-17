@@ -18,9 +18,13 @@ import { z } from "zod/v4";
  * sync success is never faked.
  *
  * calendar_busy_ranges: external busy times pulled from Google
- * freebusy by the poll-based reconcile on the existing job-poller
- * (no webhook channel in v1). These ranges block booking slots —
- * external busy wins so a creator is never double-booked.
+ * freebusy by the poll-based reconcile on the existing job-poller.
+ * These ranges block booking slots — external busy wins so a
+ * creator is never double-booked.
+ *
+ * v2 (0349) adds calendar_watch_channels below: Google watch
+ * channels ring a doorbell on calendar changes so busy times no
+ * longer wait for the poll; the poll stays as the fallback.
  *
  * Apple Calendar is NOT part of v1: Apple offers no equivalent open
  * write API, so the honest first version is Google-only, labelled as
@@ -95,3 +99,40 @@ export const calendarBusyRangesTable = pgTable("calendar_busy_ranges", {
 ]);
 
 export type CalendarBusyRange = typeof calendarBusyRangesTable.$inferSelect;
+
+/**
+ * calendar_watch_channels (0349, webhook channel v2): one row per
+ * Google watch channel registered for a connection. Google
+ * notifications are a DOORBELL — they carry no event data; a verified
+ * notification triggers the v1 incremental sync for that connection,
+ * and the poll reconcile remains the fallback when a channel is
+ * absent or expired. The channel token is stored ONLY as a SHA-256
+ * hash (token_hash) — the raw token is never at rest.
+ */
+export const calendarWatchChannelsTable = pgTable("calendar_watch_channels", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  connectionId: uuid("connection_id").notNull(),
+  userId: uuid("user_id").notNull(),
+  channelId: text("channel_id").notNull(),
+  resourceId: text("resource_id"),
+  tokenHash: text("token_hash").notNull(),
+  calendarId: text("calendar_id").notNull().default("primary"),
+  address: text("address"),
+  status: text("status").notNull().default("active"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  lastNotificationAt: timestamp("last_notification_at", { withTimezone: true }),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  check("calendar_watch_channels_status_sane", sql`${t.status} IN ('active', 'expired', 'stopped', 'error')`),
+  uniqueIndex("calendar_watch_channels_channel_ux").on(t.channelId),
+  index("calendar_watch_channels_connection_idx").on(t.connectionId, t.status),
+  index("calendar_watch_channels_expires_idx").on(t.expiresAt),
+]);
+
+export const insertCalendarWatchChannelSchema = createInsertSchema(calendarWatchChannelsTable).omit({
+  id: true, createdAt: true, updatedAt: true,
+});
+export type InsertCalendarWatchChannel = z.infer<typeof insertCalendarWatchChannelSchema>;
+export type CalendarWatchChannel = typeof calendarWatchChannelsTable.$inferSelect;

@@ -16,9 +16,19 @@
  *   POST /calendar-sync/reconcile  auth: run a reconcile pass for the
  *                                  caller's own calendar now (the same
  *                                  pass the job-poller runs on cadence).
+ *   POST /calendar-sync/webhook    NO auth (Google calls it): the v2
+ *                                  watch-channel doorbell. Verified by
+ *                                  channel id + token hash inside the
+ *                                  handler — a verified doorbell runs
+ *                                  the v1 incremental sync for that
+ *                                  creator; anything unverified syncs
+ *                                  nothing. Notifications carry no
+ *                                  event data.
  *
  * No credits are charged for any of this — credit-costs: ZERO.
- * Reconcile is poll-based; there is no webhook channel in v1.
+ * v2: a watch channel rings the doorbell so busy times update right
+ * away; the poll reconcile keeps running as the fallback for absent
+ * or expired channels.
  */
 import { Router } from "express";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
@@ -30,8 +40,10 @@ import { logger } from "../lib/logger";
 import {
   buildGoogleAuthUrl,
   disconnectConnection,
+  ensureWatchChannel,
   getCalendarSyncConfig,
   getConnectStatus,
+  handleCalendarNotification,
   reconcileCalendarSync,
   saveConnectionFromOAuth,
 } from "../lib/calendar-sync";
@@ -87,7 +99,9 @@ router.get("/calendar-sync/status", requireAuth, publicApiLimiter, async (req, r
       ...status,
       note: status.state === "unconfigured"
         ? "Google Calendar sync isn't available yet — the calendar connection isn't set up on this site."
-        : "Bookings sync to your Google Calendar, and busy times on that calendar block booking slots here. Sync checks run on a regular poll — there can be a short delay, and new busy events block slots at the next check.",
+        : status.reconcileMode === "webhook"
+          ? "Bookings sync to your Google Calendar, and busy times on that calendar block booking slots here. Updates arrive right away when your calendar changes, and regular sync checks still run as a backup."
+          : "Bookings sync to your Google Calendar, and busy times on that calendar block booking slots here. Sync checks run on a regular poll — there can be a short delay, and new busy events block slots at the next check.",
     });
   } catch (err) {
     logger.error({ err }, "[calendar-sync] status failed");
@@ -142,6 +156,12 @@ router.get("/calendar-sync/callback", publicApiLimiter, async (req, res) => {
       expiresInSec: tokens.expiresInSec,
       scope: tokens.scope,
     });
+    /* v2: register the watch channel now so updates ring the
+       doorbell right away. Best-effort — if registration fails the
+       connection still stands and the reconcile sweep retries on
+       its cadence; the connect itself never pretends a sync or a
+       channel already ran when it didn't. */
+    await ensureWatchChannel(db, userId).catch(() => null);
     /* First busy pull happens on the next reconcile pass; the connect
        itself never pretends a sync already ran. */
     res.redirect("/store/dashboard?calendar=connected");
@@ -159,6 +179,48 @@ router.post("/calendar-sync/disconnect", requireAuth, publicApiLimiter, async (r
   } catch (err) {
     logger.error({ err }, "[calendar-sync] disconnect failed");
     res.status(500).json({ error: "Could not disconnect your calendar." });
+  }
+});
+
+/* The v2 doorbell. Google POSTs here with an EMPTY body — all the
+   signal is in the X-Goog-* headers. Verification (channel id +
+   token hash + resource id) happens in the handler; unverified
+   notifications sync nothing. Status mapping: Google retries on
+   5xx, so recorded sync failures still ack 200 (the failure lives
+   on the connection, visible in the status surface); only
+   "this channel/token is not ours" (404/401) and "the feature is
+   not configured here" (503 NOT_CONFIGURED) are non-200. */
+router.post("/calendar-sync/webhook", publicApiLimiter, async (req, res) => {
+  try {
+    const outcome = await handleCalendarNotification(db, {
+      channelId: req.header("x-goog-channel-id"),
+      channelToken: req.header("x-goog-channel-token"),
+      resourceId: req.header("x-goog-resource-id"),
+      resourceState: req.header("x-goog-resource-state"),
+    });
+    switch (outcome.status) {
+      case "not_configured":
+        res.status(503).json({ error: "NOT_CONFIGURED", message: "Calendar sync isn't available yet — the calendar connection isn't set up on this site." });
+        return;
+      case "absent":
+        res.status(503).json({ error: "NOT_AVAILABLE", message: "Calendar sync isn't available yet." });
+        return;
+      case "unknown_channel":
+        res.status(404).json({ error: "UNKNOWN_CHANNEL" });
+        return;
+      case "bad_token":
+        res.status(401).json({ error: "BAD_TOKEN" });
+        return;
+      case "failed":
+        res.json({ ok: false, outcome: outcome.status });
+        return;
+      default:
+        res.json({ ok: true, outcome: outcome.status });
+        return;
+    }
+  } catch (err) {
+    logger.error({ err }, "[calendar-sync] webhook handler failed");
+    res.status(500).json({ error: "Could not process the calendar update." });
   }
 });
 

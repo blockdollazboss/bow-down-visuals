@@ -39,6 +39,14 @@ export interface GoogleCalendarClient {
    *  state (no event) already holds. */
   deleteEvent(args: { accessToken: string; calendarId: string; eventId: string }): Promise<void>;
   freeBusy(args: { accessToken: string; calendarId: string; timeMinUtc: string; timeMaxUtc: string }): Promise<BusyRange[]>;
+  /** v2 webhook channel: register a watch on the calendar's events.
+   *  Google then POSTs doorbell notifications (no event data) to
+   *  `address` until the channel expires. Returns Google's resourceId
+   *  and the channel expiration (ms since epoch). */
+  watchEvents(args: { accessToken: string; calendarId: string; channelId: string; token: string; address: string; ttlSec?: number }): Promise<{ resourceId: string; expirationMs: number }>;
+  /** Stop a watch channel. Stopping an already-gone channel
+   *  (404/410) is success — the goal state (no channel) holds. */
+  stopChannel(args: { accessToken: string; channelId: string; resourceId: string }): Promise<void>;
 }
 
 async function googleJson(url: string, init: RequestInit): Promise<{ status: number; body: Record<string, unknown> }> {
@@ -155,6 +163,39 @@ export const realGoogleCalendarClient: GoogleCalendarClient = {
     return busy
       .filter((b) => typeof b.start === "string" && typeof b.end === "string")
       .map((b) => ({ startUtc: new Date(b.start!).toISOString(), endUtc: new Date(b.end!).toISOString() }));
+  },
+
+  async watchEvents({ accessToken, calendarId, channelId, token, address, ttlSec }) {
+    const { status, body } = await googleJson(
+      `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events/watch`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: channelId,
+          type: "web_hook",
+          address,
+          token,
+          ...(ttlSec ? { expiration: String(Date.now() + ttlSec * 1000) } : {}),
+        }),
+      },
+    );
+    if (status !== 200 && status !== 201) throw new Error(`Google calendar watch failed (${status})`);
+    const resourceId = typeof body["resourceId"] === "string" ? body["resourceId"] : "";
+    if (!resourceId) throw new Error("Google calendar watch returned no resource id");
+    const expRaw = typeof body["expiration"] === "string" || typeof body["expiration"] === "number" ? Number(body["expiration"]) : NaN;
+    const expirationMs = Number.isFinite(expRaw) && expRaw > 0 ? expRaw : Date.now() + (ttlSec ?? 604_800) * 1000;
+    return { resourceId, expirationMs };
+  },
+
+  async stopChannel({ accessToken, channelId, resourceId }) {
+    const res = await fetch("https://www.googleapis.com/calendar/v3/channels/stop", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ id: channelId, resourceId }),
+    });
+    if (res.status === 204 || res.status === 200 || res.status === 404 || res.status === 410) return;
+    throw new Error(`Google channel stop failed (${res.status})`);
   },
 };
 

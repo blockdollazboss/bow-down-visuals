@@ -26225,6 +26225,7 @@
     "blurb": "Connect your Google Calendar so confirmed bookings land on it, and busy times on that calendar block booking slots here — you'll never be double-booked.",
     "googleOnly": "Google Calendar only for now — Apple Calendar isn't supported yet.",
     "pollNote": "Sync checks run on a regular poll, so a new busy event blocks slots at the next check — usually within about 15 minutes.",
+    "webhookNote": "Busy times update right away when your calendar changes — regular sync checks still run as a backup.",
     "loading": "Loading calendar sync…",
     "loadFailed": "Couldn't load calendar sync status.",
     "notAvailableTitle": "Calendar sync isn't available yet",
