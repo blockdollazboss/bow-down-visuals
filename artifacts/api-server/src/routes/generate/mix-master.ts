@@ -41,6 +41,7 @@ import {
   type LoudnormMeasurement,
 } from "./mix-master-chain";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
+import { DurableJobStore } from "../../lib/durable-job-store";
 import { librarySongTitle, recordLibrarySong } from "../../lib/library-song";
 
 const router = Router();
@@ -140,10 +141,63 @@ interface MixMasterJob {
   /** CA-4: the charge's idempotency key — refundJob voids it (only
    *  when the refund landed) so a refunded retry charges fresh. */
   chargeKey: string;
+  /** Durable jobs (0335): the exactly-once refund claim — claimed in
+   *  the persisted row before any refund moves. */
+  creditsRefunded?: boolean;
+  /** Durable jobs (0335): the worker's inputs, persisted with the job
+   *  so a worker resumed after a restart re-runs the exact ask. The
+   *  uploads are disk-backed; if any file did not survive, the job
+   *  settles (failed + refunded exactly once). */
+  workerInput?:
+    | { kind: "master"; inputPath: string; referencePath: string | null }
+    | { kind: "mix"; stemPaths: string[]; referencePath: string | null; vocalLevelDb: number };
 }
 
 const jobs = new Map<string, MixMasterJob>();
 attachJobMapTtl(jobs); // 2026-10-12 OOM fix: TTL eviction (lib/job-map-sweeper)
+
+/* ── Durable job storage (migration 0335) ─────────────────────────
+   The Map above is the working cache; generation_jobs is the
+   record. Jobs persist at creation, mirror on settle, and a lookup
+   that misses the Map rehydrates from the table — a job survives
+   a server restart: its worker resumes from the persisted upload
+   paths when the files survived, and settles (failed + refunded
+   exactly once, claim first) when they did not. Fail-open
+   throughout (lib/generation-jobs). */
+const jobStore = new DurableJobStore<MixMasterJob>(jobs, {
+  rail: "mix-master",
+  statusOf: (j) => j.status,
+  isTerminalStatus: (s) => s === "done" || s === "failed",
+  setFailed: (j, error) => {
+    j.status = "failed";
+    j.error = error;
+  },
+  amountOf: (j) => j.creditsCharged,
+  chargeKeyOf: (j) => j.chargeKey,
+  refundAction: (j) => `AI ${j.kind === "master" ? "Master" : "Mix"} — Refund (job failed)`,
+  settleError: "This job was interrupted by a server restart — your Visual Bucs were refunded.",
+  resume: async (job) => {
+    const input = job.workerInput;
+    if (!input) return false;
+    const paths =
+      input.kind === "master"
+        ? [input.inputPath, ...(input.referencePath ? [input.referencePath] : [])]
+        : [...input.stemPaths, ...(input.referencePath ? [input.referencePath] : [])];
+    for (const p of paths) {
+      const survived = await fs.access(p).then(
+        () => true,
+        () => false,
+      );
+      if (!survived) return false;
+    }
+    if (input.kind === "master") {
+      void runMasterJob(job, input.inputPath, input.referencePath);
+    } else {
+      void runMixJob(job, input.stemPaths, input.referencePath, input.vocalLevelDb);
+    }
+    return true;
+  },
+});
 
 function getMixMasterJob(id: string): MixMasterJob | undefined {
   return jobs.get(id);
@@ -290,6 +344,10 @@ async function resolveTargetFromReference(
 async function refundJob(job: MixMasterJob, err: unknown): Promise<void> {
   job.status = "failed";
   job.error = err instanceof Error ? err.message : "Processing failed";
+  /* Durable (0335): claim the refund BEFORE it moves — a job whose
+     refund already landed never refunds twice. */
+  const claimed = await jobStore.claimRefund(job);
+  if (!claimed) return;
   let refunded = true;
   try {
     await refundCredits(job.userId, job.creditsCharged, {
@@ -363,6 +421,7 @@ async function runMasterJob(
   } catch (err) {
     await refundJob(job, err);
   } finally {
+    void jobStore.sync(job); // durable: the settled state is the post-restart record
     await fs.rm(workDir, { recursive: true, force: true }).catch(() => {});
     await fs.unlink(inputPath).catch(() => {});
     if (referencePath) await fs.unlink(referencePath).catch(() => {});
@@ -425,6 +484,7 @@ async function runMixJob(
   } catch (err) {
     await refundJob(job, err);
   } finally {
+    void jobStore.sync(job); // durable: the settled state is the post-restart record
     await fs.rm(workDir, { recursive: true, force: true }).catch(() => {});
     for (const p of stemPaths) await fs.unlink(p).catch(() => {});
     if (referencePath) await fs.unlink(referencePath).catch(() => {});
@@ -598,7 +658,7 @@ router.post(
       masterIntent,
     );
     const masterJobId = createHash("sha256").update(masterKey).digest("hex").slice(0, 32);
-    const existingMaster = jobs.get(masterJobId);
+    const existingMaster = await jobStore.find(masterJobId); // Map first, durable store on a miss (0335)
     if (existingMaster && existingMaster.userId === req.userId! && existingMaster.status !== "failed") {
       cleanupUploads(files?.["audio"]);
       if (reference) cleanupUploads([reference]);
@@ -651,8 +711,11 @@ router.post(
       sourceSongId: bodyParse.data.sourceSongId ?? null,
       librarySongId: null,
       chargeKey: `mix-master-master:${masterJobId}`,
+      creditsRefunded: false,
+      workerInput: { kind: "master", inputPath: audio.path, referencePath: reference ? reference.path : null },
     };
     jobs.set(job.id, job);
+    await jobStore.persist(job); // durable (0335): the row lands before the worker fires
 
     // Server-owned: runs detached from the request/tab lifecycle.
     void runMasterJob(job, audio.path, reference ? reference.path : null);
@@ -741,7 +804,7 @@ router.post(
       mixIntent,
     );
     const mixJobId = createHash("sha256").update(mixKey).digest("hex").slice(0, 32);
-    const existingMix = jobs.get(mixJobId);
+    const existingMix = await jobStore.find(mixJobId); // Map first, durable store on a miss (0335)
     if (existingMix && existingMix.userId === req.userId! && existingMix.status !== "failed") {
       cleanupUploads(stems);
       if (reference) cleanupUploads([reference]);
@@ -795,8 +858,16 @@ router.post(
       sourceSongId: null,
       librarySongId: null,
       chargeKey: `mix-master-mix:${mixJobId}`,
+      creditsRefunded: false,
+      workerInput: {
+        kind: "mix",
+        stemPaths: stems.map((s) => s.path),
+        referencePath: reference ? reference.path : null,
+        vocalLevelDb: parsed.vocalLevelDb,
+      },
     };
     jobs.set(job.id, job);
+    await jobStore.persist(job); // durable (0335): the row lands before the worker fires
 
     void runMixJob(job, stems.map((s) => s.path), reference ? reference.path : null, parsed.vocalLevelDb);
 
@@ -817,8 +888,8 @@ router.post(
  * Poll job status. Returns the Master Report stats and download URLs
  * when done (reviewable output, never faked).
  */
-router.get("/mix-master/job/:id", requireAuth, (req: Request, res: Response) => {
-  const job = getMixMasterJob(req.params["id"] as string);
+router.get("/mix-master/job/:id", requireAuth, async (req: Request, res: Response) => {
+  const job = await jobStore.find(req.params["id"] as string); // Map first, durable store on a miss (0335)
   if (!job || job.userId !== req.userId) {
     res.status(404).json({ error: "Job not found" });
     return;
