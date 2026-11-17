@@ -950,6 +950,10 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
        price field, because the dollar price is NOT used for it. */
     officeHours: false,
     ohPriceVb: "",
+    /* Product pre-orders (Stack 20 item 1): sell a digital product
+       before release day — charged at order, delivered at release. */
+    isPreorder: false,
+    preorderRelease: "",
   });
   /* The create form's Office Hours weekly grid (creator-local). */
   const [ohAvailability, setOhAvailability] = useState<AvailabilityForm>(() => emptyAvailabilityForm(browserTimeZone()));
@@ -1045,6 +1049,12 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
         isActive: true,
         affiliateEnabled: form.affiliatesEnabled,
         affiliateCommissionBps: affiliateBps,
+        /* Product pre-orders (Stack 20 item 1): digital kinds only —
+           the server validates the pair (future release required). */
+        isPreorder: (form.kind === "digital" || form.kind === "download") ? form.isPreorder : false,
+        preorderReleaseAt: (form.kind === "digital" || form.kind === "download") && form.isPreorder && form.preorderRelease
+          ? new Date(form.preorderRelease).toISOString()
+          : null,
         /* The splits key rides only when it sets a split — on the
            server an explicit null is a (clearing) write, and any
            splits write pre-migration answers 503; a solo product's
@@ -1060,7 +1070,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
       }
       await createProduct(token, input);
       setShowForm(false);
-      setForm({ kind: "digital", title: "", description: "", priceDollars: "", compareAtDollars: "", inventory: "-1", mediaUrl: "", mediaAlt: "", relatedLabel: "", relatedUrl: "", durationMin: "", location: "", calendarLink: "", eventId: "", affiliatesEnabled: false, affiliatePct: "", denominations: "25, 50, 100", officeHours: false, ohPriceVb: "" });
+      setForm({ kind: "digital", title: "", description: "", priceDollars: "", compareAtDollars: "", inventory: "-1", mediaUrl: "", mediaAlt: "", relatedLabel: "", relatedUrl: "", durationMin: "", location: "", calendarLink: "", eventId: "", affiliatesEnabled: false, affiliatePct: "", denominations: "25, 50, 100", officeHours: false, ohPriceVb: "", isPreorder: false, preorderRelease: "" });
       setOhAvailability(emptyAvailabilityForm(browserTimeZone()));
       setSplitDrafts([]);
       await load();
@@ -1349,6 +1359,37 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
               </div>
             )}
           </div>
+
+          {/* Product pre-orders (Stack 20 item 1) — docked in the product
+              form for digital kinds: charged at order, delivered at release. */}
+          {(form.kind === "digital" || form.kind === "download") && (
+            <div className="mt-4 rounded-xl border border-white/10 bg-black/30 p-4">
+              <label className="flex cursor-pointer items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={form.isPreorder}
+                  onChange={(e) => setForm({ ...form, isPreorder: e.target.checked })}
+                  className="h-4 w-4 accent-amber-400"
+                  data-testid="preorder-toggle"
+                />
+                <span className="text-sm font-bold text-white">{t("myShop.preorderToggle")}</span>
+              </label>
+              <p className="mt-1 text-[11px] text-white/45">{t("myShop.preorderHelp")}</p>
+              {form.isPreorder && (
+                <div className="mt-3">
+                  <label htmlFor="store-preorder-release" className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
+                  <input
+                    id="store-preorder-release"
+                    type="datetime-local"
+                    value={form.preorderRelease}
+                    onChange={(e) => setForm({ ...form, preorderRelease: e.target.value })}
+                    className="mt-1 w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                    data-testid="preorder-release"
+                  />
+                </div>
+              )}
+            </div>
+          )}
 
           {/* #16: Creator Product Affiliates — docked in the product form. */}
           <div className="mt-4 rounded-xl border border-white/10 bg-black/30 p-4">

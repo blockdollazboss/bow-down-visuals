@@ -93,6 +93,10 @@ interface Product {
   product_type?: "digital" | "physical" | null;
   deliverable_url?: string | null;
   deliverable_name?: string | null;
+  /* Product pre-orders (Stack 20 item 1, migration 0344): digital-only;
+     buyers are charged at order and receive the file at release. */
+  is_preorder?: boolean | null;
+  preorder_release_at?: string | null;
   /* Co-seller revenue splits (Wave 4 #36): the normalized list the
      shop rail presents — [{ userId, sharePct }] including my own
      entry; null/absent = solo product. Names aren't presented on
@@ -102,6 +106,14 @@ interface Product {
      the editor can show and change it even while the add-on is
      paused. Buyer reads carry the resolved offer instead. */
   bumpConfig?: { bumpProductId: string; percentOff: number } | null;
+}
+
+/** An ISO instant → the value a datetime-local input shows (local time). */
+function toDatetimeLocalValue(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
 }
 
 const inputClass =
@@ -182,6 +194,10 @@ export default function MyShop() {
   const [pDeliverableName, setPDeliverableName] = useState("");
   const [pDeliverableUploading, setPDeliverableUploading] = useState(false);
   const [pDeliverableMsg, setPDeliverableMsg] = useState<string | null>(null);
+  /* Product pre-orders (Stack 20 item 1): the seller's switch + the
+     release instant (a datetime-local input, sent as UTC ISO). */
+  const [pPreorder, setPPreorder] = useState(false);
+  const [pPreorderRelease, setPPreorderRelease] = useState("");
   const [pSaving, setPSaving] = useState(false);
   const [pauseTogglingId, setPauseTogglingId] = useState<string | null>(null);
   const [aiProdDescLoading, setAiProdDescLoading] = useState(false);
@@ -467,6 +483,7 @@ export default function MyShop() {
     setPAffiliates(false); setPAffiliatePct("");
     setPSplitDrafts([]);
     setPProductType("physical"); setPDeliverableUrl(""); setPDeliverableName(""); setPDeliverableMsg(null);
+    setPPreorder(false); setPPreorderRelease("");
     setShowProductForm(true);
   }
 
@@ -483,6 +500,8 @@ export default function MyShop() {
     setPDeliverableUrl(p.deliverable_url ?? "");
     setPDeliverableName(p.deliverable_name ?? "");
     setPDeliverableMsg(null);
+    setPPreorder(p.is_preorder === true);
+    setPPreorderRelease(p.preorder_release_at ? toDatetimeLocalValue(p.preorder_release_at) : "");
     setPImageAlt(p.image_alt_text ?? "");
     setImageStyleHint("");
     setBumpTargetId(p.bumpConfig?.bumpProductId ?? "");
@@ -630,6 +649,19 @@ export default function MyShop() {
         product_type: pProductType,
         deliverable_url: pProductType === "digital" ? pDeliverableUrl.trim() : "",
         deliverable_name: pProductType === "digital" ? pDeliverableName.trim() : "",
+        /* Product pre-orders (Stack 20 item 1): the pair rides a save
+           ONLY when it changed — an ordinary edit of an already-released
+           pre-order must never re-arm it or demand a new future date. */
+        ...((!editingProduct
+          || editingProduct.is_preorder !== pPreorder
+          || (editingProduct.preorder_release_at ? toDatetimeLocalValue(editingProduct.preorder_release_at) : "") !== pPreorderRelease)
+          ? {
+              is_preorder: pProductType === "digital" ? pPreorder : false,
+              preorder_release_at: pProductType === "digital" && pPreorder && pPreorderRelease
+                ? new Date(pPreorderRelease).toISOString()
+                : null,
+            }
+          : {}),
       };
       const url = editingProduct
         ? `/api/shops/${activeShop.id}/products/${editingProduct.id}`
@@ -1200,6 +1232,34 @@ export default function MyShop() {
                               Required for digital products. The file stays hidden — a buyer sees it only in their own library after their payment goes through.
                             </p>
                             {pDeliverableMsg && <p className="mt-1.5 text-xs text-amber-200/90">{pDeliverableMsg}</p>}
+                            {/* Product pre-orders (Stack 20 item 1): sell it before
+                                release day — charged at order, delivered at release. */}
+                            <div className="mt-4 border-t border-white/10 pt-3">
+                              <label className="flex cursor-pointer items-center gap-3">
+                                <input
+                                  type="checkbox"
+                                  checked={pPreorder}
+                                  onChange={(e) => setPPreorder(e.target.checked)}
+                                  className="h-4 w-4 accent-amber-400"
+                                  data-testid="preorder-toggle"
+                                />
+                                <span className="text-sm font-semibold">{t("myShop.preorderToggle")}</span>
+                              </label>
+                              <p className="mt-1 text-[11px] leading-relaxed text-white/40">{t("myShop.preorderHelp")}</p>
+                              {pPreorder && (
+                                <div className="mt-3">
+                                  <label htmlFor="myshop-preorder-release" className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
+                                  <input
+                                    id="myshop-preorder-release"
+                                    type="datetime-local"
+                                    className="mt-1 w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+                                    value={pPreorderRelease}
+                                    onChange={(e) => setPPreorderRelease(e.target.value)}
+                                    data-testid="preorder-release"
+                                  />
+                                </div>
+                              )}
+                            </div>
                           </div>
                         )}
                       </div>

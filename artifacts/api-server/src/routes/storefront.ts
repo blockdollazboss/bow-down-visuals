@@ -204,6 +204,16 @@ import {
 } from "../lib/stock-alerts";
 import { ALT_TEXT_MAX_CHARS, sanitizeAltTextList } from "../lib/alt-text";
 import {
+  preorderStateOf,
+  preorderPayload,
+  isAwaitingRelease,
+  validatePreorderSetting,
+  recordPreorderPurchaseSafely,
+  getPreorderStore,
+  type PreorderProductState,
+  type PreorderRow,
+} from "../lib/preorders";
+import {
   cleanCommercePixels,
   sanitizeCommercePixels,
   NO_PIXELS,
@@ -290,6 +300,26 @@ async function storeProductsHasSplits(): Promise<boolean> {
     storeSplitsColKnown = false;
   }
   return storeSplitsColKnown;
+}
+
+/* Product pre-orders (Stack 20 item 1, migration 0344): same probe
+   discipline — reads (SELECT sp.*) simply gain the fields when the
+   columns land; a pre-order WRITE before then answers 503 instead of
+   silently dropping the seller's release date. */
+let storePreorderColKnown: boolean | null = null;
+async function storeProductsHasPreorder(): Promise<boolean> {
+  if (storePreorderColKnown !== null) return storePreorderColKnown;
+  try {
+    const r = await db.execute(sql`
+      SELECT column_name FROM information_schema.columns
+      WHERE table_name = 'store_products' AND column_name = 'is_preorder'
+      LIMIT 1
+    `);
+    storePreorderColKnown = r.rows.length > 0;
+  } catch {
+    storePreorderColKnown = false;
+  }
+  return storePreorderColKnown;
 }
 
 /* Mirror-on-save (2026-10-13 law): product media is re-hosted into
@@ -782,6 +812,10 @@ interface ProductRow extends Record<string, unknown> {
   /* Co-seller splits (Wave 4 #36, migration 0235). Optional for the
      same reason: rows without the column simply have no co-sellers. */
   splits?: ProductSplit[] | null;
+  /* Product pre-orders (Stack 20 item 1, migration 0344). Optional:
+     absent on pre-migration rows — the payload then reads not-a-preorder. */
+  is_preorder?: boolean | null;
+  preorder_release_at?: string | Date | null;
 }
 
 function withLinks(p: ProductRow) {
@@ -828,6 +862,11 @@ function withLinks(p: ProductRow) {
     affiliatesEnabled: p.affiliate_enabled === true,
     affiliateCommissionBps: p.affiliate_commission_bps == null ? null : Number(p.affiliate_commission_bps),
     affiliateCommissionPct: p.affiliate_commission_bps == null ? null : bpsToPct(Number(p.affiliate_commission_bps)),
+    /* Product pre-orders (Stack 20 item 1): the badge state + release
+       instant + the charge-at-order fact ride EVERY product payload,
+       so a surface can never show "pre-order" without the honest
+       money fact beside it (lib/preorders preorderPayload). */
+    preorder: preorderPayload(preorderStateOf(p), new Date()),
     /* Link graph — the store is woven into the profile, not bolted on. */
     links: {
       creatorUrl: artistUrl,
@@ -1508,6 +1547,11 @@ const BaseProductSchema = z.object({
     .max(20)
     .nullable()
     .optional(),
+  /* Product pre-orders (Stack 20 item 1): digital kinds only, charged
+     at order, delivered at the release instant — the handlers validate
+     the pair through lib/preorders (future release required). */
+  isPreorder: z.boolean().default(false),
+  preorderReleaseAt: z.string().trim().max(64).nullable().optional(),
 });
 
 /* Create-time cross-field rules live on the refined schema. The base stays
@@ -1584,16 +1628,42 @@ router.post("/storefront/products", requireAuth, publicApiLimiter, async (req, r
     const effectivePriceCents = giftDenominations && giftDenominations.length > 0
       ? giftDenominations[0]!
       : d.priceCents;
+    /* Product pre-orders (Stack 20 item 1): digital kinds only with a
+       future release instant (lib/preorders owns the rules). A
+       pre-order write before migration 0344 lands answers 503 — the
+       seller's release date is never silently dropped. */
+    const hasPreorder = await storeProductsHasPreorder();
+    const wantPreorder = d.isPreorder === true;
+    const preorderReleaseAt = d.preorderReleaseAt ? new Date(d.preorderReleaseAt) : null;
+    if (wantPreorder || preorderReleaseAt) {
+      if (!hasPreorder) {
+        res.status(503).json({
+          error: "PREORDER_NOT_READY",
+          message: "Pre-orders aren't switched on yet — create the product without pre-orders for now; nothing was saved.",
+        });
+        return;
+      }
+      const invalid = validatePreorderSetting({
+        enabled: wantPreorder,
+        releaseAt: preorderReleaseAt,
+        isDigital: d.kind === "download" || d.kind === "digital",
+        now: new Date(),
+      });
+      if (invalid) {
+        res.status(400).json({ error: "PREORDER_INVALID", message: invalid });
+        return;
+      }
+    }
     const r = await db.execute(sql`
       INSERT INTO store_products
         (profile_id, kind, title, description, price_cents, compare_at_cents,
          inventory, media_urls, service_details, event_id, related_links, is_active,
-         affiliate_enabled, affiliate_commission_bps${hasMediaAlt ? sql`, media_alt_texts` : sql``}${giftDenominations ? sql`, gift_card_denominations_cents` : sql``}${hasSplits ? sql`, splits` : sql``})
+         affiliate_enabled, affiliate_commission_bps${hasMediaAlt ? sql`, media_alt_texts` : sql``}${giftDenominations ? sql`, gift_card_denominations_cents` : sql``}${hasSplits ? sql`, splits` : sql``}${hasPreorder ? sql`, is_preorder, preorder_release_at` : sql``})
       VALUES (${profile.id}, ${d.kind}, ${d.title}, ${d.description}, ${effectivePriceCents},
               ${d.compareAtCents ?? null}, ${d.inventory}, ${JSON.stringify(await mirrorStoreMediaUrls(d.mediaUrls, req.userId!))}::jsonb,
               ${d.serviceDetails ? JSON.stringify(d.serviceDetails) : null}::jsonb,
               ${d.eventId ?? null}, ${JSON.stringify(d.relatedLinks)}::jsonb, ${d.isActive},
-              ${d.affiliateEnabled}, ${d.affiliateCommissionBps ?? null}${hasMediaAlt ? sql`, ${JSON.stringify(sanitizeAltTextList(d.mediaAltTexts, 20))}::jsonb` : sql``}${giftDenominations ? sql`, ${JSON.stringify(giftDenominations)}::jsonb` : sql``}${hasSplits ? sql`, ${splitsJson}::jsonb` : sql``})
+              ${d.affiliateEnabled}, ${d.affiliateCommissionBps ?? null}${hasMediaAlt ? sql`, ${JSON.stringify(sanitizeAltTextList(d.mediaAltTexts, 20))}::jsonb` : sql``}${giftDenominations ? sql`, ${JSON.stringify(giftDenominations)}::jsonb` : sql``}${hasSplits ? sql`, ${splitsJson}::jsonb` : sql``}${hasPreorder ? sql`, ${wantPreorder}, ${wantPreorder && preorderReleaseAt ? preorderReleaseAt.toISOString() : null}` : sql``})
       RETURNING id
     `);
     const id = String((r.rows[0] as Record<string, unknown>)["id"]);
@@ -1705,6 +1775,51 @@ router.patch("/storefront/products/:id", requireAuth, publicApiLimiter, async (r
         }
         throw err;
       }
+    }
+    if (d.isPreorder !== undefined || d.preorderReleaseAt !== undefined) {
+      /* Product pre-orders (Stack 20 item 1): validate the MERGED
+         pair (kind + flag + release) so no patch can leave a broken
+         pre-order standing; pre-migration the write answers 503. */
+      if (!(await storeProductsHasPreorder())) {
+        res.status(503).json({
+          error: "PREORDER_NOT_READY",
+          message: "Pre-orders aren't switched on yet — your other changes weren't saved either; try again shortly.",
+        });
+        return;
+      }
+      const cur = await db.execute(sql`
+        SELECT kind, is_preorder, preorder_release_at FROM store_products
+        WHERE id = ${id} AND profile_id = ${profile.id} LIMIT 1
+      `);
+      const curRow = cur.rows[0] as Record<string, unknown> | undefined;
+      if (!curRow) {
+        res.status(404).json({ error: "Product not found." });
+        return;
+      }
+      const mergedKind = d.kind ?? String(curRow["kind"] ?? "");
+      const mergedPreorder = d.isPreorder ?? (curRow["is_preorder"] === true);
+      const mergedReleaseRaw = d.preorderReleaseAt !== undefined
+        ? d.preorderReleaseAt
+        : (curRow["preorder_release_at"] ? String(curRow["preorder_release_at"]) : null);
+      const mergedReleaseAt = mergedReleaseRaw ? new Date(mergedReleaseRaw) : null;
+      const invalid = validatePreorderSetting({
+        enabled: mergedPreorder,
+        releaseAt: mergedReleaseAt,
+        isDigital: mergedKind === "download" || mergedKind === "digital",
+        now: new Date(),
+      });
+      /* A stored pre-order whose release has simply ARRIVED is not an
+         invalid edit (it reads as a normal listing now); only a patch
+         that (re)arms pre-orders must carry a future release. */
+      const releaseJustPassed = mergedPreorder && mergedReleaseAt !== null
+        && mergedReleaseAt.getTime() <= Date.now()
+        && d.isPreorder === undefined && d.preorderReleaseAt === undefined;
+      if (invalid && !releaseJustPassed) {
+        res.status(400).json({ error: "PREORDER_INVALID", message: invalid });
+        return;
+      }
+      sets.push(sql`is_preorder = ${mergedPreorder}`);
+      sets.push(sql`preorder_release_at = ${mergedPreorder && mergedReleaseAt ? mergedReleaseAt.toISOString() : null}`);
     }
     if (sets.length === 0) {
       res.status(400).json({ error: "Nothing to update." });
@@ -3049,6 +3164,21 @@ export async function settleStorefrontSession(
   const feeCents = splits.totalFeeCents;
   const creatorCents = splits.totalCreatorCents;
 
+  /* Product pre-orders (Stack 20 item 1): if the product is an
+     UNRELEASED pre-order, this settle still records the paid order
+     (the buyer was charged at order — the ruling), but it mints NO
+     delivery token and the fulfillment note states the release date;
+     a product_preorders row carries the pending delivery and the
+     release job (lib/preorders, on the job-poller) delivers at the
+     instant. Fail-open to a normal sale: a product row that can't be
+     read settles exactly as before. */
+  let preorderState: PreorderProductState = { isPreorder: false, releaseAt: null };
+  try {
+    const pp = await fetchProduct(productId, false);
+    if (pp) preorderState = preorderStateOf(pp);
+  } catch { /* settle as a normal sale */ }
+  const preorderAwaiting = isAwaitingRelease(preorderState, new Date());
+
   try {
     /* Duplicate verify: return the existing order, no new side effects.
        The bump columns ride a best-effort select: on a database where
@@ -3424,6 +3554,11 @@ export async function settleStorefrontSession(
              Paid Series pattern on this rail) — no file, no token.
              Lessons wait in My Courses in the Academy. */
           fulfillmentNote = "Course unlocked — find it under My Courses in the Academy. Your progress is saved as you go.";
+        } else if (preorderAwaiting && preorderState.releaseAt) {
+          /* Pre-order: charged at order, delivered at release. The
+             note is the buyer's receipt truth until the release job
+             flips it to the normal delivery note. */
+          fulfillmentNote = `Pre-order — charged at order; arrives ${preorderState.releaseAt.toISOString().slice(0, 10)}.`;
         } else {
           fulfillmentNote = "Digital delivery ready.";
         }
@@ -3483,6 +3618,24 @@ export async function settleStorefrontSession(
         await db.execute(sql`
           UPDATE store_orders SET fulfillment_note = ${fulfillmentNote} WHERE id = ${orderId}
         `);
+        /* Pre-order record (Stack 20 item 1): the pending-delivery
+           row the release job consumes — written exactly once with
+           the order (this block runs only for the non-duplicate
+           winner, and the lib's UNIQUE guard covers races). Safely:
+           a ledger failure never fails the paid order. */
+        if (preorderAwaiting && preorderState.releaseAt) {
+          await recordPreorderPurchaseSafely({
+            rail: "storefront",
+            productId,
+            productTitle: mainTitle,
+            orderRef: orderId,
+            orderId,
+            buyerUserId: opts.buyerUserId,
+            amountCents,
+            stripeSessionId: sessionId,
+            releaseAt: preorderState.releaseAt,
+          });
+        }
         /* Hardened dual-write for the hold-missing path (no-op
            pre-migration): record the confirmed slot claim. Best-effort
            — the payment completed; a conflict is logged loudly, never
@@ -3519,9 +3672,12 @@ export async function settleStorefrontSession(
     }
 
     /* Instant delivery for digital/download kinds — signed-link concept
-       (Worker 5's pattern), 48h expiry, 5 uses. */
+       (Worker 5's pattern), 48h expiry, 5 uses. An UNRELEASED pre-order
+       mints nothing here: its delivery token is born at release (the
+       release job flips the order's note and the buyer mints a fresh
+       token from their order, exactly like any delivered order). */
     let delivery: { url: string; expiresAt: string; maxUses: number } | null = null;
-    if (kind === "digital" || kind === "download") {
+    if (!preorderAwaiting && (kind === "digital" || kind === "download")) {
       const p = await fetchProduct(productId, false);
       const fileUrl = (p?.media_urls ?? [])[0];
       if (fileUrl) {
@@ -3640,6 +3796,11 @@ export async function settleStorefrontSession(
         giftCardAppliedCents,
         giftCardApplied: money(giftCardAppliedCents),
         fulfillmentNote,
+        /* Pre-order truth on the receipt: charged at order, arrives
+           at the release instant (null for a normal sale). */
+        preorder: preorderAwaiting && preorderState.releaseAt
+          ? { releaseAt: preorderState.releaseAt.toISOString(), chargedAtOrder: true }
+          : null,
         booking: confirmedBooking,
         lines,
         /* #16: present only when this order carried an affiliate code;
@@ -4248,6 +4409,18 @@ router.post("/storefront/claim", requireAuth, publicApiLimiter, async (req, res)
       res.status(400).json({
         error: "NOT_FREE",
         message: "This product isn't free — it goes through regular checkout.",
+      });
+      return;
+    }
+    /* Product pre-orders (Stack 20 item 1): a $0 pre-order is not a
+       claimable lead magnet — claiming would deliver the file today
+       and skip the release entirely. It opens at release, like a drop. */
+    const claimPreorder = preorderStateOf(p);
+    if (isAwaitingRelease(claimPreorder, new Date())) {
+      res.status(400).json({
+        error: "PREORDER_NOT_RELEASED",
+        message: "This is a pre-order — it arrives on its release date, and free claims open then.",
+        releaseAt: claimPreorder.releaseAt?.toISOString() ?? null,
       });
       return;
     }
@@ -5260,14 +5433,31 @@ router.get("/storefront/orders/purchases", requireAuth, async (req, res) => {
         `);
       }
     }
+    /* Pre-order state per order (Stack 20 item 1): an awaiting row
+       marks the purchase "arrives <release date>" in the buyer's
+       history; delivered/cancelled rows simply read as the order
+       they became. Fail-open: no rows = every purchase as before. */
+    const awaitingByOrder = new Map<string, { preorderId: string; releaseAt: string }>();
+    try {
+      const awaiting = await getPreorderStore().listAwaitingForBuyer(req.userId!);
+      for (const a of awaiting) {
+        if (a.rail !== "storefront") continue;
+        awaitingByOrder.set(a.order_ref, {
+          preorderId: a.id,
+          releaseAt: a.release_at instanceof Date ? a.release_at.toISOString() : String(a.release_at),
+        });
+      }
+    } catch { /* purchases read as before */ }
     res.json({
       purchases: r.rows.map((row) => {
         const rr = row as Record<string, unknown>;
         const slug = String(rr["artist_slug"] ?? "");
+        const held = awaitingByOrder.get(String(rr["id"]));
         return {
           ...orderShape(rr, slug),
           artistName: String(rr["artist_name"] ?? "Creator"),
           artistSlug: slug,
+          preorder: held ? { preorderId: held.preorderId, releaseAt: held.releaseAt, chargedAtOrder: true } : null,
         };
       }),
     });
@@ -5702,6 +5892,29 @@ router.post("/storefront/orders/:id/delivery-token", requireAuth, publicApiLimit
     if (kind !== "digital" && kind !== "download") {
       res.status(400).json({ error: "Only digital products have download links." });
       return;
+    }
+    /* Pre-order hold (Stack 20 item 1): no download link exists before
+       the release instant — the entitlement lands at release, and this
+       same endpoint serves it from then on. */
+    if (orow["product_id"]) {
+      const heldProduct = await fetchProduct(String(orow["product_id"]), false).catch(() => null);
+      const heldState = heldProduct ? preorderStateOf(heldProduct) : null;
+      if (heldState && isAwaitingRelease(heldState, new Date())) {
+        /* A CANCELLED pre-order's order is refunded — its product may
+           still be awaiting release, but this buyer is out entirely;
+           the refunded status check below the product read covers the
+           general case, so here we only refuse while their pre-order
+           row is still awaiting. */
+        const awaiting: PreorderRow[] = await getPreorderStore().listAwaitingForBuyer(req.userId!).catch(() => []);
+        if (awaiting.some((a) => a.rail === "storefront" && a.order_ref === id)) {
+          res.status(400).json({
+            error: "PREORDER_NOT_RELEASED",
+            message: "This pre-order hasn't been released yet — your download link arrives on its release date.",
+            releaseAt: heldState.releaseAt?.toISOString() ?? null,
+          });
+          return;
+        }
+      }
     }
     const p = await fetchProduct(String(orow["product_id"]), false);
     const fileUrl = (p?.media_urls ?? [])[0];

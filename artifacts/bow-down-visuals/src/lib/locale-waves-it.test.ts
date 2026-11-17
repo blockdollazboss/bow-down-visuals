@@ -80,6 +80,13 @@ const W1_NAMESPACES = [
    (Email, Film, No, Dashboard, Software, Fitness, Gaming, Lifestyle, Tech,
    Marketplace, Merch, Design, Logo, Host, Branding, Management, Creator…). */
 const W1_LEGIT = new Set([
+  // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
+  "myShop.preorderToggle",
+  "myShop.preorderHelp",
+  "myShop.preorderReleaseLabel",
+  "shop.preorderBadge",
+  "shop.preorderArrives",
+  "shop.preorderChargedNote",
   "brandDeals.related.brandCalculator",
   // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
   "brandingShop.fulfillmentText",
@@ -751,6 +758,12 @@ describe("it-W4 (Stack-28 appendix) — audio + tools namespaces fully Italian",
 // ---- W5 (Stack-28 appendix): scheduler + projects/promo band closed
 const W5_NAMESPACES: string[] = ["scheduler", "myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "scriptWriter", "randomizer", "library", "artistVault", "catalogVault", "streamPack", "importPage", "viralityCheck", "email-list", "titles", "interviewPrep", "trends", "audit", "chooseArtist", "introsOutros", "generations", "hub", "analytics", "retention", "setlist", "content-calendar"];
 const W5_LEGIT: string[] = [
+  // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
+  "library.preorderArrives",
+  "library.preorderCancel",
+  "library.preorderCancelling",
+  "library.preorderRefunded",
+  "library.preorderCancelFailed",
   "interviewPrep.handoffLabelPitch",
   "interviewPrep.handoffPressKit",
   "interviewPrep.handoffPromote",

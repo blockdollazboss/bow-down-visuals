@@ -82,6 +82,7 @@ export async function recordLipSyncOutcome(
 }
 import { notifyDueBookingReminders } from "./booking-reminders";
 import { runCalendarReconcileSweep } from "./calendar-sync";
+import { runPreorderReleasePass } from "./preorders";
 import {
   MAX_SUBMIT_DEFERRALS,
   PROVIDER_LIMIT_SEC,
@@ -463,6 +464,13 @@ export async function runPollerTick(): Promise<void> {
        never throws — this catch is belt-and-braces like every phase. */
     await runViralSpikeWatch().catch((err) =>
       logger.error({ err }, "[job-poller] viral spike watch phase failed"),
+    );
+    /* Product pre-orders (Stack 20 item 1): release-day delivery for
+       paid pre-orders whose release instant has arrived — DB-backed,
+       restart-safe, exactly-once through the status-guarded claim in
+       lib/preorders. No new cron: this pass rides the poller tick. */
+    await runPreorderReleasePass().catch((err) =>
+      logger.error({ err }, "[job-poller] pre-order release phase failed"),
     );
     /* Per-group activity digest: per-member, per-group aggregation over
        group posts/forum/joins since each member's last digest, delivered

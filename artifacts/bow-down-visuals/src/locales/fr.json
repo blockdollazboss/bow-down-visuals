@@ -7186,7 +7186,10 @@
     "download": "Télécharger",
     "downloadsInLibrary": "Aussi disponible dans votre Bibliothèque",
     "orderIdLabel": "N° de commande",
-    "yourDownloads": "Vos téléchargements"
+    "yourDownloads": "Vos téléchargements",
+    "preorderBadge": "Pre-order",
+    "preorderArrives": "Arrives {{date}}",
+    "preorderChargedNote": "You pay in full today — this pre-order is charged at order and delivered on its release date."
   },
   "shoutouts": {
     "acceptButton": "Accepter",
@@ -12048,7 +12051,10 @@
     "noSales": "Aucune vente pour le moment : partage le lien de ta boutique.",
     "productFallback": "Produit",
     "youKeepAmount": "tu gardes {{amount}}",
-    "shareShop": "Partager"
+    "shareShop": "Partager",
+    "preorderToggle": "Sell as a pre-order",
+    "preorderHelp": "Fans pay in full today, and the product is delivered automatically on the release date you set. Digital products only.",
+    "preorderReleaseLabel": "Release date and time"
   },
   "mixMaster": {
     "back": "Retour",
@@ -13817,7 +13823,12 @@
     "copied": "Copié !",
     "browse": "Parcourir la bibliothèque",
     "noResults": "Rien trouvé — essayez une autre recherche.",
-    "tabWishlist": "Liste d'envies"
+    "tabWishlist": "Liste d'envies",
+    "preorderArrives": "Pre-order · arrives {{date}}",
+    "preorderCancel": "Cancel pre-order — refund in full",
+    "preorderCancelling": "Cancelling…",
+    "preorderRefunded": "Pre-order cancelled — you were refunded in full.",
+    "preorderCancelFailed": "That pre-order couldn't be cancelled just now — try again in a moment."
   },
   "motionGraphics": {
     "accentColor": "Couleur d'accent",

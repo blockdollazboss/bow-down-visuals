@@ -39,6 +39,13 @@ const nonEmpty = (v: unknown): boolean =>
 
 const W1_NAMESPACES = ["pricing", "referrals", "merch", "memberships", "royalties", "moneyTracker", "refundPolicy", "myShop", "jewelry", "llcGuide", "brandingShop", "tips", "storefrontBuilder", "liveShopping", "contracts", "jewelryShop", "tipPage", "shop", "storefronts", "syncPitch", "brandDeals", "labelPitch", "distribute", "brandCalculator", "sponsors", "sponsorsPost", "sponsorDealDetail", "playlistPitch"] as const;
 const W1_LEGIT: ReadonlySet<string> = new Set([
+  // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
+  "myShop.preorderToggle",
+  "myShop.preorderHelp",
+  "myShop.preorderReleaseLabel",
+  "shop.preorderBadge",
+  "shop.preorderArrives",
+  "shop.preorderChargedNote",
   "brandCalculator.niches.fitness",
   // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
   "brandingShop.fulfillmentText",
@@ -735,6 +742,12 @@ describe("es W4 (Stack-28 appendix) — namespaces closed whole", () => {
 
 const W5_NAMESPACES = ["myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "scriptWriter", "randomizer", "library", "artistVault", "catalogVault", "streamPack", "importPage", "titles", "viralityCheck", "retention", "interviewPrep", "trends", "email-list", "chooseArtist", "analytics", "audit", "generations", "introsOutros", "setlist", "hub", "linkInBio", "weekly_contest", "community", "shows", "discord-bot", "collabs", "extension", "contests", "team", "commentReplies", "shoutouts", "tour", "nfcCards"] as const;
 const W5_LEGIT: ReadonlySet<string> = new Set([
+  // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
+  "library.preorderArrives",
+  "library.preorderCancel",
+  "library.preorderCancelling",
+  "library.preorderRefunded",
+  "library.preorderCancelFailed",
   "interviewPrep.handoffLabelPitch",
   "interviewPrep.handoffPressKit",
   "interviewPrep.handoffPromote",

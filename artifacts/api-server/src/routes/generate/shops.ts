@@ -85,6 +85,13 @@ import {
   type ProductSplit,
 } from "../../lib/sale-splits";
 import { deliverPaidShopLinesSafely, fetchDeliveriesForSaleEvents, fetchDeliveriesForBuyer, fetchUndeliveredSalesForBuyer, backfillDeliveriesForProductSafely } from "../../lib/shop-delivery";
+import {
+  validatePreorderSetting,
+  unreleasedPreorderReleases,
+  recordPreorderPurchaseSafely,
+  getPreorderStore,
+  type PreorderRow,
+} from "../../lib/preorders";
 import { isEmbeddedCheckoutEnabled } from "../../lib/embedded-checkout";
 import { resolveOptionalSession } from "../../lib/optional-auth";
 import {
@@ -254,6 +261,27 @@ async function shopProductsHasDelivery(): Promise<boolean> {
     shopDeliveryColsKnown = false;
   }
   return shopDeliveryColsKnown;
+}
+
+/* Product pre-orders (Stack 20 item 1, migration 0344): is_preorder /
+   preorder_release_at land via that migration — same probe discipline
+   as the delivery columns. Reads include the columns only when they
+   exist; a pre-order WRITE before the migration lands answers 503
+   instead of silently dropping the seller's release date. */
+let shopPreorderColsKnown: boolean | null = null;
+async function shopProductsHasPreorder(): Promise<boolean> {
+  if (shopPreorderColsKnown !== null) return shopPreorderColsKnown;
+  try {
+    const r = await db.execute(sql`
+      SELECT column_name FROM information_schema.columns
+      WHERE table_name = 'shop_products' AND column_name = 'is_preorder'
+      LIMIT 1
+    `);
+    shopPreorderColsKnown = r.rows.length > 0;
+  } catch {
+    shopPreorderColsKnown = false;
+  }
+  return shopPreorderColsKnown;
 }
 
 /** Co-seller splits (#36) on product writes: validate the whole list
@@ -468,6 +496,11 @@ const createProductSchema = z.object({
   product_type: z.enum(["digital", "physical"]).optional().default("physical"),
   deliverable_url: z.string().trim().max(2000).optional().default(""),
   deliverable_name: z.string().trim().max(200).optional().default(""),
+  /* Product pre-orders (Stack 20 item 1): digital-only, charged at
+     order, delivered at the release instant — the handler validates
+     the pair through lib/preorders (future release required). */
+  is_preorder: z.boolean().optional().default(false),
+  preorder_release_at: z.string().trim().max(64).nullable().optional().default(null),
 });
 
 const updateProductSchema = z.object({
@@ -489,6 +522,10 @@ const updateProductSchema = z.object({
   product_type: z.enum(["digital", "physical"]).optional(),
   deliverable_url: z.string().trim().max(2000).optional(),
   deliverable_name: z.string().trim().max(200).optional(),
+  /* Product pre-orders (Stack 20 item 1) — see createProductSchema.
+     Absent = keep; the handler validates the MERGED pair. */
+  is_preorder: z.boolean().optional(),
+  preorder_release_at: z.string().trim().max(64).nullable().optional(),
   /* Co-seller revenue splits (#36) — see createProductSchema.
      Absent = keep; null = clear the co-sellers. */
   splits: z
@@ -567,6 +604,9 @@ interface ProductRow {
   product_type?: string | null;
   deliverable_url?: string | null;
   deliverable_name?: string | null;
+  /** Product pre-orders (migration 0344); absent on pre-migration selects. */
+  is_preorder?: boolean | null;
+  preorder_release_at?: string | null;
   /** 'active' | 'paused' (migration 0176) — owner DTOs only; buyer
       reads select explicit columns and never carry it. */
   status: string;
@@ -894,13 +934,36 @@ router.get("/shops/mine", requireAuth, async (req, res) => {
    NOW stands digital with a file is presented as downloadable —
    the read-time net for any flip-time write that was lost. */
 router.get("/shops/my-purchases", requireAuth, async (req, res) => {
-  const [deliveries, undelivered] = await Promise.all([
+  const [deliveries, undeliveredRaw] = await Promise.all([
     fetchDeliveriesForBuyer(req.userId!, req.userEmail ?? null),
     fetchUndeliveredSalesForBuyer(req.userId!, req.userEmail ?? null),
   ]);
+  /* Product pre-orders (Stack 20 item 1): this buyer's awaiting
+     pre-orders ride the same library list, marked as pre-orders with
+     their release instant — "arrives <date>", never a download and
+     never the delivery-missing state. Their sale lines are excluded
+     from the undelivered shim below (the pre-order row IS their
+     library record until release delivers them for real). */
+  const awaitingPreorders: PreorderRow[] = await getPreorderStore().listAwaitingForBuyer(req.userId!).catch(() => []);
+  const awaitingSaleIds = new Set(awaitingPreorders.filter((p) => p.rail === "shop").map((p) => p.order_ref));
+  const undelivered = undeliveredRaw.filter((u) => !awaitingSaleIds.has(u.sale_event_id));
   const ts = (v: unknown): string =>
     v instanceof Date ? v.toISOString() : String(v ?? "");
   const purchases = [
+    ...awaitingPreorders.filter((p) => p.rail === "shop").map((p) => ({
+      orderId: p.order_id,
+      saleId: p.order_ref,
+      productId: p.product_id,
+      productName: p.product_title || null,
+      downloadUrl: null as string | null,
+      fileName: null as string | null,
+      deliveredAt: ts(p.created_at),
+      deliveryMissing: false,
+      productType: null as string | null,
+      preorder: true,
+      preorderId: p.id,
+      releaseAt: ts(p.release_at),
+    })),
     ...deliveries.map((d) => ({
       orderId: d.order_id,
       saleId: d.sale_event_id,
@@ -911,6 +974,9 @@ router.get("/shops/my-purchases", requireAuth, async (req, res) => {
       deliveredAt: ts(d.created_at),
       deliveryMissing: false,
       productType: null as string | null,
+      preorder: false,
+      preorderId: null as string | null,
+      releaseAt: null as string | null,
     })),
     ...undelivered.map((u) => {
       /* Read-time net (stack1100 G5A): a paid line with no delivery
@@ -932,6 +998,9 @@ router.get("/shops/my-purchases", requireAuth, async (req, res) => {
         deliveredAt: ts(u.paid_at ?? u.created_at),
         deliveryMissing: !healed,
         productType: u.product_type ?? null,
+        preorder: false,
+        preorderId: null as string | null,
+        releaseAt: null as string | null,
       };
     }),
   ].sort((a, b) => b.deliveredAt.localeCompare(a.deliveredAt));
@@ -1099,7 +1168,7 @@ router.get("/shops/handle/:handle", async (req, res) => {
      selected only to resolve the pin; it is stripped from the payload
      and replaced by the resolved `pinned_ad` video. */
   const productsResult = await db.execute(sql`
-    SELECT id, name, price_cents, description, image_url${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, created_at, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type` : sql``}
+    SELECT id, name, price_cents, description, image_url${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, created_at, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}
     FROM shop_products
     WHERE shop_id = ${shop.id} AND status = 'active'
     ORDER BY created_at ASC
@@ -1171,7 +1240,7 @@ router.get("/shops/:id/products", requireAuth, async (req, res) => {
     return;
   }
   const result = await db.execute(sql`
-    SELECT id, shop_id, user_id, name, price_cents, description, image_url, image_path${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, status, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type, deliverable_url, deliverable_name` : sql``}, created_at, updated_at
+    SELECT id, shop_id, user_id, name, price_cents, description, image_url, image_path${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, status, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type, deliverable_url, deliverable_name` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}, created_at, updated_at
     FROM shop_products
     WHERE shop_id = ${shop.id}
     ORDER BY created_at ASC
@@ -1249,6 +1318,32 @@ router.post("/shops/:id/products", requireAuth, publicApiLimiter, async (req, re
       return;
     }
   }
+  /* Product pre-orders (Stack 20 item 1): digital-only with a future
+     release instant (lib/preorders owns the rules). A pre-order write
+     before migration 0344 lands answers 503 — the seller's release
+     date is never silently dropped. */
+  const hasPreorder = await shopProductsHasPreorder();
+  const wantPreorder = parsed.data.is_preorder === true;
+  const preorderReleaseAt = parsed.data.preorder_release_at ? new Date(parsed.data.preorder_release_at) : null;
+  if (wantPreorder || preorderReleaseAt) {
+    if (!hasPreorder) {
+      res.status(503).json({
+        error: "PREORDER_NOT_READY",
+        message: "Pre-orders aren't switched on for this install yet — the product was not saved. Nothing was charged.",
+      });
+      return;
+    }
+    const invalid = validatePreorderSetting({
+      enabled: wantPreorder,
+      releaseAt: preorderReleaseAt,
+      isDigital: productType === "digital",
+      now: new Date(),
+    });
+    if (invalid) {
+      res.status(400).json({ error: "PREORDER_INVALID", message: invalid });
+      return;
+    }
+  }
   const id = randomUUID();
   const storedImageUrl = parsed.data.image_url
     ? ((await mirrorExternalMediaUrl(parsed.data.image_url, { kind: "image", ownerKey: req.userId! })) ?? parsed.data.image_url)
@@ -1256,14 +1351,14 @@ router.post("/shops/:id/products", requireAuth, publicApiLimiter, async (req, re
   const hasAlt = await shopProductsHasImageAlt();
   const imageAltText = sanitizeAltText(parsed.data.image_alt_text) || null;
   await db.execute(sql`
-    INSERT INTO shop_products (id, shop_id, user_id, name, price_cents, description, image_url, image_path, affiliate_enabled, affiliate_commission_bps${hasAlt ? sql`, image_alt_text` : sql``}${splitsWrite ? sql`, splits` : sql``}${hasDelivery ? sql`, product_type, deliverable_url, deliverable_name` : sql``})
+    INSERT INTO shop_products (id, shop_id, user_id, name, price_cents, description, image_url, image_path, affiliate_enabled, affiliate_commission_bps${hasAlt ? sql`, image_alt_text` : sql``}${splitsWrite ? sql`, splits` : sql``}${hasDelivery ? sql`, product_type, deliverable_url, deliverable_name` : sql``}${hasPreorder ? sql`, is_preorder, preorder_release_at` : sql``})
     VALUES (${id}, ${shop.id}, ${req.userId!},
             ${parsed.data.name.trim()}, ${parsed.data.price_cents},
             ${parsed.data.description}, ${storedImageUrl}, ${isStorageRef(storedImageUrl ?? "") ? storedImageUrl : null},
-            ${parsed.data.affiliate_enabled}, ${parsed.data.affiliate_commission_bps ?? null}${hasAlt ? sql`, ${imageAltText}` : sql``}${splitsWrite ? sql`, ${splitsWrite.json}::jsonb` : sql``}${hasDelivery ? sql`, ${productType}, ${deliverableUrl || null}, ${deliverableName}` : sql``})
+            ${parsed.data.affiliate_enabled}, ${parsed.data.affiliate_commission_bps ?? null}${hasAlt ? sql`, ${imageAltText}` : sql``}${splitsWrite ? sql`, ${splitsWrite.json}::jsonb` : sql``}${hasDelivery ? sql`, ${productType}, ${deliverableUrl || null}, ${deliverableName}` : sql``}${hasPreorder ? sql`, ${wantPreorder}, ${wantPreorder && preorderReleaseAt ? preorderReleaseAt.toISOString() : null}` : sql``})
   `);
   const result = await db.execute(sql`
-    SELECT id, shop_id, user_id, name, price_cents, description, image_url, image_path${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, status, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type, deliverable_url, deliverable_name` : sql``}, created_at, updated_at
+    SELECT id, shop_id, user_id, name, price_cents, description, image_url, image_path${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, status, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type, deliverable_url, deliverable_name` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}, created_at, updated_at
     FROM shop_products WHERE id = ${id} LIMIT 1
   `);
   const createdRow = (result.rows as unknown as ProductRow[])[0];
@@ -1295,7 +1390,7 @@ router.patch("/shops/:id/products/:productId", requireAuth, publicApiLimiter, as
   }
   const patchHasDelivery = await shopProductsHasDelivery();
   const existing = await db.execute(sql`
-    SELECT id, affiliate_commission_bps${patchHasDelivery ? sql`, product_type, deliverable_url` : sql``} FROM shop_products WHERE id = ${param(req.params.productId)} AND shop_id = ${shop.id} LIMIT 1
+    SELECT id, affiliate_commission_bps${patchHasDelivery ? sql`, product_type, deliverable_url` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``} FROM shop_products WHERE id = ${param(req.params.productId)} AND shop_id = ${shop.id} LIMIT 1
   `);
   if ((existing.rows as unknown[]).length === 0) {
     res.status(404).json({ error: "Product not found." });
@@ -1348,6 +1443,42 @@ router.patch("/shops/:id/products/:productId", requireAuth, publicApiLimiter, as
     });
     return;
   }
+  /* Product pre-orders (Stack 20 item 1): validate the MERGED pair —
+     a patch that flips the type to physical, clears the release, or
+     moves the release into the past must never leave a broken
+     pre-order standing. Absent = keep (the CASE discipline below). */
+  const patchHasPreorder = await shopProductsHasPreorder();
+  const preorderTouched = d.is_preorder !== undefined || d.preorder_release_at !== undefined;
+  if (preorderTouched && !patchHasPreorder) {
+    res.status(503).json({
+      error: "PREORDER_NOT_READY",
+      message: "Pre-orders aren't switched on for this install yet — the product was not changed. Nothing was charged.",
+    });
+    return;
+  }
+  const mergedPreorder = d.is_preorder ?? (existingRow?.["is_preorder"] === true);
+  const mergedReleaseRaw = d.preorder_release_at !== undefined
+    ? d.preorder_release_at
+    : (existingRow?.["preorder_release_at"] ? String(existingRow["preorder_release_at"]) : null);
+  const mergedReleaseAt = mergedReleaseRaw ? new Date(mergedReleaseRaw) : null;
+  if (preorderTouched || mergedPreorder) {
+    const invalid = validatePreorderSetting({
+      enabled: mergedPreorder,
+      releaseAt: mergedReleaseAt,
+      isDigital: mergedType === "digital",
+      now: new Date(),
+    });
+    /* A stored pre-order whose release has simply ARRIVED is not an
+       invalid edit — the product is released now and reads as a
+       normal listing; only a patch that (re)arms pre-orders must
+       carry a future release. */
+    const releaseJustPassed = mergedPreorder && mergedReleaseAt !== null && mergedReleaseAt.getTime() <= Date.now() && d.is_preorder === undefined && d.preorder_release_at === undefined;
+    if (invalid && !releaseJustPassed) {
+      res.status(400).json({ error: "PREORDER_INVALID", message: invalid });
+      return;
+    }
+  }
+
   const storedImageUrl = d.image_url
     ? ((await mirrorExternalMediaUrl(d.image_url, { kind: "image", ownerKey: req.userId! })) ?? d.image_url)
     : null;
@@ -1368,13 +1499,15 @@ router.patch("/shops/:id/products/:productId", requireAuth, publicApiLimiter, as
       affiliate_commission_bps = COALESCE(${d.affiliate_commission_bps ?? null}, affiliate_commission_bps),${patchHasDelivery ? sql`
       product_type = COALESCE(${d.product_type ?? null}, product_type),
       deliverable_url = CASE WHEN ${deliverableUrlWrite} IS NULL THEN deliverable_url ELSE ${deliverableUrlWrite} END,
-      deliverable_name = CASE WHEN ${deliverableNameWrite} IS NULL THEN deliverable_name ELSE ${deliverableNameWrite} END,` : sql``}${splitsWrite ? sql`
+      deliverable_name = CASE WHEN ${deliverableNameWrite} IS NULL THEN deliverable_name ELSE ${deliverableNameWrite} END,` : sql``}${patchHasPreorder && preorderTouched ? sql`
+      is_preorder = ${mergedPreorder},
+      preorder_release_at = ${mergedPreorder && mergedReleaseAt ? mergedReleaseAt.toISOString() : null},` : sql``}${splitsWrite ? sql`
       splits = ${splitsWrite.json}::jsonb,` : sql``}
       updated_at = NOW()
     WHERE id = ${param(req.params.productId)}
   `);
   const result = await db.execute(sql`
-    SELECT id, shop_id, user_id, name, price_cents, description, image_url, image_path${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, status, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type, deliverable_url, deliverable_name` : sql``}, created_at, updated_at
+    SELECT id, shop_id, user_id, name, price_cents, description, image_url, image_path${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, status, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type, deliverable_url, deliverable_name` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}, created_at, updated_at
     FROM shop_products WHERE id = ${param(req.params.productId)} LIMIT 1
   `);
   const updatedRow = (result.rows as unknown as ProductRow[])[0];
@@ -2954,10 +3087,37 @@ router.post("/storefronts/checkout", publicApiLimiter, async (req, res) => {
         logger.error({ shopId, groupId, giftReservationId }, "[storefronts] gift-card redeem failed after free-path sale record — needs reconciliation");
       }
     }
+    /* Product pre-orders (Stack 20 item 1): an unreleased pre-order
+       line on this direct-record path is charged at order like any
+       other (here: covered in full by the gift card / free) but
+       delivers at release, never here — same partition as the paid
+       flip in lib/market-sale. Its stripe_session_id is null: there
+       is no card payment to refund, which the cancel door names
+       honestly (PREORDER_REFUND_MANUAL). */
+    const freePreorderReleases = await unreleasedPreorderReleases(db, "shop", allLines.map((l) => l.productId));
+    for (const l of allLines) {
+      const releaseAt = freePreorderReleases.get(l.productId);
+      if (!releaseAt) continue;
+      await recordPreorderPurchaseSafely({
+        rail: "shop",
+        productId: l.productId,
+        productTitle: l.name,
+        orderRef: l.saleId,
+        orderId: groupId,
+        shopId,
+        buyerUserId: sessionBuyerId,
+        buyerEmail: buyerEmail || null,
+        sellerUserId: String(shop.user_id),
+        amountCents: l.gross,
+        stripeSessionId: null,
+        releaseAt,
+      });
+    }
     /* Digital delivery (payfix lane 4): this path records the sale
        directly, so it delivers directly too — the same exactly-once
-       shop_deliveries rows the hosted-checkout paid flip writes. */
-    await deliverPaidShopLinesSafely(allLines.map((l) => ({
+       shop_deliveries rows the hosted-checkout paid flip writes.
+       Unreleased pre-order lines are partitioned out above. */
+    await deliverPaidShopLinesSafely(allLines.filter((l) => !freePreorderReleases.has(l.productId)).map((l) => ({
       saleEventId: l.saleId, shopId, productId: l.productId,
       buyerEmail: buyerEmail || null, buyerUserId: sessionBuyerId, orderId: groupId,
     })));
@@ -2984,9 +3144,11 @@ router.post("/storefronts/checkout", publicApiLimiter, async (req, res) => {
       paymentStatus: paidByGiftCard ? "gift_card" : "no_payment_required",
       productName: lines[0]!.name, quantity: allLines.reduce((s, l) => s + l.quantity, 0),
       lines: lineReceipts, ...totals,
-      note: paidByGiftCard
-        ? "Paid in full with your gift card — no card payment was taken. Whatever balance is left stays on the card."
-        : "Free order — no payment was needed, and none was taken. It's yours.",
+      note: freePreorderReleases.size > 0
+        ? "Pre-order recorded — you were charged at order, and it arrives in your library on its release date."
+        : paidByGiftCard
+          ? "Paid in full with your gift card — no card payment was taken. Whatever balance is left stays on the card."
+          : "Free order — no payment was needed, and none was taken. It's yours.",
     });
     return;
   }

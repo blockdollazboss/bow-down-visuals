@@ -424,6 +424,7 @@ import domainsRouter from "./domains";
 import storeRouter from "./store";
 import storefrontRouter from "./storefront";
 import calendarSyncRouter from "./calendar-sync";
+import preordersRouter from "./preorders";
 import performanceBookingsRouter from "./performance-bookings";
 import shopifyBridgeRouter from "./shopify-bridge";
 import giftCardsRouter from "./gift-cards";
@@ -848,6 +849,7 @@ router.use(domainsRouter);                  // /api/domains/*
 router.use(storeRouter);                    // /api/store/* (digital sales checkout)
 router.use(storefrontRouter);               // /api/storefront/* (products, orders, discounts)
 router.use(calendarSyncRouter);             // /api/calendar-sync/* (Google Calendar sync for bookings, Google-only v1, 0346)
+router.use(preordersRouter);                // /api/preorders/* (Stack 20 item 1: buyer cancel-before-release, full refund)
 router.use(performanceBookingsRouter);      // /api/performance-bookings/* (Book the Artist, #158)
 router.use(shopifyBridgeRouter);            // /api/storefront/shopify-import/*, /api/storefront/shopify-export/* (CSV bridge)
 router.use(giftCardsRouter);                // /api/gift-cards/* (stored-value gift cards: buy/verify/balance/mine/sold/refund)

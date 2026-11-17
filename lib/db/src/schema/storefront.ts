@@ -150,6 +150,13 @@ export const storeProductsTable = pgTable("store_products", {
      storefront routes probe for this column and degrade to "no group
      store" until the migration lands. */
   groupProfileId: uuid("group_profile_id").references(() => groupProfilesTable.id, { onDelete: "set null" }),
+  /* Product pre-orders (Stack 20 item 1, migration 0344): the seller
+     marks a DIGITAL product (kind 'download'/'digital' only — the
+     routes enforce it) as a pre-order with a release instant. Buyers
+     are charged at order (the Oct 27, 2026 ruling) and the release
+     job delivers at release_at. Null release = not a pre-order. */
+  isPreorder:        boolean("is_preorder").notNull().default(false),
+  preorderReleaseAt: timestamp("preorder_release_at", { withTimezone: true }),
   createdAt:      timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt:      timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [

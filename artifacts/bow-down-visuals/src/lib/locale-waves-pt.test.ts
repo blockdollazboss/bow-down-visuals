@@ -60,6 +60,13 @@ function waveSuite(wave: string, namespaces: readonly string[], legit: ReadonlyS
 
 const W1_NAMESPACES = ["pricing", "referrals", "memberships", "merch", "royalties", "moneyTracker", "refundPolicy", "llcGuide", "tips", "myShop", "jewelry", "storefrontBuilder", "liveShopping", "brandingShop", "jewelryShop", "contracts", "tipPage", "credit-history", "shop", "storefronts", "syncPitch", "labelPitch", "distribute", "brandDeals", "playlistPitch", "brandCalculator"] as const;
 const W1_LEGIT: ReadonlySet<string> = new Set([
+  // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
+  "myShop.preorderToggle",
+  "myShop.preorderHelp",
+  "myShop.preorderReleaseLabel",
+  "shop.preorderBadge",
+  "shop.preorderArrives",
+  "shop.preorderChargedNote",
   "brandCalculator.niches.fitness",
   // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
   "brandingShop.fulfillmentText",
@@ -795,6 +802,12 @@ const W6_LEGIT = new Set([
 ]);
 const W5_NAMESPACES = ["myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "scriptWriter", "randomizer", "library", "artistVault", "catalogVault", "streamPack", "viralityCheck", "titles", "interviewPrep", "audit", "trends", "email-list", "importPage", "chooseArtist", "analytics", "retention", "introsOutros", "setlist", "generations", "hub", "linkInBio", "weekly_contest", "shows", "discord-bot", "contests", "team", "extension", "shoutouts", "community", "collabs", "gamers", "tour", "commentReplies", "goLive", "nfcCards"] as const;
 const W5_LEGIT: ReadonlySet<string> = new Set([
+  // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
+  "library.preorderArrives",
+  "library.preorderCancel",
+  "library.preorderCancelling",
+  "library.preorderRefunded",
+  "library.preorderCancelFailed",
   "interviewPrep.handoffLabelPitch",
   "interviewPrep.handoffPressKit",
   "interviewPrep.handoffPromote",

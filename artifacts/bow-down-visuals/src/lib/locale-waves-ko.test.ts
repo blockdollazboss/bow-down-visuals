@@ -84,6 +84,10 @@ export const KO_WAVES: Record<string, string[]> = {
 /** Legit-identical allowlists, per wave — see header for the classes. */
 export const KO_WAVE_ALLOW: Record<string, string[]> = {
   W1: [
+    // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
+    "myShop.preorderToggle",
+    "myShop.preorderHelp",
+    "myShop.preorderReleaseLabel",
     // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
     "brandingShop.fulfillmentText",
     "brandDeals.audiences.k10_50k",
@@ -560,6 +564,12 @@ export const KO_WAVE_ALLOW: Record<string, string[]> = {
     "interviewPrep.nextStepsTitle",
     "interviewPrep.of100",
     "library.headingA",
+    // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
+    "library.preorderArrives",
+    "library.preorderCancel",
+    "library.preorderCancelling",
+    "library.preorderRefunded",
+    "library.preorderCancelFailed",
     "linkInBio.links.urlPlaceholder",
     "linkInBio.profile.avatarUrlPlaceholder",
     "linkInBio.theme.amberDusk",

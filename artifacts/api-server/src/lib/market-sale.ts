@@ -23,6 +23,10 @@ import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { recordAffiliateSaleSafely } from "./affiliates";
 import { deliverPaidShopLinesSafely } from "./shop-delivery";
+import {
+  unreleasedPreorderReleases,
+  recordPreorderPurchaseSafely,
+} from "./preorders";
 import { createJobNotification } from "./job-notifications";
 import { notifyUserEvent } from "./push-events";
 import { recordShopEventSplitsSafely } from "./sale-splits";
@@ -260,21 +264,57 @@ export async function markMarketSalePaid(
       if (!flippedIds.has(String(row.id)) || !row.product_id) continue;
       await recordShopEventSplitsSafely(String(row.id));
     }
+    /* Product pre-orders (Stack 20 item 1): a flipped line whose
+       product is an UNRELEASED pre-order was charged at order (the
+       ruling) but must NOT deliver yet — the delivery is recorded as
+       a product_preorders row and the release job (lib/preorders,
+       on the job-poller) runs this same delivery writer at release.
+       The probe is fail-open to "not a pre-order": on a pre-0344
+       database the columns don't exist and every line delivers
+       exactly as before. */
+    const flippedRowsForDelivery = rows.filter((row) => flippedIds.has(String(row.id)));
+    const preorderReleaseByProduct = await unreleasedPreorderReleases(
+      db,
+      "shop",
+      flippedRowsForDelivery.map((r) => (r.product_id ? String(r.product_id) : "")),
+    );
+    const normalRows = flippedRowsForDelivery.filter(
+      (row) => !(row.product_id && preorderReleaseByProduct.has(String(row.product_id))),
+    );
+    for (const row of flippedRowsForDelivery) {
+      if (!row.product_id) continue;
+      const releaseAt = preorderReleaseByProduct.get(String(row.product_id));
+      if (!releaseAt) continue;
+      await recordPreorderPurchaseSafely({
+        rail: "shop",
+        productId: String(row.product_id),
+        productTitle: row.product_name ?? "",
+        orderRef: String(row.id),
+        orderId: row.checkout_group_id ? String(row.checkout_group_id) : sessionId,
+        shopId: String(row.shop_id),
+        buyerUserId: row.buyer_user_id ? String(row.buyer_user_id) : null,
+        buyerEmail: row.buyer_email,
+        sellerUserId: String(row.user_id),
+        amountCents: Number(row.amount_cents),
+        stripeSessionId: sessionId,
+        releaseAt,
+      });
+    }
     /* Digital delivery (payfix lane 4) — the buyer actually receives
        what they paid for: one shop_deliveries row per flipped digital
        line, exactly once (UNIQUE sale_event_id), only ever from this
-       paid flip. Physical lines and file-less listings no-op inside. */
+       paid flip. Physical lines and file-less listings no-op inside.
+       Unreleased pre-order lines are partitioned out above — they
+       deliver at release, never here. */
     await deliverPaidShopLinesSafely(
-      rows
-        .filter((row) => flippedIds.has(String(row.id)))
-        .map((row) => ({
-          saleEventId: String(row.id),
-          shopId: String(row.shop_id),
-          productId: row.product_id ? String(row.product_id) : null,
-          buyerEmail: row.buyer_email,
-          buyerUserId: row.buyer_user_id ? String(row.buyer_user_id) : null,
-          orderId: row.checkout_group_id ? String(row.checkout_group_id) : sessionId,
-        })),
+      normalRows.map((row) => ({
+        saleEventId: String(row.id),
+        shopId: String(row.shop_id),
+        productId: row.product_id ? String(row.product_id) : null,
+        buyerEmail: row.buyer_email,
+        buyerUserId: row.buyer_user_id ? String(row.buyer_user_id) : null,
+        orderId: row.checkout_group_id ? String(row.checkout_group_id) : sessionId,
+      })),
     );
     /* Seller "you just got paid" (bell + push) — only the call that
        flipped rows runs this, and the helper's own exactly-once gate

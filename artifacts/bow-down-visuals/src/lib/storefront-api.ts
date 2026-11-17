@@ -120,6 +120,15 @@ export interface StoreProductDTO {
   affiliatesEnabled?: boolean;
   affiliateCommissionBps?: number | null;
   affiliateCommissionPct?: string | null;
+  /* Product pre-orders (Stack 20 item 1): the badge state + release
+     instant + the charge-at-order fact, computed server-side
+     (lib/preorders preorderPayload). Absent on older payloads. */
+  preorder?: {
+    isPreorder: boolean;
+    releaseAt: string | null;
+    released: boolean;
+    chargedAtOrder: boolean;
+  };
   /* Co-seller revenue splits (Wave 4 #36): the sellers sharing this
      product's net, presented with names; null/absent = solo product.
      The editor surface ships with Preview 2; the payload is typed
@@ -250,6 +259,10 @@ export interface CreateProductInput {
   /* #36: co-seller splits on create; PATCH (Partial) semantics:
      absent = keep, null = clear the co-sellers, list = replace. */
   splits?: ProductSplitInput[] | null;
+  /* Product pre-orders (Stack 20 item 1): digital kinds only; the
+     release instant as UTC ISO. PATCH semantics: absent = keep. */
+  isPreorder?: boolean;
+  preorderReleaseAt?: string | null;
 }
 
 const BASE = "/api/storefront";

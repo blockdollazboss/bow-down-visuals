@@ -42,6 +42,13 @@ function checkWave(namespaces: string[], allowlist: Set<string>) {
 
 const W1_NAMESPACES = ["pricing", "referrals", "merch", "memberships", "royalties", "moneyTracker", "refundPolicy", "brandingShop", "liveShopping", "myShop", "llcGuide", "storefrontBuilder", "tips", "jewelry", "contracts", "credit-history", "storefronts", "jewelryShop", "tipPage", "shop", "syncPitch", "brandDeals"];
 const W1_LEGIT_IDENTICAL = new Set([
+  // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
+  "myShop.preorderToggle",
+  "myShop.preorderHelp",
+  "myShop.preorderReleaseLabel",
+  "shop.preorderBadge",
+  "shop.preorderArrives",
+  "shop.preorderChargedNote",
   "brandDeals.audiences.k10_50k",
   // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
   "brandingShop.fulfillmentText",
@@ -946,6 +953,12 @@ describe("de locale wave W4 (Stack-28 appendix)", () => {
 
 const W5_NAMESPACES = ["scheduler", "myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "randomizer", "scriptWriter", "artistVault", "library", "viralityCheck", "streamPack", "trends", "catalogVault", "titles", "email-list", "audit", "interviewPrep", "importPage", "retention", "introsOutros", "generations"];
 const W5_LEGIT_IDENTICAL = new Set([
+  // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
+  "library.preorderArrives",
+  "library.preorderCancel",
+  "library.preorderCancelling",
+  "library.preorderRefunded",
+  "library.preorderCancelFailed",
   "artistVault.creditsCount",
   "artistVault.sharedWithTeam",
   "artistVault.detailTattoos",

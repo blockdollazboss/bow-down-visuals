@@ -31,6 +31,12 @@ interface ShopPurchase {
   deliveredAt: string;
   deliveryMissing?: boolean;
   productType?: string | null;
+  /* Product pre-orders (Stack 20 item 1): an awaiting pre-order shows
+     "arrives <date>" with a cancel-and-refund door instead of a
+     download; at release the delivery row replaces this entry. */
+  preorder?: boolean;
+  preorderId?: string | null;
+  releaseAt?: string | null;
 }
 
 export default function PurchasesPanel({ onCountChange }: { onCountChange?: (n: number) => void }) {
@@ -38,7 +44,32 @@ export default function PurchasesPanel({ onCountChange }: { onCountChange?: (n: 
   const isLight = useIsLightTheme();
   const { user, getAccessToken } = useAuth();
   const [purchases, setPurchases] = useState<ShopPurchase[] | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [cancelMsg, setCancelMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  /* Cancel an unreleased pre-order: the server refunds in full first,
+     then flips the state — a success here means the money went back. */
+  async function cancelPreorder(p: ShopPurchase) {
+    if (!p.preorderId || cancellingId) return;
+    setCancellingId(p.preorderId);
+    setCancelMsg(null);
+    try {
+      const token = await getAccessToken();
+      const res = await fetch(`/api/preorders/${p.preorderId}/cancel`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      const data = (await res.json().catch(() => ({}))) as { message?: string };
+      if (!res.ok) throw new Error(data.message ?? "cancel failed");
+      setPurchases((ps) => (ps ?? []).filter((x) => x.preorderId !== p.preorderId));
+      setCancelMsg(t("library.preorderRefunded"));
+    } catch {
+      setCancelMsg(t("library.preorderCancelFailed"));
+    } finally {
+      setCancellingId(null);
+    }
+  }
   /* The failure state carries a working Retry: bumping the nonce
      re-runs the load instead of leaving a reload as the only way back. */
   const [retryNonce, setRetryNonce] = useState(0);
@@ -113,6 +144,7 @@ export default function PurchasesPanel({ onCountChange }: { onCountChange?: (n: 
   }
   return (
     <div className="mx-auto max-w-3xl space-y-3" data-testid="library-purchases">
+      {cancelMsg && <p className="text-center text-sm text-amber-200" role="status">{cancelMsg}</p>}
       {purchases.map((p) => (
         <div
           key={p.saleId}
@@ -131,7 +163,21 @@ export default function PurchasesPanel({ onCountChange }: { onCountChange?: (n: 
               <span className="ml-2 font-mono">{t("library.purchasesOrder", { defaultValue: "Order" })} {p.orderId.slice(0, 8)}</span>
             </div>
           </div>
-          {p.deliveryMissing ? (
+          {p.preorder ? (
+            <span className="flex shrink-0 flex-col items-end gap-1.5" data-testid="preorder-arrives">
+              <span className="inline-flex items-center rounded-full bg-amber-400/15 px-3 py-2 text-[11px] font-bold text-amber-300">
+                {t("library.preorderArrives", { date: p.releaseAt ? new Date(p.releaseAt).toLocaleDateString() : "" })}
+              </span>
+              <button
+                type="button"
+                disabled={cancellingId === p.preorderId}
+                onClick={() => void cancelPreorder(p)}
+                className="text-[11px] font-semibold text-white/50 underline-offset-2 hover:text-white hover:underline disabled:opacity-50"
+              >
+                {cancellingId === p.preorderId ? t("library.preorderCancelling") : t("library.preorderCancel")}
+              </button>
+            </span>
+          ) : p.deliveryMissing ? (
             <span
               className={`inline-flex shrink-0 items-center rounded-full px-3 py-2 text-[11px] font-bold ${
                 isLight ? "bg-black/5 text-black/50" : "bg-white/5 text-white/40"

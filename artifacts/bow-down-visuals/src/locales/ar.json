@@ -7064,7 +7064,10 @@
     "download": "تنزيل",
     "downloadsInLibrary": "متاح أيضاً في مكتبتك",
     "orderIdLabel": "رقم الطلب",
-    "yourDownloads": "تنزيلاتك"
+    "yourDownloads": "تنزيلاتك",
+    "preorderBadge": "Pre-order",
+    "preorderArrives": "Arrives {{date}}",
+    "preorderChargedNote": "You pay in full today — this pre-order is charged at order and delivered on its release date."
   },
   "shoutouts": {
     "acceptButton": "قبول",
@@ -11825,7 +11828,10 @@
     "noSales": "لا مبيعات بعد — شارك رابط واجهتك.",
     "productFallback": "منتج",
     "youKeepAmount": "حصتك {{amount}}",
-    "shareShop": "مشاركة"
+    "shareShop": "مشاركة",
+    "preorderToggle": "Sell as a pre-order",
+    "preorderHelp": "Fans pay in full today, and the product is delivered automatically on the release date you set. Digital products only.",
+    "preorderReleaseLabel": "Release date and time"
   },
   "mixMaster": {
     "back": "رجوع",
@@ -13244,7 +13250,12 @@
     "copied": "تم النسخ!",
     "browse": "تصفح المكتبة",
     "noResults": "لم يتم العثور على شيء — جرّب بحثًا آخر.",
-    "tabWishlist": "قائمة الأمنيات"
+    "tabWishlist": "قائمة الأمنيات",
+    "preorderArrives": "Pre-order · arrives {{date}}",
+    "preorderCancel": "Cancel pre-order — refund in full",
+    "preorderCancelling": "Cancelling…",
+    "preorderRefunded": "Pre-order cancelled — you were refunded in full.",
+    "preorderCancelFailed": "That pre-order couldn't be cancelled just now — try again in a moment."
   },
   "retention": {
     "streak_title": "سلسلة الإنشاء",

@@ -7278,7 +7278,10 @@
     "totalLabel": "Total",
     "ugcAd": "UGC ad",
     "watchTheAd": "Watch the ad",
-    "yourCart": "Your cart"
+    "yourCart": "Your cart",
+    "preorderBadge": "Pre-order",
+    "preorderArrives": "Arrives {{date}}",
+    "preorderChargedNote": "You pay in full today — this pre-order is charged at order and delivered on its release date."
   },
   "shoutouts": {
     "acceptButton": "Accept",
@@ -12235,7 +12238,10 @@
     "noSales": "No sales yet — share your storefront link.",
     "productFallback": "Product",
     "youKeepAmount": "you keep {{amount}}",
-    "shareShop": "Share"
+    "shareShop": "Share",
+    "preorderToggle": "Sell as a pre-order",
+    "preorderHelp": "Fans pay in full today, and the product is delivered automatically on the release date you set. Digital products only.",
+    "preorderReleaseLabel": "Release date and time"
   },
   "mixMaster": {
     "back": "Back",
@@ -14503,7 +14509,12 @@
     "useFont": "Copy font",
     "copied": "Copied!",
     "browse": "Browse Library",
-    "noResults": "Nothing found — try another search."
+    "noResults": "Nothing found — try another search.",
+    "preorderArrives": "Pre-order · arrives {{date}}",
+    "preorderCancel": "Cancel pre-order — refund in full",
+    "preorderCancelling": "Cancelling…",
+    "preorderRefunded": "Pre-order cancelled — you were refunded in full.",
+    "preorderCancelFailed": "That pre-order couldn't be cancelled just now — try again in a moment."
   },
   "wishlist": {
     "save": "Save to wishlist",

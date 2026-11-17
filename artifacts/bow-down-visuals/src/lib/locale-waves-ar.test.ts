@@ -79,6 +79,10 @@ const W1_NS = [
   "brandCalculator", "playlistPitch",
 ];
 const W1_ALLOW = new Set([
+  // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
+  "myShop.preorderToggle",
+  "myShop.preorderHelp",
+  "myShop.preorderReleaseLabel",
   "brandDeals.audiences.k10_50k",
   // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
   "brandingShop.fulfillmentText",
@@ -548,6 +552,12 @@ describe("ar-W4 (Stack-28 #97) audio + scheduler/projects namespaces fully trans
    URLs/example identifiers, pure formats, house feature names. */
 const W5_NS = ["myClips", "hooks", "mediaDetector", "randomizer", "scriptWriter", "library", "artistVault", "catalogVault", "streamPack", "viralityCheck", "importPage", "audit", "titles", "email-list", "interviewPrep", "trends", "chooseArtist", "retention", "generations", "analytics", "setlist", "linkInBio", "weekly_contest", "discord-bot", "shoutouts", "community", "collabs", "goLive", "contests", "team", "extension", "shows", "tour", "nfcCards", "privacy"];
 const W5_ALLOW = new Set([
+  // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
+  "library.preorderArrives",
+  "library.preorderCancel",
+  "library.preorderCancelling",
+  "library.preorderRefunded",
+  "library.preorderCancelFailed",
   "interviewPrep.handoffLabelPitch",
   "interviewPrep.handoffPressKit",
   "interviewPrep.handoffPromote",

@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { shareDrop } from "@/lib/share-drop";
 import { clampQuantity, maxQuantity } from "@/lib/storefront-product";
 import ProductReviews from "@/components/product-reviews/ProductReviews";
+import PreorderBadge from "@/components/PreorderBadge";
 import WishlistButton from "@/components/wishlist/WishlistButton";
 import ProductOfferPanel from "@/components/offers/ProductOfferPanel";
 import type { ProductOffer } from "@/lib/product-offers";
@@ -94,6 +95,14 @@ interface ProductData {
     /* #36: co-seller splits as presented — every seller sharing this
        product's net, with names/slugs; null when the product is solo. */
     splits?: { userId: string; sharePct: number; name?: string | null; slug?: string | null }[] | null;
+    /* Product pre-orders (Stack 20 item 1): badge state + release
+       instant + charge-at-order fact, computed server-side. */
+    preorder?: {
+      isPreorder: boolean;
+      releaseAt: string | null;
+      released: boolean;
+      chargedAtOrder: boolean;
+    };
     links: {
       creatorUrl: string;
       creatorName: string;
@@ -955,6 +964,16 @@ export default function StorefrontProduct() {
                   {data.product.links.creatorName}
                 </Link>
               </p>
+              {/* Pre-order honesty (Stack 20 item 1): badge + release date +
+                  the charge-at-order fact, above every buy surface on
+                  this page — nobody reaches a buy button without it. */}
+              <div className="mt-3">
+                <PreorderBadge
+                  isPreorder={data.product.preorder?.isPreorder}
+                  releaseAt={data.product.preorder?.releaseAt}
+                  withNote
+                />
+              </div>
               {data.product.description && (
                 <p className="mt-3 whitespace-pre-line text-sm text-amber-100/70">{data.product.description}</p>
               )}

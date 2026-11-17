@@ -7016,7 +7016,10 @@
     "download": "डाउनलोड करें",
     "downloadsInLibrary": "आपकी लाइब्रेरी में भी उपलब्ध",
     "orderIdLabel": "ऑर्डर ID",
-    "yourDownloads": "आपके डाउनलोड"
+    "yourDownloads": "आपके डाउनलोड",
+    "preorderBadge": "Pre-order",
+    "preorderArrives": "Arrives {{date}}",
+    "preorderChargedNote": "You pay in full today — this pre-order is charged at order and delivered on its release date."
   },
   "shoutouts": {
     "acceptButton": "स्वीकार करें",
@@ -11132,7 +11135,10 @@
     "noSales": "अभी कोई बिक्री नहीं — अपना स्टोरफ्रंट लिंक साझा करें।",
     "productFallback": "प्रोडक्ट",
     "youKeepAmount": "आपको मिलता है {{amount}}",
-    "shareShop": "साझा करें"
+    "shareShop": "साझा करें",
+    "preorderToggle": "Sell as a pre-order",
+    "preorderHelp": "Fans pay in full today, and the product is delivered automatically on the release date you set. Digital products only.",
+    "preorderReleaseLabel": "Release date and time"
   },
   "review": {
     "pageTitle": "क्लाइंट रिव्यू",
@@ -12240,7 +12246,12 @@
     "copied": "कॉपी हो गया!",
     "browse": "लाइब्रेरी ब्राउज़ करें",
     "noResults": "कुछ नहीं मिला — दूसरी खोज आज़माएँ।",
-    "tabWishlist": "इच्छा सूची"
+    "tabWishlist": "इच्छा सूची",
+    "preorderArrives": "Pre-order · arrives {{date}}",
+    "preorderCancel": "Cancel pre-order — refund in full",
+    "preorderCancelling": "Cancelling…",
+    "preorderRefunded": "Pre-order cancelled — you were refunded in full.",
+    "preorderCancelFailed": "That pre-order couldn't be cancelled just now — try again in a moment."
   },
   "retention": {
     "streak_title": "क्रिएशन स्ट्रीक",

@@ -121,6 +121,14 @@ export const shopProductsTable = pgTable("shop_products", {
       attachment for this product + the seller-set % off its list price. */
   bump_product_id: uuid("bump_product_id"),
   bump_percent_off: integer("bump_percent_off").notNull().default(0),
+  /** Product pre-orders (Stack 20 item 1, migration 0344): the seller
+      marks a DIGITAL product (product_type='digital' only — the
+      routes enforce it) as a pre-order with a release instant.
+      Buyers are charged at order (the Oct 27, 2026 ruling) and the
+      release job delivers at release_at. Null release = not a
+      pre-order. */
+  is_preorder: boolean("is_preorder").notNull().default(false),
+  preorder_release_at: timestamp("preorder_release_at", { withTimezone: true }),
   created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [

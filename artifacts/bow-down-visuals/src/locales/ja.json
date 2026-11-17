@@ -7016,7 +7016,10 @@
     "download": "ダウンロード",
     "downloadsInLibrary": "ライブラリでも利用可能",
     "orderIdLabel": "注文ID",
-    "yourDownloads": "あなたのダウンロード"
+    "yourDownloads": "あなたのダウンロード",
+    "preorderBadge": "Pre-order",
+    "preorderArrives": "Arrives {{date}}",
+    "preorderChargedNote": "You pay in full today — this pre-order is charged at order and delivered on its release date."
   },
   "shoutouts": {
     "acceptButton": "承認",
@@ -11129,7 +11132,10 @@
     "noSales": "まだ売上がありません — ストアフロントのリンクを共有しましょう。",
     "productFallback": "商品",
     "youKeepAmount": "あなたの取り分 {{amount}}",
-    "shareShop": "共有"
+    "shareShop": "共有",
+    "preorderToggle": "Sell as a pre-order",
+    "preorderHelp": "Fans pay in full today, and the product is delivered automatically on the release date you set. Digital products only.",
+    "preorderReleaseLabel": "Release date and time"
   },
   "review": {
     "pageTitle": "クライアントレビュー",
@@ -12237,7 +12243,12 @@
     "copied": "コピーしました！",
     "browse": "ライブラリを閲覧",
     "noResults": "見つかりませんでした — 別の検索をお試しください。",
-    "tabWishlist": "ウィッシュリスト"
+    "tabWishlist": "ウィッシュリスト",
+    "preorderArrives": "Pre-order · arrives {{date}}",
+    "preorderCancel": "Cancel pre-order — refund in full",
+    "preorderCancelling": "Cancelling…",
+    "preorderRefunded": "Pre-order cancelled — you were refunded in full.",
+    "preorderCancelFailed": "That pre-order couldn't be cancelled just now — try again in a moment."
   },
   "retention": {
     "streak_title": "作成ストリーク",
