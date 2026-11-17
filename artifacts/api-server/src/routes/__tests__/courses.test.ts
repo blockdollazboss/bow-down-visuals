@@ -167,6 +167,8 @@ CREATE TABLE store_products (
   bump_product_id uuid, bump_percent_off integer NOT NULL DEFAULT 0,
   splits jsonb,
   group_profile_id uuid,
+  is_preorder boolean NOT NULL DEFAULT false,
+  preorder_release_at timestamptz,
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   profile_id uuid NOT NULL REFERENCES creator_profiles(id) ON DELETE CASCADE,
   kind text NOT NULL,
