@@ -348,10 +348,16 @@ export default function ChooseArtist() {
                       background: "linear-gradient(180deg, rgba(247,241,227,0.18) 0%, rgba(247,241,227,0.06) 50%, rgba(201,168,76,0.12) 100%)",
                     }} />
                   )}
-                  {/* Initials avatar (no photo) */}
+                  {/* Initials avatar (no photo) — the shark/default card.
+                      This layer carries an explicit zIndex 1 like every other
+                      full-card layer (wash, video, scrims): it was the one
+                      layer relying on DOM order alone, so the bottom name
+                      strip below was not structurally guaranteed to paint
+                      above it. pointerEvents none — the button owns the
+                      tap/drag handlers. */}
                   {!vault.reference_image_url && (
                     <div style={{
-                      position: "absolute", inset: 0,
+                      position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none",
                       display: "flex", alignItems: "center", justifyContent: "center",
                       background: `url(${placeholderShark}) center/cover no-repeat`,
                       opacity: 0.3,
@@ -400,10 +406,18 @@ export default function ChooseArtist() {
 
                   {/* No SELECTED text badge — the theme-colored border identifies the selection. */}
 
-                  {/* Bottom name strip — only covers bottom 20% */}
+                  {/* Bottom name strip — only covers bottom 20%. Renders for
+                      EVERY featured card, photo or shark/default: it sits at
+                      zIndex 3, above every full-card layer (wash/video/scrims/
+                      shark placeholder at 1, focus corners at 2), and the
+                      gradient already carries real darkness at the name's
+                      own line — over the light theme's ivory-repainted card
+                      and pale shark placeholder, a gradient that only
+                      darkens at the very bottom edge leaves the name
+                      washed out, which read as a missing strip. */}
                   <div style={{
-                    position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 2,
-                    background: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.82) 100%)",
+                    position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 3,
+                    background: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0.88) 100%)",
                     padding: "32px 14px 12px",
                   }}>
                     <p style={{
