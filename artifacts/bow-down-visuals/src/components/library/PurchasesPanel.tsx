@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { apiErrorMessage } from "@/lib/api-error";
+import { MadeToOrderBuyerPanel } from "@/components/MadeToOrderOrders";
 
 /* ─── Purchases — the buyer's downloads home (stack400 lane 2) ─────────
    Every digital product this account bought from a creator shop, with
@@ -135,11 +136,16 @@ export default function PurchasesPanel({ onCountChange }: { onCountChange?: (n: 
   }
   if (purchases.length === 0) {
     return (
-      <div className="py-16 text-center">
-        <ShoppingBag className="mx-auto h-10 w-10 text-white/25" />
-        <p className="mt-4 text-sm text-white/50">
-          {t("library.purchasesEmpty", { defaultValue: "Nothing here yet — digital products you buy from creator shops land here with their downloads." })}
-        </p>
+      <div className="mx-auto max-w-3xl">
+        <div className="py-16 text-center">
+          <ShoppingBag className="mx-auto h-10 w-10 text-white/25" />
+          <p className="mt-4 text-sm text-white/50">
+            {t("library.purchasesEmpty", { defaultValue: "Nothing here yet — digital products you buy from creator shops land here with their downloads." })}
+          </p>
+        </div>
+        {/* Made-to-order reservations live here too (0348) — a buyer
+            whose only orders are physical must still find them. */}
+        <MadeToOrderBuyerPanel />
       </div>
     );
   }
@@ -201,6 +207,7 @@ export default function PurchasesPanel({ onCountChange }: { onCountChange?: (n: 
           )}
         </div>
       ))}
+      <MadeToOrderBuyerPanel />
     </div>
   );
 }

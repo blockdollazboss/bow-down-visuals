@@ -46,11 +46,17 @@ import { notifyUserEvent } from "./push-events";
    pre-order" and writes no-op — products behave exactly as before. */
 
 export type PreorderRail = "storefront" | "shop";
-export type PreorderStatus = "awaiting_release" | "delivered" | "cancelled";
+export type PreorderStatus =
+  | "awaiting_release" | "delivered" | "cancelled"
+  /* Physical / made-to-order half (migration 0348). */
+  | "awaiting_proof" | "proof_ready" | "charge_pending" | "in_production" | "proof_rejected";
 
 export interface PreorderProductState {
   isPreorder: boolean;
   releaseAt: Date | null;
+  /** Made-to-order / physical: the order reserves with NO charge and
+   *  the buyer's design-proof approval fires the charge (0348). */
+  requiresProof: boolean;
 }
 
 /** The product-row state, computed from BOTH fields (the product-drop
@@ -61,14 +67,18 @@ export function preorderStateOf(row: {
   preorder_release_at?: unknown;
   isPreorder?: unknown;
   preorderReleaseAt?: unknown;
+  preorder_proof_required?: unknown;
+  preorderProofRequired?: unknown;
 }): PreorderProductState {
   const flag = row.is_preorder ?? row.isPreorder;
   const raw = row.preorder_release_at ?? row.preorderReleaseAt ?? null;
   const releaseAt =
     raw instanceof Date ? raw : raw ? new Date(String(raw)) : null;
+  const proof = row.preorder_proof_required ?? row.preorderProofRequired;
   return {
     isPreorder: flag === true && releaseAt !== null && !Number.isNaN(releaseAt?.getTime() ?? NaN),
     releaseAt: releaseAt && !Number.isNaN(releaseAt.getTime()) ? releaseAt : null,
+    requiresProof: proof === true,
   };
 }
 
@@ -81,20 +91,31 @@ export function isAwaitingRelease(state: PreorderProductState, now: Date): boole
 /**
  * Seller-side validation for the pre-order switch. Returns an honest
  * refusal message, or null when the setting is valid. Rules:
- *  - turning pre-orders ON requires a release instant in the future;
- *  - only DIGITAL products may be pre-orders (the ruling's scope —
- *    made-to-order / physical stays out);
+ *  - turning pre-orders ON requires a release instant in the future
+ *    (for made-to-order, the seller's estimated ready date);
+ *  - a DIGITAL product is a plain pre-order: charged at order, no
+ *    proof step (a proof flag on a digital product is refused — the
+ *    two charge timings never mix on one product);
+ *  - a NON-digital (physical / made-to-order) product may be a
+ *    pre-order ONLY with the design-proof step on: it reserves with
+ *    no charge and the buyer's proof approval fires the charge
+ *    (the Oct 27, 2026 ruling's made-to-order half, migration 0348);
  *  - turning it OFF always validates (release may be null/past).
  */
 export function validatePreorderSetting(input: {
   enabled: boolean;
   releaseAt: Date | null;
   isDigital: boolean;
+  /** Made-to-order / physical half: the design-proof step is on. */
+  requiresProof?: boolean;
   now: Date;
 }): string | null {
   if (!input.enabled) return null;
-  if (!input.isDigital) {
-    return "Only digital products can be pre-orders — a pre-order is charged today and delivered automatically on release day.";
+  if (input.isDigital && input.requiresProof) {
+    return "A digital pre-order is charged at order and delivered on release day — it can't also wait on a design proof. Turn the design-proof step off, or list this as a made-to-order physical product.";
+  }
+  if (!input.isDigital && !input.requiresProof) {
+    return "Only digital products can be plain pre-orders — a pre-order is charged today and delivered automatically on release day. A physical product can take pre-orders as made-to-order: turn on the design-proof step and buyers pay when they approve the proof.";
   }
   if (!input.releaseAt || Number.isNaN(input.releaseAt.getTime())) {
     return "A pre-order needs its release date and time — buyers see it before they pay.";
@@ -110,14 +131,19 @@ export function validatePreorderSetting(input: {
  *  render the badge without the honest money fact beside it. */
 export function preorderPayload(state: PreorderProductState, now: Date) {
   if (!state.isPreorder || !state.releaseAt) {
-    return { isPreorder: false, releaseAt: null as string | null, released: false, chargedAtOrder: false };
+    return { isPreorder: false, releaseAt: null as string | null, released: false, chargedAtOrder: false, requiresProof: false, chargedAtProofApproval: false };
   }
   return {
     isPreorder: true,
     releaseAt: state.releaseAt.toISOString(),
     released: state.releaseAt.getTime() <= now.getTime(),
-    /* Digital pre-orders charge at order (Oct 27, 2026 ruling). */
-    chargedAtOrder: true,
+    /* Digital pre-orders charge at order; made-to-order pre-orders
+       charge at design-proof approval (Oct 27, 2026 ruling). The
+       payload states exactly one of the two, so no surface can
+       render the badge with the wrong money fact beside it. */
+    chargedAtOrder: !state.requiresProof,
+    requiresProof: state.requiresProof,
+    chargedAtProofApproval: state.requiresProof,
   };
 }
 
@@ -139,6 +165,40 @@ export interface PreorderRow {
   delivered_at: string | Date | null;
   cancelled_at: string | Date | null;
   created_at: string | Date;
+  /* Physical half (0348); digital rows carry the defaults. */
+  requires_proof?: boolean;
+  shipping_address?: Record<string, string> | null;
+  proof_url?: string | null;
+  proof_note?: string | null;
+  proof_uploaded_at?: string | Date | null;
+  proof_decided_at?: string | Date | null;
+  charged_at?: string | Date | null;
+}
+
+/** The house shipping-address shape (jewelry / NFC order rails). */
+export interface PreorderShippingAddress {
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+  country: string;
+}
+
+export interface RecordReservationInput {
+  /** Caller-minted id — also the row's order_ref/order_id stem, so a
+   *  replayed reserve with the same id dedupes on the UNIQUE guard. */
+  id: string;
+  rail: PreorderRail;
+  productId: string;
+  productTitle: string;
+  shopId?: string | null;
+  buyerUserId: string;
+  buyerEmail?: string | null;
+  sellerUserId?: string | null;
+  amountCents: number;
+  /** The seller's estimated ready date (the product's release). */
+  releaseAt: Date;
+  shippingAddress: PreorderShippingAddress;
 }
 
 export interface RecordPreorderInput {
@@ -177,6 +237,27 @@ export interface PreorderStore {
   claimCancelled(id: string, now: Date): Promise<boolean>;
   /** This buyer's awaiting pre-orders (the library "arrives" list). */
   listAwaitingForBuyer(buyerUserId: string): Promise<PreorderRow[]>;
+  /* ── Physical / made-to-order half (0348) ── */
+  /** Insert-first exactly-once record of an UNPAID reservation.
+   *  Returns true only for the call whose row landed. */
+  recordReservation(input: RecordReservationInput): Promise<boolean>;
+  /** This buyer's physical pre-orders, every live status. */
+  listPhysicalForBuyer(buyerUserId: string): Promise<PreorderRow[]>;
+  /** This seller's physical pre-orders, every live status. */
+  listPhysicalForSeller(sellerUserId: string): Promise<PreorderRow[]>;
+  /** Seller uploads (or replaces) the design proof:
+   *  awaiting_proof / proof_ready / proof_rejected → proof_ready. */
+  claimProofUploaded(id: string, sellerUserId: string, proofUrl: string, proofNote: string | null, now: Date): Promise<boolean>;
+  /** Buyer rejects the proof: proof_ready → proof_rejected. */
+  claimProofRejected(id: string, buyerUserId: string, now: Date): Promise<boolean>;
+  /** Buyer approved and the charge session exists:
+   *  proof_ready → charge_pending, session recorded. */
+  claimChargePending(id: string, buyerUserId: string, sessionId: string, now: Date): Promise<boolean>;
+  /** The approval charge verified paid:
+   *  charge_pending → in_production, charged_at stamped. */
+  claimCharged(id: string, now: Date): Promise<boolean>;
+  /** Cancel from any of `from` statuses (status-guarded). */
+  claimCancelledFrom(id: string, from: PreorderStatus[], now: Date): Promise<boolean>;
 }
 
 function missingPreorderSchema(err: unknown): boolean {
@@ -269,6 +350,108 @@ export function createDrizzlePreorderStore(dbLike: DbLike): PreorderStore {
         if (missingPreorderSchema(err)) return [];
         throw err;
       }
+    },
+    async recordReservation(input) {
+      try {
+        const r = await dbLike.execute(sql`
+          INSERT INTO product_preorders
+            (id, rail, product_id, product_title, order_ref, order_id, shop_id,
+             buyer_user_id, buyer_email, seller_user_id, amount_cents,
+             stripe_session_id, release_at, status, requires_proof, shipping_address)
+          VALUES
+            (${input.id}, ${input.rail}, ${input.productId}, ${input.productTitle},
+             ${`reserve:${input.id}`}, ${`reserve:${input.id}`}, ${input.shopId ?? null},
+             ${input.buyerUserId}, ${input.buyerEmail ?? null}, ${input.sellerUserId ?? null},
+             ${input.amountCents}, NULL, ${input.releaseAt.toISOString()},
+             'awaiting_proof', true, ${JSON.stringify(input.shippingAddress)}::jsonb)
+          ON CONFLICT DO NOTHING
+          RETURNING id
+        `);
+        return r.rows.length > 0;
+      } catch (err) {
+        if (missingPreorderSchema(err)) return false;
+        throw err;
+      }
+    },
+    async listPhysicalForBuyer(buyerUserId) {
+      try {
+        const r = await dbLike.execute(sql`
+          SELECT * FROM product_preorders
+          WHERE buyer_user_id = ${buyerUserId} AND requires_proof = true
+          ORDER BY created_at DESC
+          LIMIT 200
+        `);
+        return r.rows as unknown as PreorderRow[];
+      } catch (err) {
+        if (missingPreorderSchema(err)) return [];
+        throw err;
+      }
+    },
+    async listPhysicalForSeller(sellerUserId) {
+      try {
+        const r = await dbLike.execute(sql`
+          SELECT * FROM product_preorders
+          WHERE seller_user_id = ${sellerUserId} AND requires_proof = true
+          ORDER BY created_at DESC
+          LIMIT 200
+        `);
+        return r.rows as unknown as PreorderRow[];
+      } catch (err) {
+        if (missingPreorderSchema(err)) return [];
+        throw err;
+      }
+    },
+    async claimProofUploaded(id, sellerUserId, proofUrl, proofNote, now) {
+      const r = await dbLike.execute(sql`
+        UPDATE product_preorders
+        SET status = 'proof_ready', proof_url = ${proofUrl}, proof_note = ${proofNote},
+            proof_uploaded_at = ${now.toISOString()}, proof_decided_at = NULL,
+            updated_at = ${now.toISOString()}
+        WHERE id = ${id} AND seller_user_id = ${sellerUserId}
+          AND status IN ('awaiting_proof', 'proof_ready', 'proof_rejected')
+        RETURNING id
+      `);
+      return r.rows.length > 0;
+    },
+    async claimProofRejected(id, buyerUserId, now) {
+      const r = await dbLike.execute(sql`
+        UPDATE product_preorders
+        SET status = 'proof_rejected', proof_decided_at = ${now.toISOString()},
+            updated_at = ${now.toISOString()}
+        WHERE id = ${id} AND buyer_user_id = ${buyerUserId} AND status = 'proof_ready'
+        RETURNING id
+      `);
+      return r.rows.length > 0;
+    },
+    async claimChargePending(id, buyerUserId, sessionId, now) {
+      const r = await dbLike.execute(sql`
+        UPDATE product_preorders
+        SET status = 'charge_pending', stripe_session_id = ${sessionId},
+            proof_decided_at = ${now.toISOString()}, updated_at = ${now.toISOString()}
+        WHERE id = ${id} AND buyer_user_id = ${buyerUserId} AND status = 'proof_ready'
+        RETURNING id
+      `);
+      return r.rows.length > 0;
+    },
+    async claimCharged(id, now) {
+      const r = await dbLike.execute(sql`
+        UPDATE product_preorders
+        SET status = 'in_production', charged_at = ${now.toISOString()},
+            updated_at = ${now.toISOString()}
+        WHERE id = ${id} AND status = 'charge_pending'
+        RETURNING id
+      `);
+      return r.rows.length > 0;
+    },
+    async claimCancelledFrom(id, from, now) {
+      const inList = sql.join(from.map((s) => sql`${s}`), sql`, `);
+      const r = await dbLike.execute(sql`
+        UPDATE product_preorders
+        SET status = 'cancelled', cancelled_at = ${now.toISOString()}, updated_at = ${now.toISOString()}
+        WHERE id = ${id} AND status IN (${inList})
+        RETURNING id
+      `);
+      return r.rows.length > 0;
     },
   };
 }
@@ -542,6 +725,235 @@ export async function cancelPreorderBeforeRelease(
     logger.error({ err, preorderId: row.id }, "[preorders] rail reversal after cancel failed (refund + cancel stand; reconcile by preorder id)"),
   );
   return { ok: true, alreadyCancelled: false };
+}
+
+/* ── Physical / made-to-order half (migration 0348) ────────────────────
+   The ruling's second charge timing: reserve with NO charge → seller
+   uploads a design proof → the buyer's approval FIRES the charge →
+   the verified payment puts the piece into production. Rejection
+   never charges. Cancelling before the charge moves no money;
+   cancelling after it refunds in full through the same refund seam
+   the digital cancel rides. Every flip is a status-guarded claim, so
+   replays and races resolve exactly once. */
+
+export interface ProofChargeDeps {
+  /** Create the payment checkout for an approved proof. Runs ONLY
+   *  at approval — never at reserve, never at proof upload. Returns
+   *  the session id + the embedded client secret for the buyer. */
+  createCharge(row: PreorderRow): Promise<{ sessionId: string; clientSecret: string }>;
+  /** Tell the other side what happened (the bell door). */
+  notify(row: PreorderRow, event: "proof_ready" | "proof_rejected" | "proof_approved" | "charged" | "cancelled"): Promise<void>;
+}
+
+export type ApproveProofResult =
+  | { ok: true; sessionId: string; clientSecret: string }
+  | { ok: false; code: "NOT_FOUND" | "NOT_OWNER" | "NOT_PHYSICAL" | "BAD_STATE" | "CHARGE_FAILED"; message: string };
+
+/**
+ * Buyer approves the design proof — THE charge moment for
+ * made-to-order. The charge session is created first (a failed
+ * creation leaves the order proof_ready and retryable, nothing
+ * charged, nothing flipped); only a created session may claim the
+ * charge_pending flip.
+ */
+export async function approveProofAndCharge(
+  store: PreorderStore,
+  deps: ProofChargeDeps,
+  input: { preorderId: string; buyerUserId: string; now: Date },
+): Promise<ApproveProofResult> {
+  const row = await store.getById(input.preorderId);
+  if (!row) return { ok: false, code: "NOT_FOUND", message: "That pre-order doesn't exist." };
+  if (!row.buyer_user_id || row.buyer_user_id !== input.buyerUserId) {
+    return { ok: false, code: "NOT_OWNER", message: "That pre-order isn't yours." };
+  }
+  if (!row.requires_proof) {
+    return { ok: false, code: "NOT_PHYSICAL", message: "This pre-order has no design-proof step — it was charged at order." };
+  }
+  if (row.status !== "proof_ready") {
+    return { ok: false, code: "BAD_STATE", message: "There's no design proof waiting for your decision on this order." };
+  }
+  let charge: { sessionId: string; clientSecret: string };
+  try {
+    charge = await deps.createCharge(row);
+  } catch (err) {
+    logger.error({ err, preorderId: row.id }, "[preorders] proof-approval charge creation failed — order left proof_ready");
+    return { ok: false, code: "CHARGE_FAILED", message: "The payment couldn't be started just now — nothing was charged. Try again in a moment." };
+  }
+  const won = await store.claimChargePending(row.id, input.buyerUserId, charge.sessionId, input.now);
+  if (!won) {
+    logger.error({ preorderId: row.id, sessionId: charge.sessionId }, "[preorders] CRITICAL: charge session created but charge_pending claim lost — reconcile by preorder id");
+    return { ok: false, code: "BAD_STATE", message: "This order just changed — refresh and try again." };
+  }
+  await deps.notify(row, "proof_approved").catch((err) =>
+    logger.error({ err, preorderId: row.id }, "[preorders] proof-approved bell failed (charge stands)"),
+  );
+  return { ok: true, sessionId: charge.sessionId, clientSecret: charge.clientSecret };
+}
+
+export type ConfirmProofChargeResult =
+  | { ok: true; alreadyCharged: boolean }
+  | { ok: false; code: "NOT_FOUND" | "NOT_OWNER" | "BAD_STATE" | "UNPAID"; message: string };
+
+/**
+ * Verify the approval charge landed (the house verify-the-session
+ * discipline): the caller proves the session paid; only then does
+ * the order enter production. Idempotent — a replay on an
+ * in_production row answers alreadyCharged without re-verifying.
+ */
+export async function confirmProofCharge(
+  store: PreorderStore,
+  deps: { verifyPaid(row: PreorderRow): Promise<boolean>; notify(row: PreorderRow, event: "charged"): Promise<void> },
+  input: { preorderId: string; buyerUserId: string; now: Date },
+): Promise<ConfirmProofChargeResult> {
+  const row = await store.getById(input.preorderId);
+  if (!row) return { ok: false, code: "NOT_FOUND", message: "That pre-order doesn't exist." };
+  if (!row.buyer_user_id || row.buyer_user_id !== input.buyerUserId) {
+    return { ok: false, code: "NOT_OWNER", message: "That pre-order isn't yours." };
+  }
+  if (row.status === "in_production") return { ok: true, alreadyCharged: true };
+  if (row.status !== "charge_pending") {
+    return { ok: false, code: "BAD_STATE", message: "This order isn't waiting on a payment." };
+  }
+  let paid = false;
+  try {
+    paid = await deps.verifyPaid(row);
+  } catch (err) {
+    logger.error({ err, preorderId: row.id }, "[preorders] proof-charge verification threw — order left charge_pending");
+    paid = false;
+  }
+  if (!paid) {
+    return { ok: false, code: "UNPAID", message: "That payment hasn't completed yet — finish the payment and this will update." };
+  }
+  const won = await store.claimCharged(row.id, input.now);
+  if (!won) return { ok: true, alreadyCharged: true }; // a racing confirm won
+  await deps.notify(row, "charged").catch((err) =>
+    logger.error({ err, preorderId: row.id }, "[preorders] charged bell failed (production stands)"),
+  );
+  return { ok: true, alreadyCharged: false };
+}
+
+export type RejectProofResult =
+  | { ok: true }
+  | { ok: false; code: "NOT_FOUND" | "NOT_OWNER" | "BAD_STATE"; message: string };
+
+/** Buyer rejects the design proof. No charge exists and none is
+ *  created — the order parks at proof_rejected until the seller
+ *  uploads a new proof or the buyer cancels. */
+export async function rejectProof(
+  store: PreorderStore,
+  deps: { notify(row: PreorderRow, event: "proof_rejected"): Promise<void> },
+  input: { preorderId: string; buyerUserId: string; now: Date },
+): Promise<RejectProofResult> {
+  const row = await store.getById(input.preorderId);
+  if (!row) return { ok: false, code: "NOT_FOUND", message: "That pre-order doesn't exist." };
+  if (!row.buyer_user_id || row.buyer_user_id !== input.buyerUserId) {
+    return { ok: false, code: "NOT_OWNER", message: "That pre-order isn't yours." };
+  }
+  const won = await store.claimProofRejected(row.id, input.buyerUserId, input.now);
+  if (!won) {
+    return { ok: false, code: "BAD_STATE", message: "There's no design proof waiting for your decision on this order." };
+  }
+  await deps.notify(row, "proof_rejected").catch((err) =>
+    logger.error({ err, preorderId: row.id }, "[preorders] proof-rejected bell failed (rejection stands)"),
+  );
+  return { ok: true };
+}
+
+export interface PhysicalCancelDeps {
+  /** Settle the money for a cancel: 'none' when no charge exists to
+   *  undo (pre-charge statuses, or an unpaid session the caller
+   *  expired), 'refunded' when a paid charge went back in full,
+   *  'manual' when a paid order has no card rail to refund through.
+   *  Throws on a refund failure. */
+  refund(row: PreorderRow): Promise<"refunded" | "manual" | "none">;
+}
+
+export type CancelPhysicalResult =
+  | { ok: true; alreadyCancelled: boolean; refunded: boolean }
+  | { ok: false; code: "NOT_FOUND" | "NOT_OWNER" | "BAD_STATE" | "PREORDER_REFUND_MANUAL" | "REFUND_FAILED"; message: string };
+
+const PHYSICAL_CANCELLABLE: PreorderStatus[] = [
+  "awaiting_proof", "proof_ready", "proof_rejected", "charge_pending", "in_production",
+];
+
+/**
+ * Cancel a made-to-order pre-order. Money discipline mirrors the
+ * digital cancel: the money leg runs BEFORE the state flip, so a
+ * failed refund leaves the order intact and retryable. Before the
+ * charge there is nothing to refund — the refund seam answers
+ * 'none' and the flip is the whole cancel.
+ */
+export async function cancelPhysicalPreorder(
+  store: PreorderStore,
+  deps: PhysicalCancelDeps,
+  input: { preorderId: string; buyerUserId: string; now: Date },
+): Promise<CancelPhysicalResult> {
+  const row = await store.getById(input.preorderId);
+  if (!row) return { ok: false, code: "NOT_FOUND", message: "That pre-order doesn't exist." };
+  if (!row.buyer_user_id || row.buyer_user_id !== input.buyerUserId) {
+    return { ok: false, code: "NOT_OWNER", message: "That pre-order isn't yours." };
+  }
+  if (!row.requires_proof) {
+    return { ok: false, code: "BAD_STATE", message: "This is a digital pre-order — cancel it from the release cancel door." };
+  }
+  if (row.status === "cancelled") return { ok: true, alreadyCancelled: true, refunded: false };
+  if (!PHYSICAL_CANCELLABLE.includes(row.status)) {
+    return { ok: false, code: "BAD_STATE", message: "This order can't be cancelled anymore." };
+  }
+  let outcome: "refunded" | "manual" | "none";
+  try {
+    outcome = await deps.refund(row);
+  } catch (err) {
+    logger.error({ err, preorderId: row.id }, "[preorders] physical cancel refund failed — order left intact");
+    return { ok: false, code: "REFUND_FAILED", message: "The refund couldn't be processed just now — your order is unchanged. Try again in a moment." };
+  }
+  if (outcome === "manual") {
+    return { ok: false, code: "PREORDER_REFUND_MANUAL", message: "This order wasn't paid by card, so there's no automatic refund to run — contact support and we'll refund it in full." };
+  }
+  const won = await store.claimCancelledFrom(row.id, PHYSICAL_CANCELLABLE, input.now);
+  if (!won) {
+    logger.error({ preorderId: row.id }, "[preorders] CRITICAL: physical cancel money settled but claim lost — reconcile by preorder id");
+    return { ok: true, alreadyCancelled: false, refunded: outcome === "refunded" };
+  }
+  return { ok: true, alreadyCancelled: false, refunded: outcome === "refunded" };
+}
+
+/** Bell copy for the physical lifecycle — one door (notifyUserEvent),
+ *  addressed to whoever did NOT act: proof events bell the buyer,
+ *  decision/charge/cancel events bell the seller. */
+export async function notifyPhysicalPreorderEvent(
+  row: PreorderRow,
+  event: "proof_ready" | "proof_rejected" | "proof_approved" | "charged" | "cancelled",
+): Promise<void> {
+  const title = row.product_title || "Your made-to-order piece";
+  if (event === "proof_ready") {
+    if (!row.buyer_user_id) return;
+    await notifyUserEvent({
+      userId: row.buyer_user_id,
+      category: "money",
+      kind: "preorder_proof_ready",
+      title: "Your design proof is ready",
+      body: `The design proof for “${title}” is ready — approve it to start production. Nothing has been charged yet.`,
+      link: "/library?tab=purchases",
+    });
+    return;
+  }
+  if (!row.seller_user_id) return;
+  const copy = {
+    proof_rejected: ["Design proof not approved", `The buyer asked for changes on “${title}” — upload a new proof when it's ready. No charge was made.`],
+    proof_approved: ["Design proof approved", `The buyer approved the design proof for “${title}” and is completing payment now.`],
+    charged: ["Made-to-order payment landed", `Payment for “${title}” is complete — it's in production now.`],
+    cancelled: ["Made-to-order order cancelled", `The buyer cancelled “${title}” before it shipped.`],
+  } as const;
+  const [bellTitle, body] = copy[event];
+  await notifyUserEvent({
+    userId: row.seller_user_id,
+    category: "money",
+    kind: `preorder_${event}`,
+    title: bellTitle,
+    body,
+    link: row.rail === "shop" ? "/my-shop" : "/store/dashboard",
+  });
 }
 
 /** Rail-side reversal writes for a cancelled pre-order (default deps). */

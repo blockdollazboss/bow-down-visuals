@@ -7031,7 +7031,18 @@
     "yourDownloads": "Tus descargas",
     "preorderBadge": "Pre-order",
     "preorderArrives": "Arrives {{date}}",
-    "preorderChargedNote": "You pay in full today — this pre-order is charged at order and delivered on its release date."
+    "preorderChargedNote": "You pay in full today — this pre-order is charged at order and delivered on its release date.",
+    "madeToOrderBadge": "Made to order",
+    "preorderProofNote": "Made to order — reserve today with no charge. You pay only when you approve the design proof.",
+    "reserveTitle": "Reserve this made-to-order piece",
+    "reserveSubmit": "Reserve — no charge now",
+    "reserveDone": "Reserved! Nothing was charged. Watch your library — when the design proof is ready, you approve it there and pay then.",
+    "reserveFailed": "That reservation couldn't be made just now — try again in a moment.",
+    "addressStreet": "Street address",
+    "addressCity": "City",
+    "addressState": "State",
+    "addressZip": "ZIP code",
+    "addressCountry": "Country"
   },
   "shoutouts": {
     "acceptButton": "Aceptar",
@@ -11762,7 +11773,9 @@
     "shareShop": "Compartir",
     "preorderToggle": "Sell as a pre-order",
     "preorderHelp": "Fans pay in full today, and the product is delivered automatically on the release date you set. Digital products only.",
-    "preorderReleaseLabel": "Release date and time"
+    "preorderReleaseLabel": "Release date and time",
+    "preorderProofToggle": "Design-proof step (made to order)",
+    "preorderProofHelp": "Physical products pre-order as made to order: fans reserve with no charge, you send a design proof, and they are charged only when they approve it."
   },
   "mixMaster": {
     "back": "Atrás",
@@ -13186,7 +13199,27 @@
     "preorderCancel": "Cancel pre-order — refund in full",
     "preorderCancelling": "Cancelling…",
     "preorderRefunded": "Pre-order cancelled — you were refunded in full.",
-    "preorderCancelFailed": "That pre-order couldn't be cancelled just now — try again in a moment."
+    "preorderCancelFailed": "That pre-order couldn't be cancelled just now — try again in a moment.",
+    "mtoTitle": "Made-to-order pre-orders",
+    "mtoSellerTitle": "Made-to-order orders",
+    "mtoAwaitingProof": "Reserved — waiting for the design proof. Nothing charged.",
+    "mtoProofReady": "Design proof ready — your call",
+    "mtoChargePending": "Payment started — finish it to begin production",
+    "mtoInProduction": "Paid — in production",
+    "mtoRejected": "Proof sent back — waiting on a new proof",
+    "mtoRejectedNote": "Proof sent back — no charge was made.",
+    "mtoCancelled": "Cancelled",
+    "mtoShipTo": "Ships to",
+    "mtoViewProof": "View the design proof",
+    "mtoApprovePay": "Approve proof & pay {{amount}}",
+    "mtoRejectProof": "Send proof back",
+    "mtoCancel": "Cancel order",
+    "mtoCancelRefund": "Cancel order — refund in full",
+    "mtoActionFailed": "That couldn't be done just now — try again in a moment.",
+    "mtoProofUrlLabel": "Design proof image link (https://…)",
+    "mtoProofNoteLabel": "Note for the buyer (optional)",
+    "mtoUploadProof": "Send design proof",
+    "mtoProofSent": "Design proof sent — the buyer decides next."
   },
   "retention": {
     "streak_title": "Racha de creación",

@@ -322,6 +322,24 @@ async function storeProductsHasPreorder(): Promise<boolean> {
   return storePreorderColKnown;
 }
 
+/* Made-to-order half (migration 0348): the design-proof flag rides
+   the same probe discipline as the 0344 pair. */
+let storeProofColKnown: boolean | null = null;
+async function storeProductsHasProof(): Promise<boolean> {
+  if (storeProofColKnown !== null) return storeProofColKnown;
+  try {
+    const r = await db.execute(sql`
+      SELECT column_name FROM information_schema.columns
+      WHERE table_name = 'store_products' AND column_name = 'preorder_proof_required'
+      LIMIT 1
+    `);
+    storeProofColKnown = r.rows.length > 0;
+  } catch {
+    storeProofColKnown = false;
+  }
+  return storeProofColKnown;
+}
+
 /* Mirror-on-save (2026-10-13 law): product media is re-hosted into
    permanent storage at save time (kind inferred from the URL extension —
    the helper honors the real content-type); presenters re-sign per read. */
@@ -816,6 +834,7 @@ interface ProductRow extends Record<string, unknown> {
      absent on pre-migration rows — the payload then reads not-a-preorder. */
   is_preorder?: boolean | null;
   preorder_release_at?: string | Date | null;
+  preorder_proof_required?: boolean | null;
 }
 
 function withLinks(p: ProductRow) {
@@ -1552,6 +1571,9 @@ const BaseProductSchema = z.object({
      the pair through lib/preorders (future release required). */
   isPreorder: z.boolean().default(false),
   preorderReleaseAt: z.string().trim().max(64).nullable().optional(),
+  /* Made-to-order half (0348): kind 'merch' + this flag = reserve
+     now, charge at design-proof approval. */
+  preorderProofRequired: z.boolean().default(false),
 });
 
 /* Create-time cross-field rules live on the refined schema. The base stays
@@ -1633,10 +1655,12 @@ router.post("/storefront/products", requireAuth, publicApiLimiter, async (req, r
        pre-order write before migration 0344 lands answers 503 — the
        seller's release date is never silently dropped. */
     const hasPreorder = await storeProductsHasPreorder();
+    const hasProof = await storeProductsHasProof();
     const wantPreorder = d.isPreorder === true;
+    const wantProof = d.preorderProofRequired === true;
     const preorderReleaseAt = d.preorderReleaseAt ? new Date(d.preorderReleaseAt) : null;
-    if (wantPreorder || preorderReleaseAt) {
-      if (!hasPreorder) {
+    if (wantPreorder || preorderReleaseAt || wantProof) {
+      if (!hasPreorder || (wantProof && !hasProof)) {
         res.status(503).json({
           error: "PREORDER_NOT_READY",
           message: "Pre-orders aren't switched on yet — create the product without pre-orders for now; nothing was saved.",
@@ -1647,6 +1671,7 @@ router.post("/storefront/products", requireAuth, publicApiLimiter, async (req, r
         enabled: wantPreorder,
         releaseAt: preorderReleaseAt,
         isDigital: d.kind === "download" || d.kind === "digital",
+        requiresProof: wantProof,
         now: new Date(),
       });
       if (invalid) {
@@ -1658,12 +1683,12 @@ router.post("/storefront/products", requireAuth, publicApiLimiter, async (req, r
       INSERT INTO store_products
         (profile_id, kind, title, description, price_cents, compare_at_cents,
          inventory, media_urls, service_details, event_id, related_links, is_active,
-         affiliate_enabled, affiliate_commission_bps${hasMediaAlt ? sql`, media_alt_texts` : sql``}${giftDenominations ? sql`, gift_card_denominations_cents` : sql``}${hasSplits ? sql`, splits` : sql``}${hasPreorder ? sql`, is_preorder, preorder_release_at` : sql``})
+         affiliate_enabled, affiliate_commission_bps${hasMediaAlt ? sql`, media_alt_texts` : sql``}${giftDenominations ? sql`, gift_card_denominations_cents` : sql``}${hasSplits ? sql`, splits` : sql``}${hasPreorder ? sql`, is_preorder, preorder_release_at` : sql``}${hasProof ? sql`, preorder_proof_required` : sql``})
       VALUES (${profile.id}, ${d.kind}, ${d.title}, ${d.description}, ${effectivePriceCents},
               ${d.compareAtCents ?? null}, ${d.inventory}, ${JSON.stringify(await mirrorStoreMediaUrls(d.mediaUrls, req.userId!))}::jsonb,
               ${d.serviceDetails ? JSON.stringify(d.serviceDetails) : null}::jsonb,
               ${d.eventId ?? null}, ${JSON.stringify(d.relatedLinks)}::jsonb, ${d.isActive},
-              ${d.affiliateEnabled}, ${d.affiliateCommissionBps ?? null}${hasMediaAlt ? sql`, ${JSON.stringify(sanitizeAltTextList(d.mediaAltTexts, 20))}::jsonb` : sql``}${giftDenominations ? sql`, ${JSON.stringify(giftDenominations)}::jsonb` : sql``}${hasSplits ? sql`, ${splitsJson}::jsonb` : sql``}${hasPreorder ? sql`, ${wantPreorder}, ${wantPreorder && preorderReleaseAt ? preorderReleaseAt.toISOString() : null}` : sql``})
+              ${d.affiliateEnabled}, ${d.affiliateCommissionBps ?? null}${hasMediaAlt ? sql`, ${JSON.stringify(sanitizeAltTextList(d.mediaAltTexts, 20))}::jsonb` : sql``}${giftDenominations ? sql`, ${JSON.stringify(giftDenominations)}::jsonb` : sql``}${hasSplits ? sql`, ${splitsJson}::jsonb` : sql``}${hasPreorder ? sql`, ${wantPreorder}, ${wantPreorder && preorderReleaseAt ? preorderReleaseAt.toISOString() : null}` : sql``}${hasProof ? sql`, ${wantPreorder && wantProof}` : sql``})
       RETURNING id
     `);
     const id = String((r.rows[0] as Record<string, unknown>)["id"]);
@@ -1776,11 +1801,13 @@ router.patch("/storefront/products/:id", requireAuth, publicApiLimiter, async (r
         throw err;
       }
     }
-    if (d.isPreorder !== undefined || d.preorderReleaseAt !== undefined) {
-      /* Product pre-orders (Stack 20 item 1): validate the MERGED
-         pair (kind + flag + release) so no patch can leave a broken
-         pre-order standing; pre-migration the write answers 503. */
-      if (!(await storeProductsHasPreorder())) {
+    if (d.isPreorder !== undefined || d.preorderReleaseAt !== undefined || d.preorderProofRequired !== undefined) {
+      /* Product pre-orders (Stack 20 item 1 + 0348 made-to-order):
+         validate the MERGED set (kind + flags + release) so no patch
+         can leave a broken pre-order standing; pre-migration the
+         write answers 503. */
+      const patchHasProof = await storeProductsHasProof();
+      if (!(await storeProductsHasPreorder()) || (d.preorderProofRequired !== undefined && !patchHasProof)) {
         res.status(503).json({
           error: "PREORDER_NOT_READY",
           message: "Pre-orders aren't switched on yet — your other changes weren't saved either; try again shortly.",
@@ -1788,7 +1815,7 @@ router.patch("/storefront/products/:id", requireAuth, publicApiLimiter, async (r
         return;
       }
       const cur = await db.execute(sql`
-        SELECT kind, is_preorder, preorder_release_at FROM store_products
+        SELECT kind, is_preorder, preorder_release_at${patchHasProof ? sql`, preorder_proof_required` : sql``} FROM store_products
         WHERE id = ${id} AND profile_id = ${profile.id} LIMIT 1
       `);
       const curRow = cur.rows[0] as Record<string, unknown> | undefined;
@@ -1798,6 +1825,7 @@ router.patch("/storefront/products/:id", requireAuth, publicApiLimiter, async (r
       }
       const mergedKind = d.kind ?? String(curRow["kind"] ?? "");
       const mergedPreorder = d.isPreorder ?? (curRow["is_preorder"] === true);
+      const mergedProof = d.preorderProofRequired ?? (curRow["preorder_proof_required"] === true);
       const mergedReleaseRaw = d.preorderReleaseAt !== undefined
         ? d.preorderReleaseAt
         : (curRow["preorder_release_at"] ? String(curRow["preorder_release_at"]) : null);
@@ -1806,6 +1834,7 @@ router.patch("/storefront/products/:id", requireAuth, publicApiLimiter, async (r
         enabled: mergedPreorder,
         releaseAt: mergedReleaseAt,
         isDigital: mergedKind === "download" || mergedKind === "digital",
+        requiresProof: mergedProof,
         now: new Date(),
       });
       /* A stored pre-order whose release has simply ARRIVED is not an
@@ -1820,6 +1849,9 @@ router.patch("/storefront/products/:id", requireAuth, publicApiLimiter, async (r
       }
       sets.push(sql`is_preorder = ${mergedPreorder}`);
       sets.push(sql`preorder_release_at = ${mergedPreorder && mergedReleaseAt ? mergedReleaseAt.toISOString() : null}`);
+      if (patchHasProof) {
+        sets.push(sql`preorder_proof_required = ${mergedPreorder && mergedProof}`);
+      }
     }
     if (sets.length === 0) {
       res.status(400).json({ error: "Nothing to update." });
@@ -2080,6 +2112,19 @@ router.post("/storefront/checkout", requireAuth, publicApiLimiter, async (req, r
       res.status(400).json({
         error: "GIFT_CARD_CHECKOUT",
         message: "Gift cards are bought for someone else — choose an amount and the recipient's email on the gift-card checkout.",
+      });
+      return;
+    }
+    /* Made-to-order pre-orders (0348): a design-proof product is
+       NEVER charged at order — it reserves with no charge and the
+       buyer's proof approval fires the payment. This door refuses so
+       no path can charge it early. */
+    const checkoutPreorder = preorderStateOf(p as unknown as Record<string, unknown>);
+    if (checkoutPreorder.isPreorder && checkoutPreorder.requiresProof) {
+      res.status(400).json({
+        error: "MADE_TO_ORDER_RESERVE",
+        message: "This piece is made to order — reserve it now with no charge, and pay only when you approve the design proof.",
+        reserveEndpoint: "/api/preorders/physical/reserve",
       });
       return;
     }
@@ -3172,7 +3217,7 @@ export async function settleStorefrontSession(
      release job (lib/preorders, on the job-poller) delivers at the
      instant. Fail-open to a normal sale: a product row that can't be
      read settles exactly as before. */
-  let preorderState: PreorderProductState = { isPreorder: false, releaseAt: null };
+  let preorderState: PreorderProductState = { isPreorder: false, releaseAt: null, requiresProof: false };
   try {
     const pp = await fetchProduct(productId, false);
     if (pp) preorderState = preorderStateOf(pp);

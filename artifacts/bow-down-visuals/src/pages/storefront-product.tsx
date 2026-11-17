@@ -10,6 +10,7 @@ import { shareDrop } from "@/lib/share-drop";
 import { clampQuantity, maxQuantity } from "@/lib/storefront-product";
 import ProductReviews from "@/components/product-reviews/ProductReviews";
 import PreorderBadge from "@/components/PreorderBadge";
+import MadeToOrderReserve from "@/components/MadeToOrderReserve";
 import WishlistButton from "@/components/wishlist/WishlistButton";
 import ProductOfferPanel from "@/components/offers/ProductOfferPanel";
 import type { ProductOffer } from "@/lib/product-offers";
@@ -102,6 +103,8 @@ interface ProductData {
       releaseAt: string | null;
       released: boolean;
       chargedAtOrder: boolean;
+      requiresProof?: boolean;
+      chargedAtProofApproval?: boolean;
     };
     links: {
       creatorUrl: string;
@@ -971,9 +974,15 @@ export default function StorefrontProduct() {
                 <PreorderBadge
                   isPreorder={data.product.preorder?.isPreorder}
                   releaseAt={data.product.preorder?.releaseAt}
+                  requiresProof={data.product.preorder?.requiresProof}
                   withNote
                 />
               </div>
+              {data.product.preorder?.isPreorder && data.product.preorder?.requiresProof && (
+                /* Made-to-order (0348): reserve with no charge — the
+                   buyer's design-proof approval is the payment moment. */
+                <MadeToOrderReserve rail="storefront" productId={data.product.id} />
+              )}
               {data.product.description && (
                 <p className="mt-3 whitespace-pre-line text-sm text-amber-100/70">{data.product.description}</p>
               )}

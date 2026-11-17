@@ -128,6 +128,8 @@ export interface StoreProductDTO {
     releaseAt: string | null;
     released: boolean;
     chargedAtOrder: boolean;
+    requiresProof?: boolean;
+    chargedAtProofApproval?: boolean;
   };
   /* Co-seller revenue splits (Wave 4 #36): the sellers sharing this
      product's net, presented with names; null/absent = solo product.
@@ -263,6 +265,8 @@ export interface CreateProductInput {
      release instant as UTC ISO. PATCH semantics: absent = keep. */
   isPreorder?: boolean;
   preorderReleaseAt?: string | null;
+  /* Made-to-order half (0348): kind 'merch' only. */
+  preorderProofRequired?: boolean;
 }
 
 const BASE = "/api/storefront";

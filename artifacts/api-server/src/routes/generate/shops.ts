@@ -89,6 +89,7 @@ import {
   validatePreorderSetting,
   unreleasedPreorderReleases,
   recordPreorderPurchaseSafely,
+  preorderStateOf,
   getPreorderStore,
   type PreorderRow,
 } from "../../lib/preorders";
@@ -282,6 +283,24 @@ async function shopProductsHasPreorder(): Promise<boolean> {
     shopPreorderColsKnown = false;
   }
   return shopPreorderColsKnown;
+}
+
+/* Made-to-order half (migration 0348): same probe discipline for
+   the design-proof flag. */
+let shopProofColsKnown: boolean | null = null;
+async function shopProductsHasProof(): Promise<boolean> {
+  if (shopProofColsKnown !== null) return shopProofColsKnown;
+  try {
+    const r = await db.execute(sql`
+      SELECT column_name FROM information_schema.columns
+      WHERE table_name = 'shop_products' AND column_name = 'preorder_proof_required'
+      LIMIT 1
+    `);
+    shopProofColsKnown = r.rows.length > 0;
+  } catch {
+    shopProofColsKnown = false;
+  }
+  return shopProofColsKnown;
 }
 
 /** Co-seller splits (#36) on product writes: validate the whole list
@@ -501,6 +520,9 @@ const createProductSchema = z.object({
      the pair through lib/preorders (future release required). */
   is_preorder: z.boolean().optional().default(false),
   preorder_release_at: z.string().trim().max(64).nullable().optional().default(null),
+  /* Made-to-order half (0348): product_type 'physical' + this flag =
+     reserve now, charge at design-proof approval. */
+  preorder_proof_required: z.boolean().optional().default(false),
 });
 
 const updateProductSchema = z.object({
@@ -526,6 +548,7 @@ const updateProductSchema = z.object({
      Absent = keep; the handler validates the MERGED pair. */
   is_preorder: z.boolean().optional(),
   preorder_release_at: z.string().trim().max(64).nullable().optional(),
+  preorder_proof_required: z.boolean().optional(),
   /* Co-seller revenue splits (#36) — see createProductSchema.
      Absent = keep; null = clear the co-sellers. */
   splits: z
@@ -607,6 +630,7 @@ interface ProductRow {
   /** Product pre-orders (migration 0344); absent on pre-migration selects. */
   is_preorder?: boolean | null;
   preorder_release_at?: string | null;
+  preorder_proof_required?: boolean | null;
   /** 'active' | 'paused' (migration 0176) — owner DTOs only; buyer
       reads select explicit columns and never carry it. */
   status: string;
@@ -1168,7 +1192,7 @@ router.get("/shops/handle/:handle", async (req, res) => {
      selected only to resolve the pin; it is stripped from the payload
      and replaced by the resolved `pinned_ad` video. */
   const productsResult = await db.execute(sql`
-    SELECT id, name, price_cents, description, image_url${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, created_at, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}
+    SELECT id, name, price_cents, description, image_url${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, created_at, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}${await shopProductsHasProof() ? sql`, preorder_proof_required` : sql``}
     FROM shop_products
     WHERE shop_id = ${shop.id} AND status = 'active'
     ORDER BY created_at ASC
@@ -1240,7 +1264,7 @@ router.get("/shops/:id/products", requireAuth, async (req, res) => {
     return;
   }
   const result = await db.execute(sql`
-    SELECT id, shop_id, user_id, name, price_cents, description, image_url, image_path${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, status, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type, deliverable_url, deliverable_name` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}, created_at, updated_at
+    SELECT id, shop_id, user_id, name, price_cents, description, image_url, image_path${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, status, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type, deliverable_url, deliverable_name` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}${await shopProductsHasProof() ? sql`, preorder_proof_required` : sql``}, created_at, updated_at
     FROM shop_products
     WHERE shop_id = ${shop.id}
     ORDER BY created_at ASC
@@ -1323,10 +1347,12 @@ router.post("/shops/:id/products", requireAuth, publicApiLimiter, async (req, re
      before migration 0344 lands answers 503 — the seller's release
      date is never silently dropped. */
   const hasPreorder = await shopProductsHasPreorder();
+  const hasProof = await shopProductsHasProof();
   const wantPreorder = parsed.data.is_preorder === true;
+  const wantProof = parsed.data.preorder_proof_required === true;
   const preorderReleaseAt = parsed.data.preorder_release_at ? new Date(parsed.data.preorder_release_at) : null;
-  if (wantPreorder || preorderReleaseAt) {
-    if (!hasPreorder) {
+  if (wantPreorder || preorderReleaseAt || wantProof) {
+    if (!hasPreorder || (wantProof && !hasProof)) {
       res.status(503).json({
         error: "PREORDER_NOT_READY",
         message: "Pre-orders aren't switched on for this install yet — the product was not saved. Nothing was charged.",
@@ -1337,6 +1363,7 @@ router.post("/shops/:id/products", requireAuth, publicApiLimiter, async (req, re
       enabled: wantPreorder,
       releaseAt: preorderReleaseAt,
       isDigital: productType === "digital",
+      requiresProof: wantProof,
       now: new Date(),
     });
     if (invalid) {
@@ -1351,14 +1378,14 @@ router.post("/shops/:id/products", requireAuth, publicApiLimiter, async (req, re
   const hasAlt = await shopProductsHasImageAlt();
   const imageAltText = sanitizeAltText(parsed.data.image_alt_text) || null;
   await db.execute(sql`
-    INSERT INTO shop_products (id, shop_id, user_id, name, price_cents, description, image_url, image_path, affiliate_enabled, affiliate_commission_bps${hasAlt ? sql`, image_alt_text` : sql``}${splitsWrite ? sql`, splits` : sql``}${hasDelivery ? sql`, product_type, deliverable_url, deliverable_name` : sql``}${hasPreorder ? sql`, is_preorder, preorder_release_at` : sql``})
+    INSERT INTO shop_products (id, shop_id, user_id, name, price_cents, description, image_url, image_path, affiliate_enabled, affiliate_commission_bps${hasAlt ? sql`, image_alt_text` : sql``}${splitsWrite ? sql`, splits` : sql``}${hasDelivery ? sql`, product_type, deliverable_url, deliverable_name` : sql``}${hasPreorder ? sql`, is_preorder, preorder_release_at` : sql``}${hasProof ? sql`, preorder_proof_required` : sql``})
     VALUES (${id}, ${shop.id}, ${req.userId!},
             ${parsed.data.name.trim()}, ${parsed.data.price_cents},
             ${parsed.data.description}, ${storedImageUrl}, ${isStorageRef(storedImageUrl ?? "") ? storedImageUrl : null},
-            ${parsed.data.affiliate_enabled}, ${parsed.data.affiliate_commission_bps ?? null}${hasAlt ? sql`, ${imageAltText}` : sql``}${splitsWrite ? sql`, ${splitsWrite.json}::jsonb` : sql``}${hasDelivery ? sql`, ${productType}, ${deliverableUrl || null}, ${deliverableName}` : sql``}${hasPreorder ? sql`, ${wantPreorder}, ${wantPreorder && preorderReleaseAt ? preorderReleaseAt.toISOString() : null}` : sql``})
+            ${parsed.data.affiliate_enabled}, ${parsed.data.affiliate_commission_bps ?? null}${hasAlt ? sql`, ${imageAltText}` : sql``}${splitsWrite ? sql`, ${splitsWrite.json}::jsonb` : sql``}${hasDelivery ? sql`, ${productType}, ${deliverableUrl || null}, ${deliverableName}` : sql``}${hasPreorder ? sql`, ${wantPreorder}, ${wantPreorder && preorderReleaseAt ? preorderReleaseAt.toISOString() : null}` : sql``}${hasProof ? sql`, ${wantPreorder && wantProof}` : sql``})
   `);
   const result = await db.execute(sql`
-    SELECT id, shop_id, user_id, name, price_cents, description, image_url, image_path${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, status, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type, deliverable_url, deliverable_name` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}, created_at, updated_at
+    SELECT id, shop_id, user_id, name, price_cents, description, image_url, image_path${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, status, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type, deliverable_url, deliverable_name` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}${await shopProductsHasProof() ? sql`, preorder_proof_required` : sql``}, created_at, updated_at
     FROM shop_products WHERE id = ${id} LIMIT 1
   `);
   const createdRow = (result.rows as unknown as ProductRow[])[0];
@@ -1390,7 +1417,7 @@ router.patch("/shops/:id/products/:productId", requireAuth, publicApiLimiter, as
   }
   const patchHasDelivery = await shopProductsHasDelivery();
   const existing = await db.execute(sql`
-    SELECT id, affiliate_commission_bps${patchHasDelivery ? sql`, product_type, deliverable_url` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``} FROM shop_products WHERE id = ${param(req.params.productId)} AND shop_id = ${shop.id} LIMIT 1
+    SELECT id, affiliate_commission_bps${patchHasDelivery ? sql`, product_type, deliverable_url` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}${await shopProductsHasProof() ? sql`, preorder_proof_required` : sql``} FROM shop_products WHERE id = ${param(req.params.productId)} AND shop_id = ${shop.id} LIMIT 1
   `);
   if ((existing.rows as unknown[]).length === 0) {
     res.status(404).json({ error: "Product not found." });
@@ -1448,8 +1475,9 @@ router.patch("/shops/:id/products/:productId", requireAuth, publicApiLimiter, as
      moves the release into the past must never leave a broken
      pre-order standing. Absent = keep (the CASE discipline below). */
   const patchHasPreorder = await shopProductsHasPreorder();
-  const preorderTouched = d.is_preorder !== undefined || d.preorder_release_at !== undefined;
-  if (preorderTouched && !patchHasPreorder) {
+  const patchHasProof = await shopProductsHasProof();
+  const preorderTouched = d.is_preorder !== undefined || d.preorder_release_at !== undefined || d.preorder_proof_required !== undefined;
+  if ((preorderTouched && !patchHasPreorder) || (d.preorder_proof_required !== undefined && !patchHasProof)) {
     res.status(503).json({
       error: "PREORDER_NOT_READY",
       message: "Pre-orders aren't switched on for this install yet — the product was not changed. Nothing was charged.",
@@ -1457,6 +1485,7 @@ router.patch("/shops/:id/products/:productId", requireAuth, publicApiLimiter, as
     return;
   }
   const mergedPreorder = d.is_preorder ?? (existingRow?.["is_preorder"] === true);
+  const mergedProof = d.preorder_proof_required ?? (existingRow?.["preorder_proof_required"] === true);
   const mergedReleaseRaw = d.preorder_release_at !== undefined
     ? d.preorder_release_at
     : (existingRow?.["preorder_release_at"] ? String(existingRow["preorder_release_at"]) : null);
@@ -1466,6 +1495,7 @@ router.patch("/shops/:id/products/:productId", requireAuth, publicApiLimiter, as
       enabled: mergedPreorder,
       releaseAt: mergedReleaseAt,
       isDigital: mergedType === "digital",
+      requiresProof: mergedProof,
       now: new Date(),
     });
     /* A stored pre-order whose release has simply ARRIVED is not an
@@ -1501,13 +1531,14 @@ router.patch("/shops/:id/products/:productId", requireAuth, publicApiLimiter, as
       deliverable_url = CASE WHEN ${deliverableUrlWrite} IS NULL THEN deliverable_url ELSE ${deliverableUrlWrite} END,
       deliverable_name = CASE WHEN ${deliverableNameWrite} IS NULL THEN deliverable_name ELSE ${deliverableNameWrite} END,` : sql``}${patchHasPreorder && preorderTouched ? sql`
       is_preorder = ${mergedPreorder},
-      preorder_release_at = ${mergedPreorder && mergedReleaseAt ? mergedReleaseAt.toISOString() : null},` : sql``}${splitsWrite ? sql`
+      preorder_release_at = ${mergedPreorder && mergedReleaseAt ? mergedReleaseAt.toISOString() : null},` : sql``}${patchHasProof && preorderTouched ? sql`
+      preorder_proof_required = ${mergedPreorder && mergedProof},` : sql``}${splitsWrite ? sql`
       splits = ${splitsWrite.json}::jsonb,` : sql``}
       updated_at = NOW()
     WHERE id = ${param(req.params.productId)}
   `);
   const result = await db.execute(sql`
-    SELECT id, shop_id, user_id, name, price_cents, description, image_url, image_path${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, status, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type, deliverable_url, deliverable_name` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}, created_at, updated_at
+    SELECT id, shop_id, user_id, name, price_cents, description, image_url, image_path${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, status, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasDelivery() ? sql`, product_type, deliverable_url, deliverable_name` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}${await shopProductsHasProof() ? sql`, preorder_proof_required` : sql``}, created_at, updated_at
     FROM shop_products WHERE id = ${param(req.params.productId)} LIMIT 1
   `);
   const updatedRow = (result.rows as unknown as ProductRow[])[0];
@@ -2869,18 +2900,31 @@ router.post("/storefronts/checkout", publicApiLimiter, async (req, res) => {
   const lines: CheckoutLine[] = [];
   for (const [productId, quantity] of wanted) {
     const prod = await db.execute(sql`
-      SELECT p.id, p.name, p.price_cents, p.status
+      SELECT p.id, p.name, p.price_cents, p.status${await shopProductsHasPreorder() ? sql`, p.is_preorder, p.preorder_release_at` : sql``}${await shopProductsHasProof() ? sql`, p.preorder_proof_required` : sql``}
       FROM shop_products p
       WHERE p.id = ${productId} AND p.shop_id = ${shopId}
       LIMIT 1
     `);
-    const product = (prod.rows as unknown as Array<{ id: string; name: string; price_cents: number; status: string }>)[0];
+    const product = (prod.rows as unknown as Array<{ id: string; name: string; price_cents: number; status: string; is_preorder?: boolean | null; preorder_release_at?: string | null; preorder_proof_required?: boolean | null }>)[0];
     /* A paused product (migration 0176) is unlisted: to a buyer it is
        indistinguishable from a product that isn't in this shop, so it
        refuses on the exact same path — 404, before any row is written
        or any charge is attempted. A paused product can never sell. */
     if (!product || product.status !== "active") {
       res.status(404).json({ error: "Product not found." });
+      return;
+    }
+    /* Made-to-order pre-orders (0348): a design-proof product is
+       NEVER charged at order — it reserves with no charge and the
+       buyer's proof approval fires the payment, before any row is
+       written or any charge is attempted. */
+    const linePreorder = preorderStateOf(product);
+    if (linePreorder.isPreorder && linePreorder.requiresProof) {
+      res.status(400).json({
+        error: "MADE_TO_ORDER_RESERVE",
+        message: "This piece is made to order — reserve it now with no charge, and pay only when you approve the design proof.",
+        reserveEndpoint: "/api/preorders/physical/reserve",
+      });
       return;
     }
     /* The storefront's money sequence (0190): discount the unit price

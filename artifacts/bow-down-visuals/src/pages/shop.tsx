@@ -21,6 +21,7 @@ import {
 } from "@/lib/shop-design";
 import ProductReviews from "@/components/product-reviews/ProductReviews";
 import PreorderBadge from "@/components/PreorderBadge";
+import MadeToOrderReserve from "@/components/MadeToOrderReserve";
 import WishlistButton from "@/components/wishlist/WishlistButton";
 import ProductOfferPanel from "@/components/offers/ProductOfferPanel";
 import type { ProductOffer } from "@/lib/product-offers";
@@ -97,6 +98,7 @@ interface PublicProduct {
      switch + release instant; absent on pre-migration payloads. */
   is_preorder?: boolean | null;
   preorder_release_at?: string | null;
+  preorder_proof_required?: boolean | null;
 }
 
 /** $0 shop products are FREE goods — label them, never "$0.00".
@@ -491,7 +493,7 @@ export default function ShopStorefront() {
             Names run to 120 chars, so no line clamp either; the price is
             pinned to the body bottom so rows keep equal heights + aligned prices. */}
         <div className={`font-bold break-words ${fontSpec.displayClass}${layoutSpec.id === "list" ? " text-lg" : ""}`}>{p.name}</div>
-        <div className="mt-1"><PreorderBadge isPreorder={p.is_preorder} releaseAt={p.preorder_release_at} /></div>
+        <div className="mt-1"><PreorderBadge isPreorder={p.is_preorder} releaseAt={p.preorder_release_at} requiresProof={p.preorder_proof_required} /></div>
         {/* List layout only: the product's story rides
             the card — the Editorial look sells on it.
             Other layouts keep the story in the detail
@@ -725,8 +727,13 @@ export default function ShopStorefront() {
               {/* Pre-order honesty (Stack 20 item 1): badge + release date +
                   the charge-at-order fact, BEFORE the buy button. */}
               <div className="mt-4">
-                <PreorderBadge isPreorder={selected.is_preorder} releaseAt={selected.preorder_release_at} withNote />
+                <PreorderBadge isPreorder={selected.is_preorder} releaseAt={selected.preorder_release_at} requiresProof={selected.preorder_proof_required} withNote />
               </div>
+              {selected.is_preorder && selected.preorder_proof_required ? (
+                /* Made-to-order (0348): no cart, no charge at order —
+                   the reserve form IS the buy door for this product. */
+                <MadeToOrderReserve rail="shop" productId={selected.id} />
+              ) : (
               <button
                 className="mt-6 w-full rounded-xl px-5 py-3.5 text-sm font-bold text-black transition hover:brightness-110"
                 style={{ background: `linear-gradient(to bottom, ${accent}, ${accent}cc)` }}
@@ -734,6 +741,7 @@ export default function ShopStorefront() {
               >
                 {t("shop.addToCart")}
               </button>
+              )}
               {/* Verified-purchase reviews for this shop product,
                   docked in its detail view (Stack-100 #3, #14). */}
               <SectionBoundary name="shop-reviews">

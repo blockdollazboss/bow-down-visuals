@@ -28,6 +28,7 @@ import {
   type ShopFontId, type ShopLayoutId,
 } from "@/lib/shop-design";
 import SellerReviewsPanel from "@/components/product-reviews/SellerReviewsPanel";
+import { MadeToOrderSellerPanel } from "@/components/MadeToOrderOrders";
 import SellerOffersInbox from "@/components/offers/SellerOffersInbox";
 import { useTranslation } from "react-i18next";
 import { AltTextField } from "@/components/accessibility/AltTextField";
@@ -96,6 +97,7 @@ interface Product {
   /* Product pre-orders (Stack 20 item 1, migration 0344): digital-only;
      buyers are charged at order and receive the file at release. */
   is_preorder?: boolean | null;
+  preorder_proof_required?: boolean | null;
   preorder_release_at?: string | null;
   /* Co-seller revenue splits (Wave 4 #36): the normalized list the
      shop rail presents — [{ userId, sharePct }] including my own
@@ -198,6 +200,7 @@ export default function MyShop() {
      release instant (a datetime-local input, sent as UTC ISO). */
   const [pPreorder, setPPreorder] = useState(false);
   const [pPreorderRelease, setPPreorderRelease] = useState("");
+  const [pPreorderProof, setPPreorderProof] = useState(false);
   const [pSaving, setPSaving] = useState(false);
   const [pauseTogglingId, setPauseTogglingId] = useState<string | null>(null);
   const [aiProdDescLoading, setAiProdDescLoading] = useState(false);
@@ -483,7 +486,7 @@ export default function MyShop() {
     setPAffiliates(false); setPAffiliatePct("");
     setPSplitDrafts([]);
     setPProductType("physical"); setPDeliverableUrl(""); setPDeliverableName(""); setPDeliverableMsg(null);
-    setPPreorder(false); setPPreorderRelease("");
+    setPPreorder(false); setPPreorderRelease(""); setPPreorderProof(false);
     setShowProductForm(true);
   }
 
@@ -502,6 +505,7 @@ export default function MyShop() {
     setPDeliverableMsg(null);
     setPPreorder(p.is_preorder === true);
     setPPreorderRelease(p.preorder_release_at ? toDatetimeLocalValue(p.preorder_release_at) : "");
+    setPPreorderProof(p.preorder_proof_required === true);
     setPImageAlt(p.image_alt_text ?? "");
     setImageStyleHint("");
     setBumpTargetId(p.bumpConfig?.bumpProductId ?? "");
@@ -654,12 +658,17 @@ export default function MyShop() {
            pre-order must never re-arm it or demand a new future date. */
         ...((!editingProduct
           || editingProduct.is_preorder !== pPreorder
+          || (editingProduct.preorder_proof_required === true) !== pPreorderProof
           || (editingProduct.preorder_release_at ? toDatetimeLocalValue(editingProduct.preorder_release_at) : "") !== pPreorderRelease)
           ? {
-              is_preorder: pProductType === "digital" ? pPreorder : false,
-              preorder_release_at: pProductType === "digital" && pPreorder && pPreorderRelease
+              /* Digital: charged at order. Physical (0348): only as
+                 made-to-order — the proof flag rides with it and the
+                 server refuses a physical pre-order without it. */
+              is_preorder: pPreorder,
+              preorder_release_at: pPreorder && pPreorderRelease
                 ? new Date(pPreorderRelease).toISOString()
                 : null,
+              preorder_proof_required: pProductType === "physical" ? pPreorderProof : false,
             }
           : {}),
       };
@@ -1262,6 +1271,50 @@ export default function MyShop() {
                             </div>
                           </div>
                         )}
+                        {pProductType === "physical" && (
+                          /* Made-to-order pre-orders (0348): a physical
+                             product pre-orders ONLY through the design
+                             proof — reserve with no charge, the buyer's
+                             proof approval is the payment moment. */
+                          <div className="mt-4 border-t border-white/10 pt-3">
+                            <label className="flex cursor-pointer items-center gap-3">
+                              <input
+                                type="checkbox"
+                                checked={pPreorder}
+                                onChange={(e) => { setPPreorder(e.target.checked); if (e.target.checked) setPPreorderProof(true); }}
+                                className="h-4 w-4 accent-amber-400"
+                                data-testid="preorder-toggle-physical"
+                              />
+                              <span className="text-sm font-semibold">{t("myShop.preorderToggle")}</span>
+                            </label>
+                            <p className="mt-1 text-[11px] leading-relaxed text-white/40">{t("myShop.preorderProofHelp")}</p>
+                            {pPreorder && (
+                              <div className="mt-3 space-y-3">
+                                <label className="flex cursor-pointer items-center gap-3">
+                                  <input
+                                    type="checkbox"
+                                    checked={pPreorderProof}
+                                    onChange={(e) => setPPreorderProof(e.target.checked)}
+                                    className="h-4 w-4 accent-amber-400"
+                                    data-testid="preorder-proof-toggle"
+                                  />
+                                  <span className="text-sm font-semibold">{t("myShop.preorderProofToggle")}</span>
+                                </label>
+                                <div>
+                                  <label htmlFor="myshop-preorder-release-physical" className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
+                                  <input
+                                    id="myshop-preorder-release-physical"
+                                    type="datetime-local"
+                                    className="mt-1 w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+                                    value={pPreorderRelease}
+                                    onChange={(e) => setPPreorderRelease(e.target.value)}
+                                    data-testid="preorder-release-physical"
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                       {/* #16: Creator Product Affiliates — docked in the product settings. */}
                       <div className={`mt-4 rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-[#FBF3DC]/70" : "border-white/10 bg-black/30"}`}>
@@ -1356,6 +1409,9 @@ export default function MyShop() {
                       </div>
                     </div>
                   )}
+
+                  {/* Made-to-order orders + design proofs (0348). */}
+                  <MadeToOrderSellerPanel />
 
                   {productsLoadError ? (
                     <div className={`mt-6 rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>

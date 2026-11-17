@@ -16,6 +16,7 @@ export default function PreorderBadge({
   isPreorder,
   releaseAt,
   withNote = false,
+  requiresProof = false,
 }: {
   isPreorder: boolean | null | undefined;
   releaseAt: string | null | undefined;
@@ -23,6 +24,10 @@ export default function PreorderBadge({
    *  compact form (cards) is badge + arrives only; the detail/buy
    *  surfaces pass withNote so the money fact precedes the buy button. */
   withNote?: boolean;
+  /** Made-to-order / physical (0348): the money fact flips — reserve
+   *  with NO charge, pay at design-proof approval. A proof product
+   *  never renders the charged-at-order note. */
+  requiresProof?: boolean | null;
 }) {
   const { t, i18n } = useTranslation();
   if (!isUnreleasedPreorder(isPreorder, releaseAt)) return null;
@@ -34,14 +39,14 @@ export default function PreorderBadge({
   return (
     <div data-testid="preorder-badge">
       <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-1 text-[11px] font-bold text-amber-300">
-        {t("shop.preorderBadge")}
+        {requiresProof ? t("shop.madeToOrderBadge") : t("shop.preorderBadge")}
       </span>
       <p className="mt-1.5 text-xs text-white/55">
         {t("shop.preorderArrives", { date: dateLabel })}
       </p>
       {withNote && (
         <p className="mt-1 text-xs font-semibold text-amber-200/90">
-          {t("shop.preorderChargedNote")}
+          {requiresProof ? t("shop.preorderProofNote") : t("shop.preorderChargedNote")}
         </p>
       )}
     </div>

@@ -129,6 +129,11 @@ export const shopProductsTable = pgTable("shop_products", {
       pre-order. */
   is_preorder: boolean("is_preorder").notNull().default(false),
   preorder_release_at: timestamp("preorder_release_at", { withTimezone: true }),
+  /** Made-to-order half (migration 0348): on a NON-digital product
+      (product_type='physical') with is_preorder on, this flag makes
+      the order a reserve-now / pay-at-design-proof-approval order —
+      no charge at reserve, the buyer's proof approval fires it. */
+  preorder_proof_required: boolean("preorder_proof_required").notNull().default(false),
   created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [

@@ -121,7 +121,7 @@ describe("product state + buyer payload", () => {
   });
   it("payload states the charge-at-order fact with the release date", () => {
     const p = preorderPayload(preorderStateOf({ is_preorder: true, preorder_release_at: RELEASE }), NOW);
-    expect(p).toEqual({ isPreorder: true, releaseAt: RELEASE.toISOString(), released: false, chargedAtOrder: true });
+    expect(p).toEqual({ isPreorder: true, releaseAt: RELEASE.toISOString(), released: false, chargedAtOrder: true, requiresProof: false, chargedAtProofApproval: false });
     expect(preorderPayload(preorderStateOf({}), NOW).isPreorder).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, integer, timestamp, check, index, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, integer, timestamp, boolean, jsonb, check, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 /* ── Product pre-orders (Stack 20 item 1, migration 0344) ──────────────
@@ -17,7 +17,12 @@ import { sql } from "drizzle-orm";
 export const PREORDER_RAILS = ["storefront", "shop"] as const;
 export type PreorderRail = (typeof PREORDER_RAILS)[number];
 
-export const PREORDER_STATUSES = ["awaiting_release", "delivered", "cancelled"] as const;
+export const PREORDER_STATUSES = [
+  "awaiting_release", "delivered", "cancelled",
+  /* Physical / made-to-order half (migration 0348): reserve → proof
+     → charge at proof approval → production. */
+  "awaiting_proof", "proof_ready", "charge_pending", "in_production", "proof_rejected",
+] as const;
 export type PreorderStatus = (typeof PREORDER_STATUSES)[number];
 
 export const productPreordersTable = pgTable("product_preorders", {
@@ -39,14 +44,27 @@ export const productPreordersTable = pgTable("product_preorders", {
   status:          text("status").notNull().default("awaiting_release").$type<PreorderStatus>(),
   deliveredAt:     timestamp("delivered_at", { withTimezone: true }),
   cancelledAt:     timestamp("cancelled_at", { withTimezone: true }),
+  /* Physical / made-to-order half (migration 0348). Digital rows
+     keep every one of these at its default. */
+  requiresProof:   boolean("requires_proof").notNull().default(false),
+  /** House address shape (jewelry / NFC order rails):
+   *  { street, city, state, zip, country }. */
+  shippingAddress: jsonb("shipping_address").$type<Record<string, string> | null>(),
+  proofUrl:        text("proof_url"),
+  proofNote:       text("proof_note"),
+  proofUploadedAt: timestamp("proof_uploaded_at", { withTimezone: true }),
+  proofDecidedAt:  timestamp("proof_decided_at", { withTimezone: true }),
+  chargedAt:       timestamp("charged_at", { withTimezone: true }),
   createdAt:       timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt:       timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [
   check("product_preorders_rail_check", sql`${t.rail} IN ('storefront', 'shop')`),
-  check("product_preorders_status_check", sql`${t.status} IN ('awaiting_release', 'delivered', 'cancelled')`),
+  check("product_preorders_status_check", sql`${t.status} IN ('awaiting_release', 'delivered', 'cancelled', 'awaiting_proof', 'proof_ready', 'charge_pending', 'in_production', 'proof_rejected')`),
   uniqueIndex("product_preorders_rail_order_product_ux").on(t.rail, t.orderRef, t.productId),
   index("product_preorders_due_idx").on(t.status, t.releaseAt),
   index("product_preorders_buyer_idx").on(t.buyerUserId, t.createdAt),
+  index("product_preorders_proof_idx").on(t.status, t.requiresProof, t.createdAt),
+  index("product_preorders_seller_idx").on(t.sellerUserId, t.createdAt),
 ]);
 
 export type ProductPreorder = typeof productPreordersTable.$inferSelect;

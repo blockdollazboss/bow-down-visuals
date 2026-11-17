@@ -157,6 +157,11 @@ export const storeProductsTable = pgTable("store_products", {
      job delivers at release_at. Null release = not a pre-order. */
   isPreorder:        boolean("is_preorder").notNull().default(false),
   preorderReleaseAt: timestamp("preorder_release_at", { withTimezone: true }),
+  /* Made-to-order half (migration 0348): on a NON-digital product
+     (kind 'merch') with is_preorder on, this flag makes the order a
+     reserve-now / pay-at-design-proof-approval order — no charge at
+     reserve, the buyer's proof approval fires the charge. */
+  preorderProofRequired: boolean("preorder_proof_required").notNull().default(false),
   createdAt:      timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt:      timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [

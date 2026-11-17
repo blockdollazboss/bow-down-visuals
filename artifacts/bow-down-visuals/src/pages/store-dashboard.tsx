@@ -48,6 +48,7 @@ import {
   type SplitCoSellerDraft, type SplitsDraftError,
 } from "@/lib/splits-editor";
 import PromoteButton from "@/components/storefront/PromoteButton";
+import { MadeToOrderSellerPanel } from "@/components/MadeToOrderOrders";
 import CalendarSyncCard from "@/components/storefront/CalendarSyncCard";
 import SellerReviewsPanel from "@/components/product-reviews/SellerReviewsPanel";
 import { AltTextField } from "@/components/accessibility/AltTextField";
@@ -954,6 +955,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
        before release day — charged at order, delivered at release. */
     isPreorder: false,
     preorderRelease: "",
+    preorderProof: false,
   });
   /* The create form's Office Hours weekly grid (creator-local). */
   const [ohAvailability, setOhAvailability] = useState<AvailabilityForm>(() => emptyAvailabilityForm(browserTimeZone()));
@@ -1049,12 +1051,15 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
         isActive: true,
         affiliateEnabled: form.affiliatesEnabled,
         affiliateCommissionBps: affiliateBps,
-        /* Product pre-orders (Stack 20 item 1): digital kinds only —
-           the server validates the pair (future release required). */
-        isPreorder: (form.kind === "digital" || form.kind === "download") ? form.isPreorder : false,
-        preorderReleaseAt: (form.kind === "digital" || form.kind === "download") && form.isPreorder && form.preorderRelease
+        /* Product pre-orders (Stack 20 item 1 + 0348 made-to-order):
+           digital kinds charge at order; kind 'merch' pre-orders only
+           as made-to-order with the design-proof step — the server
+           validates the set (future release required). */
+        isPreorder: (form.kind === "digital" || form.kind === "download" || form.kind === "merch") ? form.isPreorder : false,
+        preorderReleaseAt: (form.kind === "digital" || form.kind === "download" || form.kind === "merch") && form.isPreorder && form.preorderRelease
           ? new Date(form.preorderRelease).toISOString()
           : null,
+        preorderProofRequired: form.kind === "merch" && form.isPreorder ? form.preorderProof : false,
         /* The splits key rides only when it sets a split — on the
            server an explicit null is a (clearing) write, and any
            splits write pre-migration answers 503; a solo product's
@@ -1070,7 +1075,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
       }
       await createProduct(token, input);
       setShowForm(false);
-      setForm({ kind: "digital", title: "", description: "", priceDollars: "", compareAtDollars: "", inventory: "-1", mediaUrl: "", mediaAlt: "", relatedLabel: "", relatedUrl: "", durationMin: "", location: "", calendarLink: "", eventId: "", affiliatesEnabled: false, affiliatePct: "", denominations: "25, 50, 100", officeHours: false, ohPriceVb: "", isPreorder: false, preorderRelease: "" });
+      setForm({ kind: "digital", title: "", description: "", priceDollars: "", compareAtDollars: "", inventory: "-1", mediaUrl: "", mediaAlt: "", relatedLabel: "", relatedUrl: "", durationMin: "", location: "", calendarLink: "", eventId: "", affiliatesEnabled: false, affiliatePct: "", denominations: "25, 50, 100", officeHours: false, ohPriceVb: "", isPreorder: false, preorderRelease: "", preorderProof: false });
       setOhAvailability(emptyAvailabilityForm(browserTimeZone()));
       setSplitDrafts([]);
       await load();
@@ -1391,6 +1396,49 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
             </div>
           )}
 
+          {/* Made-to-order pre-orders (0348) — merch kind: reserve with
+              no charge, the buyer's design-proof approval pays. */}
+          {form.kind === "merch" && (
+            <div className="mt-4 rounded-xl border border-white/10 bg-black/30 p-4">
+              <label className="flex cursor-pointer items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={form.isPreorder}
+                  onChange={(e) => setForm({ ...form, isPreorder: e.target.checked, preorderProof: e.target.checked ? true : form.preorderProof })}
+                  className="h-4 w-4 accent-amber-400"
+                  data-testid="preorder-toggle-physical"
+                />
+                <span className="text-sm font-bold text-white">{t("myShop.preorderToggle")}</span>
+              </label>
+              <p className="mt-1 text-[11px] text-white/45">{t("myShop.preorderProofHelp")}</p>
+              {form.isPreorder && (
+                <div className="mt-3 space-y-3">
+                  <label className="flex cursor-pointer items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={form.preorderProof}
+                      onChange={(e) => setForm({ ...form, preorderProof: e.target.checked })}
+                      className="h-4 w-4 accent-amber-400"
+                      data-testid="preorder-proof-toggle"
+                    />
+                    <span className="text-sm font-bold text-white">{t("myShop.preorderProofToggle")}</span>
+                  </label>
+                  <div>
+                    <label htmlFor="store-preorder-release-physical" className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
+                    <input
+                      id="store-preorder-release-physical"
+                      type="datetime-local"
+                      value={form.preorderRelease}
+                      onChange={(e) => setForm({ ...form, preorderRelease: e.target.value })}
+                      className="mt-1 w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                      data-testid="preorder-release-physical"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* #16: Creator Product Affiliates — docked in the product form. */}
           <div className="mt-4 rounded-xl border border-white/10 bg-black/30 p-4">
             <label className="flex cursor-pointer items-center gap-3">
@@ -1448,6 +1496,9 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
         </div>
       )}
 
+      {/* Made-to-order orders + design proofs (0348). */}
+      <MadeToOrderSellerPanel />
+
       {loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -1466,9 +1517,12 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
       ) : !products ? (
         <div className="flex justify-center py-10 text-white/40"><Loader2 className="h-6 w-6 animate-spin" /></div>
       ) : products.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
-          <p className="text-sm font-bold text-white/70">Your shelves are empty.</p>
-          <p className="mt-1 text-xs text-white/40">One product, one price, one tap — that's the whole first step to getting paid.</p>
+        <div>
+          <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
+            <p className="text-sm font-bold text-white/70">Your shelves are empty.</p>
+            <p className="mt-1 text-xs text-white/40">One product, one price, one tap — that's the whole first step to getting paid.</p>
+          </div>
+          <MadeToOrderSellerPanel />
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-white/10">

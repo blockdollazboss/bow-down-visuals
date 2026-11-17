@@ -533,8 +533,13 @@ describe("wave-3/4 newest surfaces — full parity in all 10 catalogs", () => {
        = 5096. (Item 12's pin landed at 5093 without them;
        myShop is a whole namespace here, so they derive
        automatically.) English source verbatim in every
-       catalog — UNREVIEWED as translations. */
-    expect(REQUIRED.length).toBe(5096);
+       catalog — UNREVIEWED as translations.
+       Plus the Final Stack lane 09 made-to-order fill ×2:
+       myShop.preorderProofToggle / preorderProofHelp — the
+       design-proof step's copy on the same product forms —
+       in all ten catalogs = 5098. English source verbatim
+       in every catalog — UNREVIEWED as translations. */
+    expect(REQUIRED.length).toBe(5098);
   });
 
   it.each(ALL)("%s carries every newest-surface key", (locale) => {

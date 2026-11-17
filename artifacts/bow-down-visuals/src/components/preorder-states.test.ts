@@ -38,16 +38,18 @@ describe("seller forms — toggle + release date", () => {
   it("my-shop form carries the toggle and release field and sends both fields", () => {
     expect(myShop).toContain('data-testid="preorder-toggle"');
     expect(myShop).toContain('data-testid="preorder-release"');
-    expect(myShop).toContain('is_preorder: pProductType === "digital" ? pPreorder : false');
-    expect(myShop).toContain('preorder_release_at: pProductType === "digital" && pPreorder && pPreorderRelease');
+    expect(myShop).toContain('is_preorder: pPreorder,');
+    expect(myShop).toContain('preorder_release_at: pPreorder && pPreorderRelease');
+    expect(myShop).toContain('preorder_proof_required: pProductType === "physical" ? pPreorderProof : false');
     expect(myShop).toContain("? new Date(pPreorderRelease).toISOString()");
   });
 
   it("store-dashboard form carries the toggle and release field for digital kinds", () => {
     expect(storeDash).toContain('data-testid="preorder-toggle"');
     expect(storeDash).toContain('data-testid="preorder-release"');
-    expect(storeDash).toContain('isPreorder: (form.kind === "digital" || form.kind === "download") ? form.isPreorder : false');
-    expect(storeDash).toContain('preorderReleaseAt: (form.kind === "digital" || form.kind === "download") && form.isPreorder && form.preorderRelease');
+    expect(storeDash).toContain('isPreorder: (form.kind === "digital" || form.kind === "download" || form.kind === "merch") ? form.isPreorder : false');
+    expect(storeDash).toContain('preorderReleaseAt: (form.kind === "digital" || form.kind === "download" || form.kind === "merch") && form.isPreorder && form.preorderRelease');
+    expect(storeDash).toContain('preorderProofRequired: form.kind === "merch" && form.isPreorder ? form.preorderProof : false');
     expect(storeDash).toContain("? new Date(form.preorderRelease).toISOString()");
   });
 });
@@ -74,8 +76,8 @@ describe("badge states", () => {
 
 describe("buyer-facing surfaces mount the badge before paying", () => {
   it("shop grid cards and the shop detail view mount the badge; the detail note precedes add-to-cart", () => {
-    expect(shopPage).toContain("<PreorderBadge isPreorder={p.is_preorder} releaseAt={p.preorder_release_at} />");
-    const detailBadge = shopPage.indexOf("<PreorderBadge isPreorder={selected.is_preorder} releaseAt={selected.preorder_release_at} withNote />");
+    expect(shopPage).toContain("<PreorderBadge isPreorder={p.is_preorder} releaseAt={p.preorder_release_at} requiresProof={p.preorder_proof_required} />");
+    const detailBadge = shopPage.indexOf("<PreorderBadge isPreorder={selected.is_preorder} releaseAt={selected.preorder_release_at} requiresProof={selected.preorder_proof_required} withNote />");
     const addToCart = shopPage.indexOf('t("shop.addToCart")', detailBadge);
     expect(detailBadge).toBeGreaterThan(-1);
     expect(addToCart).toBeGreaterThan(detailBadge);
