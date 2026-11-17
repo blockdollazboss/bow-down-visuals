@@ -120,13 +120,23 @@ vi.mock("../../lib/credits", () => {
   };
 });
 
-/* Every ffmpeg/ffprobe invocation fails — but AFTER a 250ms delay,
+/* Every ffmpeg/ffprobe invocation fails — but AFTER a 1000ms delay,
    on purpose: the runners' first exec call is still in flight when
-   the test's sequential duplicate POST lands, so the duplicate must
-   see the LIVE job and answer replayed: true. With an instant
-   failure the job was already "failed" (+ refunded + voided) by
-   duplicate time and the fall-through-to-fresh-attempt branch
-   answered instead — correct code, wrong test timing. */
+   the test's sequential AND concurrent duplicate POSTs land, so the
+   duplicates must see the LIVE job and answer replayed: true. With
+   an instant failure the job was already "failed" (+ refunded +
+   voided) by duplicate time and the fall-through-to-fresh-attempt
+   branch answered instead — correct code, wrong test timing.
+   Sizing: the delay must exceed the whole a+b+c POST round-trip
+   window. At the original 250ms that window only fit on a calm box:
+   under load the round trips take ~700ms+, the job failed and voided
+   before the concurrent duplicates landed, they CORRECTLY charged
+   fresh (the leg-3 behavior), the charges==1 assertion tripped, and
+   the aborted test's undrained retry refund then bled into the next
+   describe's arrays (the [400, 200] / [200, 800] / [800, 350]
+   cross-rail refund signatures). 1000ms keeps failure at ~1-2s —
+   well inside the 12s waitFor budget and the 15s test timeout —
+   while restoring the live-job window the test is designed around. */
 vi.mock("child_process", async (importOriginal) => {
   const actual = await importOriginal<any>();
   return {
@@ -134,7 +144,7 @@ vi.mock("child_process", async (importOriginal) => {
     execFile: (_cmd: string, _args: unknown, _opts: unknown, cb?: unknown) => {
       const callback = typeof _opts === "function" ? _opts : cb;
       const err = Object.assign(new Error("ffmpeg unavailable in test"), { code: 1 });
-      setTimeout(() => (callback as any)(err, "", ""), 250);
+      setTimeout(() => (callback as any)(err, "", ""), 1000);
       return { kill() {}, on() {}, stdout: null, stderr: null };
     },
   };
@@ -258,10 +268,11 @@ beforeEach(() => {
   globalThis.fetch = (async (input: unknown, init?: unknown) => {
     const url = String(input);
     if (url.startsWith(base)) return realFetch(input as any, init as any);
-    /* Delayed 404 — same timing reason as the execFile delay: a
-       fetch-first runner (media-importer, motion-track download)
-       must still be working when the duplicate POST lands. */
-    await new Promise((r) => setTimeout(r, 250));
+    /* Delayed 404 — same timing reason and sizing as the execFile
+       delay above: a fetch-first runner (media-importer,
+       motion-track download) must still be working when the
+       sequential and concurrent duplicate POSTs land. */
+    await new Promise((r) => setTimeout(r, 1000));
     return { ok: false, status: 404, body: null, headers: { get: () => null } };
   }) as typeof fetch;
   h.balance = 100_000;
