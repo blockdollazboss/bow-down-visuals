@@ -24,6 +24,12 @@ export interface VaultCharacter {
    *  and the picker shows the loop itself as its tile. Only a
    *  character with neither shows disabled, with the reason. */
   loopUrl: string | null;
+  /** The character's 3D body (the row's model_url, migration 0352),
+   *  or null when none is installed. A character with a body but no
+   *  portrait and no loop CAN stand in the hall — the body is the
+   *  figure, and the World loader falls back to the portrait/loop
+   *  whenever the body cannot load. */
+  modelUrl: string | null;
   /** True only when the row is the signed-in member's OWN character
    *  (its user_id is theirs). The vault read also returns characters
    *  shared with their team — usable, but manage verbs (rename,
@@ -59,9 +65,11 @@ export function normalizeVaultCharacters(payload: unknown, currentUserId?: strin
     const portraitUrl = typeof portraitRaw === "string" && portraitRaw.trim() ? portraitRaw.trim() : null;
     const loopRaw = r["reference_video_url"] ?? r["referenceVideoUrl"];
     const loopUrl = typeof loopRaw === "string" && loopRaw.trim() ? loopRaw.trim() : null;
+    const modelRaw = r["model_url"] ?? r["modelUrl"];
+    const modelUrl = typeof modelRaw === "string" && modelRaw.trim() ? modelRaw.trim() : null;
     const ownerRaw = r["user_id"] ?? r["userId"];
     const isOwn = typeof currentUserId === "string" && currentUserId !== "" && ownerRaw === currentUserId;
-    out.push({ id, name, portraitUrl, loopUrl, isOwn });
+    out.push({ id, name, portraitUrl, loopUrl, modelUrl, isOwn });
   }
   return out;
 }
@@ -124,7 +132,7 @@ export function storeCharacterId(id: string | null, storage: StorageLike | null 
 export function reconcileStoredPick(characters: VaultCharacter[], storedId: string | null): string | null {
   if (!storedId) return null;
   if (houseGuardVariantForId(storedId)) return storedId;
-  return characters.some((c) => c.id === storedId && (c.portraitUrl || c.loopUrl)) ? storedId : null;
+  return characters.some((c) => c.id === storedId && (c.portraitUrl || c.loopUrl || c.modelUrl)) ? storedId : null;
 }
 
 /** Fetch the signed-in member's vault characters for the picker.
@@ -343,7 +351,7 @@ export async function renameVaultCharacter(
   });
   if (!res.ok) throw new Error(await vaultErrorMessage(res, "Couldn't rename the character. Please try again."));
   const [renamed] = normalizeVaultCharacters({ vaults: [row] }, currentUserId);
-  return { ...(renamed ?? { id, name, portraitUrl: null, loopUrl: null, isOwn: true }), name };
+  return { ...(renamed ?? { id, name, portraitUrl: null, loopUrl: null, modelUrl: null, isOwn: true }), name };
 }
 
 /** Remove one of the member's OWN vault characters. The server's

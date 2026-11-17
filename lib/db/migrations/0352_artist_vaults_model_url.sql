@@ -1,0 +1,37 @@
+-- 0352: artist_vaults.model_url + model_path — the Creator/vault
+-- 3D-model install path (Final Stack lane 13, census item 13).
+--
+-- WHAT THIS IS: plumbing only. A creator's character can now carry
+-- a 3D body (a GLB they upload) next to its flat portrait:
+--
+--   model_url   the public URL of the character's GLB, or null when
+--               no body is installed. The World figure loader
+--               prefers this body over the flat portrait whenever
+--               it is set AND loads; the portrait/living loop stays
+--               the honest fallback when it is unset or the load
+--               fails — never a broken figure.
+--   model_path  the storage key behind model_url (the same pairing
+--               as reference_image_url / reference_image_path).
+--
+-- Installing any SPECIFIC model stays Gate-1 (owner's eyes) — this
+-- migration only builds the road. Assign/upload costs ZERO credits
+-- (conversion pricing is a separate, conditional item).
+--
+-- TWO-STORE CHECK: artist_vaults is carried in BOTH stores — the
+-- table is in the Supabase store's own setup track
+-- (supabase/setup.sql) as well as this one (the Nov 11, 2026
+-- two-store split). The boot migration runner maintains the
+-- DATABASE_URL database ONLY, so this migration has a Supabase
+-- port: supabase/migrations/0065_artist_vaults_model_url.sql,
+-- carrying these same two ALTERs. Ports run verbatim in the
+-- Supabase SQL editor (project vnqddzdlvoasfdxarmzs, ref verified
+-- first) via a browser task at push time — the established route
+-- (Nov 11 referral repair). STATUS: port OWED AT PUSH. (join24's
+-- 0340/0341 owed no port — new tables only; this lane ALTERs an
+-- existing shared table, so the port is owed.)
+--
+-- Idempotent: ADD COLUMN IF NOT EXISTS re-runs as a no-op.
+-- No BEGIN/COMMIT, no CONCURRENTLY.
+
+ALTER TABLE artist_vaults ADD COLUMN IF NOT EXISTS model_url text;
+ALTER TABLE artist_vaults ADD COLUMN IF NOT EXISTS model_path text;

@@ -339,7 +339,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
           ) : null}
 
           {(characters ?? []).map((c) => {
-            const selectable = Boolean(c.portraitUrl || c.loopUrl);
+            const selectable = Boolean(c.portraitUrl || c.loopUrl || c.modelUrl);
             /* Manage is the owner's verb: own rows only, and only
                when the host wired the vault rails in. The badge sits
                on the tile's corner so it never steals the tile's own
@@ -368,7 +368,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                 <div
                   className={`${tileBase} cursor-not-allowed opacity-60 ${tileIdle}`}
                   data-testid={`walk-in-character-${c.id}`}
-                  title="This character has no portrait or living loop yet"
+                  title="This character has no portrait, living loop, or 3D body yet"
                 >
                   {/* Nothing to stand as yet: a house placeholder —
                       the character's monogram on a gold disc — never
@@ -408,7 +408,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                     className="h-12 w-12 shrink-0 rounded-xl object-cover"
                     loading="lazy"
                   />
-                ) : (
+                ) : c.loopUrl ? (
                   /* Video-only character: the tile IS its living
                      portrait — the loop itself, moving — never a
                      dead tile. */
@@ -421,6 +421,20 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                     preload="metadata"
                     className="h-12 w-12 shrink-0 rounded-xl object-cover"
                   />
+                ) : (
+                  /* Model-only character (0352): no flat art exists
+                     to show — the tile wears the monogram disc, and
+                     the 3D body itself is the figure in the hall. */
+                  <span
+                    aria-hidden
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-black ${
+                      isLight
+                        ? "bg-gradient-to-b from-[#e8c86a] to-[#C9A84C] text-[#2a1e07] ring-1 ring-[#7A5A12]/50"
+                        : "bg-gradient-to-b from-[#e8c86a] to-[#b8860b] text-[#171106] ring-1 ring-[#d4af37]/60"
+                    }`}
+                  >
+                    {characterMonogram(c.name)}
+                  </span>
                 )}
                 <span className="min-w-0">
                   <span className={`flex items-center gap-1 text-sm font-bold ${nameCls}`}>
@@ -428,7 +442,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                     {selectedId === c.id ? <Check className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" /> : null}
                   </span>
                   <span className={`block truncate text-[11px] ${subCls}`}>
-                    {c.portraitUrl ? "Creative Vault" : "Creative Vault · Living portrait"}
+                    {c.portraitUrl ? "Creative Vault" : c.loopUrl ? "Creative Vault · Living portrait" : "Creative Vault · 3D body"}
                   </span>
                 </span>
               </button>

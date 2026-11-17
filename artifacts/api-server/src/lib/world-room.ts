@@ -484,6 +484,14 @@ export interface WorldCharacterRef {
   name: string;
   portraitUrl: string | null;
   loopUrl: string | null;
+  /** The character's 3D body (artist_vaults.model_url, migration
+   *  0352), or null when none is installed. When set, the scene
+   *  prefers the GLB body over the flat portrait; the portrait/loop
+   *  above remains the honest fallback when the body is unset or
+   *  cannot load — never a broken figure. A model-only character
+   *  (no portrait, no loop) still resolves: the body is what it
+   *  stands on. */
+  modelUrl?: string | null;
   /** The character's stored voice-shaping profile (0142, G4), sanitized
    *  server-side from artist_vaults.voice_profile. Null/absent = no set
    *  voice — the member speaks as themselves. Only the SELF presence's

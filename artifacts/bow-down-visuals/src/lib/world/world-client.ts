@@ -56,6 +56,12 @@ export interface WorldCharacterRef {
   name: string;
   portraitUrl: string | null;
   loopUrl: string | null;
+  /** The character's 3D body (the row's model_url, migration 0352),
+   *  or null when none is installed. When set, the scene prefers
+   *  the GLB body over the flat portrait and falls back to the
+   *  portrait/loop when the body cannot load. A model-only ref is
+   *  legal — the body is its way to stand. */
+  modelUrl?: string | null;
   /** The character's set voice (0142, G4): the shaping profile the
    *  server resolved from the vault row, or null when the character
    *  has no set voice. Only ever applied to the SELF presence —
@@ -1696,6 +1702,7 @@ export class WorldClient {
           const r = raw as Record<string, unknown>;
           const portraitUrl = typeof r["portraitUrl"] === "string" && r["portraitUrl"] ? r["portraitUrl"] : null;
           const loopUrl = typeof r["loopUrl"] === "string" && r["loopUrl"] ? r["loopUrl"] : null;
+          const modelUrl = typeof r["modelUrl"] === "string" && r["modelUrl"] ? r["modelUrl"] : null;
           /* The character's set voice (0142, G4) rides the same ref —
              the server sanitizes it before broadcast; the shape
              check here is the client's own DTO discipline. Only the
@@ -1711,9 +1718,10 @@ export class WorldClient {
           if (
             typeof r["id"] === "string" && r["id"] &&
             typeof r["name"] === "string" &&
-            (portraitUrl !== null || loopUrl !== null)
+            (portraitUrl !== null || loopUrl !== null || modelUrl !== null)
           ) {
             character = { id: r["id"], name: r["name"], portraitUrl, loopUrl };
+            if (modelUrl) character.modelUrl = modelUrl;
             /* Absent stays absent — the field is only attached when
                the character actually has a set voice. */
             if (voiceProfile) character.voiceProfile = voiceProfile;

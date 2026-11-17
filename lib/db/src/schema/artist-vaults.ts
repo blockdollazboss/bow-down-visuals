@@ -27,6 +27,15 @@ export const artistVaultsTable = pgTable("artist_vaults", {
   special_style_rules: text("special_style_rules"),
   reference_image_url: text("reference_image_url"),
   reference_image_path: text("reference_image_path"),
+  /* The character's 3D body (migration 0352): a creator-uploaded GLB
+     the World figure loader stands in the hall INSTEAD of the flat
+     portrait whenever it is set and loads; the portrait/loop remains
+     the honest fallback when it is unset or the body cannot load.
+     model_path is the storage key behind model_url (same pairing as
+     reference_image_url / reference_image_path). Assigning a model
+     is plumbing only — installing any specific body stays Gate-1. */
+  model_url: text("model_url"),
+  model_path: text("model_path"),
   reference_video_url: text("reference_video_url"),
   reference_video_path: text("reference_video_path"),
   consistency_prompt: text("consistency_prompt"),

@@ -47,9 +47,9 @@ describe("normalizeVaultCharacters", () => {
       ],
     });
     expect(out).toEqual([
-      { id: "c1", name: "Nova", portraitUrl: "https://img/nova.png", loopUrl: null, isOwn: false },
-      { id: "c2", name: "Rey", portraitUrl: null, loopUrl: "https://vid/rey.mp4", isOwn: false },
-      { id: "c3", name: "Cam", portraitUrl: "https://img/cam.png", loopUrl: "https://vid/cam.mp4", isOwn: false },
+      { id: "c1", name: "Nova", portraitUrl: "https://img/nova.png", loopUrl: null, modelUrl: null, isOwn: false },
+      { id: "c2", name: "Rey", portraitUrl: null, loopUrl: "https://vid/rey.mp4", modelUrl: null, isOwn: false },
+      { id: "c3", name: "Cam", portraitUrl: "https://img/cam.png", loopUrl: "https://vid/cam.mp4", modelUrl: null, isOwn: false },
     ]);
   });
 
@@ -58,8 +58,8 @@ describe("normalizeVaultCharacters", () => {
       vaults: [null, "junk", { name: "no id" }, { id: "c9", artist_name: "   " }, { id: "c8", reference_image_url: "" }],
     });
     expect(out).toEqual([
-      { id: "c9", name: "Untitled character", portraitUrl: null, loopUrl: null, isOwn: false },
-      { id: "c8", name: "Untitled character", portraitUrl: null, loopUrl: null, isOwn: false },
+      { id: "c9", name: "Untitled character", portraitUrl: null, loopUrl: null, modelUrl: null, isOwn: false },
+      { id: "c8", name: "Untitled character", portraitUrl: null, loopUrl: null, modelUrl: null, isOwn: false },
     ]);
     expect(normalizeVaultCharacters(null)).toEqual([]);
     expect(normalizeVaultCharacters({ nope: 1 })).toEqual([]);
@@ -107,9 +107,9 @@ describe("device pick storage", () => {
 
 describe("reconcileStoredPick", () => {
   const chars: VaultCharacter[] = [
-    { id: "c1", name: "Nova", portraitUrl: "https://img/nova.png", loopUrl: null, isOwn: true },
-    { id: "c2", name: "Rey", portraitUrl: null, loopUrl: "https://vid/rey.mp4", isOwn: true },
-    { id: "c3", name: "Cam", portraitUrl: null, loopUrl: null, isOwn: true },
+    { id: "c1", name: "Nova", portraitUrl: "https://img/nova.png", loopUrl: null, modelUrl: null, isOwn: true },
+    { id: "c2", name: "Rey", portraitUrl: null, loopUrl: "https://vid/rey.mp4", modelUrl: null, isOwn: true },
+    { id: "c3", name: "Cam", portraitUrl: null, loopUrl: null, modelUrl: null, isOwn: true },
   ];
   it("keeps a live pick — portrait or living loop — and drops a vanished or empty one", () => {
     expect(reconcileStoredPick(chars, "c1")).toBe("c1");
@@ -230,7 +230,7 @@ describe("renameVaultCharacter", () => {
       return jsonRes({ vaults: [FULL_ROW] });
     }) as unknown as typeof fetch;
     const out = await renameVaultCharacter(async () => "tok", "c1", "Nova Prime", "u-1", fetchFn);
-    expect(out).toEqual({ id: "c1", name: "Nova Prime", portraitUrl: "https://img/nova.png", loopUrl: "https://vid/nova.mp4", isOwn: true });
+    expect(out).toEqual({ id: "c1", name: "Nova Prime", portraitUrl: "https://img/nova.png", loopUrl: "https://vid/nova.mp4", modelUrl: null, isOwn: true });
     expect(calls).toHaveLength(2);
     expect(calls[1]?.url).toBe("/api/artist-vaults/c1");
     const sent = JSON.parse(String(calls[1]?.init?.body)) as Record<string, unknown>;

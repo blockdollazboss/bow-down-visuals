@@ -246,6 +246,8 @@ import {
   waterSurfaceAt, poolWaterTint, type PollenMote, type PollenVolume,
 } from "./plaza-life";
 import { PLAZA_LIONS, LION, COMPASS_ROSE, PLAZA_DAMS, DAM } from "./plaza-solids";
+import { characterRefHasFigure, vaultFigureSource } from "./vault-figure";
+import { loadVaultModelBody } from "./vault-figure-scene";
 import {
   EMPTY_MONUMENT_BOARD, MONUMENT_PLATE_H, MONUMENT_PLATE_W, drawMonumentBoardPlate,
   monumentBoardSignature, monumentPlateEmissiveIntensity, type MonumentBoardData, type MonumentPlateCtx,
@@ -8707,7 +8709,7 @@ export class KingsHallScene {
   }
 
   private reconcileFigure(rig: AvatarRig, peer: WorldPeer): void {
-    const want = peer.character && (peer.character.portraitUrl || peer.character.loopUrl) ? peer.character : null;
+    const want = peer.character && characterRefHasFigure(peer.character) ? peer.character : null;
     rig.characterName = want?.name ?? "";
     const wantId = want?.id ?? null;
     /* A house guard pick arrives as a character ref too — but it
@@ -8731,6 +8733,13 @@ export class KingsHallScene {
       return;
     }
     rig.guardWanted = null;
+    /* The flat figure (portrait, or the living loop for a
+     * video-only character) — the whole pre-0352 path, unchanged.
+     * It is ALSO the fallback for a character whose 3D body cannot
+     * load: the GLB attempt below falls back to standFlat() so the
+     * portrait stands rather than a broken figure (vault-figure's
+     * preference law). */
+    const standFlat = (): void => {
     if (want.portraitUrl) {
       const img = new Image();
       img.crossOrigin = "anonymous";
@@ -8831,6 +8840,32 @@ export class KingsHallScene {
     };
     rig.figureProbe = probe;
     probe.src = loopUrl;
+    };
+    /* 3D body first (0352): a character whose vault row carries a
+     * model_url stands as its GLB body — the fixture pattern
+     * generalized to creators. The standing figure keeps standing
+     * while the body loads; a landed body swaps in; ANY failure
+     * (loadVaultModelBody resolves null, never rejects) falls back
+     * to the flat figure above. A pick change mid-load retires the
+     * attempt — the seq/requestedId guard, same as the portrait. */
+    const source = vaultFigureSource(want);
+    if (source.kind === "glb") {
+      void loadVaultModelBody(source.url).then((body) => {
+        if (rig.swapSeq !== seq || rig.requestedId !== wantId) {
+          if (body) disposeObjectTree(body);
+          return;
+        }
+        if (!body) {
+          standFlat();
+          return;
+        }
+        rig.defaultFigure = false;
+        rig.guardVariant = null;
+        this.swapFigure(rig, body, null, wantId);
+      });
+      return;
+    }
+    standFlat();
   }
 
   /** Stand the presence as a palace guard: the explicit pick when

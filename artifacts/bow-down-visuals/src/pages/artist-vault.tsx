@@ -1,6 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../lib/api-error";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
   Archive, ArrowLeft, Save, ChevronRight, CheckCircle2,
-  Loader2, Trash2, Pencil, Eye, X, Plus, Upload, ImageIcon,
+  Loader2, Trash2, Pencil, Eye, X, Plus, Upload, ImageIcon, Box,
   Lock, Copy, Sparkles, User, Video, Zap, Film, Camera,
   AlertTriangle, Download, Repeat, Users, Palette,
 } from "lucide-react";
@@ -66,6 +66,9 @@ interface ArtistVaultRecord {
   reference_image_path: string | null;
   reference_video_url: string | null;
   reference_video_path: string | null;
+  /* The character's 3D body (0352) — null = no body installed. */
+  model_url: string | null;
+  model_path: string | null;
   consistency_prompt: string | null;
   voice_id: string | null;
   voice_name: string | null;
@@ -961,6 +964,135 @@ function ReferenceVideoSection({ vault, onChanged }: {
   );
 }
 
+/* ─────────────────────── 3D MODEL (0352) ─────────────────────── */
+
+/** The character's 3D body: upload a GLB and the character stands
+ *  in the World as that body instead of the flat portrait (the
+ *  portrait stays the fallback whenever the body can't load).
+ *  Assigning is free — no Visual Bucs, ever (the assign rail
+ *  charges nothing; conversion pricing is a separate item). */
+function VaultModelSection({ vault, onChanged }: {
+  vault: ArtistVaultRecord;
+  onChanged: () => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const { getAccessToken } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  async function authHeaders(): Promise<HeadersInit> {
+    const token = await getAccessToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
+  async function handleFile(file: File) {
+    if (!file.name.toLowerCase().endsWith(".glb")) {
+      setError(t("artistVault.modelNotGlb"));
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      setError(t("artistVault.modelTooLarge", { max: 25 }));
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const form = new FormData();
+      form.append("model", file);
+      const res = await fetch(`/api/artist-vaults/${vault.id}/model`, {
+        method: "POST",
+        headers: await authHeaders(),
+        body: form,
+      });
+      const data = await res.json().catch(() => ({} as { error?: string }));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("artistVault.modelSaveFailed")));
+      await onChanged();
+    } catch (e) {
+      setError(plainErrorText(e, t("artistVault.modelSaveFailed")));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRemove() {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/artist-vaults/${vault.id}/model`, {
+        method: "DELETE",
+        headers: await authHeaders(),
+      });
+      if (!res.ok) throw new Error(t("artistVault.modelRemoveFailed"));
+      await onChanged();
+    } catch (e) {
+      setError(plainErrorText(e, t("artistVault.modelRemoveFailed")));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="lux-card-static p-4 mb-3">
+      <div className="flex items-center gap-2 mb-1">
+        <Box className="h-4 w-4 text-primary" />
+        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">{t("artistVault.modelTitle")}</p>
+      </div>
+      <p className="text-xs text-white/40 mb-3">
+        {t("artistVault.modelBlurb", { name: vault.artist_name })}
+      </p>
+      {vault.model_url ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-bold text-white mr-2">{t("artistVault.modelActive")}</p>
+          <Button
+            size="sm"
+            onClick={() => fileRef.current?.click()}
+            disabled={busy}
+            className="gap-2 rounded-xl border border-primary/30 bg-primary/[0.08] text-primary hover:bg-primary/20 font-bold"
+          >
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+            {t("artistVault.modelReplace")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => { void handleRemove(); }}
+            disabled={busy}
+            className="text-white/50 hover:text-red-400 gap-2"
+          >
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+            {t("artistVault.modelRemove")}
+          </Button>
+        </div>
+      ) : (
+        <Button
+          size="sm"
+          onClick={() => fileRef.current?.click()}
+          disabled={busy}
+          className="gap-2 rounded-xl border border-primary/30 bg-primary/[0.08] text-primary hover:bg-primary/20 font-bold"
+        >
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+          {busy ? t("artistVault.modelUploading") : t("artistVault.modelUpload")}
+        </Button>
+      )}
+      <p className="mt-2 text-[11px] text-white/30">{t("artistVault.freeNote")}</p>
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".glb,model/gltf-binary"
+        className="hidden"
+        aria-label={t("artistVault.modelUpload")}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) void handleFile(f);
+        }}
+      />
+      {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+    </div>
+  );
+}
+
 /* ─────────────────────────── WARDROBE ─────────────────────────── */
 
 interface WardrobeOutfit {
@@ -1743,6 +1875,8 @@ function VaultModal({ vault, allVaults, onClose, onEdit, onLock, onSetActive, is
 
         <ReferenceVideoSection vault={vault} onChanged={onVoiceChanged} />
 
+        <VaultModelSection vault={vault} onChanged={onVoiceChanged} />
+
         <LinkedCharactersSection vault={vault as unknown as ArtistVault} allVaults={allVaults as unknown as ArtistVault[]} />
 
         <WardrobeSection
@@ -2210,6 +2344,8 @@ export default function ArtistVault() {
         reference_image_path: photoPath || null,
         reference_video_url: null,
         reference_video_path: null,
+        model_url: null,
+        model_path: null,
         consistency_prompt: null,
         voice_id: null,
         voice_name: null,

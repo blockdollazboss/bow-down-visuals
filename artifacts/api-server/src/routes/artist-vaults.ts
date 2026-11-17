@@ -17,6 +17,13 @@ import { randomUUID } from "crypto";
 import { readFile, rm } from "fs/promises";
 import { loopVideoFromUrl, VideoLoopError } from "../lib/video-loop";
 import { sanitizeCharacterVoiceProfile } from "../lib/character-voice-profile";
+import multer from "multer";
+import {
+  VAULT_MODEL_MAX_BYTES,
+  VAULT_MODEL_CONTENT_TYPE,
+  validateGlbUpload,
+  vaultModelKey,
+} from "../lib/vault-model";
 
 
 const router = Router();
@@ -735,6 +742,100 @@ router.delete("/artist-vaults/:id/reference-video", requireAuth, async (req, res
   await db
     .update(artistVaultsTable)
     .set({ reference_video_url: null, reference_video_path: null, updated_at: new Date() })
+    .where(
+      and(
+        eq(artistVaultsTable.id, id),
+        eq(artistVaultsTable.user_id, req.userId!),
+      ),
+    );
+  res.json({ success: true });
+});
+
+/* ── Character 3D model (GLB install path, migration 0352) ──────────────
+ * A creator uploads a GLB body for their character; the World figure
+ * loader then stands that body in the hall instead of the flat
+ * portrait (the portrait/living loop remains the fallback when the
+ * body is unset or cannot load). PLUMBING ONLY: installing any
+ * specific model stays Gate-1, and assigning costs ZERO credits —
+ * no charge rail is touched here, by design. Manage write: the
+ * ownership check runs BEFORE the upload is even parsed, so a
+ * non-owner's 25 MB can never be buffered for a vault that isn't
+ * theirs (the same no-leak 404 as every other manage rail). */
+
+const vaultModelUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: VAULT_MODEL_MAX_BYTES, files: 1 },
+});
+
+router.post("/artist-vaults/:id/model", requireAuth, async (req, res, next) => {
+  const id = String(req.params["id"]);
+  const owned = await getOwnedVaultRow(req.userId!, id);
+  if (!owned) {
+    res.status(404).json({ error: "Character not found" });
+    return;
+  }
+  vaultModelUpload.single("model")(req, res, (err: unknown) => {
+    if (err) {
+      if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
+        res.status(413).json({
+          error: `That GLB is too large — a character's 3D body can be at most ${Math.floor(VAULT_MODEL_MAX_BYTES / (1024 * 1024))} MB.`,
+        });
+        return;
+      }
+      res.status(400).json({ error: "That upload couldn't be read — try again with a .glb file." });
+      return;
+    }
+    next();
+  });
+}, async (req, res) => {
+  const id = String(req.params["id"]);
+  const file = req.file;
+  if (!file) {
+    res.status(400).json({ error: "Choose a .glb file to upload." });
+    return;
+  }
+  const verdict = validateGlbUpload({
+    originalname: file.originalname,
+    size: file.size,
+    header: file.buffer.subarray(0, 12),
+  });
+  if (!verdict.ok) {
+    res.status(verdict.status).json({ error: verdict.error });
+    return;
+  }
+  try {
+    const key = vaultModelKey(req.userId!, id, randomUUID());
+    const url = await r2Upload(key, file.buffer, VAULT_MODEL_CONTENT_TYPE);
+    await db
+      .update(artistVaultsTable)
+      .set({ model_url: url, model_path: key, updated_at: new Date() })
+      .where(
+        and(
+          eq(artistVaultsTable.id, id),
+          eq(artistVaultsTable.user_id, req.userId!),
+          isNull(artistVaultsTable.deleted_at),
+        ),
+      );
+    res.json({ success: true, url, path: key });
+  } catch (err) {
+    req.log.error({ err, vaultId: id }, "[vault-model] assign failed");
+    res.status(500).json({ error: "Saving the 3D model failed — nothing was changed. Please try again." });
+  }
+});
+
+/** Remove a character's 3D model (the flat portrait stands again).
+ *  Clears the vault fields only — the stored file is kept, like the
+ *  reference-video remove: user data is never permanently lost. */
+router.delete("/artist-vaults/:id/model", requireAuth, async (req, res) => {
+  const id = String(req.params["id"]);
+  const owned = await getOwnedVaultRow(req.userId!, id, true);
+  if (!owned) {
+    res.status(404).json({ error: "Character not found" });
+    return;
+  }
+  await db
+    .update(artistVaultsTable)
+    .set({ model_url: null, model_path: null, updated_at: new Date() })
     .where(
       and(
         eq(artistVaultsTable.id, id),

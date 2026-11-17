@@ -1916,7 +1916,7 @@ async function defaultResolveIdentity(userId: string, email: string | null): Pro
  *  active team — the same visibility rule as GET /artist-vaults), is
  *  not soft-deleted, and carries something to stand in the hall
  *  with: a portrait (reference image), a living loop (reference
- *  video), or both. A video-only character resolves with its
+ *  video), a 3D body (model_url, 0352), or any mix. A video-only character resolves with its
  *  loopUrl and a null portrait — its living portrait stands in the
  *  hall instead of the pick being refused. Both URLs ride out
  *  through the standard storage-URL refresh so every screen in the
@@ -1932,6 +1932,7 @@ async function resolveVaultCharacter(userId: string, characterId: string): Promi
         name: artistVaultsTable.artist_name,
         portrait: artistVaultsTable.reference_image_url,
         loop: artistVaultsTable.reference_video_url,
+        model: artistVaultsTable.model_url,
         voiceProfile: artistVaultsTable.voice_profile,
       })
       .from(artistVaultsTable)
@@ -1948,17 +1949,23 @@ async function resolveVaultCharacter(userId: string, characterId: string): Promi
         ),
       )
       .limit(1);
-    if (!row || (!row.portrait && !row.loop)) return null;
+    if (!row || (!row.portrait && !row.loop && !row.model)) return null;
     const portraitUrl = row.portrait ? await refreshSupabaseStorageUrlsDeep(row.portrait) : null;
     const loopUrl = row.loop ? await refreshSupabaseStorageUrlsDeep(row.loop) : null;
+    const modelUrl = row.model ? await refreshSupabaseStorageUrlsDeep(row.model) : null;
     const portrait = typeof portraitUrl === "string" && portraitUrl ? portraitUrl.slice(0, 2048) : null;
     const loop = typeof loopUrl === "string" && loopUrl ? loopUrl.slice(0, 2048) : null;
-    if (!portrait && !loop) return null;
+    const model = typeof modelUrl === "string" && modelUrl ? modelUrl.slice(0, 2048) : null;
+    if (!portrait && !loop && !model) return null;
     return {
       id: row.id,
       name: (row.name ?? "Character").slice(0, 80),
       portraitUrl: portrait,
       loopUrl: loop,
+      /* The 3D body rides the ref (0352): the scene prefers it over
+         the flat portrait and falls back to the portrait/loop when
+         it cannot load. */
+      modelUrl: model,
       /* G4: the character's set voice rides the ref (sanitized — raw
          JSONB is never trusted); unset stays null = neutral. */
       voiceProfile: sanitizeCharacterVoiceProfile(row.voiceProfile),
