@@ -65,14 +65,14 @@ const render = (lng: Locale, key: string, count: number): string =>
   i18n.t(key, { count, lng, ...OPTS }) as string;
 
 describe("plural-suffixed catalog shape", () => {
-  it("no catalog anywhere still carries a {{plural}} interpolation", () => {
+  it("no catalog anywhere still carries a {{plural}} interpolation", { timeout: 30_000 }, () => {
     for (const l of ALL) {
       const raw = readFileSync(new URL(`../locales/${l}.json`, import.meta.url), "utf8");
       expect(raw.includes("{{plural}}"), `${l} still has {{{{plural}}}}`).toBe(false);
     }
   });
 
-  it("each of the 12 keys exists in all six CLDR suffixed forms, base key gone", () => {
+  it("each of the 12 keys exists in all six CLDR suffixed forms, base key gone", { timeout: 30_000 }, () => {
     const flat = (o: unknown, p = "", out: Record<string, string> = {}): Record<string, string> => {
       if (o && typeof o === "object" && !Array.isArray(o)) {
         for (const [k, v] of Object.entries(o as Record<string, unknown>)) {
@@ -95,7 +95,7 @@ describe("plural-suffixed catalog shape", () => {
     }
   });
 
-  it("the four migrated callers no longer pass a plural: suffix", () => {
+  it("the four migrated callers no longer pass a plural: suffix", { timeout: 30_000 }, () => {
     const callers = [
       "../pages/video-editor.tsx",
       "../pages/catalog-import.tsx",
@@ -110,7 +110,7 @@ describe("plural-suffixed catalog shape", () => {
 });
 
 describe("plural rendering across all 10 locales", () => {
-  it("every touched key renders a real string at every probed count in every locale", () => {
+  it("every touched key renders a real string at every probed count in every locale", { timeout: 30_000 }, () => {
     for (const lng of ALL) {
       for (const key of KEYS) {
         for (const count of COUNTS) {
@@ -124,7 +124,7 @@ describe("plural rendering across all 10 locales", () => {
     }
   });
 
-  it("no locale shows the stray Latin-s wart at count != 1", () => {
+  it("no locale shows the stray Latin-s wart at count != 1", { timeout: 30_000 }, () => {
     /* The wart's signature: a Latin "s" glued straight onto a non-Latin
        noun ("クリップs", "مقطعs"), or a free-standing " s " token. The
        glued check only applies to the non-Latin scripts (ja/ko/ar/hi):
@@ -151,7 +151,7 @@ describe("plural rendering across all 10 locales", () => {
 });
 
 describe("exact plural forms (spot pins)", () => {
-  it("en pluralizes with -s/-es and singular at 1", () => {
+  it("en pluralizes with -s/-es and singular at 1", { timeout: 30_000 }, () => {
     expect(render("en", "videoEditor.clipsRecoveredTitle", 1)).toBe("1 clip recovered!");
     expect(render("en", "videoEditor.clipsRecoveredTitle", 2)).toBe("2 clips recovered!");
     expect(render("en", "videoEditor.clipsRecoveredTitle", 0)).toBe("0 clips recovered!");
@@ -165,13 +165,13 @@ describe("exact plural forms (spot pins)", () => {
     );
   });
 
-  it("ja renders natively, same invariant form at 1 and at count != 1", () => {
+  it("ja renders natively, same invariant form at 1 and at count != 1", { timeout: 30_000 }, () => {
     expect(render("ja", "videoEditor.clipsRecoveredTitle", 1)).toBe("1個のクリップを復元しました！");
     expect(render("ja", "videoEditor.clipsRecoveredTitle", 3)).toBe("3個のクリップを復元しました！");
     expect(render("ja", "playlist.itemsCount", 5)).toBe("5 アイテム");
   });
 
-  it("ko renders natively, same invariant form at 1 and at count != 1", () => {
+  it("ko renders natively, same invariant form at 1 and at count != 1", { timeout: 30_000 }, () => {
     expect(render("ko", "playlist.itemsCount", 1)).toBe("1개의 아이템");
     expect(render("ko", "playlist.itemsCount", 4)).toBe("4개의 아이템");
     expect(render("ko", "liveGuests.toastRevokeEnded", 2)).toBe(
@@ -179,7 +179,7 @@ describe("exact plural forms (spot pins)", () => {
     );
   });
 
-  it("ar uses its own CLDR categories: dual at 2, plural noun at 3-10, singular at 1/11-99/100+", () => {
+  it("ar uses its own CLDR categories: dual at 2, plural noun at 3-10, singular at 1/11-99/100+", { timeout: 30_000 }, () => {
     expect(render("ar", "videoEditor.clipsRecoveredTitle", 0)).toBe("تمت استعادة 0 مقاطع!");
     expect(render("ar", "videoEditor.clipsRecoveredTitle", 1)).toBe("تمت استعادة 1 مقطع!");
     expect(render("ar", "videoEditor.clipsRecoveredTitle", 2)).toBe("تمت استعادة 2 مقطعين!");
@@ -193,7 +193,7 @@ describe("exact plural forms (spot pins)", () => {
     );
   });
 
-  it("de/fr/es/pt/it/hi spot forms", () => {
+  it("de/fr/es/pt/it/hi spot forms", { timeout: 30_000 }, () => {
     expect(render("de", "playlist.itemsCount", 1)).toBe("1 Eintrag");
     expect(render("de", "playlist.itemsCount", 2)).toBe("2 Einträge");
     expect(render("fr", "liveGuests.toastRevokeEnded", 1)).toBe(

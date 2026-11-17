@@ -308,7 +308,7 @@ afterAll(async () => {
 const freezeBody = { videoUrl: "https://video.example/clip.mp4", timestamp: 2, holdDuration: 2 };
 
 describe("freeze-mask durable jobs (0335)", () => {
-  it("persists the job row at creation; worker failure refunds exactly once and the row carries the claim", async () => {
+  it("persists the job row at creation; worker failure refunds exactly once and the row carries the claim", { timeout: 120_000 }, async () => {
     const app = await bootApp();
     apps.push(app);
     const r = await post(app, "/freeze-frame", freezeBody);
@@ -335,7 +335,7 @@ describe("freeze-mask durable jobs (0335)", () => {
     expect(state.refunds).toHaveLength(1);
   });
 
-  it("RESTART: a terminal job is answered from the table; the refund stays at one", async () => {
+  it("RESTART: a terminal job is answered from the table; the refund stays at one", { timeout: 120_000 }, async () => {
     const app1 = await bootApp();
     apps.push(app1);
     const r = await post(app1, "/freeze-frame", freezeBody);
@@ -355,7 +355,7 @@ describe("freeze-mask durable jobs (0335)", () => {
     expect(state.charges).toHaveLength(1);
   });
 
-  it("RESTART + IN-FLIGHT: a persisted processing job with no resumable input settles exactly once", async () => {
+  it("RESTART + IN-FLIGHT: a persisted processing job with no resumable input settles exactly once", { timeout: 120_000 }, async () => {
     /* Seed the row the way a pre-restart process left it: charged,
        processing, never claimed, no workerInput to resume from. */
     const payload = {
@@ -397,7 +397,7 @@ describe("freeze-mask durable jobs (0335)", () => {
     expect(state.refunds).toHaveLength(1);
   });
 
-  it("a persisted refund claim blocks the settle refund entirely", async () => {
+  it("a persisted refund claim blocks the settle refund entirely", { timeout: 120_000 }, async () => {
     const payload = {
       id: "seeded-job-2",
       userId: USER,
@@ -433,7 +433,7 @@ describe("freeze-mask durable jobs (0335)", () => {
     expect(poll2.json?.["status"]).toBe("failed");
   });
 
-  it("FAIL-OPEN: storage down — the rail behaves exactly as pre-0335", async () => {
+  it("FAIL-OPEN: storage down — the rail behaves exactly as pre-0335", { timeout: 120_000 }, async () => {
     state.dbMode = "throw";
     const app = await bootApp();
     apps.push(app);

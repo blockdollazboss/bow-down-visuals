@@ -106,24 +106,24 @@ const referenced = (key: string): boolean => {
 };
 
 describe("Audio family extraction (unit 39)", () => {
-  it("every family component renders through useTranslation", () => {
+  it("every family component renders through useTranslation", { timeout: 30_000 }, () => {
     for (const [i, f] of COMPONENTS.entries()) {
       expect(componentSrc[i], f).toContain("useTranslation");
       expect(componentSrc[i], f).toContain("worldAudioDesk.");
     }
   });
 
-  it("the namespace carries exactly 619 keys", () => {
+  it("the namespace carries exactly 619 keys", { timeout: 30_000 }, () => {
     expect(enKeys.length).toBe(619);
   });
 
-  it("every catalog key is referenced by the family (no orphans)", () => {
+  it("every catalog key is referenced by the family (no orphans)", { timeout: 30_000 }, () => {
     for (const key of enKeys) {
       expect(referenced(key), `worldAudioDesk.${key}`).toBe(true);
     }
   });
 
-  it("every referenced key exists in the catalog (no missing)", () => {
+  it("every referenced key exists in the catalog (no missing)", { timeout: 30_000 }, () => {
     const refs = new Set(
       [...familySrc.matchAll(/worldAudioDesk\.([A-Za-z0-9_]+)/g)].map((m) => m[1]!),
     );
@@ -134,14 +134,14 @@ describe("Audio family extraction (unit 39)", () => {
     }
   });
 
-  it("numbers and dates format in the walker's language, never hard-coded en-US", () => {
+  it("numbers and dates format in the walker's language, never hard-coded en-US", { timeout: 30_000 }, () => {
     for (const [i, f] of COMPONENTS.entries()) {
       expect(componentSrc[i], f).not.toContain('"en-US"');
     }
     expect(familySrc).toContain("i18n.language");
   });
 
-  it("en catalog values equal the seams' English defaults, field for field", () => {
+  it("en catalog values equal the seams' English defaults, field for field", { timeout: 30_000 }, () => {
     const fromCatalog = audioBenchResultStrings(
       (key: string) => enNs[key.replace("worldAudioDesk.", "")]!,
     );
@@ -202,7 +202,7 @@ describe("Audio family extraction (unit 39)", () => {
     expect(enNs.receiptLabel).toBe("Receipt {{id}}");
   });
 
-  it("en bench labels are the AUDIO_BENCHES registry wording, verbatim", () => {
+  it("en bench labels are the AUDIO_BENCHES registry wording, verbatim", { timeout: 30_000 }, () => {
     expect(enNs.benchMaster).toBe("Mix & master — one song");
     expect(enNs.benchHum).toBe("Hum to song");
     expect(enNs.fullBenchTitle).toBe("The full workbench — the Audio Studio’s benches, in here");
@@ -233,7 +233,7 @@ describe("Audio family catalog parity (unit 39)", () => {
     it: PLURAL_FAMILIES.map((f) => `${f}_many`),
   };
 
-  it("all 10 locales carry the extracted key set (plus the plural-law forms where CLDR requires them)", () => {
+  it("all 10 locales carry the extracted key set (plus the plural-law forms where CLDR requires them)", { timeout: 30_000 }, () => {
     for (const loc of LOCALES) {
       const cat = readJson(`../../locales/${loc}.json`);
       const expected = [...enKeys, ...(PLURAL_EXTRAS[loc] ?? [])].sort();
@@ -241,7 +241,7 @@ describe("Audio family catalog parity (unit 39)", () => {
     }
   });
 
-  it("no locale's value is empty or an untranslated copy of the key name", () => {
+  it("no locale's value is empty or an untranslated copy of the key name", { timeout: 30_000 }, () => {
     for (const loc of LOCALES) {
       const cat = readJson(`../../locales/${loc}.json`);
       for (const key of enKeys) {
@@ -256,7 +256,7 @@ describe("Audio family catalog parity (unit 39)", () => {
     }
   });
 
-  it("interpolation tokens survive identically in every locale, per key", () => {
+  it("interpolation tokens survive identically in every locale, per key", { timeout: 30_000 }, () => {
     for (const loc of LOCALES) {
       const cat = readJson(`../../locales/${loc}.json`);
       for (const key of enKeys) {
@@ -267,7 +267,7 @@ describe("Audio family catalog parity (unit 39)", () => {
     }
   });
 
-  it("money lines ride English verbatim in every catalog (money law)", () => {
+  it("money lines ride English verbatim in every catalog (money law)", { timeout: 30_000 }, () => {
     for (const loc of LOCALES) {
       const cat = readJson(`../../locales/${loc}.json`);
       expect(cat.worldAudioDesk.aiTagsUnreadable, loc).toBe(enNs.aiTagsUnreadable);

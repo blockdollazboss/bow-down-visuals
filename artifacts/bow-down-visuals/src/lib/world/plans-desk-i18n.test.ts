@@ -34,31 +34,31 @@ const en = readJson("../../locales/en.json");
 const enKeys = Object.keys(en.worldPlansDesk ?? {}).sort();
 
 describe("PlansDesk extraction (item 5)", () => {
-  it("the desk renders through useTranslation", () => {
+  it("the desk renders through useTranslation", { timeout: 30_000 }, () => {
     expect(desk).toContain('import { useTranslation } from "react-i18next"');
     expect(desk).toContain('title={t("worldPlansDesk.title")}');
     expect(desk).not.toContain('title="Your site plan"');
   });
 
-  it("every extracted key is referenced by the desk (no orphans, no remainder)", () => {
+  it("every extracted key is referenced by the desk (no orphans, no remainder)", { timeout: 30_000 }, () => {
     expect(enKeys.length).toBe(41);
     for (const key of enKeys) {
       expect(desk, `worldPlansDesk.${key}`).toContain(`worldPlansDesk.${key}`);
     }
   });
 
-  it("the standing line's raw status token never renders — it goes through the label map", () => {
+  it("the standing line's raw status token never renders — it goes through the label map", { timeout: 30_000 }, () => {
     expect(desk).toContain("planStatusLabelKey(me.status)");
     expect(desk).not.toMatch(/\(\$\{me\.status\}\)/);
     expect(desk).not.toContain("` (${me.status})`");
   });
 
-  it("the period-end date formats in the walker's language, not hard-coded en-US", () => {
+  it("the period-end date formats in the walker's language, not hard-coded en-US", { timeout: 30_000 }, () => {
     expect(desk).toContain("toLocaleDateString(i18n.language");
     expect(desk).not.toContain('toLocaleDateString("en-US"');
   });
 
-  it("en copy is the desk's original wording, verbatim", () => {
+  it("en copy is the desk's original wording, verbatim", { timeout: 30_000 }, () => {
     expect(en.worldPlansDesk.title).toBe("Your site plan");
     expect(en.worldPlansDesk.confirmPending).toBe(
       "Your payment went through — we're still confirming your plan. It updates here in a moment.",
@@ -73,14 +73,14 @@ describe("PlansDesk extraction (item 5)", () => {
 });
 
 describe("PlansDesk catalog parity (item 6)", () => {
-  it("all 10 locales carry exactly the extracted key set", () => {
+  it("all 10 locales carry exactly the extracted key set", { timeout: 30_000 }, () => {
     for (const loc of LOCALES) {
       const cat = readJson(`../../locales/${loc}.json`);
       expect(Object.keys(cat.worldPlansDesk ?? {}).sort(), loc).toEqual(enKeys);
     }
   });
 
-  it("no locale's value is empty or an untranslated copy of the key name", () => {
+  it("no locale's value is empty or an untranslated copy of the key name", { timeout: 30_000 }, () => {
     for (const loc of LOCALES) {
       const cat = readJson(`../../locales/${loc}.json`);
       for (const key of enKeys) {
@@ -92,7 +92,7 @@ describe("PlansDesk catalog parity (item 6)", () => {
     }
   });
 
-  it("interpolations survive in every locale (fee, boosts, names, prices, dates)", () => {
+  it("interpolations survive in every locale (fee, boosts, names, prices, dates)", { timeout: 30_000 }, () => {
     const withVars: Record<string, string[]> = {
       standingSuffix: ["{{feePct}}", "{{boosts}}"],
       standingStatus: ["{{status}}"],

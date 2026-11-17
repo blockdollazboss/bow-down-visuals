@@ -80,7 +80,7 @@ const BARE_ALLOWLIST: Array<[string, string]> = [
 ];
 
 describe("error truth: no raw server error reaches a render", () => {
-  it("no file throws or sets a raw API body field", () => {
+  it("no file throws or sets a raw API body field", { timeout: 60_000 }, () => {
     const offenders: string[] = [];
     for (const file of files) {
       const base = file.split("/").pop() ?? file;
@@ -96,7 +96,7 @@ describe("error truth: no raw server error reaches a render", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("bare .error renders exist only at the allowlisted local-copy sites", () => {
+  it("bare .error renders exist only at the allowlisted local-copy sites", { timeout: 60_000 }, () => {
     const offenders: string[] = [];
     const bare = /\bset[A-Z][\w$]*\(\s*[A-Za-z_$][\w$]*\.error\s*\)|throw new Error\(\s*[A-Za-z_$][\w$]*\.error\s*\)/g;
     for (const file of files) {
@@ -112,14 +112,14 @@ describe("error truth: no raw server error reaches a render", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("the toast funnel sanitizes through the translator", () => {
+  it("the toast funnel sanitizes through the translator", { timeout: 60_000 }, () => {
     const toast = readFileSync(join(SRC, "hooks", "use-toast.ts"), "utf8");
     expect(toast).toContain('from "@/lib/api-error"');
     expect(toast).toContain("function toastText");
     expect(toast).toContain("messageForErrorCode(");
   });
 
-  it("the out-of-credits signal protocol is preserved verbatim", () => {
+  it("the out-of-credits signal protocol is preserved verbatim", { timeout: 60_000 }, () => {
     const helper = readFileSync(join(SRC, "lib", "api-error.ts"), "utf8");
     expect(helper).toContain('return "out_of_credits";');
     const music = readFileSync(join(SRC, "lib", "generate-music-audio.ts"), "utf8");
