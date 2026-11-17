@@ -191,7 +191,7 @@ describe("GET /live-captions/languages", () => {
     expect(codes[0]).toBe("en");
     expect(codes).toContain("es");
     expect(codes).toContain("ja");
-    expect(codes).not.toContain("sv"); // not on the rail — never invented
+    expect(codes).not.toContain("hu"); // Flash/v3/v4-only — not in the shared 29-language catalog, never invented
     expect(r.json.pricing.charged).toBe(false);
     expect(r.json.pricing.status).toBe("house_feature_no_charge");
     expect(r.json.pricing.translatorRailCreditsPerMinutePerLanguage).toBe(500);
@@ -295,7 +295,7 @@ describe("per-viewer reads", () => {
   });
 
   it("an unsupported viewer language is refused with the supported list", async () => {
-    const r = await api("GET", `/live/${STREAM}/captions?lang=sv`);
+    const r = await api("GET", `/live/${STREAM}/captions?lang=hu`);
     expect(r.status).toBe(400);
     expect(r.json.code).toBe("UNSUPPORTED_LANGUAGE");
     expect(r.json.languages.map((l: any) => l.code)).toContain("es");
@@ -336,7 +336,7 @@ async function waitFor(fn: () => boolean, ms = 3000): Promise<void> {
 
 describe("captions websocket — per-viewer rooms", () => {
   it("refuses an unsupported language with 4400", async () => {
-    const { closed } = connect(`/api/live/${STREAM}/captions/ws?lang=sv`);
+    const { closed } = connect(`/api/live/${STREAM}/captions/ws?lang=hu`);
     await expect(closed).resolves.toBe(4400);
   });
 
