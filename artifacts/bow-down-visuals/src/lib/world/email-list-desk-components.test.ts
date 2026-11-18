@@ -106,6 +106,57 @@ describe("world law: everything completes in-world", () => {
   });
 });
 
+describe("the Texts section mirrors SmsFanDesk on its own rails (W2-11)", () => {
+  it("status, subscribers, opt-out and campaigns ride the SMS rails through the seam", () => {
+    for (const needle of [
+      "SMS_STATUS_PATH",
+      "smsSubscribersPath(listId)",
+      "smsSubscriberOptOutPath(activeListId, sub.id)",
+      "smsCampaignsPath(listId)",
+      "smsCampaignSendPath(activeListId, c.id)",
+      "buildSmsSubscriberPayload",
+      "buildSmsCampaignPayload",
+      "parseSmsStatus",
+      "parseSmsSubscribers",
+      "parseSmsCampaigns",
+      "smsCounts",
+      'data-testid="world-email-sms-desk"',
+      'data-testid="world-email-sms-subscribers"',
+      'data-testid="world-email-sms-campaigns"',
+    ]) {
+      expect(desk, needle).toContain(needle);
+    }
+    /* no endpoint is re-typed in the desk — the seam owns the paths */
+    expect(desk).not.toContain("/api/email-list/sms/status");
+    expect(seam).toContain('"/api/email-list/sms/status"');
+  });
+
+  it("the copy is the 2D desk's own smsDesk catalog copy (anti-drift)", () => {
+    for (const needle of [
+      't("smsDesk.title")', 't("smsDesk.subtitle")', 't("smsDesk.notConfiguredTitle")',
+      't("smsDesk.notConfiguredBody")', 't("smsDesk.activeNote")', 't("smsDesk.addTitle")',
+      't("smsDesk.consentLabel")', 't("smsDesk.subscribersTitle")', 't("smsDesk.composeTitle")',
+      't("smsDesk.campaignsTitle")', 't("smsDesk.sendDisabledNote")', 't("smsDesk.loadError")',
+    ]) {
+      expect(desk, needle).toContain(needle);
+    }
+  });
+
+  it("THE ACTIVATION LINE: while not configured the send door is disabled with its reason, and the handler refuses too", () => {
+    expect(desk).toContain('data-testid="world-email-sms-not-configured"');
+    expect(desk).toContain("disabled={!smsConfigured || smsSendingId === c.id}");
+    expect(desk).toContain("!smsConfigured && (c.status === \"draft\" || c.status === \"failed\")");
+    expect(desk).toContain("if (!activeListId || !smsCampaignSendable(c, smsConfigured) || smsSendingId) return;");
+    expect(seam).toContain("smsCampaignSendable");
+  });
+
+  it("capture requires the recorded opt-in, exactly like the 2D add form", () => {
+    expect(desk).toContain('data-testid="world-email-sms-consent"');
+    expect(desk).toContain("smsSubscriberReady({ phone: smsPhone, consent: smsConsent })");
+    expect(seam).toContain("consent: true");
+  });
+});
+
 describe("station composition", () => {
   it("the desk is hung in the promote-room composition, stacked with PromoteDesk", () => {
     expect(panel).toContain('station.id === "promote-room"');
