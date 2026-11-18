@@ -194,6 +194,7 @@ const TakeoversDesk = lazy(() => import("@/components/world/native/TakeoversDesk
 const LlcDesk = lazy(() => import("@/components/world/native/LlcDesk").then((m) => ({ default: m.LlcDesk })));
 const CopyrightDesk = lazy(() => import("@/components/world/native/CopyrightDesk").then((m) => ({ default: m.CopyrightDesk })));
 const BrandCalculatorDesk = lazy(() => import("@/components/world/native/BrandCalculatorDesk").then((m) => ({ default: m.BrandCalculatorDesk })));
+const FreeToolsGuestDesk = lazy(() => import("@/components/world/native/FreeToolsGuestDesk").then((m) => ({ default: m.FreeToolsGuestDesk })));
 const GamesPanel = lazy(() => import("@/components/world/native/GamesPanels").then((m) => ({ default: m.GamesPanel })));
 const CreatorRoomsDirectory = lazy(() => import("@/components/world/native/CreatorRooms").then((m) => ({ default: m.CreatorRoomsDirectory })));
 const CreatorRoomStation = lazy(() => import("@/components/world/native/CreatorRooms").then((m) => ({ default: m.CreatorRoomStation })));
@@ -1134,6 +1135,17 @@ export default function StationPanel(props: StationPanelProps) {
     switch (resolution.type) {
       case "guest-pitch":
         return <GuestPitch station={station} isLight={isLight} />;
+      case "guest-tier":
+        /* S50 W2-16: the Hook Desk's bounded public tier — the
+           guest gets the free-tools panel (the rail's own durable
+           daily cap + sign-up door), never the member desk. */
+        return (
+          <PanelBoundary isLight={isLight} resetKey={station.id}>
+            <DeskDoor isLight={isLight}>
+              <FreeToolsGuestDesk isLight={isLight} />
+            </DeskDoor>
+          </PanelBoundary>
+        );
       case "native":
         /* The station's pattern surface, framed below by the
            standard transfer footer (rendered once, by the host).

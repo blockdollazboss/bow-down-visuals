@@ -35,7 +35,7 @@ describe("resolveStationPanel — registry v2 resolution (pins b, d, e)", () => 
     for (const s of PALACE_STATIONS) {
       for (const isGuest of [false, true]) {
         const r = resolveStationPanel(s, isGuest);
-        expect(["guest-pitch", "native", "custom", "stepthrough"], `${s.id} guest=${isGuest}`).toContain(r.type);
+        expect(["guest-pitch", "guest-tier", "native", "custom", "stepthrough"], `${s.id} guest=${isGuest}`).toContain(r.type);
         expect(r.type, s.id).not.toBe("page");
         expect(r.station).toBe(s);
       }
@@ -99,9 +99,14 @@ describe("resolveStationPanel — registry v2 resolution (pins b, d, e)", () => 
   it("members-only stations produce the guest pitch for guests — every kind (pin e)", () => {
     for (const s of PALACE_STATIONS) {
       if (!s.membersOnly) continue;
-      expect(resolveStationPanel(s, true).type, s.id).toBe("guest-pitch");
+      /* S50 W2-16 exception: a station carrying a bounded public
+         tier (today only the Hook Desk's free-tools tier) resolves
+         guests to that tier instead of the pitch — its own cap and
+         sign-up door do the members-only talking. */
+      expect(resolveStationPanel(s, true).type, s.id).toBe(s.guestTier ? "guest-tier" : "guest-pitch");
       // …and their real surface for members.
       expect(resolveStationPanel(s, false).type, s.id).not.toBe("guest-pitch");
+      expect(resolveStationPanel(s, false).type, s.id).not.toBe("guest-tier");
     }
     // Named cases: a native desk, a custom rail, the step-through.
     expect(resolveStationPanel(STATION_BY_ID.get("post-office")!, true).type).toBe("guest-pitch");

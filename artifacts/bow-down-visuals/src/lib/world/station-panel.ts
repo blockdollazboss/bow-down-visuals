@@ -72,6 +72,11 @@ export const WEBSITE_HOME_PATH = "/";
 
 type StationPanelResolution =
   | { type: "guest-pitch"; station: PalaceStation }
+  /* A members-only door with a bounded public tier (the Hook
+     Desk's free-tools tier, S50 W2-16): a guest resolves HERE —
+     the free tier's own panel, riding the same durable daily cap
+     and sign-up door as the 2D page — never the member surface. */
+  | { type: "guest-tier"; station: PalaceStation; tier: "free-tools" }
   | {
       type: "native";
       station: PalaceStation;
@@ -93,6 +98,12 @@ export function resolveStationPanel(
   isGuest: boolean,
 ): StationPanelResolution {
   if (stationGuestBlocked(station, isGuest)) {
+    /* The one exception to the pitch: a door carrying a bounded
+       public tier hands the guest that tier (its own cap and
+       sign-up door do the members-only talking). */
+    if (station.guestTier) {
+      return { type: "guest-tier", station, tier: station.guestTier };
+    }
     return { type: "guest-pitch", station };
   }
   switch (station.panel.kind) {

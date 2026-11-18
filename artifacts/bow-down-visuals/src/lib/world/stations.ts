@@ -88,6 +88,13 @@ export interface PalaceStation {
   x: number;
   z: number;
   membersOnly: boolean;
+  /** A bounded PUBLIC tier a guest may use at this members-only
+   *  door instead of the pitch alone (S50 W2-16: the Hook Desk's
+   *  free-tools tier — the same durable daily cap and sign-up door
+   *  the 2D /free-tools page enforces, on the same server rail).
+   *  Absent everywhere else: every other members-only door still
+   *  resolves to the guest pitch for guests. */
+  guestTier?: "free-tools";
   panel: StationPanel;
   /** The transfer target: the exact website path this station
    *  used to auto-open (deep links included), or null when the
@@ -302,6 +309,11 @@ export const PALACE_STATIONS: PalaceStation[] = [
     x: 19,
     z: -6,
     membersOnly: true,
+    /* S50 W2-16: guests get the bounded free tier here (3 free
+       hook/title checks a day on the /api/free-tools rail — the
+       2D /free-tools page's own pool and cap), then the sign-up
+       door. The member desk itself stays members-only. */
+    guestTier: "free-tools",
     panel: { kind: "native", pattern: "create" },
     websitePath: "/hooks",
   },
