@@ -1,4 +1,4 @@
-import { apiErrorMessage } from "../lib/api-error";
+import { apiErrorMessage, plainErrorText } from "../lib/api-error";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Loader2, MessageSquare, Plus, Send } from "lucide-react";
@@ -147,7 +147,7 @@ export default function SmsFanDesk() {
       setAddNote(data.rejoined ? t("smsDesk.rejoinedNote") : t("smsDesk.addedNote"));
       await loadDesk();
     } catch (err) {
-      setAddError(err instanceof Error ? err.message : t("smsDesk.addError"));
+      setAddError(plainErrorText(err, t("smsDesk.addError")));
     } finally {
       setAdding(false);
     }
@@ -177,7 +177,7 @@ export default function SmsFanDesk() {
       setDraftBody("");
       await loadDesk();
     } catch (err) {
-      setSendNote(err instanceof Error ? err.message : t("smsDesk.addError"));
+      setSendNote(plainErrorText(err, t("smsDesk.addError")));
     } finally {
       setSaving(false);
     }
@@ -193,7 +193,7 @@ export default function SmsFanDesk() {
       if (!res.ok) throw new Error(apiErrorMessage(data, t("smsDesk.addError")));
       await loadDesk();
     } catch (err) {
-      setSendNote(err instanceof Error ? err.message : t("smsDesk.addError"));
+      setSendNote(plainErrorText(err, t("smsDesk.addError")));
     } finally {
       setSendingId(null);
     }

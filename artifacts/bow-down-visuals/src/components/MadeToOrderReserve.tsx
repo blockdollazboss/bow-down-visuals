@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
-import { apiErrorMessage } from "@/lib/api-error";
+import { apiErrorMessage, plainErrorText } from "@/lib/api-error";
 
 /* ─── Made-to-order reserve form (migration 0348) ─────────────────────
    Docked on the product surfaces themselves (shop detail + storefront
@@ -65,7 +65,7 @@ export default function MadeToOrderReserve({
       if (!res.ok) throw new Error(apiErrorMessage(data, t("shop.reserveFailed")));
       setDone(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("shop.reserveFailed"));
+      setError(plainErrorText(e, t("shop.reserveFailed")));
     } finally {
       setBusy(false);
     }
