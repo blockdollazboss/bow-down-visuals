@@ -62,7 +62,7 @@ export default function ToolsIndex() {
               Free Hook &amp; Title Check
             </h2>
             <p className="text-sm text-white/50 mb-5 flex-1">
-              Score your video&apos;s opening hook or title instantly — 3 free checks a day, no account needed.
+              Score your video&apos;s opening hook or title instantly — your first 3 checks every day are free.
             </p>
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#e8c86a]">
               Try it free <ArrowRight className="h-4 w-4" />
