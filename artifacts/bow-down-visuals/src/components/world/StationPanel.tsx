@@ -1965,7 +1965,7 @@ export default function StationPanel(props: StationPanelProps) {
             ) : resolution.pattern === "business" && station.id === "promote-room" ? (
               <div className="flex flex-col gap-6">
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
-                  <PromoteDesk isLight={isLight} isGuest={isGuest} />
+                  <PromoteDesk isLight={isLight} isGuest={isGuest} panelPayload={target.payload ?? null} onOpenStation={props.onOpenStation} />
                 </DeskDoor></PanelBoundary>
                 {/* Content Calendar Auto-Fill (Stack 400 world
                     parity, census B-19): the Scheduler family's

@@ -10,8 +10,10 @@
    This module is the general channel, kept deliberately small:
    a payload is a TEMPLATE/STATE REFERENCE — a slug the receiving
    desk resolves against its own libraries — never money, never a
-   price, never a charge. The kinds that exist are the desks that
-   can honestly prefill today:
+   price, never a charge. (The one exception is contract-draft,
+   below: a generated draft is the walker's own work product and
+   exists in no library, so the text itself rides.) The kinds
+   that exist are the desks that can honestly prefill today:
 
      hook-template       → the Hook Desk, hooks mode, filled from
                            the site's hook-template library
@@ -76,6 +78,18 @@
      short-sound         → the same door for a short's sound: the
                            sound id the 2D shortSoundEditorHref
                            carries in ?tab=repurpose&sound=short:<id>.
+     contract-draft      → the Promote Room's Contract Analyzer
+                           desk (stack50 wave 2, W2-09): the
+                           Contract Generator's "Analyze my draft"
+                           hands its freshly drafted contract —
+                           the draft text itself plus its type
+                           family — to the analyzer desk docked
+                           above it in the same room, prefilled
+                           and ready to read. The one kind that
+                           carries user work rather than a library
+                           reference: the draft exists nowhere
+                           else, so the payload is its only ride.
+                           Still never money, never a price.
 
    A desk applies a payload ONLY through parsePanelPayloadFor with
    its OWN station id: a payload addressed to another desk, a kind
@@ -129,6 +143,19 @@ export type PanelPayload =
        *  reference the 2D "use this sound" door carries as
        *  sound=short:<id> (short-publish.ts shortSoundEditorHref). */
       soundId: string;
+    }
+  | {
+      kind: "contract-draft";
+      /** The generated contract's full draft text (W2-09) — the
+       *  Contract Analyzer desk prefills its contract field with
+       *  it verbatim, exactly as the 2D page's analyzer intake
+       *  prefilled from the session stash. */
+      draft: string;
+      /** The draft's type family key (contract-analyzer.ts
+       *  CONTRACT_TYPE_OPTIONS) — the analyzer applies it only
+       *  when it is one of the family's seven; an unknown key
+       *  leaves the analyzer's own type untouched. */
+      contractType: string;
     };
 
 type PanelPayloadKind = PanelPayload["kind"];
@@ -144,6 +171,7 @@ const PAYLOAD_KINDS: ReadonlySet<string> = new Set([
   "short-duet",
   "short-stitch",
   "short-sound",
+  "contract-draft",
 ]);
 
 /** Which payload kinds each station's desk can honestly apply.
@@ -155,6 +183,7 @@ const STATION_PAYLOAD_KINDS: Readonly<Record<string, ReadonlySet<PanelPayloadKin
   "video-desk": new Set<PanelPayloadKind>(["video-template"]),
   "visual-vibes-editor": new Set<PanelPayloadKind>(["library-preset", "remix-preset", "short-duet", "short-stitch", "short-sound"]),
   "cover-art-desk": new Set<PanelPayloadKind>(["cover-art-scene"]),
+  "promote-room": new Set<PanelPayloadKind>(["contract-draft"]),
 };
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -199,6 +228,13 @@ export function parsePanelPayloadFor(stationId: string, raw: unknown): PanelPayl
     const soundId = raw["soundId"];
     if (typeof soundId !== "string" || soundId.trim().length === 0) return null;
     return { kind: "short-sound", soundId };
+  }
+  if (kind === "contract-draft") {
+    const draft = raw["draft"];
+    if (typeof draft !== "string" || draft.trim().length === 0) return null;
+    const contractType = raw["contractType"];
+    if (typeof contractType !== "string" || contractType.trim().length === 0) return null;
+    return { kind: "contract-draft", draft, contractType };
   }
   const slug = raw["templateSlug"];
   if (typeof slug !== "string" || slug.trim().length === 0) return null;
@@ -282,4 +318,13 @@ export function shortStitchPayload(videoId: string): PanelPayload {
  *  page carries in ?tab=repurpose&sound=short:<id>. */
 export function shortSoundPayload(soundId: string): PanelPayload {
   return { kind: "short-sound", soundId };
+}
+
+/** The contract-draft payload (the Contract Generator's "Analyze
+ *  my draft", stack50 wave 2 W2-09): the draft text the generator
+ *  just produced plus its type family — the Contract Analyzer
+ *  desk at the Promote Room prefills from it in-world, so the
+ *  walker never leaves the palace to have a draft read. */
+export function contractDraftPayload(draft: string, contractType: string): PanelPayload {
+  return { kind: "contract-draft", draft, contractType };
 }

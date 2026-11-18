@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, FileSearch, Loader2, ShieldCheck } from "lucide-react";
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { deskInputCls, useDeskAuthHeaders } from "@/components/world/native/CreateDeskLeaf";
+import { parsePanelPayloadFor, type PanelPayload } from "@/lib/world/panel-payload";
 import {
   CONTRACTS_ANALYZE_PATH,
   CONTRACT_ANALYSIS_COST_VB,
   CONTRACT_ANALYSIS_FEATURE,
+  CONTRACT_DESK_STATION_ID,
   CONTRACT_TYPE_OPTIONS,
   MIN_CONTRACT_CHARS,
   analyzeReady,
@@ -44,12 +46,24 @@ const CONTRACT_TYPE_LABEL_KEYS: Record<string, string> = {
    The framing law stands exactly as the page states it: this is
    an AI reading, not legal advice — the rail's disclaimer prints
    with every result. Members only; the desk around it pitches
-   guests. */
+   guests. The generator docked below hands its drafts up to this
+   desk through the panel-payload channel (W2-09) — the form
+   prefills in-world, in its own type family, ready to read. */
 
 const goldBtn =
   "inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-3.5 py-1.5 text-xs font-bold text-black transition hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 bdv-touch-target";
 
-export function ContractAnalyzer({ isLight }: { isLight: boolean }) {
+export function ContractAnalyzer({
+  isLight,
+  panelPayload,
+}: {
+  isLight: boolean;
+  /** The panel-swap payload addressed to this room (W2-09): the
+   *  Contract Generator below hands its draft up through it.
+   *  Optional — hosts without the channel mount the desk blank,
+   *  exactly as a plain open always has. */
+  panelPayload?: PanelPayload | null;
+}) {
   const { t, i18n } = useTranslation();
   const authHeaders = useDeskAuthHeaders();
   const { confirmedFetch } = useConfirmedApi();
@@ -65,6 +79,36 @@ export function ContractAnalyzer({ isLight }: { isLight: boolean }) {
   const [result, setResult] = useState<ContractAnalysisResult | null>(null);
 
   const chars = contractText.trim().length;
+
+  /* Panel payload (W2-09): the Contract Generator's "Analyze my
+     draft" hands the draft UP to this desk through the World's
+     open-station/payload channel — the generator sits directly
+     below the analyzer in this same room, so the handoff is a
+     payload addressed to this station, not a trip to the 2D
+     page. Parsed defensively for THIS station only; applied
+     whenever a NEW payload object arrives (the desk is already
+     mounted when the handoff fires, so this is change-driven,
+     not mount-only). A known type family rides along; an
+     unknown one leaves the desk's own type untouched. Applying
+     a draft clears any earlier reading — the form now holds a
+     different contract — and scrolls the desk into view, since
+     the walker is standing at the generator below it. */
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const appliedPayloadRef = useRef<PanelPayload | null>(null);
+  useEffect(() => {
+    if (!panelPayload || appliedPayloadRef.current === panelPayload) return;
+    const payload = parsePanelPayloadFor(CONTRACT_DESK_STATION_ID, panelPayload);
+    if (!payload || payload.kind !== "contract-draft") return;
+    appliedPayloadRef.current = panelPayload;
+    setContractText(payload.draft);
+    if (CONTRACT_TYPE_OPTIONS.some((o) => o.key === payload.contractType)) {
+      setContractType(payload.contractType);
+    }
+    setResult(null);
+    setError(null);
+    setOutOfCredits(false);
+    rootRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [panelPayload]);
 
   async function analyze() {
     if (!analyzeReady(contractText, contractType) || busy) return;
@@ -104,7 +148,7 @@ export function ContractAnalyzer({ isLight }: { isLight: boolean }) {
   }
 
   return (
-    <div data-testid="world-contract-analyzer" className="space-y-3">
+    <div ref={rootRef} data-testid="world-contract-analyzer" className="space-y-3">
       <p className={`inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
         <FileSearch className="h-4 w-4" /> {t("worldTeamLegal.contractTitle")}
       </p>
