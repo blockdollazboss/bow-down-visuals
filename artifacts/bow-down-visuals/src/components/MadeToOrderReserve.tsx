@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
+import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { apiErrorMessage, plainErrorText } from "@/lib/api-error";
 
 /* ─── Made-to-order reserve form (migration 0348) ─────────────────────
@@ -19,6 +20,7 @@ export default function MadeToOrderReserve({
   productId: string;
 }) {
   const { t } = useTranslation();
+  const isLight = useIsLightTheme();
   const { user, getAccessToken } = useAuth();
   const [addr, setAddr] = useState({ street: "", city: "", state: "", zip: "", country: "USA" });
   const [busy, setBusy] = useState(false);
@@ -28,20 +30,23 @@ export default function MadeToOrderReserve({
   if (!user) return null;
   if (done) {
     return (
-      <p className="mt-3 rounded-xl border border-amber-300/25 bg-amber-400/10 p-3 text-xs font-semibold text-amber-100" data-testid="made-to-order-reserved">
+      <p className={`mt-3 rounded-xl border p-3 text-xs font-semibold ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2] text-[#7A5A12]" : "border-amber-300/25 bg-amber-400/10 text-amber-100"}`} data-testid="made-to-order-reserved">
         {t("shop.reserveDone")}
       </p>
     );
   }
 
+  /* W2-27 richness pass: the form takes the same ivory/gold light branch
+     as its sibling panels (border-[#C9A84C]/40 bg-[#FCF7EA], ink
+     #2A1E07, muted #6B5B36). Dark strings are byte-identical to before. */
   const field = (key: keyof typeof addr, labelKey: string) => (
     <label className="block">
-      <span className="text-[11px] font-semibold text-white/50">{t(labelKey)}</span>
+      <span className={`text-[11px] font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t(labelKey)}</span>
       <input
         type="text"
         value={addr[key]}
         onChange={(e) => setAddr((a) => ({ ...a, [key]: e.target.value }))}
-        className="mt-1 w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-white/30"
+        className={`mt-1 w-full rounded-lg border px-3 py-2 text-xs ${isLight ? "border-[#C9A84C]/40 bg-white/60 text-[#2A1E07] placeholder:text-[#6B5B36]/50" : "border-white/15 bg-black/30 text-white placeholder:text-white/30"}`}
         data-testid={`reserve-address-${key}`}
       />
     </label>
@@ -74,9 +79,9 @@ export default function MadeToOrderReserve({
   const complete = addr.street && addr.city && addr.state && addr.zip && addr.country;
 
   return (
-    <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] p-4" data-testid="made-to-order-reserve">
-      <p className="text-sm font-bold text-white">{t("shop.reserveTitle")}</p>
-      <p className="mt-1 text-xs text-white/55">{t("shop.preorderProofNote")}</p>
+    <div className={`mt-3 rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-[#FCF7EA]" : "border-white/10 bg-white/[0.03]"}`} data-testid="made-to-order-reserve">
+      <p className={`text-sm font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("shop.reserveTitle")}</p>
+      <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>{t("shop.preorderProofNote")}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <div className="col-span-2">{field("street", "shop.addressStreet")}</div>
         {field("city", "shop.addressCity")}
