@@ -12,6 +12,7 @@ import { NativeCard } from "./NativeCard";
 import { DomainsDesk } from "./DomainsDesk";
 import { GiftCardsDesk } from "./GiftCardsDesk";
 import { StoreGrowthDesk } from "./StoreGrowthDesk";
+import { CalendarSyncDesk } from "./CalendarSyncDesk";
 import { DiscountCodesDesk } from "./DiscountCodesDesk";
 import { PaidSeriesDropsDesk } from "./PaidSeriesDropsDesk";
 import { ShoutoutsDesk } from "./ShoutoutsDesk";
@@ -701,6 +702,15 @@ function MarketplaceStand({ isLight, isGuest }: { isLight: boolean; isGuest: boo
           (StoreGrowthDesk), self-gating (members only; a
           no-profile account gets its honest setup state). */}
       {!isGuest && <StoreGrowthDesk isLight={isLight} isGuest={isGuest} />}
+      {/* Calendar sync for bookings (Stack 50 wave 2, item W2-14):
+          the store dashboard's CalendarSyncCard — two-way Google
+          Calendar sync, webhook channel v2 — as its own desk
+          (CalendarSyncDesk) on the calendar-sync rails. It docks
+          here, beside the other store-dashboard mirrors, because
+          sync is account-level (the status rail answers for the
+          signed-in creator, not one shop), so it does not live
+          inside a single stand's manager. Members only. */}
+      {!isGuest && <CalendarSyncDesk isLight={isLight} isGuest={isGuest} />}
       {/* Discount codes (stack1500 parity wave #3 item 45):
           the seller's profile-wide codes — create, switch,
           delete — on the free /api/storefront/discounts rails,
