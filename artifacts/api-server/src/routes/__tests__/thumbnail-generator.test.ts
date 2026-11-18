@@ -376,7 +376,7 @@ describe("POST /api/thumbnail-generator — charge-on-failure pins", () => {
     mockState.providerNotConfigured = true;
     const { status, json } = await postBatch({ prompt: "Something cool" });
     expect(status).toBe(503);
-    expect(json.error).toMatch(/OPENAI_API_KEY is not configured/);
+    expect(json.error).toBe("This feature isn't available right now — nothing was charged.");
     expect(mockState.deductedCredits).toBeNull();
     expect(mockState.chargeKeys).toHaveLength(0);
     expect(mockState.imageGenerateCalls).toBe(0);

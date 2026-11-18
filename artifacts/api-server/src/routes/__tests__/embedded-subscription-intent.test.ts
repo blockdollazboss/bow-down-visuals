@@ -25,8 +25,8 @@
  *    SAME stable idempotency key — that stability is what makes a
  *    client-side retry of this POST safe.
  *  - Every failure mode answers JSON (never HTML, never a hang):
- *    missing price env -> 500 naming the var; Stripe throwing ->
- *    502 with Stripe's message.
+ *    missing price env -> 500 in plain words (no internals named);
+ *    Stripe throwing -> 502 in plain words (cause stays in the logs).
  *  - Already subscribed (stack600 plan-tier-change): same tier ->
  *    409 ALREADY_ON_TIER; a DIFFERENT tier -> 200 mode:"change" with
  *    Stripe's proration preview for the member's existing
@@ -526,20 +526,21 @@ describe("POST /embedded-checkout/subscription/intent", () => {
     expect(first!.params.metadata).toMatchObject({ kind: "creator_tier", user_id: USER, profile_id: PROFILE });
   });
 
-  it("missing price env answers 500 JSON naming the variable — never a hang or HTML", async () => {
+  it("missing price env answers 500 JSON in plain words — never a hang or HTML, and no internals leak", async () => {
     delete process.env["STRIPE_PRICE_TIER_PRO"];
     const { status, json } = await call("/embedded-checkout/subscription/intent", { user: USER, body: { tier: "pro" } });
     expect(status).toBe(500);
-    expect(json.error).toContain("STRIPE_PRICE_TIER_PRO");
+    expect(json.error).toBe("The Pro plan isn't available right now — nothing was charged.");
+    expect(json.error).not.toContain("STRIPE_PRICE_TIER_PRO");
     expect(h.state.subscriptionCreateCalls).toHaveLength(0);
   });
 
-  it("a Stripe failure answers 502 JSON with the cause — the client can show it and retry", async () => {
+  it("a payment failure answers 502 JSON in plain words — nothing was charged, safe to retry", async () => {
     h.state.stripeBehavior = "throw";
     const { status, json } = await call("/embedded-checkout/subscription/intent", { user: USER, body: { tier: "pro" } });
     expect(status).toBe(502);
-    expect(json.error).toContain("Stripe couldn't start checkout");
-    expect(json.error).toContain("Stripe API is unavailable");
+    expect(json.error).toBe("Checkout couldn't start just now — nothing was charged. Try again in a moment.");
+    expect(json.error).not.toContain("Stripe");
   });
 
   describe("already subscribed — a different tier is a CHANGE, not a dead end (stack600 plan-tier-change)", () => {
