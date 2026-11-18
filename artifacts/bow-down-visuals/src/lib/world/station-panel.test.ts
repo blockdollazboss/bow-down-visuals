@@ -28,7 +28,7 @@ import {
   editorStepthroughSearch,
 } from "./station-panel";
 import { duetEditorHref, shortSoundEditorHref, stitchEditorHref } from "../short-publish";
-import { STATION_BY_ID, PALACE_STATIONS } from "./stations";
+import { STATION_BY_ID, PALACE_STATIONS, creatorRoomStations } from "./stations";
 
 describe("resolveStationPanel — registry v2 resolution (pins b, d, e)", () => {
   it("no station ever resolves to a page mount, for guests or members (pin b)", () => {
@@ -88,6 +88,32 @@ describe("resolveStationPanel — registry v2 resolution (pins b, d, e)", () => 
       expect(r.type, id).toBe("custom");
       if (r.type === "custom") expect(r.id, id).toBe(customId);
     }
+  });
+
+  it("custom resolutions carry the station's transfer target — websitePath is the footer switch (S50 W2-18)", () => {
+    /* The creator-room store/music/screen doors name the host's
+       /artist/<slug> page, so their custom resolutions carry it —
+       the frame renders the standard TransferFooter for them. */
+    for (const s of creatorRoomStations("creator:nova-reyes")) {
+      const r = resolveStationPanel(s, false);
+      expect(r.type, s.id).toBe("custom");
+      if (r.type === "custom") expect(r.websitePath, s.id).toBe(s.websitePath);
+    }
+    const doors = new Map(creatorRoomStations("creator:nova-reyes").map((s) => [s.id, s]));
+    for (const id of ["creator-store", "creator-music", "creator-screen"]) {
+      const r = resolveStationPanel(doors.get(id)!, false);
+      if (r.type === "custom") expect(r.websitePath, id).toBe("/artist/nova-reyes");
+    }
+    /* The Front Row and the born-pageless customs carry null —
+       no target, no footer, exactly as before. */
+    const frontRow = resolveStationPanel(doors.get("creator-front-row")!, false);
+    if (frontRow.type === "custom") expect(frontRow.websitePath).toBeNull();
+    const jukebox = resolveStationPanel(STATION_BY_ID.get("jukebox")!, false);
+    if (jukebox.type === "custom") expect(jukebox.websitePath).toBeNull();
+    /* The Beat Marketplace named its exact former page all along;
+       its resolution now carries it to the same footer. */
+    const beats = resolveStationPanel(STATION_BY_ID.get("beats-desk")!, false);
+    if (beats.type === "custom") expect(beats.websitePath).toBe("/beats");
   });
 
   it("the editor resolves stepthrough with its path, unchanged (pin d)", () => {

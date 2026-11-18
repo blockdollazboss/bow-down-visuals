@@ -87,7 +87,20 @@ type StationPanelResolution =
        *  unreachable in practice. */
       websitePath: string;
     }
-  | { type: "custom"; station: PalaceStation; id: string }
+  | {
+      type: "custom";
+      station: PalaceStation;
+      id: string;
+      /** The transfer footer's href when this custom station names
+       *  one — websitePath IS the switch: customs born without a
+       *  website page carry null and render no footer, exactly as
+       *  they always have. Two customs name one: the Beat
+       *  Marketplace (/beats, its exact former page) and — since
+       *  S50 W2-18 — the creator-room store/music/screen doors
+       *  (the host's /artist/<slug> page). The frame ends those
+       *  panels with the standard footer. */
+      websitePath: string | null;
+    }
   | { type: "stepthrough"; station: PalaceStation; path: string };
 
 /** Resolve a station open for this walker. Guests at members-only
@@ -115,7 +128,7 @@ export function resolveStationPanel(
         websitePath: station.websitePath ?? "/",
       };
     case "custom":
-      return { type: "custom", station, id: station.panel.id };
+      return { type: "custom", station, id: station.panel.id, websitePath: station.websitePath };
     case "stepthrough":
       return { type: "stepthrough", station, path: station.panel.path };
   }

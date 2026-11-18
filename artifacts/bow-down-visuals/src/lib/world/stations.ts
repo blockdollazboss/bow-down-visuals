@@ -60,6 +60,7 @@ import {
   HEIGHTS_ID,
   creatorSlugFromRoomId,
 } from "./palace-layout";
+import { portraitWebsitePath } from "./portrait-card";
 
 /** The seven shared in-world patterns every native station is
  *  built from (NATIVE-PLAN §3.1–§3.7) — no 27 one-offs. */
@@ -824,11 +825,22 @@ export const PALACE_STATIONS: PalaceStation[] = [
  * the store door is their storefront on the shop rails, the Front
  * Row is their court as Portrait Cards. None of them is
  * membersOnly: a creator's public place is look-and-listen for
- * guests, exactly like their public profile. */
+ * guests, exactly like their public profile.
+ *
+ * Transfer (S50 W2-18): the store / music / screen doors DO have
+ * an exact website counterpart — the host's public Grand Stage
+ * page, /artist/<slug> (pages/artist-public.tsx: storefront +
+ * music + featured video in one) — so they carry it as their
+ * websitePath, the very target lib/world/portrait-card already
+ * gives the same room's Portrait Cards, and the panel frame ends
+ * those three panels with the standard TransferFooter. The Front
+ * Row keeps null: its transfer already lives one level down, on
+ * each Portrait Card itself. */
 export function creatorRoomStations(roomId: string): PalaceStation[] {
   const slug = creatorSlugFromRoomId(roomId);
   if (!slug) return [];
-  const base = { roomId, membersOnly: false, websitePath: null as string | null };
+  const base = { roomId, membersOnly: false };
+  const artistPath = portraitWebsitePath(slug);
   return [
     {
       ...base,
@@ -838,6 +850,7 @@ export function creatorRoomStations(roomId: string): PalaceStation[] {
       x: 3.9,
       z: 29.6,
       panel: { kind: "custom", id: "creator-front-row" } as StationPanel,
+      websitePath: null,
     },
     {
       ...base,
@@ -847,6 +860,7 @@ export function creatorRoomStations(roomId: string): PalaceStation[] {
       x: 3.9,
       z: 34.6,
       panel: { kind: "custom", id: "creator-music" } as StationPanel,
+      websitePath: artistPath,
     },
     {
       ...base,
@@ -856,6 +870,7 @@ export function creatorRoomStations(roomId: string): PalaceStation[] {
       x: 9.5,
       z: 36.7,
       panel: { kind: "custom", id: "creator-screen" } as StationPanel,
+      websitePath: artistPath,
     },
     {
       ...base,
@@ -865,6 +880,7 @@ export function creatorRoomStations(roomId: string): PalaceStation[] {
       x: 15.1,
       z: 34.6,
       panel: { kind: "custom", id: "creator-store" } as StationPanel,
+      websitePath: artistPath,
     },
   ];
 }
