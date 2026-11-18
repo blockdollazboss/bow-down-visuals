@@ -28,7 +28,14 @@ const enKeys = Object.keys(enBlock ?? {});
 const placeholders = (v: string) => (v.match(/\{\{\w+\}\}/g) ?? []).sort();
 
 const referenced = new Set<string>();
-for (const rel of ["../pages/link-game.tsx", "../components/GameLinksSettings.tsx"]) {
+for (const rel of [
+  "../pages/link-game.tsx",
+  "../components/GameLinksSettings.tsx",
+  /* Stack 50 wave 2 (W2-15): the World's mirror of this surface —
+     its extra keys (the board title, the receipt shelf, the
+     quest-pool line) are referenced from here. */
+  "../components/world/native/GameLinkDesk.tsx",
+]) {
   for (const m of read(rel).matchAll(/gameLink\.([A-Za-z]+)/g)) referenced.add(m[1]!);
 }
 

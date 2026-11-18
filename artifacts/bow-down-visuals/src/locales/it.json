@@ -4513,6 +4513,14 @@
     "c_settled_layer": "C · Strato depositato"
   },
   "gameLink": {
+    "worldBoardTitle": "Link Crownfall Run",
+    "receiptsTitle": "Bucs receipts",
+    "receiptsIntro": "Settled Crownfall Run run receipts and Bucs shelf buys on your account, newest first.",
+    "receiptsLoadError": "Your game receipts could not be loaded.",
+    "receiptsEmpty": "No Crownfall Run receipts yet. Finish a run in a linked install and its receipt lands here.",
+    "receiptEarned": "Run receipt",
+    "receiptSpent": "Bucs shelf buy",
+    "poolLine": "Your quest-pool credit this week: {{amount}} VB earned toward the shared {{cap}} VB weekly pool.",
     "pageTitle": "Link Crownfall Run",
     "pageDescription": "Enter the code from Crownfall Run to link the game to your Bow Down Visuals account.",
     "kicker": "Crownfall Run",

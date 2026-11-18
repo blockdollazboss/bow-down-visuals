@@ -28,6 +28,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 import { NativeBoard, NativeBoardRow } from "./NativeBoard";
+import { GameLinkDesk } from "./GameLinkDesk";
 import { NativeCard } from "./NativeCard";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "./NativeStates";
 import {
@@ -458,6 +459,12 @@ function ArcadeCabinetsPanel({ isLight }: { isLight: boolean }) {
       <ArcadeLeaderboard light={isLight} refreshNonce={boardNonce} />
       {/* What's being played for, and who already wears a crown. */}
       <ContestsWall isLight={isLight} />
+      {/* Link-game (Stack 50 wave 2, item W2-15): the /link-game
+          redeem + the Settings installs card + the Bucs receipt
+          shelf, as a native section (GameLinkDesk) on the
+          /api/game… rails. Self-gating: members only — a
+          signed-out walker never sees it. */}
+      <GameLinkDesk isLight={isLight} />
     </div>
   );
 }
