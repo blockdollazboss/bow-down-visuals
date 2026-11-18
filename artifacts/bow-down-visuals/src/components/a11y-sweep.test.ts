@@ -196,3 +196,15 @@ describe("seller forms — labels are programmatically associated", () => {
     }
   });
 });
+
+describe("discord role sync — link-form inputs are labelled (S50 W2-21)", () => {
+  const discordRoles = read("./DiscordRoleSyncSettings.tsx");
+  it("the confirmation-code label and input are associated by htmlFor/id", () => {
+    expect(discordRoles).toContain('htmlFor="discord-roles-link-code"');
+    expect(discordRoles).toContain('id="discord-roles-link-code"');
+  });
+  it("the Discord user-ID label and input are associated by htmlFor/id", () => {
+    expect(discordRoles).toContain('htmlFor="discord-roles-user-id"');
+    expect(discordRoles).toContain('id="discord-roles-user-id"');
+  });
+});

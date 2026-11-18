@@ -5,6 +5,7 @@ import { Loader2, ShieldCheck, Unlink, AlertTriangle, RotateCcw, Save, Eraser } 
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -249,9 +250,9 @@ export function DiscordRoleSyncSettings() {
               <div className="space-y-2" data-testid="discord-link-pending">
                 <p className="text-sm">{t("discordRoles.pendingBody")}</p>
                 {dmFailed && <p className="text-sm text-amber-600 dark:text-amber-400">{t("discordRoles.dmFailedBody")}</p>}
-                <label className="text-sm font-medium block">{t("discordRoles.codeLabel")}</label>
+                <label htmlFor="discord-roles-link-code" className="text-sm font-medium block">{t("discordRoles.codeLabel")}</label>
                 <div className="flex gap-2">
-                  <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABCD2345" className="max-w-[200px]" />
+                  <Input id="discord-roles-link-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABCD2345" className="max-w-[200px]" />
                   <Button type="button" onClick={() => void confirmLink()} disabled={busy || !code.trim()}>
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : t("discordRoles.confirmLink")}
                   </Button>
@@ -263,9 +264,10 @@ export function DiscordRoleSyncSettings() {
             ) : (
               <div className="space-y-2" data-testid="discord-link-form">
                 <p className="text-sm opacity-80">{t("discordRoles.linkBody")}</p>
-                <label className="text-sm font-medium block">{t("discordRoles.discordUserIdLabel")}</label>
+                <label htmlFor="discord-roles-user-id" className="text-sm font-medium block">{t("discordRoles.discordUserIdLabel")}</label>
                 <div className="flex gap-2">
                   <Input
+                    id="discord-roles-user-id"
                     value={discordId}
                     onChange={(e) => setDiscordId(e.target.value)}
                     placeholder="123456789012345678"
@@ -285,10 +287,18 @@ export function DiscordRoleSyncSettings() {
             <h3 className="font-semibold">{t("discordRoles.mappingsTitle")}</h3>
             <p className="text-sm opacity-80">{t("discordRoles.mappingsBody")}</p>
             {!mappings.guild_id && (
-              <p className="text-sm text-amber-600 dark:text-amber-400">{t("discordRoles.guildMissing")}</p>
+              <p className="text-sm text-amber-600 dark:text-amber-400">
+                <Link href="/go-live?tab=discord" className="underline underline-offset-2 hover:text-amber-500" data-testid="discord-roles-guild-door">
+                  {t("discordRoles.guildMissing")}
+                </Link>
+              </p>
             )}
             {mappings.tiers.length === 0 ? (
-              <p className="text-sm opacity-70">{t("discordRoles.noTiers")}</p>
+              <p className="text-sm opacity-70">
+                <Link href="/memberships" className="underline underline-offset-2" data-testid="discord-roles-no-tiers-door">
+                  {t("discordRoles.noTiers")}
+                </Link>
+              </p>
             ) : (
               <ul className="space-y-2">
                 {mappings.tiers.map((tier) => (
