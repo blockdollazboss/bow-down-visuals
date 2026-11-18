@@ -1217,6 +1217,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
   const { user, getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const { addAsset } = useHubProject();
 
   /* source */
@@ -1317,9 +1318,17 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
     };
   }, []);
 
-  async function authedFetch(url: string, init: RequestInit) {
+  /* Authenticated fetch that routes SPENDING calls through the credit
+     confirmation popup (Stack-50 Wave 2: the pack endpoints are now in
+     the credit-costs registry, so analyze / reroll / reroll-thumbnail
+     confirm at their rail prices). Status/health polls must pass
+     skipConfirm: true. */
+  async function authedFetch(
+    url: string,
+    init: RequestInit & { skipConfirm?: boolean; overrideCost?: number; overrideFeature?: string },
+  ) {
     const token = await getAccessToken();
-    return fetch(url, {
+    return confirmedFetch(url, {
       ...init,
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -1360,7 +1369,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
     setClipJob(null);
     setThumbJob(null);
     try {
-      let res: Response;
+      let res: Response | null;
       if (file) {
         const form = new FormData();
         form.append("video", file);
@@ -1372,6 +1381,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
           body: JSON.stringify({ videoUrl: videoUrl.trim() }),
         });
       }
+      if (!res) return; // user cancelled the credit confirmation (finally resets state)
       const data = (await res.json().catch(() => ({}))) as AnalyzeResponse;
       if (handlePaidFailure(res, data)) return;
       if (!res.ok || !data.analysis) {
@@ -1395,9 +1405,10 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
     const tick = async () => {
       try {
         const [clipRes, thumbRes] = await Promise.all([
-          authedFetch(`/api/repurpose/jobs/${clipId}`, { method: "GET" }),
-          thumbId ? authedFetch(`/api/repurpose/jobs/${thumbId}`, { method: "GET" }) : Promise.resolve(null),
+          authedFetch(`/api/repurpose/jobs/${clipId}`, { method: "GET", skipConfirm: true }),
+          thumbId ? authedFetch(`/api/repurpose/jobs/${thumbId}`, { method: "GET", skipConfirm: true }) : Promise.resolve(null),
         ]);
+        if (!clipRes) return; // unreachable with skipConfirm, keeps TS happy
         const clipData = (await clipRes.json().catch(() => ({}))) as JobResponse;
         if (!clipRes.ok) throw new Error(apiErrorMessage(clipData, t("repurpose.error.clipJobFailed")));
         setClipJob(clipData);
@@ -1453,6 +1464,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
           durationSec: analysis.durationSec ?? 0,
         }),
       });
+      if (!res) return; // user cancelled the credit confirmation (finally resets state)
       const data = (await res.json().catch(() => ({}))) as { kind?: string; result?: unknown; error?: string; message?: string };
       if (handlePaidFailure(res, data)) return;
       if (!res.ok || data.result == null) {
@@ -1484,6 +1496,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt }),
       });
+      if (!res) return; // user cancelled the credit confirmation (finally resets state)
       const data = (await res.json().catch(() => ({}))) as { imageUrl?: string; error?: string; message?: string };
       if (handlePaidFailure(res, data)) return;
       if (!res.ok || !data.imageUrl) {

@@ -516,6 +516,18 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   "/api/show-notes": { cost: 100, feature: "Show Notes" }, // SHOW_NOTES_COST, routes/generate/show-notes.ts
   "/api/fan-decoder/decode": { cost: 100, feature: "Fan Decoder" }, // DECODE_CREDITS, routes/generate/fan-decoder.ts
   "/api/ai-copilot/analyze": { cost: 50, feature: "AI Copilot Analysis" }, // COPILOT_COST, routes/generate/ai-copilot.ts
+
+  // ── Stack-50 Wave 2 money-rails registration: same defect class as
+  // the Stack-50 block above — these rails always charged, but with
+  // no registry row the spend confirmation never fired (the Repurpose
+  // pack section and Pre-Production called plain fetch) and the
+  // operator could not quote the prices. Every figure is the server
+  // constant's own default, pinned in credit-costs-rail-truth.test.ts.
+  // Adding a row never changes a charge — it only makes the price
+  // quotable and confirmable.
+  "/api/repurpose/analyze": { cost: 500, feature: "Repurpose — Content Pack" }, // REPURPOSE_PACK_CREDITS, routes/generate/repurpose.ts
+  "/api/repurpose/reroll": { cost: 100, feature: "Repurpose — Re-roll" }, // REPURPOSE_REROLL_CREDITS, routes/generate/repurpose.ts
+  "/api/repurpose/reroll-thumbnail": { cost: 100, feature: "Repurpose — Thumbnail Re-roll" }, // REPURPOSE_REROLL_CREDITS, routes/generate/repurpose.ts
 };
 
 /** Flat transcription price covering the first TRANSCRIBE_INCLUDED_MINUTES. */

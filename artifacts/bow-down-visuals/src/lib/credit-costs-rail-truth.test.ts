@@ -331,6 +331,29 @@ describe("CREDIT_COSTS stack50 money-rails rows equal the rails' charges", () =>
   }
 });
 
+describe("CREDIT_COSTS stack50-wave2 money-rails rows equal the rails' charges", () => {
+  // Stack-50 Wave 2 census (Area 1, candidate 1): the Repurpose pack
+  // charged 500/100/100 with NO registry row and its page section
+  // called plain fetch — so no spend confirmation ever fired. The
+  // rows now exist at exactly the charged amounts and the pack
+  // section routes through confirmedFetch; these pins re-derive
+  // every figure from the server source so registry and rail cannot
+  // drift apart silently. No charge moved.
+  const REPURPOSE_RAILS = [
+    { endpoint: "/api/repurpose/analyze", file: "routes/generate/repurpose.ts", constant: "REPURPOSE_PACK_CREDITS", cost: 500 },
+    { endpoint: "/api/repurpose/reroll", file: "routes/generate/repurpose.ts", constant: "REPURPOSE_REROLL_CREDITS", cost: 100 },
+    { endpoint: "/api/repurpose/reroll-thumbnail", file: "routes/generate/repurpose.ts", constant: "REPURPOSE_REROLL_CREDITS", cost: 100 },
+  ] as const;
+
+  for (const spec of REPURPOSE_RAILS) {
+    it(`${spec.endpoint}: registry == ${spec.constant} (${spec.cost})`, () => {
+      const rail = deriveServerConstant(spec.file, spec.constant);
+      expect(rail).toBe(spec.cost);
+      expect(CREDIT_COSTS[spec.endpoint]?.cost).toBe(rail);
+    });
+  }
+});
+
 describe("CREDIT_COSTS spoken-reply row equals the chat-speak rail (QC-200 #14)", () => {
   // The chat drawer's speak button never reads its price from this
   // registry — it reads GET /api/chat/speak/status live — but the
