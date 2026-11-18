@@ -387,6 +387,33 @@ describe("checkout → verify: grant exactly once", () => {
   });
 });
 
+describe("verify fulfillment failure — the paid-but-ungrantable door (W2-29a)", () => {
+  it("fulfillment throws at verify → 500 house copy promising the webhook, NO partial grant", async () => {
+    const co = await call("POST", "/membership-gifts/checkout", { recipient: "lucky-creator", tier: "pro", months: 1 });
+    expect(co.status).toBe(200);
+    const sessionId = co.json.sessionId;
+
+    /* Force the grant itself to throw the way a broken fulfillment
+       does: point the paid session's recipient profile at a profile
+       that does not exist, so fulfillGiftMembership's INSERT fails
+       on the entitlement FK — after Stripe has taken the money.
+       The route must answer the house 500 whose copy promises the
+       webhook door (proven on the webhook side by
+       lib/__tests__/stripe-webhook-membership-gift.test.ts), and it
+       must leave NO partial grant behind: no gift row, no bell. */
+    const session = h.sessions.get(sessionId);
+    session.metadata.recipient_profile_id = "99999999-9999-4999-8999-999999999999";
+
+    const v = await call("POST", "/membership-gifts/verify", { sessionId });
+    expect(v.status).toBe(500);
+    expect(v.json.error).toBe(
+      "Payment confirmed but the gift couldn't be granted yet. It will land via our payment webhook — if it hasn't within a few minutes, contact support with your receipt.",
+    );
+    expect(await count("membership_gifts")).toBe(0);
+    expect(await count("notifications")).toBe(0);
+  });
+});
+
 describe("collision + glide-back", () => {
   it("a second gift queues behind the active gift — starts exactly when the first ends", async () => {
     const first = await fulfillGiftMembership({
