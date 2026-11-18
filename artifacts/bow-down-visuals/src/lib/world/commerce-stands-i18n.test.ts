@@ -231,7 +231,13 @@ describe("Commerce stands extraction (unit 41)", () => {
     // flow: intro, reservations loading/failed/empty lines and
     // the quantity steppers' aria labels — English-verbatim in
     // every catalog; the flow's field copy reuses jewelryShop.*).
-    expect(enKeys.length).toBe(880);
+    // +6 for Stack 50 Wave 2 W2-13 (the ShopStand pre-order doors:
+    // the reserve sign-in note, the seller bench's tab label and
+    // its loading/failed/empty lines — the badge, reserve-form and
+    // seller-panel copy itself reuses the 2D shop.* / library.mto*
+    // keys; the nine non-en values are agent-drafted, unreviewed,
+    // and none states a figure, so none joins MONEY_KEYS).
+    expect(enKeys.length).toBe(886);
   });
 
   it("every catalog key is referenced by a component or seam (no orphans, no remainder)", () => {

@@ -20,6 +20,13 @@
  * Fake-db style mirrors store-refresh-links.test.ts: real table
  * exports via importOriginal, db.execute dispatched on the flattened
  * SQL text (PgDialect) the handler emitted, params read positionally.
+ *
+ * W2-13 extension: the slug read's products SELECT also carries the
+ * pre-order columns (0344/0348, probe-guarded exactly as the handle
+ * read) — the World shop stand's badge/reserve doors read them off
+ * this payload. The fake answers the two probes present and records
+ * the products SQL so the pin holds the SELECT itself, not just the
+ * pass-through.
  */
 import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from "vitest";
 import express from "express";
@@ -42,6 +49,8 @@ const h = vi.hoisted(() => ({
     profileUserBySlug: new Map<string, string>(),
     shops: [] as Array<Record<string, unknown>>,
     productsByShop: new Map<string, Array<Record<string, unknown>>>(),
+    // The flattened SQL of the last shop_products read (W2-13 pins).
+    lastProductsQuery: "",
   },
 }));
 
@@ -79,7 +88,23 @@ vi.mock("@workspace/db", async (importOriginal) => {
       // recordView insert — analytics only, result unused.
       if (text.includes("INSERT INTO shop_events")) return { rows: [] };
 
+      // Column probes (0344/0348): the pre-order columns exist in
+      // this fixture's world, so the guarded SELECTs include them.
+      // (The probed column name rides as a literal in the SQL text.)
+      if (text.includes("information_schema")) {
+        if (text.includes("'is_preorder'") || text.includes("'preorder_proof_required'")) {
+          return { rows: [{ column_name: "present" }] };
+        }
+        return { rows: [] };
+      }
+
       if (text.includes("FROM shop_products")) {
+        /* The slug read's own products SELECT (price_cents + the
+           LIMIT 200 shelf cap) — later bump-config reads against
+           the same table must not overwrite the W2-13 pin. */
+        if (text.includes("price_cents") && text.includes("LIMIT 200")) {
+          state.lastProductsQuery = text;
+        }
         return { rows: state.productsByShop.get(first) ?? [] };
       }
 
@@ -205,5 +230,43 @@ describe("GET /api/storefronts/slug/:slug — handle callers (regression)", () =
   it("404s an unknown value that is neither a handle nor a profile slug", async () => {
     const { status } = await get(`/storefronts/slug/no-such-thing`);
     expect(status).toBe(404);
+  });
+});
+
+describe("GET /api/storefronts/slug/:slug — pre-order columns (Stack 50 Wave 2, W2-13)", () => {
+  it("the products SELECT carries the pre-order columns, and they ride the payload verbatim", async () => {
+    const release = "2027-01-15T00:00:00.000Z";
+    h.state.productsByShop = new Map([
+      [
+        SHOP_ID,
+        [
+          {
+            id: PRODUCT_ID,
+            name: "Made-to-order Vase",
+            price_cents: 9000,
+            description: null,
+            image_url: null,
+            created_at: "2026-10-02T00:00:00.000Z",
+            is_preorder: true,
+            preorder_release_at: release,
+            preorder_proof_required: true,
+          },
+        ],
+      ],
+    ]);
+
+    const { status, json } = await get(`/storefronts/slug/${SHOP_HANDLE}`);
+
+    expect(status).toBe(200);
+    /* The World shop stand's badge/reserve doors read these fields
+       off this payload — the SELECT must name them (probe-guarded,
+       exactly as the handle read names them). */
+    expect(h.state.lastProductsQuery).toContain("is_preorder");
+    expect(h.state.lastProductsQuery).toContain("preorder_release_at");
+    expect(h.state.lastProductsQuery).toContain("preorder_proof_required");
+    expect(json.products).toHaveLength(1);
+    expect(json.products[0].is_preorder).toBe(true);
+    expect(json.products[0].preorder_release_at).toBe(release);
+    expect(json.products[0].preorder_proof_required).toBe(true);
   });
 });

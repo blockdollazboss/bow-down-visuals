@@ -2,7 +2,7 @@ import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  BadgeCheck, BarChart3, Check, Copy, Crown, Gem, Gift, Globe, ImagePlus, Loader2, Minus, Pencil, Plus, RefreshCw,
+  BadgeCheck, BarChart3, Check, Copy, Crown, Gem, Gift, Globe, ImagePlus, Loader2, Minus, Package, Pencil, Plus, RefreshCw,
   Settings2, ShoppingBag, ShoppingCart, Sparkles, Store, Trash2, Upload, Users, Wallet, X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -51,11 +51,15 @@ import {
   shopDomainStatus, shopDomainVerifyHost,
   type ShopDomainAttachResult,
   shopCreateProblem, shopSettingsFormFromShop, shopSettingsProblem,
+  PHYSICAL_PREORDER_STATUS_KEY,
+  buildProofPayload, buildReservePayload, cartWithoutMadeToOrder,
+  emptyReserveAddress, isMadeToOrderProduct, parsePhysicalPreorders,
+  physicalPreorderCanProof, productPreorderState, reserveAddressComplete,
   type BillingPeriod, type BrandingCartLine, type BrandingDesignResult,
   type BrandingOrderDto, type BrandingShipping, type ClubDirectoryRow, type HubShopDto,
   type MarketOrder, type MembershipPendingCheckout, type MembershipTierDto, type MineShopDto, type MyMembershipDto,
-  type ProductFormState, type PublicProductDto,
-  type PublicShopDto, type SellerEarnings, type ShopAnalytics, type ShopCreateFormState,
+  type PhysicalPreorderDto, type ProductFormState, type PublicProductDto,
+  type PublicShopDto, type ReserveAddress, type SellerEarnings, type ShopAnalytics, type ShopCreateFormState,
   type ShopSettingsFormState, type TierLabelStrings,
 } from "@/lib/world/shop-stands";
 import {
@@ -359,7 +363,11 @@ function MarketplaceStand({ isLight, isGuest }: { isLight: boolean; isGuest: boo
     } catch { /* storage blocked — the cart just won't persist */ }
   }, [cart, openHandle]);
 
-  const detailed = useMemo(() => detailedMarketCart(cart, products), [cart, products]);
+  /* Made-to-order lines never ride the cart (W2-13): the checkout
+     rail refuses the whole cart over one, and the 2D detail swaps
+     its buy door for the reserve form — so a persisted cart line
+     for one drops out here instead of poisoning checkout. */
+  const detailed = useMemo(() => cartWithoutMadeToOrder(detailedMarketCart(cart, products)), [cart, products]);
   const total = marketCartTotalCents(detailed);
   const count = marketCartCount(detailed);
 
@@ -476,15 +484,39 @@ function MarketplaceStand({ isLight, isGuest }: { isLight: boolean; isGuest: boo
         )}
         {standState === "ready" && products.length > 0 && (
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((p) => (
+            {products.map((p) => {
+              /* Pre-orders (W2-13): the card IS the stand's product
+                 view, so the 2D detail's honesty rides here — badge +
+                 arrives + the money fact BEFORE the buy door, while
+                 the release is still ahead (the shared gate). A
+                 digital pre-order carts and charges at order like
+                 any product; a made-to-order piece swaps the Add
+                 door for the reserve form (no cart, no charge). */
+              const po = productPreorderState(p);
+              const madeToOrder = isMadeToOrderProduct(p);
+              return (
               <NativeCard key={p.id} isLight={isLight}>
                 {p.image_url ? (
                   <img src={p.image_url} alt={p.name} className="mb-2 h-28 w-full rounded-xl object-cover" />
                 ) : null}
                 <p className={`truncate text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{p.name}</p>
                 {p.description && <p className={`mt-0.5 line-clamp-2 text-xs ${muted(isLight)}`}>{p.description}</p>}
+                {po.unreleased && (
+                  <div className="mt-1.5" data-testid="world-shop-preorder-badge">
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${isLight ? "bg-amber-500/15 text-[#92600a]" : "bg-amber-400/15 text-amber-300"}`}>
+                      {t(po.requiresProof ? "shop.madeToOrderBadge" : "shop.preorderBadge")}
+                    </span>
+                    <p className={`mt-1.5 text-xs ${muted(isLight)}`}>
+                      {t("shop.preorderArrives", { date: new Date(po.releaseAt!).toLocaleDateString(i18n.language, { year: "numeric", month: "long", day: "numeric" }) })}
+                    </p>
+                    <p className={`mt-1 text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-200/90"}`}>
+                      {t(po.requiresProof ? "shop.preorderProofNote" : "shop.preorderChargedNote")}
+                    </p>
+                  </div>
+                )}
                 <div className="mt-2 flex items-center gap-2">
                   <span className="text-sm font-black text-[#d4af37]">{centsToDisplay(p.price_cents, i18n.language)}</span>
+                  {!madeToOrder && (
                   <button
                     type="button"
                     data-testid="world-shop-add-to-cart"
@@ -493,9 +525,14 @@ function MarketplaceStand({ isLight, isGuest }: { isLight: boolean; isGuest: boo
                   >
                     <Plus className="h-3.5 w-3.5" /> {t("worldCommerceStands.shopAddToCart")}
                   </button>
+                  )}
                 </div>
+                {madeToOrder && (
+                  <WorldMadeToOrderReserve productId={p.id} isLight={isLight} isGuest={isGuest} />
+                )}
               </NativeCard>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -525,6 +562,11 @@ function MarketplaceStand({ isLight, isGuest }: { isLight: boolean; isGuest: boo
             {detailed.map((l) => (
               <div key={l.productId} className="flex flex-wrap items-center gap-2 py-1.5">
                 <span className={`min-w-0 flex-1 truncate text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{l.product.name}</span>
+                {productPreorderState(l.product).unreleased && (
+                  <span className={`w-full text-[11px] ${muted(isLight)}`} data-testid="world-shop-cart-preorder-arrives">
+                    {t("shop.preorderArrives", { date: new Date(l.product.preorder_release_at!).toLocaleDateString(i18n.language, { year: "numeric", month: "long", day: "numeric" }) })}
+                  </span>
+                )}
                 <span className="text-sm font-black text-[#d4af37]">{centsToDisplay(l.product.price_cents * l.qty, i18n.language)}</span>
                 <span className="inline-flex items-center gap-1.5">
                   <button type="button" aria-label={t("worldCommerceStands.shopOneLess")} onClick={() => setCart((c) => setCartLineQty(c, l.productId, l.qty - 1))} className={`${chipBtn(isLight)} bdv-touch-box`}><Minus className="h-3 w-3" /></button>
@@ -707,6 +749,104 @@ function MarketplaceStand({ isLight, isGuest }: { isLight: boolean; isGuest: boo
           its own desk component (DiscountCodesDesk),
           self-gating the same way. */}
       {!isGuest && <DiscountCodesDesk isLight={isLight} isGuest={isGuest} />}
+    </div>
+  );
+}
+
+/* ═══ 1a-pre. Made-to-order reserve — the product card's buy door ══
+   The 2D MadeToOrderReserve form, rebuilt in the stand's own
+   light/dark dress on the SAME rail and copy: POST
+   /api/preorders/physical/reserve with the house address shape.
+   Reserving charges NOTHING — the form says so up front, the rail
+   creates no payment session, and the buyer pays only at
+   design-proof approval, in the Library panel where 2D puts it.
+   Guests get the sign-in note instead of a dead form (the 2D
+   component renders nothing for them; the World's guest law asks
+   for the honest ask instead). */
+
+function WorldMadeToOrderReserve({ productId, isLight, isGuest }: { productId: string; isLight: boolean; isGuest: boolean }) {
+  const { t } = useTranslation();
+  const authHeaders = useAuthHeaders();
+  const [addr, setAddr] = useState<ReserveAddress>(emptyReserveAddress());
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (isGuest) {
+    return (
+      <p className={`mt-3 text-xs ${muted(isLight)}`} data-testid="world-shop-reserve-signin-note">
+        {t("worldCommerceStands.shopReserveSignInNote")}
+      </p>
+    );
+  }
+  if (done) {
+    return (
+      <p
+        className={`mt-3 rounded-xl border p-3 text-xs font-semibold ${isLight ? "border-[#C9A84C]/50 bg-amber-500/10 text-[#92600a]" : "border-amber-300/25 bg-amber-400/10 text-amber-100"}`}
+        data-testid="world-shop-reserved"
+      >
+        {t("shop.reserveDone")}
+      </p>
+    );
+  }
+
+  const field = (key: keyof ReserveAddress, labelKey: string) => (
+    <label className="block">
+      <span className={`text-[11px] font-semibold ${muted(isLight)}`}>{t(labelKey)}</span>
+      <input
+        type="text"
+        value={addr[key]}
+        onChange={(e) => setAddr((a) => ({ ...a, [key]: e.target.value }))}
+        className={`${inputCls(isLight)} mt-1 text-xs`}
+        data-testid={`world-shop-reserve-address-${key}`}
+      />
+    </label>
+  );
+
+  const submit = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/preorders/physical/reserve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildReservePayload("shop", productId, addr)),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("shop.reserveFailed")));
+      setDone(true);
+    } catch (e) {
+      setError(plainErrorText(e, t("shop.reserveFailed")));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div
+      className={`mt-3 rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/[0.03]"}`}
+      data-testid="world-shop-made-to-order-reserve"
+    >
+      <p className={`text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{t("shop.reserveTitle")}</p>
+      <p className={`mt-1 text-xs ${muted(isLight)}`}>{t("shop.preorderProofNote")}</p>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <div className="col-span-2">{field("street", "shop.addressStreet")}</div>
+        {field("city", "shop.addressCity")}
+        {field("state", "shop.addressState")}
+        {field("zip", "shop.addressZip")}
+        {field("country", "shop.addressCountry")}
+      </div>
+      {error && <p className="mt-2 text-xs font-semibold text-red-400">{error}</p>}
+      <button
+        type="button"
+        disabled={busy || !reserveAddressComplete(addr)}
+        onClick={() => void submit()}
+        className={`${goldBtn(busy || !reserveAddressComplete(addr))} mt-3 text-xs`}
+        data-testid="world-shop-reserve-submit"
+      >
+        {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} {t("shop.reserveSubmit")}
+      </button>
     </div>
   );
 }
@@ -1207,9 +1347,10 @@ function StandManager({
   const [aiDescBusy, setAiDescBusy] = useState(false);
   const [aiImageBusy, setAiImageBusy] = useState<"standard" | "premium" | null>(null);
 
-  /* The desk's three benches (wave-2 #6): products (the #7 desk),
-     shop settings, and the sales ledger. */
-  const [section, setSection] = useState<"products" | "settings" | "sales">("products");
+  /* The desk's benches (wave-2 #6): products (the #7 desk), shop
+     settings, the sales ledger — and, with W2-13, the made-to-order
+     pre-orders bench (the seller's half of the 0348 flow). */
+  const [section, setSection] = useState<"products" | "settings" | "sales" | "preorders">("products");
 
   /* Settings state — prefilled from the owner's own mine record;
      the form changes nothing until the PATCH confirms. */
@@ -1238,6 +1379,17 @@ function StandManager({
      failure line with a retry, never fake zeros). */
   const [earnings, setEarnings] = useState<SellerEarnings | null | undefined>(undefined);
   const [earningsBusy, setEarningsBusy] = useState(false);
+
+  /* Made-to-order orders (W2-13): undefined = not asked yet, null =
+     asked and the bench wouldn't open (an honest failure with a
+     retry, never an invented empty room). The proof drafts are the
+     seller panel's per-order pair — a blank URL never sends. */
+  const [preorders, setPreorders] = useState<PhysicalPreorderDto[] | null | undefined>(undefined);
+  const [preordersBusy, setPreordersBusy] = useState(false);
+  const [proofDrafts, setProofDrafts] = useState<Record<string, { url: string; note: string }>>({});
+  const [proofBusyId, setProofBusyId] = useState<string | null>(null);
+  const [proofNote, setProofNote] = useState<string | null>(null);
+  const [proofError, setProofError] = useState<string | null>(null);
 
   const set = (patch: Partial<ProductFormState>) => setForm((f) => ({ ...f, ...patch }));
 
@@ -1577,6 +1729,62 @@ function StandManager({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /* The made-to-order bench — read lazily when the bench first
+     opens, from the seller rail the dashboards read
+     (GET /api/preorders/selling/physical). The payload parses
+     through the lib's tolerant reader: a payload with no preorders
+     array is a failed read (null), never an invented empty bench. */
+  const loadPreorders = async () => {
+    if (preordersBusy) return;
+    setPreordersBusy(true);
+    try {
+      const res = await fetch("/api/preorders/selling/physical", { headers: await authHeaders() });
+      const data = (await res.json().catch(() => ({}))) as unknown;
+      if (!res.ok) throw new Error("preorders");
+      const parsed = parsePhysicalPreorders(data);
+      if (!parsed) throw new Error("preorders");
+      setPreorders(parsed);
+    } catch {
+      setPreorders(null);
+    } finally {
+      setPreordersBusy(false);
+    }
+  };
+  useEffect(() => {
+    if (section === "preorders" && preorders === undefined) void loadPreorders();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section]);
+
+  /* Send (or re-send) a design proof — POST /api/preorders/:id/proof
+     with the 2D seller panel's exact body, built by the lib so a
+     blank URL can never ride. The buyer's approval + payment stay
+     on the buyer's side (the Library panel), exactly as in 2D. */
+  const sendProof = async (order: PhysicalPreorderDto) => {
+    if (proofBusyId) return;
+    const draft = proofDrafts[order.id] ?? { url: "", note: "" };
+    const payload = buildProofPayload(draft.url, draft.note);
+    if (!payload) return;
+    setProofBusyId(order.id);
+    setProofNote(null);
+    setProofError(null);
+    try {
+      const res = await fetch(`/api/preorders/${order.id}/proof`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("library.mtoActionFailed")));
+      setProofNote(t("library.mtoProofSent"));
+      setPreorders(undefined);
+      await loadPreorders();
+    } catch (e) {
+      setProofError(plainErrorText(e, t("library.mtoActionFailed")));
+    } finally {
+      setProofBusyId(null);
+    }
+  };
+
   return (
     <NativeCard isLight={isLight} title={t("worldCommerceStands.shopManageTitle")}>
       <div className="space-y-2">
@@ -1679,6 +1887,9 @@ function StandManager({
           </button>
           <button type="button" role="tab" aria-selected={section === "sales"} data-testid="world-shop-manage-tab-sales" onClick={() => setSection("sales")} className={standTabBtn(isLight, section === "sales")}>
             <BarChart3 className="h-3 w-3" /> {t("worldCommerceStands.shopTabSales")}
+          </button>
+          <button type="button" role="tab" aria-selected={section === "preorders"} data-testid="world-shop-manage-tab-preorders" onClick={() => setSection("preorders")} className={standTabBtn(isLight, section === "preorders")}>
+            <Package className="h-3 w-3" /> {t("worldCommerceStands.shopTabPreorders")}
           </button>
         </div>
 
@@ -2104,6 +2315,86 @@ function StandManager({
               <p className={`text-[11px] ${muted(isLight)}`}>
                 {t("worldCommerceStands.shopSalesFooter")}
               </p>
+            </>
+          )}
+        </div>
+        )}
+
+        {section === "preorders" && (
+        <div className="space-y-2" data-testid="world-shop-preorders">
+          {preorders === undefined || preordersBusy ? (
+            <NativeLoadingState isLight={isLight} message={t("worldCommerceStands.shopPreordersLoading")} />
+          ) : preorders === null ? (
+            <NativeErrorState
+              isLight={isLight}
+              title={t("worldCommerceStands.shopPreordersFailedTitle")}
+              message={t("worldCommerceStands.shopPreordersFailedMsg")}
+              onRetry={() => { setPreorders(undefined); void loadPreorders(); }}
+            />
+          ) : (
+            <>
+              {proofNote && <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{proofNote}</p>}
+              {proofError && <p className="text-xs font-semibold text-red-400">{proofError}</p>}
+              {preorders.length === 0 ? (
+                <p className={`text-xs ${muted(isLight)}`}>{t("worldCommerceStands.shopPreordersEmpty")}</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {preorders.map((r) => {
+                    const draft = proofDrafts[r.id] ?? { url: "", note: "" };
+                    const canProof = physicalPreorderCanProof(r.status);
+                    return (
+                      <div
+                        key={r.id}
+                        data-testid="world-shop-preorder-row"
+                        className={`rounded-xl border px-3 py-2.5 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`min-w-0 flex-1 truncate text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{r.productTitle}</span>
+                          <span className="text-sm font-black text-[#d4af37]">{centsToDisplay(r.amountCents, i18n.language)}</span>
+                        </div>
+                        <p className={`mt-0.5 text-xs ${muted(isLight)}`}>
+                          {t(PHYSICAL_PREORDER_STATUS_KEY[r.status])}
+                        </p>
+                        {r.shippingAddress && (
+                          <p className={`mt-0.5 text-xs ${muted(isLight)}`}>
+                            {t("library.mtoShipTo")}: {r.shippingAddress.street}, {r.shippingAddress.city}, {r.shippingAddress.state} {r.shippingAddress.zip}, {r.shippingAddress.country}
+                          </p>
+                        )}
+                        {canProof && (
+                          <div className="mt-2.5 space-y-2">
+                            <input
+                              type="url"
+                              value={draft.url}
+                              onChange={(e) => setProofDrafts((d) => ({ ...d, [r.id]: { ...draft, url: e.target.value } }))}
+                              placeholder={t("library.mtoProofUrlLabel")}
+                              aria-label={t("library.mtoProofUrlLabel")}
+                              className={`${inputCls(isLight)} text-xs`}
+                              data-testid="world-shop-preorder-proof-url"
+                            />
+                            <input
+                              type="text"
+                              value={draft.note}
+                              onChange={(e) => setProofDrafts((d) => ({ ...d, [r.id]: { ...draft, note: e.target.value } }))}
+                              placeholder={t("library.mtoProofNoteLabel")}
+                              aria-label={t("library.mtoProofNoteLabel")}
+                              className={`${inputCls(isLight)} text-xs`}
+                            />
+                            <button
+                              type="button"
+                              disabled={proofBusyId === r.id || !buildProofPayload(draft.url, draft.note)}
+                              onClick={() => void sendProof(r)}
+                              className={`${goldBtn(proofBusyId === r.id || !buildProofPayload(draft.url, draft.note))} text-xs`}
+                              data-testid="world-shop-preorder-proof-send"
+                            >
+                              {proofBusyId === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} {t("library.mtoUploadProof")}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </>
           )}
         </div>

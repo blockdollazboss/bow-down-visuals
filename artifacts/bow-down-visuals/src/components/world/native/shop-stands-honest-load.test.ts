@@ -33,6 +33,13 @@
  *
  * NO FIX in this lane — every family already meets the standard.
  *
+ * W2-13 extension: the stand manager's made-to-order pre-orders
+ * bench joins the file on the same machine — undefined = not yet
+ * asked (loading), null = asked and failed (NativeErrorState +
+ * retry wired to the real loader), the empty line reachable only
+ * after a successful empty load, and the payload parse-gated so a
+ * bent payload is a failure, never an invented empty room.
+ *
  * The FE suite runs in node (no DOM), so these tests pin the
  * machines in source.
  */
@@ -135,6 +142,32 @@ describe("the crowns stand: directory failure is a line + retry; mine is additiv
     expect(stands).toContain("const [mine, setMine] = useState<MyMembershipDto[] | null>(null);");
     expect(stands).toContain("{!isGuest && mine && mine.length > 0 && (");
     expect(stands).toContain("/* the fan section is additive — a quiet stand is fine */");
+  });
+});
+
+describe("the manager's made-to-order bench (W2-13): the same null-state machine", () => {
+  it("the bench loads lazily on its tab, parse-gated — a bent payload is failure, not an empty bench", () => {
+    expect(stands).toContain('if (section === "preorders" && preorders === undefined) void loadPreorders();');
+    expect(stands).toContain('const res = await fetch("/api/preorders/selling/physical", { headers: await authHeaders() });');
+    expect(stands).toContain("const parsed = parsePhysicalPreorders(data);");
+    expect(stands).toContain('if (!parsed) throw new Error("preorders");');
+    expect(stands).toContain("setPreorders(null);");
+  });
+
+  it("render order: loading (undefined), failed (null) with retry, genuine empty, rows", () => {
+    expect(stands).toContain("preorders === undefined || preordersBusy ? (");
+    expect(stands).toContain('message={t("worldCommerceStands.shopPreordersLoading")}');
+    expect(stands).toContain("preorders === null ? (");
+    expect(stands).toContain('title={t("worldCommerceStands.shopPreordersFailedTitle")}');
+    expect(stands).toContain("onRetry={() => { setPreorders(undefined); void loadPreorders(); }}");
+    expect(stands).toContain("preorders.length === 0 ? (");
+    expect(stands).toContain('data-testid="world-shop-preorder-row"');
+  });
+
+  it("the proof door is gated by the lib's state machine and a non-blank payload", () => {
+    expect(stands).toContain("const canProof = physicalPreorderCanProof(r.status);");
+    expect(stands).toContain("disabled={proofBusyId === r.id || !buildProofPayload(draft.url, draft.note)}");
+    expect(stands).toContain('data-testid="world-shop-preorder-proof-send"');
   });
 });
 

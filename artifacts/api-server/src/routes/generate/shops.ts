@@ -2504,9 +2504,11 @@ router.get("/storefronts/slug/:slug", async (req, res) => {
      unlisted here exactly as on the handle read, status unselected.
      The pinned-ad id (0178) is selected only to resolve the pin and
      stripped before the payload leaves, exactly as on the handle
-     read; the minted video URL passes the deep refresh untouched. */
+     read; the minted video URL passes the deep refresh untouched.
+     The pre-order columns (0348) ride exactly as on the handle read —
+     the World shop stand's badge/reserve doors read them here. */
   const productsResult = await db.execute(sql`
-    SELECT id, name, price_cents, description, image_url${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, created_at, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}
+    SELECT id, name, price_cents, description, image_url${await shopProductsHasImageAlt() ? sql`, image_alt_text` : sql``}, created_at, pinned_ugc_ad_id, affiliate_enabled, affiliate_commission_bps${await shopProductsHasSplits() ? sql`, splits` : sql``}${await shopProductsHasPreorder() ? sql`, is_preorder, preorder_release_at` : sql``}${await shopProductsHasProof() ? sql`, preorder_proof_required` : sql``}
     FROM shop_products
     WHERE shop_id = ${shop.id} AND status = 'active'
     ORDER BY created_at ASC
