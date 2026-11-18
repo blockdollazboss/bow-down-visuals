@@ -13,6 +13,12 @@ import {
   MONTH_WRAPPED_PREFS_PATH, GROUP_DIGEST_PREFS_PATH,
   SECOND_LIFE_PREFS_PATH, SECOND_LIFE_REVIVALS_PATH,
   DISCORD_STATUS_PATH, DISCORD_WEBHOOK_PATH,
+  DISCORD_ROLES_LINK_PATH, DISCORD_ROLES_LINK_START_PATH,
+  DISCORD_ROLES_LINK_CONFIRM_PATH, DISCORD_ROLES_MAPPINGS_PATH,
+  discordRoleMappingPath,
+  normalizeDiscordRoleLink, normalizeDiscordRoleMappings,
+  buildDiscordLinkStartPayload, buildDiscordLinkConfirmPayload,
+  buildDiscordRoleMappingPayload, discordSyncLabelKey,
   API_KEYS_PATH, API_WEBHOOKS_PATH, VAULT_PATH,
   apiKeyPath, apiWebhookPath, webhookDeliveriesPath,
   secondLifeDecisionPath, vaultJobPath,
@@ -117,6 +123,67 @@ describe("normalizeDiscordStatus", () => {
     expect(normalizeDiscordStatus(null)).toBeNull();
     expect(normalizeDiscordStatus({})).toBeNull();
     expect(normalizeDiscordStatus({ configured: "yes" })).toBeNull();
+  });
+});
+
+describe("Discord role sync (W2-12) — the DiscordRoleSyncSettings card's rails", () => {
+  it("pins the role-sync rails byte for byte", () => {
+    expect(DISCORD_ROLES_LINK_PATH).toBe("/api/discord-roles/link");
+    expect(DISCORD_ROLES_LINK_START_PATH).toBe("/api/discord-roles/link/start");
+    expect(DISCORD_ROLES_LINK_CONFIRM_PATH).toBe("/api/discord-roles/link/confirm");
+    expect(DISCORD_ROLES_MAPPINGS_PATH).toBe("/api/discord-roles/mappings");
+    expect(discordRoleMappingPath("t 1")).toBe("/api/discord-roles/mappings/t%201");
+  });
+
+  it("the link normalizer maps the rail's snake_case shape field-for-field", () => {
+    expect(normalizeDiscordRoleLink({
+      link: {
+        state: "linked", discord_user_id: "123", discord_username: "fan",
+        last_sync_status: "synced", last_sync_at: "t", last_sync_error: null,
+        bot_connected: true,
+      },
+    })).toEqual({
+      state: "linked", discordUserId: "123", discordUsername: "fan",
+      lastSyncStatus: "synced", lastSyncAt: "t", lastSyncError: null, botConnected: true,
+    });
+    expect(normalizeDiscordRoleLink({
+      link: { state: "none", discord_user_id: null, discord_username: null, last_sync_status: null, last_sync_at: null, last_sync_error: null, bot_connected: false },
+    })?.state).toBe("none");
+  });
+
+  it("a malformed link answer is a failed read — never a fake 'not linked'", () => {
+    expect(normalizeDiscordRoleLink(null)).toBeNull();
+    expect(normalizeDiscordRoleLink({})).toBeNull();
+    expect(normalizeDiscordRoleLink({ link: {} })).toBeNull();
+    expect(normalizeDiscordRoleLink({ link: { state: 42 } })).toBeNull();
+  });
+
+  it("mappings parse tiers + guild; a malformed tier refuses the load", () => {
+    const parsed = normalizeDiscordRoleMappings({
+      guild_id: "g1", bot_connected: true,
+      tiers: [{ tier_id: "t1", tier_name: "Gold", discord_role_id: "r1", guild_id: "g1" }],
+    });
+    expect(parsed?.guildId).toBe("g1");
+    expect(parsed?.tiers[0]).toEqual({ tierId: "t1", tierName: "Gold", discordRoleId: "r1", guildId: "g1" });
+    expect(normalizeDiscordRoleMappings({ tiers: [{ tier_name: "no id" }] })).toBeNull();
+    expect(normalizeDiscordRoleMappings({ tiers: "nope" })).toBeNull();
+    expect(normalizeDiscordRoleMappings(null)).toBeNull();
+  });
+
+  it("payload builders carry the card's field names, trimmed the card's way", () => {
+    expect(buildDiscordLinkStartPayload(" 123 ")).toEqual({ discord_user_id: "123" });
+    expect(buildDiscordLinkConfirmPayload(" ABCD ")).toEqual({ code: "ABCD" });
+    expect(buildDiscordRoleMappingPayload(" r1 ")).toEqual({ discord_role_id: "r1" });
+    expect(buildDiscordRoleMappingPayload("")).toEqual({ discord_role_id: null });
+    expect(buildDiscordRoleMappingPayload(null)).toEqual({ discord_role_id: null });
+  });
+
+  it("the sync chip keys are the card's own — pending is the honest default", () => {
+    expect(discordSyncLabelKey("synced")).toBe("discordRoles.syncSynced");
+    expect(discordSyncLabelKey("not_connected")).toBe("discordRoles.syncNotConnected");
+    expect(discordSyncLabelKey("failed")).toBe("discordRoles.syncFailed");
+    expect(discordSyncLabelKey(null)).toBe("discordRoles.syncPending");
+    expect(discordSyncLabelKey("anything-else")).toBe("discordRoles.syncPending");
   });
 });
 

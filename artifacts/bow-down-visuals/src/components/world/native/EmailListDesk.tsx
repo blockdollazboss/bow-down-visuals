@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
-import { Loader2, Mail, Network, Plus, Send, Sparkles, Trash2, Users, Zap } from "lucide-react";
+import { AlertTriangle, Loader2, Mail, MessageSquare, Network, Plus, Send, Sparkles, Trash2, Users, Zap } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { NativeCard } from "./NativeCard";
@@ -17,8 +17,13 @@ import {
   fanGraphPath, fanSpentLabel, listReady, newsletterReady, openRateLabel, parseAutomations,
   parseCampaigns, parseEmailLists, parseFanGraph, parseNewsletterDraft, parseSegments,
   parseSubscribers,
+  SMS_BODY_MAX, SMS_STATUS_PATH, buildSmsCampaignPayload, buildSmsSubscriberPayload,
+  parseSmsCampaigns, parseSmsStatus, parseSmsSubscribers, smsCampaignReady,
+  smsCampaignSendable, smsCampaignSendPath, smsCampaignsPath, smsCounts,
+  smsSubscriberOptOutPath, smsSubscriberReady, smsSubscribersPath,
   type AutomationRow, type CampaignRow, type EmailListRow, type FanGraphSummary,
   type FanRecordRow, type ListStats, type NewsletterDraft, type SegmentRow, type SubscriberRow,
+  type SmsCampaignRow, type SmsSubscriberRow,
 } from "@/lib/world/email-list-desk";
 
 /* ─── Email List, in-world (stack1400 world parity, wave #2 item 1) ──
@@ -36,7 +41,16 @@ import {
    cost as an explicit override (100 VB — the server constant), so the
    member confirms the exact price before anything is charged, exactly
    as on the website. Everything else is free, as on the website. A
-   failed draft is refunded by the rail itself and the desk says so. */
+   failed draft is refunded by the rail itself and the desk says so.
+
+   TEXTS (W2-11): the SMS fan channel beside the email channel, on
+   the 2D SmsFanDesk's own rails (see the seam's SMS rail map) and
+   its own smsDesk.* catalog copy — same fan lists, phone capture
+   with the recorded opt-in, opt-outs, and text drafts. ACTIVATION
+   LINE, mirrored exactly: while the status rail reports not
+   configured, capture and drafts work for real, the send door is
+   disabled with the reason on its face, and nothing claims a text
+   was sent. Nothing in the channel charges, here or on the 2D desk. */
 
 const goldBtn =
   "inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-4 py-2 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-50 bdv-touch-target";
@@ -113,6 +127,20 @@ export function EmailListDesk({ isLight, isGuest }: { isLight: boolean; isGuest:
   const [autoState, setAutoState] = useState<LoadState>("loading");
   const [autoNote, setAutoNote] = useState<string | null>(null);
   const [autoEdits, setAutoEdits] = useState<Record<string, { subject: string; body: string; delayHours: string }>>({});
+
+  const [smsConfigured, setSmsConfigured] = useState(false);
+  const [smsSubscribers, setSmsSubscribers] = useState<SmsSubscriberRow[]>([]);
+  const [smsCampaigns, setSmsCampaigns] = useState<SmsCampaignRow[]>([]);
+  const [smsState, setSmsState] = useState<LoadState>("loading");
+  const [smsPhone, setSmsPhone] = useState("");
+  const [smsName, setSmsName] = useState("");
+  const [smsConsent, setSmsConsent] = useState(false);
+  const [smsAdding, setSmsAdding] = useState(false);
+  const [smsNote, setSmsNote] = useState<string | null>(null);
+  const [smsNoteFailed, setSmsNoteFailed] = useState(false);
+  const [smsDraftBody, setSmsDraftBody] = useState("");
+  const [smsSaving, setSmsSaving] = useState(false);
+  const [smsSendingId, setSmsSendingId] = useState<string | null>(null);
 
   const [fans, setFans] = useState<FanRecordRow[]>([]);
   const [fanSummary, setFanSummary] = useState<FanGraphSummary | null>(null);
@@ -200,11 +228,116 @@ export function EmailListDesk({ isLight, isGuest }: { isLight: boolean; isGuest:
     } catch { setAutoState("failed"); }
   };
 
+  /* ── texts (SMS) panels — the SmsFanDesk's rails, its own machine:
+        a failed subscribers/campaigns read is a failed panel, never
+        an empty audience; a broken status answer reads as NOT
+        configured (the inert side of the activation line). ── */
+  const loadSmsPanels = async (listId: string) => {
+    setSmsState("loading");
+    try {
+      const [statusRes, subsRes, campsRes] = await Promise.all([
+        fetch(SMS_STATUS_PATH, { headers: await authHeaders() }),
+        fetch(smsSubscribersPath(listId), { headers: await authHeaders() }),
+        fetch(smsCampaignsPath(listId), { headers: await authHeaders() }),
+      ]);
+      if (!subsRes.ok || !campsRes.ok) throw new Error("sms");
+      const status = statusRes.ok ? parseSmsStatus(await statusRes.json()) : null;
+      const subs = parseSmsSubscribers(await subsRes.json());
+      const camps = parseSmsCampaigns(await campsRes.json());
+      setSmsConfigured(status?.configured ?? camps.sendsConfigured ?? subs.stats?.sendsConfigured ?? false);
+      setSmsSubscribers(subs.subscribers);
+      setSmsCampaigns(camps.campaigns);
+      setSmsState("ready");
+    } catch { setSmsState("failed"); }
+  };
+
   useEffect(() => {
     if (isGuest || !activeListId) return;
     void loadListPanels(activeListId);
+    void loadSmsPanels(activeListId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isGuest, activeListId, panelsTick]);
+
+  const smsCountsNow = smsCounts(smsSubscribers);
+
+  const addSmsSubscriber = async () => {
+    if (!activeListId || !smsSubscriberReady({ phone: smsPhone, consent: smsConsent }) || smsAdding) return;
+    setSmsAdding(true);
+    setSmsNote(null);
+    try {
+      const res = await fetch(smsSubscribersPath(activeListId), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildSmsSubscriberPayload({ phone: smsPhone, name: smsName })),
+      });
+      const data: unknown = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error("sms-add");
+      setSmsPhone("");
+      setSmsName("");
+      setSmsConsent(false);
+      setSmsNote((data as { rejoined?: unknown }).rejoined === true ? t("smsDesk.rejoinedNote") : t("smsDesk.addedNote"));
+      setSmsNoteFailed(false);
+      await loadSmsPanels(activeListId);
+    } catch {
+      setSmsNote(t("smsDesk.addError"));
+      setSmsNoteFailed(true);
+    } finally { setSmsAdding(false); }
+  };
+
+  const optOutSmsSubscriber = async (sub: SmsSubscriberRow) => {
+    if (!activeListId) return;
+    setSmsNote(null);
+    try {
+      const res = await fetch(smsSubscriberOptOutPath(activeListId, sub.id), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+      });
+      if (!res.ok) throw new Error("sms-optout");
+      await loadSmsPanels(activeListId);
+    } catch {
+      setSmsNote(t("smsDesk.addError"));
+      setSmsNoteFailed(true);
+    }
+  };
+
+  const saveSmsDraft = async () => {
+    if (!activeListId || !smsCampaignReady({ body: smsDraftBody }) || smsSaving) return;
+    setSmsSaving(true);
+    setSmsNote(null);
+    try {
+      const res = await fetch(smsCampaignsPath(activeListId), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildSmsCampaignPayload({ body: smsDraftBody })),
+      });
+      if (!res.ok) throw new Error("sms-draft");
+      setSmsDraftBody("");
+      await loadSmsPanels(activeListId);
+    } catch {
+      setSmsNote(t("smsDesk.addError"));
+      setSmsNoteFailed(true);
+    } finally { setSmsSaving(false); }
+  };
+
+  const sendSmsCampaign = async (c: SmsCampaignRow) => {
+    /* THE ACTIVATION LINE: while the channel is not configured the
+       door is closed here too — the handler refuses before any
+       fetch, exactly as the disabled button says. */
+    if (!activeListId || !smsCampaignSendable(c, smsConfigured) || smsSendingId) return;
+    setSmsSendingId(c.id);
+    setSmsNote(null);
+    try {
+      const res = await fetch(smsCampaignSendPath(activeListId, c.id), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+      });
+      if (!res.ok) throw new Error("sms-send");
+      await loadSmsPanels(activeListId);
+    } catch {
+      setSmsNote(t("smsDesk.addError"));
+      setSmsNoteFailed(true);
+    } finally { setSmsSendingId(null); }
+  };
 
   const unsubscribeFan = async (sub: SubscriberRow) => {
     if (!activeListId) return;
@@ -420,6 +553,118 @@ export function EmailListDesk({ isLight, isGuest }: { isLight: boolean; isGuest:
             ) : null}
           </div>
         ) : null}
+      </NativeCard>
+
+      <NativeCard isLight={isLight} title={t("smsDesk.title")}>
+        <div className="space-y-3" data-testid="world-email-sms-desk">
+          <p className={`flex items-start gap-2 text-sm ${muted}`}>
+            <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#d4af37]" />
+            <span>{t("smsDesk.subtitle")}</span>
+          </p>
+          {!smsConfigured ? (
+            <div
+              data-testid="world-email-sms-not-configured"
+              className={`flex items-start gap-2 rounded-xl border px-3 py-2.5 text-sm ${
+                isLight ? "border-amber-500/40 bg-amber-400/10 text-[#6b5320]" : "border-amber-500/30 bg-amber-500/10 text-amber-100"
+              }`}
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                <span className="font-semibold">{t("smsDesk.notConfiguredTitle")}</span>{" "}
+                {t("smsDesk.notConfiguredBody")}
+              </span>
+            </div>
+          ) : (
+            <p className="text-sm text-emerald-300" data-testid="world-email-sms-active">{t("smsDesk.activeNote")}</p>
+          )}
+          {!activeListId ? (
+            <NativeEmptyState isLight={isLight} message={t("worldScheduleRelease.emailNoLists")} />
+          ) : smsState === "loading" ? (
+            <NativeLoadingState isLight={isLight} />
+          ) : smsState === "failed" ? (
+            <NativeErrorState isLight={isLight} message={t("smsDesk.loadError")} onRetry={() => setPanelsTick((n) => n + 1)} />
+          ) : (
+            <>
+              <div className="flex flex-wrap gap-4" data-testid="world-email-sms-counts">
+                <span className={`text-sm ${strong}`}>{smsCountsNow.total} <span className={`text-xs ${muted}`}>{t("smsDesk.phoneCount")}</span></span>
+                <span className={`text-sm ${strong}`}>{smsCountsNow.active} <span className={`text-xs ${muted}`}>{t("smsDesk.activeCount")}</span></span>
+                <span className={`text-sm ${strong}`}>{smsCountsNow.optedOut} <span className={`text-xs ${muted}`}>{t("smsDesk.optedOutCount")}</span></span>
+              </div>
+
+              <p className={`text-sm font-bold ${strong}`}>{t("smsDesk.addTitle")}</p>
+              <p className={`text-xs ${muted}`}>{t("smsDesk.consentCopyNote", { listName: activeList?.name ?? "" })}</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input aria-label={t("smsDesk.phoneLabel")} className={deskInputCls(isLight)} value={smsPhone} maxLength={32} onChange={(e) => setSmsPhone(e.target.value)} placeholder={t("smsDesk.phonePlaceholder")} inputMode="tel" />
+                <input aria-label={t("smsDesk.nameLabel")} className={deskInputCls(isLight)} value={smsName} maxLength={120} onChange={(e) => setSmsName(e.target.value)} placeholder={t("smsDesk.namePlaceholder")} />
+              </div>
+              <label className={`flex items-start gap-2 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/70"}`}>
+                <input type="checkbox" checked={smsConsent} onChange={(e) => setSmsConsent(e.target.checked)} className="mt-1" data-testid="world-email-sms-consent" />
+                <span>{t("smsDesk.consentLabel")}</span>
+              </label>
+              <button type="button" data-testid="world-email-sms-add" className={goldBtn} disabled={!smsSubscriberReady({ phone: smsPhone, consent: smsConsent }) || smsAdding} onClick={() => void addSmsSubscriber()}>
+                {smsAdding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                {smsAdding ? t("smsDesk.addingButton") : t("smsDesk.addButton")}
+              </button>
+
+              <p className={`text-sm font-bold ${strong}`}>{t("smsDesk.subscribersTitle")}</p>
+              {smsSubscribers.length === 0 ? (
+                <NativeEmptyState isLight={isLight} message={t("smsDesk.emptySubscribers")} />
+              ) : (
+                <div className="space-y-1.5" data-testid="world-email-sms-subscribers">
+                  {smsSubscribers.slice(0, 50).map((s) => (
+                    <div key={s.id} className="flex flex-wrap items-center gap-2">
+                      <span className={`text-sm ${strong}`}>{s.phone}</span>
+                      {s.name ? <span className={`text-xs ${muted}`}>{s.name}</span> : null}
+                      {s.optedOutAt ? (
+                        <span className="rounded-full border border-red-400/30 bg-red-500/10 px-2 py-0.5 text-[11px] font-semibold text-red-300">{t("smsDesk.optedOutBadge")}</span>
+                      ) : (
+                        <button type="button" className={chipBtn(isLight)} onClick={() => void optOutSmsSubscriber(s)}>
+                          {t("smsDesk.optOutButton")}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <p className={`text-sm font-bold ${strong}`}>{t("smsDesk.composeTitle")}</p>
+              <textarea aria-label={t("smsDesk.bodyLabel")} className={deskInputCls(isLight)} rows={3} maxLength={SMS_BODY_MAX} value={smsDraftBody} onChange={(e) => setSmsDraftBody(e.target.value)} placeholder={t("smsDesk.bodyPlaceholder")} />
+              <p className={`text-right text-xs ${muted}`}>{t("smsDesk.charCount", { count: smsDraftBody.length })}</p>
+              <button type="button" data-testid="world-email-sms-save-draft" className={chipBtn(isLight)} disabled={!smsCampaignReady({ body: smsDraftBody }) || smsSaving} onClick={() => void saveSmsDraft()}>
+                {smsSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                {smsSaving ? t("smsDesk.savingButton") : t("smsDesk.saveDraftButton")}
+              </button>
+
+              <p className={`text-sm font-bold ${strong}`}>{t("smsDesk.campaignsTitle")}</p>
+              {smsCampaigns.length === 0 ? (
+                <NativeEmptyState isLight={isLight} message={t("smsDesk.emptyCampaigns")} />
+              ) : (
+                <div className="space-y-1.5" data-testid="world-email-sms-campaigns">
+                  {smsCampaigns.slice(0, 20).map((c) => (
+                    <div key={c.id} className="flex flex-wrap items-center gap-2">
+                      <span className={`min-w-0 flex-1 whitespace-pre-wrap text-sm ${strong}`}>{c.body}</span>
+                      <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36]" : "border-white/15 text-white/70"}`}>
+                        {c.status === "sent" ? t("smsDesk.sentBadge") : c.status === "failed" ? t("smsDesk.failedBadge") : t("smsDesk.draftBadge")}
+                      </span>
+                      {c.status === "draft" || c.status === "failed" ? (
+                        <button type="button" data-testid="world-email-sms-send" className={chipBtn(isLight)} disabled={!smsConfigured || smsSendingId === c.id} onClick={() => void sendSmsCampaign(c)}>
+                          {smsSendingId === c.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                          {t("smsDesk.sendButton")}
+                        </button>
+                      ) : null}
+                      {!smsConfigured && (c.status === "draft" || c.status === "failed") ? (
+                        <span className={`text-xs ${muted}`}>{t("smsDesk.sendDisabledNote")}</span>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+          {smsNote ? (
+            <p className={`text-xs ${smsNoteFailed ? "font-semibold text-red-300" : muted}`} data-testid="world-email-sms-note">{smsNote}</p>
+          ) : null}
+        </div>
       </NativeCard>
 
       <NativeCard isLight={isLight} title={t("worldScheduleRelease.emailNewsletterTitle")}>

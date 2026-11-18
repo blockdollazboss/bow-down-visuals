@@ -275,6 +275,80 @@ describe("VaultSection — start, poll on the card's tick, stop at the end", () 
   });
 });
 
+describe("DiscordRoleSyncSection (W2-12) — the role-sync card beside the webhook", () => {
+  const roles = slice(src, "function DiscordRoleSyncSection", "/* ═══ Discord webhook");
+
+  it("renders under its own testid, docked between the webhook and Developer in the desk", () => {
+    expect(src).toContain('testid="world-settings-discord-roles"');
+    expect(src.indexOf("<DiscordSection isLight={isLight} />")).toBeLessThan(
+      src.indexOf("<DiscordRoleSyncSection isLight={isLight} />"),
+    );
+    expect(src.indexOf("<DiscordRoleSyncSection isLight={isLight} />")).toBeLessThan(
+      src.indexOf("<DeveloperSection isLight={isLight} />"),
+    );
+  });
+
+  it("every rail comes from the seam — no discord-roles endpoint is re-typed in the desk", () => {
+    for (const path of [
+      "/api/discord-roles/link", "/api/discord-roles/link/start",
+      "/api/discord-roles/link/confirm", "/api/discord-roles/mappings",
+    ]) {
+      expect(seam, path).toContain(`"${path}"`);
+      expect(src, path).not.toContain(`"${path}"`);
+    }
+    expect(roles).toContain("DISCORD_ROLES_LINK_PATH");
+    expect(roles).toContain("DISCORD_ROLES_MAPPINGS_PATH");
+    expect(roles).toContain("discordRoleMappingPath(tierId)");
+  });
+
+  it("503 is 'isn't switched on yet'; a failed first load is its own error, never 'not linked'", () => {
+    expect(roles).toContain("linkRes.status === 503 || mapRes.status === 503");
+    expect(roles).toContain('data-testid="world-settings-discord-roles-unavailable"');
+    expect(roles).toContain('data-testid="world-settings-discord-roles-error"');
+    expect(roles).toContain("if (!loadedRef.current) setLoadError(true);");
+    expect(roles).toContain("normalizeDiscordRoleLink");
+    expect(roles).toContain("normalizeDiscordRoleMappings");
+  });
+
+  it("the link halves mirror the card: DM-code start/confirm, dm_sent told plainly, unlink by DELETE", () => {
+    expect(roles).toContain("buildDiscordLinkStartPayload(targetId)");
+    expect(roles).toContain("buildDiscordLinkConfirmPayload(code)");
+    expect(roles).toContain("setDmFailed(data.dm_sent === false);");
+    expect(roles).toContain('data?.error === "not_connected"');
+    expect(roles).toContain('method: "DELETE"');
+    expect(roles).toContain('data-testid="world-settings-discord-roles-linked"');
+    expect(roles).toContain('data-testid="world-settings-discord-roles-pending"');
+    expect(roles).toContain('data-testid="world-settings-discord-roles-form"');
+    /* the start door stays shut while the bot is not connected, like the card */
+    expect(roles).toContain("disabled={busy || !discordId.trim() || !link.botConnected}");
+  });
+
+  it("the linked state shows the server's recorded sync status — the seam's chip keys, never a claim", () => {
+    expect(roles).toContain("t(discordSyncLabelKey(link.lastSyncStatus))");
+    expect(roles).toContain('data-testid="world-settings-discord-roles-not-connected"');
+    expect(seam).toContain("discordRoles.syncSynced");
+    expect(seam).toContain("discordRoles.syncPending");
+  });
+
+  it("mappings save/clear ride the per-tier PUT with the card's body; no guild, no save", () => {
+    expect(roles).toContain('method: "PUT"');
+    expect(roles).toContain("buildDiscordRoleMappingPayload(roleDraft)");
+    expect(roles).toContain("disabled={savingTier === tier.tierId || !mappings.guildId}");
+    expect(roles).toContain('data-testid="world-settings-discord-roles-mappings"');
+    expect(roles).toContain('t("discordRoles.guildMissing")');
+  });
+
+  it("the copy is the card's own discordRoles catalog copy (anti-drift)", () => {
+    for (const key of [
+      't("discordRoles.title")', 't("discordRoles.linkTitle")', 't("discordRoles.mappingsTitle")',
+      't("discordRoles.unavailableBody")', 't("discordRoles.loadErrorBody")',
+      't("discordRoles.notConnectedBody")', 't("discordRoles.savedToast")',
+    ]) {
+      expect(roles, key).toContain(key);
+    }
+  });
+});
+
 describe("StationPanel wiring — stacked at My Studio under the Account Desk", () => {
   it("lazy-imports the desk and doors it after AccountDesk, before Social Proof", () => {
     expect(panel).toContain('const AccountSettingsDesk = lazy(() => import("@/components/world/native/AccountSettingsDesk")');

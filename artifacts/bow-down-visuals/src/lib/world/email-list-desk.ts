@@ -1,4 +1,5 @@
-/* ─── Email List desk seam (stack1400 world parity, wave #2 item 1) ──
+/* ─── Email List desk seam (stack1400 world parity, wave #2 item 1;
+   SMS mirror added stack50 wave 2 item W2-11) ──
    The Email List family, native in the Promote Room — on the 2D
    page's own rails, the same endpoints pages/email-list.tsx and
    components/FanGraphTab.tsx call:
@@ -45,7 +46,29 @@
    yet", never a fabricated 0%. A newsletter answer missing its
    subject or body is a failed read, never a draft painted over a
    broken answer. The fan graph is read-only here exactly as its 2D
-   tab is read-only. */
+   tab is read-only.
+
+   SMS / TEXTS (sms-fans — the 2D SmsFanDesk's own rails, W2-11)
+     GET    /api/email-list/sms/status               → channel state (free)
+     GET    /api/email-list/lists/:id/sms-subscribers → phone fans + stats (free)
+     POST   /api/email-list/lists/:id/sms-subscribers → capture with the fan's
+                                                       recorded opt-in (free)
+     POST   /api/email-list/lists/:id/sms-subscribers/:subId/opt-out
+                                                       → creator opt-out (free)
+     GET    /api/email-list/lists/:id/sms-campaigns  → text campaigns (free)
+     POST   /api/email-list/lists/:id/sms-campaigns  → draft (free; status
+                                                       server-owned, draft only)
+     POST   /api/email-list/lists/:id/sms-campaigns/:cid/send
+                                                       → the gated send door
+
+   ACTIVATION LINE (the 2D desk's hard line, mirrored exactly): live
+   texting is not on. While the status rail reports not configured,
+   capture and drafts work for real, the send door stays disabled
+   with the reason on its face, and nothing claims a text was sent.
+   The server enforces the same line (503 not_configured, the draft
+   unstamped, nothing charged). No credits are charged for anything
+   in this channel — capture/drafts are free and sends sit behind
+   the line, so the delta is ZERO and no confirmedFetch rides here. */
 
 import { getCreditCost } from "../credit-costs";
 
@@ -483,4 +506,149 @@ export function fanSpentLabel(
   if (f.spentUsdCents > 0) parts.push(`$${(f.spentUsdCents / 100).toFixed(2)}`);
   if (f.spentVb > 0) parts.push(`${f.spentVb.toLocaleString(locale)} VB`);
   return parts.join(" · ");
+}
+
+/* ─── SMS / Texts — the SmsFanDesk's rails (W2-11) ───────────────── */
+
+export const SMS_STATUS_PATH = "/api/email-list/sms/status";
+export const SMS_BODY_MAX = 1600;
+
+export function smsSubscribersPath(listId: string): string {
+  return `${EMAIL_LISTS_PATH}/${encodeURIComponent(listId)}/sms-subscribers`;
+}
+export function smsSubscriberOptOutPath(listId: string, subId: string): string {
+  return `${EMAIL_LISTS_PATH}/${encodeURIComponent(listId)}/sms-subscribers/${encodeURIComponent(subId)}/opt-out`;
+}
+export function smsCampaignsPath(listId: string): string {
+  return `${EMAIL_LISTS_PATH}/${encodeURIComponent(listId)}/sms-campaigns`;
+}
+export function smsCampaignSendPath(listId: string, campaignId: string): string {
+  return `${EMAIL_LISTS_PATH}/${encodeURIComponent(listId)}/sms-campaigns/${encodeURIComponent(campaignId)}/send`;
+}
+
+export interface SmsStatus {
+  configured: boolean;
+  state: string;
+}
+
+/** The channel's honest on/off read. A malformed answer is a failed
+ *  read (null) — the desk must never enable a send on a broken
+ *  answer; null renders as the inert, not-configured state. */
+export function parseSmsStatus(payload: unknown): SmsStatus | null {
+  const r = asRecord(payload);
+  if (!r || typeof r["configured"] !== "boolean") return null;
+  return { configured: r["configured"], state: str(r["state"]) };
+}
+
+export interface SmsSubscriberRow {
+  id: string;
+  phone: string;
+  name: string | null;
+  source: string;
+  consentAt: string | null;
+  optedOutAt: string | null;
+  subscribedAt: string | null;
+}
+
+export interface SmsStats {
+  total: number;
+  active: number;
+  optedOut: number;
+  freeLimit: number;
+  sendsConfigured: boolean;
+}
+
+export function parseSmsSubscribers(payload: unknown): { subscribers: SmsSubscriberRow[]; stats: SmsStats | null } {
+  const root = asRecord(payload);
+  const rows = root?.["subscribers"];
+  const subscribers: SmsSubscriberRow[] = [];
+  if (Array.isArray(rows)) {
+    for (const raw of rows) {
+      const r = asRecord(raw);
+      if (!r || !str(r["id"])) continue;
+      subscribers.push({
+        id: str(r["id"]), phone: str(r["phone"]), name: strOrNull(r["name"]),
+        source: str(r["source"], "landing"),
+        consentAt: strOrNull(r["consentAt"]), optedOutAt: strOrNull(r["optedOutAt"]),
+        subscribedAt: strOrNull(r["subscribedAt"]),
+      });
+    }
+  }
+  const s = asRecord(root?.["stats"]);
+  const stats: SmsStats | null = s
+    ? {
+        total: num(s["total"]), active: num(s["active"]), optedOut: num(s["optedOut"]),
+        freeLimit: num(s["freeLimit"], 1000), sendsConfigured: bool(s["sendsConfigured"]),
+      }
+    : null;
+  return { subscribers, stats };
+}
+
+/** Counts derive from the rows themselves — the same arithmetic the
+ *  2D desk does (active = not opted out) — so the three tiles can
+ *  never disagree with the list under them. */
+export function smsCounts(subscribers: Pick<SmsSubscriberRow, "optedOutAt">[]): { total: number; active: number; optedOut: number } {
+  const optedOut = subscribers.filter((s) => s.optedOutAt).length;
+  return { total: subscribers.length, active: subscribers.length - optedOut, optedOut };
+}
+
+/** Capture carries the fan's opt-in as the literal consent:true —
+ *  the rail refuses anything else (consent_required), exactly as
+ *  the 2D desk's add form sends it. */
+export function buildSmsSubscriberPayload(input: { phone: string; name: string }): Record<string, unknown> {
+  return { phone: input.phone.trim(), name: input.name.trim(), consent: true };
+}
+export function smsSubscriberReady(input: { phone: string; consent: boolean }): boolean {
+  return input.phone.trim().length > 0 && input.consent === true;
+}
+
+export interface SmsCampaignRow {
+  id: string;
+  body: string;
+  status: string;
+  recipientCount: number;
+  deliveredCount: number;
+  sentAt: string | null;
+  createdAt: string | null;
+}
+
+export function parseSmsCampaigns(payload: unknown): { campaigns: SmsCampaignRow[]; sendsConfigured: boolean | null } {
+  const root = asRecord(payload);
+  const rows = root?.["campaigns"];
+  const campaigns: SmsCampaignRow[] = [];
+  if (Array.isArray(rows)) {
+    for (const raw of rows) {
+      const r = asRecord(raw);
+      if (!r || !str(r["id"])) continue;
+      campaigns.push({
+        id: str(r["id"]), body: str(r["body"]), status: str(r["status"], "draft"),
+        recipientCount: num(r["recipientCount"]), deliveredCount: num(r["deliveredCount"]),
+        sentAt: strOrNull(r["sentAt"]), createdAt: strOrNull(r["createdAt"]),
+      });
+    }
+  }
+  return {
+    campaigns,
+    sendsConfigured: typeof root?.["sendsConfigured"] === "boolean" ? root["sendsConfigured"] : null,
+  };
+}
+
+/** A text campaign is born a draft — the body only; status is
+ *  server-owned (the rail 400s any other client-asked state). */
+export function buildSmsCampaignPayload(input: { body: string }): Record<string, unknown> {
+  return { body: input.body.trim() };
+}
+export function smsCampaignReady(input: { body: string }): boolean {
+  const body = input.body.trim();
+  return body.length > 0 && body.length <= SMS_BODY_MAX;
+}
+export function smsCampaignStatusSendable(c: Pick<SmsCampaignRow, "status">): boolean {
+  return c.status === "draft" || c.status === "failed";
+}
+/** THE ACTIVATION LINE, in one predicate: a send may only be
+ *  attempted when the channel reports configured AND the campaign
+ *  is in a sendable state. While not configured the desk disables
+ *  the door — the same stop the 2D desk and the server both hold. */
+export function smsCampaignSendable(c: Pick<SmsCampaignRow, "status">, configured: boolean): boolean {
+  return configured && smsCampaignStatusSendable(c);
 }

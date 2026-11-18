@@ -7,7 +7,7 @@ import {
   EyeOff, Eye, MessageCircle, KeyRound, Webhook, Archive, Download, Check,
   Copy, Trash2, AlertTriangle, RotateCcw, CalendarRange, MessageSquareHeart,
   Flame, Sparkles, Scissors, ImagePlus, X, Pause, History, BookOpen,
-  CheckCircle2,
+  CheckCircle2, ShieldCheck, Unlink, Save, Eraser,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { getSupabase } from "@/lib/supabase";
@@ -39,12 +39,19 @@ import {
   MONTH_WRAPPED_PREFS_PATH, GROUP_DIGEST_PREFS_PATH,
   SECOND_LIFE_PREFS_PATH, SECOND_LIFE_REVIVALS_PATH,
   DISCORD_STATUS_PATH, DISCORD_WEBHOOK_PATH,
+  DISCORD_ROLES_LINK_PATH, DISCORD_ROLES_LINK_START_PATH,
+  DISCORD_ROLES_LINK_CONFIRM_PATH, DISCORD_ROLES_MAPPINGS_PATH,
+  discordRoleMappingPath,
   API_KEYS_PATH, API_WEBHOOKS_PATH, VAULT_PATH,
   apiKeyPath, apiWebhookPath, webhookDeliveriesPath,
   secondLifeDecisionPath, vaultJobPath,
   SOUND_KIND_ROWS, SOUND_PREFS_ALL_ON, pickSoundPrefs,
   GROUP_DIGEST_DEFAULTS, pickGroupDigestPrefs, enabledOf,
   PUSH_CATEGORY_ROWS, normalizeDiscordStatus,
+  normalizeDiscordRoleLink, normalizeDiscordRoleMappings,
+  buildDiscordLinkStartPayload, buildDiscordLinkConfirmPayload,
+  buildDiscordRoleMappingPayload, discordSyncLabelKey,
+  type DiscordRoleLink, type DiscordRoleMappings,
   API_SCOPE_LABELS, WEBHOOK_EVENT_LABELS,
   activeKeyCountOf, activeKeyLimitOf, normalizeApiKeysLoad,
   normalizeWebhooks, normalizeDeliveries,
@@ -64,7 +71,8 @@ import {
    the same engine gate, the single-switch automated-behavior cards
    (feedback prompts, viral spike, Month Wrapped), Second Life's
    watch + revival queue, the currency display store, the group
-   digest board, content warnings, the Discord webhook, developer
+   digest board, content warnings, the Discord webhook, the Discord
+   membership role sync beside it (W2-12), developer
    API keys + API webhooks (secrets shown exactly once, as on the
    page), and the Vault's package-and-poll job. Every rail here is
    free; failed loads are error states with a retry — never a fake
@@ -1249,6 +1257,331 @@ function ContentWarningSection({ isLight }: { isLight: boolean }) {
   );
 }
 
+/* ═══ Discord role sync — the DiscordRoleSyncSettings card (W2-12) ══
+   Docked beside the Discord webhook section below, on the card's
+   own /api/discord-roles rails (see the seam): link by Discord user
+   ID + the one-time code the bot DMs, and the creator tier→role
+   mappings. The card's honesty rules ride along: 503 is "isn't
+   switched on yet", a failed first load is its own error state with
+   a retry (never a fake "not linked"), a later failed refresh never
+   blanks a loaded board, the bot-not-connected note shows plainly,
+   a refused DM is told plainly (dm_sent false), and the linked
+   state shows the LAST SYNC status the server recorded — never a
+   claimed success. All free; no charge rides any of these rails. */
+
+function DiscordRoleSyncSection({ isLight }: { isLight: boolean }) {
+  const { t } = useTranslation();
+  const authHeaders = useAuthHeaders();
+  const [link, setLink] = useState<DiscordRoleLink | null>(null);
+  const [mappings, setMappings] = useState<DiscordRoleMappings | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const loadedRef = useRef(false);
+  const [discordId, setDiscordId] = useState("");
+  const [code, setCode] = useState("");
+  const [dmFailed, setDmFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [roleDrafts, setRoleDrafts] = useState<Record<string, string>>({});
+  const [savingTier, setSavingTier] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [noteFailed, setNoteFailed] = useState(false);
+  const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
+  const strong = isLight ? "text-[#2a1e07]" : "text-white";
+
+  async function load() {
+    try {
+      const headers = await authHeaders();
+      const [linkRes, mapRes] = await Promise.all([
+        fetch(DISCORD_ROLES_LINK_PATH, { headers }),
+        fetch(DISCORD_ROLES_MAPPINGS_PATH, { headers }),
+      ]);
+      if (linkRes.status === 503 || mapRes.status === 503) {
+        setUnavailable(true);
+        setLoadError(false);
+        return;
+      }
+      if (!linkRes.ok || !mapRes.ok) throw new Error("load failed");
+      const parsedLink = normalizeDiscordRoleLink(await linkRes.json());
+      const parsedMappings = normalizeDiscordRoleMappings(await mapRes.json());
+      if (!parsedLink || !parsedMappings) throw new Error("load failed");
+      setLink(parsedLink);
+      setMappings(parsedMappings);
+      setRoleDrafts(Object.fromEntries(parsedMappings.tiers.map((tier) => [tier.tierId, tier.discordRoleId ?? ""])));
+      loadedRef.current = true;
+      setLoadError(false);
+      setUnavailable(false);
+    } catch {
+      if (!loadedRef.current) setLoadError(true);
+    }
+  }
+
+  useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function startLink(idOverride?: string) {
+    const targetId = (idOverride ?? discordId).trim();
+    if (!targetId || busy) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      const res = await fetch(DISCORD_ROLES_LINK_START_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildDiscordLinkStartPayload(targetId)),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown> & { message?: string };
+      if (res.status === 503 && data?.error === "not_connected") {
+        await load();
+        setNote(typeof data.message === "string" && data.message ? data.message : t("discordRoles.syncNotConnected"));
+        setNoteFailed(true);
+        return;
+      }
+      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't start the link."));
+      setDmFailed(data.dm_sent === false);
+      setNote(t("discordRoles.linkStartedToast"));
+      setNoteFailed(false);
+      await load();
+    } catch (e) {
+      setNote(plainErrorText(e, "Couldn't start the link."));
+      setNoteFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmLink() {
+    if (!code.trim() || busy) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      const res = await fetch(DISCORD_ROLES_LINK_CONFIRM_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildDiscordLinkConfirmPayload(code)),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, "That code didn't work."));
+      setCode("");
+      setDmFailed(false);
+      setNote(t("discordRoles.linkedToast"));
+      setNoteFailed(false);
+      await load();
+    } catch (e) {
+      setNote(plainErrorText(e, "That code didn't work."));
+      setNoteFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function unlink() {
+    setBusy(true);
+    setNote(null);
+    try {
+      const res = await fetch(DISCORD_ROLES_LINK_PATH, {
+        method: "DELETE",
+        headers: await authHeaders(),
+      });
+      if (!res.ok) throw new Error("unlink failed");
+      setNote(t("discordRoles.unlinkedToast"));
+      setNoteFailed(false);
+      await load();
+    } catch {
+      setNote("Couldn't unlink — your Discord is still linked — try again.");
+      setNoteFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveMapping(tierId: string, roleDraft: string | null) {
+    setSavingTier(tierId);
+    setNote(null);
+    try {
+      const payload = buildDiscordRoleMappingPayload(roleDraft);
+      const res = await fetch(discordRoleMappingPath(tierId), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't save the role."));
+      setNote(payload.discord_role_id ? t("discordRoles.savedToast") : t("discordRoles.clearedToast"));
+      setNoteFailed(false);
+      await load();
+    } catch (e) {
+      setNote(plainErrorText(e, "Couldn't save the role."));
+      setNoteFailed(true);
+    } finally {
+      setSavingTier(null);
+    }
+  }
+
+  return (
+    <SectionShell
+      isLight={isLight}
+      icon={<ShieldCheck className="h-4 w-4" />}
+      title={t("discordRoles.title")}
+      subtitle={t("discordRoles.subtitle")}
+      testid="world-settings-discord-roles"
+    >
+      {unavailable ? (
+        <p className={`flex items-start gap-2 text-sm ${strong}`} data-testid="world-settings-discord-roles-unavailable">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+          <span>{t("discordRoles.unavailableBody")}</span>
+        </p>
+      ) : loadError ? (
+        <div data-testid="world-settings-discord-roles-error">
+          <p className={`text-sm ${strong}`}>{t("discordRoles.loadErrorBody")}</p>
+          <button type="button" onClick={() => void load()} className={`${goldBtn} mt-2`}>
+            <RotateCcw className="h-3.5 w-3.5" /> {t("discordRoles.retry")}
+          </button>
+        </div>
+      ) : !link || !mappings ? (
+        <NativeLoadingState isLight={isLight} />
+      ) : (
+        <div className="space-y-4">
+          {(!link.botConnected || !mappings.botConnected) && (
+            <p
+              className={`flex items-start gap-2 rounded-xl border px-3 py-2.5 text-sm ${
+                isLight ? "border-amber-500/40 bg-amber-400/10 text-[#6b5320]" : "border-amber-500/40 bg-amber-500/10 text-amber-100"
+              }`}
+              data-testid="world-settings-discord-roles-not-connected"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{t("discordRoles.notConnectedBody")}</span>
+            </p>
+          )}
+
+          <div>
+            <p className={`text-sm font-bold ${strong}`}>{t("discordRoles.linkTitle")}</p>
+            {link.state === "linked" ? (
+              <div className="mt-1.5 space-y-2" data-testid="world-settings-discord-roles-linked">
+                <p className={`text-sm ${muted}`}>{t("discordRoles.linkedBody")}</p>
+                <p className={`text-sm ${strong}`}>
+                  Discord: <strong>{link.discordUsername ?? link.discordUserId}</strong>
+                  {" · "}
+                  {t("discordRoles.syncLabel")}: <strong>{t(discordSyncLabelKey(link.lastSyncStatus))}</strong>
+                </p>
+                {link.lastSyncStatus === "failed" && link.lastSyncError ? (
+                  <p className={`text-xs ${muted}`}>{link.lastSyncError}</p>
+                ) : null}
+                <button type="button" className={chipBtn(isLight)} onClick={() => void unlink()} disabled={busy} data-testid="world-settings-discord-roles-unlink">
+                  <Unlink className="h-3.5 w-3.5" /> {t("discordRoles.unlink")}
+                </button>
+              </div>
+            ) : link.state === "pending" ? (
+              <div className="mt-1.5 space-y-2" data-testid="world-settings-discord-roles-pending">
+                <p className={`text-sm ${muted}`}>{t("discordRoles.pendingBody")}</p>
+                {dmFailed ? <p className="text-sm text-amber-400">{t("discordRoles.dmFailedBody")}</p> : null}
+                <label className={`block text-sm font-semibold ${strong}`}>{t("discordRoles.codeLabel")}</label>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    aria-label={t("discordRoles.codeLabel")}
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    placeholder="ABCD2345"
+                    className={`${inputCls(isLight)} max-w-[200px]`}
+                    data-testid="world-settings-discord-roles-code"
+                  />
+                  <button type="button" className={goldBtn} onClick={() => void confirmLink()} disabled={busy || !code.trim()} data-testid="world-settings-discord-roles-confirm">
+                    {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                    {t("discordRoles.confirmLink")}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className={chipBtn(isLight)}
+                  onClick={() => void startLink(link.discordUserId ?? undefined)}
+                  disabled={busy || !link.discordUserId}
+                >
+                  {t("discordRoles.resendCode")}
+                </button>
+              </div>
+            ) : (
+              <div className="mt-1.5 space-y-2" data-testid="world-settings-discord-roles-form">
+                <p className={`text-sm ${muted}`}>{t("discordRoles.linkBody")}</p>
+                <label className={`block text-sm font-semibold ${strong}`}>{t("discordRoles.discordUserIdLabel")}</label>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    aria-label={t("discordRoles.discordUserIdLabel")}
+                    value={discordId}
+                    onChange={(e) => setDiscordId(e.target.value)}
+                    placeholder="123456789012345678"
+                    className={`${inputCls(isLight)} max-w-[260px]`}
+                    data-testid="world-settings-discord-roles-user-id"
+                  />
+                  <button
+                    type="button"
+                    className={goldBtn}
+                    onClick={() => void startLink()}
+                    disabled={busy || !discordId.trim() || !link.botConnected}
+                    data-testid="world-settings-discord-roles-start"
+                  >
+                    {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                    {t("discordRoles.startLink")}
+                  </button>
+                </div>
+                <p className={`text-xs ${muted}`}>{t("discordRoles.discordUserIdHint")}</p>
+              </div>
+            )}
+          </div>
+
+          <div className={`border-t pt-3 ${isLight ? "border-[#C9A84C]/25" : "border-white/10"}`}>
+            <p className={`text-sm font-bold ${strong}`}>{t("discordRoles.mappingsTitle")}</p>
+            <p className={`mt-1 text-sm ${muted}`}>{t("discordRoles.mappingsBody")}</p>
+            {!mappings.guildId ? (
+              <p className="mt-1.5 text-sm text-amber-400">{t("discordRoles.guildMissing")}</p>
+            ) : null}
+            {mappings.tiers.length === 0 ? (
+              <p className={`mt-1.5 text-sm ${muted}`}>{t("discordRoles.noTiers")}</p>
+            ) : (
+              <ul className="mt-2 space-y-2" data-testid="world-settings-discord-roles-mappings">
+                {mappings.tiers.map((tier) => (
+                  <li key={tier.tierId} className="flex flex-wrap items-center gap-2">
+                    <span className={`min-w-[120px] text-sm font-semibold ${strong}`}>{tier.tierName}</span>
+                    <input
+                      aria-label={t("discordRoles.roleIdLabel")}
+                      value={roleDrafts[tier.tierId] ?? ""}
+                      onChange={(e) => setRoleDrafts((d) => ({ ...d, [tier.tierId]: e.target.value }))}
+                      placeholder={t("discordRoles.roleIdPlaceholder")}
+                      className={`${inputCls(isLight)} max-w-[240px]`}
+                    />
+                    <button
+                      type="button"
+                      className={goldBtn}
+                      onClick={() => void saveMapping(tier.tierId, roleDrafts[tier.tierId] ?? "")}
+                      disabled={savingTier === tier.tierId || !mappings.guildId}
+                      data-testid="world-settings-discord-roles-save"
+                    >
+                      {savingTier === tier.tierId ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                      {t("discordRoles.save")}
+                    </button>
+                    {tier.discordRoleId ? (
+                      <button
+                        type="button"
+                        className={chipBtn(isLight)}
+                        onClick={() => void saveMapping(tier.tierId, null)}
+                        disabled={savingTier === tier.tierId}
+                      >
+                        <Eraser className="h-3.5 w-3.5" /> {t("discordRoles.clear")}
+                      </button>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+      {note && (
+        <p className={`mt-2 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-discord-roles-note">
+          {note}
+        </p>
+      )}
+    </SectionShell>
+  );
+}
+
 /* ═══ Discord webhook — the URL is a secret, never shown back ═══════ */
 
 function DiscordSection({ isLight }: { isLight: boolean }) {
@@ -2230,6 +2563,7 @@ export function AccountSettingsDesk({ isLight }: { isLight: boolean }) {
       <GroupDigestSection isLight={isLight} />
       <ContentWarningSection isLight={isLight} />
       <DiscordSection isLight={isLight} />
+      <DiscordRoleSyncSection isLight={isLight} />
       <DeveloperSection isLight={isLight} />
       <VaultSection isLight={isLight} />
     </div>

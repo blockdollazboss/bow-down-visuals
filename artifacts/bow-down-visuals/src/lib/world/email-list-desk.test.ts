@@ -10,6 +10,10 @@ import {
   fanGraphPath, fanSpentLabel, listReady, newsletterReady, openRateLabel, parseAutomations,
   parseCampaigns, parseEmailLists, parseFanGraph, parseNewsletterDraft, parseSegments,
   parseSubscribers,
+  SMS_BODY_MAX, SMS_STATUS_PATH, buildSmsCampaignPayload, buildSmsSubscriberPayload,
+  parseSmsCampaigns, parseSmsStatus, parseSmsSubscribers, smsCampaignReady,
+  smsCampaignSendPath, smsCampaignSendable, smsCampaignStatusSendable, smsCampaignsPath,
+  smsCounts, smsSubscriberOptOutPath, smsSubscriberReady, smsSubscribersPath,
 } from "./email-list-desk";
 
 /* ─── Email List desk seam (stack1400 world parity, wave #2 item 1) ──
@@ -149,6 +153,87 @@ describe("parsers", () => {
     expect(parseAutomations({ automations: [{ id: "x" }] })).toEqual([]);
   });
 
+});
+
+describe("SMS mirror (W2-11) — the SmsFanDesk's rails + activation line", () => {
+  it("the paths are the SMS desk's own endpoints", () => {
+    expect(SMS_STATUS_PATH).toBe("/api/email-list/sms/status");
+    expect(smsSubscribersPath("l 1")).toBe("/api/email-list/lists/l%201/sms-subscribers");
+    expect(smsSubscriberOptOutPath("l1", "s/1")).toBe("/api/email-list/lists/l1/sms-subscribers/s%2F1/opt-out");
+    expect(smsCampaignsPath("l1")).toBe("/api/email-list/lists/l1/sms-campaigns");
+    expect(smsCampaignSendPath("l1", "c1")).toBe("/api/email-list/lists/l1/sms-campaigns/c1/send");
+    const desk2d = read("../../components/SmsFanDesk.tsx");
+    for (const p of ["/api/email-list/sms/status", "/sms-subscribers", "/sms-campaigns", "/opt-out", "/send"]) {
+      expect(desk2d, p).toContain(p);
+    }
+    const route = read("../../../../api-server/src/routes/generate/sms-fans.ts");
+    for (const p of ["/email-list/sms/status", "/email-list/lists/:id/sms-subscribers", "/email-list/lists/:id/sms-campaigns", "/sms-campaigns/:campaignId/send"]) {
+      expect(route, p).toContain(p);
+    }
+  });
+
+  it("status parses honestly — a malformed answer is a failed read, never configured", () => {
+    expect(parseSmsStatus({ configured: false, state: "not_configured" })).toEqual({ configured: false, state: "not_configured" });
+    expect(parseSmsStatus({ configured: true, state: "ready" })?.configured).toBe(true);
+    expect(parseSmsStatus({})).toBeNull();
+    expect(parseSmsStatus({ configured: "yes" })).toBeNull();
+    expect(parseSmsStatus(null)).toBeNull();
+  });
+
+  it("subscribers + stats map field-for-field; counts match the 2D arithmetic", () => {
+    const { subscribers, stats } = parseSmsSubscribers({
+      subscribers: [
+        { id: "s1", phone: "+15551234567", name: "Fan", source: "manual", consentAt: "t", optedOutAt: null, subscribedAt: "t" },
+        { id: "s2", phone: "+15557654321", name: null, source: "landing", consentAt: "t", optedOutAt: "t2", subscribedAt: "t" },
+        { phone: "no id" },
+      ],
+      stats: { total: 2, active: 1, optedOut: 1, freeLimit: 1000, sendsConfigured: false },
+    });
+    expect(subscribers).toHaveLength(2);
+    expect(subscribers[0]?.phone).toBe("+15551234567");
+    expect(stats).toEqual({ total: 2, active: 1, optedOut: 1, freeLimit: 1000, sendsConfigured: false });
+    expect(smsCounts(subscribers)).toEqual({ total: 2, active: 1, optedOut: 1 });
+    expect(parseSmsSubscribers(null).stats).toBeNull();
+  });
+
+  it("capture carries the literal opt-in; readiness requires phone + consent", () => {
+    expect(buildSmsSubscriberPayload({ phone: " 555 ", name: " Fan " })).toEqual({ phone: "555", name: "Fan", consent: true });
+    expect(smsSubscriberReady({ phone: "555", consent: true })).toBe(true);
+    expect(smsSubscriberReady({ phone: "555", consent: false })).toBe(false);
+    expect(smsSubscriberReady({ phone: "  ", consent: true })).toBe(false);
+  });
+
+  it("campaigns are born drafts (body only) and cap at the rail's 1600", () => {
+    expect(buildSmsCampaignPayload({ body: "  Hi  " })).toEqual({ body: "Hi" });
+    expect(smsCampaignReady({ body: "x" })).toBe(true);
+    expect(smsCampaignReady({ body: "  " })).toBe(false);
+    expect(smsCampaignReady({ body: "x".repeat(SMS_BODY_MAX + 1) })).toBe(false);
+    expect(SMS_BODY_MAX).toBe(1600);
+    const { campaigns, sendsConfigured } = parseSmsCampaigns({
+      campaigns: [{ id: "c1", body: "Hi", status: "draft", recipientCount: 0, deliveredCount: 0, sentAt: null, createdAt: "t" }],
+      sendsConfigured: false,
+    });
+    expect(campaigns[0]?.status).toBe("draft");
+    expect(sendsConfigured).toBe(false);
+    expect(parseSmsCampaigns(null).sendsConfigured).toBeNull();
+  });
+
+  it("THE ACTIVATION LINE: no send is sendable while not configured, whatever the status", () => {
+    expect(smsCampaignStatusSendable({ status: "draft" })).toBe(true);
+    expect(smsCampaignStatusSendable({ status: "failed" })).toBe(true);
+    expect(smsCampaignStatusSendable({ status: "sent" })).toBe(false);
+    expect(smsCampaignSendable({ status: "draft" }, false)).toBe(false);
+    expect(smsCampaignSendable({ status: "failed" }, false)).toBe(false);
+    expect(smsCampaignSendable({ status: "draft" }, true)).toBe(true);
+    expect(smsCampaignSendable({ status: "sent" }, true)).toBe(false);
+    /* the server holds the same line: not configured → 503, draft unstamped */
+    const route = read("../../../../api-server/src/routes/generate/sms-fans.ts");
+    expect(route).toContain('code: "not_configured"');
+    expect(route).toContain("res.status(503)");
+  });
+});
+
+describe("parsers — fan graph", () => {
   it("the fan graph merges summary, badges and spend honestly", () => {
     const { fans, summary, total } = parseFanGraph({
       fans: [{ id: "f1", email: "a@b.co", displayName: "Fan", follows: true, subscribed: true, unsubscribed: false, member: { tierName: "Gold", status: "active" }, spentUsdCents: 500, spentVb: 25, purchaseCount: 2, lastActivityAt: "t" }],
