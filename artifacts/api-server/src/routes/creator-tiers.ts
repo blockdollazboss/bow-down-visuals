@@ -73,7 +73,7 @@ function getBaseUrl(req?: Request): string {
   return "http://localhost";
 }
 
-/** TEST MODE ONLY: the shared guard refuses live keys outright. */
+/** MODE GATE: the shared guard refuses live keys unless STRIPE_LIVE_ENABLED=1. */
 function getTestStripe(): Stripe {
   return createGuardedStripeClient();
 }

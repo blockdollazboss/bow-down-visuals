@@ -2,29 +2,40 @@
  * stripe-client.ts — the ONE construction point for Stripe clients in
  * the API server.
  *
- * Test-mode fail-closed rule (generalized from the clients that already
- * guarded themselves — stripe-checkout, stripe-connect, and store):
- *   1. a missing STRIPE_SECRET_KEY is a configuration error; and
- *   2. any configured key that does not start with `sk_test_` is refused
- *      with the house test-mode error.
+ * Mode gate (generalized from the clients that already guarded
+ * themselves — stripe-checkout, stripe-connect, and store), W2-33:
+ *   1. a missing STRIPE_SECRET_KEY is a configuration error;
+ *   2. a test key (`sk_test_…`) is always accepted — test mode is the
+ *      norm until launch;
+ *   3. a live key (`sk_live_…`) is accepted ONLY when the explicit
+ *      launch flag STRIPE_LIVE_ENABLED is exactly "1"; and
+ *   4. every other key shape is refused with the house test-mode
+ *      error, flag or no flag.
  *
- * Live mode is therefore never enabled for any rail by an env swap in
- * this stack. Every other module obtains its client here, directly or
- * through a domain wrapper (`getCheckoutStripe`, `getConnectStripe`).
+ * Fail-closed stays the default: with STRIPE_LIVE_ENABLED unset (or
+ * set to anything other than "1") a live key is refused, so an env
+ * swap to live keys alone still enables nothing — the launch flip is
+ * the deliberate pair (live keys + STRIPE_LIVE_ENABLED=1). Every
+ * other module obtains its client here, directly or through a domain
+ * wrapper (`getCheckoutStripe`, `getConnectStripe`).
  */
 import { createHash } from "node:crypto";
 import Stripe from "stripe";
 
-function assertStripeTestModeKey(key: string | undefined): string {
+/** The explicit launch flag: only the exact value "1" enables live keys. */
+export function isStripeLiveEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env["STRIPE_LIVE_ENABLED"] === "1";
+}
+
+function assertStripeKeyAllowed(key: string | undefined): string {
   if (!key) throw new Error("STRIPE_SECRET_KEY is not configured");
-  if (!key.startsWith("sk_test_")) {
-    throw new Error("Live payment keys are not enabled — test mode only.");
-  }
-  return key;
+  if (key.startsWith("sk_test_")) return key;
+  if (key.startsWith("sk_live_") && isStripeLiveEnabled()) return key;
+  throw new Error("Live payment keys are not enabled — test mode only.");
 }
 
 export function createGuardedStripeClient(key?: string, config?: Stripe.StripeConfig): Stripe {
-  return new Stripe(assertStripeTestModeKey(key ?? process.env["STRIPE_SECRET_KEY"]), config);
+  return new Stripe(assertStripeKeyAllowed(key ?? process.env["STRIPE_SECRET_KEY"]), config);
 }
 
 export function isStripeTestModeKey(key?: string): boolean {
