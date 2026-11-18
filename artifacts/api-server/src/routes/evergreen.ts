@@ -37,8 +37,10 @@ import {
    POST /api/evergreen/proposals/:id/reject   decline the resurfacing
 
    Tables come from provisional migration 9999-wave4850. Writes answer
-   an honest 503 (EVERGREEN_NOT_READY) until it lands; reads degrade to
-   defaults / empty lists. Money: none anywhere in this router. */
+   an honest 503 (EVERGREEN_NOT_READY) until it lands; settings and
+   candidates reads degrade to defaults, and the proposals list answers
+   the same honest 503 rather than a fake empty list. Money: none
+   anywhere in this router. */
 
 const router = Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -275,7 +277,8 @@ router.get("/evergreen/proposals", requireAuth, async (req: Request, res: Respon
         .orderBy(desc(evergreenProposalsTable.created_at))
         .limit(100);
     } catch (err) {
-      if (!isMissingEvergreenTable(err)) throw err;
+      if (isMissingEvergreenTable(err)) return notReady(res);
+      throw err;
     }
     const postIds = [...new Set(rows.map((r) => r.source_post_id))];
     const posts = postIds.length

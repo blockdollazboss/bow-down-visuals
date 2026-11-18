@@ -304,6 +304,21 @@ vi.mock("../../lib/mirrorMedia", () => ({
   mirrorExternalMediaUrl: async (u: string) => u,
 }));
 
+/* W2-32: bg-music's inner music rail used to be stubbed HERE at the
+   fetch layer (the old self-HTTP call to /generate-music-audio). The
+   rail now runs in-process via lib/music-audio-self-call, so the stub
+   moves to that door — same abstraction, same fail switch: the
+   "fetch" fail mode throws from the helper, which lands in bg-music's
+   refund path exactly as the failed self-call did. The real music
+   rail's own charge/refund contract is pinned by CA-4. */
+vi.mock("../../lib/music-audio-self-call", () => ({
+  generateMusicAudioInProcess: async () => {
+    if (h.fetchMode === "throw") throw new Error("Music generation failed.");
+    h.providerCalls++;
+    return { url: "https://cdn.example/music.mp3" };
+  },
+}));
+
 vi.mock("../../lib/stripe-client", () => ({
   getStripe: () => ({ checkout: { sessions: { create: async () => ({ url: "https://checkout.example/x" }) } } }),
 }));

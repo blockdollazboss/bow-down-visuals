@@ -13,6 +13,7 @@ import {
   findStoredGenerationResult,
   storeGenerationResult,
 } from "../../lib/generation-stored-results";
+import { generateMusicAudioInProcess } from "../../lib/music-audio-self-call";
 
 /* CA-1 replay note (CA-KEY wording pattern). */
 const BG_MUSIC_REPLAY_NOTE =
@@ -101,30 +102,17 @@ router.post("/bg-music", requireAuth, async (req, res) => {
       `Designed to sit under dialogue/narration. ${durationSec} seconds. ` +
       `Royalty-free, clean mix with space for voiceover.`;
 
-    // Call the existing music generation with instrumental settings
-    const musicRes = await fetch(
-      `${process.env.API_BASE_URL || "http://localhost:3001"}/api/generate-music-audio`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": req.headers.authorization || "",
-        },
-        body: JSON.stringify({
-          prompt: musicPrompt,
-          instrumental: true,
-          duration: durationSec,
-          style: `${genre} background music`,
-        }),
-        signal: AbortSignal.timeout(300_000),
-      }
-    );
-
-    if (!musicRes.ok) throw new Error("Music generation failed.");
-    const musicData = await musicRes.json() as { url?: string; audioUrl?: string };
-
-    const url = musicData.url || musicData.audioUrl;
-    if (!url) throw new Error("No audio URL returned.");
+    /* W2-32: the music rail runs IN-PROCESS (lib/music-audio-self-call)
+       — the old self-HTTP call defaulted to localhost:3001, a port this
+       server never listens on, so it failed every call with
+       API_BASE_URL unset. The rail's own charge/refund machinery runs
+       exactly as the operator path runs it; a rail failure throws into
+       the refund path below, unchanged. */
+    const { url } = await generateMusicAudioInProcess(req.userId!, {
+      prompt: musicPrompt,
+      instrumental: true,
+      durationSec,
+    });
 
     const resultBody = {
       url,
