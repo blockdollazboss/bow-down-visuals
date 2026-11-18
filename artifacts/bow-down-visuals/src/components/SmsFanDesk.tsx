@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Loader2, MessageSquare, Plus, Send } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 
 /* ─── SMS fan desk (Final Stack item 11, migration 0350) ─────────────
    The text-message channel beside the email channel in the Email
@@ -40,12 +41,19 @@ interface SmsCampaign {
   createdAt: string;
 }
 
-const cardClass = "rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur";
-const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
-
 export default function SmsFanDesk() {
   const { t } = useTranslation();
+  const isLight = useIsLightTheme();
+  /* W2-27 richness pass: the desk's cards/inputs take the same ivory/gold
+     light branch its sibling panels in email-list.tsx use (the page's
+     branched surfaces: border-[#C9A84C]/50 bg-[#F7ECD2], ink #2A1E07,
+     muted #6B5B36). Dark strings are byte-identical to the old consts. */
+  const cardClass = isLight
+    ? "rounded-2xl border border-[#C9A84C]/50 bg-[#F7ECD2] p-5"
+    : "rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur";
+  const inputClass = isLight
+    ? "w-full rounded-xl border border-[#C9A84C]/40 bg-white/60 px-4 py-3 text-sm text-[#2A1E07] placeholder:text-[#6B5B36]/60 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
+    : "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
   const { getAccessToken } = useAuth();
   const [lists, setLists] = useState<SmsList[]>([]);
   const [listId, setListId] = useState("");
@@ -338,7 +346,7 @@ export default function SmsFanDesk() {
             ) : (
               <ul className="mt-3 space-y-3">
                 {campaigns.map((c) => (
-                  <li key={c.id} className="rounded-xl border border-white/10 bg-black/40 p-4 text-sm">
+                  <li key={c.id} className={`rounded-xl border p-4 text-sm ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-black/40"}`}>
                     <p className="whitespace-pre-wrap">{c.body}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-3">
                       <span className="rounded-full border border-white/15 px-2.5 py-1 text-xs text-white/70">

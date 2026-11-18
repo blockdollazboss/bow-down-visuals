@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
+import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { apiErrorMessage, plainErrorText } from "@/lib/api-error";
 import { EmbeddedSessionCheckout } from "@/components/checkout/EmbeddedCheckout";
 
@@ -50,6 +51,29 @@ async function callApi(
   return { ok: res.ok, data };
 }
 
+/* W2-27 richness pass: both panels take the same ivory/gold light branch
+   their sibling rows in the Library Purchases panel use
+   (border-[#C9A84C]/40 bg-[#FCF7EA], ink #2A1E07, muted #6B5B36).
+   Every dark string below is byte-identical to the pre-branch classes. */
+const mtoRowCls = (isLight: boolean) =>
+  isLight
+    ? "rounded-xl border border-[#C9A84C]/40 bg-[#FCF7EA] p-4"
+    : "rounded-xl border border-white/10 bg-white/[0.03] p-4";
+const mtoTitleCls = (isLight: boolean) =>
+  isLight ? "text-sm font-semibold text-[#2A1E07]" : "text-sm font-semibold text-white";
+const mtoMetaCls = (isLight: boolean) =>
+  isLight ? "mt-0.5 text-xs text-[#6B5B36]" : "mt-0.5 text-xs text-white/50";
+const mtoShipCls = (isLight: boolean) =>
+  isLight ? "mt-0.5 text-xs text-[#6B5B36]/80" : "mt-0.5 text-xs text-white/40";
+const mtoOutlineBtnCls = (isLight: boolean) =>
+  isLight
+    ? "rounded-lg border border-[#C9A84C]/40 px-3 py-1.5 text-xs font-semibold text-[#6B5B36] hover:bg-white/50 disabled:opacity-50"
+    : "rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70 hover:bg-white/5 disabled:opacity-50";
+const mtoInputCls = (isLight: boolean) =>
+  isLight
+    ? "w-full rounded-lg border border-[#C9A84C]/40 bg-white/60 px-3 py-2 text-xs text-[#2A1E07] placeholder:text-[#6B5B36]/50"
+    : "w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-white/30";
+
 const STATUS_KEY: Record<PhysicalPreorder["status"], string> = {
   awaiting_proof: "library.mtoAwaitingProof",
   proof_ready: "library.mtoProofReady",
@@ -61,6 +85,7 @@ const STATUS_KEY: Record<PhysicalPreorder["status"], string> = {
 
 export function MadeToOrderBuyerPanel() {
   const { t } = useTranslation();
+  const isLight = useIsLightTheme();
   const { user, getAccessToken } = useAuth();
   const [rows, setRows] = useState<PhysicalPreorder[] | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -124,15 +149,15 @@ export function MadeToOrderBuyerPanel() {
       {msg && <p className="mt-2 text-xs text-amber-100/80">{msg}</p>}
       <div className="mt-3 space-y-3">
         {rows.map((r) => (
-          <div key={r.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+          <div key={r.id} className={mtoRowCls(isLight)}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <p className="text-sm font-semibold text-white">{r.productTitle}</p>
-                <p className="mt-0.5 text-xs text-white/50">
+                <p className={mtoTitleCls(isLight)}>{r.productTitle}</p>
+                <p className={mtoMetaCls(isLight)}>
                   {money(r.amountCents)} · {t(STATUS_KEY[r.status])}
                 </p>
                 {r.shippingAddress && (
-                  <p className="mt-0.5 text-xs text-white/40">
+                  <p className={mtoShipCls(isLight)}>
                     {t("library.mtoShipTo")}: {r.shippingAddress.street}, {r.shippingAddress.city}, {r.shippingAddress.state} {r.shippingAddress.zip}, {r.shippingAddress.country}
                   </p>
                 )}
@@ -142,7 +167,7 @@ export function MadeToOrderBuyerPanel() {
                   type="button"
                   disabled={busyId === r.id}
                   onClick={() => void act(r.id, "cancel")}
-                  className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70 hover:bg-white/5 disabled:opacity-50"
+                  className={mtoOutlineBtnCls(isLight)}
                 >
                   {r.status === "in_production" ? t("library.mtoCancelRefund") : t("library.mtoCancel")}
                 </button>
@@ -155,7 +180,7 @@ export function MadeToOrderBuyerPanel() {
                     {t("library.mtoViewProof")}
                   </a>
                 )}
-                {r.proofNote && <p className="mt-1 text-xs text-white/55">{r.proofNote}</p>}
+                {r.proofNote && <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>{r.proofNote}</p>}
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
                     type="button"
@@ -169,7 +194,7 @@ export function MadeToOrderBuyerPanel() {
                     type="button"
                     disabled={busyId === r.id}
                     onClick={() => void act(r.id, "reject")}
-                    className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70 hover:bg-white/5 disabled:opacity-50"
+                    className={mtoOutlineBtnCls(isLight)}
                   >
                     {t("library.mtoRejectProof")}
                   </button>
@@ -190,6 +215,7 @@ export function MadeToOrderBuyerPanel() {
 
 export function MadeToOrderSellerPanel() {
   const { t } = useTranslation();
+  const isLight = useIsLightTheme();
   const { user, getAccessToken } = useAuth();
   const [rows, setRows] = useState<PhysicalPreorder[] | null>(null);
   const [drafts, setDrafts] = useState<Record<string, { url: string; note: string }>>({});
@@ -235,13 +261,13 @@ export function MadeToOrderSellerPanel() {
           const draft = drafts[r.id] ?? { url: "", note: "" };
           const canProof = r.status === "awaiting_proof" || r.status === "proof_ready" || r.status === "proof_rejected";
           return (
-            <div key={r.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <p className="text-sm font-semibold text-white">{r.productTitle}</p>
-              <p className="mt-0.5 text-xs text-white/50">
+            <div key={r.id} className={mtoRowCls(isLight)}>
+              <p className={mtoTitleCls(isLight)}>{r.productTitle}</p>
+              <p className={mtoMetaCls(isLight)}>
                 {money(r.amountCents)} · {t(STATUS_KEY[r.status])}
               </p>
               {r.shippingAddress && (
-                <p className="mt-0.5 text-xs text-white/40">
+                <p className={mtoShipCls(isLight)}>
                   {t("library.mtoShipTo")}: {r.shippingAddress.street}, {r.shippingAddress.city}, {r.shippingAddress.state} {r.shippingAddress.zip}, {r.shippingAddress.country}
                 </p>
               )}
@@ -253,7 +279,7 @@ export function MadeToOrderSellerPanel() {
                     onChange={(e) => setDrafts((d) => ({ ...d, [r.id]: { ...draft, url: e.target.value } }))}
                     placeholder={t("library.mtoProofUrlLabel")}
                     aria-label={t("library.mtoProofUrlLabel")}
-                    className="w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-white/30"
+                    className={mtoInputCls(isLight)}
                     data-testid="made-to-order-proof-url"
                   />
                   <input
@@ -262,7 +288,7 @@ export function MadeToOrderSellerPanel() {
                     onChange={(e) => setDrafts((d) => ({ ...d, [r.id]: { ...draft, note: e.target.value } }))}
                     placeholder={t("library.mtoProofNoteLabel")}
                     aria-label={t("library.mtoProofNoteLabel")}
-                    className="w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-white/30"
+                    className={mtoInputCls(isLight)}
                   />
                   <button
                     type="button"

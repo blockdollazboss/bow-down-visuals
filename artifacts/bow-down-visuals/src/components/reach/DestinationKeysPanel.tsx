@@ -2,6 +2,7 @@ import { plainErrorText } from "../../lib/api-error";
 import { useCallback, useEffect, useState } from "react";
 import { KeyRound, Radio, Trash2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { reachApi, type SavedDestination } from "@/lib/reach-api";
 import { apiJson } from "@/lib/social-api";
 import {
@@ -27,6 +28,7 @@ interface StreamDtoLite {
 
 export default function DestinationKeysPanel() {
   const { getAccessToken } = useAuth();
+  const isLight = useIsLightTheme();
   const [saved, setSaved] = useState<SavedDestination[]>([]);
   const [liveStream, setLiveStream] = useState<StreamDtoLite | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -90,9 +92,20 @@ export default function DestinationKeysPanel() {
                     <span className="block truncate text-xs text-white/40">{d.ingestUrl}</span>
                   </span>
                   <span className="flex items-center gap-3">
+                    {/* Light-theme pill fix (W2-26): index.css carries NO
+                        .light rung for bg-red-600 / bg-red-950, while
+                        .text-white and .text-red-300 both remap to dark
+                        ink — so the authored pairs collapsed in light
+                        (dark ink on red / mid-red on near-black). The
+                        light branches keep the meaning with ink the
+                        remap tables don't touch: the live pill stays
+                        solid red with arbitrary-hex white ink, and the
+                        error pill becomes the house light error tint
+                        (dark red ink on a pale red wash). Dark classes
+                        are byte-identical to before. */}
                     {liveStream ? (
                       live ? (
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${live.status === "live" ? "bg-red-600 text-white" : live.status === "error" ? "bg-red-950 text-red-300" : "bg-white/10 text-white/60"}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${live.status === "live" ? (isLight ? "bg-red-600 text-[#FFFFFF]" : "bg-red-600 text-white") : live.status === "error" ? (isLight ? "bg-red-100 text-red-800" : "bg-red-950 text-red-300") : "bg-white/10 text-white/60"}`}>
                           {live.status}
                         </span>
                       ) : (
