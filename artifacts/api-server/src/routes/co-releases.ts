@@ -341,7 +341,7 @@ router.get("/co-releases/by-profile/:profileId", async (req: Request, res: Respo
         .orderBy(desc(coReleaseSidesTable.created_at))
         .limit(100);
     } catch (err) {
-      if (isMissingCoReleaseTable(err)) return res.json({ co_releases: [] });
+      if (isMissingCoReleaseTable(err)) return res.json({ co_releases: [], pending_setup: true });
       throw err;
     }
     if (sideRows.length === 0) return res.json({ co_releases: [] });

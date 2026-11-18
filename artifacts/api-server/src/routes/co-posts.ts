@@ -395,7 +395,7 @@ router.get("/co-posts/by-profile/:profileId", async (req: Request, res: Response
         .orderBy(desc(postCoAuthorsTable.created_at))
         .limit(100);
     } catch (err) {
-      if (isMissingCoPostTable(err)) return res.json({ posts: [] });
+      if (isMissingCoPostTable(err)) return res.json({ posts: [], pending_setup: true });
       throw err;
     }
     if (sideRows.length === 0) return res.json({ posts: [] });
