@@ -21,6 +21,7 @@ const myMusic = read("pages/my-music.tsx");
 const earnings = read("pages/earnings.tsx");
 const memberships = read("pages/memberships.tsx");
 const saved = read("pages/saved.tsx");
+const discordRoles = read("components/DiscordRoleSyncSettings.tsx");
 
 /** The block of `src` starting at `marker` — used to prove a door lives
  *  inside the state it belongs to, not somewhere else on the page. */
@@ -120,5 +121,26 @@ describe("Saved — empty bookmarks door", () => {
 
   it("the pre-existing error retry is untouched", () => {
     expect(saved).toContain("setRetryNonce((n) => n + 1)");
+  });
+});
+
+describe("Discord role sync — prerequisite states carry doors (S50 W2-19/W2-20)", () => {
+  it("the guild-missing state is a door to the Discord bot settings", () => {
+    const gi = discordRoles.indexOf('data-testid="discord-roles-guild-door"');
+    const door = discordRoles.slice(Math.max(0, gi - 200), gi + 200);
+    expect(discordRoles.indexOf("!mappings.guild_id")).toBeLessThan(discordRoles.indexOf('data-testid="discord-roles-guild-door"'));
+    expect(door).toContain('href="/go-live?tab=discord"');
+    expect(door).toContain("discordRoles.guildMissing");
+    expect(app).toContain('path="/go-live"');
+    expect(app).toContain('<Redirect to="/go-live?tab=discord" />');
+  });
+
+  it("the no-tiers state is a door to /memberships", () => {
+    const ti = discordRoles.indexOf('data-testid="discord-roles-no-tiers-door"');
+    const door = discordRoles.slice(Math.max(0, ti - 200), ti + 200);
+    expect(discordRoles.indexOf("mappings.tiers.length === 0")).toBeLessThan(discordRoles.indexOf('data-testid="discord-roles-no-tiers-door"'));
+    expect(door).toContain('href="/memberships"');
+    expect(door).toContain("discordRoles.noTiers");
+    expect(app).toContain('path="/memberships"');
   });
 });
