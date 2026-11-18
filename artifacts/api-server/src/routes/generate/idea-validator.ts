@@ -181,7 +181,7 @@ async function runIdeaValidation(
   if (!process.env.OPENAI_API_KEY) {
     return {
       __status: 503,
-      error: "OPENAI_API_KEY is not configured — this AI feature is unavailable.",
+      error: "This feature isn't available right now — nothing was charged.",
     };
   }
   if (userCredits < IDEA_VALIDATOR_COST) {

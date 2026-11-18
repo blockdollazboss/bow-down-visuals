@@ -315,7 +315,7 @@ router.post("/creator-tiers/cancel", requireAuth, publicApiLimiter, async (req: 
   try {
     stripe = getTestStripe();
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    res.status(500).json({ error: "Billing is unavailable right now — try again in a moment." });
     return;
   }
   try {
@@ -339,7 +339,7 @@ router.post("/creator-tiers/cancel", requireAuth, publicApiLimiter, async (req: 
   } catch (err) {
     const msg = (err as { message?: string })?.message ?? "unknown";
     logger.error({ err, msg }, "creator-tiers cancel: Stripe update failed");
-    res.status(502).json({ error: `Stripe couldn't cancel your subscription: ${msg}` });
+    res.status(502).json({ error: "We couldn't cancel your subscription just now — try again in a moment." });
   }
 });
 
@@ -364,7 +364,7 @@ router.post("/creator-tiers/resume", requireAuth, publicApiLimiter, async (req: 
   try {
     stripe = getTestStripe();
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    res.status(500).json({ error: "Billing is unavailable right now — try again in a moment." });
     return;
   }
   try {
@@ -381,7 +381,7 @@ router.post("/creator-tiers/resume", requireAuth, publicApiLimiter, async (req: 
   } catch (err) {
     const msg = (err as { message?: string })?.message ?? "unknown";
     logger.error({ err, msg }, "creator-tiers resume: Stripe update failed");
-    res.status(502).json({ error: `Stripe couldn't resume your subscription: ${msg}` });
+    res.status(502).json({ error: "We couldn't resume your subscription just now — try again in a moment." });
   }
 });
 
@@ -410,7 +410,7 @@ function changeTargetOrError(
   const priceId = plan.priceIdEnv ? process.env[plan.priceIdEnv] : null;
   if (!priceId) {
     res.status(500).json({
-      error: `Stripe price for the ${plan.name} tier isn't configured yet (${plan.priceIdEnv}). It has to be set in the server environment before this plan can be sold.`,
+      error: `The ${plan.name} plan isn't available right now — nothing was charged.`,
     });
     return null;
   }
@@ -463,7 +463,7 @@ router.post("/creator-tiers/change/preview", requireAuth, publicApiLimiter, asyn
   try {
     stripe = getTestStripe();
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    res.status(500).json({ error: "Billing is unavailable right now — try again in a moment." });
     return;
   }
   try {
@@ -505,7 +505,7 @@ router.post("/creator-tiers/change", requireAuth, publicApiLimiter, async (req: 
   try {
     stripe = getTestStripe();
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    res.status(500).json({ error: "Billing is unavailable right now — try again in a moment." });
     return;
   }
 
@@ -669,9 +669,8 @@ router.post("/creator-tiers/checkout", requireAuth, publicApiLimiter, async (req
   try {
     stripe = getTestStripe();
   } catch (err) {
-    const msg = (err as Error).message;
     logger.error({ err }, "creator-tiers checkout: Stripe unavailable");
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Checkout isn't available right now." });
     return;
   }
 
@@ -679,7 +678,7 @@ router.post("/creator-tiers/checkout", requireAuth, publicApiLimiter, async (req
   const priceId = plan.priceIdEnv ? process.env[plan.priceIdEnv] : null;
   if (!priceId) {
     res.status(500).json({
-      error: `Stripe price for the ${plan.name} tier isn't configured yet (${plan.priceIdEnv}). The owner adds it in Replit Secrets.`,
+      error: `The ${plan.name} plan isn't available right now — nothing was charged.`,
     });
     return;
   }
@@ -810,7 +809,7 @@ router.post("/creator-tiers/checkout", requireAuth, publicApiLimiter, async (req
   } catch (err) {
     const msg = (err as { message?: string })?.message ?? "unknown";
     logger.error({ err, msg }, "creator-tiers checkout: Stripe session failed");
-    res.status(502).json({ error: `Stripe couldn't start checkout: ${msg}` });
+    res.status(502).json({ error: "Checkout couldn't start just now — nothing was charged. Try again in a moment." });
   }
 });
 

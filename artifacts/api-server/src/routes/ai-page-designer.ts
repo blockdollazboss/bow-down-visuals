@@ -40,7 +40,7 @@ import { r2Upload } from "../lib/r2-client";
      corner radius, overlay opacity). No freeform CSS — custom themes must
      never be able to break layout, mobile or otherwise.
    - Every AI call: 402 pre-check → charge BEFORE the call → refund on failure.
-   - Missing OPENAI_API_KEY fails cleanly and names the env var.
+   - Missing OPENAI_API_KEY fails cleanly without naming internals.
 
    Endpoints (mount at /api/ai-page-designer — coordinator wires routes/index.ts):
      GET  /vertical-hints?vertical=     free  — layout order, voice, bio prompts
@@ -415,7 +415,7 @@ function openAiUnavailable(res: { status: (c: number) => { json: (b: unknown) =>
     res.status(503).json({
       error: "ai_unavailable",
       message: msg.includes("OPENAI_API_KEY")
-        ? "OPENAI_API_KEY is not configured — the AI Page Designer is unavailable."
+        ? "The AI Page Designer is unavailable right now."
         : "The AI Page Designer is unavailable right now.",
     });
     return true;

@@ -236,7 +236,7 @@ router.post("/wave9d/director/plan", requireAuth, publicApiLimiter, async (req, 
     res.status(503).json({
       error: "ai_unavailable",
       message: msg.includes("OPENAI_API_KEY")
-        ? "OPENAI_API_KEY is not configured — the Character Director is unavailable."
+        ? "The Character Director is unavailable right now."
         : "The Character Director is unavailable right now.",
     });
     return;

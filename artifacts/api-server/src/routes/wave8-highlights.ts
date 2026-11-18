@@ -230,7 +230,7 @@ router.post("/wave8/highlights/cut", requireAuth, publicApiLimiter, async (req, 
     res.status(503).json({
       error: "ai_unavailable",
       message: msg.includes("OPENAI_API_KEY")
-        ? "OPENAI_API_KEY is not configured — the Stream Highlight Auto-Editor is unavailable."
+        ? "The Stream Highlight Auto-Editor is unavailable right now."
         : "The Stream Highlight Auto-Editor is unavailable right now.",
     });
     return;

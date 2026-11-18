@@ -331,10 +331,9 @@ router.post("/hum-to-song", requireAuth, upload.single("hum"), async (req, res) 
   const apiKey = process.env["ELEVENLABS_API_KEY"];
   if (!apiKey) {
     res.status(503).json({
-      error: "Music generation isn't configured on this server.",
+      error: "This feature isn't available right now — nothing was charged.",
       code: "audio_gen_unavailable",
-      missingEnv: "ELEVENLABS_API_KEY",
-      message: "ELEVENLABS_API_KEY is not set — Hum-to-Song can't generate arrangements until it's configured.",
+      message: "This feature isn't available right now — nothing was charged.",
     });
     return;
   }

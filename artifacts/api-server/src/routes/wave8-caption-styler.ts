@@ -222,7 +222,7 @@ router.post("/wave8/caption-styler/burn", requireAuth, publicApiLimiter, async (
   } catch {
     res.status(503).json({
       error: "ai_unavailable",
-      message: "AI caption processing is not configured on this server.",
+      message: "This feature isn't available right now — nothing was charged.",
     });
     return;
   }

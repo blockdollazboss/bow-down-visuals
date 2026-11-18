@@ -89,7 +89,7 @@ router.post("/analyze-hook", requireAuth, async (req, res) => {
   const currentCredits = req.userCredits ?? 0;
   if (!process.env.OPENAI_API_KEY) {
     res.status(503).json({
-      error: "OPENAI_API_KEY is not configured — this AI feature is unavailable.",
+      error: "This feature isn't available right now — nothing was charged.",
     });
     return;
   }

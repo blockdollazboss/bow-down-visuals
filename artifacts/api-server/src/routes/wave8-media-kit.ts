@@ -128,7 +128,7 @@ function aiUnavailable(res: { status: (c: number) => { json: (b: unknown) => voi
     res.status(503).json({
       error: "ai_unavailable",
       message: msg.includes("OPENAI_API_KEY")
-        ? "OPENAI_API_KEY is not configured — the Media Kit Builder is unavailable."
+        ? "The Media Kit Builder is unavailable right now."
         : "The Media Kit Builder is unavailable right now.",
     });
     return true;

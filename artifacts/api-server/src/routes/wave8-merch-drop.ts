@@ -127,7 +127,7 @@ function aiUnavailable(res: { status: (c: number) => { json: (b: unknown) => voi
     res.status(503).json({
       error: "ai_unavailable",
       message: msg.includes("OPENAI_API_KEY")
-        ? "OPENAI_API_KEY is not configured — the Merch Drop Planner is unavailable."
+        ? "The Merch Drop Planner is unavailable right now."
         : "The Merch Drop Planner is unavailable right now.",
     });
     return true;
