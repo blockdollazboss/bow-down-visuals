@@ -8,6 +8,7 @@ import { countCompletedCreditPurchases, getPaymentHistory, getStripePaymentStatu
 import {
   buildCheckoutSessionIdempotencyKey,
   createGuardedStripeClient,
+  getStripeMode,
 } from "../lib/stripe-client";
 import { stripeTaxSessionFields, isStripeTaxEnabled } from "../lib/stripe-tax";
 import { canBuyCreditPack, CREDIT_PACK_SALES_PAUSED_MESSAGE } from "../lib/credits";
@@ -65,6 +66,20 @@ function getBaseUrl(req?: import("express").Request): string {
   }
   return "http://localhost";
 }
+
+/* ── GET /api/payments/config ── public server-config (W2-34) ──
+   The push/config pattern (GET /api/push/config): a public, no-auth
+   config read so FE surfaces can render mode-dependent copy from the
+   SERVER's effective Stripe mode (lib/stripe-client getStripeMode —
+   the W2-33 gate applied) instead of hardcoding it. Only the mode
+   enum is exposed — never any part of the key. "unconfigured" is a
+   real, honest answer: the FE treats it as unknown and falls back
+   to the fail-safe test-mode wording — only an affirmative "live"
+   suppresses the test-mode notes. */
+router.get("/payments/config", (_req, res) => {
+  const mode = getStripeMode();
+  res.json({ mode, testMode: mode === "test" });
+});
 
 /* ── GET /api/stripe-status ── diagnostic, authenticated ──
    Requires auth: every hit triggers a live Stripe API call, so leaving it

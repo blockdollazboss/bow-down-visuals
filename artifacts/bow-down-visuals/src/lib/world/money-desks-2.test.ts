@@ -11,6 +11,8 @@ import {
   BEAT_AI_TAGS_FEATURE,
   BEATS_COMMISSION_LINE,
   BEATS_PAGE_SIZE,
+  BEATS_PAYMENT_NOTE,
+  BEATS_PAYMENT_NOTE_LIVE,
   beatAiTagApplyPayload,
   beatAiTagsOutcome,
   beatAiTagsPath,
@@ -27,6 +29,7 @@ import {
   beatTierOffers,
   beatTemplateOffer,
   beatsBrowsePath,
+  beatsPaymentNote,
   buildBeatListingPayload,
   buildBeatTemplatePayload,
   buildTipSettingsPayload,
@@ -209,6 +212,26 @@ describe("#65 beats station logic", () => {
 
   it("the commission line is the page's own 15% words", () => {
     expect(BEATS_COMMISSION_LINE).toContain("15% site commission on sales");
+  });
+
+  it("the payment note's test-mode claim rides the server-reported mode (W2-36)", () => {
+    /* The test variant is the beats page's own note, verbatim
+       (en.json beats.paymentNote). */
+    expect(BEATS_PAYMENT_NOTE).toBe(
+      "You'll finish at secure checkout (test mode). Your license activates the moment your payment confirms — no charge until you complete checkout.",
+    );
+    /* The live variant is the same sentence with the "(test mode)"
+       claim dropped — nothing added. */
+    expect(BEATS_PAYMENT_NOTE_LIVE).toBe(
+      "You'll finish at secure checkout. Your license activates the moment your payment confirms — no charge until you complete checkout.",
+    );
+    expect(BEATS_PAYMENT_NOTE_LIVE).not.toContain("test mode");
+    /* The W2-34 gate: a reported test mode keeps the claim, a
+       reported live mode drops it, and unknown fails safe to the
+       test-mode wording — silence never implies live is real. */
+    expect(beatsPaymentNote("test")).toBe(BEATS_PAYMENT_NOTE);
+    expect(beatsPaymentNote("live")).toBe(BEATS_PAYMENT_NOTE_LIVE);
+    expect(beatsPaymentNote(null)).toBe(BEATS_PAYMENT_NOTE);
   });
 
   it("sell payload mirrors the page's POST body and gates", () => {

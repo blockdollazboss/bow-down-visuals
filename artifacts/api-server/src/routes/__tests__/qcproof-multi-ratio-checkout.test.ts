@@ -100,12 +100,14 @@ describe("Q196 checkout shape — embedded-first, hosted only as fallback, kill-
     }
     expect(isEmbeddedCheckoutEnabled({ EMBEDDED_CHECKOUT: "on" })).toBe(true);
   });
-  it("test mode enforced in code: guarded key check accepts sk_test_ and refuses live/other keys", () => {
+  it("mode gate enforced in code (W2-33): test keys always pass; live keys pass only with STRIPE_LIVE_ENABLED=1; other keys always refuse", () => {
     expect(isStripeTestModeKey("sk_test_abc")).toBe(true);
     expect(isStripeTestModeKey("sk_live_abc")).toBe(false);
     expect(isStripeTestModeKey("rk_live_abc")).toBe(false);
     const client = readApi("lib/stripe-client.ts");
-    expect(client).toContain('if (!key.startsWith("sk_test_"))');
+    expect(client).toContain('key.startsWith("sk_test_")');
+    expect(client).toContain('key.startsWith("sk_live_") && isStripeLiveEnabled()');
+    expect(client).toContain('env["STRIPE_LIVE_ENABLED"] === "1"');
     expect(client).toContain("Live payment keys are not enabled");
   });
   it("(1) credit pack on /pricing: FE posts the embedded intent and mounts PaymentElement on-page; it never assigns a hosted URL", () => {

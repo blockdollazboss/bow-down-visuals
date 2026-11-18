@@ -51,8 +51,10 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
   try {
     stripe = createGuardedStripeClient(secretKey);
   } catch (err: unknown) {
-    /* Fail closed without a 500 loop: a non-test key is a configuration
-       refusal in this stack, so acknowledge and process nothing. */
+    /* Fail closed without a 500 loop: a refused key (e.g. a live key
+       without STRIPE_LIVE_ENABLED=1, W2-33) is a configuration refusal,
+       so acknowledge and process nothing. With the flag on, a live key
+       constructs normally and the event is verified + processed. */
     const msg = (err as { message?: string })?.message ?? "Stripe is not configured";
     logger.warn({ msg }, "Stripe webhook: Stripe client refused");
     res.status(200).json({ received: true, warning: msg });

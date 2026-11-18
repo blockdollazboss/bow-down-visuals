@@ -12,12 +12,16 @@ import { getConnectStripe } from "../stripe-connect";
 import {
   buildCheckoutSessionIdempotencyKey,
   createGuardedStripeClient,
+  isStripeLiveEnabled,
 } from "../stripe-client";
 
 const ORIGINAL = process.env["STRIPE_SECRET_KEY"];
+const ORIGINAL_LIVE_FLAG = process.env["STRIPE_LIVE_ENABLED"];
 afterEach(() => {
   if (ORIGINAL === undefined) delete process.env["STRIPE_SECRET_KEY"];
   else process.env["STRIPE_SECRET_KEY"] = ORIGINAL;
+  if (ORIGINAL_LIVE_FLAG === undefined) delete process.env["STRIPE_LIVE_ENABLED"];
+  else process.env["STRIPE_LIVE_ENABLED"] = ORIGINAL_LIVE_FLAG;
 });
 
 /* The guard keys off the key prefix, so the fixtures must be genuinely
@@ -33,6 +37,7 @@ describe("getConnectStripe test-key guard (F7)", () => {
     expect(() => getConnectStripe()).toThrow(/not configured/);
   });
   it("fails closed on a LIVE key", () => {
+    delete process.env["STRIPE_LIVE_ENABLED"];
     process.env["STRIPE_SECRET_KEY"] = LIVE_KEY_FIXTURE;
     expect(() => getConnectStripe()).toThrow(/test mode only/);
   });
@@ -53,12 +58,65 @@ describe("shared Stripe client guard (D2)", () => {
     expect(() => createGuardedStripeClient()).toThrow(/not configured/);
   });
   it("fails closed on a LIVE key", () => {
+    delete process.env["STRIPE_LIVE_ENABLED"];
     process.env["STRIPE_SECRET_KEY"] = LIVE_KEY_FIXTURE;
     expect(() => createGuardedStripeClient()).toThrow(/test mode only/);
   });
   it("constructs a client on a test key", () => {
     process.env["STRIPE_SECRET_KEY"] = TEST_KEY_FIXTURE;
     expect(createGuardedStripeClient()).toBeTruthy();
+  });
+});
+
+describe("STRIPE_LIVE_ENABLED launch gate (W2-33)", () => {
+  const RESTRICTED_KEY_FIXTURE = "rk_" + "live_" + "0".repeat(24);
+
+  it("the flag is enabled only by the exact value \"1\"", () => {
+    expect(isStripeLiveEnabled({})).toBe(false);
+    expect(isStripeLiveEnabled({ STRIPE_LIVE_ENABLED: "1" })).toBe(true);
+    for (const v of ["0", "true", "yes", "on", " 1", "1 "]) {
+      expect(isStripeLiveEnabled({ STRIPE_LIVE_ENABLED: v }), v).toBe(false);
+    }
+  });
+
+  it("a LIVE key is refused when the flag is unset or not \"1\" (fail-closed default)", () => {
+    process.env["STRIPE_SECRET_KEY"] = LIVE_KEY_FIXTURE;
+    delete process.env["STRIPE_LIVE_ENABLED"];
+    expect(() => createGuardedStripeClient()).toThrow(/test mode only/);
+    expect(() => getConnectStripe()).toThrow(/test mode only/);
+    for (const v of ["0", "true", "yes"]) {
+      process.env["STRIPE_LIVE_ENABLED"] = v;
+      expect(() => createGuardedStripeClient(), v).toThrow(/test mode only/);
+    }
+  });
+
+  it("a LIVE key constructs a client when STRIPE_LIVE_ENABLED=1", () => {
+    process.env["STRIPE_LIVE_ENABLED"] = "1";
+    process.env["STRIPE_SECRET_KEY"] = LIVE_KEY_FIXTURE;
+    expect(createGuardedStripeClient()).toBeTruthy();
+    expect(getConnectStripe()).toBeTruthy();
+    expect(createGuardedStripeClient(LIVE_KEY_FIXTURE)).toBeTruthy();
+  });
+
+  it("a TEST key is accepted with and without the flag", () => {
+    process.env["STRIPE_SECRET_KEY"] = TEST_KEY_FIXTURE;
+    delete process.env["STRIPE_LIVE_ENABLED"];
+    expect(createGuardedStripeClient()).toBeTruthy();
+    process.env["STRIPE_LIVE_ENABLED"] = "1";
+    expect(createGuardedStripeClient()).toBeTruthy();
+    expect(getConnectStripe()).toBeTruthy();
+  });
+
+  it("the flag does not bless other key shapes — restricted/garbage keys still refuse", () => {
+    process.env["STRIPE_LIVE_ENABLED"] = "1";
+    expect(() => createGuardedStripeClient(RESTRICTED_KEY_FIXTURE)).toThrow(/test mode only/);
+    expect(() => createGuardedStripeClient("not-a-stripe-key")).toThrow(/test mode only/);
+  });
+
+  it("a missing key is still a configuration error even with the flag on", () => {
+    process.env["STRIPE_LIVE_ENABLED"] = "1";
+    delete process.env["STRIPE_SECRET_KEY"];
+    expect(() => createGuardedStripeClient()).toThrow(/not configured/);
   });
 });
 

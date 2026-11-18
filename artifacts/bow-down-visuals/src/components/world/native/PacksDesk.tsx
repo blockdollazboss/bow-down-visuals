@@ -15,6 +15,8 @@ import {
 } from "@/lib/world/money-desks";
 import { EmbeddedPaymentForm, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
 import { checkoutFailureCopy } from "@/lib/checkout-fetch";
+import { useStripeMode } from "@/hooks/use-stripe-mode";
+import { shouldShowTestModeNote } from "@/lib/stripe-mode";
 
 /* ─── PacksDesk — Buy Visual Bucs in the Treasury (Stack-100 #61) ──
    The packs desk: the four real credit packs, priced exactly as
@@ -37,7 +39,10 @@ import { checkoutFailureCopy } from "@/lib/checkout-fetch";
    and the sign-in ask before this panel ever renders, so an
    out-of-credits state is a door now, never a dead end. The
    test-mode honesty line rides on top, exactly as the pricing
-   page carries it — payments are in test mode today. */
+   page carries it — and, like the page (W2-34), it is driven by
+   the server-reported mode (useStripeMode →
+   GET /api/payments/config): only a reported LIVE mode hides it;
+   test mode and any unknown answer keep it (fail-safe). */
 
 function useAuthHeaders() {
   const { getAccessToken } = useAuth();
@@ -55,6 +60,7 @@ export function PacksDesk({ isLight }: { isLight: boolean }) {
   const [note, setNote] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [embedded, setEmbedded] = useState<{ packKey: string; clientSecret: string; label: string } | null>(null);
+  const showTestModeNote = shouldShowTestModeNote(useStripeMode());
 
   const balance = typeof profile?.credits === "number" ? profile.credits : null;
 
@@ -191,9 +197,11 @@ export function PacksDesk({ isLight }: { isLight: boolean }) {
             />
           </div>
         )}
-        <p className={`mt-2 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold ${isLight ? "border-amber-600/30 bg-amber-400/10 text-[#92600a]" : "border-yellow-500/20 bg-yellow-500/[0.06] text-yellow-200/80"}`}>
-          {t("worldRemainder.pakTestModeNote")}
-        </p>
+        {showTestModeNote && (
+          <p className={`mt-2 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold ${isLight ? "border-amber-600/30 bg-amber-400/10 text-[#92600a]" : "border-yellow-500/20 bg-yellow-500/[0.06] text-yellow-200/80"}`}>
+            {t("worldRemainder.pakTestModeNote")}
+          </p>
+        )}
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {CREDIT_PACKS.map((pack) => (
             <div

@@ -9,8 +9,9 @@
  * legacy/fallback rail only — they are no longer the default
  * user-facing path for the three flows wired to this module.
  *
- * TEST MODE ONLY: every Stripe client still comes from
- * createGuardedStripeClient(), which refuses non-test keys.
+ * MODE GATE (W2-33): every Stripe client still comes from
+ * createGuardedStripeClient() — test keys always pass; live keys
+ * pass only with STRIPE_LIVE_ENABLED=1, otherwise refused.
  *
  * Kill switch: EMBEDDED_CHECKOUT=off (or "hosted"/"false"/"0")
  * disables the embedded routes and the store's embedded ui_mode;

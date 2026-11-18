@@ -19,9 +19,9 @@
  * shapes was the stack1300 defect: Stripe permanently refused the
  * second shape under the first shape's key.
  *
- * TEST MODE ONLY (standing owner rule for this stack): if the configured
- * key is not a test key, every call fails closed. Live mode needs its own
- * explicit approval — it is never enabled by swapping an env var here.
+ * MODE GATE (W2-33): test keys always pass; a live key fails closed
+ * unless the explicit launch flag STRIPE_LIVE_ENABLED=1 is set — live
+ * mode is never enabled by swapping the key env var alone.
  */
 import type { Request } from "express";
 import Stripe from "stripe";

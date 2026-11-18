@@ -14,8 +14,9 @@ import { notifyUserEvent, type UserEventInput } from "./push-events";
  * All functions fail closed when STRIPE_SECRET_KEY is missing. */
 
 export function getConnectStripe(): Stripe {
-  /* Fail closed on live keys (Lane V3 F7): money-out rides the shared
-     guard in lib/stripe-client.ts, never a local key check. */
+  /* Fail closed on live keys unless STRIPE_LIVE_ENABLED=1 (Lane V3 F7
+     + W2-33 gate): money-out rides the shared guard in
+     lib/stripe-client.ts, never a local key check. */
   return createGuardedStripeClient();
 }
 

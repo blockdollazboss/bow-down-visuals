@@ -105,6 +105,8 @@ export const CREDIT_PACKS: CreditPack[] = [
   { packKey: "500", credits: 50000, creditsLabel: "50,000 Visual Bucs", priceUsd: 249, priceLabel: "$249" },
 ];
 
-/** The one honest billing-status sentence, true in test mode today. */
+/** The one honest billing-status sentence. Copy only — surfaces
+ *  render it ONLY when the server reports test mode (W2-34:
+ *  useStripeMode → GET /api/payments/config), never unconditionally. */
 export const PRICING_TEST_MODE_NOTE =
   "Checkout is open in test mode — no real money is charged until launch.";
