@@ -395,9 +395,11 @@ export function SponsorDepthDesk({ isLight }: { isLight: boolean }) {
     } else if (fund.clientSecret) {
       setFundSecret(fund.clientSecret);
     } else if (fund.checkoutUrl) {
-      /* The rail's own hosted fallback — the payment moment only,
-         exactly as the 2D detail page answers it. */
-      window.location.href = fund.checkoutUrl;
+      /* The rail's own hosted fallback — the payment moment only.
+         World law (W2-10): the hosted page opens in a NEW TAB, so
+         the walker never leaves the palace; the 2D detail page's
+         same-tab answer does not excuse the in-World door. */
+      window.open(fund.checkoutUrl, "_blank", "noopener,noreferrer");
     }
   };
 
