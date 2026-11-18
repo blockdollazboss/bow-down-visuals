@@ -374,6 +374,26 @@ describe("CREDIT_COSTS stack50-wave2 money-rails rows equal the rails' charges",
       expect(CREDIT_COSTS[spec.endpoint]?.cost).toBe(rail);
     });
   }
+
+  // Stack-50 Wave 2 census (Area 1, candidate 9): the music-audio
+  // extend rail charges creditCostForLength(extendMs); the FE caller
+  // extends by the default 30s, which prices at the first
+  // SONG_PRICE_TIERS rung. Confirmation already fired via the caller's
+  // overrideCost — the gap was quotability: no registry row existed.
+  // The row now records the rung; this pin re-derives the rung from
+  // the server source so registry and rail cannot drift. No charge
+  // moved.
+  it("/api/generate-music-audio/extend: registry == first SONG_PRICE_TIERS rung (400, the 30s default extend)", () => {
+    const src = readApi("routes/generate/music-audio.ts");
+    const tiers = src.match(
+      /SONG_PRICE_TIERS\s*=\s*\[\s*\{\s*maxLengthMs:\s*60_000,\s*cost:\s*(\d+)\s*\}/,
+    );
+    expect(tiers, "first SONG_PRICE_TIERS rung in music-audio.ts").toBeTruthy();
+    const rail = Number(tiers![1]);
+    expect(rail).toBe(400);
+    expect(CREDIT_COSTS["/api/generate-music-audio/extend"]?.cost).toBe(rail);
+    expect(CREDIT_COSTS["/api/generate-music-audio/extend"]?.feature).toBe("Extend Audio");
+  });
 });
 
 describe("CREDIT_COSTS spoken-reply row equals the chat-speak rail (QC-200 #14)", () => {

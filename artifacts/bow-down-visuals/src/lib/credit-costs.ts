@@ -17,6 +17,13 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   "/api/song-inspo/analyze": { cost: 0, feature: "Inspo Vibe Analysis (free)" },
   "/api/generate-song-video": { cost: 400, feature: "Generate Song + Video" },
   "/api/generate-music-audio": { cost: 400, feature: "Generate Music Audio" },
+  // Extend charges creditCostForLength(extendMs) on the rail
+  // (routes/generate/music-audio.ts); the FE caller (HumToSong) extends
+  // by the default 30s, which prices at the first SONG_PRICE_TIERS rung
+  // (400) — the same figure its overrideCost already confirms at. This
+  // row records that charge so the operator can quote it (Stack-50
+  // Wave 2, census Area 1 candidate 9). No charge moved.
+  "/api/generate-music-audio/extend": { cost: 400, feature: "Extend Audio" }, // creditCostForLength(30s) == first SONG_PRICE_TIERS rung, routes/generate/music-audio.ts
   "/api/hum-to-song": { cost: 500, feature: "Hum to Song" },
   "/api/song-cover": { cost: 400, feature: "Song Cover" },
   "/api/song-remix": { cost: 400, feature: "Song Remix (new arrangement)" },
