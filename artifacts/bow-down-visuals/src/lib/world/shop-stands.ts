@@ -37,6 +37,7 @@ import {
   type ProductKey,
 } from "@/lib/branding-shop";
 import { SHOP_HEX_COLOR_RE } from "@/lib/shop-starters";
+import { isUnreleasedPreorder } from "@/lib/preorder-state";
 
 /** The one marked door out (§3.9): the exact label on every stand's
  *  checkout action. It names where the walker is going — payment
@@ -97,6 +98,15 @@ export interface PublicProductDto {
   price_cents: number;
   description: string | null;
   image_url: string | null;
+  /* Product pre-orders (Stack 20 item 1 + made-to-order 0348): the
+     slug rail's product SELECT carries the seller's switch, the
+     release instant and the design-proof flag verbatim (the same
+     columns the 2D shop page reads). Absent on pre-migration
+     payloads — every consumer below treats absence as "not a
+     pre-order", never as a guess. */
+  is_preorder?: boolean | null;
+  preorder_release_at?: string | null;
+  preorder_proof_required?: boolean | null;
 }
 
 interface DetailedCartLine extends CartLine {
@@ -925,6 +935,19 @@ export function savedProductDto(payload: unknown): PublicProductDto | null {
     price_cents: row["price_cents"],
     description: typeof row["description"] === "string" ? row["description"] : null,
     image_url: typeof row["image_url"] === "string" ? row["image_url"] : null,
+    /* The save rail's returned row carries the pre-order columns
+       too (its SELECT matches the public read) — keep them when
+       they ride with their real types, so a just-saved pre-order
+       product keeps its badge on the shelf. */
+    ...(typeof row["is_preorder"] === "boolean" || row["is_preorder"] === null
+      ? { is_preorder: row["is_preorder"] as boolean | null }
+      : {}),
+    ...(typeof row["preorder_release_at"] === "string" || row["preorder_release_at"] === null
+      ? { preorder_release_at: row["preorder_release_at"] as string | null }
+      : {}),
+    ...(typeof row["preorder_proof_required"] === "boolean" || row["preorder_proof_required"] === null
+      ? { preorder_proof_required: row["preorder_proof_required"] as boolean | null }
+      : {}),
   };
 }
 
@@ -1519,4 +1542,220 @@ export function sellerEarningsRows(e: SellerEarnings, labels: SellerEarningsRowL
     { key: "memberships", label: labels.memberships, noun: labels.membershipsNoun, nounOne: labels.membershipsNounOne, source: e.memberships },
     { key: "deals", label: labels.deals, noun: labels.dealsNoun, nounOne: labels.dealsNounOne, source: e.brandDeals },
   ];
+}
+
+/* ─── Pre-orders at the stand (Stack 50 Wave 2, W2-13) ────────────
+   The 2D shop's two pre-order halves, mirrored on the SAME rails:
+   - DIGITAL pre-orders (Stack 20 item 1): the badge + "arrives
+     <date>" + the charged-at-order note ride the product card,
+     BEFORE the buy door, and the product carts and checks out
+     exactly like a normal product — the storefronts checkout rail
+     charges at order and the entitlement lands at release (the
+     server owns that sequence; the stand invents none of it).
+   - MADE-TO-ORDER / physical pre-orders (0348): a design-proof
+     product is NEVER carted — the checkout rail refuses it whole
+     (MADE_TO_ORDER_RESERVE) — so the stand swaps its Add door for
+     the reserve form, exactly as the 2D shop detail does. Reserving
+     POSTs /api/preorders/physical/reserve and charges NOTHING; the
+     buyer's proof approval + pay stay where 2D puts them (the
+     Library's made-to-order panel), and the seller's orders land
+     in the stand manager's Pre-orders bench, riding
+     GET /api/preorders/selling/physical + the proof-upload door.
+   The badge gate is the 2D gate itself (lib/preorder-state's
+   isUnreleasedPreorder): a released pre-order is a normal product
+   again, badge and notes gone. No new server endpoints — every
+   rail here already exists. */
+
+export interface ProductPreorderState {
+  /** The seller's switch is on AND the release instant parses —
+   *  the server's preorderStateOf shape (flag alone, or a release
+   *  with no flag, is not a pre-order). */
+  isPreorder: boolean;
+  releaseAt: string | null;
+  /** The design-proof step is on: reserve-with-no-charge instead
+   *  of charge-at-order. */
+  requiresProof: boolean;
+  /** Still ahead of its release instant — the ONLY state in which
+   *  the badge / arrives / money note render (the 2D gate). */
+  unreleased: boolean;
+}
+
+export function productPreorderState(
+  p: Pick<PublicProductDto, "is_preorder" | "preorder_release_at" | "preorder_proof_required">,
+): ProductPreorderState {
+  const releaseAt =
+    typeof p.preorder_release_at === "string" &&
+    Number.isFinite(new Date(p.preorder_release_at).getTime())
+      ? p.preorder_release_at
+      : null;
+  return {
+    isPreorder: p.is_preorder === true && releaseAt !== null,
+    releaseAt,
+    requiresProof: p.preorder_proof_required === true,
+    unreleased: isUnreleasedPreorder(p.is_preorder, p.preorder_release_at),
+  };
+}
+
+/** A made-to-order product: flagged pre-order with the proof step
+ *  on. These are NEVER carted (the 2D detail swaps add-to-cart for
+ *  the reserve form on exactly this pair, and the checkout rail
+ *  refuses a carted one whole) — the stand's cart helpers enforce
+ *  the same exclusion so a stale persisted cart line for one can
+ *  never reach checkout either. */
+export function isMadeToOrderProduct(
+  p: Pick<PublicProductDto, "is_preorder" | "preorder_release_at" | "preorder_proof_required">,
+): boolean {
+  const s = productPreorderState(p);
+  return s.isPreorder && s.requiresProof;
+}
+
+/** The detailed cart with made-to-order lines removed — the
+ *  checkout rail would refuse the WHOLE cart over one such line,
+ *  so the stand never lets one ride (the reserve form is its only
+ *  door). Normal and digital pre-order lines pass through. */
+export function cartWithoutMadeToOrder(
+  lines: DetailedCartLine[],
+): DetailedCartLine[] {
+  return lines.filter((l) => !isMadeToOrderProduct(l.product));
+}
+
+/* ── The reserve form — the 2D MadeToOrderReserve shape, verbatim ── */
+
+export interface ReserveAddress {
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+  country: string;
+}
+
+export function emptyReserveAddress(): ReserveAddress {
+  return { street: "", city: "", state: "", zip: "", country: "USA" };
+}
+
+/** The 2D form's completeness gate, field for field: every part of
+ *  the house address shape present. */
+export function reserveAddressComplete(a: ReserveAddress): boolean {
+  return Boolean(a.street && a.city && a.state && a.zip && a.country);
+}
+
+/** POST /api/preorders/physical/reserve — the 2D form's exact body:
+ *  the rail, the product, and the address in the house shape. The
+ *  rail creates NO payment session; reserving charges nothing. */
+export function buildReservePayload(
+  rail: "storefront" | "shop",
+  productId: string,
+  shippingAddress: ReserveAddress,
+): { rail: "storefront" | "shop"; productId: string; shippingAddress: ReserveAddress } {
+  return { rail, productId, shippingAddress: { ...shippingAddress } };
+}
+
+/* ── Made-to-order orders — the seller's bench ─────────────────────
+   GET /api/preorders/selling/physical answers { preorders: [...] }
+   in the 2D panel's PhysicalPreorder shape (components/
+   MadeToOrderOrders.tsx). The state machine is the panel's own:
+   awaiting_proof / proof_rejected → the seller may send (or re-send)
+   a proof; proof_ready → the buyer decides; charge_pending → the
+   buyer's payment is mid-flight; in_production → paid; cancelled →
+   closed. The stand mirrors those states and doors only — proof
+   approval and payment stay on the buyer's side, where 2D puts
+   them. */
+
+export type PhysicalPreorderStatus =
+  | "awaiting_proof"
+  | "proof_ready"
+  | "charge_pending"
+  | "in_production"
+  | "proof_rejected"
+  | "cancelled";
+
+export interface PhysicalPreorderDto {
+  id: string;
+  rail: "storefront" | "shop";
+  productId: string;
+  productTitle: string;
+  amountCents: number;
+  status: PhysicalPreorderStatus;
+  releaseAt: string;
+  shippingAddress: ReserveAddress | null;
+  proofUrl: string | null;
+  proofNote: string | null;
+  chargedAt: string | null;
+  createdAt: string;
+}
+
+const PHYSICAL_PREORDER_STATUSES: readonly string[] = [
+  "awaiting_proof",
+  "proof_ready",
+  "charge_pending",
+  "in_production",
+  "proof_rejected",
+  "cancelled",
+];
+
+/** The status → catalog-key map, shared with the 2D panels: the
+ *  words are the library.mto* keys both surfaces already speak. */
+export const PHYSICAL_PREORDER_STATUS_KEY: Record<PhysicalPreorderStatus, string> = {
+  awaiting_proof: "library.mtoAwaitingProof",
+  proof_ready: "library.mtoProofReady",
+  charge_pending: "library.mtoChargePending",
+  in_production: "library.mtoInProduction",
+  proof_rejected: "library.mtoRejected",
+  cancelled: "library.mtoCancelled",
+};
+
+function parseReserveAddress(v: unknown): ReserveAddress | null {
+  if (!v || typeof v !== "object") return null;
+  const a = v as Record<string, unknown>;
+  const s = (k: string) => (typeof a[k] === "string" ? (a[k] as string) : "");
+  return { street: s("street"), city: s("city"), state: s("state"), zip: s("zip"), country: s("country") };
+}
+
+/** Parse the selling rail's payload tolerantly: a payload without
+ *  a preorders array is no orders view at all (null — the bench
+ *  reports the load failed instead of rendering an invented empty
+ *  room); rows without a real id or a known status drop out rather
+ *  than rendering a state the machine doesn't have. */
+export function parsePhysicalPreorders(payload: unknown): PhysicalPreorderDto[] | null {
+  if (!payload || typeof payload !== "object") return null;
+  const rows = (payload as { preorders?: unknown }).preorders;
+  if (!Array.isArray(rows)) return null;
+  const out: PhysicalPreorderDto[] = [];
+  for (const raw of rows as Array<Record<string, unknown>>) {
+    if (!raw || typeof raw !== "object") continue;
+    if (typeof raw["id"] !== "string" || !raw["id"]) continue;
+    if (typeof raw["status"] !== "string" || !PHYSICAL_PREORDER_STATUSES.includes(raw["status"])) continue;
+    out.push({
+      id: raw["id"],
+      rail: raw["rail"] === "storefront" ? "storefront" : "shop",
+      productId: typeof raw["productId"] === "string" ? raw["productId"] : "",
+      productTitle: typeof raw["productTitle"] === "string" ? raw["productTitle"] : "",
+      amountCents: typeof raw["amountCents"] === "number" && Number.isFinite(raw["amountCents"]) ? raw["amountCents"] : 0,
+      status: raw["status"] as PhysicalPreorderStatus,
+      releaseAt: typeof raw["releaseAt"] === "string" ? raw["releaseAt"] : "",
+      shippingAddress: parseReserveAddress(raw["shippingAddress"]),
+      proofUrl: typeof raw["proofUrl"] === "string" && raw["proofUrl"] ? raw["proofUrl"] : null,
+      proofNote: typeof raw["proofNote"] === "string" && raw["proofNote"] ? raw["proofNote"] : null,
+      chargedAt: typeof raw["chargedAt"] === "string" && raw["chargedAt"] ? raw["chargedAt"] : null,
+      createdAt: typeof raw["createdAt"] === "string" ? raw["createdAt"] : "",
+    });
+  }
+  return out;
+}
+
+/** The seller may send (or re-send) a design proof in exactly the
+ *  2D panel's states: awaiting one, or sent back for a new one —
+ *  and while one is already with the buyer (proof_ready), the
+ *  panel still offers the form to replace it. */
+export function physicalPreorderCanProof(status: PhysicalPreorderStatus): boolean {
+  return status === "awaiting_proof" || status === "proof_ready" || status === "proof_rejected";
+}
+
+/** POST /api/preorders/:id/proof — the 2D seller panel's exact
+ *  body. Null when no proof URL was typed: the panel's Send button
+ *  stays disabled, so a blank proof never rides. */
+export function buildProofPayload(url: string, note: string): { proofUrl: string; proofNote: string } | null {
+  const proofUrl = url.trim();
+  if (!proofUrl) return null;
+  return { proofUrl, proofNote: note };
 }
