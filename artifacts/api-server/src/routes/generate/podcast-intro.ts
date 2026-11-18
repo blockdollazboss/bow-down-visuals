@@ -20,6 +20,7 @@ import {
   storeGenerationResult,
 } from "../../lib/generation-stored-results";
 import { logger } from "../../lib/logger";
+import { generateMusicAudioInProcess } from "../../lib/music-audio-self-call";
 import { refreshSupabaseStorageUrl, uploadMediaToSupabaseStorage } from "../../lib/objectStorage";
 
 const router = Router();
@@ -169,30 +170,18 @@ router.post("/podcast-intro", requireAuth, async (req, res) => {
     return;
   }
 
-  /* Instrumental music bed via the existing in-house music pipeline. */
+  /* Instrumental music bed via the existing in-house music pipeline —
+     W2-32: run IN-PROCESS (lib/music-audio-self-call); the old self-HTTP
+     call defaulted to localhost:3001, a port this server never listens
+     on, so it failed every call with API_BASE_URL unset. A rail failure
+     throws into fail() below, which refunds as before. */
   let bedBytes: Buffer;
   try {
-    const musicRes = await fetch(
-      `${process.env.API_BASE_URL || "http://localhost:3001"}/api/generate-music-audio`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": req.headers.authorization || "",
-        },
-        body: JSON.stringify({
-          prompt: `Instrumental podcast intro music, ${musicStyle} style. Punchy opening, builds anticipation, fades out at the end. No vocals. ${INTRO_SECONDS} seconds.`,
-          instrumental: true,
-          duration: INTRO_SECONDS,
-          style: `${musicStyle} podcast intro`,
-        }),
-        signal: AbortSignal.timeout(300_000),
-      },
-    );
-    if (!musicRes.ok) throw new Error("Music bed generation failed.");
-    const musicData = (await musicRes.json()) as { url?: string; audioUrl?: string };
-    const bedUrl = musicData.url || musicData.audioUrl;
-    if (!bedUrl) throw new Error("No music bed URL returned.");
+    const { url: bedUrl } = await generateMusicAudioInProcess(req.userId!, {
+      prompt: `Instrumental podcast intro music, ${musicStyle} style. Punchy opening, builds anticipation, fades out at the end. No vocals. ${INTRO_SECONDS} seconds.`,
+      instrumental: true,
+      durationSec: INTRO_SECONDS,
+    });
     const bedDl = await fetch(bedUrl, { signal: AbortSignal.timeout(120_000) });
     if (!bedDl.ok) throw new Error("Music bed download failed.");
     bedBytes = Buffer.from(await bedDl.arrayBuffer());
