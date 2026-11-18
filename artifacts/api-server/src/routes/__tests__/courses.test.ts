@@ -169,6 +169,7 @@ CREATE TABLE store_products (
   group_profile_id uuid,
   is_preorder boolean NOT NULL DEFAULT false,
   preorder_release_at timestamptz,
+  preorder_proof_required boolean NOT NULL DEFAULT false,
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   profile_id uuid NOT NULL REFERENCES creator_profiles(id) ON DELETE CASCADE,
   kind text NOT NULL,
