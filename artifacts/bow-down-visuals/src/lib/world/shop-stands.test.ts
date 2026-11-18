@@ -42,6 +42,17 @@
  *     intents ride as pending, not earnings; a payload without an
  *     honest headline is no picture at all. Display-only — the
  *     stand computes no money number of its own.
+ * (i) Pre-orders (Stack 50 Wave 2, W2-13): the state derivation
+ *     mirrors the server's preorderStateOf + the 2D badge gate
+ *     (flag alone, or a release with no flag, is not a pre-order;
+ *     the badge lives only while the release is ahead); a
+ *     made-to-order product is never carted (the checkout rail
+ *     refuses the whole cart over one) and reserves through the
+ *     2D form's exact payload, charging nothing; the seller's
+ *     physical-preorder bench parses the selling rail tolerantly
+ *     (a payload without a preorders array is no view at all) and
+ *     its proof door opens in exactly the 2D panel's states, with
+ *     a blank proof URL never riding.
  *
  * Source pins (contract style): the stands wire the exact server
  * endpoints §3.3 names, the checkout opens its hosted page in a
@@ -121,6 +132,16 @@ import {
   SHOP_SALES_SHOWN,
   parseSellerEarnings,
   sellerEarningsRows,
+  productPreorderState,
+  isMadeToOrderProduct,
+  cartWithoutMadeToOrder,
+  emptyReserveAddress,
+  reserveAddressComplete,
+  buildReservePayload,
+  parsePhysicalPreorders,
+  physicalPreorderCanProof,
+  buildProofPayload,
+  PHYSICAL_PREORDER_STATUS_KEY,
   type BrandingCartLine,
   type MembershipTierDto,
   type MineShopDto,
@@ -1135,5 +1156,164 @@ describe("the ShopStands checkout reachability (stack600 audit)", () => {
        must re-prove the checkout stays inside a scrolling one. */
     expect(standsSrc).not.toContain("overflow");
     expect(standsSrc).not.toContain("max-h");
+  });
+});
+
+describe("(i) pre-orders at the stand (W2-13)", () => {
+  const future = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString();
+  const past = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+  const product = (patch: Partial<PublicProductDto>): PublicProductDto => ({
+    id: "p1",
+    name: "Piece",
+    price_cents: 5000,
+    description: null,
+    image_url: null,
+    ...patch,
+  });
+
+  it("the state derivation mirrors preorderStateOf: flag AND a parseable release", () => {
+    expect(productPreorderState(product({}))).toEqual({
+      isPreorder: false, releaseAt: null, requiresProof: false, unreleased: false,
+    });
+    /* The flag alone is not a pre-order. */
+    expect(productPreorderState(product({ is_preorder: true })).isPreorder).toBe(false);
+    /* A release with no flag is not a pre-order. */
+    expect(productPreorderState(product({ preorder_release_at: future })).isPreorder).toBe(false);
+    /* An unparseable release is not a pre-order. */
+    expect(productPreorderState(product({ is_preorder: true, preorder_release_at: "not-a-date" }))).toEqual({
+      isPreorder: false, releaseAt: null, requiresProof: false, unreleased: false,
+    });
+    expect(productPreorderState(product({ is_preorder: true, preorder_release_at: future }))).toEqual({
+      isPreorder: true, releaseAt: future, requiresProof: false, unreleased: true,
+    });
+  });
+
+  it("the badge gate is the 2D gate: a released pre-order is a normal product again", () => {
+    const released = productPreorderState(product({ is_preorder: true, preorder_release_at: past }));
+    expect(released.isPreorder).toBe(true);
+    expect(released.unreleased).toBe(false);
+    expect(productPreorderState(product({ is_preorder: true, preorder_release_at: future })).unreleased).toBe(true);
+  });
+
+  it("made-to-order is exactly flagged + proof-required; digital pre-orders are not", () => {
+    expect(isMadeToOrderProduct(product({ is_preorder: true, preorder_release_at: future, preorder_proof_required: true }))).toBe(true);
+    expect(isMadeToOrderProduct(product({ is_preorder: true, preorder_release_at: future }))).toBe(false);
+    expect(isMadeToOrderProduct(product({ preorder_proof_required: true }))).toBe(false);
+    expect(productPreorderState(product({ is_preorder: true, preorder_release_at: future, preorder_proof_required: true })).requiresProof).toBe(true);
+  });
+
+  it("made-to-order lines never ride the cart; normal and digital pre-order lines do", () => {
+    const normal = product({ id: "n1" });
+    const digital = product({ id: "d1", is_preorder: true, preorder_release_at: future });
+    const mto = product({ id: "m1", is_preorder: true, preorder_release_at: future, preorder_proof_required: true });
+    const detailed = detailedMarketCart(
+      [{ productId: "n1", qty: 1 }, { productId: "d1", qty: 2 }, { productId: "m1", qty: 1 }],
+      [normal, digital, mto],
+    );
+    expect(cartWithoutMadeToOrder(detailed).map((l) => l.productId)).toEqual(["n1", "d1"]);
+    expect(marketCartTotalCents(cartWithoutMadeToOrder(detailed))).toBe(5000 + 2 * 5000);
+  });
+
+  it("a just-saved pre-order product keeps its columns through savedProductDto", () => {
+    const saved = savedProductDto({
+      product: {
+        id: "p9", shop_id: "s1", user_id: "u1", name: "Vase", price_cents: 9000,
+        description: null, image_url: null, created_at: "t",
+        is_preorder: true, preorder_release_at: future, preorder_proof_required: true,
+      },
+    });
+    expect(saved).not.toBeNull();
+    expect(isMadeToOrderProduct(saved!)).toBe(true);
+  });
+
+  it("the reserve payload is the 2D form's exact body, and the address gate is field-for-field", () => {
+    const addr = emptyReserveAddress();
+    expect(addr).toEqual({ street: "", city: "", state: "", zip: "", country: "USA" });
+    expect(reserveAddressComplete(addr)).toBe(false);
+    const full = { street: "1 Main St", city: "Akron", state: "OH", zip: "44301", country: "USA" };
+    expect(reserveAddressComplete(full)).toBe(true);
+    expect(reserveAddressComplete({ ...full, zip: "" })).toBe(false);
+    const payload = buildReservePayload("shop", "prod-1", full);
+    expect(payload).toEqual({ rail: "shop", productId: "prod-1", shippingAddress: full });
+    /* The payload carries its own copy — later form edits never rewrite a sent body. */
+    expect(payload.shippingAddress).not.toBe(full);
+  });
+
+  it("the seller bench parses tolerantly: no preorders array is no view at all", () => {
+    expect(parsePhysicalPreorders(null)).toBeNull();
+    expect(parsePhysicalPreorders({})).toBeNull();
+    expect(parsePhysicalPreorders({ preorders: "nope" })).toBeNull();
+    expect(parsePhysicalPreorders({ preorders: [] })).toEqual([]);
+  });
+
+  it("rows parse in the 2D panel's shape; bent rows drop instead of rendering invented states", () => {
+    const rows = parsePhysicalPreorders({
+      preorders: [
+        {
+          id: "o1", rail: "shop", productId: "p1", productTitle: "Vase", amountCents: 9000,
+          status: "awaiting_proof", releaseAt: future,
+          shippingAddress: { street: "1 Main St", city: "Akron", state: "OH", zip: "44301", country: "USA" },
+          proofUrl: null, proofNote: null, chargedAt: null, createdAt: "2026-11-01T00:00:00.000Z",
+        },
+        { id: "o2", status: "half_paid" },
+        { status: "awaiting_proof" },
+        "junk",
+        {
+          id: "o3", rail: "storefront", productId: "p2", productTitle: "Print", amountCents: "lots",
+          status: "in_production", releaseAt: future, shippingAddress: null,
+          proofUrl: "https://example.com/proof.png", proofNote: "first pass", chargedAt: "2026-11-02T00:00:00.000Z",
+          createdAt: "2026-11-01T00:00:00.000Z",
+        },
+      ],
+    });
+    expect(rows).toHaveLength(2);
+    expect(rows![0]).toEqual({
+      id: "o1", rail: "shop", productId: "p1", productTitle: "Vase", amountCents: 9000,
+      status: "awaiting_proof", releaseAt: future,
+      shippingAddress: { street: "1 Main St", city: "Akron", state: "OH", zip: "44301", country: "USA" },
+      proofUrl: null, proofNote: null, chargedAt: null, createdAt: "2026-11-01T00:00:00.000Z",
+    });
+    expect(rows![1]!.amountCents).toBe(0);
+    expect(rows![1]!.rail).toBe("storefront");
+    expect(rows![1]!.proofUrl).toBe("https://example.com/proof.png");
+  });
+
+  it("the status words are the shared library.mto* keys, one per state", () => {
+    expect(PHYSICAL_PREORDER_STATUS_KEY).toEqual({
+      awaiting_proof: "library.mtoAwaitingProof",
+      proof_ready: "library.mtoProofReady",
+      charge_pending: "library.mtoChargePending",
+      in_production: "library.mtoInProduction",
+      proof_rejected: "library.mtoRejected",
+      cancelled: "library.mtoCancelled",
+    });
+  });
+
+  it("the proof door opens in exactly the 2D panel's states, and a blank proof never rides", () => {
+    expect(physicalPreorderCanProof("awaiting_proof")).toBe(true);
+    expect(physicalPreorderCanProof("proof_ready")).toBe(true);
+    expect(physicalPreorderCanProof("proof_rejected")).toBe(true);
+    expect(physicalPreorderCanProof("charge_pending")).toBe(false);
+    expect(physicalPreorderCanProof("in_production")).toBe(false);
+    expect(physicalPreorderCanProof("cancelled")).toBe(false);
+    expect(buildProofPayload("", "note")).toBeNull();
+    expect(buildProofPayload("   ", "note")).toBeNull();
+    expect(buildProofPayload("  https://example.com/p.png ", "first pass")).toEqual({
+      proofUrl: "https://example.com/p.png", proofNote: "first pass",
+    });
+  });
+
+  it("the stand wires the pre-order doors on the existing rails (source pins)", () => {
+    /* The badge + reserve swap ride the product card; the cart is filtered. */
+    expect(standsSrc).toContain('data-testid="world-shop-preorder-badge"');
+    expect(standsSrc).toContain("cartWithoutMadeToOrder(detailedMarketCart(cart, products))");
+    /* Reserving posts the 2D rail with the shop rail's name — no charge. */
+    expect(standsSrc).toContain('fetch("/api/preorders/physical/reserve"');
+    expect(standsSrc).toContain('buildReservePayload("shop", productId, addr)');
+    /* The seller bench reads the selling rail and posts proofs on the panel's door. */
+    expect(standsSrc).toContain('fetch("/api/preorders/selling/physical"');
+    expect(standsSrc).toContain("fetch(`/api/preorders/${order.id}/proof`");
+    expect(standsSrc).toContain('data-testid="world-shop-preorders"');
+    expect(standsSrc).toContain('data-testid="world-shop-manage-tab-preorders"');
   });
 });
