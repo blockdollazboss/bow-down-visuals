@@ -78,8 +78,9 @@ export function packCheckoutUrl(payload: unknown): string | null {
 }
 
 /** The honest line the pricing page itself carries (en.json
- *  pricing.creditPacks.testMode*): payments are in test mode today,
- *  so the desk says so before anyone clicks — never after. */
+ *  pricing.creditPacks.testMode*). Copy only — the desk renders it
+ *  ONLY when the server reports test mode (W2-34: useStripeMode →
+ *  GET /api/payments/config), so it can never outlive test mode. */
 export const PACKS_TEST_MODE_NOTE =
   "Payments are currently in test mode. No real money is charged.";
 

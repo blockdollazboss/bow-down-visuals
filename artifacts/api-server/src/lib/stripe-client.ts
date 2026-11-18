@@ -42,6 +42,30 @@ export function isStripeTestModeKey(key?: string): boolean {
   return (key ?? process.env["STRIPE_SECRET_KEY"] ?? "").startsWith("sk_test_");
 }
 
+/**
+ * The server's EFFECTIVE Stripe mode (W2-34) — what the rails will
+ * actually do, not just what key string is present:
+ *   - "test"         a test key is configured (always accepted);
+ *   - "live"         a live key is configured AND STRIPE_LIVE_ENABLED=1
+ *                    (the W2-33 gate passes, so live rails really run);
+ *   - "unconfigured" anything else: no key, an unrecognized key, or a
+ *                    live key the gate still refuses. Copy surfaces
+ *                    treat this as UNKNOWN and fall back to the
+ *                    fail-safe test-mode wording — only "live" is an
+ *                    affirmative live report.
+ */
+export type StripeMode = "test" | "live" | "unconfigured";
+
+export function getStripeMode(
+  key?: string,
+  env: NodeJS.ProcessEnv = process.env,
+): StripeMode {
+  const k = key ?? env["STRIPE_SECRET_KEY"] ?? "";
+  if (k.startsWith("sk_test_")) return "test";
+  if (k.startsWith("sk_live_") && isStripeLiveEnabled(env)) return "live";
+  return "unconfigured";
+}
+
 export interface CheckoutSessionIdempotencyScope {
   /** The authenticated member who owns this purchase attempt. */
   memberId: string;

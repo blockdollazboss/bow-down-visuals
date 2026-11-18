@@ -27,6 +27,8 @@ import {
   type CreditPack,
 } from "@/lib/pricing-plans";
 import { LocalCurrencyPrice, CurrencyHonestyNote } from "@/components/LocalCurrencyPrice";
+import { useStripeMode } from "@/hooks/use-stripe-mode";
+import { shouldShowTestModeNote } from "@/lib/stripe-mode";
 
 /* ─── Pricing — payfix pricing-truth ──────────────────────────────────────
    This page and /creator-pricing render the SAME plans from the ONE
@@ -244,6 +246,14 @@ export default function Pricing() {
   const me = useCreatorTier();
   const currentTier = me?.tier ?? null;
 
+  /* W2-34: the test-mode notes below are driven by the mode the
+     server reports (GET /api/payments/config → useStripeMode).
+     Only a server-reported LIVE mode hides them; test mode — and
+     any unknown/unreachable answer — keeps the honest test-mode
+     wording (fail-safe: the site is in test mode until launch, so
+     silence must never imply live payments are real). */
+  const showTestModeNote = shouldShowTestModeNote(useStripeMode());
+
   const PRICING_JSON_LD = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -316,7 +326,8 @@ export default function Pricing() {
           </div>
         )}
 
-        {/* ── TEST MODE NOTICE — true today: checkout works, no real money ── */}
+        {/* ── TEST MODE NOTICE — server-reported test mode only (W2-34) ── */}
+        {showTestModeNote && (
         <div className="border-b border-primary/20 bg-primary/[0.06]">
           <div className="max-w-6xl mx-auto px-5 md:px-8 py-3 flex flex-col sm:flex-row items-center justify-center gap-2 text-center sm:text-left">
             <div className="flex items-center gap-2 shrink-0">
@@ -331,6 +342,7 @@ export default function Pricing() {
             </span>
           </div>
         </div>
+        )}
 
         {/* ── HERO ── */}
         <section className="max-w-3xl mx-auto px-5 md:px-8 pt-16 pb-12 text-center">
@@ -474,7 +486,7 @@ export default function Pricing() {
 
           <p className="text-center text-xs text-white/25 font-medium mt-6 flex items-center justify-center gap-1.5">
             <Lock className="h-3 w-3" />
-            {PRICING_TEST_MODE_NOTE} Prices approved 2026-10-07.
+            {showTestModeNote && <>{PRICING_TEST_MODE_NOTE}{" "}</>}Prices approved 2026-10-07.
           </p>
           <CurrencyHonestyNote className="text-center max-w-xl mx-auto mt-8" />
         </section>
@@ -486,13 +498,15 @@ export default function Pricing() {
             <p className="text-white/40 text-lg">{t("pricing.creditPacks.subtitle")}</p>
           </div>
 
-          {/* Test mode notice */}
+          {/* Test mode notice — server-reported test mode only (W2-34) */}
+          {showTestModeNote && (
           <div className={`flex items-center justify-center gap-2 mb-8 px-4 py-3 rounded-xl border max-w-lg mx-auto ${isLight ? "border-amber-600/30 bg-amber-400/10" : "border-yellow-500/20 bg-yellow-500/[0.06]"}`}>
             <AlertCircle className={`h-4 w-4 shrink-0 ${isLight ? "text-amber-600" : "text-yellow-400"}`} />
             <span className={`text-sm ${isLight ? "text-amber-900/75" : "text-yellow-200/70"}`}>
               {t("pricing.creditPacks.testModeLead")} <strong className={isLight ? "text-amber-900" : "text-yellow-300"}>{t("pricing.creditPacks.testModeStrong")}</strong>{t("pricing.creditPacks.testModeTail")}
             </span>
           </div>
+          )}
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {CREDIT_PACKS.map((pack) => (
