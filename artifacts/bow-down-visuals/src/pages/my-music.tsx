@@ -271,7 +271,7 @@ export default function MyMusic() {
         )}
 
         <p className="mt-8 text-center text-xs text-amber-100/40">
-          Real-money purchases via Stripe. Visual Bucs (AI credits) are a separate thing entirely.
+          Real-money purchases are separate from Visual Bucs (AI credits).
         </p>
       </div>
     </div>
