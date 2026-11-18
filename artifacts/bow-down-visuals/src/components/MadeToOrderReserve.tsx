@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiErrorMessage, plainErrorText } from "@/lib/api-error";
@@ -28,9 +29,21 @@ export default function MadeToOrderReserve({
   if (!user) return null;
   if (done) {
     return (
-      <p className="mt-3 rounded-xl border border-amber-300/25 bg-amber-400/10 p-3 text-xs font-semibold text-amber-100" data-testid="made-to-order-reserved">
-        {t("shop.reserveDone")}
-      </p>
+      <div className="mt-3 rounded-xl border border-amber-300/25 bg-amber-400/10 p-3" data-testid="made-to-order-reserved">
+        <p className="text-xs font-semibold text-amber-100">
+          {t("shop.reserveDone")}
+        </p>
+        {/* The success note names the Library as where the proof is
+            approved — the door rides inside the same state (dead-end
+            law): the buyer panel lives in Library → Purchases. */}
+        <Link
+          href="/library?tab=purchases"
+          data-testid="made-to-order-library-door"
+          className="mt-2 inline-block text-xs font-bold text-amber-200 underline underline-offset-2 hover:text-amber-100"
+        >
+          {t("shop.reserveLibraryLink")}
+        </Link>
+      </div>
     );
   }
 

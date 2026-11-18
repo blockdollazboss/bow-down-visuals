@@ -7241,6 +7241,7 @@
     "reserveTitle": "Reserve this made-to-order piece",
     "reserveSubmit": "Reserve — no charge now",
     "reserveDone": "Reserved! Nothing was charged. Watch your library — when the design proof is ready, you approve it there and pay then.",
+    "reserveLibraryLink": "Open your library",
     "reserveFailed": "That reservation couldn't be made just now — try again in a moment.",
     "addressStreet": "Street address",
     "addressCity": "City",

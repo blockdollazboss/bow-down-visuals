@@ -55,6 +55,7 @@ const W1_LEGIT_IDENTICAL = new Set([
   "shop.reserveTitle",
   "shop.reserveSubmit",
   "shop.reserveDone",
+  "shop.reserveLibraryLink",
   "shop.reserveFailed",
   "shop.addressStreet",
   "shop.addressCity",

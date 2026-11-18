@@ -17,6 +17,8 @@ const SRC = join(__dirname, "..");
 const read = (p: string) => readFileSync(join(SRC, p), "utf8");
 
 const app = read("App.tsx");
+const reserve = read("components/MadeToOrderReserve.tsx");
+const gameLinks = read("components/GameLinksSettings.tsx");
 const myMusic = read("pages/my-music.tsx");
 const earnings = read("pages/earnings.tsx");
 const memberships = read("pages/memberships.tsx");
@@ -36,6 +38,32 @@ describe("dead-end doors — targets are real routes", () => {
       expect(app).toContain(`path="${route}"`);
     });
   }
+});
+
+describe("Made-to-order reserve — success door (Wave 2, census area 3 cand. 3)", () => {
+  it("/library exists in App.tsx", () => {
+    expect(app).toContain('path="/library"');
+  });
+
+  it("the success state carries a door to Library → Purchases, where the proof is approved", () => {
+    const block = blockAfter(reserve, 'data-testid="made-to-order-reserved"', 900);
+    expect(block).toContain('data-testid="made-to-order-library-door"');
+    expect(block).toContain('href="/library?tab=purchases"');
+    expect(block).toContain('t("shop.reserveLibraryLink")');
+  });
+});
+
+describe("Game Links settings — empty-state door (Wave 2, census area 3 cand. 4)", () => {
+  it("/link-game exists in App.tsx", () => {
+    expect(app).toContain('path="/link-game"');
+  });
+
+  it("the empty state carries a door to /link-game, where linking happens", () => {
+    const block = blockAfter(gameLinks, 'data-testid="game-links-empty"', 900);
+    expect(block).toContain('data-testid="game-links-link-door"');
+    expect(block).toContain('href="/link-game"');
+    expect(block).toContain('t("gameLink.pageTitle")');
+  });
 });
 
 describe("My Music — empty library door", () => {
