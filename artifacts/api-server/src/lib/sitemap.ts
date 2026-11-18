@@ -97,6 +97,7 @@ export const STATIC_SITEMAP_PATHS: readonly string[] = [
   "/moderation",
   "/storefronts",
   "/app",
+  "/free-tools",
 ];
 
 /** Rows per child sitemap (newest first when the family outgrows it). */

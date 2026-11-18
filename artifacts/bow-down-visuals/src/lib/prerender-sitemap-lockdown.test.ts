@@ -121,6 +121,12 @@ const SITEMAP_PUBLIC_SET = [
   "/moderation",
   "/storefronts",
   "/app",
+  /* Final Stack item 12 deliberate revisit (the W3/N10 pattern):
+     /free-tools is a static PUBLIC route in the matrix (the bounded
+     free lead-magnet surface — 3 free checks a day, then the sign-up
+     door), so it belongs in the sitemap like the other public statics;
+     the API static child mirrors it in the same change. */
+  "/free-tools",
 ];
 
 function prerenderPaths(): string[] {
