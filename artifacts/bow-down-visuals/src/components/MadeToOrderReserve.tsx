@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
@@ -30,9 +31,20 @@ export default function MadeToOrderReserve({
   if (!user) return null;
   if (done) {
     return (
-      <p className={`mt-3 rounded-xl border p-3 text-xs font-semibold ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2] text-[#7A5A12]" : "border-amber-300/25 bg-amber-400/10 text-amber-100"}`} data-testid="made-to-order-reserved">
-        {t("shop.reserveDone")}
-      </p>
+      <div className={`mt-3 rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2] text-[#7A5A12]" : "border-amber-300/25 bg-amber-400/10 text-amber-100"}`} data-testid="made-to-order-reserved">
+        <p className="text-xs font-semibold">
+          {t("shop.reserveDone")}
+        </p>
+        {/* Success door (dead-end law): the proof is approved in
+            Library → Purchases, where the buyer panel lives. */}
+        <Link
+          href="/library?tab=purchases"
+          data-testid="made-to-order-library-door"
+          className={`mt-2 inline-block text-xs font-bold underline underline-offset-2 ${isLight ? "text-[#7A5A12] hover:text-[#2A1E07]" : "text-amber-200 hover:text-amber-100"}`}
+        >
+          {t("shop.reserveLibraryLink")}
+        </Link>
+      </div>
     );
   }
 

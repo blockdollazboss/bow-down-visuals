@@ -151,6 +151,42 @@ describe("plain-words search truth", () => {
     }
   });
 
+  /* Wave 2 (census area 3 cand. 7+8): the registry gained the two
+     routed features it omitted (/free-tools, /link-game) and the
+     Email List entry's SMS words; the sidebar gained the discord /
+     sms / crownfall / calendar-sync vocabulary. Both indexes must
+     land the plain words on the real doors. */
+  it("Wave 2 vocabulary lands on both indexes", () => {
+    for (const [query, expSidebar, expRoute] of [
+      ["discord", "/go-live", "/go-live"],
+      ["sms", "/email-list", "/email-list"],
+      ["text", "/email-list", "/email-list"],
+      ["crownfall", "/settings", "/link-game"],
+      ["game", "/settings", "/link-game"],
+    ] as Array<[string, string, string]>) {
+      expect(sidebarSearch(query), `sidebar: ${query}`).toContain(expSidebar);
+      const routes = registrySearch(query).map((f) => f.route);
+      expect(routes, `registry: ${query} → got [${routes.join(", ")}]`).toContain(expRoute);
+    }
+  });
+
+  it("Wave 2 sidebar-only vocabulary: calendar sync lands on Store Dashboard", () => {
+    expect(sidebarSearch("calendar sync")).toContain("/store/dashboard");
+  });
+
+  it("Wave 2 registry-only vocabulary: free tools lands on /free-tools", () => {
+    const routes = registrySearch("free tools").map((f) => f.route);
+    expect(routes).toContain("/free-tools");
+  });
+
+  it("the registry names /free-tools and /link-game by their real names", () => {
+    const byRoute = new Map(SITE_FEATURES.map((f) => [f.route, f]));
+    expect(byRoute.get("/free-tools")?.name).toBe("Free Hook & Title Check");
+    expect(byRoute.get("/link-game")?.name).toBe("Link Crownfall Run");
+    expect(byRoute.get("/email-list")?.tagline).toContain("texts");
+    expect(byRoute.get("/email-list")?.keywords).toContain("sms");
+  });
+
   it("the Promote door carries the stack800/900 desks' words", () => {
     const promote = navEntries.find((l) => l.href === "/promote")!;
     for (const word of ["widgets", "overlays", "now playing", "drop day"]) {

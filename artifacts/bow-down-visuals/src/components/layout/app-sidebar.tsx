@@ -322,7 +322,7 @@ const SECTIONS: NavSection[] = [
       { href: "/promote", labelKey: "nav.promote", icon: Megaphone, searchTerms: "promote promotion marketing grow audience share social post widgets overlays now playing drop day kit" },
       { href: "/referrals", labelKey: "nav.referrals", icon: Gift, searchTerms: "referrals invite earn friends" },
       { href: "/scheduler", labelKey: "nav.scheduler", icon: Clock, searchTerms: "scheduler schedule calendar posts" },
-      { href: "/go-live", labelKey: "nav.goLive", icon: Radio, searchTerms: "live stream streaming broadcast go live green screen background backdrop" },
+      { href: "/go-live", labelKey: "nav.goLive", icon: Radio, searchTerms: "live stream streaming broadcast go live green screen background backdrop discord" },
       { href: "/live-shopping", labelKey: "nav.liveShopping", icon: ShoppingCart, searchTerms: "live shopping shop live sell stream" },
       /* Tour Planner + Setlist — the show-craft doors (Stack100 wave 1):
          both routes were reachable only from in-flow page links. */
@@ -341,7 +341,7 @@ const SECTIONS: NavSection[] = [
          Press Kit (Stack100 wave 1); page links were their only doors. */
       { href: "/interview-prep", labelKey: "nav.interviewPrep", icon: Mic2, searchTerms: "interview prep questions press media talk show" },
       { href: "/label-pitch", labelKey: "nav.labelPitch", icon: Send, searchTerms: "label pitch record labels demo deal sign" },
-      { href: "/email-list", labelKey: "nav.emailList", icon: Mail, searchTerms: "email list subscribers newsletter audience" },
+      { href: "/email-list", labelKey: "nav.emailList", icon: Mail, searchTerms: "email list subscribers newsletter audience sms text" },
     ],
   },
   {
@@ -398,7 +398,7 @@ const SECTIONS: NavSection[] = [
          had no shell door; the only ways in were a link inside
          Earnings and the finale/promote components. It docks in
          Get Paid, beside Earnings — the finale its own page names. */
-      { href: "/store/dashboard", labelKey: "nav.storeDashboard", icon: ChartColumn, searchTerms: "store dashboard sales orders products discounts gift cards seller shop" },
+      { href: "/store/dashboard", labelKey: "nav.storeDashboard", icon: ChartColumn, searchTerms: "store dashboard sales orders products discounts gift cards seller shop calendar sync" },
       { href: "/memberships", labelKey: "nav.memberships", icon: Ticket, searchTerms: "memberships members subscribers fans plans" },
       { href: "/team", labelKey: "nav.team", icon: Users, searchTerms: "team workspace collaborators staff" },
       { href: "/tips", labelKey: "nav.tips", icon: HeartHandshake, searchTerms: "tips tip jar donations fans" },
@@ -430,7 +430,7 @@ const FOOTER_LINKS: NavLink[] = [
      real name (findability fix, 2026-10-18). */
   { href: "/features", labelKey: "nav.allFeatures", icon: LayoutGrid, searchTerms: "features all features tools index every feature" },
   { href: "/credit-history", labelKey: "nav.visualBucHistory", icon: Zap, searchTerms: "credits visual bucs history balance spent" },
-  { href: "/settings", labelKey: "nav.settings", icon: Settings, searchTerms: "settings account profile preferences" },
+  { href: "/settings", labelKey: "nav.settings", icon: Settings, searchTerms: "settings account profile preferences discord crownfall game link" },
   { href: "/admin", labelKey: "nav.admin", icon: ShieldCheck, adminOnly: true, searchTerms: "admin panel moderation" },
 ];
 

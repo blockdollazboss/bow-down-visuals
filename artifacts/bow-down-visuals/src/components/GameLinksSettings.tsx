@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
 import { Gamepad2, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -111,9 +112,21 @@ export function GameLinksSettings() {
             </button>
           </div>
         ) : state.links.length === 0 ? (
-          <p data-testid="game-links-empty" className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-            {t("gameLink.emptyText")}
-          </p>
+          <div data-testid="game-links-empty">
+            <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
+              {t("gameLink.emptyText")}
+            </p>
+            {/* The empty state names the /link-game flow — the door
+                rides inside the same state (dead-end law), labelled
+                with the link page's own real name. */}
+            <Link
+              href="/link-game"
+              data-testid="game-links-link-door"
+              className="mt-3 inline-flex items-center rounded-full border border-[#d4a017]/40 bg-[#d4a017]/10 px-4 py-1.5 text-sm font-semibold text-[#fbbf24] transition hover:bg-[#d4a017]/20"
+            >
+              {t("gameLink.pageTitle")}
+            </Link>
+          </div>
         ) : (
           <ul className="space-y-3">
             {state.links.map((link) => (

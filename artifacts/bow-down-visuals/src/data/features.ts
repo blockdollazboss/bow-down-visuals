@@ -8,7 +8,7 @@ import {
   FolderOpen, Library, Disc3, Upload, Puzzle, Smartphone, Scissors,
   GalleryHorizontal, ScanSearch, BookOpen, Gem, Nfc, Globe, ShoppingCart,
   MapPin, ListMusic, Send, Mail, Bookmark, Gamepad2, Swords, Lightbulb,
-  HandCoins, Crown, BarChart3, FileText,
+  HandCoins, Crown, BarChart3, FileText, Wrench,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -135,6 +135,17 @@ export const SITE_FEATURES: SiteFeature[] = [
     creditCost: "100 Visual Bucs",
     icon: Zap,
     badge: "POPULAR",
+  },
+  {
+    key: "free-tools",
+    name: "Free Hook & Title Check",
+    tagline: "Score your opening hook or title instantly — 3 free checks a day",
+    keywords: "free tools hook check title check score opening",
+    route: "/free-tools",
+    category: "create",
+    creditCost: "Free",
+    icon: Wrench,
+    badge: "NEW",
   },
   {
     key: "randomizer",
@@ -472,8 +483,8 @@ export const SITE_FEATURES: SiteFeature[] = [
   {
     key: "email-list",
     name: "Email List",
-    tagline: "Grow your list & send newsletters to your fans",
-    keywords: "email list subscribers newsletter audience",
+    tagline: "Grow your list & send newsletters and texts to your fans",
+    keywords: "email list subscribers newsletter audience sms text texts messaging",
     route: "/email-list",
     category: "promote",
     creditCost: "Free / 100 Visual Bucs AI",
@@ -627,6 +638,17 @@ export const SITE_FEATURES: SiteFeature[] = [
     category: "social",
     creditCost: "Free",
     icon: Swords,
+    badge: "NEW",
+  },
+  {
+    key: "link-game",
+    name: "Link Crownfall Run",
+    tagline: "Link the Crownfall Run game to your account with a code",
+    keywords: "crownfall run game link account code install connect",
+    route: "/link-game",
+    category: "social",
+    creditCost: "Free",
+    icon: Gamepad2,
     badge: "NEW",
   },
   {

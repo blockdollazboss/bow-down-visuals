@@ -4145,6 +4145,10 @@
         "name": "Hook Studio",
         "tagline": "First-3-second hooks that stop the scroll"
       },
+      "free-tools": {
+        "name": "Free Hook & Title Check",
+        "tagline": "Score your opening hook or title instantly — 3 free checks a day"
+      },
       "randomizer": {
         "name": "Content Randomizer",
         "tagline": "Never run out of content ideas again"
@@ -4351,7 +4355,7 @@
       },
       "email-list": {
         "name": "Email List",
-        "tagline": "Grow your list & send newsletters to your fans"
+        "tagline": "Grow your list & send newsletters and texts to your fans"
       },
       "shorts": {
         "name": "Shorts",
@@ -4392,6 +4396,10 @@
       "party-games": {
         "name": "Party Games",
         "tagline": "Play live party games with friends"
+      },
+      "link-game": {
+        "name": "Link Crownfall Run",
+        "tagline": "Link the Crownfall Run game to your account with a code"
       },
       "pitch-fix": {
         "name": "Pitch & Fix",
@@ -7091,6 +7099,7 @@
     "reserveTitle": "Reserve this made-to-order piece",
     "reserveSubmit": "Reserve — no charge now",
     "reserveDone": "Reserved! Nothing was charged. Watch your library — when the design proof is ready, you approve it there and pay then.",
+    "reserveLibraryLink": "Open your library",
     "reserveFailed": "That reservation couldn't be made just now — try again in a moment.",
     "addressStreet": "Street address",
     "addressCity": "City",
