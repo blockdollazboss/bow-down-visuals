@@ -4,7 +4,7 @@ import {
   EditorSettings, PreProductionState, ProductionBible, StoryboardShot, ProductionAsset,
   defaultProductionBible,
 } from "@/lib/editor-settings";
-import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useActiveArtist } from "@/contexts/ActiveArtistContext";
 import { vaultToPayload } from "@/lib/prompt-improve";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,7 @@ const fieldClass =
   "w-full rounded-xl bg-white/[0.04] border border-white/[0.08] text-white text-sm px-3 py-2 focus:outline-none focus:border-[#C9A84C]/50 placeholder:text-white/25";
 
 export function PreProductionSection({ settings, setSettings, songTitle, genre, mood }: PreProductionSectionProps) {
-  const { getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const { activeArtist } = useActiveArtist();
   const [subTab, setSubTab] = useState<SubTab>("bible");
   const [generating, setGenerating] = useState(false);
@@ -54,16 +54,21 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
 
   const vaultPayload = activeArtist ? vaultToPayload(activeArtist) : null;
 
+  /* Every call through here SPENDS credits (bible / storyboard /
+     image are all in the credit-costs registry), so the helper rides
+     confirmedFetch: the member confirms the price before the charge,
+     and a cancelled confirmation returns null — callers treat null
+     as "nothing happened", never as a failure. confirmedFetch
+     attaches the access token itself. */
   async function api(path: string, body: Record<string, unknown>) {
-    const token = await getAccessToken();
-    const res = await fetch(path, {
+    const res = await confirmedFetch(path, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify(body),
     });
+    if (!res) return null; // user cancelled the credit confirmation — nothing charged
     const data = await res.json();
     if (!res.ok) throw new Error(apiErrorMessage(data, "Request failed"));
     return data;
@@ -78,6 +83,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
         artistName: activeArtist?.artist_name,
         artistVault: vaultPayload,
       });
+      if (!data) return; // user cancelled the credit confirmation (finally resets state)
       updateBible({ ...defaultProductionBible(), ...data.bible, locked: pp.bible.locked });
     } catch (e) {
       setError(plainErrorText(e, "Bible generation failed."));
@@ -96,6 +102,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
         shotCount: 10,
         artistVault: vaultPayload,
       });
+      if (!data) return; // user cancelled the credit confirmation (finally resets state)
       const shots: StoryboardShot[] = (data.shots || []).map((s: any, i: number) => ({
         id: `shot-${Date.now()}-${i}`,
         shotNumber: s.shotNumber ?? i + 1,
@@ -132,6 +139,16 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
         bible: pp.bible.locked ? pp.bible : null,
         artistVault: vaultPayload,
       });
+      if (!data) {
+        // User cancelled the credit confirmation — nothing charged;
+        // put the frame slot back to idle, not error.
+        updatePP({
+          storyboard: pp.storyboard.map((s) =>
+            s.id === shotId ? { ...s, [statusKey]: "idle", [errKey]: undefined } : s,
+          ),
+        });
+        return;
+      }
       updatePP({
         storyboard: pp.storyboard.map((s) =>
           s.id === shotId ? { ...s, [statusKey]: "done", [urlKey]: data.imageUrl } : s,
@@ -178,6 +195,12 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
         bible: pp.bible.locked ? pp.bible : null,
         artistVault: vaultPayload,
       });
+      if (!data) {
+        // User cancelled the credit confirmation — nothing charged;
+        // drop the placeholder asset instead of marking it failed.
+        updatePP({ assets: [asset, ...pp.assets].filter((a) => a.id !== id) });
+        return;
+      }
       updatePP({
         assets: pp.assets.map((a) =>
           a.id === id ? { ...a, status: "done", imageUrl: data.imageUrl } : a,
