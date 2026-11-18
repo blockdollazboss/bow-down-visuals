@@ -528,6 +528,9 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   "/api/repurpose/analyze": { cost: 500, feature: "Repurpose — Content Pack" }, // REPURPOSE_PACK_CREDITS, routes/generate/repurpose.ts
   "/api/repurpose/reroll": { cost: 100, feature: "Repurpose — Re-roll" }, // REPURPOSE_REROLL_CREDITS, routes/generate/repurpose.ts
   "/api/repurpose/reroll-thumbnail": { cost: 100, feature: "Repurpose — Thumbnail Re-roll" }, // REPURPOSE_REROLL_CREDITS, routes/generate/repurpose.ts
+  "/api/pre-production/bible": { cost: 100, feature: "Pre-Production — Bible" }, // TEXT_CREDIT_COST, routes/generate/pre-production.ts
+  "/api/pre-production/storyboard": { cost: 100, feature: "Pre-Production — Storyboard" }, // TEXT_CREDIT_COST, routes/generate/pre-production.ts
+  "/api/pre-production/image": { cost: 200, feature: "Pre-Production — Image" }, // IMAGE_CREDIT_COST, routes/generate/pre-production.ts
 };
 
 /** Flat transcription price covering the first TRANSCRIBE_INCLUDED_MINUTES. */

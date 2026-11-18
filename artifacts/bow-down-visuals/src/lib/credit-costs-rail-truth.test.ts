@@ -352,6 +352,28 @@ describe("CREDIT_COSTS stack50-wave2 money-rails rows equal the rails' charges",
       expect(CREDIT_COSTS[spec.endpoint]?.cost).toBe(rail);
     });
   }
+
+  // Stack-50 Wave 2 census (Area 1, candidate 2): Pre-Production
+  // charged 100/100/200 with NO registry row and its section called
+  // plain fetch through a local helper — so no spend confirmation
+  // ever fired. The rows now exist at exactly the charged amounts
+  // and the section routes through confirmedFetch; these pins hold
+  // registry == rail. (The server-side /pre-production/pack endpoint
+  // has no FE caller and is deliberately NOT registered.) No charge
+  // moved.
+  const PRE_PRODUCTION_RAILS = [
+    { endpoint: "/api/pre-production/bible", file: "routes/generate/pre-production.ts", constant: "TEXT_CREDIT_COST", cost: 100 },
+    { endpoint: "/api/pre-production/storyboard", file: "routes/generate/pre-production.ts", constant: "TEXT_CREDIT_COST", cost: 100 },
+    { endpoint: "/api/pre-production/image", file: "routes/generate/pre-production.ts", constant: "IMAGE_CREDIT_COST", cost: 200 },
+  ] as const;
+
+  for (const spec of PRE_PRODUCTION_RAILS) {
+    it(`${spec.endpoint}: registry == ${spec.constant} (${spec.cost})`, () => {
+      const rail = deriveServerConstant(spec.file, spec.constant);
+      expect(rail).toBe(spec.cost);
+      expect(CREDIT_COSTS[spec.endpoint]?.cost).toBe(rail);
+    });
+  }
 });
 
 describe("CREDIT_COSTS spoken-reply row equals the chat-speak rail (QC-200 #14)", () => {
