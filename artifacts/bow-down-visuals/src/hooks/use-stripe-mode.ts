@@ -21,7 +21,8 @@ export function useStripeMode(): StripeMode | null {
         const data: unknown = await res.json().catch(() => null);
         if (!cancelled) setMode(parseStripeModeConfig(data));
       } catch {
-        /* transport failure — mode stays null (unknown, no note) */
+        /* transport failure — mode stays null (unknown; the gate's
+           fail-safe default still shows the test-mode note) */
       }
     })();
     return () => {
