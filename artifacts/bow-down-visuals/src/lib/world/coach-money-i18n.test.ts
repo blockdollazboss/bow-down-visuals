@@ -177,7 +177,9 @@ describe("Coach/Money desks extraction (unit 40)", () => {
   });
 
   it("every extracted key is referenced by the six files (no orphans, no remainder)", () => {
-    expect(enKeys.length).toBe(880);
+    /* 889 since S50 W2-17: the Branding Kit desk's two SVG export
+       actions (brand sheet + traced logo) added nine biz* keys. */
+    expect(enKeys.length).toBe(889);
     const referenced = new Set(
       [...allSrc.matchAll(/worldCoachMoney\.(\w+)/g)].map((m) => m[1]),
     );

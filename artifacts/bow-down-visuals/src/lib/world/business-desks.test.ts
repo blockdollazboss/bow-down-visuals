@@ -200,6 +200,21 @@ describe("brand kit desk verbs (Ring 4: generate / edit / apply in-world)", () =
     expect(deskSrc).toContain("applyBrandKit(getAccessToken)");
   });
 
+  it("the desk carries the panel's two SVG exports on the same seams (S50 W2-17)", () => {
+    const deskSrc = readFileSync(
+      new URL("../../components/world/native/BusinessDesks.tsx", import.meta.url),
+      "utf8",
+    );
+    // Brand sheet: the shared true-vector builder over the saved kit.
+    expect(deskSrc).toContain("buildBrandSheetSvg(kit)");
+    expect(deskSrc).toContain('data-testid="world-brand-kit-sheet-svg"');
+    expect(deskSrc).toContain('a.download = "brand-sheet.svg"');
+    // Logo: the shared traced-SVG fetch, labelled traced in the copy.
+    expect(deskSrc).toContain("fetchLogoSvg(getAccessToken, url)");
+    expect(deskSrc).toContain('data-testid="world-brand-kit-logo-svg"');
+    expect(deskSrc).toContain('a.download = "my-logo.svg"');
+  });
+
   it("the hub panel edits colors/fonts and saves them through the same PUT", () => {
     const panelSrc = readFileSync(
       new URL("../../components/branding/BrandKitPanel.tsx", import.meta.url),

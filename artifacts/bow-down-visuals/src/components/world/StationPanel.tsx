@@ -194,6 +194,7 @@ const TakeoversDesk = lazy(() => import("@/components/world/native/TakeoversDesk
 const LlcDesk = lazy(() => import("@/components/world/native/LlcDesk").then((m) => ({ default: m.LlcDesk })));
 const CopyrightDesk = lazy(() => import("@/components/world/native/CopyrightDesk").then((m) => ({ default: m.CopyrightDesk })));
 const BrandCalculatorDesk = lazy(() => import("@/components/world/native/BrandCalculatorDesk").then((m) => ({ default: m.BrandCalculatorDesk })));
+const FreeToolsGuestDesk = lazy(() => import("@/components/world/native/FreeToolsGuestDesk").then((m) => ({ default: m.FreeToolsGuestDesk })));
 const GamesPanel = lazy(() => import("@/components/world/native/GamesPanels").then((m) => ({ default: m.GamesPanel })));
 const CreatorRoomsDirectory = lazy(() => import("@/components/world/native/CreatorRooms").then((m) => ({ default: m.CreatorRoomsDirectory })));
 const CreatorRoomStation = lazy(() => import("@/components/world/native/CreatorRooms").then((m) => ({ default: m.CreatorRoomStation })));
@@ -1134,6 +1135,17 @@ export default function StationPanel(props: StationPanelProps) {
     switch (resolution.type) {
       case "guest-pitch":
         return <GuestPitch station={station} isLight={isLight} />;
+      case "guest-tier":
+        /* S50 W2-16: the Hook Desk's bounded public tier — the
+           guest gets the free-tools panel (the rail's own durable
+           daily cap + sign-up door), never the member desk. */
+        return (
+          <PanelBoundary isLight={isLight} resetKey={station.id}>
+            <DeskDoor isLight={isLight}>
+              <FreeToolsGuestDesk isLight={isLight} />
+            </DeskDoor>
+          </PanelBoundary>
+        );
       case "native":
         /* The station's pattern surface, framed below by the
            standard transfer footer (rendered once, by the host).
@@ -2184,6 +2196,20 @@ export default function StationPanel(props: StationPanelProps) {
       body
     );
 
+  /* The frame's transfer target, when this panel carries one:
+   * native panels always (their exact former page), plus a custom
+   * panel whose station names a websitePath — the Beat Marketplace
+   * (/beats) and, since S50 W2-18, the creator-room store/music/
+   * screen doors (the host's /artist/<slug> page, the same target
+   * the room's Portrait Cards carry). Customs born without a page
+   * keep websitePath null and render no footer, as always. */
+  const transferPath =
+    resolution?.type === "native"
+      ? resolution.websitePath
+      : resolution?.type === "custom"
+        ? resolution.websitePath
+        : null;
+
   /* The sheet is anchored to the VIEWPORT, not the page: fixed at
      the bottom of the screen, capped in dvh, scrolling internally.
      It used to mount in page flow below the room box, where a desk
@@ -2238,14 +2264,17 @@ export default function StationPanel(props: StationPanelProps) {
           </PanelBoundary>
         )}
       {boundedBody}
-      {/* The standard transfer footer — native panels only, exactly
-          one, always the frame's last row (NATIVE-PLAN §3.0). The
-          guest pitch carries its own sign-in transfer by design,
-          and the customs keep the frames they have always had. */}
-      {resolution?.type === "native" && (
+      {/* The standard transfer footer — exactly one, always the
+          frame's last row (NATIVE-PLAN §3.0): every native panel,
+          plus the customs whose station names a transfer target
+          (the Beat Marketplace, and the creator-room store/music/
+          screen doors since S50 W2-18). The guest pitch carries
+          its own sign-in transfer by design, and the remaining
+          customs keep the frames they have always had. */}
+      {transferPath !== null && resolution && (
         <TransferFooter
           context={resolution.station.tagline}
-          websitePath={resolution.websitePath}
+          websitePath={transferPath}
           isLight={isLight}
         />
       )}

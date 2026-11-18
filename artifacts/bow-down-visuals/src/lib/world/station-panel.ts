@@ -72,6 +72,11 @@ export const WEBSITE_HOME_PATH = "/";
 
 type StationPanelResolution =
   | { type: "guest-pitch"; station: PalaceStation }
+  /* A members-only door with a bounded public tier (the Hook
+     Desk's free-tools tier, S50 W2-16): a guest resolves HERE —
+     the free tier's own panel, riding the same durable daily cap
+     and sign-up door as the 2D page — never the member surface. */
+  | { type: "guest-tier"; station: PalaceStation; tier: "free-tools" }
   | {
       type: "native";
       station: PalaceStation;
@@ -82,7 +87,20 @@ type StationPanelResolution =
        *  unreachable in practice. */
       websitePath: string;
     }
-  | { type: "custom"; station: PalaceStation; id: string }
+  | {
+      type: "custom";
+      station: PalaceStation;
+      id: string;
+      /** The transfer footer's href when this custom station names
+       *  one — websitePath IS the switch: customs born without a
+       *  website page carry null and render no footer, exactly as
+       *  they always have. Two customs name one: the Beat
+       *  Marketplace (/beats, its exact former page) and — since
+       *  S50 W2-18 — the creator-room store/music/screen doors
+       *  (the host's /artist/<slug> page). The frame ends those
+       *  panels with the standard footer. */
+      websitePath: string | null;
+    }
   | { type: "stepthrough"; station: PalaceStation; path: string };
 
 /** Resolve a station open for this walker. Guests at members-only
@@ -93,6 +111,12 @@ export function resolveStationPanel(
   isGuest: boolean,
 ): StationPanelResolution {
   if (stationGuestBlocked(station, isGuest)) {
+    /* The one exception to the pitch: a door carrying a bounded
+       public tier hands the guest that tier (its own cap and
+       sign-up door do the members-only talking). */
+    if (station.guestTier) {
+      return { type: "guest-tier", station, tier: station.guestTier };
+    }
     return { type: "guest-pitch", station };
   }
   switch (station.panel.kind) {
@@ -104,7 +128,7 @@ export function resolveStationPanel(
         websitePath: station.websitePath ?? "/",
       };
     case "custom":
-      return { type: "custom", station, id: station.panel.id };
+      return { type: "custom", station, id: station.panel.id, websitePath: station.websitePath };
     case "stepthrough":
       return { type: "stepthrough", station, path: station.panel.path };
   }

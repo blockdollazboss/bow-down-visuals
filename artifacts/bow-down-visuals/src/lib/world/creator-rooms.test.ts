@@ -36,6 +36,7 @@ import {
   stationsInRoom,
   STATION_BY_ID,
 } from "./stations";
+import { portraitWebsitePath } from "./portrait-card";
 import {
   createRoomInvitePath,
   creatorTrackPlayInput,
@@ -138,6 +139,21 @@ describe("the stations", () => {
     expect(nearestStation("creator:nova-reyes", 3.9, 34.4)?.id).toBe("creator-music");
     /* The fixed rooms keep exactly their own stations. */
     expect(stationsInRoom(HALL_ROOM_ID).every((s) => !s.id.startsWith("creator-"))).toBe(true);
+  });
+
+  it("the store/music/screen doors carry the host's artist page as their transfer target (S50 W2-18)", () => {
+    const byId = new Map(creatorRoomStations("creator:nova-reyes").map((s) => [s.id, s]));
+    /* The same /artist/<slug> target the room's Portrait Cards
+       already carry (lib/world/portrait-card's portraitWebsitePath)
+       — the room knows one artist page, and every door in it that
+       has a website counterpart points at exactly that page. */
+    expect(byId.get("creator-store")!.websitePath).toBe("/artist/nova-reyes");
+    expect(byId.get("creator-music")!.websitePath).toBe("/artist/nova-reyes");
+    expect(byId.get("creator-screen")!.websitePath).toBe("/artist/nova-reyes");
+    expect(byId.get("creator-store")!.websitePath).toBe(portraitWebsitePath("nova-reyes"));
+    /* The Front Row keeps null — its transfer lives one level
+       down, on each Portrait Card itself. */
+    expect(byId.get("creator-front-row")!.websitePath).toBeNull();
   });
 });
 
