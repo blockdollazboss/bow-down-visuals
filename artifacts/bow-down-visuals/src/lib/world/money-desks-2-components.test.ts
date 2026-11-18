@@ -55,6 +55,15 @@ describe("#65 beats station contracts", () => {
     expect(beats).toContain('data-testid="world-beats-desk"');
   });
 
+  it("the payment note's test-mode claim is gated on the server-reported mode (W2-36)", () => {
+    expect(beats).toContain('import { useStripeMode } from "@/hooks/use-stripe-mode"');
+    expect(beats).toContain("const stripeMode = useStripeMode();");
+    /* Test mode and unknown render the bundle's beats.paymentNote
+       (the BEATS_PAYMENT_NOTE wording); only a server-reported
+       live mode swaps in the live variant. */
+    expect(beats).toContain('shouldShowTestModeNote(stripeMode) ? t("beats.paymentNote") : BEATS_PAYMENT_NOTE_LIVE');
+  });
+
   it("opens hosted checkout in a new tab only, and is hung in the panel", () => {
     expect(beats).toContain('window.open(url, "_blank", "noopener,noreferrer")');
     expect(beats).not.toContain("window.location.href = ");

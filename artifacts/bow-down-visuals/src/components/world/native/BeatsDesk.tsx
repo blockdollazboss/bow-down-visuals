@@ -7,6 +7,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
+import { useStripeMode } from "@/hooks/use-stripe-mode";
+import { shouldShowTestModeNote } from "@/lib/stripe-mode";
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
 import {
   NativeCard, NativeEmptyState, NativeErrorState, NativeLoadingState,
@@ -18,6 +20,7 @@ import {
   BEAT_AI_TAGS_COST_VB,
   BEAT_AI_TAGS_FEATURE,
   BEATS_PAGE_SIZE,
+  BEATS_PAYMENT_NOTE_LIVE,
   apiErrorLine,
   beatAiTagApplyPayload,
   beatAiTagsOutcome,
@@ -131,6 +134,13 @@ export function BeatsDesk({ isLight, isGuest }: { isLight: boolean; isGuest: boo
   const { t, i18n } = useTranslation();
   const authHeaders = useDeskAuthHeaders();
   const { confirmedFetch } = useConfirmedApi();
+  /* The license modal's payment note carries a "(test mode)" claim
+     (beats.paymentNote) — driven by the server-reported mode like
+     every other test-mode note (W2-34/W2-36): the bundle's note
+     renders for test mode and for unknown (fail-safe), and only a
+     server-reported LIVE mode swaps in the live variant, which is
+     the same sentence without the claim. */
+  const stripeMode = useStripeMode();
   const saleStatusLabel = (status: string) =>
     t(SALE_STATUS_KEYS[status] ?? "worldAudioDesk.saleStatusUnavailable");
 
@@ -605,7 +615,7 @@ export function BeatsDesk({ isLight, isGuest }: { isLight: boolean; isGuest: boo
                           </button>
                         );
                       })}
-                      <p className={`rounded-xl border border-yellow-500/25 bg-yellow-500/[0.06] p-3 text-[11px] ${isLight ? "text-[#92600a]" : "text-yellow-200/80"}`}>{t("beats.paymentNote")}</p>
+                      <p className={`rounded-xl border border-yellow-500/25 bg-yellow-500/[0.06] p-3 text-[11px] ${isLight ? "text-[#92600a]" : "text-yellow-200/80"}`}>{shouldShowTestModeNote(stripeMode) ? t("beats.paymentNote") : BEATS_PAYMENT_NOTE_LIVE}</p>
                       {licenseNote && <p className={`text-xs font-semibold ${isLight ? "text-emerald-700" : "text-emerald-300"}`}>{licenseNote}</p>}
                       {licenseError && <p className="text-xs font-semibold text-red-400">{licenseError}</p>}
                       <button type="button" data-testid="world-beats-license-buy" onClick={() => void reserveLicense()} disabled={licensing || beatSelectedOfferUnavailable(beat, offerKey)}

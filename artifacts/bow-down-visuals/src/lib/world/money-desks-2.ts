@@ -62,6 +62,7 @@ import {
 import type { LedgerEntry } from "./earnings-board";
 import { apiErrorLine } from "./money-desks";
 import { CheckoutTransportError, checkoutFailureCopy } from "../checkout-fetch";
+import { shouldShowTestModeNote, type StripeMode } from "../stripe-mode";
 
 export { apiErrorLine };
 
@@ -85,9 +86,30 @@ export const BEATS_COMMISSION_LINE =
 
 /** The license modal's payment note, verbatim (en.json
  *  beats.paymentNote): the buyer finishes at hosted checkout and
- *  the license activates when the payment confirms. */
+ *  the license activates when the payment confirms. This is the
+ *  TEST-MODE variant — its "(test mode)" claim is true only while
+ *  the server runs test keys, so the desk renders it (through the
+ *  bundle's localized beats.paymentNote) only behind the W2-34
+ *  gate: beatsPaymentNote below picks the variant by the
+ *  server-reported mode (useStripeMode → GET /api/payments/config),
+ *  so the claim can never outlive test mode. */
 export const BEATS_PAYMENT_NOTE =
   "You'll finish at secure checkout (test mode). Your license activates the moment your payment confirms — no charge until you complete checkout.";
+
+/** The LIVE variant of the beats payment note: the same sentence
+ *  with the "(test mode)" claim dropped — nothing added. Rendered
+ *  only when the server affirmatively reports live mode. */
+export const BEATS_PAYMENT_NOTE_LIVE =
+  "You'll finish at secure checkout. Your license activates the moment your payment confirms — no charge until you complete checkout.";
+
+/** The beats payment note for the server-reported mode, behind
+ *  the one W2-34 gate (shouldShowTestModeNote): the test-mode
+ *  variant for a reported test mode AND for unknown (fail-safe —
+ *  silence must never imply live payments are real), the live
+ *  variant only for a server-reported live mode. */
+export function beatsPaymentNote(mode: StripeMode | null): string {
+  return shouldShowTestModeNote(mode) ? BEATS_PAYMENT_NOTE : BEATS_PAYMENT_NOTE_LIVE;
+}
 
 /** The browse page size — the rail's own default limit
  *  (beatFiltersSchema: limit 1–50, default 24). */

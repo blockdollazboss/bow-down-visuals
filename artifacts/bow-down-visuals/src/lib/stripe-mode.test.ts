@@ -12,6 +12,10 @@
  * unreachable, still-loading) ALSO shows them — the site is in test
  * mode until launch, so silence must never imply live payments are
  * real — and ONLY a server-reported live mode hides them.
+ * W2-36 follow-up: the World beats desk's payment note
+ * (beats.paymentNote / BEATS_PAYMENT_NOTE in lib/world/money-desks-2)
+ * was still a hardcoded test-mode string — it rides the same gate
+ * now, through beatsPaymentNote(mode) and the desk's own hook.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -21,6 +25,7 @@ import {
   parseStripeModeConfig,
   shouldShowTestModeNote,
 } from "./stripe-mode";
+import { BEATS_PAYMENT_NOTE, BEATS_PAYMENT_NOTE_LIVE, beatsPaymentNote } from "./world/money-desks-2";
 
 const readFe = (rel: string) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
 const readApi = (rel: string) =>
@@ -50,6 +55,18 @@ describe("shouldShowTestModeNote — the one gate", () => {
     /* Unknown/unreachable must default to the honest test-mode
        wording — never let silence imply live payments are real. */
     expect(shouldShowTestModeNote(null)).toBe(true);
+  });
+});
+
+describe("beatsPaymentNote — the beats note behind the same gate (W2-36)", () => {
+  it("test mode and unknown keep the (test mode) claim; live drops it", () => {
+    expect(beatsPaymentNote("test")).toBe(BEATS_PAYMENT_NOTE);
+    expect(beatsPaymentNote("test")).toContain("(test mode)");
+    /* Unknown (unconfigured / unreachable / still-loading) fails
+       safe to the test-mode wording, exactly like the other notes. */
+    expect(beatsPaymentNote(null)).toBe(BEATS_PAYMENT_NOTE);
+    expect(beatsPaymentNote("live")).toBe(BEATS_PAYMENT_NOTE_LIVE);
+    expect(beatsPaymentNote("live")).not.toContain("test mode");
   });
 });
 
@@ -97,6 +114,13 @@ describe("the surfaces render the notes only behind the gate (source pins)", () 
     const noteAt = desk.indexOf('t("worldRemainder.pakTestModeNote")');
     expect(gateAt).toBeGreaterThanOrEqual(0);
     expect(noteAt).toBeGreaterThan(gateAt);
+  });
+
+  it("beats desk: the payment note's test-mode claim is gated on the same hook + gate (W2-36)", () => {
+    const desk = readFe("components/world/native/BeatsDesk.tsx");
+    expect(desk).toContain('import { useStripeMode } from "@/hooks/use-stripe-mode"');
+    expect(desk).toContain("const stripeMode = useStripeMode();");
+    expect(desk).toContain('shouldShowTestModeNote(stripeMode) ? t("beats.paymentNote") : BEATS_PAYMENT_NOTE_LIVE');
   });
 
   it("the hook reads the same public config path the lib fetches", () => {
