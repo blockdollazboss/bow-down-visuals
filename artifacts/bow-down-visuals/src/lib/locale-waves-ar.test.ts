@@ -89,6 +89,9 @@ const W1_ALLOW = new Set([
   "brandDeals.audiences.k10_50k",
   // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
   "brandingShop.fulfillmentText",
+  "brandingShop.providerNotePrintful",
+  "brandingShop.providerNoteDemo",
+  "brandingShop.demoFulfillmentText",
   "brandDeals.audiences.k1_10k",
   "brandDeals.audiences.k250plus",
   "brandDeals.audiences.k50_250k",
