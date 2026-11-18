@@ -1,16 +1,24 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
+import type Stripe from "stripe";
 import { db } from "@workspace/db";
 import { requireAuth } from "../middlewares/require-auth";
 import { requireAdmin } from "./admin";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
 import {
+  buildCheckoutSessionIdempotencyKey,
+  createGuardedStripeClient,
+  fingerprintStripeRequestParams,
+} from "../lib/stripe-client";
+import { isEmbeddedCheckoutEnabled } from "../lib/embedded-checkout";
+import {
   STUDIO_GEAR_PRODUCTS,
   STUDIO_GEAR_FULFILLMENT,
-  STUDIO_GEAR_TEST_MODE,
+  studioGearTestMode,
+  studioGearStripeConfigured,
   gearPriceCents,
   gearProductById,
   validateGearSelection,
@@ -32,14 +40,33 @@ import {
    direct. Every creator-custom piece is proof-gated: production starts
    only after the buyer approves the design proof AND the order is paid.
 
-   TEST MODE (standing): this rail NEVER takes a real charge. There is
-   deliberately no Stripe import in this file — checkout is a labeled
-   test completion that stamps a `test_…` session id. Do not wire a live
-   charge here without a fresh owner ruling.
+   PAYMENT (W2-35, on the house embedded rail — owner law 2026-10-26:
+   checkout stays ON SITE, never a Stripe-hosted redirect):
+     - When a Stripe key is configured, POST /studio-gear/checkout
+       creates a real embedded Checkout Session (ui_mode
+       "embedded_page", the membership-gifts / branding-shop shape)
+       and binds its id to the order — it does NOT mark the order
+       paid. Paid truth is established ONLY by POST /studio-gear/verify
+       and the Stripe webhook (metadata kind "studio_gear_order"),
+       which both run the same settleStudioGearSession below: a paid
+       session, the buyer's own session, an amount that matches the
+       server-recomputed total, and a guarded paid=false flip so
+       verify + webhook + replays land exactly once.
+     - When NO key is configured, the rail is in test mode
+       (studioGearTestMode() in lib/studio-gear.ts — the ONE mode
+       source for API + FE) and checkout keeps the original simulated
+       completion that stamps a `test_…` session id. That completion
+       exists ONLY on that no-key test-mode branch: a configured rail
+       that fails to create a session fails closed, never fake-paid.
+     - Live keys are still refused by createGuardedStripeClient in
+       this stack (the launch flip is its own item); testMode follows
+       the key mode automatically when that flip lands.
 
    Order flow:
      POST /studio-gear/orders            place order (FREE intake)
-     POST /studio-gear/checkout          test-mode completion (paid=true)
+     POST /studio-gear/checkout          embedded session (configured)
+                                         or simulated completion (test)
+     POST /studio-gear/verify            paid session → order paid
      POST /admin/studio-gear/orders/:id/proof/send    team relays the
                                          partner's proof → proof_sent
      POST /studio-gear/orders/:id/proof/approve       buyer approves →
@@ -115,6 +142,8 @@ interface GearOrderRow {
   proof_note: string | null;
   paid: boolean;
   test_mode: boolean;
+  email?: string;
+  stripe_session_id?: string | null;
   created_at: string;
 }
 
@@ -140,14 +169,14 @@ async function selectOrder(
   const result = userId
     ? await db.execute(sql`
         SELECT id, items, total_cents, status, proof_status, proof_url,
-               proof_note, paid, test_mode, created_at
+               proof_note, paid, test_mode, email, stripe_session_id, created_at
         FROM studio_gear_orders
         WHERE id = ${orderId} AND user_id = ${userId}
         LIMIT 1
       `)
     : await db.execute(sql`
         SELECT id, items, total_cents, status, proof_status, proof_url,
-               proof_note, paid, test_mode, created_at
+               proof_note, paid, test_mode, email, stripe_session_id, created_at
         FROM studio_gear_orders
         WHERE id = ${orderId}
         LIMIT 1
@@ -155,10 +184,124 @@ async function selectOrder(
   return result.rows[0] as unknown as GearOrderRow | undefined;
 }
 
+/* ── The house embedded rail (shared with branding-shop / gifts) ─────── */
+function getStripe(): Stripe {
+  return createGuardedStripeClient(undefined, { timeout: 15_000, maxNetworkRetries: 1 });
+}
+
+function getBaseUrl(req?: Request): string {
+  const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
+  if (domain) return `https://${domain}`;
+  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
+  if (devDomain) return `https://${devDomain}`;
+  if (req) {
+    const proto = req.headers["x-forwarded-proto"] ?? "https";
+    const host = req.headers["host"];
+    if (host) return `${proto}://${host}`;
+  }
+  return "http://localhost";
+}
+
+/** Deterministic Stripe idempotency key for a gear checkout: the same
+    member + order + total + exact session parameters always produce
+    the same key (a retry reuses the original session); any parameter
+    change mints a fresh key instead of hitting Stripe's
+    same-key/different-parameters refusal. */
+export function buildStudioGearCheckoutKey(args: {
+  userId: string;
+  orderId: string;
+  totalCents: number;
+  requestParams?: unknown;
+}): string {
+  return buildCheckoutSessionIdempotencyKey({
+    memberId: args.userId,
+    rail: "studio-gear-order",
+    purchaseIntent: { orderId: args.orderId, totalCents: args.totalCents },
+    requestFingerprint:
+      args.requestParams === undefined
+        ? undefined
+        : fingerprintStripeRequestParams(args.requestParams),
+  });
+}
+
+export interface StudioGearSettleResult {
+  found: boolean;
+  duplicate?: boolean;
+  httpStatus: number;
+  orderId?: string;
+  status?: string;
+  error?: string;
+}
+
+/* ── settleStudioGearSession — the ONLY door that marks a real-rail
+   gear order paid. Verify and the Stripe webhook both run it, exactly
+   like the membership / gift rails run their settles from both doors.
+   Truth required, in order: the session names a gear order and its
+   buyer; the session is paid; the paid amount equals the order's
+   server-recomputed total. The flip itself is guarded on paid=false
+   (and non-terminal), so concurrent verify + webhook deliveries and
+   replays land exactly once — the loser reads back the paid row and
+   answers duplicate. */
+export async function settleStudioGearSession(
+  session: {
+    id: string;
+    payment_status?: string | null;
+    amount_total?: number | null;
+    metadata?: Record<string, string> | null;
+  },
+  opts?: { actingUserId?: string },
+): Promise<StudioGearSettleResult> {
+  const meta = session.metadata ?? {};
+  const orderId = meta["studio_gear_order_id"];
+  if (meta["kind"] !== "studio_gear_order" || !orderId) {
+    return { found: false, httpStatus: 400, error: "This session isn't a studio gear purchase." };
+  }
+  if (opts?.actingUserId && meta["user_id"] !== opts.actingUserId) {
+    return { found: false, httpStatus: 403, error: "This purchase doesn't belong to you." };
+  }
+  if (session.payment_status !== undefined && session.payment_status !== null && session.payment_status !== "paid") {
+    return { found: false, httpStatus: 400, error: "Payment has not been completed." };
+  }
+  const order = await selectOrder(orderId);
+  if (!order) return { found: false, httpStatus: 404, error: "Order not found." };
+  if (session.amount_total != null && session.amount_total !== order.total_cents) {
+    return { found: true, httpStatus: 400, orderId: order.id, error: "The paid amount doesn't match this order." };
+  }
+  if (order.paid) {
+    return { found: true, duplicate: true, httpStatus: 200, orderId: order.id, status: order.status };
+  }
+  if (gearOrderIsTerminal(order.status as StudioGearOrderStatus)) {
+    return { found: true, httpStatus: 400, orderId: order.id, error: `This order is ${order.status} — a finished order cannot move again.` };
+  }
+  const nextStatus = gearOrderStatusFor(true, order.proof_status);
+  const flipped = await db.execute(sql`
+    UPDATE studio_gear_orders
+    SET paid = TRUE,
+        stripe_session_id = ${session.id},
+        status = ${nextStatus},
+        test_mode = ${studioGearTestMode()},
+        updated_at = now()
+    WHERE id = ${order.id} AND paid = FALSE
+      AND status NOT IN ('delivered', 'canceled')
+    RETURNING id
+  `);
+  if ((flipped.rows as unknown[]).length === 0) {
+    /* Lost the race (or the row moved terminal mid-flight): read back
+       the truth — a paid row is a duplicate, anything else refuses. */
+    const again = await selectOrder(orderId);
+    if (again?.paid) {
+      return { found: true, duplicate: true, httpStatus: 200, orderId: again.id, status: again.status };
+    }
+    return { found: true, httpStatus: 400, orderId, error: "This order cannot be paid in its current state." };
+  }
+  logger.info({ orderId: order.id, sessionId: session.id }, "[studio-gear] order paid via embedded checkout settle");
+  return { found: true, duplicate: false, httpStatus: 200, orderId: order.id, status: nextStatus };
+}
+
 /* ── GET /studio-gear/catalog — the ruled catalog (public, FREE) ─────── */
 router.get("/studio-gear/catalog", (_req, res) => {
   res.json({
-    testMode: STUDIO_GEAR_TEST_MODE,
+    testMode: studioGearTestMode(),
     fulfillment: STUDIO_GEAR_FULFILLMENT,
     products: STUDIO_GEAR_PRODUCTS,
   });
@@ -215,7 +358,7 @@ router.post("/studio-gear/orders", requireAuth, publicApiLimiter, async (req, re
     VALUES
       (${id}, ${req.userId!}, ${itemsJson}::jsonb, ${totalCents}, ${name.trim()},
        ${email.trim()}, ${address.trim()}, ${city.trim()}, ${state.trim()},
-       ${zip.trim()}, ${status}, ${proofStatus}, ${STUDIO_GEAR_TEST_MODE})
+       ${zip.trim()}, ${status}, ${proofStatus}, ${studioGearTestMode()})
     RETURNING id, status, proof_status, total_cents, created_at
   `);
   const row = result.rows[0] as unknown as {
@@ -232,20 +375,26 @@ router.post("/studio-gear/orders", requireAuth, publicApiLimiter, async (req, re
       proofStatus: row.proof_status,
       totalCents: row.total_cents,
       createdAt: row.created_at,
-      testMode: STUDIO_GEAR_TEST_MODE,
+      testMode: studioGearTestMode(),
     },
     message:
       proofStatus === "pending"
-        ? "Order received! Your design proof comes first — production starts only after you approve it. Test mode: no real charge is taken at checkout."
-        : "Order received! Test mode: no real charge is taken at checkout.",
+        ? `Order received! Your design proof comes first — production starts only after you approve it.${studioGearTestMode() ? " Test mode: no real charge is taken at checkout." : ""}`
+        : studioGearTestMode()
+          ? "Order received! Test mode: no real charge is taken at checkout."
+          : "Order received!",
   });
 });
 
-/* ── POST /studio-gear/checkout — TEST-MODE completion (no real charge) ─
-   Marks the order paid with a test session id. Custom orders are
-   charge-gated on design-proof approval (see the gate inside): an
-   unapproved proof refuses here, so a made-to-order piece is never
-   paid before its proof settles — and production waits for both. */
+/* ── POST /studio-gear/checkout — pay for an order ─────────────────────
+   Configured rail: creates a real embedded Checkout Session and binds
+   its id to the (still unpaid) order; paid truth arrives only through
+   verify / the webhook settle. No-key test mode: the simulated
+   completion below marks the order paid with a test session id.
+   Custom orders are charge-gated on design-proof approval (see the
+   gate inside): an unapproved proof refuses here, so a made-to-order
+   piece is never paid before its proof settles — and production waits
+   for both. */
 router.post("/studio-gear/checkout", requireAuth, publicApiLimiter, async (req, res) => {
   const { orderId } = (req.body ?? {}) as { orderId?: string };
   if (!orderId || typeof orderId !== "string") {
@@ -293,26 +442,180 @@ router.post("/studio-gear/checkout", requireAuth, publicApiLimiter, async (req, 
     return;
   }
 
-  const nextStatus = gearOrderStatusFor(true, order.proof_status);
-  await db.execute(sql`
-    UPDATE studio_gear_orders
-    SET paid = TRUE,
-        stripe_session_id = ${`test_${randomUUID()}`},
-        status = ${nextStatus},
-        updated_at = now()
-    WHERE id = ${order.id}
-  `);
-  logger.info({ orderId: order.id }, "[studio-gear] test-mode checkout completed — no real charge");
-  res.json({
-    testMode: true,
-    mock: true,
-    orderId: order.id,
-    status: nextStatus,
-    productionStarted: productionAllowed(order.proof_status),
-    message: productionAllowed(order.proof_status)
-      ? "Test checkout complete — no real payment was taken. Your piece is made to order and ships direct from the partner."
-      : "Test checkout complete — no real payment was taken. Production starts after you approve the design proof.",
-  });
+  const testMode = studioGearTestMode();
+
+  /* ── Simulated completion — ONLY when no real rail is configured ──
+     studioGearStripeConfigured() is false exactly when there is no
+     Stripe key, which is exactly when testMode holds (no key is not a
+     live key). A configured rail NEVER falls back to this branch: if
+     session creation fails below, the order stays unpaid and the
+     buyer retries — it is never fake-paid. */
+  if (!studioGearStripeConfigured()) {
+    if (!testMode) {
+      res.status(500).json({ error: "Checkout isn't available right now." });
+      return;
+    }
+    const nextStatus = gearOrderStatusFor(true, order.proof_status);
+    await db.execute(sql`
+      UPDATE studio_gear_orders
+      SET paid = TRUE,
+          stripe_session_id = ${`test_${randomUUID()}`},
+          status = ${nextStatus},
+          test_mode = TRUE,
+          updated_at = now()
+      WHERE id = ${order.id}
+    `);
+    logger.info({ orderId: order.id }, "[studio-gear] test-mode checkout completed — no real charge");
+    res.json({
+      testMode,
+      mock: true,
+      orderId: order.id,
+      status: nextStatus,
+      productionStarted: productionAllowed(order.proof_status),
+      message: productionAllowed(order.proof_status)
+        ? "Test checkout complete — no real payment was taken. Your piece is made to order and ships direct from the partner."
+        : "Test checkout complete — no real payment was taken. Production starts after you approve the design proof.",
+    });
+    return;
+  }
+
+  /* ── Real rail: an embedded Checkout Session, on site ──────────────
+     Same shape as membership-gifts / branding-shop: mode=payment,
+     ui_mode "embedded_page" (Stripe's current documented value — the
+     retired "embedded" is rejected by the API), line items priced
+     from the ruled catalog server-side, and the purchase named in
+     metadata for verify + the webhook. This call does NOT mark the
+     order paid; it only binds the session id so the settle doors can
+     reconcile it. */
+  if (!isEmbeddedCheckoutEnabled()) {
+    res.status(503).json({ error: "Checkout isn't available right now.", code: "CHECKOUT_UNAVAILABLE" });
+    return;
+  }
+  let stripe: Stripe;
+  try {
+    stripe = getStripe();
+  } catch (err) {
+    logger.error({ err }, "[studio-gear] checkout: Stripe unavailable");
+    res.status(500).json({ error: "Checkout isn't available right now.", code: "CHECKOUT_UNAVAILABLE" });
+    return;
+  }
+  const baseUrl = getBaseUrl(req);
+  try {
+    const sessionParams: Stripe.Checkout.SessionCreateParams = {
+      mode: "payment",
+      ui_mode: "embedded_page",
+      customer_email: order.email,
+      line_items: order.items.map((item) => {
+        const product = gearProductById(item.product);
+        const option = product.options.find((o) => o.key === item.option);
+        return {
+          price_data: {
+            currency: "usd",
+            unit_amount: gearPriceCents(item.product, item.variant, item.option),
+            product_data: {
+              name: `Bow Down Visuals — ${product.label}`,
+              description: `${item.variant === "custom" ? "Creator-custom" : "Bow Down house"} · ${option?.label ?? item.option}`,
+            },
+          },
+          quantity: item.qty,
+        };
+      }),
+      return_url: `${baseUrl}/branding-shop?subtab=gear&gear=return&session_id={CHECKOUT_SESSION_ID}`,
+      metadata: {
+        kind: "studio_gear_order",
+        studio_gear_order_id: order.id,
+        user_id: req.userId!,
+        amount_cents: String(totalCents),
+      },
+    };
+    const idempotencyKey = buildStudioGearCheckoutKey({
+      userId: req.userId!,
+      orderId: order.id,
+      totalCents,
+      requestParams: sessionParams,
+    });
+    const session = await stripe.checkout.sessions.create(sessionParams, { idempotencyKey });
+    if (!session.client_secret) throw new Error("Embedded checkout session did not return a client secret");
+    await db.execute(sql`
+      UPDATE studio_gear_orders
+      SET stripe_session_id = ${session.id}, updated_at = now()
+      WHERE id = ${order.id}
+    `);
+    logger.info({ orderId: order.id, sessionId: session.id, testMode }, "[studio-gear] embedded checkout session created — order NOT paid by this call");
+    res.json({
+      testMode,
+      mock: false,
+      clientSecret: session.client_secret,
+      sessionId: session.id,
+      uiMode: "embedded_page",
+      orderId: order.id,
+      status: order.status,
+      message: testMode
+        ? "Test checkout — complete the payment below. No real money moves in test mode."
+        : "Complete the payment below to finish your order.",
+    });
+  } catch (err) {
+    logger.error({ err, orderId: order.id }, "[studio-gear] checkout: session creation failed");
+    /* House copy: the provider's raw message (and name) stays in the
+       log above; the client gets the site's words + a segment code. */
+    res.status(502).json({ error: "Checkout couldn't start — try again in a moment.", code: "CHECKOUT_SESSION_FAILED" });
+  }
+});
+
+/* ── POST /studio-gear/verify — paid session → order paid ──────────────
+   The buyer's return door for the embedded session. Re-reads the
+   session server-side (never trusts the client), then runs the SAME
+   settle the webhook runs — so whichever door lands first grants,
+   and the other answers duplicate. */
+const verifySchema = z.object({ sessionId: z.string().min(1).max(200) });
+
+router.post("/studio-gear/verify", requireAuth, publicApiLimiter, async (req, res) => {
+  const parsed = verifySchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: "sessionId is required." });
+    return;
+  }
+  let stripe: Stripe;
+  try {
+    stripe = getStripe();
+  } catch (err) {
+    logger.error({ err }, "[studio-gear] verify: Stripe unavailable");
+    res.status(502).json({ error: "Billing is unavailable right now — try again in a moment." });
+    return;
+  }
+  let session: Stripe.Checkout.Session;
+  try {
+    session = await stripe.checkout.sessions.retrieve(parsed.data.sessionId);
+  } catch {
+    res.status(400).json({ error: "Could not retrieve this checkout session." });
+    return;
+  }
+  if (session.payment_status !== "paid") {
+    res.status(400).json({ error: "Payment has not been completed." });
+    return;
+  }
+  try {
+    const settled = await settleStudioGearSession(session, { actingUserId: req.userId! });
+    if (settled.httpStatus !== 200) {
+      res.status(settled.httpStatus).json({ error: settled.error ?? "This payment couldn't be applied to an order." });
+      return;
+    }
+    res.json({
+      success: true,
+      duplicate: settled.duplicate ?? false,
+      orderId: settled.orderId,
+      status: settled.status,
+      testMode: studioGearTestMode(),
+      message: settled.duplicate
+        ? "This order was already paid — the status above is the original."
+        : "Payment confirmed — your piece is made to order and ships direct from the partner.",
+    });
+  } catch (err) {
+    logger.error({ err, sessionId: session.id }, "[studio-gear] verify: settle failed");
+    res.status(500).json({
+      error: "Payment confirmed but the order couldn't be updated yet. It will land via our payment webhook — if it hasn't within a few minutes, contact support with your receipt.",
+    });
+  }
 });
 
 /* ── GET /studio-gear/orders — my orders (FREE) ──────────────────────── */
@@ -326,7 +629,7 @@ router.get("/studio-gear/orders", requireAuth, async (req, res) => {
     LIMIT 100
   `);
   res.json({
-    testMode: STUDIO_GEAR_TEST_MODE,
+    testMode: studioGearTestMode(),
     orders: (result.rows as unknown as GearOrderRow[]).map(presentOrder),
   });
 });
@@ -403,7 +706,7 @@ router.post("/studio-gear/orders/:id/proof/approve", requireAuth, async (req, re
     status: nextStatus,
     message: order.paid
       ? "Proof approved — production is starting. Your piece is made to order and ships direct from the partner."
-      : "Proof approved! Complete the test checkout and production starts.",
+      : studioGearTestMode() ? "Proof approved! Complete the test checkout and production starts." : "Proof approved! Complete checkout and production starts.",
   });
 });
 
@@ -469,7 +772,7 @@ router.get(
       city: string; state: string; zip: string;
     };
     res.json({
-      testMode: STUDIO_GEAR_TEST_MODE,
+      testMode: studioGearTestMode(),
       orders: (result.rows as unknown as AdminRow[]).map((r) => ({
         ...presentOrder(r),
         buyer: {

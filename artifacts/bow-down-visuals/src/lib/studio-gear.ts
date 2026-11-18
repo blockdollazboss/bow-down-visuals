@@ -16,7 +16,12 @@
      panels/bars ~7–10 days (bundle follows its slowest piece).
    - Returns: replacement for defects / misprints. Lights carry a
      12-month electronics warranty, partner-backed.
-   - TEST MODE: the gear rail never takes a real charge.
+   - PAYMENT MODE is the server's, never this file's: the API reports
+     testMode from the Stripe key mode (lib/studio-gear.ts on the
+     server is the ONE source) on the catalog / orders / checkout
+     answers, and the gear desk renders what the server reports.
+     There is deliberately NO test-mode constant here — a hardcoded
+     `true` in this file is how the mode used to drift.
 
    Pure data + helpers, safe to import in tests. Keep in sync with the
    backend mirror in artifacts/api-server/src/lib/studio-gear.ts — the
@@ -53,8 +58,6 @@ export interface StudioGearProduct {
   /** What the bundle contains (studio-set only). */
   includes?: string[];
 }
-
-export const STUDIO_GEAR_TEST_MODE = true;
 
 export const STUDIO_GEAR_PRODUCTS: StudioGearProduct[] = [
   {
@@ -137,7 +140,7 @@ export const STUDIO_GEAR_FULFILLMENT = {
     "Every creator-custom piece gets a design proof first. Production starts only after you approve the proof — never before.",
   returnsRule:
     "Defect or misprint? The partner replaces it. Lights carry a 12-month electronics warranty, partner-backed.",
-  testModeNote: "Test mode — checkout is simulated and no real charge is taken.",
+  testModeNote: "Test mode — no real charge is taken.",
 } as const;
 
 /* Order + proof lifecycle. Custom orders wait on the proof gate; house

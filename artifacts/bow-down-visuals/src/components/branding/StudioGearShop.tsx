@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Mic, Lightbulb, Zap, Package, Loader2, ShoppingCart, Upload,
-  CheckCircle2, ShieldCheck, Truck, FileCheck2, X, Plus, Minus, Sparkles,
+  CheckCircle2, ShieldCheck, Truck, FileCheck2, X, Plus, Minus, Sparkles, CreditCard,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
 import {
   STUDIO_GEAR_PRODUCTS,
   STUDIO_GEAR_FULFILLMENT,
@@ -26,8 +27,13 @@ import {
    inventory, partner ships direct; every creator-custom piece gets a
    design proof the creator approves BEFORE production; honest timelines
    on every card; replacement for defects/misprints and a 12-month,
-   partner-backed electronics warranty on lights. TEST MODE: checkout is
-   simulated — no real charge is ever taken on this rail. */
+   partner-backed electronics warranty on lights. PAYMENT: checkout
+   rides the house embedded rail — when the server has a Stripe key
+   configured it answers a clientSecret and the buyer pays right here
+   (the order is marked paid only by verify/webhook truth); with no
+   key configured the server's simulated test completion answers
+   instead. Whether the surface is in test mode is the SERVER's word
+   (the catalog's testMode), never a constant in this file. */
 
 const ICONS: Record<GearProductId, LucideIcon> = {
   "mic-wrap": Mic,
@@ -56,6 +62,9 @@ interface GearOrder {
   proofUrl: string | null;
   proofNote: string | null;
   paid: boolean;
+  /** The server-reported mode stamped on this order row — "Paid
+      (test)" is shown only when the server says this row is test. */
+  testMode?: boolean;
   createdAt: string;
 }
 
@@ -121,6 +130,17 @@ export default function StudioGearShop() {
   const [state_, setState_] = useState("");
   const [zip, setZip] = useState("");
   const [placing, setPlacing] = useState(false);
+
+  /* payment mode — the SERVER's word, read from the catalog (and
+     refreshed by every orders load). Null until the server reports:
+     the desk claims nothing about the mode before then. */
+  const [serverTestMode, setServerTestMode] = useState<boolean | null>(null);
+  /* The ONE live embedded checkout mount: the clientSecret + the
+     order it pays for. A fresh pay attempt clears it — a secret is
+     bound to one order and never mounts twice. */
+  const [paySecret, setPaySecret] = useState<string | null>(null);
+  const [payOrderId, setPayOrderId] = useState<string | null>(null);
+  const [paying, setPaying] = useState<string | null>(null);
 
   /* orders */
   const [orders, setOrders] = useState<GearOrder[] | null>(null);
@@ -221,13 +241,28 @@ export default function StudioGearShop() {
     setSuccess("Added to your gear cart.");
   }
 
+  /* The mode's ONE source is the server: the public catalog reports
+     testMode from the Stripe key mode. Read it on mount; the orders
+     load below refreshes it from the same server word. */
+  async function loadMode() {
+    try {
+      const res = await fetch("/api/studio-gear/catalog");
+      if (!res.ok) return;
+      const data = (await res.json().catch(() => ({}))) as { testMode?: boolean };
+      if (typeof data.testMode === "boolean") setServerTestMode(data.testMode);
+    } catch {
+      /* Mode unknown stays unknown — no badge is claimed. */
+    }
+  }
+
   async function loadOrders() {
     if (!user) return;
     setOrdersLoading(true);
     try {
       const res = await authed("/api/studio-gear/orders");
       if (!res.ok) throw new Error("gear orders load failed");
-      const data = (await res.json().catch(() => ({}))) as { orders?: GearOrder[] };
+      const data = (await res.json().catch(() => ({}))) as { orders?: GearOrder[]; testMode?: boolean };
+      if (typeof data.testMode === "boolean") setServerTestMode(data.testMode);
       setOrders(Array.isArray(data.orders) ? data.orders : []);
       setOrdersFailed(false);
     } catch {
@@ -245,6 +280,98 @@ export default function StudioGearShop() {
     if (user) loadOrders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+
+  useEffect(() => {
+    void loadMode();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* Embedded-checkout return: Stripe sends the buyer back to this
+     desk (…?subtab=gear&gear=return&session_id=…) after an embedded
+     payment. Verify the session server-side — the URL alone never
+     marks anything paid — then strip the session params so a refresh
+     doesn't re-run it (verify is duplicate-safe regardless). */
+  useEffect(() => {
+    if (!user) return;
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get("session_id");
+    if (params.get("gear") !== "return" || !sessionId) return;
+    params.delete("gear");
+    params.delete("session_id");
+    const qs = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+    void (async () => {
+      try {
+        const res = await authed("/api/studio-gear/verify", {
+          method: "POST",
+          body: JSON.stringify({ sessionId }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+        if (!res.ok) throw new Error(apiErrorMessage(data, "Payment couldn't be confirmed yet."));
+        setSuccess(apiErrorMessage(data, "Payment confirmed — your gear order is paid."));
+        await loadOrders();
+      } catch (err) {
+        setError(plainErrorText(err, "Payment couldn't be confirmed yet."));
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  /* One checkout answer, two callers (fresh order + Pay on an unpaid
+     order): a clientSecret mounts the embedded form in the payment
+     panel; a mock answer is the server's simulated test completion;
+     neither means nothing was charged and the order stays unpaid. */
+  async function handleCheckoutAnswer(
+    orderId: string,
+    res: Response,
+  ): Promise<"embedded" | "simulated"> {
+    const data = (await res.json().catch(() => ({}))) as {
+      clientSecret?: string | null;
+      mock?: boolean;
+      testMode?: boolean;
+      message?: string;
+      error?: string;
+    };
+    if (typeof data.testMode === "boolean") setServerTestMode(data.testMode);
+    if (!res.ok) throw new Error(apiErrorMessage(data, "Checkout failed — your order is saved."));
+    if (data.clientSecret) {
+      setPaySecret(data.clientSecret);
+      setPayOrderId(orderId);
+      setSuccess(
+        data.testMode
+          ? "Order placed — complete the test payment below. No real money moves in test mode."
+          : "Order placed — complete the payment below to finish your order.",
+      );
+      return "embedded";
+    }
+    if (data.mock) {
+      setSuccess(apiErrorMessage(data, "Order placed (test mode — no real charge)."));
+      return "simulated";
+    }
+    throw new Error(apiErrorMessage(data, "Checkout failed — your order is saved."));
+  }
+
+  /** Pay for an existing unpaid order (from My gear orders) — this is
+      also how a proof-approved custom order checks out. */
+  async function payForOrder(orderId: string) {
+    if (!user || paying) return;
+    setPaying(orderId);
+    setError(null);
+    setPaySecret(null);
+    setPayOrderId(null);
+    try {
+      const res = await authed("/api/studio-gear/checkout", {
+        method: "POST",
+        body: JSON.stringify({ orderId }),
+      });
+      const outcome = await handleCheckoutAnswer(orderId, res);
+      if (outcome === "simulated") await loadOrders();
+    } catch (err) {
+      setError(plainErrorText(err, "Checkout failed — your order is saved."));
+    } finally {
+      setPaying(null);
+    }
+  }
 
   async function placeOrder() {
     if (placing || !user || cart.length === 0) return;
@@ -268,23 +395,31 @@ export default function StudioGearShop() {
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
-        order?: { id: string };
+        order?: { id: string; testMode?: boolean };
         error?: string;
         message?: string;
       };
       if (!res.ok || !data.order?.id) throw new Error(apiErrorMessage(data, "Order failed."));
+      if (typeof data.order.testMode === "boolean") setServerTestMode(data.order.testMode);
       const coRes = await authed("/api/studio-gear/checkout", {
         method: "POST",
         body: JSON.stringify({ orderId: data.order.id }),
       });
-      const coData = (await coRes.json().catch(() => ({}))) as {
-        message?: string;
-        error?: string;
-      };
-      if (!coRes.ok) throw new Error(apiErrorMessage(coData, "Test checkout failed — your order is saved."));
-      setSuccess(apiErrorMessage(coData, "Order placed (test mode — no real charge)."));
+      /* A custom piece charges only after its design proof is approved:
+         the 409 is not a failure — the order is placed and payment
+         opens from My gear orders once the proof is approved. */
+      if (coRes.status === 409) {
+        const coData = (await coRes.json().catch(() => ({}))) as { code?: string };
+        if (coData.code === "proof_not_approved") {
+          setSuccess("Order placed — your design proof comes first. Once you approve it, checkout opens on the order below.");
+          setCart([]);
+          await loadOrders();
+          return;
+        }
+      }
+      const outcome = await handleCheckoutAnswer(data.order.id, coRes);
       setCart([]);
-      await loadOrders();
+      if (outcome === "simulated") await loadOrders();
     } catch (err) {
       setError(plainErrorText(err, "Order failed."));
     } finally {
@@ -326,9 +461,11 @@ export default function StudioGearShop() {
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
             <Truck className="h-3.5 w-3.5" /> Studio Gear
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">
-            Test mode — no real charges
-          </span>
+          {serverTestMode === true && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">
+              Test mode — no real charges
+            </span>
+          )}
         </div>
         <p className="mt-3 text-sm text-white/60">{STUDIO_GEAR_FULFILLMENT.model}</p>
         <p className="mt-1.5 flex items-start gap-2 text-sm text-white/60">
@@ -582,15 +719,49 @@ export default function StudioGearShop() {
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" /> Placing order…
                   </>
+                ) : serverTestMode === false ? (
+                  <>Place order — checkout ({formatGearMoney(cartTotal)})</>
                 ) : (
                   <>Place order — test checkout ({formatGearMoney(cartTotal)})</>
                 )}
               </button>
               <p className="mt-2 text-center text-xs text-white/35">
-                {STUDIO_GEAR_FULFILLMENT.testModeNote} Custom pieces wait for your proof approval before production.
+                {serverTestMode === true ? `${STUDIO_GEAR_FULFILLMENT.testModeNote} ` : ""}Custom pieces wait for your proof approval before production.
               </p>
             </>
           )}
+        </div>
+      )}
+
+      {/* Embedded payment — the house rail, on site. Mounts only with a
+          live clientSecret from the server's checkout answer; paying
+          here never marks anything paid by itself — the return-verify
+          (and the webhook) settle the order server-side. */}
+      {paySecret && payOrderId && (
+        <div className={`mt-8 rounded-2xl border p-6 ${cardCls}`} data-testid="studio-gear-pay-panel">
+          <h3 className="flex items-center gap-2 font-bold">
+            <CreditCard className="h-5 w-5 text-primary" /> Complete your payment
+          </h3>
+          <p className="mt-1 text-sm text-white/50">
+            {serverTestMode === true
+              ? "Test mode — use a test card; no real money moves."
+              : "Pay securely below — your order is confirmed once the payment lands."}
+          </p>
+          <div className="mt-4">
+            {hasStripePublishableKey() ? (
+              <EmbeddedSessionCheckout clientSecret={paySecret} />
+            ) : (
+              <p className="text-sm text-amber-300">
+                Secure payment isn't available in this browser right now — your order is saved below and you can pay from My gear orders.
+              </p>
+            )}
+          </div>
+          <button
+            onClick={() => { setPaySecret(null); setPayOrderId(null); }}
+            className="mt-4 text-xs text-white/40 hover:text-white"
+          >
+            Pay later — my order is saved below
+          </button>
         </div>
       )}
 
@@ -638,7 +809,7 @@ export default function StudioGearShop() {
                       </span>
                       {o.paid && (
                         <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                          Paid (test)
+                          {o.testMode ? "Paid (test)" : "Paid"}
                         </span>
                       )}
                     </span>
@@ -711,6 +882,21 @@ export default function StudioGearShop() {
                     <p className="mt-3 text-xs text-white/45">
                       Delivered — enjoy your gear. Defect or misprint? The partner replaces it; lights carry a 12-month electronics warranty, partner-backed.
                     </p>
+                  )}
+                  {/* Pay for an unpaid order whose proof gate is settled
+                      (house pieces, or an approved custom proof). */}
+                  {!o.paid && o.status !== "canceled" && o.status !== "delivered" &&
+                    (o.proofStatus === "not_required" || o.proofStatus === "approved") && (
+                    <div className="mt-4">
+                      <button
+                        onClick={() => void payForOrder(o.id)}
+                        disabled={paying === o.id}
+                        className={`${goldBtn} !px-4 !py-2.5`}
+                      >
+                        {paying === o.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+                        {serverTestMode === false ? "Pay now" : "Pay — test checkout"} ({formatGearMoney(o.totalCents)})
+                      </button>
+                    </div>
                   )}
                   {o.proofStatus === "pending" && o.status !== "canceled" && (
                     <p className="mt-3 text-xs text-white/45">

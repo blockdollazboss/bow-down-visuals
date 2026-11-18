@@ -16,12 +16,17 @@
    - Timelines: mic wrap ~7–12 days, signs ~10–15 days, panels/bars ~7–10.
    - Returns: replacement for defects / misprints; 12-month electronics
      warranty on lights, partner-backed.
-   - TEST MODE: this rail NEVER creates a real charge. There is no Stripe
-     call anywhere in the studio-gear routes — checkout is a labeled test
-     completion only.
+   - PAYMENT MODE: checkout rides the house embedded rail (see
+     routes/studio-gear.ts). When a Stripe key is configured, checkout
+     creates a real embedded Checkout Session and the order is marked
+     paid only by verify/webhook truth. When NO key is configured the
+     rail stays in its simulated test completion — available only
+     while studioGearTestMode() holds (below).
 
    Pure data + helpers (no DB, no provider calls) so the rail's tests can
    pin every ruled price and the proof state machine directly. */
+
+import { isStripeTestModeKey } from "./stripe-client";
 
 export type GearVariant = "house" | "custom";
 export type GearProductId =
@@ -50,7 +55,40 @@ export interface StudioGearProduct {
   includes?: string[];
 }
 
-export const STUDIO_GEAR_TEST_MODE = true;
+/* ── Payment mode — ONE source of truth for the whole rail ─────────────
+   The mode is the SERVER-SIDE Stripe key mode, and nothing else:
+     - no STRIPE_SECRET_KEY configured → no real rail exists, so the
+       surface is in test mode and checkout is the simulated completion;
+     - an `sk_test_` key → Stripe TEST mode: checkout creates real
+       (test) embedded sessions, but no real money can move, so the
+       surface still honestly reports test mode;
+     - an `sk_live_` key → live mode (testMode = false).
+   Every studio-gear surface reads THIS function (the routes stamp it
+   on the catalog, on each order row's test_mode, and on checkout /
+   verify answers); the frontend never hardcodes it — it renders what
+   the server reports. There is deliberately no exported constant:
+   a constant is how the old hardcoded `true` drifted into three
+   places at once. */
+export function studioGearTestMode(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  const key = (env["STRIPE_SECRET_KEY"] ?? "").trim();
+  if (!key) return true;
+  /* The key-mode predicate itself lives in ONE place — stripe-client,
+     the same source every house rail reads. A live key reports live;
+     anything that is not a test key and not empty is treated as live
+     (fail-closed: the simulated completion never runs under it). */
+  return isStripeTestModeKey(key);
+}
+
+/** True when a real (test- or live-mode) Stripe rail is configured —
+    the branch checkout takes to create an embedded session instead of
+    the simulated completion. */
+export function studioGearStripeConfigured(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return (env["STRIPE_SECRET_KEY"] ?? "").trim().length > 0;
+}
 
 export const STUDIO_GEAR_PRODUCTS: StudioGearProduct[] = [
   {
@@ -130,7 +168,7 @@ export const STUDIO_GEAR_FULFILLMENT = {
     "Every creator-custom piece gets a design proof first. Production starts only after you approve the proof — never before.",
   returnsRule:
     "Defect or misprint? The partner replaces it. Lights carry a 12-month electronics warranty, partner-backed.",
-  testModeNote: "Test mode — checkout is simulated and no real charge is taken.",
+  testModeNote: "Test mode — no real charge is taken.",
 } as const;
 
 export const STUDIO_GEAR_ORDER_STATUSES = [

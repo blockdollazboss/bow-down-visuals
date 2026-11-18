@@ -363,6 +363,39 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
         }
         return;
       }
+      if (s.metadata?.kind === "studio_gear_order") {
+        /* Studio Gear (W2-35): a paid embedded gear session settles
+           through verify's own core (settleStudioGearSession) — the
+           guarded paid=false flip makes webhook replays and
+           verify+webhook races land exactly once. Before this branch
+           a gear session would have fallen through to the credit
+           tail (its metadata carries user_id but no credits_amount)
+           and the order would never have been marked paid. Business
+           rejections (amount mismatch, terminal order) are terminal:
+           warned 200. A 500-shaped settle 500s so Stripe retries;
+           nothing here falls through to the credit logic. */
+        if (s.payment_status !== "paid") {
+          res.status(200).json({ received: true, kind: "studio_gear_order", warning: "session not paid" });
+          return;
+        }
+        try {
+          const { settleStudioGearSession } = await import("../routes/studio-gear");
+          const settled = await settleStudioGearSession(s);
+          if (settled.httpStatus === 500) {
+            logger.error({ sessionId: s.id }, "Stripe webhook: studio gear settle failed");
+            res.status(500).json({ error: "Studio gear settle failed, retry later" });
+            return;
+          }
+          if (settled.httpStatus !== 200) {
+            logger.warn({ sessionId: s.id, httpStatus: settled.httpStatus }, "Stripe webhook: studio gear session did not settle");
+          }
+          res.status(200).json({ received: true, kind: "studio_gear_order", duplicate: settled.duplicate ?? false });
+        } catch (gearErr) {
+          logger.error({ err: gearErr, sessionId: s.id }, "Stripe webhook: studio gear settle failed");
+          res.status(500).json({ error: "Studio gear settle failed, retry later" });
+        }
+        return;
+      }
       if (s.metadata?.kind === "creator_tier") {
         const { handleTierCheckoutCompleted } = await import("./creator-tier-sync");
         await handleTierCheckoutCompleted(s);
