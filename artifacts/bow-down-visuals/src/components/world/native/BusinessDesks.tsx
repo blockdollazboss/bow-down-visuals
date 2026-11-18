@@ -32,7 +32,8 @@ import { PressReleaseWriter } from "./PressReleaseWriter";
 import { ContractAnalyzer } from "./ContractAnalyzer";
 import { ContractGenerator } from "./ContractGenerator";
 import { TRANSFER_BUTTON_LABEL, transferButtonLabel } from "@/lib/world/station-panel";
-import { applyBrandKit, fetchBrandKit, saveBrandKit, saveLogoToBrandKit, BRAND_KIT_COLOR_ROLES, type BrandKit } from "@/lib/brand-kit";
+import { applyBrandKit, fetchBrandKit, fetchLogoSvg, saveBrandKit, saveLogoToBrandKit, BRAND_KIT_COLOR_ROLES, type BrandKit } from "@/lib/brand-kit";
+import { buildBrandSheetSvg } from "@/lib/design-vector-export";
 import {
   fetchMyStreamPackAssets,
   setStreamPackAssetApplied,
@@ -376,6 +377,9 @@ export function BrandingKitDesk({ isLight, isGuest }: { isLight: boolean; isGues
   const [kitBusy, setKitBusy] = useState<"tagline" | "apply" | null>(null);
   const [kitNote, setKitNote] = useState<string | null>(null);
   const [kitError, setKitError] = useState<string | null>(null);
+  /* SVG exports (S50 W2-17): the traced-logo download's busy flag —
+     the brand-sheet export beside it is instant and client-side. */
+  const [svgBusy, setSvgBusy] = useState(false);
 
   /* Manual field editing (Stack-100 #72): the BrandKitPanel's editor
      on the panel's free PUT rail — colours, fonts, bio lines, press
@@ -626,6 +630,62 @@ export function BrandingKitDesk({ isLight, isGuest }: { isLight: boolean; isGues
       setKitError(t("worldCoachMoney.bizKitApplyFailed"));
     } finally {
       setKitBusy(null);
+    }
+  };
+
+  /* ── SVG exports (Stack 20 #5 parity, S50 W2-17) ──────────────────
+     The website's BrandKitPanel has carried both exports all along —
+     the traced logo SVG (fetchLogoSvg, lib/brand-kit) and the
+     true-vector brand sheet (buildBrandSheetSvg,
+     lib/design-vector-export) — while this desk had neither. Both
+     ride the SAME shared seams here and stay free, like every
+     design-file export. The sheet builds from the kit's SAVED
+     record: the hand-tune editor below is where edits are made,
+     and they export once saved — the same record every other
+     surface reads. The kit's logo is a picture: the sheet names
+     it but never bakes it in, and the logo's own SVG is labelled
+     "traced" everywhere, exactly as the panel labels it. */
+  const downloadBrandSheet = () => {
+    if (!kit) return;
+    setKitNote(null);
+    setKitError(null);
+    const result = buildBrandSheetSvg(kit);
+    if (!result.svg) {
+      setKitError(result.reason ?? t("worldCoachMoney.bizSheetFailed"));
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([result.svg], { type: "image/svg+xml" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "brand-sheet.svg";
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+    setKitNote(
+      result.excludedRaster.length
+        ? t("worldCoachMoney.bizSheetDownloadedRaster", { parts: result.included.join(", ") })
+        : t("worldCoachMoney.bizSheetDownloaded", { parts: result.included.join(", ") }),
+    );
+  };
+
+  const downloadLogoSvg = async () => {
+    const url = kit?.logoUrl?.trim();
+    if (!url || svgBusy) return;
+    setSvgBusy(true);
+    setKitNote(null);
+    setKitError(null);
+    try {
+      const blob = await fetchLogoSvg(getAccessToken, url);
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objUrl;
+      a.download = "my-logo.svg";
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+      setKitNote(t("worldCoachMoney.bizLogoSvgDone"));
+    } catch {
+      setKitError(t("worldCoachMoney.bizLogoSvgFailed"));
+    } finally {
+      setSvgBusy(false);
     }
   };
 
@@ -991,6 +1051,36 @@ export function BrandingKitDesk({ isLight, isGuest }: { isLight: boolean; isGues
                 <Pencil className="h-3.5 w-3.5" /> {t("worldCoachMoney.bizHandTune")}
               </button>
               <span className={`text-[11px] ${muted}`}>{t("worldCoachMoney.bizHandTuneNote")}</span>
+            </div>
+            {/* SVG exports (S50 W2-17): the website panel's two
+                downloads, on the same shared seams — the true-vector
+                brand sheet and the traced logo SVG. */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                data-testid="world-brand-kit-sheet-svg"
+                onClick={downloadBrandSheet}
+                className={`inline-flex items-center gap-2 rounded-full border border-[#d4af37]/60 px-4 py-2 text-xs font-bold transition hover:bg-[#d4af37]/10 bdv-touch-target ${
+                  isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"
+                }`}
+              >
+                <Download className="h-3.5 w-3.5" /> {t("worldCoachMoney.bizBrandSheetSvg")}
+              </button>
+              {kit.logoUrl ? (
+                <button
+                  type="button"
+                  data-testid="world-brand-kit-logo-svg"
+                  disabled={svgBusy}
+                  onClick={() => void downloadLogoSvg()}
+                  className={`inline-flex items-center gap-2 rounded-full border border-[#d4af37]/60 px-4 py-2 text-xs font-bold transition hover:bg-[#d4af37]/10 disabled:opacity-40 bdv-touch-target ${
+                    isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"
+                  }`}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {svgBusy ? t("worldCoachMoney.bizLogoSvgBusy") : t("worldCoachMoney.bizLogoSvg")}
+                </button>
+              ) : null}
+              <span className={`text-[11px] ${muted}`}>{t("worldCoachMoney.bizBrandSheetSvgNote")}</span>
             </div>
           </div>
         )}
