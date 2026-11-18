@@ -1,6 +1,6 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "5dd2a262c9e60591afd51f37d641ca7811a191dc",
+  "baseCommit": "f14ee7a04831c57b0c055e7496c9ad4d6638e939",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
@@ -9,21 +9,21 @@
   },
   "generatedAt": "2026-11-17",
   "counts": {
-    "routesInApp": 248,
-    "pageFiles": 178,
-    "features": 257,
+    "routesInApp": 249,
+    "pageFiles": 179,
+    "features": 258,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
     "pricedActions": 269,
-    "routeFileEndpoints": 27,
+    "routeFileEndpoints": 30,
     "guides": 11,
     "desks": 5,
     "takeoverOffers": 2,
-    "withDescriptions": 257,
+    "withDescriptions": 258,
     "withoutDescriptions": 0,
-    "serverRouteFiles": 441,
-    "serverEndpoints": 1797,
-    "serverEndpointsVisible": 1127,
+    "serverRouteFiles": 443,
+    "serverEndpoints": 1817,
+    "serverEndpointsVisible": 1144,
     "serverFilesClassified": 95
   },
   "packs": [
@@ -1004,6 +1004,7 @@
         "/api/artist-vaults/:param/identity-photos/:param",
         "/api/artist-vaults/:param/links",
         "/api/artist-vaults/:param/links/:param",
+        "/api/artist-vaults/:param/model",
         "/api/artist-vaults/:param/outfits",
         "/api/artist-vaults/:param/outfits/:param",
         "/api/artist-vaults/:param/reference-video",
@@ -8643,11 +8644,16 @@
         "/api/email-list/lists/:param/export",
         "/api/email-list/lists/:param/segments",
         "/api/email-list/lists/:param/segments/:param",
+        "/api/email-list/lists/:param/sms-campaigns",
+        "/api/email-list/lists/:param/sms-campaigns/:param/send",
+        "/api/email-list/lists/:param/sms-subscribers",
+        "/api/email-list/lists/:param/sms-subscribers/:param/opt-out",
         "/api/email-list/lists/:param/subscribers",
         "/api/email-list/lists/:param/subscribers/:param/tags",
         "/api/email-list/lists/:param/tags",
         "/api/email-list/lists/:param/tags/:param",
         "/api/email-list/newsletter",
+        "/api/email-list/sms/status",
         "/api/keyword-automations/events",
         "/api/keyword-automations/rules",
         "/api/keyword-automations/rules/:param",
@@ -8925,6 +8931,26 @@
       "nextSteps": []
     },
     {
+      "id": "free-tools",
+      "name": "Free Tools",
+      "nameSource": "App.tsx component name",
+      "path": "/free-tools",
+      "stage": "studio",
+      "access": "public",
+      "pageFile": "artifacts/bow-down-visuals/src/pages/free-tools.tsx",
+      "component": "FreeTools",
+      "endpoints": [
+        "/api/free-tools/:param-check",
+        "/api/free-tools/hook-check",
+        "/api/free-tools/title-check",
+        "/api/free-tools/usage"
+      ],
+      "prices": [],
+      "nextSteps": [],
+      "description": "Paste the opening of your next video — or a title you are about to post — and get an instant score. No account, no credits: your first 3 checks every day are on us.",
+      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"freeTools.intro\""
+    },
+    {
       "id": "genre--genre",
       "name": "Genre Page",
       "nameSource": "App.tsx component name",
@@ -9133,6 +9159,7 @@
         "/api/live/:param/song-requests/:param",
         "/api/live/:param/song-requests/:param/skip",
         "/api/r2/presign-upload",
+        "/api/reach/destinations",
         "/api/referrals/apply",
         "/api/show-finder",
         "/api/show-finder/pitch",
@@ -9291,6 +9318,7 @@
         "/api/live/:param/song-requests/:param",
         "/api/live/:param/song-requests/:param/skip",
         "/api/r2/presign-upload",
+        "/api/reach/destinations",
         "/api/referrals/apply",
         "/api/show-finder",
         "/api/show-finder/pitch",
@@ -9383,6 +9411,7 @@
         "/api/live/:param/song-requests/:param",
         "/api/live/:param/song-requests/:param/skip",
         "/api/r2/presign-upload",
+        "/api/reach/destinations",
         "/api/referrals/apply",
         "/api/show-finder",
         "/api/show-finder/pitch",
@@ -9475,6 +9504,7 @@
         "/api/live/:param/song-requests/:param",
         "/api/live/:param/song-requests/:param/skip",
         "/api/r2/presign-upload",
+        "/api/reach/destinations",
         "/api/referrals/apply",
         "/api/show-finder",
         "/api/show-finder/pitch",
@@ -11452,6 +11482,13 @@
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
         "/api/generate/alt-text",
+        "/api/preorders/:param/cancel-physical",
+        "/api/preorders/:param/confirm-charge",
+        "/api/preorders/:param/proof",
+        "/api/preorders/:param/proof/approve",
+        "/api/preorders/:param/proof/reject",
+        "/api/preorders/mine/physical",
+        "/api/preorders/selling/physical",
         "/api/product-reviews/:param/flag",
         "/api/product-reviews/:param/respond",
         "/api/product-reviews/:param/unflag",
@@ -12873,6 +12910,7 @@
         "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
+        "/api/preorders/physical/reserve",
         "/api/product-offers",
         "/api/product-offers/:param/act",
         "/api/product-offers/mine",
@@ -13167,6 +13205,13 @@
         "/api/email-list/lists/:param/campaigns",
         "/api/generate/alt-text",
         "/api/gift-cards",
+        "/api/preorders/:param/cancel-physical",
+        "/api/preorders/:param/confirm-charge",
+        "/api/preorders/:param/proof",
+        "/api/preorders/:param/proof/approve",
+        "/api/preorders/:param/proof/reject",
+        "/api/preorders/mine/physical",
+        "/api/preorders/selling/physical",
         "/api/product-reviews/:param/flag",
         "/api/product-reviews/:param/respond",
         "/api/product-reviews/:param/unflag",
@@ -13299,6 +13344,7 @@
         "/api/gift-cards",
         "/api/gift-cards/checkout",
         "/api/gift-cards/verify",
+        "/api/preorders/physical/reserve",
         "/api/product-gifts/purchase",
         "/api/product-offers",
         "/api/product-offers/:param/act",
@@ -18752,8 +18798,8 @@
       },
       {
         "file": "artifacts/api-server/src/routes/artist-vaults.ts",
-        "endpoints": 11,
-        "visible": 10,
+        "endpoints": 12,
+        "visible": 11,
         "unseen": [
           "/api/artist-vaults/:id/reference-video/attach"
         ]
@@ -18820,11 +18866,12 @@
       },
       {
         "file": "artifacts/api-server/src/routes/calendar-sync.ts",
-        "endpoints": 5,
+        "endpoints": 6,
         "visible": 3,
         "unseen": [
           "/api/calendar-sync/callback",
-          "/api/calendar-sync/connect"
+          "/api/calendar-sync/connect",
+          "/api/calendar-sync/webhook"
         ]
       },
       {
@@ -20602,6 +20649,15 @@
         "unseen": []
       },
       {
+        "file": "artifacts/api-server/src/routes/generate/sms-fans.ts",
+        "endpoints": 7,
+        "visible": 5,
+        "unseen": [
+          "/api/email-list/sms/inbound",
+          "/api/email-list/subscribe-sms"
+        ]
+      },
+      {
         "file": "artifacts/api-server/src/routes/generate/social-analytics.ts",
         "endpoints": 2,
         "visible": 0,
@@ -21290,6 +21346,12 @@
         "unseen": []
       },
       {
+        "file": "artifacts/api-server/src/routes/lead-magnet.ts",
+        "endpoints": 3,
+        "visible": 3,
+        "unseen": []
+      },
+      {
         "file": "artifacts/api-server/src/routes/lip-sync.ts",
         "endpoints": 13,
         "visible": 10,
@@ -21696,8 +21758,8 @@
       },
       {
         "file": "artifacts/api-server/src/routes/preorders.ts",
-        "endpoints": 1,
-        "visible": 1,
+        "endpoints": 9,
+        "visible": 9,
         "unseen": []
       },
       {

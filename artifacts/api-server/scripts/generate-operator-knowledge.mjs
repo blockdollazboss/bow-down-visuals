@@ -1609,6 +1609,24 @@ const ROUTE_FILE_FEATURE_LINKS = [
     pathPrefix: "/live-streams/:param/call-in",
     attachToFeatureIds: ["go-live", "live--id"],
   },
+  /* FINAL STACK cert repair (Nov 17, 2026): the public free-tools
+     family (routes/lead-magnet.ts — GET usage + POST hook-check /
+     title-check, the bounded 3-a-day lead-magnet checks of lane 12)
+     is called by the /free-tools page through a dynamic template
+     (`/api/free-tools/${mode}-check`), which the page scan normalizes
+     to a single ":param-check" literal — so the two real check
+     endpoints never matched any feature and the census carried them
+     only as an unseen remainder. The entry attaches the whole family
+     to its one home surface. The prefix is the family's own segment;
+     CREDIT_COSTS names no /api/free-tools key (the free tier charges
+     nothing), so the reverse registry check cannot claim a sibling. */
+  {
+    routeFile: "routes/lead-magnet.ts",
+    routeImport: "./lead-magnet",
+    routerVar: "leadMagnetRouter",
+    pathPrefix: "/free-tools",
+    attachToFeatureIds: ["free-tools"],
+  },
 ];
 
 /** ─── Server-family classifications (stack800 lane 9 — board #36) ────────
