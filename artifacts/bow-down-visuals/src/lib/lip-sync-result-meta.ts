@@ -84,20 +84,15 @@ export function resolveLipSyncProvenance(
  * through verbatim — any future provider id would have leaked raw
  * onto a status row. Unknown ids now fall back to the feature name;
  * a raw provider id can never reach a status row through this label.
+ *
+ * Stack-50 Wave 2 (W2-05): the last brand-name branches (the removed
+ * routes' "Hedra" / "HeyGen") are gone too — EVERY id renders as the
+ * feature name, per the copy law that provider brands never appear
+ * in user copy.
  */
 export function lipSyncProviderLabel(provider: string | null | undefined): string {
-  switch ((provider ?? "").trim().toLowerCase()) {
-    case "latentsync":
-    case "latent-sync":
-    case "latent_sync":
-      return "Lip Sync";
-    case "hedra":
-      return "Hedra";
-    case "heygen":
-      return "HeyGen";
-    default:
-      return "Lip Sync";
-  }
+  void provider;
+  return "Lip Sync";
 }
 
 /**
