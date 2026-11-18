@@ -1142,13 +1142,36 @@ const SERVER_PRICE_OVERRIDES = [];
     attachToFeatureIds: "Make a Song" fronts this rail through HumToSong
     (which calls the rail's /extend path) — two component hops from the
     Create page, past the generator's one-hop endpoint scan — so the
-    desk entry is linked here and verified to exist at generation time. */
+    desk entry is linked here and verified to exist at generation time.
+    Stack-50 Wave 2 cert-repair: the wave's registry row for the rail's
+    own /extend path ("/api/generate-music-audio/extend", 400) made
+    longest-prefix priceFor resolve every feature whose scan names only
+    the /extend endpoint to the flat extend fact, silently stripping
+    the tiered base fact those features carried before. The music
+    desks/tabs below front the SAME rail through those shared
+    components, so the tiered base fact attaches here explicitly;
+    the extend fact still attaches from their scan as its own row. */
 const TIERED_PRICE_LINKS = [
   {
     endpoint: "/api/generate-music-audio",
     tableConstant: "SONG_PRICE_TIERS",
     routeFile: "routes/generate/music-audio.ts",
-    attachToFeatureIds: ["desk-song"],
+    attachToFeatureIds: [
+      "desk-song",
+      "audio-studio",
+      "desk-cleanup",
+      "desk-generate-audio",
+      "desk-master",
+      "desk-sounds",
+      "desk-stems",
+      "desk-voiceover",
+      "tab-beat-maker",
+      "tab-mastering",
+      "tab-podcast",
+      "tab-samples",
+      "tab-sfx",
+      "tab-stems",
+    ],
   },
   /* Lip sync (stack1400 duration tier): the registry keys the rail by
      its base paths ("/api/lip-sync" fronts POST /lip-sync/preview),

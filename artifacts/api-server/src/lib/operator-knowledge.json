@@ -1,20 +1,20 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "f14ee7a04831c57b0c055e7496c9ad4d6638e939",
+  "baseCommit": "adf958f600f6ccdf6b37aa47b3b12040f2aad433",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
     "description": "The AI studio for every creator — songs, videos, promo clips, branding, and business tools. Create, brand, promote, and get paid: pay only for what you create.",
     "source": "artifacts/bow-down-visuals/index.html (og:title / meta description)"
   },
-  "generatedAt": "2026-11-17",
+  "generatedAt": "2026-11-18",
   "counts": {
     "routesInApp": 249,
     "pageFiles": 179,
     "features": 258,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 269,
+    "pricedActions": 276,
     "routeFileEndpoints": 30,
     "guides": 11,
     "desks": 5,
@@ -22,8 +22,8 @@
     "withDescriptions": 258,
     "withoutDescriptions": 0,
     "serverRouteFiles": 443,
-    "serverEndpoints": 1817,
-    "serverEndpointsVisible": 1144,
+    "serverEndpoints": 1819,
+    "serverEndpointsVisible": 1145,
     "serverFilesClassified": 95
   },
   "packs": [
@@ -1248,6 +1248,12 @@
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
         },
         {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate SFX",
           "vb": 100,
           "endpoint": "/api/generate-sfx",
@@ -1502,6 +1508,12 @@
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
         },
         {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate SFX",
           "vb": 100,
           "endpoint": "/api/generate-sfx",
@@ -1749,6 +1761,12 @@
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
         },
         {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate SFX",
           "vb": 100,
           "endpoint": "/api/generate-sfx",
@@ -1988,6 +2006,12 @@
             }
           ],
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
+        },
+        {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
           "feature": "Generate SFX",
@@ -2231,6 +2255,12 @@
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
         },
         {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate SFX",
           "vb": 100,
           "endpoint": "/api/generate-sfx",
@@ -2470,6 +2500,12 @@
             }
           ],
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
+        },
+        {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
           "feature": "Generate SFX",
@@ -2717,6 +2753,12 @@
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
         },
         {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate SFX",
           "vb": 100,
           "endpoint": "/api/generate-sfx",
@@ -2962,6 +3004,12 @@
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
         },
         {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate SFX",
           "vb": 100,
           "endpoint": "/api/generate-sfx",
@@ -3205,6 +3253,12 @@
             }
           ],
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
+        },
+        {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
           "feature": "Generate SFX",
@@ -3472,6 +3526,12 @@
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
         },
         {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate SFX",
           "vb": 100,
           "endpoint": "/api/generate-sfx",
@@ -3697,6 +3757,12 @@
             }
           ],
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
+        },
+        {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
           "feature": "Generate SFX",
@@ -3947,6 +4013,12 @@
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
         },
         {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate SFX",
           "vb": 100,
           "endpoint": "/api/generate-sfx",
@@ -4195,6 +4267,12 @@
             }
           ],
           "tiersSource": "artifacts/api-server/src/routes/generate/music-audio.ts SONG_PRICE_TIERS — the table the charging function derives from"
+        },
+        {
+          "feature": "Extend Audio",
+          "vb": 400,
+          "endpoint": "/api/generate-music-audio/extend",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
           "feature": "Generate SFX",
@@ -11946,6 +12024,7 @@
         "/api/credits/claim-trial",
         "/api/embedded-checkout/credit-pack/intent",
         "/api/embedded-checkout/credit-pack/verify",
+        "/api/payments/config",
         "/api/payments/express",
         "/api/payments/express/verify",
         "/api/public/stats",
@@ -14973,6 +15052,24 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Pre-Production — Bible",
+          "vb": 100,
+          "endpoint": "/api/pre-production/bible",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Image",
+          "vb": 200,
+          "endpoint": "/api/pre-production/image",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Storyboard",
+          "vb": 100,
+          "endpoint": "/api/pre-production/storyboard",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Auto Grade",
           "vb": 100,
           "endpoint": "/api/pro-tools/auto-grade",
@@ -14982,6 +15079,24 @@
           "feature": "Remove Video Background",
           "vb": 500,
           "endpoint": "/api/remove-video-background",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Content Pack",
+          "vb": 500,
+          "endpoint": "/api/repurpose/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Thumbnail Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll-thumbnail",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -15508,6 +15623,24 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Pre-Production — Bible",
+          "vb": 100,
+          "endpoint": "/api/pre-production/bible",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Image",
+          "vb": 200,
+          "endpoint": "/api/pre-production/image",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Storyboard",
+          "vb": 100,
+          "endpoint": "/api/pre-production/storyboard",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Auto Grade",
           "vb": 100,
           "endpoint": "/api/pro-tools/auto-grade",
@@ -15517,6 +15650,24 @@
           "feature": "Remove Video Background",
           "vb": 500,
           "endpoint": "/api/remove-video-background",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Content Pack",
+          "vb": 500,
+          "endpoint": "/api/repurpose/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Thumbnail Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll-thumbnail",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -15936,6 +16087,24 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Pre-Production — Bible",
+          "vb": 100,
+          "endpoint": "/api/pre-production/bible",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Image",
+          "vb": 200,
+          "endpoint": "/api/pre-production/image",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Storyboard",
+          "vb": 100,
+          "endpoint": "/api/pre-production/storyboard",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Auto Grade",
           "vb": 100,
           "endpoint": "/api/pro-tools/auto-grade",
@@ -15945,6 +16114,24 @@
           "feature": "Remove Video Background",
           "vb": 500,
           "endpoint": "/api/remove-video-background",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Content Pack",
+          "vb": 500,
+          "endpoint": "/api/repurpose/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Thumbnail Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll-thumbnail",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -16368,6 +16555,24 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Pre-Production — Bible",
+          "vb": 100,
+          "endpoint": "/api/pre-production/bible",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Image",
+          "vb": 200,
+          "endpoint": "/api/pre-production/image",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Storyboard",
+          "vb": 100,
+          "endpoint": "/api/pre-production/storyboard",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Auto Grade",
           "vb": 100,
           "endpoint": "/api/pro-tools/auto-grade",
@@ -16377,6 +16582,24 @@
           "feature": "Remove Video Background",
           "vb": 500,
           "endpoint": "/api/remove-video-background",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Content Pack",
+          "vb": 500,
+          "endpoint": "/api/repurpose/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Thumbnail Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll-thumbnail",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -16806,6 +17029,24 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Pre-Production — Bible",
+          "vb": 100,
+          "endpoint": "/api/pre-production/bible",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Image",
+          "vb": 200,
+          "endpoint": "/api/pre-production/image",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Storyboard",
+          "vb": 100,
+          "endpoint": "/api/pre-production/storyboard",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Auto Grade",
           "vb": 100,
           "endpoint": "/api/pro-tools/auto-grade",
@@ -16815,6 +17056,24 @@
           "feature": "Remove Video Background",
           "vb": 500,
           "endpoint": "/api/remove-video-background",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Content Pack",
+          "vb": 500,
+          "endpoint": "/api/repurpose/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Thumbnail Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll-thumbnail",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -17243,6 +17502,24 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Pre-Production — Bible",
+          "vb": 100,
+          "endpoint": "/api/pre-production/bible",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Image",
+          "vb": 200,
+          "endpoint": "/api/pre-production/image",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Storyboard",
+          "vb": 100,
+          "endpoint": "/api/pre-production/storyboard",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Auto Grade",
           "vb": 100,
           "endpoint": "/api/pro-tools/auto-grade",
@@ -17252,6 +17529,24 @@
           "feature": "Remove Video Background",
           "vb": 500,
           "endpoint": "/api/remove-video-background",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Content Pack",
+          "vb": 500,
+          "endpoint": "/api/repurpose/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Thumbnail Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll-thumbnail",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -17675,6 +17970,24 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Pre-Production — Bible",
+          "vb": 100,
+          "endpoint": "/api/pre-production/bible",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Image",
+          "vb": 200,
+          "endpoint": "/api/pre-production/image",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Pre-Production — Storyboard",
+          "vb": 100,
+          "endpoint": "/api/pre-production/storyboard",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Auto Grade",
           "vb": 100,
           "endpoint": "/api/pro-tools/auto-grade",
@@ -17684,6 +17997,24 @@
           "feature": "Remove Video Background",
           "vb": 500,
           "endpoint": "/api/remove-video-background",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Content Pack",
+          "vb": 500,
+          "endpoint": "/api/repurpose/analyze",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Thumbnail Re-roll",
+          "vb": 100,
+          "endpoint": "/api/repurpose/reroll-thumbnail",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -22260,8 +22591,8 @@
       },
       {
         "file": "artifacts/api-server/src/routes/stripe-payments.ts",
-        "endpoints": 4,
-        "visible": 2,
+        "endpoints": 5,
+        "visible": 3,
         "unseen": [
           "/api/create-checkout-session",
           "/api/stripe-status"
@@ -22269,14 +22600,15 @@
       },
       {
         "file": "artifacts/api-server/src/routes/studio-gear.ts",
-        "endpoints": 8,
+        "endpoints": 9,
         "visible": 3,
         "unseen": [
           "/api/studio-gear/catalog",
           "/api/studio-gear/checkout",
           "/api/studio-gear/orders",
           "/api/studio-gear/orders/:id/proof/approve",
-          "/api/studio-gear/orders/:id/proof/request-revision"
+          "/api/studio-gear/orders/:id/proof/request-revision",
+          "/api/studio-gear/verify"
         ]
       },
       {
