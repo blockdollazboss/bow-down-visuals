@@ -399,7 +399,7 @@ export default function StoreSuccess() {
               </div>
               {shareMsg && <p className="mt-2 text-xs text-amber-300">{shareMsg}</p>}
               <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-amber-100/40">
-                <ReceiptText className="h-4 w-4" /> Receipt emailed by Stripe · Bow Down Visuals
+                <ReceiptText className="h-4 w-4" /> Receipt emailed by Bow Down Visuals
               </div>
             </>
           )}
@@ -457,7 +457,7 @@ export default function StoreSuccess() {
                 )}
               </div>
               <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-amber-100/40">
-                <ReceiptText className="h-4 w-4" /> Receipt emailed by Stripe · Bow Down Visuals
+                <ReceiptText className="h-4 w-4" /> Receipt emailed by Bow Down Visuals
               </div>
             </>
           )}

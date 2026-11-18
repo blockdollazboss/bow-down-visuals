@@ -84,6 +84,9 @@ const W1_LEGIT: ReadonlySet<string> = new Set([
   "brandCalculator.niches.fitness",
   // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
   "brandingShop.fulfillmentText",
+  "brandingShop.providerNotePrintful",
+  "brandingShop.providerNoteDemo",
+  "brandingShop.demoFulfillmentText",
   "brandCalculator.niches.tech",
   "brandDeals.niches.fitness",
   "brandDeals.niches.tech",

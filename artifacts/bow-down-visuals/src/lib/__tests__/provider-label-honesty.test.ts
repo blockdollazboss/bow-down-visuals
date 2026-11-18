@@ -36,16 +36,19 @@ describe("lipSyncProviderLabel — no raw id can pass through", () => {
        lip-sync provider id renders as the feature name. */
     expect(lipSyncProviderLabel("sync")).toBe("Lip Sync");
     expect(lipSyncProviderLabel("wavespeed")).toBe("Lip Sync");
-    expect(lipSyncProviderLabel("hedra")).toBe("Hedra");
-    expect(lipSyncProviderLabel("heygen")).toBe("HeyGen");
+    /* Stack-50 Wave 2 (W2-05): provider brand names are out of user
+       copy entirely — even the formerly named routes render as the
+       feature name now. */
+    expect(lipSyncProviderLabel("hedra")).toBe("Lip Sync");
+    expect(lipSyncProviderLabel("heygen")).toBe("Lip Sync");
   });
 });
 
 describe("avatarProviderLabel — the status enum never renders raw", () => {
-  it("maps the server's closed enum to brand names", () => {
-    expect(avatarProviderLabel("heygen")).toBe("HeyGen");
-    expect(avatarProviderLabel("hedra")).toBe("Hedra");
-    expect(avatarProviderLabel("HEDRA")).toBe("Hedra");
+  it("every id, known or not, gets the generic feature name (W2-05)", () => {
+    expect(avatarProviderLabel("heygen")).toBe("AI avatar");
+    expect(avatarProviderLabel("hedra")).toBe("AI avatar");
+    expect(avatarProviderLabel("HEDRA")).toBe("AI avatar");
   });
   it("unknown or empty values get the generic feature name, never the raw id", () => {
     expect(avatarProviderLabel("acme-avatar")).toBe("AI avatar");
@@ -55,11 +58,11 @@ describe("avatarProviderLabel — the status enum never renders raw", () => {
   });
 });
 
-describe("sceneProviderLabel — only the established display name survives", () => {
-  it("Runway ids normalize to the display name", () => {
-    expect(sceneProviderLabel("Runway")).toBe("Runway");
-    expect(sceneProviderLabel("runway")).toBe("Runway");
-    expect(sceneProviderLabel("runway-gen4.5")).toBe("Runway");
+describe("sceneProviderLabel — no provider badge survives (W2-05)", () => {
+  it("every id returns null so the surface falls back or hides the badge", () => {
+    expect(sceneProviderLabel("Runway")).toBeNull();
+    expect(sceneProviderLabel("runway")).toBeNull();
+    expect(sceneProviderLabel("runway-gen4.5")).toBeNull();
   });
   it("any other raw id returns null so the surface falls back or hides the badge", () => {
     expect(sceneProviderLabel("seedance-2.5")).toBeNull();

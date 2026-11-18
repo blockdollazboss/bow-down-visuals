@@ -104,6 +104,9 @@ const W1_LEGIT = new Set([
   "brandDeals.related.brandCalculator",
   // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
   "brandingShop.fulfillmentText",
+  "brandingShop.providerNotePrintful",
+  "brandingShop.providerNoteDemo",
+  "brandingShop.demoFulfillmentText",
   "brandDeals.tabs.marketplace",
   "referrals.contest.hours",
   "referrals.contest.secs",

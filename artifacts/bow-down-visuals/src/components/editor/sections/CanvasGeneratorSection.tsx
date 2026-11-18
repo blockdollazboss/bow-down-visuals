@@ -188,7 +188,7 @@ export function CanvasGeneratorSection({
   return (
     <EditorCard
       title="Spotify Canvas Generator"
-      subtitle="8-second seamless vertical loop (720×1280, silent) — the visual that plays behind your track on Spotify. DistroKid Canvas parity, rendered locally."
+      subtitle="8-second seamless vertical loop (720×1280, silent) — the visual that plays behind your track on Spotify, rendered locally."
       icon={<Clapperboard className="h-4 w-4" />}
       right={
         <span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[11px] font-black text-primary">
