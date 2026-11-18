@@ -24,7 +24,7 @@
  *
  * Music comes from the ElevenLabs music API (music_v2_5, env-overridable
  * via ELEVENLABS_MUSIC_MODEL). Without ELEVENLABS_API_KEY both routes
- * fail with a clear 503 naming the missing env var — no silent fallback.
+ * fail with a clear 503 — no silent fallback, no internals named.
  */
 import { Router, type Response } from "express";
 import { z } from "zod";
@@ -78,7 +78,7 @@ function missingAudioKey(res: Response): string | null {
   const apiKey = process.env["ELEVENLABS_API_KEY"];
   if (!apiKey) {
     res.status(503).json({
-      error: "Song remix is unavailable: ELEVENLABS_API_KEY is not set on this server.",
+      error: "This feature isn't available right now — nothing was charged.",
       code: "audio_gen_unavailable",
     });
     return null;

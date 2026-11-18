@@ -608,7 +608,7 @@ const submitRunwayClipHandler = async (req: Request, res: Response) => {
   // Veo 3.1 runs on Gemini, never touches Runway — don't block it on the
   // Runway key.
   if (!apiKey && !useVeo) {
-    res.status(500).json({ error: "Runway API key is not configured on the server" });
+    res.status(500).json({ error: "This feature isn't available right now — nothing was charged." });
     return;
   }
 
@@ -1190,7 +1190,7 @@ const pollRunwayClipHandler = async (req: Request, res: Response) => {
 
   const apiKey = process.env["RUNWAYML_API_SECRET"];
   if (!apiKey) {
-    res.status(500).json({ error: "Runway API key is not configured on the server" });
+    res.status(500).json({ error: "This feature isn't available right now — nothing was charged." });
     return;
   }
 

@@ -272,7 +272,7 @@ describe("surfaces the buy gate must NOT touch", () => {
        route answers its usual configuration 500 — proof the buy gate
        never intercepted a non-pack purchase. */
     expect(status).toBe(500);
-    expect(json.error).toContain("STRIPE_PRICE_TIER_PRO");
+    expect(json.error).toBe("The Pro plan isn't available right now — nothing was charged.");
   });
 
   it("payment history stays readable under the lockdown", async () => {

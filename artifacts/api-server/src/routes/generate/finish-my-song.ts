@@ -186,9 +186,9 @@ router.post("/finish-my-song/complete", requireAuth, publicApiLimiter, upload.si
   const apiKey = process.env["ELEVENLABS_API_KEY"];
   if (!apiKey) {
     res.status(503).json({
-      error: "Music generation isn't configured on this server.",
+      error: "This feature isn't available right now — nothing was charged.",
       code: "audio_gen_unavailable",
-      message: "ELEVENLABS_API_KEY is not set — Finish My Song can't generate until it's configured.",
+      message: "This feature isn't available right now — nothing was charged.",
     });
     return;
   }

@@ -235,7 +235,7 @@ router.post("/generate-logo", requireAuth, generationLimiter, async (req, res) =
   /* ── Standard path: Runway gen4_image, async ── */
   const apiKey = process.env["RUNWAYML_API_SECRET"];
   if (!apiKey) {
-    res.status(500).json({ error: "Runway API key is not configured on the server" });
+    res.status(500).json({ error: "This feature isn't available right now — nothing was charged." });
     return;
   }
 
@@ -326,7 +326,7 @@ router.get("/generate-logo/:taskId", requireAuth, async (req, res) => {
 
   const apiKey = process.env["RUNWAYML_API_SECRET"];
   if (!apiKey) {
-    res.status(500).json({ error: "Runway API key is not configured on the server" });
+    res.status(500).json({ error: "This feature isn't available right now — nothing was charged." });
     return;
   }
 

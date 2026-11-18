@@ -142,7 +142,7 @@ function aiUnavailable(res: Response, feature: string): boolean {
     res.status(503).json({
       error: "ai_unavailable",
       message: msg.includes("OPENAI_API_KEY")
-        ? `OPENAI_API_KEY is not configured — ${feature} is unavailable.`
+        ? `${feature} is unavailable right now.`
         : `${feature} is unavailable right now.`,
     });
     return true;

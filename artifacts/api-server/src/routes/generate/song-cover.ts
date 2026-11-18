@@ -199,7 +199,7 @@ router.post("/song-cover", requireAuth, async (req, res) => {
   if (!apiKey) {
     req.log.error("song-cover: missing ELEVENLABS_API_KEY");
     res.status(503).json({
-      error: "Cover generation isn't configured on this server yet (missing ELEVENLABS_API_KEY).",
+      error: "This feature isn't available right now — nothing was charged.",
       code: "elevenlabs_not_configured",
     });
     return;

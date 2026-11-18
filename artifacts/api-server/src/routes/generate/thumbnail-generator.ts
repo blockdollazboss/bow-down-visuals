@@ -201,7 +201,7 @@ const thumbnailGeneratorHandler = async (req: Request, res: Response) => {
       getOpenAI();
     } catch {
       res.status(503).json({
-        error: "OPENAI_API_KEY is not configured — this AI feature is unavailable.",
+        error: "This feature isn't available right now — nothing was charged.",
       });
       return;
     }

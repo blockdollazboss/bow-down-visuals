@@ -134,7 +134,7 @@ router.post("/create-checkout-session", requireAuth, async (req, res) => {
   const priceId = process.env[packInfo.envKey];
   if (!priceId) {
     res.status(500).json({
-      error: `Stripe price ID not configured for the ${packInfo.label} pack. Add ${packInfo.envKey} to Replit Secrets.`,
+      error: "That pack isn't available right now — nothing was charged.",
     });
     return;
   }
@@ -144,7 +144,7 @@ router.post("/create-checkout-session", requireAuth, async (req, res) => {
     stripe = getStripe();
   } catch (err) {
     logger.error({ err }, "create-checkout-session: Stripe client init failed");
-    res.status(500).json({ error: "Stripe is not configured. Add STRIPE_SECRET_KEY to Replit Secrets." });
+    res.status(500).json({ error: "Checkout isn't available right now." });
     return;
   }
 
@@ -197,7 +197,7 @@ router.post("/create-checkout-session", requireAuth, async (req, res) => {
   } catch (err: unknown) {
     const stripeMsg = (err as { message?: string })?.message ?? "Unknown error";
     logger.error({ err, stripeMsg }, "create-checkout-session: Stripe API call failed");
-    res.status(500).json({ error: `Stripe error: ${stripeMsg}` });
+    res.status(500).json({ error: "Checkout couldn't start just now — nothing was charged. Try again in a moment." });
   }
 });
 
@@ -211,7 +211,7 @@ router.post("/checkout/verify", requireAuth, async (req, res) => {
   }
 
   if (!process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
-    const msg = "Missing SUPABASE_SERVICE_ROLE_KEY. Add it to Replit Secrets so Stripe payments can update credits securely.";
+    const msg = "We couldn't finish applying your purchase just now — your payment is safe. Please try again in a moment.";
     logger.error(msg);
     res.status(500).json({ error: msg });
     return;
@@ -222,7 +222,7 @@ router.post("/checkout/verify", requireAuth, async (req, res) => {
     stripe = getStripe();
   } catch (err) {
     logger.error({ err }, "checkout/verify: Stripe client init failed");
-    res.status(500).json({ error: "Stripe is not configured." });
+    res.status(500).json({ error: "Checkout isn't available right now." });
     return;
   }
 

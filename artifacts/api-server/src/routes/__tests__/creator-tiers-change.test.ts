@@ -410,11 +410,12 @@ describe("POST /creator-tiers/change/preview — honest proration numbers, no wr
     expect(h.state.updateCalls).toHaveLength(0);
   });
 
-  it("missing price env answers 500 naming the variable", async () => {
+  it("missing price env answers 500 in plain words — no internals leak", async () => {
     delete process.env["STRIPE_PRICE_TIER_ELITE"];
     const { status, body } = await call("POST", "/creator-tiers/change/preview", { user: USER_PRO, body: { tier: "elite" } });
     expect(status).toBe(500);
-    expect(body.error).toContain("STRIPE_PRICE_TIER_ELITE");
+    expect(body.error).toBe("The Elite plan isn't available right now — nothing was charged.");
+    expect(body.error).not.toContain("STRIPE_PRICE_TIER_ELITE");
     expect(h.state.previewCalls).toHaveLength(0);
   });
 

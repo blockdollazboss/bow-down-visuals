@@ -72,14 +72,14 @@ router.post("/payments/express", requireAuth, publicApiLimiter, async (req, res)
     try {
       stripe = getStripe();
     } catch {
-      res.status(501).json({ error: "Payments not configured. Please contact support." });
+      res.status(501).json({ error: "Checkout isn't available right now." });
       return;
     }
 
     // Resolve the amount server-side from the Stripe Price — never trust the client.
     const priceId = process.env[packInfo.envKey];
     if (!priceId) {
-      res.status(501).json({ error: `Price not configured for the ${packInfo.label} pack.` });
+      res.status(501).json({ error: "That pack isn't available right now — nothing was charged." });
       return;
     }
     const price = await stripe.prices.retrieve(priceId);
@@ -140,7 +140,7 @@ router.post("/payments/express/verify", requireAuth, publicApiLimiter, async (re
     try {
       stripe = getStripe();
     } catch {
-      res.status(500).json({ error: "Stripe is not configured." });
+      res.status(500).json({ error: "Checkout isn't available right now." });
       return;
     }
 

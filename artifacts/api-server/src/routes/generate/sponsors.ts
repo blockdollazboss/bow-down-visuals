@@ -2183,7 +2183,7 @@ function pipelineOpenAiUnavailable(res: Response): boolean {
     res.status(503).json({
       error: "ai_unavailable",
       message: msg.includes("OPENAI_API_KEY")
-        ? "OPENAI_API_KEY is not configured — the follow-up drafter is unavailable."
+        ? "The follow-up drafter is unavailable right now."
         : "The follow-up drafter is unavailable right now.",
     });
     return true;

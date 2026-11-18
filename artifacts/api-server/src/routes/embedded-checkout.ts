@@ -125,14 +125,14 @@ router.post("/embedded-checkout/credit-pack/intent", requireAuth, publicApiLimit
   try {
     stripe = getStripe();
   } catch {
-    res.status(501).json({ error: "Payments not configured. Please contact support." });
+    res.status(501).json({ error: "Checkout isn't available right now." });
     return;
   }
 
   // Resolve the amount server-side from the Stripe Price — never the client.
   const priceId = process.env[packInfo.envKey];
   if (!priceId) {
-    res.status(501).json({ error: `Price not configured for the ${packInfo.label} pack.` });
+    res.status(501).json({ error: "That pack isn't available right now — nothing was charged." });
     return;
   }
 
@@ -208,7 +208,7 @@ router.post("/embedded-checkout/credit-pack/verify", requireAuth, publicApiLimit
   try {
     stripe = getStripe();
   } catch {
-    res.status(500).json({ error: "Stripe is not configured." });
+    res.status(500).json({ error: "Checkout isn't available right now." });
     return;
   }
 
@@ -422,7 +422,7 @@ router.post("/embedded-checkout/subscription/intent", requireAuth, publicApiLimi
   const priceId = plan.priceIdEnv ? process.env[plan.priceIdEnv] : null;
   if (!priceId) {
     res.status(500).json({
-      error: `Stripe price for the ${plan.name} tier isn't configured yet (${plan.priceIdEnv}). It has to be set in the server environment before this plan can be sold.`,
+      error: `The ${plan.name} plan isn't available right now — nothing was charged.`,
     });
     return;
   }
@@ -431,7 +431,7 @@ router.post("/embedded-checkout/subscription/intent", requireAuth, publicApiLimi
   try {
     stripe = getStripe();
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    res.status(500).json({ error: "Checkout isn't available right now." });
     return;
   }
 
@@ -594,7 +594,7 @@ router.post("/embedded-checkout/subscription/intent", requireAuth, publicApiLimi
     const parts = await subscriptionSecretParts(stripe, subscription);
     if (!parts) {
       logger.error({ subscriptionId: subscription.id }, "embedded-checkout: subscription has no invoice confirmation secret");
-      res.status(502).json({ error: "Stripe couldn't start checkout. Nothing was charged — try again." });
+      res.status(502).json({ error: "Checkout couldn't start. Nothing was charged — try again." });
       return;
     }
 
@@ -612,7 +612,7 @@ router.post("/embedded-checkout/subscription/intent", requireAuth, publicApiLimi
   } catch (err) {
     const msg = (err as { message?: string })?.message ?? "unknown";
     logger.error({ err, msg }, "embedded-checkout: subscription creation failed");
-    res.status(502).json({ error: `Stripe couldn't start checkout: ${msg}` });
+    res.status(502).json({ error: "Checkout couldn't start just now — nothing was charged. Try again in a moment." });
   }
 });
 
@@ -630,7 +630,7 @@ router.post("/embedded-checkout/subscription/verify", requireAuth, publicApiLimi
   try {
     stripe = getStripe();
   } catch {
-    res.status(500).json({ error: "Stripe is not configured." });
+    res.status(500).json({ error: "Checkout isn't available right now." });
     return;
   }
 
@@ -659,7 +659,7 @@ router.post("/embedded-checkout/subscription/verify", requireAuth, publicApiLimi
   } catch (err) {
     logger.error({ err, subscriptionId: sub.id }, "embedded-checkout/subscription/verify: tier sync failed");
     res.status(500).json({
-      error: "Your payment went through and your plan is active with Stripe — we're still applying it here. Refresh in a moment, and contact support if it doesn't appear.",
+      error: "Your payment went through and your plan is active — we're still applying it here. Refresh in a moment, and contact support if it doesn't appear.",
     });
     return;
   }

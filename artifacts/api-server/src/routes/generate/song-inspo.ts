@@ -120,7 +120,7 @@ const analyzeSchema = z.object({
 router.post("/song-inspo/analyze", requireAuth, async (req, res) => {
   if (!process.env["OPENAI_API_KEY"]) {
     res.status(503).json({
-      error: "OPENAI_API_KEY is not configured — Inspo Mode is unavailable.",
+      error: "This feature isn't available right now — nothing was charged.",
     });
     return;
   }
@@ -184,7 +184,7 @@ const generateSchema = z.object({
 router.post("/song-inspo/generate", requireAuth, async (req, res) => {
   if (!process.env["OPENAI_API_KEY"]) {
     res.status(503).json({
-      error: "OPENAI_API_KEY is not configured — Inspo Mode is unavailable.",
+      error: "This feature isn't available right now — nothing was charged.",
     });
     return;
   }

@@ -76,7 +76,7 @@ const HARMONY_CREDIT_COST_AI = 600;
 const BUCKET = "audio-stems";
 const MAX_LENGTH_MS = 600_000; // 10 minutes — bounds server work per request
 
-/** Env vars the AI engine needs. Named in 503s when unconfigured. */
+/** Env vars the AI engine needs (server-side only — never named to users). */
 const ELEVENLABS_API_KEY = "ELEVENLABS_API_KEY";
 const HARMONY_VOICE_IDS = "HARMONY_VOICE_IDS";
 const STS_MODEL = process.env["ELEVENLABS_STS_MODEL"] ?? "eleven_english_sts_v2";
@@ -345,7 +345,7 @@ router.post("/generate-harmony", requireAuth, async (req, res) => {
     return;
   }
 
-  // ── Resolve which engine runs (fail cleanly, naming the missing env var). ──
+  // ── Resolve which engine runs (fail cleanly, without naming internals). ──
   const elevenKey = process.env[ELEVENLABS_API_KEY];
   const voiceIds = (process.env[HARMONY_VOICE_IDS] ?? "")
     .split(",")
@@ -356,18 +356,16 @@ router.post("/generate-harmony", requireAuth, async (req, res) => {
   if (mode === "ai") {
     if (!elevenKey) {
       res.status(503).json({
-        error: "AI harmonies aren't configured on this server yet (missing ELEVENLABS_API_KEY). Classic doubles work right now.",
+        error: "AI harmonies aren't available right now — nothing was charged. Classic doubles work right now.",
         code: "elevenlabs_not_configured",
-        missing: [ELEVENLABS_API_KEY],
         fallback: "classic",
       });
       return;
     }
     if (voiceIds.length === 0) {
       res.status(503).json({
-        error: "AI harmonies aren't configured on this server yet (missing HARMONY_VOICE_IDS — comma-separated ElevenLabs voice IDs for the backing singers). Classic doubles work right now.",
+        error: "AI harmonies aren't available right now — nothing was charged. Classic doubles work right now.",
         code: "harmony_voices_not_configured",
-        missing: [HARMONY_VOICE_IDS],
         fallback: "classic",
       });
       return;
