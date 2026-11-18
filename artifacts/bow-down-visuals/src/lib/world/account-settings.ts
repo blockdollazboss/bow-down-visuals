@@ -9,7 +9,19 @@
    own rail, byte for byte; the pickers mirror the cards' own
    pickPrefs so a malformed answer degrades to the card's defaults,
    never to an invented state. All of these rails are free — nothing
-   here charges, so no CreditConfirm rides any of them. */
+   here charges, so no CreditConfirm rides any of them.
+
+   DISCORD ROLE SYNC (stack50 wave 2 item W2-12): the DiscordRoleSync
+   Settings card's rails, docked beside the Discord webhook above —
+     GET    /api/discord-roles/link             → my link + last sync
+     POST   /api/discord-roles/link/start       → DM a one-time code
+     POST   /api/discord-roles/link/confirm     → { code } → linked
+     DELETE /api/discord-roles/link             → unlink
+     GET    /api/discord-roles/mappings         → my tiers + role map
+     PUT    /api/discord-roles/mappings/:tierId → { discord_role_id }
+   The normalizers mirror the card's honesty: a malformed answer is
+   a failed read (null), never a dressed-up "not linked"; the sync
+   chip words ride the card's own discordRoles.* catalog keys. */
 
 import type { SoundPrefs } from "../signature-sounds";
 import type { PushCategory } from "../push-client";
@@ -25,6 +37,12 @@ export const SECOND_LIFE_PREFS_PATH = "/api/second-life/prefs";
 export const SECOND_LIFE_REVIVALS_PATH = "/api/second-life/revivals?status=proposed";
 export const DISCORD_STATUS_PATH = "/api/discord/status";
 export const DISCORD_WEBHOOK_PATH = "/api/discord/webhook";
+export const DISCORD_ROLES_LINK_PATH = "/api/discord-roles/link";
+export const DISCORD_ROLES_LINK_START_PATH = "/api/discord-roles/link/start";
+export const DISCORD_ROLES_LINK_CONFIRM_PATH = "/api/discord-roles/link/confirm";
+export const DISCORD_ROLES_MAPPINGS_PATH = "/api/discord-roles/mappings";
+export const discordRoleMappingPath = (tierId: string): string =>
+  `/api/discord-roles/mappings/${encodeURIComponent(tierId)}`;
 export const API_KEYS_PATH = "/api/api-keys";
 export const API_WEBHOOKS_PATH = "/api/api-webhooks";
 export const VAULT_PATH = "/api/account/vault";
@@ -134,6 +152,100 @@ export function normalizeDiscordStatus(payload: unknown): DiscordStatus | null {
     mention_everyone: d.mention_everyone === true,
     crypto_ready: d.crypto_ready === true,
   };
+}
+
+/* ── Discord role sync — the DiscordRoleSyncSettings card's shapes ── */
+
+export interface DiscordRoleLink {
+  state: string;
+  discordUserId: string | null;
+  discordUsername: string | null;
+  lastSyncStatus: string | null;
+  lastSyncAt: string | null;
+  lastSyncError: string | null;
+  botConnected: boolean;
+}
+
+/** The link rail answers { link: {...} } in snake_case. Anything
+ *  else — no link object, no state string — is a failed read (null),
+ *  never a fake "not linked" (the card's load-error rule). */
+export function normalizeDiscordRoleLink(payload: unknown): DiscordRoleLink | null {
+  if (!payload || typeof payload !== "object") return null;
+  const link = (payload as { link?: unknown }).link;
+  if (!link || typeof link !== "object") return null;
+  const d = link as Record<string, unknown>;
+  if (typeof d["state"] !== "string" || d["state"].length === 0) return null;
+  const strOrNull = (v: unknown): string | null => (typeof v === "string" && v.length > 0 ? v : null);
+  return {
+    state: d["state"],
+    discordUserId: strOrNull(d["discord_user_id"]),
+    discordUsername: strOrNull(d["discord_username"]),
+    lastSyncStatus: strOrNull(d["last_sync_status"]),
+    lastSyncAt: strOrNull(d["last_sync_at"]),
+    lastSyncError: strOrNull(d["last_sync_error"]),
+    botConnected: d["bot_connected"] === true,
+  };
+}
+
+export interface DiscordRoleTier {
+  tierId: string;
+  tierName: string;
+  discordRoleId: string | null;
+  guildId: string | null;
+}
+
+export interface DiscordRoleMappings {
+  guildId: string | null;
+  botConnected: boolean;
+  tiers: DiscordRoleTier[];
+}
+
+export function normalizeDiscordRoleMappings(payload: unknown): DiscordRoleMappings | null {
+  if (!payload || typeof payload !== "object") return null;
+  const d = payload as { guild_id?: unknown; bot_connected?: unknown; tiers?: unknown };
+  if (!Array.isArray(d.tiers)) return null;
+  const tiers: DiscordRoleTier[] = [];
+  for (const raw of d.tiers) {
+    if (!raw || typeof raw !== "object") return null;
+    const t = raw as Record<string, unknown>;
+    if (typeof t["tier_id"] !== "string" || typeof t["tier_name"] !== "string") return null;
+    tiers.push({
+      tierId: t["tier_id"],
+      tierName: t["tier_name"],
+      discordRoleId: typeof t["discord_role_id"] === "string" && t["discord_role_id"].length > 0 ? t["discord_role_id"] : null,
+      guildId: typeof t["guild_id"] === "string" && t["guild_id"].length > 0 ? t["guild_id"] : null,
+    });
+  }
+  return {
+    guildId: typeof d.guild_id === "string" && d.guild_id.length > 0 ? d.guild_id : null,
+    botConnected: d.bot_connected === true,
+    tiers,
+  };
+}
+
+export function buildDiscordLinkStartPayload(discordUserId: string): Record<string, unknown> {
+  return { discord_user_id: discordUserId.trim() };
+}
+export function buildDiscordLinkConfirmPayload(code: string): Record<string, unknown> {
+  return { code: code.trim() };
+}
+/** Saving a mapping: the trimmed role ID, or null to clear — the
+ *  card's exact body (PUT /discord-roles/mappings/:tierId). */
+export function buildDiscordRoleMappingPayload(roleDraft: string | null): Record<string, unknown> {
+  const trimmed = (roleDraft ?? "").trim();
+  return { discord_role_id: trimmed.length > 0 ? trimmed : null };
+}
+
+/** The sync chip's catalog key for a server-recorded status — the
+ *  card's own mapping (synced / not_connected / failed, everything
+ *  else is still waiting). The words themselves are the card's
+ *  discordRoles.* keys, so the chip can never claim a success the
+ *  server didn't record. */
+export function discordSyncLabelKey(status: string | null): string {
+  if (status === "synced") return "discordRoles.syncSynced";
+  if (status === "not_connected") return "discordRoles.syncNotConnected";
+  if (status === "failed") return "discordRoles.syncFailed";
+  return "discordRoles.syncPending";
 }
 
 /* ── Developer API keys — the DeveloperApiSettings card's shapes ───── */
