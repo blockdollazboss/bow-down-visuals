@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
-import { apiErrorMessage } from "@/lib/api-error";
+import { apiErrorMessage, plainErrorText } from "@/lib/api-error";
 import { EmbeddedSessionCheckout } from "@/components/checkout/EmbeddedCheckout";
 
 /* ─── Made-to-order pre-orders (migration 0348) ───────────────────────
@@ -112,7 +112,7 @@ export function MadeToOrderBuyerPanel() {
         await load();
       }
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : t("library.mtoActionFailed"));
+      setMsg(plainErrorText(e, t("library.mtoActionFailed")));
     } finally {
       setBusyId(null);
     }
@@ -220,7 +220,7 @@ export function MadeToOrderSellerPanel() {
       setMsg(t("library.mtoProofSent"));
       await load();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : t("library.mtoActionFailed"));
+      setMsg(plainErrorText(e, t("library.mtoActionFailed")));
     } finally {
       setBusyId(null);
     }
@@ -252,6 +252,7 @@ export function MadeToOrderSellerPanel() {
                     value={draft.url}
                     onChange={(e) => setDrafts((d) => ({ ...d, [r.id]: { ...draft, url: e.target.value } }))}
                     placeholder={t("library.mtoProofUrlLabel")}
+                    aria-label={t("library.mtoProofUrlLabel")}
                     className="w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-white/30"
                     data-testid="made-to-order-proof-url"
                   />
@@ -260,6 +261,7 @@ export function MadeToOrderSellerPanel() {
                     value={draft.note}
                     onChange={(e) => setDrafts((d) => ({ ...d, [r.id]: { ...draft, note: e.target.value } }))}
                     placeholder={t("library.mtoProofNoteLabel")}
+                    aria-label={t("library.mtoProofNoteLabel")}
                     className="w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-white/30"
                   />
                   <button
