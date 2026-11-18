@@ -8,8 +8,14 @@ import { z } from "zod/v4";
    direct. Creator-custom pieces are proof-gated — production starts only
    after the creator approves the design proof (proof_status = 'approved');
    all-house orders carry proof_status = 'not_required'.
-   TEST MODE: test_mode is true on every row of this rail for now and the
-   checkout never takes a real charge (paid rows carry a test session id). */
+   PAYMENT MODE (W2-35): test_mode is stamped per row from the ONE
+   server-side source (the Stripe key mode — studioGearTestMode() in the
+   API's lib/studio-gear.ts). With a key configured, checkout creates a
+   real embedded session (its id lands in stripe_session_id) and the row
+   is marked paid only by verify/webhook truth; with no key, the
+   simulated test completion stamps a test_ session id instead. No
+   schema change was needed for the real rail — both columns already
+   existed. */
 const studioGearOrdersTable = pgTable("studio_gear_orders", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: text("user_id").notNull(),

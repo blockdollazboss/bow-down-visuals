@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   STUDIO_GEAR_PRODUCTS,
   STUDIO_GEAR_FULFILLMENT,
-  STUDIO_GEAR_TEST_MODE,
   STUDIO_SET_ALACARTE_CENTS,
   STUDIO_SET_SAVING_CENTS,
   gearProductById,
@@ -81,7 +80,14 @@ describe("studio gear catalog — the five ruled listings", () => {
     expect(STUDIO_GEAR_FULFILLMENT.proofRule).toContain("approve the proof");
     expect(STUDIO_GEAR_FULFILLMENT.returnsRule).toContain("replaces it");
     expect(STUDIO_GEAR_FULFILLMENT.returnsRule).toContain("12-month electronics warranty");
-    expect(STUDIO_GEAR_TEST_MODE).toBe(true);
+    expect(STUDIO_GEAR_FULFILLMENT.testModeNote).toContain("no real charge is taken");
+  });
+
+  it("payment mode is NOT decided here (W2-35): no test-mode constant in this mirror — the server reports it", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("./studio-gear.ts", import.meta.url), "utf8");
+    expect(src).not.toMatch(/STUDIO_GEAR_TEST_MODE\s*=/);
+    expect(src).not.toContain("export const STUDIO_GEAR_TEST_MODE");
   });
 });
 

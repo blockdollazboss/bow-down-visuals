@@ -5,14 +5,18 @@
  * Pins: every ruled price literally (FE mirror pins the same literals —
  * drift on either side fails a suite), the Studio Set bundle math, the
  * honest timelines, the proof state machine (production requires paid +
- * approved/not-required proof), and the TEST-MODE contract: the route
- * file contains no Stripe path at all, so no real charge can be taken.
+ * approved/not-required proof), and the W2-35 payment contract: the
+ * mode comes from ONE source (the server Stripe key mode, via
+ * studioGearTestMode), checkout rides the house embedded rail when a
+ * key is configured, and the simulated completion survives only on
+ * the no-key test-mode branch.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   STUDIO_GEAR_PRODUCTS,
-  STUDIO_GEAR_TEST_MODE,
+  studioGearTestMode,
+  studioGearStripeConfigured,
   STUDIO_SET_ALACARTE_CENTS,
   STUDIO_SET_SAVING_CENTS,
   gearPriceCents,
@@ -140,16 +144,38 @@ describe("fulfillment state machine", () => {
 describe("route contract (source pins)", () => {
   const route = readFileSync(new URL("../../routes/studio-gear.ts", import.meta.url), "utf8");
 
-  it("is TEST MODE with no real-charge path anywhere in the file", () => {
-    expect(STUDIO_GEAR_TEST_MODE).toBe(true);
-    /* No Stripe SDK, no guarded client, no checkout-session creation —
-       the only "stripe" token allowed is the shared orders column name,
-       stamped with a test_ session id. */
-    expect(route).not.toContain("createGuardedStripeClient");
-    expect(route).not.toContain("checkout.sessions");
-    expect(route).not.toMatch(/from\s+["']stripe["']/);
+  it("mode is ONE source: the server Stripe key mode (no key / sk_test = test, sk_live = live)", () => {
+    expect(studioGearTestMode({})).toBe(true);
+    expect(studioGearTestMode({ STRIPE_SECRET_KEY: "sk_test_abc" })).toBe(true);
+    expect(studioGearTestMode({ STRIPE_SECRET_KEY: "sk_live_abc" })).toBe(false);
+    expect(studioGearStripeConfigured({})).toBe(false);
+    expect(studioGearStripeConfigured({ STRIPE_SECRET_KEY: "sk_test_abc" })).toBe(true);
+    expect(studioGearStripeConfigured({ STRIPE_SECRET_KEY: "sk_live_abc" })).toBe(true);
+    /* No hardcoded mode literal survives in the lib or the route. */
+    const lib = readFileSync(new URL("../studio-gear.ts", import.meta.url), "utf8");
+    expect(lib).not.toMatch(/STUDIO_GEAR_TEST_MODE\s*=\s*true/);
+    expect(route).not.toContain("STUDIO_GEAR_TEST_MODE");
+    expect(route).not.toContain("testMode: true");
+    expect(route).toContain("studioGearTestMode()");
+  });
+
+  it("checkout rides the house embedded rail and never marks paid by itself", () => {
+    /* The guarded client + embedded_page session (membership-gifts /
+       branding-shop shape) — never a hosted redirect. */
+    expect(route).toContain("createGuardedStripeClient");
+    expect(route).toContain("checkout.sessions.create");
+    expect(route).toContain('ui_mode: "embedded_page"');
+    expect(route).not.toContain("success_url");
+    expect(route).toContain('kind: "studio_gear_order"');
+    /* The simulated completion survives ONLY behind the no-key
+       branch, and paid truth for the real rail is the settle that
+       verify + the webhook share. */
+    expect(route).toContain("if (!studioGearStripeConfigured())");
     expect(route).toContain("`test_${randomUUID()}`");
     expect(route).toContain("no real charge");
+    expect(route).toContain("settleStudioGearSession");
+    expect(route).toContain('"/studio-gear/verify"');
+    expect(route).toContain("AND paid = FALSE");
   });
 
   it("exposes the full rail: catalog, orders, checkout, buyer proof actions", () => {
