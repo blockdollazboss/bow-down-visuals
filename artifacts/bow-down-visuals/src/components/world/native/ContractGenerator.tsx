@@ -4,9 +4,11 @@ import { Check, Copy, Download, FileSearch, Loader2, PenLine } from "lucide-reac
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { deskInputCls, useDeskAuthHeaders } from "@/components/world/native/CreateDeskLeaf";
+import { contractDraftPayload, type PanelPayload } from "@/lib/world/panel-payload";
 import {
   CONTRACTS_GENERATE_PATH,
   CONTRACTS_GENERATE_STATUS_PATH,
+  CONTRACT_DESK_STATION_ID,
   CONTRACT_GENERATE_FEATURE,
   CONTRACT_GENERATE_FALLBACK_COST_VB,
   CONTRACT_TYPE_OPTIONS,
@@ -45,15 +47,30 @@ const CONTRACT_TYPE_LABEL_KEYS: Record<string, string> = {
    analyzer states it: the rail's disclaimer (the analyzer's line,
    verbatim) prints with every draft, and no desk copy implies
    attorney drafting. "Analyze my draft" hands the draft to the
-   2D page's analyzer through the page's handoff stash. Members
-   only; the desk around it pitches guests. */
+   in-world Contract Analyzer desk docked above this one, through
+   the World's open-station/payload channel (W2-09) — the walker
+   never leaves the palace. A host that passes no onOpenStation
+   gets the World's prescribed fallback instead: the draft rides
+   the 2D page's handoff stash into /contracts in a NEW TAB,
+   never a same-tab redirect. Members only; the desk around it
+   pitches guests. */
 
 const goldBtn =
   "inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-3.5 py-1.5 text-xs font-bold text-black transition hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 bdv-touch-target";
 const ghostBtn =
   "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition disabled:opacity-50 bdv-touch-target";
 
-export function ContractGenerator({ isLight }: { isLight: boolean }) {
+export function ContractGenerator({
+  isLight,
+  onOpenStation,
+}: {
+  isLight: boolean;
+  /** In-world navigation (the host's panel-swap): "Analyze my
+   *  draft" rides it back to this room carrying the draft for
+   *  the Contract Analyzer desk. Optional — a host without it
+   *  gets the new-tab /contracts fallback in analyzeDraft. */
+  onOpenStation?: (stationId: string, payload?: PanelPayload | null) => void;
+}) {
   const { t } = useTranslation();
   const authHeaders = useDeskAuthHeaders();
   const { confirmedFetch } = useConfirmedApi();
@@ -155,11 +172,21 @@ export function ContractGenerator({ isLight }: { isLight: boolean }) {
     }
   }
 
-  /* One-tap handoff: stash the draft for the 2D page's analyzer
-     intake and open the page — the draft lands in the analyzer,
-     in its own type family, ready to read. */
+  /* One-tap handoff (W2-09): the draft goes to the in-world
+     Contract Analyzer desk docked above this one, through the
+     World's open-station/payload channel — the panel target
+     re-opens this room carrying a contract-draft payload, and
+     the analyzer prefills from it in its own type family, ready
+     to read. The walker never leaves the palace. Only a host
+     with no in-world door falls back, and then the 2D page opens
+     in a NEW TAB with the draft in its handoff stash — the
+     same-tab ejection this button used to perform is gone. */
   function analyzeDraft() {
     if (!result) return;
+    if (onOpenStation) {
+      onOpenStation(CONTRACT_DESK_STATION_ID, contractDraftPayload(result.draft, contractType));
+      return;
+    }
     try {
       sessionStorage.setItem(
         "bdv-contract-draft",
@@ -168,7 +195,7 @@ export function ContractGenerator({ isLight }: { isLight: boolean }) {
     } catch {
       /* storage unavailable — the page still opens */
     }
-    window.location.assign("/contracts");
+    window.open("/contracts", "_blank", "noopener,noreferrer");
   }
 
   function copyDraft() {

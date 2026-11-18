@@ -31,6 +31,7 @@ import { CreateDeskRunner, type CreateDeskJobState } from "./CreateDeskRunner";
 import { PressReleaseWriter } from "./PressReleaseWriter";
 import { ContractAnalyzer } from "./ContractAnalyzer";
 import { ContractGenerator } from "./ContractGenerator";
+import type { PanelPayload } from "@/lib/world/panel-payload";
 import { TRANSFER_BUTTON_LABEL, transferButtonLabel } from "@/lib/world/station-panel";
 import { applyBrandKit, fetchBrandKit, saveBrandKit, saveLogoToBrandKit, BRAND_KIT_COLOR_ROLES, type BrandKit } from "@/lib/brand-kit";
 import {
@@ -2212,7 +2213,22 @@ function BioPageEditor({ isLight, onChanged }: { isLight: boolean; onChanged?: (
 type SectionState<T> = { status: "loading" | "failed" | "ready"; data: T | null };
 const loading = <T,>(): SectionState<T> => ({ status: "loading", data: null });
 
-export function PromoteDesk({ isLight, isGuest }: { isLight: boolean; isGuest: boolean }) {
+export function PromoteDesk({
+  isLight,
+  isGuest,
+  panelPayload,
+  onOpenStation,
+}: {
+  isLight: boolean;
+  isGuest: boolean;
+  /** The panel-swap payload addressed to this room (W2-09): the
+   *  Contract Generator's draft handoff — forwarded untouched to
+   *  the Contract Analyzer, which parses it for this station. */
+  panelPayload?: PanelPayload | null;
+  /** In-world navigation, forwarded to the Contract Generator
+   *  so its "Analyze my draft" can ride the payload channel. */
+  onOpenStation?: (stationId: string, payload?: PanelPayload | null) => void;
+}) {
   const { t, i18n } = useTranslation();
   const authHeaders = useAuthHeaders();
   const { refreshProfile } = useAuth();
@@ -3006,7 +3022,7 @@ export function PromoteDesk({ isLight, isGuest }: { isLight: boolean; isGuest: b
               Members only: it is a charged tool. */}
           {!isGuest ? (
             <div className={`border-t pt-4 ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}>
-              <ContractAnalyzer isLight={isLight} />
+              <ContractAnalyzer isLight={isLight} panelPayload={panelPayload ?? null} />
             </div>
           ) : null}
           {/* Contract drafting (Stack 300, crew 29): the analyzer's
@@ -3016,7 +3032,7 @@ export function PromoteDesk({ isLight, isGuest }: { isLight: boolean; isGuest: b
               the analyzer or the 2D page. Members only: charged. */}
           {!isGuest ? (
             <div className={`border-t pt-4 ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}>
-              <ContractGenerator isLight={isLight} />
+              <ContractGenerator isLight={isLight} onOpenStation={onOpenStation} />
             </div>
           ) : null}
         </div>

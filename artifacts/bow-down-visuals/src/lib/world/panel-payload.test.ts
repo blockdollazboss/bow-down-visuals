@@ -16,6 +16,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   captionPackPayload,
+  contractDraftPayload,
   coverArtScenePayload,
   hookTemplatePayload,
   libraryPresetPayload,
@@ -298,6 +299,69 @@ describe("the channel is threaded end to end (source pins)", () => {
     expect(hookDeskSrc).toContain('parsePanelPayloadFor(HOOK_DESK_STATION_ID, props.panelPayload)');
     expect(benchesSrc).toContain('parsePanelPayloadFor("thumbnail-desk", panelPayload)');
     expect(createDesksSrc).toContain("panelPayload={props.panelPayload ?? null}");
+  });
+});
+
+describe("contract-draft — the generator → analyzer handoff (stack50 wave 2, W2-09)", () => {
+  const DRAFT = "BRAND SPONSORSHIP AGREEMENT — draft text ".repeat(6);
+
+  it("builds from the draft + its type family and nothing else — no money ever", () => {
+    expect(contractDraftPayload(DRAFT, "brand-deal")).toEqual({
+      kind: "contract-draft",
+      draft: DRAFT,
+      contractType: "brand-deal",
+    });
+    expect(
+      Object.values(contractDraftPayload(DRAFT, "brand-deal")).some((v) => typeof v === "number"),
+    ).toBe(false);
+  });
+
+  it("parses only at the Promote Room — every other desk rejects it", () => {
+    expect(parsePanelPayloadFor("promote-room", contractDraftPayload(DRAFT, "brand-deal"))).toEqual({
+      kind: "contract-draft",
+      draft: DRAFT,
+      contractType: "brand-deal",
+    });
+    expect(parsePanelPayloadFor("hook-desk", contractDraftPayload(DRAFT, "brand-deal"))).toBeNull();
+    expect(parsePanelPayloadFor("video-desk", contractDraftPayload(DRAFT, "brand-deal"))).toBeNull();
+    expect(parsePanelPayloadFor("visual-vibes-editor", contractDraftPayload(DRAFT, "brand-deal"))).toBeNull();
+    /* …and the Promote Room takes none of the older kinds. */
+    expect(parsePanelPayloadFor("promote-room", hookTemplatePayload("a"))).toBeNull();
+    expect(parsePanelPayloadFor("promote-room", shortDuetPayload("vid-1"))).toBeNull();
+  });
+
+  it("rejects garbage wholesale — absent, blank draft, missing or drifted type", () => {
+    expect(parsePanelPayloadFor("promote-room", null)).toBeNull();
+    expect(parsePanelPayloadFor("promote-room", undefined)).toBeNull();
+    expect(parsePanelPayloadFor("promote-room", { kind: "contract-draft" })).toBeNull();
+    expect(parsePanelPayloadFor("promote-room", { kind: "contract-draft", draft: "", contractType: "brand-deal" })).toBeNull();
+    expect(parsePanelPayloadFor("promote-room", { kind: "contract-draft", draft: "   ", contractType: "brand-deal" })).toBeNull();
+    expect(parsePanelPayloadFor("promote-room", { kind: "contract-draft", draft: 42, contractType: "brand-deal" })).toBeNull();
+    expect(parsePanelPayloadFor("promote-room", { kind: "contract-draft", draft: DRAFT })).toBeNull();
+    expect(parsePanelPayloadFor("promote-room", { kind: "contract-draft", draft: DRAFT, contractType: "" })).toBeNull();
+    expect(parsePanelPayloadFor("promote-room", { kind: "contract-draft", draft: DRAFT, contractType: 42 })).toBeNull();
+  });
+
+  it("the handoff is threaded end to end (source pins)", () => {
+    const generatorSrc = read("../../components/world/native/ContractGenerator.tsx");
+    const analyzerSrc = read("../../components/world/native/ContractAnalyzer.tsx");
+    const desksSrc = read("../../components/world/native/BusinessDesks.tsx");
+    const panelSrc = read("../../components/world/StationPanel.tsx");
+    /* The generator rides the channel — and never ejects same-tab again. */
+    expect(generatorSrc).toContain(
+      "onOpenStation(CONTRACT_DESK_STATION_ID, contractDraftPayload(result.draft, contractType))",
+    );
+    expect(generatorSrc).not.toContain("window.location.assign");
+    expect(generatorSrc).not.toContain("window.location.href");
+    /* The analyzer parses the payload for its own station and prefills. */
+    expect(analyzerSrc).toContain("parsePanelPayloadFor(CONTRACT_DESK_STATION_ID, panelPayload)");
+    expect(analyzerSrc).toContain("setContractText(payload.draft)");
+    /* The room's desk forwards both halves of the channel untouched. */
+    expect(desksSrc).toContain("<ContractAnalyzer isLight={isLight} panelPayload={panelPayload ?? null} />");
+    expect(desksSrc).toContain("<ContractGenerator isLight={isLight} onOpenStation={onOpenStation} />");
+    expect(panelSrc).toContain(
+      "<PromoteDesk isLight={isLight} isGuest={isGuest} panelPayload={target.payload ?? null} onOpenStation={props.onOpenStation} />",
+    );
   });
 });
 

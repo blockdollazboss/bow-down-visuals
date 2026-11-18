@@ -107,7 +107,7 @@ describe("world law: everything completes in-world", () => {
 describe("station composition", () => {
   it("the desk is hung in the promote-room composition, stacked with PromoteDesk", () => {
     expect(panel).toContain('station.id === "promote-room"');
-    expect(panel).toContain("<PromoteDesk isLight={isLight} isGuest={isGuest} />");
+    expect(panel).toContain("<PromoteDesk isLight={isLight} isGuest={isGuest} panelPayload={target.payload ?? null} onOpenStation={props.onOpenStation} />");
     expect(panel).toContain("<LabelPitchDesk isLight={isLight} isGuest={isGuest} />");
     expect(panel).toContain(
       'import("@/components/world/native/LabelPitchDesk")',

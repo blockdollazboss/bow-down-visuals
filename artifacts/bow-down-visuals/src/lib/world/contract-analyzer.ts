@@ -17,6 +17,12 @@
 
 export const CONTRACTS_ANALYZE_PATH = "/api/contracts/analyze";
 
+/** The station the contract desks live at: the Promote Room —
+ *  the analyzer and the generator are docked inside its Promote
+ *  Desk (BusinessDesks). The panel-payload channel addresses the
+ *  generator's draft handoff (W2-09) to this station id. */
+export const CONTRACT_DESK_STATION_ID = "promote-room";
+
 /** The page's pinned cost (pages/contracts.tsx CREDIT_COST; the
  *  rail charges its matching constant). */
 export const CONTRACT_ANALYSIS_COST_VB = 300;

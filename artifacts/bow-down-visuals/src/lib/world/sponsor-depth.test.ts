@@ -310,10 +310,11 @@ describe("the desk in the World", () => {
     expect(deskSrc).toContain("SPONSOR_ESCROW_CONFIRM_PATH");
   });
 
-  it("funding stays in-World: embedded checkout mounts in the desk; the hosted URL is only the rail's fallback", () => {
+  it("funding stays in-World: embedded checkout mounts in the desk; the hosted URL is only the rail's fallback, opened in a new tab (W2-10)", () => {
     expect(deskSrc).toContain("<EmbeddedSessionCheckout clientSecret={fundSecret} />");
     expect(deskSrc).toContain('data-testid="world-sponsor-fund-embedded"');
-    expect(deskSrc).toContain("window.location.href = fund.checkoutUrl");
+    expect(deskSrc).toContain('window.open(fund.checkoutUrl, "_blank", "noopener,noreferrer")');
+    expect(deskSrc).not.toContain("window.location.href = fund.checkoutUrl");
   });
 
   it("the desk carries the full surface: post form, three dashboard boards, detail actions", () => {
