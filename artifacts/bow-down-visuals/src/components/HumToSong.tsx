@@ -52,9 +52,9 @@ interface SongResult {
 const inputClass =
   "h-11 bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 placeholder:text-white/25 focus:border-[hsl(45_95%_55%/0.6)] rounded-xl w-full";
 
-function FieldLabel({ children }: { children: React.ReactNode }) {
+function FieldLabel({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
   return (
-    <Label className="text-sm font-semibold text-white/70 uppercase tracking-wider">{children}</Label>
+    <Label htmlFor={htmlFor} className="text-sm font-semibold text-white/70 uppercase tracking-wider">{children}</Label>
   );
 }
 
@@ -578,16 +578,17 @@ export function HumToSong() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
               <div className="space-y-2">
-                <FieldLabel>Song title</FieldLabel>
-                <Input value={songTitle} onChange={(e) => setSongTitle(e.target.value)} placeholder="Midnight Gold" className={inputClass} disabled={busy} />
+                <FieldLabel htmlFor="hum-song-title">Song title</FieldLabel>
+                <Input id="hum-song-title" value={songTitle} onChange={(e) => setSongTitle(e.target.value)} placeholder="Midnight Gold" className={inputClass} disabled={busy} />
               </div>
               <div className="space-y-2">
-                <FieldLabel>Artist name</FieldLabel>
-                <Input value={artistName} onChange={(e) => setArtistName(e.target.value)} placeholder="Your artist name" className={inputClass} disabled={busy} />
+                <FieldLabel htmlFor="hum-artist-name">Artist name</FieldLabel>
+                <Input id="hum-artist-name" value={artistName} onChange={(e) => setArtistName(e.target.value)} placeholder="Your artist name" className={inputClass} disabled={busy} />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <FieldLabel>Style direction</FieldLabel>
+                <FieldLabel htmlFor="hum-style-direction">Style direction</FieldLabel>
                 <Input
+                  id="hum-style-direction"
                   value={stylePrompt}
                   onChange={(e) => setStylePrompt(e.target.value)}
                   placeholder="Dark R&B with 808s, silky pads, late-night energy"
@@ -628,8 +629,8 @@ export function HumToSong() {
               </div>
               {!instrumental && (
                 <div className="space-y-2 sm:col-span-2">
-                  <FieldLabel>Lyrics (optional — unlocks the lyric-video handoff)</FieldLabel>
-                  <textarea aria-label="Paste or write the lyrics for the vocal line…"
+                  <FieldLabel htmlFor="hum-lyrics">Lyrics (optional — unlocks the lyric-video handoff)</FieldLabel>
+                  <textarea id="hum-lyrics" aria-label="Paste or write the lyrics for the vocal line…"
                     value={lyrics}
                     onChange={(e) => setLyrics(e.target.value)}
                     placeholder="Paste or write the lyrics for the vocal line…"
@@ -749,6 +750,7 @@ export function HumToSong() {
             <div className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-3">
               <p className="text-sm font-semibold text-white">Extend the arrangement</p>
               <Input
+                aria-label="Extend the arrangement"
                 value={extendPrompt}
                 onChange={(e) => setExtendPrompt(e.target.value)}
                 placeholder="Bigger drop, choir stacks, strip it back…"
