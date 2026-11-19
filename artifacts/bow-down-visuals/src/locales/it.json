@@ -5377,7 +5377,7 @@
     "buyerNamePlaceholder": "Nome acquirente (facoltativo)",
     "cancel": "Annulla",
     "catalogTitle": "Catalogo prodotti",
-    "checkoutLinkPlaceholder": "Il tuo link di checkout (Stripe/Shopify…)",
+    "checkoutLinkPlaceholder": "Il tuo link di checkout",
     "checkoutWarningEnd": " — su quelle non si muove denaro.",
     "checkoutWarningMid": ". I pulsanti di acquisto completano l'acquisto direttamente qui sulla piattaforma, e le vendite registrate manualmente sono ",
     "checkoutWarningStart": "Il checkout della piattaforma è ",

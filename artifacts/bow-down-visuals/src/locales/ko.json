@@ -5368,7 +5368,7 @@
     "buyerNamePlaceholder": "구매자 이름 (선택)",
     "cancel": "취소",
     "catalogTitle": "상품 카탈로그",
-    "checkoutLinkPlaceholder": "결제 링크 (Stripe/Shopify…)",
+    "checkoutLinkPlaceholder": "결제 링크",
     "checkoutWarningEnd": " — 그 건에서는 돈이 움직이지 않습니다.",
     "checkoutWarningMid": ". 구매 버튼은 바로 이 플랫폼에서 결제하며, 수동으로 기록된 판매는",
     "checkoutWarningStart": "플랫폼 결제는",

@@ -5368,7 +5368,7 @@
     "buyerNamePlaceholder": "Käufername (optional)",
     "cancel": "Abbrechen",
     "catalogTitle": "Produktkatalog",
-    "checkoutLinkPlaceholder": "Ihr Checkout-Link (Stripe/Shopify…)",
+    "checkoutLinkPlaceholder": "Ihr Checkout-Link",
     "checkoutWarningEnd": " — niemandem wird etwas berechnet.",
     "checkoutWarningMid": ". Kauf-Buttons wickeln den Checkout direkt hier auf der Plattform ab, und hier manuell erfasste Verkäufe sind ",
     "checkoutWarningStart": "Der Plattform-Checkout ist ",

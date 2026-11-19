@@ -5368,7 +5368,7 @@
     "buyerNamePlaceholder": "購入者名(任意)",
     "cancel": "キャンセル",
     "catalogTitle": "商品カタログ",
-    "checkoutLinkPlaceholder": "チェックアウトリンク(Stripe/Shopify…)",
+    "checkoutLinkPlaceholder": "チェックアウトリンク",
     "checkoutWarningEnd": "——課金は発生しません。",
     "checkoutWarningMid": "。購入ボタンはこのプラットフォーム上でそのまま決済でき、手動で記録された売上は",
     "checkoutWarningStart": "プラットフォームのチェックアウトは",

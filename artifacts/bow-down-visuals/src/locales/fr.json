@@ -5535,7 +5535,7 @@
     "buyerNamePlaceholder": "Nom de l'acheteur (optionnel)",
     "cancel": "Annuler",
     "catalogTitle": "Catalogue produits",
-    "checkoutLinkPlaceholder": "Ton lien de paiement (Stripe/Shopify…)",
+    "checkoutLinkPlaceholder": "Ton lien de paiement",
     "checkoutWarningEnd": " — personne n'est débité.",
     "checkoutWarningMid": ". Les boutons d'achat ouvrent actuellement ton propre lien de paiement, et les ventes/alertes enregistrées ici sont ",
     "checkoutWarningStart": "Le paiement de la plateforme est ",
