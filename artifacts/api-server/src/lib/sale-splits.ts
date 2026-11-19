@@ -43,7 +43,7 @@
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { logger } from "./logger";
-import { pgErrorCode, pgErrorText } from "./pg-errors";
+import { pgErrorCode, pgErrorText, schemaFallbackAllowed } from "./pg-errors";
 
 export const SALE_SPLIT_SURFACES = ["store_product", "shop_product"] as const;
 export type SaleSplitSurface = (typeof SALE_SPLIT_SURFACES)[number];
@@ -233,10 +233,17 @@ export async function assertCoSellersResolvable(
  *  code on the cause chain; pg-mem carries only the message. */
 export function isMissingSaleSplitsStorage(err: unknown): boolean {
   const code = pgErrorCode(err);
-  if (code === "42P01" || code === "42703") return true;
-  const text = pgErrorText(err);
-  return /(sale_split_entries|store_products|shop_products)/.test(text) &&
-    /(does not exist|undefined table|undefined column|no such table|no such column)/i.test(text);
+  const missing =
+    code === "42P01" ||
+    code === "42703" ||
+    (/(sale_split_entries|store_products|shop_products)/.test(pgErrorText(err)) &&
+      /(does not exist|undefined table|undefined column|no such table|no such column)/i.test(pgErrorText(err)));
+  /* Launch gate (lib/pg-errors): while disarmed this is the detector it
+   * always was; once armed for launch, missing splits storage is
+   * surfaced as an error instead of silently unsplit sales — the same
+   * gated shape as lib/loop-exchange.ts's predicate (stack50 wave 3
+   * D-12). */
+  return schemaFallbackAllowed(missing, err, "sale-splits:storage");
 }
 
 let entriesReadyCache: boolean | null = null;
