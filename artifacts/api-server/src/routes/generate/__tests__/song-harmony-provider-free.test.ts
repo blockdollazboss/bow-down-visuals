@@ -37,3 +37,23 @@ describe("A-14 harmony modes probe exposes no env-var names", () => {
     expect(probe).not.toContain("push(HARMONY_VOICE_IDS)");
   });
 });
+
+describe("A-17 harmony POST forwards no raw internal/provider error text", () => {
+  it("no POST exit returns err.message to the client", () => {
+    expect(src).not.toContain("json({ error: err instanceof Error ? err.message");
+  });
+
+  it("each stage answers with its house sentence", () => {
+    expect(src).toContain('res.status(400).json({ error: house });');
+    expect(src).toContain('"Could not load the source audio."');
+    expect(src).toContain('res.status(400).json({ error: "Could not read the source audio." });');
+    expect(src).toContain('res.status(500).json({ error: "Harmony generation failed." });');
+    expect(src).toContain('res.status(500).json({ error: "Could not save the harmonies." });');
+  });
+
+  it("raw errors still reach req.log at the download/normalize stages", () => {
+    expect(src).toContain('req.log.error({ err }, "song-harmony: source download failed");');
+    expect(src).toContain('req.log.error({ err }, "song-harmony: source normalize failed");');
+    expect(src).toContain('req.log.error({ err }, "song-harmony: part generation failed");');
+  });
+});

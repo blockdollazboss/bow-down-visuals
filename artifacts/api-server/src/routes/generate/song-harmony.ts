@@ -404,7 +404,14 @@ router.post("/generate-harmony", requireAuth, async (req, res) => {
       sourceBuffer = dl.buffer;
       sourceTitle = dl.title;
     } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : "Could not load the source audio." });
+      // Raw download errors stay in the log; users get the stage's
+      // house sentence (the one house-authored case — a song that is
+      // not in their library — keeps its own plain-words message).
+      req.log.error({ err }, "song-harmony: source download failed");
+      const house = err instanceof Error && err.message === "Song not found in your library."
+        ? err.message
+        : "Could not load the source audio.";
+      res.status(400).json({ error: house });
       return;
     }
 
@@ -415,7 +422,8 @@ router.post("/generate-harmony", requireAuth, async (req, res) => {
       srcWav = norm.wavPath;
       durationMs = norm.durationMs;
     } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : "Could not read the source audio." });
+      req.log.error({ err }, "song-harmony: source normalize failed");
+      res.status(400).json({ error: "Could not read the source audio." });
       return;
     }
     if (durationMs > MAX_LENGTH_MS) {
@@ -442,7 +450,7 @@ router.post("/generate-harmony", requireAuth, async (req, res) => {
       }
     } catch (err) {
       req.log.error({ err }, "song-harmony: part generation failed");
-      res.status(500).json({ error: err instanceof Error ? err.message : "Harmony generation failed." });
+      res.status(500).json({ error: "Harmony generation failed." });
       return;
     }
 
@@ -621,7 +629,7 @@ router.post("/generate-harmony", requireAuth, async (req, res) => {
     } catch (err) {
       // Pre-charge failure: nothing was charged.
       req.log.error({ err }, "song-harmony: upload/encode failed");
-      res.status(500).json({ error: err instanceof Error ? err.message : "Could not save the harmonies." });
+      res.status(500).json({ error: "Could not save the harmonies." });
     }
   } finally {
     await rm(workdir, { recursive: true, force: true }).catch(() => {});
