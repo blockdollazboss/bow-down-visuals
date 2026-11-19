@@ -1165,7 +1165,7 @@
       "sellerReversed": "Seller reversed",
       "member": "Member",
       "session": "Session",
-      "footerNote": "The reversal engine writes these rows from Stripe webhooks, and it parks a charge at Needs manual review when a person has to decide. Completing runs the engine's own reversal for that charge; dismissing closes the review without moving any money. Every decision is recorded with who made it and their note.",
+      "footerNote": "The reversal engine writes these rows from payment confirmations, and it parks a charge at Needs manual review when a person has to decide. Completing runs the engine's own reversal for that charge; dismissing closes the review without moving any money. Every decision is recorded with who made it and their note.",
       "filterAll": "All",
       "age": "{{value}}{{unit}}",
       "ageMinute": "m",
