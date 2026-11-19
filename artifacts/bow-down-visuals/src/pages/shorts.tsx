@@ -868,7 +868,7 @@ function CommentsDrawer({ item, onClose, authHeaders, isAuthed, onCount }: {
             aria-label={isAuthed ? "Add a comment" : "Sign in to join the conversation"}
             placeholder={isAuthed ? "Add a comment…" : "Sign in to join the conversation"}
             className="flex-1 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/30" />
-          <button onClick={post} disabled={posting || !body.trim()}
+          <button onClick={post} disabled={posting || !body.trim()} aria-label="Send comment"
             className="rounded-full bg-primary p-2.5 text-black disabled:opacity-40">
             {posting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
           </button>

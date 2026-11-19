@@ -595,6 +595,7 @@ html, body {
    and GuideMe (/90). The ladder now runs the full shipped range on
    the same stepped antique-gold alphas as the #e8c86a family. */
 .light .text-amber-100\/90:not([data-dark-lock]):not([data-dark-lock] *) { color: rgb(138 107 31 / 0.92); }
+.light .text-amber-100\/85:not([data-dark-lock]):not([data-dark-lock] *) { color: rgb(138 107 31 / 0.9); }
 .light .text-amber-100\/75:not([data-dark-lock]):not([data-dark-lock] *) { color: rgb(138 107 31 / 0.86); }
 .light .text-amber-100\/70:not([data-dark-lock]):not([data-dark-lock] *) { color: rgb(138 107 31 / 0.85); }
 .light .text-amber-100\/60:not([data-dark-lock]):not([data-dark-lock] *) { color: rgb(138 107 31 / 0.8); }
@@ -619,6 +620,7 @@ html, body {
 .light .text-emerald-100\/80:not([data-dark-lock]):not([data-dark-lock] *) { color: rgb(4 120 87 / 0.88); }
 .light .text-emerald-100\/60:not([data-dark-lock]):not([data-dark-lock] *) { color: rgb(4 120 87 / 0.78); }
 .light .text-red-100\/80:not([data-dark-lock]):not([data-dark-lock] *) { color: rgb(185 28 28 / 0.88); }
+.light .text-red-100\/60:not([data-dark-lock]):not([data-dark-lock] *) { color: rgb(185 28 28 / 0.78); }
 .light .text-green-100\/85:not([data-dark-lock]):not([data-dark-lock] *) { color: rgb(21 128 61 / 0.9); }
 .light .text-sky-200\/90:not([data-dark-lock]):not([data-dark-lock] *) { color: rgb(3 105 161 / 0.92); }
 .light .text-sky-200\/70:not([data-dark-lock]):not([data-dark-lock] *) { color: rgb(3 105 161 / 0.82); }

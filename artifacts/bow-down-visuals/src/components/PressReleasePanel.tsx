@@ -320,8 +320,8 @@ export default function PressReleasePanel({
       {/* ── form ── */}
       <div className="grid md:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-medium text-white/60 mb-1 block">{p("form.announcementType")}</label>
-          <select aria-label={p("form.announcementType")} value={announcementType} onChange={(e) => setAnnouncementType(e.target.value as typeof announcementType)}
+          <label htmlFor="press-release-announcement-type" className="text-xs font-medium text-white/60 mb-1 block">{p("form.announcementType")}</label>
+          <select id="press-release-announcement-type" aria-label={p("form.announcementType")} value={announcementType} onChange={(e) => setAnnouncementType(e.target.value as typeof announcementType)}
                   className={`${inputCls} bg-black`}>
             {ANNOUNCEMENT_TYPES.map((tId) => (
               <option key={tId} value={tId}>{p(`types.${tId}`)}</option>
@@ -329,25 +329,25 @@ export default function PressReleasePanel({
           </select>
         </div>
         <div>
-          <label className="text-xs font-medium text-white/60 mb-1 block">{p("form.artistName")}</label>
-          <Input value={artistName} onChange={(e) => setArtistName(e.target.value)}
+          <label htmlFor="press-release-artist-name" className="text-xs font-medium text-white/60 mb-1 block">{p("form.artistName")}</label>
+          <Input id="press-release-artist-name" value={artistName} onChange={(e) => setArtistName(e.target.value)}
                  placeholder={p("placeholders.artistName")} className={inputCls} />
         </div>
       </div>
 
       <div>
-        <label className="text-xs font-medium text-white/60 mb-1 block">{p("form.topic")}</label>
-        <Textarea value={topic} onChange={(e) => setTopic(e.target.value)} rows={4}
+        <label htmlFor="press-release-topic" className="text-xs font-medium text-white/60 mb-1 block">{p("form.topic")}</label>
+        <Textarea id="press-release-topic" value={topic} onChange={(e) => setTopic(e.target.value)} rows={4}
                   placeholder={p("placeholders.topic")} className={inputCls} />
       </div>
 
       <div>
-        <label className="text-xs font-medium text-white/60 mb-2 block">{p("form.keyFacts")}</label>
+        <label htmlFor="press-release-fact-0" className="text-xs font-medium text-white/60 mb-2 block">{p("form.keyFacts")}</label>
         {keyFacts.map((f, i) => (
           <div key={i} className="flex gap-2 mb-2">
-            <Input value={f} onChange={(e) => setKeyFacts((l) => l.map((x, j) => (j === i ? e.target.value : x)))}
+            <Input id={`press-release-fact-${i}`} value={f} onChange={(e) => setKeyFacts((l) => l.map((x, j) => (j === i ? e.target.value : x)))}
                    placeholder={p("placeholders.fact")} className={inputCls} />
-            <Button size="sm" variant="ghost" onClick={() => setKeyFacts((l) => l.filter((_, j) => j !== i))}
+            <Button size="sm" variant="ghost" aria-label="Remove fact" onClick={() => setKeyFacts((l) => l.filter((_, j) => j !== i))}
                     className="text-white/40 hover:text-red-300 shrink-0"><Trash2 className="h-4 w-4" /></Button>
           </div>
         ))}
@@ -356,32 +356,32 @@ export default function PressReleasePanel({
       </div>
 
       <div>
-        <label className="text-xs font-medium text-white/60 mb-1 block">{p("form.quote")} <span className="text-white/30">({p("optional")})</span></label>
-        <Textarea value={quote} onChange={(e) => setQuote(e.target.value)} rows={2}
+        <label htmlFor="press-release-quote" className="text-xs font-medium text-white/60 mb-1 block">{p("form.quote")} <span className="text-white/30">({p("optional")})</span></label>
+        <Textarea id="press-release-quote" value={quote} onChange={(e) => setQuote(e.target.value)} rows={2}
                   placeholder={p("placeholders.quote")} className={inputCls} />
       </div>
 
       <div className="grid md:grid-cols-3 gap-4">
         <div>
-          <label className="text-xs font-medium text-white/60 mb-1 block">{p("form.contactName")}</label>
-          <Input value={contactName} onChange={(e) => setContactName(e.target.value)}
+          <label htmlFor="press-release-contact-name" className="text-xs font-medium text-white/60 mb-1 block">{p("form.contactName")}</label>
+          <Input id="press-release-contact-name" value={contactName} onChange={(e) => setContactName(e.target.value)}
                  placeholder={p("placeholders.contactName")} className={inputCls} />
         </div>
         <div>
-          <label className="text-xs font-medium text-white/60 mb-1 block">{p("form.contactEmail")}</label>
-          <Input value={contactEmail} onChange={(e) => setContactEmail(e.target.value)}
+          <label htmlFor="press-release-contact-email" className="text-xs font-medium text-white/60 mb-1 block">{p("form.contactEmail")}</label>
+          <Input id="press-release-contact-email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)}
                  placeholder={p("placeholders.contactEmail")} className={inputCls} />
         </div>
         <div>
-          <label className="text-xs font-medium text-white/60 mb-1 block">{p("form.contactPhone")} <span className="text-white/30">({p("optional")})</span></label>
-          <Input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)}
+          <label htmlFor="press-release-contact-phone" className="text-xs font-medium text-white/60 mb-1 block">{p("form.contactPhone")} <span className="text-white/30">({p("optional")})</span></label>
+          <Input id="press-release-contact-phone" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)}
                  placeholder={p("placeholders.contactPhone")} className={inputCls} />
         </div>
       </div>
 
       <div>
-        <label className="text-xs font-medium text-white/60 mb-1 block">{p("form.datelineCity")} <span className="text-white/30">({p("optional")})</span></label>
-        <Input value={datelineCity} onChange={(e) => setDatelineCity(e.target.value)}
+        <label htmlFor="press-release-dateline-city" className="text-xs font-medium text-white/60 mb-1 block">{p("form.datelineCity")} <span className="text-white/30">({p("optional")})</span></label>
+        <Input id="press-release-dateline-city" value={datelineCity} onChange={(e) => setDatelineCity(e.target.value)}
                placeholder={p("placeholders.datelineCity")} className={`${inputCls} max-w-sm`} />
       </div>
 

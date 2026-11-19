@@ -1348,6 +1348,8 @@ export function TimelineDock({
           <SkipBack className="h-3.5 w-3.5" />
         </button>
         <button type="button" onClick={onTogglePlay} data-testid="timeline-dock-play"
+          aria-label={isPlaying ? "Pause" : "Play"}
+          title={isPlaying ? "Pause" : "Play"}
           className="flex items-center justify-center h-7 w-7 rounded-full bg-primary/20 border border-primary/40 text-primary hover:bg-primary/30 transition-colors">
           {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 ml-0.5" />}
         </button>
