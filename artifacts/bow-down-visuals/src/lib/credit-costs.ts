@@ -583,6 +583,59 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   "/api/pre-production/bible": { cost: 100, feature: "Pre-Production — Bible" }, // TEXT_CREDIT_COST, routes/generate/pre-production.ts
   "/api/pre-production/storyboard": { cost: 100, feature: "Pre-Production — Storyboard" }, // TEXT_CREDIT_COST, routes/generate/pre-production.ts
   "/api/pre-production/image": { cost: 200, feature: "Pre-Production — Image" }, // IMAGE_CREDIT_COST, routes/generate/pre-production.ts
+
+  // ── Stack-50 Wave 3 registry backfill (A-23): 44 standalone rails
+  // that always charged but had no registry row and have no FE
+  // screen caller — they still charge any caller, and until now no
+  // price record existed for them anywhere. Every figure below is
+  // the server constant's own default, verified handler-by-handler
+  // against the census table and pinned in
+  // credit-costs-rail-truth.test.ts. Registry-completeness only:
+  // adding a row never changes a charge and no behavior changes.
+  "/api/add-watermark": { cost: 100, feature: "Add Watermark" }, // WATERMARK_COST, routes/generate/watermark.ts
+  "/api/animate-logo": { cost: 200, feature: "Animated Logo" }, // LOGO_ANIMATOR_COST, routes/generate/logo-animator.ts
+  "/api/animated-text": { cost: 200, feature: "Animated Text" }, // TEXT_ANIMATOR_COST, routes/generate/text-animator.ts
+  "/api/apply-transition": { cost: 200, feature: "Video Transition" }, // TRANSITION_COST, routes/generate/transitions.ts
+  "/api/beat-sync": { cost: 350, feature: "Beat Sync" }, // BEAT_SYNC_COST, routes/generate/beat-sync.ts
+  "/api/bg-music": { cost: 400, feature: "Background Music" }, // BG_MUSIC_COST, routes/generate/bg-music.ts
+  "/api/broll-suggest": { cost: 75, feature: "B-Roll Suggestions" }, // BROLL_COST, routes/generate/broll-suggester.ts
+  "/api/chapter-art": { cost: 150, feature: "Chapter Art" }, // CHAPTER_ART_COST, routes/generate/chapter-art.ts
+  "/api/chapters": { cost: 150, feature: "Chapters" }, // CHAPTERS_COST, routes/generate/chapters.ts (distinct from /api/auto-chapters)
+  "/api/collage": { cost: 300, feature: "Video Collage" }, // COLLAGE_COST, routes/generate/collage.ts
+  "/api/convert-aspect": { cost: 150, feature: "Convert Aspect Ratio" }, // CONVERT_COST, routes/generate/aspect-convert.ts
+  "/api/dub-video": { cost: 500, feature: "Video Dubbing" }, // DUB_COST, routes/generate/video-dub.ts
+  "/api/duck-audio": { cost: 150, feature: "Audio Ducking" }, // DUCK_COST, routes/generate/audio-ducking.ts
+  "/api/end-screen": { cost: 250, feature: "End Screen" }, // END_SCREEN_COST, routes/generate/end-screen.ts
+  "/api/extract-thumbnails": { cost: 100, feature: "Extract Thumbnails" }, // THUMB_EXTRACT_COST, routes/generate/thumb-extract.ts
+  "/api/find-quotes": { cost: 150, feature: "Quote Finder" }, // QUOTE_FINDER_COST, routes/generate/quote-finder.ts
+  "/api/generate-bio": { cost: 100, feature: "Bio Generator" }, // BIO_COST, routes/generate/bio-pricing.ts
+  "/api/generate-lyrics": { cost: 100, feature: "Lyrics Generator" }, // LYRICS_COST, routes/generate/lyrics-generator.ts
+  "/api/hashtags": { cost: 50, feature: "Hashtag Generator" }, // HASHTAG_COST, routes/generate/hashtags.ts
+  "/api/media-import": { cost: 200, feature: "Media Import" }, // MEDIA_IMPORT_CREDIT_COST, routes/generate/media-importer.ts
+  "/api/merge-videos": { cost: 250, feature: "Merge Videos" }, // MERGE_COST, routes/generate/video-merger.ts
+  "/api/normalize-volume": { cost: 100, feature: "Normalize Volume" }, // NORM_COST, routes/generate/volume-norm.ts
+  "/api/predict-ctr": { cost: 100, feature: "CTR Predictor" }, // CTR_PREDICTOR_COST, routes/generate/ctr-predictor.ts
+  "/api/reaction-video": { cost: 250, feature: "Reaction Video" }, // REACTION_VIDEO_COST, routes/generate/reaction-video.ts
+  "/api/remove-silence": { cost: 200, feature: "Remove Silence" }, // SILENCE_COST, routes/generate/silence-removal.ts
+  "/api/replace-video-bg": { cost: 400, feature: "Replace Video Background" }, // BG_REPLACER_COST, routes/generate/bg-replacer.ts
+  "/api/reverse-video": { cost: 150, feature: "Reverse Video" }, // REVERSE_COST, routes/generate/reverse-video.ts
+  "/api/script-to-video": { cost: 2000, feature: "Script to Video" }, // SCRIPT_VIDEO_COST, routes/generate/script-to-video.ts
+  "/api/slideshow": { cost: 250, feature: "Slideshow" }, // SLIDESHOW_COST, routes/generate/slideshow.ts
+  "/api/storyboard": { cost: 350, feature: "Storyboard" }, // STORYBOARD_COST, routes/generate/storyboard.ts (distinct from /api/pre-production/storyboard)
+  "/api/testimonial-video": { cost: 300, feature: "Testimonial Video" }, // TESTIMONIAL_COST, routes/generate/testimonial.ts
+  "/api/thumb-background": { cost: 200, feature: "Thumbnail Background" }, // THUMB_BG_COST, routes/generate/thumb-bg.ts
+  "/api/thumbnail-text": { cost: 50, feature: "Thumbnail Text" }, // TEXT_COST, routes/generate/thumbnail-text.ts
+  "/api/video-style": { cost: 300, feature: "Video Style FX" }, // STYLE_FX_COST, routes/generate/video-styles.ts
+  "/api/video-titles": { cost: 50, feature: "Video Titles" }, // TITLES_COST, routes/generate/video-titles.ts
+  "/api/video-to-gif": { cost: 150, feature: "Video to GIF" }, // GIF_COST, routes/generate/gif-converter.ts
+  "/api/virtual-bg": { cost: 400, feature: "Virtual Background" }, // VIRTUAL_BG_COST, routes/generate/virtual-bg.ts
+  "/api/voice-effect": { cost: 100, feature: "Voice Effect" }, // VOICE_FX_COST, routes/generate/voice-effects.ts
+  "/api/voiceover-pro": { cost: 150, feature: "Voiceover Pro" }, // VOICEOVER_PRO_COST, routes/generate/voiceover-pro.ts (distinct from /api/voiceover/generate)
+  "/api/analyze-post": { cost: 100, feature: "Post Analyzer" }, // ANALYZE_COST, routes/generate/social-analytics.ts
+  "/api/test-descriptions": { cost: 75, feature: "Description A/B Test" }, // DESC_AB_TEST_COST, routes/generate/desc-ab-test.ts
+  "/api/trim-video": { cost: 100, feature: "Trim Video" }, // TRIM_COST, routes/generate/video-trim.ts
+  "/api/speak-as": { cost: 150, feature: "Speak As (Voice Clone)" }, // SPEAK_COST, routes/generate/voice-clone.ts
+  "/api/showcase-items/:itemId/auto-chapters/generate": { cost: 150, feature: "Showcase Auto Chapters" }, // AUTO_CHAPTERS_COST, routes/player-upgrades.ts
 };
 
 /** Flat transcription price covering the first TRANSCRIBE_INCLUDED_MINUTES. */

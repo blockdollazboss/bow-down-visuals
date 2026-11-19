@@ -1,6 +1,6 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "e22e2efa6347ccfec06a8c081b5d34af064bf911",
+  "baseCommit": "a0cffdd985a2330c6a853a68f5cdf8c6a422c2ab",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
@@ -14,7 +14,7 @@
     "features": 258,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 283,
+    "pricedActions": 327,
     "routeFileEndpoints": 30,
     "guides": 11,
     "desks": 5,
@@ -10426,7 +10426,14 @@
         "/api/referrals/apply",
         "/api/referrals/me"
       ],
-      "prices": [],
+      "prices": [
+        {
+          "feature": "Media Import",
+          "vb": 200,
+          "endpoint": "/api/media-import",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        }
+      ],
       "nextSteps": [],
       "description": "Import your existing media into Bow Down Visuals and turn it into new content. Paste a link to your own video or audio, confirm you hold the rights to it, choose the format to save, and the finished file lands in your library ready to reuse.",
       "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
@@ -13152,7 +13159,14 @@
         "/api/showcase-items/:param/duel",
         "/api/showcase-items/:param/duel/cancel"
       ],
-      "prices": [],
+      "prices": [
+        {
+          "feature": "Showcase Auto Chapters",
+          "vb": 150,
+          "endpoint": "/api/showcase-items/:itemId/auto-chapters/generate",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        }
+      ],
       "nextSteps": [],
       "description": "A page presenting one community creation made with Bow Down Visuals, whether a song or a video. Visitors can play the piece, appreciate the creator's work and follow the path to start creating their own.",
       "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"

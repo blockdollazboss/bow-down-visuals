@@ -492,3 +492,68 @@ describe("CREDIT_COSTS stack50-wave3 money-rails rows equal the rails' charges",
     expect(CREDIT_COSTS["/api/smart-clips"]?.cost).toBe(rail);
   });
 });
+
+describe("CREDIT_COSTS stack50-wave3 backfill rows equal the rails' charges (A-23)", () => {
+  // Stack-50 Wave 3 census (Area A, A-23): 44 standalone rails
+  // charged with NO registry row and no FE screen caller. The rows
+  // now exist at exactly the charged amounts — registry-completeness
+  // only, no charge and no behavior changed — and these pins
+  // re-derive every figure from the server source so registry and
+  // rail cannot drift apart silently. Each spec was verified
+  // handler-by-handler (route literal + cost constant + charge
+  // call) against the census table before the row was written.
+  const BACKFILL_RAILS = [
+    { endpoint: "/api/add-watermark", file: "routes/generate/watermark.ts", constant: "WATERMARK_COST", cost: 100 },
+    { endpoint: "/api/animate-logo", file: "routes/generate/logo-animator.ts", constant: "LOGO_ANIMATOR_COST", cost: 200 },
+    { endpoint: "/api/animated-text", file: "routes/generate/text-animator.ts", constant: "TEXT_ANIMATOR_COST", cost: 200 },
+    { endpoint: "/api/apply-transition", file: "routes/generate/transitions.ts", constant: "TRANSITION_COST", cost: 200 },
+    { endpoint: "/api/beat-sync", file: "routes/generate/beat-sync.ts", constant: "BEAT_SYNC_COST", cost: 350 },
+    { endpoint: "/api/bg-music", file: "routes/generate/bg-music.ts", constant: "BG_MUSIC_COST", cost: 400 },
+    { endpoint: "/api/broll-suggest", file: "routes/generate/broll-suggester.ts", constant: "BROLL_COST", cost: 75 },
+    { endpoint: "/api/chapter-art", file: "routes/generate/chapter-art.ts", constant: "CHAPTER_ART_COST", cost: 150 },
+    { endpoint: "/api/chapters", file: "routes/generate/chapters.ts", constant: "CHAPTERS_COST", cost: 150 },
+    { endpoint: "/api/collage", file: "routes/generate/collage.ts", constant: "COLLAGE_COST", cost: 300 },
+    { endpoint: "/api/convert-aspect", file: "routes/generate/aspect-convert.ts", constant: "CONVERT_COST", cost: 150 },
+    { endpoint: "/api/dub-video", file: "routes/generate/video-dub.ts", constant: "DUB_COST", cost: 500 },
+    { endpoint: "/api/duck-audio", file: "routes/generate/audio-ducking.ts", constant: "DUCK_COST", cost: 150 },
+    { endpoint: "/api/end-screen", file: "routes/generate/end-screen.ts", constant: "END_SCREEN_COST", cost: 250 },
+    { endpoint: "/api/extract-thumbnails", file: "routes/generate/thumb-extract.ts", constant: "THUMB_EXTRACT_COST", cost: 100 },
+    { endpoint: "/api/find-quotes", file: "routes/generate/quote-finder.ts", constant: "QUOTE_FINDER_COST", cost: 150 },
+    { endpoint: "/api/generate-bio", file: "routes/generate/bio-pricing.ts", constant: "BIO_COST", cost: 100 },
+    { endpoint: "/api/generate-lyrics", file: "routes/generate/lyrics-generator.ts", constant: "LYRICS_COST", cost: 100 },
+    { endpoint: "/api/hashtags", file: "routes/generate/hashtags.ts", constant: "HASHTAG_COST", cost: 50 },
+    { endpoint: "/api/media-import", file: "routes/generate/media-importer.ts", constant: "MEDIA_IMPORT_CREDIT_COST", cost: 200 },
+    { endpoint: "/api/merge-videos", file: "routes/generate/video-merger.ts", constant: "MERGE_COST", cost: 250 },
+    { endpoint: "/api/normalize-volume", file: "routes/generate/volume-norm.ts", constant: "NORM_COST", cost: 100 },
+    { endpoint: "/api/predict-ctr", file: "routes/generate/ctr-predictor.ts", constant: "CTR_PREDICTOR_COST", cost: 100 },
+    { endpoint: "/api/reaction-video", file: "routes/generate/reaction-video.ts", constant: "REACTION_VIDEO_COST", cost: 250 },
+    { endpoint: "/api/remove-silence", file: "routes/generate/silence-removal.ts", constant: "SILENCE_COST", cost: 200 },
+    { endpoint: "/api/replace-video-bg", file: "routes/generate/bg-replacer.ts", constant: "BG_REPLACER_COST", cost: 400 },
+    { endpoint: "/api/reverse-video", file: "routes/generate/reverse-video.ts", constant: "REVERSE_COST", cost: 150 },
+    { endpoint: "/api/script-to-video", file: "routes/generate/script-to-video.ts", constant: "SCRIPT_VIDEO_COST", cost: 2000 },
+    { endpoint: "/api/slideshow", file: "routes/generate/slideshow.ts", constant: "SLIDESHOW_COST", cost: 250 },
+    { endpoint: "/api/storyboard", file: "routes/generate/storyboard.ts", constant: "STORYBOARD_COST", cost: 350 },
+    { endpoint: "/api/testimonial-video", file: "routes/generate/testimonial.ts", constant: "TESTIMONIAL_COST", cost: 300 },
+    { endpoint: "/api/thumb-background", file: "routes/generate/thumb-bg.ts", constant: "THUMB_BG_COST", cost: 200 },
+    { endpoint: "/api/thumbnail-text", file: "routes/generate/thumbnail-text.ts", constant: "TEXT_COST", cost: 50 },
+    { endpoint: "/api/video-style", file: "routes/generate/video-styles.ts", constant: "STYLE_FX_COST", cost: 300 },
+    { endpoint: "/api/video-titles", file: "routes/generate/video-titles.ts", constant: "TITLES_COST", cost: 50 },
+    { endpoint: "/api/video-to-gif", file: "routes/generate/gif-converter.ts", constant: "GIF_COST", cost: 150 },
+    { endpoint: "/api/virtual-bg", file: "routes/generate/virtual-bg.ts", constant: "VIRTUAL_BG_COST", cost: 400 },
+    { endpoint: "/api/voice-effect", file: "routes/generate/voice-effects.ts", constant: "VOICE_FX_COST", cost: 100 },
+    { endpoint: "/api/voiceover-pro", file: "routes/generate/voiceover-pro.ts", constant: "VOICEOVER_PRO_COST", cost: 150 },
+    { endpoint: "/api/analyze-post", file: "routes/generate/social-analytics.ts", constant: "ANALYZE_COST", cost: 100 },
+    { endpoint: "/api/test-descriptions", file: "routes/generate/desc-ab-test.ts", constant: "DESC_AB_TEST_COST", cost: 75 },
+    { endpoint: "/api/trim-video", file: "routes/generate/video-trim.ts", constant: "TRIM_COST", cost: 100 },
+    { endpoint: "/api/speak-as", file: "routes/generate/voice-clone.ts", constant: "SPEAK_COST", cost: 150 },
+    { endpoint: "/api/showcase-items/:itemId/auto-chapters/generate", file: "routes/player-upgrades.ts", constant: "AUTO_CHAPTERS_COST", cost: 150 },
+  ] as const;
+
+  for (const spec of BACKFILL_RAILS) {
+    it(`${spec.endpoint}: registry == ${spec.constant} (${spec.cost})`, () => {
+      const rail = deriveServerConstant(spec.file, spec.constant);
+      expect(rail).toBe(spec.cost);
+      expect(CREDIT_COSTS[spec.endpoint]?.cost).toBe(rail);
+    });
+  }
+});
