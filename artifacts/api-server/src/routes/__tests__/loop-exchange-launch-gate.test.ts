@@ -122,11 +122,11 @@ async function get(path: string) {
 }
 
 describe("loop exchange — launch gate postures on a missing table", () => {
-  it("DISARMED: the missing table still answers the empty success", async () => {
+  it("DISARMED: the missing table still answers the empty success, flagged pending_setup (D-10)", async () => {
     delete process.env[ENV_KEY];
     const list = await get("/loop-exchange/loops");
     expect(list.status).toBe(200);
-    expect(list.json).toEqual({ loops: [] });
+    expect(list.json).toEqual({ loops: [], pending_setup: true });
   });
 
   it("ARMED: the same missing table surfaces as an honest 500, never an empty success", async () => {
@@ -134,5 +134,6 @@ describe("loop exchange — launch gate postures on a missing table", () => {
     const list = await get("/loop-exchange/loops");
     expect(list.status).toBe(500);
     expect(list.json).not.toEqual({ loops: [] });
+    expect(list.json).not.toEqual({ loops: [], pending_setup: true });
   });
 });

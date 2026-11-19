@@ -244,9 +244,7 @@ router.get("/song-credits/:kind/:id/history", requireAuth, async (req: Request, 
     const revisions = await loadCreditRevisions(anchor);
     return res.json({ revisions, follows_song: SONG_CREDITS_COPY.followsSong });
   } catch (err) {
-    if (isMissingSongCreditTable(err)) {
-      return res.json({ revisions: [], follows_song: SONG_CREDITS_COPY.followsSong });
-    }
+    if (isMissingSongCreditTable(err)) return notReady(res);
     logger.error({ err }, "[song-credits] history failed");
     return res.status(500).json({ error: "Could not load the credits history." });
   }

@@ -139,16 +139,16 @@ describe("loop exchange pre-migration — honest not-ready, nothing faked", () =
     expect(patch.status).toBe(503);
   });
 
-  it("reads degrade to empty / 404, never a 500 and never invented data", async () => {
+  it("reads degrade to empty / 404, never a 500 and never invented data — flagged pending_setup (D-10)", async () => {
     const list = await req("GET", "/loop-exchange/loops");
     expect(list.status).toBe(200);
-    expect(list.json).toEqual({ loops: [] });
+    expect(list.json).toEqual({ loops: [], pending_setup: true });
 
     const detail = await req("GET", `/loop-exchange/loops/${randomUUID()}`);
     expect(detail.status).toBe(404);
 
     const mine = await req("GET", "/loop-exchange/mine");
     expect(mine.status).toBe(200);
-    expect(mine.json).toEqual({ loops: [], builds: [], earnings: [], totalEarnedVb: 0 });
+    expect(mine.json).toEqual({ loops: [], builds: [], earnings: [], totalEarnedVb: 0, pending_setup: true });
   });
 });

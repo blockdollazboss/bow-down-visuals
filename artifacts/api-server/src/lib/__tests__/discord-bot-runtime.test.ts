@@ -113,6 +113,7 @@ const FULL_ENV = {
   DISCORD_BOT_ENABLED: "1",
   DISCORD_BOT_TOKEN: "tok-123",
   DISCORD_BOT_SHARED_SECRET: SECRET16,
+  API_BASE_URL: "https://api.test",
 };
 
 function baseConfig(overrides: Partial<DiscordBotConfig> = {}): DiscordBotConfig {
@@ -180,7 +181,15 @@ describe("discordBotGate", () => {
     expect(discordBotGate({ ...FULL_ENV, DISCORD_BOT_SHARED_SECRET: "" }).ok).toBe(false);
   });
 
-  it("opens when enabled=1, token set, secret exactly 16 chars", () => {
+  it("inert when API_BASE_URL is missing — no production default (D-08)", () => {
+    const { API_BASE_URL: _dropped, ...noBase } = FULL_ENV;
+    const gate = discordBotGate(noBase);
+    expect(gate.ok).toBe(false);
+    if (!gate.ok) expect(gate.reason).toContain("API_BASE_URL");
+    expect(discordBotGate({ ...FULL_ENV, API_BASE_URL: "" }).ok).toBe(false);
+  });
+
+  it("opens when enabled=1, token set, secret exactly 16 chars, API base set", () => {
     expect(discordBotGate(FULL_ENV)).toEqual({ ok: true });
   });
 });
@@ -193,6 +202,9 @@ describe("startDiscordBotRuntime gating", () => {
       { DISCORD_BOT_ENABLED: "1", DISCORD_BOT_TOKEN: "tok-123" },
       { DISCORD_BOT_ENABLED: "1", DISCORD_BOT_TOKEN: "tok-123", DISCORD_BOT_SHARED_SECRET: "short" },
       { DISCORD_BOT_TOKEN: "tok-123", DISCORD_BOT_SHARED_SECRET: SECRET16 },
+      // Everything set except API_BASE_URL — the bot must stay inert
+      // rather than aim at a defaulted production base (D-08).
+      { DISCORD_BOT_ENABLED: "1", DISCORD_BOT_TOKEN: "tok-123", DISCORD_BOT_SHARED_SECRET: SECRET16 },
     ]) {
       const res = await startDiscordBotRuntime(env);
       expect(res.started).toBe(false);
@@ -235,8 +247,8 @@ describe("startDiscordBotRuntime gating", () => {
 /* ── Config ───────────────────────────────────────────────────────────── */
 
 describe("readDiscordBotConfig", () => {
-  it("defaults API_BASE_URL to the site and strips a trailing slash", () => {
-    expect(readDiscordBotConfig({}).apiBaseUrl).toBe("https://bowdownvisuals.com");
+  it("API_BASE_URL has NO default (D-08) and a set value loses its trailing slash", () => {
+    expect(readDiscordBotConfig({}).apiBaseUrl).toBe("");
     expect(readDiscordBotConfig({ API_BASE_URL: "https://x.test/" }).apiBaseUrl).toBe("https://x.test");
   });
 });

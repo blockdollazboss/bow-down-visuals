@@ -132,7 +132,7 @@ router.get("/loop-exchange/loops", publicApiLimiter, async (req: Request, res: R
     const rows = await listOpenLoops(Number.isFinite(limit) ? limit : 50);
     res.json({ loops: rows.map(loopView) });
   } catch (err) {
-    if (isMissingLoopExchangeStorage(err)) { res.json({ loops: [] }); return; }
+    if (isMissingLoopExchangeStorage(err)) { res.json({ loops: [], pending_setup: true }); return; }
     fail(res, err, "list loops");
   }
 });
@@ -336,7 +336,7 @@ router.get("/loop-exchange/mine", requireAuth, publicApiLimiter, async (req: Req
     });
   } catch (err) {
     if (isMissingLoopExchangeStorage(err)) {
-      res.json({ loops: [], builds: [], earnings: [], totalEarnedVb: 0 });
+      res.json({ loops: [], builds: [], earnings: [], totalEarnedVb: 0, pending_setup: true });
       return;
     }
     fail(res, err, "mine");
