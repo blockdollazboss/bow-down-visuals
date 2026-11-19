@@ -21868,6 +21868,7 @@
     "premiereUpcoming": "Première in arrivo",
     "premiereLoading": "Caricamento première…",
     "premiereEmpty": "Nessuna première in arrivo — programma la prima qui sopra.",
+    "premiereUpcomingFailed": "Le première in arrivo non si sono caricate — le tue première programmate potrebbero essere ancora lì. Riprova.",
     "premierePlayingNow": "in riproduzione ora",
     "premiereBy": " · di {{name}}",
     "premiereCancel": "Annulla première",

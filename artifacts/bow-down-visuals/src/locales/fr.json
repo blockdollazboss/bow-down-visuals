@@ -21868,6 +21868,7 @@
     "premiereUpcoming": "Premières à venir",
     "premiereLoading": "Chargement des premières…",
     "premiereEmpty": "Aucune première à venir — programmez la première ci-dessus.",
+    "premiereUpcomingFailed": "Les premières à venir n'ont pas pu se charger — vos premières programmées sont peut-être toujours là. Réessayez.",
     "premierePlayingNow": "en cours de lecture",
     "premiereBy": " · par {{name}}",
     "premiereCancel": "Annuler la première",

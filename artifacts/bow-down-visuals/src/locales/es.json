@@ -21868,6 +21868,7 @@
     "premiereUpcoming": "Próximos estrenos",
     "premiereLoading": "Cargando estrenos…",
     "premiereEmpty": "No hay estrenos próximos — programa el primero arriba.",
+    "premiereUpcomingFailed": "Los estrenos próximos no pudieron cargarse — tus estrenos programados pueden seguir ahí. Inténtalo de nuevo.",
     "premierePlayingNow": "reproduciéndose ahora",
     "premiereBy": " · por {{name}}",
     "premiereCancel": "Cancelar estreno",

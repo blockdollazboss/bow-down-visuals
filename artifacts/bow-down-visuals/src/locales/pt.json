@@ -21868,6 +21868,7 @@
     "premiereUpcoming": "Próximas estreias",
     "premiereLoading": "Carregando estreias…",
     "premiereEmpty": "Nenhuma estreia em breve — agende a primeira acima.",
+    "premiereUpcomingFailed": "As estreias futuras não puderam ser carregadas — suas estreias agendadas podem ainda estar lá. Tente novamente.",
     "premierePlayingNow": "tocando agora",
     "premiereBy": " · por {{name}}",
     "premiereCancel": "Cancelar estreia",
