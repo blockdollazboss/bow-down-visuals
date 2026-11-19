@@ -1,7 +1,11 @@
 import { logger } from "./logger";
 import { buildAccountExportPayload } from "./account-export";
 import { buildVaultArchive, collectMediaInventory } from "./vault-archive";
-import { isR2Configured, r2Upload } from "./r2-client";
+import { isR2Configured, r2Download, r2Upload } from "./r2-client";
+import {
+  downloadStorageObjectBuffer,
+  parseSupabaseStorageRefBucketed,
+} from "./objectStorage";
 import { listSplitEntriesForOwner, listSplitEntriesForSeller } from "./sale-splits";
 import {
   claimVaultJobForRun,
@@ -24,17 +28,47 @@ import {
  * long-lived URL is ever stored.
  */
 
-function siteOrigin(): string {
-  return (
-    process.env["SITE_ORIGIN"] ??
-    process.env["PUBLIC_SITE_URL"] ??
-    "https://bowdownvisuals.com"
-  ).replace(/\/+$/, "");
+/** Explicit origin override for site-relative media — honored ONLY
+ *  when an operator set one on purpose. There is no default: the old
+ *  default was the production domain, so a staging Vault silently
+ *  pulled production bytes into its archive (stack50 wave 3 D-09). */
+function explicitSiteOrigin(): string | null {
+  const v = process.env["SITE_ORIGIN"] ?? process.env["PUBLIC_SITE_URL"];
+  return v ? v.replace(/\/+$/, "") : null;
 }
 
 async function fetchMediaBytes(url: string): Promise<Buffer> {
-  const absolute = url.startsWith("/") ? `${siteOrigin()}${url}` : url;
-  const res = await fetch(absolute);
+  /* Own media resolves through the storage layer, never the public
+   * origin: a stored ref or one of our own storage URLs downloads
+   * straight from R2 / Supabase Storage (downloadStorageObjectBuffer
+   * is the house read path for exactly this), and a site-relative
+   * path is a key in the single R2 media bucket — the bucket the
+   * frontend's MEDIA_CDN_URL serves those same paths from. */
+  const parsed = parseSupabaseStorageRefBucketed(url);
+  if (parsed) {
+    const buf = await downloadStorageObjectBuffer(parsed);
+    if (buf) return buf;
+    // In neither store — fall through to the stored-URL fetch below.
+  }
+  if (url.startsWith("/")) {
+    if (isR2Configured()) {
+      try {
+        return await r2Download(url.replace(/^\/+/, ""));
+      } catch {
+        // Not in the media bucket — fall through to the explicit origin.
+      }
+    }
+    const origin = explicitSiteOrigin();
+    if (!origin) {
+      throw new Error(
+        "Site-relative media has no storage copy and no explicit SITE_ORIGIN/PUBLIC_SITE_URL is set",
+      );
+    }
+    const res = await fetch(`${origin}${url}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status} fetching original`);
+    return Buffer.from(await res.arrayBuffer());
+  }
+  const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status} fetching original`);
   return Buffer.from(await res.arrayBuffer());
 }
