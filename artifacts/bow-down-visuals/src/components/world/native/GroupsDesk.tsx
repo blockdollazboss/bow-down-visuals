@@ -76,7 +76,19 @@ const inputCls = (isLight: boolean) =>
       : "border-white/10 bg-white/5 text-white placeholder:text-white/35"
   }`;
 
-export function GroupsDesk({ isLight, isGuest }: { isLight: boolean; isGuest: boolean }) {
+export function GroupsDesk({ isLight, isGuest, onOpenStation }: {
+  isLight: boolean;
+  isGuest: boolean;
+  /** In-World door for the tier-gate knock: memberships live at the
+   *  Crowns desk (station crowns-desk, websitePath /memberships), so
+   *  the join door swaps the panel there instead of ejecting the
+   *  walker same-tab to /memberships (stack50-wave3 B-04). The
+   *  server's join_url is always internal (/memberships, optionally
+   *  ?creator=<id>); the Crowns desk's shop pattern cannot consume
+   *  the creator intent, so absent this prop the door falls back to
+   *  the house transfer pattern — the exact join_url in a NEW tab. */
+  onOpenStation?: (stationId: string) => void;
+}) {
   const { t } = useTranslation();
   const authHeaders = useAuthHeaders();
   const { user } = useAuth();
@@ -169,6 +181,7 @@ export function GroupsDesk({ isLight, isGuest }: { isLight: boolean; isGuest: bo
           authHeaders={authHeaders}
           onBack={() => { setOpenSlug(null); setTick((n) => n + 1); }}
           onNotice={setNotice}
+          onOpenStation={onOpenStation}
         />
       ) : (
         <>
@@ -247,7 +260,7 @@ export function GroupsDesk({ isLight, isGuest }: { isLight: boolean; isGuest: bo
 /* ─── One group: detail + feed + forum ───────────────────────────── */
 
 function GroupRoom({
-  slug, isLight, isGuest, authHeaders, onBack, onNotice,
+  slug, isLight, isGuest, authHeaders, onBack, onNotice, onOpenStation,
 }: {
   slug: string;
   isLight: boolean;
@@ -255,6 +268,7 @@ function GroupRoom({
   authHeaders: () => Promise<Record<string, string>>;
   onBack: () => void;
   onNotice: (n: string | null) => void;
+  onOpenStation?: (stationId: string) => void;
 }) {
   const { t } = useTranslation();
   const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
@@ -368,7 +382,7 @@ function GroupRoom({
           {tab === "feed" ? (
             <GroupFeed slug={slug} isLight={isLight} isGuest={isGuest} authHeaders={authHeaders} viewerRole={detail.viewer_role} onNotice={onNotice} />
           ) : (
-            <GroupForum slug={slug} isLight={isLight} isGuest={isGuest} authHeaders={authHeaders} onNotice={onNotice} />
+            <GroupForum slug={slug} isLight={isLight} isGuest={isGuest} authHeaders={authHeaders} onNotice={onNotice} onOpenStation={onOpenStation} />
           )}
         </>
       )}
@@ -491,13 +505,14 @@ function GroupFeed({
 /* ─── The group forum (item 77) ──────────────────────────────────── */
 
 function GroupForum({
-  slug, isLight, isGuest, authHeaders, onNotice,
+  slug, isLight, isGuest, authHeaders, onNotice, onOpenStation,
 }: {
   slug: string;
   isLight: boolean;
   isGuest: boolean;
   authHeaders: () => Promise<Record<string, string>>;
   onNotice: (n: string | null) => void;
+  onOpenStation?: (stationId: string) => void;
 }) {
   const { t } = useTranslation();
   const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
@@ -620,9 +635,15 @@ function GroupForum({
             <p className={`max-w-md text-sm ${strong}`}>{knock.message}</p>
             {knock.history_note && <p className={`max-w-md text-xs ${muted}`}>{knock.history_note}</p>}
             {knock.join_url ? (
-              <a href={knock.join_url} className={goldBtn} data-testid="world-forum-tier-gate-join">
-                {knock.viewer_status === "paused" ? t("worldSocialDesk.groupsKnockResume") : knock.viewer_status === "lapsed" ? t("worldSocialDesk.groupsKnockRejoin") : knock.viewer_status === "below_tier" ? t("worldSocialDesk.groupsKnockUpgrade") : t("worldSocialDesk.groupsKnockJoin")}
-              </a>
+              onOpenStation ? (
+                <button type="button" onClick={() => onOpenStation("crowns-desk")} className={goldBtn} data-testid="world-forum-tier-gate-join">
+                  {knock.viewer_status === "paused" ? t("worldSocialDesk.groupsKnockResume") : knock.viewer_status === "lapsed" ? t("worldSocialDesk.groupsKnockRejoin") : knock.viewer_status === "below_tier" ? t("worldSocialDesk.groupsKnockUpgrade") : t("worldSocialDesk.groupsKnockJoin")}
+                </button>
+              ) : (
+                <a href={knock.join_url} target="_blank" rel="noreferrer" className={goldBtn} data-testid="world-forum-tier-gate-join">
+                  {knock.viewer_status === "paused" ? t("worldSocialDesk.groupsKnockResume") : knock.viewer_status === "lapsed" ? t("worldSocialDesk.groupsKnockRejoin") : knock.viewer_status === "below_tier" ? t("worldSocialDesk.groupsKnockUpgrade") : t("worldSocialDesk.groupsKnockJoin")}
+                </a>
+              )
             ) : (
               <p className={`text-xs ${muted}`}>{t("worldSocialDesk.groupsKnockNoJoin")}</p>
             )}

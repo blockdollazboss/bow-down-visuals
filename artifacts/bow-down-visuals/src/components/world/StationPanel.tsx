@@ -1228,7 +1228,7 @@ export default function StationPanel(props: StationPanelProps) {
                   {/* Groups + forums (stack-100 #76/#77): the Hall's
                       promised crews, on the /api/groups rails. */}
                   <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
-                    <GroupsDesk isLight={isLight} isGuest={isGuest} />
+                    <GroupsDesk isLight={isLight} isGuest={isGuest} onOpenStation={props.onOpenStation} />
                   </DeskDoor></PanelBoundary>
                   {/* Events (stack1100 parity): the Hall slate's
                       promised third — browse / RSVP / host on the
