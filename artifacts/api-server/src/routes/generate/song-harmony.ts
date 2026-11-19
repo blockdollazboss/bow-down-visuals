@@ -16,7 +16,8 @@
  *    backing singers instead of pitched clones of the lead. The melody and
  *    timing are untouched; only the timbre changes.
  *  mode="auto" (default): AI when configured, classic otherwise. mode="ai"
- *  fails cleanly with a 503 NAMING the missing env var when unconfigured.
+ *  fails cleanly with a generic 503 (env vars are server-side only —
+ *  never named to users) when unconfigured.
  *
  *  The ElevenLabs Music API is text-only, so there is no "arrange new
  *  harmonies from a prompt" path — the arrangement is the classic
@@ -126,9 +127,6 @@ router.get("/generate-harmony/modes", requireAuth, (_req, res) => {
     .map((v) => v.trim())
     .filter(Boolean);
   const aiConfigured = elevenKey && voiceIds.length > 0;
-  const missing: string[] = [];
-  if (!elevenKey) missing.push(ELEVENLABS_API_KEY);
-  if (voiceIds.length === 0) missing.push(HARMONY_VOICE_IDS);
   res.json({
     styles: Object.entries(HARMONY_STYLES).map(([key, s]) => ({
       key,
@@ -143,7 +141,6 @@ router.get("/generate-harmony/modes", requireAuth, (_req, res) => {
         blurb: "Pitch-perfect doubles of the same voice — thirds, fifths, octaves. Always available.",
         cost: HARMONY_CREDIT_COST_CLASSIC,
         available: true,
-        missing: [] as string[],
       },
       {
         key: "ai",
@@ -151,7 +148,6 @@ router.get("/generate-harmony/modes", requireAuth, (_req, res) => {
         blurb: "Each harmony re-voiced into a distinct backing-singer voice by AI — sounds like real singers.",
         cost: HARMONY_CREDIT_COST_AI,
         available: aiConfigured,
-        missing,
       },
     ],
     defaultMode: "auto",

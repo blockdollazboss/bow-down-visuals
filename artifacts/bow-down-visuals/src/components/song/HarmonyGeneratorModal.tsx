@@ -47,7 +47,6 @@ interface HarmonyModeInfo {
   blurb: string;
   cost: number;
   available: boolean;
-  missing: string[];
 }
 
 interface HarmonyStyleInfo {
@@ -214,7 +213,7 @@ export function HarmonyGeneratorModal({ open, onClose, source, initialLyrics = "
         overrideFeature: t("harmony.confirmFeature", { mode: useMode === "ai" ? t("harmony.modeAiShort") : t("harmony.modeClassicShort") }),
       });
       if (!res) { setPhase("form"); return; } // user cancelled the credit confirmation
-      const data = (await res.json().catch(() => ({}))) as HarmonyResult & { error?: string; code?: string; missing?: string[]; message?: string };
+      const data = (await res.json().catch(() => ({}))) as HarmonyResult & { error?: string; code?: string; message?: string };
       if (res.status === 402) {
         setOutOfCredits(true);
         setPhase("form");
