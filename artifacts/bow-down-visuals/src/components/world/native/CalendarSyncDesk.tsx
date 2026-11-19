@@ -11,6 +11,7 @@ import {
   type CalendarSyncStatusResponse,
 } from "@/lib/calendar-sync-card";
 import {
+  buildWorldCalendarConnectBody,
   CALENDAR_SYNC_DISCONNECT_ENDPOINT,
   CALENDAR_SYNC_RECONCILE_ENDPOINT,
   CALENDAR_SYNC_STATUS_ENDPOINT,
@@ -37,8 +38,9 @@ import {
    - connected: "Connected as <email>", disconnect + sync now;
    - error: the last sync problem, visible, reconnect offered.
    Connecting steps out to Google full-page (the sanctioned
-   sign-in exception); the rail's callback returns to the store
-   dashboard, and this desk reads the fresh status on mount, so
+   sign-in exception); since B-13 the desk starts the flow with
+   the World origin marker, so the rail's callback returns to
+   /world, and this desk reads the fresh status on mount, so
    a completed connection shows here as connected. Members only —
    guests have no bookings to sync. */
 
@@ -109,13 +111,15 @@ export function CalendarSyncDesk({ isLight, isGuest }: { isLight: boolean; isGue
     try {
       const res = await fetch(connectEndpoint, {
         method: "POST",
-        headers: await authHeaders(),
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildWorldCalendarConnectBody()),
       });
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       const url = parseCalendarConnectUrl(data);
       if (!res.ok || !url) throw new Error(apiErrorMessage(data, t("calendarSync.loadFailed")));
       /* Full-page step out to Google — the sanctioned sign-in
-         exception; the rail returns to the store dashboard. */
+         exception; the signed state carries the World return, so
+         the rail's callback lands back on /world (B-13). */
       window.location.href = url;
     } catch (e) {
       setActionErr(plainErrorText(e, t("calendarSync.loadFailed")));

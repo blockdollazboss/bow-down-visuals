@@ -538,6 +538,22 @@ export function parseSocialAuthUrl(data: unknown): string | null {
   return str(asRecord(data)["authUrl"]);
 }
 
+/* ─── OAuth return-to-World (Stack 50 wave 3, item B-13) ───────────
+   A connect started from this desk carries the World origin
+   marker on the auth-url request; the API resolves it through its
+   allowlist and binds "/world" into the OAuth state, so the
+   provider callback lands back in the World (with the same
+   ?social=… signalling the /settings landing uses) instead of
+   stranding the member on the 2D Settings page. The 2D starters
+   (ConnectedAccounts) request the bare authPath — unchanged. The
+   marker itself is never a redirect target: only the server's
+   signed/stored state decides the landing. */
+export const WORLD_OAUTH_FROM = "world";
+
+export function withWorldOAuthReturn(authPath: string): string {
+  return `${authPath}?from=${WORLD_OAUTH_FROM}`;
+}
+
 /* ─── Calendar ────────────────────────────────────────────────────── */
 
 /** The desk post as the 2D calendar's shape (only the fields the

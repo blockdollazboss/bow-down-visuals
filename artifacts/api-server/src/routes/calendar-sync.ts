@@ -11,7 +11,9 @@
  *                                  broken connect button.
  *   GET  /calendar-sync/callback   OAuth return: exchange the code,
  *                                  store tokens ENCRYPTED (social-crypto),
- *                                  redirect back to the store dashboard.
+ *                                  redirect back to the store dashboard —
+ *                                  or to /world when the signed state
+ *                                  carries the World return (B-13).
  *   POST /calendar-sync/disconnect auth: wipe tokens, clear busy cache.
  *   POST /calendar-sync/reconcile  auth: run a reconcile pass for the
  *                                  caller's own calendar now (the same
@@ -48,36 +50,63 @@ import {
   saveConnectionFromOAuth,
 } from "../lib/calendar-sync";
 import { getGoogleCalendarClient } from "../lib/google-calendar-client";
+import {
+  oauthLandingPath,
+  resolveOAuthReturnTarget,
+  type OAuthReturnTarget,
+} from "../lib/oauth-return";
 
 const router = Router();
 
 /* OAuth state: HMAC-signed, single-use, 10-minute TTL. The signing key
    is the OAuth client secret itself (server-only), so a state token
-   can never be forged client-side. */
+   can never be forged client-side.
+   B-13: the signed payload also carries the return flag — "w" when
+   the connect started in the World (the callback then lands on
+   /world), "s" for the store dashboard (today's landing). The flag
+   lives INSIDE the MAC, so a tampered state can never steer the
+   redirect; the landing itself is re-checked against the allowlist
+   (lib/oauth-return) at redirect time. Legacy 3-part states minted
+   before this change verify as store-dashboard returns. */
 const stateNonces = new Map<string, number>();
 function stateSecret(): string {
   return getCalendarSyncConfig().clientSecret ?? "unconfigured";
 }
-function signState(userId: string): string {
+function signState(userId: string, returnTarget?: OAuthReturnTarget | null): string {
   const nonce = randomBytes(16).toString("hex");
   stateNonces.set(nonce, Date.now() + 10 * 60_000);
-  const payload = `${userId}.${nonce}`;
+  const payload = `${userId}.${nonce}.${returnTarget === "/world" ? "w" : "s"}`;
   const mac = createHmac("sha256", stateSecret()).update(payload).digest("hex");
   return `${payload}.${mac}`;
 }
-function verifyState(state: string, userIdHint?: string): string | null {
+interface VerifiedState {
+  userId: string;
+  returnTarget: OAuthReturnTarget | null;
+}
+function verifyStateFull(state: string, userIdHint?: string): VerifiedState | null {
   const parts = state.split(".");
-  if (parts.length !== 3) return null;
-  const [userId, nonce, mac] = parts as [string, string, string];
+  let userId: string, nonce: string, mac: string, flag: string | undefined;
+  if (parts.length === 3) {
+    [userId, nonce, mac] = parts as [string, string, string];
+  } else if (parts.length === 4) {
+    [userId, nonce, flag, mac] = parts as [string, string, string, string];
+    if (flag !== "w" && flag !== "s") return null;
+  } else {
+    return null;
+  }
   if (userIdHint && userId !== userIdHint) return null;
-  const expected = createHmac("sha256", stateSecret()).update(`${userId}.${nonce}`).digest("hex");
+  const payload = flag === undefined ? `${userId}.${nonce}` : `${userId}.${nonce}.${flag}`;
+  const expected = createHmac("sha256", stateSecret()).update(payload).digest("hex");
   const a = Buffer.from(mac);
   const b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   const exp = stateNonces.get(nonce);
   if (!exp || exp < Date.now()) return null;
   stateNonces.delete(nonce);
-  return userId;
+  return { userId, returnTarget: flag === "w" ? "/world" : null };
+}
+function verifyState(state: string, userIdHint?: string): string | null {
+  return verifyStateFull(state, userIdHint)?.userId ?? null;
 }
 
 async function profileIdForUser(userId: string): Promise<string | null> {
@@ -121,27 +150,42 @@ router.post("/calendar-sync/connect", requireAuth, publicApiLimiter, async (req,
     });
     return;
   }
-  const state = signState(req.userId!);
+  /* B-13: a connect started in the World (the CalendarSyncDesk
+     sends { from: "world" }) carries the allowlisted /world return
+     inside the signed state; the 2D card sends no marker and its
+     flow is byte-identical to before. The marker is resolved
+     through the allowlist here — it is never a redirect target
+     taken from the request. */
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const returnTarget = resolveOAuthReturnTarget(body["from"] ?? req.query["from"]);
+  const state = signState(req.userId!, returnTarget);
   res.json({ url: buildGoogleAuthUrl({ clientId: cfg.clientId, redirectUri: cfg.redirectUri, state }) });
 });
 
 router.get("/calendar-sync/callback", publicApiLimiter, async (req, res) => {
   const code = typeof req.query.code === "string" ? req.query.code : "";
   const state = typeof req.query.state === "string" ? req.query.state : "";
-  const fail = (reason: string) => {
+  /* B-13: the landing comes ONLY from the verified signed state,
+     re-checked against the allowlist — a forged/tampered state
+     verifies as nothing and falls back to the store dashboard,
+     and no query param on this callback can steer the redirect.
+     Failures known only after verification (exchange) keep the
+     state's landing with the same ?calendar=error signalling. */
+  const fail = (reason: string, returnTarget?: OAuthReturnTarget | null) => {
     logger.warn({ reason }, "[calendar-sync] callback failed");
-    res.redirect("/store/dashboard?calendar=error");
+    res.redirect(`${oauthLandingPath(returnTarget, "/store/dashboard")}?calendar=error`);
   };
   const cfg = getCalendarSyncConfig();
   if (!cfg.configured || !cfg.clientId || !cfg.clientSecret || !cfg.redirectUri) {
     fail("unconfigured");
     return;
   }
-  const userId = verifyState(state);
-  if (!userId || !code) {
-    fail("bad_state_or_code");
+  const verified = verifyStateFull(state);
+  if (!verified || !code) {
+    fail("bad_state_or_code", verified?.returnTarget);
     return;
   }
+  const userId = verified.userId;
   try {
     const tokens = await getGoogleCalendarClient().exchangeCode({
       code, clientId: cfg.clientId, clientSecret: cfg.clientSecret, redirectUri: cfg.redirectUri,
@@ -164,10 +208,10 @@ router.get("/calendar-sync/callback", publicApiLimiter, async (req, res) => {
     await ensureWatchChannel(db, userId).catch(() => null);
     /* First busy pull happens on the next reconcile pass; the connect
        itself never pretends a sync already ran. */
-    res.redirect("/store/dashboard?calendar=connected");
+    res.redirect(`${oauthLandingPath(verified.returnTarget, "/store/dashboard")}?calendar=connected`);
   } catch (err) {
     logger.error({ err }, "[calendar-sync] callback exchange failed");
-    fail("exchange_failed");
+    fail("exchange_failed", verified.returnTarget);
   }
 });
 

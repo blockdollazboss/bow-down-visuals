@@ -139,6 +139,11 @@ import { deriveCoPostState, isCoPostVisibleInFeed } from "../lib/co-posts";
 import { loadCoPostsGuarded, coAuthorSummaries, fetchProfilesById } from "../lib/co-posts-db";
 import { verifyAccessToken } from "../lib/live-ws";
 import { ALT_TEXT_MAX_CHARS, sanitizeAttachmentAlts } from "../lib/alt-text";
+import {
+  oauthLandingPath,
+  resolveOAuthReturnTarget,
+  type OAuthReturnTarget,
+} from "../lib/oauth-return";
 
 /* ── Instagram auto-post MVP ─────────────────────────────────────────────
    GET  /social/instagram/auth-url   (authed)  → Meta OAuth authorize URL
@@ -207,13 +212,23 @@ interface PendingLogin {
   /* X OAuth2 requires PKCE: the verifier minted with the auth URL is
      kept server-side, bound to the state, and sent at code exchange. */
   codeVerifier?: string;
+  /* B-13: the allowlisted OAuth return target, bound server-side to
+     this state at mint time (lib/oauth-return). "/world" only when
+     the connect started in the World; the callbacks land there
+     instead of /settings. Never read from the callback request. */
+  returnTarget?: OAuthReturnTarget | null;
 }
 const pendingLogins = new Map<string, PendingLogin>();
 const STATE_TTL_MS = 10 * 60 * 1000;
 
-function createLoginState(userId: string, platform: LoginPlatform, codeVerifier?: string): string {
+function createLoginState(
+  userId: string,
+  platform: LoginPlatform,
+  codeVerifier?: string,
+  returnTarget?: OAuthReturnTarget | null,
+): string {
   const state = randomBytes(24).toString("hex");
-  pendingLogins.set(state, { userId, platform, expiresAt: Date.now() + STATE_TTL_MS, codeVerifier });
+  pendingLogins.set(state, { userId, platform, expiresAt: Date.now() + STATE_TTL_MS, codeVerifier, returnTarget: returnTarget ?? null });
   if (pendingLogins.size > 1000) {
     const now = Date.now();
     for (const [k, v] of pendingLogins) if (v.expiresAt < now) pendingLogins.delete(k);
@@ -230,6 +245,19 @@ function consumeLoginEntry(state: string, platform: LoginPlatform): PendingLogin
 
 function consumeLoginState(state: string, platform: LoginPlatform): string | null {
   return consumeLoginEntry(state, platform)?.userId ?? null;
+}
+
+/* B-13: a social callback's full landing URL — /world only when the
+   consumed login state carries the allowlisted World return, else
+   today's /settings, with the caller's exact ?social=… signalling
+   preserved either way. oauthLandingPath re-validates the target,
+   so a state entry can never become an open redirect. */
+function socialCallbackUrl(
+  siteOrigin: string,
+  returnTarget: OAuthReturnTarget | null | undefined,
+  query: string,
+): string {
+  return `${siteOrigin}${oauthLandingPath(returnTarget, "/settings")}?${query}`;
 }
 
 function maskUsername(username: string | null): string | null {
@@ -287,7 +315,7 @@ router.get("/social/instagram/auth-url", requireAuth, (_req: Request, res: Respo
       });
       return;
     }
-    const state = createLoginState(_req.userId!, "instagram");
+    const state = createLoginState(_req.userId!, "instagram", undefined, resolveOAuthReturnTarget(_req.query["from"]));
     res.json({ authUrl: buildAuthUrl(cfg, state) });
   } catch (err) {
     const message = err instanceof MetaApiError ? err.userMessage : "Instagram auto-post isn't configured yet.";
@@ -303,13 +331,15 @@ router.get("/social/instagram/callback", async (req: Request, res: Response) => 
       process.env["META_REDIRECT_URI"] ?? "https://bowdownvisuals.com/api/social/instagram/callback",
     ).origin;
   } catch { /* keep default */ }
-  const fail = (reason: string) =>
-    res.redirect(`${siteOrigin}/settings?social=error&reason=${encodeURIComponent(reason)}`);
+  const fail = (reason: string, returnTarget?: OAuthReturnTarget | null) =>
+    res.redirect(socialCallbackUrl(siteOrigin, returnTarget, `social=error&reason=${encodeURIComponent(reason)}`));
 
   const { code, state } = req.query as { code?: string; state?: string };
   if (typeof code !== "string" || typeof state !== "string") return fail("missing_params");
-  const userId = consumeLoginState(state, "instagram");
+  const entry = consumeLoginEntry(state, "instagram");
+  const userId = entry?.userId ?? null;
   if (!userId) return fail("bad_state");
+  const igReturn = entry!.returnTarget;
 
   try {
     const cfg = metaConfig();
@@ -344,11 +374,11 @@ router.get("/social/instagram/callback", async (req: Request, res: Response) => 
       });
 
     logger.info({ userId, igUserId }, "[social] Instagram account connected");
-    res.redirect(`${siteOrigin}/settings?social=instagram_connected`);
+    res.redirect(socialCallbackUrl(siteOrigin, igReturn, "social=instagram_connected"));
   } catch (err) {
     const message = err instanceof MetaApiError ? err.userMessage : "Instagram connection failed. Try again.";
     logger.warn({ err: message }, "[social] Instagram OAuth callback failed");
-    fail("oauth_failed");
+    fail("oauth_failed", igReturn);
   }
 });
 
@@ -362,7 +392,7 @@ router.get("/social/facebook/auth-url", requireAuth, (_req: Request, res: Respon
       });
       return;
     }
-    const state = createLoginState(_req.userId!, "facebook");
+    const state = createLoginState(_req.userId!, "facebook", undefined, resolveOAuthReturnTarget(_req.query["from"]));
     res.json({ authUrl: buildFacebookAuthUrl(cfg, state) });
   } catch (err) {
     const message = err instanceof MetaApiError ? err.userMessage : "Facebook auto-post isn't configured yet.";
@@ -381,27 +411,29 @@ router.get("/social/facebook/callback", async (req: Request, res: Response) => {
         "https://bowdownvisuals.com/api/social/facebook/callback",
     ).origin;
   } catch { /* keep default */ }
-  const fail = (reason: string) =>
-    res.redirect(`${siteOrigin}/settings?social=error&reason=${encodeURIComponent(reason)}`);
+  const fail = (reason: string, returnTarget?: OAuthReturnTarget | null) =>
+    res.redirect(socialCallbackUrl(siteOrigin, returnTarget, `social=error&reason=${encodeURIComponent(reason)}`));
 
   const { code, state } = req.query as { code?: string; state?: string };
   if (typeof code !== "string" || typeof state !== "string") return fail("facebook_missing_params");
-  const userId = consumeLoginState(state, "facebook");
+  const fbEntry = consumeLoginEntry(state, "facebook");
+  const userId = fbEntry?.userId ?? null;
   if (!userId) return fail("facebook_bad_state");
+  const fbReturn = fbEntry!.returnTarget;
 
   try {
     const cfg = facebookConfig();
     const { accessToken } = await exchangeFacebookCodeForLongLivedToken(cfg, code);
     const stored = await upsertFacebookPages(userId, await listPages(accessToken), logger);
     if (stored === 0) {
-      fail("facebook_no_pages");
+      fail("facebook_no_pages", fbReturn);
       return;
     }
-    res.redirect(`${siteOrigin}/settings?social=facebook_connected`);
+    res.redirect(socialCallbackUrl(siteOrigin, fbReturn, "social=facebook_connected"));
   } catch (err) {
     const message = err instanceof MetaApiError ? err.userMessage : "Facebook connection failed. Try again.";
     logger.warn({ err: message }, "[social] Facebook OAuth callback failed");
-    fail("facebook_oauth_failed");
+    fail("facebook_oauth_failed", fbReturn);
   }
 });
 
@@ -703,7 +735,7 @@ router.get("/social/tiktok/auth-url", requireAuth, (_req: Request, res: Response
       res.status(500).json({ error: "tiktok_not_configured", message: "TikTok auto-post isn't configured on this server yet." });
       return;
     }
-    const state = createLoginState(_req.userId!, "tiktok");
+    const state = createLoginState(_req.userId!, "tiktok", undefined, resolveOAuthReturnTarget(_req.query["from"]));
     res.json({ authUrl: buildTikTokAuthUrl(cfg, state) });
   } catch (err) {
     logger.warn({ err }, "[social] tiktok auth-url failed");
@@ -718,13 +750,15 @@ router.get("/social/tiktok/callback", async (req: Request, res: Response) => {
       process.env["TIKTOK_REDIRECT_URI"] ?? "https://bowdownvisuals.com/api/social/tiktok/callback",
     ).origin;
   } catch { /* keep default */ }
-  const fail = (reason: string) =>
-    res.redirect(302, `${siteOrigin}/settings?social=tiktok_error&reason=${encodeURIComponent(reason)}`);
+  const fail = (reason: string, returnTarget?: OAuthReturnTarget | null) =>
+    res.redirect(302, socialCallbackUrl(siteOrigin, returnTarget, `social=tiktok_error&reason=${encodeURIComponent(reason)}`));
 
+  let ttEntry: PendingLogin | null = null;
   try {
     const { code, state } = req.query as { code?: string; state?: string };
     if (typeof code !== "string" || typeof state !== "string") return fail("missing_params");
-    const userId = consumeLoginState(state, "tiktok");
+    ttEntry = consumeLoginEntry(state, "tiktok");
+    const userId = ttEntry?.userId ?? null;
     if (!userId) return fail("bad_state");
 
     const cfg = tiktokConfig();
@@ -757,10 +791,10 @@ router.get("/social/tiktok/callback", async (req: Request, res: Response) => {
       });
 
     logger.info({ userId }, "[social] tiktok account connected");
-    res.redirect(302, `${siteOrigin}/settings?social=tiktok_connected`);
+    res.redirect(302, socialCallbackUrl(siteOrigin, ttEntry?.returnTarget, "social=tiktok_connected"));
   } catch (err) {
     logger.error({ err }, "[social] tiktok callback failed");
-    return fail("tiktok_error");
+    return fail("tiktok_error", ttEntry?.returnTarget);
   }
 });
 
@@ -1047,7 +1081,7 @@ router.get("/social/x/auth-url", requireAuth, (_req: Request, res: Response) => 
     /* PKCE: verifier stays server-side bound to the state; only its
        S256 challenge travels in the authorize URL. */
     const codeVerifier = generateCodeVerifier();
-    const state = createLoginState(_req.userId!, "x", codeVerifier);
+    const state = createLoginState(_req.userId!, "x", codeVerifier, resolveOAuthReturnTarget(_req.query["from"]));
     res.json({ authUrl: buildXAuthUrl(cfg, state, codeChallengeS256(codeVerifier)) });
   } catch (err) {
     const message = err instanceof XApiError ? err.userMessage : "X auto-post isn't configured yet.";
@@ -1062,8 +1096,8 @@ router.get("/social/x/callback", async (req: Request, res: Response) => {
       process.env["X_REDIRECT_URI"] ?? "https://bowdownvisuals.com/api/social/x/callback",
     ).origin;
   } catch { /* keep default */ }
-  const fail = (reason: string) =>
-    res.redirect(`${siteOrigin}/settings?social=x_error&reason=${encodeURIComponent(reason)}`);
+  const fail = (reason: string, returnTarget?: OAuthReturnTarget | null) =>
+    res.redirect(socialCallbackUrl(siteOrigin, returnTarget, `social=x_error&reason=${encodeURIComponent(reason)}`));
 
   const { code, state } = req.query as { code?: string; state?: string };
   if (typeof code !== "string" || typeof state !== "string") return fail("x_missing_params");
@@ -1102,11 +1136,11 @@ router.get("/social/x/callback", async (req: Request, res: Response) => {
       });
 
     logger.info({ userId }, "[social] X account connected");
-    res.redirect(`${siteOrigin}/settings?social=x_connected`);
+    res.redirect(socialCallbackUrl(siteOrigin, entry.returnTarget, "social=x_connected"));
   } catch (err) {
     const message = err instanceof XApiError ? err.userMessage : "X connection failed. Try again.";
     logger.warn({ err: message }, "[social] X OAuth callback failed");
-    fail("x_oauth_failed");
+    fail("x_oauth_failed", entry.returnTarget);
   }
 });
 

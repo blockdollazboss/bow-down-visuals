@@ -32,10 +32,14 @@
  * anything else honestly reads as the poll.
  *
  * THE OAUTH RETURN: connecting is a full-page step out to Google
- * (the sanctioned sign-in exception, as in SchedulerDesk). The
- * rail's callback returns to /store/dashboard?calendar=… — the
- * server's fixed return, unchanged by this desk. Back in the
- * World, the desk reads the fresh status on mount, so a completed
+ * (the sanctioned sign-in exception, as in SchedulerDesk). Since
+ * B-13 (Stack 50 wave 3) this desk starts the connect with the
+ * World origin marker (buildWorldCalendarConnectBody), which the
+ * API binds into the HMAC-signed OAuth state, so the callback
+ * returns to /world?calendar=… — the same signalling the 2D
+ * card's /store/dashboard landing uses. The 2D card sends no
+ * marker and its return is unchanged. Back in the World, the
+ * desk reads the fresh status on mount, so a completed
  * connection shows here as connected.
  *
  * Everything in this module is pure (no fetch, no React); the
@@ -47,6 +51,17 @@ import type { CalendarSyncStatusResponse } from "@/lib/calendar-sync-card";
 export const CALENDAR_SYNC_STATUS_ENDPOINT = "/api/calendar-sync/status";
 export const CALENDAR_SYNC_DISCONNECT_ENDPOINT = "/api/calendar-sync/disconnect";
 export const CALENDAR_SYNC_RECONCILE_ENDPOINT = "/api/calendar-sync/reconcile";
+
+/** B-13: the World origin marker this desk sends on the connect
+ *  POST. The API resolves it through its allowlist and carries
+ *  "/world" in the signed OAuth state — the marker itself is
+ *  never a redirect target, and the 2D card (which sends no body)
+ *  keeps its /store/dashboard return byte-identically. */
+export const WORLD_OAUTH_FROM = "world";
+
+export function buildWorldCalendarConnectBody(): { from: string } {
+  return { from: WORLD_OAUTH_FROM };
+}
 
 /** Narrow a status payload to the card's response shape. The
  *  status fields are all `unknown` by design (the card model
