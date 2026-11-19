@@ -1,4 +1,5 @@
 import { plainErrorText } from "../lib/api-error";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Zap, Save } from "lucide-react";
@@ -212,6 +213,7 @@ export function PriorityDmComposer({ api, creatorUserId, body, onSent, onNotice 
   onNotice: (msg: string) => void;
 }) {
   const { t } = useTranslation();
+  const { confirmedFetch } = useConfirmedApi();
   const [status, setStatus] = useState<PriorityStatusResponse | null>(null);
   const [statusFailed, setStatusFailed] = useState(false);
   const [sending, setSending] = useState(false);
@@ -262,11 +264,29 @@ export function PriorityDmComposer({ api, creatorUserId, body, onSent, onNotice 
     if (!body.trim()) { onNotice("Write your priority message first — the words above are what gets delivered."); return; }
     setSending(true);
     try {
-      await api.post("/api/priority-dms/send", {
-        creator_user_id: creatorUserId,
-        body: body.trim(),
-        idempotency_key: intentRef.current,
+      /* Paid send (the ruled 100 VB) — rides the standard credit
+         confirmation (Stack-50 Wave 3, A-20: /api/priority-dms/send
+         is in the credit-costs registry now). The inline purchase
+         statement above stays as the pre-send copy. A cancelled
+         confirmation sends nothing and charges nothing; the error
+         contract below mirrors the injected api.post exactly
+         (err.data carries the payload, err.message its error). */
+      const res = await confirmedFetch("/api/priority-dms/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          creator_user_id: creatorUserId,
+          body: body.trim(),
+          idempotency_key: intentRef.current,
+        }),
       });
+      if (!res) return; // user cancelled the credit confirmation (finally resets state)
+      const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
+      if (!res.ok) {
+        const err = new Error(data.error ?? "Something glitched — try again.") as Error & { data?: { message?: string } };
+        err.data = data;
+        throw err;
+      }
       intentRef.current = newPriorityIntentKey();
       onNotice("Priority DM sent — it sits at the top of their priority lane. No reply in the stated window refunds you in full.");
       onSent();

@@ -1,20 +1,20 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "adf958f600f6ccdf6b37aa47b3b12040f2aad433",
+  "baseCommit": "a0cffdd985a2330c6a853a68f5cdf8c6a422c2ab",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
     "description": "The AI studio for every creator — songs, videos, promo clips, branding, and business tools. Create, brand, promote, and get paid: pay only for what you create.",
     "source": "artifacts/bow-down-visuals/index.html (og:title / meta description)"
   },
-  "generatedAt": "2026-11-18",
+  "generatedAt": "2026-11-19",
   "counts": {
     "routesInApp": 249,
     "pageFiles": 179,
     "features": 258,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 276,
+    "pricedActions": 327,
     "routeFileEndpoints": 30,
     "guides": 11,
     "desks": 5,
@@ -999,6 +999,10 @@
         "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
+        "/api/artist-vaults/:id/reference-video",
+        "/api/artist-vaults/:id/reference-video/loop",
+        "/api/artist-vaults/:id/voice/clone",
+        "/api/artist-vaults/:id/voice/from-song",
         "/api/artist-vaults/:param",
         "/api/artist-vaults/:param/identity-photos",
         "/api/artist-vaults/:param/identity-photos/:param",
@@ -1038,9 +1042,27 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Character Reference Video",
+          "vb": 1500,
+          "endpoint": "/api/artist-vaults/:id/reference-video",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Reference Video Loop",
+          "vb": 200,
+          "endpoint": "/api/artist-vaults/:id/reference-video/loop",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Voice Clone (from recording)",
           "vb": 200,
           "endpoint": "/api/artist-vaults/:id/voice/clone",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Voice From Song",
+          "vb": 200,
+          "endpoint": "/api/artist-vaults/:id/voice/from-song",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -10404,7 +10426,14 @@
         "/api/referrals/apply",
         "/api/referrals/me"
       ],
-      "prices": [],
+      "prices": [
+        {
+          "feature": "Media Import",
+          "vb": 200,
+          "endpoint": "/api/media-import",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        }
+      ],
       "nextSteps": [],
       "description": "Import your existing media into Bow Down Visuals and turn it into new content. Paste a link to your own video or audio, confirm you hold the rights to it, choose the format to save, and the finished file lands in your library ready to reuse.",
       "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
@@ -10970,7 +10999,14 @@
         "/api/referrals/apply",
         "/api/referrals/me"
       ],
-      "prices": [],
+      "prices": [
+        {
+          "feature": "Priority DM",
+          "vb": 100,
+          "endpoint": "/api/priority-dms/send",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        }
+      ],
       "nextSteps": [],
       "description": "Messages is the member inbox for chatting with creators, collaborators, and brands on Bow Down Visuals. Start and search conversations, handle message requests, share beats, covers, clips, and images in a thread, and reach a creator's profile, store, and tip option from the chat.",
       "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
@@ -12940,6 +12976,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Theme Pack",
+          "vb": 1000,
+          "endpoint": "/api/theme-packs/purchase",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Wallpaper Render (branded — free)",
           "vb": 0,
           "endpoint": "/api/wallpapers/render",
@@ -13117,7 +13159,14 @@
         "/api/showcase-items/:param/duel",
         "/api/showcase-items/:param/duel/cancel"
       ],
-      "prices": [],
+      "prices": [
+        {
+          "feature": "Showcase Auto Chapters",
+          "vb": 150,
+          "endpoint": "/api/showcase-items/:itemId/auto-chapters/generate",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        }
+      ],
       "nextSteps": [],
       "description": "A page presenting one community creation made with Bow Down Visuals, whether a song or a video. Visitors can play the piece, appreciate the creator's work and follow the path to start creating their own.",
       "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
@@ -15016,6 +15065,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Meme Machine Captions",
           "vb": 100,
           "endpoint": "/api/meme-machine/captions",
@@ -15103,6 +15158,12 @@
           "feature": "AI Slow Motion",
           "vb": 300,
           "endpoint": "/api/slow-motion",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -15605,6 +15666,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Meme Machine Captions",
           "vb": 100,
           "endpoint": "/api/meme-machine/captions",
@@ -15674,6 +15741,12 @@
           "feature": "AI Slow Motion",
           "vb": 300,
           "endpoint": "/api/slow-motion",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -16069,6 +16142,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Meme Machine Captions",
           "vb": 100,
           "endpoint": "/api/meme-machine/captions",
@@ -16138,6 +16217,12 @@
           "feature": "AI Slow Motion",
           "vb": 300,
           "endpoint": "/api/slow-motion",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -16537,6 +16622,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Meme Machine Captions",
           "vb": 100,
           "endpoint": "/api/meme-machine/captions",
@@ -16606,6 +16697,12 @@
           "feature": "AI Slow Motion",
           "vb": 300,
           "endpoint": "/api/slow-motion",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -17011,6 +17108,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Meme Machine Captions",
           "vb": 100,
           "endpoint": "/api/meme-machine/captions",
@@ -17080,6 +17183,12 @@
           "feature": "AI Slow Motion",
           "vb": 300,
           "endpoint": "/api/slow-motion",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -17484,6 +17593,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Meme Machine Captions",
           "vb": 100,
           "endpoint": "/api/meme-machine/captions",
@@ -17553,6 +17668,12 @@
           "feature": "AI Slow Motion",
           "vb": 300,
           "endpoint": "/api/slow-motion",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -17952,6 +18073,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Meme Machine Captions",
           "vb": 100,
           "endpoint": "/api/meme-machine/captions",
@@ -18021,6 +18148,12 @@
           "feature": "AI Slow Motion",
           "vb": 300,
           "endpoint": "/api/slow-motion",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {

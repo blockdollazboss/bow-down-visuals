@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { PhotoLightbox } from "@/components/PhotoLightbox";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
+import { getCreditCost } from "@/lib/credit-costs";
 import { useActiveArtist } from "@/contexts/ActiveArtistContext";
 
 import type { ArtistVault } from "@/components/ArtistVaultSelector";
@@ -427,6 +429,7 @@ function LockedVoiceSection({ vault, onChanged }: {
 }) {
   const { t } = useTranslation();
   const { getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -457,11 +460,17 @@ function LockedVoiceSection({ vault, onChanged }: {
     try {
       const form = new FormData();
       valid.slice(0, 3).forEach((f) => form.append("files", f));
-      const res = await fetch(`/api/artist-vaults/${vault.id}/voice/clone`, {
+      /* Paid call (200 VB) — rides the credit confirmation with the
+         registry price as overrideCost (the :id-route pattern). */
+      const clonePrice = getCreditCost("/api/artist-vaults/:id/voice/clone");
+      const res = await confirmedFetch(`/api/artist-vaults/${vault.id}/voice/clone`, {
         method: "POST",
         headers: await authHeaders(),
         body: form,
+        overrideCost: clonePrice?.cost,
+        overrideFeature: clonePrice?.feature,
       });
+      if (!res) return; // user cancelled the credit confirmation (finally resets state)
       const data = await res.json().catch(() => ({} as { error?: string }));
       if (!res.ok) throw new Error(apiErrorMessage(data, t("artistVault.voiceCloneFailed")));
       setPickerOpen(false);
@@ -481,25 +490,33 @@ function LockedVoiceSection({ vault, onChanged }: {
     setBusy(true);
     setError(null);
     try {
-      let res: Response;
+      let res: Response | null;
       const headers = await authHeaders();
+      /* Paid call (200 VB) — rides the credit confirmation with the
+         registry price as overrideCost (the :id-route pattern). */
+      const fromSongPrice = getCreditCost("/api/artist-vaults/:id/voice/from-song");
       if (typeof fileOrId === "string") {
         setStage(t("artistVault.strippingVocals"));
-        res = await fetch(`/api/artist-vaults/${vault.id}/voice/from-song`, {
+        res = await confirmedFetch(`/api/artist-vaults/${vault.id}/voice/from-song`, {
           method: "POST",
           headers: { ...headers, "Content-Type": "application/json" },
           body: JSON.stringify({ songId: fileOrId }),
+          overrideCost: fromSongPrice?.cost,
+          overrideFeature: fromSongPrice?.feature,
         });
       } else {
         const form = new FormData();
         form.append("song", fileOrId);
         setStage(t("artistVault.uploadingSong"));
-        res = await fetch(`/api/artist-vaults/${vault.id}/voice/from-song`, {
+        res = await confirmedFetch(`/api/artist-vaults/${vault.id}/voice/from-song`, {
           method: "POST",
           headers,
           body: form,
+          overrideCost: fromSongPrice?.cost,
+          overrideFeature: fromSongPrice?.feature,
         });
       }
+      if (!res) return; // user cancelled the credit confirmation (finally resets state)
       setStage(t("artistVault.cloningVocals"));
       const data = await res.json().catch(() => ({} as { error?: string }));
       if (!res.ok) throw new Error(apiErrorMessage(data, t("artistVault.voiceFromSongFailed")));
@@ -758,6 +775,7 @@ function ReferenceVideoSection({ vault, onChanged }: {
 }) {
   const { t } = useTranslation();
   const { getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -791,10 +809,16 @@ function ReferenceVideoSection({ vault, onChanged }: {
     setError(null);
     try {
       setStage(t("artistVault.submittingJob"));
-      const res = await fetch(`/api/artist-vaults/${vault.id}/reference-video`, {
+      /* Paid call (1,500 VB) — rides the credit confirmation with the
+         registry price as overrideCost (the :id-route pattern). */
+      const refVideoPrice = getCreditCost("/api/artist-vaults/:id/reference-video");
+      const res = await confirmedFetch(`/api/artist-vaults/${vault.id}/reference-video`, {
         method: "POST",
         headers: await authHeaders(),
+        overrideCost: refVideoPrice?.cost,
+        overrideFeature: refVideoPrice?.feature,
       });
+      if (!res) return; // user cancelled the credit confirmation (finally resets state)
       const data = await res.json().catch(() => ({} as { taskId?: string; error?: string; message?: string }));
       if (!res.ok) throw new Error(apiErrorMessage(data, t("artistVault.videoStartFailed")));
       setStage(t("artistVault.animatingCharacter"));
@@ -831,10 +855,16 @@ function ReferenceVideoSection({ vault, onChanged }: {
     setError(null);
     try {
       setLoopStage(t("artistVault.smoothingLoop"));
-      const res = await fetch(`/api/artist-vaults/${vault.id}/reference-video/loop`, {
+      /* Paid call (200 VB) — rides the credit confirmation with the
+         registry price as overrideCost (the :id-route pattern). */
+      const loopPrice = getCreditCost("/api/artist-vaults/:id/reference-video/loop");
+      const res = await confirmedFetch(`/api/artist-vaults/${vault.id}/reference-video/loop`, {
         method: "POST",
         headers: await authHeaders(),
+        overrideCost: loopPrice?.cost,
+        overrideFeature: loopPrice?.feature,
       });
+      if (!res) return; // user cancelled the credit confirmation (finally resets state)
       const data = await res.json().catch(() => ({} as { taskId?: string; error?: string }));
       if (!res.ok) throw new Error(apiErrorMessage(data, t("artistVault.loopStartFailed")));
       // Poll — FFmpeg takes ~30s; charged at submit, refunded on failure.

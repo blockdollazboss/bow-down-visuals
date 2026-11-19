@@ -373,16 +373,73 @@ describe("operator knowledge — price carriage (no invisible registry prices)",
     );
   }
 
-  /* The one registry price the KB deliberately does NOT carry.
+  /* The registry prices the KB deliberately does NOT carry.
      /api/chat: DECIDED — the owner ruled (Oct 27) that chat carries
      NO separate charge, and the rail now matches the ruling:
      getChatCreditCost() defaults CHAT_CREDIT_COST to 0 and the
      registry records 0. The key stays uncarried because chat is the
      operator conversation itself (its route is excluded in the
      generator), not a priced feature — there is no charge for the
-     operator to quote. Any OTHER uncarried key fails this test. */
+     operator to quote. The Stack-50 Wave 3 A-23 backfill rails below
+     are uncarried for the opposite reason: they DO charge, but no
+     FE screen fronts them, so no feature can carry their prices.
+     Any OTHER uncarried key fails this test. */
   const UNCARRIED_ALLOWLIST = new Map([
     ["/api/chat", "DECIDED (Oct 27): chat carries no separate charge; rail default and registry both 0 — uncarried because chat is the operator conversation itself, not a priced feature"],
+    /* Stack-50 Wave 3 backfill (A-23): the 42 rails below were
+       registered for registry completeness — each one charges any
+       caller at its pinned server constant (credit-costs-rail-truth
+       pins), but the Wave-3 census verified NONE of them has an FE
+       screen caller, so no feature entry exists for a price fact to
+       attach to. They stay uncarried until a real surface fronts
+       one; the registry row is the price record meanwhile. (Two
+       sibling backfill rows — /api/media-import and
+       /api/showcase-items/:itemId/auto-chapters/generate — ARE
+       carried: feature scans name their endpoints.) */
+    ...[
+      "/api/add-watermark",
+      "/api/analyze-post",
+      "/api/animate-logo",
+      "/api/animated-text",
+      "/api/apply-transition",
+      "/api/beat-sync",
+      "/api/bg-music",
+      "/api/broll-suggest",
+      "/api/chapter-art",
+      "/api/chapters",
+      "/api/collage",
+      "/api/convert-aspect",
+      "/api/dub-video",
+      "/api/duck-audio",
+      "/api/end-screen",
+      "/api/extract-thumbnails",
+      "/api/find-quotes",
+      "/api/generate-bio",
+      "/api/generate-lyrics",
+      "/api/hashtags",
+      "/api/merge-videos",
+      "/api/normalize-volume",
+      "/api/predict-ctr",
+      "/api/reaction-video",
+      "/api/remove-silence",
+      "/api/replace-video-bg",
+      "/api/reverse-video",
+      "/api/script-to-video",
+      "/api/slideshow",
+      "/api/speak-as",
+      "/api/storyboard",
+      "/api/test-descriptions",
+      "/api/testimonial-video",
+      "/api/thumb-background",
+      "/api/thumbnail-text",
+      "/api/trim-video",
+      "/api/video-style",
+      "/api/video-titles",
+      "/api/video-to-gif",
+      "/api/virtual-bg",
+      "/api/voice-effect",
+      "/api/voiceover-pro",
+    ].map((key) => [key, "Stack-50 Wave 3 A-23 backfill: charging rail with no FE screen caller (census-verified) — registry row is the price record; no feature exists to carry it"] as [string, string]),
   ]);
 
   it("every registry price is carried by at least one feature, except the reviewed allowlist", () => {
