@@ -4529,6 +4529,8 @@
     "receiptEarned": "Run receipt",
     "receiptSpent": "Bucs shelf buy",
     "poolLine": "Your quest-pool credit this week: {{amount}} VB earned toward the shared {{cap}} VB weekly pool.",
+    "poolRemainingLine": "Pool condiviso di questa settimana: restano {{remaining}} VB ({{spent}} VB usati su {{cap}} VB).",
+    "poolLoadError": "Impossibile caricare il pool missioni di questa settimana.",
     "pageTitle": "Link Crownfall Run",
     "pageDescription": "Enter the code from Crownfall Run to link the game to your Bow Down Visuals account.",
     "kicker": "Crownfall Run",

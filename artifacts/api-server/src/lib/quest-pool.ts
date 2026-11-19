@@ -170,3 +170,35 @@ export async function questPoolSpendVb(
   ]);
   return quests + king + tutorial + daily + game;
 }
+
+/** The member-facing view of the pool for the week containing
+ *  `now`: the cap, what the member has drawn across every source,
+ *  what is left, and the New York Monday key the numbers belong
+ *  to. THE one computation every pool display rides — the
+ *  install-token balance view (lib/game-bucs getGameBalanceView)
+ *  and the member-session rail (GET /api/game/my-pool) both read
+ *  through here, so no surface re-derives the math or re-anchors
+ *  the week. */
+export interface QuestPoolView {
+  capVb: number;
+  spentVb: number;
+  remainingVb: number;
+  /** Monday (YYYY-MM-DD) of the New York week this view
+   *  describes — the period the spent/remaining numbers cover. */
+  weekStart: string;
+}
+
+export async function getQuestPoolView(
+  store: QuestPoolStore,
+  userId: string,
+  now: Date = new Date(),
+): Promise<QuestPoolView> {
+  const weekStart = questPoolWeekStart(now);
+  const spentVb = await questPoolSpendVb(store, userId, weekStart);
+  return {
+    capVb: WEEKLY_QUEST_POOL_VB,
+    spentVb,
+    remainingVb: Math.max(0, WEEKLY_QUEST_POOL_VB - spentVb),
+    weekStart,
+  };
+}

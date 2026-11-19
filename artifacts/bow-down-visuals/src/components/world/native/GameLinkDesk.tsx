@@ -10,14 +10,18 @@ import {
   GAME_BUCS_LEDGER_TAG,
   GAME_LINK_REDEEM_ENDPOINT,
   GAME_LINKS_ENDPOINT,
+  GAME_POOL_ENDPOINT,
   GAME_RECEIPTS_ENDPOINT,
   WEEKLY_QUEST_POOL_VB,
   gameLinkRevokeEndpoint,
   linkRedeemErrorKey,
   normalizeLinkCode,
   parseGameLinks,
+  parseGamePool,
   parseGameReceipts,
+  questWeekEarnedVb,
   type GameLinkSummary,
+  type GamePoolView,
   type GameReceiptShelf,
 } from "@/lib/world/game-link-desk";
 
@@ -42,10 +46,16 @@ import {
      receipts credit Visual Bucs through the house ledger tagged
      "Crownfall Run", shelf buys debit under the same tag — and
      the member's own receipt credits inside the current quest
-     week, against the shared 300 VB weekly pool cap. The pool's
-     remaining balance has NO member-session rail (it rides the
-     install-token /api/game/balance door), so the desk shows the
-     member's own credits and never invents a pool remainder.
+     week, against the shared 300 VB weekly pool cap.
+   - THE POOL REMAINDER: GET /api/game/my-pool (Stack 50 wave 3,
+     B-01) — the member-session rail for the server-computed
+     pool view the install-token /api/game/balance door already
+     served the game. The desk renders the true remainder from
+     that response and frames the member's own week credit
+     inside the response's own weekStart (the server's New York
+     week) — never a locally re-anchored week. A failed pool
+     read shows the pool's error state with a retry and no
+     remainder at all, never an invented one.
    Honest states throughout, the 2D card's rule: loading reads
    as loading, a failed load reads as a failure with a retry
    (never dressed up as "no installs" / "no receipts"), and an
@@ -93,6 +103,11 @@ type ShelfState =
   | { kind: "error" }
   | { kind: "ready"; shelf: GameReceiptShelf };
 
+type PoolState =
+  | { kind: "loading" }
+  | { kind: "error" }
+  | { kind: "ready"; pool: GamePoolView };
+
 export function GameLinkDesk({ isLight }: { isLight: boolean }) {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
@@ -108,6 +123,7 @@ export function GameLinkDesk({ isLight }: { isLight: boolean }) {
   const [revokeError, setRevokeError] = useState<string | null>(null);
 
   const [shelfState, setShelfState] = useState<ShelfState>({ kind: "loading" });
+  const [poolState, setPoolState] = useState<PoolState>({ kind: "loading" });
 
   const loadLinks = useCallback(async () => {
     setLinksState({ kind: "loading" });
@@ -127,7 +143,7 @@ export function GameLinkDesk({ isLight }: { isLight: boolean }) {
     try {
       const res = await apiFetch(getAccessToken, GAME_RECEIPTS_ENDPOINT);
       if (!res.ok) throw new Error("receipts read failed");
-      const parsed = parseGameReceipts(await res.json().catch(() => null), Date.now());
+      const parsed = parseGameReceipts(await res.json().catch(() => null));
       if (!parsed) throw new Error("receipts shape failed");
       setShelfState({ kind: "ready", shelf: parsed });
     } catch {
@@ -135,11 +151,25 @@ export function GameLinkDesk({ isLight }: { isLight: boolean }) {
     }
   }, [getAccessToken]);
 
+  const loadPool = useCallback(async () => {
+    setPoolState({ kind: "loading" });
+    try {
+      const res = await apiFetch(getAccessToken, GAME_POOL_ENDPOINT);
+      if (!res.ok) throw new Error("pool read failed");
+      const parsed = parseGamePool(await res.json().catch(() => null));
+      if (!parsed) throw new Error("pool shape failed");
+      setPoolState({ kind: "ready", pool: parsed });
+    } catch {
+      setPoolState({ kind: "error" });
+    }
+  }, [getAccessToken]);
+
   useEffect(() => {
     if (!user) return;
     void loadLinks();
     void loadShelf();
-  }, [user, loadLinks, loadShelf]);
+    void loadPool();
+  }, [user, loadLinks, loadShelf, loadPool]);
 
   /* Every rail here is members-only — signed-out walkers keep
      the cabinets alone, exactly as the 2D page's gate keeps them
@@ -339,6 +369,35 @@ export function GameLinkDesk({ isLight }: { isLight: boolean }) {
               <Receipt className="h-3.5 w-3.5" /> {t("gameLink.receiptsTitle")}
             </p>
             <p className={`mt-1 text-xs ${muted(isLight)}`}>{t("gameLink.receiptsIntro")}</p>
+            {/* The pool remainder — the server-computed view on
+                its own member rail. A failed read is an error
+                state with a retry and NO remainder line: the desk
+                never invents what is left in the pool. */}
+            <div className="mt-2">
+              {poolState.kind === "loading" ? (
+                <NativeLoadingState isLight={isLight} message={t("gameLink.loadingText")} />
+              ) : poolState.kind === "error" ? (
+                <div data-testid="world-game-link-pool-error">
+                  <NativeErrorState
+                    isLight={isLight}
+                    title={t("gameLink.poolLoadError")}
+                    message={t("gameLink.poolLoadError")}
+                    onRetry={() => void loadPool()}
+                  />
+                </div>
+              ) : (
+                <p
+                  data-testid="world-game-link-pool-remaining-line"
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold ${isLight ? "border-[#C9A84C]/40 bg-white/50 text-[#6B5B36]" : "border-white/10 bg-white/5 text-white/70"}`}
+                >
+                  {t("gameLink.poolRemainingLine", {
+                    remaining: poolState.pool.remainingVb.toLocaleString(i18n.language),
+                    spent: poolState.pool.spentVb.toLocaleString(i18n.language),
+                    cap: poolState.pool.capVb.toLocaleString(i18n.language),
+                  })}
+                </p>
+              )}
+            </div>
             <div className="mt-2">
               {shelfState.kind === "loading" ? (
                 <NativeLoadingState isLight={isLight} message={t("gameLink.loadingText")} />
@@ -353,15 +412,26 @@ export function GameLinkDesk({ isLight }: { isLight: boolean }) {
                 </div>
               ) : (
                 <>
-                  <p
-                    data-testid="world-game-link-pool-line"
-                    className={`rounded-xl border px-3 py-2 text-xs font-semibold ${isLight ? "border-[#C9A84C]/40 bg-white/50 text-[#6B5B36]" : "border-white/10 bg-white/5 text-white/70"}`}
-                  >
-                    {t("gameLink.poolLine", {
-                      amount: shelfState.shelf.weekEarnedVb.toLocaleString(i18n.language),
-                      cap: WEEKLY_QUEST_POOL_VB.toLocaleString(i18n.language),
-                    })}
-                  </p>
+                  {/* The member's own week credit, framed inside
+                      the SERVER's week (the pool response's
+                      weekStart): until the pool view lands there
+                      is no honest week to frame it in, so the
+                      line waits for the pool rather than naming
+                      a locally anchored week. */}
+                  {poolState.kind === "ready" ? (
+                    <p
+                      data-testid="world-game-link-pool-line"
+                      className={`rounded-xl border px-3 py-2 text-xs font-semibold ${isLight ? "border-[#C9A84C]/40 bg-white/50 text-[#6B5B36]" : "border-white/10 bg-white/5 text-white/70"}`}
+                    >
+                      {t("gameLink.poolLine", {
+                        amount: questWeekEarnedVb(
+                          shelfState.shelf.receipts,
+                          poolState.pool.weekStart,
+                        ).toLocaleString(i18n.language),
+                        cap: WEEKLY_QUEST_POOL_VB.toLocaleString(i18n.language),
+                      })}
+                    </p>
+                  ) : null}
                   {shelfState.shelf.receipts.length === 0 ? (
                     <NativeEmptyState isLight={isLight} message={t("gameLink.receiptsEmpty")} />
                   ) : (

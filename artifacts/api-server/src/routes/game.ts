@@ -34,6 +34,13 @@
  *   POST /api/game/my-links/:id/revoke
  *                                the member unlinks an install
  *                                from the site side.
+ *   GET  /api/game/my-pool       the member's shared weekly
+ *                                quest-pool view (cap / spent /
+ *                                remaining + the New York week
+ *                                it belongs to) — the member-
+ *                                session rail for the pool state
+ *                                the install-token balance door
+ *                                already serves the game.
  *
  * The game doors authenticate with the install token (Bearer) —
  * never a session, never a password. The web doors ride
@@ -49,7 +56,7 @@ import {
   gameTokenLimiter,
 } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
-import { dbQuestPoolStore } from "../lib/quest-pool";
+import { dbQuestPoolStore, getQuestPoolView } from "../lib/quest-pool";
 import {
   authenticateGameToken,
   createGameLinkCode,
@@ -323,6 +330,33 @@ router.get("/game/my-links", requireAuth, publicApiLimiter, async (req: Request,
   } catch (err) {
     logger.error({ err, userId: req.userId }, "[game-bucs] my-links read failed");
     res.status(500).json({ error: "Your linked installs couldn't be loaded. Try again." });
+  }
+});
+
+/* ── The member's quest-pool view (the World desk's rail) ──────── */
+
+/* The pool state behind a member session: until this door the
+ * pool's remainder was readable only through the install-token
+ * balance door, so the World's Game Link desk could show the
+ * member's own credits but never the pool remainder. The numbers
+ * are the ONE shared computation (lib/quest-pool
+ * getQuestPoolView — the same view the balance door's pool block
+ * rides), and the response carries the New York weekStart the
+ * numbers belong to so the desk frames its own week lines on the
+ * server's week, never a locally re-anchored one. Read-only: no
+ * cap, reward, or price moves here. */
+router.get("/game/my-pool", requireAuth, publicApiLimiter, async (req: Request, res: Response) => {
+  try {
+    const view = await getQuestPoolView(dbQuestPoolStore, req.userId!, new Date());
+    res.json({
+      capVb: view.capVb,
+      spentVb: view.spentVb,
+      remainingVb: view.remainingVb,
+      weekStart: view.weekStart,
+    });
+  } catch (err) {
+    logger.error({ err, userId: req.userId }, "[game-bucs] my-pool read failed");
+    res.status(500).json({ error: "This week's quest pool couldn't be loaded. Try again." });
   }
 });
 
