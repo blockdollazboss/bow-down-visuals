@@ -479,4 +479,16 @@ describe("CREDIT_COSTS stack50-wave3 money-rails rows equal the rails' charges",
     expect(rail).toBe(1000);
     expect(CREDIT_COSTS["/api/theme-packs/purchase"]?.cost).toBe(rail);
   });
+
+  // Stack-50 Wave 3 census (Area A, A-22): the Smart Clips render
+  // rail charged 200 VB per approved clip with NO registry row —
+  // the World desk confirmed via overrideCost, but the operator
+  // could not quote the price. The row now records the per-clip
+  // charge; this pin re-derives the figure from the server source.
+  // No charge moved.
+  it("/api/smart-clips: registry == SMART_CLIPS_PER_CLIP (200, per clip)", () => {
+    const rail = deriveServerConstant("routes/generate/video-to-shorts.ts", "SMART_CLIPS_PER_CLIP");
+    expect(rail).toBe(200);
+    expect(CREDIT_COSTS["/api/smart-clips"]?.cost).toBe(rail);
+  });
 });

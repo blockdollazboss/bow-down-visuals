@@ -299,6 +299,16 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   // records the charge; pinned in credit-costs-rail-truth.test.ts.
   // Adding a row never changes a charge.
   "/api/lyric-video/render": { cost: 500, feature: "Lyric Video Render" }, // LYRIC_RENDER_CREDIT_COST, routes/generate/lyric-video.ts
+  // Stack-50 Wave 3 (A-22): the Smart Clips render rail always
+  // charged SMART_CLIPS_PER_CLIP × approved clips
+  // (routes/generate/video-to-shorts.ts) but had no registry row —
+  // the World RepurposeDesk confirms via an explicit overrideCost,
+  // but the operator could not quote the price and any caller
+  // without an override would charge silently. The row records the
+  // per-clip charge; pinned in credit-costs-rail-truth.test.ts.
+  // Adding a row never changes a charge. (The /smart-clips/propose
+  // rail charges nothing and stays unregistered.)
+  "/api/smart-clips": { cost: 200, feature: "Smart Clips (per clip)" }, // SMART_CLIPS_PER_CLIP, routes/generate/video-to-shorts.ts
   "/api/audiogram": { cost: 250, feature: "Audiogram Visualizer" },
   "/api/loop-video": { cost: 150, feature: "Loop Video" },
   "/api/meme": { cost: 100, feature: "Meme Generator" },

@@ -1,6 +1,6 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "89f8e6a27e176fe1620e61326913db12941b2a38",
+  "baseCommit": "e22e2efa6347ccfec06a8c081b5d34af064bf911",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
@@ -14,7 +14,7 @@
     "features": 258,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 282,
+    "pricedActions": 283,
     "routeFileEndpoints": 30,
     "guides": 11,
     "desks": 5,
@@ -15147,6 +15147,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Replace Song Section",
           "vb": 300,
           "endpoint": "/api/song-replace-section",
@@ -15724,6 +15730,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Video Stabilization",
           "vb": 300,
           "endpoint": "/api/stabilize",
@@ -16191,6 +16203,12 @@
           "feature": "AI Slow Motion",
           "vb": 300,
           "endpoint": "/api/slow-motion",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -16665,6 +16683,12 @@
           "feature": "AI Slow Motion",
           "vb": 300,
           "endpoint": "/api/slow-motion",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -17148,6 +17172,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Video Stabilization",
           "vb": 300,
           "endpoint": "/api/stabilize",
@@ -17627,6 +17657,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Video Stabilization",
           "vb": 300,
           "endpoint": "/api/stabilize",
@@ -18098,6 +18134,12 @@
           "feature": "AI Slow Motion",
           "vb": 300,
           "endpoint": "/api/slow-motion",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Smart Clips (per clip)",
+          "vb": 200,
+          "endpoint": "/api/smart-clips",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
