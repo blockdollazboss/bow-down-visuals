@@ -53,6 +53,7 @@ import {
   CreditsDisabledError,
 } from "./credits";
 import {
+  getQuestPoolView,
   questPoolSpendVb,
   questPoolWeekStart,
   WEEKLY_QUEST_POOL_VB,
@@ -1065,10 +1066,14 @@ export async function getGameBalanceView(
   link: GameLinkRow,
   now: Date = new Date(),
 ): Promise<GameBalanceView> {
-  const [balanceVb, purchases, spentVb] = await Promise.all([
+  const [balanceVb, purchases, poolView] = await Promise.all([
     store.balance(link.userId),
     store.listPurchasesForUser(link.userId),
-    questPoolSpendVb(pool, link.userId, questPoolWeekStart(now)),
+    /* The pool block rides the ONE shared computation
+     * (lib/quest-pool getQuestPoolView) — the member-session
+     * rail GET /api/game/my-pool reads the same view, so the
+     * install door and the World desk can never disagree. */
+    getQuestPoolView(pool, link.userId, now),
   ]);
   const ownedItems: GameBalanceView["ownedItems"] = [];
   const seenSkins = new Set<string>();
@@ -1091,9 +1096,9 @@ export async function getGameBalanceView(
     ownedItems,
     secondWindPurchases,
     pool: {
-      capVb: WEEKLY_QUEST_POOL_VB,
-      spentVb,
-      remainingVb: Math.max(0, WEEKLY_QUEST_POOL_VB - spentVb),
+      capVb: poolView.capVb,
+      spentVb: poolView.spentVb,
+      remainingVb: poolView.remainingVb,
     },
   };
 }
