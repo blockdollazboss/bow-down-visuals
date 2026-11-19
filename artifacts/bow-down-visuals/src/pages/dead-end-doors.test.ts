@@ -192,3 +192,24 @@ describe("QR sign-in — success and error doors (Stack50 W3 C-01)", () => {
     expect(app).toContain('path="/login"');
   });
 });
+
+describe("Join-the-list landing — success and not-found doors (Stack50 W3 C-02)", () => {
+  const join = read("pages/join.tsx");
+
+  it("the not-found state carries a door home", () => {
+    const block = blockAfter(join, 't("auth.listNotFound")', 1200);
+    expect(block).toContain('data-testid="join-notfound-home-door"');
+    expect(block).toContain('href="/"');
+    expect(block).toContain('t("auth.goHome")');
+  });
+
+  it("the done state carries Explore and home doors", () => {
+    const block = blockAfter(join, 't("auth.joinedTitle")', 1600);
+    expect(block).toContain('data-testid="join-done-explore-door"');
+    expect(block).toContain('href="/explore"');
+    expect(block).toContain('t("auth.seeWhatsOn")');
+    expect(block).toContain('data-testid="join-done-home-door"');
+    expect(block).toContain('t("auth.goHome")');
+    expect(app).toContain('path="/explore"');
+  });
+});

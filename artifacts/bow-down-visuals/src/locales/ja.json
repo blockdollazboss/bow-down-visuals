@@ -19,6 +19,8 @@
     "emailError": "メールアドレスを入力してください。",
     "joinTheList": "リストに参加",
     "joinedTitle": "参加完了！🎉",
+    "seeWhatsOn": "Bow Down Visualsで何があるか見る",
+    "goHome": "Bow Down Visualsのホームへ行く",
     "listNotFound": "リストが見つかりません",
     "listNotFoundDetail": "この登録リンクはどこにもつながっていません。URLを確認してください。",
     "namePlaceholder": "お名前（任意）",

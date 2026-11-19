@@ -2,7 +2,7 @@ import { apiErrorMessage, plainErrorText } from "../lib/api-error";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useState, useEffect } from "react";
 import { usePageTitle } from "@/hooks/use-page-title";
-import { useRoute } from "wouter";
+import { useRoute, Link } from "wouter";
 import { useTranslation } from "react-i18next";
 import { Mail, Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
 
@@ -79,12 +79,26 @@ export default function JoinList() {
             <AlertTriangle className="mx-auto h-10 w-10 text-amber-400/70" />
             <h1 className="mt-3 font-display text-2xl font-black">{t("auth.listNotFound")}</h1>
             <p className="mt-2 text-sm text-white/50">{t("auth.listNotFoundDetail")}</p>
+            {/* A bad handle must not strand a new visitor — door home. */}
+            <Link href="/" data-testid="join-notfound-home-door" className="mt-6 inline-block rounded-xl bg-gradient-to-r from-primary to-amber-500 px-6 py-3 text-sm font-black uppercase tracking-widest text-black transition hover:brightness-110">
+              {t("auth.goHome")}
+            </Link>
           </div>
         ) : done ? (
           <div className={`rounded-2xl border p-8 text-center ${isLight ? "border-emerald-600/40 bg-emerald-500/10" : "border-emerald-500/30 bg-gradient-to-b from-emerald-500/15 to-[#0d0a04]"}`}>
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-400" />
             <h1 className="mt-3 font-display text-2xl font-black">{t("auth.joinedTitle")}</h1>
             <p className="mt-2 text-sm text-white/60">{t("auth.welcomeTo")}<span className="font-semibold text-white">{list.name}</span>{t("auth.watchInbox")}</p>
+            {/* The fan just showed intent — give them the site, not a
+                dead end: Explore first, home second. */}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/explore" data-testid="join-done-explore-door" className="inline-block rounded-xl bg-gradient-to-r from-primary to-amber-500 px-6 py-3 text-sm font-black uppercase tracking-widest text-black transition hover:brightness-110">
+                {t("auth.seeWhatsOn")}
+              </Link>
+              <Link href="/" data-testid="join-done-home-door" className="inline-block rounded-xl border border-white/20 px-6 py-3 text-sm font-bold text-white/80 transition hover:border-primary/60 hover:text-white">
+                {t("auth.goHome")}
+              </Link>
+            </div>
           </div>
         ) : (
           <div className={`rounded-2xl border p-8 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-primary/[0.08] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-primary/[0.08] to-[#0d0a04]"}`}>
