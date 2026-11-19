@@ -229,3 +229,24 @@ describe("Unlock gate — load-error card (Stack50 W3 C-03)", () => {
     expect(unlock).toContain("}, [slug, retryNonce]);");
   });
 });
+
+describe("Groups / Events — empty-box CTAs (Stack50 W3 C-04)", () => {
+  const groups = read("pages/groups.tsx");
+  const events = read("pages/events.tsx");
+
+  it("the groups empty box carries the create CTA and a sign-in door", () => {
+    const block = blockAfter(groups, "No groups found.", 1400);
+    expect(block).toContain('data-testid="groups-empty-create-door"');
+    expect(block).toContain("setShowCreate(true)");
+    expect(block).toContain('data-testid="groups-empty-signin-door"');
+    expect(block).toContain('href="/login"');
+  });
+
+  it("the events empty box carries the create CTA and a sign-in door", () => {
+    const block = blockAfter(events, "Nothing on the calendar.", 1600);
+    expect(block).toContain('data-testid="events-empty-create-door"');
+    expect(block).toContain("setShowCreate(true)");
+    expect(block).toContain('data-testid="events-empty-signin-door"');
+    expect(block).toContain('href="/login"');
+  });
+});

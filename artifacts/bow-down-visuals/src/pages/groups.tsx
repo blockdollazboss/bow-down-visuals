@@ -183,7 +183,18 @@ export default function Groups() {
             ))}
             {groups.length === 0 && (
               <div className="col-span-full rounded-xl border border-white/10 p-10 text-center text-white/50">
-                No groups found. {user ? "Start the first one — be the movement." : "Sign in to start one."}
+                <p>No groups found. {user ? "Start the first one — be the movement." : "Sign in to start one."}</p>
+                {/* The copy promises the action — the CTA lives in the
+                    box (Saved/Books pattern), not only in the header. */}
+                {user ? (
+                  <button type="button" onClick={() => setShowCreate(true)} className={`${goldButton} mt-4`} data-testid="groups-empty-create-door">
+                    <span className="inline-flex items-center gap-2"><Plus className="h-4 w-4" /> Start a group</span>
+                  </button>
+                ) : (
+                  <Link href="/login" className={`${goldButton} mt-4 inline-block`} data-testid="groups-empty-signin-door">
+                    Sign in
+                  </Link>
+                )}
               </div>
             )}
           </div>

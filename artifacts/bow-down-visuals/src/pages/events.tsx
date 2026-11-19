@@ -170,7 +170,18 @@ export default function Events() {
             ))}
             {filtered.length === 0 && (
               <div className={`col-span-full rounded-xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3] text-[#6B5B36]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] text-white/50"}`}>
-                Nothing on the calendar. {user ? "Host the first one." : "Check back soon."}
+                <p>Nothing on the calendar. {user ? "Host the first one." : "Check back soon."}</p>
+                {/* The copy promises the action — the CTA lives in the
+                    box (Saved/Books pattern), not only in the header. */}
+                {user ? (
+                  <button type="button" onClick={() => setShowCreate(true)} className={`${goldButton} mt-4`} data-testid="events-empty-create-door">
+                    <span className="inline-flex items-center gap-2"><CalendarPlus className="h-4 w-4" /> Host an event</span>
+                  </button>
+                ) : (
+                  <Link href="/login" className={`${goldButton} mt-4 inline-block`} data-testid="events-empty-signin-door">
+                    Sign in to host
+                  </Link>
+                )}
               </div>
             )}
           </div>
