@@ -20,7 +20,7 @@ import {
 } from "@/lib/king-duet";
 import { currentFanCode, playPathWithFanCode } from "@/lib/upg-fans";
 import { parseTipPage, tipPagePath } from "@/lib/world/money-desks-2";
-import { shortDuetPayload, shortSoundPayload, shortStitchPayload, type PanelPayload } from "@/lib/world/panel-payload";
+import { hashtagPayload, shortDuetPayload, shortSoundPayload, shortStitchPayload, type PanelPayload } from "@/lib/world/panel-payload";
 import {
   MY_PROFILE_PATH, REFERRAL_CODE_PATH, creatorFollowPath, duetSettingsPath,
   fmtShortCount, memberActionAllowed, mergeFeedItems, normalizeShortChildren,
@@ -446,11 +446,23 @@ export function ShortsDesk({
               )}
               {item.challenges.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {item.challenges.map((c) => (
-                    <span key={c.slug} className="rounded-full border border-[#d4af37]/40 bg-[#d4af37]/10 px-2.5 py-1 text-[11px] font-bold text-[#e8c86a]">
-                      #{c.hashtag}
-                    </span>
-                  ))}
+                  {item.challenges.map((c) =>
+                    onOpenStation ? (
+                      <button
+                        key={c.slug}
+                        type="button"
+                        data-testid="world-shorts-hashtag-chip"
+                        onClick={() => onOpenStation("community-hall", hashtagPayload(c.hashtag))}
+                        className="rounded-full border border-[#d4af37]/40 bg-[#d4af37]/10 px-2.5 py-1 text-[11px] font-bold text-[#e8c86a] transition hover:bg-[#d4af37]/25 bdv-touch-target focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
+                      >
+                        #{c.hashtag}
+                      </button>
+                    ) : (
+                      <span key={c.slug} className="rounded-full border border-[#d4af37]/40 bg-[#d4af37]/10 px-2.5 py-1 text-[11px] font-bold text-[#e8c86a]">
+                        #{c.hashtag}
+                      </span>
+                    ),
+                  )}
                 </div>
               )}
               {item.sound && (

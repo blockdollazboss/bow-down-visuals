@@ -183,6 +183,7 @@ const GroupsDesk = lazy(() => import("@/components/world/native/GroupsDesk").the
 const EventsDesk = lazy(() => import("@/components/world/native/EventsDesk").then((m) => ({ default: m.EventsDesk })));
 const CollabsDesk = lazy(() => import("@/components/world/native/CollabsDesk").then((m) => ({ default: m.CollabsDesk })));
 const FeatureVerseDesk = lazy(() => import("@/components/world/native/FeatureVerseDesk").then((m) => ({ default: m.FeatureVerseDesk })));
+const HashtagDesk = lazy(() => import("@/components/world/native/HashtagDesk").then((m) => ({ default: m.HashtagDesk })));
 const ScenesDesk = lazy(() => import("@/components/world/native/ScenesDesk").then((m) => ({ default: m.ScenesDesk })));
 const GrantsDesk = lazy(() => import("@/components/world/native/GrantsDesk").then((m) => ({ default: m.GrantsDesk })));
 /* Stack-50 world-social: the Stories desk + Trending Topics
@@ -1211,6 +1212,15 @@ export default function StationPanel(props: StationPanelProps) {
                       guest's reach with the sign-in ask. */}
                   <PanelBoundary isLight={isLight} resetKey={`${station.id}:shorts`}><DeskDoor isLight={isLight}>
                     <ShortsDesk isLight={isLight} isGuest={isGuest} onOpenStation={props.onOpenStation} />
+                  </DeskDoor></PanelBoundary>
+                  {/* Hashtag hub (Stack 50 wave 3, B-10): the
+                      /hashtag/:tag aggregation on its own rail,
+                      stacked under the Shorts desk — the Shorts
+                      desk's challenge-hashtag chips hand their
+                      tag here through the panel payload channel
+                      (kind "hashtag") instead of sitting inert. */}
+                  <PanelBoundary isLight={isLight} resetKey={`${station.id}:hashtag`}><DeskDoor isLight={isLight}>
+                    <HashtagDesk isLight={isLight} isGuest={isGuest} panelPayload={target.payload ?? null} />
                   </DeskDoor></PanelBoundary>
                   {/* Explore + creator/work search (stack-100 #81):
                       the blended scene and the discovery box, on the
