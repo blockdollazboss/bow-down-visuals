@@ -16,6 +16,8 @@ import { buildAlertText } from "@/lib/live-shopping";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { SectionBoundary } from "@/components/SectionBoundary";
+import { useStripeMode } from "@/hooks/use-stripe-mode";
+import { shouldShowTestModeNote } from "@/lib/stripe-mode";
 
 /* ─── Live Shopping ─────────────────────────────────────────────────────
    Sell products during live streams: a product catalog, a live overlay
@@ -103,6 +105,14 @@ export default function LiveShopping() {
   const { t } = useTranslation();
   const { user, getAccessToken, refreshProfile } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
+  /* W3 A-01: the test-mode claims below (the hero checkout warning's
+     liveShopping.comingSoon / testSales fragments and the
+     liveShopping.testAlertsNote under Fire a test purchase alert)
+     ride the server-reported mode (W2-34 pattern: useStripeMode →
+     GET /api/payments/config). Only a server-reported LIVE mode
+     hides them; test mode — and any unknown/unreachable answer —
+     keeps the honest test-mode wording (fail-safe). */
+  const showTestModeNote = shouldShowTestModeNote(useStripeMode());
   const [tab, setTab] = useState<Tab>("products");
   const [products, setProducts] = useState<Product[]>([]);
   const [streams, setStreams] = useState<Stream[]>([]);
@@ -519,12 +529,14 @@ export default function LiveShopping() {
           <p className="mx-auto mt-4 max-w-2xl text-white/60 text-sm md:text-base leading-relaxed">
             {t("liveShopping.heroSubtitle")}
           </p>
+          {showTestModeNote && (
           <div className="mx-auto mt-4 flex max-w-2xl items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] px-4 py-3 text-left">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
             <p className="text-xs leading-relaxed text-amber-100/80">
               {t("liveShopping.checkoutWarningStart")}<strong>{t("liveShopping.comingSoon")}</strong>{t("liveShopping.checkoutWarningMid")}<strong>{t("liveShopping.testSales")}</strong>{t("liveShopping.checkoutWarningEnd")}
             </p>
           </div>
+          )}
         </section>
         </SectionBoundary>
 
@@ -777,7 +789,7 @@ export default function LiveShopping() {
                           </div>
 
                           <h3 className="mt-5 text-sm font-bold text-white/70">{t("liveShopping.fireTestAlertTitle")}</h3>
-                          <p className="text-[11px] text-white/35">{t("liveShopping.testAlertsNote")}</p>
+                          {showTestModeNote && <p className="text-[11px] text-white/35">{t("liveShopping.testAlertsNote")}</p>}
                           <div className="mt-2 flex gap-2">
                             <input aria-label={t("liveShopping.buyerNamePlaceholder")} value={testBuyer} onChange={(e) => setTestBuyer(e.target.value)} placeholder={t("liveShopping.buyerNamePlaceholder")} className={`${inputClass} !py-2.5`} />
                           </div>

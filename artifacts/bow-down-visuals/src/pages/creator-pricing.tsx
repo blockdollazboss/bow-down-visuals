@@ -22,6 +22,8 @@ import { checkoutFailureCopy, postJsonWithTransportRetry } from "@/lib/checkout-
 import { loginPathWithNext } from "@/lib/auth-next";
 import { LocalCurrencyPrice, CurrencyHonestyNote } from "@/components/LocalCurrencyPrice";
 import { CREATOR_PLANS } from "@/lib/pricing-plans";
+import { useStripeMode } from "@/hooks/use-stripe-mode";
+import { shouldShowTestModeNote } from "@/lib/stripe-mode";
 import { pricingCardCta, paidPlanCta } from "@/lib/pricing-card-state";
 
 /* ─── Creator pricing — Worker 12 ──────────────────────────────────────────
@@ -70,6 +72,15 @@ function useQuery() {
 }
 
 export default function CreatorPricing() {
+  /* W3 A-06/A-10: the two hardcoded test-mode lines on this page
+     (the break-even footnote and the "Is this Visual Bucs?" FAQ
+     answer) ride the server-reported mode (W2-34 pattern:
+     useStripeMode → GET /api/payments/config). Only a
+     server-reported LIVE mode drops the test-mode claims; test mode
+     — and any unknown/unreachable answer — keeps them (fail-safe).
+     The footnote is also provider-free now (A-10): it no longer
+     names the payment provider in either variant. */
+  const showTestModeNote = shouldShowTestModeNote(useStripeMode());
   const { t } = useTranslation();
   const isLight = useIsLightTheme();
   usePageTitle("Creator Plans — Go Pro, Keep More of Your Money", "Creator plans for every level: compare ranks, Visual Buc rates, automation and control — go pro and keep more of your money.");
@@ -457,7 +468,9 @@ export default function CreatorPricing() {
             </div>
           )}
           <p className="mt-4 text-xs text-white/35">
-            Real USD via Stripe (test mode). Prices approved 2026-10-07 — Stripe stays in test mode until launch.
+            {showTestModeNote
+              ? "Real USD (test mode). Prices approved 2026-10-07 — payments stay in test mode until launch."
+              : "Real USD. Prices approved 2026-10-07."}
           </p>
         </section>
         </SectionBoundary>
@@ -750,7 +763,7 @@ export default function CreatorPricing() {
             ["Do paid tiers lower my platform fee?", "No — the platform fee is a flat 5% on every tier, Free included. Paid tiers pay for themselves with their features, not a lower fee."],
             ["What if I cancel?", "You keep your tier until the end of the billing period, then glide back to Free. No lock-in, no penalty — cancel or undo it any time, manage it yourself right here in Settings → Billing."],
             ["Can I gift a membership?", "Yes — use the gift desk on this page. A gift is a one-time payment (not a subscription): it does not auto-renew and no card is charged again. The recipient holds the tier for the gifted period, then glides back to Free unless they subscribe on their own. If they already have a gift running, yours queues up behind it so no paid time is lost."],
-            ["Is this Visual Bucs?", "No. Tiers are real USD subscriptions (test mode — no real money is charged until launch). Visual Bucs are the separate AI-credit system — the two never mix."],
+            ["Is this Visual Bucs?", showTestModeNote ? "No. Tiers are real USD subscriptions (test mode — no real money is charged until launch). Visual Bucs are the separate AI-credit system — the two never mix." : "No. Tiers are real USD subscriptions. Visual Bucs are the separate AI-credit system — the two never mix."],
           ].map(([q, a]) => (
             <div key={q} className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
               <div className="font-black text-white">{q}</div>

@@ -5377,7 +5377,7 @@
     "buyerNamePlaceholder": "Nombre del comprador (opcional)",
     "cancel": "Cancelar",
     "catalogTitle": "Catálogo de productos",
-    "checkoutLinkPlaceholder": "Tu enlace de pago (Stripe/Shopify…)",
+    "checkoutLinkPlaceholder": "Tu enlace de pago",
     "checkoutWarningEnd": " — nadie cobra nada a nadie.",
     "checkoutWarningMid": ". Los botones de compra pagan aquí mismo en la plataforma, y las ventas registradas manualmente son ",
     "checkoutWarningStart": "El pago en la plataforma está ",

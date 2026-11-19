@@ -5368,7 +5368,7 @@
     "buyerNamePlaceholder": "खरीदार का नाम (वैकल्पिक)",
     "cancel": "रद्द करें",
     "catalogTitle": "प्रोडक्ट कैटलॉग",
-    "checkoutLinkPlaceholder": "आपका चेकआउट लिंक (Stripe/Shopify…)",
+    "checkoutLinkPlaceholder": "आपका चेकआउट लिंक",
     "checkoutWarningEnd": " — किसी से कुछ चार्ज नहीं होता।",
     "checkoutWarningMid": "। Buy बटन यहीं प्लेटफ़ॉर्म पर चेकआउट करते हैं, और मैन्युअल रूप से दर्ज की गई बिक्री पर",
     "checkoutWarningStart": "प्लेटफ़ॉर्म चेकआउट",

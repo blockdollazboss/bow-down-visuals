@@ -298,7 +298,7 @@ export default function StoreBuy() {
                 </div>
                 <p className="mt-3 flex items-start gap-1.5 text-xs text-amber-100/50">
                   <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  Real-money purchase, secured by Stripe. This is not Visual Bucs (AI credits).
+                  Real-money purchase, paid through secure checkout. This is not Visual Bucs (AI credits).
                 </p>
                 {data.license?.keysIssued && (
                   <p className="mt-2 flex items-start gap-1.5 text-xs text-amber-100/50">

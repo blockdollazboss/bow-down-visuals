@@ -24,6 +24,7 @@ import {
   CREATOR_PLANS,
   CREDIT_PACKS,
   PRICING_TEST_MODE_NOTE,
+  PRICING_PAGE_DESCRIPTION_LIVE,
   type CreditPack,
 } from "@/lib/pricing-plans";
 import { LocalCurrencyPrice, CurrencyHonestyNote } from "@/components/LocalCurrencyPrice";
@@ -230,12 +231,37 @@ const FAQ = [
   },
 ];
 
+/* W3 A-05: LIVE variants of the two FAQ answers that claim test mode
+   — the same answers with the test-mode claim dropped/replaced,
+   nothing else added. Rendered only when the server affirmatively
+   reports live mode (the BEATS_PAYMENT_NOTE_LIVE pattern); the FAQ
+   above stays the test/unknown-mode default (fail-safe). */
+const FAQ_LIVE_ANSWERS: Record<string, string> = {
+  "Are payments live yet?":
+    "Yes — checkout is open: you can subscribe to Pro or Elite and buy Visual Buc packs today, and real money is charged.",
+  "Is this Visual Bucs?":
+    "Plans are real USD subscriptions. Visual Bucs are the separate AI-credit system — the packs below top them up, and the two never mix.",
+};
+
 /* ─── page ─── */
 
 export default function Pricing() {
   const { t } = useTranslation();
   const isLight = useIsLightTheme();
-  usePageTitle(t("pricing.pageTitle"), t("pricing.pageDescription"));
+  /* W2-34 + W3 A-05: the test-mode notes on this page are driven by
+     the mode the server reports (GET /api/payments/config →
+     useStripeMode). Only a server-reported LIVE mode hides them;
+     test mode — and any unknown/unreachable answer — keeps the
+     honest test-mode wording (fail-safe: the site is in test mode
+     until launch, so silence must never imply live payments are
+     real). Declared here, above usePageTitle, because the meta
+     description (pricing.pageDescription) carries a test-mode claim
+     too: in live mode it renders PRICING_PAGE_DESCRIPTION_LIVE. */
+  const showTestModeNote = shouldShowTestModeNote(useStripeMode());
+  usePageTitle(
+    t("pricing.pageTitle"),
+    showTestModeNote ? t("pricing.pageDescription") : PRICING_PAGE_DESCRIPTION_LIVE,
+  );
 
   /* stack700 pricing-free-state: the plan cards read the ONE tier
      source (useCreatorTier — the same hook the sidebar badge,
@@ -246,13 +272,8 @@ export default function Pricing() {
   const me = useCreatorTier();
   const currentTier = me?.tier ?? null;
 
-  /* W2-34: the test-mode notes below are driven by the mode the
-     server reports (GET /api/payments/config → useStripeMode).
-     Only a server-reported LIVE mode hides them; test mode — and
-     any unknown/unreachable answer — keeps the honest test-mode
-     wording (fail-safe: the site is in test mode until launch, so
-     silence must never imply live payments are real). */
-  const showTestModeNote = shouldShowTestModeNote(useStripeMode());
+  /* showTestModeNote is declared at the top of this component
+     (it also gates the meta description — see W3 A-05 there). */
 
   const PRICING_JSON_LD = {
     "@context": "https://schema.org",
@@ -275,7 +296,13 @@ export default function Pricing() {
     },
   };
 
-  const PRICING_FAQ_JSON_LD = buildFaqJsonLd(FAQ.map((f) => ({ q: f.q, a: f.a })));
+  /* W3 A-05: the rendered FAQ (and its JSON-LD twin) swap the two
+     test-mode answers for their live variants in live mode. */
+  const faqItems = showTestModeNote
+    ? FAQ
+    : FAQ.map((f) => (FAQ_LIVE_ANSWERS[f.q] ? { ...f, a: FAQ_LIVE_ANSWERS[f.q]! } : f));
+
+  const PRICING_FAQ_JSON_LD = buildFaqJsonLd(faqItems.map((f) => ({ q: f.q, a: f.a })));
 
   const [showCancelled, setShowCancelled] = useState(false);
 
@@ -528,7 +555,7 @@ export default function Pricing() {
             <h2 className="text-2xl md:text-3xl font-semibold text-white tracking-tight">{t("pricing.faq.title")}</h2>
           </div>
           <div className={`rounded-2xl border px-6 md:px-8 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-            {FAQ.map((item) => <FaqItem key={item.q} q={item.q} a={item.a} />)}
+            {faqItems.map((item) => <FaqItem key={item.q} q={item.q} a={item.a} />)}
           </div>
         </section>
 
@@ -536,7 +563,9 @@ export default function Pricing() {
         <section className="max-w-3xl mx-auto px-5 md:px-8 py-20 md:py-28 text-center border-t border-white/[0.05]">
           <h2 className="text-3xl font-semibold text-white tracking-tight mb-4">Pick your plan.</h2>
           <p className="text-white/45 text-lg mb-8">
-            Start free, go Pro or Elite when the features pay for themselves — checkout is open in test mode.
+            {showTestModeNote
+              ? "Start free, go Pro or Elite when the features pay for themselves — checkout is open in test mode."
+              : "Start free, go Pro or Elite when the features pay for themselves."}
           </p>
           <div className="flex items-center justify-center gap-3 flex-wrap">
             <Link href="/creator-pricing">

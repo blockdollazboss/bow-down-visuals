@@ -24,6 +24,8 @@ import {
   type Tier,
 } from "@/lib/memberships-data";
 import { SectionBoundary } from "@/components/SectionBoundary";
+import { useStripeMode } from "@/hooks/use-stripe-mode";
+import { shouldShowTestModeNote } from "@/lib/stripe-mode";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import {
   EmbeddedSessionCheckout,
@@ -275,6 +277,12 @@ function FanClubJoin({
 }
 
 export default function Memberships() {
+  /* W3 A-02: the paymentsNotice banner ("Payments are live (test
+     mode) — …") rides the server-reported mode (W2-34 pattern:
+     useStripeMode → GET /api/payments/config). Only a
+     server-reported LIVE mode hides it; test mode — and any
+     unknown/unreachable answer — keeps it (fail-safe). */
+  const showTestModeNote = shouldShowTestModeNote(useStripeMode());
   usePageTitle("Memberships", "Launch your fan club with paid membership tiers, member perks, and tracking.");
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
@@ -771,10 +779,12 @@ export default function Memberships() {
           <p className="mt-3 text-white/60 max-w-2xl mx-auto">
             {t("memberships.subtitle")}
           </p>
+          {showTestModeNote && (
           <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-300">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             {t("memberships.paymentsNotice")}
           </div>
+          )}
         </div>
 
         {creatorParam && creatorParam !== user?.id && (

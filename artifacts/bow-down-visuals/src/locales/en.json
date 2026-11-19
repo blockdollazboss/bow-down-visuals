@@ -5630,7 +5630,7 @@
     "buyerNamePlaceholder": "Buyer name (optional)",
     "cancel": "Cancel",
     "catalogTitle": "Product catalog",
-    "checkoutLinkPlaceholder": "Your checkout link (Stripe/Shopify…)",
+    "checkoutLinkPlaceholder": "Your checkout link (payment or shop link…)",
     "checkoutWarningEnd": " — no money moves on those.",
     "checkoutWarningMid": ". Buy buttons check out right here on the platform, and sales recorded manually are ",
     "checkoutWarningStart": "Platform checkout is ",

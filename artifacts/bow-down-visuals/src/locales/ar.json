@@ -5404,7 +5404,7 @@
     "buyerNamePlaceholder": "اسم المشتري (اختياري)",
     "cancel": "إلغاء",
     "catalogTitle": "كتالوج المنتجات",
-    "checkoutLinkPlaceholder": "رابط الدفع الخاص بك (Stripe/Shopify…)",
+    "checkoutLinkPlaceholder": "رابط الدفع الخاص بك",
     "checkoutWarningEnd": " — لا يخصم من أحد أي مبلغ.",
     "checkoutWarningMid": ". أزرار الشراء تُتمّ الدفع هنا على المنصة مباشرة، والمبيعات المسجلة يدوياً هي ",
     "checkoutWarningStart": "الدفع عبر المنصة ",
