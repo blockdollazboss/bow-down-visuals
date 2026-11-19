@@ -172,3 +172,23 @@ describe("Discord role sync — prerequisite states carry doors (S50 W2-19/W2-20
     expect(app).toContain('path="/memberships"');
   });
 });
+
+describe("QR sign-in — success and error doors (Stack50 W3 C-01)", () => {
+  const qrLogin = read("pages/qr-login.tsx");
+
+  it("the done state carries a door onward to /dashboard", () => {
+    const block = blockAfter(qrLogin, "Approved!", 900);
+    expect(block).toContain('data-testid="qr-login-continue-door"');
+    expect(block).toContain('setLocation("/dashboard")');
+    expect(app).toContain('path="/dashboard"');
+  });
+
+  it("the error state carries a retry and a back-to-sign-in door", () => {
+    const block = blockAfter(qrLogin, "Something Went Wrong", 1200);
+    expect(block).toContain('data-testid="qr-login-retry-door"');
+    expect(block).toContain("window.location.reload()");
+    expect(block).toContain('data-testid="qr-login-signin-door"');
+    expect(block).toContain('setLocation("/login")');
+    expect(app).toContain('path="/login"');
+  });
+});
