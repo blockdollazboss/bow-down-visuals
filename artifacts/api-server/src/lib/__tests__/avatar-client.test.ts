@@ -10,7 +10,7 @@
  *  - a missing character image fails BEFORE any provider call
  *  - supplied driving audio skips the TTS step entirely
  *  - script-only with no voice service configured fails honestly
- *  - HeyGen (reserved) still throws its honest not-implemented error
+ *  - HeyGen (reserved) still throws — in provider-free house copy (A-16)
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
@@ -22,6 +22,8 @@ import {
   hedraResolution,
   mapHedraJobPayload,
   submitAvatarVideo,
+  toHouseAvatarError,
+  AVATAR_JOB_FAILED_MESSAGE,
 } from "../avatar-client";
 
 const ENV_KEYS = [
@@ -138,10 +140,12 @@ describe("mapHedraJobPayload", () => {
   it("maps the four Hedra states", () => {
     expect(mapHedraJobPayload({ status: "IN_QUEUE" }).status).toBe("queued");
     expect(mapHedraJobPayload({ status: "IN_PROGRESS" }).status).toBe("processing");
+    // A-16: the provider's own failure text never crosses the
+    // boundary — the mapped error is house copy.
     expect(mapHedraJobPayload({ status: "FAILED", error: { message: "bad audio" } })).toEqual({
       providerJobId: "",
       status: "failed",
-      error: "bad audio",
+      error: "Avatar generation failed.",
     });
   });
 
@@ -157,7 +161,7 @@ describe("mapHedraJobPayload", () => {
   it("treats COMPLETED without an output as failed, never as silent success", () => {
     const r = mapHedraJobPayload({ status: "COMPLETED", outputs: [] });
     expect(r.status).toBe("failed");
-    expect(r.error).toMatch(/no video output/i);
+    expect(r.error).toMatch(/without a video/i);
   });
 });
 
@@ -325,13 +329,45 @@ describe("submitAvatarVideo — heygen stays honest", () => {
   it("throws not-implemented (never a fake success)", async () => {
     process.env["AVATAR_PROVIDER"] = "heygen";
     process.env["HEYGEN_API_KEY"] = "hg_test";
-    await expect(submitAvatarVideo({ ...baseReq })).rejects.toThrow(/not implemented/i);
+    await expect(submitAvatarVideo({ ...baseReq })).rejects.toThrow(/isn't available right now/i);
   });
 
   it("throws AvatarNotConfiguredError with no keys at all", async () => {
     await expect(submitAvatarVideo({ ...baseReq })).rejects.toMatchObject({
       name: "AvatarNotConfiguredError",
       code: "AVATAR_PROVIDER_NOT_CONFIGURED",
+    });
+  });
+});
+
+describe("toHouseAvatarError — A-16 boundary guard", () => {
+  it("replaces provider-named or raw provider text with house copy", () => {
+    expect(toHouseAvatarError("Hedra generation failed: bad audio")).toBe(AVATAR_JOB_FAILED_MESSAGE);
+    expect(toHouseAvatarError("provider said no")).toBe(AVATAR_JOB_FAILED_MESSAGE);
+    expect(toHouseAvatarError("Add HEDRA_API_KEY to enable")).toBe(AVATAR_JOB_FAILED_MESSAGE);
+    expect(toHouseAvatarError("")).toBe(AVATAR_JOB_FAILED_MESSAGE);
+    expect(toHouseAvatarError(null)).toBe(AVATAR_JOB_FAILED_MESSAGE);
+  });
+
+  it("passes house-authored guidance through untouched", () => {
+    expect(toHouseAvatarError("Supply a character image to generate.")).toBe(
+      "Supply a character image to generate.",
+    );
+  });
+
+  it("the not-configured error names no provider and no key", () => {
+    delete process.env["HEDRA_API_KEY"];
+    delete process.env["HEYGEN_API_KEY"];
+    delete process.env["AVATAR_PROVIDER"];
+    return expect(submitAvatarVideo({
+      avatarId: "avatar-host-male",
+      script: "Hello.",
+      userId: "user-1",
+      imageUrl: "https://img.example/char.png",
+      audioUrl: "https://img.example/a.mp3",
+    })).rejects.toMatchObject({
+      name: "AvatarNotConfiguredError",
+      message: "AI avatar generation isn't available right now — nothing was charged.",
     });
   });
 });

@@ -16,7 +16,9 @@ import {
   avatarProviderName,
   AVATAR_PLACEHOLDER_CATALOG,
   AvatarNotConfiguredError,
+  AVATAR_JOB_FAILED_MESSAGE,
   getAvatarVideoStatus,
+  toHouseAvatarError,
   submitAvatarVideo,
 } from "../../lib/avatar-client";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
@@ -332,7 +334,7 @@ export async function processAvatarJob(
       const result = await getAvatarVideoStatus(submitted.providerJobId);
       if (result.status === "failed") {
         job.status = "failed";
-        job.error = result.error || "Avatar generation failed at the provider.";
+        job.error = toHouseAvatarError(result.error);
         await refundAvatarJobCharge(job);
         return;
       }
@@ -353,7 +355,7 @@ export async function processAvatarJob(
       }
       if (Date.now() > deadline) {
         job.status = "failed";
-        job.error = "Avatar generation timed out at the provider — your Visual Bucs were refunded.";
+        job.error = "Avatar generation timed out — your Visual Bucs were refunded.";
         await refundAvatarJobCharge(job);
         return;
       }
@@ -361,7 +363,14 @@ export async function processAvatarJob(
     }
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Avatar generation failed";
+    // Raw provider errors stay in the server log; the stored (and
+    // later returned) job error is house copy only (A-16). Input
+    // errors are house-authored guidance — kept, provider names aside.
+    logger.error({ err, jobId: job.id }, "avatar-presenter: job failed");
+    job.error =
+      err instanceof Error && err.name === "AvatarInputError"
+        ? toHouseAvatarError(err.message.replace(/Hedra/g, "The avatar engine"))
+        : AVATAR_JOB_FAILED_MESSAGE;
     await refundAvatarJobCharge(job);
   } finally {
     // Durable: the terminal state (status, outputUrl / error, and —

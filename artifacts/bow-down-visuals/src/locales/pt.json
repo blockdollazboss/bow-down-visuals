@@ -1183,7 +1183,7 @@
       "sellerReversed": "Vendedor estornado",
       "member": "Membro",
       "session": "Sessão",
-      "footerNote": "O motor de estornos escreve estas linhas a partir dos webhooks da Stripe e separa uma cobrança em Revisão manual quando uma pessoa precisa decidir. Concluir executa o estorno do próprio motor para essa cobrança; dispensar fecha a revisão sem mover dinheiro. Cada decisão fica registrada com quem a tomou e a sua nota.",
+      "footerNote": "O motor de estornos escreve estas linhas a partir das confirmações de pagamento e separa uma cobrança em Revisão manual quando uma pessoa precisa decidir. Concluir executa o estorno do próprio motor para essa cobrança; dispensar fecha a revisão sem mover dinheiro. Cada decisão fica registrada com quem a tomou e a sua nota.",
       "filterAll": "Tudo",
       "age": "{{value}}{{unit}}",
       "ageMinute": "min",

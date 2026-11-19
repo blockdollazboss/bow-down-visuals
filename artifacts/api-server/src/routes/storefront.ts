@@ -1183,7 +1183,7 @@ router.get("/storefront/product/:id", publicApiLimiter, async (req, res) => {
         ? "A gift card for this creator's store — pick an amount, and it goes straight to your recipient's email. No platform fee is taken from a gift card: every cent you buy is a cent they can spend. This is not Visual Bucs (AI credits)."
         : isFree
         ? "Free product — claim it with your email, no card and no charge. Claiming adds your email to this creator's list; unsubscribe anytime."
-        : "Real-money purchase via Stripe. This is not Visual Bucs (AI credits).",
+        : "Real-money purchase. This is not Visual Bucs (AI credits).",
     });
   } catch (err) {
     logger.error({ err, id }, "[storefront] product detail failed");
@@ -3867,7 +3867,7 @@ export async function settleStorefrontSession(
            GET /api/storefront/orders/purchases (a "My purchases" page can mount it later). */
         purchasesEndpoint: "/api/storefront/orders/purchases",
       },
-      note: "Real-money purchase via Stripe. This is not Visual Bucs (AI credits).",
+      note: "Real-money purchase. This is not Visual Bucs (AI credits).",
       },
     };
   } catch (err) {
@@ -4328,7 +4328,7 @@ router.post("/storefront/orders/:id/upsell/accept", requireAuth, publicApiLimite
       duplicate,
       order: recorded ? upsellOrderReceipt(recorded) : null,
       delivery,
-      note: "Real-money purchase via Stripe. This is not Visual Bucs (AI credits).",
+      note: "Real-money purchase. This is not Visual Bucs (AI credits).",
     });
   } catch (err) {
     logger.error({ err, id }, "[storefront] upsell accept failed");
@@ -5423,7 +5423,7 @@ router.get("/storefront/orders/sales", requireAuth, async (req, res) => {
         net: money(totals.netCents),
         platformFeePct: PLATFORM_FEE_PCT,
       },
-      note: "Real-money sales via Stripe — your profile store and your shops, one list. This is not Visual Bucs (AI credits). Your net accrues to your pending balance; cash out through Stripe Connect from this dashboard.",
+      note: "Real-money sales — your profile store and your shops, one list. This is not Visual Bucs (AI credits). Your net accrues to your pending balance; cash out from this dashboard.",
     });
   } catch (err) {
     logger.error({ err }, "[storefront] sales list failed");
@@ -5685,7 +5685,7 @@ router.get("/storefront/bookings", requireAuth, async (req, res) => {
         done: bookings.filter((b) => b.status === "done").length,
         cancelled: bookings.filter((b) => b.status === "cancelled").length,
       },
-      note: "Times are shown in your own timezone. Cancelling a paid booking refunds the buyer in full through Stripe.",
+      note: "Times are shown in your own timezone. Cancelling a paid booking refunds the buyer in full.",
     });
   } catch (err) {
     logger.error({ err }, "[storefront] bookings list failed");

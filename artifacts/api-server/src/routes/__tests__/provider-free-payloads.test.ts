@@ -1,0 +1,65 @@
+/**
+ * provider-free-payloads.test.ts — stack50-wave3 A-11 pins (W2-04 style).
+ *
+ * House rule (Wave 2, W2-04): user-facing API error payloads and
+ * user-visible stored notes never name providers or demand provider
+ * keys. These pins hold the A-11 surfaces to provider-free house copy:
+ * the product-photo 503s, the sandbox-confirm 400s, the payout-setup
+ * message, and the "via Stripe" purchase notes. Provider names may
+ * stay in server logs and code comments — only the payload strings
+ * below are pinned.
+ */
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const read = (p: string) => readFileSync(join(__dirname, p), "utf8");
+
+const productPhoto = read("../generate/product-photo.ts");
+const sponsors = read("../generate/sponsors.ts");
+const performanceBookings = read("../performance-bookings.ts");
+const stripeConnect = read("../stripe-connect.ts");
+const giftCards = read("../gift-cards.ts");
+const store = read("../store.ts");
+const storefront = read("../storefront.ts");
+
+describe("A-11 product-photo provider-key gates speak house copy", () => {
+  it("503s never name Nano Banana / Gemini / Ideogram or demand an API key", () => {
+    expect(productPhoto).not.toContain("Nano Banana is not connected");
+    expect(productPhoto).not.toContain("Connect a Gemini API key");
+    expect(productPhoto).not.toContain("Ideogram is not connected");
+    expect(productPhoto).not.toContain("Connect an Ideogram API key");
+    expect(productPhoto).toContain(
+      'error: "Product photos aren\'t available right now — nothing was charged."',
+    );
+  });
+});
+
+describe("A-11 sandbox-confirm + payout-setup payloads name no provider", () => {
+  it("sandbox confirm 400s no longer say Stripe is configured", () => {
+    for (const src of [sponsors, performanceBookings]) {
+      expect(src).not.toContain("Stripe is configured");
+      expect(src).toContain('"Sandbox confirm is disabled — fund via Checkout."');
+    }
+  });
+
+  it("NOT_ONBOARDED message says payout setup, not Stripe setup", () => {
+    expect(stripeConnect).not.toContain("Finish your Stripe setup");
+    expect(stripeConnect).toContain('"Finish your payout setup before your first payout."');
+  });
+});
+
+describe("A-11 purchase notes name no provider", () => {
+  it("gift-card / store / storefront notes drop 'via Stripe'", () => {
+    expect(giftCards).not.toContain("Real-money purchase via Stripe");
+    expect(giftCards).toContain("Real-money purchase. The gift card is stored value");
+    expect(store).not.toContain("Real-money purchase via Stripe");
+    expect(store).toContain('"Real-money purchase. This is not Visual Bucs (AI credits)."');
+    expect(storefront).not.toContain("Real-money purchase via Stripe");
+    expect(storefront).not.toContain("Real-money sales via Stripe");
+    expect(storefront).not.toContain("cash out through Stripe Connect");
+    expect(storefront).toContain("cash out from this dashboard.");
+    expect(storefront).not.toContain("refunds the buyer in full through Stripe");
+    expect(storefront).toContain("Cancelling a paid booking refunds the buyer in full.");
+  });
+});

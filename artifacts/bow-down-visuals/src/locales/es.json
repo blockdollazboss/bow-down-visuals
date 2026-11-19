@@ -1183,7 +1183,7 @@
       "sellerReversed": "Vendedor revertido",
       "member": "Miembro",
       "session": "Sesión",
-      "footerNote": "El motor de reversos escribe estas filas desde los webhooks de Stripe, y aparta un cargo en Revisión manual cuando una persona tiene que decidir. Completar ejecuta el reverso propio del motor para ese cargo; descartar cierra la revisión sin mover dinero. Cada decisión queda registrada con quién la tomó y su nota.",
+      "footerNote": "El motor de reversos escribe estas filas desde las confirmaciones de pago, y aparta un cargo en Revisión manual cuando una persona tiene que decidir. Completar ejecuta el reverso propio del motor para ese cargo; descartar cierra la revisión sin mover dinero. Cada decisión queda registrada con quién la tomó y su nota.",
       "filterAll": "Todo",
       "age": "{{value}}{{unit}}",
       "ageMinute": "min",

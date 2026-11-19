@@ -1183,7 +1183,7 @@
       "sellerReversed": "Verkäufer zurückgebucht",
       "member": "Mitglied",
       "session": "Sitzung",
-      "footerNote": "Die Rückbuchungs-Engine schreibt diese Zeilen aus Stripe-Webhooks und parkt eine Zahlung unter Manuelle Prüfung, wenn ein Mensch entscheiden muss. Abschließen führt die engineeigene Rückbuchung für diese Zahlung aus; Verwerfen schließt die Prüfung, ohne Geld zu bewegen. Jede Entscheidung wird mit Entscheider und Notiz festgehalten.",
+      "footerNote": "Die Rückbuchungs-Engine schreibt diese Zeilen aus Zahlungsbestätigungen und parkt eine Zahlung unter Manuelle Prüfung, wenn ein Mensch entscheiden muss. Abschließen führt die engineeigene Rückbuchung für diese Zahlung aus; Verwerfen schließt die Prüfung, ohne Geld zu bewegen. Jede Entscheidung wird mit Entscheider und Notiz festgehalten.",
       "filterAll": "Alle",
       "age": "{{value}}{{unit}}",
       "ageMinute": "Min.",

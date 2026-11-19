@@ -16,7 +16,8 @@
  *    backing singers instead of pitched clones of the lead. The melody and
  *    timing are untouched; only the timbre changes.
  *  mode="auto" (default): AI when configured, classic otherwise. mode="ai"
- *  fails cleanly with a 503 NAMING the missing env var when unconfigured.
+ *  fails cleanly with a generic 503 (env vars are server-side only —
+ *  never named to users) when unconfigured.
  *
  *  The ElevenLabs Music API is text-only, so there is no "arrange new
  *  harmonies from a prompt" path — the arrangement is the classic
@@ -126,9 +127,6 @@ router.get("/generate-harmony/modes", requireAuth, (_req, res) => {
     .map((v) => v.trim())
     .filter(Boolean);
   const aiConfigured = elevenKey && voiceIds.length > 0;
-  const missing: string[] = [];
-  if (!elevenKey) missing.push(ELEVENLABS_API_KEY);
-  if (voiceIds.length === 0) missing.push(HARMONY_VOICE_IDS);
   res.json({
     styles: Object.entries(HARMONY_STYLES).map(([key, s]) => ({
       key,
@@ -143,7 +141,6 @@ router.get("/generate-harmony/modes", requireAuth, (_req, res) => {
         blurb: "Pitch-perfect doubles of the same voice — thirds, fifths, octaves. Always available.",
         cost: HARMONY_CREDIT_COST_CLASSIC,
         available: true,
-        missing: [] as string[],
       },
       {
         key: "ai",
@@ -151,7 +148,6 @@ router.get("/generate-harmony/modes", requireAuth, (_req, res) => {
         blurb: "Each harmony re-voiced into a distinct backing-singer voice by AI — sounds like real singers.",
         cost: HARMONY_CREDIT_COST_AI,
         available: aiConfigured,
-        missing,
       },
     ],
     defaultMode: "auto",
@@ -408,7 +404,14 @@ router.post("/generate-harmony", requireAuth, async (req, res) => {
       sourceBuffer = dl.buffer;
       sourceTitle = dl.title;
     } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : "Could not load the source audio." });
+      // Raw download errors stay in the log; users get the stage's
+      // house sentence (the one house-authored case — a song that is
+      // not in their library — keeps its own plain-words message).
+      req.log.error({ err }, "song-harmony: source download failed");
+      const house = err instanceof Error && err.message === "Song not found in your library."
+        ? err.message
+        : "Could not load the source audio.";
+      res.status(400).json({ error: house });
       return;
     }
 
@@ -419,7 +422,8 @@ router.post("/generate-harmony", requireAuth, async (req, res) => {
       srcWav = norm.wavPath;
       durationMs = norm.durationMs;
     } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : "Could not read the source audio." });
+      req.log.error({ err }, "song-harmony: source normalize failed");
+      res.status(400).json({ error: "Could not read the source audio." });
       return;
     }
     if (durationMs > MAX_LENGTH_MS) {
@@ -446,7 +450,7 @@ router.post("/generate-harmony", requireAuth, async (req, res) => {
       }
     } catch (err) {
       req.log.error({ err }, "song-harmony: part generation failed");
-      res.status(500).json({ error: err instanceof Error ? err.message : "Harmony generation failed." });
+      res.status(500).json({ error: "Harmony generation failed." });
       return;
     }
 
@@ -625,7 +629,7 @@ router.post("/generate-harmony", requireAuth, async (req, res) => {
     } catch (err) {
       // Pre-charge failure: nothing was charged.
       req.log.error({ err }, "song-harmony: upload/encode failed");
-      res.status(500).json({ error: err instanceof Error ? err.message : "Could not save the harmonies." });
+      res.status(500).json({ error: "Could not save the harmonies." });
     }
   } finally {
     await rm(workdir, { recursive: true, force: true }).catch(() => {});

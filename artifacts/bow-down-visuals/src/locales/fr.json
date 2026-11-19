@@ -1183,7 +1183,7 @@
       "sellerReversed": "Vendeur reversé",
       "member": "Membre",
       "session": "Session",
-      "footerNote": "Le moteur de reversement écrit ces lignes depuis les webhooks Stripe, et met un paiement en Révision manuelle quand une personne doit décider. Terminer lance le reversement propre au moteur pour ce paiement ; écarter clôt la révision sans déplacer d'argent. Chaque décision est enregistrée avec son auteur et sa note.",
+      "footerNote": "Le moteur de reversement écrit ces lignes depuis les confirmations de paiement, et met un paiement en Révision manuelle quand une personne doit décider. Terminer lance le reversement propre au moteur pour ce paiement ; écarter clôt la révision sans déplacer d'argent. Chaque décision est enregistrée avec son auteur et sa note.",
       "filterAll": "Tout",
       "age": "{{value}}{{unit}}",
       "ageMinute": "min",

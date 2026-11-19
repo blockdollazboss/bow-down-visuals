@@ -51,8 +51,7 @@ export class AvatarNotConfiguredError extends Error {
   readonly code = "AVATAR_PROVIDER_NOT_CONFIGURED";
   constructor() {
     super(
-      "AI avatar generation is not connected yet — no HeyGen or Hedra API key is configured on the server. " +
-        "Add HEDRA_API_KEY (or HEYGEN_API_KEY) to enable talking-head presenters.",
+      "AI avatar generation isn't available right now — nothing was charged.",
     );
     this.name = "AvatarNotConfiguredError";
   }
@@ -69,6 +68,28 @@ export class AvatarInputError extends Error {
 }
 
 /** The provider answered with an error (or an unreadable response). */
+/** House failure copy stored on avatar jobs and returned to users. */
+export const AVATAR_JOB_FAILED_MESSAGE =
+  "Avatar generation failed — your Visual Bucs were refunded.";
+
+const PROVIDER_LEAK_RE =
+  /hedra|heygen|elevenlabs|nano banana|openai|ideogram|runway|provider|api[ _-]?key/i;
+
+/**
+ * Boundary guard (stack50-wave3 A-16): a job error is stored and later
+ * returned verbatim by the status route, so anything that names a
+ * provider, a key, or carries raw provider text is replaced with
+ * house copy. House-authored guidance passes through untouched.
+ */
+export function toHouseAvatarError(
+  raw: unknown,
+  fallback: string = AVATAR_JOB_FAILED_MESSAGE,
+): string {
+  const msg = typeof raw === "string" ? raw : raw instanceof Error ? raw.message : "";
+  if (!msg.trim() || PROVIDER_LEAK_RE.test(msg)) return fallback;
+  return msg;
+}
+
 export class AvatarProviderError extends Error {
   readonly status: number | null;
   constructor(message: string, status: number | null = null) {
@@ -210,15 +231,13 @@ export function mapHedraJobPayload(payload: unknown): AvatarVideoResult {
     return {
       providerJobId: "",
       status: "failed",
-      error: "Hedra reported completion but returned no video output.",
+      error: "Avatar generation finished without a video.",
     };
   }
   if (raw === "FAILED") {
-    const msg =
-      typeof p.error === "string"
-        ? p.error
-        : p.error?.message || "Hedra generation failed.";
-    return { providerJobId: "", status: "failed", error: msg };
+    // The provider's own failure text stays provider-side: callers
+    // store/return this error to users, so it is house copy here.
+    return { providerJobId: "", status: "failed", error: "Avatar generation failed." };
   }
   if (raw === "IN_PROGRESS") return { providerJobId: "", status: "processing" };
   return { providerJobId: "", status: "queued" };
@@ -232,9 +251,7 @@ async function hedraFetch(path: string, init: RequestInit): Promise<unknown> {
       signal: AbortSignal.timeout(120_000),
     });
   } catch (err) {
-    throw new AvatarProviderError(
-      `Hedra request failed: ${err instanceof Error ? err.message : String(err)}`,
-    );
+    throw new AvatarProviderError("Avatar generation request failed — please try again.");
   }
   const text = await res.text().catch(() => "");
   let json: unknown = null;
@@ -244,9 +261,10 @@ async function hedraFetch(path: string, init: RequestInit): Promise<unknown> {
     /* non-JSON body — handled by the status check below */
   }
   if (!res.ok) {
-    const env = (json as { error?: { code?: string; message?: string } } | null)?.error;
+    // The provider's error envelope stays provider-side (logs get the
+    // status via the thrown error); users receive house copy only.
     throw new AvatarProviderError(
-      `Hedra ${path} failed: HTTP ${res.status}${env?.code ? ` (${env.code})` : ""}${env?.message ? ` — ${env.message}` : ""}`,
+      `Avatar generation request failed (HTTP ${res.status}).`,
       res.status,
     );
   }
@@ -279,7 +297,7 @@ async function fetchMediaBytes(
   if (bytes.length === 0 || bytes.length > max) {
     throw new AvatarInputError(
       kind === "image" ? "AVATAR_IMAGE_INVALID" : "AVATAR_AUDIO_INVALID",
-      `The ${kind} for the avatar generation is empty or larger than Hedra accepts.`,
+      `The ${kind} for the avatar generation is empty or larger than the avatar engine accepts.`,
     );
   }
   return { bytes, contentType };
@@ -299,7 +317,7 @@ async function hedraUploadFile(
     body: form,
   })) as { url?: string } | null;
   if (!json?.url) {
-    throw new AvatarProviderError("Hedra file upload returned no URL handle.");
+    throw new AvatarProviderError("Avatar file upload failed.");
   }
   return json.url;
 }
@@ -310,7 +328,7 @@ async function synthesizeScriptAudio(req: AvatarVideoRequest): Promise<Buffer> {
   if (!elevenKey) {
     throw new AvatarInputError(
       "AVATAR_AUDIO_REQUIRED",
-      "This avatar generation needs driving audio: supply an audio file, or configure the site's voice service (ELEVENLABS_API_KEY) so the script can be spoken.",
+      "This avatar generation needs driving audio: supply an audio file so the script can be spoken.",
     );
   }
   const voiceId =
@@ -328,9 +346,7 @@ async function synthesizeScriptAudio(req: AvatarVideoRequest): Promise<Buffer> {
       },
     );
   } catch (err) {
-    throw new AvatarProviderError(
-      `Voice synthesis for the avatar script failed: ${err instanceof Error ? err.message : String(err)}`,
-    );
+    throw new AvatarProviderError("Voice synthesis for the avatar script failed.");
   }
   if (!res.ok) {
     throw new AvatarProviderError(
@@ -359,7 +375,7 @@ async function submitHedraAvatar(req: AvatarVideoRequest): Promise<AvatarVideoRe
   if (!imageUrl) {
     throw new AvatarInputError(
       "AVATAR_IMAGE_REQUIRED",
-      "Hedra Character-3 animates a character image — this presenter has no image attached yet. Supply a character image to generate.",
+      "This presenter has no character image attached yet. Supply a character image to generate.",
     );
   }
   const image = await fetchMediaBytes(imageUrl, "image");
@@ -403,7 +419,7 @@ async function submitHedraAvatar(req: AvatarVideoRequest): Promise<AvatarVideoRe
     }),
   })) as { job_id?: string; status?: string } | null;
   if (!ack?.job_id) {
-    throw new AvatarProviderError("Hedra accepted the request but returned no job id.");
+    throw new AvatarProviderError("Avatar generation could not be started.");
   }
   return { providerJobId: ack.job_id, status: "processing" };
 }
@@ -417,7 +433,7 @@ export async function submitAvatarVideo(req: AvatarVideoRequest): Promise<Avatar
   const provider = requireProvider();
   if (provider === "hedra") return submitHedraAvatar(req);
   throw new Error(
-    `Avatar provider "${provider}" is configured but its live submit call is not implemented yet — Hedra is the wired engine.`,
+    "Avatar generation isn't available right now.",
   );
 }
 
@@ -430,7 +446,7 @@ export async function getAvatarVideoStatus(providerJobId: string): Promise<Avata
   const provider = requireProvider();
   if (provider !== "hedra") {
     throw new Error(
-      `Avatar provider "${provider}" is configured but its live status call is not implemented yet — Hedra is the wired engine.`,
+      "Avatar generation isn't available right now.",
     );
   }
   const payload = await hedraFetch(`/jobs/${encodeURIComponent(providerJobId)}`, {

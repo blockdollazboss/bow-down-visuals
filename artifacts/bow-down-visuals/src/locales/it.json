@@ -1183,7 +1183,7 @@
       "sellerReversed": "Venditore stornato",
       "member": "Membro",
       "session": "Sessione",
-      "footerNote": "Il motore degli storni scrive queste righe dai webhook di Stripe e mette un addebito in Revisione manuale quando una persona deve decidere. Completare esegue lo storno del motore stesso per quell'addebito; archiviare chiude la revisione senza muovere denaro. Ogni decisione viene registrata con chi l'ha presa e la sua nota.",
+      "footerNote": "Il motore degli storni scrive queste righe dalle conferme di pagamento e mette un addebito in Revisione manuale quando una persona deve decidere. Completare esegue lo storno del motore stesso per quell'addebito; archiviare chiude la revisione senza muovere denaro. Ogni decisione viene registrata con chi l'ha presa e la sua nota.",
       "filterAll": "Tutti",
       "age": "{{value}}{{unit}}",
       "ageMinute": "min",
