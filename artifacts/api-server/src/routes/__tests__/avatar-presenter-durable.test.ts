@@ -138,6 +138,13 @@ vi.mock("../../lib/avatar-client", () => {
   }
   return {
     AvatarNotConfiguredError,
+    // A-16: mirrors the real module's house-copy boundary guard.
+    AVATAR_JOB_FAILED_MESSAGE: "Avatar generation failed — your Visual Bucs were refunded.",
+    toHouseAvatarError: (raw: unknown, fallback: string = "Avatar generation failed — your Visual Bucs were refunded.") => {
+      const msg = typeof raw === "string" ? raw : raw instanceof Error ? raw.message : "";
+      if (!msg.trim() || /hedra|heygen|elevenlabs|nano banana|openai|ideogram|runway|provider|api[ _-]?key/i.test(msg)) return fallback;
+      return msg;
+    },
     avatarProviderConfigured: () => state.configured,
     avatarProviderName: () => (state.configured ? "hedra" : null),
     AVATAR_PLACEHOLDER_CATALOG: [
@@ -392,7 +399,9 @@ describe("avatar-presenter durable jobs (0334)", () => {
 
     const job = await waitForTerminal(jobId);
     expect(job["status"]).toBe("failed");
-    expect(String(job["error"])).toContain("bad audio");
+    expect(String(job["error"])).toBe("Avatar generation failed — your Visual Bucs were refunded.");
+    expect(String(job["error"])).not.toContain("bad audio");
+    expect(String(job["error"])).not.toContain("Hedra");
     expect(state.charges).toHaveLength(1);
     expect(state.refunds).toEqual([{ amount: 1500, action: "AI Avatar Presenter — Refund" }]);
     expect(state.voids).toEqual([`avatar-presenter:${jobId}`]);
