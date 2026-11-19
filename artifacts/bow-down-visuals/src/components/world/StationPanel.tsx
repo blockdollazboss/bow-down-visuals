@@ -206,6 +206,7 @@ const SmartCardsStand = lazy(() => import("@/components/world/native/SmartCardsS
 const MerchBench = lazy(() => import("@/components/world/native/MerchBench").then((m) => ({ default: m.MerchBench })));
 const AccountDesk = lazy(() => import("@/components/world/native/TailDesks").then((m) => ({ default: m.AccountDesk })));
 const AccountSettingsDesk = lazy(() => import("@/components/world/native/AccountSettingsDesk").then((m) => ({ default: m.AccountSettingsDesk })));
+const ThemePacksWorldDesk = lazy(() => import("@/components/world/native/ThemePacksWorldDesk").then((m) => ({ default: m.ThemePacksWorldDesk })));
 const AcademyDesk = lazy(() => import("@/components/world/native/AcademyDesk").then((m) => ({ default: m.AcademyDesk })));
 const AnalyticsDesk = lazy(() => import("@/components/world/native/AnalyticsDesk").then((m) => ({ default: m.AnalyticsDesk })));
 const BriefDesk = lazy(() => import("@/components/world/native/BriefDesk").then((m) => ({ default: m.BriefDesk })));
@@ -1619,6 +1620,19 @@ export default function StationPanel(props: StationPanelProps) {
                     at the My Studio board under the Account Desk. */}
                 <PanelBoundary isLight={isLight} resetKey={`${station.id}:account-settings`}><DeskDoor isLight={isLight}>
                   <AccountSettingsDesk isLight={isLight} />
+                </DeskDoor></PanelBoundary>
+                {/* Theme Packs (Stack 50 wave 3, item B-11):
+                    the Settings → Appearance Theme Packs desk —
+                    the site-reskinning packs, premium at 1,000 VB
+                    one-time — as a native desk in the My Studio
+                    account stack, on the 2D desk's own rails
+                    (GET /api/theme-packs/state, POST
+                    /api/theme-packs/purchase through the credit
+                    confirmation). Applying a pack reskins the 2D
+                    site; the desk copy says the palace keeps its
+                    own light/dark. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:theme-packs`}><DeskDoor isLight={isLight}>
+                  <ThemePacksWorldDesk isLight={isLight} />
                 </DeskDoor></PanelBoundary>
                 {/* Social Proof (stack1500 parity wave #3): the
                     verified audience figures + their off switches

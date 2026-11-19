@@ -26389,5 +26389,31 @@
     "download": "Herunterladen",
     "mtoLoadFailed": "Deine Maßanfertigungen konnten gerade nicht geladen werden — versuch es in einem Moment noch einmal.",
     "mtoEmpty": "Noch keine Maßanfertigungen — Stücke, die du in einem Shop reservierst, landen hier zur Freigabe des Entwurfs."
+  },
+  "worldThemePacksDesk": {
+    "title": "Themenpakete",
+    "intro": "Ein Tippen verändert die ganze Website — Hintergründe, Panels, Buttons und Akzente — in einem gestalteten Hell und Dunkel zugleich. Premium-Pakete gehören dir für immer, zum einmaligen Preis; Creator Elite enthält jedes Paket, solange das Abo läuft.",
+    "siteNote": "Ein Paket anzuwenden verändert das Aussehen der Website — der Palast behält sein eigenes Hell und Dunkel.",
+    "owned": "Gekauft",
+    "eliteIncluded": "Mit Elite enthalten",
+    "premium": "Premium",
+    "house": "Hausthema",
+    "included": "Enthalten",
+    "bothModes": "Hell + Dunkel",
+    "lightWorld": "Helle Welt",
+    "darkWorld": "Dunkle Welt",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "pairsWith": "Passt zum Cursor {{cursor}}",
+    "applied": "Angewendet",
+    "applyIn": "In {{mode}} anwenden",
+    "checking": "Deine Pakete werden geprüft…",
+    "buy": "Für immer deins — {{price}} VB",
+    "insufficient": "Noch nicht genug Visual Bucs — es wurde nichts berechnet.",
+    "buyError": "Bei diesem Kauf gab es ein Problem — prüfe deine Pakete, bevor du es erneut versuchst.",
+    "signInToBuy": "Melde dich an, um es zu deins zu machen — {{price}} VB",
+    "buyFeature": "Themenpaket",
+    "usingPack": "Du trägst {{pack}}. Die Hausthemen sind immer einen Tippen entfernt.",
+    "backToHouse": "Zurück zum Hausthema"
   }
 }

@@ -26418,5 +26418,31 @@
     "download": "Descargar",
     "mtoLoadFailed": "Tus pedidos hechos a medida no se pudieron cargar ahora mismo — inténtalo de nuevo en un momento.",
     "mtoEmpty": "Todavía no tienes pedidos hechos a medida: las piezas que reserves en una tienda llegan aquí para aprobar la prueba."
+  },
+  "worldThemePacksDesk": {
+    "title": "Paquetes de temas",
+    "intro": "Un toque cambia el aspecto de todo el sitio — fondos, paneles, botones y acentos — con un diseño claro y uno oscuro. Los paquetes premium son tuyos para siempre por un pago único; Creator Elite incluye todos los paquetes mientras dure la suscripción.",
+    "siteNote": "Aplicar un paquete cambia el aspecto del sitio web — el palacio conserva su propio claro y oscuro.",
+    "owned": "Tuyo",
+    "eliteIncluded": "Incluido con Elite",
+    "premium": "Premium",
+    "house": "Tema de la casa",
+    "included": "Incluido",
+    "bothModes": "Claro + Oscuro",
+    "lightWorld": "Mundo claro",
+    "darkWorld": "Mundo oscuro",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "pairsWith": "Se combina con el cursor {{cursor}}",
+    "applied": "Aplicado",
+    "applyIn": "Aplicar en {{mode}}",
+    "checking": "Comprobando tus paquetes…",
+    "buy": "Tuyo para siempre — {{price}} VB",
+    "insufficient": "Aún no tienes suficientes Visual Bucs — no se cobró nada.",
+    "buyError": "Esa compra tuvo un problema — revisa tus paquetes antes de intentarlo de nuevo.",
+    "signInToBuy": "Inicia sesión para hacerlo tuyo — {{price}} VB",
+    "buyFeature": "Paquete de tema",
+    "usingPack": "Llevas puesto {{pack}}. Los temas de la casa siempre están a un toque.",
+    "backToHouse": "Volver al tema de la casa"
   }
 }

@@ -26418,5 +26418,31 @@
     "download": "Scarica",
     "mtoLoadFailed": "I tuoi ordini su misura non si sono potuti caricare in questo momento — riprova tra poco.",
     "mtoEmpty": "Ancora nessun ordine su misura — i pezzi che prenoti in un negozio arrivano qui per approvare la bozza."
+  },
+  "worldThemePacksDesk": {
+    "title": "Pacchetti tema",
+    "intro": "Un tocco cambia l'aspetto di tutto il sito — sfondi, pannelli, pulsanti e accenti — in un chiaro e uno scuro entrambi progettati. I pacchetti premium sono tuoi per sempre a un prezzo unico; Creator Elite include ogni pacchetto finché dura l'abbonamento.",
+    "siteNote": "Applicare un pacchetto cambia l'aspetto del sito web — il palazzo conserva il suo chiaro e scuro.",
+    "owned": "Tuo",
+    "eliteIncluded": "Incluso con Elite",
+    "premium": "Premium",
+    "house": "Tema della casa",
+    "included": "Incluso",
+    "bothModes": "Chiaro + Scuro",
+    "lightWorld": "Mondo chiaro",
+    "darkWorld": "Mondo scuro",
+    "light": "Chiaro",
+    "dark": "Scuro",
+    "pairsWith": "Si abbina al cursore {{cursor}}",
+    "applied": "Applicato",
+    "applyIn": "Applica in {{mode}}",
+    "checking": "Controllo dei tuoi pacchetti…",
+    "buy": "Tuo per sempre — {{price}} VB",
+    "insufficient": "Visual Bucs non ancora sufficienti — non è stato addebitato nulla.",
+    "buyError": "Quell'acquisto ha avuto un intoppo — controlla i tuoi pacchetti prima di riprovare.",
+    "signInToBuy": "Accedi per farlo tuo — {{price}} VB",
+    "buyFeature": "Pacchetto tema",
+    "usingPack": "Stai indossando {{pack}}. I temi della casa sono sempre a un tocco di distanza.",
+    "backToHouse": "Torna al tema della casa"
   }
 }
