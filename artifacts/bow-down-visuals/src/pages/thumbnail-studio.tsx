@@ -287,13 +287,13 @@ function SingleShotCoverArt() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2">
-              <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"}>{t("thumbnail.artistNameLabel")}</Label>
-              <Input {...register("artistName", { required: true })} placeholder={t("thumbnail.artistNamePlaceholder")} className={inputClass(isLight) + (errors.artistName ? " border-red-500/50" : "")} />
+              <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-artist-name">{t("thumbnail.artistNameLabel")}</Label>
+              <Input id="thumbnail-artist-name" {...register("artistName", { required: true })} placeholder={t("thumbnail.artistNamePlaceholder")} className={inputClass(isLight) + (errors.artistName ? " border-red-500/50" : "")} />
               {errors.artistName && <p className="text-red-400 text-xs">{t("thumbnail.requiredError")}</p>}
             </div>
             <div className="space-y-2">
-              <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"}>{t("thumbnail.songTitleLabel")}</Label>
-              <Input {...register("songTitle")} placeholder={t("thumbnail.songTitlePlaceholder")} className={inputClass(isLight)} />
+              <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-song-title">{t("thumbnail.songTitleLabel")}</Label>
+              <Input id="thumbnail-song-title" {...register("songTitle")} placeholder={t("thumbnail.songTitlePlaceholder")} className={inputClass(isLight)} />
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5" data-min-stars="2">
@@ -308,8 +308,8 @@ function SingleShotCoverArt() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5" data-min-stars="2">
             <div className="space-y-2">
-              <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"}>{t("thumbnail.colorThemeLabel")}</Label>
-              <Input {...register("colorTheme")} placeholder={t("thumbnail.colorThemePlaceholder")} className={inputClass(isLight)} />
+              <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-color-theme">{t("thumbnail.colorThemeLabel")}</Label>
+              <Input id="thumbnail-color-theme" {...register("colorTheme")} placeholder={t("thumbnail.colorThemePlaceholder")} className={inputClass(isLight)} />
             </div>
             <div className="space-y-2">
               <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"}>{t("thumbnail.moodLabel")}</Label>
@@ -317,12 +317,12 @@ function SingleShotCoverArt() {
             </div>
           </div>
           <div className="space-y-2" data-min-stars="3">
-            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"}>{t("thumbnail.featuredTextLabel")}<span className={isLight ? "text-black/30 font-normal normal-case tracking-normal" : "text-white/25 font-normal normal-case tracking-normal"}>{t("thumbnail.optionalNote")}</span></Label>
-            <Input {...register("featuredText")} placeholder={t("thumbnail.featuredTextPlaceholder")} className={inputClass(isLight)} />
+            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-featured-text">{t("thumbnail.featuredTextLabel")}<span className={isLight ? "text-black/30 font-normal normal-case tracking-normal" : "text-white/25 font-normal normal-case tracking-normal"}>{t("thumbnail.optionalNote")}</span></Label>
+            <Input id="thumbnail-featured-text" {...register("featuredText")} placeholder={t("thumbnail.featuredTextPlaceholder")} className={inputClass(isLight)} />
           </div>
           <div className="space-y-2" data-min-stars="4">
-            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"}>{t("thumbnail.specialRequestsLabel")}<span className={isLight ? "text-black/30 font-normal normal-case tracking-normal" : "text-white/25 font-normal normal-case tracking-normal"}>{t("thumbnail.optionalNote")}</span></Label>
-            <Textarea {...register("specialRequests")} placeholder={t("thumbnail.specialRequestsPlaceholder")} className={textareaClass(isLight)} style={{ minHeight: "100px" }} />
+            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-special-requests">{t("thumbnail.specialRequestsLabel")}<span className={isLight ? "text-black/30 font-normal normal-case tracking-normal" : "text-white/25 font-normal normal-case tracking-normal"}>{t("thumbnail.optionalNote")}</span></Label>
+            <Textarea id="thumbnail-special-requests" {...register("specialRequests")} placeholder={t("thumbnail.specialRequestsPlaceholder")} className={textareaClass(isLight)} style={{ minHeight: "100px" }} />
           </div>
           <div className="pt-2">
             <Button type="submit" size="lg" disabled={loading} className="w-full sm:w-auto gold-glow font-bold text-base px-12 rounded-xl gap-3" style={{ height: "52px" }}>
@@ -755,8 +755,9 @@ export function ThumbnailMakerModule() {
           <div className="space-y-8">
           {/* Prompt */}
           <div className="space-y-2">
-            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"}>{t("thumbnailMaker.promptLabel")}</Label>
+            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-custom-prompt">{t("thumbnailMaker.promptLabel")}</Label>
             <Textarea
+              id="thumbnail-custom-prompt"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               placeholder={t("thumbnailMaker.promptPlaceholder")}
@@ -831,10 +832,11 @@ export function ThumbnailMakerModule() {
           {/* Overlay text + face photo */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2">
-              <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"}>
+              <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-headline">
                 {t("thumbnailMaker.headlineLabel")} <span className={isLight ? "text-black/25 font-normal normal-case tracking-normal" : "text-white/25 font-normal normal-case tracking-normal"}>{t("thumbnailMaker.optionalNote")}</span>
               </Label>
               <Input
+                id="thumbnail-headline"
                 value={overlayText}
                 onChange={(e) => setOverlayText(e.target.value)}
                 placeholder={t("thumbnailMaker.headlinePlaceholder")}
