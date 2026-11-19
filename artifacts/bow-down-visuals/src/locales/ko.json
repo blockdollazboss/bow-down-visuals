@@ -722,6 +722,7 @@
     "chromeExtension": "Chrome 확장 프로그램",
     "getTheApp": "앱 받기",
     "trending": "트렌딩",
+    "remix": "리믹스 트렌드",
     "upscaleClean": "업스케일 및 정리",
     "watermarkRemoval": "워터마크 제거",
     "vocalRemoval": "보컬 제거",
@@ -4359,6 +4360,10 @@
       "trending": {
         "name": "Trending",
         "tagline": "What's hot on the platform right now"
+      },
+      "remix": {
+        "name": "리믹스 트렌드",
+        "tagline": "트렌딩 모션과 스타일을 내 캐릭터로 리믹스하세요"
       },
       "movies": {
         "name": "Movies",

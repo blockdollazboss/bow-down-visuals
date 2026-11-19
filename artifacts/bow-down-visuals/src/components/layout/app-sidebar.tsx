@@ -358,6 +358,10 @@ const SECTIONS: NavSection[] = [
          (distinct from Explore), Saved is the bookmarks home; all
          three were page-link-only. */
       { href: "/trending", labelKey: "nav.trending", icon: TrendingUp, searchTerms: "trending trends hashtags viral hot topics" },
+      /* Remix Trends — Trending's sibling (Stack50 W3 C-05): the page
+         deep-links trends into Visual Vibes; its only door was a footer
+         text link on /browse, itself doorless. */
+      { href: "/remix", labelKey: "nav.remix", icon: Repeat, searchTerms: "remix trends presets motion style viral" },
       { href: "/movies", labelKey: "nav.movies", icon: Film, searchTerms: "movies films watch cinema videos" },
       { href: "/saved", labelKey: "nav.saved", icon: Bookmark, searchTerms: "saved bookmarks favorites collection posts" },
       { href: "/groups", labelKey: "nav.groups", icon: Users, searchTerms: "groups community fans" },

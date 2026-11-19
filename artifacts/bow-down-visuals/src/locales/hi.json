@@ -722,6 +722,7 @@
     "chromeExtension": "Chrome एक्सटेंशन",
     "getTheApp": "ऐप पाएं",
     "trending": "ट्रेंडिंग",
+    "remix": "रीमिक्स ट्रेंड्स",
     "upscaleClean": "अपस्केल और क्लीन",
     "watermarkRemoval": "वॉटरमार्क हटाना",
     "vocalRemoval": "वोकल हटाना",
@@ -4359,6 +4360,10 @@
       "trending": {
         "name": "Trending",
         "tagline": "What's hot on the platform right now"
+      },
+      "remix": {
+        "name": "रीमिक्स ट्रेंड्स",
+        "tagline": "अपने किरदार के साथ ट्रेंडिंग मोशन और स्टाइल को रीमिक्स करें"
       },
       "movies": {
         "name": "Movies",

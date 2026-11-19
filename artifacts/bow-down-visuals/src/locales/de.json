@@ -722,6 +722,7 @@
     "chromeExtension": "Chrome-Erweiterung",
     "getTheApp": "App holen",
     "trending": "Trends",
+    "remix": "Remix-Trends",
     "upscaleClean": "Upscale & Clean",
     "watermarkRemoval": "Wasserzeichen-Entfernung",
     "vocalRemoval": "Vocal-Entfernung",
@@ -4359,6 +4360,10 @@
       "trending": {
         "name": "Trending",
         "tagline": "What's hot on the platform right now"
+      },
+      "remix": {
+        "name": "Remix-Trends",
+        "tagline": "Remixe angesagte Bewegungen und Styles mit deiner Figur"
       },
       "movies": {
         "name": "Movies",

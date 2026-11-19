@@ -8,7 +8,7 @@ import {
   FolderOpen, Library, Disc3, Upload, Puzzle, Smartphone, Scissors,
   GalleryHorizontal, ScanSearch, BookOpen, Gem, Nfc, Globe, ShoppingCart,
   MapPin, ListMusic, Send, Mail, Bookmark, Gamepad2, Swords, Lightbulb,
-  HandCoins, Crown, BarChart3, FileText, Wrench,
+  HandCoins, Crown, BarChart3, FileText, Wrench, Flame,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -557,6 +557,16 @@ export const SITE_FEATURES: SiteFeature[] = [
     category: "social",
     creditCost: "Free",
     icon: TrendingUp,
+  },
+  {
+    key: "remix",
+    name: "Remix Trends",
+    tagline: "Remix trending motions & styles with your character",
+    keywords: "remix trends presets motion style viral",
+    route: "/remix",
+    category: "social",
+    creditCost: "Free",
+    icon: Flame,
   },
   {
     key: "movies",

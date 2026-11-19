@@ -125,7 +125,7 @@ describe("sidebar door census — the extraction is not vacuous", () => {
      * Auto-Clipper door (/auto-clipper, CREATE) joined at join24;
      * the five Stack-50 findability doors (STACK50_DOORS below)
      * joined after join25. */
-    expect(sectionDoors.length).toBe(75);
+    expect(sectionDoors.length).toBe(76);
     expect(footerDoors.length).toBe(5);
   });
 });
@@ -213,6 +213,52 @@ describe("sidebar door census — the five Stack-50 findability doors", () => {
 
   it("every door's label is the page's own name in en and exists in all ten catalogs", () => {
     for (const d of STACK50_DOORS) {
+      expect(catalogs.en.nav?.[d.key], `en nav.${d.key}`).toBe(d.en);
+      for (const l of LOCALES) {
+        const v = catalogs[l].nav?.[d.key];
+        expect(typeof v, `${l} nav.${d.key}`).toBe("string");
+        expect(v!.trim().length, `${l} nav.${d.key} non-empty`).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+/* The Stack-50 Wave-3 findability doors (org-design census C-05):
+ * Remix Trends had no registry card and no sidebar door. Its labels
+ * carry real translations in all ten catalogs (not English-verbatim),
+ * so no legit-identical allowlist entry applies. */
+const WAVE3_DOORS: Array<{ href: string; key: string; en: string; section: string }> = [
+  { href: "/remix", key: "remix", en: "Remix Trends", section: "nav.social" },
+];
+
+describe("sidebar door census — the Stack-50 Wave-3 doors", () => {
+  it("every door is present in the sidebar with its label key", () => {
+    for (const d of WAVE3_DOORS) {
+      const found = sectionDoors.find((x) => x.href === d.href);
+      expect(found, `door ${d.href}`).toBeDefined();
+      expect(found!.labelKey).toBe(`nav.${d.key}`);
+    }
+  });
+
+  it("every door hangs in its home workflow group", () => {
+    for (const d of WAVE3_DOORS) {
+      expect(
+        sectionSlice(d.section),
+        `${d.href} in ${d.section}`,
+      ).toContain(`{ href: "${d.href}", labelKey: "nav.${d.key}"`);
+    }
+  });
+
+  it("every door carries search terms for the shell search", () => {
+    for (const d of WAVE3_DOORS) {
+      const found = sectionDoors.find((x) => x.href === d.href)!;
+      expect(found.searchTerms, `searchTerms on ${d.href}`).toBeTruthy();
+      expect(found.searchTerms!.length).toBeGreaterThan(10);
+    }
+  });
+
+  it("every door's label is the page's own name in en and exists in all ten catalogs", () => {
+    for (const d of WAVE3_DOORS) {
       expect(catalogs.en.nav?.[d.key], `en nav.${d.key}`).toBe(d.en);
       for (const l of LOCALES) {
         const v = catalogs[l].nav?.[d.key];

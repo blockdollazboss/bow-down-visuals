@@ -722,6 +722,7 @@
     "chromeExtension": "Chrome拡張機能",
     "getTheApp": "アプリを入手",
     "trending": "トレンド",
+    "remix": "リミックストレンド",
     "upscaleClean": "アップスケール＆クリーン",
     "watermarkRemoval": "透かし除去",
     "vocalRemoval": "ボーカル除去",
@@ -4359,6 +4360,10 @@
       "trending": {
         "name": "Trending",
         "tagline": "What's hot on the platform right now"
+      },
+      "remix": {
+        "name": "リミックストレンド",
+        "tagline": "トレンドのモーションとスタイルをあなたのキャラクターでリミックス"
       },
       "movies": {
         "name": "Movies",

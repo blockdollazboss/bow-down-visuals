@@ -722,6 +722,7 @@
     "chromeExtension": "Estensione Chrome",
     "getTheApp": "Scarica l'app",
     "trending": "Di tendenza",
+    "remix": "Tendenze Remix",
     "upscaleClean": "Upscale & Pulizia",
     "watermarkRemoval": "Rimozione Watermark",
     "vocalRemoval": "Rimozione Voci",
@@ -4366,6 +4367,10 @@
       "trending": {
         "name": "Trending",
         "tagline": "What's hot on the platform right now"
+      },
+      "remix": {
+        "name": "Tendenze Remix",
+        "tagline": "Remixa movimenti e stili di tendenza con il tuo personaggio"
       },
       "movies": {
         "name": "Movies",

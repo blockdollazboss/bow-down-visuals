@@ -128,7 +128,7 @@ const registryBases = new Set(SITE_FEATURES.map((f) => strip(f.route)));
 
 describe("feature registry — sidebar coverage (Stack-50 item 1)", () => {
   it("the door extraction is not vacuous", () => {
-    expect(doorHrefs.length).toBe(80);
+    expect(doorHrefs.length).toBe(81);
     expect(registryBases.size).toBeGreaterThan(40);
   });
 
