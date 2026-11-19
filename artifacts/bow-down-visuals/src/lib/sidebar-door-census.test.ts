@@ -125,7 +125,7 @@ describe("sidebar door census — the extraction is not vacuous", () => {
      * Auto-Clipper door (/auto-clipper, CREATE) joined at join24;
      * the five Stack-50 findability doors (STACK50_DOORS below)
      * joined after join25. */
-    expect(sectionDoors.length).toBe(77);
+    expect(sectionDoors.length).toBe(78);
     expect(footerDoors.length).toBe(5);
   });
 });
@@ -230,6 +230,7 @@ describe("sidebar door census — the five Stack-50 findability doors", () => {
 const WAVE3_DOORS: Array<{ href: string; key: string; en: string; section: string }> = [
   { href: "/remix", key: "remix", en: "Remix Trends", section: "nav.social" },
   { href: "/free-tools", key: "freeTools", en: "Free Tools", section: "nav.create" },
+  { href: "/link-game", key: "linkGame", en: "Link Crownfall Run", section: "nav.social" },
 ];
 
 describe("sidebar door census — the Stack-50 Wave-3 doors", () => {

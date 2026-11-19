@@ -388,6 +388,11 @@ const SECTIONS: NavSection[] = [
       { href: "/shoutouts", labelKey: "nav.fanShoutouts", icon: Megaphone, searchTerms: "shoutouts fan shoutouts fans requests" },
       { href: "/arcade", labelKey: "nav.arcade", icon: Gamepad2, badge: "NEW", searchTerms: "arcade games play" },
       { href: "/party", labelKey: "nav.partyGames", icon: Swords, badge: "NEW", searchTerms: "party games play friends" },
+      /* Link Crownfall Run — direct door beside Arcade / Party Games
+         (Stack50 W3 C-07): its only door was the Settings Game Links
+         card, so "crownfall" in sidebar search surfaced Settings, one
+         hop away from the feature itself. */
+      { href: "/link-game", labelKey: "nav.linkGame", icon: Gamepad2, searchTerms: "crownfall run game link account code install connect", badge: "NEW" },
       /* Quests live on the dashboard surface — this is their front door
          (findability fix, 2026-10-18); the World Quest Board is the other. */
       { href: "/dashboard#quests", labelKey: "nav.quests", icon: ClipboardCheck, searchTerms: "quests missions rewards tasks earn" },
