@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Briefcase, Crown, Flame, ListChecks, MailOpen, Play, Trophy } from "lucide-react";
+import { Briefcase, Check, Copy, Crown, Flame, Link2, ListChecks, Loader2, MailOpen, Play, Rocket, Share2, Target, Trash2, Trophy } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { apiErrorMessage, plainErrorText } from "@/lib/api-error";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
+import { buildPublishUrl } from "@/lib/publish-protocol";
+import { buildShowcasePublishPayload, showcaseSlugOfResponse } from "@/lib/world/create-desks";
+import {
+  SEO_SCORE_PATH, buildSeoScorePayload, seoScoreOfResponse, seoScoreReady,
+  type SeoScoreResult,
+} from "@/lib/world/hook-desk";
 import { balanceComposition } from "@/lib/balance";
 import { TemporaryBucsNote } from "@/components/BalanceBreakdown";
 import {
@@ -13,6 +21,8 @@ import {
   NativeLoadingState,
 } from "@/components/world/native";
 import {
+  buildClipAttachPayload,
+  buildClipReviewLinkPayload,
   historyStatusWord,
   latestActivityLine,
   normalizeSponsorPipeline,
@@ -22,9 +32,15 @@ import {
   normalizeStudioHistory,
   normalizeStudioProjects,
   normalizeStudioStrip,
+  parseClipAttachProjects,
+  parseClipAttachResult,
+  parseReviewLinkPath,
+  preselectClipAttach,
+  removeStudioClip,
   studioNextMoves,
   summarizeContests,
   STUDIO_PROJECT_TABS,
+  type ClipAttachProject,
   type StudioBoardStrings,
   type SponsorPipeline,
   type StudioClipRow,
@@ -107,6 +123,7 @@ const TAB_IDLE = { rows: null, failed: false } as const;
 export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
   const { t: tr, i18n } = useTranslation();
   const { profile, getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
 
   /* The seam bundle: every words-bearing line studio-board.ts
      produces, in the walker's language (worldBoards sb* keys). */
@@ -331,8 +348,239 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
+  /* ── Clip row actions (B-09) — the My Clips page's doors, in-World.
+     One clip expands at a time; every verb rides the page's own
+     rail through the studio-board seam, and the row set changes
+     only from server-confirmed answers. Delete is two-step — the
+     page's own Delete? → Yes arm, the World's discipline too. */
+  const [expandedClipId, setExpandedClipId] = useState<string | null>(null);
+  const [clipMode, setClipMode] = useState<"showcase" | "review" | "attach" | "seo" | null>(null);
+  const [clipBusy, setClipBusy] = useState(false);
+  const [clipError, setClipError] = useState<string | null>(null);
+  const [clipNote, setClipNote] = useState<string | null>(null);
+  const [confirmDeleteClipId, setConfirmDeleteClipId] = useState<string | null>(null);
+  const [showcaseTitle, setShowcaseTitle] = useState("");
+  const [showcaseSlug, setShowcaseSlug] = useState<string | null>(null);
+  const [reviewTitle, setReviewTitle] = useState("");
+  const [reviewUrl, setReviewUrl] = useState<string | null>(null);
+  const [reviewCopied, setReviewCopied] = useState(false);
+  const [attachProjects, setAttachProjects] = useState<ClipAttachProject[] | null | undefined>(undefined);
+  const [attachProjectId, setAttachProjectId] = useState("");
+  const [attachSceneId, setAttachSceneId] = useState("");
+  const [seoTitle, setSeoTitle] = useState("");
+  const [seoDesc, setSeoDesc] = useState("");
+  const [seoTags, setSeoTags] = useState("");
+  const [seoNiche, setSeoNiche] = useState("");
+  const [seoChapters, setSeoChapters] = useState(false);
+  const [seoCaptions, setSeoCaptions] = useState(false);
+  const [seoResult, setSeoResult] = useState<SeoScoreResult | null>(null);
+
+  const toggleClipActions = (clip: StudioClipRow) => {
+    if (expandedClipId === clip.id) {
+      setExpandedClipId(null);
+      return;
+    }
+    setExpandedClipId(clip.id);
+    setClipMode(null);
+    setClipError(null);
+    setClipNote(null);
+    setConfirmDeleteClipId(null);
+    setShowcaseTitle(clip.label);
+    setShowcaseSlug(null);
+    setReviewTitle(clip.label);
+    setReviewUrl(null);
+    setReviewCopied(false);
+    setAttachProjects(undefined);
+    setAttachProjectId("");
+    setAttachSceneId("");
+    setSeoTitle(clip.label);
+    setSeoDesc("");
+    setSeoTags("");
+    setSeoNiche("");
+    setSeoChapters(false);
+    setSeoCaptions(false);
+    setSeoResult(null);
+  };
+
+  const deleteClip = async (clip: StudioClipRow) => {
+    if (clipBusy) return;
+    setClipBusy(true);
+    setClipError(null);
+    setClipNote(null);
+    try {
+      const res = await fetch(`/api/generated-clips/${clip.id}`, {
+        method: "DELETE",
+        headers: await authHeaders(),
+      });
+      if (!res.ok) throw new Error("delete");
+      setClips((prev) => ({ rows: prev.rows ? removeStudioClip(prev.rows, clip.id) : prev.rows, failed: prev.failed }));
+      setConfirmDeleteClipId(null);
+      setExpandedClipId(null);
+      setClipNote(tr("myClips.clipDeleted"));
+    } catch {
+      setClipError(tr("myClips.errorDelete"));
+    } finally {
+      setClipBusy(false);
+    }
+  };
+
+  const publishClipToShowcase = async (clip: StudioClipRow) => {
+    if (clipBusy || !clip.videoUrl) return;
+    if (!showcaseTitle.trim()) { setClipError(tr("showcasePublish.toastNeedTitleDesc")); return; }
+    setClipBusy(true);
+    setClipError(null);
+    try {
+      const res = await fetch("/api/showcase/publish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildShowcasePublishPayload({
+          title: showcaseTitle,
+          mediaType: "video",
+          mediaUrl: clip.videoUrl,
+          thumbnailUrl: clip.thumbnailUrl,
+        })),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, tr("showcasePublish.errPublishFallback")));
+      const slug = showcaseSlugOfResponse(data);
+      if (!slug) throw new Error(tr("worldBoards.sbClipActionFailed"));
+      setShowcaseSlug(slug);
+    } catch (e) {
+      setClipError(plainErrorText(e, tr("worldBoards.sbClipActionFailed")));
+    } finally {
+      setClipBusy(false);
+    }
+  };
+
+  const createClipReviewLink = async (clip: StudioClipRow) => {
+    if (clipBusy) return;
+    const payload = buildClipReviewLinkPayload(clip, reviewTitle);
+    if (!payload) { setClipError(tr("review.titleRequired")); return; }
+    setClipBusy(true);
+    setClipError(null);
+    try {
+      const res = await fetch("/api/review-links", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, tr("review.createFailed")));
+      const path = parseReviewLinkPath(data);
+      if (!path) throw new Error(tr("review.createFailed"));
+      setReviewUrl(`${window.location.origin}${path}`);
+    } catch (e) {
+      setClipError(plainErrorText(e, tr("review.createFailed")));
+    } finally {
+      setClipBusy(false);
+    }
+  };
+
+  const copyReviewLink = async () => {
+    if (!reviewUrl) return;
+    try {
+      await navigator.clipboard.writeText(reviewUrl);
+      setReviewCopied(true);
+      setTimeout(() => setReviewCopied(false), 2000);
+    } catch { /* clipboard unavailable — the link text is selectable in the field */ }
+  };
+
+  const openAttachMode = async (clip: StudioClipRow) => {
+    setClipMode("attach");
+    setClipError(null);
+    if (attachProjects !== undefined) return;
+    setAttachProjects(null);
+    try {
+      const res = await fetch("/api/projects", { headers: await authHeaders() });
+      if (!res.ok) throw new Error("projects");
+      const parsed = parseClipAttachProjects(await res.json());
+      if (!parsed) throw new Error("projects");
+      setAttachProjects(parsed);
+      const pre = preselectClipAttach(parsed, clip);
+      if (pre) {
+        setAttachProjectId(pre.project.id);
+        setAttachSceneId(pre.scene?.id ?? "");
+      }
+    } catch {
+      setAttachProjects(undefined);
+      setClipError(tr("myClips.errorLoadProjects"));
+    }
+  };
+
+  const attachClipToScene = async (clip: StudioClipRow) => {
+    if (clipBusy || !attachProjects) return;
+    const project = attachProjects.find((p) => p.id === attachProjectId);
+    const scene = project?.scenes.find((s) => s.id === attachSceneId);
+    if (!project || !scene) return;
+    const payload = buildClipAttachPayload(clip, scene);
+    if (!payload) return;
+    setClipBusy(true);
+    setClipError(null);
+    setClipNote(null);
+    try {
+      const res = await fetch(`/api/projects/${project.id}/scene-clip`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      const result = parseClipAttachResult(data);
+      if (!res.ok || !result) throw new Error(apiErrorMessage(data, tr("myClips.errorAttachFailed")));
+      setClipNote(tr("myClips.attachedDesc", {
+        index: result.index,
+        section: result.section ? ` (${result.section})` : "",
+      }));
+    } catch (e) {
+      setClipError(plainErrorText(e, tr("myClips.errorAttachFailed")));
+    } finally {
+      setClipBusy(false);
+    }
+  };
+
+  const runClipSeoScore = async () => {
+    if (clipBusy || !seoScoreReady(seoTitle)) return;
+    setClipBusy(true);
+    setClipError(null);
+    try {
+      /* The registry prices this rail (75 VB) and the World's
+         confirmed-spend seam confirms before the run; a declined
+         confirm is a quiet no-op, exactly as on the page. */
+      const res = await confirmedFetch(SEO_SCORE_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildSeoScorePayload({
+          title: seoTitle,
+          description: seoDesc,
+          tagsText: seoTags,
+          niche: seoNiche,
+          hasChapters: seoChapters,
+          hasCaptions: seoCaptions,
+        })),
+      });
+      if (!res) return;
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, tr("worldBoards.sbClipActionFailed")));
+      const result = seoScoreOfResponse(data);
+      if (!result) throw new Error(tr("worldBoards.sbClipActionFailed"));
+      setSeoResult(result);
+    } catch (e) {
+      setClipError(plainErrorText(e, tr("worldBoards.sbClipActionFailed")));
+    } finally {
+      setClipBusy(false);
+    }
+  };
+
   const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
   const ink = isLight ? "text-[#2a1e07]" : "text-white";
+  const chipCls = `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition bdv-touch-target ${
+    isLight ? "border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]" : "border-white/15 text-white/75 hover:text-white"
+  }`;
+  const goldCls = "inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-3 py-1.5 text-xs font-bold text-black transition hover:scale-105 bdv-touch-target disabled:opacity-50";
+  const clipInputCls = `w-full rounded-xl border px-3 py-2 text-sm outline-none bdv-touch-target ${
+    isLight
+      ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60 focus:border-[#7A5A12]"
+      : "border-white/15 bg-black/50 text-white placeholder:text-white/30 focus:border-[#d4af37]/60"
+  }`;
   const balance = profile?.credits ?? null;
 
   const moves = studioNextMoves(
@@ -788,15 +1036,283 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
                 detail={tr("worldBoards.sbClipsEmptyDetail")}
               />
             ) : (
-              clips.rows.slice(0, PROJECT_CAP).map((c) => (
-                <NativeBoardRow
-                  key={c.id}
-                  isLight={isLight}
-                  title={c.label}
-                  detail={[c.status, fmtDate(c.createdAt, i18n.language)].filter(Boolean).join(" · ") || undefined}
-                  meta={c.hasVideo ? tr("worldBoards.sbVideoReady") : undefined}
-                />
-              ))
+              <>
+                {clipNote && expandedClipId === null && (
+                  <p className={`px-1 pb-1 text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{clipNote}</p>
+                )}
+                {clips.rows.slice(0, PROJECT_CAP).map((c) => (
+                  <div key={c.id} className="space-y-1.5">
+                    <NativeBoardRow
+                      isLight={isLight}
+                      title={c.label}
+                      detail={[c.status, fmtDate(c.createdAt, i18n.language)].filter(Boolean).join(" · ") || undefined}
+                      meta={c.hasVideo ? tr("worldBoards.sbVideoReady") : undefined}
+                      action={
+                        <button
+                          type="button"
+                          data-testid="world-studio-clip-actions"
+                          aria-expanded={expandedClipId === c.id}
+                          onClick={() => toggleClipActions(c)}
+                          className={chipCls}
+                        >
+                          {tr("worldBoards.sbClipActions")}
+                        </button>
+                      }
+                    />
+                    {expandedClipId === c.id && (
+                      <div
+                        data-testid="world-studio-clip-panel"
+                        className={`space-y-2 rounded-xl border px-3 py-2.5 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
+                      >
+                        {clipError && <p className="text-xs font-semibold text-red-400">{clipError}</p>}
+                        {clipNote && <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{clipNote}</p>}
+                        {!c.videoUrl ? (
+                          <p className={`text-xs ${muted}`}>{tr("worldBoards.sbClipNoVideo")}</p>
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5">
+                            <button type="button" data-testid="world-studio-clip-showcase-open" onClick={() => { setClipMode(clipMode === "showcase" ? null : "showcase"); setClipError(null); }} className={chipCls}>
+                              <Share2 className="h-3 w-3" /> {tr("showcasePublish.btnToggle")}
+                            </button>
+                            <a
+                              data-testid="world-studio-clip-profile"
+                              href={buildPublishUrl({
+                                type: "video",
+                                category: "video",
+                                videoUrl: c.videoUrl,
+                                title: c.label,
+                                artworkUrl: c.thumbnailUrl ?? undefined,
+                                from: "/my-clips",
+                                fromLabel: "My Clips",
+                              })}
+                              target="_blank"
+                              rel="noreferrer"
+                              className={chipCls}
+                            >
+                              <Rocket className="h-3 w-3" /> {tr("worldBoards.sbClipProfile")}
+                            </a>
+                            <button type="button" data-testid="world-studio-clip-review-open" onClick={() => { setClipMode(clipMode === "review" ? null : "review"); setClipError(null); }} className={chipCls}>
+                              <Link2 className="h-3 w-3" /> {tr("review.shareForReview")}
+                            </button>
+                            <button type="button" data-testid="world-studio-clip-attach-open" onClick={() => void openAttachMode(c)} className={chipCls}>
+                              <Link2 className="h-3 w-3" /> {tr("myClips.attachToScene")}
+                            </button>
+                            <button type="button" data-testid="world-studio-clip-seo-open" onClick={() => { setClipMode(clipMode === "seo" ? null : "seo"); setClipError(null); }} className={chipCls}>
+                              <Target className="h-3 w-3" /> {tr("worldBoards.sbClipSeo")}
+                            </button>
+                          </div>
+                        )}
+
+                        {/* Delete — two-step, the page's own arm. */}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {confirmDeleteClipId === c.id ? (
+                            <>
+                              <span className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{tr("myClips.deleteConfirm")}</span>
+                              <button
+                                type="button"
+                                data-testid="world-studio-clip-delete-confirm"
+                                disabled={clipBusy}
+                                onClick={() => void deleteClip(c)}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-red-400/50 bg-red-400/10 px-3 py-1.5 text-xs font-bold text-red-400 transition hover:scale-105 disabled:opacity-50 bdv-touch-target"
+                              >
+                                {clipBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />} {tr("myClips.yes")}
+                              </button>
+                              <button type="button" onClick={() => setConfirmDeleteClipId(null)} className={chipCls}>{tr("myClips.cancel")}</button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              data-testid="world-studio-clip-delete"
+                              onClick={() => setConfirmDeleteClipId(c.id)}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-red-400/40 px-3 py-1.5 text-xs font-bold text-red-400 transition hover:bg-red-400/10 bdv-touch-target"
+                            >
+                              <Trash2 className="h-3 w-3" /> {tr("worldBoards.sbClipDelete")}
+                            </button>
+                          )}
+                        </div>
+
+                        {c.videoUrl && clipMode === "showcase" && (
+                          <div className="space-y-2" data-testid="world-studio-clip-showcase">
+                            {showcaseSlug ? (
+                              <a
+                                href={`/showcase/${showcaseSlug}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-500 hover:underline"
+                              >
+                                <Check className="h-3.5 w-3.5" /> {tr("showcasePublish.viewLink")}
+                              </a>
+                            ) : (
+                              <>
+                                <label className={`block text-[11px] font-semibold ${muted}`}>{tr("showcasePublish.titleLabel")}</label>
+                                <input
+                                  aria-label={tr("showcasePublish.titleLabel")}
+                                  value={showcaseTitle}
+                                  onChange={(e) => setShowcaseTitle(e.target.value)}
+                                  placeholder={tr("showcasePublish.titlePlaceholder")}
+                                  maxLength={120}
+                                  className={`${clipInputCls} text-xs`}
+                                />
+                                <button type="button" disabled={clipBusy} onClick={() => void publishClipToShowcase(c)} className={goldCls} data-testid="world-studio-clip-showcase-publish">
+                                  {clipBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : null} {tr("showcasePublish.btnPublish")}
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        )}
+
+                        {c.videoUrl && clipMode === "review" && (
+                          <div className="space-y-2" data-testid="world-studio-clip-review">
+                            {reviewUrl ? (
+                              <>
+                                <p className={`text-xs font-semibold ${ink}`}>{tr("review.linkReady")}</p>
+                                <div className="flex items-center gap-2">
+                                  <input aria-label={tr("review.linkReady")} readOnly value={reviewUrl} onFocus={(e) => e.target.select()} className={`${clipInputCls} text-xs`} />
+                                  <button type="button" onClick={() => void copyReviewLink()} className={chipCls}>
+                                    {reviewCopied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                                    {reviewCopied ? tr("review.copied") : tr("review.copy")}
+                                  </button>
+                                </div>
+                                <p className={`text-[11px] ${muted}`}>{tr("review.shareHint")}</p>
+                              </>
+                            ) : (
+                              <>
+                                <label className={`block text-[11px] font-semibold ${muted}`}>{tr("review.linkTitle")}</label>
+                                <input
+                                  aria-label={tr("review.linkTitle")}
+                                  value={reviewTitle}
+                                  onChange={(e) => setReviewTitle(e.target.value)}
+                                  placeholder={tr("review.linkTitlePlaceholder")}
+                                  maxLength={200}
+                                  className={`${clipInputCls} text-xs`}
+                                />
+                                <button type="button" disabled={clipBusy} onClick={() => void createClipReviewLink(c)} className={goldCls} data-testid="world-studio-clip-review-create">
+                                  {clipBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : null} {tr("review.createLinkFree")}
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        )}
+
+                        {c.videoUrl && clipMode === "attach" && (
+                          <div className="space-y-2" data-testid="world-studio-clip-attach">
+                            {attachProjects === undefined ? (
+                              <button type="button" onClick={() => void openAttachMode(c)} className={chipCls}>{tr("common.tryAgain")}</button>
+                            ) : attachProjects === null ? (
+                              <p className={`flex items-center gap-2 text-xs ${muted}`}>
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" /> {tr("worldBoards.sbClipAttachLoading")}
+                              </p>
+                            ) : attachProjects.length === 0 ? (
+                              <>
+                                <p className={`text-xs font-semibold ${ink}`}>{tr("myClips.noProjects")}</p>
+                                <p className={`text-[11px] ${muted}`}>{tr("myClips.noProjectsHint")}</p>
+                              </>
+                            ) : (
+                              <>
+                                <label className={`block text-[11px] font-semibold ${muted}`}>{tr("myClips.project")}</label>
+                                <select
+                                  aria-label={tr("myClips.project")}
+                                  value={attachProjectId}
+                                  onChange={(e) => {
+                                    setAttachProjectId(e.target.value);
+                                    const p = attachProjects.find((x) => x.id === e.target.value);
+                                    setAttachSceneId(p?.scenes[0]?.id ?? "");
+                                  }}
+                                  className={`${clipInputCls} text-xs`}
+                                >
+                                  <option value="">—</option>
+                                  {attachProjects.map((p) => (
+                                    <option key={p.id} value={p.id}>{p.title || p.id}</option>
+                                  ))}
+                                </select>
+                                {(() => {
+                                  const project = attachProjects.find((p) => p.id === attachProjectId);
+                                  if (!project) return null;
+                                  if (project.scenes.length === 0) {
+                                    return (
+                                      <>
+                                        <p className={`text-xs font-semibold ${ink}`}>{tr("myClips.noScenes")}</p>
+                                        <p className={`text-[11px] ${muted}`}>{tr("myClips.noScenesHint")}</p>
+                                      </>
+                                    );
+                                  }
+                                  return (
+                                    <>
+                                      <label className={`block text-[11px] font-semibold ${muted}`}>{tr("myClips.scene")}</label>
+                                      <select
+                                        aria-label={tr("myClips.scene")}
+                                        value={attachSceneId}
+                                        onChange={(e) => setAttachSceneId(e.target.value)}
+                                        className={`${clipInputCls} text-xs`}
+                                      >
+                                        {project.scenes.map((s) => (
+                                          <option key={s.id} value={s.id}>
+                                            {s.sceneNumber !== null ? `#${s.sceneNumber}` : s.id}{s.section ? ` — ${s.section}` : ""}
+                                          </option>
+                                        ))}
+                                      </select>
+                                      <button
+                                        type="button"
+                                        disabled={clipBusy || !attachSceneId}
+                                        onClick={() => void attachClipToScene(c)}
+                                        className={goldCls}
+                                        data-testid="world-studio-clip-attach-submit"
+                                      >
+                                        {clipBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : null} {tr("myClips.attachClip")}
+                                      </button>
+                                    </>
+                                  );
+                                })()}
+                              </>
+                            )}
+                          </div>
+                        )}
+
+                        {c.videoUrl && clipMode === "seo" && (
+                          <div className="space-y-2" data-testid="world-studio-clip-seo">
+                            {seoResult ? (
+                              <>
+                                <p className={`text-sm font-black ${ink}`}>{tr("worldBoards.sbClipSeoScoreLine", { score: seoResult.overallScore })}</p>
+                                {seoResult.issues.slice(0, 5).map((issue, i) => (
+                                  <p key={i} className={`text-[11px] ${muted}`}>
+                                    <span className="font-bold uppercase">{issue.severity}</span> — {issue.message}
+                                  </p>
+                                ))}
+                                {seoResult.optimizedTitle && (
+                                  <p className={`text-[11px] ${muted}`}>{seoResult.optimizedTitle}</p>
+                                )}
+                              </>
+                            ) : (
+                              <>
+                                <label className={`block text-[11px] font-semibold ${muted}`}>{tr("showcasePublish.titleLabel")}</label>
+                                <input aria-label={tr("showcasePublish.titleLabel")} value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} maxLength={200} className={`${clipInputCls} text-xs`} />
+                                <label className={`block text-[11px] font-semibold ${muted}`}>{tr("showcasePublish.descLabel")}</label>
+                                <textarea aria-label={tr("showcasePublish.descLabel")} value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} rows={2} className={`${clipInputCls} text-xs`} />
+                                <label className={`block text-[11px] font-semibold ${muted}`}>{tr("worldBoards.sbClipSeoTags")}</label>
+                                <input aria-label={tr("worldBoards.sbClipSeoTags")} value={seoTags} onChange={(e) => setSeoTags(e.target.value)} className={`${clipInputCls} text-xs`} />
+                                <label className={`block text-[11px] font-semibold ${muted}`}>{tr("worldBoards.sbClipSeoNiche")}</label>
+                                <input aria-label={tr("worldBoards.sbClipSeoNiche")} value={seoNiche} onChange={(e) => setSeoNiche(e.target.value)} maxLength={100} className={`${clipInputCls} text-xs`} />
+                                <div className="flex flex-wrap gap-3">
+                                  <label className={`flex cursor-pointer items-center gap-1.5 text-[11px] ${muted}`}>
+                                    <input type="checkbox" checked={seoChapters} onChange={(e) => setSeoChapters(e.target.checked)} className="h-3.5 w-3.5 accent-amber-500" />
+                                    {tr("worldBoards.sbClipSeoChapters")}
+                                  </label>
+                                  <label className={`flex cursor-pointer items-center gap-1.5 text-[11px] ${muted}`}>
+                                    <input type="checkbox" checked={seoCaptions} onChange={(e) => setSeoCaptions(e.target.checked)} className="h-3.5 w-3.5 accent-amber-500" />
+                                    {tr("worldBoards.sbClipSeoCaptions")}
+                                  </label>
+                                </div>
+                                <button type="button" disabled={clipBusy || !seoScoreReady(seoTitle)} onClick={() => void runClipSeoScore()} className={goldCls} data-testid="world-studio-clip-seo-run">
+                                  {clipBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Target className="h-3 w-3" />} {tr("worldBoards.sbClipSeoRun")}
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </>
             )}
           </NativeBoard>
         )

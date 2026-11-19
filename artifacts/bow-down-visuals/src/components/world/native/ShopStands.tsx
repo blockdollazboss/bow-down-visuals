@@ -2,8 +2,8 @@ import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  BadgeCheck, BarChart3, Check, Copy, Crown, Gem, Gift, Globe, ImagePlus, Loader2, Minus, Package, Pencil, Plus, RefreshCw,
-  Settings2, ShoppingBag, ShoppingCart, Sparkles, Store, Trash2, Upload, Users, Wallet, X,
+  BadgeCheck, Banknote, BarChart3, Check, Copy, Crown, Gem, Gift, Globe, ImagePlus, Loader2, MessageSquare, Minus, Package, Pencil, Plus, QrCode, RefreshCw,
+  Settings2, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, Trash2, Upload, Users, Wallet, X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
@@ -69,6 +69,19 @@ import {
   shopStarterPatch,
   type ShopDesignStarter,
 } from "@/lib/shop-starters";
+import {
+  buildOfferActPayload, buildPosItemsPayload, buildReviewFlagPayload, buildReviewRespondPayload,
+  parsePosCashResult, parsePosCheckoutResult, parseSellerOffers, parseSellerReviewQueue,
+  posCartLines, posCartTotals, posSellableProducts, posVerifyPaid, setPosQty,
+  type PosPaySession, type SellerReviewQueue,
+} from "@/lib/world/shop-seller-panels";
+import {
+  currentOfferPriceCents, isOpenOffer, offerActionAllowed, offerMoney, offerStatusLabel,
+  parseOfferDollars, validateCounterAmount,
+  type ProductOffer,
+} from "@/lib/product-offers";
+import { FLAG_REASONS, flagReasonLabel, starsFor } from "@/lib/product-reviews";
+import { QRCodeImage } from "@/components/QRCode";
 import type { CartLine } from "@/lib/shops";
 import {
   MEMBER_STATUS_OPTIONS,
@@ -1359,8 +1372,11 @@ function StandManager({
 
   /* The desk's benches (wave-2 #6): products (the #7 desk), shop
      settings, the sales ledger — and, with W2-13, the made-to-order
-     pre-orders bench (the seller's half of the 0348 flow). */
-  const [section, setSection] = useState<"products" | "settings" | "sales" | "preorders">("products");
+     pre-orders bench (the seller's half of the 0348 flow). Wave 3
+     B-08 adds the My Shop page's three remaining seller subpanels:
+     POS mode (sell in person), the seller offers inbox, and the
+     seller reviews bench — each on its 2D component's own rails. */
+  const [section, setSection] = useState<"products" | "settings" | "sales" | "preorders" | "pos" | "offers" | "reviews">("products");
 
   /* Settings state — prefilled from the owner's own mine record;
      the form changes nothing until the PATCH confirms. */
@@ -1400,6 +1416,43 @@ function StandManager({
   const [proofBusyId, setProofBusyId] = useState<string | null>(null);
   const [proofNote, setProofNote] = useState<string | null>(null);
   const [proofError, setProofError] = useState<string | null>(null);
+
+  /* POS mode (B-08) — PosMode's own state machine at the stand:
+     building → awaiting (the QR/link is out, the verify poll runs)
+     → paid; cash closes straight to cashDone. The poll dies with
+     the panel, exactly as the page's does. */
+  const [posCart, setPosCart] = useState<Record<string, number>>({});
+  const [posPhase, setPosPhase] = useState<"building" | "awaiting" | "paid" | "cashDone">("building");
+  const [posPay, setPosPay] = useState<PosPaySession | null>(null);
+  const [posCashTotal, setPosCashTotal] = useState(0);
+  const [posBusy, setPosBusy] = useState<"qr" | "cash" | null>(null);
+  const [posError, setPosError] = useState<string | null>(null);
+  const [posCopied, setPosCopied] = useState(false);
+  const posPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const posSellable = useMemo(() => posSellableProducts(products), [products]);
+  const posLines = useMemo(() => posCartLines(posSellable, posCart), [posSellable, posCart]);
+  const posTotals = useMemo(() => posCartTotals(posLines), [posLines]);
+
+  /* Seller offers inbox (B-08): undefined = not asked yet, null =
+     asked and the inbox wouldn't open (an honest failure with a
+     retry — money offers never silently vanish, the 2D inbox's
+     own empty-lie fix). */
+  const [offers, setOffers] = useState<ProductOffer[] | null | undefined>(undefined);
+  const [offersBusy, setOffersBusy] = useState(false);
+  const [offerCounterDrafts, setOfferCounterDrafts] = useState<Record<string, string>>({});
+  const [offerBusyId, setOfferBusyId] = useState<string | null>(null);
+  const [offerError, setOfferError] = useState<string | null>(null);
+
+  /* Seller reviews bench (B-08): the same tri-state honesty, plus
+     the panel's per-review drafts (response, flag reason/note/hide). */
+  const [reviewQueue, setReviewQueue] = useState<SellerReviewQueue | null | undefined>(undefined);
+  const [reviewsBusy, setReviewsBusy] = useState(false);
+  const [reviewBusyId, setReviewBusyId] = useState<string | null>(null);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [reviewResponses, setReviewResponses] = useState<Record<string, string>>({});
+  const [reviewFlagReasons, setReviewFlagReasons] = useState<Record<string, string>>({});
+  const [reviewFlagNotes, setReviewFlagNotes] = useState<Record<string, string>>({});
+  const [reviewFlagHide, setReviewFlagHide] = useState<Record<string, boolean>>({});
 
   const set = (patch: Partial<ProductFormState>) => setForm((f) => ({ ...f, ...patch }));
 
@@ -1795,6 +1848,221 @@ function StandManager({
     }
   };
 
+  /* ── POS mode (B-08) — PosMode's doors, at the stand ────────────
+     Charge by QR/link mints ONE hosted session on the shop's own
+     rail; the payment page itself is the customer's own phone
+     (they scan the QR or open the link) — the palace never ejects:
+     the stand polls the existing verify endpoint until the paid
+     flip lands, exactly as the page does. Cash records on its own
+     rail. There is no card reader and no tap-to-pay, and the
+     section copy says so (PosMode's scope note, verbatim). */
+  const stopPosPolling = () => {
+    if (posPollRef.current) {
+      clearInterval(posPollRef.current);
+      posPollRef.current = null;
+    }
+  };
+  useEffect(() => stopPosPolling, []);
+  const resetPosSale = () => {
+    stopPosPolling();
+    setPosCart({});
+    setPosPay(null);
+    setPosError(null);
+    setPosPhase("building");
+  };
+  const startPosPolling = (sessionId: string) => {
+    stopPosPolling();
+    let attempts = 0;
+    posPollRef.current = setInterval(async () => {
+      attempts += 1;
+      if (attempts > 200) {
+        stopPosPolling();
+        return;
+      }
+      try {
+        const res = await fetch("/api/storefronts/checkout/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+          body: JSON.stringify({ sessionId }),
+        });
+        const data = (await res.json().catch(() => ({}))) as unknown;
+        if (posVerifyPaid(data)) {
+          stopPosPolling();
+          setPosPhase("paid");
+        }
+      } catch {
+        /* transient — the next tick retries */
+      }
+    }, 3000);
+  };
+  const chargeByQr = async () => {
+    if (posBusy || posLines.length === 0) return;
+    setPosBusy("qr");
+    setPosError(null);
+    try {
+      const res = await fetch(`/api/shops/${shop.id}/pos/checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildPosItemsPayload(posLines)),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("myShop.pos.chargeFailed", { defaultValue: "Could not start the payment. Nothing was charged." })));
+      const parsed = parsePosCheckoutResult(data, posTotals);
+      if (!parsed) throw new Error(t("myShop.pos.chargeFailed", { defaultValue: "Could not start the payment. Nothing was charged." }));
+      if (parsed.kind === "paid") {
+        /* Free cart: the server recorded it as paid with no payment. */
+        setPosPhase("paid");
+        return;
+      }
+      setPosPay(parsed.session);
+      setPosPhase("awaiting");
+      startPosPolling(parsed.session.sessionId);
+    } catch (e) {
+      setPosError(plainErrorText(e, t("myShop.pos.chargeFailed", { defaultValue: "Could not start the payment. Nothing was charged." })));
+    } finally {
+      setPosBusy(null);
+    }
+  };
+  const recordCashSale = async () => {
+    if (posBusy || posLines.length === 0) return;
+    setPosBusy("cash");
+    setPosError(null);
+    try {
+      const res = await fetch(`/api/shops/${shop.id}/pos/cash-sale`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildPosItemsPayload(posLines)),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("myShop.pos.cashFailed", { defaultValue: "Could not record the cash sale." })));
+      const gross = parsePosCashResult(data, posTotals.totalCents);
+      if (gross === null) throw new Error(t("myShop.pos.cashFailed", { defaultValue: "Could not record the cash sale." }));
+      setPosCashTotal(gross);
+      setPosPhase("cashDone");
+    } catch (e) {
+      setPosError(plainErrorText(e, t("myShop.pos.cashFailed", { defaultValue: "Could not record the cash sale." })));
+    } finally {
+      setPosBusy(null);
+    }
+  };
+  const copyPosLink = async () => {
+    if (!posPay) return;
+    try {
+      await navigator.clipboard.writeText(posPay.url);
+      setPosCopied(true);
+      setTimeout(() => setPosCopied(false), 2000);
+    } catch { /* clipboard unavailable — the link text is selectable in the field */ }
+  };
+
+  /* ── Seller offers inbox (B-08) — the inbox's own rails ─────────
+     GET /api/product-offers/received, filtered to the shop rail by
+     the seam (the inbox's itemKind filter); the verbs ride
+     actOnOffer's body — accept pins the agreed price the buyer's
+     existing checkout charges, counter validates against the
+     negotiation law in lib/product-offers before it ever posts. */
+  const loadOffers = async () => {
+    if (offersBusy) return;
+    setOffersBusy(true);
+    try {
+      const res = await fetch("/api/product-offers/received", { headers: await authHeaders() });
+      const data = (await res.json().catch(() => ({}))) as unknown;
+      if (!res.ok) throw new Error("offers");
+      const parsed = parseSellerOffers(data);
+      if (!parsed) throw new Error("offers");
+      setOffers(parsed);
+    } catch {
+      setOffers(null);
+    } finally {
+      setOffersBusy(false);
+    }
+  };
+  useEffect(() => {
+    if (section === "offers" && offers === undefined) void loadOffers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section]);
+  const actOnOfferBench = async (offer: ProductOffer, action: "accept" | "decline" | "counter") => {
+    if (offerBusyId) return;
+    setOfferBusyId(offer.id);
+    setOfferError(null);
+    try {
+      let amountCents: number | undefined;
+      if (action === "counter") {
+        const cents = parseOfferDollars(offerCounterDrafts[offer.id] ?? "");
+        const valid = validateCounterAmount(cents, offer.offer_amount_cents, offer.list_price_cents);
+        if (!valid.ok) { setOfferError(valid.reason); return; }
+        amountCents = valid.amountCents;
+      }
+      const res = await fetch(`/api/product-offers/${offer.id}/act`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildOfferActPayload(action, amountCents)),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("worldCommerceStands.shopOfferActionFailed")));
+      setOffers(undefined);
+      await loadOffers();
+    } catch (e) {
+      setOfferError(plainErrorText(e, t("worldCommerceStands.shopOfferActionFailed")));
+    } finally {
+      setOfferBusyId(null);
+    }
+  };
+
+  /* ── Seller reviews bench (B-08) — the panel's own rails ────────
+     GET /api/product-reviews/seller?productType=shop_product, then
+     respond / flag / unflag per review. The moderation contract is
+     the panel's, in the open: a flag records its reason from the
+     closed FLAG_REASONS list, hiding is a separate explicit
+     choice, and there is NO delete — nothing here can make a
+     review stop existing. */
+  const loadReviews = async () => {
+    if (reviewsBusy) return;
+    setReviewsBusy(true);
+    try {
+      const res = await fetch("/api/product-reviews/seller?productType=shop_product", { headers: await authHeaders() });
+      const data = (await res.json().catch(() => ({}))) as unknown;
+      if (!res.ok) throw new Error("reviews");
+      const parsed = parseSellerReviewQueue(data);
+      if (!parsed) throw new Error("reviews");
+      setReviewQueue(parsed);
+      setReviewResponses((prev) => {
+        const next = { ...prev };
+        for (const r of parsed.reviews) {
+          if (next[r.id] === undefined) next[r.id] = r.sellerResponse ?? "";
+        }
+        return next;
+      });
+    } catch {
+      setReviewQueue(null);
+    } finally {
+      setReviewsBusy(false);
+    }
+  };
+  useEffect(() => {
+    if (section === "reviews" && reviewQueue === undefined) void loadReviews();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section]);
+  const reviewAct = async (id: string, path: string, body: unknown) => {
+    if (reviewBusyId) return;
+    setReviewBusyId(id);
+    setReviewError(null);
+    try {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(body),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("worldCommerceStands.shopReviewsActionFailed")));
+      setReviewQueue(undefined);
+      await loadReviews();
+    } catch (e) {
+      setReviewError(plainErrorText(e, t("worldCommerceStands.shopReviewsActionFailed")));
+    } finally {
+      setReviewBusyId(null);
+    }
+  };
+
   return (
     <NativeCard isLight={isLight} title={t("worldCommerceStands.shopManageTitle")}>
       <div className="space-y-2">
@@ -1900,6 +2168,15 @@ function StandManager({
           </button>
           <button type="button" role="tab" aria-selected={section === "preorders"} data-testid="world-shop-manage-tab-preorders" onClick={() => setSection("preorders")} className={standTabBtn(isLight, section === "preorders")}>
             <Package className="h-3 w-3" /> {t("worldCommerceStands.shopTabPreorders")}
+          </button>
+          <button type="button" role="tab" aria-selected={section === "pos"} data-testid="world-shop-manage-tab-pos" onClick={() => setSection("pos")} className={standTabBtn(isLight, section === "pos")}>
+            <QrCode className="h-3 w-3" /> {t("worldCommerceStands.shopTabPos")}
+          </button>
+          <button type="button" role="tab" aria-selected={section === "offers"} data-testid="world-shop-manage-tab-offers" onClick={() => setSection("offers")} className={standTabBtn(isLight, section === "offers")}>
+            <Tag className="h-3 w-3" /> {t("worldCommerceStands.shopTabOffers")}
+          </button>
+          <button type="button" role="tab" aria-selected={section === "reviews"} data-testid="world-shop-manage-tab-reviews" onClick={() => setSection("reviews")} className={standTabBtn(isLight, section === "reviews")}>
+            <MessageSquare className="h-3 w-3" /> {t("worldCommerceStands.shopTabReviews")}
           </button>
         </div>
 
@@ -2400,6 +2677,452 @@ function StandManager({
                             </button>
                           </div>
                         )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+        )}
+
+        {section === "pos" && (
+        <div className="space-y-2" data-testid="world-shop-pos">
+          <p className={`text-xs ${muted(isLight)}`}>
+            {t("myShop.pos.intro", {
+              defaultValue:
+                "Selling face to face — at a show, a pop-up, or on the street? Ring up your products here and let the customer pay by QR code or payment link, or record a cash sale.",
+            })}
+          </p>
+          {/* Scope honesty — what this is, and what it is not (PosMode's note, verbatim). */}
+          <p className={`rounded-xl border px-3 py-2 text-[11px] leading-relaxed ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}>
+            {t("myShop.pos.scopeNote", {
+              defaultValue:
+                "In-person selling here works by QR code or payment link: your customer pays on their own phone with their card, through the same secure checkout as your online shop. There is no card reader and no tap-to-pay — card readers need separate reader hardware, which this version doesn't include.",
+            })}
+          </p>
+          {posError && <p className="text-xs font-semibold text-red-400">{posError}</p>}
+
+          {posPhase === "paid" && (
+            <div className="space-y-2 py-3 text-center" data-testid="world-shop-pos-paid">
+              <BadgeCheck className="mx-auto h-8 w-8 text-emerald-400" />
+              <p className={`text-sm font-black ${isLight ? "text-[#2a1e07]" : "text-white"}`}>
+                {t("myShop.pos.paidTitle", { defaultValue: "Payment confirmed — sale recorded" })}
+              </p>
+              <p className={`text-xs ${muted(isLight)}`}>
+                {posPay
+                  ? t("myShop.pos.paidDetail", {
+                      defaultValue: `The customer paid ${centsToDisplay(posPay.grossCents, i18n.language)}. The 5% platform fee (${centsToDisplay(posPay.feeCents, i18n.language)}) came out of your cut, same as an online sale — you receive ${centsToDisplay(posPay.netCents, i18n.language)}. It shows in your shop sales like any other order.`,
+                    })
+                  : t("myShop.pos.paidFreeDetail", {
+                      defaultValue: "No payment was needed for these items, and none was taken. The sale is recorded in your shop sales.",
+                    })}
+              </p>
+              <button type="button" onClick={resetPosSale} className={goldBtn()}>
+                {t("myShop.pos.newSale", { defaultValue: "New sale" })}
+              </button>
+            </div>
+          )}
+
+          {posPhase === "cashDone" && (
+            <div className="space-y-2 py-3 text-center" data-testid="world-shop-pos-cash-done">
+              <Banknote className="mx-auto h-8 w-8 text-emerald-400" />
+              <p className={`text-sm font-black ${isLight ? "text-[#2a1e07]" : "text-white"}`}>
+                {t("myShop.pos.cashTitle", { defaultValue: "Cash sale recorded" })}
+              </p>
+              <p className={`text-xs ${muted(isLight)}`}>
+                {t("myShop.pos.cashDetail", {
+                  defaultValue: `${centsToDisplay(posCashTotal, i18n.language)} is logged in your Money Tracker as in-person cash. No platform fee on cash — the money is already in your hand. You can edit or remove the entry any time in the Money Tracker.`,
+                })}
+              </p>
+              <button type="button" onClick={resetPosSale} className={goldBtn()}>
+                {t("myShop.pos.newSale", { defaultValue: "New sale" })}
+              </button>
+            </div>
+          )}
+
+          {posPhase === "awaiting" && posPay && (
+            <div className="space-y-2" data-testid="world-shop-pos-awaiting">
+              <div className="mx-auto w-fit rounded-2xl bg-white p-2">
+                <QRCodeImage data={posPay.url} size={200} />
+              </div>
+              <p className={`text-center text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>
+                {t("myShop.pos.awaitingTitle", { defaultValue: "Customer scans & pays on their phone" })}
+              </p>
+              <p className={`text-center text-xs ${muted(isLight)}`}>
+                {t("myShop.pos.awaitingDetail", {
+                  defaultValue: `${posPay.itemCount} item${posPay.itemCount === 1 ? "" : "s"} — ${centsToDisplay(posPay.grossCents, i18n.language)} total. The 5% platform fee (${centsToDisplay(posPay.feeCents, i18n.language)}) comes out of your cut; you receive ${centsToDisplay(posPay.netCents, i18n.language)}. This screen updates on its own when the payment lands.`,
+                })}
+              </p>
+              <p className={`flex items-center justify-center gap-2 text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                {t("myShop.pos.waiting", { defaultValue: "Waiting for payment…" })}
+              </p>
+              <label className={`block text-[11px] font-semibold ${muted(isLight)}`}>
+                {t("myShop.pos.linkLabel", { defaultValue: "Or send them the payment link" })}
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  aria-label={t("myShop.pos.linkLabel", { defaultValue: "Or send them the payment link" })}
+                  readOnly
+                  value={posPay.url}
+                  onFocus={(e) => e.target.select()}
+                  className={`${inputCls(isLight)} text-xs`}
+                />
+                <button type="button" onClick={() => void copyPosLink()} className={chipBtn(isLight)}>
+                  {posCopied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                  {posCopied
+                    ? t("myShop.pos.copied", { defaultValue: "Copied" })
+                    : t("myShop.pos.copy", { defaultValue: "Copy" })}
+                </button>
+              </div>
+              <p className={`text-[11px] ${muted(isLight)}`}>
+                {t("myShop.pos.laterNote", {
+                  defaultValue:
+                    "If the customer pays later using this link, the sale still records automatically. Starting a new sale doesn't cancel their link.",
+                })}
+              </p>
+              <button type="button" onClick={resetPosSale} className={chipBtn(isLight)}>
+                {t("myShop.pos.newSale", { defaultValue: "New sale" })}
+              </button>
+            </div>
+          )}
+
+          {posPhase === "building" && (
+            <>
+              {posSellable.length === 0 ? (
+                <p className={`flex items-center gap-2 text-xs ${muted(isLight)}`}>
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  {t("myShop.pos.noProducts", {
+                    defaultValue: "No live products yet — add a product below first, then you can sell it in person.",
+                  })}
+                </p>
+              ) : (
+                <>
+                  <div className="space-y-1.5">
+                    {posSellable.map((p) => {
+                      const qty = posCart[p.id] ?? 0;
+                      return (
+                        <div
+                          key={p.id}
+                          data-testid="world-shop-pos-product"
+                          className={`flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 ${qty > 0 ? "border-[#d4af37]/60" : ""} ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setPosCart((c) => setPosQty(c, p.id, qty + 1))}
+                            aria-label={`Add ${p.name}`}
+                            className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                          >
+                            {p.image_url ? (
+                              <img src={p.image_url} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
+                            ) : (
+                              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${isLight ? "bg-[#C9A84C]/15" : "bg-white/5"}`}>
+                                <ShoppingBag className="h-4 w-4 text-[#d4af37]" />
+                              </span>
+                            )}
+                            <span className={`min-w-0 truncate text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{p.name}</span>
+                          </button>
+                          <span className="text-sm font-black text-[#d4af37]">{centsToDisplay(p.price_cents, i18n.language)}</span>
+                          {qty > 0 && (
+                            <span className="flex items-center gap-1.5">
+                              <button type="button" onClick={() => setPosCart((c) => setPosQty(c, p.id, qty - 1))} aria-label={`Remove one ${p.name}`} className={chipBtn(isLight)}>
+                                <Minus className="h-3 w-3" />
+                              </button>
+                              <span className={`text-xs font-black ${isLight ? "text-[#2a1e07]" : "text-white"}`}>×{qty}</span>
+                              <button type="button" onClick={() => setPosCart((c) => setPosQty(c, p.id, qty + 1))} aria-label={`Add one ${p.name}`} className={chipBtn(isLight)}>
+                                <Plus className="h-3 w-3" />
+                              </button>
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className={`rounded-xl border px-3 py-2.5 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}>
+                    {posLines.length === 0 ? (
+                      <p className={`text-xs ${muted(isLight)}`}>
+                        {t("myShop.pos.emptyCart", { defaultValue: "Tap products to build the sale." })}
+                      </p>
+                    ) : (
+                      <>
+                        <ul className="space-y-1">
+                          {posLines.map((l) => (
+                            <li key={l.product.id} className="flex items-center justify-between text-xs">
+                              <span className={muted(isLight)}>{l.product.name} <span>×{l.qty}</span></span>
+                              <span className={`font-semibold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{centsToDisplay(l.grossCents, i18n.language)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className={`mt-2 flex items-center justify-between border-t pt-2 ${isLight ? "border-[#C9A84C]/30" : "border-white/10"}`}>
+                          <span className={`text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{t("myShop.pos.total", { defaultValue: "Total" })}</span>
+                          <span className="text-base font-black text-[#d4af37]">{centsToDisplay(posTotals.totalCents, i18n.language)}</span>
+                        </div>
+                        <p className={`mt-1.5 text-[11px] ${muted(isLight)}`}>
+                          {t("myShop.pos.feeNote", {
+                            defaultValue:
+                              "The customer pays the total above — your listed prices, nothing added. For card payments the standard 5% platform fee comes out of your cut, exactly like an online sale; the exact split is shown on the payment screen. Cash has no fee.",
+                          })}
+                        </p>
+                        <div className="mt-2.5 flex flex-wrap gap-2">
+                          <button type="button" onClick={() => void chargeByQr()} disabled={posBusy !== null} className={`${goldBtn(posBusy !== null)} text-xs`} data-testid="world-shop-pos-charge">
+                            {posBusy === "qr" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <QrCode className="h-3.5 w-3.5" />}
+                            {t("myShop.pos.chargeQr", { defaultValue: "Charge by QR / payment link" })}
+                          </button>
+                          <button type="button" onClick={() => void recordCashSale()} disabled={posBusy !== null} className={chipBtn(isLight)} data-testid="world-shop-pos-cash">
+                            {posBusy === "cash" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Banknote className="h-3 w-3" />}
+                            {t("myShop.pos.recordCash", {
+                              defaultValue: `Record ${centsToDisplay(posTotals.totalCents, i18n.language)} cash sale`,
+                            })}
+                          </button>
+                          <button type="button" onClick={() => setPosCart({})} disabled={posBusy !== null} className={chipBtn(isLight)}>
+                            {t("myShop.pos.clear", { defaultValue: "Clear" })}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
+        )}
+
+        {section === "offers" && (
+        <div className="space-y-2" data-testid="world-shop-offers">
+          {offers === undefined || offersBusy ? (
+            <NativeLoadingState isLight={isLight} message={t("worldCommerceStands.shopOffersLoading")} />
+          ) : offers === null ? (
+            <NativeErrorState
+              isLight={isLight}
+              title={t("worldCommerceStands.shopOffersFailedTitle")}
+              message={t("worldCommerceStands.shopOffersFailedMsg")}
+              onRetry={() => { setOffers(undefined); void loadOffers(); }}
+            />
+          ) : (
+            <>
+              <p className={`text-xs ${muted(isLight)}`}>{t("worldCommerceStands.shopOffersIntro")}</p>
+              {offers.filter(isOpenOffer).length > 0 && (
+                <span className="inline-flex rounded-full bg-[#d4af37]/20 px-2 py-0.5 text-[11px] font-bold text-[#d4af37]">
+                  {t("worldCommerceStands.shopOffersOpenCount", { count: offers.filter(isOpenOffer).length })}
+                </span>
+              )}
+              {offerError && <p className="text-xs font-semibold text-red-400">{offerError}</p>}
+              {offers.length === 0 ? (
+                <p className={`text-xs ${muted(isLight)}`}>{t("worldCommerceStands.shopOffersEmpty")}</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {[...offers.filter(isOpenOffer), ...offers.filter((o) => !isOpenOffer(o)).slice(0, 5)].map((offer) => (
+                    <div
+                      key={offer.id}
+                      data-testid="world-shop-offer-row"
+                      className={`rounded-xl border px-3 py-2.5 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <span className={`text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{offer.title || "Product"}</span>
+                        <span className={`text-[11px] ${muted(isLight)}`}>{offerStatusLabel(offer.status, "seller")}</span>
+                      </div>
+                      <p className={`mt-0.5 text-xs ${muted(isLight)}`}>
+                        {t("worldCommerceStands.shopOfferListLine", { list: offerMoney(offer.list_price_cents), offer: offerMoney(offer.offer_amount_cents) })}
+                        {offer.status === "countered" && t("worldCommerceStands.shopOfferYourCounter", { amount: offerMoney(currentOfferPriceCents(offer)) })}
+                        {offer.status === "accepted" && t("worldCommerceStands.shopOfferAgreed", { amount: offerMoney(currentOfferPriceCents(offer)) })}
+                      </p>
+                      {offer.message && <p className={`mt-0.5 text-[11px] italic ${muted(isLight)}`}>“{offer.message}”</p>}
+                      {offerActionAllowed(offer.status, "seller", "accept") && (
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={offerBusyId === offer.id}
+                            onClick={() => void actOnOfferBench(offer, "accept")}
+                            className={`${goldBtn(offerBusyId === offer.id)} text-xs`}
+                            data-testid="world-shop-offer-accept"
+                          >
+                            {offerBusyId === offer.id ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+                            {t("worldCommerceStands.shopOfferAccept", { amount: offerMoney(offer.offer_amount_cents) })}
+                          </button>
+                          <span className={`text-xs font-bold ${muted(isLight)}`}>$</span>
+                          <input
+                            className={`${inputCls(isLight)} w-24 text-xs`}
+                            inputMode="decimal"
+                            aria-label={t("worldCommerceStands.shopOfferCounterAria")}
+                            placeholder={(offer.list_price_cents / 100).toFixed(2)}
+                            value={offerCounterDrafts[offer.id] ?? ""}
+                            onChange={(e) => setOfferCounterDrafts((d) => ({ ...d, [offer.id]: e.target.value }))}
+                          />
+                          <button type="button" disabled={offerBusyId === offer.id} onClick={() => void actOnOfferBench(offer, "counter")} className={chipBtn(isLight)}>
+                            {t("worldCommerceStands.shopOfferCounter")}
+                          </button>
+                          <button type="button" disabled={offerBusyId === offer.id} onClick={() => void actOnOfferBench(offer, "decline")} className={chipBtn(isLight)}>
+                            {t("worldCommerceStands.shopOfferDecline")}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+        )}
+
+        {section === "reviews" && (
+        <div className="space-y-2" data-testid="world-shop-reviews">
+          {reviewQueue === undefined || reviewsBusy ? (
+            <NativeLoadingState isLight={isLight} message={t("worldCommerceStands.shopReviewsLoading")} />
+          ) : reviewQueue === null ? (
+            <NativeErrorState
+              isLight={isLight}
+              title={t("worldCommerceStands.shopReviewsFailedTitle")}
+              message={t("worldCommerceStands.shopReviewsFailedMsg")}
+              onRetry={() => { setReviewQueue(undefined); void loadReviews(); }}
+            />
+          ) : (
+            <>
+              <p className={`text-xs ${muted(isLight)}`}>{t("worldCommerceStands.shopReviewsIntro")}</p>
+              {reviewQueue.counts.total > 0 && (
+                <p className={`text-xs font-semibold ${muted(isLight)}`}>
+                  {t("worldCommerceStands.shopReviewsCounts", { total: reviewQueue.counts.total, visible: reviewQueue.counts.visible })}
+                  {reviewQueue.counts.hiddenPendingReview > 0 && t("worldCommerceStands.shopReviewsCountsHidden", { count: reviewQueue.counts.hiddenPendingReview })}
+                </p>
+              )}
+              {reviewError && <p className="text-xs font-semibold text-red-400">{reviewError}</p>}
+              {reviewQueue.reviews.length === 0 ? (
+                <p className={`text-xs ${muted(isLight)}`}>{t("worldCommerceStands.shopReviewsEmpty")}</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {reviewQueue.reviews.map((r) => {
+                    const hidden = r.moderation.status === "hidden_pending_review";
+                    const flagged = r.moderation.flagged;
+                    return (
+                      <div
+                        key={r.id}
+                        data-testid="world-shop-review-row"
+                        className={`rounded-xl border px-3 py-2.5 ${hidden ? "border-red-400/40" : ""} ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{r.productTitle || "Product"}</span>
+                          <span className="text-xs tracking-tight" aria-label={`${r.rating} / 5`}>
+                            {starsFor(r.rating).map((slot, i) => (
+                              <span key={i} className={slot === "full" ? "text-[#d4af37]" : slot === "half" ? "text-[#d4af37]/60" : isLight ? "text-[#6B5B36]/40" : "text-white/25"}>★</span>
+                            ))}
+                          </span>
+                          <span className={`text-xs ${muted(isLight)}`}>{r.buyer.displayName}</span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-bold text-emerald-500">
+                            <BadgeCheck className="h-3 w-3" /> {t("worldCommerceStands.shopReviewVerified")}
+                          </span>
+                          {hidden ? (
+                            <span className="rounded-full bg-red-400/15 px-2 py-0.5 text-[10px] font-bold text-red-400">{t("worldCommerceStands.shopReviewHidden")}</span>
+                          ) : (
+                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${isLight ? "bg-[#C9A84C]/15 text-[#6B5B36]" : "bg-white/[0.06] text-white/50"}`}>{t("worldCommerceStands.shopReviewLive")}</span>
+                          )}
+                          {flagged && !hidden && (
+                            <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold text-amber-400">
+                              {t("worldCommerceStands.shopReviewFlagged", { reason: flagReasonLabel(r.moderation.flagReason) })}
+                            </span>
+                          )}
+                          <span className={`ml-auto text-[11px] ${muted(isLight)}`}>{r.createdAt ? new Date(r.createdAt).toLocaleDateString(i18n.language) : ""}</span>
+                        </div>
+                        {r.title && <p className={`mt-1 text-xs font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{r.title}</p>}
+                        <p className={`mt-0.5 whitespace-pre-line text-xs ${muted(isLight)}`}>{r.body}</p>
+                        {hidden && r.moderation.flagReason && (
+                          <p className="mt-1 text-[11px] text-red-400">
+                            {t("worldCommerceStands.shopReviewYourFlag", { reason: flagReasonLabel(r.moderation.flagReason) })}
+                            {r.moderation.flagNote ? ` — “${r.moderation.flagNote}”` : ""}. {t("worldCommerceStands.shopReviewNotDeleted")}
+                          </p>
+                        )}
+
+                        {/* respond */}
+                        <div className={`mt-2 border-t pt-2 ${isLight ? "border-[#C9A84C]/30" : "border-white/10"}`}>
+                          <label className={`text-[10px] font-black uppercase tracking-wider ${muted(isLight)}`}>
+                            {t("worldCommerceStands.shopReviewResponseLabel")} {r.sellerResponse ? t("worldCommerceStands.shopReviewResponseLive") : ""}
+                          </label>
+                          <div className="mt-1.5 flex flex-wrap items-start gap-2">
+                            <textarea
+                              value={reviewResponses[r.id] ?? ""}
+                              onChange={(e) => setReviewResponses((p) => ({ ...p, [r.id]: e.target.value }))}
+                              maxLength={2000}
+                              rows={2}
+                              placeholder={t("worldCommerceStands.shopReviewResponsePlaceholder")}
+                              aria-label={`${t("worldCommerceStands.shopReviewResponseLabel")} — ${r.productTitle}`}
+                              className={`${inputCls(isLight)} min-w-52 flex-1 text-xs`}
+                            />
+                            <button
+                              type="button"
+                              disabled={reviewBusyId === r.id}
+                              onClick={() => void reviewAct(r.id, `/api/product-reviews/${r.id}/respond`, buildReviewRespondPayload(reviewResponses[r.id] ?? ""))}
+                              className={`${goldBtn(reviewBusyId === r.id)} text-xs`}
+                              data-testid="world-shop-review-respond"
+                            >
+                              {reviewBusyId === r.id ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+                              {r.sellerResponse ? t("worldCommerceStands.shopReviewRespondUpdate") : t("worldCommerceStands.shopReviewRespond")}
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* flag / unflag */}
+                        <div className={`mt-2 border-t pt-2 ${isLight ? "border-[#C9A84C]/30" : "border-white/10"}`}>
+                          {flagged ? (
+                            <button
+                              type="button"
+                              disabled={reviewBusyId === r.id}
+                              onClick={() => void reviewAct(r.id, `/api/product-reviews/${r.id}/unflag`, {})}
+                              className={chipBtn(isLight)}
+                              data-testid="world-shop-review-unflag"
+                            >
+                              {hidden ? t("worldCommerceStands.shopReviewUnflagRestore") : t("worldCommerceStands.shopReviewUnflag")}
+                            </button>
+                          ) : (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <select
+                                value={reviewFlagReasons[r.id] ?? ""}
+                                onChange={(e) => setReviewFlagReasons((p) => ({ ...p, [r.id]: e.target.value }))}
+                                aria-label={t("worldCommerceStands.shopReviewFlagPick")}
+                                className={`${inputCls(isLight)} w-auto text-xs`}
+                              >
+                                <option value="">{t("worldCommerceStands.shopReviewFlagPick")}</option>
+                                {FLAG_REASONS.map((f) => (
+                                  <option key={f.value} value={f.value}>{f.label}</option>
+                                ))}
+                              </select>
+                              <input
+                                value={reviewFlagNotes[r.id] ?? ""}
+                                onChange={(e) => setReviewFlagNotes((p) => ({ ...p, [r.id]: e.target.value }))}
+                                maxLength={500}
+                                placeholder={t("worldCommerceStands.shopReviewFlagNotePlaceholder")}
+                                aria-label={t("worldCommerceStands.shopReviewFlagNotePlaceholder")}
+                                className={`${inputCls(isLight)} min-w-40 flex-1 text-xs`}
+                              />
+                              <label className={`flex cursor-pointer items-center gap-1.5 text-[11px] ${muted(isLight)}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={reviewFlagHide[r.id] === true}
+                                  onChange={(e) => setReviewFlagHide((p) => ({ ...p, [r.id]: e.target.checked }))}
+                                  className="h-3.5 w-3.5 accent-amber-500"
+                                />
+                                {t("worldCommerceStands.shopReviewHideLabel")}
+                              </label>
+                              <button
+                                type="button"
+                                disabled={reviewBusyId === r.id || !buildReviewFlagPayload(reviewFlagReasons[r.id] ?? "", reviewFlagNotes[r.id] ?? "", reviewFlagHide[r.id] === true)}
+                                onClick={() => {
+                                  const payload = buildReviewFlagPayload(reviewFlagReasons[r.id] ?? "", reviewFlagNotes[r.id] ?? "", reviewFlagHide[r.id] === true);
+                                  if (payload) void reviewAct(r.id, `/api/product-reviews/${r.id}/flag`, payload);
+                                }}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-red-400/50 px-3 py-1.5 text-xs font-bold text-red-400 transition hover:bg-red-400/10 disabled:opacity-40 bdv-touch-target"
+                                data-testid="world-shop-review-flag"
+                              >
+                                {reviewBusyId === r.id ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+                                {t("worldCommerceStands.shopReviewFlagBtn")}
+                              </button>
+                            </div>
+                          )}
+                          <p className={`mt-1.5 text-[10px] leading-relaxed ${muted(isLight)}`}>
+                            {t("worldCommerceStands.shopReviewFlagHonesty")}
+                          </p>
+                        </div>
                       </div>
                     );
                   })}

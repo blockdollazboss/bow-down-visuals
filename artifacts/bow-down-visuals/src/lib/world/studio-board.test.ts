@@ -29,6 +29,8 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import {
+  buildClipAttachPayload,
+  buildClipReviewLinkPayload,
   historyStatusWord,
   latestActivityLine,
   normalizeSponsorPipeline,
@@ -38,6 +40,11 @@ import {
   normalizeStudioHistory,
   normalizeStudioProjects,
   normalizeStudioStrip,
+  parseClipAttachProjects,
+  parseClipAttachResult,
+  parseReviewLinkPath,
+  preselectClipAttach,
+  removeStudioClip,
   studioNextMoves,
   studioProjectLabel,
   summarizeContests,
@@ -174,6 +181,22 @@ describe("the deeper tabs (P3-E)", () => {
     expect(rows[1]).toMatchObject({ label: "a shark at dawn", hasVideo: false });
     expect(rows[2]!.label).toBe("Untitled clip");
     expect(normalizeStudioClips({})).toEqual([]);
+  });
+
+  it("clip rows carry their media + lineage for the row actions (B-09)", () => {
+    const rows = normalizeStudioClips({
+      clips: [
+        {
+          id: "c1", title: "Named", video_url: "https://x/v.mp4", thumbnail_url: "https://x/t.jpg",
+          project_id: "p1", scene_id: "s1", status: "done", created_at: "2026-10-20T00:00:00Z",
+        },
+        { id: "c2", title: null, prompt: "p", video_url: null, status: "rendering", created_at: "2026-10-21T00:00:00Z" },
+      ],
+    });
+    expect(rows[0]).toMatchObject({
+      videoUrl: "https://x/v.mp4", thumbnailUrl: "https://x/t.jpg", projectId: "p1", sceneId: "s1",
+    });
+    expect(rows[1]).toMatchObject({ videoUrl: null, thumbnailUrl: null, projectId: null, sceneId: null });
   });
 
   it("history labels ride action → artist/song → type, with the status word honest", () => {
@@ -363,5 +386,109 @@ describe("next moves (P3-E)", () => {
       canClaimDaily: true,
     });
     expect(noSponsor.map((m) => m.kind)).toEqual(["finish", "daily", "trend"]);
+  });
+});
+
+describe("clip row actions — the My Clips doors in-World (B-09)", () => {
+  const clip = {
+    id: "c1",
+    label: "Named",
+    status: "done",
+    hasVideo: true,
+    createdAt: "2026-10-20T00:00:00Z",
+    videoUrl: "https://x/v.mp4",
+    thumbnailUrl: "https://x/t.jpg",
+    projectId: "p1",
+    sceneId: "s2",
+  };
+
+  it("a row leaves the board only by its confirmed id", () => {
+    const rows = [clip, { ...clip, id: "c2" }];
+    expect(removeStudioClip(rows, "c1").map((r) => r.id)).toEqual(["c2"]);
+    expect(removeStudioClip(rows, "nope")).toHaveLength(2);
+  });
+
+  it("the review-link body is ShareForReview's, with its own defaults", () => {
+    expect(buildClipReviewLinkPayload(clip, "  Final cut ")).toEqual({
+      videoUrl: "https://x/v.mp4",
+      title: "Final cut",
+      sourceType: "clip",
+      sourceId: "c1",
+      expiresInDays: 14,
+      password: null,
+    });
+    /* A blank title or a clip with no video never rides. */
+    expect(buildClipReviewLinkPayload(clip, "   ")).toBeNull();
+    expect(buildClipReviewLinkPayload({ ...clip, videoUrl: null }, "Cut")).toBeNull();
+  });
+
+  it("the created link path must be a real path, never a phantom", () => {
+    expect(parseReviewLinkPath({ url: "/review/abc123" })).toBe("/review/abc123");
+    expect(parseReviewLinkPath({ url: "https://evil.example/x" })).toBeNull();
+    expect(parseReviewLinkPath({})).toBeNull();
+    expect(parseReviewLinkPath(null)).toBeNull();
+  });
+
+  it("attach projects parse tolerantly: no array is a failed read, bent rows drop", () => {
+    expect(parseClipAttachProjects(null)).toBeNull();
+    expect(parseClipAttachProjects({})).toBeNull();
+    const projects = parseClipAttachProjects({
+      projects: [
+        {
+          id: "p1", title: "Film",
+          output_data: { scenes: [{ id: "s1", sceneNumber: 1, section: "Intro" }, { id: "s2", sceneNumber: 2, section: null }, { section: "No id" }] },
+        },
+        { id: "p2", title: "No scenes" },
+        { title: "No id" },
+      ],
+    });
+    expect(projects?.map((p) => p.id)).toEqual(["p1", "p2"]);
+    expect(projects?.[0]?.scenes).toEqual([
+      { id: "s1", sceneNumber: 1, section: "Intro" },
+      { id: "s2", sceneNumber: 2, section: null },
+    ]);
+    expect(projects?.[1]?.scenes).toEqual([]);
+  });
+
+  it("attach preselects the clip's own project + scene; a stale scene falls to the last scene", () => {
+    const projects = parseClipAttachProjects({
+      projects: [
+        { id: "p1", title: "Film", output_data: { scenes: [{ id: "s1" }, { id: "s2" }] } },
+        { id: "p2", title: "Other", output_data: { scenes: [{ id: "s9" }] } },
+      ],
+    })!;
+    expect(preselectClipAttach(projects, clip)?.scene?.id).toBe("s2");
+    expect(preselectClipAttach(projects, { ...clip, sceneId: "gone" })?.scene?.id).toBe("s2");
+    expect(preselectClipAttach(projects, { ...clip, projectId: "gone" })).toBeNull();
+    expect(preselectClipAttach(projects, { ...clip, projectId: null })).toBeNull();
+  });
+
+  it("the attach body is the AttachModal's exact PATCH body", () => {
+    expect(buildClipAttachPayload(clip, { id: "s2", sceneNumber: 2, section: "Verse" })).toEqual({
+      clipUrl: "https://x/v.mp4",
+      clipId: "c1",
+      sceneId: "s2",
+      sceneNumber: 2,
+      sceneTitle: "Verse",
+    });
+    expect(buildClipAttachPayload({ ...clip, videoUrl: null }, { id: "s2", sceneNumber: 2, section: "Verse" })).toBeNull();
+  });
+
+  it("an attach counts only on the rail's own success word", () => {
+    expect(parseClipAttachResult({ success: true, scene: { index: 3, section: "Verse" } })).toEqual({ index: 3, section: "Verse" });
+    expect(parseClipAttachResult({ success: true })).toEqual({ index: 0, section: null });
+    expect(parseClipAttachResult({ success: false })).toBeNull();
+    expect(parseClipAttachResult({})).toBeNull();
+  });
+
+  it("source pins — the board wires every My Clips door", () => {
+    expect(boardSrc).toContain('data-testid="world-studio-clip-actions"');
+    expect(boardSrc).toContain("/api/generated-clips/");
+    expect(boardSrc).toContain('method: "DELETE"');
+    expect(boardSrc).toContain("/api/showcase/publish");
+    expect(boardSrc).toContain("/api/review-links");
+    expect(boardSrc).toContain("/scene-clip");
+    expect(boardSrc).toContain("SEO_SCORE_PATH");
+    expect(boardSrc).toContain("buildPublishUrl");
   });
 });

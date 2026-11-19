@@ -163,6 +163,7 @@ const MONEY_KEYS = [
   "shopWriterNote",
   "shopPricePlaceholder",
   "shopEarnedLine",
+  "shopOffersIntro",
   "shopEarningsFailed",
   "shopStreamTipsLabel",
   "shopStageTipsLabel",
@@ -237,7 +238,14 @@ describe("Commerce stands extraction (unit 41)", () => {
     // seller-panel copy itself reuses the 2D shop.* / library.mto*
     // keys; the nine non-en values are agent-drafted, unreviewed,
     // and none states a figure, so none joins MONEY_KEYS).
-    expect(enKeys.length).toBe(886);
+    // +43 for Stack 50 Wave 3 B-08 (the stand manager's POS /
+    // offers / reviews benches: three tab labels, the offers
+    // bench's lines and the reviews bench's lines — the POS copy
+    // itself reuses PosMode's myShop.pos.* English-first keys; the
+    // nine non-en values are agent-drafted, unreviewed; only
+    // shopOffersIntro states a figure — the flat-5% fee, the 2D
+    // inbox's own sentence — so it alone joins MONEY_KEYS).
+    expect(enKeys.length).toBe(929);
   });
 
   it("every catalog key is referenced by a component or seam (no orphans, no remainder)", () => {
@@ -302,7 +310,7 @@ describe("Commerce stands catalog parity (unit 41)", () => {
   });
 
   it("MONEY LAW: every money line is the English source verbatim in all 10 catalogs", () => {
-    expect(MONEY_KEYS.length).toBe(128);
+    expect(MONEY_KEYS.length).toBe(129);
     for (const key of MONEY_KEYS) {
       expect(enNs[key], `en missing money key ${key}`).toBeDefined();
       for (const loc of LOCALES) {
