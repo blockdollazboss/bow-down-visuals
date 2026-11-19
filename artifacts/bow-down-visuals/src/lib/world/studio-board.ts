@@ -290,6 +290,14 @@ export interface StudioClipRow {
   status: string;
   hasVideo: boolean;
   createdAt: string | null;
+  /** The clip's own media + lineage, carried for the row actions
+   *  (B-09): publish / share / attach all ride the video URL, and
+   *  attach pre-selects the clip's own project + scene, exactly as
+   *  the My Clips page's AttachModal does. */
+  videoUrl: string | null;
+  thumbnailUrl: string | null;
+  projectId: string | null;
+  sceneId: string | null;
 }
 
 /** Shape GET /api/generated-clips into board rows. */
@@ -309,9 +317,147 @@ export function normalizeStudioClips(
       status: str(row["status"]) ?? "",
       hasVideo: !!str(row["video_url"] ?? row["videoUrl"]),
       createdAt: str(row["created_at"] ?? row["createdAt"]),
+      videoUrl: str(row["video_url"] ?? row["videoUrl"]),
+      thumbnailUrl: str(row["thumbnail_url"] ?? row["thumbnailUrl"]),
+      projectId: str(row["project_id"] ?? row["projectId"]),
+      sceneId: str(row["scene_id"] ?? row["sceneId"]),
     });
   }
   return out;
+}
+
+/* ─── Clip row actions (Stack 50 Wave 3, B-09) ──────────────────────
+   The My Clips page's per-clip doors, on the page's own rails:
+     DELETE /api/generated-clips/:id            (the page's delete)
+     POST   /api/showcase/publish               (PublishToShowcase)
+     POST   /api/review-links                   (ShareForReview)
+     PATCH  /api/projects/:id/scene-clip        (the AttachModal)
+     POST   /api/seo-score                      (the SeoScoreModal —
+             its payload/result shaping is lib/world/hook-desk's,
+             the diagnostics bench's own seam, reused not re-derived)
+   Publish-to-profile is the page's deep link (lib/publish-protocol)
+   offered as an explicit new-tab transfer — the palace's sanctioned
+   door for a page flow. */
+
+/** A row leaves the board only after the server confirms the
+ *  delete — this is the whole update: filter the confirmed id. */
+export function removeStudioClip(rows: readonly StudioClipRow[], id: string): StudioClipRow[] {
+  return rows.filter((r) => r.id !== id);
+}
+
+/** ShareForReview's create body with the component's own defaults:
+ *  the 14-day expiry, no password. Null when the title is blank —
+ *  the page refuses the same way (review.titleRequired). */
+export function buildClipReviewLinkPayload(
+  clip: Pick<StudioClipRow, "videoUrl" | "id">,
+  title: string,
+): { videoUrl: string; title: string; sourceType: "clip"; sourceId: string; expiresInDays: number; password: null } | null {
+  const trimmed = title.trim();
+  if (!trimmed || !clip.videoUrl) return null;
+  return {
+    videoUrl: clip.videoUrl,
+    title: trimmed,
+    sourceType: "clip",
+    sourceId: clip.id,
+    expiresInDays: 14,
+    password: null,
+  };
+}
+
+/** The created link's path out of POST /api/review-links' answer
+ *  ({ url: "/review/<token>" }) — null when the answer carries no
+ *  usable path, so the board never renders a phantom link. */
+export function parseReviewLinkPath(payload: unknown): string | null {
+  if (!isObj(payload)) return null;
+  const url = str(payload["url"]);
+  return url && url.startsWith("/") ? url : null;
+}
+
+export interface ClipAttachScene {
+  id: string;
+  sceneNumber: number | null;
+  section: string | null;
+}
+
+export interface ClipAttachProject {
+  id: string;
+  title: string;
+  scenes: ClipAttachScene[];
+}
+
+/** The AttachModal's project read (GET /api/projects): every
+ *  project rides, scenes shaped from output_data — the modal shows
+ *  ALL projects and lets the server handle scenes-missing. Rows
+ *  without an id drop; a payload with no projects array is null
+ *  (a failed read), never an invented "no projects". */
+export function parseClipAttachProjects(payload: unknown): ClipAttachProject[] | null {
+  if (!isObj(payload) || !Array.isArray(payload["projects"])) return null;
+  const out: ClipAttachProject[] = [];
+  for (const row of payload["projects"]) {
+    if (!isObj(row)) continue;
+    const id = str(row["id"]);
+    if (!id) continue;
+    const output = isObj(row["output_data"]) ? row["output_data"] : null;
+    const rawScenes = output && Array.isArray(output["scenes"]) ? output["scenes"] : [];
+    const scenes: ClipAttachScene[] = [];
+    for (const s of rawScenes) {
+      if (!isObj(s)) continue;
+      const sceneId = str(s["id"]);
+      if (!sceneId) continue;
+      scenes.push({
+        id: sceneId,
+        sceneNumber: typeof s["sceneNumber"] === "number" && Number.isFinite(s["sceneNumber"]) ? s["sceneNumber"] : null,
+        section: str(s["section"]),
+      });
+    }
+    out.push({ id, title: str(row["title"]) ?? "", scenes });
+  }
+  return out;
+}
+
+/** The AttachModal's preselect rule: the clip's own project, and
+ *  in it the clip's own scene — a stale scene_id falls back to the
+ *  project's last scene (the modal's index guess), never to a
+ *  scene from another project. */
+export function preselectClipAttach(
+  projects: readonly ClipAttachProject[],
+  clip: Pick<StudioClipRow, "projectId" | "sceneId">,
+): { project: ClipAttachProject; scene: ClipAttachScene | null } | null {
+  if (!clip.projectId) return null;
+  const project = projects.find((p) => p.id === clip.projectId);
+  if (!project) return null;
+  let scene: ClipAttachScene | null = null;
+  if (clip.sceneId) {
+    scene = project.scenes.find((s) => s.id === clip.sceneId) ?? project.scenes[project.scenes.length - 1] ?? null;
+  }
+  return { project, scene };
+}
+
+/** PATCH /api/projects/:id/scene-clip — the AttachModal's exact
+ *  body. */
+export function buildClipAttachPayload(
+  clip: Pick<StudioClipRow, "videoUrl" | "id">,
+  scene: ClipAttachScene,
+): { clipUrl: string; clipId: string; sceneId: string; sceneNumber: number | null; sceneTitle: string | null } | null {
+  if (!clip.videoUrl) return null;
+  return {
+    clipUrl: clip.videoUrl,
+    clipId: clip.id,
+    sceneId: scene.id,
+    sceneNumber: scene.sceneNumber,
+    sceneTitle: scene.section,
+  };
+}
+
+/** The attach answer: success is the rail's own word — anything
+ *  else (including a 200 without it) is no attach at all. */
+export function parseClipAttachResult(payload: unknown): { index: number; section: string | null } | null {
+  if (!isObj(payload) || payload["success"] !== true) return null;
+  const scene = isObj(payload["scene"]) ? payload["scene"] : null;
+  return {
+    index: scene && typeof scene["index"] === "number" && Number.isFinite(scene["index"]) ? scene["index"] : 0,
+    section: scene ? str(scene["section"]) : null,
+  };
 }
 
 /* Generation history — GET /api/generation-history */
