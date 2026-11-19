@@ -119,6 +119,7 @@ import {
   ChartColumn,
   Bookmark,
   Globe,
+  Wrench,
   type LucideIcon,
 
 } from "lucide-react";
@@ -285,6 +286,10 @@ const SECTIONS: NavSection[] = [
       { href: "/auto-clipper", labelKey: "nav.autoClipper", icon: Scissors, searchTerms: "auto clipper clips stream vod twitch youtube scan moments shorts" },
       { href: "/audio-studio", labelKey: "nav.audioStudio", icon: AudioWaveform, searchTerms: "audio studio music sound voice podcast mastering" },
       { href: "/hooks", labelKey: "nav.hookStudio", icon: Lightbulb, searchTerms: "hook hooks studio ideas titles scripts" },
+      /* Free Tools — the free Hook & Title Check (Stack50 W3 C-06):
+         registered in Wave 2 but never got its shell door; members
+         could only reach it by leaving for the public /tools index. */
+      { href: "/free-tools", labelKey: "nav.freeTools", icon: Wrench, searchTerms: "free tools hook check title check score opening" },
       { href: "/thumbnail-studio", labelKey: "nav.thumbnailStudio", icon: Sparkles, searchTerms: "thumbnail thumbnails studio click image duels" },
       /* Template Library — the member front door to /templates
          (Stack-50 findability): signed-in members could reach it
@@ -358,6 +363,10 @@ const SECTIONS: NavSection[] = [
          (distinct from Explore), Saved is the bookmarks home; all
          three were page-link-only. */
       { href: "/trending", labelKey: "nav.trending", icon: TrendingUp, searchTerms: "trending trends hashtags viral hot topics" },
+      /* Remix Trends — Trending's sibling (Stack50 W3 C-05): the page
+         deep-links trends into Visual Vibes; its only door was a footer
+         text link on /browse, itself doorless. */
+      { href: "/remix", labelKey: "nav.remix", icon: Repeat, searchTerms: "remix trends presets motion style viral" },
       { href: "/movies", labelKey: "nav.movies", icon: Film, searchTerms: "movies films watch cinema videos" },
       { href: "/saved", labelKey: "nav.saved", icon: Bookmark, searchTerms: "saved bookmarks favorites collection posts" },
       { href: "/groups", labelKey: "nav.groups", icon: Users, searchTerms: "groups community fans" },
@@ -379,6 +388,11 @@ const SECTIONS: NavSection[] = [
       { href: "/shoutouts", labelKey: "nav.fanShoutouts", icon: Megaphone, searchTerms: "shoutouts fan shoutouts fans requests" },
       { href: "/arcade", labelKey: "nav.arcade", icon: Gamepad2, badge: "NEW", searchTerms: "arcade games play" },
       { href: "/party", labelKey: "nav.partyGames", icon: Swords, badge: "NEW", searchTerms: "party games play friends" },
+      /* Link Crownfall Run — direct door beside Arcade / Party Games
+         (Stack50 W3 C-07): its only door was the Settings Game Links
+         card, so "crownfall" in sidebar search surfaced Settings, one
+         hop away from the feature itself. */
+      { href: "/link-game", labelKey: "nav.linkGame", icon: Gamepad2, searchTerms: "crownfall run game link account code install connect", badge: "NEW" },
       /* Quests live on the dashboard surface — this is their front door
          (findability fix, 2026-10-18); the World Quest Board is the other. */
       { href: "/dashboard#quests", labelKey: "nav.quests", icon: ClipboardCheck, searchTerms: "quests missions rewards tasks earn" },

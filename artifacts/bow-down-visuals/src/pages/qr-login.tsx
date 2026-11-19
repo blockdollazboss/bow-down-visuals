@@ -99,13 +99,28 @@ export default function QRLoginApprove() {
           <>
             <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
             <h1 className="text-xl font-bold mb-2">Approved!</h1>
-            <p className="text-muted-foreground text-sm">Your other device is now signing in.</p>
+            <p className="text-muted-foreground mb-6 text-sm">Your other device is now signing in.</p>
+            {/* Without a door this success state is a dead end — the
+                phone that scanned the code has nowhere to go next. */}
+            <Button onClick={() => setLocation("/dashboard")} className="w-full" data-testid="qr-login-continue-door">
+              Continue to Bow Down Visuals
+            </Button>
           </>
         ) : (
           <>
             <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
             <h1 className="text-xl font-bold mb-2">Something Went Wrong</h1>
-            <p className="text-muted-foreground text-sm">{error}</p>
+            <p className="text-muted-foreground mb-6 text-sm">{error}</p>
+            {/* Mirror the signed-out state above: a retry plus the
+                sign-in door, so a failed scan never strands the user. */}
+            <div className="flex gap-3">
+              <Button variant="outline" onClick={() => window.location.reload()} className="flex-1" data-testid="qr-login-retry-door">
+                Try Again
+              </Button>
+              <Button onClick={() => setLocation("/login")} className="flex-1" data-testid="qr-login-signin-door">
+                Back to Sign In
+              </Button>
+            </div>
           </>
         )}
       </div>

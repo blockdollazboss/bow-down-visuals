@@ -19,6 +19,8 @@
     "emailError": "Inserisci il tuo indirizzo email.",
     "joinTheList": "Unisciti alla lista",
     "joinedTitle": "Ci sei dentro! 🎉",
+    "seeWhatsOn": "Scopri cosa c'è su Bow Down Visuals",
+    "goHome": "Vai alla home di Bow Down Visuals",
     "listNotFound": "Lista non trovata",
     "listNotFoundDetail": "Questo link di iscrizione non porta da nessuna parte. Ricontrolla l'URL.",
     "namePlaceholder": "Il tuo nome (facoltativo)",
@@ -613,6 +615,7 @@
     "contentCalendar": "Thy War Room",
     "arcade": "Arcade",
     "partyGames": "Giochi di gruppo",
+    "linkGame": "Collega Crownfall Run",
     "contests": "Concorsi",
     "coverArt": "Copertina",
     "create": "Crea",
@@ -628,6 +631,7 @@
     "home": "Home",
     "homeOfGamers": "Casa dei Gamer",
     "hookStudio": "Studio Hook",
+    "freeTools": "Strumenti Gratuiti",
     "hourlyCrate": "Cassa Oraria",
     "jewelry": "Gioielli",
     "locations": "Luoghi",
@@ -720,6 +724,7 @@
     "chromeExtension": "Estensione Chrome",
     "getTheApp": "Scarica l'app",
     "trending": "Di tendenza",
+    "remix": "Tendenze Remix",
     "upscaleClean": "Upscale & Pulizia",
     "watermarkRemoval": "Rimozione Watermark",
     "vocalRemoval": "Rimozione Voci",
@@ -4364,6 +4369,10 @@
       "trending": {
         "name": "Trending",
         "tagline": "What's hot on the platform right now"
+      },
+      "remix": {
+        "name": "Tendenze Remix",
+        "tagline": "Remixa movimenti e stili di tendenza con il tuo personaggio"
       },
       "movies": {
         "name": "Movies",

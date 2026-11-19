@@ -19,6 +19,8 @@
     "emailError": "أدخل عنوان بريدك الإلكتروني.",
     "joinTheList": "انضم إلى القائمة",
     "joinedTitle": "أنت معنا! 🎉",
+    "seeWhatsOn": "شاهد ما يوجد على Bow Down Visuals",
+    "goHome": "الذهاب إلى الصفحة الرئيسية لـ Bow Down Visuals",
     "listNotFound": "القائمة غير موجودة",
     "listNotFoundDetail": "رابط التسجيل هذا لا يؤدي إلى أي مكان. تحقق من الرابط.",
     "namePlaceholder": "اسمك (اختياري)",
@@ -613,6 +615,7 @@
     "contentCalendar": "Thy War Room",
     "arcade": "الأركيد",
     "partyGames": "ألعاب جماعية",
+    "linkGame": "ربط Crownfall Run",
     "contests": "المسابقات",
     "coverArt": "فن الغلاف",
     "create": "إنشاء",
@@ -628,6 +631,7 @@
     "home": "الرئيسية",
     "homeOfGamers": "بيت اللاعبين",
     "hookStudio": "استوديو الهوك",
+    "freeTools": "أدوات مجانية",
     "hourlyCrate": "صندوق كل ساعة",
     "jewelry": "المجوهرات",
     "locations": "المواقع",
@@ -720,6 +724,7 @@
     "chromeExtension": "إضافة Chrome",
     "getTheApp": "احصل على التطبيق",
     "trending": "الرائج",
+    "remix": "اتجاهات الريمكس",
     "upscaleClean": "تحسين الجودة والتنظيف",
     "watermarkRemoval": "إزالة العلامة المائية",
     "vocalRemoval": "إزالة الأصوات الغنائية",
@@ -4385,6 +4390,10 @@
       "trending": {
         "name": "Trending",
         "tagline": "What's hot on the platform right now"
+      },
+      "remix": {
+        "name": "اتجاهات الريمكس",
+        "tagline": "أعد مزج الحركات والأنماط الرائجة مع شخصيتك"
       },
       "movies": {
         "name": "Movies",

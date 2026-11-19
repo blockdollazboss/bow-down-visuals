@@ -21,6 +21,8 @@
     "invalidEmail": "एक मान्य ईमेल दर्ज करें",
     "joinTheList": "लिस्ट में शामिल हों",
     "joinedTitle": "आप अंदर हैं! 🎉",
+    "seeWhatsOn": "देखें Bow Down Visuals पर क्या है",
+    "goHome": "Bow Down Visuals के होम पर जाएं",
     "listNotFound": "लिस्ट नहीं मिली",
     "listNotFoundDetail": "यह साइनअप लिंक कहीं नहीं जाता। URL दोबारा जांचें।",
     "namePlaceholder": "आपका नाम (वैकल्पिक)",
@@ -613,6 +615,7 @@
     "contentCalendar": "Thy War Room",
     "arcade": "आर्केड",
     "partyGames": "पार्टी गेम्स",
+    "linkGame": "Crownfall Run लिंक करें",
     "contests": "प्रतियोगिताएं",
     "coverArt": "कवर आर्ट",
     "create": "बनाएँ",
@@ -628,6 +631,7 @@
     "home": "होम",
     "homeOfGamers": "गेमर्स का घर",
     "hookStudio": "हुक स्टूडियो",
+    "freeTools": "मुफ़्त टूल्स",
     "hourlyCrate": "हर घंटे का क्रेट",
     "jewelry": "ज्वेलरी",
     "locations": "लोकेशन",
@@ -720,6 +724,7 @@
     "chromeExtension": "Chrome एक्सटेंशन",
     "getTheApp": "ऐप पाएं",
     "trending": "ट्रेंडिंग",
+    "remix": "रीमिक्स ट्रेंड्स",
     "upscaleClean": "अपस्केल और क्लीन",
     "watermarkRemoval": "वॉटरमार्क हटाना",
     "vocalRemoval": "वोकल हटाना",
@@ -4357,6 +4362,10 @@
       "trending": {
         "name": "Trending",
         "tagline": "What's hot on the platform right now"
+      },
+      "remix": {
+        "name": "रीमिक्स ट्रेंड्स",
+        "tagline": "अपने किरदार के साथ ट्रेंडिंग मोशन और स्टाइल को रीमिक्स करें"
       },
       "movies": {
         "name": "Movies",

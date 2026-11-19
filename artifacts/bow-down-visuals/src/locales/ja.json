@@ -19,6 +19,8 @@
     "emailError": "メールアドレスを入力してください。",
     "joinTheList": "リストに参加",
     "joinedTitle": "参加完了！🎉",
+    "seeWhatsOn": "Bow Down Visualsで何があるか見る",
+    "goHome": "Bow Down Visualsのホームへ行く",
     "listNotFound": "リストが見つかりません",
     "listNotFoundDetail": "この登録リンクはどこにもつながっていません。URLを確認してください。",
     "namePlaceholder": "お名前（任意）",
@@ -613,6 +615,7 @@
     "contentCalendar": "Thy War Room",
     "arcade": "アーケード",
     "partyGames": "パーティーゲーム",
+    "linkGame": "Crownfall Runをリンク",
     "contests": "コンテスト",
     "coverArt": "カバーアート",
     "create": "作成",
@@ -628,6 +631,7 @@
     "home": "ホーム",
     "homeOfGamers": "ゲーマーのホーム",
     "hookStudio": "フックスタジオ",
+    "freeTools": "無料ツール",
     "hourlyCrate": "1時間ごとのクレート",
     "jewelry": "ジュエリー",
     "locations": "ロケーション",
@@ -720,6 +724,7 @@
     "chromeExtension": "Chrome拡張機能",
     "getTheApp": "アプリを入手",
     "trending": "トレンド",
+    "remix": "リミックストレンド",
     "upscaleClean": "アップスケール＆クリーン",
     "watermarkRemoval": "透かし除去",
     "vocalRemoval": "ボーカル除去",
@@ -4357,6 +4362,10 @@
       "trending": {
         "name": "Trending",
         "tagline": "What's hot on the platform right now"
+      },
+      "remix": {
+        "name": "リミックストレンド",
+        "tagline": "トレンドのモーションとスタイルをあなたのキャラクターでリミックス"
       },
       "movies": {
         "name": "Movies",

@@ -172,3 +172,81 @@ describe("Discord role sync — prerequisite states carry doors (S50 W2-19/W2-20
     expect(app).toContain('path="/memberships"');
   });
 });
+
+describe("QR sign-in — success and error doors (Stack50 W3 C-01)", () => {
+  const qrLogin = read("pages/qr-login.tsx");
+
+  it("the done state carries a door onward to /dashboard", () => {
+    const block = blockAfter(qrLogin, "Approved!", 900);
+    expect(block).toContain('data-testid="qr-login-continue-door"');
+    expect(block).toContain('setLocation("/dashboard")');
+    expect(app).toContain('path="/dashboard"');
+  });
+
+  it("the error state carries a retry and a back-to-sign-in door", () => {
+    const block = blockAfter(qrLogin, "Something Went Wrong", 1200);
+    expect(block).toContain('data-testid="qr-login-retry-door"');
+    expect(block).toContain("window.location.reload()");
+    expect(block).toContain('data-testid="qr-login-signin-door"');
+    expect(block).toContain('setLocation("/login")');
+    expect(app).toContain('path="/login"');
+  });
+});
+
+describe("Join-the-list landing — success and not-found doors (Stack50 W3 C-02)", () => {
+  const join = read("pages/join.tsx");
+
+  it("the not-found state carries a door home", () => {
+    const block = blockAfter(join, 't("auth.listNotFound")', 1200);
+    expect(block).toContain('data-testid="join-notfound-home-door"');
+    expect(block).toContain('href="/"');
+    expect(block).toContain('t("auth.goHome")');
+  });
+
+  it("the done state carries Explore and home doors", () => {
+    const block = blockAfter(join, 't("auth.joinedTitle")', 1600);
+    expect(block).toContain('data-testid="join-done-explore-door"');
+    expect(block).toContain('href="/explore"');
+    expect(block).toContain('t("auth.seeWhatsOn")');
+    expect(block).toContain('data-testid="join-done-home-door"');
+    expect(block).toContain('t("auth.goHome")');
+    expect(app).toContain('path="/explore"');
+  });
+});
+
+describe("Unlock gate — load-error card (Stack50 W3 C-03)", () => {
+  const unlock = read("pages/unlock.tsx");
+
+  it("the error state is a card with a refetch retry and a home door, not a bare paragraph", () => {
+    const block = blockAfter(unlock, 'data-testid="unlock-load-error"', 1400);
+    expect(block).toContain('data-testid="unlock-retry-door"');
+    expect(block).toContain("setRetryNonce((n) => n + 1)");
+    expect(block).toContain('data-testid="unlock-home-door"');
+    expect(block).toContain('href="/"');
+  });
+
+  it("the retry nonce actually re-runs the gate fetch", () => {
+    expect(unlock).toContain("}, [slug, retryNonce]);");
+  });
+});
+
+describe("Groups / Events — empty-box CTAs (Stack50 W3 C-04)", () => {
+  const groups = read("pages/groups.tsx");
+  const events = read("pages/events.tsx");
+
+  it("the groups empty box carries the create CTA and a sign-in door", () => {
+    const block = blockAfter(groups, "No groups found.", 1400);
+    expect(block).toContain('data-testid="groups-empty-create-door"');
+    expect(block).toContain("setShowCreate(true)");
+    expect(block).toContain('data-testid="groups-empty-signin-door"');
+    expect(block).toContain('href="/login"');
+  });
+
+  it("the events empty box carries the create CTA and a sign-in door", () => {
+    const block = blockAfter(events, "Nothing on the calendar.", 1600);
+    expect(block).toContain('data-testid="events-empty-create-door"');
+    expect(block).toContain("setShowCreate(true)");
+    expect(block).toContain('data-testid="events-empty-signin-door"');
+    expect(block).toContain('href="/login"');
+  });
+});

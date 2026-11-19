@@ -19,6 +19,8 @@
     "emailError": "Enter your email address.",
     "joinTheList": "Join the list",
     "joinedTitle": "You're in! 🎉",
+    "seeWhatsOn": "See what's on Bow Down Visuals",
+    "goHome": "Go to Bow Down Visuals home",
     "listNotFound": "List not found",
     "listNotFoundDetail": "This signup link doesn't point anywhere. Double-check the URL.",
     "namePlaceholder": "Your name (optional)",
@@ -613,6 +615,7 @@
     "contentCalendar": "Thy War Room",
     "arcade": "Arcade",
     "partyGames": "Party Games",
+    "linkGame": "Link Crownfall Run",
     "contests": "Contests",
     "coverArt": "Cover Art",
     "create": "Create",
@@ -628,6 +631,7 @@
     "home": "Home",
     "homeOfGamers": "Home of Gamers",
     "hookStudio": "Hook Studio",
+    "freeTools": "Free Tools",
     "hourlyCrate": "Hourly Crate",
     "interviewPrep": "Interview Prep",
     "jewelry": "Jewelry",
@@ -721,6 +725,7 @@
     "chromeExtension": "Chrome Extension",
     "getTheApp": "Get the App",
     "trending": "Trending",
+    "remix": "Remix Trends",
     "upscaleClean": "Upscale & Clean",
     "watermarkRemoval": "Watermark Removal",
     "vocalRemoval": "Vocal Removal",
@@ -4567,6 +4572,10 @@
       "trending": {
         "name": "Trending",
         "tagline": "What's hot on the platform right now"
+      },
+      "remix": {
+        "name": "Remix Trends",
+        "tagline": "Remix trending motions & styles with your character"
       },
       "movies": {
         "name": "Movies",
