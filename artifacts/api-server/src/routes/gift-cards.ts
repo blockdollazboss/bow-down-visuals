@@ -274,7 +274,7 @@ router.post("/gift-cards/checkout", requireAuth, publicApiLimiter, async (req, r
       amountCents,
       amount: formatUsd(amountCents),
       recipientEmail,
-      note: "Real-money purchase via Stripe. The gift card is stored value for this creator's store — this is not Visual Bucs (AI credits). No platform fee is taken from a gift card; the full amount is the recipient's to spend.",
+      note: "Real-money purchase. The gift card is stored value for this creator's store — this is not Visual Bucs (AI credits). No platform fee is taken from a gift card; the full amount is the recipient's to spend.",
     });
   } catch (err) {
     if (err instanceof GiftCardsUnavailable) { unavailable(res); return; }

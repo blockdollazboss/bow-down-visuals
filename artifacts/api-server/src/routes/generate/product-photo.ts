@@ -300,13 +300,13 @@ router.post("/generate-product-photo", requireAuth, generationLimiter, async (re
   /* ── Provider key gate: 503 + clear "not connected" message ── */
   if (useModel === "nano-banana-2.1" && !process.env["GEMINI_API_KEY"]) {
     res.status(503).json({
-      error: "Nano Banana is not connected on the server. Connect a Gemini API key to enable product photos.",
+      error: "Product photos aren't available right now — nothing was charged.",
     });
     return;
   }
   if (useModel === "ideogram-4.0" && !process.env["IDEOGRAM_API_KEY"]) {
     res.status(503).json({
-      error: "Ideogram is not connected on the server. Connect an Ideogram API key to enable product photos.",
+      error: "Product photos aren't available right now — nothing was charged.",
     });
     return;
   }

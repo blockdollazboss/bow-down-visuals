@@ -807,7 +807,7 @@ router.get("/store/item/:kind/:id", publicApiLimiter, async (req, res) => {
             savings: money(Math.max(0, item.bundle.sumCents - item.priceCents)),
           }
         : null,
-      note: "Real-money purchase via Stripe. This is not Visual Bucs (AI credits).",
+      note: "Real-money purchase. This is not Visual Bucs (AI credits).",
     });
   } catch (err) {
     logger.error({ err, kind, id }, "[store] item lookup failed");

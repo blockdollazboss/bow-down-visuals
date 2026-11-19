@@ -1453,7 +1453,7 @@ export const escrowConfirmSchema = z.object({
    Stripe keys are configured (the webhook owns that path then). */
 router.post("/sponsors/escrow/confirm", requireAuth, publicApiLimiter, async (req, res) => {
   if (isStripeConfigured()) {
-    res.status(400).json({ error: "Sandbox confirm is disabled — Stripe is configured; fund via Checkout." });
+    res.status(400).json({ error: "Sandbox confirm is disabled — fund via Checkout." });
     return;
   }
   const parsed = escrowConfirmSchema.safeParse(req.body ?? {});

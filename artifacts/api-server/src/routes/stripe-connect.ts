@@ -326,7 +326,7 @@ router.post("/connect/payout", requireAuth, publicApiLimiter, async (req, res) =
     if (!gate.payoutsEnabled) {
       res.status(400).json({
         error: "NOT_ONBOARDED",
-        message: "Finish your Stripe setup before your first payout.",
+        message: "Finish your payout setup before your first payout.",
         state: gate.state,
         actionNeeded: gate.actionNeeded,
       });
