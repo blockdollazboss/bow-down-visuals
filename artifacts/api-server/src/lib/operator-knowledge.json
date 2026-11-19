@@ -1,6 +1,6 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "394508ed99d44035da865a94ed196a4e2b87aaf7",
+  "baseCommit": "f4ed135b176eda39221c060ee371049e29ca1659",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
@@ -14,7 +14,7 @@
     "features": 258,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 280,
+    "pricedActions": 281,
     "routeFileEndpoints": 30,
     "guides": 11,
     "desks": 5,
@@ -10992,7 +10992,14 @@
         "/api/referrals/apply",
         "/api/referrals/me"
       ],
-      "prices": [],
+      "prices": [
+        {
+          "feature": "Priority DM",
+          "vb": 100,
+          "endpoint": "/api/priority-dms/send",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        }
+      ],
       "nextSteps": [],
       "description": "Messages is the member inbox for chatting with creators, collaborators, and brands on Bow Down Visuals. Start and search conversations, handle message requests, share beats, covers, clips, and images in a thread, and reach a creator's profile, store, and tip option from the chat.",
       "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"

@@ -343,6 +343,15 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   "/api/generate-invoice": { cost: 50, feature: "Generate Invoice" },
   "/api/catalog-vault/vault": { cost: 200, feature: "Catalog Vault — permanent release hosting" },
   "/api/shoutouts/ai-message": { cost: 100, feature: "Shoutout Message" },
+  // Stack-50 Wave 3 (A-20): the Priority DM send rail always charged
+  // the ruled platform price (PRIORITY_DM_PRICE_VB, lib/priority-dms.ts)
+  // but had no registry row, and the composer sent through the plain
+  // injected api.post — so the standard spend confirmation never
+  // fired (the panel's inline purchase statement stays as the
+  // pre-send copy). The row now records the charge; pinned in
+  // credit-costs-rail-truth.test.ts. Adding a row never changes a
+  // charge.
+  "/api/priority-dms/send": { cost: 100, feature: "Priority DM" }, // PRIORITY_DM_PRICE_VB, lib/priority-dms.ts (rail: routes/priority-dms.ts)
   "/api/press-kit/generate": { cost: 300, feature: "Press Kit Generator" },
   // Parameterized route — the :id segment is the kit id. getCreditCost
   // matches literally, so this entry records the server charge in the

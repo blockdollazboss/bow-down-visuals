@@ -456,4 +456,16 @@ describe("CREDIT_COSTS stack50-wave3 money-rails rows equal the rails' charges",
     expect(perSec).toBe(300);
     expect(CREDIT_COSTS["/api/artist-vaults/:id/reference-video"]?.cost).toBe(seconds * perSec);
   });
+
+  // Stack-50 Wave 3 census (Area A, A-20): the Priority DM send rail
+  // charged the ruled 100 VB with NO registry row and the composer
+  // sent through the plain injected api.post. The row now exists at
+  // exactly the charged amount and the composer routes through
+  // confirmedFetch; this pin re-derives the figure from the server
+  // source. No charge moved.
+  it("/api/priority-dms/send: registry == PRIORITY_DM_PRICE_VB (100)", () => {
+    const rail = deriveServerConstant("lib/priority-dms.ts", "PRIORITY_DM_PRICE_VB");
+    expect(rail).toBe(100);
+    expect(CREDIT_COSTS["/api/priority-dms/send"]?.cost).toBe(rail);
+  });
 });
