@@ -63,8 +63,13 @@ const PROVIDER_ORDER = "998877";
 
 let events: UserEventInput[];
 
+const WEBHOOK_SECRET = "test-printful-webhook-secret";
+
 beforeAll(async () => {
-  delete process.env["PRINTFUL_WEBHOOK_SECRET"];
+  /* D-01: the webhook is fail-closed — with PRINTFUL_WEBHOOK_SECRET
+     unset it answers 503 and processes nothing, so the harness sets
+     a secret and every delivery below presents it. */
+  process.env["PRINTFUL_WEBHOOK_SECRET"] = WEBHOOK_SECRET;
   const app = express();
   app.use(express.json());
   app.use("/api", router);
@@ -74,6 +79,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  delete process.env["PRINTFUL_WEBHOOK_SECRET"];
   __setBrandingEventNotifier(null);
   await new Promise<void>((r) => server.close(() => r()));
 });
@@ -99,10 +105,13 @@ beforeEach(async () => {
   `);
 });
 
-async function webhook(type: string, shipment?: Record<string, string>) {
+async function webhook(type: string, shipment?: Record<string, string>, secret: string | null = WEBHOOK_SECRET) {
   const r = await realFetch(`${baseUrl}/branding-shop/webhooks/printful`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(secret ? { "x-printful-webhook-secret": secret } : {}),
+    },
     body: JSON.stringify({ type, data: { order: { id: 998877 }, ...(shipment ? { shipment } : {}) } }),
   });
   return r.status;
@@ -154,6 +163,26 @@ describe("the Printful webhook", () => {
     const rows = await testState.db.execute(sql`SELECT status, tracking_number FROM branding_orders WHERE provider_order_id = ${PROVIDER_ORDER}`);
     expect(rows.rows[0]!["status"]).toBe("shipped");
     expect(rows.rows[0]!["tracking_number"]).toBe("1Z999");
+  });
+
+  it("D-01: fails closed with 503 when PRINTFUL_WEBHOOK_SECRET is unset — nothing is processed", async () => {
+    delete process.env["PRINTFUL_WEBHOOK_SECRET"];
+    try {
+      expect(await webhook("package_shipped", { tracking_number: "1Z999" })).toBe(503);
+      expect(events).toHaveLength(0);
+      const rows = await testState.db.execute(sql`SELECT status FROM branding_orders WHERE provider_order_id = ${PROVIDER_ORDER}`);
+      expect(rows.rows[0]!["status"]).toBe("in_production");
+    } finally {
+      process.env["PRINTFUL_WEBHOOK_SECRET"] = WEBHOOK_SECRET;
+    }
+  });
+
+  it("D-01: a missing or wrong secret is refused 401 and changes nothing", async () => {
+    expect(await webhook("package_shipped", { tracking_number: "1Z999" }, null)).toBe(401);
+    expect(await webhook("package_shipped", { tracking_number: "1Z999" }, "forged-secret")).toBe(401);
+    expect(events).toHaveLength(0);
+    const rows = await testState.db.execute(sql`SELECT status FROM branding_orders WHERE provider_order_id = ${PROVIDER_ORDER}`);
+    expect(rows.rows[0]!["status"]).toBe("in_production");
   });
 
   it("delivered and failed transitions each tell once", async () => {

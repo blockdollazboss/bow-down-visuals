@@ -795,22 +795,24 @@ router.post("/branding-shop/orders/:id/refresh", requireAuth, async (req, res) =
 });
 
 /* ── POST /api/branding-shop/webhooks/printful — provider webhook ──────────
-   Printful posts order events here (type + data). If
-   PRINTFUL_WEBHOOK_SECRET is set, the shared secret must match
-   (?secret= or x-printful-webhook-secret header); without it the endpoint
-   is open but logs a warning (dev/mock use). */
+   Printful posts order events here (type + data). The shared secret
+   PRINTFUL_WEBHOOK_SECRET must match (?secret= or
+   x-printful-webhook-secret header). Fail-closed like the Resend /
+   Too Lost webhooks: when the secret is unset the endpoint answers
+   503 webhook_not_configured and processes nothing — an unset secret
+   must never mean an open door onto order states. */
 router.post("/branding-shop/webhooks/printful", async (req, res) => {
   const expected = process.env["PRINTFUL_WEBHOOK_SECRET"];
-  if (expected) {
-    const got =
-      (req.query["secret"] as string | undefined) ??
-      (req.headers["x-printful-webhook-secret"] as string | undefined);
-    if (got !== expected) {
-      res.status(401).json({ error: "Invalid webhook secret." });
-      return;
-    }
-  } else {
-    logger.warn("[branding-shop] Printful webhook hit without PRINTFUL_WEBHOOK_SECRET set");
+  if (!expected) {
+    res.status(503).json({ error: "webhook_not_configured" });
+    return;
+  }
+  const got =
+    (req.query["secret"] as string | undefined) ??
+    (req.headers["x-printful-webhook-secret"] as string | undefined);
+  if (got !== expected) {
+    res.status(401).json({ error: "Invalid webhook secret." });
+    return;
   }
 
   const { type, data } = (req.body ?? {}) as {

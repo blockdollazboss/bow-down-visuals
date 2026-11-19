@@ -1,7 +1,12 @@
 /* Thy Books — Lulu Print API integration (LIVE).
  *
  * Print-on-demand for Thy Books: quote → order → track.
- * Sandbox when LULU_USE_SANDBOX=true, production otherwise.
+ * Sandbox by default. Production requires BOTH legs of the D-03
+ * live gate: LULU_USE_SANDBOX=false AND the positive fail-closed
+ * gate LULU_LIVE_ENABLED=1 (the W2-33 STRIPE_LIVE_ENABLED shape).
+ * Asking for production without the gate is a configuration error
+ * at order time — never a silent sandbox fulfillment, and never a
+ * live flip from a single copied-over env var.
  *
  * Auth: OAuth2 client-credentials via Keycloak, token cached until expiry.
  * NEVER place a real order without explicit user approval per order.
@@ -12,8 +17,21 @@
 const LULU_SANDBOX_BASE = "https://api.sandbox.lulu.com";
 const LULU_PROD_BASE = "https://api.lulu.com";
 
-function isLuluSandbox(): boolean {
-  return (process.env["LULU_USE_SANDBOX"] ?? "true").toLowerCase() !== "false";
+/** The explicit launch flag: only the exact value "1" enables live mode. */
+export function isLuluLiveEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env["LULU_LIVE_ENABLED"] === "1";
+}
+
+function luluLiveRequested(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (env["LULU_USE_SANDBOX"] ?? "true").toLowerCase() === "false";
+}
+
+export function isLuluSandbox(env: NodeJS.ProcessEnv = process.env): boolean {
+  /* Production only when BOTH legs hold: the operator asked for
+     non-sandbox AND the positive live gate is on. Anything else —
+     including LULU_USE_SANDBOX=false without the gate — stays on
+     the sandbox base (fail-closed default). */
+  return !(luluLiveRequested(env) && isLuluLiveEnabled(env));
 }
 
 function luluBase(): string {
@@ -28,6 +46,14 @@ function assertLuluConfigured(): void {
   if (!isLuluConfigured()) {
     throw new Error(
       "Lulu Print API is not configured. Set LULU_CLIENT_KEY and LULU_CLIENT_SECRET on Render first."
+    );
+  }
+  if (luluLiveRequested() && !isLuluLiveEnabled()) {
+    /* Production was requested (LULU_USE_SANDBOX=false) but the
+       positive live gate is off: refuse at order time instead of
+       silently fulfilling against the sandbox with prod intent. */
+    throw new Error(
+      "Lulu live mode is not enabled. LULU_USE_SANDBOX=false requests production, but LULU_LIVE_ENABLED=1 is not set — refusing to call the Lulu API (fail-closed). Set LULU_LIVE_ENABLED=1 deliberately at launch, or leave LULU_USE_SANDBOX unset to stay in the sandbox."
     );
   }
 }
@@ -73,6 +99,10 @@ async function getLuluAccessToken(): Promise<string> {
 }
 
 /* For tests — force a fresh token next call. */
+export function __resetLuluTokenCacheForTests(): void {
+  cachedToken = null;
+  tokenExpiresAt = 0;
+}
 
 /* ── Authenticated fetch helper ── */
 
