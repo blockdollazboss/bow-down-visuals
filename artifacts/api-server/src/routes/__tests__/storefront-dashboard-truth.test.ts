@@ -471,7 +471,13 @@ describe("Gate #5 P2-1 — one seller, one truth", () => {
 
     const sales = await req("GET", "/storefront/orders/sales");
     expect(sales.json.note).not.toContain("Payouts need Stripe Connect");
-    expect(sales.json.note).toContain("Stripe Connect");
+    /* Stack-50 Wave 3 (A-11): the sales note is provider-free house copy —
+       it still tells the truth (net accrues to the pending balance, cash
+       out from this dashboard) without naming the provider. */
+    expect(sales.json.note).not.toContain("Stripe");
+    expect(sales.json.note).toContain(
+      "Your net accrues to your pending balance; cash out from this dashboard",
+    );
   });
 
   it("both ledgers combine: hero totals equal the Orders tab totals", async () => {
