@@ -27,11 +27,13 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { calendarCardModel, calendarConnectEndpoint } from "../calendar-sync-card";
 import {
+  buildWorldCalendarConnectBody,
   CALENDAR_SYNC_DISCONNECT_ENDPOINT,
   CALENDAR_SYNC_RECONCILE_ENDPOINT,
   CALENDAR_SYNC_STATUS_ENDPOINT,
   parseCalendarConnectUrl,
   parseCalendarSyncStatus,
+  WORLD_OAUTH_FROM,
 } from "./calendar-sync-desk";
 
 const read = (rel: string) =>
@@ -109,6 +111,25 @@ describe("calendar-sync-desk — the shared state model keeps NOT_CONFIGURED hon
     expect(calendarCardModel({ state: "connected", reconcileMode: "webhook" }).reconcileMode).toBe("webhook");
     expect(calendarCardModel({ state: "connected" }).reconcileMode).toBe("poll");
     expect(deskSource).toContain('model.reconcileMode === "webhook"');
+  });
+});
+
+describe("calendar-sync-desk — B-13 OAuth return-to-World", () => {
+  it("the connect body carries only the World origin marker", () => {
+    expect(WORLD_OAUTH_FROM).toBe("world");
+    expect(buildWorldCalendarConnectBody()).toEqual({ from: "world" });
+  });
+
+  it("the desk POSTs the marker body to the card's connect endpoint", () => {
+    expect(deskSource).toContain("buildWorldCalendarConnectBody()");
+    expect(deskSource).toContain("body: JSON.stringify(buildWorldCalendarConnectBody())");
+  });
+
+  it("the 2D card sends no marker — its /store/dashboard return is untouched", () => {
+    const cardSource = read("../../components/storefront/CalendarSyncCard.tsx");
+    expect(cardSource).not.toContain("buildWorldCalendarConnectBody");
+    expect(cardSource).not.toContain('from: "world"');
+    expect(cardSource).not.toContain("?from=world");
   });
 });
 

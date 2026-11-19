@@ -39,6 +39,7 @@ import {
   parseSchedulerAccountStates,
   parseSocialAuthUrl,
   planDeskReschedule,
+  withWorldOAuthReturn,
   type BestTimeSlot,
   type PostingAccountState,
   type SchedulerAccount,
@@ -622,13 +623,15 @@ export function SchedulerDeskSection({
   /* ── Connect / disconnect posting accounts (#57): the website's
      own rails — GET the platform's auth-url, then the provider's
      full-page OAuth redirect (its requirement, same as Settings);
-     disconnect is DELETE /api/social/accounts/:id. ── */
+     disconnect is DELETE /api/social/accounts/:id. B-13: the desk
+     asks with the World origin marker, so the callback returns
+     to /world instead of landing on /settings. ── */
   const connect = async (authPath: string, label: string) => {
     if (connecting) return;
     setConnecting(label);
     setListNote(null);
     try {
-      const res = await fetch(authPath, { headers: await authHeaders() });
+      const res = await fetch(withWorldOAuthReturn(authPath), { headers: await authHeaders() });
       const data: unknown = await res.json().catch(() => ({}));
       const url = parseSocialAuthUrl(data);
       if (!res.ok || !url) {

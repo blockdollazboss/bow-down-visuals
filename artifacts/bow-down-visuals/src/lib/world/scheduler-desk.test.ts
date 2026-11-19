@@ -40,6 +40,8 @@ import {
   sortSchedulerDeskPosts,
   toDatetimeLocalValue,
   validateSchedulerCompose,
+  withWorldOAuthReturn,
+  WORLD_OAUTH_FROM,
   type SchedulerAccount,
   type SchedulerComposeDraft,
 } from "./scheduler-desk";
@@ -406,6 +408,36 @@ describe("schedule-success receipt (Stack-100 #2 item 71)", () => {
     );
     expect(desk).toContain("setSavedLine(schedulerSavedReceipt(post, draft, willSchedule, {");
     expect(desk).toContain('data-testid="world-scheduler-saved"');
+  });
+});
+
+describe("B-13 — OAuth return-to-World (Stack 50 wave 3)", () => {
+  it("the World marker appends ?from=world to every platform's bare auth path", () => {
+    expect(WORLD_OAUTH_FROM).toBe("world");
+    for (const p of SOCIAL_CONNECT_PLATFORMS) {
+      expect(withWorldOAuthReturn(p.authPath)).toBe(`${p.authPath}?from=world`);
+    }
+    expect(withWorldOAuthReturn("/api/social/instagram/auth-url")).toBe(
+      "/api/social/instagram/auth-url?from=world",
+    );
+  });
+
+  it("the desk's connect fetches the marked path (source pin)", () => {
+    const desk = readFileSync(
+      new URL("../../components/world/native/SchedulerDesk.tsx", import.meta.url),
+      "utf8",
+    );
+    expect(desk).toContain("fetch(withWorldOAuthReturn(authPath), { headers: await authHeaders() })");
+  });
+
+  it("the 2D ConnectedAccounts starter passes nothing new (source pin)", () => {
+    const twoD = readFileSync(
+      new URL("../../components/ConnectedAccounts.tsx", import.meta.url),
+      "utf8",
+    );
+    expect(twoD).toContain("fetch(cfg.authPath, {");
+    expect(twoD).not.toContain("from=world");
+    expect(twoD).not.toContain("withWorldOAuthReturn");
   });
 });
 
