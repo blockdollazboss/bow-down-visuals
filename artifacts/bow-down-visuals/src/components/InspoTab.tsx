@@ -255,6 +255,7 @@ export default function InspoTab({
         </div>
 
         <Textarea
+          aria-label="Playlist links or vibe description"
           value={playlistInput}
           onChange={(e) => setPlaylistInput(e.target.value)}
           placeholder={"Paste playlist links, e.g. open.spotify.com/playlist/…\n…or type names: \"Drake, PartyNextDoor, late-night Toronto R&B\"\n…or describe it: \"late-night drive R&B, smooth, 90s slow jam energy\""}
@@ -264,20 +265,20 @@ export default function InspoTab({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           <div>
-            <Label className="text-xs font-medium text-white/60 mb-1.5 block">Artist name (optional)</Label>
-            <Input value={artistName} onChange={(e) => setArtistName(e.target.value)} placeholder="e.g. Lil Nova"
+            <Label htmlFor="inspo-artist-name" className="text-xs font-medium text-white/60 mb-1.5 block">Artist name (optional)</Label>
+            <Input id="inspo-artist-name" value={artistName} onChange={(e) => setArtistName(e.target.value)} placeholder="e.g. Lil Nova"
               className="bg-white/5 border-white/10 text-white placeholder:text-white/25" />
           </div>
           <div>
-            <Label className="text-xs font-medium text-white/60 mb-1.5 block">Song title (optional)</Label>
-            <Input value={songTitle} onChange={(e) => setSongTitle(e.target.value)} placeholder="e.g. Midnight Runway"
+            <Label htmlFor="inspo-song-title" className="text-xs font-medium text-white/60 mb-1.5 block">Song title (optional)</Label>
+            <Input id="inspo-song-title" value={songTitle} onChange={(e) => setSongTitle(e.target.value)} placeholder="e.g. Midnight Runway"
               className="bg-white/5 border-white/10 text-white placeholder:text-white/25" />
           </div>
         </div>
 
         <div className="mt-4">
-          <Label className="text-xs font-medium text-white/60 mb-1.5 block">Notes for the AI (optional)</Label>
-          <Textarea value={notes} onChange={(e) => setNotes(e.target.value)}
+          <Label htmlFor="inspo-notes" className="text-xs font-medium text-white/60 mb-1.5 block">Notes for the AI (optional)</Label>
+          <Textarea id="inspo-notes" value={notes} onChange={(e) => setNotes(e.target.value)}
             placeholder="Anything the vibe description misses — a story, a person, what to avoid…"
             rows={2}
             className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 resize-none text-sm" />
@@ -397,6 +398,7 @@ export default function InspoTab({
               {/* Save to My Vibes */}
               <div className="flex flex-col sm:flex-row gap-2 pt-1">
                 <Input
+                  aria-label="Name this vibe"
                   value={presetName}
                   onChange={(e) => setPresetName(e.target.value)}
                   placeholder="Name this vibe, e.g. Midnight Drive"
