@@ -1,6 +1,6 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "a0cffdd985a2330c6a853a68f5cdf8c6a422c2ab",
+  "baseCommit": "a1fd0510c0642b2ba1fb418de9fe27c9b1e303a1",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
@@ -22,7 +22,7 @@
     "withDescriptions": 258,
     "withoutDescriptions": 0,
     "serverRouteFiles": 443,
-    "serverEndpoints": 1819,
+    "serverEndpoints": 1820,
     "serverEndpointsVisible": 1145,
     "serverFilesClassified": 95
   },
@@ -4512,6 +4512,7 @@
         "/api/beats/mine/dashboard",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
+        "/api/distribution/permanence/catalog",
         "/api/dj/library",
         "/api/hub/project",
         "/api/loop-exchange/builds/:param/decision",
@@ -4520,6 +4521,7 @@
         "/api/loop-exchange/loops/:param",
         "/api/loop-exchange/loops/:param/builds",
         "/api/loop-exchange/mine",
+        "/api/payments/config",
         "/api/publish/upload",
         "/api/referrals/apply",
         "/api/referrals/me",
@@ -8249,6 +8251,7 @@
         "/api/membership-gifts/checkout",
         "/api/membership-gifts/mine",
         "/api/membership-gifts/verify",
+        "/api/payments/config",
         "/api/public/stats",
         "/api/referrals/apply"
       ],
@@ -9033,9 +9036,9 @@
     {
       "id": "free-tools",
       "name": "Free Tools",
-      "nameSource": "App.tsx component name",
+      "nameSource": "app-sidebar.tsx nav label (en.json)",
       "path": "/free-tools",
-      "stage": "studio",
+      "stage": "create",
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/free-tools.tsx",
       "component": "FreeTools",
@@ -9046,7 +9049,13 @@
         "/api/free-tools/usage"
       ],
       "prices": [],
-      "nextSteps": [],
+      "nextSteps": [
+        {
+          "label": "Branding Kit",
+          "path": "/branding-kit",
+          "source": "CREATE → BRAND → PROMOTE → MONEY journey"
+        }
+      ],
       "description": "Paste the opening of your next video — or a title you are about to post — and get an instant score. No account, no credits: your first 3 checks every day are on us.",
       "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"freeTools.intro\""
     },
@@ -10710,10 +10719,10 @@
     },
     {
       "id": "link-game",
-      "name": "Link Game",
-      "nameSource": "App.tsx component name",
+      "name": "Link Crownfall Run",
+      "nameSource": "app-sidebar.tsx nav label (en.json)",
       "path": "/link-game",
-      "stage": "studio",
+      "stage": "social",
       "access": "members",
       "pageFile": "artifacts/bow-down-visuals/src/pages/link-game.tsx",
       "component": "LinkGame",
@@ -10756,6 +10765,7 @@
         "/api/live-shopping/streams/:param",
         "/api/live-shopping/streams/:param/alerts",
         "/api/live-shopping/verify",
+        "/api/payments/config",
         "/api/referrals/apply"
       ],
       "prices": [
@@ -10953,6 +10963,7 @@
         "/api/memberships/checkout",
         "/api/memberships/join-trial",
         "/api/memberships/public/:param",
+        "/api/payments/config",
         "/api/referrals/apply"
       ],
       "prices": [
@@ -12284,10 +12295,10 @@
     },
     {
       "id": "remix",
-      "name": "Remix",
-      "nameSource": "App.tsx component name",
+      "name": "Remix Trends",
+      "nameSource": "app-sidebar.tsx nav label (en.json)",
       "path": "/remix",
-      "stage": "studio",
+      "stage": "social",
       "access": "members",
       "pageFile": "artifacts/bow-down-visuals/src/pages/remix.tsx",
       "component": "Remix",
@@ -13095,6 +13106,7 @@
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
+        "/api/payments/config",
         "/api/referrals/apply",
         "/api/shoutouts/ai-message",
         "/api/shoutouts/creators",
@@ -14460,6 +14472,7 @@
         "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
+        "/api/payments/config",
         "/api/referrals/apply",
         "/api/tips/dashboard",
         "/api/tips/goal",
@@ -19833,13 +19846,14 @@
       },
       {
         "file": "artifacts/api-server/src/routes/game.ts",
-        "endpoints": 9,
+        "endpoints": 10,
         "visible": 3,
         "unseen": [
           "/api/game/balance",
           "/api/game/link-code",
           "/api/game/link-poll",
           "/api/game/link-revoke",
+          "/api/game/my-pool",
           "/api/game/purchase",
           "/api/game/run-receipt"
         ]
