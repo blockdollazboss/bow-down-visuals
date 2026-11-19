@@ -338,6 +338,11 @@ describe("pre-migration honesty", () => {
     expect(get.status).toBe(200);
     const owner = (get.json.credits.credits as any[]).find((c: any) => c.name === "Thy Cheat Code");
     expect(owner.shares).toContainEqual({ source: "publishing", pct: 100 });
+    /* History answers the same honest 503 as the writes (D-11) — never
+       a fake empty audit trail for a credits record. */
+    const history = await as(OWNER, "GET", `/song-credits/song/${songId}/history`);
+    expect(history.status).toBe(503);
+    expect(history.json.error).toBe("song_credits_not_ready");
     testState.withCreditTables = true;
   });
 });
