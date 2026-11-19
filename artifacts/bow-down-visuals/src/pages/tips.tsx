@@ -10,6 +10,8 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 import { OneTipJarCard } from "@/components/tips/OneTipJarCard";
+import { useStripeMode } from "@/hooks/use-stripe-mode";
+import { shouldShowTestModeNote } from "@/lib/stripe-mode";
 
 /* ─── Tip Jar — creator dashboard ──────────────────────────────────────────
    Set up your public tip page at /tips/:handle, share the link, and watch
@@ -85,6 +87,14 @@ const cardClass = (isLight: boolean) =>
 const DEFAULT_SUGGESTED = "5, 10, 25";
 
 export default function Tips() {
+  /* W3 A-04: the paymentsSoonBody test-mode claim ("Tips are charged
+     for real in test mode, …") was gated only by the creator's own
+     paymentsLive flag. The server-reported mode now applies too
+     (W2-34 pattern: useStripeMode → GET /api/payments/config): a
+     server-reported LIVE mode hides the test-mode claim even while
+     the creator flag is false; test mode — and any unknown answer —
+     keeps it (fail-safe). */
+  const showTestModeNote = shouldShowTestModeNote(useStripeMode());
   usePageTitle("Tip Jar", "Set up your public tip page, share your link, and let fans support your work directly.");
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
@@ -237,7 +247,7 @@ export default function Tips() {
         {/* Tips status note (copy: tips.paymentsSoonTitle/Body in the
             locale files — the keys keep their original names): tips are
             live, charged for real in test mode, 100% to the creator. */}
-        {!loading && !dashboard?.paymentsLive && (
+        {!loading && !dashboard?.paymentsLive && showTestModeNote && (
           <div className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-400/25 bg-amber-400/[0.06] p-4 text-sm text-amber-200/90">
             <BadgeAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
             <p>

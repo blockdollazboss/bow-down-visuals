@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Copy, HandCoins, Loader2 } from "lucide-react";
 import { NativeCard } from "@/components/world/native/NativeCard";
+import { useStripeMode } from "@/hooks/use-stripe-mode";
+import { shouldShowTestModeNote } from "@/lib/stripe-mode";
 import { deskInputCls, useDeskAuthHeaders } from "@/components/world/native/CreateDeskLeaf";
 import {
   apiErrorLine,
@@ -31,6 +33,14 @@ import {
    construction. */
 
 export function TipJarDesk({ isLight }: { isLight: boolean }) {
+  /* W3 A-04: the jarStatusNote test-mode claim ("tips are charged for
+     real in test mode, …") was gated only by the creator's own
+     paymentsLive flag. The server-reported mode now applies too
+     (W2-34 pattern, BeatsDesk shape: useStripeMode →
+     GET /api/payments/config): a server-reported LIVE mode hides the
+     test-mode claim even while the creator flag is false; test mode
+     — and any unknown answer — keeps it (fail-safe). */
+  const stripeMode = useStripeMode();
   const { t, i18n } = useTranslation();
   const authHeaders = useDeskAuthHeaders();
   const [dashboard, setDashboard] = useState<TipJarDashboard | null>(null);
@@ -131,7 +141,7 @@ export function TipJarDesk({ isLight }: { isLight: boolean }) {
   return (
     <NativeCard isLight={isLight} title={t("worldIdentityMisc.jarTitle")}>
       <div data-testid="world-tipjar-desk" className="space-y-3">
-        {!dashboard.paymentsLive && (
+        {!dashboard.paymentsLive && shouldShowTestModeNote(stripeMode) && (
           <p className={`rounded-xl border border-amber-400/25 bg-amber-400/[0.06] p-3 text-[11px] ${isLight ? "text-[#92600a]" : "text-amber-200/85"}`}>
             {t("worldIdentityMisc.jarStatusNote")}
           </p>
