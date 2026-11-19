@@ -56,6 +56,13 @@ export function StoryboardPlanner(props: {
   /** Save-as-project + step through to the seeded editor. */
   onSendToEditor?: (payload: Record<string, unknown>) => void;
   editorBusy?: boolean;
+  /** In-World door to My Projects (the My Studio board, which reads
+   *  the same /api/projects rail) — the saved-project note opens the
+   *  board in this panel instead of ejecting the walker same-tab to
+   *  the 2D page (stack50-wave3 B-02). Absent (a mount without the
+   *  host's panel swap), the note falls back to the house transfer
+   *  pattern: the 2D page in a NEW tab. */
+  onOpenStation?: (stationId: string) => void;
 }) {
   const { isLight } = props;
   const { t, i18n } = useTranslation();
@@ -545,7 +552,11 @@ export function StoryboardPlanner(props: {
             {savedProject ? (
               <span className={`text-xs font-semibold ${muted}`}>
                 {t("worldCreateMedia.plSavedProjectNote")}{" "}
-                <a data-testid="world-storyboard-projects-link" href="/my-projects" className="underline">{t("worldCreateMedia.plOpenProjects")}</a>
+                {props.onOpenStation ? (
+                  <button type="button" data-testid="world-storyboard-projects-link" onClick={() => props.onOpenStation!("my-studio")} className="underline">{t("worldCreateMedia.plOpenProjects")}</button>
+                ) : (
+                  <a data-testid="world-storyboard-projects-link" href="/my-projects" target="_blank" rel="noreferrer" className="underline">{t("worldCreateMedia.plOpenProjects")}</a>
+                )}
               </span>
             ) : null}
           </div>
