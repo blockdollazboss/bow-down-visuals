@@ -26403,5 +26403,20 @@
     "sendDisabledNote": "Sending turns on once texting is activated.",
     "loadError": "Couldn't load the text desk.",
     "retryButton": "Try again"
+  },
+  "worldPurchases": {
+    "title": "Mis compras",
+    "intro": "Todo lo que has comprado en tiendas de creadores: descargas, pedidos anticipados y pedidos hechos a medida, con las mismas vías que tu Biblioteca.",
+    "loading": "Cargando tus compras…",
+    "loadFailedTitle": "Tus compras no se pudieron cargar",
+    "loadFailed": "Tus compras no se pudieron cargar ahora mismo — inténtalo de nuevo en un momento.",
+    "empty": "Todavía no hay nada aquí: los productos digitales que compres en tiendas de creadores llegan aquí con sus descargas.",
+    "digitalProduct": "Producto digital",
+    "orderLabel": "Pedido",
+    "awaitingFile": "Esperando el archivo del vendedor",
+    "orderRecorded": "Pedido registrado",
+    "download": "Descargar",
+    "mtoLoadFailed": "Tus pedidos hechos a medida no se pudieron cargar ahora mismo — inténtalo de nuevo en un momento.",
+    "mtoEmpty": "Todavía no tienes pedidos hechos a medida: las piezas que reserves en una tienda llegan aquí para aprobar la prueba."
   }
 }

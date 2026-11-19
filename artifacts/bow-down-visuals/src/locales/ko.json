@@ -26374,5 +26374,20 @@
     "sendDisabledNote": "Sending turns on once texting is activated.",
     "loadError": "Couldn't load the text desk.",
     "retryButton": "Try again"
+  },
+  "worldPurchases": {
+    "title": "내 구매",
+    "intro": "크리에이터 상점에서 구매한 모든 것 — 다운로드, 사전 주문, 맞춤 제작 주문을 라이브러리와 같은 레일로 보여줍니다.",
+    "loading": "구매 내역을 불러오는 중…",
+    "loadFailedTitle": "구매 내역을 불러오지 못했습니다",
+    "loadFailed": "구매 내역을 지금 불러올 수 없습니다 — 잠시 후 다시 시도해 주세요.",
+    "empty": "아직 아무것도 없습니다 — 크리에이터 상점에서 구매한 디지털 상품은 다운로드와 함께 여기에 도착합니다.",
+    "digitalProduct": "디지털 상품",
+    "orderLabel": "주문",
+    "awaitingFile": "판매자의 파일을 기다리는 중",
+    "orderRecorded": "주문이 기록되었습니다",
+    "download": "다운로드",
+    "mtoLoadFailed": "맞춤 제작 주문을 지금 불러올 수 없습니다 — 잠시 후 다시 시도해 주세요.",
+    "mtoEmpty": "아직 맞춤 제작 주문이 없습니다 — 상점에서 예약한 작품은 시안 승인을 위해 여기에 도착합니다."
   }
 }

@@ -26403,5 +26403,20 @@
     "sendDisabledNote": "Sending turns on once texting is activated.",
     "loadError": "Couldn't load the text desk.",
     "retryButton": "Try again"
+  },
+  "worldPurchases": {
+    "title": "I miei acquisti",
+    "intro": "Tutto ciò che hai comprato nei negozi dei creator — download, preordini e ordini su misura, sugli stessi binari della tua Libreria.",
+    "loading": "Caricamento dei tuoi acquisti…",
+    "loadFailedTitle": "I tuoi acquisti non si sono caricati",
+    "loadFailed": "I tuoi acquisti non si sono potuti caricare in questo momento — riprova tra poco.",
+    "empty": "Ancora niente qui — i prodotti digitali che compri nei negozi dei creator arrivano qui con i loro download.",
+    "digitalProduct": "Prodotto digitale",
+    "orderLabel": "Ordine",
+    "awaitingFile": "In attesa del file del venditore",
+    "orderRecorded": "Ordine registrato",
+    "download": "Scarica",
+    "mtoLoadFailed": "I tuoi ordini su misura non si sono potuti caricare in questo momento — riprova tra poco.",
+    "mtoEmpty": "Ancora nessun ordine su misura — i pezzi che prenoti in un negozio arrivano qui per approvare la bozza."
   }
 }

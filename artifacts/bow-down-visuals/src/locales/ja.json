@@ -26370,5 +26370,20 @@
     "sendDisabledNote": "Sending turns on once texting is activated.",
     "loadError": "Couldn't load the text desk.",
     "retryButton": "Try again"
+  },
+  "worldPurchases": {
+    "title": "購入したもの",
+    "intro": "クリエイターショップで購入したすべて — ダウンロード、予約注文、オーダーメイド注文を、ライブラリと同じレールで表示します。",
+    "loading": "購入履歴を読み込んでいます…",
+    "loadFailedTitle": "購入履歴を読み込めませんでした",
+    "loadFailed": "購入履歴を今読み込めませんでした — しばらくしてからもう一度お試しください。",
+    "empty": "まだ何もありません — クリエイターショップで購入したデジタル商品は、ダウンロードと一緒にここに届きます。",
+    "digitalProduct": "デジタル商品",
+    "orderLabel": "注文",
+    "awaitingFile": "販売者のファイルを待っています",
+    "orderRecorded": "注文を記録しました",
+    "download": "ダウンロード",
+    "mtoLoadFailed": "オーダーメイド注文を今読み込めませんでした — しばらくしてからもう一度お試しください。",
+    "mtoEmpty": "オーダーメイド注文はまだありません — ショップで予約した作品は、プルーフ承認のためにここに届きます。"
   }
 }

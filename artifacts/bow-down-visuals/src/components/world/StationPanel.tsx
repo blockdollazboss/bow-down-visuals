@@ -213,6 +213,7 @@ const SocialProofDesk = lazy(() => import("@/components/world/native/SocialProof
 const DjDesk = lazy(() => import("@/components/world/native/DjDesk").then((m) => ({ default: m.DjDesk })));
 const SavedDesk = lazy(() => import("@/components/world/native/SavedDesk").then((m) => ({ default: m.SavedDesk })));
 const LibraryDesk = lazy(() => import("@/components/world/native/LibraryDesk").then((m) => ({ default: m.LibraryDesk })));
+const PurchasesDesk = lazy(() => import("@/components/world/native/PurchasesDesk").then((m) => ({ default: m.PurchasesDesk })));
 const SetlistDesk = lazy(() => import("@/components/world/native/SetlistDesk").then((m) => ({ default: m.SetlistDesk })));
 const TourDesk = lazy(() => import("@/components/world/native/TourDesk").then((m) => ({ default: m.TourDesk })));
 const PublishDesk = lazy(() => import("@/components/world/native/PublishDesk").then((m) => ({ default: m.PublishDesk })));
@@ -1684,6 +1685,19 @@ export default function StationPanel(props: StationPanelProps) {
                     Editor station in-World. */}
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                   <LibraryDesk isLight={isLight} onOpenStation={props.onOpenStation} />
+                </DeskDoor></PanelBoundary>
+                {/* Library Purchases (Stack 50 wave 3, item
+                    B-06): the Library's Purchases tab — the one
+                    tab with no World mirror — as a native desk:
+                    buyer downloads on GET /api/shops/my-purchases,
+                    digital pre-order cancel-and-full-refund, and
+                    the made-to-order buyer panel (proof approve →
+                    the embedded payment box, proof reject,
+                    cancel) on the /api/preorders rails, stacked
+                    at the My Studio board directly under the
+                    Library desk it belongs to. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:purchases`}><DeskDoor isLight={isLight}>
+                  <PurchasesDesk isLight={isLight} />
                 </DeskDoor></PanelBoundary>
                 {/* Setlist Builder (stack1500 parity wave #3):
                     the free hand builder + the 100-Buc AI flow on

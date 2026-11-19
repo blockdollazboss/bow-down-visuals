@@ -26374,5 +26374,20 @@
     "sendDisabledNote": "Sending turns on once texting is activated.",
     "loadError": "Couldn't load the text desk.",
     "retryButton": "Try again"
+  },
+  "worldPurchases": {
+    "title": "Meine Käufe",
+    "intro": "Alles, was du in Creator-Shops gekauft hast — Downloads, Vorbestellungen und Maßanfertigungen, auf denselben Schienen wie deine Bibliothek.",
+    "loading": "Deine Käufe werden geladen…",
+    "loadFailedTitle": "Deine Käufe konnten nicht geladen werden",
+    "loadFailed": "Deine Käufe konnten gerade nicht geladen werden — versuch es in einem Moment noch einmal.",
+    "empty": "Noch nichts hier — digitale Produkte, die du in Creator-Shops kaufst, landen hier mit ihren Downloads.",
+    "digitalProduct": "Digitales Produkt",
+    "orderLabel": "Bestellung",
+    "awaitingFile": "Warten auf die Datei des Verkäufers",
+    "orderRecorded": "Bestellung erfasst",
+    "download": "Herunterladen",
+    "mtoLoadFailed": "Deine Maßanfertigungen konnten gerade nicht geladen werden — versuch es in einem Moment noch einmal.",
+    "mtoEmpty": "Noch keine Maßanfertigungen — Stücke, die du in einem Shop reservierst, landen hier zur Freigabe des Entwurfs."
   }
 }

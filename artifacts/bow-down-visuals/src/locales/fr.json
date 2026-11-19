@@ -26403,5 +26403,20 @@
     "sendDisabledNote": "Sending turns on once texting is activated.",
     "loadError": "Couldn't load the text desk.",
     "retryButton": "Try again"
+  },
+  "worldPurchases": {
+    "title": "Mes achats",
+    "intro": "Tout ce que vous avez acheté dans les boutiques de créateurs — téléchargements, précommandes et commandes sur mesure, sur les mêmes rails que votre Bibliothèque.",
+    "loading": "Chargement de vos achats…",
+    "loadFailedTitle": "Vos achats n'ont pas pu se charger",
+    "loadFailed": "Vos achats n'ont pas pu se charger pour le moment — réessayez dans un instant.",
+    "empty": "Rien ici pour l'instant — les produits numériques achetés dans les boutiques de créateurs arrivent ici avec leurs téléchargements.",
+    "digitalProduct": "Produit numérique",
+    "orderLabel": "Commande",
+    "awaitingFile": "En attente du fichier du vendeur",
+    "orderRecorded": "Commande enregistrée",
+    "download": "Télécharger",
+    "mtoLoadFailed": "Vos commandes sur mesure n'ont pas pu se charger pour le moment — réessayez dans un instant.",
+    "mtoEmpty": "Aucune commande sur mesure pour l'instant — les pièces réservées dans une boutique arrivent ici pour approuver l'épreuve."
   }
 }

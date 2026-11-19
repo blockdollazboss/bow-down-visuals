@@ -26353,5 +26353,20 @@
     "sendDisabledNote": "Sending turns on once texting is activated.",
     "loadError": "Couldn't load the text desk.",
     "retryButton": "Try again"
+  },
+  "worldPurchases": {
+    "title": "My Purchases",
+    "intro": "Everything you've bought from creator shops — downloads, pre-orders and made-to-order orders, on the same rails as your Library.",
+    "loading": "Loading your purchases…",
+    "loadFailedTitle": "Your purchases wouldn't load",
+    "loadFailed": "Your purchases couldn't load just now — try again in a moment.",
+    "empty": "Nothing here yet — digital products you buy from creator shops land here with their downloads.",
+    "digitalProduct": "Digital product",
+    "orderLabel": "Order",
+    "awaitingFile": "Waiting on the seller's file",
+    "orderRecorded": "Order recorded",
+    "download": "Download",
+    "mtoLoadFailed": "Your made-to-order orders couldn't load just now — try again in a moment.",
+    "mtoEmpty": "No made-to-order orders yet — pieces you reserve from a shop land here for proof approval."
   }
 }
