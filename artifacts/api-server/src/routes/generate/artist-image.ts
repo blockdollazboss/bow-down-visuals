@@ -414,9 +414,9 @@ router.post("/generate-artist-image", requireAuth, generationLimiter, async (req
         model: plan.model,
       });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "OpenAI image generation failed";
+      const msg = err instanceof Error ? err.message : "Image generation failed";
       req.log.error({ err: msg }, "[artist-image] GPT Image 2.5 generation failed — reserve refunded");
-      res.status(500).json({ error: msg });
+      res.status(500).json({ error: "Image generation failed — nothing was charged." });
     }
     return;
   }
@@ -458,9 +458,9 @@ router.post("/generate-artist-image", requireAuth, generationLimiter, async (req
         model: plan.model,
       });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Ideogram image generation failed";
+      const msg = err instanceof Error ? err.message : "Image generation failed";
       req.log.error({ err: msg }, "[artist-image] Ideogram 4.0 generation failed — reserve refunded");
-      res.status(500).json({ error: msg });
+      res.status(500).json({ error: "Image generation failed — nothing was charged." });
     }
     return;
   }
@@ -512,9 +512,9 @@ router.post("/generate-artist-image", requireAuth, generationLimiter, async (req
         model: plan.model,
       });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Nano Banana image generation failed";
+      const msg = err instanceof Error ? err.message : "Image generation failed";
       req.log.error({ err: msg }, "[artist-image] Nano Banana 2.1 generation failed — reserve refunded");
-      res.status(500).json({ error: msg });
+      res.status(500).json({ error: "Image generation failed — nothing was charged." });
     }
     return;
   }
@@ -638,9 +638,9 @@ router.post("/generate-artist-image", requireAuth, generationLimiter, async (req
     if (refundOutcome === "refund_failed") {
       req.log.error({ taskId: jobId, userId: req.userId }, "[artist-image] CRITICAL: submission-failure refund failed — reserve stands under the job id for manual reconciliation");
     }
-    const msg = err instanceof Error ? err.message : "Runway API returned an error";
+    const msg = err instanceof Error ? err.message : "Image generation failed";
     req.log.error({ err: msg }, "[artist-image] submission failed — reserve refunded");
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Image generation failed — nothing was charged." });
   }
 });
 
@@ -759,9 +759,9 @@ router.get("/generate-artist-image/:taskId", requireAuth, async (req, res) => {
       const failureCode = (task as { failureCode?: string }).failureCode ?? null;
       const code = (failureCode ?? "").toUpperCase();
       const errMsg = code.includes("MODERATION") || code.includes("SAFETY") || code.includes("CONTENT")
-        ? "Runway rejected this image (content moderation). Try a different description."
-        : rawFailure ?? "Runway image generation failed with no further details.";
-      req.log.info({ taskId, status: task.status, failureCode }, "[artist-image] task failed — reserve refunded");
+        ? "This image was rejected by content moderation. Try a different description."
+        : "Image generation failed — nothing was charged.";
+      req.log.info({ taskId, status: task.status, failureCode, rawFailure }, "[artist-image] task failed — reserve refunded");
       /* Provider failure — refund the reserve in full, exactly once
          (legacy rows: no money was ever held, bookkeeping only). */
       const pendingF = pendingImageTasks.get(taskId);
@@ -794,7 +794,7 @@ router.get("/generate-artist-image/:taskId", requireAuth, async (req, res) => {
 
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to poll image task";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Image generation failed — nothing was charged." });
   }
 });
 
