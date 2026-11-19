@@ -61,10 +61,14 @@ describe("the rails + the price pins", () => {
     expect(WORLD_LYRIC_RENDER_COST).toBe(500);
     expect(WORLD_LYRIC_RENDER_COST).toBe(RENDER_CREDITS);
     expect(WORLD_LYRIC_RENDER_FEATURE).toBe("Lyric Video Render");
-    /* The registry carries no render row — the bench confirms
-       the lib figure via overrideCost instead of inventing a
-       registry entry (no price changes). */
-    expect(getCreditCost(WORLD_LYRIC_RENDER_PATH)).toBeNull();
+    /* Stack-50 Wave 3 (A-18) registered the render rail at the
+       same 500 the bench already confirmed via overrideCost —
+       the registry row now records the server's charge at the
+       figure the page lib always carried (no price changes). */
+    expect(getCreditCost(WORLD_LYRIC_RENDER_PATH)?.cost).toBe(500);
+    expect(getCreditCost(WORLD_LYRIC_RENDER_PATH)?.feature).toBe(
+      "Lyric Video Render",
+    );
   });
 
   it("carries the page's 25 MB upload cap", () => {

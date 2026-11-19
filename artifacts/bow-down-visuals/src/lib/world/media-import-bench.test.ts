@@ -30,10 +30,15 @@ describe("the rails + the price pin", () => {
     expect(WORLD_IMPORT_POLL_MS).toBe(3000);
   });
 
-  it("the price is the page's own 200 — and the registry truly has no row for this rail", () => {
+  it("the price is the page's own 200 — and the registry now records the same 200", () => {
     expect(WORLD_IMPORT_COST).toBe(200);
     expect(WORLD_IMPORT_FEATURE).toBe("Media Import");
-    expect(importRegistryRow()).toBeNull();
+    /* Stack-50 Wave 3 (A-23) registered this rail at the price
+       it already charged — the row records the same 200. */
+    expect(importRegistryRow()).toEqual({
+      cost: 200,
+      feature: "Media Import",
+    });
   });
 
   it("carries the page's supported-sources list", () => {
