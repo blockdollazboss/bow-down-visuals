@@ -18,6 +18,9 @@ import LoopExchangePanel from "@/components/loop-exchange/LoopExchangePanel";
 import { useHubProject } from "@/lib/hub-project";
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
 import { BEAT_SELL_PREFILL_PARAMS, parseBeatSellPrefill } from "@/lib/beat-doors";
+import { useStripeMode } from "@/hooks/use-stripe-mode";
+import { shouldShowTestModeNote } from "@/lib/stripe-mode";
+import { BEATS_PAYMENT_NOTE_LIVE } from "@/lib/world/money-desks-2";
 import {
   initialSectionStates, markSectionLoading, settleSection,
   type SectionStates,
@@ -165,6 +168,12 @@ function stemsOfferBlocked(beat: Beat, format: string): boolean {
 }
 
 export default function Beats() {
+  /* W3 A-07: the license modal's beats.paymentNote rides the
+     server-reported mode exactly like its World twin (BeatsDesk,
+     W2-36): test mode — and any unknown/unreachable answer — keeps
+     the (test mode) wording; only a server-reported LIVE mode swaps
+     in BEATS_PAYMENT_NOTE_LIVE (fail-safe). */
+  const stripeMode = useStripeMode();
   usePageTitle("Beat Marketplace", "Buy and sell beats: producers list instrumentals, and artists preview and license them by tier.");
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
@@ -1158,7 +1167,7 @@ export default function Beats() {
             })()}
             <div className="flex items-start gap-2 text-xs text-yellow-200/80 bg-yellow-500/10 border border-yellow-500/25 rounded-xl p-3 mb-4">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              {t("beats.paymentNote")}
+              {shouldShowTestModeNote(stripeMode) ? t("beats.paymentNote") : BEATS_PAYMENT_NOTE_LIVE}
             </div>
             {licenseMsg && (
               <p className="text-sm mb-3 flex items-center gap-2 text-green-300"><CheckCircle2 className="w-4 h-4" />{licenseMsg}</p>
