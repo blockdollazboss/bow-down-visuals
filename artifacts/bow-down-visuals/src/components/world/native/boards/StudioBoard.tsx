@@ -1070,7 +1070,7 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
                           <p className={`text-xs ${muted}`}>{tr("worldBoards.sbClipNoVideo")}</p>
                         ) : (
                           <div className="flex flex-wrap gap-1.5">
-                            <button type="button" data-testid="world-studio-clip-showcase-open" onClick={() => { setClipMode(clipMode === "showcase" ? null : "showcase"); setClipError(null); }} className={chipCls}>
+                            <button type="button" data-testid="world-studio-clip-showcase-open" aria-expanded={clipMode === "showcase"} onClick={() => { setClipMode(clipMode === "showcase" ? null : "showcase"); setClipError(null); }} className={chipCls}>
                               <Share2 className="h-3 w-3" /> {tr("showcasePublish.btnToggle")}
                             </button>
                             <a
@@ -1090,13 +1090,13 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
                             >
                               <Rocket className="h-3 w-3" /> {tr("worldBoards.sbClipProfile")}
                             </a>
-                            <button type="button" data-testid="world-studio-clip-review-open" onClick={() => { setClipMode(clipMode === "review" ? null : "review"); setClipError(null); }} className={chipCls}>
+                            <button type="button" data-testid="world-studio-clip-review-open" aria-expanded={clipMode === "review"} onClick={() => { setClipMode(clipMode === "review" ? null : "review"); setClipError(null); }} className={chipCls}>
                               <Link2 className="h-3 w-3" /> {tr("review.shareForReview")}
                             </button>
                             <button type="button" data-testid="world-studio-clip-attach-open" onClick={() => void openAttachMode(c)} className={chipCls}>
                               <Link2 className="h-3 w-3" /> {tr("myClips.attachToScene")}
                             </button>
-                            <button type="button" data-testid="world-studio-clip-seo-open" onClick={() => { setClipMode(clipMode === "seo" ? null : "seo"); setClipError(null); }} className={chipCls}>
+                            <button type="button" data-testid="world-studio-clip-seo-open" aria-expanded={clipMode === "seo"} onClick={() => { setClipMode(clipMode === "seo" ? null : "seo"); setClipError(null); }} className={chipCls}>
                               <Target className="h-3 w-3" /> {tr("worldBoards.sbClipSeo")}
                             </button>
                           </div>
