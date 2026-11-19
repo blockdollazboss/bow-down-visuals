@@ -90,6 +90,15 @@
                            reference: the draft exists nowhere
                            else, so the payload is its only ride.
                            Still never money, never a price.
+     hashtag             → the Community Hall's Hashtag desk
+                           (Stack 50 wave 3, B-10): the Shorts
+                           desk's challenge-hashtag chips hand the
+                           tag to the hashtag hub stacked in the
+                           same Hall — the exact reference the 2D
+                           hub carries in /hashtag/:tag. The desk
+                           resolves it against the hashtag rail
+                           itself; an unknown tag is the rail's
+                           own honest empty, never a guess.
 
    A desk applies a payload ONLY through parsePanelPayloadFor with
    its OWN station id: a payload addressed to another desk, a kind
@@ -156,6 +165,13 @@ export type PanelPayload =
        *  when it is one of the family's seven; an unknown key
        *  leaves the analyzer's own type untouched. */
       contractType: string;
+    }
+  | {
+      kind: "hashtag";
+      /** A hashtag (no leading #) — the reference the 2D hub
+       *  carries in /hashtag/:tag, resolved by the Hashtag desk
+       *  against GET /api/hashtag/:tag. */
+      tag: string;
     };
 
 type PanelPayloadKind = PanelPayload["kind"];
@@ -172,6 +188,7 @@ const PAYLOAD_KINDS: ReadonlySet<string> = new Set([
   "short-stitch",
   "short-sound",
   "contract-draft",
+  "hashtag",
 ]);
 
 /** Which payload kinds each station's desk can honestly apply.
@@ -184,6 +201,7 @@ const STATION_PAYLOAD_KINDS: Readonly<Record<string, ReadonlySet<PanelPayloadKin
   "visual-vibes-editor": new Set<PanelPayloadKind>(["library-preset", "remix-preset", "short-duet", "short-stitch", "short-sound"]),
   "cover-art-desk": new Set<PanelPayloadKind>(["cover-art-scene"]),
   "promote-room": new Set<PanelPayloadKind>(["contract-draft"]),
+  "community-hall": new Set<PanelPayloadKind>(["hashtag"]),
 };
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -228,6 +246,11 @@ export function parsePanelPayloadFor(stationId: string, raw: unknown): PanelPayl
     const soundId = raw["soundId"];
     if (typeof soundId !== "string" || soundId.trim().length === 0) return null;
     return { kind: "short-sound", soundId };
+  }
+  if (kind === "hashtag") {
+    const tag = raw["tag"];
+    if (typeof tag !== "string" || tag.trim().length === 0) return null;
+    return { kind: "hashtag", tag };
   }
   if (kind === "contract-draft") {
     const draft = raw["draft"];
@@ -327,4 +350,14 @@ export function shortSoundPayload(soundId: string): PanelPayload {
  *  walker never leaves the palace to have a draft read. */
 export function contractDraftPayload(draft: string, contractType: string): PanelPayload {
   return { kind: "contract-draft", draft, contractType };
+}
+
+/** The hashtag payload (the Shorts desk's challenge-hashtag
+ *  chips, Stack 50 wave 3 B-10): the tag is the challenge's
+ *  hashtag — the same reference the 2D hub carries in
+ *  /hashtag/:tag — handed to the Hashtag desk stacked in the
+ *  same Community Hall panel, so the chip opens the hub
+ *  in-World instead of sitting as an inert label. */
+export function hashtagPayload(tag: string): PanelPayload {
+  return { kind: "hashtag", tag };
 }

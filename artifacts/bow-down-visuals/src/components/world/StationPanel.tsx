@@ -182,6 +182,8 @@ const MyProfileDesk = lazy(() => import("@/components/world/native/SocialWave2")
 const GroupsDesk = lazy(() => import("@/components/world/native/GroupsDesk").then((m) => ({ default: m.GroupsDesk })));
 const EventsDesk = lazy(() => import("@/components/world/native/EventsDesk").then((m) => ({ default: m.EventsDesk })));
 const CollabsDesk = lazy(() => import("@/components/world/native/CollabsDesk").then((m) => ({ default: m.CollabsDesk })));
+const FeatureVerseDesk = lazy(() => import("@/components/world/native/FeatureVerseDesk").then((m) => ({ default: m.FeatureVerseDesk })));
+const HashtagDesk = lazy(() => import("@/components/world/native/HashtagDesk").then((m) => ({ default: m.HashtagDesk })));
 const ScenesDesk = lazy(() => import("@/components/world/native/ScenesDesk").then((m) => ({ default: m.ScenesDesk })));
 const GrantsDesk = lazy(() => import("@/components/world/native/GrantsDesk").then((m) => ({ default: m.GrantsDesk })));
 /* Stack-50 world-social: the Stories desk + Trending Topics
@@ -1213,6 +1215,15 @@ export default function StationPanel(props: StationPanelProps) {
                   <PanelBoundary isLight={isLight} resetKey={`${station.id}:shorts`}><DeskDoor isLight={isLight}>
                     <ShortsDesk isLight={isLight} isGuest={isGuest} onOpenStation={props.onOpenStation} />
                   </DeskDoor></PanelBoundary>
+                  {/* Hashtag hub (Stack 50 wave 3, B-10): the
+                      /hashtag/:tag aggregation on its own rail,
+                      stacked under the Shorts desk — the Shorts
+                      desk's challenge-hashtag chips hand their
+                      tag here through the panel payload channel
+                      (kind "hashtag") instead of sitting inert. */}
+                  <PanelBoundary isLight={isLight} resetKey={`${station.id}:hashtag`}><DeskDoor isLight={isLight}>
+                    <HashtagDesk isLight={isLight} isGuest={isGuest} panelPayload={target.payload ?? null} />
+                  </DeskDoor></PanelBoundary>
                   {/* Explore + creator/work search (stack-100 #81):
                       the blended scene and the discovery box, on the
                       /api/explore + /api/discovery/search rails. */}
@@ -1243,6 +1254,14 @@ export default function StationPanel(props: StationPanelProps) {
                       /api/collabs rails, in the room. */}
                   <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                     <CollabsDesk isLight={isLight} isGuest={isGuest} />
+                  </DeskDoor></PanelBoundary>
+                  {/* Feature Verse (Stack 50 wave 3, B-07): the
+                      Collabs page's feature market + Feature
+                      Orders on the /api/feature-verse rails —
+                      a bench under the Collabs desk, whose own
+                      seam rides only /api/collabs. */}
+                  <PanelBoundary isLight={isLight} resetKey={`${station.id}:feature-verse`}><DeskDoor isLight={isLight}>
+                    <FeatureVerseDesk isLight={isLight} isGuest={isGuest} />
                   </DeskDoor></PanelBoundary>
                   {/* Local Scenes (stack1500 parity wave #3): the
                       declared-city directory + each city's page —
