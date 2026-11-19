@@ -137,7 +137,7 @@ function PaymentFormInner({
         )}
       </button>
       <p className="text-center text-[11px] opacity-50">
-        Secure payment by Stripe — your card details never touch our servers, and you never leave this page.
+        Secure payment — your card details never touch our servers, and you never leave this page.
       </p>
     </form>
   );
