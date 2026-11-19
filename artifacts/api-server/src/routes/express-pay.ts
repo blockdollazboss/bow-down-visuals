@@ -4,7 +4,7 @@ import Stripe from "stripe";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { requireAuth } from "../middlewares/require-auth";
 import { logger } from "../lib/logger";
-import { fulfillCreditPurchase, getStripePaymentStatus } from "../lib/payment-record";
+import { fulfillCreditPurchase, getStripePaymentStatus, countCompletedCreditPurchases } from "../lib/payment-record";
 
 /* Referral revenue share (25% of purchased credits to the referrer).
    Exactly-once by construction — referral_payouts carries
@@ -29,7 +29,7 @@ async function awardReferralShare(
     );
   }
 }
-import { createGuardedStripeClient } from "../lib/stripe-client";
+import { createGuardedStripeClient, buildCheckoutSessionIdempotencyKey } from "../lib/stripe-client";
 
 const router = Router();
 
@@ -52,6 +52,12 @@ function getStripe(): Stripe {
 
 const expressPaySchema = z.object({
   pack: z.string().min(1).max(10),
+  /* Per-attempt id from the client (D-05): minted once per purchase
+     attempt and persisted across remounts of the express button, so
+     a remount / back-and-forth navigation replays the SAME attempt
+     instead of minting a second live PaymentIntent. Optional — a
+     client that sends none gets the server-side sequence key below. */
+  attemptId: z.string().trim().min(8).max(100).optional(),
 });
 
 router.post("/payments/express", requireAuth, publicApiLimiter, async (req, res) => {
@@ -88,6 +94,40 @@ router.post("/payments/express", requireAuth, publicApiLimiter, async (req, res)
       return;
     }
 
+    /* Idempotency (D-05): this create was the only unguarded Stripe
+       create in the tree — every remount minted a fresh live intent,
+       and fulfillment is exactly-once PER INTENT, so paying two
+       intents was two real charges. The key follows the tree's
+       guarded-create discipline:
+       - with a client attempt id, the key is
+         `express:<userId>:<pack>:<attemptId>` — a retry/remount of
+         the same attempt replays the original intent at Stripe;
+       - without one, the key is the house sequence key (the
+         stripe-payments / embedded-checkout shape): the buyer's
+         completed-purchase count for this pack, so retries before
+         the grant lands reuse the original intent and a purchase
+         after it lands gets a fresh key. If the sequence can't be
+         read, fail closed rather than mint an intent whose duplicate
+         cannot be recognized. */
+    let idempotencyKey: string;
+    if (parsed.data.attemptId) {
+      idempotencyKey = `express:${req.userId!}:${parsed.data.pack}:${parsed.data.attemptId}`;
+    } else {
+      let completedPurchaseCount: number;
+      try {
+        completedPurchaseCount = await countCompletedCreditPurchases(req.userId!, packInfo.label);
+      } catch (err) {
+        logger.error({ err, userId: req.userId }, "express_pay: purchase sequence read failed");
+        res.status(500).json({ error: "Could not start checkout safely. Please try again." });
+        return;
+      }
+      idempotencyKey = buildCheckoutSessionIdempotencyKey({
+        memberId: req.userId!,
+        rail: "express-pay",
+        purchaseIntent: { priceId, credits: packInfo.credits, completedPurchaseCount },
+      });
+    }
+
     const paymentIntent = await stripe.paymentIntents.create({
       amount: price.unit_amount,
       currency: price.currency ?? "usd",
@@ -103,7 +143,7 @@ router.post("/payments/express", requireAuth, publicApiLimiter, async (req, res)
         credits_amount: String(packInfo.credits),
         pack_key: parsed.data.pack,
       },
-    });
+    }, { idempotencyKey });
 
     logger.info(
       { userId: req.userId, pack: packInfo.label, paymentIntentId: paymentIntent.id },

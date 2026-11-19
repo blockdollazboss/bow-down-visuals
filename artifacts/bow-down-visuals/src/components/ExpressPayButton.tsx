@@ -79,6 +79,31 @@ function ExpressPayInner({
     if (!stripe) return;
     let cancelled = false;
 
+    /* Per-attempt id (D-05): persisted in sessionStorage so a remount
+       of this button (back-and-forth navigation) replays the SAME
+       purchase attempt — the server keys the Stripe PaymentIntent
+       create on it, so Stripe returns the original intent instead of
+       minting a second live one. Cleared after a successful purchase
+       (below), so the next buy is a fresh attempt. */
+    const attemptStorageKey = `express-pay-attempt:${packKey}`;
+    let attemptId = "";
+    try {
+      attemptId = sessionStorage.getItem(attemptStorageKey) ?? "";
+    } catch {
+      attemptId = "";
+    }
+    if (!attemptId) {
+      attemptId =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `express-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      try {
+        sessionStorage.setItem(attemptStorageKey, attemptId);
+      } catch {
+        /* private mode — the server sequence key still dedupes */
+      }
+    }
+
     (async () => {
       try {
         const token = await getAccessToken();
@@ -88,7 +113,7 @@ function ExpressPayInner({
             "Content-Type": "application/json",
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
-          body: JSON.stringify({ pack: packKey }),
+          body: JSON.stringify({ pack: packKey, attemptId }),
         });
         const data = await res.json();
         if (cancelled) return;
@@ -157,6 +182,13 @@ function ExpressPayInner({
                   )
                 );
                 return;
+              }
+              /* Purchase complete — the next buy is a NEW attempt and
+                 must mint a fresh intent under a fresh attempt id. */
+              try {
+                sessionStorage.removeItem(attemptStorageKey);
+              } catch {
+                /* nothing to clear */
               }
               setProcessing(false);
               onSuccess(vData);
