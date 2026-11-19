@@ -6,6 +6,7 @@ import {
   Play, Download, AlertTriangle, Check, Minus, Plus, MonitorPlay, Smartphone,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import ShareMenu from "@/components/ShareMenu";
 import { PublishToShowcase } from "@/components/PublishToShowcase";
@@ -69,6 +70,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
   const { user, getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
 
   /* step 1: song */
   const [audioFile, setAudioFile] = useState<File | null>(null);
@@ -110,9 +112,18 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  async function authedFetch(url: string, init: RequestInit) {
+  /* Authenticated fetch that routes SPENDING calls through the credit
+     confirmation popup (Stack-50 Wave 3, A-18: align 200 and render
+     500 are both in the credit-costs registry now). Free reads and the
+     render-job poll must pass skipConfirm: true — the poll URL shares
+     the render endpoint's prefix, so without it every poll would pop
+     a confirmation. A cancelled confirmation resolves null. */
+  async function authedFetch(
+    url: string,
+    init: RequestInit & { skipConfirm?: boolean },
+  ): Promise<Response | null> {
     const token = await getAccessToken();
-    return fetch(url, {
+    return confirmedFetch(url, {
       ...init,
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -133,7 +144,8 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
   async function loadSongs() {
     setSongsLoading(true);
     try {
-      const res = await authedFetch("/api/songs", { method: "GET" });
+      const res = await authedFetch("/api/songs", { method: "GET", skipConfirm: true });
+      if (!res) throw new Error(); // unreachable with skipConfirm, keeps TS happy
       const data = (await res.json().catch(() => ({}))) as { songs?: SongEntry[] };
       if (!res.ok || !Array.isArray(data.songs)) throw new Error();
       /* A failed load is NOT an empty library — the error state below
@@ -173,6 +185,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
         method: "POST",
         body: form,
       });
+      if (!res) return; // user cancelled the credit confirmation (finally resets state)
       const data = (await res.json().catch(() => ({}))) as AlignResponse;
       if (handlePaidFailure(res, data)) return;
       if (!res.ok || !Array.isArray(data.lines) || !data.audioRef) {
@@ -222,6 +235,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
           attribution,
         }),
       });
+      if (!res) { setRendering(false); return; } // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as RenderJobResponse;
       if (handlePaidFailure(res, data)) return;
       if (!res.ok || !data.jobId) {
@@ -239,7 +253,8 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
 
   async function pollJob(id: string) {
     try {
-      const res = await authedFetch(`/api/lyric-video/render/${id}`, { method: "GET" });
+      const res = await authedFetch(`/api/lyric-video/render/${id}`, { method: "GET", skipConfirm: true });
+      if (!res) return; // unreachable with skipConfirm, keeps TS happy
       const data = (await res.json().catch(() => ({}))) as RenderJobResponse;
       if (!res.ok) return;
       setJob(data);

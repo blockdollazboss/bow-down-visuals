@@ -280,6 +280,13 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   "/api/generate-cta": { cost: 50, feature: "Generate CTA" },
   "/api/karaoke-video": { cost: 300, feature: "Karaoke Video" },
   "/api/lyric-video/align": { cost: 200, feature: "AI Lyric Alignment (synced lyrics)" },
+  // Stack-50 Wave 3 (A-18): the render rail always charged 500
+  // (LYRIC_RENDER_CREDIT_COST, routes/generate/lyric-video.ts) but
+  // had no registry row, and the Lyric Video page called plain fetch
+  // — so no spend confirmation ever fired on the page. The row now
+  // records the charge; pinned in credit-costs-rail-truth.test.ts.
+  // Adding a row never changes a charge.
+  "/api/lyric-video/render": { cost: 500, feature: "Lyric Video Render" }, // LYRIC_RENDER_CREDIT_COST, routes/generate/lyric-video.ts
   "/api/audiogram": { cost: 250, feature: "Audiogram Visualizer" },
   "/api/loop-video": { cost: 150, feature: "Loop Video" },
   "/api/meme": { cost: 100, feature: "Meme Generator" },

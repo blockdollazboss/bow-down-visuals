@@ -411,3 +411,18 @@ describe("CREDIT_COSTS spoken-reply row equals the chat-speak rail (QC-200 #14)"
     expect(CREDIT_COSTS["/api/chat/speak"]?.feature).toBe("Spoken Reply");
   });
 });
+
+describe("CREDIT_COSTS stack50-wave3 money-rails rows equal the rails' charges", () => {
+  // Stack-50 Wave 3 census (Area A, A-18): the Lyric Video render
+  // rail charged 500 with NO registry row and the page called plain
+  // fetch — so no spend confirmation ever fired. The row now exists
+  // at exactly the charged amount and the page routes through
+  // confirmedFetch; this pin re-derives the figure from the server
+  // source so registry and rail cannot drift apart silently. No
+  // charge moved.
+  it("/api/lyric-video/render: registry == LYRIC_RENDER_CREDIT_COST (500)", () => {
+    const rail = deriveServerConstant("routes/generate/lyric-video.ts", "LYRIC_RENDER_CREDIT_COST");
+    expect(rail).toBe(500);
+    expect(CREDIT_COSTS["/api/lyric-video/render"]?.cost).toBe(rail);
+  });
+});

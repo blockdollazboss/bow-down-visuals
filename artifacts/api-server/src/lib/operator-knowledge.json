@@ -1,20 +1,20 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "adf958f600f6ccdf6b37aa47b3b12040f2aad433",
+  "baseCommit": "c8e74e89d0b828d86a66d93697a2cbe693911719",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
     "description": "The AI studio for every creator — songs, videos, promo clips, branding, and business tools. Create, brand, promote, and get paid: pay only for what you create.",
     "source": "artifacts/bow-down-visuals/index.html (og:title / meta description)"
   },
-  "generatedAt": "2026-11-18",
+  "generatedAt": "2026-11-19",
   "counts": {
     "routesInApp": 249,
     "pageFiles": 179,
     "features": 258,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 276,
+    "pricedActions": 277,
     "routeFileEndpoints": 30,
     "guides": 11,
     "desks": 5,
@@ -15016,6 +15016,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Meme Machine Captions",
           "vb": 100,
           "endpoint": "/api/meme-machine/captions",
@@ -15605,6 +15611,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Meme Machine Captions",
           "vb": 100,
           "endpoint": "/api/meme-machine/captions",
@@ -16066,6 +16078,12 @@
           "feature": "AI Lyric Alignment (synced lyrics)",
           "vb": 200,
           "endpoint": "/api/lyric-video/align",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -16534,6 +16552,12 @@
           "feature": "AI Lyric Alignment (synced lyrics)",
           "vb": 200,
           "endpoint": "/api/lyric-video/align",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -17011,6 +17035,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Meme Machine Captions",
           "vb": 100,
           "endpoint": "/api/meme-machine/captions",
@@ -17484,6 +17514,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Meme Machine Captions",
           "vb": 100,
           "endpoint": "/api/meme-machine/captions",
@@ -17949,6 +17985,12 @@
           "feature": "AI Lyric Alignment (synced lyrics)",
           "vb": 200,
           "endpoint": "/api/lyric-video/align",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Lyric Video Render",
+          "vb": 500,
+          "endpoint": "/api/lyric-video/render",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
