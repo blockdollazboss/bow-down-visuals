@@ -110,3 +110,11 @@ export const CREDIT_PACKS: CreditPack[] = [
  *  useStripeMode → GET /api/payments/config), never unconditionally. */
 export const PRICING_TEST_MODE_NOTE =
   "Checkout is open in test mode — no real money is charged until launch.";
+
+/** The LIVE variant of the pricing page's meta description
+ *  (pricing.pageDescription minus its test-mode sentence — nothing
+ *  added). Rendered only when the server affirmatively reports live
+ *  mode (W3 A-05, the BEATS_PAYMENT_NOTE_LIVE pattern); the localized
+ *  pricing.pageDescription stays the test/unknown-mode default. */
+export const PRICING_PAGE_DESCRIPTION_LIVE =
+  "Free, Pro $12/mo and Elite $29/mo creator plans, plus Visual Buc packs.";
