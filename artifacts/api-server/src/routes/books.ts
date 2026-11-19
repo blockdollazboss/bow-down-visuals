@@ -993,15 +993,54 @@ router.post("/books/print/orders/:orderId/cancel", requireAuth, async (req, res)
   }
 });
 
-/* POST /api/books/print/webhook — Lulu status webhooks (no auth; Lulu calls this). */
+/* The known Lulu print-job status vocabulary (D-02). Only these
+   statuses may be written by the webhook, normalized to the same
+   lowercase form the status-refresh route above stores. Anything
+   else a caller invents is rejected, never persisted. */
+export const LULU_WEBHOOK_STATUS_MAP: Record<string, string> = {
+  created: "created",
+  in_production: "in_production",
+  shipped: "shipped",
+  delivered: "delivered",
+  canceled: "canceled",
+  rejected: "rejected",
+};
+
+/* POST /api/books/print/webhook — Lulu status webhooks.
+   Auth (D-02): Lulu is configured with the shared secret in the env
+   var LULU_WEBHOOK_SECRET, presented as ?secret= or the
+   x-lulu-webhook-secret header (the Printful webhook shape).
+   Fail-closed like the sibling webhooks: when LULU_WEBHOOK_SECRET
+   is unset the endpoint answers 503 webhook_not_configured and
+   processes nothing; a missing/mismatched secret is 401. The
+   caller's status must be in LULU_WEBHOOK_STATUS_MAP, and the raw
+   body is never stored — tracking keeps only the mapped status and
+   the receipt time. */
 router.post("/books/print/webhook", async (req, res) => {
+  const expected = process.env["LULU_WEBHOOK_SECRET"];
+  if (!expected) {
+    res.status(503).json({ error: "webhook_not_configured" });
+    return;
+  }
+  const got =
+    (req.query["secret"] as string | undefined) ??
+    (req.headers["x-lulu-webhook-secret"] as string | undefined);
+  if (got !== expected) {
+    res.status(401).json({ error: "Invalid webhook secret." });
+    return;
+  }
   try {
     const body = req.body as any;
     /* Lulu posts { print_job_id, status, ... } — shapes vary, be lenient. */
     const luluJobId = String(body?.print_job_id ?? body?.printJobId ?? body?.id ?? "");
-    const status = String(body?.status ?? body?.name ?? "").toLowerCase();
+    const rawStatus = String(body?.status ?? body?.name ?? "").toLowerCase();
     if (!luluJobId) {
       res.status(400).json({ error: "Missing print_job_id" });
+      return;
+    }
+    const status = LULU_WEBHOOK_STATUS_MAP[rawStatus];
+    if (!status) {
+      res.status(400).json({ error: "Unknown status" });
       return;
     }
     const rows = await db
@@ -1013,8 +1052,11 @@ router.post("/books/print/webhook", async (req, res) => {
       await db
         .update(bookPrintOrdersTable)
         .set({
-          status: status || rows[0].status,
-          tracking: { ...(rows[0].tracking as object ?? {}), lastWebhook: body },
+          status,
+          tracking: {
+            ...((rows[0].tracking as object) ?? {}),
+            lastWebhook: { status, at: new Date().toISOString() },
+          },
           updated_at: new Date(),
         })
         .where(eq(bookPrintOrdersTable.id, rows[0].id));
