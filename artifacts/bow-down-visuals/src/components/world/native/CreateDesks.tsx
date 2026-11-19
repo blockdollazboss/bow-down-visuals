@@ -1604,6 +1604,7 @@ export function VideoDesk(props: CreateDeskProps) {
       <PanelBoundary isLight={isLight} resetKey="video-desk-storyboard-planner">
         <StoryboardPlanner
           isLight={isLight}
+          onOpenStation={props.onOpenStation}
           editorBusy={editor.busy}
           onSendToEditor={
             props.onOpenEditor

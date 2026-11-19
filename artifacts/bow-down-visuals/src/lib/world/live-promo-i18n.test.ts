@@ -182,8 +182,9 @@ describe("Live/Promo extraction (unit 44)", () => {
     /* 549 at unit 44; +12 from Stack-200 D6 (items 44–45) — the
        ugc-ads status labels and briefs money notes; +2 from join19's
        deep-pins honest-load keys (schedCancelFailed,
-       schedOldStillThere). */
-    expect(enKeys.length).toBe(563);
+       schedOldStillThere); +1 from stack50-wave3 B-12
+       (premiereUpcomingFailed — the honest premiere load failure). */
+    expect(enKeys.length).toBe(564);
   });
 
   it("every catalog key is referenced by a component or seam (no orphans, no remainder)", () => {

@@ -21839,6 +21839,7 @@
     "premiereUpcoming": "Kommende Premieren",
     "premiereLoading": "Premieren werden geladen…",
     "premiereEmpty": "Keine kommenden Premieren — plane oben die erste.",
+    "premiereUpcomingFailed": "Kommende Premieren konnten nicht geladen werden — deine geplanten Premieren sind möglicherweise noch da. Versuch es erneut.",
     "premierePlayingNow": "läuft jetzt",
     "premiereBy": " · von {{name}}",
     "premiereCancel": "Premiere abbrechen",

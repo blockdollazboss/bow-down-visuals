@@ -21835,6 +21835,7 @@
     "premiereUpcoming": "今後のプレミア",
     "premiereLoading": "プレミアを読み込み中…",
     "premiereEmpty": "今後のプレミアはありません — 上で最初のものをスケジュールしてください。",
+    "premiereUpcomingFailed": "今後のプレミアを読み込めませんでした — スケジュール済みのプレミアは残っている可能性があります。もう一度お試しください。",
     "premierePlayingNow": "再生中",
     "premiereBy": " · {{name}} による",
     "premiereCancel": "プレミアをキャンセル",

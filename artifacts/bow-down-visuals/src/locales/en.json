@@ -21818,6 +21818,7 @@
     "premiereUpcoming": "Upcoming premieres",
     "premiereLoading": "Loading premieres…",
     "premiereEmpty": "No premieres coming up — schedule the first one above.",
+    "premiereUpcomingFailed": "Upcoming premieres couldn't load — your scheduled premieres may still be there. Try again.",
     "premierePlayingNow": "playing now",
     "premiereBy": " · by {{name}}",
     "premiereCancel": "Cancel premiere",

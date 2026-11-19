@@ -179,7 +179,9 @@ describe("source pins — the door and the panel are wired", () => {
     expect(s).toBeDefined();
     expect(s.roomId).toBe("world:royal-court");
     expect(s.panel).toEqual({ kind: "custom", id: "winners-circle" });
-    expect(s.websitePath).toBeNull();
+    /* stack50-wave3 B-05: /winners exists, so the station names it
+       and the frame renders the standard transfer footer. */
+    expect(s.websitePath).toBe("/winners");
     expect(s.membersOnly).toBe(false);
   });
 

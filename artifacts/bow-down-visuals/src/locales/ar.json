@@ -21955,6 +21955,7 @@
     "premiereUpcoming": "العروض الأولى القادمة",
     "premiereLoading": "جارٍ تحميل العروض الأولى…",
     "premiereEmpty": "لا عروض أولى قادمة — جدوِل الأول أعلاه.",
+    "premiereUpcomingFailed": "تعذّر تحميل العروض الأولى القادمة — قد تظل عروضك المجدولة موجودة. حاول مرة أخرى.",
     "premierePlayingNow": "يُعرض الآن",
     "premiereBy": " · بواسطة {{name}}",
     "premiereCancel": "إلغاء العرض الأول",

@@ -186,9 +186,17 @@ describe("the Treasury — three customs, verified native (Lane 8)", () => {
     }
   });
 
-  it("the Treasury customs carry no transfer target — they never auto-opened a page", () => {
+  it("the Treasury customs carry no transfer target — they never auto-opened a page (packs-desk excepted, B-05)", () => {
     for (const id of Object.keys(treasury)) {
-      expect(STATION_BY_ID.get(id)!.websitePath, id).toBeNull();
+      /* stack50-wave3 B-05: packs sell on /pricing, so packs-desk
+         names it and the frame renders the standard transfer footer;
+         the other Treasury customs have no standalone page and stay
+         null by design. */
+      if (id === "packs-desk") {
+        expect(STATION_BY_ID.get(id)!.websitePath, id).toBe("/pricing");
+      } else {
+        expect(STATION_BY_ID.get(id)!.websitePath, id).toBeNull();
+      }
       expect(STATION_BY_ID.get(id)!.membersOnly, id).toBe(true);
     }
   });

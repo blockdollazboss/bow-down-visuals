@@ -464,7 +464,7 @@ export const PALACE_STATIONS: PalaceStation[] = [
     z: -16.9,
     membersOnly: true,
     panel: { kind: "custom", id: "treasury-packs" },
-    websitePath: null,
+    websitePath: "/pricing",
   },
 
   /* ── Royal Court Chamber ─────────────────────────────────────── */
@@ -510,7 +510,7 @@ export const PALACE_STATIONS: PalaceStation[] = [
     z: -13.5,
     membersOnly: false,
     panel: { kind: "custom", id: "winners-circle" },
-    websitePath: null,
+    websitePath: "/winners",
   },
 
   /* ── Branding Atelier ────────────────────────────────────────── */

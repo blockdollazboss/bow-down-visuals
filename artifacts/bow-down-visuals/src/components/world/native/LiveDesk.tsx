@@ -3383,6 +3383,10 @@ export function LivePremiereDesk({ isLight }: { isLight: boolean }) {
   const [clips, setClips] = useState<FinishedClipOption[] | null>(null);
   const [clipsFailed, setClipsFailed] = useState(false);
   const [upcoming, setUpcoming] = useState<PremiereDto[] | null>(null);
+  /* Honest load state (stack50-wave3 B-12): a failed upcoming load
+     is NOT "no premieres" — the clips load above already carries
+     this pattern (clipsFailed); the premiere list mirrors it. */
+  const [upcomingFailed, setUpcomingFailed] = useState(false);
   const [myProfileId, setMyProfileId] = useState<string | null>(null);
   const [clipId, setClipId] = useState("");
   const [title, setTitle] = useState("");
@@ -3396,8 +3400,10 @@ export function LivePremiereDesk({ isLight }: { isLight: boolean }) {
   const loadUpcoming = useCallback(async () => {
     try {
       const res = await reachApi.upcomingPremieres(getAccessToken);
+      setUpcomingFailed(false);
       setUpcoming(res.premieres);
     } catch {
+      setUpcomingFailed(true);
       setUpcoming([]);
     }
   }, [getAccessToken]);
@@ -3510,6 +3516,13 @@ export function LivePremiereDesk({ isLight }: { isLight: boolean }) {
       <p className={`text-xs font-black uppercase tracking-wider ${muted}`}>{t("worldLivePromo.premiereUpcoming")}</p>
       {upcoming === null ? (
         <NativeLoadingState isLight={isLight} message={t("worldLivePromo.premiereLoading")} />
+      ) : upcomingFailed ? (
+        <div className="space-y-2" data-testid="world-live-premiere-upcoming-failed">
+          <p className={`text-sm ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{t("worldLivePromo.premiereUpcomingFailed")}</p>
+          <button type="button" className={chipBtn(isLight)} onClick={() => void loadUpcoming()} data-testid="world-live-premiere-upcoming-retry">
+            {t("common.retry")}
+          </button>
+        </div>
       ) : upcoming.length === 0 ? (
         <p className={`text-sm ${muted}`}>{t("worldLivePromo.premiereEmpty")}</p>
       ) : (
