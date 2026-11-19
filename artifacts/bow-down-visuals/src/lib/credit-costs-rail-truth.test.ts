@@ -425,4 +425,35 @@ describe("CREDIT_COSTS stack50-wave3 money-rails rows equal the rails' charges",
     expect(rail).toBe(500);
     expect(CREDIT_COSTS["/api/lyric-video/render"]?.cost).toBe(rail);
   });
+
+  // Stack-50 Wave 3 census (Area A, A-19): the Artist Vault's
+  // from-song (200), reference-video (1,500) and loop (200) rails
+  // charged with NO registry rows and every paid call on the page
+  // was plain fetch. The rows now exist at exactly the charged
+  // amounts and the page's paid calls route through confirmedFetch
+  // (registry price as overrideCost — the :id-route pattern); these
+  // pins re-derive every figure from the server source. The
+  // reference-video charge is REF_VIDEO_DURATION_SEC ×
+  // SEEDANCE_720P_CREDITS_PER_SEC_DEFAULT on the rail, so the pin
+  // re-derives both factors. No charge moved.
+  const VAULT_RAILS = [
+    { endpoint: "/api/artist-vaults/:id/voice/from-song", file: "routes/artist-voices.ts", constant: "FROM_SONG_CREDIT_COST", cost: 200 },
+    { endpoint: "/api/artist-vaults/:id/reference-video/loop", file: "routes/artist-vaults.ts", constant: "LOOP_VIDEO_CREDITS", cost: 200 },
+  ] as const;
+
+  for (const spec of VAULT_RAILS) {
+    it(`${spec.endpoint}: registry == ${spec.constant} (${spec.cost})`, () => {
+      const rail = deriveServerConstant(spec.file, spec.constant);
+      expect(rail).toBe(spec.cost);
+      expect(CREDIT_COSTS[spec.endpoint]?.cost).toBe(rail);
+    });
+  }
+
+  it("/api/artist-vaults/:id/reference-video: registry == REF_VIDEO_DURATION_SEC × SEEDANCE_720P_CREDITS_PER_SEC_DEFAULT (1500)", () => {
+    const seconds = deriveServerConstant("routes/artist-vaults.ts", "REF_VIDEO_DURATION_SEC");
+    const perSec = deriveServerConstant("routes/generate/clip-pricing.ts", "SEEDANCE_720P_CREDITS_PER_SEC_DEFAULT");
+    expect(seconds).toBe(5);
+    expect(perSec).toBe(300);
+    expect(CREDIT_COSTS["/api/artist-vaults/:id/reference-video"]?.cost).toBe(seconds * perSec);
+  });
 });

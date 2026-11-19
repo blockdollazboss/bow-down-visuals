@@ -1,6 +1,6 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "c8e74e89d0b828d86a66d93697a2cbe693911719",
+  "baseCommit": "394508ed99d44035da865a94ed196a4e2b87aaf7",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
@@ -14,7 +14,7 @@
     "features": 258,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 277,
+    "pricedActions": 280,
     "routeFileEndpoints": 30,
     "guides": 11,
     "desks": 5,
@@ -999,6 +999,10 @@
         "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
+        "/api/artist-vaults/:id/reference-video",
+        "/api/artist-vaults/:id/reference-video/loop",
+        "/api/artist-vaults/:id/voice/clone",
+        "/api/artist-vaults/:id/voice/from-song",
         "/api/artist-vaults/:param",
         "/api/artist-vaults/:param/identity-photos",
         "/api/artist-vaults/:param/identity-photos/:param",
@@ -1038,9 +1042,27 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Character Reference Video",
+          "vb": 1500,
+          "endpoint": "/api/artist-vaults/:id/reference-video",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Reference Video Loop",
+          "vb": 200,
+          "endpoint": "/api/artist-vaults/:id/reference-video/loop",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Voice Clone (from recording)",
           "vb": 200,
           "endpoint": "/api/artist-vaults/:id/voice/clone",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Voice From Song",
+          "vb": 200,
+          "endpoint": "/api/artist-vaults/:id/voice/from-song",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {

@@ -43,6 +43,18 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   // matches literally, so this entry records the server charge in the
   // registry; the vault page also states the price in its own copy.
   "/api/artist-vaults/:id/voice/clone": { cost: 200, feature: "Voice Clone (from recording)" },
+  // Stack-50 Wave 3 (A-19): the vault's other three charging rails
+  // always charged but had no registry rows, and every paid call on
+  // the Artist Vault page was plain fetch — so no spend confirmation
+  // ever fired. The rows now record the charges at exactly the
+  // rails' figures, pinned in credit-costs-rail-truth.test.ts; the
+  // page routes the paid calls through confirmedFetch with the
+  // registry price as overrideCost (the :id-route pattern — the
+  // registry key cannot match a real vault URL literally). Adding a
+  // row never changes a charge.
+  "/api/artist-vaults/:id/voice/from-song": { cost: 200, feature: "Voice From Song" }, // FROM_SONG_CREDIT_COST, routes/artist-voices.ts
+  "/api/artist-vaults/:id/reference-video": { cost: 1500, feature: "Character Reference Video" }, // REF_VIDEO_CREDITS (5s × SEEDANCE_720P_CREDITS_PER_SEC_DEFAULT 300), routes/artist-vaults.ts
+  "/api/artist-vaults/:id/reference-video/loop": { cost: 200, feature: "Reference Video Loop" }, // LOOP_VIDEO_CREDITS, routes/artist-vaults.ts
   "/api/album-publish": { cost: 300, feature: "Publish Album" },
   "/api/podcast/generate": { cost: 300, feature: "Generate Podcast" },
   "/api/podcast/dialogue": { cost: 300, feature: "Podcast Dialogue" },
