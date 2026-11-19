@@ -213,3 +213,19 @@ describe("Join-the-list landing — success and not-found doors (Stack50 W3 C-02
     expect(app).toContain('path="/explore"');
   });
 });
+
+describe("Unlock gate — load-error card (Stack50 W3 C-03)", () => {
+  const unlock = read("pages/unlock.tsx");
+
+  it("the error state is a card with a refetch retry and a home door, not a bare paragraph", () => {
+    const block = blockAfter(unlock, 'data-testid="unlock-load-error"', 1400);
+    expect(block).toContain('data-testid="unlock-retry-door"');
+    expect(block).toContain("setRetryNonce((n) => n + 1)");
+    expect(block).toContain('data-testid="unlock-home-door"');
+    expect(block).toContain('href="/"');
+  });
+
+  it("the retry nonce actually re-runs the gate fetch", () => {
+    expect(unlock).toContain("}, [slug, retryNonce]);");
+  });
+});

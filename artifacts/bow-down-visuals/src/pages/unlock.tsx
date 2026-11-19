@@ -1,7 +1,7 @@
 import { apiErrorMessage, plainErrorText } from "../lib/api-error";
 import { useEffect, useState } from "react";
-import { useRoute } from "wouter";
-import { CheckCircle2, Loader2, Lock, Share2 } from "lucide-react";
+import { useRoute, Link } from "wouter";
+import { AlertTriangle, CheckCircle2, Loader2, Lock, RotateCcw, Share2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/hooks/use-page-title";
 
@@ -21,9 +21,11 @@ export default function UnlockGatePage() {
   const [state, setState] = useState<"idle" | "working" | "unlocked" | "locked">("idle");
   const [contentUrl, setContentUrl] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
 
   useEffect(() => {
     (async () => {
+      setError(null);
       try {
         const res = await fetch(`/api/promote/unlock-gates/${encodeURIComponent(slug)}`);
         const json = await res.json().catch(() => ({}));
@@ -31,7 +33,7 @@ export default function UnlockGatePage() {
         setGate(json.gate);
       } catch (e) { setError(plainErrorText(e, "Couldn't load this gate.")); }
     })();
-  }, [slug]);
+  }, [slug, retryNonce]);
 
   async function tryUnlock() {
     if (!user) { window.location.href = `/login?next=${encodeURIComponent(`/unlock/${slug}`)}`; return; }
@@ -74,7 +76,21 @@ export default function UnlockGatePage() {
       <main className="mx-auto max-w-xl px-5 pb-24 pt-16">
         <div className="rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-8 text-center md:p-12">
           {error ? (
-            <p className="text-sm text-red-300">{error}</p>
+            /* House error-card shape (review/presave/plan-public): the
+               bare red paragraph stranded fans on a failed gate load —
+               now a retry that refetches plus a door home. */
+            <div data-testid="unlock-load-error">
+              <AlertTriangle className="mx-auto h-10 w-10 text-red-300" />
+              <p className="mt-4 text-sm text-red-300">{error}</p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button type="button" onClick={() => setRetryNonce((n) => n + 1)} data-testid="unlock-retry-door" className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-black text-black transition hover:brightness-110">
+                  <RotateCcw className="h-4 w-4" /> Try again
+                </button>
+                <Link href="/" data-testid="unlock-home-door" className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-6 py-3 text-sm font-bold text-white/80 transition hover:border-primary/50 hover:text-primary">
+                  Back home
+                </Link>
+              </div>
+            </div>
           ) : !gate ? (
             <p className="text-sm text-white/40"><Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-primary" />Loading…</p>
           ) : (
