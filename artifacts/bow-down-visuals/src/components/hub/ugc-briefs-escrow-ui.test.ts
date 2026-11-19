@@ -83,6 +83,9 @@ describe("World UgcAdsStation — briefs escrow mirror", () => {
     expect(src).not.toContain("EmbeddedSessionCheckout");
     expect(src).toContain('data-testid="world-ugc-brief-fund-door"');
     expect(src).toContain('href="/promote"');
+    /* B-03: the card moment opens in a NEW tab — never a same-tab
+       ejection out of the Promote Room the walker is standing in. */
+    expect(src).toContain('target="_blank" rel="noreferrer" data-testid="world-ugc-brief-fund-door"');
     expect(src).toContain("worldLivePromo.ugcFundOnWebsite");
   });
 

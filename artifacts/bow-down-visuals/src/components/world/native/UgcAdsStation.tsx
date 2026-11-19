@@ -468,7 +468,11 @@ export function UgcAdsStation({ isLight }: { isLight: boolean }) {
   /* Escrow funding (C-25), the same lib client the website board
      uses: sandbox settles in-world through confirm; a real payment
      form never renders inside the World — the card moment is the
-     sanctioned explicit click out to the website board. */
+     sanctioned explicit click out to the website board, in a NEW
+     tab so the walker keeps their place in the Promote Room
+     (stack50-wave3 B-03; the station already stands inside the
+     Promote desk stack, so a same-tab door ejected them from the
+     World to a page mirroring the room they were standing in). */
   const fundBrief = async (brief: UgcBrief) => {
     setBusyBriefId(brief.id);
     setBoardNote(null);
@@ -896,7 +900,7 @@ export function UgcAdsStation({ isLight }: { isLight: boolean }) {
 
                     {fundDoorBriefId === brief.id ? (
                       <p className="mt-2">
-                        <a href="/promote" data-testid="world-ugc-brief-fund-door" className={chipBtn(isLight, true)}>
+                        <a href="/promote" target="_blank" rel="noreferrer" data-testid="world-ugc-brief-fund-door" className={chipBtn(isLight, true)}>
                           <ShieldCheck className="h-3.5 w-3.5" /> {t("worldLivePromo.ugcFundDoor")}
                         </a>
                       </p>
