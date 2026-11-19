@@ -14,6 +14,10 @@ import { logger } from "./logger";
      - DISCORD_BOT_TOKEN non-empty
      - DISCORD_BOT_SHARED_SECRET length >= 16 (same floor as the bot-secret
        auth on routes/discord-bot.ts)
+     - API_BASE_URL non-empty — there is NO default: the bot reads and
+       posts live state against its own deployment's API, and a missing
+       base must never silently target the production domain
+       (stack50 wave 3 D-08)
 
    A failed Discord login is caught and logged; it must never crash or
    block the api-server — the site keeps serving regardless.
@@ -61,7 +65,7 @@ export function readDiscordBotConfig(
     guildId: env["DISCORD_GUILD_ID"] ?? "",
     announceChannelId: env["DISCORD_ANNOUNCE_CHANNEL_ID"] ?? "",
     sharedSecret: env["DISCORD_BOT_SHARED_SECRET"] ?? "",
-    apiBaseUrl: (env["API_BASE_URL"] ?? "https://bowdownvisuals.com").replace(/\/$/, ""),
+    apiBaseUrl: (env["API_BASE_URL"] ?? "").replace(/\/$/, ""),
     streamerId: env["STREAMER_DISCORD_USER_ID"] ?? "",
     streamUrl: env["STREAM_URL"] ?? "",
     socialsRaw: env["SOCIALS_LINKS"] ?? "",
@@ -83,6 +87,9 @@ export function discordBotGate(
   }
   if ((env["DISCORD_BOT_SHARED_SECRET"] ?? "").length < 16) {
     return { ok: false, reason: "DISCORD_BOT_SHARED_SECRET must be at least 16 chars" };
+  }
+  if (!(env["API_BASE_URL"] ?? "")) {
+    return { ok: false, reason: "API_BASE_URL is not set" };
   }
   return { ok: true };
 }
