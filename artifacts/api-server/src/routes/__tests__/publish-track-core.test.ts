@@ -9,8 +9,9 @@
  *  - HTTP POST /publish/track keeps its byte-identical external shape:
  *    201 { track } on success, the same 400 error string when a field
  *    is missing, 403 when the profile is not the caller's (ownership
- *    via the HTTP self-call to /api/creator-profiles, stubbed below
- *    exactly as counter-consistency-publish.test.ts stubs it)
+ *    resolved in-process from the caller's own creator_profiles row —
+ *    the HTTP self-call to /api/creator-profiles is gone, stack50
+ *    wave 3 D-07)
  *  - runPublishTrack (in-process, no HTTP request to self-call with)
  *    resolves ownership from the caller's own creator_profiles row
  *    and lands the same INSERT — category folded into tags,
@@ -32,9 +33,6 @@ const h = vi.hoisted(() => {
 const AUTHOR = "00000000-0000-4000-8000-0000000000a1";
 const AUTHOR_PROFILE = "11111111-1111-4111-8111-1111111111a1";
 const OTHER_PROFILE = "11111111-1111-4111-8111-1111111111b1";
-const PROFILES_BY_USER: Record<string, string> = {
-  [AUTHOR]: AUTHOR_PROFILE,
-};
 
 vi.mock("../../middlewares/require-auth", () => ({
   requireAuth: (req: any, res: any, next: any) => {
@@ -79,19 +77,6 @@ const realFetch = globalThis.fetch;
 const log = { info: () => {}, warn: () => {}, error: () => {} };
 
 beforeAll(async () => {
-  globalThis.fetch = (async (input: any, init?: any) => {
-    const url = String(input);
-    if (url.includes("/api/creator-profiles")) {
-      const auth = String(init?.headers?.Authorization ?? init?.headers?.authorization ?? "");
-      const user = auth.replace("Bearer ", "");
-      const profileId = PROFILES_BY_USER[user];
-      return new Response(JSON.stringify(profileId ? [{ id: profileId }] : []), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      });
-    }
-    return realFetch(input, init);
-  }) as typeof fetch;
   const app = express();
   app.use(express.json());
   app.use((req: any, _res: any, next: any) => {
@@ -105,7 +90,6 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  globalThis.fetch = realFetch;
   await new Promise<void>((r) => server.close(() => r()));
 });
 

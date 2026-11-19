@@ -17,10 +17,11 @@
  * recomputes both counts from their rows after it — the same
  * recomputes the create doors run.
  *
- * Harness note: publish.ts checks ownership through an HTTP self-call
- * to /api/creator-profiles; the fetch stub below answers exactly that
- * call from the bearer token and passes everything else through. The
- * delete itself runs for real against pg-mem, FK cascade included.
+ * Harness note: publish.ts resolves ownership in-process from the
+ * caller's own creator_profiles row (the HTTP self-call to
+ * /api/creator-profiles is gone, stack50 wave 3 D-07), so the table
+ * is part of the DDL below and seeded per test. The delete itself
+ * runs for real against pg-mem, FK cascade included.
  */
 import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from "vitest";
 import express from "express";
@@ -37,10 +38,6 @@ const AUTHOR = "00000000-0000-4000-8000-0000000000a1";
 const AUTHOR_PROFILE = "11111111-1111-4111-8111-1111111111a1";
 const OTHER = "00000000-0000-4000-8000-0000000000b1";
 const OTHER_PROFILE = "11111111-1111-4111-8111-1111111111b1";
-const PROFILES_BY_USER: Record<string, string> = {
-  [AUTHOR]: AUTHOR_PROFILE,
-  [OTHER]: OTHER_PROFILE,
-};
 
 vi.mock("../../middlewares/require-auth", () => ({
   requireAuth: (req: any, res: any, next: any) => {
@@ -66,6 +63,8 @@ import { createTestDb } from "../../lib/__tests__/test-db";
 import publishRouter from "../publish";
 
 const DDL = `
+CREATE TABLE creator_profiles (
+  id uuid PRIMARY KEY, user_id uuid NOT NULL UNIQUE, slug text);
 CREATE TABLE profile_videos (
   id uuid PRIMARY KEY, profile_id uuid NOT NULL,
   sound_id text, sound_use_count integer NOT NULL DEFAULT 0);
@@ -85,19 +84,6 @@ let server: any;
 let base: string;
 const realFetch = globalThis.fetch;
 beforeAll(async () => {
-  globalThis.fetch = (async (input: any, init?: any) => {
-    const url = String(input);
-    if (url.includes("/api/creator-profiles")) {
-      const auth = String(init?.headers?.Authorization ?? init?.headers?.authorization ?? "");
-      const user = auth.replace("Bearer tok-", "");
-      const profileId = PROFILES_BY_USER[user];
-      return new Response(JSON.stringify(profileId ? [{ id: profileId }] : []), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      });
-    }
-    return realFetch(input, init);
-  }) as typeof fetch;
   const app = express();
   app.use(express.json());
   app.use((req: any, _res: any, next: any) => {
@@ -110,7 +96,6 @@ beforeAll(async () => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
 });
 afterAll(async () => {
-  globalThis.fetch = realFetch;
   await new Promise<void>((r) => server.close(() => r()));
 });
 
@@ -126,6 +111,9 @@ beforeEach(() => {
   // The state the create doors would have left: V1+V2 entered in the
   // challenge (entry_count 2); V1+V2+V3 share one sound (use count 3).
   h.mem.public.none(`
+    INSERT INTO creator_profiles (id, user_id, slug) VALUES
+      ('${AUTHOR_PROFILE}', '${AUTHOR}', 'wave-king'),
+      ('${OTHER_PROFILE}', '${OTHER}', 'someone-else');
     INSERT INTO challenges (id, entry_count) VALUES ('${CHALLENGE}', 2);
     INSERT INTO profile_videos (id, profile_id, sound_id, sound_use_count) VALUES
       ('${V1}', '${AUTHOR_PROFILE}', 'sound-x', 3),

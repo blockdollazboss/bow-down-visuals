@@ -137,49 +137,25 @@ interface CreatorProfileRef {
 }
 
 /**
- * Verify that `profileId` belongs to the authenticated user, using Worker 1's
- * GET /api/creator-profiles (handles array-or-single-object responses).
- * Throws a human-readable error when the profiles API isn't reachable —
- * publish routes fail closed with a clear message instead of leaking data.
+ * Verify that `profileId` belongs to the authenticated user, resolved
+ * in-process from the same creator_profiles table GET
+ * /api/creator-profiles reads — keyed by the caller's own userId,
+ * which requireAuth (real HTTP requests) or the operator executor
+ * (captured rail-core requests, via runPublishTrack below) resolved
+ * from their session. There is deliberately no HTTP self-call: the
+ * table IS the source the endpoint reads, and the old self-call
+ * could soft-fail into a fake empty library on an unexpected body
+ * shape. A missing table surfaces through publishError's 503,
+ * never a crash or a silent empty.
  */
 async function getMyProfiles(req: Request): Promise<CreatorProfileRef[]> {
-  /* In-process rail-core invocation (the operator's publish.track
-     hand, via runPublishTrack below): the captured request carries
-     no host/header accessors and no bearer token to self-call with,
-     so ownership resolves straight from the same creator_profiles
-     table GET /api/creator-profiles reads — keyed by the caller's
-     own userId, which the executor resolved from their session.
-     Real HTTP requests keep the self-call path below, unchanged. */
-  const loose = req as unknown as { get?: unknown; userId?: string };
-  if (typeof loose.get !== "function") {
-    if (!loose.userId) return [];
-    const rows = await db
-      .select({ id: creatorProfilesTable.id, slug: creatorProfilesTable.slug })
-      .from(creatorProfilesTable)
-      .where(eq(creatorProfilesTable.userId, loose.userId));
-    return rows.map((r) => ({ id: r.id, slug: r.slug }));
-  }
-  const base = `${req.protocol}://${req.get("host")}`;
-  const res = await fetch(`${base}/api/creator-profiles`, {
-    headers: { Authorization: req.headers["authorization"] ?? "" },
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!res.ok) {
-    throw new Error(
-      `Creator profiles are not available yet (GET /api/creator-profiles → ${res.status}).`,
-    );
-  }
-  const json = (await res.json()) as unknown;
-  if (!json || typeof json !== "object") return [];
-  if (Array.isArray(json)) {
-    return (json as CreatorProfileRef[]).filter((p) => p && typeof p.id === "string");
-  }
-  const obj = json as { profiles?: unknown; id?: unknown };
-  if (Array.isArray(obj.profiles)) {
-    return (obj.profiles as CreatorProfileRef[]).filter((p) => p && typeof p.id === "string");
-  }
-  if (typeof obj.id === "string") return [{ id: obj.id }];
-  return [];
+  const userId = (req as unknown as { userId?: string }).userId;
+  if (!userId) return [];
+  const rows = await db
+    .select({ id: creatorProfilesTable.id, slug: creatorProfilesTable.slug })
+    .from(creatorProfilesTable)
+    .where(eq(creatorProfilesTable.userId, userId));
+  return rows.map((r) => ({ id: r.id, slug: r.slug }));
 }
 
 async function requireOwnedProfile(req: Request, profileId: string): Promise<void> {
