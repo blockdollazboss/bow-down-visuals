@@ -468,4 +468,15 @@ describe("CREDIT_COSTS stack50-wave3 money-rails rows equal the rails' charges",
     expect(rail).toBe(100);
     expect(CREDIT_COSTS["/api/priority-dms/send"]?.cost).toBe(rail);
   });
+
+  // Stack-50 Wave 3 census (Area A, A-21): the Theme Pack purchase
+  // rail charged 1,000 VB with NO registry row and the desk bought
+  // with plain fetch. The row now exists at exactly the charged
+  // amount and buyPack routes through confirmedFetch; this pin
+  // re-derives the figure from the server source. No charge moved.
+  it("/api/theme-packs/purchase: registry == THEME_PACK_PRICE_VB (1000)", () => {
+    const rail = deriveServerConstant("routes/theme-packs.ts", "THEME_PACK_PRICE_VB");
+    expect(rail).toBe(1000);
+    expect(CREDIT_COSTS["/api/theme-packs/purchase"]?.cost).toBe(rail);
+  });
 });

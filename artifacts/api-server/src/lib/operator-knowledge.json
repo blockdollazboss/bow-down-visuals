@@ -1,6 +1,6 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "f4ed135b176eda39221c060ee371049e29ca1659",
+  "baseCommit": "89f8e6a27e176fe1620e61326913db12941b2a38",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
@@ -14,7 +14,7 @@
     "features": 258,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 281,
+    "pricedActions": 282,
     "routeFileEndpoints": 30,
     "guides": 11,
     "desks": 5,
@@ -12966,6 +12966,12 @@
           "feature": "Publish to X",
           "vb": 100,
           "endpoint": "/api/social/x/publish",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Theme Pack",
+          "vb": 1000,
+          "endpoint": "/api/theme-packs/purchase",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {

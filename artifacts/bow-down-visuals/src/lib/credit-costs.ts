@@ -352,6 +352,13 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   // credit-costs-rail-truth.test.ts. Adding a row never changes a
   // charge.
   "/api/priority-dms/send": { cost: 100, feature: "Priority DM" }, // PRIORITY_DM_PRICE_VB, lib/priority-dms.ts (rail: routes/priority-dms.ts)
+  // Stack-50 Wave 3 (A-21): the Theme Pack purchase rail always
+  // charged THEME_PACK_PRICE_VB (routes/theme-packs.ts) but had no
+  // registry row, and the desk bought with plain fetch — so the
+  // standard spend confirmation never fired. The row now records
+  // the charge; pinned in credit-costs-rail-truth.test.ts. Adding a
+  // row never changes a charge.
+  "/api/theme-packs/purchase": { cost: 1000, feature: "Theme Pack" }, // THEME_PACK_PRICE_VB, routes/theme-packs.ts
   "/api/press-kit/generate": { cost: 300, feature: "Press Kit Generator" },
   // Parameterized route — the :id segment is the kit id. getCreditCost
   // matches literally, so this entry records the server charge in the

@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { apiErrorMessage, plainErrorText } from "../../lib/api-error";
 import { CURSOR_OPTIONS } from "@/lib/cursor-settings";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import {
   HOUSE_PACK_FOR_MODE,
   THEME_PACKS,
@@ -580,6 +581,7 @@ function PackCard({
 export function ThemePacksDesk() {
   const { t } = useTranslation();
   const { getAccessToken, user } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [activeId, setActiveId] = useState<string>(() => getActiveThemePack().id);
   const [siteMode, setSiteMode] = useState<ThemePackMode>(() => getThemeMode());
   /* Entitlement feed (owner pricing ruling, Oct 24 2026): owned pack
@@ -668,11 +670,16 @@ export function ThemePacksDesk() {
     try {
       const token = await getAccessToken();
       if (!token) throw new Error("signin");
-      const res = await fetch("/api/theme-packs/purchase", {
+      /* Paid purchase (1,000 VB) — rides the standard credit
+         confirmation (Stack-50 Wave 3, A-21: /api/theme-packs/purchase
+         is in the credit-costs registry now). A cancelled confirmation
+         buys nothing and shows no error. */
+      const res = await confirmedFetch("/api/theme-packs/purchase", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ packId: pack.id }),
       });
+      if (!res) return; // user cancelled the credit confirmation (finally resets state)
       const json = (await res.json().catch(() => null)) as
         | { owned?: boolean; eliteIncluded?: boolean; message?: string }
         | null;
