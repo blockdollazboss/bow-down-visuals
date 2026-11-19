@@ -17,6 +17,8 @@ import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import MerchDropPlanner from "@/components/wave8/MerchDropPlanner";
 import StudioGearShop from "@/components/branding/StudioGearShop";
 import { ProductPhotoStudio } from "@/components/photo/ProductPhotoStudio";
+import { useStripeMode } from "@/hooks/use-stripe-mode";
+import { shouldShowTestModeNote } from "@/lib/stripe-mode";
 import {
   BRANDING_PRODUCTS,
   BRANDING_STYLES,
@@ -152,6 +154,12 @@ function productByKey(key: ProductKey): Product {
 }
 
 export default function BrandingShop() {
+  /* W3 A-03: the noPaymentNote under Place Order ("Payments are live
+     (test mode) — …") rides the server-reported mode (W2-34 pattern:
+     useStripeMode → GET /api/payments/config). Only a server-reported
+     LIVE mode hides it; test mode — and any unknown/unreachable
+     answer — keeps it (fail-safe). */
+  const showTestModeNote = shouldShowTestModeNote(useStripeMode());
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
   const { user, getAccessToken, refreshProfile } = useAuth();
@@ -1405,9 +1413,11 @@ export default function BrandingShop() {
                     <>{t("brandingShop.placeOrder", { amount: money(cartTotal) })}</>
                   )}
                 </button>
+                {showTestModeNote && (
                 <p className="mt-2 text-center text-xs text-white/35">
                   {t("brandingShop.noPaymentNote")}
                 </p>
+                )}
                 {!user && (
                   <p className="mt-1 text-center text-xs text-white/40">
                     <a href="/login" className="text-primary underline">{t("brandingShop.signIn")}</a> {t("brandingShop.signInToCheckout")}
