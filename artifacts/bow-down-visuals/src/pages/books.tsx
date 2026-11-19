@@ -780,6 +780,13 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
     name: "", street1: "", street2: "", city: "", state_code: "",
     country_code: "US", postcode: "", phone_number: "", contactEmail: "",
   });
+  /* Per-attempt idempotency key for the print order (D-04): minted on
+     the first Place Order click and reused by every retry of THIS
+     submission, so a double-click or a retry after a timeout replays
+     the one server order instead of charging again or printing twice.
+     Cleared once an order lands — the next order is a new purchase
+     and must charge full price. */
+  const orderAttemptKey = useRef("");
 
   const set = (k: keyof ShippingForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -819,6 +826,12 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
 
   const placeOrder = async () => {
     setOrdering(true);
+    if (!orderAttemptKey.current) {
+      orderAttemptKey.current =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `book-order-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    }
     try {
       const res = await confirmedFetch(`/api/books/${book.id}/print/order`, {
         method: "POST",
@@ -838,11 +851,15 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
           quantity,
           color,
           contactEmail: form.contactEmail,
+          idempotencyKey: orderAttemptKey.current,
         }),
       });
       if (!res) { setOrdering(false); return; } // user cancelled
       const data = await res.json();
       if (!res.ok) throw new Error(apiErrorMessage(data, "Order failed"));
+      /* The order landed under this attempt key — the next order is a
+         distinct purchase and gets a fresh key (and a full charge). */
+      orderAttemptKey.current = "";
       setOrderResult(data);
       setStep("done");
       toast({ title: "Print order placed!" });

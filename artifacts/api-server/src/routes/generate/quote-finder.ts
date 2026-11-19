@@ -5,8 +5,12 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { transcribeAudioTimed } from "../../lib/transcription";
 import { requireAuth } from "../../middlewares/require-auth";
-import { chargeCredits, refundCredits,
-  refundCreditsGuaranteed, OutOfCreditsError } from "../../lib/credits";
+import { chargeCredits,
+  refundCreditsGuaranteed, OutOfCreditsError, buildChargeIdempotencyKey } from "../../lib/credits";
+import {
+  findStoredGenerationResult,
+  storeGenerationResult,
+} from "../../lib/generation-stored-results";
 import { getOpenAI, getTextModel, LOW_REASONING_PARAMS } from "../../lib/ai-clients";
 
 const router = Router();
@@ -27,6 +31,8 @@ const quoteFinderSchema = z.object({
   audioUrl: z.string().trim().min(1).max(2048).optional(),
   /** Optional topic/context to steer quote selection. */
   context: z.string().trim().max(2000).optional().default(""),
+  /** Client-supplied idempotency key — safe retries don't double-charge. */
+  idempotencyKey: z.string().max(100).optional(),
 }).refine((d) => d.transcript || d.audioUrl, {
   message: "Provide either transcript or audioUrl.",
 });
@@ -137,6 +143,32 @@ router.post("/find-quotes", requireAuth, async (req, res) => {
     return;
   }
 
+  /* Idempotency (D-06, the house CA-R standard this rail was the
+     outlier against): a charge key on EVERY call — the client's
+     per-attempt key when sent, otherwise derived from the request's
+     defining inputs — plus stored-result replay, mirroring
+     comment-replies. Before this, a double-click or a retried POST
+     charged 150 VB twice for the same transcript. */
+  const idempotencyKey = buildChargeIdempotencyKey(
+    "quote-finder",
+    req.userId!,
+    parsed.data.idempotencyKey ?? null,
+    {
+      transcript: parsed.data.transcript ?? null,
+      audioUrl: parsed.data.audioUrl ?? null,
+      context: parsed.data.context,
+    },
+  );
+
+  /* Stored-result pre-check BEFORE any funding: a replay under a
+     landed key is answered from the stored body — no charge, no
+     provider call. */
+  const storedResult = await findStoredGenerationResult("quote-finder", idempotencyKey, req.userId!);
+  if (storedResult) {
+    res.json({ ...storedResult, replayed: true });
+    return;
+  }
+
   const currentCredits = req.userCredits ?? 0;
   if (currentCredits < QUOTE_FINDER_COST) {
     res.status(402).json({
@@ -150,7 +182,7 @@ router.post("/find-quotes", requireAuth, async (req, res) => {
   try {
     creditsAfter = await chargeCredits(req.userId!, QUOTE_FINDER_COST, {
       action: "Quotable Moments",
-    });
+    }, { idempotencyKey });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
       res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs." });
@@ -175,17 +207,24 @@ router.post("/find-quotes", requireAuth, async (req, res) => {
     req.log.info("[quote-finder] finding quotable moments");
     const moments = await findQuotes(transcriptText, timedSegments, context);
 
-    res.json({
+    const body: Record<string, unknown> = {
       moments,
       count: moments.length,
       creditsRemaining: creditsAfter,
-    });
+    };
+    /* Store BEFORE answering: a retry after this response is served
+       from the stored body. Fail-open inside the helper. */
+    await storeGenerationResult("quote-finder", idempotencyKey, req.userId!, body);
+    res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Quote finding failed.";
     req.log.error({ err: message }, "[quote-finder] failed");
+    /* The guaranteed refund also VOIDS the charge's idempotency key
+       when the refund lands, so a retry charges fresh instead of
+       being suppressed as a replay and running free. */
     await refundCreditsGuaranteed(req.userId!, QUOTE_FINDER_COST, {
       action: "Quotable Moments — Refund",
-    });
+    }, { idempotencyKey });
     res.status(500).json({ error: message });
   }
 });

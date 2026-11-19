@@ -5,6 +5,10 @@ import { eq, asc, desc, and } from "drizzle-orm";
 import { z } from "zod";
 import { getOpenAI, getTextModel } from "../lib/ai-clients";
 import { chargeCredits, refundCredits, buildChargeIdempotencyKey, voidChargeIdempotencyKey } from "../lib/credits.js";
+import {
+  findStoredGenerationResult,
+  storeGenerationResult,
+} from "../lib/generation-stored-results";
 import { generateEpub, generatePdf, generateCoverPdf, bookFilename, type BookExportData } from "../lib/book-export";
 import { r2Upload, r2PublicUrl } from "../lib/r2-client";
 import {
@@ -775,14 +779,45 @@ router.post("/books/:id/print/order", requireAuth, async (req, res) => {
   }
   try {
     const bookId = param(req, "id");
+    const podPackageId = parsed.data.color === "color" ? LULU_SKU_6X9_COLOR_PAPERBACK : LULU_SKU_6X9_BW_PAPERBACK;
+    const { quantity, shippingLevel, contactEmail } = parsed.data;
+    const shippingAddress = parsed.data.shippingAddress as ShippingAddressInput;
+
+    /* Charge idempotency (D-04): the key is built with
+       buildChargeIdempotencyKey like this file's other two charge
+       sites — a client-supplied per-attempt key wins, otherwise the
+       key is derived from the FULL order intent (book, format,
+       quantity, shipping level, address, email). The old fallback
+       `lulu-order:<book>:<sku>:<qty>` was constant forever, so every
+       repeat order of the same book/format/quantity replayed the
+       first charge and printed FREE while a new Lulu job was still
+       submitted. A genuinely new order (new attempt key from the
+       client, or any intent change) charges full price. */
+    const chargeKey = buildChargeIdempotencyKey(
+      "books_lulu_order",
+      req.userId!,
+      parsed.data.idempotencyKey ?? null,
+      { bookId, podPackageId, quantity, shippingLevel, shippingAddress, contactEmail },
+    );
+
+    /* Replay binding: a submission whose charge already landed and
+       whose order was recorded is answered with THAT order — no
+       second charge and no duplicate Lulu job. The stored body is
+       written only after the order row exists (below), so a hit
+       here always names a real, paid order. Fail-open inside the
+       helper: a missing storage table degrades to the fresh path,
+       where the ledger key still suppresses a second charge. */
+    const storedOrder = await findStoredGenerationResult("books-lulu-order", chargeKey, req.userId!);
+    if (storedOrder) {
+      res.json({ ...storedOrder, replayed: true });
+      return;
+    }
+
     const data = await getBookExportData(bookId, req.userId!);
     if (!data || data.chapters.length === 0) {
       res.status(400).json({ error: "Add at least one chapter before printing." });
       return;
     }
-    const podPackageId = parsed.data.color === "color" ? LULU_SKU_6X9_COLOR_PAPERBACK : LULU_SKU_6X9_BW_PAPERBACK;
-    const { quantity, shippingLevel, contactEmail } = parsed.data;
-    const shippingAddress = parsed.data.shippingAddress as ShippingAddressInput;
 
     /* Build + upload the print files. */
     const files = await buildPrintFiles(bookId, req.userId!, data, podPackageId);
@@ -819,14 +854,17 @@ router.post("/books/:id/print/order", requireAuth, async (req, res) => {
     const priceVb = Math.ceil(totalUsd * 100 * USD_CENTS_TO_VB * LULU_MARKUP);
 
     /* Charge Visual Bucs — strict ledger + idempotency (P0-23: this is a
-       real-money Lulu order; a retried request must not double-charge). */
+       real-money Lulu order; a retried request must not double-charge).
+       The key is the D-04 key built above: per-attempt when the client
+       sends one, otherwise derived from the full order intent — never
+       the old constant book/sku/quantity fallback. */
     try {
       await chargeCredits(
         req.userId!,
         priceVb,
         { action: "books_lulu_order", projectId: bookId },
         {
-          idempotencyKey: parsed.data.idempotencyKey ?? `lulu-order:${bookId}:${podPackageId}:${quantity}`,
+          idempotencyKey: chargeKey,
           personalOnly: true,
         },
       );
@@ -851,11 +889,16 @@ router.post("/books/:id/print/order", requireAuth, async (req, res) => {
         shippingLevel,
       });
     } catch (orderErr) {
-      /* Lulu rejected it — refund the VB. */
-      const { refundCredits } = await import("../lib/credits.js").catch(() => ({ refundCredits: null as any }));
-      if (refundCredits) {
-        try { await refundCredits(req.userId!, priceVb); } catch { /* best effort */ }
-      }
+      /* Lulu rejected it — refund the VB and void the charge key so a
+         retry charges fresh instead of being suppressed as a replay
+         and printing free. */
+      try {
+        await refundCredits(req.userId!, priceVb, {
+          action: "books_lulu_order — Refund (print order failed)",
+          projectId: bookId,
+        });
+        await voidChargeIdempotencyKey(chargeKey);
+      } catch { /* best effort */ }
       res.status(502).json({
         error: `Lulu rejected the print order: ${orderErr instanceof Error ? orderErr.message : "unknown"}`,
       });
@@ -885,14 +928,20 @@ router.post("/books/:id/print/order", requireAuth, async (req, res) => {
       })
       .returning();
 
-    res.json({
+    const body: Record<string, unknown> = {
       ok: true,
       orderId: order.id,
       luluPrintJobId: order.lulu_print_job_id,
       status: order.status,
       priceVb,
       totalUsd,
-    });
+    };
+    /* Bind this charge key to the order just recorded: a replayed
+       submission is answered from this body (the pre-check above)
+       instead of submitting a duplicate Lulu job. Stored BEFORE
+       answering; fail-open inside the helper. */
+    await storeGenerationResult("books-lulu-order", chargeKey, req.userId!, body);
+    res.json(body);
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : "Print order failed" });
   }
