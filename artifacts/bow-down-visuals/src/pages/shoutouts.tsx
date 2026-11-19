@@ -13,6 +13,8 @@ import { OutOfCredits } from "@/components/OutOfCredits";
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
 import { useTranslation } from "react-i18next";
 import { SectionBoundary } from "@/components/SectionBoundary";
+import { useStripeMode } from "@/hooks/use-stripe-mode";
+import { shouldShowTestModeNote } from "@/lib/stripe-mode";
 
 /* ─── Fan Shoutouts ─────────────────────────────────────────────────────────
    Creators sell personalized video shoutouts to fans.
@@ -92,6 +94,12 @@ const inputCls = "w-full bg-black border border-white/10 rounded-lg px-3 py-2 te
 const labelCls = "block text-xs font-semibold text-white/50 uppercase tracking-wide mb-1.5";
 
 export default function Shoutouts() {
+  /* W3 A-02: the paymentsNotice banner ("Payments are live (test
+     mode) — …") rides the server-reported mode (W2-34 pattern:
+     useStripeMode → GET /api/payments/config). Only a
+     server-reported LIVE mode hides it; test mode — and any
+     unknown/unreachable answer — keeps it (fail-safe). */
+  const showTestModeNote = shouldShowTestModeNote(useStripeMode());
   usePageTitle("Shoutouts", "Sell personalized video shoutouts to fans — set your price and manage requests in one place.");
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
@@ -473,12 +481,14 @@ export default function Shoutouts() {
         <p className="text-white/50 mb-3 max-w-2xl">
           {t("shoutouts.pageDescription")}
         </p>
+        {showTestModeNote && (
         <SectionBoundary name="shoutouts-payments-notice">
           <div className="flex items-start gap-2 mb-8 p-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] text-sm text-amber-200/90">
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
             <span>{t("shoutouts.paymentsNotice")}</span>
           </div>
         </SectionBoundary>
+        )}
 
         <div className="flex gap-2 mb-8">
           {tabs.map((tb) => (
