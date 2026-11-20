@@ -28,6 +28,8 @@ const songCover = read("../generate/song-cover.ts");
 const humToSong = read("../generate/hum-to-song.ts");
 const podcast = read("../generate/podcast.ts");
 const runwayClip = read("../generate/runway-clip.ts");
+const introOutro = read("../generate/intro-outro.ts");
+const logo = read("../generate/logo.ts");
 const sponsors = read("../generate/sponsors.ts");
 const performanceBookings = read("../performance-bookings.ts");
 const stripeConnect = read("../stripe-connect.ts");
@@ -176,6 +178,43 @@ describe("A4-06 runway-clip poll + submit payloads name no provider, forward no 
     );
     expect(runwayClip).toContain(
       '"Clip generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+  });
+});
+
+describe("A4-07 intro-outro + logo: no raw provider errors, no banned fallback", () => {
+  it("neither file contains the Wave-3-banned fallback or forwards a caught message", () => {
+    for (const src of [introOutro, logo]) {
+      expect(src).not.toContain('"Runway API returned an error"');
+      expect(src).not.toContain("res.status(500).json({ error: msg })");
+    }
+  });
+
+  it("intro-outro submit + poll failures speak house refund copy; raw failure is logged", () => {
+    expect(introOutro).toContain(
+      '"Intro/outro generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+    expect(introOutro).toContain(
+      '"Intro/outro generation failed — your Visual Bucs were refunded."',
+    );
+    expect(introOutro).not.toContain("error: (task as { failure?: string }).failure ??");
+    expect(introOutro).toContain("failure: (task as { failure?: string }).failure ?? null");
+    expect(introOutro).toContain(
+      '"Couldn\'t check your intro/outro\'s progress. Please try again."',
+    );
+  });
+
+  it("logo submit, premium catch + poll failures speak house refund copy; raw failure is logged", () => {
+    expect(logo).toContain(
+      '"Logo generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+    expect(logo).toContain(
+      '"Logo generation failed — your Visual Bucs were refunded."',
+    );
+    expect(logo).not.toContain("error: (task as { failure?: string }).failure ??");
+    expect(logo).toContain("failure: (task as { failure?: string }).failure ?? null");
+    expect(logo).toContain(
+      '"Couldn\'t check your logo\'s progress. Please try again."',
     );
   });
 });
