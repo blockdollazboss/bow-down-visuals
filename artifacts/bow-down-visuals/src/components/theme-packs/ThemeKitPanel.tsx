@@ -5,6 +5,7 @@ import {
   Check, Clock, Copy, Download, Loader2, Lock, RotateCcw, Share2, SlidersHorizontal, Sparkles, Store,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import {
   hslToHex,
   themePackCopy,
@@ -464,6 +465,7 @@ export function ThemeKitPanel({
 
 export function CreatorPacksSection() {
   const { getAccessToken, user } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [name, setName] = useState("");
   const [basePackId, setBasePackId] = useState("golden-marble");
   const [priceVb, setPriceVb] = useState(0);
@@ -517,16 +519,18 @@ export function CreatorPacksSection() {
     }
   };
 
-  const buy = async (id: string) => {
+  const buy = async (id: string, priceVb: number) => {
     setBusy(true); setMessage(null);
     try {
       const token = await getAccessToken();
       if (!token) throw new Error("Sign in to buy a creator pack.");
-      const res = await fetch(`/api/theme-packs/creator-packs/${id}/purchase`, {
+      const res = await confirmedFetch(`/api/theme-packs/creator-packs/${id}/purchase`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
+        overrideCost: priceVb,
       });
+      if (!res) return;
       const json = (await res.json().catch(() => null)) as { message?: string } | null;
       if (!res.ok) throw new Error(apiErrorMessage(json, "That purchase hit a snag."));
       setMessage("Pack owned — find it in your kit downloads above, wearing the creator's mix.");
@@ -596,7 +600,7 @@ export function CreatorPacksSection() {
                 <span className="text-muted-foreground"> — {p.priceVb === 0 ? "Free" : `${p.priceVb.toLocaleString()} VB`}{p.published ? "" : " · draft"}</span>
               </span>
               {p.published ? (
-                <button type="button" disabled={busy} onClick={() => void buy(p.id)}
+                <button type="button" disabled={busy} onClick={() => void buy(p.id, p.priceVb)}
                   data-testid={`creator-pack-buy-${p.id}`}
                   className="shrink-0 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary disabled:opacity-60">
                   {p.priceVb === 0 ? "Get it" : "Buy"}

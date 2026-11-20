@@ -163,6 +163,7 @@ export default function BrandingShop() {
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
   const { user, getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [tab, setTab] = useState<TabKey>(() => {
     /* Deep links: standalone /branding-shop?tab=merch, or embedded in the
        Branding Kit as /branding-kit?tab=shop&subtab=merch (the /merch route). */
@@ -355,8 +356,9 @@ export default function BrandingShop() {
     setError(null);
     setOutOfCredits(false);
     try {
-      const res = await authed("/api/branding-shop/design", {
+      const res = await confirmedFetch("/api/branding-shop/design", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           brandName: brandName.trim(),
           niche: niche.trim(),
@@ -364,6 +366,7 @@ export default function BrandingShop() {
           products: designProducts,
         }),
       });
+      if (!res) return;
       const data = (await res.json().catch(() => ({}))) as DesignResult & {
         error?: string;
         message?: string;

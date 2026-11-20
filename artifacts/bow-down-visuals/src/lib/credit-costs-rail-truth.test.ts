@@ -358,9 +358,21 @@ describe("CREDIT_COSTS stack50-wave2 money-rails rows equal the rails' charges",
   // plain fetch through a local helper — so no spend confirmation
   // ever fired. The rows now exist at exactly the charged amounts
   // and the section routes through confirmedFetch; these pins hold
-  // registry == rail. (The server-side /pre-production/pack endpoint
-  // has no FE caller and is deliberately NOT registered.) No charge
-  // moved.
+  // registry == rail. No charge moved.
+  //
+  // UPDATED DECISION (Stack-50 Wave 4, A4-17): this block originally
+  // recorded the server-side /pre-production/pack endpoint as
+  // "deliberately NOT registered" because it has no FE caller. That
+  // Wave-2 rationale was superseded by Wave 3's A-23, which
+  // registered 44 no-caller rails for completeness on the principle
+  // that the registry is the single source of truth for what a rail
+  // charges — a rail with no screen caller still charges any
+  // caller, so its price belongs in the registry. The pack rail is
+  // therefore now REGISTERED at its already-charged 300 VB, pinned
+  // in the stack50-wave4 describe below alongside the other two
+  // A4-17 rails (community/reply-draft, discord/ai-announcement).
+  // This is a decision change recorded openly, not a silent
+  // contradiction of the Wave-2 record; no charge moved.
   const PRE_PRODUCTION_RAILS = [
     { endpoint: "/api/pre-production/bible", file: "routes/generate/pre-production.ts", constant: "TEXT_CREDIT_COST", cost: 100 },
     { endpoint: "/api/pre-production/storyboard", file: "routes/generate/pre-production.ts", constant: "TEXT_CREDIT_COST", cost: 100 },
@@ -550,6 +562,57 @@ describe("CREDIT_COSTS stack50-wave3 backfill rows equal the rails' charges (A-2
   ] as const;
 
   for (const spec of BACKFILL_RAILS) {
+    it(`${spec.endpoint}: registry == ${spec.constant} (${spec.cost})`, () => {
+      const rail = deriveServerConstant(spec.file, spec.constant);
+      expect(rail).toBe(spec.cost);
+      expect(CREDIT_COSTS[spec.endpoint]?.cost).toBe(rail);
+    });
+  }
+});
+
+describe("CREDIT_COSTS stack50-wave4 rows equal the rails' charges", () => {
+  // Stack-50 Wave 4 census (Area A, A4-16): the Branding Shop AI
+  // design rail charged 200 VB (BRANDING_SHOP_DESIGN_COST default,
+  // refund + idempotency on the rail) with NO registry row, and
+  // BrandingShop called it through a plain local fetch helper — so
+  // no spend confirmation ever fired. The row now exists at exactly
+  // the charged amount and designBrandKit routes through
+  // confirmedFetch; this pin re-derives the figure from the server
+  // source so registry and rail cannot drift apart silently.
+  // Registration is completeness only — no charge moved.
+  it("/api/branding-shop/design: registry == DESIGN_CREDIT_COST (200)", () => {
+    const rail = deriveServerConstant("routes/generate/branding-shop.ts", "DESIGN_CREDIT_COST");
+    expect(rail).toBe(200);
+    expect(CREDIT_COSTS["/api/branding-shop/design"]?.cost).toBe(rail);
+  });
+
+  it("BrandingShop designBrandKit rides confirmedFetch with the cancel return", () => {
+    const shop = readFileSync(new URL("../components/branding/BrandingShop.tsx", import.meta.url), "utf8");
+    const callAt = shop.indexOf('confirmedFetch("/api/branding-shop/design"');
+    expect(callAt).toBeGreaterThanOrEqual(0);
+    expect(shop.indexOf("if (!res) return;", callAt)).toBeGreaterThan(callAt);
+    expect(shop).not.toContain('authed("/api/branding-shop/design"');
+  });
+
+  // Stack-50 Wave 4 census (Area A, A4-17): three more charged flat
+  // rails with NO registry row — community/reply-draft (its
+  // moderate/sentiment/superfans siblings were already registered),
+  // discord/ai-announcement, and pre-production/pack. The rows now
+  // exist at exactly the charged amounts; these pins re-derive
+  // every figure from the server source. Registration is
+  // completeness only — no charge moved. The pack row reconciles
+  // the Wave-2 "deliberately NOT registered" record: Wave 3's A-23
+  // registered 44 no-caller rails for completeness because the
+  // registry is the single source of truth, and that principle —
+  // recorded in the Wave-2 block above and in credit-costs.ts —
+  // supersedes the old no-caller rationale.
+  const WAVE4_RAILS = [
+    { endpoint: "/api/community/reply-draft", file: "routes/generate/community.ts", constant: "COMMUNITY_REPLY_CREDITS", cost: 100 },
+    { endpoint: "/api/discord/ai-announcement", file: "routes/discord.ts", constant: "AI_ANNOUNCEMENT_CREDITS", cost: 100 },
+    { endpoint: "/api/pre-production/pack", file: "routes/generate/pre-production.ts", constant: "PACK_TEXT_CREDIT_COST", cost: 300 },
+  ] as const;
+
+  for (const spec of WAVE4_RAILS) {
     it(`${spec.endpoint}: registry == ${spec.constant} (${spec.cost})`, () => {
       const rail = deriveServerConstant(spec.file, spec.constant);
       expect(rail).toBe(spec.cost);

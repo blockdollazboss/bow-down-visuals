@@ -1286,6 +1286,7 @@ function ScoreBar({ label, value }: { label: string; value: number }) {
 function ThumbnailAbTester() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const { addAsset } = useHubProject();
   const isLight = useIsLightTheme();
   const [files, setFiles] = useState<File[]>([]);
@@ -1352,7 +1353,8 @@ function ThumbnailAbTester() {
       files.forEach((f) => form.append("thumbnails", f));
       if (title.trim()) form.append("title", title.trim());
       if (niche.trim()) form.append("niche", niche.trim());
-      const res = await fetch("/api/thumbnail-test", { method: "POST", body: form });
+      const res = await confirmedFetch("/api/thumbnail-test", { method: "POST", body: form });
+      if (!res) return;
       const data = await res.json();
       if (res.status === 402) {
         setOutOfCredits(true);
@@ -1376,7 +1378,8 @@ function ThumbnailAbTester() {
       const form = new FormData();
       form.append("thumbnail", files[index]!);
       form.append("tips", analysis.tips.join("\n"));
-      const res = await fetch("/api/thumbnail-test/improve", { method: "POST", body: form });
+      const res = await confirmedFetch("/api/thumbnail-test/improve", { method: "POST", body: form });
+      if (!res) return;
       const data = await res.json();
       if (res.status === 402) {
         setOutOfCredits(true);

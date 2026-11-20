@@ -6,6 +6,7 @@ import {
   Wallet, Link2, CheckCircle2, Clock3, AlertTriangle, Copy,
 } from "lucide-react";
 import { getCreditCost } from "@/lib/credit-costs";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useAuth } from "@/contexts/AuthContext";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { useTranslation } from "react-i18next";
@@ -64,6 +65,7 @@ export default function RoyaltyTrackerPanel() {
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
   const { user, getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
 
   const [summary, setSummary] = useState<SummaryData | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
@@ -182,7 +184,13 @@ export default function RoyaltyTrackerPanel() {
     setInsightsError(null);
     setInsightsOutOfCredits(false);
     try {
-      const { res, data } = await authed("/api/royalties/insights", "POST", {});
+      const res = await confirmedFetch("/api/royalties/insights", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      if (!res) return;
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       if (res.status === 402) {
         setInsightsOutOfCredits(true);
         return;

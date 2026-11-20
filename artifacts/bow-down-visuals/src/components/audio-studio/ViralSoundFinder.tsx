@@ -13,6 +13,7 @@ import SoundFitPanel from "@/components/sound-fit/SoundFitPanel";
 import LoopExchangePanel from "@/components/loop-exchange/LoopExchangePanel";
 import { useTranslation } from "react-i18next";
 import { getCreditCost } from "@/lib/credit-costs";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 
 /* ─── Viral Sound Finder ────────────────────────────────────────────────
    /sounds — find trending sounds for TikTok/Reels/Shorts.
@@ -110,7 +111,8 @@ function moodColor(mood: string): string {
 export default function ViralSoundFinder() {
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
-  const { user, getAccessToken, refreshProfile } = useAuth();
+  const { user, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
 
   /* Option labels are translated via t(); keys stay stable. */
   const niches = NICHE_DEFS.map((n) => ({ key: n.key, label: t(`sounds.${n.labelKey}`) }));
@@ -208,12 +210,10 @@ export default function ViralSoundFinder() {
     setMatchError(null);
     setOutOfCredits(false);
     try {
-      const token = await getAccessToken();
-      const res = await fetch("/api/sound-finder/match", {
+      const res = await confirmedFetch("/api/sound-finder/match", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           videoIdea: videoIdea.trim(),
@@ -221,6 +221,7 @@ export default function ViralSoundFinder() {
           platform: matchPlatform,
         }),
       });
+      if (!res) return;
       const data = (await res.json().catch(() => ({}))) as MatchResponse;
       if (res.status === 402 || data.error === "out_of_credits") {
         setOutOfCredits(true);
