@@ -83,3 +83,29 @@ describe("memberships page — embedded-first join + card update", () => {
     expect(redirectAt).toBeGreaterThan(secretAt);
   });
 });
+
+describe("FanClubJoin — the Test mode badge rides the payload's testMode (A4-12)", () => {
+  /* W3 A-02 gated the page banner behind the server-reported mode
+     but the FanClubJoin heading badge rendered "Test mode"
+     unconditionally. The public payload FanClubJoin already fetches
+     carries testMode (server: isCheckoutTestMode()); the badge now
+     renders only when that field is not an explicit live answer —
+     fail-safe per W2-34: unknown (missing/malformed, parsed to null)
+     keeps the badge visible. */
+  const fanClub = page.slice(page.indexOf("function FanClubJoin("), page.indexOf("export default function Memberships()"));
+
+  it("stores the payload's testMode, parsing only a real boolean", () => {
+    expect(fanClub).toContain("const [testMode, setTestMode] = useState<boolean | null>(null);");
+    expect(fanClub).toContain('setTestMode(typeof data.testMode === "boolean" ? data.testMode : null);');
+    expect(fanClub).toContain("testMode?: unknown");
+  });
+
+  it("the badge renders behind the fail-safe gate, never unconditionally", () => {
+    const gateAt = fanClub.indexOf("{testMode !== false && (");
+    const badgeAt = fanClub.indexOf(">Test mode</span>");
+    expect(gateAt).toBeGreaterThan(-1);
+    expect(badgeAt).toBeGreaterThan(gateAt);
+    /* Exactly one badge, and it is the gated one. */
+    expect(fanClub.match(/>Test mode<\/span>/g)?.length).toBe(1);
+  });
+});

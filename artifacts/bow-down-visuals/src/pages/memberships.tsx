@@ -102,6 +102,12 @@ function FanClubJoin({
   signedIn: boolean;
 }) {
   const [tiers, setTiers] = useState<Tier[]>([]);
+  /* A4-12: the "Test mode" badge rides the mode the server reports
+     in this very payload (testMode on /api/memberships/public/:id).
+     Fail-safe per the W2-34 pattern: only an explicit live answer
+     (testMode === false) hides it — a reported test mode, a missing
+     field, or a malformed payload (all parsed to null) keep it. */
+  const [testMode, setTestMode] = useState<boolean | null>(null);
   const [period, setPeriod] = useState<"monthly" | "annual">("monthly");
   const [giftFor, setGiftFor] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -119,9 +125,10 @@ function FanClubJoin({
     (async () => {
       try {
         const res = await fetch(`/api/memberships/public/${creatorUserId}`);
-        const data = (await res.json().catch(() => ({}))) as { tiers?: Tier[] };
+        const data = (await res.json().catch(() => ({}))) as { tiers?: Tier[]; testMode?: unknown };
         if (!alive) return;
         if (!res.ok || !Array.isArray(data.tiers)) { setLoadErr(true); return; }
+        setTestMode(typeof data.testMode === "boolean" ? data.testMode : null);
         setTiers(data.tiers);
       } catch {
         if (alive) setLoadErr(true);
@@ -200,7 +207,9 @@ function FanClubJoin({
     <section className="mb-10">
       <h2 className="text-2xl font-black mb-4 flex items-center gap-2">
         <Crown className="h-6 w-6 text-primary" /> Join this fan club
-        <span className="text-[10px] font-bold uppercase tracking-wider rounded-full border border-white/20 px-2 py-0.5 text-white/50">Test mode</span>
+        {testMode !== false && (
+          <span className="text-[10px] font-bold uppercase tracking-wider rounded-full border border-white/20 px-2 py-0.5 text-white/50">Test mode</span>
+        )}
       </h2>
       <div className="mb-4 flex items-center gap-2">
         {(["monthly", "annual"] as const).map((p) => (
