@@ -89,6 +89,15 @@ describe("A4-09 branding-shop payloads name no provider or key", () => {
   });
 });
 
+describe("A4-10 creator-tier preview 502 speaks house copy", () => {
+  it("proration preview failure never forwards the raw provider/library message", () => {
+    expect(creatorTiers).not.toContain("Couldn't price that change: ${msg}");
+    expect(creatorTiers).toContain(
+      '"Couldn\'t price that change — try again in a moment."',
+    );
+  });
+});
+
 describe("A-11 purchase notes name no provider", () => {
   it("gift-card / store / storefront notes drop 'via Stripe'", () => {
     expect(giftCards).not.toContain("Real-money purchase via Stripe");

@@ -483,7 +483,7 @@ router.post("/creator-tiers/change/preview", requireAuth, publicApiLimiter, asyn
   } catch (err) {
     const msg = (err as { message?: string })?.message ?? "unknown";
     logger.error({ err, msg, userId: req.userId }, "creator-tiers change preview failed");
-    res.status(502).json({ error: `Couldn't price that change: ${msg}` });
+    res.status(502).json({ error: "Couldn't price that change — try again in a moment." });
   }
 });
 
