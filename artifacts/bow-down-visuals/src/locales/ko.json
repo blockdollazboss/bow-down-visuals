@@ -744,25 +744,7 @@
     "storeDashboard": "Store Dashboard",
     "quests": "퀘스트",
     "allFeatures": "모든 기능",
-    "aiThumbnailGenerator": "AI Thumbnail Generator",
-    "contentRandomizer": "Content Randomizer",
-    "creationHub": "Creation Hub",
-    "startFromScratch": "Start from Scratch",
-    "thumbnailLibrary": "Thumbnail Library",
-    "videoForSong": "Video for My Song",
-    "channelAudit": "Channel Audit",
-    "viralityCheck": "Virality Check",
-    "sponsorMarketplace": "Sponsor Marketplace",
-    "audioCleanup": "Audio Cleanup",
-    "stemSplitter": "Stem Splitter",
-    "mixMaster": "Mix & Master",
-    "sfxGenerator": "SFX Generator",
-    "samplePacks": "Sample Packs",
-    "logoMaker": "Logo Maker",
     "interviewPrep": "인터뷰 준비",
-    "introsOutros": "Intros & Outros",
-    "streamPack": "Stream Pack",
-    "thumbnailABTest": "Thumbnail A/B Test",
     "pitchFix": "아이디어와 수정",
     "communityGrants": "커뮤니티 지원금"
   },
@@ -4167,6 +4149,10 @@
         "name": "Branding Kit",
         "tagline": "Your whole identity — logos, intros, stream packs & shop"
       },
+      "theme-packs": {
+        "name": "Theme Packs",
+        "tagline": "One tap reskins the whole site — premium packs are yours forever"
+      },
       "logo-maker": {
         "name": "Logo Maker",
         "tagline": "A brand mark worthy of your name"
@@ -4226,6 +4212,10 @@
       "explore": {
         "name": "Explore",
         "tagline": "Find creators, sounds & trends worth riding"
+      },
+      "showcase": {
+        "name": "Showcase",
+        "tagline": "Opt-in gallery of community creations"
       },
       "groups": {
         "name": "Groups",
@@ -4364,8 +4354,8 @@
         "tagline": "What's hot on the platform right now"
       },
       "remix": {
-        "name": "Remix Trends",
-        "tagline": "Remix trending motions & styles with your character"
+        "name": "리믹스 트렌드",
+        "tagline": "유행 중인 모션과 스타일을 내 캐릭터로 리믹스하세요"
       },
       "movies": {
         "name": "Movies",
@@ -4386,6 +4376,10 @@
       "collabs": {
         "name": "Collabs",
         "tagline": "Find creators to make something with"
+      },
+      "feature-verse": {
+        "name": "Feature Verse",
+        "tagline": "Buy a feature verse from a creator — or sell yours at your own price"
       },
       "fan-shoutouts": {
         "name": "Fan Shoutouts",
@@ -10751,15 +10745,7 @@
   },
   "pricing": {
     "pageTitle": "요금제",
-    "betaNotice": {
-      "cta": "얼리 액세스를 위해 베타 목록에 가입하기 →",
-      "label": "베타 안내:",
-      "text": "Bow Down Visuals는 현재 베타 단계입니다. 결제는 테스트 모드로 열려 있으며 실제 금액은 청구되지 않습니다."
-    },
     "bottomCta": {
-      "joinBeta": "베타 가입",
-      "text": "무료로 시작하고, 기능이 제값을 하게 되면 Pro나 Elite로 — 결제는 테스트 모드로 열려 있습니다.",
-      "title": "먼저 들어오세요.",
       "tryTools": "도구 써보기"
     },
     "cancelledBanner": {
@@ -10797,7 +10783,6 @@
     },
     "faq": {
       "a1": "Visual Bucs는 AI 생성을 실행할 때마다 사용됩니다 — 노래 만들기, 비디오 플랜 생성, 프로모 클립 만들기, 뮤직비디오 클립 제작 등입니다. 각 작업은 월간 Visual Bucs 잔액에서 차감됩니다.",
-      "a2": "결제는 테스트 모드로 열려 있습니다: 오늘 Pro 또는 Elite를 구독하고 Visual Buc 팩을 구매할 수 있으며 실제 금액은 청구되지 않습니다. 실제 결제는 출시 시 시작됩니다.",
       "a3": "네. 베타 사용자는 스타터 Visual Bucs 잔액으로 일부 도구를 테스트할 수 있습니다. 가입하고 크리에이터 도구를 둘러본 뒤 피드백을 주세요. 전체 액세스는 유료 출시와 함께 열립니다.",
       "a4": "네 — 뮤직비디오 클립 생성은 프리미엄 작업이라 일반 텍스트 생성보다 Visual Bucs를 더 많이 사용합니다. 클립당 정확한 비용은 출시 때 확정됩니다.",
       "a5": "네. 결제가 시작되면 계정 설정에서 언제든 업그레이드, 다운그레이드, 취소할 수 있습니다. 계약도, 취소 수수료도 없습니다.",
@@ -10907,12 +10892,9 @@
     },
     "bestTime": {
       "title": "AI best-time suggestions",
-      "desc1": "Tell the AI your niche and rhythm — it suggests the smartest upcoming slots across your platforms. ",
       "cost": "75 Visual Bucs",
-      "desc2": ", refunded automatically if the suggestion fails. Suggestions are guidance, not a guarantee.",
       "niche": "틈새 분야",
       "postsPerWeek": "게시물 / 주",
-      "suggest": "Suggest times · 100 Visual Bucs",
       "platforms": "플랫폼",
       "useSlot": "이 슬롯 사용",
       "desc": "벤치마크 기반 게시 인텔리전스: 플랫폼별 7일 점수 히트맵, 데이터가 있으면 당신 것으로 개인화됩니다. 슬롯을 탭하면 그 시간에 예약합니다.",

@@ -744,25 +744,7 @@
     "storeDashboard": "Store Dashboard",
     "quests": "Quêtes",
     "allFeatures": "Toutes les Fonctionnalités",
-    "aiThumbnailGenerator": "Générateur IA de Miniatures",
-    "contentRandomizer": "Générateur de Contenu Aléatoire",
-    "creationHub": "Hub de Création",
-    "startFromScratch": "Partir de Zéro",
-    "thumbnailLibrary": "Bibliothèque de Miniatures",
-    "videoForSong": "Vidéo pour ma Chanson",
-    "channelAudit": "Audit de chaîne",
-    "viralityCheck": "Check viralité",
-    "sponsorMarketplace": "Marketplace sponsors",
-    "audioCleanup": "Nettoyage audio",
-    "stemSplitter": "Séparateur de stems",
-    "mixMaster": "Mix et master",
-    "sfxGenerator": "Générateur SFX",
-    "samplePacks": "Packs de samples",
-    "logoMaker": "Créateur de logo",
     "interviewPrep": "Préparation aux interviews",
-    "introsOutros": "Intros et outros",
-    "streamPack": "Pack stream",
-    "thumbnailABTest": "Test A/B miniatures",
     "pitchFix": "Idées et correctifs",
     "communityGrants": "Subventions Communautaires"
   },
@@ -4280,6 +4262,10 @@
         "name": "Branding Kit",
         "tagline": "Your whole identity — logos, intros, stream packs & shop"
       },
+      "theme-packs": {
+        "name": "Theme Packs",
+        "tagline": "One tap reskins the whole site — premium packs are yours forever"
+      },
       "logo-maker": {
         "name": "Logo Maker",
         "tagline": "A brand mark worthy of your name"
@@ -4339,6 +4325,10 @@
       "explore": {
         "name": "Explore",
         "tagline": "Find creators, sounds & trends worth riding"
+      },
+      "showcase": {
+        "name": "Showcase",
+        "tagline": "Opt-in gallery of community creations"
       },
       "groups": {
         "name": "Groups",
@@ -4477,8 +4467,8 @@
         "tagline": "What's hot on the platform right now"
       },
       "remix": {
-        "name": "Remix Trends",
-        "tagline": "Remix trending motions & styles with your character"
+        "name": "Tendances Remix",
+        "tagline": "Remixez les mouvements et styles tendance avec votre personnage"
       },
       "movies": {
         "name": "Movies",
@@ -4499,6 +4489,10 @@
       "collabs": {
         "name": "Collabs",
         "tagline": "Find creators to make something with"
+      },
+      "feature-verse": {
+        "name": "Feature Verse",
+        "tagline": "Buy a feature verse from a creator — or sell yours at your own price"
       },
       "fan-shoutouts": {
         "name": "Fan Shoutouts",
@@ -11334,15 +11328,7 @@
     "website": "Site web"
   },
   "pricing": {
-    "betaNotice": {
-      "cta": "Rejoignez la liste bêta pour un accès anticipé →",
-      "label": "Avis bêta :",
-      "text": "Bow Down Visuals est actuellement en version bêta. Le paiement est ouvert en mode test — aucun argent réel n'est prélevé."
-    },
     "bottomCta": {
-      "joinBeta": "Rejoindre la bêta",
-      "text": "Commencez gratuitement, passez Pro ou Elite quand les fonctions se rentabilisent — le paiement est ouvert en mode test.",
-      "title": "Entrez tôt.",
       "tryTools": "Essayer les outils"
     },
     "cancelledBanner": {
@@ -11380,7 +11366,6 @@
     },
     "faq": {
       "a1": "Les Visual Bucs sont utilisés à chaque génération IA — créer une chanson, générer un plan vidéo, créer des clips promo ou produire des clips de vidéo musicale. Chaque action puise dans votre solde mensuel de Visual Bucs.",
-      "a2": "Le paiement est ouvert en mode test : vous pouvez vous abonner à Pro ou Elite et acheter des packs de Visual Bucs dès aujourd'hui, sans aucun prélèvement réel. Les paiements réels s'activeront au lancement.",
       "a3": "Oui. Les utilisateurs bêta peuvent tester certains outils avec un solde de départ en Visual Bucs. Inscrivez-vous, explorez les outils créateur et donnez-nous vos retours. L'accès complet ouvrira avec le lancement payant.",
       "a4": "Oui — la génération de clips de vidéo musicale est une action premium et utilise plus de Visual Bucs que la génération de texte standard. Le coût exact par clip sera confirmé au lancement.",
       "a5": "Oui. Une fois la facturation active, vous pourrez passer à un niveau supérieur, inférieur ou annuler à tout moment depuis les paramètres de votre compte. Sans contrat. Sans frais d'annulation.",
@@ -11823,12 +11808,9 @@
     },
     "bestTime": {
       "title": "AI best-time suggestions",
-      "desc1": "Tell the AI your niche and rhythm — it suggests the smartest upcoming slots across your platforms. ",
       "cost": "75 Visual Bucs",
-      "desc2": ", refunded automatically if the suggestion fails. Suggestions are guidance, not a guarantee.",
       "niche": "Niche",
       "postsPerWeek": "Publications / semaine",
-      "suggest": "Suggest times · 100 Visual Bucs",
       "platforms": "Plateformes",
       "useSlot": "Utiliser ce créneau",
       "desc": "Intelligence de publication appuyée sur des benchmarks : cartes de chaleur de score sur 7 jours par plateforme, personnalisées avec vos propres données quand vous en avez. Touchez n'importe quel créneau pour programmer à cette heure.",

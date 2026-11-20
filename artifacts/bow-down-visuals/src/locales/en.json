@@ -4377,6 +4377,10 @@
         "name": "Branding Kit",
         "tagline": "Your whole identity — logos, intros, stream packs & shop"
       },
+      "theme-packs": {
+        "name": "Theme Packs",
+        "tagline": "One tap reskins the whole site — premium packs are yours forever"
+      },
       "logo-maker": {
         "name": "Logo Maker",
         "tagline": "A brand mark worthy of your name"
@@ -4436,6 +4440,10 @@
       "explore": {
         "name": "Explore",
         "tagline": "Find creators, sounds & trends worth riding"
+      },
+      "showcase": {
+        "name": "Showcase",
+        "tagline": "Opt-in gallery of community creations"
       },
       "groups": {
         "name": "Groups",
@@ -4596,6 +4604,10 @@
       "collabs": {
         "name": "Collabs",
         "tagline": "Find creators to make something with"
+      },
+      "feature-verse": {
+        "name": "Feature Verse",
+        "tagline": "Buy a feature verse from a creator — or sell yours at your own price"
       },
       "fan-shoutouts": {
         "name": "Fan Shoutouts",
@@ -11517,15 +11529,7 @@
     "website": "Website"
   },
   "pricing": {
-    "betaNotice": {
-      "cta": "Join the beta list for early access →",
-      "label": "Beta Notice:",
-      "text": "Bow Down Visuals is currently in beta. Checkout is open in test mode — no real money is charged."
-    },
     "bottomCta": {
-      "joinBeta": "See Creator Plans",
-      "text": "Start free, go Pro or Elite when the features pay for themselves — checkout is open in test mode.",
-      "title": "Pick your plan.",
       "tryTools": "Try the Tools"
     },
     "cancelledBanner": {
@@ -11563,7 +11567,6 @@
     },
     "faq": {
       "a1": "Visual Bucs are used each time you run an AI generation — making a song, generating a video plan, creating promo clips, or producing music video clips. Each action draws from your monthly Visual Bucs balance.",
-      "a2": "Checkout is open in test mode: you can subscribe to Pro or Elite and buy Visual Buc packs today, and no real money is charged. Real payments turn on at launch.",
       "a3": "Yes. Beta users can test selected tools with a starter Visual Bucs balance. Sign up, explore the creator tools, and give us feedback. Full access opens with the paid launch.",
       "a4": "Yes — music video clip generation is a premium action and uses more Visual Bucs than standard text generation. The exact cost per clip will be confirmed at launch.",
       "a5": "Yes. You can upgrade, downgrade, or cancel any time from your account settings. You keep your tier until the end of the billing period, then glide back to Free. No contracts. No cancellation fees.",

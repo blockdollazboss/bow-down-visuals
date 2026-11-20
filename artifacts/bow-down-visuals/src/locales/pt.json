@@ -744,25 +744,7 @@
     "storeDashboard": "Store Dashboard",
     "quests": "Missões",
     "allFeatures": "Todos os Recursos",
-    "aiThumbnailGenerator": "Gerador IA de Thumbnails",
-    "contentRandomizer": "Aleatorizador de Conteúdo",
-    "creationHub": "Central de Criação",
-    "startFromScratch": "Começar do Zero",
-    "thumbnailLibrary": "Biblioteca de Thumbnails",
-    "videoForSong": "Vídeo para Minha Música",
-    "audioCleanup": "Limpeza de Áudio",
-    "channelAudit": "Auditoria do Canal",
     "interviewPrep": "Preparação para entrevistas",
-    "introsOutros": "Intros & Outros",
-    "logoMaker": "Criador de Logos",
-    "mixMaster": "Mixagem & Masterização",
-    "samplePacks": "Pacotes de Samples",
-    "sfxGenerator": "Gerador de Efeitos Sonoros",
-    "sponsorMarketplace": "Mercado de Patrocinadores",
-    "stemSplitter": "Separador de Stems",
-    "streamPack": "Pacote de Stream",
-    "thumbnailABTest": "Teste A/B de Miniaturas",
-    "viralityCheck": "Cheque de Viralidade",
     "pitchFix": "Ideias e correções",
     "communityGrants": "Subsídios da Comunidade"
   },
@@ -4174,6 +4156,10 @@
         "name": "Branding Kit",
         "tagline": "Your whole identity — logos, intros, stream packs & shop"
       },
+      "theme-packs": {
+        "name": "Theme Packs",
+        "tagline": "One tap reskins the whole site — premium packs are yours forever"
+      },
       "logo-maker": {
         "name": "Logo Maker",
         "tagline": "A brand mark worthy of your name"
@@ -4233,6 +4219,10 @@
       "explore": {
         "name": "Explore",
         "tagline": "Find creators, sounds & trends worth riding"
+      },
+      "showcase": {
+        "name": "Showcase",
+        "tagline": "Opt-in gallery of community creations"
       },
       "groups": {
         "name": "Groups",
@@ -4371,8 +4361,8 @@
         "tagline": "What's hot on the platform right now"
       },
       "remix": {
-        "name": "Remix Trends",
-        "tagline": "Remix trending motions & styles with your character"
+        "name": "Tendências Remix",
+        "tagline": "Remixe movimentos e estilos em alta com seu personagem"
       },
       "movies": {
         "name": "Movies",
@@ -4393,6 +4383,10 @@
       "collabs": {
         "name": "Collabs",
         "tagline": "Find creators to make something with"
+      },
+      "feature-verse": {
+        "name": "Feature Verse",
+        "tagline": "Buy a feature verse from a creator — or sell yours at your own price"
       },
       "fan-shoutouts": {
         "name": "Fan Shoutouts",
@@ -10769,15 +10763,7 @@
   },
   "pricing": {
     "pageTitle": "Preços",
-    "betaNotice": {
-      "cta": "Entre na lista beta para acesso antecipado →",
-      "label": "Aviso Beta:",
-      "text": "O Bow Down Visuals está atualmente em beta. O checkout está aberto em modo de teste — nenhum dinheiro real é cobrado."
-    },
     "bottomCta": {
-      "joinBeta": "Entrar no Beta",
-      "text": "Comece grátis e vá para Pro ou Elite quando os recursos se pagarem — o checkout está aberto em modo de teste.",
-      "title": "Entre cedo.",
       "tryTools": "Testar as Ferramentas"
     },
     "cancelledBanner": {
@@ -10815,7 +10801,6 @@
     },
     "faq": {
       "a1": "Os Visual Bucs são usados cada vez que você executa uma geração de IA — fazer uma música, gerar um plano de vídeo, criar clipes promocionais ou produzir clipes de videoclipe. Cada ação desconta do seu saldo mensal de Visual Bucs.",
-      "a2": "O checkout está aberto em modo de teste: você pode assinar o Pro ou o Elite e comprar pacotes de Visual Bucs hoje, sem cobrança real. Os pagamentos reais começam no lançamento.",
       "a3": "Sim. Usuários beta podem testar ferramentas selecionadas com um saldo inicial de Visual Bucs. Cadastre-se, explore as ferramentas de criador e envie seu feedback. O acesso completo abre com o lançamento pago.",
       "a4": "Sim — a geração de clipes de videoclipe é uma ação premium e usa mais Visual Bucs do que a geração de texto padrão. O custo exato por clipe será confirmado no lançamento.",
       "a5": "Sim. Quando a cobrança estiver ativa, você poderá fazer upgrade, downgrade ou cancelar a qualquer momento nas configurações da sua conta. Sem contratos. Sem taxas de cancelamento.",
@@ -10927,12 +10912,9 @@
     },
     "bestTime": {
       "title": "AI best-time suggestions",
-      "desc1": "Tell the AI your niche and rhythm — it suggests the smartest upcoming slots across your platforms. ",
       "cost": "75 Visual Bucs",
-      "desc2": ", refunded automatically if the suggestion fails. Suggestions are guidance, not a guarantee.",
       "niche": "Nicho",
       "postsPerWeek": "Postagens / semana",
-      "suggest": "Suggest times · 100 Visual Bucs",
       "platforms": "Plataformas",
       "useSlot": "Usar este horário",
       "desc": "Inteligência de postagem com benchmarks: mapas de calor de pontuação de 7 dias por plataforma, personalizados com seus próprios dados quando você os tem. Toque em qualquer horário para agendar naquela hora.",

@@ -744,25 +744,7 @@
     "storeDashboard": "Store Dashboard",
     "quests": "المهام",
     "allFeatures": "كل الميزات",
-    "aiThumbnailGenerator": "AI Thumbnail Generator",
-    "contentRandomizer": "Content Randomizer",
-    "creationHub": "Creation Hub",
-    "startFromScratch": "Start from Scratch",
-    "thumbnailLibrary": "Thumbnail Library",
-    "videoForSong": "Video for My Song",
-    "channelAudit": "Channel Audit",
-    "viralityCheck": "Virality Check",
-    "sponsorMarketplace": "Sponsor Marketplace",
-    "audioCleanup": "Audio Cleanup",
-    "stemSplitter": "Stem Splitter",
-    "mixMaster": "Mix & Master",
-    "sfxGenerator": "SFX Generator",
-    "samplePacks": "Sample Packs",
-    "logoMaker": "Logo Maker",
     "interviewPrep": "التحضير للمقابلات",
-    "introsOutros": "Intros & Outros",
-    "streamPack": "Stream Pack",
-    "thumbnailABTest": "Thumbnail A/B Test",
     "pitchFix": "الأفكار والإصلاحات",
     "communityGrants": "منح المجتمع"
   },
@@ -4195,6 +4177,10 @@
         "name": "Branding Kit",
         "tagline": "Your whole identity — logos, intros, stream packs & shop"
       },
+      "theme-packs": {
+        "name": "Theme Packs",
+        "tagline": "One tap reskins the whole site — premium packs are yours forever"
+      },
       "logo-maker": {
         "name": "Logo Maker",
         "tagline": "A brand mark worthy of your name"
@@ -4254,6 +4240,10 @@
       "explore": {
         "name": "Explore",
         "tagline": "Find creators, sounds & trends worth riding"
+      },
+      "showcase": {
+        "name": "Showcase",
+        "tagline": "Opt-in gallery of community creations"
       },
       "groups": {
         "name": "Groups",
@@ -4392,8 +4382,8 @@
         "tagline": "What's hot on the platform right now"
       },
       "remix": {
-        "name": "Remix Trends",
-        "tagline": "Remix trending motions & styles with your character"
+        "name": "اتجاهات الريمكس",
+        "tagline": "أعد مزج الحركات والأنماط الرائجة مع شخصيتك"
       },
       "movies": {
         "name": "Movies",
@@ -4414,6 +4404,10 @@
       "collabs": {
         "name": "Collabs",
         "tagline": "Find creators to make something with"
+      },
+      "feature-verse": {
+        "name": "Feature Verse",
+        "tagline": "Buy a feature verse from a creator — or sell yours at your own price"
       },
       "fan-shoutouts": {
         "name": "Fan Shoutouts",
@@ -11099,15 +11093,7 @@
     "website": "الموقع"
   },
   "pricing": {
-    "betaNotice": {
-      "cta": "انضم إلى قائمة البيتا للوصول المبكر →",
-      "label": "تنبيه البيتا:",
-      "text": "Bow Down Visuals في مرحلة تجريبية حاليًا. الدفع مفتوح في وضع الاختبار — لا يتم خصم أموال حقيقية."
-    },
     "bottomCta": {
-      "joinBeta": "انضم إلى البيتا",
-      "text": "ابدأ مجاناً وانتقل إلى Pro أو Elite عندما تدفع الميزات ثمن نفسها — الدفع مفتوح في وضع الاختبار.",
-      "title": "ادخل مبكراً.",
       "tryTools": "جرّب الأدوات"
     },
     "cancelledBanner": {
@@ -11145,7 +11131,6 @@
     },
     "faq": {
       "a1": "تُستخدم Visual Bucs في كل مرة تشغّل فيها توليداً بالذكاء الاصطناعي — صناعة أغنية، أو توليد خطة فيديو، أو إنشاء مقاطع ترويجية، أو إنتاج مقاطع فيديو موسيقية. كل إجراء يسحب من رصيد Visual Bucs الشهري.",
-      "a2": "الدفع مفتوح في وضع الاختبار: يمكنك الاشتراك في Pro أو Elite وشراء حزم Visual Bucs اليوم، ولا يتم خصم أموال حقيقية. تبدأ المدفوعات الحقيقية عند الإطلاق.",
       "a3": "نعم. يمكن لمستخدمي البيتا اختبار أدوات مختارة برصيد Visual Bucs ابتدائي. سجّل، واستكشف أدوات المنشئ، وشاركنا ملاحظاتك. يُفتح الوصول الكامل مع الإطلاق المدفوع.",
       "a4": "نعم — توليد مقاطع الفيديو الموسيقية إجراء مميز ويستخدم Visual Bucs أكثر من توليد النصوص القياسي. ستُؤكَّد التكلفة الدقيقة لكل مقطع عند الإطلاق.",
       "a5": "نعم. بمجرد تفعيل الفوترة، يمكنك الترقية أو التخفيض أو الإلغاء في أي وقت من إعدادات حسابك. بدون عقود. بدون رسوم إلغاء.",
@@ -11600,12 +11585,9 @@
     },
     "bestTime": {
       "title": "AI best-time suggestions",
-      "desc1": "Tell the AI your niche and rhythm — it suggests the smartest upcoming slots across your platforms. ",
       "cost": "75 Visual Bucs",
-      "desc2": ", refunded automatically if the suggestion fails. Suggestions are guidance, not a guarantee.",
       "niche": "المجال",
       "postsPerWeek": "منشورات / أسبوع",
-      "suggest": "Suggest times · 100 Visual Bucs",
       "platforms": "المنصات",
       "useSlot": "استخدام هذه الخانة",
       "benchmark": "المعيار",

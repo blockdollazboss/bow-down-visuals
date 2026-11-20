@@ -744,25 +744,7 @@
     "storeDashboard": "Store Dashboard",
     "quests": "Quests",
     "allFeatures": "Alle Funktionen",
-    "aiThumbnailGenerator": "KI-Thumbnail-Generator",
-    "contentRandomizer": "Content-Zufallsgenerator",
-    "creationHub": "Kreations-Hub",
-    "startFromScratch": "Von Null Starten",
-    "thumbnailLibrary": "Thumbnail-Bibliothek",
-    "videoForSong": "Video für meinen Song",
-    "channelAudit": "Kanal-Audit",
-    "viralityCheck": "Virality-Check",
-    "sponsorMarketplace": "Sponsor-Marktplatz",
-    "audioCleanup": "Audio-Bereinigung",
-    "stemSplitter": "Stem-Splitter",
-    "mixMaster": "Mix & Master",
-    "sfxGenerator": "SFX-Generator",
-    "samplePacks": "Sample-Packs",
-    "logoMaker": "Logo-Maker",
     "interviewPrep": "Interview-Vorbereitung",
-    "introsOutros": "Intros & Outros",
-    "streamPack": "Stream-Pack",
-    "thumbnailABTest": "Thumbnail-A/B-Test",
     "pitchFix": "Ideen & Fehler",
     "communityGrants": "Gemeinschaftsförderung"
   },
@@ -4167,6 +4149,10 @@
         "name": "Branding Kit",
         "tagline": "Your whole identity — logos, intros, stream packs & shop"
       },
+      "theme-packs": {
+        "name": "Theme Packs",
+        "tagline": "One tap reskins the whole site — premium packs are yours forever"
+      },
       "logo-maker": {
         "name": "Logo Maker",
         "tagline": "A brand mark worthy of your name"
@@ -4226,6 +4212,10 @@
       "explore": {
         "name": "Explore",
         "tagline": "Find creators, sounds & trends worth riding"
+      },
+      "showcase": {
+        "name": "Showcase",
+        "tagline": "Opt-in gallery of community creations"
       },
       "groups": {
         "name": "Groups",
@@ -4364,8 +4354,8 @@
         "tagline": "What's hot on the platform right now"
       },
       "remix": {
-        "name": "Remix Trends",
-        "tagline": "Remix trending motions & styles with your character"
+        "name": "Remix-Trends",
+        "tagline": "Remixe angesagte Bewegungen und Styles mit deiner Figur"
       },
       "movies": {
         "name": "Movies",
@@ -4386,6 +4376,10 @@
       "collabs": {
         "name": "Collabs",
         "tagline": "Find creators to make something with"
+      },
+      "feature-verse": {
+        "name": "Feature Verse",
+        "tagline": "Buy a feature verse from a creator — or sell yours at your own price"
       },
       "fan-shoutouts": {
         "name": "Fan Shoutouts",
@@ -11023,15 +11017,7 @@
     "website": "Webseite"
   },
   "pricing": {
-    "betaNotice": {
-      "cta": "Trage dich für frühen Zugang in die Beta-Liste ein →",
-      "label": "Beta-Hinweis:",
-      "text": "Bow Down Visuals ist derzeit in der Beta. Die Kaufabwicklung ist im Testmodus geöffnet — es wird kein echtes Geld abgebucht."
-    },
     "bottomCta": {
-      "joinBeta": "Beta beitreten",
-      "text": "Starten Sie kostenlos und wechseln Sie zu Pro oder Elite, wenn sich die Funktionen selbst bezahlen — die Kasse ist im Testmodus geöffnet.",
-      "title": "Steige früh ein.",
       "tryTools": "Tools ausprobieren"
     },
     "cancelledBanner": {
@@ -11069,7 +11055,6 @@
     },
     "faq": {
       "a1": "Visual Bucs werden jedes Mal verwendet, wenn du eine KI-Generierung startest — einen Song erstellen, einen Videoplan generieren, Promo-Clips erstellen oder Musikvideo-Clips produzieren. Jede Aktion zieht von deinem monatlichen Visual Bucs Guthaben ab.",
-      "a2": "Die Kaufabwicklung ist im Testmodus geöffnet: Sie können Pro oder Elite abonnieren und Visual-Buc-Pakete kaufen — es wird kein echtes Geld abgebucht. Echte Zahlungen starten zum Launch.",
       "a3": "Ja. Beta-Nutzer können ausgewählte Tools mit einem Startguthaben an Visual Bucs testen. Melde dich an, erkunde die Creator-Tools und gib uns Feedback. Der volle Zugang öffnet mit dem kostenpflichtigen Start.",
       "a4": "Ja — die Generierung von Musikvideo-Clips ist eine Premium-Aktion und verbraucht mehr Visual Bucs als die Standard-Textgenerierung. Die genauen Kosten pro Clip werden zum Start bestätigt.",
       "a5": "Ja. Sobald die Abrechnung live ist, kannst du jederzeit in deinen Kontoeinstellungen upgraden, downgraden oder kündigen. Keine Verträge. Keine Kündigungsgebühren.",
@@ -11508,12 +11493,9 @@
     },
     "bestTime": {
       "title": "AI best-time suggestions",
-      "desc1": "Tell the AI your niche and rhythm — it suggests the smartest upcoming slots across your platforms. ",
       "cost": "75 Visual Bucs",
-      "desc2": ", refunded automatically if the suggestion fails. Suggestions are guidance, not a guarantee.",
       "niche": "Nische",
       "postsPerWeek": "Posts / Woche",
-      "suggest": "Suggest times · 100 Visual Bucs",
       "platforms": "Plattformen",
       "useSlot": "Diesen Slot nutzen",
       "desc": "Benchmark-gestützte Posting-Intelligenz: 7-Tage-Score-Heatmaps pro Plattform, personalisiert mit deinen eigenen Posting-Daten, wenn du welche hast. Tippe auf einen Slot, um zu dieser Zeit zu planen.",

@@ -279,6 +279,19 @@ describe("E-2 catalog presence — the new keys exist in all 10 catalogs, Englis
     ...FEATURE_CATEGORIES.flatMap((c) => [`features.category.${c.key}.label`, `features.category.${c.key}.blurb`]),
   ];
 
+  /* REVIEWED exemptions (Stack-50 Wave-4 C4-01) — SHRINK-ONLY in the
+     PLACEHOLDER_KEYS sense: the blanket identical-to-en expectation
+     shrinks by exactly the keys whose REVIEWED translations have
+     landed (review method recorded in the C4-01 value pin below and
+     in that commit's message). A key may join this list ONLY in the
+     same commit that lands its reviewed translation in all 9 non-en
+     catalogs and removes it from the W2 legit-identical allowlists;
+     un-reviewed keys stay pinned identical to en. */
+  const REVIEWED_EXEMPTIONS: string[] = [
+    "features.registry.remix.name",
+    "features.registry.remix.tagline",
+  ];
+
   it("all present and non-empty everywhere, identical to en until reviewed translations land", () => {
     expect(newKeys.length).toBe(16 + 5 + 6 + 5 + 20 + 1 + SITE_FEATURES.length * 2 + FEATURE_CATEGORIES.length * 2);
     for (const key of newKeys) {
@@ -286,9 +299,114 @@ describe("E-2 catalog presence — the new keys exist in all 10 catalogs, Englis
       expect(typeof enValue, `en ${key}`).toBe("string");
       expect((enValue as string).length, `en ${key}`).toBeGreaterThan(0);
       for (const locale of LOCALES) {
-        expect(resolveKey(CATALOGS[locale], key), `${locale} ${key}`).toBe(enValue);
+        const value = resolveKey(CATALOGS[locale], key);
+        if (locale !== "en" && REVIEWED_EXEMPTIONS.includes(key)) {
+          // Reviewed translation landed: present, non-empty, and a
+          // real translation (no longer byte-identical to en).
+          expect(typeof value, `${locale} ${key}`).toBe("string");
+          expect((value as string).length, `${locale} ${key}`).toBeGreaterThan(0);
+          expect(value, `${locale} ${key} reviewed`).not.toBe(enValue);
+        } else {
+          expect(value, `${locale} ${key}`).toBe(enValue);
+        }
       }
     }
+  });
+});
+
+/* ─── C4-01 REVIEWED value pins (Stack-50 Wave 4) ───────────────────
+   The Tier-1 reviewed locale pass: the Wave-3 lane drafts for these
+   five keys were reviewed value-by-value against the en meaning
+   (reviewer: the landing lane, method per catalog in the C4-01
+   commit message; the es remix tagline's Spanglish verb, the ja
+   nav.linkGame fragment and the ko remix tagline's calque were
+   corrected, the remaining drafts confirmed). These pins record the
+   reviewed values byte-for-byte so a future lane does not re-draft
+   or silently "fix" them back: changing one of these values is a
+   new review, not an edit. */
+describe("C4-01 reviewed values — remix registry pair + nav trio are REVIEWED", () => {
+  const REVIEWED_VALUES: Record<string, Record<string, string>> = {
+    ar: {
+      "features.registry.remix.name": "اتجاهات الريمكس",
+      "features.registry.remix.tagline": "أعد مزج الحركات والأنماط الرائجة مع شخصيتك",
+      "nav.remix": "اتجاهات الريمكس",
+      "nav.freeTools": "أدوات مجانية",
+      "nav.linkGame": "ربط Crownfall Run",
+    },
+    de: {
+      "features.registry.remix.name": "Remix-Trends",
+      "features.registry.remix.tagline": "Remixe angesagte Bewegungen und Styles mit deiner Figur",
+      "nav.remix": "Remix-Trends",
+      "nav.freeTools": "Kostenlose Tools",
+      "nav.linkGame": "Crownfall Run verknüpfen",
+    },
+    es: {
+      "features.registry.remix.name": "Tendencias Remix",
+      "features.registry.remix.tagline": "Remezcla los movimientos y estilos en tendencia con tu personaje",
+      "nav.remix": "Tendencias Remix",
+      "nav.freeTools": "Herramientas Gratuitas",
+      "nav.linkGame": "Vincular Crownfall Run",
+    },
+    fr: {
+      "features.registry.remix.name": "Tendances Remix",
+      "features.registry.remix.tagline": "Remixez les mouvements et styles tendance avec votre personnage",
+      "nav.remix": "Tendances Remix",
+      "nav.freeTools": "Outils Gratuits",
+      "nav.linkGame": "Lier Crownfall Run",
+    },
+    hi: {
+      "features.registry.remix.name": "रीमिक्स ट्रेंड्स",
+      "features.registry.remix.tagline": "अपने किरदार के साथ ट्रेंडिंग मोशन और स्टाइल को रीमिक्स करें",
+      "nav.remix": "रीमिक्स ट्रेंड्स",
+      "nav.freeTools": "मुफ़्त टूल्स",
+      "nav.linkGame": "Crownfall Run लिंक करें",
+    },
+    it: {
+      "features.registry.remix.name": "Tendenze Remix",
+      "features.registry.remix.tagline": "Remixa movimenti e stili di tendenza con il tuo personaggio",
+      "nav.remix": "Tendenze Remix",
+      "nav.freeTools": "Strumenti Gratuiti",
+      "nav.linkGame": "Collega Crownfall Run",
+    },
+    ja: {
+      "features.registry.remix.name": "リミックストレンド",
+      "features.registry.remix.tagline": "トレンドのモーションとスタイルをあなたのキャラクターでリミックス",
+      "nav.remix": "リミックストレンド",
+      "nav.freeTools": "無料ツール",
+      "nav.linkGame": "Crownfall Runをリンクする",
+    },
+    ko: {
+      "features.registry.remix.name": "리믹스 트렌드",
+      "features.registry.remix.tagline": "유행 중인 모션과 스타일을 내 캐릭터로 리믹스하세요",
+      "nav.remix": "리믹스 트렌드",
+      "nav.freeTools": "무료 도구",
+      "nav.linkGame": "Crownfall Run 연결하기",
+    },
+    pt: {
+      "features.registry.remix.name": "Tendências Remix",
+      "features.registry.remix.tagline": "Remixe movimentos e estilos em alta com seu personagem",
+      "nav.remix": "Tendências Remix",
+      "nav.freeTools": "Ferramentas Gratuitas",
+      "nav.linkGame": "Vincular Crownfall Run",
+    },
+  };
+
+  it("every non-en catalog carries exactly the reviewed value for all five keys", () => {
+    for (const [locale, pins] of Object.entries(REVIEWED_VALUES)) {
+      for (const [key, reviewed] of Object.entries(pins)) {
+        expect(resolveKey(CATALOGS[locale], key), `${locale} ${key}`).toBe(reviewed);
+      }
+    }
+  });
+
+  it("the en source of the five keys is unchanged", () => {
+    expect(resolveKey(CATALOGS.en, "features.registry.remix.name")).toBe("Remix Trends");
+    expect(resolveKey(CATALOGS.en, "features.registry.remix.tagline")).toBe(
+      "Remix trending motions & styles with your character",
+    );
+    expect(resolveKey(CATALOGS.en, "nav.remix")).toBe("Remix Trends");
+    expect(resolveKey(CATALOGS.en, "nav.freeTools")).toBe("Free Tools");
+    expect(resolveKey(CATALOGS.en, "nav.linkGame")).toBe("Link Crownfall Run");
   });
 });
 
