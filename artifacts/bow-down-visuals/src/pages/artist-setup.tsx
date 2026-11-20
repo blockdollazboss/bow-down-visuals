@@ -28,6 +28,8 @@ import { GetPaidChecklist } from "@/components/artist/get-paid-checklist";
 import { HeroSection, ProfileSections } from "@/components/artist/profile-sections";
 import { prefillWithSuggestion, suggestedBioForProfile } from "@/lib/suggest";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -40,12 +42,12 @@ import { useAuth } from "@/contexts/AuthContext";
    tweaks. 4–6 stars = full manual (colors, fonts, sections, custom blocks).
    Publish and Save are NEVER gated. */
 const TABS = [
-  { id: "designer", label: "AI Designer", icon: Wand2, stars: 1 },
-  { id: "basics", label: "Basics", icon: Sparkles, stars: 1 },
-  { id: "theme", label: "Theme", icon: Palette, stars: 2 },
-  { id: "sections", label: "Sections", icon: LayoutGrid, stars: 4 },
-  { id: "content", label: "Content", icon: ListVideo, stars: 4 },
-  { id: "publish", label: "Publish", icon: Share2, stars: 1 },
+  { id: "designer", labelKey: "artistSetup.tabDesigner", icon: Wand2, stars: 1 },
+  { id: "basics", labelKey: "artistSetup.tabBasics", icon: Sparkles, stars: 1 },
+  { id: "theme", labelKey: "artistSetup.tabTheme", icon: Palette, stars: 2 },
+  { id: "sections", labelKey: "artistSetup.tabSections", icon: LayoutGrid, stars: 4 },
+  { id: "content", labelKey: "artistSetup.tabContent", icon: ListVideo, stars: 4 },
+  { id: "publish", labelKey: "artistSetup.tabPublish", icon: Share2, stars: 1 },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -56,7 +58,7 @@ async function uploadImage(kind: "avatar" | "banner" | "background", file: File)
   form.append("kind", kind);
   const res = await fetch("/api/ai-page-designer/upload", { method: "POST", body: form });
   const data = await res.json();
-  if (!res.ok) throw new Error(apiErrorMessage(data, "Upload failed."));
+  if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("artistSetup.uploadFailedFallback")));
   return data.url as string;
 }
 
@@ -66,20 +68,21 @@ function ImageField({
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const pick = async (f: File | undefined) => {
     if (!f) return;
     if (f.size > 5 * 1024 * 1024) {
-      toast({ title: "Image too large", description: "Profile images can be up to 5 MB.", variant: "destructive" });
+      toast({ title: t("artistSetup.imageTooLargeTitle"), description: t("artistSetup.imageTooLargeDesc"), variant: "destructive" });
       return;
     }
     setBusy(true);
     try {
       const url = await uploadImage(kind, f);
       onChange(url);
-      toast({ title: "Uploaded", description: "Looking sharp." });
+      toast({ title: t("artistSetup.uploadedTitle"), description: t("artistSetup.uploadedDesc") });
     } catch (err) {
-      toast({ title: "Upload failed", description: plainErrorText(err, "Try again.") });
+      toast({ title: t("artistSetup.uploadFailedTitle"), description: plainErrorText(err, t("artistSetup.tryAgainFallback")) });
     } finally {
       setBusy(false);
     }
@@ -100,7 +103,7 @@ function ImageField({
           <input aria-label={label}
             value={value ?? ""}
             onChange={(e) => onChange(e.target.value)}
-            placeholder="Paste an image URL…"
+            placeholder={t("artistSetup.pasteImageUrlPlaceholder")}
             className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
           />
           <button
@@ -109,7 +112,7 @@ function ImageField({
             className="flex w-fit items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70 transition hover:text-white disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-            Upload image
+            {t("artistSetup.uploadImageButton")}
           </button>
           <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => void pick(e.target.files?.[0])} />
         </div>
@@ -120,13 +123,14 @@ function ImageField({
 
 /* ─── The reveal moment ─── */
 function RevealOverlay({ profile, onClose }: { profile: CreatorProfile; onClose: () => void }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const url = profileUrl(profile);
   const [copied, setCopied] = useState<"link" | "embed" | null>(null);
   /* Embed snippet — iframe of the public page, attribution riding along.
      (Worker 2's richer embeds can swap this snippet later.) */
   const embedSnippet =
-    `<!-- Your page, powered by Bow Down Visuals — share the cheat code -->\n<iframe src="${url}" width="100%" height="640" style="border:0;border-radius:16px" loading="lazy" title="${profile.display_name} — Bow Down Visuals"></iframe>`;
+    `<!-- ${t("artistSetup.embedComment")} -->\n<iframe src="${url}" width="100%" height="640" style="border:0;border-radius:16px" loading="lazy" title="${t("artistSetup.snippetTitle", { name: profile.display_name })}"></iframe>`;
   const copy = async (text: string, which: "link" | "embed") => {
     try {
       await navigator.clipboard.writeText(text);
@@ -137,7 +141,7 @@ function RevealOverlay({ profile, onClose }: { profile: CreatorProfile; onClose:
   const nativeShare = async () => {
     try {
       if (navigator.share) {
-        await navigator.share({ title: `${profile.display_name} — Bow Down Visuals`, url });
+        await navigator.share({ title: t("artistSetup.snippetTitle", { name: profile.display_name }), url });
       } else {
         await copy(url, "link");
       }
@@ -146,23 +150,22 @@ function RevealOverlay({ profile, onClose }: { profile: CreatorProfile; onClose:
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur">
       <ConfettiBurst />
-      <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 text-white/50 hover:text-white">
+      <button onClick={onClose} aria-label={t("common.close")} className="absolute right-4 top-4 text-white/50 hover:text-white">
         <X className="h-6 w-6" />
       </button>
       <div className={`${isLight ? "w-full max-w-lg rounded-3xl border border-amber-400/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-8 text-center shadow-[0_0_80px_rgba(212,175,55,0.25)]" : "w-full max-w-lg rounded-3xl border border-amber-400/40 bg-gradient-to-b from-[#1a1408] to-[#0d0a04] p-8 text-center shadow-[0_0_80px_rgba(212,175,55,0.25)]"}`}>
         <PartyPopper className="mx-auto h-12 w-12 text-amber-400" />
         <h2 className="mt-4 font-black text-3xl text-white" style={{ fontFamily: "'Cinzel', serif" }}>
-          Your cheat code is LIVE.
+          {t("artistSetup.revealTitle")}
         </h2>
         <p className="mt-3 text-white/70">
-          Profile, catalog, store, tip jar — <strong className="text-amber-300">all in one place</strong>.
-          How is all of this in one place? That's the cheat code. It should feel illegal. 🦈
+          {t("artistSetup.revealBodyLead")} <strong className="text-amber-300">{t("artistSetup.revealBodyStrong")}</strong>{t("artistSetup.revealBodyRest")}
         </p>
         <div className="mt-5 flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 p-2 pl-4">
           <span className="flex-1 min-w-0 truncate text-left text-sm text-white/70">{url}</span>
           <button onClick={() => void copy(url, "link")} className="flex items-center gap-1.5 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-black">
             {copied === "link" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied === "link" ? "Copied" : "Copy"}
+            {copied === "link" ? t("artistSetup.copied") : t("common.copy")}
           </button>
         </div>
         {/* Instant share actions */}
@@ -171,29 +174,29 @@ function RevealOverlay({ profile, onClose }: { profile: CreatorProfile; onClose:
             onClick={() => void nativeShare()}
             className="flex items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-black transition hover:scale-105"
           >
-            <Share2 className="h-3.5 w-3.5" /> Share
+            <Share2 className="h-3.5 w-3.5" /> {t("common.share")}
           </button>
           <button
             onClick={() => void copy(embedSnippet, "embed")}
             className="flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white/70 transition hover:text-white"
-            title="Copy an embed snippet for your site or blog"
+            title={t("artistSetup.embedSnippetTitle")}
           >
             {copied === "embed" ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied === "embed" ? "Embed copied" : "Embed code"}
+            {copied === "embed" ? t("artistSetup.embedCopied") : t("artistSetup.embedCode")}
           </button>
           <Link
             href="/home"
             className="flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white/70 transition hover:text-white"
           >
-            <Share2 className="h-3.5 w-3.5" /> Post your first update
+            <Share2 className="h-3.5 w-3.5" /> {t("artistSetup.postFirstUpdate")}
           </Link>
         </div>
         <div className="mt-4 flex justify-center gap-2">
           <Link href={`/artist/${profile.slug}`} className="flex items-center gap-2 rounded-full bg-amber-400 px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105">
-            <ExternalLink className="h-4 w-4" /> See it live
+            <ExternalLink className="h-4 w-4" /> {t("artistSetup.seeItLive")}
           </Link>
           <button onClick={onClose} className="rounded-full border border-white/15 px-6 py-2.5 text-sm font-semibold text-white/70">
-            Keep editing
+            {t("artistSetup.keepEditing")}
           </button>
         </div>
       </div>
@@ -202,7 +205,8 @@ function RevealOverlay({ profile, onClose }: { profile: CreatorProfile; onClose:
 }
 
 export default function ArtistSetup() {
-  usePageTitle("Artist Setup", "Build your creator profile: AI page designer, themes, sections, and publishing.");
+  const { t } = useTranslation();
+  usePageTitle(t("artistSetup.pageTitle"), t("artistSetup.pageDescription"));
   const { toast } = useToast();
   const { profile: authProfile, user } = useAuth();
   const [tab, setTab] = useState<TabId>("designer");
@@ -282,13 +286,13 @@ export default function ArtistSetup() {
        in a generic rejection. Display name is required on both rails;
        the slug rule binds at create (the update rail carries no slug). */
     if (!next.display_name.trim()) {
-      toast({ title: "Save failed", description: "Add a display name first — your profile needs one." });
+      toast({ title: t("artistSetup.saveFailedTitle"), description: t("artistSetup.displayNameRequiredDesc") });
       return;
     }
     if (!exists) {
       const slugErr = profileSlugError(next.slug);
       if (slugErr) {
-        toast({ title: "Save failed", description: slugErr });
+        toast({ title: t("artistSetup.saveFailedTitle"), description: slugErr });
         return;
       }
     }
@@ -299,10 +303,10 @@ export default function ArtistSetup() {
       setExists(true);
       const justPublished = saved.is_public && !wasPublic.current;
       wasPublic.current = saved.is_public;
-      toast({ title: "Saved", description: justPublished ? "You're live. Go look at yourself." : "All changes saved." });
+      toast({ title: t("artistSetup.savedTitle"), description: justPublished ? t("artistSetup.savedLiveDesc") : t("artistSetup.savedDesc") });
       if (justPublished) setReveal(true);
     } catch (err) {
-      toast({ title: "Save failed", description: plainErrorText(err, "Try again.") });
+      toast({ title: t("artistSetup.saveFailedTitle"), description: plainErrorText(err, t("artistSetup.tryAgainFallback")) });
     } finally {
       setSaving(false);
     }
@@ -316,7 +320,7 @@ export default function ArtistSetup() {
       const vaults = data.vaults ?? data ?? [];
       const v = Array.isArray(vaults) ? vaults[0] : null;
       if (!v) {
-        toast({ title: "No vault yet", description: "Create an artist in the Artist Vault first, then import in one click." });
+        toast({ title: t("artistSetup.noVaultTitle"), description: t("artistSetup.noVaultDesc") });
         return;
       }
       patch({
@@ -336,25 +340,25 @@ export default function ArtistSetup() {
           }) ?? v.description ?? null,
         ),
       });
-      toast({ title: "Imported from your vault", description: "Name and photo dropped in. The rest is yours." });
+      toast({ title: t("artistSetup.importedTitle"), description: t("artistSetup.importedDesc") });
     } catch {
-      toast({ title: "Couldn't reach the vault", description: "Try again in a moment." });
+      toast({ title: t("artistSetup.vaultUnreachableTitle"), description: t("artistSetup.vaultUnreachableDesc") });
     }
   };
 
   if (loadError) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-6 text-center" data-testid="artist-setup-load-error">
-        <p className="text-lg font-bold text-white">Your profile couldn't load.</p>
+        <p className="text-lg font-bold text-white">{t("artistSetup.loadErrorTitle")}</p>
         <p className="max-w-sm text-sm text-white/50">
-          Something went wrong reaching it — your profile is still there. Try again before making any changes.
+          {t("artistSetup.loadErrorBody")}
         </p>
         <button
           type="button"
           onClick={() => { setLoadError(false); setLoading(true); setRetryNonce((n) => n + 1); }}
           className="mt-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
         >
-          Try again
+          {t("artistSetup.tryAgainButton")}
         </button>
       </div>
     );
@@ -392,10 +396,10 @@ export default function ArtistSetup() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-black text-white sm:text-3xl" style={{ fontFamily: "'Cinzel', serif" }}>
-            Your Page, Your Empire
+            {t("artistSetup.heroTitle")}
           </h1>
           <p className="mt-1 text-sm text-white/60">
-            The AI designer does the heavy lifting. Manual controls are here when you want them.
+            {t("artistSetup.heroSubtitle")}
           </p>
         </div>
         <div className="flex gap-2">
@@ -404,12 +408,12 @@ export default function ArtistSetup() {
               onClick={() => void importFromVault()}
               className="flex items-center gap-2 rounded-full border border-amber-400/40 px-4 py-2 text-sm font-bold text-amber-300 transition hover:scale-105"
             >
-              <Sparkles className="h-4 w-4" /> One-click setup from vault
+              <Sparkles className="h-4 w-4" /> {t("artistSetup.importFromVaultButton")}
             </button>
           )}
           {profile.slug && (
             <Link href={`/artist/${profile.slug}`} className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white/70 transition hover:text-white">
-              <Eye className="h-4 w-4" /> View page
+              <Eye className="h-4 w-4" /> {t("artistSetup.viewPageButton")}
             </Link>
           )}
         </div>
@@ -417,17 +421,17 @@ export default function ArtistSetup() {
 
       {/* Tabs — mobile: horizontal scroll */}
       <div className="mb-6 flex gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-white/5 p-1">
-        {TABS.map((t) => (
+        {TABS.map((tb) => (
           <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            {...(t.stars > 1 ? { "data-min-stars": t.stars } : {})}
+            key={tb.id}
+            onClick={() => setTab(tb.id)}
+            {...(tb.stars > 1 ? { "data-min-stars": tb.stars } : {})}
             className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-              tab === t.id ? "bg-amber-400 text-black" : "text-white/60 hover:text-white"
+              tab === tb.id ? "bg-amber-400 text-black" : "text-white/60 hover:text-white"
             }`}
           >
-            <t.icon className="h-4 w-4" /> {t.label}
-            {t.id === "designer" && <span className="rounded-full bg-black/20 px-1.5 text-[10px] font-black">AI</span>}
+            <tb.icon className="h-4 w-4" /> {t(tb.labelKey)}
+            {tb.id === "designer" && <span className="rounded-full bg-black/20 px-1.5 text-[10px] font-black">{t("artistSetup.aiBadge")}</span>}
           </button>
         ))}
       </div>
@@ -453,7 +457,7 @@ export default function ArtistSetup() {
       <div className="fixed bottom-0 left-0 right-0 border-t border-white/10 bg-black/80 p-3 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4">
           <span className="text-xs text-white/50">
-            {profile.is_public ? "🟢 Public" : "⚪ Draft"} · {profile.slug ? `/artist/${profile.slug}` : "no link yet"}
+            {profile.is_public ? t("artistSetup.statusPublic") : t("artistSetup.statusDraft")} · {profile.slug ? `/artist/${profile.slug}` : t("artistSetup.noLinkYet")}
           </span>
           <button
             onClick={() => void save()}
@@ -461,7 +465,7 @@ export default function ArtistSetup() {
             className="flex items-center gap-2 rounded-full bg-amber-400 px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-50"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            Save changes
+            {t("artistSetup.saveChangesButton")}
           </button>
         </div>
       </div>
@@ -473,21 +477,22 @@ export default function ArtistSetup() {
 
 /* ─── BASICS ─── */
 function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch: (p: Partial<CreatorProfile>) => void; exists: boolean }) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">Display name</label>
-          <input aria-label="Display name"
+          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.displayNameLabel")}</label>
+          <input aria-label={t("artistSetup.displayNameLabel")}
             value={profile.display_name}
             onChange={(e) => patch({ display_name: e.target.value })}
-            placeholder="Your stage name"
+            placeholder={t("artistSetup.displayNamePlaceholder")}
             maxLength={80}
             className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">Link slug</label>
+          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.linkSlugLabel")}</label>
           {exists ? (
             /* Form truth: the update rail (PUT /creator-profiles/me)
                carries no slug — an editable field here took the edit,
@@ -500,23 +505,23 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
                   {profile.slug}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-white/40">Your link is set when your profile is created and can't be changed — every link you've shared keeps working.</p>
+              <p className="mt-1 text-xs text-white/40">{t("artistSetup.slugFixedNote")}</p>
             </>
           ) : (
             <>
               <div className="flex items-center gap-1">
                 <span className="text-sm text-white/40">/artist/</span>
-                <input aria-label="Link slug"
+                <input aria-label={t("artistSetup.linkSlugLabel")}
                   value={profile.slug}
                   onChange={(e) => patch({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })}
-                  placeholder="your-name"
+                  placeholder={t("artistSetup.slugPlaceholder")}
                   maxLength={40}
                   className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
                 />
               </div>
               <p className="mt-1 text-xs text-white/40">{PROFILE_SLUG_RULE}</p>
               {profile.slug.length > 0 && profileSlugError(profile.slug) && (
-                <p className="mt-1 text-xs text-red-300">That slug won't be accepted yet — check the rule above.</p>
+                <p className="mt-1 text-xs text-red-300">{t("artistSetup.slugInvalidNote")}</p>
               )}
             </>
           )}
@@ -527,15 +532,15 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
           the ONLY source scene pages read. Free text in the creator's
           own words; blank means no scene page claims them. */}
       <div>
-        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">Your city <span className="normal-case text-white/30">(optional)</span></label>
-        <input aria-label="Your city (optional)"
+        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.yourCityLabel")} <span className="normal-case text-white/30">{t("artistSetup.optionalSuffix")}</span></label>
+        <input aria-label={t("artistSetup.yourCityAria")}
           value={profile.declared_city ?? ""}
           onChange={(e) => patch({ declared_city: e.target.value })}
-          placeholder="New York, NY"
+          placeholder={t("artistSetup.cityPlaceholder")}
           maxLength={80}
           className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
         />
-        <p className="mt-1 text-xs text-white/40">Your Local Scene page is built from this — your city's creators, shows, and chart. Only what you declare here ever shows; leave it blank to stay off scene pages.</p>
+        <p className="mt-1 text-xs text-white/40">{t("artistSetup.cityNote")}</p>
       </div>
 
       {/* Custom domains live in their own flow (claim + DNS verify) —
@@ -543,19 +548,19 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
           silently dropped (0142, DE-20). It now points at the real
           domain settings instead of pretending to save. */}
       <div>
-        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">Custom domain <span className="normal-case text-white/30">(optional)</span></label>
+        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.customDomainLabel")} <span className="normal-case text-white/30">{t("artistSetup.optionalSuffix")}</span></label>
         <Link
           href="/creator/domains"
           className="flex w-full items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white/70 outline-none transition hover:border-amber-400/60 hover:text-white"
         >
-          <span>{profile.custom_domain ? profile.custom_domain : "Connect your own domain — you.com"}</span>
+          <span>{profile.custom_domain ? profile.custom_domain : t("artistSetup.connectDomainFallback")}</span>
           <ExternalLink className="h-4 w-4 shrink-0 text-white/40" />
         </Link>
-        <p className="mt-1 text-xs text-white/40">Claim it and verify DNS there — once it's live, shares and badges point to your domain first.</p>
+        <p className="mt-1 text-xs text-white/40">{t("artistSetup.customDomainNote")}</p>
       </div>
 
       <div>
-        <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-white/50">Your lane</label>
+        <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.yourLaneLabel")}</label>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {VERTICALS.map((v) => (
             <button
@@ -574,27 +579,27 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
 
       <div>
         <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">
-          Bio — bold, <em>italic</em>, [links](https://…), and lists supported
+          {t("artistSetup.bioLabelLead")} <em>{t("artistSetup.bioLabelItalic")}</em>{t("artistSetup.bioLabelRest")}
         </label>
-        <textarea aria-label="Bio — bold, italic , [links](https://…), and lists supported"
+        <textarea aria-label={t("artistSetup.bioAriaLabel")}
           value={profile.bio}
           onChange={(e) => patch({ bio: e.target.value })}
           rows={5}
           maxLength={1200}
-          placeholder={"**" + (profile.display_name || "You") + "** doesn't do boring.\n\n- The wins\n- The vibe\n- What's next"}
+          placeholder={t("artistSetup.bioPlaceholder", { name: profile.display_name || t("artistSetup.youFallback") })}
           className="w-full rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
         />
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <ImageField label="Profile photo" kind="avatar" value={profile.avatar_url} onChange={(url) => patch({ avatar_url: url })} />
-        <ImageField label="Banner" kind="banner" value={profile.banner_url} onChange={(url) => patch({ banner_url: url })} />
+        <ImageField label={t("artistSetup.profilePhotoLabel")} kind="avatar" value={profile.avatar_url} onChange={(url) => patch({ avatar_url: url })} />
+        <ImageField label={t("artistSetup.bannerLabel")} kind="banner" value={profile.banner_url} onChange={(url) => patch({ banner_url: url })} />
       </div>
 
       <label className="flex cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4">
         <span>
-          <span className="block text-sm font-bold text-white">Tip jar</span>
-          <span className="text-xs text-white/50">Let fans drop you something extra.</span>
+          <span className="block text-sm font-bold text-white">{t("artistSetup.tipJarLabel")}</span>
+          <span className="text-xs text-white/50">{t("artistSetup.tipJarDesc")}</span>
         </span>
         <input
           type="checkbox"
@@ -608,18 +613,35 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
 }
 
 /* ─── THEME ─── */
-const COLOR_FIELDS: { key: keyof ThemeConfig["colors"]; label: string }[] = [
-  { key: "background", label: "Background" },
-  { key: "surface", label: "Surface" },
-  { key: "primary", label: "Primary (gold)" },
-  { key: "accent", label: "Accent" },
-  { key: "text", label: "Text" },
-  { key: "mutedText", label: "Muted text" },
-  { key: "cardBg", label: "Card" },
-  { key: "border", label: "Border" },
+const COLOR_FIELDS: { key: keyof ThemeConfig["colors"]; labelKey: string }[] = [
+  { key: "background", labelKey: "artistSetup.colorBackground" },
+  { key: "surface", labelKey: "artistSetup.colorSurface" },
+  { key: "primary", labelKey: "artistSetup.colorPrimary" },
+  { key: "accent", labelKey: "artistSetup.colorAccent" },
+  { key: "text", labelKey: "artistSetup.colorText" },
+  { key: "mutedText", labelKey: "artistSetup.colorMutedText" },
+  { key: "cardBg", labelKey: "artistSetup.colorCard" },
+  { key: "border", labelKey: "artistSetup.colorBorder" },
 ];
 
+const BANNER_LAYOUT_KEYS: Record<string, string> = {
+  "full-bleed": "artistSetup.layoutFullBleed",
+  contained: "artistSetup.layoutContained",
+  split: "artistSetup.layoutSplit",
+};
+const SPACING_KEYS: Record<string, string> = {
+  compact: "artistSetup.spacingCompact",
+  comfortable: "artistSetup.spacingComfortable",
+  roomy: "artistSetup.spacingRoomy",
+};
+const CORNER_KEYS: Record<string, string> = {
+  sharp: "artistSetup.cornersSharp",
+  rounded: "artistSetup.cornersRounded",
+  pill: "artistSetup.cornersPill",
+};
+
 function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Partial<CreatorProfile>) => void }) {
+  const { t } = useTranslation();
   const theme = profile.theme_config;
   const setColor = (key: keyof ThemeConfig["colors"], v: string) => {
     if (!isValidHex(v)) return;
@@ -629,7 +651,7 @@ function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Part
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">Presets — gold/black luxury</h3>
+        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.presetsTitle")}</h3>
         <div className="grid gap-2 sm:grid-cols-3">
           {THEME_PRESETS.map((p) => (
             <button
@@ -654,11 +676,11 @@ function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Part
 
       {/* 4+ stars: full manual color control */}
       <div data-min-stars="4">
-        <h3 className="mb-2 text-sm font-bold uppercase tracking-widest text-white/50">Custom colors</h3>
+        <h3 className="mb-2 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.customColorsTitle")}</h3>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {COLOR_FIELDS.map(({ key, label }) => (
+          {COLOR_FIELDS.map(({ key, labelKey }) => (
             <label key={key} className="rounded-xl border border-white/10 bg-white/5 p-3">
-              <span className="mb-1 block text-xs text-white/60">{label}</span>
+              <span className="mb-1 block text-xs text-white/60">{t(labelKey)}</span>
               <span className="flex items-center gap-2">
                 <input
                   type="color"
@@ -676,8 +698,8 @@ function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Part
       {/* 4+ stars: full manual font control */}
       <div className="grid gap-4 sm:grid-cols-2" data-min-stars="4">
         <div>
-          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">Heading font</label>
-          <select aria-label="Heading font"
+          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.headingFontLabel")}</label>
+          <select aria-label={t("artistSetup.headingFontLabel")}
             value={theme.fonts.heading}
             onChange={(e) => patch({ theme_id: "custom", theme_config: { ...theme, themeId: "custom", fonts: { ...theme.fonts, heading: e.target.value as FontId } } })}
             className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none [&>option]:bg-black"
@@ -686,8 +708,8 @@ function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Part
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">Body font</label>
-          <select aria-label="Body font"
+          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.bodyFontLabel")}</label>
+          <select aria-label={t("artistSetup.bodyFontLabel")}
             value={theme.fonts.body}
             onChange={(e) => patch({ theme_id: "custom", theme_config: { ...theme, themeId: "custom", fonts: { ...theme.fonts, body: e.target.value as FontId } } })}
             className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none [&>option]:bg-black"
@@ -699,7 +721,7 @@ function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Part
 
       {/* Guided tweaks (2-3 stars): banner layout */}
       <div>
-        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">Banner layout</label>
+        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.bannerLayoutLabel")}</label>
         <div className="flex max-w-xs gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
           {(["full-bleed", "contained", "split"] as const).map((l) => (
             <button
@@ -707,7 +729,7 @@ function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Part
               onClick={() => patch({ theme_config: { ...theme, banner: { ...theme.banner, layout: l } } })}
               className={`flex-1 rounded-md px-2 py-1.5 text-xs font-semibold ${theme.banner.layout === l ? "bg-amber-400 text-black" : "text-white/60"}`}
             >
-              {l}
+              {t(BANNER_LAYOUT_KEYS[l] ?? l)}
             </button>
           ))}
         </div>
@@ -716,7 +738,7 @@ function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Part
       {/* 4+ stars: spacing + corners */}
       <div className="grid gap-4 sm:grid-cols-2" data-min-stars="4">
         <div>
-          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">Spacing</label>
+          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.spacingLabel")}</label>
           <div className="flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
             {(["compact", "comfortable", "roomy"] as const).map((s) => (
               <button
@@ -724,13 +746,13 @@ function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Part
                 onClick={() => patch({ theme_config: { ...theme, spacing: s } })}
                 className={`flex-1 rounded-md px-2 py-1.5 text-xs font-semibold ${theme.spacing === s ? "bg-amber-400 text-black" : "text-white/60"}`}
               >
-                {s}
+                {t(SPACING_KEYS[s] ?? s)}
               </button>
             ))}
           </div>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">Corners</label>
+          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.cornersLabel")}</label>
           <div className="flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
             {(["sharp", "rounded", "pill"] as const).map((c) => (
               <button
@@ -738,7 +760,7 @@ function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Part
                 onClick={() => patch({ theme_config: { ...theme, cornerRadius: c } })}
                 className={`flex-1 rounded-md px-2 py-1.5 text-xs font-semibold ${theme.cornerRadius === c ? "bg-amber-400 text-black" : "text-white/60"}`}
               >
-                {c}
+                {t(CORNER_KEYS[c] ?? c)}
               </button>
             ))}
           </div>
@@ -747,10 +769,10 @@ function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Part
 
       <div>
         <label className="mb-1 flex justify-between text-xs font-bold uppercase tracking-widest text-white/50">
-          <span>Banner overlay opacity</span>
+          <span>{t("artistSetup.bannerOverlayLabel")}</span>
           <span className="text-amber-300">{Math.round(theme.banner.overlayOpacity * 100)}%</span>
         </label>
-        <input aria-label="Banner overlay opacity %"
+        <input aria-label={t("artistSetup.bannerOverlayAria")}
           type="range"
           min={0}
           max={85}
@@ -762,7 +784,7 @@ function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Part
 
       {/* Live theme preview */}
       <div>
-        <h3 className="mb-2 text-sm font-bold uppercase tracking-widest text-white/50">Live preview</h3>
+        <h3 className="mb-2 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.livePreviewTitle")}</h3>
         <div className="overflow-hidden rounded-2xl border border-white/10" style={themeVars(theme)}>
           <div style={{ backgroundColor: "var(--ap-bg)", color: "var(--ap-text)", fontFamily: "var(--ap-body-font)" }}>
             <HeroSection profile={profile} />
@@ -776,6 +798,7 @@ function ThemeTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Part
 
 /* ─── SECTIONS — drag to reorder (HTML5) + up/down buttons (mobile-clean) ─── */
 function SectionsTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Partial<CreatorProfile>) => void }) {
+  const { t } = useTranslation();
   const [dragId, setDragId] = useState<string | null>(null);
   const [newType, setNewType] = useState<SectionType>("videos");
 
@@ -814,7 +837,7 @@ function SectionsTab({ profile, patch }: { profile: CreatorProfile; patch: (p: P
   return (
     <div className="space-y-4">
       <p className="text-sm text-white/60">
-        Drag to reorder — or use the arrows. Every section type is available to every creator, no matter your lane.
+        {t("artistSetup.sectionsIntro")}
       </p>
       <div className="space-y-2">
         {profile.sections.map((s: ProfileSection) => (
@@ -831,26 +854,26 @@ function SectionsTab({ profile, patch }: { profile: CreatorProfile; patch: (p: P
           >
             <GripVertical className="h-5 w-5 shrink-0 cursor-grab text-white/30" />
             <div className="min-w-0 flex-1">
-              <input aria-label="Section title"
+              <input aria-label={t("artistSetup.sectionTitleAria")}
                 value={s.title}
                 onChange={(e) => rename(s.id, e.target.value)}
                 maxLength={80}
                 className="w-full bg-transparent text-sm font-bold text-white outline-none"
               />
-              <span className="text-xs text-white/40">{SECTION_TYPE_LABELS[s.type]}{s.type === "hero" ? " · always first" : ""}</span>
+              <span className="text-xs text-white/40">{SECTION_TYPE_LABELS[s.type]}{s.type === "hero" ? t("artistSetup.alwaysFirstSuffix") : ""}</span>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <button onClick={() => move(s.id, -1)} aria-label="Move up" className="rounded p-1.5 text-white/50 hover:bg-white/10 hover:text-white">
+              <button onClick={() => move(s.id, -1)} aria-label={t("artistSetup.moveUpAria")} className="rounded p-1.5 text-white/50 hover:bg-white/10 hover:text-white">
                 <ChevronUp className="h-4 w-4" />
               </button>
-              <button onClick={() => move(s.id, 1)} aria-label="Move down" className="rounded p-1.5 text-white/50 hover:bg-white/10 hover:text-white">
+              <button onClick={() => move(s.id, 1)} aria-label={t("artistSetup.moveDownAria")} className="rounded p-1.5 text-white/50 hover:bg-white/10 hover:text-white">
                 <ChevronDown className="h-4 w-4" />
               </button>
-              <button onClick={() => toggle(s.id)} aria-label={s.visible ? "Hide" : "Show"} className="rounded p-1.5 text-white/50 hover:bg-white/10 hover:text-white">
+              <button onClick={() => toggle(s.id)} aria-label={s.visible ? t("artistSetup.hideAria") : t("artistSetup.showAria")} className="rounded p-1.5 text-white/50 hover:bg-white/10 hover:text-white">
                 {s.visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
               </button>
               {s.type !== "hero" && (
-                <button onClick={() => remove(s.id)} aria-label="Remove section" className="rounded p-1.5 text-white/50 hover:bg-red-500/20 hover:text-red-300">
+                <button onClick={() => remove(s.id)} aria-label={t("artistSetup.removeSectionAria")} className="rounded p-1.5 text-white/50 hover:bg-red-500/20 hover:text-red-300">
                   <Trash2 className="h-4 w-4" />
                 </button>
               )}
@@ -859,7 +882,7 @@ function SectionsTab({ profile, patch }: { profile: CreatorProfile; patch: (p: P
         ))}
       </div>
       <div className="flex gap-2">
-        <select aria-label="New section type"
+        <select aria-label={t("artistSetup.newSectionTypeAria")}
           value={newType}
           onChange={(e) => setNewType(e.target.value as SectionType)}
           className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none [&>option]:bg-black"
@@ -872,7 +895,7 @@ function SectionsTab({ profile, patch }: { profile: CreatorProfile; patch: (p: P
           onClick={add}
           className="flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-black transition hover:scale-105"
         >
-          <Plus className="h-4 w-4" /> Add
+          <Plus className="h-4 w-4" /> {t("artistSetup.addButton")}
         </button>
       </div>
     </div>
@@ -883,6 +906,7 @@ function SectionsTab({ profile, patch }: { profile: CreatorProfile; patch: (p: P
 const SOCIAL_PLATFORMS = ["instagram", "tiktok", "youtube", "x", "twitch", "spotify", "website"];
 
 function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Partial<CreatorProfile>) => void }) {
+  const { t } = useTranslation();
   const fm = profile.featured_media;
   const [newCreator, setNewCreator] = useState("");
   const [newSlot, setNewSlot] = useState({ day: "", time: "" });
@@ -893,79 +917,79 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-        <h3 className="mb-2 text-sm font-bold uppercase tracking-widest text-white/50">Featured media — the hero</h3>
+        <h3 className="mb-2 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.featuredMediaTitle")}</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs text-white/50">Kind</label>
-            <select aria-label="Kind"
+            <label className="mb-1 block text-xs text-white/50">{t("artistSetup.kindLabel")}</label>
+            <select aria-label={t("artistSetup.kindLabel")}
               value={fm?.kind ?? "video"}
               onChange={(e) => setFm({ kind: e.target.value as "track" | "video" | "episode" })}
               className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none [&>option]:bg-black"
             >
-              <option value="track">Track</option>
-              <option value="video">Video</option>
-              <option value="episode">Episode</option>
+              <option value="track">{t("artistSetup.kindTrack")}</option>
+              <option value="video">{t("artistSetup.kindVideo")}</option>
+              <option value="episode">{t("artistSetup.kindEpisode")}</option>
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs text-white/50">Title</label>
-            <input aria-label="Title"
+            <label className="mb-1 block text-xs text-white/50">{t("artistSetup.titleLabel")}</label>
+            <input aria-label={t("artistSetup.titleLabel")}
               value={fm?.title ?? ""}
               onChange={(e) => setFm({ title: e.target.value })}
-              placeholder="My latest drop"
+              placeholder={t("artistSetup.featuredTitlePlaceholder")}
               className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-white/50">Media URL</label>
-            <input aria-label="Media URL"
+            <label className="mb-1 block text-xs text-white/50">{t("artistSetup.mediaUrlLabel")}</label>
+            <input aria-label={t("artistSetup.mediaUrlLabel")}
               value={fm?.url ?? ""}
               onChange={(e) => setFm({ url: e.target.value })}
-              placeholder="https://…"
+              placeholder={t("artistSetup.urlPlaceholder")}
               className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-white/50">Thumbnail URL</label>
-            <input aria-label="Thumbnail URL"
+            <label className="mb-1 block text-xs text-white/50">{t("artistSetup.thumbnailUrlLabel")}</label>
+            <input aria-label={t("artistSetup.thumbnailUrlLabel")}
               value={fm?.thumbnailUrl ?? ""}
               onChange={(e) => setFm({ thumbnailUrl: e.target.value })}
-              placeholder="https://…"
+              placeholder={t("artistSetup.urlPlaceholder")}
               className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
             />
           </div>
         </div>
-        <p className="mt-2 text-xs text-white/40">Fans tap to play — never autoplay with sound. That's the honest way.</p>
+        <p className="mt-2 text-xs text-white/40">{t("artistSetup.featuredNote")}</p>
       </div>
 
       <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">Merch shelf — link every product</h3>
-        <p className="mb-2 text-xs text-white/40">Each product links to its page. No link = falls back to your shop.</p>
+        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.merchTitle")}</h3>
+        <p className="mb-2 text-xs text-white/40">{t("artistSetup.merchNote")}</p>
         <div className="space-y-2">
           {(profile.merch_items ?? []).map((m, i) => (
             <div key={m.id} className="grid gap-2 rounded-lg bg-black/30 p-2 sm:grid-cols-[1fr_1fr_auto]">
-              <input aria-label="Product name"
+              <input aria-label={t("artistSetup.productNamePlaceholder")}
                 value={m.title}
                 onChange={(e) => patch({ merch_items: (profile.merch_items ?? []).map((x, j) => j === i ? { ...x, title: e.target.value } : x) })}
-                placeholder="Product name"
+                placeholder={t("artistSetup.productNamePlaceholder")}
                 className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
               />
-              <input aria-label="Product URL (https://… or /my-shop/…)"
+              <input aria-label={t("artistSetup.productUrlPlaceholder")}
                 value={m.url ?? ""}
                 onChange={(e) => patch({ merch_items: (profile.merch_items ?? []).map((x, j) => j === i ? { ...x, url: e.target.value } : x) })}
-                placeholder="Product URL (https://… or /my-shop/…)"
+                placeholder={t("artistSetup.productUrlPlaceholder")}
                 className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
               />
               <div className="flex gap-2">
-                <input aria-label="$29"
+                <input aria-label={t("artistSetup.pricePlaceholder")}
                   value={m.price ?? ""}
                   onChange={(e) => patch({ merch_items: (profile.merch_items ?? []).map((x, j) => j === i ? { ...x, price: e.target.value } : x) })}
-                  placeholder="$29"
+                  placeholder={t("artistSetup.pricePlaceholder")}
                   className="w-20 rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
                 />
                 <button
                   onClick={() => patch({ merch_items: (profile.merch_items ?? []).filter((_, j) => j !== i) })}
-                  aria-label="Remove product"
+                  aria-label={t("artistSetup.removeProductAria")}
                   className="rounded p-1.5 text-white/40 hover:text-red-300"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -978,37 +1002,37 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
           onClick={() => patch({ merch_items: [...(profile.merch_items ?? []), { id: `merch-${Date.now()}`, title: "" }] })}
           className="mt-2 flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70"
         >
-          <Plus className="h-3.5 w-3.5" /> Add product
+          <Plus className="h-3.5 w-3.5" /> {t("artistSetup.addProductButton")}
         </button>
       </div>
 
       <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">Events — every date links out</h3>
-        <p className="mb-2 text-xs text-white/40">Each date links to its event page. No link = falls back to /tour.</p>
+        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.eventsTitle")}</h3>
+        <p className="mb-2 text-xs text-white/40">{t("artistSetup.eventsNote")}</p>
         <div className="space-y-2">
           {(profile.events ?? []).map((e, i) => (
             <div key={e.id} className="grid gap-2 rounded-lg bg-black/30 p-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
-              <input aria-label="Event name"
+              <input aria-label={t("artistSetup.eventNamePlaceholder")}
                 value={e.title}
                 onChange={(e2) => patch({ events: (profile.events ?? []).map((x, j) => j === i ? { ...x, title: e2.target.value } : x) })}
-                placeholder="Event name"
+                placeholder={t("artistSetup.eventNamePlaceholder")}
                 className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
               />
-              <input aria-label="Oct 24 · 8pm"
+              <input aria-label={t("artistSetup.eventDatePlaceholder")}
                 value={e.date ?? ""}
                 onChange={(e2) => patch({ events: (profile.events ?? []).map((x, j) => j === i ? { ...x, date: e2.target.value } : x) })}
-                placeholder="Oct 24 · 8pm"
+                placeholder={t("artistSetup.eventDatePlaceholder")}
                 className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
               />
-              <input aria-label="Event URL"
+              <input aria-label={t("artistSetup.eventUrlPlaceholder")}
                 value={e.url ?? ""}
                 onChange={(e2) => patch({ events: (profile.events ?? []).map((x, j) => j === i ? { ...x, url: e2.target.value } : x) })}
-                placeholder="Event URL"
+                placeholder={t("artistSetup.eventUrlPlaceholder")}
                 className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
               />
               <button
                 onClick={() => patch({ events: (profile.events ?? []).filter((_, j) => j !== i) })}
-                aria-label="Remove event"
+                aria-label={t("artistSetup.removeEventAria")}
                 className="rounded p-1.5 text-white/40 hover:text-red-300"
               >
                 <Trash2 className="h-4 w-4" />
@@ -1020,12 +1044,12 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
           onClick={() => patch({ events: [...(profile.events ?? []), { id: `event-${Date.now()}`, title: "" }] })}
           className="mt-2 flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70"
         >
-          <Plus className="h-3.5 w-3.5" /> Add date
+          <Plus className="h-3.5 w-3.5" /> {t("artistSetup.addDateButton")}
         </button>
       </div>
 
       <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">Social links</h3>
+        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.socialLinksTitle")}</h3>
         <div className="grid gap-2 sm:grid-cols-2">
           {SOCIAL_PLATFORMS.map((platform) => (
             <div key={platform} className="flex items-center gap-2">
@@ -1042,20 +1066,20 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
       </div>
 
       <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">Top creators — the MySpace strip</h3>
-        <p className="mb-2 text-xs text-white/40">Their avatars link straight to their /artist pages. Rep your circle.</p>
+        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.topCreatorsTitle")}</h3>
+        <p className="mb-2 text-xs text-white/40">{t("artistSetup.topCreatorsNote")}</p>
         <div className="flex flex-wrap gap-2">
           {profile.top_creators.map((s) => (
             <span key={s} className="flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">
               @{s}
-              <button onClick={() => patch({ top_creators: profile.top_creators.filter((x) => x !== s) })} aria-label={`Remove ${s}`}>
+              <button onClick={() => patch({ top_creators: profile.top_creators.filter((x) => x !== s) })} aria-label={t("artistSetup.removeCreatorAria", { name: s })}>
                 <X className="h-3 w-3" />
               </button>
             </span>
           ))}
         </div>
         <div className="mt-2 flex gap-2">
-          <input aria-label="their-slug"
+          <input aria-label={t("artistSetup.creatorSlugPlaceholder")}
             value={newCreator}
             onChange={(e) => setNewCreator(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
             onKeyDown={(e) => {
@@ -1064,7 +1088,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
                 setNewCreator("");
               }
             }}
-            placeholder="their-slug"
+            placeholder={t("artistSetup.creatorSlugPlaceholder")}
             className="flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
           />
           <button
@@ -1076,7 +1100,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
             }}
             className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-black"
           >
-            Add
+            {t("artistSetup.addButton")}
           </button>
         </div>
       </div>
@@ -1091,33 +1115,33 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
       <FanArtReviewDesk />
 
       <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">Media kit — for the influencer lane</h3>
-        <p className="mb-2 text-xs text-white/40">Brands see this first. Numbers talk.</p>
+        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.mediaKitTitle")}</h3>
+        <p className="mb-2 text-xs text-white/40">{t("artistSetup.mediaKitNote")}</p>
         <div className="grid gap-2 sm:grid-cols-3">
-          {([["followers", "Followers"], ["avgViews", "Avg. views"], ["engagement", "Engagement"]] as const).map(([k, label]) => (
+          {([["followers", "artistSetup.followersLabel", "artistSetup.followersPlaceholder"], ["avgViews", "artistSetup.avgViewsLabel", "artistSetup.avgViewsPlaceholder"], ["engagement", "artistSetup.engagementLabel", "artistSetup.engagementPlaceholder"]] as const).map(([k, labelKey, placeholderKey]) => (
             <div key={k}>
-              <label className="mb-1 block text-xs text-white/50">{label}</label>
-              <input aria-label={label}
+              <label className="mb-1 block text-xs text-white/50">{t(labelKey)}</label>
+              <input aria-label={t(labelKey)}
                 value={profile.media_kit?.[k] ?? ""}
                 onChange={(e) => patch({ media_kit: { ...(profile.media_kit ?? {}), [k]: e.target.value } })}
-                placeholder={k === "followers" ? "250K" : k === "avgViews" ? "48K" : "6.2%"}
+                placeholder={t(placeholderKey)}
                 className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
               />
             </div>
           ))}
         </div>
         <div className="mt-2">
-          <label className="mb-1 block text-xs text-white/50">Audience note</label>
-          <input aria-label="Audience note"
+          <label className="mb-1 block text-xs text-white/50">{t("artistSetup.audienceNoteLabel")}</label>
+          <input aria-label={t("artistSetup.audienceNoteLabel")}
             value={profile.media_kit?.audienceNote ?? ""}
             onChange={(e) => patch({ media_kit: { ...(profile.media_kit ?? {}), audienceNote: e.target.value } })}
-            placeholder="e.g. 68% US, 18–34, obsessed with streetwear drops"
+            placeholder={t("artistSetup.audienceNotePlaceholder")}
             className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
           />
         </div>
         <div className="mt-2">
-          <label className="mb-1 block text-xs text-white/50">Rates (label — price, one per line)</label>
-          <textarea aria-label="Rates (label — price, one per line)"
+          <label className="mb-1 block text-xs text-white/50">{t("artistSetup.ratesLabel")}</label>
+          <textarea aria-label={t("artistSetup.ratesLabel")}
             value={(profile.media_kit?.rates ?? []).map((r) => `${r.label} — ${r.price}`).join("\n")}
             onChange={(e) => {
               const rates = e.target.value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
@@ -1127,23 +1151,23 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
               patch({ media_kit: { ...(profile.media_kit ?? {}), rates } });
             }}
             rows={3}
-            placeholder={"Dedicated video — $1,500\n60s integration — $800"}
+            placeholder={t("artistSetup.ratesPlaceholder")}
             className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
           />
         </div>
         <div className="mt-2">
-          <label className="mb-1 block text-xs text-white/50">Collab contact email</label>
-          <input aria-label="Collab contact email"
+          <label className="mb-1 block text-xs text-white/50">{t("artistSetup.collabEmailLabel")}</label>
+          <input aria-label={t("artistSetup.collabEmailLabel")}
             value={profile.media_kit?.contactEmail ?? ""}
             onChange={(e) => patch({ media_kit: { ...(profile.media_kit ?? {}), contactEmail: e.target.value } })}
-            placeholder="collabs@you.com"
+            placeholder={t("artistSetup.collabEmailPlaceholder")}
             className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
           />
         </div>
       </div>
 
       <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">Stream schedule — for the gaming lane</h3>
+        <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.streamScheduleTitle")}</h3>
         <div className="grid gap-2 sm:grid-cols-3">
           <label className="flex items-center gap-2 text-sm text-white/70">
             <input
@@ -1152,33 +1176,33 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
               onChange={(e) => patch({ stream_schedule: { ...(profile.stream_schedule ?? {}), isLive: e.target.checked } })}
               className="h-4 w-4 accent-red-500"
             />
-            I'm live right now
+            {t("artistSetup.liveNowLabel")}
           </label>
           <div>
-            <label className="mb-1 block text-xs text-white/50">Live URL</label>
-            <input aria-label="Live URL"
+            <label className="mb-1 block text-xs text-white/50">{t("artistSetup.liveUrlLabel")}</label>
+            <input aria-label={t("artistSetup.liveUrlLabel")}
               value={profile.stream_schedule?.liveUrl ?? ""}
               onChange={(e) => patch({ stream_schedule: { ...(profile.stream_schedule ?? {}), liveUrl: e.target.value } })}
-              placeholder="https://…"
+              placeholder={t("artistSetup.urlPlaceholder")}
               className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-white/50">Platform</label>
-            <input aria-label="Platform"
+            <label className="mb-1 block text-xs text-white/50">{t("artistSetup.platformLabel")}</label>
+            <input aria-label={t("artistSetup.platformLabel")}
               value={profile.stream_schedule?.platform ?? ""}
               onChange={(e) => patch({ stream_schedule: { ...(profile.stream_schedule ?? {}), platform: e.target.value } })}
-              placeholder="Twitch"
+              placeholder={t("artistSetup.platformPlaceholder")}
               className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
             />
           </div>
         </div>
         <div className="mt-2">
-          <label className="mb-1 block text-xs text-white/50">Next stream</label>
-          <input aria-label="Next stream"
+          <label className="mb-1 block text-xs text-white/50">{t("artistSetup.nextStreamLabel")}</label>
+          <input aria-label={t("artistSetup.nextStreamLabel")}
             value={profile.stream_schedule?.nextStream ?? ""}
             onChange={(e) => patch({ stream_schedule: { ...(profile.stream_schedule ?? {}), nextStream: e.target.value } })}
-            placeholder="Friday 8pm ET — ranked grind"
+            placeholder={t("artistSetup.nextStreamPlaceholder")}
             className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
           />
         </div>
@@ -1188,7 +1212,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
               <span>{s.day} · {s.time}{s.label ? ` — ${s.label}` : ""}</span>
               <button
                 onClick={() => patch({ stream_schedule: { ...(profile.stream_schedule ?? {}), schedule: (profile.stream_schedule?.schedule ?? []).filter((_, j) => j !== i) } })}
-                aria-label="Remove slot"
+                aria-label={t("artistSetup.removeSlotAria")}
                 className="text-white/40 hover:text-red-300"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -1197,16 +1221,16 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
           ))}
         </div>
         <div className="mt-2 flex gap-2">
-          <input aria-label="Friday"
+          <input aria-label={t("artistSetup.slotDayPlaceholder")}
             value={newSlot.day}
             onChange={(e) => setNewSlot({ ...newSlot, day: e.target.value })}
-            placeholder="Friday"
+            placeholder={t("artistSetup.slotDayPlaceholder")}
             className="flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
           />
-          <input aria-label="8pm ET"
+          <input aria-label={t("artistSetup.slotTimePlaceholder")}
             value={newSlot.time}
             onChange={(e) => setNewSlot({ ...newSlot, time: e.target.value })}
-            placeholder="8pm ET"
+            placeholder={t("artistSetup.slotTimePlaceholder")}
             className="flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
           />
           <button
@@ -1218,7 +1242,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
             }}
             className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-black"
           >
-            Add
+            {t("artistSetup.addButton")}
           </button>
         </div>
       </div>
@@ -1236,6 +1260,7 @@ function PublishTab({
   onReveal: () => void;
   onGoTab: (tab: "content" | "publish" | "basics") => void;
 }) {
+  const { t } = useTranslation();
   const url = profileUrl(profile);
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -1248,12 +1273,12 @@ function PublishTab({
 
       <div className="rounded-2xl border border-amber-400/30 bg-gradient-to-b from-amber-400/10 to-transparent p-6 text-center">
         <h3 className="text-xl font-black text-white" style={{ fontFamily: "'Cinzel', serif" }}>
-          {profile.is_public ? "You're live. Act like it." : "One tap from legendary."}
+          {profile.is_public ? t("artistSetup.publishLiveTitle") : t("artistSetup.publishDraftTitle")}
         </h3>
         <p className="mx-auto mt-2 max-w-md text-sm text-white/60">
           {profile.is_public
-            ? "Your page is out in the world. Share it like you mean it."
-            : "Flip the switch and your profile, catalog, and tip jar go live — all in one place."}
+            ? t("artistSetup.publishLiveBody")
+            : t("artistSetup.publishDraftBody")}
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           {!profile.is_public ? (
@@ -1262,7 +1287,7 @@ function PublishTab({
               disabled={!profile.slug || !profile.display_name}
               className="flex items-center gap-2 rounded-full bg-amber-400 px-8 py-3 font-bold text-black transition hover:scale-105 disabled:opacity-40"
             >
-              <Share2 className="h-4 w-4" /> Publish my page
+              <Share2 className="h-4 w-4" /> {t("artistSetup.publishButton")}
             </button>
           ) : (
             <>
@@ -1270,38 +1295,38 @@ function PublishTab({
                 onClick={() => patch({ is_public: false })}
                 className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white/70"
               >
-                Unpublish
+                {t("artistSetup.unpublishButton")}
               </button>
               <button
                 onClick={onReveal}
                 className="rounded-full bg-amber-400 px-6 py-3 text-sm font-bold text-black transition hover:scale-105"
               >
-                Replay the reveal ✨
+                {t("artistSetup.replayRevealButton")}
               </button>
             </>
           )}
         </div>
         {(!profile.slug || !profile.display_name) && !profile.is_public && (
-          <p className="mt-2 text-xs text-red-300">Add a display name and link slug in Basics first.</p>
+          <p className="mt-2 text-xs text-red-300">{t("artistSetup.publishNeedsBasics")}</p>
         )}
       </div>
 
       {profile.slug && (
         <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">Your link</label>
+          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.yourLinkLabel")}</label>
           <div className="flex items-center gap-2">
             <span className="flex-1 min-w-0 truncate text-sm text-white/80">{url}</span>
             <button onClick={() => void copy()} className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70">
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? "Copied" : "Copy"}
+              {copied ? t("artistSetup.copied") : t("common.copy")}
             </button>
             <Link href={`/artist/${profile.slug}`} className="flex items-center gap-1.5 rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-bold text-black">
-              <ExternalLink className="h-3.5 w-3.5" /> Open
+              <ExternalLink className="h-3.5 w-3.5" /> {t("artistSetup.openButton")}
             </Link>
           </div>
           {profile.referral_code && (
             <p className="mt-2 text-xs text-white/40">
-              Shares carry <span className="font-mono text-amber-300">?ref={profile.referral_code}</span> — new fans earn you referral credit.
+              {t("artistSetup.referralNoteLead")} <span className="font-mono text-amber-300">?ref={profile.referral_code}</span> {t("artistSetup.referralNoteRest")}
             </p>
           )}
         </div>
@@ -1309,9 +1334,9 @@ function PublishTab({
 
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { n: profile.follower_count.toLocaleString(), l: "followers" },
-          { n: profile.total_plays.toLocaleString(), l: "total plays" },
-          { n: String(profile.sections.filter((s) => s.visible).length), l: "live sections" },
+          { n: profile.follower_count.toLocaleString(), l: t("artistSetup.statFollowers") },
+          { n: profile.total_plays.toLocaleString(), l: t("artistSetup.statTotalPlays") },
+          { n: String(profile.sections.filter((s) => s.visible).length), l: t("artistSetup.statLiveSections") },
         ].map((s) => (
           <div key={s.l} className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
             <div className="text-2xl font-black text-amber-300">{s.n}</div>

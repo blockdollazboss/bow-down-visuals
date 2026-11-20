@@ -14,6 +14,7 @@ import {
   type CustomDomain, type VerifyResult, type DnsInstructions,
 } from "@/lib/domains";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 
 /* ─── Creator Domains — Worker 10: the "own website" flagship ────────────────
    DIFFICULTY LADDER (standing): 1-star simple by default — type your domain,
@@ -30,6 +31,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 */
 
 function CopyButton({ text, label }: { text: string; label?: string }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -44,12 +46,13 @@ function CopyButton({ text, label }: { text: string; label?: string }) {
       className="flex shrink-0 items-center gap-1.5 rounded-full border border-amber-400/40 px-3 py-1.5 text-xs font-bold text-amber-300 transition hover:bg-amber-400/10"
     >
       {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-      {copied ? "Copied!" : (label ?? "Copy")}
+      {copied ? t("common.copied") : (label ?? t("common.copy"))}
     </button>
   );
 }
 
 function StatusChip({ status }: { status: CustomDomain["status"] }) {
+  const { t } = useTranslation();
   const styles: Record<CustomDomain["status"], string> = {
     pending: "border-amber-400/40 bg-amber-400/10 text-amber-300",
     verifying: "border-sky-400/40 bg-sky-400/10 text-sky-300",
@@ -57,10 +60,10 @@ function StatusChip({ status }: { status: CustomDomain["status"] }) {
     failed: "border-red-400/40 bg-red-400/10 text-red-300",
   };
   const labels: Record<CustomDomain["status"], string> = {
-    pending: "Waiting on DNS",
-    verifying: "Checking…",
-    active: "Live",
-    failed: "Needs attention",
+    pending: t("creatorDomains.statusPending"),
+    verifying: t("creatorDomains.statusVerifying"),
+    active: t("creatorDomains.statusActive"),
+    failed: t("creatorDomains.statusFailed"),
   };
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${styles[status]}`}>
@@ -73,6 +76,7 @@ function StatusChip({ status }: { status: CustomDomain["status"] }) {
 
 /** Friendly record row: what to paste where (1-star view). Raw table is 4★+. */
 function RecordRow({ kind, host, value }: { kind: "CNAME" | "TXT"; host: string; value: string }) {
+  const { t } = useTranslation();
   return (
     <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
       <div className="mb-2 flex items-center justify-between">
@@ -81,11 +85,11 @@ function RecordRow({ kind, host, value }: { kind: "CNAME" | "TXT"; host: string;
       </div>
       <div className="space-y-1 font-mono text-xs">
         <div className="flex flex-wrap gap-x-2">
-          <span className="text-white/40">Name / Host:</span>
+          <span className="text-white/40">{t("creatorDomains.nameHost")}</span>
           <span className="break-all text-white">{host}</span>
         </div>
         <div className="flex flex-wrap gap-x-2">
-          <span className="text-white/40">{kind === "CNAME" ? "Points to:" : "Value:"}</span>
+          <span className="text-white/40">{kind === "CNAME" ? t("creatorDomains.pointsTo") : t("creatorDomains.valueLabel")}</span>
           <span className="break-all text-amber-200">{value}</span>
         </div>
       </div>
@@ -94,6 +98,7 @@ function RecordRow({ kind, host, value }: { kind: "CNAME" | "TXT"; host: string;
 }
 
 function DnsEvidencePanel({ result }: { result: VerifyResult }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(true);
   if (result.ok || !result.expected) return null;
   const { expected, found } = result;
@@ -108,28 +113,28 @@ function DnsEvidencePanel({ result }: { result: VerifyResult }) {
         onClick={() => setOpen((o) => !o)}
         className="flex w-full items-center justify-between font-bold text-white"
       >
-        <span>Here's what we see right now</span>
+        <span>{t("creatorDomains.evidenceTitle")}</span>
         <ChevronDown className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div className="mt-3 space-y-3 text-xs">
           <div className="rounded-lg bg-white/[0.04] p-3">
-            <div className="mb-1 font-bold text-white/70">CNAME record</div>
-            <div className="font-mono"><span className="text-white/40">Expected → </span><span className="text-amber-200">{expected.cname_target}</span></div>
-            <div className="font-mono"><span className="text-white/40">We see → </span>
-              <span className="text-white">{cnameFound ?? (cnameErr === "ENOTFOUND" ? "no record yet" : `lookup ${cnameErr ?? "failed"}`)}</span>
+            <div className="mb-1 font-bold text-white/70">{t("creatorDomains.cnameRecord")}</div>
+            <div className="font-mono"><span className="text-white/40">{t("creatorDomains.expectedArrow")}</span><span className="text-amber-200">{expected.cname_target}</span></div>
+            <div className="font-mono"><span className="text-white/40">{t("creatorDomains.weSeeArrow")}</span>
+              <span className="text-white">{cnameFound ?? (cnameErr === "ENOTFOUND" ? t("creatorDomains.noRecordYet") : cnameErr ? t("creatorDomains.lookupWithError", { error: cnameErr }) : t("creatorDomains.lookupFailed"))}</span>
             </div>
           </div>
           <div className="rounded-lg bg-white/[0.04] p-3">
-            <div className="mb-1 font-bold text-white/70">TXT proof record</div>
-            <div className="font-mono"><span className="text-white/40">Expected at → </span><span className="text-amber-200">{expected.txt_host}</span></div>
-            <div className="font-mono"><span className="text-white/40">We see → </span>
+            <div className="mb-1 font-bold text-white/70">{t("creatorDomains.txtProofRecord")}</div>
+            <div className="font-mono"><span className="text-white/40">{t("creatorDomains.expectedAtArrow")}</span><span className="text-amber-200">{expected.txt_host}</span></div>
+            <div className="font-mono"><span className="text-white/40">{t("creatorDomains.weSeeArrow")}</span>
               <span className="text-white">
-                {txtCount > 0 ? `${txtCount} TXT record${txtCount === 1 ? "" : "s"} — none match your token yet` : (txtErr === "ENOTFOUND" ? "no record yet" : `lookup ${txtErr ?? "failed"}`)}
+                {txtCount > 0 ? t(txtCount === 1 ? "creatorDomains.txtNoneMatchOne" : "creatorDomains.txtNoneMatchMany", { count: txtCount }) : (txtErr === "ENOTFOUND" ? t("creatorDomains.noRecordYet") : txtErr ? t("creatorDomains.lookupWithError", { error: txtErr }) : t("creatorDomains.lookupFailed"))}
               </span>
             </div>
           </div>
-          <p className="text-white/50">DNS can take a few minutes (sometimes up to an hour) to spread worldwide. Match the records exactly, then hit Check now again. 🦈</p>
+          <p className="text-white/50">{t("creatorDomains.dnsSpreadNote")}</p>
         </div>
       )}
     </div>
@@ -137,32 +142,33 @@ function DnsEvidencePanel({ result }: { result: VerifyResult }) {
 }
 
 function GetPaidFinale({ hostname }: { hostname: string }) {
+  const { t } = useTranslation();
   const siteUrl = `https://${hostname}`;
   return (
     <div className="rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-400/15 via-transparent to-transparent p-5">
       <div className="mb-1 flex items-center gap-2 font-bold text-amber-300">
         <CircleDollarSign className="h-5 w-5" />
-        Your site is live at {hostname} — now price your first product.
+        {t("creatorDomains.finaleTitle", { hostname })}
       </div>
       <p className="mb-4 text-sm text-white/60">
-        The "own website" feeling <em>is</em> the money feeling. Your whole universe — page, store, content — now lives behind your name. Finish the job:
+        {t("creatorDomains.finaleBodyStart")} <em>{t("creatorDomains.finaleBodyEm")}</em> {t("creatorDomains.finaleBodyEnd")}
       </p>
       <ol className="space-y-3 text-sm">
         <li className="flex items-center gap-3">
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300"><Check className="h-3.5 w-3.5" /></span>
-          <span className="text-white/80">Site live at <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-amber-300 underline decoration-dotted underline-offset-2">{hostname}</a></span>
+          <span className="text-white/80">{t("creatorDomains.finaleSiteLive")} <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-amber-300 underline decoration-dotted underline-offset-2">{hostname}</a></span>
         </li>
         <li className="flex items-center gap-3">
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-amber-400/40 text-xs font-bold text-amber-300">2</span>
           <Link href="/storefronts" className="font-bold text-white underline decoration-amber-400/50 decoration-dotted underline-offset-2 hover:text-amber-300">
-            Price your first product →
+            {t("creatorDomains.finalePriceLink")}
           </Link>
         </li>
         <li className="flex items-center gap-3">
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-amber-400/40 text-xs font-bold text-amber-300">3</span>
           <span className="flex flex-wrap items-center gap-2 text-white/80">
-            <Share2 className="h-4 w-4 text-amber-300" /> Tell your fans — share your link:
-            <CopyButton text={siteUrl} label="Copy site link" />
+            <Share2 className="h-4 w-4 text-amber-300" /> {t("creatorDomains.finaleShareLabel")}
+            <CopyButton text={siteUrl} label={t("creatorDomains.copySiteLink")} />
           </span>
         </li>
       </ol>
@@ -179,6 +185,7 @@ function DomainCard({
   token: string | null;
   onChanged: () => void;
 }) {
+  const { t } = useTranslation();
   const [checking, setChecking] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [lastCheck, setLastCheck] = useState<VerifyResult | null>(null);
@@ -197,20 +204,20 @@ function DomainCard({
       setLastCheck(r);
       onChanged(); // refresh statuses from the server
     } catch (e) {
-      setError(plainErrorText(e, "Check failed — try again."));
+      setError(plainErrorText(e, t("creatorDomains.checkFailed")));
     } finally {
       setChecking(false);
     }
   }, [token, domain.id, onChanged]);
 
   const remove = useCallback(async () => {
-    if (!window.confirm(`Release ${domain.hostname}? Your free subdomain keeps working.`)) return;
+    if (!window.confirm(t("creatorDomains.releaseConfirm", { hostname: domain.hostname }))) return;
     setDeleting(true);
     try {
       await deleteDomain(token, domain.id);
       onChanged();
     } catch (e) {
-      setError(plainErrorText(e, "Couldn't release it — try again."));
+      setError(plainErrorText(e, t("creatorDomains.releaseFailed")));
       setDeleting(false);
     }
   }, [token, domain.id, domain.hostname, onChanged]);
@@ -222,7 +229,7 @@ function DomainCard({
           <Globe className="h-5 w-5 text-amber-400" />
           <span className="font-mono text-lg font-bold text-white">{domain.hostname}</span>
           {domain.is_primary && (
-            <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-bold text-amber-300">PRIMARY</span>
+            <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-bold text-amber-300">{t("creatorDomains.primaryBadge")}</span>
           )}
         </div>
         <div className="flex items-center gap-2">
@@ -231,7 +238,7 @@ function DomainCard({
             type="button"
             onClick={remove}
             disabled={deleting}
-            title="Release this domain"
+            title={t("creatorDomains.releaseTitle")}
             className="rounded-full border border-white/10 p-2 text-white/40 transition hover:border-red-400/50 hover:text-red-300"
           >
             {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
@@ -247,7 +254,7 @@ function DomainCard({
         dns && (
           <div className="space-y-4">
             <p className="text-sm text-white/70">
-              <span className="font-bold text-white">Two quick pastes</span> where you bought your domain (GoDaddy, Namecheap, Cloudflare…), then hit Check now:
+              <span className="font-bold text-white">{t("creatorDomains.twoPastesLead")}</span> {t("creatorDomains.twoPastesRest")}
             </p>
             {dns.placeholder_warning && (
               <p className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200">{dns.placeholder_warning}</p>
@@ -262,10 +269,10 @@ function DomainCard({
               <table className="w-full font-mono text-xs">
                 <thead>
                   <tr className="border-b border-white/10 text-left text-white/40">
-                    <th className="p-3 font-bold">Type</th>
-                    <th className="p-3 font-bold">Name</th>
-                    <th className="p-3 font-bold">Value</th>
-                    <th className="p-3 font-bold">TTL</th>
+                    <th className="p-3 font-bold">{t("creatorDomains.tableType")}</th>
+                    <th className="p-3 font-bold">{t("creatorDomains.tableName")}</th>
+                    <th className="p-3 font-bold">{t("creatorDomains.tableValue")}</th>
+                    <th className="p-3 font-bold">{t("creatorDomains.tableTtl")}</th>
                   </tr>
                 </thead>
                 <tbody className="text-white/80">
@@ -273,13 +280,13 @@ function DomainCard({
                     <td className="p-3 text-amber-300">CNAME</td>
                     <td className="p-3">{dns.cname.host}</td>
                     <td className="p-3 break-all">{dns.cname.target}</td>
-                    <td className="p-3 text-white/40">Auto</td>
+                    <td className="p-3 text-white/40">{t("creatorDomains.ttlAuto")}</td>
                   </tr>
                   <tr>
                     <td className="p-3 text-amber-300">TXT</td>
                     <td className="p-3">{dns.txt.host}</td>
                     <td className="p-3 break-all">{dns.txt.value}</td>
-                    <td className="p-3 text-white/40">Auto</td>
+                    <td className="p-3 text-white/40">{t("creatorDomains.ttlAuto")}</td>
                   </tr>
                 </tbody>
               </table>
@@ -295,7 +302,7 @@ function DomainCard({
               className="flex w-full items-center justify-center gap-2 rounded-full bg-amber-400 px-6 py-3 text-sm font-black text-black transition hover:scale-[1.02] disabled:opacity-60"
             >
               {checking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              {checking ? "Asking the DNS gods…" : "Check now — take me live"}
+              {checking ? t("creatorDomains.checkingButton") : t("creatorDomains.checkNowButton")}
             </button>
             <p className="flex items-center justify-center gap-1.5 text-center text-xs text-white/40">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> {dns.ssl_note}
@@ -308,7 +315,8 @@ function DomainCard({
 }
 
 export default function CreatorDomainsPage() {
-  usePageTitle("Creator Domains", "Connect a custom domain to your Bow Down Visuals creator site and storefront.");
+  const { t } = useTranslation();
+  usePageTitle(t("nav.creatorDomains"), t("creatorDomains.pageDescription"));
   const { getAccessToken } = useAuth();
   const isLight = useIsLightTheme();
   const [token, setToken] = useState<string | null>(null);
@@ -321,20 +329,20 @@ export default function CreatorDomainsPage() {
   const [noProfile, setNoProfile] = useState(false);
 
   const refresh = useCallback(async () => {
-    const t = await getAccessToken().catch(() => null);
-    setToken(t);
-    if (!t) {
+    const tok = await getAccessToken().catch(() => null);
+    setToken(tok);
+    if (!tok) {
       setLoading(false);
       return;
     }
     try {
-      const data = await fetchMyDomains(t);
+      const data = await fetchMyDomains(tok);
       setDomains(data.domains);
       setFreeSubdomain(data.free_subdomain);
       setNoProfile(false);
     } catch (e) {
       if (e instanceof Error && /creator page/i.test(e.message)) setNoProfile(true);
-      else setError(plainErrorText(e, "Couldn't load your domains."));
+      else setError(plainErrorText(e, t("creatorDomains.loadFailed")));
     } finally {
       setLoading(false);
     }
@@ -352,7 +360,7 @@ export default function CreatorDomainsPage() {
       setHostname("");
       await refresh();
     } catch (e) {
-      setError(plainErrorText(e, "Couldn't claim it — try again."));
+      setError(plainErrorText(e, t("creatorDomains.claimFailed")));
     } finally {
       setClaiming(false);
     }
@@ -364,11 +372,11 @@ export default function CreatorDomainsPage() {
         <div className="mb-2 flex items-center justify-center gap-2">
           <Globe className="h-7 w-7 text-amber-400" />
           <h1 className="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 bg-clip-text text-3xl font-black text-transparent">
-            Your own website
+            {t("creatorDomains.heroTitle")}
           </h1>
         </div>
         <p className="mx-auto max-w-md text-sm text-white/60">
-          Your name, your rules. Point your domain here and your whole creator universe — page, store, content — lives behind it. 🦈
+          {t("creatorDomains.heroSubtitle")}
         </p>
       </div>
 
@@ -376,9 +384,9 @@ export default function CreatorDomainsPage() {
         <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-amber-400" /></div>
       ) : noProfile ? (
         <div className="rounded-2xl border border-amber-400/30 bg-amber-400/5 p-8 text-center">
-          <p className="mb-4 text-white/80">Domains attach to your creator page — build it first (takes two minutes).</p>
+          <p className="mb-4 text-white/80">{t("creatorDomains.noProfileBody")}</p>
           <Link href="/artist-setup" className="inline-block rounded-full bg-amber-400 px-6 py-2.5 text-sm font-black text-black transition hover:scale-105">
-            Build my creator page
+            {t("creatorDomains.buildPageButton")}
           </Link>
         </div>
       ) : (
@@ -387,7 +395,7 @@ export default function CreatorDomainsPage() {
           {freeSubdomain && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-400/5 p-5">
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-emerald-300">Already yours — free forever</div>
+                <div className="text-xs font-bold uppercase tracking-wider text-emerald-300">{t("creatorDomains.freeForever")}</div>
                 <div className="font-mono text-lg font-bold text-white">{freeSubdomain}</div>
               </div>
               <div className="flex gap-2">
@@ -398,7 +406,7 @@ export default function CreatorDomainsPage() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1.5 text-xs font-bold text-emerald-300 transition hover:bg-emerald-400/25"
                 >
-                  <ExternalLink className="h-3.5 w-3.5" /> Visit
+                  <ExternalLink className="h-3.5 w-3.5" /> {t("creatorDomains.visit")}
                 </a>
               </div>
             </div>
@@ -406,8 +414,8 @@ export default function CreatorDomainsPage() {
 
           {/* Claim a new domain — 1-star simple */}
           <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-            <h2 className="mb-1 font-bold text-white">Connect your own domain</h2>
-            <p className="mb-4 text-sm text-white/60">Type it, claim it, paste two records, hit Check now. That's the whole ritual.</p>
+            <h2 className="mb-1 font-bold text-white">{t("creatorDomains.connectTitle")}</h2>
+            <p className="mb-4 text-sm text-white/60">{t("creatorDomains.connectSubtitle")}</p>
             {error && <p className="mb-3 text-sm text-red-300">{error}</p>}
             <div className="flex flex-col gap-2 sm:flex-row">
               <input aria-label="yourname.com"
@@ -425,7 +433,7 @@ export default function CreatorDomainsPage() {
                 disabled={claiming || !hostname.trim()}
                 className="rounded-full bg-amber-400 px-6 py-3 text-sm font-black text-black transition hover:scale-[1.02] disabled:opacity-50"
               >
-                {claiming ? <Loader2 className="h-4 w-4 animate-spin" /> : "Claim my domain"}
+                {claiming ? <Loader2 className="h-4 w-4 animate-spin" /> : t("creatorDomains.claimButton")}
               </button>
             </div>
           </div>
@@ -452,7 +460,7 @@ export default function CreatorDomainsPage() {
 
           {domains.length === 0 && (
             <p className="text-center text-sm text-white/40">
-              No custom domains yet — your free subdomain above is already working. Your own .com comes with the Hosting plan ($9/mo), or included free with Creator Elite.
+              {t("creatorDomains.noDomainsYet")}
             </p>
           )}
         </div>

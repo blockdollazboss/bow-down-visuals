@@ -53,13 +53,13 @@ describe("keys load: unavailable, first-load error, and loaded are never conflat
     const unIdx = keysPart.indexOf("{unavailable ? (");
     const errIdx = keysPart.indexOf(") : loadError ? (", unIdx);
     const loadIdx = keysPart.indexOf(") : keys === null ? (", errIdx);
-    const emptyIdx = keysPart.indexOf("No keys yet. Create one above to start building.");
+    const emptyIdx = keysPart.indexOf('t("developerApi.noKeysYet")');
     expect(unIdx).toBeGreaterThan(-1);
     expect(errIdx).toBeGreaterThan(unIdx);
     expect(loadIdx).toBeGreaterThan(errIdx);
     expect(emptyIdx).toBeGreaterThan(loadIdx);
-    expect(keysPart).toContain("API keys aren't switched on for this site yet — check back soon.");
-    expect(keysPart).toContain("Couldn't load your API keys.");
+    expect(keysPart).toContain('t("developerApi.keysUnavailable")');
+    expect(keysPart).toContain('t("developerApi.keysLoadError")');
     expect(keysPart).toContain("onClick={() => { void load(); }}");
   });
 });
@@ -69,14 +69,14 @@ describe("key writes check their answers", () => {
     const create = keysPart.slice(keysPart.indexOf("async function createKey() {"), keysPart.indexOf("async function revoke("));
     expect(create).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "create failed"));');
     expect(create.indexOf("if (!res.ok) throw")).toBeLessThan(create.indexOf("setFreshKey(data.plaintext ?? null);"));
-    expect(keysPart).toContain("Copy this key now — it is shown only once.");
+    expect(keysPart).toContain('t("developerApi.copyKeyNow")');
   });
 
   it("revoke: success is toasted only after the ok; failure says it couldn't", () => {
     const revoke = keysPart.slice(keysPart.indexOf("async function revoke("), keysPart.indexOf("const activeKeyCount"));
     expect(revoke).toContain('if (!res.ok) throw new Error("revoke failed");');
-    expect(revoke.indexOf("if (!res.ok) throw")).toBeLessThan(revoke.indexOf('toast({ title: "Key revoked"'));
-    expect(revoke).toContain("Couldn't revoke that key");
+    expect(revoke.indexOf("if (!res.ok) throw")).toBeLessThan(revoke.indexOf('toast({ title: t("developerApi.keyRevokedTitle")'));
+    expect(revoke).toContain('t("developerApi.keyRevokeFailedTitle")');
   });
 });
 
@@ -85,8 +85,8 @@ describe("webhooks: an independent load, checked writes, an honest history", () 
     const load = hooksPart.slice(hooksPart.indexOf("async function loadHooks() {"), hooksPart.indexOf("useEffect(() => { void loadHooks(); }, []);"));
     expect(load).toContain('if (!res.ok) throw new Error("load failed");');
     expect(load).toContain("setUnavailable(true);");
-    expect(hooksPart).toContain("Webhooks aren't switched on yet — check back soon.");
-    const emptyIdx = hooksPart.indexOf("No endpoints yet. Register one above to start receiving events.");
+    expect(hooksPart).toContain('t("developerApi.webhooksUnavailable")');
+    const emptyIdx = hooksPart.indexOf('t("developerApi.noEndpointsYet")');
     expect(emptyIdx).toBeGreaterThan(hooksPart.indexOf(") : hooks === null ? ("));
   });
 
@@ -94,7 +94,7 @@ describe("webhooks: an independent load, checked writes, an honest history", () 
     expect(hooksPart).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "create failed"));');
     expect(hooksPart).toContain('if (!res.ok) throw new Error("update failed");');
     expect(hooksPart).toContain('if (!res.ok) throw new Error("delete failed");');
-    expect(hooksPart).toContain("Copy this signing secret now — it is shown only once.");
+    expect(hooksPart).toContain('t("developerApi.copySecretNow")');
   });
 
   it("delivery history: a failed read is the error line + retry, never 'no deliveries'", () => {
@@ -103,8 +103,25 @@ describe("webhooks: an independent load, checked writes, an honest history", () 
     expect(hooksPart).toContain('t("webhookDeliveries.loadError")');
     expect(hooksPart).toContain("onClick={() => void loadDeliveries(h.id)}");
     const failIdx = hooksPart.indexOf("{deliveriesFailed ? (");
-    const emptyIdx = hooksPart.indexOf("No deliveries yet for this endpoint.");
+    const emptyIdx = hooksPart.indexOf('t("developerApi.noDeliveriesYet")');
     expect(failIdx).toBeGreaterThan(-1);
     expect(emptyIdx).toBeGreaterThan(failIdx);
+  });
+});
+
+/* Stack-50 wave 4 (C4-13): the panel's copy is keyed (developerApi.*) —
+   the honest-state lines above now resolve through the catalog. The
+   safety-critical shown-once strings stay pinned verbatim in en. */
+describe("developerApi catalog carries the safety-critical copy verbatim (en)", () => {
+  const en = JSON.parse(read("../locales/en.json")) as { developerApi: Record<string, string> };
+  it("shown-once + honest-state strings are exact", () => {
+    expect(en.developerApi.copyKeyNow).toBe("Copy this key now — it is shown only once.");
+    expect(en.developerApi.copySecretNow).toBe("Copy this signing secret now — it is shown only once.");
+    expect(en.developerApi.keysUnavailable).toBe("API keys aren't switched on for this site yet — check back soon.");
+    expect(en.developerApi.keysLoadError).toBe("Couldn't load your API keys.");
+    expect(en.developerApi.webhooksUnavailable).toBe("Webhooks aren't switched on yet — check back soon.");
+    expect(en.developerApi.noKeysYet).toBe("No keys yet. Create one above to start building.");
+    expect(en.developerApi.noEndpointsYet).toBe("No endpoints yet. Register one above to start receiving events.");
+    expect(en.developerApi.noDeliveriesYet).toBe("No deliveries yet for this endpoint.");
   });
 });

@@ -76,8 +76,11 @@ describe("DeveloperApiSettings — 503 is the plain not-ready state", () => {
     expect(src).toContain("setUnavailable(true);");
   });
   it("renders the plain note before the Couldn't-load error line", () => {
-    const note = src.indexOf("API keys aren't switched on for this site yet");
-    const err = src.indexOf("Couldn't load your API keys.");
+    /* Stack-50 wave 4 (C4-13): the two lines are keyed now —
+       developerApi.keysUnavailable renders before developerApi.keysLoadError,
+       and en carries both sentences verbatim. */
+    const note = src.indexOf('t("developerApi.keysUnavailable")');
+    const err = src.indexOf('t("developerApi.keysLoadError")');
     expect(note).toBeGreaterThan(-1);
     expect(err).toBeGreaterThan(note);
   });
