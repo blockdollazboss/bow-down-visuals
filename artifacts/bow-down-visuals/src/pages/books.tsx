@@ -609,7 +609,7 @@ function BookEditor({
             onClick={() => setShowPrint(true)}
             variant="outline"
             className="border-[#C9A84C]/40 text-[#C9A84C]"
-            title="Print a physical copy via Lulu"
+            title="Print a physical copy via our fulfillment partner"
           >
             <Printer className="h-4 w-4 mr-2" />
             Print Book
@@ -890,7 +890,7 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
 
         {step === "form" && (
           <div className="space-y-3">
-            <p className="text-white/60 text-sm">6"×9" paperback, printed on demand by Lulu and shipped to you.</p>
+            <p className="text-white/60 text-sm">6"×9" paperback, printed on demand by our fulfillment partner and shipped to you.</p>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label className="text-white/60 text-xs">Copies</Label>
@@ -960,7 +960,7 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
                 Confirm order — {totalVb.toLocaleString()} VB
               </Button>
             </div>
-            <p className="text-white/40 text-xs">Charged in Visual Bucs now. Lulu prints and ships directly to the address above.</p>
+            <p className="text-white/40 text-xs">Charged in Visual Bucs now. Our fulfillment partner prints and ships directly to the address above.</p>
           </div>
         )}
 
