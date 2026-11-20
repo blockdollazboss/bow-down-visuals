@@ -615,7 +615,7 @@
     "contentCalendar": "Thy War Room",
     "arcade": "アーケード",
     "partyGames": "パーティーゲーム",
-    "linkGame": "Crownfall Runをリンク",
+    "linkGame": "Crownfall Runをリンクする",
     "contests": "コンテスト",
     "coverArt": "カバーアート",
     "create": "作成",
@@ -4372,8 +4372,8 @@
         "tagline": "What's hot on the platform right now"
       },
       "remix": {
-        "name": "Remix Trends",
-        "tagline": "Remix trending motions & styles with your character"
+        "name": "リミックストレンド",
+        "tagline": "トレンドのモーションとスタイルをあなたのキャラクターでリミックス"
       },
       "movies": {
         "name": "Movies",
