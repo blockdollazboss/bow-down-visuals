@@ -211,7 +211,7 @@ describe("DeveloperSection — secrets shown once, the cap in the server's words
   it("the fresh key renders only from the create answer, with its copy + hide controls", () => {
     expect(dev).toContain("setFreshKey(data.plaintext ?? null);");
     expect(dev).toContain('data-testid="world-settings-developer-fresh"');
-    expect(dev).toContain("Copy this key now — it is shown only once.");
+    expect(dev).toContain('t("developerApi.copyKeyNow")');
     expect(dev).toContain("navigator.clipboard.writeText(freshKey)");
   });
 
@@ -236,7 +236,7 @@ describe("DeveloperWebhooks — independent load, honest history", () => {
 
   it("the fresh secret renders only from the create answer", () => {
     expect(hooks).toContain("setFreshSecret(data.secret ?? null);");
-    expect(hooks).toContain("Copy this signing secret now — it is shown only once.");
+    expect(hooks).toContain('t("developerApi.copySecretNow")');
   });
 
   it("a failed delivery read is an error line BEFORE the empty state can render", () => {

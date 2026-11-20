@@ -1808,6 +1808,20 @@ function DiscordSection({ isLight }: { isLight: boolean }) {
 
 /* ═══ Developer — API keys (plaintext shown exactly once) ═══════════ */
 
+/* Stack-50 wave 4 (C4-13): the desk consumes the SAME developerApi keys
+   as the 2D DeveloperApiSettings panel — one key set, both surfaces. */
+const DEV_SCOPE_LABEL_KEYS: Record<string, string> = {
+  "profile:read": "developerApi.scopeProfileRead",
+  "content:read": "developerApi.scopeContentRead",
+  "earnings:read": "developerApi.scopeEarningsRead",
+  "generate:bio": "developerApi.scopeGenerateBio",
+};
+const DEV_EVENT_LABEL_KEYS: Record<string, string> = {
+  "new-sale": "developerApi.eventNewSale",
+  "new-follower": "developerApi.eventNewFollower",
+  "new-member": "developerApi.eventNewMember",
+};
+
 function DeveloperSection({ isLight }: { isLight: boolean }) {
   const { t, i18n } = useTranslation();
   const authHeaders = useAuthHeaders();
@@ -1868,7 +1882,7 @@ function DeveloperSection({ isLight }: { isLight: boolean }) {
       setName("");
       await loadKeys();
     } catch (err) {
-      setNote(`Couldn't create the key — ${plainErrorText(err, "Please try again.")}`);
+      setNote(t("developerApi.deskNoteCreateFailed", { error: plainErrorText(err, t("developerApi.tryAgainDesc")) }));
       setNoteFailed(true);
     } finally {
       setCreating(false);
@@ -1881,11 +1895,11 @@ function DeveloperSection({ isLight }: { isLight: boolean }) {
     try {
       const res = await fetch(apiKeyPath(id), { method: "DELETE", headers: await authHeaders() });
       if (!res.ok) throw new Error("revoke failed");
-      setNote("Key revoked — it stops working immediately.");
+      setNote(t("developerApi.deskNoteRevoked"));
       setNoteFailed(false);
       await loadKeys();
     } catch {
-      setNote("Couldn't revoke that key — please try again.");
+      setNote(t("developerApi.deskNoteRevokeFailed"));
       setNoteFailed(true);
     } finally {
       setRevoking(null);
@@ -1900,29 +1914,29 @@ function DeveloperSection({ isLight }: { isLight: boolean }) {
     <SectionShell
       isLight={isLight}
       icon={<KeyRound className="h-4 w-4" />}
-      title="Developer — API Keys"
-      subtitle="Build on Bow Down with your own tools and agents. Keys act as you, only with the scopes you pick."
+      title={t("developerApi.title")}
+      subtitle={t("developerApi.subtitle")}
       testid="world-settings-developer"
     >
       {unavailable ? (
         <p className={`flex items-center gap-2 text-sm ${strong}`} data-testid="world-settings-developer-unavailable">
           <AlertTriangle className="h-4 w-4 text-amber-400" />
-          API keys aren't switched on for this site yet — check back soon.
+          {t("developerApi.keysUnavailable")}
         </p>
       ) : loadError ? (
         <div className="flex flex-wrap items-center gap-3 text-sm" data-testid="world-settings-developer-error">
           <AlertTriangle className="h-4 w-4 text-red-400" />
-          <span className={strong}>Couldn't load your API keys.</span>
-          <button type="button" onClick={() => void loadKeys()} className={`font-semibold underline ${strong}`}>Retry</button>
+          <span className={strong}>{t("developerApi.keysLoadError")}</span>
+          <button type="button" onClick={() => void loadKeys()} className={`font-semibold underline ${strong}`}>{t("common.retry")}</button>
         </div>
       ) : load === null ? (
-        <NativeLoadingState isLight={isLight} message="Loading your keys…" />
+        <NativeLoadingState isLight={isLight} message={t("developerApi.loadingKeys")} />
       ) : (
         <div className="space-y-5">
           {freshKey && (
             <div className={`rounded-xl border p-3 ${isLight ? "border-amber-500/50 bg-amber-400/10" : "border-amber-400/50 bg-amber-400/10"}`} data-testid="world-settings-developer-fresh">
-              <p className="text-sm font-bold text-amber-500">Copy this key now — it is shown only once.</p>
-              <p className={`mt-1 text-xs ${muted}`}>We store only a scrambled hash of it, so nobody — including us — can show it to you again. Lose it and you'll need to make a new one.</p>
+              <p className="text-sm font-bold text-amber-500">{t("developerApi.copyKeyNow")}</p>
+              <p className={`mt-1 text-xs ${muted}`}>{t("developerApi.keyHashNote")}</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <code className={`break-all rounded-lg px-3 py-2 text-xs ${isLight ? "bg-black/10 text-[#6b5320]" : "bg-black/60 text-amber-200"}`}>{freshKey}</code>
                 <button
@@ -1931,25 +1945,25 @@ function DeveloperSection({ isLight }: { isLight: boolean }) {
                   className={chipBtn(isLight)}
                 >
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? "Copied" : "Copy"}
+                  {copied ? t("developerApi.copied") : t("common.copy")}
                 </button>
-                <button type="button" onClick={() => setFreshKey(null)} className={`text-xs font-semibold underline ${strong}`}>Done, hide it</button>
+                <button type="button" onClick={() => setFreshKey(null)} className={`text-xs font-semibold underline ${strong}`}>{t("developerApi.doneHideIt")}</button>
               </div>
             </div>
           )}
 
           <div>
-            <p className={`text-sm font-bold ${strong}`}>Create a key</p>
+            <p className={`text-sm font-bold ${strong}`}>{t("developerApi.createKeyTitle")}</p>
             <p className={`mt-1 text-xs ${muted}`}>
-              {activeKeyCount} of {activeKeyLimit} active keys
-              {atKeyCap ? " — you've reached the limit. Revoke one to create another." : " · revoked keys don't count toward the limit."}
+              {t("developerApi.activeKeysLine", { count: activeKeyCount, limit: activeKeyLimit })}
+              {atKeyCap ? t("developerApi.atCapSuffix") : t("developerApi.underCapSuffix")}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <input
-                aria-label="Key name — e.g. My agent"
+                aria-label={t("developerApi.keyNamePlaceholder")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Key name — e.g. My agent"
+                placeholder={t("developerApi.keyNamePlaceholder")}
                 maxLength={60}
                 className={`${inputCls(isLight)} sm:w-64`}
                 data-testid="world-settings-developer-name"
@@ -1962,7 +1976,7 @@ function DeveloperSection({ isLight }: { isLight: boolean }) {
                 data-testid="world-settings-developer-create"
               >
                 {creating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <KeyRound className="h-3.5 w-3.5" />}
-                Create key
+                {t("developerApi.createKeyButton")}
               </button>
             </div>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -1975,7 +1989,7 @@ function DeveloperSection({ isLight }: { isLight: boolean }) {
                     className="h-4 w-4 shrink-0 accent-amber-500"
                     data-testid={`world-settings-developer-scope-${s}`}
                   />
-                  <span>{API_SCOPE_LABELS[s] ?? s}</span>
+                  <span>{DEV_SCOPE_LABEL_KEYS[s] ? t(DEV_SCOPE_LABEL_KEYS[s]) : (API_SCOPE_LABELS[s] ?? s)}</span>
                   <code className={`text-[11px] ${muted}`}>{s}</code>
                 </label>
               ))}
@@ -1983,9 +1997,9 @@ function DeveloperSection({ isLight }: { isLight: boolean }) {
           </div>
 
           <div>
-            <p className={`text-sm font-bold ${strong}`}>Your keys</p>
+            <p className={`text-sm font-bold ${strong}`}>{t("developerApi.yourKeys")}</p>
             {load.keys.length === 0 ? (
-              <p className={`mt-1 text-xs ${muted}`}>No keys yet. Create one above to start building.</p>
+              <p className={`mt-1 text-xs ${muted}`}>{t("developerApi.noKeysYet")}</p>
             ) : (
               <ul className="mt-2 space-y-2">
                 {load.keys.map((k) => (
@@ -1993,9 +2007,9 @@ function DeveloperSection({ isLight }: { isLight: boolean }) {
                     <div className="min-w-0">
                       <p className={`truncate text-sm font-semibold ${strong}`}>{k.name} <code className={`ml-1 text-[11px] ${muted}`}>{k.keyPrefix}…</code></p>
                       <p className={`text-[11px] ${muted}`}>
-                        {k.scopes.join(", ")} · created {new Date(k.createdAt).toLocaleDateString(i18n.language)}
-                        {k.lastUsedAt ? ` · last used ${new Date(k.lastUsedAt).toLocaleDateString(i18n.language)}` : " · never used"}
-                        {k.revokedAt ? " · REVOKED" : ""}
+                        {k.scopes.join(", ")} · {t("developerApi.metaCreated", { date: new Date(k.createdAt).toLocaleDateString(i18n.language) })}
+                        {k.lastUsedAt ? ` · ${t("developerApi.metaLastUsed", { date: new Date(k.lastUsedAt).toLocaleDateString(i18n.language) })}` : ` · ${t("developerApi.metaNeverUsed")}`}
+                        {k.revokedAt ? ` · ${t("developerApi.metaRevoked")}` : ""}
                       </p>
                     </div>
                     {!k.revokedAt && (
@@ -2007,7 +2021,7 @@ function DeveloperSection({ isLight }: { isLight: boolean }) {
                         data-testid="world-settings-developer-revoke"
                       >
                         {revoking === k.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-                        Revoke
+                        {t("developerApi.revoke")}
                       </button>
                     )}
                   </li>
@@ -2019,16 +2033,16 @@ function DeveloperSection({ isLight }: { isLight: boolean }) {
           <div className={`rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-black/30"}`}>
             <div className="flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-[#d4af37]" />
-              <p className={`text-sm font-bold ${strong}`}>Quick docs — API v1</p>
+              <p className={`text-sm font-bold ${strong}`}>{t("developerApi.docsTitle")}</p>
             </div>
             <div className={`mt-2 space-y-2 text-xs leading-relaxed ${muted}`}>
-              <p>Base path: <code>/api/v1</code> · Auth header on every call: <code>Authorization: Bearer bdv_live_…</code></p>
-              <p><code>GET /api/v1/me</code> (profile:read) — your profile.<br />
-                 <code>GET /api/v1/content</code> (content:read) — your recent generations.<br />
-                 <code>GET /api/v1/balance</code> (earnings:read) — your Visual Bucs balance, earnings summary, lifetime spend.<br />
-                 <code>POST /api/v1/generate/bio</code> (generate:bio) — body: {"{ niche, personality[], achievements?[], cta?, handle? }"}. Costs <strong>100 Visual Bucs</strong> — the same price as the website's Bio Generator — charged only when the generation succeeds; failures are refunded. Send an <code>Idempotency-Key</code> header to make retries safe.</p>
-              <p>Errors come back as <code>{"{ error, message }"}</code>: 401 invalid_api_key (missing, unknown, or revoked key), 403 insufficient_scope, 402 out_of_credits, 429 rate_limited, 400 invalid_request.</p>
-              <p><strong>Not in v1:</strong> songs, music videos, video generation/editing, lip-sync, image generation, publishing/social posting, the store, payouts, and anything admin. Keys can only ever act as you — never as anyone else.</p>
+              <p>{t("developerApi.docsBasePathLabel")} <code>/api/v1</code> {t("developerApi.docsAuthLabel")} <code>Authorization: Bearer bdv_live_…</code></p>
+              <p><code>GET /api/v1/me</code> (profile:read) {t("developerApi.docsEndpointMe")}<br />
+                 <code>GET /api/v1/content</code> (content:read) {t("developerApi.docsEndpointContent")}<br />
+                 <code>GET /api/v1/balance</code> (earnings:read) {t("developerApi.docsEndpointBalance")}<br />
+                 <code>POST /api/v1/generate/bio</code> (generate:bio) {t("developerApi.docsBioBodyLabel")} {"{ niche, personality[], achievements?[], cta?, handle? }"}. {t("developerApi.docsBioCostStart")} <strong>{t("developerApi.docsBioCostAmount")}</strong> {t("developerApi.docsBioCostRest")} <code>Idempotency-Key</code> {t("developerApi.docsBioCostTail")}</p>
+              <p>{t("developerApi.docsErrorsLead")} <code>{"{ error, message }"}</code>{t("developerApi.docsErrorsRest")}</p>
+              <p><strong>{t("developerApi.docsNotInV1Label")}</strong> {t("developerApi.docsNotInV1")}</p>
             </div>
           </div>
 
@@ -2111,7 +2125,7 @@ function DeveloperWebhooks({
       setUrl("");
       await loadHooks();
     } catch (err) {
-      setNote(`Couldn't create the webhook — ${plainErrorText(err, "Please try again.")}`);
+      setNote(t("developerApi.deskNoteWebhookCreateFailed", { error: plainErrorText(err, t("developerApi.tryAgainDesc")) }));
     } finally {
       setCreatingHook(false);
     }
@@ -2129,7 +2143,7 @@ function DeveloperWebhooks({
       if (!res.ok) throw new Error("update failed");
       await loadHooks();
     } catch {
-      setNote("Couldn't update that webhook — please try again.");
+      setNote(t("developerApi.deskNoteWebhookUpdateFailed"));
     } finally {
       setBusyId(null);
     }
@@ -2144,7 +2158,7 @@ function DeveloperWebhooks({
       if (historyFor === id) setHistoryFor(null);
       await loadHooks();
     } catch {
-      setNote("Couldn't delete that webhook — please try again.");
+      setNote(t("developerApi.deskNoteWebhookDeleteFailed"));
     } finally {
       setBusyId(null);
     }
@@ -2179,26 +2193,25 @@ function DeveloperWebhooks({
     <div className={`border-t pt-4 ${isLight ? "border-[#C9A84C]/25" : "border-white/10"}`}>
       <div className="flex items-center gap-2">
         <Webhook className="h-4 w-4 text-[#d4af37]" />
-        <p className={`text-sm font-bold ${strong}`}>Webhooks</p>
+        <p className={`text-sm font-bold ${strong}`}>{t("developerApi.webhooksTitle")}</p>
       </div>
       <p className={`mt-1 text-xs leading-relaxed ${muted}`}>
-        We POST a signed JSON event to your endpoint when a sale, follow, or membership happens for you — and only for you.
-        Failed deliveries are attempted up to 5 times in total — first right away, then again after 30s, 5 min, 30 min and 2 hrs. An endpoint that keeps failing is switched off automatically.
+        {t("developerApi.webhooksBlurb")}
       </p>
 
       {unavailable ? (
         <p className={`mt-3 flex items-center gap-2 text-sm ${strong}`} data-testid="world-settings-webhooks-unavailable">
           <AlertTriangle className="h-4 w-4 text-amber-400" />
-          Webhooks aren't switched on yet — check back soon.
+          {t("developerApi.webhooksUnavailable")}
         </p>
       ) : hooks === null ? (
-        <div className="mt-3 flex items-center gap-2 text-sm"><Loader2 className="h-4 w-4 animate-spin text-[#d4af37]" /> <span className={muted}>Loading…</span></div>
+        <div className="mt-3 flex items-center gap-2 text-sm"><Loader2 className="h-4 w-4 animate-spin text-[#d4af37]" /> <span className={muted}>{t("developerApi.loading")}</span></div>
       ) : (
         <div className="mt-4 space-y-5">
           {freshSecret && (
             <div className="rounded-xl border border-amber-400/50 bg-amber-400/10 p-3" data-testid="world-settings-webhooks-fresh">
-              <p className="text-sm font-bold text-amber-500">Copy this signing secret now — it is shown only once.</p>
-              <p className={`mt-1 text-xs ${muted}`}>We store only a scrambled hash of it. Use it to verify that deliveries really came from us (recipe below). Lose it and you'll need to delete the endpoint and make a new one.</p>
+              <p className="text-sm font-bold text-amber-500">{t("developerApi.copySecretNow")}</p>
+              <p className={`mt-1 text-xs ${muted}`}>{t("developerApi.secretHashNote")}</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <code className={`break-all rounded-lg px-3 py-2 text-xs ${isLight ? "bg-black/10 text-[#6b5320]" : "bg-black/60 text-amber-200"}`}>{freshSecret}</code>
                 <button
@@ -2207,21 +2220,21 @@ function DeveloperWebhooks({
                   className={chipBtn(isLight)}
                 >
                   {secretCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {secretCopied ? "Copied" : "Copy"}
+                  {secretCopied ? t("developerApi.copied") : t("common.copy")}
                 </button>
-                <button type="button" onClick={() => setFreshSecret(null)} className={`text-xs font-semibold underline ${strong}`}>Done, hide it</button>
+                <button type="button" onClick={() => setFreshSecret(null)} className={`text-xs font-semibold underline ${strong}`}>{t("developerApi.doneHideIt")}</button>
               </div>
             </div>
           )}
 
           <div>
-            <p className={`text-sm font-bold ${strong}`}>Register an endpoint</p>
+            <p className={`text-sm font-bold ${strong}`}>{t("developerApi.registerEndpoint")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <input
-                aria-label="Webhook endpoint URL"
+                aria-label={t("developerApi.webhookUrlAria")}
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://your-server.example/webhooks/bowdown"
+                placeholder={t("developerApi.webhookUrlPlaceholder")}
                 maxLength={2048}
                 className={`${inputCls(isLight)} sm:max-w-md`}
                 data-testid="world-settings-webhooks-url"
@@ -2234,10 +2247,10 @@ function DeveloperWebhooks({
                 data-testid="world-settings-webhooks-create"
               >
                 {creatingHook ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Webhook className="h-3.5 w-3.5" />}
-                Add webhook
+                {t("developerApi.addWebhook")}
               </button>
             </div>
-            <p className={`mt-1 text-[11px] ${muted}`}>https only — the address must resolve to a public server (private / local addresses are rejected).</p>
+            <p className={`mt-1 text-[11px] ${muted}`}>{t("developerApi.httpsOnlyNote")}</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {eventTypes.map((ev) => (
                 <label key={ev} className={`flex cursor-pointer items-center gap-2 text-sm ${strong}`}>
@@ -2247,7 +2260,7 @@ function DeveloperWebhooks({
                     onChange={(e) => setPickedEvents((p) => (e.target.checked ? [...p, ev] : p.filter((x) => x !== ev)))}
                     className="h-4 w-4 shrink-0 accent-amber-500"
                   />
-                  <span>{WEBHOOK_EVENT_LABELS[ev] ?? ev}</span>
+                  <span>{DEV_EVENT_LABEL_KEYS[ev] ? t(DEV_EVENT_LABEL_KEYS[ev]) : (WEBHOOK_EVENT_LABELS[ev] ?? ev)}</span>
                   <code className={`text-[11px] ${muted}`}>{ev}</code>
                 </label>
               ))}
@@ -2255,9 +2268,9 @@ function DeveloperWebhooks({
           </div>
 
           <div>
-            <p className={`text-sm font-bold ${strong}`}>Your endpoints</p>
+            <p className={`text-sm font-bold ${strong}`}>{t("developerApi.yourEndpoints")}</p>
             {hooks.length === 0 ? (
-              <p className={`mt-1 text-xs ${muted}`}>No endpoints yet. Register one above to start receiving events.</p>
+              <p className={`mt-1 text-xs ${muted}`}>{t("developerApi.noEndpointsYet")}</p>
             ) : (
               <ul className="mt-2 space-y-2">
                 {hooks.map((h) => (
@@ -2266,9 +2279,9 @@ function DeveloperWebhooks({
                       <div className="min-w-0">
                         <p className={`truncate text-sm font-semibold ${strong}`}>{h.url}</p>
                         <p className={`text-[11px] ${muted}`}>
-                          {h.events.join(", ")} · secret {h.secretPrefix}… · created {new Date(h.createdAt).toLocaleDateString(i18n.language)}
+                          {h.events.join(", ")} · {t("developerApi.endpointSecretLabel")} {h.secretPrefix}… · {t("developerApi.metaCreated", { date: new Date(h.createdAt).toLocaleDateString(i18n.language) })}
                           {" · "}<strong>{h.status}</strong>
-                          {h.consecutiveFailures > 0 ? ` · ${h.consecutiveFailures} failed deliver${h.consecutiveFailures === 1 ? "y" : "ies"} in a row` : ""}
+                          {h.consecutiveFailures > 0 ? ` · ${t(h.consecutiveFailures === 1 ? "developerApi.failedDeliveryOne" : "developerApi.failedDeliveriesMany", { count: h.consecutiveFailures })}` : ""}
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -2278,7 +2291,7 @@ function DeveloperWebhooks({
                           className={chipBtn(isLight)}
                           data-testid="world-settings-webhooks-history"
                         >
-                          <History className="h-3.5 w-3.5" /> Deliveries
+                          <History className="h-3.5 w-3.5" /> {t("developerApi.deliveries")}
                         </button>
                         {h.status === "active" ? (
                           <button
@@ -2287,7 +2300,7 @@ function DeveloperWebhooks({
                             disabled={busyId === h.id}
                             className={chipBtn(isLight)}
                           >
-                            <Pause className="h-3.5 w-3.5" /> Pause
+                            <Pause className="h-3.5 w-3.5" /> {t("developerApi.pause")}
                           </button>
                         ) : (
                           <button
@@ -2296,7 +2309,7 @@ function DeveloperWebhooks({
                             disabled={busyId === h.id}
                             className={chipBtn(isLight)}
                           >
-                            <Play className="h-3.5 w-3.5" /> {h.status === "disabled" ? "Re-enable" : "Resume"}
+                            <Play className="h-3.5 w-3.5" /> {h.status === "disabled" ? t("developerApi.reenable") : t("developerApi.resume")}
                           </button>
                         )}
                         <button
@@ -2306,7 +2319,7 @@ function DeveloperWebhooks({
                           className={`${chipBtn(isLight)} border-red-400/50 font-black text-red-400`}
                         >
                           {busyId === h.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-                          Delete
+                          {t("common.delete")}
                         </button>
                       </div>
                     </div>
@@ -2320,17 +2333,17 @@ function DeveloperWebhooks({
                             </button>
                           </p>
                         ) : deliveries === null ? (
-                          <p className={`flex items-center gap-2 text-xs ${muted}`}><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading deliveries…</p>
+                          <p className={`flex items-center gap-2 text-xs ${muted}`}><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("developerApi.loadingDeliveries")}</p>
                         ) : deliveries.length === 0 ? (
-                          <p className={`text-xs ${muted}`}>No deliveries yet for this endpoint.</p>
+                          <p className={`text-xs ${muted}`}>{t("developerApi.noDeliveriesYet")}</p>
                         ) : (
                           <ul className="space-y-1">
                             {deliveries.map((d) => (
                               <li key={d.id} className={`text-[11px] ${muted}`}>
-                                {new Date(d.createdAt).toLocaleString(i18n.language)} · {d.eventType} · attempt {d.attempt} ·{" "}
+                                {new Date(d.createdAt).toLocaleString(i18n.language)} · {d.eventType} · {t("developerApi.attemptWord")} {d.attempt} ·{" "}
                                 <strong>{d.status}</strong>
                                 {d.responseStatus ? ` (HTTP ${d.responseStatus})` : ""}
-                                {d.error ? ` · ${d.error}` : ""} · event {d.eventId.slice(0, 8)}…
+                                {d.error ? ` · ${d.error}` : ""} · {t("developerApi.eventWord")} {d.eventId.slice(0, 8)}…
                               </li>
                             ))}
                           </ul>
@@ -2344,10 +2357,10 @@ function DeveloperWebhooks({
           </div>
 
           <div className={`rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-black/30"}`}>
-            <p className={`text-sm font-bold ${strong}`}>Verifying a delivery really came from us</p>
+            <p className={`text-sm font-bold ${strong}`}>{t("developerApi.verifyTitle")}</p>
             <div className={`mt-2 space-y-2 text-xs leading-relaxed ${muted}`}>
-              <p>Every delivery is a POST with headers <code>X-BDV-Event-Id</code> (stable per event — dedupe retries on it), <code>X-BDV-Timestamp</code>, and <code>X-BDV-Signature: t=&lt;timestamp&gt;,v1=&lt;signature&gt;</code>. The body is <code>{"{ id, type, createdAt, data }"}</code>; sale amounts are integer cents, exactly as recorded.</p>
-              <p>To verify: take the secret you were shown once, hash it — <code>key = SHA-256(secret)</code> as a hex string — then compute <code>HMAC-SHA256(key, timestamp + "." + rawBody)</code> and compare it (in constant time) with <code>v1</code>. Reject deliveries whose timestamp is more than 5 minutes from your clock.</p>
+              <p>{t("developerApi.verifyIntro")} <code>X-BDV-Event-Id</code> {t("developerApi.verifyDedupe")} <code>X-BDV-Timestamp</code>, {t("developerApi.verifyAnd")} <code>X-BDV-Signature: t=&lt;timestamp&gt;,v1=&lt;signature&gt;</code>. {t("developerApi.verifyBodyLead")} <code>{"{ id, type, createdAt, data }"}</code>{t("developerApi.verifyAmounts")}</p>
+              <p>{t("developerApi.verifyStepsLead")} <code>key = SHA-256(secret)</code> {t("developerApi.verifyStepsMid1")} <code>HMAC-SHA256(key, timestamp + "." + rawBody)</code> {t("developerApi.verifyStepsMid2")} <code>v1</code>{t("developerApi.verifyStepsEnd")}</p>
             </div>
           </div>
         </div>
