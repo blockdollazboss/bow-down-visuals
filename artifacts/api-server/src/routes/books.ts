@@ -10,6 +10,7 @@ import {
   storeGenerationResult,
 } from "../lib/generation-stored-results";
 import { generateEpub, generatePdf, generateCoverPdf, bookFilename, type BookExportData } from "../lib/book-export";
+import { logger } from "../lib/logger";
 import { r2Upload, r2PublicUrl } from "../lib/r2-client";
 import {
   isLuluConfigured,
@@ -827,8 +828,10 @@ router.post("/books/:id/print/order", requireAuth, async (req, res) => {
       await validateInterior(files.interiorUrl);
       await validateCover(files.coverUrl, files.pageCount);
     } catch (vErr) {
+      /* Provider detail stays in the server log — buyers get house copy. */
+      logger.error({ err: vErr, bookId }, "[books] print file validation failed");
       res.status(400).json({
-        error: `Print file validation failed: ${vErr instanceof Error ? vErr.message : "unknown"}`,
+        error: "Your print files didn't pass validation — check the book and try again.",
       });
       return;
     }
@@ -899,8 +902,10 @@ router.post("/books/:id/print/order", requireAuth, async (req, res) => {
         });
         await voidChargeIdempotencyKey(chargeKey);
       } catch { /* best effort */ }
+      /* Provider detail stays in the server log — buyers get house copy. */
+      logger.error({ err: orderErr, bookId }, "[books] print order rejected by provider — Visual Bucs refunded");
       res.status(502).json({
-        error: `Lulu rejected the print order: ${orderErr instanceof Error ? orderErr.message : "unknown"}`,
+        error: "Your print order couldn't be placed — your Visual Bucs were refunded. Please try again.",
       });
       return;
     }

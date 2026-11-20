@@ -22,6 +22,10 @@ const stripeConnect = read("../stripe-connect.ts");
 const giftCards = read("../gift-cards.ts");
 const store = read("../store.ts");
 const storefront = read("../storefront.ts");
+const books = read("../books.ts");
+const artistVoices = read("../artist-voices.ts");
+const brandingShop = read("../generate/branding-shop.ts");
+const creatorTiers = read("../creator-tiers.ts");
 
 describe("A-11 product-photo provider-key gates speak house copy", () => {
   it("503s never name Nano Banana / Gemini / Ideogram or demand an API key", () => {
@@ -46,6 +50,19 @@ describe("A-11 sandbox-confirm + payout-setup payloads name no provider", () => 
   it("NOT_ONBOARDED message says payout setup, not Stripe setup", () => {
     expect(stripeConnect).not.toContain("Finish your Stripe setup");
     expect(stripeConnect).toContain('"Finish your payout setup before your first payout."');
+  });
+});
+
+describe("A4-03 books print-order payloads name no provider", () => {
+  it("print-order + validation failures speak house copy, never the provider's words", () => {
+    expect(books).not.toContain("Lulu rejected the print order");
+    expect(books).not.toContain("Print file validation failed: ${");
+    expect(books).toContain(
+      '"Your print order couldn\'t be placed — your Visual Bucs were refunded. Please try again."',
+    );
+    expect(books).toContain(
+      '"Your print files didn\'t pass validation — check the book and try again."',
+    );
   });
 });
 
