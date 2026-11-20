@@ -122,7 +122,8 @@ router.get("/books", requireAuth, async (req, res) => {
       })),
     });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to list books" });
+    logger.error({ err }, "[books] list books failed");
+    res.status(500).json({ error: "Failed to list books" });
   }
 });
 
@@ -161,7 +162,8 @@ router.post("/books", requireAuth, async (req, res) => {
       },
     });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to create book" });
+    logger.error({ err }, "[books] create book failed");
+    res.status(500).json({ error: "Failed to create book" });
   }
 });
 
@@ -202,7 +204,8 @@ router.get("/books/:id", requireAuth, async (req, res) => {
       })),
     });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to load book" });
+    logger.error({ err }, "[books] load book failed");
+    res.status(500).json({ error: "Failed to load book" });
   }
 });
 
@@ -229,7 +232,8 @@ router.put("/books/:id", requireAuth, async (req, res) => {
     await db.update(booksTable).set(patch).where(eq(booksTable.id, book.id));
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to update book" });
+    logger.error({ err }, "[books] update book failed");
+    res.status(500).json({ error: "Failed to update book" });
   }
 });
 
@@ -244,7 +248,8 @@ router.delete("/books/:id", requireAuth, async (req, res) => {
     await db.delete(booksTable).where(eq(booksTable.id, book.id));
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to delete book" });
+    logger.error({ err }, "[books] delete book failed");
+    res.status(500).json({ error: "Failed to delete book" });
   }
 });
 
@@ -284,7 +289,8 @@ router.post("/books/:id/chapters", requireAuth, async (req, res) => {
     await db.update(booksTable).set({ updated_at: new Date() }).where(eq(booksTable.id, book.id));
     res.json({ chapter });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to add chapter" });
+    logger.error({ err }, "[books] add chapter failed");
+    res.status(500).json({ error: "Failed to add chapter" });
   }
 });
 
@@ -327,7 +333,8 @@ router.put("/books/:id/chapters/:chapterId", requireAuth, async (req, res) => {
     await db.update(booksTable).set({ updated_at: new Date() }).where(eq(booksTable.id, book.id));
     res.json({ ok: true, wordCount: patch.word_count ?? rows[0].word_count });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to update chapter" });
+    logger.error({ err }, "[books] update chapter failed");
+    res.status(500).json({ error: "Failed to update chapter" });
   }
 });
 
@@ -350,7 +357,8 @@ router.delete("/books/:id/chapters/:chapterId", requireAuth, async (req, res) =>
     await db.update(booksTable).set({ updated_at: new Date() }).where(eq(booksTable.id, book.id));
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to delete chapter" });
+    logger.error({ err }, "[books] delete chapter failed");
+    res.status(500).json({ error: "Failed to delete chapter" });
   }
 });
 
@@ -455,7 +463,8 @@ router.post("/books/ai/assist", requireAuth, async (req, res) => {
         console.error("[books] CRITICAL: AI assist refund failed — manual reconciliation required", refundErr);
       }
     }
-    res.status(500).json({ error: err instanceof Error ? err.message : "AI assist failed" });
+    logger.error({ err }, "[books] AI assist failed");
+    res.status(500).json({ error: "AI assist failed" });
   }
 });
 
@@ -500,7 +509,8 @@ router.get("/books/:id/export/epub", requireAuth, async (req, res) => {
     res.setHeader("Content-Length", String(epub.length));
     res.send(epub);
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "EPUB export failed" });
+    logger.error({ err }, "[books] EPUB export failed");
+    res.status(500).json({ error: "EPUB export failed" });
   }
 });
 
@@ -524,7 +534,8 @@ router.get("/books/:id/export/pdf", requireAuth, async (req, res) => {
     res.setHeader("Content-Length", String(pdf.length));
     res.send(pdf);
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "PDF export failed" });
+    logger.error({ err }, "[books] PDF export failed");
+    res.status(500).json({ error: "PDF export failed" });
   }
 });
 
@@ -622,7 +633,8 @@ router.post("/books/:id/cover/generate", requireAuth, async (req, res) => {
     res.json({ ok: true, cover_url: publicUrl || coverUrl });
   } catch (err) {
     await refundCoverCharge(param(req, "id"));
-    res.status(500).json({ error: err instanceof Error ? err.message : "Cover generation failed" });
+    logger.error({ err }, "[books] cover generation failed");
+    res.status(500).json({ error: "Cover generation failed" });
   }
 });
 
@@ -763,7 +775,8 @@ router.post("/books/:id/print/quote", requireAuth, async (req, res) => {
       markup: LULU_MARKUP,
     });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Quote failed" });
+    logger.error({ err }, "[books] print quote failed");
+    res.status(500).json({ error: "Quote failed" });
   }
 });
 
@@ -948,7 +961,8 @@ router.post("/books/:id/print/order", requireAuth, async (req, res) => {
     await storeGenerationResult("books-lulu-order", chargeKey, req.userId!, body);
     res.json(body);
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Print order failed" });
+    logger.error({ err }, "[books] print order failed");
+    res.status(500).json({ error: "Print order failed" });
   }
 });
 
@@ -1013,7 +1027,8 @@ router.get("/books/print/orders/:orderId/status", requireAuth, async (req, res) 
       .where(eq(bookPrintOrdersTable.id, orderId));
     res.json({ ok: true, status: jobStatus, tracking });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Status check failed" });
+    logger.error({ err }, "[books] print order status check failed");
+    res.status(500).json({ error: "Status check failed" });
   }
 });
 
@@ -1043,7 +1058,8 @@ router.post("/books/print/orders/:orderId/cancel", requireAuth, async (req, res)
       .where(eq(bookPrintOrdersTable.id, orderId));
     res.json({ ok: true, status: "canceled" });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Cancel failed" });
+    logger.error({ err }, "[books] print order cancel failed");
+    res.status(500).json({ error: "Cancel failed" });
   }
 });
 

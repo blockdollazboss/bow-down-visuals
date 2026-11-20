@@ -98,6 +98,17 @@ describe("A4-10 creator-tier preview 502 speaks house copy", () => {
   });
 });
 
+describe("D4-04 books.ts 5xx responses never forward raw err.message", () => {
+  it("no 500/502 site in books.ts interpolates the caught error", () => {
+    expect(books).not.toContain("status(500).json({ error: err instanceof Error");
+    expect(books).not.toContain("status(502).json({ error: err instanceof Error");
+    /* The fixed house sentences stand in their place. */
+    expect(books).toContain('res.status(500).json({ error: "Failed to list books" })');
+    expect(books).toContain('res.status(500).json({ error: "Print order failed" })');
+    expect(books).toContain('res.status(500).json({ error: "Quote failed" })');
+  });
+});
+
 describe("A-11 purchase notes name no provider", () => {
   it("gift-card / store / storefront notes drop 'via Stripe'", () => {
     expect(giftCards).not.toContain("Real-money purchase via Stripe");
