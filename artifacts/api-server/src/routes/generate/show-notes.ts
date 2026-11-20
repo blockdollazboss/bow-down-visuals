@@ -202,7 +202,7 @@ router.post("/show-notes", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Show notes generation failed.";
-    req.log.error({ err: message }, "[show-notes] failed");
+    req.log.error({ err }, "[show-notes] failed");
     /* CA-5: a landed refund also VOIDS the charge key. */
     const refunded = await refundCreditsGuaranteed(req.userId!, SHOW_NOTES_COST, {
       action: "Show Notes — Refund",
@@ -210,7 +210,7 @@ router.post("/show-notes", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Show notes generation failed." });
   }
 });
 

@@ -212,11 +212,11 @@ router.post("/end-screen", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "End screen generation failed.";
-    req.log.error({ err: message }, "[end-screen] failed");
+    req.log.error({ err }, "[end-screen] failed");
     await refundCreditsGuaranteed(req.userId!, END_SCREEN_COST, {
       action: "Video end screen — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "End screen generation failed." });
   } finally {
     const { rm } = await import("fs/promises");
     await rm(workDir, { recursive: true, force: true }).catch(() => {});

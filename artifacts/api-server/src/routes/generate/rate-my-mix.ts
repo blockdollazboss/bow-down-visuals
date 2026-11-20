@@ -338,7 +338,7 @@ router.post("/rate-my-mix/analyze", requireAuth, publicApiLimiter, upload.single
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Mix analysis failed";
     logger.error({ err, userId: req.userId }, "[rate-my-mix] analysis failed");
-    await refundAndFail(502, msg);
+    await refundAndFail(502, "Mix analysis failed");
   }
 });
 

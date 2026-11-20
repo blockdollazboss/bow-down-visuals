@@ -149,12 +149,12 @@ router.post("/duck-audio", requireAuth, async (req, res) => {
     res.json(resultBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Audio ducking failed.";
-    req.log.error({ err: message }, "[duck-audio] failed");
+    req.log.error({ err }, "[duck-audio] failed");
     /* CA-1: a landed refund VOIDS the key so the retry charges fresh. */
     await refundCreditsGuaranteed(req.userId!, DUCK_COST, {
       action: "Audio Ducking — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Audio ducking failed." });
   } finally {
     await unlink(voicePath).catch(() => {});
     await unlink(musicPath).catch(() => {});

@@ -286,8 +286,9 @@ router.post("/animated-text", requireAuth, async (req, res) => {
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[text-animator] request failed");
     const message = err instanceof Error ? err.message : "Animated text creation failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Animated text creation failed." });
   }
 });
 

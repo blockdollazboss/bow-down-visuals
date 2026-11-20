@@ -191,7 +191,7 @@ router.post("/analyze-post", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Post analysis failed.";
-    req.log.error({ err: message }, "[analyze-post] failed");
+    req.log.error({ err }, "[analyze-post] failed");
     /* CA-5: a landed refund also VOIDS the charge's idempotency key. */
     const refunded = await refundCreditsGuaranteed(req.userId!, ANALYZE_COST, {
       action: "Social Post Analysis — Refund",
@@ -199,7 +199,7 @@ router.post("/analyze-post", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Post analysis failed." });
   }
 });
 
@@ -240,8 +240,8 @@ router.get("/trending-topics", requireAuth, async (req, res) => {
     res.json({ niche, platform, topics });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Trending topics lookup failed.";
-    req.log.error({ err: message }, "[trending-topics] failed");
-    res.status(500).json({ error: message });
+    req.log.error({ err }, "[trending-topics] failed");
+    res.status(500).json({ error: "Trending topics lookup failed." });
   }
 });
 

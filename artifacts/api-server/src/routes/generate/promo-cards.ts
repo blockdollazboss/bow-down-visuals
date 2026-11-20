@@ -798,7 +798,7 @@ router.post("/promo-cards", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Promo card generation failed.";
-    req.log.error({ err: message }, "[promo-cards] failed");
+    req.log.error({ err }, "[promo-cards] failed");
     const refunded = await refundCreditsGuaranteed(req.userId!, PROMO_CARDS_COST, {
       action: "Release Promo Cards — Refund",
     });
@@ -807,7 +807,7 @@ router.post("/promo-cards", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => {});
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Promo card generation failed." });
   } finally {
     const { rm } = await import("fs/promises");
     await rm(workDir, { recursive: true, force: true }).catch(() => {});

@@ -498,9 +498,8 @@ async function runJewelryStl(
       creditCost: STL_CREDITS,
     };
   } catch (err) {
-    return await fail(
-      err instanceof Error ? `STL export failed: ${err.message}` : "STL export failed.",
-    );
+    log.error({ err }, "[jewelry] STL export failed");
+    return await fail("STL export failed.");
   }
 }
 

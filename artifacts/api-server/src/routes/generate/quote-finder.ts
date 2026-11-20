@@ -218,14 +218,14 @@ router.post("/find-quotes", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Quote finding failed.";
-    req.log.error({ err: message }, "[quote-finder] failed");
+    req.log.error({ err }, "[quote-finder] failed");
     /* The guaranteed refund also VOIDS the charge's idempotency key
        when the refund lands, so a retry charges fresh instead of
        being suppressed as a replay and running free. */
     await refundCreditsGuaranteed(req.userId!, QUOTE_FINDER_COST, {
       action: "Quotable Moments — Refund",
     }, { idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Quote finding failed." });
   }
 });
 

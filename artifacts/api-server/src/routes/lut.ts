@@ -384,8 +384,8 @@ function sendLutError(res: JsonResponder, err: unknown, req: { log: { error: (ob
     return;
   }
   const message = err instanceof Error ? err.message : "Request failed.";
-  req.log.error({ err: message }, tag);
-  res.status(500).json({ error: message });
+  req.log.error({ err }, tag);
+  res.status(500).json({ error: "Request failed." });
 }
 
 /* ── Routes ─────────────────────────────────────────────────────────────── */
@@ -691,8 +691,8 @@ router.get("/lut/my", requireAuth, async (req, res) => {
     res.json({ luts: items });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to load saved LUTs.";
-    req.log.error({ err: message }, "[lut] my-list failed");
-    res.status(500).json({ error: message });
+    req.log.error({ err }, "[lut] my-list failed");
+    res.status(500).json({ error: "Failed to load saved LUTs." });
   }
 });
 
@@ -711,8 +711,8 @@ router.delete("/lut/my/:id", requireAuth, async (req, res) => {
     res.json({ deleted: true });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to delete the LUT.";
-    req.log.error({ err: message }, "[lut] delete failed");
-    res.status(500).json({ error: message });
+    req.log.error({ err }, "[lut] delete failed");
+    res.status(500).json({ error: "Failed to delete the LUT." });
   }
 });
 

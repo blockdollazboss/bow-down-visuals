@@ -2240,8 +2240,8 @@ router.post("/shops/ai/product-image", requireAuth, publicApiLimiter, async (req
       await voidChargeIdempotencyKey(productImageKey).catch(() => false);
     }
     const msg = err instanceof Error ? err.message : "Product image generation failed";
-    logger.error({ err: msg }, "[shops] product-image generation failed — Visual Buc refunded");
-    res.status(502).json({ error: `${msg} Your Visual Buc was refunded.` });
+    logger.error({ err }, "[shops] product-image generation failed — Visual Buc refunded");
+    res.status(502).json({ error: "Product image generation failed. Your Visual Buc was refunded." });
   }
 });
 

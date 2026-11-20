@@ -294,8 +294,8 @@ router.post("/slideshow", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Slideshow creation failed.";
-    req.log.error({ err: message }, "[slideshow] failed");
-    await fail(message);
+    req.log.error({ err }, "[slideshow] failed");
+    await fail("Slideshow creation failed.");
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }

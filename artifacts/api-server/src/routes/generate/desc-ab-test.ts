@@ -195,11 +195,11 @@ router.post("/test-descriptions", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Description A/B test failed.";
-    req.log.error({ err: message }, "[desc-ab-test] failed");
+    req.log.error({ err }, "[desc-ab-test] failed");
     await refundCreditsGuaranteed(req.userId!, DESC_AB_TEST_COST, {
       action: "Description A/B Test — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Description A/B test failed." });
   }
 });
 

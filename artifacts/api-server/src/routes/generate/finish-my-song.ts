@@ -319,7 +319,7 @@ router.post("/finish-my-song/complete", requireAuth, publicApiLimiter, upload.si
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Finish My Song failed";
     logger.error({ err, userId: req.userId }, "[finish-my-song] generation failed");
-    await refundAndFail(502, msg);
+    await refundAndFail(502, "Finish My Song failed");
   }
 });
 

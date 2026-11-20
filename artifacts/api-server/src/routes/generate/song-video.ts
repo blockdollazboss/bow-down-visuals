@@ -197,7 +197,7 @@ router.post("/generate-song-video", requireAuth, async (req, res) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed \u2014 no Visual Bucs were charged. Please try again." });
       return;
     }
-    res.status(500).json({ error: deductErr instanceof Error ? deductErr.message : "Generation failed" });
+    res.status(500).json({ error: "Generation failed" });
     return;
   }
   let chargeLive = true;
@@ -356,9 +356,10 @@ Master exclusion list for all AI generations.
     await storeGenerationResult("song-video", idempotencyKey, req.userId!, { ...body });
     res.json(body);
   } catch (err: unknown) {
+    req.log?.error({ err }, "[song-video] request failed");
     const message = err instanceof Error ? err.message : "Generation failed";
     await refundCharge();
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Generation failed" });
   }
 });
 

@@ -299,7 +299,7 @@ router.post("/apply-speed", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Speed change failed.";
-    req.log.error({ err: message }, "[apply-speed] failed");
+    req.log.error({ err }, "[apply-speed] failed");
     /* CA-5: a landed refund also VOIDS the charge's idempotency key. */
     const refunded = await refundCreditsGuaranteed(req.userId!, SPEED_COST, {
       action: "Speed — Refund",
@@ -307,7 +307,7 @@ router.post("/apply-speed", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Speed change failed." });
   } finally {
     await unlink(inputPath).catch(() => {});
     await unlink(outputPath).catch(() => {});

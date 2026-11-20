@@ -278,8 +278,9 @@ router.get("/beats", async (req, res) => {
     const presented = await Promise.all(rows.map(presentBeatPublic));
     res.json({ beats: await attachLicenseTemplates(presented) });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to list beats";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to list beats" });
   }
 });
 
@@ -309,8 +310,9 @@ router.get("/beats/:id", async (req, res) => {
     const [withTemplates] = await attachLicenseTemplates([await presentBeatPublic({ ...beat, plays: beat.plays + (countIt ? 1 : 0) })]);
     res.json({ beat: withTemplates });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to fetch beat";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to fetch beat" });
   }
 });
 
@@ -395,8 +397,9 @@ router.get("/beats/:id/offers", async (req, res) => {
     }
     res.json({ beat_id: beat.id, title: beat.title, offers });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to load offers";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to load offers" });
   }
 });
 
@@ -439,8 +442,9 @@ router.post("/beats", requireAuth, generationLimiter, async (req, res) => {
     }).returning();
     res.status(201).json({ beat: rows[0] ? await presentBeat(rows[0]) : rows[0] });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to list beat";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to list beat" });
   }
 });
 
@@ -512,8 +516,9 @@ router.get("/beats/mine/dashboard", requireAuth, async (req, res) => {
       },
     });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to load dashboard";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to load dashboard" });
   }
 });
 
@@ -533,8 +538,9 @@ router.get("/beats/license-templates/mine", requireAuth, async (req, res) => {
       .orderBy(desc(beatLicenseTemplatesTable.created_at));
     res.json({ templates: rows.map(toTemplateJson) });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to load license templates";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to load license templates" });
   }
 });
 
@@ -567,8 +573,9 @@ router.post("/beats/license-templates", requireAuth, async (req, res) => {
     }).returning();
     res.status(201).json({ template: rows[0] ? toTemplateJson(rows[0]) : rows[0] });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to create license template";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to create license template" });
   }
 });
 
@@ -622,8 +629,9 @@ router.patch("/beats/license-templates/:templateId", requireAuth, async (req, re
     }).where(eq(beatLicenseTemplatesTable.id, templateId)).returning();
     res.json({ template: updated[0] ? toTemplateJson(updated[0]) : updated[0] });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to update license template";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to update license template" });
   }
 });
 
@@ -635,8 +643,9 @@ router.delete("/beats/license-templates/:templateId", requireAuth, async (req, r
     await db.delete(beatLicenseTemplatesTable).where(eq(beatLicenseTemplatesTable.id, templateId));
     res.json({ deleted: true });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to delete license template";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to delete license template" });
   }
 });
 
@@ -680,8 +689,9 @@ router.post("/beats/:id/ai-tags", requireAuth, async (req, res) => {
       { rollbackOnLedgerFailure: true },
     );
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] credit charge failed");
     const msg = err instanceof Error ? err.message : "Credit charge failed";
-    res.status(402).json({ error: msg });
+    res.status(402).json({ error: "Credit charge failed" });
     return;
   }
 
@@ -740,7 +750,7 @@ router.post("/beats/:id/ai-tags", requireAuth, async (req, res) => {
   } catch (err: unknown) {
     await refundCreditsGuaranteed(req.userId!, cost, { action: "Beat AI Tag Suggester — Refund (provider failure)" });
     const msg = err instanceof Error ? err.message : "AI tag suggester failed";
-    res.status(500).json({ error: `${msg} — Visual Bucs refunded.` });
+    res.status(500).json({ error: "AI tag suggester failed — Visual Bucs refunded." });
   }
 });
 
@@ -805,8 +815,9 @@ router.patch("/beats/:id", requireAuth, async (req, res) => {
     }).where(eq(beatsTable.id, id)).returning();
     res.json({ beat: updated[0] });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to update beat";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to update beat" });
   }
 });
 
@@ -829,8 +840,9 @@ router.delete("/beats/:id", requireAuth, async (req, res) => {
     await db.delete(beatsTable).where(eq(beatsTable.id, id));
     res.json({ deleted: true });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to delete beat";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to delete beat" });
   }
 });
 
@@ -1346,7 +1358,7 @@ export async function settleBeatLicenseSession(
     };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to verify license";
-    return { httpStatus: 500, body: { error: msg } };
+    return { httpStatus: 500, body: { error: "Failed to verify license" } };
   }
 }
 /* POST /api/beats/licenses/verify — the buyer's return path from
@@ -1657,8 +1669,9 @@ router.post("/beats/:id/license", requireAuth, async (req, res) => {
         : "License reserved — complete checkout to activate it. No charge has been made yet.",
     });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to start license checkout";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to start license checkout" });
   }
 });
 
@@ -1735,8 +1748,9 @@ router.get("/beats/licenses/mine", requireAuth, async (req, res) => {
     }
     res.json({ licenses: out });
   } catch (err: unknown) {
+    logger.error({ err }, "[beats] request failed");
     const msg = err instanceof Error ? err.message : "Failed to load licenses";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to load licenses" });
   }
 });
 

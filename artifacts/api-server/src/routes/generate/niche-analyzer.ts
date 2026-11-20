@@ -483,7 +483,7 @@ router.post("/analyze-niche", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Niche analysis failed.";
-    req.log.error({ err: message }, "[niche-analyzer] failed");
+    req.log.error({ err }, "[niche-analyzer] failed");
     const refunded = await refundCreditsGuaranteed(req.userId!, NICHE_ANALYZER_COST, {
       action: "Niche Analyzer — Refund",
     });
@@ -492,7 +492,7 @@ router.post("/analyze-niche", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => {});
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Niche analysis failed." });
   }
 });
 

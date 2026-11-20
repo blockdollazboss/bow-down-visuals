@@ -203,7 +203,7 @@ router.post("/style-subtitles", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Subtitle styling failed.";
-    req.log.error({ err: message }, "[subtitle-styler] failed");
+    req.log.error({ err }, "[subtitle-styler] failed");
     /* CA-5: a landed refund also VOIDS the charge's idempotency key. */
     let refunded = true;
     try {
@@ -216,7 +216,7 @@ router.post("/style-subtitles", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Subtitle styling failed." });
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }

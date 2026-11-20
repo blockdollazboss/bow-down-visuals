@@ -792,6 +792,7 @@ router.post("/motion-track/apply", requireAuth, async (req, res) => {
     }
     res.json(applyBody);
   } catch (err) {
+    req.log?.error({ err }, "[motion-track] request failed");
     const message = err instanceof Error ? err.message : "Motion track burn-in failed.";
     if (charged) {
       const refunded = await refundCreditsGuaranteed(req.userId!, MOTION_TRACK_COST, {
@@ -803,7 +804,7 @@ router.post("/motion-track/apply", requireAuth, async (req, res) => {
         await voidChargeIdempotencyKey(applyKey).catch(() => {});
       }
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Motion track burn-in failed." });
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }

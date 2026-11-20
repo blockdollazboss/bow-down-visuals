@@ -383,7 +383,7 @@ router.post("/transcribe-url", requireAuth, freeAiLimiter, async (req, res) => {
       });
       return;
     }
-    res.status(500).json({ error: `Could not transcribe song: ${msg}` });
+    res.status(500).json({ error: "Could not transcribe song." });
   }
 });
 

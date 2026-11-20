@@ -275,7 +275,7 @@ router.post("/script-to-video", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Script to video failed.";
-    req.log.error({ err: message }, "[script-to-video] failed");
+    req.log.error({ err }, "[script-to-video] failed");
     /* CA-5: a landed refund also VOIDS the charge's idempotency key. */
     const refunded = await refundCreditsGuaranteed(req.userId!, SCRIPT_VIDEO_COST, {
       action: "Script to Video — Refund",
@@ -283,7 +283,7 @@ router.post("/script-to-video", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Script to video failed." });
   } finally {
     const { rm } = await import("fs/promises");
     await rm(workDir, { recursive: true, force: true }).catch(() => {});

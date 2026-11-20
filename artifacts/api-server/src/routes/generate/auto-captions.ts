@@ -326,7 +326,7 @@ router.post("/auto-captions", requireAuth, async (req, res) => {
     req.log.error({ err: message }, "[auto-captions] failed");
     await refund();
     const status = message.includes("No speech detected") ? 422 : 500;
-    res.status(status).json({ error: message });
+    res.status(status).json({ error: status === 422 ? message : "Auto-captioning failed." });
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }

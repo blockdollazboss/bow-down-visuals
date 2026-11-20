@@ -414,14 +414,14 @@ router.post("/canvas/generate", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Canvas generation failed.";
-    req.log.error({ err: message }, "[canvas] failed");
+    req.log.error({ err }, "[canvas] failed");
     /* Refund, then VOID the charge's idempotency key — without the void
        the refunded attempt's key still reads as "already charged", so
        the retry would be suppressed as a replay and render FREE. */
     await refundCreditsGuaranteed(req.userId!, CANVAS_COST, {
       action: "Spotify Canvas — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Canvas generation failed." });
   } finally {
     const { rm } = await import("fs/promises");
     await rm(workDir, { recursive: true, force: true }).catch(() => {});

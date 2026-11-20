@@ -1104,7 +1104,7 @@ const generateUgcAdHandler = async (req: Request, res: Response) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : "The render failed — your Visual Bucs were refunded.";
     logger.error({ err, adId: id }, "[ugc-ads] generation failed — refunding");
-    await failWithRefund(message);
+    await failWithRefund("The render failed — your Visual Bucs were refunded.");
   } finally {
     cleanupFile(tmpFile);
     if (captionedFile && captionedFile !== tmpFile) cleanupFile(captionedFile);

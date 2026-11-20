@@ -432,12 +432,12 @@ const generateBrandKitHandler = async (req: Request, res: Response) => {
     res.json(resultBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Brand kit generation failed.";
-    req.log.error({ err: message }, "[brand-kit] failed");
+    req.log.error({ err }, "[brand-kit] failed");
     /* CA-1: a landed refund VOIDS the key so the retry charges fresh. */
     await refundCreditsGuaranteed(req.userId!, BRAND_KIT_COST, {
       action: "Brand Kit Generator — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Brand kit generation failed." });
   }
 };
 

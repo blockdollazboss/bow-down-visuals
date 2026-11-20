@@ -282,7 +282,7 @@ router.post("/generate-song", requireAuth, async (req, res) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed \u2014 no Visual Bucs were charged. Please try again." });
       return;
     }
-    res.status(500).json({ error: deductErr instanceof Error ? deductErr.message : "Generation failed" });
+    res.status(500).json({ error: "Generation failed" });
     return;
   }
   let chargeLive = true;
@@ -406,9 +406,10 @@ Write 5 ready-to-post captions for social media — mix of hype, storytelling, a
     // Retention hook: counts as a creation day + feeds the song quest.
     void recordCreation(req.userId!, "song");
   } catch (err: unknown) {
+    req.log?.error({ err }, "[song] request failed");
     const message = err instanceof Error ? err.message : "Generation failed";
     await refundCharge();
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Generation failed" });
   }
 });
 

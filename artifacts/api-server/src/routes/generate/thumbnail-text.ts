@@ -185,8 +185,9 @@ router.post("/thumbnail-text", requireAuth, async (req, res) => {
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[thumbnail-text] request failed");
     const message = err instanceof Error ? err.message : "Thumbnail text generation failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Thumbnail text generation failed." });
   }
 });
 

@@ -139,12 +139,12 @@ router.post("/broll-suggest", requireAuth, async (req, res) => {
     res.json(resultBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "B-roll suggestion failed.";
-    req.log.error({ err: message }, "[broll-suggest] failed");
+    req.log.error({ err }, "[broll-suggest] failed");
     /* CA-1: a landed refund VOIDS the key so the retry charges fresh. */
     await refundCreditsGuaranteed(req.userId!, BROLL_COST, {
       action: "B-roll Suggestions — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "B-roll suggestion failed." });
   }
 });
 

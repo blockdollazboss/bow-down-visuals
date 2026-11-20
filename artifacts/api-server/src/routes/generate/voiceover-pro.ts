@@ -277,8 +277,9 @@ router.post("/voiceover-pro", requireAuth, async (req, res) => {
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[voiceover-pro] request failed");
     const message = err instanceof Error ? err.message : "Voiceover generation failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Voiceover generation failed." });
   }
 });
 

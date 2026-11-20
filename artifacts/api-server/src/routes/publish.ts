@@ -102,8 +102,8 @@ router.post("/upload", requireAuth, upload.single("file"), async (req, res) => {
     res.json({ url, ref });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Upload failed";
-    req.log.error({ err: msg }, "[publish] upload failed");
-    res.status(500).json({ error: msg });
+    req.log.error({ err }, "[publish] upload failed");
+    res.status(500).json({ error: "Upload failed" });
   } finally {
     if (req.file) await unlink(req.file.path).catch(() => {});
   }
@@ -190,8 +190,8 @@ function publishError(res: Response, req: Request, err: unknown, ctx: string): v
     });
     return;
   }
-  req.log.error({ ctx, err: msg }, "[publish] failed");
-  res.status(status ?? 500).json({ error: msg });
+  req.log.error({ ctx, err }, "[publish] failed");
+  res.status(status ?? 500).json({ error: status ? msg : "Request failed" });
 }
 
 /* ─── Validation ─────────────────────────────────────────────────────────── */

@@ -472,7 +472,7 @@ router.post("/connect/payout", requireAuth, publicApiLimiter, async (req, res) =
   } catch (err) {
     const msg = (err as { message?: string })?.message ?? "unknown";
     logger.error({ err, userId: req.userId }, "[connect] payout failed");
-    res.status(500).json({ error: `Payout failed: ${msg}` });
+    res.status(500).json({ error: "Payout failed." });
   }
 });
 

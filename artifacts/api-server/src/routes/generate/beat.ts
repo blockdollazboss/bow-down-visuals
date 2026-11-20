@@ -153,7 +153,7 @@ const generateBeatHandler = async (req: Request, res: Response) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed \\u2014 no Visual Bucs were charged. Please try again." });
       return;
     }
-    res.status(500).json({ error: deductErr instanceof Error ? deductErr.message : "Generation failed" });
+    res.status(500).json({ error: "Generation failed" });
     return;
   }
   let chargeLive = true;
@@ -246,7 +246,7 @@ const generateBeatHandler = async (req: Request, res: Response) => {
     const message = err instanceof Error ? err.message : "Generation failed";
     req.log.error({ err }, "beat/generate: unexpected error");
     await refundCharge();
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Generation failed" });
   }
 };
 

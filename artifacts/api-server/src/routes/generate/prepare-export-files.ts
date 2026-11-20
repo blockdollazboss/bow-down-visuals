@@ -581,9 +581,9 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
   });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
-    req.log.error({ error: message }, "EXPORT DEBUG: prepare-export-files unexpected failure");
+    req.log.error({ err: e }, "EXPORT DEBUG: prepare-export-files unexpected failure");
     if (!res.headersSent) {
-      res.status(500).json({ error: `Prepare failed: ${message}` });
+      res.status(500).json({ error: "Prepare failed. Please try again." });
     }
   }
 });

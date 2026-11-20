@@ -218,7 +218,7 @@ router.post("/reaction-video", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Reaction video creation failed.";
-    req.log.error({ err: message }, "[reaction-video] failed");
+    req.log.error({ err }, "[reaction-video] failed");
     /* CA-5: a landed refund also VOIDS the charge key. */
     const refunded = await refundCreditsGuaranteed(req.userId!, REACTION_VIDEO_COST, {
       action: "Reaction Video — Refund",
@@ -226,7 +226,7 @@ router.post("/reaction-video", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Reaction video creation failed." });
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }

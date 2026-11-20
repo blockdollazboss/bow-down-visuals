@@ -195,7 +195,7 @@ router.post("/ai-interview/questions", requireAuth, publicApiLimiter, async (req
     const msg = err instanceof Error ? err.message : "Interview question generation failed";
     logger.error({ err, userId: req.userId }, "[ai-interview] questions failed");
     await refundOnFailure(req.userId!, QUESTIONS_CREDITS, "AI Interview Questions", idempotencyKey);
-    res.status(502).json({ error: msg, refunded: true });
+    res.status(502).json({ error: "Interview question generation failed", refunded: true });
   }
 });
 
@@ -289,7 +289,7 @@ router.post("/ai-interview/package", requireAuth, publicApiLimiter, async (req, 
     const msg = err instanceof Error ? err.message : "Interview packaging failed";
     logger.error({ err, userId: req.userId }, "[ai-interview] package failed");
     await refundOnFailure(req.userId!, PACKAGE_CREDITS, "AI Interview Package", idempotencyKey);
-    res.status(502).json({ error: msg, refunded: true });
+    res.status(502).json({ error: "Interview packaging failed", refunded: true });
   }
 });
 

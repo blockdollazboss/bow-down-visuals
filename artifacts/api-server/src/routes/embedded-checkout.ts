@@ -511,7 +511,7 @@ router.post("/embedded-checkout/subscription/intent", requireAuth, publicApiLimi
     } catch (err) {
       const msg = (err as { message?: string })?.message ?? "unknown";
       logger.error({ err, msg, userId: req.userId }, "embedded-checkout: tier change preview failed");
-      res.status(502).json({ error: `Couldn't price that plan change: ${msg}` });
+      res.status(502).json({ error: "Couldn't price that plan change." });
     }
     return;
   }

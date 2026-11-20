@@ -194,8 +194,9 @@ router.post("/add-watermark", requireAuth, async (req, res) => {
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[watermark] request failed");
     const message = err instanceof Error ? err.message : "Watermark failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Watermark failed." });
   }
 });
 

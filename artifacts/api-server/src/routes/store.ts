@@ -1461,7 +1461,7 @@ router.post("/store/checkout", requireAuth, publicApiLimiter, async (req, res) =
   } catch (err: unknown) {
     const msg = (err as { message?: string })?.message ?? "unknown";
     logger.error({ err, msg, kind, id }, "[store] checkout failed");
-    res.status(500).json({ error: `Could not start checkout: ${msg}` });
+    res.status(500).json({ error: "Could not start checkout." });
   }
 });
 

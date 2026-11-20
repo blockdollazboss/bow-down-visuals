@@ -55,8 +55,8 @@ router.post(
       res.json({ url });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Upload failed";
-      req.log.error({ err: msg }, "[upload-watermark] failed");
-      res.status(500).json({ error: msg });
+      req.log.error({ err }, "[upload-watermark] failed");
+      res.status(500).json({ error: "Upload failed" });
     }
   },
 );

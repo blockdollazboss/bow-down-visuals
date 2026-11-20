@@ -228,8 +228,8 @@ router.post("/producer-tag/draft", requireAuth, async (req, res) => {
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Tag draft generation failed.";
-    req.log.error({ err: message }, "[producer-tag] draft failed");
-    res.status(500).json({ error: message });
+    req.log.error({ err }, "[producer-tag] draft failed");
+    res.status(500).json({ error: "Tag draft generation failed." });
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }
@@ -373,8 +373,8 @@ router.post("/producer-tag/approve", requireAuth, async (req, res) => {
       await refundCreditsGuaranteed(req.userId!, price, { action: "Your Own Tag — Refund" });
     }
     const message = err instanceof Error ? err.message : "Could not approve the tag.";
-    req.log.error({ err: message }, "[producer-tag] approve failed");
-    res.status(500).json({ error: message });
+    req.log.error({ err }, "[producer-tag] approve failed");
+    res.status(500).json({ error: "Could not approve the tag." });
   }
 });
 

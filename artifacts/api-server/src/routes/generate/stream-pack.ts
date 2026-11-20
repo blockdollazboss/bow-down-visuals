@@ -646,7 +646,7 @@ const generateStreamPackHandler = async (req: Request, res: Response) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed \u2014 no Visual Bucs were charged. Please try again." });
       return;
     }
-    res.status(500).json({ error: err instanceof Error ? err.message : "Stream pack image generation failed" });
+    res.status(500).json({ error: "Stream pack image generation failed" });
     return;
   }
   const refundCharge = async () => {
@@ -757,8 +757,8 @@ const generateStreamPackHandler = async (req: Request, res: Response) => {
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Stream pack image generation failed";
     await refundCharge();
-    req.log.error({ err: msg }, "[stream-pack] generation failed — reserve refunded");
-    res.status(500).json({ error: msg });
+    req.log.error({ err }, "[stream-pack] generation failed — reserve refunded");
+    res.status(500).json({ error: "Stream pack image generation failed" });
   }
 };
 

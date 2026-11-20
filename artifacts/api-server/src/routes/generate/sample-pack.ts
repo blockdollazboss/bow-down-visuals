@@ -244,8 +244,8 @@ router.post("/sample-pack/generate", requireAuth, async (req, res) => {
     }
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Sample generation failed";
-    req.log.error({ err: msg }, "[sample-pack] generation failed — refunding");
-    await fail("generation_failed", `Couldn't generate your pack: ${msg}. Credits refunded.`);
+    req.log.error({ err }, "[sample-pack] generation failed — refunding");
+    await fail("generation_failed", "Couldn't generate your pack. Credits refunded.");
     return;
   }
 
@@ -335,8 +335,8 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     res.send(zipBuf);
   } catch (err) {
     const msg = err instanceof Error ? err.message : "ZIP failed";
-    req.log.error({ err: msg }, "[sample-pack] zip failed");
-    res.status(502).json({ error: `Couldn't build the ZIP: ${msg}`, code: "zip_failed" });
+    req.log.error({ err }, "[sample-pack] zip failed");
+    res.status(502).json({ error: "Couldn't build the ZIP.", code: "zip_failed" });
   } finally {
     await fs.rm(workDir, { recursive: true, force: true }).catch(() => {});
     await fs.unlink(zipPath).catch(() => {});

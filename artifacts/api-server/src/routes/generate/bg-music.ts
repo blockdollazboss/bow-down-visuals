@@ -125,12 +125,12 @@ router.post("/bg-music", requireAuth, async (req, res) => {
     res.json(resultBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Background music generation failed.";
-    req.log.error({ err: message }, "[bg-music] failed");
+    req.log.error({ err }, "[bg-music] failed");
     /* CA-1: a landed refund VOIDS the key so the retry charges fresh. */
     await refundCreditsGuaranteed(req.userId!, BG_MUSIC_COST, {
       action: "Background Music — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Background music generation failed." });
   }
 });
 

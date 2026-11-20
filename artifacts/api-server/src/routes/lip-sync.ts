@@ -237,16 +237,16 @@ router.get(
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Check failed";
+      logger.error({ err }, "[lip-sync] check failed");
       const m = /HTTP (\d+)/.exec(msg);
       if (m) {
         res.status(502).json({
           error: `Lip Sync provider returned HTTP ${m[1]}`,
-          detail: msg.slice(0, 300),
           code: "provider_error",
         });
         return;
       }
-      res.status(500).json({ error: msg, code: "network_error" });
+      res.status(500).json({ error: "Check failed", code: "network_error" });
     }
   },
 );
@@ -603,7 +603,7 @@ router.post("/lip-sync/preview", requireAuth, freeExpensiveAiLimiter, async (req
     const msg = err instanceof Error ? err.message : "Lip sync failed";
     req.log.error({ err }, "[lip-sync] preview route error");
     if (!res.headersSent) {
-      res.status(502).json({ error: msg, code: "provider_error" });
+      res.status(502).json({ error: "Lip sync failed", code: "provider_error" });
     }
   }
 });
@@ -676,8 +676,8 @@ router.post(
       res.json({ url, ext, bytes: buffer.length });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Upload failed";
-      req.log.error({ err: msg }, "[lip-sync] vocal stem upload failed");
-      res.status(500).json({ error: msg, code: "upload_failed" });
+      req.log.error({ err }, "[lip-sync] vocal stem upload failed");
+      res.status(500).json({ error: "Upload failed", code: "upload_failed" });
     }
   },
 );
@@ -1126,7 +1126,7 @@ router.post("/lip-sync/scene-test", requireAuth, async (req, res) => {
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Scene test failed";
     req.log.error({ err }, "[scene-test] route error");
-    if (!res.headersSent) res.status(500).json({ error: msg });
+    if (!res.headersSent) res.status(500).json({ error: "Scene test failed" });
   }
 });
 
@@ -1823,7 +1823,7 @@ async function processRunAll(runId: string, ctx: RunAllContext): Promise<void> {
   } catch (err) {
     const message = err instanceof Error ? err.message : "Run failed";
     ctx.log.error({ runId, err: message }, "[run-all] failed");
-    patchRun({ state: "failed", error: message });
+    patchRun({ state: "failed", error: "Run failed" });
   }
 }
 
@@ -2040,7 +2040,7 @@ router.post("/lip-sync/run-all", requireAuth, async (req, res) => {
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Run failed to start";
     req.log.error({ err }, "[run-all] route error");
-    if (!res.headersSent) res.status(500).json({ error: msg });
+    if (!res.headersSent) res.status(500).json({ error: "Run failed to start" });
   }
 });
 

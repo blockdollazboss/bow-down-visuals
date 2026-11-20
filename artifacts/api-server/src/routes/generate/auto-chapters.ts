@@ -358,12 +358,12 @@ router.post("/auto-chapters", requireAuth, async (req, res) => {
     res.json(resultBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Auto chapter generation failed.";
-    req.log.error({ err: message }, "[auto-chapters] failed");
+    req.log.error({ err }, "[auto-chapters] failed");
     /* CA-1: a landed refund VOIDS the key so the retry charges fresh. */
     await refundCreditsGuaranteed(req.userId!, AUTO_CHAPTERS_COST, {
       action: "Auto Chapters — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Auto chapter generation failed." });
   }
 });
 

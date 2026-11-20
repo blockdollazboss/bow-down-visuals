@@ -265,12 +265,12 @@ router.post("/replace-video-bg", requireAuth, async (req, res) => {
     res.json(resultBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Video background replacement failed.";
-    req.log.error({ err: message }, "[replace-video-bg] failed");
+    req.log.error({ err }, "[replace-video-bg] failed");
     /* CA-1: a landed refund VOIDS the key so the retry charges fresh. */
     await refundCreditsGuaranteed(req.userId!, BG_REPLACER_COST, {
       action: "Video Background Replace — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Video background replacement failed." });
   } finally {
     const { rm } = await import("fs/promises");
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
