@@ -272,16 +272,18 @@ export function LipSyncStudio({
     setStarting(true);
     setError(null);
     try {
-      const token = await getAccessToken();
-      const res = await fetch("/api/lip-sync/run-all", {
+      const res = await confirmedFetch("/api/lip-sync/run-all", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({ projectId }),
         signal: AbortSignal.timeout(60_000),
       });
+      if (!res) {
+        // User cancelled the credit confirmation.
+        return;
+      }
       const body = (await res.json().catch(() => ({}))) as {
         runId?: string;
         error?: string;

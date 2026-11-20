@@ -259,7 +259,7 @@ export default function JewelryStudio() {
     setConsultMsgs((m) => [...m, { role: "user", content: msg }]);
     setConsultBusy(true);
     try {
-      const res = await fetch("/api/jewelry/consult", {
+      const res = await confirmedFetch("/api/jewelry/consult", {
         method: "POST",
         headers: { ...(await authed()), "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -268,6 +268,7 @@ export default function JewelryStudio() {
           context: { category, jewelry: jOpts, apparel: aOpts },
         }),
       });
+      if (!res) return;
       const data = await res.json();
       if (res.status === 402) { handleOutOfCredits(); return; }
       if (!res.ok) throw new Error(apiErrorMessage(data, t("jewelry.consultFailed")));
