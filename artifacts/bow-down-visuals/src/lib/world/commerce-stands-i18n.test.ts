@@ -245,7 +245,13 @@ describe("Commerce stands extraction (unit 41)", () => {
     // nine non-en values are agent-drafted, unreviewed; only
     // shopOffersIntro states a figure — the flat-5% fee, the 2D
     // inbox's own sentence — so it alone joins MONEY_KEYS).
-    expect(enKeys.length).toBe(929);
+    // +24 for Stack 50 Wave 4 B4-02 (the stand manager's per-shop
+    // discount codes tab: the tab label, the create form's lines,
+    // the tri-state lines and the row lines — English-verbatim in
+    // every catalog, UNREVIEWED; no key states a figure — the
+    // percent reaches its chip by interpolation from the rail —
+    // so none joins MONEY_KEYS).
+    expect(enKeys.length).toBe(953);
   });
 
   it("every catalog key is referenced by a component or seam (no orphans, no remainder)", () => {

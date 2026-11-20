@@ -2,7 +2,7 @@ import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  BadgeCheck, Banknote, BarChart3, Check, Copy, Crown, Gem, Gift, Globe, ImagePlus, Loader2, MessageSquare, Minus, Package, Pencil, Plus, QrCode, RefreshCw,
+  BadgeCheck, Banknote, BarChart3, Check, Copy, Crown, Gem, Gift, Globe, ImagePlus, Loader2, MessageSquare, Minus, Package, Pencil, Percent, Plus, QrCode, RefreshCw,
   Settings2, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, Trash2, Upload, Users, Wallet, X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -63,6 +63,12 @@ import {
   type PublicShopDto, type ReserveAddress, type SellerEarnings, type ShopAnalytics, type ShopCreateFormState,
   type ShopSettingsFormState, type TierLabelStrings,
 } from "@/lib/world/shop-stands";
+import {
+  applyShopDiscountToggle, buildShopDiscountCreatePayload, buildShopDiscountTogglePayload,
+  parseShopDiscounts, removeShopDiscount, shopDiscountCreateRefusal,
+  shopDiscountPath, shopDiscountsPath,
+  type ShopDiscountRow,
+} from "@/lib/world/shop-discounts";
 import {
   SHOP_DESIGN_STARTERS,
   isStarterApplied,
@@ -1376,7 +1382,7 @@ function StandManager({
      B-08 adds the My Shop page's three remaining seller subpanels:
      POS mode (sell in person), the seller offers inbox, and the
      seller reviews bench — each on its 2D component's own rails. */
-  const [section, setSection] = useState<"products" | "settings" | "sales" | "preorders" | "pos" | "offers" | "reviews">("products");
+  const [section, setSection] = useState<"products" | "settings" | "sales" | "preorders" | "pos" | "offers" | "reviews" | "discounts">("products");
 
   /* Settings state — prefilled from the owner's own mine record;
      the form changes nothing until the PATCH confirms. */
@@ -1453,6 +1459,24 @@ function StandManager({
   const [reviewFlagReasons, setReviewFlagReasons] = useState<Record<string, string>>({});
   const [reviewFlagNotes, setReviewFlagNotes] = useState<Record<string, string>>({});
   const [reviewFlagHide, setReviewFlagHide] = useState<Record<string, boolean>>({});
+
+  /* Per-shop discount codes (wave 4, B4-02): the My Shop page's
+     DiscountCodesCard on its per-shop rail — NOT the storefront
+     DiscountCodesDesk elsewhere in the World (a different
+     feature on /api/storefront/discounts). Same tri-state
+     honesty: undefined = not asked yet, null = asked and the
+     rail wouldn't open (a failure with a retry, never an
+     invented "no codes"). Deletes arm two-step, like the
+     stand's product deletes — never one-click, never a browser
+     confirm dialog. */
+  const [shopDiscounts, setShopDiscounts] = useState<ShopDiscountRow[] | null | undefined>(undefined);
+  const [shopDiscountsBusy, setShopDiscountsBusy] = useState(false);
+  const [discountCodeDraft, setDiscountCodeDraft] = useState("");
+  const [discountPctDraft, setDiscountPctDraft] = useState("");
+  const [discountCreating, setDiscountCreating] = useState(false);
+  const [discountError, setDiscountError] = useState<string | null>(null);
+  const [discountBusyId, setDiscountBusyId] = useState<string | null>(null);
+  const [confirmingDiscountDeleteId, setConfirmingDiscountDeleteId] = useState<string | null>(null);
 
   const set = (patch: Partial<ProductFormState>) => setForm((f) => ({ ...f, ...patch }));
 
@@ -2063,6 +2087,99 @@ function StandManager({
     }
   };
 
+  /* ── Per-shop discount codes (B4-02) — the card's own rails ────
+     GET/POST /api/shops/:id/discounts, PATCH/DELETE on the code's
+     own path. A use counts only when a sale actually records —
+     the rail's contract; the tab only manages the codes. */
+  const loadShopDiscounts = async () => {
+    if (shopDiscountsBusy) return;
+    setShopDiscountsBusy(true);
+    try {
+      const res = await fetch(shopDiscountsPath(shop.id), { headers: await authHeaders() });
+      const data = (await res.json().catch(() => ({}))) as unknown;
+      if (!res.ok) throw new Error("discounts");
+      const parsed = parseShopDiscounts(data);
+      if (!parsed) throw new Error("discounts");
+      setShopDiscounts(parsed);
+    } catch {
+      setShopDiscounts(null);
+    } finally {
+      setShopDiscountsBusy(false);
+    }
+  };
+  useEffect(() => {
+    if (section === "discounts" && shopDiscounts === undefined) void loadShopDiscounts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section]);
+  const createShopDiscount = async () => {
+    if (discountCreating) return;
+    const payload = buildShopDiscountCreatePayload(discountCodeDraft, discountPctDraft);
+    if (!payload) { setDiscountError(t("worldCommerceStands.shopDiscountsCreateFailed")); return; }
+    setDiscountCreating(true);
+    setDiscountError(null);
+    try {
+      const res = await fetch(shopDiscountsPath(shop.id), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) {
+        throw new Error(
+          shopDiscountCreateRefusal(data) === "taken"
+            ? t("worldCommerceStands.shopDiscountsTaken")
+            : apiErrorMessage(data, t("worldCommerceStands.shopDiscountsCreateFailed")),
+        );
+      }
+      setDiscountCodeDraft("");
+      setDiscountPctDraft("");
+      setShopDiscounts(undefined);
+      await loadShopDiscounts();
+    } catch (e) {
+      setDiscountError(plainErrorText(e, t("worldCommerceStands.shopDiscountsCreateFailed")));
+    } finally {
+      setDiscountCreating(false);
+    }
+  };
+  const toggleShopDiscount = async (row: ShopDiscountRow) => {
+    if (discountBusyId) return;
+    setDiscountBusyId(row.id);
+    setDiscountError(null);
+    try {
+      const res = await fetch(shopDiscountPath(shop.id, row.id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildShopDiscountTogglePayload(row)),
+      });
+      if (!res.ok) throw new Error("toggle");
+      /* The row flips ONLY from the confirmed toggle (the card's
+         own update rule). */
+      setShopDiscounts((prev) => (prev ? applyShopDiscountToggle(prev, row.id) : prev));
+    } catch {
+      setDiscountError(t("worldCommerceStands.shopDiscountsUpdateFailed"));
+    } finally {
+      setDiscountBusyId(null);
+    }
+  };
+  const deleteShopDiscount = async (row: ShopDiscountRow) => {
+    if (discountBusyId) return;
+    setDiscountBusyId(row.id);
+    setDiscountError(null);
+    try {
+      const res = await fetch(shopDiscountPath(shop.id, row.id), {
+        method: "DELETE",
+        headers: await authHeaders(),
+      });
+      if (!res.ok) throw new Error("delete");
+      setShopDiscounts((prev) => (prev ? removeShopDiscount(prev, row.id) : prev));
+      setConfirmingDiscountDeleteId(null);
+    } catch {
+      setDiscountError(t("worldCommerceStands.shopDiscountsDeleteFailed"));
+    } finally {
+      setDiscountBusyId(null);
+    }
+  };
+
   return (
     <NativeCard isLight={isLight} title={t("worldCommerceStands.shopManageTitle")}>
       <div className="space-y-2">
@@ -2177,6 +2294,9 @@ function StandManager({
           </button>
           <button type="button" role="tab" aria-selected={section === "reviews"} data-testid="world-shop-manage-tab-reviews" onClick={() => setSection("reviews")} className={standTabBtn(isLight, section === "reviews")}>
             <MessageSquare className="h-3 w-3" /> {t("worldCommerceStands.shopTabReviews")}
+          </button>
+          <button type="button" role="tab" aria-selected={section === "discounts"} data-testid="world-shop-manage-tab-discounts" onClick={() => setSection("discounts")} className={standTabBtn(isLight, section === "discounts")}>
+            <Percent className="h-3 w-3" /> {t("worldCommerceStands.shopTabDiscounts")}
           </button>
         </div>
 
@@ -3129,6 +3249,110 @@ function StandManager({
                 </div>
               )}
             </>
+          )}
+        </div>
+        )}
+
+        {section === "discounts" && (
+        <div className="space-y-2" data-testid="world-shop-discounts">
+          <p className={`text-xs ${muted(isLight)}`}>{t("worldCommerceStands.shopDiscountsIntro")}</p>
+          {discountError && <p className="text-xs font-semibold text-red-400">{discountError}</p>}
+          <div className="flex flex-wrap gap-1.5">
+            <input
+              value={discountCodeDraft}
+              onChange={(e) => setDiscountCodeDraft(e.target.value.toUpperCase())}
+              placeholder={t("worldCommerceStands.shopDiscountsCodePlaceholder")}
+              aria-label={t("worldCommerceStands.shopDiscountsCodePlaceholder")}
+              maxLength={32}
+              data-testid="world-shop-discount-code"
+              className={`${inputCls(isLight)} w-44 uppercase`}
+            />
+            <input
+              value={discountPctDraft}
+              onChange={(e) => setDiscountPctDraft(e.target.value.replace(/[^0-9]/g, ""))}
+              placeholder={t("worldCommerceStands.shopDiscountsPercentPlaceholder")}
+              aria-label={t("worldCommerceStands.shopDiscountsPercentPlaceholder")}
+              inputMode="numeric"
+              data-testid="world-shop-discount-percent"
+              className={`${inputCls(isLight)} w-28`}
+            />
+            <button
+              type="button"
+              data-testid="world-shop-discount-create"
+              onClick={() => void createShopDiscount()}
+              disabled={discountCreating || !discountCodeDraft.trim() || !discountPctDraft}
+              className={goldBtn(discountCreating || !discountCodeDraft.trim() || !discountPctDraft)}
+            >
+              {discountCreating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              {discountCreating ? t("worldCommerceStands.shopDiscountsCreating") : t("worldCommerceStands.shopDiscountsCreate")}
+            </button>
+          </div>
+          {shopDiscounts === undefined || shopDiscountsBusy ? (
+            <NativeLoadingState isLight={isLight} message={t("worldCommerceStands.shopDiscountsLoading")} />
+          ) : shopDiscounts === null ? (
+            <NativeErrorState
+              isLight={isLight}
+              title={t("worldCommerceStands.shopDiscountsFailedTitle")}
+              message={t("worldCommerceStands.shopDiscountsFailedMsg")}
+              onRetry={() => { setShopDiscounts(undefined); void loadShopDiscounts(); }}
+            />
+          ) : shopDiscounts.length === 0 ? (
+            <p className={`text-xs ${muted(isLight)}`}>{t("worldCommerceStands.shopDiscountsEmpty")}</p>
+          ) : (
+            <div className="space-y-1.5">
+              {shopDiscounts.map((c) => (
+                <div
+                  key={c.id}
+                  data-testid="world-shop-discount-row"
+                  className={`flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
+                >
+                  <span className={`font-mono text-sm font-bold tracking-wide ${isLight ? "text-[#92600a]" : "text-amber-200"}`}>{c.code}</span>
+                  <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-bold text-amber-300">−{c.percentOff}%</span>
+                  <span className={`text-xs ${muted(isLight)}`}>
+                    {t("worldCommerceStands.shopDiscountsUsed", { used: c.usedCount })} · {c.maxUses < 0 ? t("worldCommerceStands.shopDiscountsUnlimited") : t("worldCommerceStands.shopDiscountsMaxUses", { max: c.maxUses })}
+                    {c.expiresAt ? ` · ${t("worldCommerceStands.shopDiscountsExpires", { date: new Date(c.expiresAt).toLocaleDateString(i18n.language) })}` : ""}
+                  </span>
+                  <span className="ml-auto flex items-center gap-1.5">
+                    {confirmingDiscountDeleteId === c.id ? (
+                      <>
+                        <span className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{t("worldCommerceStands.shopDiscountsDeleteArmQ")}</span>
+                        <button
+                          type="button"
+                          data-testid="world-shop-discount-delete-confirm"
+                          onClick={() => void deleteShopDiscount(c)}
+                          disabled={discountBusyId === c.id}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-red-400/50 bg-red-400/10 px-3 py-1.5 text-xs font-bold text-red-300 transition hover:scale-105 disabled:opacity-50 bdv-touch-target"
+                        >
+                          {discountBusyId === c.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />} {t("worldCommerceStands.shopDiscountsDeleteIt")}
+                        </button>
+                        <button type="button" onClick={() => setConfirmingDiscountDeleteId(null)} className={chipBtn(isLight)}>{t("worldCommerceStands.shopDiscountsKeepIt")}</button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          data-testid="world-shop-discount-toggle"
+                          onClick={() => void toggleShopDiscount(c)}
+                          disabled={discountBusyId === c.id}
+                          className={`rounded-full px-3 py-1 text-xs font-bold disabled:opacity-50 ${c.isActive ? "bg-emerald-400/15 text-emerald-300" : isLight ? "bg-black/10 text-[#6B5B36]" : "bg-white/[0.06] text-white/50"}`}
+                        >
+                          {c.isActive ? t("worldCommerceStands.shopDiscountsActive") : t("worldCommerceStands.shopDiscountsOff")}
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="world-shop-discount-delete"
+                          onClick={() => { setConfirmingDiscountDeleteId(c.id); setDiscountError(null); }}
+                          className={chipBtn(isLight)}
+                          aria-label={t("worldCommerceStands.shopDiscountsDeleteAria", { code: c.code })}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </>
+                    )}
+                  </span>
+                </div>
+              ))}
+            </div>
           )}
         </div>
         )}

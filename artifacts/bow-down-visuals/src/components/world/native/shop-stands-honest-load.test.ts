@@ -171,6 +171,31 @@ describe("the manager's made-to-order bench (W2-13): the same null-state machine
   });
 });
 
+describe("the manager's per-shop discount codes tab (B4-02): the same null-state machine", () => {
+  it("the bench loads lazily on its tab, parse-gated — a bent payload is failure, not an empty bench", () => {
+    expect(stands).toContain('if (section === "discounts" && shopDiscounts === undefined) void loadShopDiscounts();');
+    expect(stands).toContain("fetch(shopDiscountsPath(shop.id), { headers: await authHeaders() })");
+    expect(stands).toContain("const parsed = parseShopDiscounts(data);");
+    expect(stands).toContain('if (!parsed) throw new Error("discounts");');
+    expect(stands).toContain("setShopDiscounts(null);");
+  });
+
+  it("render order: loading (undefined), failed (null) with retry, genuine empty, rows", () => {
+    expect(stands).toContain("shopDiscounts === undefined || shopDiscountsBusy ? (");
+    expect(stands).toContain('message={t("worldCommerceStands.shopDiscountsLoading")}');
+    expect(stands).toContain("shopDiscounts === null ? (");
+    expect(stands).toContain('title={t("worldCommerceStands.shopDiscountsFailedTitle")}');
+    expect(stands).toContain("onRetry={() => { setShopDiscounts(undefined); void loadShopDiscounts(); }}");
+    expect(stands).toContain("shopDiscounts.length === 0 ? (");
+    expect(stands).toContain('data-testid="world-shop-discount-row"');
+  });
+
+  it("the tab is the PER-SHOP rail — never the storefront DiscountCodesDesk rail", () => {
+    expect(stands).toContain('from "@/lib/world/shop-discounts"');
+    expect(stands).toContain('data-testid="world-shop-manage-tab-discounts"');
+  });
+});
+
 describe("the manager's writes apply server truth only — unchanged", () => {
   it("a product save applies the server's returned row, never the form's guess", () => {
     expect(stands).toContain("const saved = savedProductDto(data);");
