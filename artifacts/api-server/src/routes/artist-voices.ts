@@ -129,7 +129,7 @@ router.post(
     if (!ivcAllowed) {
       res.status(402).json({
         error:
-          "Your ElevenLabs plan does not include instant voice cloning. Upgrade your ElevenLabs plan to use voice cloning.",
+          "This surface can't use instant voice cloning right now — nothing was charged.",
         code: "ivc_not_included",
       });
       return;
@@ -476,7 +476,7 @@ router.post(
     if (!ivcAllowed) {
       res.status(402).json({
         error:
-          "Your ElevenLabs plan does not include instant voice cloning. Upgrade your ElevenLabs plan to use song-based voice cloning.",
+          "This surface can't use instant voice cloning right now — nothing was charged.",
         code: "ivc_not_included",
       });
       return;

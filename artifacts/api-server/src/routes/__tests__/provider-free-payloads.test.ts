@@ -66,6 +66,16 @@ describe("A4-03 books print-order payloads name no provider", () => {
   });
 });
 
+describe("A4-08 artist-voices 402s name no provider plan", () => {
+  it("IVC gate says the surface can't clone right now, never 'your ElevenLabs plan'", () => {
+    expect(artistVoices).not.toContain("Your ElevenLabs plan");
+    expect(artistVoices).not.toContain("Upgrade your ElevenLabs plan");
+    expect(artistVoices).toContain(
+      '"This surface can\'t use instant voice cloning right now — nothing was charged."',
+    );
+  });
+});
+
 describe("A-11 purchase notes name no provider", () => {
   it("gift-card / store / storefront notes drop 'via Stripe'", () => {
     expect(giftCards).not.toContain("Real-money purchase via Stripe");
