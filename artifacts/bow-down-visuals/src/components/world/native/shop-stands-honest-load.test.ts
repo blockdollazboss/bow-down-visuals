@@ -40,6 +40,14 @@
  * after a successful empty load, and the payload parse-gated so a
  * bent payload is a failure, never an invented empty room.
  *
+ * B4-04 extension: the product form's edit prefill joins the
+ * file on the same machine — an edit loads the OWNER product
+ * read (the public shelf read strips the deliverable; prefill
+ * from it would clobber a digital product on save), the form
+ * opens only from the landed owner row, and a failed or bent
+ * read renders the error state with a retry wired to the same
+ * loader. The deliverable upload's failure line changes nothing.
+ *
  * The FE suite runs in node (no DOM), so these tests pin the
  * machines in source.
  */
@@ -168,6 +176,36 @@ describe("the manager's made-to-order bench (W2-13): the same null-state machine
     expect(stands).toContain("const canProof = physicalPreorderCanProof(r.status);");
     expect(stands).toContain("disabled={proofBusyId === r.id || !buildProofPayload(draft.url, draft.note)}");
     expect(stands).toContain('data-testid="world-shop-preorder-proof-send"');
+  });
+});
+
+describe("the manager's FULL-form edit prefill (B4-04): the owner read or an honest failure", () => {
+  it("an edit loads the OWNER product read and prefills from its row — never the public shelf row", () => {
+    expect(stands).toContain("const res = await fetch(`/api/shops/${shop.id}/products`, { headers: await authHeaders() });");
+    expect(stands).toContain("const owners = parseOwnerProducts(data);");
+    expect(stands).toContain("const ownerRow = owners.find((x) => x.id === p.id);");
+    expect(stands).toContain("setForm(productFormFromDto(ownerRow, user?.id ?? \"\"));");
+    expect(stands).toContain("setFormOpen(true);");
+  });
+
+  it("a failed or bent owner read opens NO form — it lands in the failure state", () => {
+    expect(stands).toContain("setEditLoadFailedFor(p);");
+    expect(stands).toContain("{editLoadFailedFor && (");
+    expect(stands).toContain('title={t("worldCommerceStands.shopEditLoadFailedTitle")}');
+    expect(stands).toContain('message={t("worldCommerceStands.shopEditLoadFailedMsg")}');
+  });
+
+  it("the failure state's retry is wired to the real loader for the same product", () => {
+    expect(stands).toContain("onRetry={() => void openEdit(editLoadFailedFor)}");
+    expect(stands).toContain("disabled={editLoadingId !== null}");
+  });
+
+  it("the new form sections carry their own honest lines — upload failure changes nothing", () => {
+    expect(stands).toContain('data-testid="world-shop-manage-delivery"');
+    expect(stands).toContain('data-testid="world-shop-manage-affiliates"');
+    expect(stands).toContain('data-testid="world-shop-manage-splits"');
+    expect(stands).toContain("setDeliverableMsg(plainErrorText(e, t(\"worldCommerceStands.shopDeliverableFailed\")));");
+    expect(stands).toContain("const parsed = res.ok ? parseDeliverableUpload(data) : null;");
   });
 });
 
