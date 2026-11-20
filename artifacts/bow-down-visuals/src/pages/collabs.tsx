@@ -9,6 +9,7 @@ import { Lock,
   AlertTriangle, RotateCcw, Megaphone, Disc3, Mic2, HeartHandshake,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { NicheLabel, PlatformLabel, scoreColor, fillProposalTemplate, clampFollowers } from "@/lib/collabs";
 import { CoPostsPanel, type CoPostPartner } from "@/components/collabs/CoPostsPanel";
@@ -112,6 +113,7 @@ export default function CollabFinder() {
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   /* Co-post notifications link here with ?tab=coposts (the approval
      inbox for co-post invites lives on this tab). */
   const [tab, setTab] = useState<Tab>(() => {
@@ -320,10 +322,16 @@ export default function CollabFinder() {
     setMatchError(null);
     setMatchOutOfCredits(false);
     try {
-      const { res, data } = await authed("/api/collabs/match", {
+      /* A4-13: paid call (100 VB, flat registry rail) — rides the
+         CreditConfirm dialog via confirmedFetch (the local authed
+         helper stays plain fetch for this page's free calls). */
+      const res = await confirmedFetch("/api/collabs/match", {
         method: "POST",
-        body: { targetUserId: matchTarget },
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetUserId: matchTarget }),
       });
+      if (!res) return; // user cancelled the credit confirmation
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       if (res.status === 402) {
         setMatchOutOfCredits(true);
         return;

@@ -9,6 +9,7 @@ import {
   ChevronRight, AlertTriangle, CheckCircle2, User, Share2, Trophy, Zap,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useToast } from "@/hooks/use-toast";
 import {
   PUBLISH_VERTICALS,
@@ -69,6 +70,7 @@ export default function Publish() {
   usePageTitle("Publish", "Publish your content to your connected platforms from Bow Down Visuals.");
   const [, navigate] = useLocation();
   const { getAccessToken, user } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
 
   /* Form state */
@@ -434,7 +436,9 @@ export default function Publish() {
     }
     setArtGenerating(true);
     try {
-      const res = await fetch("/api/cover-art", {
+      /* A4-13: paid call (200 VB, flat registry rail) — rides the
+         CreditConfirm dialog via confirmedFetch. */
+      const res = await confirmedFetch("/api/cover-art", {
         method: "POST",
         headers: { ...(await authHeaders()), "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -445,6 +449,7 @@ export default function Publish() {
           aspectRatio: "1:1",
         }),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const j = await res.json() as { url?: string; error?: string; message?: string };
       if (!res.ok || !j.url) throw new Error(apiErrorMessage(j, `Generation failed (${res.status})`));
       setArtworkUrl(j.url);

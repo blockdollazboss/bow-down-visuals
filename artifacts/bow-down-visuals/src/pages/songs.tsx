@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Loader2, Upload, Music2, Sparkles, RefreshCw, Disc3, Check, Plus, DiscAlbum, ChevronDown, Blend, Shuffle, Clapperboard, Megaphone, Gauge, ListMusic } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
+import { getCreditCost } from "@/lib/credit-costs";
 import { Button } from "@/components/ui/button";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useTranslation } from "react-i18next";
@@ -64,6 +66,7 @@ export default function SongsPage() {
   const { t } = useTranslation();
   usePageTitle(t("songs.pageTitle"), t("songs.pageDescription"));
   const { getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [songs, setSongs] = useState<SongRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -297,11 +300,19 @@ export default function SongsPage() {
     setRemixing(true);
     setError(null);
     try {
-      const res = await fetch(`/api/songs/${remixTarget}/remix`, {
+      /* A4-13: paid call (300 VB) — rides the CreditConfirm dialog.
+         The registry key is the :id route, which getCreditCost cannot
+         match against a real URL, so the registry price rides as
+         overrideCost (the :id-route pattern, cf. artist-vault). */
+      const remixPrice = getCreditCost("/api/songs/:id/remix");
+      const res = await confirmedFetch(`/api/songs/${remixTarget}/remix`, {
         method: "POST",
         headers: { ...(await authHeaders()), "Content-Type": "application/json" },
         body: JSON.stringify({ artistVaultId: remixVault }),
+        overrideCost: remixPrice?.cost,
+        overrideFeature: remixPrice?.feature,
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json()) as { song?: SongRecord; error?: string };
       if (!res.ok) throw new Error(apiErrorMessage(data, t("songs.errorRemixFailed")));
       setRemixTarget(null);

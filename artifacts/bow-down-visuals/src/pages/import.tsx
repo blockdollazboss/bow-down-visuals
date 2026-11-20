@@ -9,6 +9,7 @@ import {
   Scissors, Sparkles, FolderOpen,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { useHubProject } from "@/lib/hub-project";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -64,6 +65,7 @@ export default function MediaImport() {
   usePageTitle("Import Media", "Import your existing media into Bow Down Visuals and turn it into new content.");
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const { addAsset } = useHubProject();
   const [url, setUrl] = useState("");
   const [format, setFormat] = useState<ImportFormat>("video");
@@ -133,11 +135,14 @@ export default function MediaImport() {
     setError(null);
     setOutOfCredits(false);
     try {
-      const res = await fetch("/api/media-import", {
+      /* A4-13: paid call (200 VB, flat registry rail) — rides the
+         CreditConfirm dialog via confirmedFetch. */
+      const res = await confirmedFetch("/api/media-import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: url.trim(), format, rightsConfirmed }),
       });
+      if (!res) { setStatus("idle"); return; } // user cancelled the credit confirmation
       const data: JobResponse = await res.json();
       if (res.status === 402) {
         setOutOfCredits(true);
