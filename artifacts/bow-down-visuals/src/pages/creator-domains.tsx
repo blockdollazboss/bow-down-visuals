@@ -329,14 +329,14 @@ export default function CreatorDomainsPage() {
   const [noProfile, setNoProfile] = useState(false);
 
   const refresh = useCallback(async () => {
-    const t = await getAccessToken().catch(() => null);
-    setToken(t);
-    if (!t) {
+    const tok = await getAccessToken().catch(() => null);
+    setToken(tok);
+    if (!tok) {
       setLoading(false);
       return;
     }
     try {
-      const data = await fetchMyDomains(t);
+      const data = await fetchMyDomains(tok);
       setDomains(data.domains);
       setFreeSubdomain(data.free_subdomain);
       setNoProfile(false);
