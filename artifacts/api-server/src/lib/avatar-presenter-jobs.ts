@@ -1,7 +1,31 @@
 import { eq, lt } from "drizzle-orm";
 import { db, avatarPresenterJobsTable } from "@workspace/db";
 import { logger } from "./logger";
-import { isMissingSchemaError } from "./pg-errors";
+import { isMissingSchemaError, schemaFallbackAllowed } from "./pg-errors";
+
+/**
+ * Launch-gated missing-schema predicate (stack50 wave 4 D4-02, the
+ * sale-splits/loop-exchange pattern): the missing-schema checks in
+ * this layer used to consult isMissingSchemaError directly, so the
+ * SCHEMA_FALLBACK_STRICT launch gate never reached this store — a
+ * missing avatar_presenter_jobs table degraded silently to
+ * in-process-only forever, even after the gate was armed for every
+ * sibling surface. Routing the predicate through
+ * schemaFallbackAllowed keeps the disarmed behavior byte-identical
+ * (missing schema → silent fail-open); once armed, the gate logs
+ * the missing schema at error level with the site label and refuses
+ * the SILENT fallback, so the call site's own log line fires too —
+ * the degradation is loud, never invisible. The fail-open returns
+ * themselves are unchanged in both postures: this layer's contract
+ * is that a storage failure can never error the rail, block a paid
+ * ask, or double-charge.
+ */
+export function isMissingAvatarPresenterJobsStorage(
+  err: unknown,
+  site = "avatar-presenter-jobs:storage",
+): boolean {
+  return schemaFallbackAllowed(isMissingSchemaError(err), err, site);
+}
 
 /**
  * Durable job storage for the avatar-presenter rail (migration
@@ -112,7 +136,7 @@ export async function persistAvatarJob(job: AvatarPresenterJobRecord): Promise<v
       .values({ id: job.id, ...recordValues(job) })
       .onConflictDoNothing({ target: avatarPresenterJobsTable.id });
   } catch (err) {
-    if (!isMissingSchemaError(err)) {
+    if (!isMissingAvatarPresenterJobsStorage(err, "avatar-presenter-jobs:persist")) {
       logger.error(
         { err, jobId: job.id },
         "[avatar-presenter-jobs] failed to persist the job — it lives in-process only (fail-open)",
@@ -135,7 +159,7 @@ export async function syncAvatarJob(job: AvatarPresenterJobRecord): Promise<void
       .values({ id: job.id, ...values })
       .onConflictDoUpdate({ target: avatarPresenterJobsTable.id, set: values });
   } catch (err) {
-    if (!isMissingSchemaError(err)) {
+    if (!isMissingAvatarPresenterJobsStorage(err, "avatar-presenter-jobs:sync")) {
       logger.warn(
         { err, jobId: job.id },
         "[avatar-presenter-jobs] failed to sync the job — continuing in-process (fail-open)",
@@ -158,7 +182,7 @@ export async function loadAvatarJob(id: string): Promise<AvatarPresenterJobRecor
       .limit(1);
     return row ? rowToRecord(row) : null;
   } catch (err) {
-    if (!isMissingSchemaError(err)) {
+    if (!isMissingAvatarPresenterJobsStorage(err, "avatar-presenter-jobs:load")) {
       logger.warn(
         { err, jobId: id },
         "[avatar-presenter-jobs] job lookup failed — treating as not found (fail-open)",
@@ -181,7 +205,7 @@ export async function sweepExpiredAvatarJobs(ttlMs: number, now: number = Date.n
       .returning({ id: avatarPresenterJobsTable.id });
     return deleted.length;
   } catch (err) {
-    if (!isMissingSchemaError(err)) {
+    if (!isMissingAvatarPresenterJobsStorage(err, "avatar-presenter-jobs:sweep")) {
       logger.warn(
         { err },
         "[avatar-presenter-jobs] TTL sweep failed — rows persist until the next sweep (fail-open)",

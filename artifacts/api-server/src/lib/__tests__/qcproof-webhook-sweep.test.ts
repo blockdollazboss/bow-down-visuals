@@ -6,11 +6,17 @@
  * reversals, and the webhook-settle surfaces). What no suite pinned
  * is the sweep's OUTER shell — the legs Pass 7 replays by hand:
  *
- *   - a forged signature is refused 400 and nothing is processed;
+ *   - a forged signature is refused 400 (house copy only — Stripe's
+ *     raw verification message is never interpolated) and nothing
+ *     is processed;
  *   - a missing signature header is refused 400;
  *   - a missing STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET answers
- *     200 with a warning and processes NOTHING (Stripe must not
- *     retry-loop a misconfiguration, and no state may change);
+ *     503 webhook_not_configured and processes NOTHING (fail-closed
+ *     parity with the Resend/Printful/Lulu webhooks, stack50 wave 4
+ *     D4-01 — a 200 ack would tell Stripe a deaf endpoint is healthy
+ *     and the old body leaked the exact env-var names);
+ *   - an unavailable Supabase admin client answers 503
+ *     webhook_unavailable, never a 200 carrying the raw error;
  *   - an unknown / foreign event type answers 200 {received:true}
  *     with no grant attempt;
  *   - a foreign checkout session (paid, but no user_id in metadata —
@@ -34,6 +40,7 @@ const h = vi.hoisted(() => ({
   constructThrows: false,
   constructCalls: 0,
   referralCalls: 0,
+  supabaseThrows: false,
 }));
 
 vi.mock("../logger", () => ({
@@ -41,7 +48,12 @@ vi.mock("../logger", () => ({
 }));
 
 vi.mock("../supabase-admin", () => ({
-  getSupabaseAdmin: vi.fn(() => ({})),
+  getSupabaseAdmin: vi.fn(() => {
+    if (h.supabaseThrows) {
+      throw new Error("supabase admin exploded: service_role key for project xyz");
+    }
+    return {};
+  }),
 }));
 
 vi.mock("../stripe-client", () => ({
@@ -108,6 +120,7 @@ beforeEach(() => {
   h.constructThrows = false;
   h.constructCalls = 0;
   h.referralCalls = 0;
+  h.supabaseThrows = false;
 });
 
 afterEach(() => {
@@ -123,6 +136,11 @@ describe("Q156 — webhook outer shell: signatures and configuration", () => {
     const res = await deliver({ signature: "t=1,v1=forged" });
     expect(res.statusCode).toBe(400);
     expect(String(res.body?.["error"])).toContain("signature verification failed");
+    /* House copy only (D4-01): the SDK's raw message — which the mock
+       throws verbatim, exactly as the real SDK does — must NOT be
+       interpolated into the response body. */
+    expect(String(res.body?.["error"])).not.toContain("No signatures found");
+    expect(String(res.body?.["error"])).not.toContain("Are you passing the raw request body");
     expect(h.constructCalls).toBe(1);
     expect(h.referralCalls).toBe(0);
   });
@@ -135,22 +153,33 @@ describe("Q156 — webhook outer shell: signatures and configuration", () => {
     expect(h.referralCalls).toBe(0);
   });
 
-  it("missing STRIPE_SECRET_KEY → warning 200, nothing processed", async () => {
+  it("missing STRIPE_SECRET_KEY → 503 webhook_not_configured, nothing processed, no env name leaked", async () => {
     delete process.env["STRIPE_SECRET_KEY"];
     const res = await deliver({ signature: "t=1,v1=whatever" });
-    expect(res.statusCode).toBe(200);
-    expect(res.body?.["received"]).toBe(true);
-    expect(String(res.body?.["warning"])).toContain("STRIPE_SECRET_KEY not configured");
+    expect(res.statusCode).toBe(503);
+    expect(res.body).toEqual({ error: "webhook_not_configured" });
+    expect(JSON.stringify(res.body)).not.toContain("STRIPE_SECRET_KEY");
     expect(h.constructCalls).toBe(0);
     expect(h.referralCalls).toBe(0);
   });
 
-  it("missing STRIPE_WEBHOOK_SECRET → warning 200, nothing processed", async () => {
+  it("missing STRIPE_WEBHOOK_SECRET → 503 webhook_not_configured, nothing processed, no env name leaked", async () => {
     delete process.env["STRIPE_WEBHOOK_SECRET"];
     const res = await deliver({ signature: "t=1,v1=whatever" });
-    expect(res.statusCode).toBe(200);
-    expect(res.body?.["received"]).toBe(true);
-    expect(String(res.body?.["warning"])).toContain("STRIPE_WEBHOOK_SECRET not configured");
+    expect(res.statusCode).toBe(503);
+    expect(res.body).toEqual({ error: "webhook_not_configured" });
+    expect(JSON.stringify(res.body)).not.toContain("STRIPE_WEBHOOK_SECRET");
+    expect(h.constructCalls).toBe(0);
+    expect(h.referralCalls).toBe(0);
+  });
+
+  it("Supabase admin client unavailable → 503 webhook_unavailable, raw error never leaked, nothing processed", async () => {
+    h.supabaseThrows = true;
+    const res = await deliver({ signature: "t=1,v1=whatever" });
+    expect(res.statusCode).toBe(503);
+    expect(res.body).toEqual({ error: "webhook_unavailable" });
+    expect(JSON.stringify(res.body)).not.toContain("supabase admin exploded");
+    expect(JSON.stringify(res.body)).not.toContain("service_role");
     expect(h.constructCalls).toBe(0);
     expect(h.referralCalls).toBe(0);
   });

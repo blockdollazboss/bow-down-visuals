@@ -19,6 +19,8 @@ import {
 } from "./printful";
 import {
   printkkConfigured,
+  isPrintkkLiveEnabled,
+  PrintKKLiveGateError,
   fulfillRugOrder,
   PRINTKK_RUG_PRODUCTS,
 } from "./printkk";
@@ -271,9 +273,11 @@ async function submitRugItems(
       );
     } catch (err) {
       /* A refusal here (above all PrintKKUnverifiedProductError — the
-         rug product codes are unverified placeholders) means a PAID
-         order is waiting on a human. Say so at error level, then let
-         the claim machinery release the claim for a later retry. */
+         rug product codes are unverified placeholders — or
+         PrintKKLiveGateError, if the live gate closed between the
+         caller's check and this call) means a PAID order is waiting
+         on a human / the launch gate. Say so at error level, then
+         let the claim machinery release the claim for a later retry. */
       logger.error(
         { err, orderId: order.id },
         "[branding] CRITICAL: rug fulfillment failed — paid order NOT submitted to PrintKK; needs human review"
@@ -360,7 +364,11 @@ async function submitItemsToPrintful(
    Printful side unchanged). provider reads "mixed" for a split order —
    the order never claims to be a single-provider order. When PrintKK
    is not configured, rugs ride Printful with everything else, exactly
-   as before the split existed. */
+   as before the split existed. When PrintKK IS configured but its
+   positive live gate is off (PRINTKK_LIVE_ENABLED, D4-09), rugs do
+   NOT fall back to Printful: PrintKK has no sandbox, so a configured
+   key is a live wallet — the order is refused honestly at the gate
+   and waits, unsubmitted to either provider, until launch opens it. */
 async function submitToProvider(
   order: OrderRow,
   recipient: PrintfulRecipient,
@@ -370,6 +378,20 @@ async function submitToProvider(
   const otherItems = order.items.filter((i) => i.product !== "rug");
 
   if (rugItems.length > 0 && printkkConfigured()) {
+    /* Positive live gate (D4-09): configured is not live. Refuse
+       BEFORE anything is submitted to either provider — the throw
+       releases the claim in fulfillBrandingOrder, so the paid order
+       simply waits for the launch gate instead of spending real
+       wallet money or being silently rerouted to Printful.
+       fulfillRugOrder carries the same gate at its own entry for
+       any direct caller. */
+    if (!isPrintkkLiveEnabled()) {
+      logger.error(
+        { orderId: order.id },
+        "[branding] PrintKK is configured but live fulfillment is not enabled (PRINTKK_LIVE_ENABLED=1 not set) — rug order NOT submitted, NOT rerouted; it waits for the launch gate"
+      );
+      throw new PrintKKLiveGateError();
+    }
     // Rugs → PrintKK (fulfill each rug item, per-item resume state).
     const { lastOrderId, lastDesignCode } = await submitRugItems(order, claim);
 

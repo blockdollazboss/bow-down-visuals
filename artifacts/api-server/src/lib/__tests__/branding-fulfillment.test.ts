@@ -208,6 +208,13 @@ const h = vi.hoisted(() => {
     },
   };
 
+  class PrintKKLiveGateError extends Error {
+    constructor() {
+      super("PrintKK live mode is not enabled. PRINTKK_LIVE_ENABLED=1 is not set — refusing to place or pay a real PrintKK order (fail-closed).");
+      this.name = "PrintKKLiveGateError";
+    }
+  }
+
   return {
     state,
     db,
@@ -216,6 +223,8 @@ const h = vi.hoisted(() => {
     refreshOrder: vi.fn(),
     confirmPrintfulOrder: vi.fn(),
     printkkConfigured: vi.fn(),
+    isPrintkkLiveEnabled: vi.fn(),
+    PrintKKLiveGateError,
     fulfillRugOrder: vi.fn(),
   };
 });
@@ -242,6 +251,8 @@ vi.mock("../printful", async (importOriginal) => {
 
 vi.mock("../printkk", () => ({
   printkkConfigured: h.printkkConfigured,
+  isPrintkkLiveEnabled: h.isPrintkkLiveEnabled,
+  PrintKKLiveGateError: h.PrintKKLiveGateError,
   fulfillRugOrder: h.fulfillRugOrder,
   PRINTKK_RUG_PRODUCTS: {
     rectangle: { code: "RUG-RECTANGLE", printAreaCode: "FRONT", sizes: ["3x5 ft"] },
@@ -254,6 +265,7 @@ import {
   refreshBrandingOrder,
   BrandingFulfillmentInProgressError,
 } from "../branding-fulfillment";
+import { PrintKKLiveGateError } from "../printkk";
 
 const USER_ID = "11111111-1111-4111-8111-111111111111";
 const ORDER_ID = "order_1";
@@ -321,6 +333,10 @@ beforeEach(() => {
   // provider value 'printful' while submitOrder itself stays mocked.
   process.env["PRINTFUL_API_KEY"] = "test-key";
   h.printkkConfigured.mockReturnValue(false);
+  /* Default posture for the pre-D4-09 suites: a working, LIVE PrintKK
+     (the gate-open deployment they were written against). The D4-09
+     describe below flips it off. */
+  h.isPrintkkLiveEnabled.mockReturnValue(true);
   h.findExistingOrder.mockResolvedValue(null);
   h.submitOrder.mockResolvedValue({ providerOrderId: "pf_100", status: "pending", mock: false });
   h.refreshOrder.mockResolvedValue({ providerOrderId: "pf_100", status: "pending", mock: false });
@@ -805,6 +821,89 @@ describe("fulfillBrandingOrder — mixed orders split per provider (Stack-30 E3)
     await confirmBrandingFulfillment(ORDER_ID);
     expect(h.confirmPrintfulOrder).toHaveBeenCalledTimes(1);
     expect(h.confirmPrintfulOrder).toHaveBeenCalledWith("pf_9");
+  });
+});
+
+describe("fulfillBrandingOrder — PrintKK live gate (stack50 wave 4 D4-09)", () => {
+  beforeEach(() => {
+    h.printkkConfigured.mockReturnValue(true);
+    h.isPrintkkLiveEnabled.mockReturnValue(false);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) }))
+    );
+    h.fulfillRugOrder.mockImplementation(async (...args: unknown[]) => {
+      const qty = args[4] as number;
+      return { orderId: `kk_${qty}`, designCode: `dc_${qty}` };
+    });
+  });
+
+  it("configured but NOT live, rug-only order: refused at the gate — nothing submitted to either provider, claim released, order waits", async () => {
+    seedOrder({ items: rugItems(), total_cents: 9900 * 6 });
+
+    await expect(fulfillBrandingOrder(ORDER_ID)).rejects.toBeInstanceOf(
+      PrintKKLiveGateError
+    );
+    /* No real order, no wallet pay — and no silent Printful reroute:
+       neither provider was asked for anything. */
+    expect(h.fulfillRugOrder).not.toHaveBeenCalled();
+    expect(h.findExistingOrder).not.toHaveBeenCalled();
+    expect(h.submitOrder).not.toHaveBeenCalled();
+    /* Nothing was accepted, so the claim is released (not held): the
+       order is exactly as it was, ready to fulfill once the gate
+       opens at launch. */
+    const row = storedRow();
+    expect(row.provider_order_id).toBeNull();
+    expect(row.status).toBe("received");
+    expect(row.items.every((i) => i.providerOrderId === undefined)).toBe(true);
+  });
+
+  it("configured but NOT live, mixed order: the whole order waits — the Printful side is not half-submitted either", async () => {
+    seedOrder({
+      items: [
+        {
+          product: "rug",
+          color: "red",
+          size: "3x5 ft",
+          qty: 1,
+          unitPriceCents: 9900,
+          designUrl: "https://cdn.test/logo.png",
+        },
+        {
+          product: "tshirt",
+          color: "black",
+          size: "M",
+          qty: 1,
+          unitPriceCents: 2500,
+          designUrl: "https://cdn.test/design.png",
+        },
+      ],
+      total_cents: 9900 + 2500,
+    });
+
+    await expect(fulfillBrandingOrder(ORDER_ID)).rejects.toBeInstanceOf(
+      PrintKKLiveGateError
+    );
+    expect(h.fulfillRugOrder).not.toHaveBeenCalled();
+    expect(h.submitOrder).not.toHaveBeenCalled();
+    expect(storedRow().provider_order_id).toBeNull();
+  });
+
+  it("gate opens: the same order fulfills through PrintKK exactly as before", async () => {
+    seedOrder({ items: rugItems(), total_cents: 9900 * 6 });
+    await expect(fulfillBrandingOrder(ORDER_ID)).rejects.toBeInstanceOf(
+      PrintKKLiveGateError
+    );
+
+    h.isPrintkkLiveEnabled.mockReturnValue(true);
+    const result = await fulfillBrandingOrder(ORDER_ID);
+    expect(result).toEqual({
+      provider: "printkk",
+      providerOrderId: "kk_3",
+      status: "pending_fulfillment",
+    });
+    expect(h.fulfillRugOrder).toHaveBeenCalledTimes(3);
+    expect(storedRow().provider_order_id).toBe("kk_3");
   });
 });
 

@@ -18,15 +18,24 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
   const secretKey = process.env["STRIPE_SECRET_KEY"];
   const webhookSecret = process.env["STRIPE_WEBHOOK_SECRET"];
 
+  /* Fail closed, house webhook shape (the Resend / Printful / Lulu
+     pattern, D4-01): an unconfigured webhook answers 503 with the
+     house code and processes NOTHING — a 200 ack would tell Stripe
+     the endpoint is healthy while the deployment is silently deaf
+     to every payment event, and naming the missing env vars (or a
+     raw internal error) in the body leaks configuration internals
+     to any unauthenticated caller. The details stay in the
+     server-side log, where they belong. A 503 also makes Stripe
+     retry, so events are not lost to a transient misconfiguration. */
   if (!secretKey) {
     logger.warn("Stripe webhook: STRIPE_SECRET_KEY not configured");
-    res.status(200).json({ received: true, warning: "STRIPE_SECRET_KEY not configured" });
+    res.status(503).json({ error: "webhook_not_configured" });
     return;
   }
 
   if (!webhookSecret) {
     logger.warn("Stripe webhook: STRIPE_WEBHOOK_SECRET not configured — cannot verify signature");
-    res.status(200).json({ received: true, warning: "STRIPE_WEBHOOK_SECRET not configured" });
+    res.status(503).json({ error: "webhook_not_configured" });
     return;
   }
 
@@ -36,7 +45,7 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
   } catch (err: unknown) {
     const msg = (err as { message?: string })?.message ?? "unknown";
     logger.error({ msg }, "Stripe webhook: Supabase admin client unavailable");
-    res.status(200).json({ received: true, warning: msg });
+    res.status(503).json({ error: "webhook_unavailable" });
     return;
   }
 
@@ -67,7 +76,9 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
   } catch (err: unknown) {
     const msg = (err as { message?: string })?.message ?? "unknown";
     logger.error({ err, msg }, "Stripe webhook signature verification failed");
-    res.status(400).json({ error: `Webhook signature verification failed: ${msg}` });
+    /* House copy only — Stripe's raw verification message is never
+       interpolated into the response (D4-01). */
+    res.status(400).json({ error: "Webhook signature verification failed" });
     return;
   }
 

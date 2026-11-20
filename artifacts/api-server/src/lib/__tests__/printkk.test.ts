@@ -1,5 +1,5 @@
 /**
- * PrintKK rug fulfillment — product-code verification gate.
+ * PrintKK rug fulfillment — product-code verification gate + live gate.
  *
  * The built-in rug codes (PRINTKK_RUG_PRODUCTS) are unverified
  * placeholders that sat in a live paid path. fulfillRugOrder must
@@ -7,10 +7,20 @@
  * catalog BEFORE submitting anything, and refuse loudly — never
  * upload/order/pay — when the pair cannot be confirmed. An operator
  * pin (PRINTKK_RUG_PRODUCT_CODE) is the human-verified escape hatch.
+ *
+ * Live gate (stack50 wave 4 D4-09): PrintKK has no sandbox, so an
+ * API key alone must never arm real orders. fulfillRugOrder refuses
+ * at its entry with PrintKKLiveGateError unless
+ * PRINTKK_LIVE_ENABLED is exactly "1" (the STRIPE_LIVE_ENABLED /
+ * LULU_LIVE_ENABLED house shape) — before even the catalog lookup,
+ * so a configured-but-not-live deployment makes ZERO provider calls.
+ * The verification-gate suites below run with the gate opened.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   fulfillRugOrder,
+  isPrintkkLiveEnabled,
+  PrintKKLiveGateError,
   PrintKKUnverifiedProductError,
   __resetPrintKKVerificationCacheForTests,
 } from "../printkk";
@@ -74,6 +84,8 @@ beforeEach(() => {
   __resetPrintKKVerificationCacheForTests();
   delete process.env.PRINTKK_RUG_PRODUCT_CODE;
   delete process.env.PRINTKK_RUG_PRINT_AREA_CODE;
+  /* The verification-gate suites exercise a LIVE deployment. */
+  process.env.PRINTKK_LIVE_ENABLED = "1";
   catalogResponder = () => CATALOG_WITH_RUG;
   installFetch();
 });
@@ -82,6 +94,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   delete process.env.PRINTKK_RUG_PRODUCT_CODE;
   delete process.env.PRINTKK_RUG_PRINT_AREA_CODE;
+  delete process.env.PRINTKK_LIVE_ENABLED;
 });
 
 describe("PrintKK verification gate", () => {
@@ -131,5 +144,49 @@ describe("PrintKK verification gate", () => {
     );
     expect(result.orderId).toBe("ord_1");
     expect(calls.some((u) => u.includes("/api/v1/product/page"))).toBe(false);
+  });
+});
+
+describe("PrintKK live gate (D4-09)", () => {
+  it("isPrintkkLiveEnabled: only the exact value '1' opens the gate", () => {
+    expect(isPrintkkLiveEnabled({})).toBe(false);
+    expect(isPrintkkLiveEnabled({ PRINTKK_LIVE_ENABLED: "1" })).toBe(true);
+    expect(isPrintkkLiveEnabled({ PRINTKK_LIVE_ENABLED: "true" })).toBe(false);
+    expect(isPrintkkLiveEnabled({ PRINTKK_LIVE_ENABLED: "0" })).toBe(false);
+    expect(isPrintkkLiveEnabled({ PRINTKK_LIVE_ENABLED: "" })).toBe(false);
+  });
+
+  it("gate unset: refuses at entry — zero provider calls of any kind", async () => {
+    delete process.env.PRINTKK_LIVE_ENABLED;
+    await expect(
+      fulfillRugOrder(Buffer.from("png"), "rug.png", "RUG-RECTANGLE", "FRONT", 1, ADDRESS)
+    ).rejects.toBeInstanceOf(PrintKKLiveGateError);
+    expect(calls).toEqual([]);
+  });
+
+  it("gate set to a non-'1' value: still refuses, still zero provider calls", async () => {
+    process.env.PRINTKK_LIVE_ENABLED = "true";
+    await expect(
+      fulfillRugOrder(Buffer.from("png"), "rug.png", "RUG-RECTANGLE", "FRONT", 1, ADDRESS)
+    ).rejects.toBeInstanceOf(PrintKKLiveGateError);
+    expect(calls).toEqual([]);
+  });
+
+  it("the gate beats even an operator pin: a pinned code does not arm a not-live deployment", async () => {
+    delete process.env.PRINTKK_LIVE_ENABLED;
+    process.env.PRINTKK_RUG_PRODUCT_CODE = "RUG-RECTANGLE";
+    await expect(
+      fulfillRugOrder(Buffer.from("png"), "rug.png", "RUG-RECTANGLE", "FRONT", 1, ADDRESS)
+    ).rejects.toBeInstanceOf(PrintKKLiveGateError);
+    expect(calls).toEqual([]);
+  });
+
+  it("gate open ('1'): fulfillment proceeds through the full pipeline", async () => {
+    process.env.PRINTKK_LIVE_ENABLED = "1";
+    const result = await fulfillRugOrder(
+      Buffer.from("png"), "rug.png", "RUG-RECTANGLE", "FRONT", 1, ADDRESS
+    );
+    expect(result).toEqual({ orderId: "ord_1", designCode: "DSG1" });
+    expect(calls.some((u) => u.includes("/api/v1/pay/wallet"))).toBe(true);
   });
 });
