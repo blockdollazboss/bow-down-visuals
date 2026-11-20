@@ -202,11 +202,11 @@ router.post("/collage", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Collage creation failed.";
-    req.log.error({ err: message }, "[collage] failed");
+    req.log.error({ err }, "[collage] failed");
     await refundCreditsGuaranteed(req.userId!, COLLAGE_COST, {
       action: "Video Collage — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Collage creation failed." });
   } finally {
     await Promise.all(inputPaths.map((p) => unlink(p).catch(() => {})));
     await unlink(outputPath).catch(() => {});

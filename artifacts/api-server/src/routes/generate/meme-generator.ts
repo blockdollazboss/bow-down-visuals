@@ -378,14 +378,14 @@ router.post("/meme", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Meme generation failed.";
-    req.log.error({ err: message }, "[meme] failed");
+    req.log.error({ err }, "[meme] failed");
     const refunded = await refundCreditsGuaranteed(req.userId!, MEME_COST, { action: "Meme Generator — Refund" });
     /* Void only when the refund landed — a refunded retry charges
        fresh; an unrefunded key stays landed. */
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => {});
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Meme generation failed." });
   } finally {
     await unlink(inputPath).catch(() => {});
     await unlink(outputPath).catch(() => {});

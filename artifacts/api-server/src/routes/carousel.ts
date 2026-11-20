@@ -58,7 +58,7 @@ router.post("/carousel/export", requireAuth, async (req, res) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : "Export failed";
     const status = /insufficient|balance/i.test(message) ? 402 : 500;
-    res.status(status).json({ ok: false, error: message });
+    res.status(status).json({ ok: false, error: status === 402 ? message : "Export failed" });
   }
 });
 

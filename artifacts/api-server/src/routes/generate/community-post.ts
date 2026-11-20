@@ -203,11 +203,11 @@ router.post("/generate-community-post", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Community post generation failed.";
-    req.log.error({ err: message }, "[community-post] failed");
+    req.log.error({ err }, "[community-post] failed");
     await refundCreditsGuaranteed(req.userId!, COMMUNITY_POST_COST, {
       action: "Community Post Generator — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Community post generation failed." });
   }
 });
 

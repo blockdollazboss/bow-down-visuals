@@ -284,7 +284,7 @@ router.post("/storyboard", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Storyboard generation failed.";
-    req.log.error({ err: message }, "[storyboard] failed");
+    req.log.error({ err }, "[storyboard] failed");
     /* CA-5: a landed refund also VOIDS the charge's idempotency key. */
     let refunded = true;
     try {
@@ -297,7 +297,7 @@ router.post("/storyboard", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Storyboard generation failed." });
   } finally {
     const { rm } = await import("fs/promises");
     await rm(workDir, { recursive: true, force: true }).catch(() => {});

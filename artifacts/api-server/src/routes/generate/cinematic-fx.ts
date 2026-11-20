@@ -384,13 +384,13 @@ router.post("/cinematic-fx", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Cinematic FX render failed.";
-    req.log.error({ err: message }, "[cinematic-fx] failed");
+    req.log.error({ err }, "[cinematic-fx] failed");
     /* Refund, then VOID the charge's idempotency key so the retry
        charges fresh instead of being suppressed as a free replay. */
     await refundCreditsGuaranteed(req.userId!, CINEMATIC_FX_COST, {
       action: "Cinematic FX Render — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Cinematic FX render failed." });
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }

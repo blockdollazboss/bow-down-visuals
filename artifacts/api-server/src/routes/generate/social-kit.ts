@@ -279,7 +279,7 @@ router.post("/social-kit", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Social kit generation failed.";
-    req.log.error({ err: message }, "[social-kit] failed");
+    req.log.error({ err }, "[social-kit] failed");
     /* CA-5: a landed refund also VOIDS the charge's idempotency key. */
     const refunded = await refundCreditsGuaranteed(req.userId!, SOCIAL_KIT_COST, {
       action: "Social Media Kit — Refund",
@@ -287,7 +287,7 @@ router.post("/social-kit", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Social kit generation failed." });
   } finally {
     const { rm } = await import("fs/promises");
     await rm(workDir, { recursive: true, force: true }).catch(() => {});

@@ -185,8 +185,9 @@ router.post("/video-titles", requireAuth, async (req, res) => {
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[video-titles] request failed");
     const message = err instanceof Error ? err.message : "Title generation failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Title generation failed." });
   }
 });
 

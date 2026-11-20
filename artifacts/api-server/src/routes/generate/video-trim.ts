@@ -162,8 +162,9 @@ router.post("/trim-video", requireAuth, async (req, res) => {
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[video-trim] request failed");
     const message = err instanceof Error ? err.message : "Video trim failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Video trim failed." });
   }
 });
 

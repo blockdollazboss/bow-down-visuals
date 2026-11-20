@@ -459,8 +459,9 @@ Write 5 alternate thumbnail concepts. For each: a short concept description and 
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[thumbnail] request failed");
     const message = err instanceof Error ? err.message : "Generation failed";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Generation failed" });
   }
 });
 

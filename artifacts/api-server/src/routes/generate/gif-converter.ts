@@ -143,11 +143,11 @@ router.post("/video-to-gif", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "GIF conversion failed.";
-    req.log.error({ err: message }, "[gif-converter] failed");
+    req.log.error({ err }, "[gif-converter] failed");
     await refundCreditsGuaranteed(req.userId!, GIF_COST, {
       action: "Video to GIF — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "GIF conversion failed." });
   } finally {
     await unlink(inputPath).catch(() => {});
     await unlink(palettePath).catch(() => {});

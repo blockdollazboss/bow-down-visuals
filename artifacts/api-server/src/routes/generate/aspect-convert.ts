@@ -157,12 +157,12 @@ router.post("/convert-aspect", requireAuth, async (req, res) => {
     res.json(resultBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Aspect conversion failed.";
-    req.log.error({ err: message }, "[aspect-convert] failed");
+    req.log.error({ err }, "[aspect-convert] failed");
     /* CA-1: a landed refund VOIDS the key so the retry charges fresh. */
     await refundCreditsGuaranteed(req.userId!, CONVERT_COST, {
       action: "Aspect Ratio Convert — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Aspect conversion failed." });
   } finally {
     await unlink(inputPath).catch(() => {});
     await unlink(outputPath).catch(() => {});

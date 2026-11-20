@@ -236,7 +236,7 @@ router.post("/cover-in-motion/animate", requireAuth, publicApiLimiter, async (re
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Cover animation failed";
     logger.error({ err, userId: req.userId }, "[cover-in-motion] render failed");
-    await refundAndFail(502, msg);
+    await refundAndFail(502, "Cover animation failed");
   }
 });
 

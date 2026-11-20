@@ -224,7 +224,7 @@ router.post("/seo-score", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "SEO score failed.";
-    req.log.error({ err: message }, "[seo-score] failed");
+    req.log.error({ err }, "[seo-score] failed");
     /* CA-5: a landed refund also VOIDS the charge key. */
     const refunded = await refundCreditsGuaranteed(req.userId!, SEO_SCORE_COST, {
       action: "Video SEO Score — Refund",
@@ -232,7 +232,7 @@ router.post("/seo-score", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "SEO score failed." });
   }
 });
 

@@ -280,11 +280,11 @@ router.post("/chapters", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Chapter detection failed.";
-    req.log.error({ err: message }, "[chapters] failed");
+    req.log.error({ err }, "[chapters] failed");
     await refundCreditsGuaranteed(req.userId!, CHAPTERS_COST, {
       action: "Video Chapters — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Chapter detection failed." });
   } finally {
     await unlink(inputPath).catch(() => {});
     const { rm } = await import("fs/promises");

@@ -396,7 +396,7 @@ router.post("/producer-tag", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Producer tag generation failed.";
-    req.log.error({ err: message }, "[producer-tag] failed");
+    req.log.error({ err }, "[producer-tag] failed");
     const refunded = await refundCreditsGuaranteed(req.userId!, PRODUCER_TAG_COST, {
       action: "Producer Tag — Refund",
     });
@@ -405,7 +405,7 @@ router.post("/producer-tag", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => {});
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Producer tag generation failed." });
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }

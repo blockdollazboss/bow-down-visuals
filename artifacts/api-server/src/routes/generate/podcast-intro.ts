@@ -166,7 +166,8 @@ router.post("/podcast-intro", requireAuth, async (req, res) => {
     voiceBytes = Buffer.from(await ttsRes.arrayBuffer());
     if (voiceBytes.length === 0) throw new Error("Voiceover generation returned empty audio.");
   } catch (err) {
-    await fail(err instanceof Error ? err.message : "Voiceover generation failed.");
+    logger.error({ err }, "[podcast-intro] voiceover generation failed");
+    await fail("Voiceover generation failed.");
     return;
   }
 
@@ -187,7 +188,8 @@ router.post("/podcast-intro", requireAuth, async (req, res) => {
     bedBytes = Buffer.from(await bedDl.arrayBuffer());
     if (bedBytes.length === 0) throw new Error("Music bed download returned empty audio.");
   } catch (err) {
-    await fail(err instanceof Error ? err.message : "Music bed generation failed.");
+    logger.error({ err }, "[podcast-intro] music bed generation failed");
+    await fail("Music bed generation failed.");
     return;
   }
 

@@ -9,11 +9,11 @@ import path from "path";
 import os from "os";
 import { requireAuth } from "../../middlewares/require-auth";
 import { registerPreparedExport, PREPARE_TTL_MS, type PreparedClipEntry, type PreparedAudioEntry } from "../../lib/prepared-exports";
+import { refreshSupabaseStorageUrl } from "../../lib/objectStorage";
 
 const execFileAsync = promisify(execFile);
 const router = Router();
 
-const SIDECAR = "http://127.0.0.1:1106";
 
 const SUPABASE_HOST = (() => {
   const url = process.env["SUPABASE_URL"] ?? "";
@@ -210,24 +210,15 @@ async function downloadAudioToFile(url: string, dest: string): Promise<DownloadR
 }
 
 async function tryFreshSignedUrl(url: string): Promise<{ url: string; changed: boolean }> {
-  const match = url.match(/\/storage\/v1\/object\/(?:public|sign)\/([^/?]+)\/(.+?)(?:\?|$)/);
-  if (!match) return { url, changed: false };
-  const bucket = match[1]!;
-  const objectPath = decodeURIComponent(match[2]!);
-  const expiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
-  try {
-    const res = await fetch(`${SIDECAR}/object-storage/signed-object-url`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ bucket_name: bucket, object_name: objectPath, method: "GET", expires_at: expiresAt }),
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!res.ok) return { url, changed: false };
-    const { signed_url } = (await res.json()) as { signed_url: string };
-    return { url: signed_url, changed: true };
-  } catch {
-    return { url, changed: false };
-  }
+  /* R2/Supabase storage layer: refreshSupabaseStorageUrl re-signs our
+     own storage URLs (refs and previously-minted signed/public URLs for
+     the known buckets) from R2 first, Supabase second, and returns the
+     input unchanged for anything else — the same fail-soft contract
+     this helper always had. The old implementation asked the Replit
+     sidecar at 127.0.0.1:1106 to sign, which does not exist on Render,
+     so on the live host it could only ever return the stale URL. */
+  const fresh = await refreshSupabaseStorageUrl(url);
+  return { url: fresh, changed: fresh !== url };
 }
 
 /* ── POST /api/prepare-export-files ─────────────────── */
@@ -581,9 +572,9 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
   });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
-    req.log.error({ error: message }, "EXPORT DEBUG: prepare-export-files unexpected failure");
+    req.log.error({ err: e }, "EXPORT DEBUG: prepare-export-files unexpected failure");
     if (!res.headersSent) {
-      res.status(500).json({ error: `Prepare failed: ${message}` });
+      res.status(500).json({ error: "Prepare failed. Please try again." });
     }
   }
 });

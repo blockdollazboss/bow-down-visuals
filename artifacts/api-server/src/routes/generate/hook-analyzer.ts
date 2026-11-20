@@ -184,11 +184,11 @@ router.post("/analyze-hook", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Hook analysis failed.";
-    req.log.error({ err: message }, "[analyze-hook] failed");
+    req.log.error({ err }, "[analyze-hook] failed");
     await refundCreditsGuaranteed(req.userId!, HOOK_ANALYZE_COST, {
       action: "Hook Analysis — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Hook analysis failed." });
   }
 });
 

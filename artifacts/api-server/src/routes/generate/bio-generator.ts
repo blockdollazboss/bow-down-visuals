@@ -324,8 +324,8 @@ router.post("/generate-bio", requireAuth, async (req, res) => {
       return;
     }
     const message = err instanceof Error ? err.message : "Bio generation failed.";
-    req.log.error({ err: message }, "[bio-generator] failed");
-    res.status(500).json({ error: message });
+    req.log.error({ err }, "[bio-generator] failed");
+    res.status(500).json({ error: "Bio generation failed." });
   }
 });
 

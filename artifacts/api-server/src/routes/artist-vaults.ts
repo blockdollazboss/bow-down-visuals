@@ -899,7 +899,8 @@ router.post("/artist-vaults/:id/reference-video/attach", requireAuth, async (req
     res.json({ success: true, url: publicUrl });
   } catch (err: unknown) {
     req.log.error({ err }, "[ref-video] attach failed");
-    res.status(500).json({ error: err instanceof Error ? err.message : "Attach failed." });
+    req.log?.error({ err }, "[artist-vaults] attach failed");
+    res.status(500).json({ error: "Attach failed." });
   }
 });
 
@@ -1077,7 +1078,8 @@ router.post("/artist-vaults/:id/reference-video/loop", requireAuth, generationLi
     void runRefVideoLoop(taskId, src);
     res.json({ taskId, creditCost: LOOP_VIDEO_CREDITS, status: "processing" });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Loop failed to start." });
+    req.log?.error({ err }, "[artist-vaults] loop failed to start");
+    res.status(500).json({ error: "Loop failed to start." });
   }
 });
 

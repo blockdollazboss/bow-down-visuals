@@ -171,8 +171,8 @@ router.post("/merch/design", requireAuth, async (req, res) => {
     await storeGenerationResult("merch", idempotencyKey, req.userId!, { ...body });
     res.json(body);
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Merch design generation failed";
-    await fail(msg, "[merch] generation failed — refunding");
+    req.log.error({ err }, "[merch] generation failed");
+    await fail("Merch design generation failed", "[merch] generation failed — refunding");
   }
 });
 

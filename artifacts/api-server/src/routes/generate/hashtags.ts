@@ -151,12 +151,12 @@ router.post("/hashtags", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Hashtag generation failed.";
-    req.log.error({ err: message }, "[hashtags] failed");
+    req.log.error({ err }, "[hashtags] failed");
     /* Refund, then VOID the key so a genuine retry can re-charge. */
     await refundCreditsGuaranteed(req.userId!, HASHTAG_COST, {
       action: "Hashtag Generator — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Hashtag generation failed." });
   }
 });
 

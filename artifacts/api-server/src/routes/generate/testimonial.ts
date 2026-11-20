@@ -332,8 +332,9 @@ router.post("/testimonial-video", requireAuth, async (req, res) => {
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[testimonial] request failed");
     const message = err instanceof Error ? err.message : "Testimonial video failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Testimonial video failed." });
   }
 });
 

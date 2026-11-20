@@ -177,11 +177,11 @@ router.post("/color-grade", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Color grading failed.";
-    req.log.error({ err: message }, "[color-grade] failed");
+    req.log.error({ err }, "[color-grade] failed");
     await refundCreditsGuaranteed(req.userId!, GRADE_COST, {
       action: "Color grade — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Color grading failed." });
   } finally {
     await unlink(inputPath).catch(() => {});
     await unlink(outputPath).catch(() => {});

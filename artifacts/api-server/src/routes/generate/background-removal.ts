@@ -184,7 +184,7 @@ router.post("/remove-background", requireAuth, async (req, res) => {
     res.json(resultBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Background removal failed.";
-    req.log.error({ err: message }, "[remove-background] failed");
+    req.log.error({ err }, "[remove-background] failed");
     /* Refund on failure — GUARANTEED, never swallowed. The CA-1 form
        this replaces (refundCredits(...).then(void).catch(() => {}))
        let a failed refund vanish silently: the Nov 11 $0 probe caught
@@ -201,7 +201,7 @@ router.post("/remove-background", requireAuth, async (req, res) => {
         "[remove-background] CRITICAL: refund could not be landed after retry — charge stands, flagged for reconciliation",
       );
     }
-    res.status(500).json({ error: message, creditsRefunded: refunded });
+    res.status(500).json({ error: "Background removal failed.", creditsRefunded: refunded });
   } finally {
     await unlink(inputPath).catch(() => {});
     await unlink(outputPath).catch(() => {});

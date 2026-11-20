@@ -450,7 +450,7 @@ async function runThumbnailBatch(
       }
       return {
         __status: 500,
-        error: message,
+        error: "Thumbnail generation failed",
         creditsRefunded: refunded,
         partialImages: images,
       };

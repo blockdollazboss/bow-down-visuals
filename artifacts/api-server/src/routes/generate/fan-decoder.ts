@@ -193,7 +193,7 @@ router.post("/fan-decoder/decode", requireAuth, publicApiLimiter, async (req, re
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Fan Decoder failed";
     logger.error({ err, userId: req.userId }, "[fan-decoder] decode failed");
-    await refundAndFail(502, msg);
+    await refundAndFail(502, "Fan Decoder failed");
   }
 });
 

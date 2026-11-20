@@ -115,7 +115,7 @@ const saveGeneratedClipHandler = async (req: Request, res: Response) => {
     res.status(201).json({ id: clip?.id });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Failed to save clip";
-    req.log.error({ err: msg, userId: req.userId }, "[generated-clips] save FAILED");
+    req.log.error({ err: err, userId: req.userId }, "[generated-clips] save FAILED");
 
     /* ── Refund credits if they were already deducted for this clip ──
        D3: the durable obligation (clip_charge_obligations, migration
@@ -142,13 +142,13 @@ const saveGeneratedClipHandler = async (req: Request, res: Response) => {
 
     if (refundedCredits > 0) {
       res.status(500).json({
-        error: msg,
+        error: "Failed to save clip",
         creditMessage: "Clip generated but saving failed. Your Visual Bucs were refunded.",
         creditsRefunded: refundedCredits,
       });
     } else {
       res.status(500).json({
-        error: msg,
+        error: "Failed to save clip",
         creditMessage: "Clip generated but saving failed. No Visual Bucs were charged.",
       });
     }
@@ -191,8 +191,9 @@ router.get("/generated-clips", requireAuth, async (req, res) => {
 
     res.json({ clips: refreshedClips });
   } catch (err) {
+    req.log?.error({ err }, "[generated-clips] request failed");
     const msg = err instanceof Error ? err.message : "Failed to fetch clips";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to fetch clips" });
   }
 });
 
@@ -213,8 +214,9 @@ router.delete("/generated-clips/:id", requireAuth, async (req, res) => {
       );
     res.json({ success: true });
   } catch (err) {
+    req.log?.error({ err }, "[generated-clips] request failed");
     const msg = err instanceof Error ? err.message : "Failed to delete clip";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to delete clip" });
   }
 });
 

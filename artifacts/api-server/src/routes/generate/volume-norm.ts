@@ -184,8 +184,9 @@ router.post("/normalize-volume", requireAuth, async (req, res) => {
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[volume-norm] request failed");
     const message = err instanceof Error ? err.message : "Volume normalization failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Volume normalization failed." });
   }
 });
 

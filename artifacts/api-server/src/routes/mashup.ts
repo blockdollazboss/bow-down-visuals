@@ -592,7 +592,7 @@ router.post("/mashup", requireAuth, async (req, res) => {
       res.status(400).json({ error: message, code: "bad_input" });
       return;
     }
-    await fail(message);
+    await fail("Mashup render failed.");
   }
 });
 

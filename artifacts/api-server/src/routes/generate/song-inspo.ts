@@ -167,8 +167,9 @@ router.post("/song-inspo/analyze", requireAuth, async (req, res) => {
     const styleDna = sanitizeDna(raw);
     res.json({ styleDna });
   } catch (err) {
+    req.log?.error({ err }, "[song-inspo] request failed");
     const message = err instanceof Error ? err.message : "Vibe analysis failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Vibe analysis failed." });
   }
 });
 
@@ -346,8 +347,9 @@ router.post("/song-inspo/generate", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
+    req.log?.error({ err }, "[song-inspo] request failed");
     const message = err instanceof Error ? err.message : "Inspo song generation failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Inspo song generation failed." });
   }
 });
 
@@ -374,8 +376,9 @@ router.get("/song-inspo/presets", requireAuth, async (req, res) => {
       })),
     });
   } catch (err) {
+    req.log?.error({ err }, "[song-inspo] request failed");
     const message = err instanceof Error ? err.message : "Could not load vibe presets.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Could not load vibe presets." });
   }
 });
 
@@ -403,8 +406,9 @@ router.post("/song-inspo/presets", requireAuth, async (req, res) => {
       },
     });
   } catch (err) {
+    req.log?.error({ err }, "[song-inspo] request failed");
     const message = err instanceof Error ? err.message : "Could not save vibe preset.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Could not save vibe preset." });
   }
 });
 
@@ -420,8 +424,9 @@ router.delete("/song-inspo/presets/:id", requireAuth, async (req, res) => {
       );
     res.json({ ok: true });
   } catch (err) {
+    req.log?.error({ err }, "[song-inspo] request failed");
     const message = err instanceof Error ? err.message : "Could not delete vibe preset.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Could not delete vibe preset." });
   }
 });
 

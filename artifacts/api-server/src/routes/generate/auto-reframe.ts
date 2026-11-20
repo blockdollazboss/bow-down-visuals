@@ -202,12 +202,12 @@ router.post("/auto-reframe", requireAuth, async (req, res) => {
     res.json(resultBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Auto-reframe failed.";
-    req.log.error({ err: message }, "[auto-reframe] failed");
+    req.log.error({ err }, "[auto-reframe] failed");
     /* CA-1: a landed refund VOIDS the key so the retry charges fresh. */
     await refundCreditsGuaranteed(req.userId!, REFRAME_COST, {
       action: "Auto Reframe — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Auto-reframe failed." });
   } finally {
     await unlink(inputPath).catch(() => {});
     await unlink(outputPath).catch(() => {});

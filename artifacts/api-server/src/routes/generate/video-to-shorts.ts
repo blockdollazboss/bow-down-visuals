@@ -455,8 +455,8 @@ router.post("/smart-clips/propose", requireAuth, async (req, res) => {
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Smart clip analysis failed.";
-    req.log.error({ err: message }, "[smart-clips] propose failed");
-    res.status(500).json({ error: message });
+    req.log.error({ err }, "[smart-clips] propose failed");
+    res.status(500).json({ error: "Smart clip analysis failed." });
   } finally {
     await unlink(inputPath).catch(() => {});
     const { rm } = await import("fs/promises");
@@ -619,7 +619,7 @@ router.post("/smart-clips", requireAuth, async (req, res) => {
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : "Smart clips failed.";
-    req.log.error({ err: message }, "[smart-clips] failed");
+    req.log.error({ err }, "[smart-clips] failed");
     if (charged) {
       const refunded = await refundCreditsGuaranteed(req.userId!, totalCost, {
         action: "Smart Clips — Refund",
@@ -629,7 +629,7 @@ router.post("/smart-clips", requireAuth, async (req, res) => {
         await voidChargeIdempotencyKey(currentKey).catch(() => false);
       }
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Smart clips failed." });
   } finally {
     await unlink(inputPath).catch(() => {});
     const { rm } = await import("fs/promises");

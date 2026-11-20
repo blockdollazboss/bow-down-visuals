@@ -258,8 +258,9 @@ router.post("/waitlist", publicApiLimiter, async (req, res) => {
       milestones: milestoneProgress(0),
     });
   } catch (err: unknown) {
+    logger.error({ err }, "[waitlist] request failed");
     const message = err instanceof Error ? err.message : "Failed to join waitlist";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Failed to join waitlist" });
   }
 });
 
@@ -297,8 +298,9 @@ router.get("/waitlist/status", publicApiLimiter, async (req, res) => {
       milestones: milestoneProgress(invitesCount),
     });
   } catch (err: unknown) {
+    logger.error({ err }, "[waitlist] request failed");
     const message = err instanceof Error ? err.message : "Failed to load waitlist status";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Failed to load waitlist status" });
   }
 });
 
@@ -336,8 +338,9 @@ router.get("/waitlist/invite/:code", publicApiLimiter, async (req, res) => {
     }
     res.json(data);
   } catch (err: unknown) {
+    logger.error({ err }, "[waitlist] request failed");
     const message = err instanceof Error ? err.message : "Failed to load invite";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Failed to load invite" });
   }
 });
 

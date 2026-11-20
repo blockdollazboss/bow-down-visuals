@@ -159,7 +159,7 @@ router.post("/generate-promo-clips", requireAuth, async (req, res) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed \u2014 no Visual Bucs were charged. Please try again." });
       return;
     }
-    res.status(500).json({ error: deductErr instanceof Error ? deductErr.message : "Generation failed" });
+    res.status(500).json({ error: "Generation failed" });
     return;
   }
   let chargeLive = true;
@@ -252,9 +252,10 @@ Write a specific description of the perfect thumbnail or cover frame for this pr
     await storeGenerationResult("promo", idempotencyKey, req.userId!, { ...body });
     res.json(body);
   } catch (err: unknown) {
+    req.log?.error({ err }, "[promo] request failed");
     const message = err instanceof Error ? err.message : "Generation failed";
     await refundCharge();
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Generation failed" });
   }
 });
 

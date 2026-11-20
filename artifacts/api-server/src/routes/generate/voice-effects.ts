@@ -200,8 +200,9 @@ router.post("/voice-effect", requireAuth, async (req, res) => {
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[voice-effects] request failed");
     const message = err instanceof Error ? err.message : "Voice effect failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Voice effect failed." });
   }
 });
 

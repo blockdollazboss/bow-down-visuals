@@ -629,7 +629,7 @@ const generateCoverArtHandler = async (req: Request, res: Response) => {
     res.json(body);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Cover art generation failed";
-    await refundAndFail(500, msg, { userId: req.userId, err: msg, input });
+    await refundAndFail(500, "Cover art generation failed", { userId: req.userId, err, input });
   }
 };
 

@@ -179,7 +179,7 @@ router.get("/admin/bow-challenge", requireAuth, requireAdmin, async (_req: Reque
       .single();
     if (cfgErr) {
       console.error("[bow-challenge] config load failed:", cfgErr.message);
-      res.status(500).json({ error: `Could not load race config: ${cfgErr.message}` });
+      res.status(500).json({ error: "Could not load race config." });
       return;
     }
 
@@ -223,7 +223,7 @@ router.get("/admin/bow-challenge", requireAuth, requireAdmin, async (_req: Reque
     });
   } catch (e) {
     console.error("[bow-challenge] GET failed:", e instanceof Error ? e.message : e);
-    res.status(500).json({ error: `Race load failed: ${e instanceof Error ? e.message : "unknown"}` });
+    res.status(500).json({ error: "Race load failed." });
   }
 });
 

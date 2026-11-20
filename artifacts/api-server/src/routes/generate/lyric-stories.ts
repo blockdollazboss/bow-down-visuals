@@ -307,7 +307,7 @@ async function runLyricStories(
     const msg = err instanceof Error ? err.message : "Lyric story generation failed";
     logger.error({ err, userId }, "[lyric-stories] generation failed");
     await refundFullAndVoid("Refund (generation failed)");
-    return { __status: 502, error: msg, refunded: true };
+    return { __status: 502, error: "Lyric story generation failed", refunded: true };
   }
 }
 

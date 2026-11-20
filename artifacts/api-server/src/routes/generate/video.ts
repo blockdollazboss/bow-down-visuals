@@ -321,8 +321,9 @@ Write 5 ready-to-post social media captions for promoting this video. Mix hype, 
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[video] request failed");
     const message = err instanceof Error ? err.message : "Generation failed";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Generation failed" });
   }
 });
 

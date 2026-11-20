@@ -240,7 +240,7 @@ router.post("/auto-video-plan", requireAuth, async (req, res) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed \u2014 no Visual Bucs were charged. Please try again." });
       return;
     }
-    res.status(500).json({ error: deductErr instanceof Error ? deductErr.message : "Plan generation failed" });
+    res.status(500).json({ error: "Plan generation failed" });
     return;
   }
   let chargeLive = true;
@@ -390,9 +390,10 @@ router.post("/auto-video-plan", requireAuth, async (req, res) => {
       res.status(429).json({ error: "Rate limited by the AI provider — please wait a moment and try again." });
       return;
     }
+    req.log?.error({ err }, "[auto-video-plan] request failed");
     const message = err instanceof Error ? err.message : "Plan generation failed";
     req.log?.error?.({ err }, "auto-video-plan failed");
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Plan generation failed" });
   }
 });
 

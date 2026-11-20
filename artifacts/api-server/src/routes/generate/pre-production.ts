@@ -224,7 +224,7 @@ router.post("/pre-production/bible", requireAuth, async (req, res) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed \u2014 no Visual Bucs were charged. Please try again." });
       return;
     }
-    res.status(500).json({ error: chargeErr instanceof Error ? chargeErr.message : "Bible generation failed." });
+    res.status(500).json({ error: "Bible generation failed." });
     return;
   }
   let chargeLive = true;
@@ -278,7 +278,7 @@ Return ONLY valid JSON (no markdown, no commentary) with exactly these keys:
     res.json(body);
   } catch (err) {
     await refundCharge();
-    res.status(500).json({ error: err instanceof Error ? err.message : "Bible generation failed." });
+    res.status(500).json({ error: "Bible generation failed." });
   }
 });
 
@@ -319,7 +319,7 @@ router.post("/pre-production/storyboard", requireAuth, async (req, res) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed \u2014 no Visual Bucs were charged. Please try again." });
       return;
     }
-    res.status(500).json({ error: chargeErr instanceof Error ? chargeErr.message : "Storyboard generation failed." });
+    res.status(500).json({ error: "Storyboard generation failed." });
     return;
   }
   let chargeLive = true;
@@ -365,7 +365,7 @@ Cover the full arc: opening hook, verses, chorus peaks, bridge, outro. Vary came
     res.json(body);
   } catch (err) {
     await refundCharge();
-    res.status(500).json({ error: err instanceof Error ? err.message : "Storyboard generation failed." });
+    res.status(500).json({ error: "Storyboard generation failed." });
   }
 });
 
@@ -413,7 +413,7 @@ router.post("/pre-production/image", requireAuth, async (req, res) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed \u2014 no Visual Bucs were charged. Please try again." });
       return;
     }
-    res.status(500).json({ error: chargeErr instanceof Error ? chargeErr.message : "Image generation failed." });
+    res.status(500).json({ error: "Image generation failed." });
     return;
   }
   let chargeLive = true;
@@ -481,7 +481,7 @@ Style: ultra-detailed cinematic still, professional music video production quali
     res.json(body);
   } catch (err) {
     await refundCharge();
-    res.status(500).json({ error: err instanceof Error ? err.message : "Image generation failed." });
+    res.status(500).json({ error: "Image generation failed." });
   }
 });
 
@@ -571,7 +571,7 @@ router.post("/pre-production/pack", requireAuth, async (req, res) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed \u2014 no Visual Bucs were charged. Please try again." });
       return;
     }
-    res.status(500).json({ error: chargeErr instanceof Error ? chargeErr.message : "Pack generation failed." });
+    res.status(500).json({ error: "Pack generation failed." });
     return;
   }
   let chargeLive = true;
@@ -723,7 +723,7 @@ Return: { "props": [...], "ingredients": [...] }` }],
     res.json(body);
   } catch (err) {
     await refundCharge();
-    res.status(500).json({ error: err instanceof Error ? err.message : "Pack generation failed." });
+    res.status(500).json({ error: "Pack generation failed." });
   }
 });
 

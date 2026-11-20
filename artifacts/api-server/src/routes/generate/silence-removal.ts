@@ -124,7 +124,7 @@ router.post("/remove-silence", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Silence removal failed.";
-    req.log.error({ err: message }, "[remove-silence] failed");
+    req.log.error({ err }, "[remove-silence] failed");
     /* CA-5: a landed refund also VOIDS the charge key. */
     const refunded = await refundCreditsGuaranteed(req.userId!, SILENCE_COST, {
       action: "Silence Removal — Refund",
@@ -132,7 +132,7 @@ router.post("/remove-silence", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Silence removal failed." });
   } finally {
     await unlink(inputPath).catch(() => {});
     await unlink(outputPath).catch(() => {});

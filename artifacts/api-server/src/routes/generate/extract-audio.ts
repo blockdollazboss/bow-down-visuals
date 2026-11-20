@@ -120,11 +120,11 @@ router.post("/extract-audio", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Audio extraction failed.";
-    req.log.error({ err: message }, "[extract-audio] failed");
+    req.log.error({ err }, "[extract-audio] failed");
     await refundCreditsGuaranteed(req.userId!, EXTRACT_COST, {
       action: "Extract Audio — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Audio extraction failed." });
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }

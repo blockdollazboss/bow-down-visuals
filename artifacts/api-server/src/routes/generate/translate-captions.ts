@@ -168,8 +168,9 @@ router.post("/translate-captions", requireAuth, async (req, res) => {
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[translate-captions] request failed");
     const message = err instanceof Error ? err.message : "Translation failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Translation failed." });
   }
 });
 

@@ -100,7 +100,8 @@ router.post("/projects", requireAuth, async (req, res) => {
         } catch { /* non-fatal — user can contact support */ }
       }
     }
-    res.status(500).json({ error: error.message, refunded });
+    req.log?.error({ err: error }, "[projects] save failed");
+    res.status(500).json({ error: "Failed to save project.", refunded });
     return;
   }
 
@@ -129,7 +130,8 @@ router.get("/projects", requireAuth, async (req, res) => {
   }
 
   if (error) {
-    res.status(500).json({ error: error.message });
+    req.log?.error({ err: error }, "[projects] load failed");
+    res.status(500).json({ error: "Failed to load projects." });
     return;
   }
 
@@ -217,7 +219,8 @@ router.patch("/projects/:id", requireAuth, async (req, res) => {
     .eq("user_id", req.userId);
 
   if (updErr) {
-    res.status(500).json({ error: updErr.message });
+    req.log?.error({ err: updErr }, "[projects] update failed");
+    res.status(500).json({ error: "Failed to update project." });
     return;
   }
 
@@ -371,7 +374,8 @@ router.patch("/projects/:projectId/scene-clip", requireAuth, async (req, res) =>
     .eq("user_id", req.userId);
 
   if (delErr) {
-    res.status(500).json({ error: delErr.message });
+    req.log?.error({ err: delErr }, "[projects] update failed");
+    res.status(500).json({ error: "Failed to update project." });
     return;
   }
 
@@ -397,7 +401,8 @@ router.patch("/projects/:projectId/scene-clip", requireAuth, async (req, res) =>
   if (insErr) {
     /* Restore original on failure — ignore restore errors */
     try { await req.userSupabase!.from("projects").insert(existing); } catch { /* non-fatal */ }
-    res.status(500).json({ error: insErr.message });
+    req.log?.error({ err: insErr }, "[projects] update failed");
+    res.status(500).json({ error: "Failed to update project." });
     return;
   }
 
@@ -527,7 +532,8 @@ router.post("/projects/:projectId/sync-clips", requireAuth, async (req, res) => 
     .eq("user_id", req.userId);
 
   if (delErr) {
-    res.status(500).json({ error: delErr.message });
+    req.log?.error({ err: delErr }, "[projects] update failed");
+    res.status(500).json({ error: "Failed to update project." });
     return;
   }
 
@@ -551,7 +557,8 @@ router.post("/projects/:projectId/sync-clips", requireAuth, async (req, res) => 
     });
 
   if (insErr) {
-    res.status(500).json({ error: insErr.message });
+    req.log?.error({ err: insErr }, "[projects] update failed");
+    res.status(500).json({ error: "Failed to update project." });
     return;
   }
 
@@ -577,7 +584,8 @@ router.delete("/projects/:id", requireAuth, async (req, res) => {
     .eq("user_id", req.userId);
 
   if (error) {
-    res.status(500).json({ error: error.message });
+    req.log?.error({ err: error }, "[projects] delete failed");
+    res.status(500).json({ error: "Failed to delete project." });
     return;
   }
 

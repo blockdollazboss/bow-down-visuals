@@ -224,11 +224,11 @@ router.post("/clip-description", requireAuth, async (req, res) => {
     res.json(responseBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Description generation failed.";
-    req.log.error({ err: message }, "[clip-descriptions] failed");
+    req.log.error({ err }, "[clip-descriptions] failed");
     await refundCreditsGuaranteed(req.userId!, DESCRIPTIONS_COST, {
       action: "Clip Description Generator — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Description generation failed." });
   }
 });
 

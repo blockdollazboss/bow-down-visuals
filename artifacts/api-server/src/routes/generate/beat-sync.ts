@@ -361,12 +361,12 @@ router.post("/beat-sync", requireAuth, async (req, res) => {
     res.json(resultBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Beat sync failed.";
-    req.log.error({ err: message }, "[beat-sync] failed");
+    req.log.error({ err }, "[beat-sync] failed");
     /* CA-1: a landed refund VOIDS the key so the retry charges fresh. */
     await refundCreditsGuaranteed(req.userId!, BEAT_SYNC_COST, {
       action: "Beat Sync Editor — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Beat sync failed." });
   } finally {
     await unlink(videoPath).catch(() => {});
     await unlink(audioPath).catch(() => {});

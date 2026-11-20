@@ -595,12 +595,12 @@ router.post("/lufs/analyze", requireAuth, upload.single("audio"), async (req: Re
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Loudness analysis failed.";
-    req.log.error({ err: message }, "[lufs/analyze] failed");
+    req.log.error({ err }, "[lufs/analyze] failed");
     if (isNoAudioError(err)) {
-      res.status(422).json({ error: "no_audio", message });
+      res.status(422).json({ error: "no_audio", message: "No audio was found in that file." });
       return;
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Loudness analysis failed." });
   } finally {
     await fs.rm(workDir, { recursive: true, force: true }).catch(() => {});
     await fs.unlink(req.file.path).catch(() => {});

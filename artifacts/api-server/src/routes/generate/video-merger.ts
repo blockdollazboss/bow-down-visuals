@@ -271,8 +271,9 @@ router.post("/merge-videos", requireAuth, async (req, res) => {
       res.status(err.status).json(err.body);
       return;
     }
+    req.log?.error({ err }, "[video-merger] request failed");
     const message = err instanceof Error ? err.message : "Video merge failed.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Video merge failed." });
   }
 });
 

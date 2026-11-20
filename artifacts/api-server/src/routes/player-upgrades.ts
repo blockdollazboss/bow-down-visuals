@@ -197,11 +197,11 @@ router.post("/showcase-items/:itemId/auto-chapters/generate", requireAuth, async
     rejectFlight(err);
     if (inFlightAutoChapters.get(key) === flight) inFlightAutoChapters.delete(key);
     const message = err instanceof Error ? err.message : "Auto chapter generation failed.";
-    req.log.error({ err: message }, "[auto-chapters-watch] generate failed");
+    req.log.error({ err }, "[auto-chapters-watch] generate failed");
     await refundCredits(req.userId!, AUTO_CHAPTERS_COST, { action: "Auto Chapters — Refund" }).catch(() => {});
     /* The refund was attempted as before — void the key so a retry charges fresh. */
     await voidChargeIdempotencyKey(key);
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Auto chapter generation failed." });
   }
 });
 

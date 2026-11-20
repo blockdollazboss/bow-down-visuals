@@ -207,7 +207,7 @@ router.post("/press-release", requireAuth, async (req, res) => {
     res.json(resultBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Press release generation failed.";
-    req.log.error({ err: message }, "[press-release] failed");
+    req.log.error({ err }, "[press-release] failed");
     const refunded = await refundCreditsGuaranteed(req.userId!, PRESS_RELEASE_CREDITS, {
       action: "Press Release Generator — Refund",
     });
@@ -216,7 +216,7 @@ router.post("/press-release", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => {});
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Press release generation failed." });
   }
 });
 

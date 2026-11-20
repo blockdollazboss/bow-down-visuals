@@ -620,14 +620,14 @@ router.post("/wallpapers/render", requireAuth, async (req, res) => {
       cleanFlight.cleanup();
     }
     const message = err instanceof Error ? err.message : "Wallpaper render failed.";
-    req.log?.error?.({ err: message }, "[wallpapers] render failed");
+    req.log?.error?.({ err }, "[wallpapers] render failed");
     if (chargedClean) {
       await refundCredits(req.userId!, CLEAN_RENDER_COST, {
         action: "Wallpaper Clean Render — Refund",
       }).catch(() => {});
       if (cleanKey) await voidChargeIdempotencyKey(cleanKey);
     }
-    res.status(502).json({ error: message });
+    res.status(502).json({ error: /^(?:Could not download source \(\d+\)\.|Downloaded source was empty\.)$/.test(message) ? message : "Wallpaper render failed." });
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }
@@ -767,12 +767,12 @@ router.post("/wallpapers/screensaver-render", requireAuth, async (req, res) => {
     screensaverFlight.reject(err);
     screensaverFlight.cleanup();
     const message = err instanceof Error ? err.message : "Screensaver render failed.";
-    req.log?.error?.({ err: message }, "[wallpapers] screensaver failed");
+    req.log?.error?.({ err }, "[wallpapers] screensaver failed");
     await refundCredits(req.userId!, SCREENSAVER_RENDER_COST, {
       action: "Screensaver Loop Render — Refund",
     }).catch(() => {});
     await voidChargeIdempotencyKey(screensaverKey);
-    res.status(502).json({ error: message });
+    res.status(502).json({ error: /^(?:Could not download source \(\d+\)\.|Downloaded source was empty\.)$/.test(message) ? message : "Screensaver render failed." });
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }
@@ -877,12 +877,12 @@ router.post("/wallpapers/pack-of-10", requireAuth, async (req, res) => {
     packFlight.reject(err);
     packFlight.cleanup();
     const message = err instanceof Error ? err.message : "Wallpaper pack failed.";
-    req.log?.error?.({ err: message }, "[wallpapers] pack of 10 failed");
+    req.log?.error?.({ err }, "[wallpapers] pack of 10 failed");
     await refundCredits(req.userId!, PACK_OF_10_COST, {
       action: "Wallpaper Pack of 10 — Refund",
     }).catch(() => {});
     await voidChargeIdempotencyKey(packKey);
-    res.status(502).json({ error: message });
+    res.status(502).json({ error: /^(?:Could not download source \(\d+\)\.|Downloaded source was empty\.)$/.test(message) ? message : "Wallpaper pack failed." });
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }
@@ -902,8 +902,8 @@ router.post("/wallpapers/pack-download", requireAuth, async (req, res) => {
     buffers = await Promise.all(parsed.data.urls.map((u) => downloadToBuffer(u)));
   } catch (err) {
     const message = err instanceof Error ? err.message : "Could not download pack files.";
-    req.log?.error?.({ err: message }, "[wallpapers] pack download failed");
-    res.status(502).json({ error: message });
+    req.log?.error?.({ err }, "[wallpapers] pack download failed");
+    res.status(502).json({ error: "Could not download pack files." });
     return;
   }
 

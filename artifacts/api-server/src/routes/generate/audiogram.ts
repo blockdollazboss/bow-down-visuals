@@ -263,12 +263,12 @@ router.post("/audiogram", requireAuth, async (req, res) => {
     res.json(resultBody);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Audiogram generation failed.";
-    req.log.error({ err: message }, "[audiogram] failed");
+    req.log.error({ err }, "[audiogram] failed");
     /* CA-1: a landed refund VOIDS the key so the retry charges fresh. */
     await refundCreditsGuaranteed(req.userId!, AUDIOGRAM_COST, {
       action: "Podcast Audiogram — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Audiogram generation failed." });
   } finally {
     await unlink(audioPath).catch(() => {});
     await unlink(coverPath).catch(() => {});

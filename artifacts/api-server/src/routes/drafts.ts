@@ -146,8 +146,8 @@ router.post("/drafts", requireAuth, async (req, res) => {
     res.status(201).json({ id: row?.id });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Failed to save draft";
-    req.log.error({ err: msg }, "[drafts] upsert failed");
-    res.status(500).json({ error: msg });
+    req.log.error({ err }, "[drafts] upsert failed");
+    res.status(500).json({ error: "Failed to save draft" });
   }
 });
 
@@ -179,8 +179,9 @@ router.get("/drafts", requireAuth, async (req, res) => {
 
     res.json({ drafts: refreshedRows });
   } catch (err) {
+    req.log?.error({ err }, "[drafts] request failed");
     const msg = err instanceof Error ? err.message : "Failed to fetch drafts";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to fetch drafts" });
   }
 });
 
@@ -207,8 +208,9 @@ router.get("/drafts/:id", requireAuth, async (req, res) => {
 
     res.json({ draft: row });
   } catch (err) {
+    req.log?.error({ err }, "[drafts] request failed");
     const msg = err instanceof Error ? err.message : "Failed to fetch draft";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to fetch draft" });
   }
 });
 
@@ -227,8 +229,9 @@ router.delete("/drafts/:id", requireAuth, async (req, res) => {
       );
     res.json({ success: true });
   } catch (err) {
+    req.log?.error({ err }, "[drafts] request failed");
     const msg = err instanceof Error ? err.message : "Failed to delete draft";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to delete draft" });
   }
 });
 
@@ -248,8 +251,9 @@ router.delete("/drafts", requireAuth, async (req, res) => {
       );
     res.json({ success: true });
   } catch (err) {
+    req.log?.error({ err }, "[drafts] request failed");
     const msg = err instanceof Error ? err.message : "Failed to delete draft";
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Failed to delete draft" });
   }
 });
 

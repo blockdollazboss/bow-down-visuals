@@ -152,7 +152,7 @@ router.post("/reverse-video", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Video reverse failed.";
-    req.log.error({ err: message }, "[reverse-video] failed");
+    req.log.error({ err }, "[reverse-video] failed");
     /* CA-5: a landed refund also VOIDS the charge key (the historical
        action label is kept; the refund still pairs with the charge —
        both charge labels resolve to it). */
@@ -162,7 +162,7 @@ router.post("/reverse-video", requireAuth, async (req, res) => {
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Video reverse failed." });
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }

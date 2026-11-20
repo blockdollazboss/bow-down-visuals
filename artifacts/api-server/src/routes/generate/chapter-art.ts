@@ -162,11 +162,11 @@ router.post("/chapter-art", requireAuth, async (req, res) => {
     res.json(body);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Chapter art generation failed.";
-    req.log.error({ err: message }, "[chapter-art] failed");
+    req.log.error({ err }, "[chapter-art] failed");
     await refundCreditsGuaranteed(req.userId!, CHAPTER_ART_COST, {
       action: "Chapter Art — Refund",
     }, { idempotencyKey: idempotencyKey });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Chapter art generation failed." });
   } finally {
     const { rm } = await import("fs/promises");
     await rm(workDir, { recursive: true, force: true }).catch(() => {});

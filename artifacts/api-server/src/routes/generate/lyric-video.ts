@@ -1132,7 +1132,8 @@ async function runLyricRenderJob(
     job.outputUrl = url;
     job.outputRef = ref;
   } catch (err) {
-    await fail(err instanceof Error ? err.message : "Lyric video render failed");
+    logger.error({ err, jobId: job.id }, "[lyric-video] render failed");
+    await fail("Lyric video render failed");
   } finally {
     void renderJobStore.sync(job); // durable: the settled state is the post-restart record
     await fs.rm(workDir, { recursive: true, force: true }).catch(() => {});
