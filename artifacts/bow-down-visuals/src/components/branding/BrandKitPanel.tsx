@@ -624,6 +624,7 @@ export function BrandKitPanel() {
               <button
                 type="button"
                 onClick={() => void openPicker()}
+                aria-expanded={pickerOpen}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/60 transition hover:border-primary/50 hover:text-primary"
               >
                 <ImagePlus className="h-3.5 w-3.5" />
