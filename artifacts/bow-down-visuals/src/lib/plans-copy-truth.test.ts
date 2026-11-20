@@ -141,6 +141,10 @@ describe("pricing page + guide copy carry no dead claims", () => {
 
   it("the domains page empty state matches the catalog truth", () => {
     expect(domainsPage).not.toContain("one claim away");
-    expect(domainsPage).toContain("comes with the Hosting plan ($9/mo), or included free with Creator Elite");
+    /* Stack-50 wave 4 (C4-12): the line is keyed now — the page renders
+       creatorDomains.noDomainsYet and the catalog carries the sentence
+       verbatim (money copy). */
+    expect(domainsPage).toContain('t("creatorDomains.noDomainsYet")');
+    expect(en.creatorDomains.noDomainsYet).toContain("comes with the Hosting plan ($9/mo), or included free with Creator Elite");
   });
 });
