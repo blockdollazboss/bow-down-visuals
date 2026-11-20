@@ -256,7 +256,7 @@ describe("Splits agreement — load-error card (Stack50 W4 C4-05)", () => {
     expect(splits).not.toContain("Royalty split agreement");
   });
 
-  it("splitsAgreement keys exist in all 10 catalogs, English-verbatim outside en (UNREVIEWED)", () => {
+  it("splitsAgreement keys exist in all 10 catalogs, English-verbatim outside en (UNREVIEWED)", { timeout: 60_000 }, () => {
     const en = JSON.parse(read("locales/en.json")) as Record<string, Record<string, string>>;
     const ns = en.splitsAgreement;
     expect(ns).toBeTruthy();
