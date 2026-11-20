@@ -184,6 +184,10 @@ const EventsDesk = lazy(() => import("@/components/world/native/EventsDesk").the
 const CollabsDesk = lazy(() => import("@/components/world/native/CollabsDesk").then((m) => ({ default: m.CollabsDesk })));
 const FeatureVerseDesk = lazy(() => import("@/components/world/native/FeatureVerseDesk").then((m) => ({ default: m.FeatureVerseDesk })));
 const HashtagDesk = lazy(() => import("@/components/world/native/HashtagDesk").then((m) => ({ default: m.HashtagDesk })));
+const DiscoveryBrowseDesk = lazy(() => import("@/components/world/native/DiscoveryBrowseDesk").then((m) => ({ default: m.DiscoveryBrowseDesk })));
+const ChooseArtistDesk = lazy(() => import("@/components/world/native/ChooseArtistDesk").then((m) => ({ default: m.ChooseArtistDesk })));
+const ProductGiftSendDesk = lazy(() => import("@/components/world/native/ProductGiftingDesk").then((m) => ({ default: m.ProductGiftSendDesk })));
+const ProductGiftsDesk = lazy(() => import("@/components/world/native/ProductGiftingDesk").then((m) => ({ default: m.ProductGiftsDesk })));
 const ScenesDesk = lazy(() => import("@/components/world/native/ScenesDesk").then((m) => ({ default: m.ScenesDesk })));
 const GrantsDesk = lazy(() => import("@/components/world/native/GrantsDesk").then((m) => ({ default: m.GrantsDesk })));
 /* Stack-50 world-social: the Stories desk + Trending Topics
@@ -1230,6 +1234,17 @@ export default function StationPanel(props: StationPanelProps) {
                   <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                     <ExploreDesk isLight={isLight} />
                   </DeskDoor></PanelBoundary>
+                  {/* Discovery Browse (Stack 50 wave 4, B4-09):
+                      the 2D discovery taxonomy — lanes from
+                      /browse, genres from /genres, and the
+                      /genre/:genre + /vertical/:vertical hubs
+                      drilled into in-panel — on the pages' own
+                      public /api/discovery rails, stacked in the
+                      Hall beside ExploreDesk (search's sibling:
+                      browse is the other primary discovery mode). */}
+                  <PanelBoundary isLight={isLight} resetKey={`${station.id}:discovery-browse`}><DeskDoor isLight={isLight}>
+                    <DiscoveryBrowseDesk isLight={isLight} />
+                  </DeskDoor></PanelBoundary>
                   {/* Trending Topics (stack-50 census item 8):
                       the site's own live hashtag board on the
                       public /api/trending/topics rail — not the
@@ -1517,9 +1532,25 @@ export default function StationPanel(props: StationPanelProps) {
                 </DeskDoor></PanelBoundary>
               )
             ) : resolution.pattern === "shop" ? (
-              <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
-                <ShopStand station={station} isLight={isLight} isGuest={isGuest} />
-              </DeskDoor></PanelBoundary>
+              <div className="flex flex-col gap-6">
+                <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
+                  <ShopStand station={station} isLight={isLight} isGuest={isGuest} />
+                </DeskDoor></PanelBoundary>
+                {/* Product gifting — send side (Stack 50 wave 4,
+                    B4-11): the storefront product page's "Send as
+                    a gift" panel as a desk in the World's shop
+                    context — pick a creator store's giftable
+                    product on the public storefront rail and gift
+                    the PRODUCT itself at its listed price in
+                    Visual Bucs via POST /api/product-gifts/purchase
+                    through the confirmed spend seam. Distinct
+                    from gift CARDS (stored value, GiftCardsDesk
+                    inside the stand) — different feature,
+                    different rails. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:product-gift-send`}><DeskDoor isLight={isLight}>
+                  <ProductGiftSendDesk isLight={isLight} isGuest={isGuest} />
+                </DeskDoor></PanelBoundary>
+              </div>
             ) : resolution.pattern === "board" && station.id === "charts-desk" ? (
               <div className="flex flex-col gap-6">
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
@@ -1620,6 +1651,18 @@ export default function StationPanel(props: StationPanelProps) {
                     reaches the board pattern (guest-pitch instead). */}
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                   <MyProfileDesk isLight={isLight} />
+                </DeskDoor></PanelBoundary>
+                {/* Choose Artist (Stack 50 wave 4, B4-10): the
+                    /choose-artist pick in-World — set the active
+                    artist through the same ActiveArtistContext
+                    every desk reads, skip the pick for the visit,
+                    and arrange the spotlight order with up/down
+                    moves persisted on PUT
+                    /api/artist-vaults/spotlight-order — stacked
+                    at the My Studio board, the studio door that
+                    names the vault, beside the profile desk. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:choose-artist`}><DeskDoor isLight={isLight}>
+                  <ChooseArtistDesk isLight={isLight} />
                 </DeskDoor></PanelBoundary>
                 {/* Account settings (stack-100 #94): fields, cursor,
                     preference switches and the danger zone — export
@@ -1731,6 +1774,19 @@ export default function StationPanel(props: StationPanelProps) {
                     Library desk it belongs to. */}
                 <PanelBoundary isLight={isLight} resetKey={`${station.id}:purchases`}><DeskDoor isLight={isLight}>
                   <PurchasesDesk isLight={isLight} />
+                </DeskDoor></PanelBoundary>
+                {/* Product gifts — claim side (Stack 50 wave 4,
+                    B4-11): the Library's GiftsForYou in-World —
+                    received product gifts to claim into your
+                    purchases and sent gifts to re-send while
+                    unclaimed, on GET /api/product-gifts/mine +
+                    POST /:id/claim + /:id/resend — stacked
+                    directly under the Purchases desk, in the
+                    Library/Purchases area where the 2D section
+                    lives. Distinct from gift CARDS (a different
+                    feature, at the Marketplace). */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:product-gifts`}><DeskDoor isLight={isLight}>
+                  <ProductGiftsDesk isLight={isLight} />
                 </DeskDoor></PanelBoundary>
                 {/* Setlist Builder (stack1500 parity wave #3):
                     the free hand builder + the 100-Buc AI flow on
