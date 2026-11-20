@@ -1636,6 +1636,18 @@ export default function StationPanel(props: StationPanelProps) {
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                   <MyProfileDesk isLight={isLight} />
                 </DeskDoor></PanelBoundary>
+                {/* Choose Artist (Stack 50 wave 4, B4-10): the
+                    /choose-artist pick in-World — set the active
+                    artist through the same ActiveArtistContext
+                    every desk reads, skip the pick for the visit,
+                    and arrange the spotlight order with up/down
+                    moves persisted on PUT
+                    /api/artist-vaults/spotlight-order — stacked
+                    at the My Studio board, the studio door that
+                    names the vault, beside the profile desk. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:choose-artist`}><DeskDoor isLight={isLight}>
+                  <ChooseArtistDesk isLight={isLight} />
+                </DeskDoor></PanelBoundary>
                 {/* Account settings (stack-100 #94): fields, cursor,
                     preference switches and the danger zone — export
                     completes here; deletion hands off to the 2D

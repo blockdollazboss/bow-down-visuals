@@ -26719,5 +26719,24 @@
     "genreEmpty": "Nothing tagged \"{{genre}}\" yet — this sound is unclaimed.",
     "verticalEmpty": "The {{name}} lane is wide open — nothing here yet.",
     "closePlayer": "Close player"
+  },
+  "worldChooseArtist": {
+    "deskTitle": "Choose Your Artist",
+    "tagline": "The persona every desk in the palace creates as. Switch who is in front of the camera, or arrange the spotlight, without leaving the World.",
+    "loading": "Loading your artists…",
+    "loadFailedTitle": "Your artists couldn't load.",
+    "loadFailedMessage": "A failed read is not an empty vault — your artists are still there. Try again.",
+    "emptyMessage": "No artist profiles yet — create your first artist and they will stand here.",
+    "activeBadge": "Active",
+    "setActiveButton": "Make active",
+    "activeNote": "Now creating as {{name}}.",
+    "skipButton": "Skip for now",
+    "skippedNote": "Skipped — no artist is active for this visit.",
+    "spotlightHeading": "Spotlight order",
+    "moveUpLabel": "Move up",
+    "moveDownLabel": "Move down",
+    "orderSaving": "Saving the new order…",
+    "orderSaved": "Spotlight order saved.",
+    "orderFailed": "That order couldn't be saved — the order the server holds is back in place."
   }
 }
