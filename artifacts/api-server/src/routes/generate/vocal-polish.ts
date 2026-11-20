@@ -270,7 +270,7 @@ async function runVocalPolishJob(job: VocalPolishJob): Promise<void> {
     // through the shared safe-fetch door — http(s) only, public
     // addresses only, every redirect hop re-validated. Failures use
     // house copy: the upstream status is never reflected to the caller.
-    let res: Response;
+    let res: Awaited<ReturnType<typeof fetch>>;
     try {
       res = await fetchPublicUrl(job.audioUrl);
     } catch (err) {
