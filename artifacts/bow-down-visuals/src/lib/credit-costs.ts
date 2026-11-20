@@ -647,6 +647,26 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   // Adding a row never changes a charge — it only makes the price
   // quotable and confirmable.
   "/api/branding-shop/design": { cost: 200, feature: "Branding Shop — AI Brand Kit" }, // DESIGN_CREDIT_COST, routes/generate/branding-shop.ts
+
+  // ── Stack-50 Wave 4 registry registration (A4-17): three more
+  // charged flat rails that always charged but had no registry row.
+  // Every figure is the server constant's own default, pinned in
+  // credit-costs-rail-truth.test.ts. Registration is completeness
+  // only — no charge moved.
+  //
+  // DECISION RECONCILED (pre-production/pack): the Wave-2 record in
+  // credit-costs-rail-truth.test.ts held this rail "deliberately NOT
+  // registered" because it has no FE caller. That rationale was
+  // superseded by Wave 3's A-23, which registered 44 no-caller rails
+  // for completeness on the principle that the registry is the
+  // single source of truth for what a rail charges — a rail with no
+  // screen caller still charges any caller, so its price belongs in
+  // the registry. The Wave-2 comment/test is updated in the same
+  // commit to record this new decision; the pack row now stands
+  // registered at the already-charged 300 VB like the other two.
+  "/api/community/reply-draft": { cost: 100, feature: "Community Reply Draft" }, // COMMUNITY_REPLY_CREDITS, routes/generate/community.ts
+  "/api/discord/ai-announcement": { cost: 100, feature: "Discord AI Announcement" }, // AI_ANNOUNCEMENT_CREDITS, routes/discord.ts
+  "/api/pre-production/pack": { cost: 300, feature: "Pre-Production — Pack" }, // PACK_TEXT_CREDIT_COST, routes/generate/pre-production.ts
 };
 
 /** Flat transcription price covering the first TRANSCRIBE_INCLUDED_MINUTES. */
