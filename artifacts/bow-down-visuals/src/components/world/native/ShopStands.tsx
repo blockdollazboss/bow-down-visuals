@@ -44,7 +44,7 @@ import {
   buildProductPayload, buildShopCreatePayload, buildShopDescriptionPayload,
   buildShopSettingsPayload, emptyProductForm, emptyShopCreateForm,
   isOwnStand, maxDailyViews, parseAiDescription, parseAiImageUrl,
-  parseMineShops, parseSellerEarnings, parseShopAnalytics, productFormFromDto, productFormProblem,
+  parseDeliverableUpload, parseMineShops, parseOwnerProducts, parseSellerEarnings, parseShopAnalytics, productFormFromDto, productFormProblem,
   recentShopPending, recentShopSales, removeProduct, savedProductDto, savedShopDto,
   sellerEarningsRows, shopDesignColors,
   SHOP_DOMAIN_CNAME_TARGET,
@@ -81,6 +81,9 @@ import {
   type ProductOffer,
 } from "@/lib/product-offers";
 import { FLAG_REASONS, flagReasonLabel, starsFor } from "@/lib/product-reviews";
+import SplitsEditor, { splitsErrorI18nKey } from "@/components/splits/SplitsEditor";
+import { validateSplitsDraft } from "@/lib/splits-editor";
+import { AltTextField } from "@/components/accessibility/AltTextField";
 import { QRCodeImage } from "@/components/QRCode";
 import type { CartLine } from "@/lib/shops";
 import {
@@ -896,6 +899,9 @@ function StandCreateShop({
     taglineMax: t("worldCommerceStands.shopProbTaglineMax"),
     descMax: t("worldCommerceStands.shopProbDescMax"),
     handleProblem: t("worldCommerceStands.shopProbHandle"),
+    affiliatePctValid: t("worldCommerceStands.shopProbAffiliatePct"),
+    splitsProblem: t("worldCommerceStands.shopProbSplits"),
+    digitalFileFirst: t("worldCommerceStands.shopProbDigitalFile"),
   };
   const authHeaders = useAuthHeaders();
   const [open, setOpen] = useState(false);
@@ -1333,6 +1339,7 @@ function StandManager({
   onShopDeleted: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const { user, getAccessToken } = useAuth();
   const formStrings = {
     productNameFirst: t("worldCommerceStands.shopProbProductName"),
     priceValid: t("worldCommerceStands.shopProbPriceValid"),
@@ -1341,6 +1348,12 @@ function StandManager({
     taglineMax: t("worldCommerceStands.shopProbTaglineMax"),
     descMax: t("worldCommerceStands.shopProbDescMax"),
     handleProblem: t("worldCommerceStands.shopProbHandle"),
+    affiliatePctValid: t("worldCommerceStands.shopProbAffiliatePct"),
+    /* The save handler overrides this with the splits editor's own
+       refusal line for the actual draft (splitsErrorI18nKey) — this
+       is the fallback wording. */
+    splitsProblem: t("worldCommerceStands.shopProbSplits"),
+    digitalFileFirst: t("worldCommerceStands.shopProbDigitalFile"),
   };
   const earningsLabels = {
     store: t("worldCommerceStands.shopEarningsStore"),
@@ -1369,6 +1382,19 @@ function StandManager({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [aiDescBusy, setAiDescBusy] = useState(false);
   const [aiImageBusy, setAiImageBusy] = useState<"standard" | "premium" | null>(null);
+  /* B4-04 full-form state: an EDIT opens from the OWNER product
+     read (GET /api/shops/:id/products — the public stand read
+     strips the deliverable, and a form prefilled from it would
+     clobber a digital product on save). The load is its own
+     honest state: busy on the tapped row, failed renders an
+     error state with a retry wired back to this loader, and the
+     form opens ONLY from the landed owner row. The deliverable
+     upload carries the page's pair: a busy flag and a message
+     line that reports the attach — or the failure — plainly. */
+  const [editLoadingId, setEditLoadingId] = useState<string | null>(null);
+  const [editLoadFailedFor, setEditLoadFailedFor] = useState<PublicProductDto | null>(null);
+  const [deliverableUploading, setDeliverableUploading] = useState(false);
+  const [deliverableMsg, setDeliverableMsg] = useState<string | null>(null);
 
   /* The desk's benches (wave-2 #6): products (the #7 desk), shop
      settings, the sales ledger — and, with W2-13, the made-to-order
@@ -1462,15 +1488,40 @@ function StandManager({
     setManageError(null);
     setManageNote(null);
     setConfirmingDeleteId(null);
+    setDeliverableMsg(null);
+    setEditLoadFailedFor(null);
     setFormOpen(true);
   };
-  const openEdit = (p: PublicProductDto) => {
-    setEditingProduct(p);
-    setForm(productFormFromDto(p));
+  /* Edit — the form prefills from the OWNER row for this product,
+     never from the public shelf row: the owner read is the only
+     one carrying the deliverable, the splits and the full
+     pre-order state the save's changed-only rules compare
+     against. A failed or bent read is a failure state with a
+     retry (below) — the form does not open on a guess. */
+  const openEdit = async (p: PublicProductDto) => {
+    if (editLoadingId) return;
+    setEditLoadingId(p.id);
+    setEditLoadFailedFor(null);
     setManageError(null);
     setManageNote(null);
     setConfirmingDeleteId(null);
-    setFormOpen(true);
+    try {
+      const res = await fetch(`/api/shops/${shop.id}/products`, { headers: await authHeaders() });
+      const data = (await res.json().catch(() => ({}))) as unknown;
+      if (!res.ok) throw new Error("owner-products");
+      const owners = parseOwnerProducts(data);
+      if (!owners) throw new Error("owner-products");
+      const ownerRow = owners.find((x) => x.id === p.id);
+      if (!ownerRow) throw new Error("owner-products");
+      setEditingProduct(ownerRow);
+      setForm(productFormFromDto(ownerRow, user?.id ?? ""));
+      setDeliverableMsg(null);
+      setFormOpen(true);
+    } catch {
+      setEditLoadFailedFor(p);
+    } finally {
+      setEditLoadingId(null);
+    }
   };
   const closeForm = () => {
     setFormOpen(false);
@@ -1484,9 +1535,18 @@ function StandManager({
      keeps the form open and the shelf untouched. */
   const saveProduct = async () => {
     if (saving) return;
-    const problem = productFormProblem(form, formStrings);
+    /* The splits gate speaks with the shared editor's own voice:
+       its refusal line for THIS draft rides the strings bundle. */
+    const splitsCheck = validateSplitsDraft(user?.id ?? "", form.splitDrafts);
+    const strings = splitsCheck.ok
+      ? formStrings
+      : { ...formStrings, splitsProblem: t(splitsErrorI18nKey(splitsCheck.reason)) };
+    const problem = productFormProblem(form, strings, user?.id ?? "");
     if (problem) { setManageError(problem); return; }
-    const payload = buildProductPayload(form);
+    const payload = buildProductPayload(form, {
+      ownerUserId: user?.id ?? "",
+      original: editingProduct,
+    });
     if (!payload) { setManageError(t("worldCommerceStands.shopProductSaveBad")); return; }
     setSaving(true);
     setManageError(null);
@@ -1512,6 +1572,40 @@ function StandManager({
       setManageError(plainErrorText(e, t("worldCommerceStands.shopProductSaveFailed")));
     } finally {
       setSaving(false);
+    }
+  };
+
+  /* Digital delivery — the page's own upload: multipart POST to
+     the shop's deliverables rail (the JSON body cap could never
+     carry a real file). The returned URL + name land in the FORM
+     only; the product save is what stores them. A failed upload
+     changes nothing and says so on the form's own line. */
+  const uploadDeliverable = async (file: File) => {
+    if (deliverableUploading) return;
+    setDeliverableUploading(true);
+    setDeliverableMsg(null);
+    try {
+      const token = await getAccessToken();
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch(`/api/shops/${shop.id}/deliverables/upload`, {
+        method: "POST",
+        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body,
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      const parsed = res.ok ? parseDeliverableUpload(data) : null;
+      if (!parsed) {
+        throw new Error(
+          typeof data["error"] === "string" ? data["error"] : t("worldCommerceStands.shopDeliverableFailed"),
+        );
+      }
+      set({ deliverableUrl: parsed.url, deliverableName: parsed.name ?? file.name });
+      setDeliverableMsg(t("worldCommerceStands.shopDeliverableAttached", { name: parsed.name ?? file.name }));
+    } catch (e) {
+      setDeliverableMsg(plainErrorText(e, t("worldCommerceStands.shopDeliverableFailed")));
+    } finally {
+      setDeliverableUploading(false);
     }
   };
 
@@ -2184,6 +2278,14 @@ function StandManager({
         <div className="space-y-2" data-testid="world-shop-manage">
         {manageError && <p className="text-xs font-semibold text-red-400">{manageError}</p>}
         {manageNote && <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{manageNote}</p>}
+        {editLoadFailedFor && (
+          <NativeErrorState
+            isLight={isLight}
+            title={t("worldCommerceStands.shopEditLoadFailedTitle")}
+            message={t("worldCommerceStands.shopEditLoadFailedMsg")}
+            onRetry={() => void openEdit(editLoadFailedFor)}
+          />
+        )}
 
         <div className="space-y-1.5">
           {products.map((p) => (
@@ -2210,8 +2312,8 @@ function StandManager({
                 </>
               ) : (
                 <>
-                  <button type="button" data-testid="world-shop-manage-edit" onClick={() => openEdit(p)} className={chipBtn(isLight)}>
-                    <Pencil className="h-3 w-3" /> {t("worldCommerceStands.shopEdit")}
+                  <button type="button" data-testid="world-shop-manage-edit" onClick={() => void openEdit(p)} disabled={editLoadingId !== null} className={chipBtn(isLight)}>
+                    {editLoadingId === p.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Pencil className="h-3 w-3" />} {t("worldCommerceStands.shopEdit")}
                   </button>
                   <button
                     type="button"
@@ -2317,6 +2419,179 @@ function StandManager({
             <p className={`text-[11px] ${muted(isLight)}`}>
               {t("worldCommerceStands.shopHelpersNote")}
             </p>
+            {/* #29: the product shot's accessibility description —
+                the page's own shared field, AI helper included. */}
+            <AltTextField
+              compact
+              imageUrl={form.imageUrl.trim() || null}
+              value={form.imageAltText}
+              onChange={(next) => set({ imageAltText: next })}
+              label="Describe the product photo for screen readers"
+              context={form.name || undefined}
+            />
+            {/* B4-04: the product kind + digital delivery + the
+                pre-order triple — the My Shop page's own block, on
+                its own rails. A digital product's file is what the
+                buyer receives after paying; the server refuses a
+                digital product with no file, and the form's gate
+                says so before the save rides. */}
+            <div className={`space-y-2 rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`} data-testid="world-shop-manage-delivery">
+              <label className={`block text-xs font-semibold ${muted(isLight)}`} htmlFor="world-shop-product-type">
+                {t("worldCommerceStands.shopProductTypeLabel")}
+              </label>
+              <select
+                id="world-shop-product-type"
+                data-testid="world-shop-manage-type"
+                value={form.productType}
+                onChange={(e) => set({ productType: e.target.value === "digital" ? "digital" : "physical" })}
+                className={inputCls(isLight)}
+              >
+                <option value="physical">{t("worldCommerceStands.shopProductTypePhysical")}</option>
+                <option value="digital">{t("worldCommerceStands.shopProductTypeDigital")}</option>
+              </select>
+              {form.productType === "digital" && (
+                <div className="space-y-2">
+                  <p className={`text-xs font-semibold ${muted(isLight)}`}>{t("worldCommerceStands.shopDeliverableLabel")}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className={`${chipBtn(isLight)} cursor-pointer`}>
+                      {deliverableUploading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />}
+                      <span>{form.deliverableUrl ? t("worldCommerceStands.shopDeliverableReplace") : t("worldCommerceStands.shopDeliverableUpload")}</span>
+                      <input
+                        type="file"
+                        className="hidden"
+                        aria-label={t("worldCommerceStands.shopDeliverableUploadAria")}
+                        disabled={deliverableUploading}
+                        onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadDeliverable(f); e.target.value = ""; }}
+                      />
+                    </label>
+                    {form.deliverableName && (
+                      <span className={`text-xs font-semibold ${isLight ? "text-emerald-700" : "text-emerald-300"}`}>{form.deliverableName}</span>
+                    )}
+                  </div>
+                  <input
+                    value={form.deliverableUrl}
+                    onChange={(e) => set({ deliverableUrl: e.target.value })}
+                    placeholder={t("worldCommerceStands.shopDeliverableUrlPlaceholder")}
+                    aria-label={t("worldCommerceStands.shopDeliverableLabel")}
+                    className={inputCls(isLight)}
+                  />
+                  <input
+                    value={form.deliverableName}
+                    onChange={(e) => set({ deliverableName: e.target.value })}
+                    placeholder={t("worldCommerceStands.shopDeliverableNamePlaceholder")}
+                    aria-label={t("worldCommerceStands.shopDeliverableNameAria")}
+                    className={inputCls(isLight)}
+                  />
+                  <p className={`text-[11px] leading-relaxed ${muted(isLight)}`}>
+                    {t("worldCommerceStands.shopDeliverableNote")}
+                  </p>
+                  {deliverableMsg && (
+                    <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-200/90"}`}>{deliverableMsg}</p>
+                  )}
+                </div>
+              )}
+              {/* The pre-order triple — one block, two wordings:
+                  digital charges at order and delivers at release;
+                  physical pre-orders ONLY as made-to-order (the
+                  proof step), exactly as the page splits them. */}
+              <div className="space-y-2 border-t border-[#d4af37]/25 pt-2">
+                <label className="flex cursor-pointer items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    data-testid="world-shop-manage-preorder"
+                    checked={form.isPreorder}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      /* The page's physical rule: switching a
+                         made-to-order pre-order on arms the proof
+                         step with it. */
+                      set(form.productType === "physical" && on
+                        ? { isPreorder: on, preorderProofRequired: true }
+                        : { isPreorder: on });
+                    }}
+                    className="h-4 w-4 accent-amber-400"
+                  />
+                  <span className={`text-sm font-semibold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{t("worldCommerceStands.shopPreorderToggle")}</span>
+                </label>
+                <p className={`text-[11px] leading-relaxed ${muted(isLight)}`}>
+                  {t(form.productType === "physical" ? "worldCommerceStands.shopPreorderProofHelp" : "worldCommerceStands.shopPreorderHelp")}
+                </p>
+                {form.isPreorder && (
+                  <div className="space-y-2">
+                    {form.productType === "physical" && (
+                      <label className="flex cursor-pointer items-center gap-2.5">
+                        <input
+                          type="checkbox"
+                          data-testid="world-shop-manage-preorder-proof"
+                          checked={form.preorderProofRequired}
+                          onChange={(e) => set({ preorderProofRequired: e.target.checked })}
+                          className="h-4 w-4 accent-amber-400"
+                        />
+                        <span className={`text-sm font-semibold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{t("worldCommerceStands.shopPreorderProofToggle")}</span>
+                      </label>
+                    )}
+                    <label className={`block text-xs font-semibold ${muted(isLight)}`} htmlFor="world-shop-preorder-release">
+                      {t("worldCommerceStands.shopPreorderReleaseLabel")}
+                    </label>
+                    <input
+                      id="world-shop-preorder-release"
+                      data-testid="world-shop-manage-preorder-release"
+                      type="datetime-local"
+                      value={form.preorderReleaseLocal}
+                      onChange={(e) => set({ preorderReleaseLocal: e.target.value })}
+                      className={inputCls(isLight)}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+            {/* #16 in-World: the affiliate switch + the commission
+                the creator sets — a % of their own cut. */}
+            <div className={`space-y-2 rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`} data-testid="world-shop-manage-affiliates">
+              <label className="flex cursor-pointer items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  data-testid="world-shop-manage-affiliate-toggle"
+                  checked={form.affiliateEnabled}
+                  onChange={(e) => set({ affiliateEnabled: e.target.checked })}
+                  className="h-4 w-4 accent-amber-400"
+                />
+                <span className={`text-sm font-semibold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{t("worldCommerceStands.shopAffiliateToggle")}</span>
+              </label>
+              <p className={`text-[11px] leading-relaxed ${muted(isLight)}`}>
+                {t("worldCommerceStands.shopAffiliateHelp")}
+              </p>
+              {form.affiliateEnabled && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className={`text-xs font-semibold ${muted(isLight)}`} htmlFor="world-shop-affiliate-pct">
+                    {t("worldCommerceStands.shopAffiliatePctLabel")}
+                  </label>
+                  <input
+                    id="world-shop-affiliate-pct"
+                    data-testid="world-shop-manage-affiliate-pct"
+                    value={form.affiliatePct}
+                    onChange={(e) => set({ affiliatePct: e.target.value })}
+                    placeholder="10"
+                    inputMode="decimal"
+                    aria-label={t("worldCommerceStands.shopAffiliatePctLabel")}
+                    className={`${inputCls(isLight)} w-24`}
+                  />
+                  <span className={`text-sm ${muted(isLight)}`}>{t("worldCommerceStands.shopAffiliatePctSuffix")}</span>
+                </div>
+              )}
+            </div>
+            {/* #36 in-World: co-seller revenue splits — the page's
+                shared editor itself, docked in the form; the
+                shares ride the product save through the seam. */}
+            <div data-testid="world-shop-manage-splits">
+              <SplitsEditor
+                ownerUserId={user?.id ?? ""}
+                drafts={form.splitDrafts}
+                onChange={(next) => set({ splitDrafts: next })}
+                getAccessToken={getAccessToken}
+                disabled={saving}
+              />
+            </div>
             <div className="flex flex-wrap gap-1.5">
               <button type="button" data-testid="world-shop-manage-save" onClick={() => void saveProduct()} disabled={saving} className={goldBtn(saving)}>
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
