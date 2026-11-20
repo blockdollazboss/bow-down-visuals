@@ -431,3 +431,15 @@ describe("detector (lib)", () => {
     expect((await detectWishlistPriceDrop({ itemKind: "shop_product", itemId: randomUUID(), newPriceCents: 100 }, h.db)).alerted).toBe(0);
   });
 });
+
+/* D4-03: missing storage must not look like an honest empty wishlist —
+   the read flags pending_setup, matching the loop-exchange shape.
+   Runs last: it drops the table out from under the shared test DB. */
+describe("missing storage (D4-03 pending_setup parity)", () => {
+  it("GET /wishlists flags pending_setup when the table is absent", async () => {
+    await h.db.execute(sql`DROP TABLE wishlists`);
+    const res = await req("GET", "/wishlists");
+    expect(res.status).toBe(200);
+    expect(res.json).toEqual({ items: [], pending_setup: true });
+  });
+});

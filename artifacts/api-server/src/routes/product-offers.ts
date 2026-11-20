@@ -29,7 +29,7 @@ import { z } from "zod";
 import { requireAuth } from "../middlewares/require-auth";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
-import { isUndefinedTable, schemaFallbackAllowed } from "../lib/pg-errors";
+import { isUndefinedTable, isMissingSchemaError, schemaFallbackAllowed } from "../lib/pg-errors";
 import {
   createOffer,
   actOnOffer,
@@ -94,7 +94,7 @@ router.get("/product-offers/mine", requireAuth, publicApiLimiter, async (req, re
   try {
     res.json({ offers: await listBuyerOffers(req.userId!) });
   } catch (err) {
-    if (schemaFallbackAllowed(isUndefinedTable(err), err, "product-offers:mine")) { res.json({ offers: [] }); return; }
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "product-offers:mine")) { res.json({ offers: [], pending_setup: true }); return; }
     logger.error({ err, userId: req.userId }, "[product-offers] mine failed");
     res.status(500).json({ error: "Could not load your offers." });
   }
@@ -104,7 +104,7 @@ router.get("/product-offers/received", requireAuth, publicApiLimiter, async (req
   try {
     res.json({ offers: await listSellerOffers(req.userId!) });
   } catch (err) {
-    if (schemaFallbackAllowed(isUndefinedTable(err), err, "product-offers:received")) { res.json({ offers: [] }); return; }
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "product-offers:received")) { res.json({ offers: [], pending_setup: true }); return; }
     logger.error({ err, userId: req.userId }, "[product-offers] received failed");
     res.status(500).json({ error: "Could not load offers on your products." });
   }
@@ -121,7 +121,7 @@ router.get("/product-offers/for-item", requireAuth, publicApiLimiter, async (req
     const offer = await getOfferForBuyer(req.userId!, kindParsed.data as ProductOfferItemKind, itemId);
     res.json({ offer });
   } catch (err) {
-    if (schemaFallbackAllowed(isUndefinedTable(err), err, "product-offers:for-item")) { res.json({ offer: null }); return; }
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "product-offers:for-item")) { res.json({ offer: null, pending_setup: true }); return; }
     logger.error({ err, userId: req.userId }, "[product-offers] for-item failed");
     res.status(500).json({ error: "Could not load your offer." });
   }

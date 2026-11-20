@@ -389,7 +389,7 @@ router.get("/priority-dms/inbox", requireAuth, async (req, res) => {
        surfaces through the logged 500 below instead. (The /status and
        /my-settings reads answer with an explicit not_ready flag in the
        payload, and the writes answer 503 — all honest already, ungated.) */
-    if (schemaFallbackAllowed(isMissingTable(err), err, "priority-dms:inbox")) { res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: [] }); return; }
+    if (schemaFallbackAllowed(isMissingTable(err), err, "priority-dms:inbox")) { res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: [], pending_setup: true }); return; }
     logger.error({ err }, "[priority-dms] GET /inbox failed");
     res.status(500).json({ error: "Couldn't load your priority inbox — try again." });
   }
@@ -405,7 +405,7 @@ router.get("/priority-dms/mine", requireAuth, async (req, res) => {
     res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: rows.map((r) => rowDto(toRow(r))) });
   } catch (err) {
     /* Launch gate (lib/pg-errors): same posture as /inbox above. */
-    if (schemaFallbackAllowed(isMissingTable(err), err, "priority-dms:mine")) { res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: [] }); return; }
+    if (schemaFallbackAllowed(isMissingTable(err), err, "priority-dms:mine")) { res.json({ platform_enabled: isPriorityDmPlatformEnabled(), priority: [], pending_setup: true }); return; }
     logger.error({ err }, "[priority-dms] GET /mine failed");
     res.status(500).json({ error: "Couldn't load your priority DMs — try again." });
   }
