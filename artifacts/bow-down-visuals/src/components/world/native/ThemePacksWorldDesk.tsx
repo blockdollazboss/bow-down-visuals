@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Loader2, Lock, Moon, Palette, RotateCcw, Sun } from "lucide-react";
+import { Check, Clock, Copy, Download, Loader2, Lock, Moon, Palette, RotateCcw, Share2, SlidersHorizontal, Sparkles, Sun } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { NativeCard } from "./NativeCard";
+import { apiErrorMessage, plainErrorText } from "@/lib/api-error";
 import { CURSOR_OPTIONS } from "@/lib/cursor-settings";
+import { WALLPAPER_PRESETS, type WallpaperPreset } from "@/lib/wallpapers";
 import {
   HOUSE_PACK_FOR_MODE,
   THEME_PACKS,
@@ -15,6 +17,7 @@ import {
   getActiveThemePack,
   getThemeMode,
   hslCss,
+  hslToHex,
   isThemePackUnlocked,
   mergeOwnedPackIds,
   packModes,
@@ -24,13 +27,44 @@ import {
   type ThemePack,
   type ThemePackMode,
 } from "@/lib/theme-packs";
-import { stampPackSoundsForApply } from "@/lib/theme-kit";
 import {
+  APPROVED_ART_SOURCES,
+  DESIGNED_ICON_NAMES,
+  KIT_COMPONENTS,
+  KIT_DEVICES,
+  buildShareCardSvg,
+  designedAppIconPath,
+  designedIconPath,
+  effectiveAccent,
+  encodeLook,
+  hasDesignedIconSet,
+  kitManifest,
+  stampPackSoundsForApply,
+  type KitDevice,
+  type PackCustomization,
+} from "@/lib/theme-kit";
+import {
+  THEME_KIT_BUNDLE_KINDS,
   THEME_PACKS_PURCHASE_ENDPOINT,
   THEME_PACKS_STATE_ENDPOINT,
+  THEME_PACK_DEVICE_KINDS,
+  THEME_PACK_DEVICE_RENDER_ENDPOINT,
+  THEME_PACK_DEVICE_ZIP_ENDPOINT,
+  buildDeviceRenderPayload,
+  buildDeviceZipPayload,
+  buildKitDownloadPayload,
+  buildKitResetPayload,
+  buildKitSavePayload,
   buildThemePackPurchasePayload,
+  devicePresetsForKind,
+  deviceSetName,
+  parseDeviceRenderUrl,
+  parseSavedMix,
   parseThemePackPurchase,
   parseThemePacksState,
+  themeKitBundleFilename,
+  themeKitCustomizationsEndpoint,
+  themeKitDownloadEndpoint,
   themePackServerMessage,
 } from "@/lib/world/theme-packs-desk";
 
@@ -61,10 +95,14 @@ import {
    the state feed resolves, ownership is UNKNOWN and a premium
    card shows a checking state instead of a buy button; owned
    ids only ever merge (union + per-user cache), never shrink.
-   Device downloads and the theme-kit panel stay on the 2D desk
-   — this mirror carries the packs themselves: preview, apply,
-   buy. (WallpapersDesk nearby is a different feature —
-   wallpaper generation — and is untouched.) */
+   WAVE 4 (B4-01): the two sections the wave-3 mirror dropped
+   now ride in-World too, on the same rails — the per-pack
+   DEVICE DOWNLOADS (PackDeviceDownloads' render + zip rails)
+   and the THEME-KIT panel (kit bundle downloads, the saved
+   customization mix, the GET THIS LOOK share), so a walker who
+   buys a pack here can actually receive it here. (WallpapersDesk
+   nearby is a different feature — wallpaper generation — and
+   is untouched.) */
 
 function chipBtn(isLight: boolean) {
   return `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition bdv-touch-target disabled:opacity-50 ${
@@ -79,6 +117,554 @@ function muted(isLight: boolean) {
 }
 function rowCls(isLight: boolean, active: boolean) {
   return `rounded-xl border px-3 py-3 ${active ? "border-[#d4af37] ring-1 ring-[#d4af37]/50" : isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`;
+}
+function fieldCls(isLight: boolean) {
+  return `rounded-lg border px-2 py-1.5 text-[11px] ${isLight ? "border-[#7A5A12]/30 bg-white/60 text-[#2a1e07]" : "border-white/15 bg-white/5 text-white"}`;
+}
+
+/* ─── Device downloads (B4-01) — the 2D desk's PackDeviceDownloads,
+   in-World: render the pack's ground for the card's chosen mode
+   through the wallpaper rails and hand back downloads — a zip per
+   device kind, or a single size on its own. Branded renders are
+   free; the full logo lockup rides whole on every piece. ──────── */
+function PackDeviceDownloadsWorld({
+  pack,
+  mode,
+  unlocked,
+  isLight,
+}: {
+  pack: ThemePack;
+  mode: ThemePackMode;
+  unlocked: boolean;
+  isLight: boolean;
+}) {
+  const { t } = useTranslation();
+  const { getAccessToken } = useAuth();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [sizeKey, setSizeKey] = useState<string>(WALLPAPER_PRESETS[0]!.key);
+
+  const fail = (err: unknown) => {
+    setError(
+      err instanceof Error && err.message === "signin"
+        ? t("worldThemePacksDesk.deviceSignin")
+        : plainErrorText(err, t("worldThemePacksDesk.deviceError")),
+    );
+  };
+
+  /* One branded render through the wallpaper rail (free; the rail
+     composites the full logo lockup whole, bottom-center). */
+  const renderPiece = async (presetKey: string, token: string): Promise<string> => {
+    const res = await fetch(THEME_PACK_DEVICE_RENDER_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(buildDeviceRenderPayload(pack, mode, presetKey, window.location.origin)),
+    });
+    if (!res.ok) {
+      const json = (await res.json().catch(() => null)) as unknown;
+      throw new Error(apiErrorMessage(json, t("worldThemePacksDesk.deviceRenderError")));
+    }
+    const url = parseDeviceRenderUrl(await res.json().catch(() => null));
+    if (!url) throw new Error("render returned no url");
+    return url;
+  };
+
+  const downloadSet = async (kind: WallpaperPreset["kind"]) => {
+    setBusy(kind);
+    setError(null);
+    setDone(null);
+    try {
+      const token = await getAccessToken();
+      if (!token) throw new Error("signin");
+      const urls: string[] = [];
+      for (const preset of devicePresetsForKind(kind)) {
+        urls.push(await renderPiece(preset.key, token));
+      }
+      const name = deviceSetName(pack.id, mode, kind);
+      const zipRes = await fetch(THEME_PACK_DEVICE_ZIP_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(buildDeviceZipPayload(urls, name)),
+      });
+      if (!zipRes.ok) {
+        const json = (await zipRes.json().catch(() => null)) as unknown;
+        throw new Error(apiErrorMessage(json, t("worldThemePacksDesk.devicePackError")));
+      }
+      const blob = await zipRes.blob();
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = `${name}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(href);
+      setDone(kind);
+    } catch (err) {
+      fail(err);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const downloadOne = async () => {
+    setBusy("one");
+    setError(null);
+    setDone(null);
+    try {
+      const token = await getAccessToken();
+      if (!token) throw new Error("signin");
+      const url = await renderPiece(sizeKey, token);
+      window.open(url, "_blank", "noopener");
+      setDone("one");
+    } catch (err) {
+      fail(err);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const kindLabel = (kind: WallpaperPreset["kind"]) =>
+    kind === "phone"
+      ? t("worldThemePacksDesk.devicePhoneSet")
+      : kind === "tablet"
+        ? t("worldThemePacksDesk.deviceTabletSet")
+        : t("worldThemePacksDesk.deviceDesktopSet");
+
+  return (
+    <div className={`mt-3 border-t pt-3 ${isLight ? "border-[#7A5A12]/20" : "border-white/10"}`} data-testid={`world-theme-pack-devices-${pack.id}`}>
+      <p className={`text-[11px] font-semibold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>
+        {t("worldThemePacksDesk.deviceTitle", { mode: mode === "light" ? t("worldThemePacksDesk.light") : t("worldThemePacksDesk.dark") })}
+      </p>
+      <p className={`mt-0.5 text-[11px] leading-relaxed ${muted(isLight)}`}>{t("worldThemePacksDesk.deviceLine")}</p>
+      {unlocked ? (
+        <>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {THEME_PACK_DEVICE_KINDS.map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                data-testid={`world-theme-pack-device-${kind}-${pack.id}`}
+                disabled={busy !== null}
+                onClick={() => void downloadSet(kind)}
+                className={chipBtn(isLight)}
+              >
+                {busy === kind ? <Loader2 className="h-3 w-3 animate-spin" /> : done === kind ? <Check className="h-3 w-3" /> : <Download className="h-3 w-3" />}
+                {kindLabel(kind)}
+              </button>
+            ))}
+          </div>
+          <div className="mt-2 flex gap-1.5">
+            <select
+              data-testid={`world-theme-pack-device-size-${pack.id}`}
+              aria-label={t("worldThemePacksDesk.deviceSizeAria")}
+              value={sizeKey}
+              onChange={(e) => setSizeKey(e.target.value)}
+              className={`${fieldCls(isLight)} min-w-0 flex-1`}
+            >
+              {WALLPAPER_PRESETS.map((p) => (
+                <option key={p.key} value={p.key}>
+                  {t("worldThemePacksDesk.deviceSizeOption", { label: p.label, width: p.width, height: p.height })}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              data-testid={`world-theme-pack-device-one-${pack.id}`}
+              disabled={busy !== null}
+              onClick={() => void downloadOne()}
+              className={`${chipBtn(isLight)} shrink-0`}
+            >
+              {busy === "one" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
+              {t("worldThemePacksDesk.deviceGetSize")}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className={`mt-2 flex items-center gap-1 text-[11px] ${muted(isLight)}`}>
+          <Lock className="h-3 w-3" />
+          {t("worldThemePacksDesk.deviceLocked")}
+        </p>
+      )}
+      {error ? (
+        <p role="alert" className="mt-2 text-[11px] font-semibold text-red-400">{error}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/* ─── The theme-kit panel (B4-01) — ThemeKitPanel, in-World: the
+   whole-device kit on the 2D panel's rails — bundle downloads
+   built from the SAVED mix, the per-component/per-device
+   customization saved through the customizations rail, and the
+   GET THIS LOOK share. A failed saved-mix read is named out
+   loud (the 2D panel's C-30 honesty), never silently shipped
+   as the member's own mix. ────────────────────────────────────── */
+function ThemeKitWorldPanel({
+  pack,
+  mode,
+  unlocked,
+  isLight,
+}: {
+  pack: ThemePack;
+  mode: ThemePackMode;
+  unlocked: boolean;
+  isLight: boolean;
+}) {
+  const { t } = useTranslation();
+  const { getAccessToken } = useAuth();
+  const copyName = themePackCopy(pack, t).name;
+  const [busy, setBusy] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [mix, setMix] = useState<PackCustomization>({});
+  const [copied, setCopied] = useState(false);
+  const manifest = kitManifest(pack);
+
+  /* The SAVED customization for this pack, straight from storage —
+     the same source the server builds the bundle from. Returns
+     null when the read itself fails (callers fall back to panel
+     state, and the failure is named below); an empty object
+     means storage holds no mix. */
+  const fetchSavedMix = async (): Promise<PackCustomization | null> => {
+    try {
+      const token = await getAccessToken();
+      if (!token) return null;
+      const res = await fetch(themeKitCustomizationsEndpoint(pack.id), {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return null;
+      return parseSavedMix(await res.json().catch(() => null));
+    } catch {
+      return null;
+    }
+  };
+
+  const [savedMixLoadFailed, setSavedMixLoadFailed] = useState(false);
+  useEffect(() => {
+    // Load the buyer's saved customization for this pack.
+    let cancelled = false;
+    (async () => {
+      const saved = await fetchSavedMix();
+      if (cancelled) return;
+      if (saved === null) {
+        setSavedMixLoadFailed(true);
+        return;
+      }
+      setSavedMixLoadFailed(false);
+      if (Object.keys(saved).length > 0) setMix(saved);
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pack.id]);
+
+  const download = async (kind: string) => {
+    setBusy(kind); setError(null); setDone(null);
+    try {
+      const token = await getAccessToken();
+      if (!token) throw new Error(t("worldThemePacksDesk.kitSignin"));
+      /* The bundle is built FROM the saved mix: the server loads
+         it from storage itself, and the text builders resolve
+         through the same saved mix (the panel state only stands
+         in when the storage read itself fails — and that failure
+         is named by the notice below, never silent). */
+      const saved = await fetchSavedMix();
+      if (saved === null) setSavedMixLoadFailed(true);
+      else setSavedMixLoadFailed(false);
+      const savedMix = saved ?? mix;
+      const res = await fetch(themeKitDownloadEndpoint(pack.id), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(buildKitDownloadPayload(pack, mode, kind, savedMix)),
+      });
+      if (!res.ok) {
+        const json = (await res.json().catch(() => null)) as unknown;
+        throw new Error(apiErrorMessage(json, t("worldThemePacksDesk.kitDownloadError")));
+      }
+      const blob = await res.blob();
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = themeKitBundleFilename(pack.id, mode, kind);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(href);
+      setDone(kind);
+    } catch (err) {
+      setError(plainErrorText(err, t("worldThemePacksDesk.kitError")));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const saveMix = async () => {
+    setBusy("save"); setError(null);
+    try {
+      const built = buildKitSavePayload(mix);
+      if (!built.ok) throw new Error(built.error);
+      const token = await getAccessToken();
+      if (!token) throw new Error(t("worldThemePacksDesk.kitSignin"));
+      const res = await fetch(themeKitCustomizationsEndpoint(pack.id), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(built.payload),
+      });
+      if (!res.ok) throw new Error(`save failed (${res.status})`);
+      setDone("save");
+    } catch (err) {
+      setError(plainErrorText(err, t("worldThemePacksDesk.kitSaveError")));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  /* Reset-to-pure-pack: clears the local mix AND the saved rows —
+     the server treats an empty-mix PUT as the reset. */
+  const resetMix = async () => {
+    setBusy("reset"); setError(null);
+    try {
+      const token = await getAccessToken();
+      if (!token) throw new Error(t("worldThemePacksDesk.kitSignin"));
+      const res = await fetch(themeKitCustomizationsEndpoint(pack.id), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(buildKitResetPayload()),
+      });
+      if (!res.ok) throw new Error(`reset failed (${res.status})`);
+      setMix({});
+      setDone("reset");
+    } catch {
+      setError(t("worldThemePacksDesk.kitResetError"));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const copyLook = async () => {
+    const url = `${window.location.origin}/settings?look=${encodeLook({ packId: pack.id, mix })}#theme-packs`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      setError(t("worldThemePacksDesk.kitCopyError"));
+    }
+  };
+
+  const downloadShareCard = () => {
+    const svg = buildShareCardSvg(pack, mode, effectiveAccent(pack, mode, mix, "accent-color"));
+    const href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = `${pack.id}-${mode}-share-card.svg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(href);
+  };
+
+  const setComp = (component: string, device: KitDevice, patch: Record<string, unknown>) => {
+    setMix((prev) => ({
+      ...prev,
+      [component]: {
+        ...(prev as Record<string, unknown>)[component] as object,
+        [device]: {
+          ...(((prev as Record<string, Record<string, unknown>>)[component]?.[device]) ?? {}),
+          ...patch,
+        },
+      },
+    }) as PackCustomization);
+  };
+
+  const bundleLabel = (kind: string) =>
+    kind === "windows"
+      ? t("worldThemePacksDesk.kitBundleWindows")
+      : kind === "mac"
+        ? t("worldThemePacksDesk.kitBundleMac")
+        : kind === "android"
+          ? t("worldThemePacksDesk.kitBundleAndroid")
+          : kind === "ios"
+            ? t("worldThemePacksDesk.kitBundleIos")
+            : kind === "chrome"
+              ? t("worldThemePacksDesk.kitBundleChrome")
+              : kind === "sounds"
+                ? t("worldThemePacksDesk.kitBundleSounds")
+                : t("worldThemePacksDesk.kitBundleFull");
+
+  return (
+    <div className={`mt-3 border-t pt-3 ${isLight ? "border-[#7A5A12]/20" : "border-white/10"}`} data-testid={`world-theme-kit-${pack.id}`}>
+      <p className={`text-[11px] font-semibold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>
+        {t("worldThemePacksDesk.kitTitle", { count: manifest.components.length })}
+      </p>
+      <ul className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-0.5" aria-label={copyName}>
+        {manifest.components.map((c) => (
+          <li key={c.component} className={`flex items-center gap-1 text-[11px] ${muted(isLight)} ${c.artPending ? "opacity-60" : ""}`}>
+            {c.artPending ? <Clock className="h-3 w-3 shrink-0" aria-hidden /> : <Check className="h-3 w-3 shrink-0" />}{" "}
+            {c.label}
+            {c.artPending ? <span>{t("worldThemePacksDesk.kitArtPending")}</span> : null}
+          </li>
+        ))}
+      </ul>
+      <p className={`mt-1.5 text-[11px] leading-relaxed ${muted(isLight)}`}>{t("worldThemePacksDesk.kitSoundsNote")}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-1" aria-label={copyName}>
+        <img
+          src={designedAppIconPath(pack.id, mode)}
+          alt=""
+          className="h-9 w-9 rounded-[9px] border border-[#d4af37]/50 object-cover"
+          loading="lazy"
+        />
+        {hasDesignedIconSet(pack.id) ? (
+          <>
+            {DESIGNED_ICON_NAMES.slice(0, 11).map((name) => (
+              <img
+                key={name}
+                src={designedIconPath(pack.id, name, mode)}
+                alt=""
+                title={name}
+                className={`h-9 w-9 rounded-[9px] border object-cover ${isLight ? "border-[#7A5A12]/25" : "border-white/10"}`}
+                loading="lazy"
+              />
+            ))}
+            <span className={`text-[10px] ${muted(isLight)}`}>
+              {t("worldThemePacksDesk.kitIconsNote", { count: DESIGNED_ICON_NAMES.length })}
+            </span>
+          </>
+        ) : (
+          <span className={`text-[10px] ${muted(isLight)}`}>{t("worldThemePacksDesk.kitIconsMissing")}</span>
+        )}
+      </div>
+
+      {unlocked ? (
+        <>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {THEME_KIT_BUNDLE_KINDS.map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                data-testid={`world-theme-kit-download-${kind}-${pack.id}`}
+                disabled={busy !== null}
+                onClick={() => void download(kind)}
+                className={chipBtn(isLight)}
+              >
+                {busy === kind ? <Loader2 className="h-3 w-3 animate-spin" /> : done === kind ? <Check className="h-3 w-3" /> : <Download className="h-3 w-3" />}
+                {bundleLabel(kind)}
+              </button>
+            ))}
+          </div>
+
+          <details className="mt-3" data-testid={`world-theme-kit-customize-${pack.id}`}>
+            <summary className={`inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>
+              <SlidersHorizontal className="h-3 w-3" /> {t("worldThemePacksDesk.kitCustomize")}
+            </summary>
+            <div className="mt-2 space-y-2">
+              {KIT_COMPONENTS.map((c) => (
+                <div key={c.id} className={`rounded-lg border p-2 ${isLight ? "border-[#7A5A12]/20" : "border-white/10"}`}>
+                  <p className={`text-[11px] font-semibold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{c.label}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <select
+                      aria-label={t("worldThemePacksDesk.kitArtSourceAria", { label: c.label })}
+                      className={fieldCls(isLight)}
+                      value={(mix[c.id as keyof PackCustomization]?.all?.artSourceId as string) ?? "pack-ground"}
+                      onChange={(e) => setComp(c.id, "all", { artSourceId: e.target.value })}
+                    >
+                      {APPROVED_ART_SOURCES.map((a) => (
+                        <option key={a.id} value={a.id}>{a.label}</option>
+                      ))}
+                    </select>
+                    <input
+                      type="color"
+                      aria-label={t("worldThemePacksDesk.kitAccentAria", { label: c.label })}
+                      className={`h-6 w-9 rounded border ${isLight ? "border-[#7A5A12]/30 bg-white/60" : "border-white/15 bg-white/5"}`}
+                      value={(mix[c.id as keyof PackCustomization]?.all?.accentHex as string) ?? hslToHex(pack.variants[mode]!.tokens.primary) ?? "#f9bc06"}
+                      onChange={(e) => setComp(c.id, "all", { accentHex: e.target.value })}
+                    />
+                    <label className={`inline-flex items-center gap-1 text-[11px] ${muted(isLight)}`}>
+                      <input
+                        type="checkbox"
+                        checked={(mix[c.id as keyof PackCustomization]?.all?.branded as boolean) ?? true}
+                        onChange={(e) => setComp(c.id, "all", { branded: e.target.checked })}
+                      />
+                      {t("worldThemePacksDesk.kitBranded")}
+                    </label>
+                    <select
+                      aria-label={t("worldThemePacksDesk.kitDeviceAria", { label: c.label })}
+                      className={fieldCls(isLight)}
+                      defaultValue="all"
+                      onChange={(e) => {
+                        const device = e.target.value as KitDevice;
+                        const current = (mix[c.id as keyof PackCustomization]?.all) ?? {};
+                        setComp(c.id, device, { ...current });
+                      }}
+                    >
+                      {KIT_DEVICES.map((d) => (
+                        <option key={d} value={d}>{d === "all" ? t("worldThemePacksDesk.kitAllDevices") : d}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              ))}
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  data-testid={`world-theme-kit-save-${pack.id}`}
+                  disabled={busy !== null}
+                  onClick={() => void saveMix()}
+                  className={goldBtn(busy !== null)}
+                >
+                  {busy === "save" ? <Loader2 className="h-3 w-3 animate-spin" /> : done === "save" ? <Check className="h-3 w-3" /> : <Sparkles className="h-3 w-3" />}
+                  {t("worldThemePacksDesk.kitSaveMix")}
+                </button>
+                <button
+                  type="button"
+                  data-testid={`world-theme-kit-reset-${pack.id}`}
+                  disabled={busy !== null}
+                  onClick={() => void resetMix()}
+                  className={chipBtn(isLight)}
+                >
+                  {busy === "reset" ? <Loader2 className="h-3 w-3 animate-spin" /> : done === "reset" ? <Check className="h-3 w-3" /> : <RotateCcw className="h-3 w-3" />}
+                  {t("worldThemePacksDesk.kitResetMix")}
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              data-testid={`world-theme-kit-look-${pack.id}`}
+              onClick={() => void copyLook()}
+              className={chipBtn(isLight)}
+            >
+              {copied ? <Check className="h-3 w-3" /> : <Share2 className="h-3 w-3" />}
+              {copied ? t("worldThemePacksDesk.kitLookCopied") : t("worldThemePacksDesk.kitShareLook")}
+            </button>
+            <button
+              type="button"
+              data-testid={`world-theme-kit-sharecard-${pack.id}`}
+              onClick={downloadShareCard}
+              className={chipBtn(isLight)}
+            >
+              <Copy className="h-3 w-3" /> {t("worldThemePacksDesk.kitShareCard")}
+            </button>
+          </div>
+          <p className={`mt-1 text-[11px] ${muted(isLight)}`}>{t("worldThemePacksDesk.kitShareNote")}</p>
+        </>
+      ) : (
+        <p className={`mt-2 flex items-center gap-1 text-[11px] ${muted(isLight)}`}>
+          <Lock className="h-3 w-3" /> {t("worldThemePacksDesk.kitLocked")}
+        </p>
+      )}
+      {error ? (
+        <p role="alert" className="mt-2 text-[11px] font-semibold text-red-400">{error}</p>
+      ) : null}
+      {savedMixLoadFailed ? (
+        <p role="alert" className="mt-2 text-[11px] font-semibold text-red-400">
+          {t("worldThemePacksDesk.kitSavedMixFailed")}
+        </p>
+      ) : null}
+    </div>
+  );
 }
 
 export function ThemePacksWorldDesk({ isLight }: { isLight: boolean }) {
@@ -349,6 +935,12 @@ export function ThemePacksWorldDesk({ isLight }: { isLight: boolean }) {
                   </button>
                 )}
               </div>
+
+              {/* B4-01: what a buyer does with a pack after buying
+                  it, in-World — the device downloads and the
+                  whole-device kit, on the 2D desk's own rails. */}
+              <PackDeviceDownloadsWorld pack={pack} mode={viewMode} unlocked={unlocked} isLight={isLight} />
+              <ThemeKitWorldPanel pack={pack} mode={viewMode} unlocked={unlocked} isLight={isLight} />
             </article>
           );
         })}

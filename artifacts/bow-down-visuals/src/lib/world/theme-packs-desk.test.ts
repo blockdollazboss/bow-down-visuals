@@ -20,21 +20,45 @@
  *     2D desk uses — a cancelled dialog sends nothing), the desk
  *     applies through lib/theme-packs' own switch, entitlement
  *     honesty renders the checking state before any buy button,
- *     StationPanel stacks the desk in the account stack, and
- *     the desk never touches the wallpaper-generation rails
- *     (WallpapersDesk is a different feature).
+ *     and StationPanel stacks the desk in the account stack;
+ * (f) WAVE 4 (B4-01): the device-downloads section and the
+ *     theme-kit panel ride the 2D desk's own delivery rails —
+ *     render + pack-download for per-device sets, the kit
+ *     download + customizations rails for the whole-device kit,
+ *     the saved mix parsed honestly (a failed read is null,
+ *     never a default mix dressed as the member's own), the
+ *     save gated by lib/theme-kit's one validator — while the
+ *     wallpaper-GENERATION desk's own bundle rails (pack-of-10,
+ *     screensaver) stay untouched: that desk is a different
+ *     feature.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { THEME_PACK_PRICE_VB } from "@/lib/theme-packs";
+import { THEME_PACKS, THEME_PACK_PRICE_VB } from "@/lib/theme-packs";
 import {
+  THEME_KIT_BUNDLE_KINDS,
   THEME_PACKS_PURCHASE_ENDPOINT,
   THEME_PACKS_STATE_ENDPOINT,
+  THEME_PACK_DEVICE_KINDS,
+  THEME_PACK_DEVICE_RENDER_ENDPOINT,
+  THEME_PACK_DEVICE_ZIP_ENDPOINT,
   THEME_PACK_WORLD_PRICE_VB,
+  buildDeviceRenderPayload,
+  buildDeviceZipPayload,
+  buildKitDownloadPayload,
+  buildKitResetPayload,
+  buildKitSavePayload,
   buildThemePackPurchasePayload,
+  devicePresetsForKind,
+  deviceSetName,
+  parseDeviceRenderUrl,
+  parseSavedMix,
   parseThemePackPurchase,
   parseThemePacksState,
+  themeKitBundleFilename,
+  themeKitCustomizationsEndpoint,
+  themeKitDownloadEndpoint,
   themePackServerMessage,
 } from "./theme-packs-desk";
 
@@ -152,9 +176,113 @@ describe("theme-packs-desk — confirmation, apply, placement", () => {
     expect(themePacksAt).toBeGreaterThan(accountSettingsAt);
   });
 
-  it("the desk never touches the wallpaper-generation rails (a different feature)", () => {
-    expect(deskSource).not.toContain("/api/wallpapers/render");
-    expect(deskSource).not.toContain("/api/wallpapers/pack-download");
-    expect(read("./theme-packs-desk.ts")).not.toContain("/api/wallpapers/");
+  it("the desk never touches the wallpaper-GENERATION bundle rails (a different feature)", () => {
+    /* B4-01 supersedes the wave-3 form of this pin: the desk now
+       DOES ride render + pack-download — for PACK DELIVERY (the
+       2D desk's PackDeviceDownloads rails). What stays untouched
+       is the generation desk's own bundle machinery. */
+    expect(deskSource).not.toContain("/api/wallpapers/pack-of-10");
+    expect(deskSource).not.toContain("/api/wallpapers/screensaver-render");
+    expect(read("./theme-packs-desk.ts")).not.toContain("pack-of-10");
+    expect(read("./theme-packs-desk.ts")).not.toContain("screensaver");
+  });
+});
+
+describe("theme-packs-desk — device downloads ride the 2D desk's rails (B4-01)", () => {
+  it("endpoint constants are the exact delivery paths", () => {
+    expect(THEME_PACK_DEVICE_RENDER_ENDPOINT).toBe("/api/wallpapers/render");
+    expect(THEME_PACK_DEVICE_ZIP_ENDPOINT).toBe("/api/wallpapers/pack-download");
+    expect(THEME_PACK_DEVICE_KINDS).toEqual(["phone", "tablet", "desktop"]);
+  });
+
+  it("the render payload is the rail's exact body — pack ground, mode logo, branded", () => {
+    const pack = THEME_PACKS.find((p) => p.deviceArt.dark && p.deviceArt.light)!;
+    expect(buildDeviceRenderPayload(pack, "dark", "phone-iphone", "https://site.example")).toEqual({
+      sourceUrl: `https://site.example${pack.deviceArt.dark}`,
+      presetKey: "phone-iphone",
+      logoUrl: "https://site.example/logo-static.webp",
+      branded: true,
+      brandName: null,
+    });
+    expect(buildDeviceRenderPayload(pack, "light", "desktop-4k", "https://site.example").logoUrl).toBe(
+      "https://site.example/logo-light.webp",
+    );
+  });
+
+  it("the render answer's URL reads through, or nothing", () => {
+    expect(parseDeviceRenderUrl({ url: "https://cdn.example/x.png" })).toBe("https://cdn.example/x.png");
+    expect(parseDeviceRenderUrl({ url: "" })).toBeNull();
+    expect(parseDeviceRenderUrl({})).toBeNull();
+    expect(parseDeviceRenderUrl(null)).toBeNull();
+  });
+
+  it("a device kind's set is exactly that kind's presets, and the zip body is the rail's", () => {
+    for (const kind of THEME_PACK_DEVICE_KINDS) {
+      const presets = devicePresetsForKind(kind);
+      expect(presets.length).toBeGreaterThan(0);
+      expect(presets.every((p) => p.kind === kind)).toBe(true);
+    }
+    expect(deviceSetName("kings-set", "dark", "phone")).toBe("kings-set-dark-phone");
+    expect(buildDeviceZipPayload(["a", "b"], "kings-set-dark-phone")).toEqual({
+      urls: ["a", "b"],
+      name: "kings-set-dark-phone",
+    });
+  });
+
+  it("source pins: the desk renders both sections per pack, locked until unlocked", () => {
+    expect(deskSource).toContain("<PackDeviceDownloadsWorld pack={pack} mode={viewMode} unlocked={unlocked} isLight={isLight} />");
+    expect(deskSource).toContain("fetch(THEME_PACK_DEVICE_RENDER_ENDPOINT");
+    expect(deskSource).toContain("fetch(THEME_PACK_DEVICE_ZIP_ENDPOINT");
+    expect(deskSource).toContain("world-theme-pack-device-");
+    expect(deskSource).toContain("worldThemePacksDesk.deviceLocked");
+  });
+});
+
+describe("theme-packs-desk — the theme-kit panel rides ThemeKitPanel's rails (B4-01)", () => {
+  it("endpoint builders are the exact kit paths", () => {
+    expect(themeKitDownloadEndpoint("kings-set")).toBe("/api/theme-packs/kit/kings-set/download");
+    expect(themeKitCustomizationsEndpoint("kings-set")).toBe("/api/theme-packs/customizations/kings-set");
+    expect(THEME_KIT_BUNDLE_KINDS).toEqual(["windows", "mac", "android", "ios", "chrome", "sounds", "full"]);
+    expect(themeKitBundleFilename("kings-set", "dark", "windows")).toBe("kings-set-dark.themepack");
+    expect(themeKitBundleFilename("kings-set", "dark", "full")).toBe("kings-set-dark-full.zip");
+  });
+
+  it("the kit download body carries lib/theme-kit's own built assets", () => {
+    const pack = THEME_PACKS[0]!;
+    const payload = buildKitDownloadPayload(pack, "dark", "full", {});
+    expect(payload.kind).toBe("full");
+    expect(payload.mode).toBe("dark");
+    expect(payload.assets.widgetSvg).toContain("<svg");
+    expect(payload.assets.shareCardSvg).toContain("<svg");
+    expect(() => JSON.parse(payload.assets.chromeManifest)).not.toThrow();
+  });
+
+  it("the saved mix parses honestly — a bent payload is a failed read, {} is a real empty", () => {
+    expect(parseSavedMix({ mix: { "accent-color": { all: { branded: false } } } })).toEqual({
+      "accent-color": { all: { branded: false } },
+    });
+    expect(parseSavedMix({})).toEqual({});
+    expect(parseSavedMix({ mix: "nope" })).toBeNull();
+    expect(parseSavedMix(null)).toBeNull();
+    expect(parseSavedMix([])).toBeNull();
+  });
+
+  it("the save is gated by the one validator; the reset is the empty-mix PUT", () => {
+    const ok = buildKitSavePayload({ "accent-color": { all: { branded: false } } });
+    expect(ok.ok).toBe(true);
+    if (ok.ok) expect(ok.payload.mix).toEqual({ "accent-color": { all: { branded: false } } });
+    const bent = buildKitSavePayload({ "not-a-component": { all: {} } } as never);
+    expect(bent.ok).toBe(false);
+    expect(buildKitResetPayload()).toEqual({ mix: {} });
+  });
+
+  it("source pins: the desk's kit panel downloads, saves, resets and shares on those rails", () => {
+    expect(deskSource).toContain("<ThemeKitWorldPanel pack={pack} mode={viewMode} unlocked={unlocked} isLight={isLight} />");
+    expect(deskSource).toContain("fetch(themeKitDownloadEndpoint(pack.id)");
+    expect(deskSource).toContain("fetch(themeKitCustomizationsEndpoint(pack.id)");
+    expect(deskSource).toContain('method: "PUT"');
+    expect(deskSource).toContain("world-theme-kit-download-");
+    expect(deskSource).toContain("worldThemePacksDesk.kitSavedMixFailed");
+    expect(deskSource).toContain("worldThemePacksDesk.kitLocked");
   });
 });

@@ -52,8 +52,32 @@
  * Everything in this module is pure (no fetch, no React); the
  * component in components/world/native/ThemePacksWorldDesk.tsx
  * is a thin shell that fetches and renders.
+ *
+ * WAVE 4 (B4-01) — the two sections the wave-3 mirror dropped
+ * join the desk on the 2D desk's own rails, below: the per-pack
+ * DEVICE DOWNLOADS (the pack's ground artwork rendered per
+ * device preset through POST /api/wallpapers/render and zipped
+ * per device kind through POST /api/wallpapers/pack-download —
+ * ThemePacksDesk's PackDeviceDownloads, verbatim rails) and the
+ * THEME-KIT panel (bundle downloads through
+ * POST /api/theme-packs/kit/:id/download, the customization mix
+ * read/saved/reset through /api/theme-packs/customizations/:id,
+ * the GET THIS LOOK share — ThemeKitPanel's rails, with its text
+ * assets built by lib/theme-kit's own builders from the SAVED
+ * mix). These are the pack-DELIVERY rails, not the wallpaper
+ * GENERATION desk (WallpapersDesk — its ten-pack bundle and
+ * screen-saver rails are a different feature, untouched here).
  */
-import { THEME_PACK_PRICE_VB, type ThemePack } from "@/lib/theme-packs";
+import { THEME_PACK_PRICE_VB, type ThemePack, type ThemePackMode } from "@/lib/theme-packs";
+import { WALLPAPER_PRESETS, type WallpaperPreset } from "@/lib/wallpapers";
+import {
+  buildChromeThemeManifest,
+  buildShareCardSvg,
+  effectiveAccent,
+  renderWidgetSvg,
+  sanitizeCustomization,
+  type PackCustomization,
+} from "@/lib/theme-kit";
 
 export const THEME_PACKS_STATE_ENDPOINT = "/api/theme-packs/state";
 export const THEME_PACKS_PURCHASE_ENDPOINT = "/api/theme-packs/purchase";
@@ -121,4 +145,151 @@ export function themePackServerMessage(payload: unknown): string | null {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
   const message = (payload as { message?: unknown }).message;
   return typeof message === "string" && message ? message : null;
+}
+
+/* ─── Device downloads (B4-01) — the 2D desk's PackDeviceDownloads
+ *     rails: render the pack's ground artwork per device preset,
+ *     zip per device kind. Branded renders are free; the full
+ *     logo lockup rides whole on every piece. ─────────────────── */
+
+export const THEME_PACK_DEVICE_RENDER_ENDPOINT = "/api/wallpapers/render";
+export const THEME_PACK_DEVICE_ZIP_ENDPOINT = "/api/wallpapers/pack-download";
+
+/** The device kinds a pack delivers as sets — the 2D desk's own
+ *  three (phone / tablet / desktop), in its order. */
+export const THEME_PACK_DEVICE_KINDS: Array<WallpaperPreset["kind"]> = ["phone", "tablet", "desktop"];
+
+/** Site-relative asset → absolute URL (the render rail validates
+ *  http(s)) — the 2D desk's own derivation, with the origin the
+ *  component reads off window.location. */
+export function themePackAbsoluteUrl(origin: string, path: string): string {
+  return `${origin}${path}`;
+}
+
+/** POST /api/wallpapers/render — the rail's exact body for one
+ *  branded pack piece: the pack's ground for the chosen mode,
+ *  the mode's logo lockup (dark art wears the light-on-dark
+ *  lockup, light art the dark-on-light one), branded, no name. */
+export function buildDeviceRenderPayload(
+  pack: Pick<ThemePack, "deviceArt">,
+  mode: ThemePackMode,
+  presetKey: string,
+  origin: string,
+): { sourceUrl: string; presetKey: string; logoUrl: string; branded: true; brandName: null } {
+  return {
+    sourceUrl: themePackAbsoluteUrl(origin, pack.deviceArt[mode]),
+    presetKey,
+    logoUrl: themePackAbsoluteUrl(origin, mode === "dark" ? "/logo-static.webp" : "/logo-light.webp"),
+    branded: true,
+    brandName: null,
+  };
+}
+
+/** The render answer's URL — null when the answer doesn't
+ *  honestly carry one (the caller reports the render failure
+ *  instead of zipping a guess). */
+export function parseDeviceRenderUrl(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const url = (payload as { url?: unknown }).url;
+  return typeof url === "string" && url ? url : null;
+}
+
+/** The presets one device kind's set renders — the 2D desk's own
+ *  filter over the one preset registry. */
+export function devicePresetsForKind(kind: WallpaperPreset["kind"]): WallpaperPreset[] {
+  return WALLPAPER_PRESETS.filter((p) => p.kind === kind);
+}
+
+/** The zip's name for one device set — the 2D desk's own shape. */
+export function deviceSetName(packId: string, mode: ThemePackMode, kind: WallpaperPreset["kind"]): string {
+  return `${packId}-${mode}-${kind}`;
+}
+
+/** POST /api/wallpapers/pack-download — the rail's exact body. */
+export function buildDeviceZipPayload(urls: string[], name: string): { urls: string[]; name: string } {
+  return { urls, name };
+}
+
+/* ─── The theme-kit panel (B4-01) — ThemeKitPanel's rails ──────── */
+
+/** POST /api/theme-packs/kit/:id/download — one bundle build. */
+export function themeKitDownloadEndpoint(packId: string): string {
+  return `/api/theme-packs/kit/${packId}/download`;
+}
+
+/** GET/PUT /api/theme-packs/customizations/:id — the saved mix. */
+export function themeKitCustomizationsEndpoint(packId: string): string {
+  return `/api/theme-packs/customizations/${packId}`;
+}
+
+/** The bundle kinds the kit ships — the 2D panel's own seven,
+ *  in its order (Windows is a real .themepack, the rest zips). */
+export const THEME_KIT_BUNDLE_KINDS = ["windows", "mac", "android", "ios", "chrome", "sounds", "full"] as const;
+export type ThemeKitBundleKind = (typeof THEME_KIT_BUNDLE_KINDS)[number];
+
+/** The download filename for one bundle — the 2D panel's own
+ *  shape (Windows keeps its .themepack name). */
+export function themeKitBundleFilename(packId: string, mode: ThemePackMode, kind: string): string {
+  return kind === "windows" ? `${packId}-${mode}.themepack` : `${packId}-${mode}-${kind}.zip`;
+}
+
+/** The kit download's text assets, built by lib/theme-kit's own
+ *  builders from the mix the bundle is built FROM (the saved
+ *  mix — the server loads the same one from storage itself).
+ *  Art is never sent by the client: the server ships the pack's
+ *  approved designed art from the library. */
+export function buildKitDownloadAssets(
+  pack: ThemePack,
+  mode: ThemePackMode,
+  mix: PackCustomization,
+): { widgetSvg: string; chromeManifest: string; shareCardSvg: string } {
+  return {
+    widgetSvg: renderWidgetSvg(pack, mode, effectiveAccent(pack, mode, mix, "widget-art")),
+    chromeManifest: JSON.stringify(buildChromeThemeManifest(pack, mode, effectiveAccent(pack, mode, mix, "browser-theme")), null, 2),
+    shareCardSvg: buildShareCardSvg(pack, mode, effectiveAccent(pack, mode, mix, "accent-color")),
+  };
+}
+
+/** POST /api/theme-packs/kit/:id/download — the rail's exact body. */
+export function buildKitDownloadPayload(
+  pack: ThemePack,
+  mode: ThemePackMode,
+  kind: string,
+  mix: PackCustomization,
+): { kind: string; mode: ThemePackMode; assets: { widgetSvg: string; chromeManifest: string; shareCardSvg: string } } {
+  return { kind, mode, assets: buildKitDownloadAssets(pack, mode, mix) };
+}
+
+/** The saved-mix read (GET customizations), narrowed: the mix
+ *  object the rail stored, or null when the payload doesn't
+ *  honestly carry one — a FAILED read, which the panel names
+ *  out loud (the 2D panel's C-30 honesty) instead of silently
+ *  shipping the default mix as the member's own. A present mix
+ *  of {} is a real answer: storage holds no mix. */
+export function parseSavedMix(payload: unknown): PackCustomization | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const mix = (payload as { mix?: unknown }).mix;
+  if (mix === undefined) return {};
+  if (!mix || typeof mix !== "object" || Array.isArray(mix)) return null;
+  return mix as PackCustomization;
+}
+
+/** PUT customizations — the save body, gated by lib/theme-kit's
+ *  ONE validator (the same sanitizeCustomization the 2D panel
+ *  and the server rail both enforce): a bent mix is refused in
+ *  the panel, with the validator's own reason. */
+export function buildKitSavePayload(
+  mix: PackCustomization,
+): { ok: true; payload: { mix: PackCustomization } } | { ok: false; error: string } {
+  const clean = sanitizeCustomization(mix);
+  if (!clean.ok) return { ok: false, error: clean.error };
+  return { ok: true, payload: { mix: clean.value } };
+}
+
+/** PUT customizations with an empty mix — the reset: the server
+ *  treats an empty-mix PUT as clearing the saved rows, so the
+ *  pack returns to its pure, as-designed state everywhere (the
+ *  2D panel's QC-200 Q140 reset). */
+export function buildKitResetPayload(): { mix: PackCustomization } {
+  return { mix: {} };
 }
