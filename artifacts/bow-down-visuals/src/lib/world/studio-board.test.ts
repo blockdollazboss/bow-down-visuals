@@ -31,6 +31,9 @@ import { readFileSync } from "node:fs";
 import {
   buildClipAttachPayload,
   buildClipReviewLinkPayload,
+  buildExtractAudioPayload,
+  EXTRACT_AUDIO_COST_VB,
+  EXTRACT_AUDIO_PATH,
   historyStatusWord,
   latestActivityLine,
   normalizeSponsorPipeline,
@@ -42,6 +45,7 @@ import {
   normalizeStudioStrip,
   parseClipAttachProjects,
   parseClipAttachResult,
+  parseExtractAudioUrl,
   parseReviewLinkPath,
   preselectClipAttach,
   removeStudioClip,
@@ -490,6 +494,46 @@ describe("clip row actions — the My Clips doors in-World (B-09)", () => {
     expect(boardSrc).toContain("/scene-clip");
     expect(boardSrc).toContain("SEO_SCORE_PATH");
     expect(boardSrc).toContain("buildPublishUrl");
+  });
+});
+
+describe("extract audio — the My Clips card's paid pull (B4-06)", () => {
+  const clip = {
+    id: "c1",
+    label: "Named",
+    status: "done",
+    hasVideo: true,
+    createdAt: "2026-10-20T00:00:00Z",
+    videoUrl: "https://x/v.mp4",
+    thumbnailUrl: "https://x/t.jpg",
+    projectId: "p1",
+    sceneId: "s2",
+  };
+
+  it("rides the page's own rail at the page's own price", () => {
+    expect(EXTRACT_AUDIO_PATH).toBe("/api/extract-audio");
+    expect(EXTRACT_AUDIO_COST_VB).toBe(50);
+  });
+
+  it("the body is the page's exact extract body", () => {
+    expect(buildExtractAudioPayload(clip)).toEqual({ videoUrl: "https://x/v.mp4", format: "mp3" });
+    expect(buildExtractAudioPayload({ ...clip, videoUrl: null })).toBeNull();
+  });
+
+  it("the download link exists only when the rail answered with one", () => {
+    expect(parseExtractAudioUrl({ url: "https://x/a.mp3" })).toBe("https://x/a.mp3");
+    expect(parseExtractAudioUrl({})).toBeNull();
+    expect(parseExtractAudioUrl(null)).toBeNull();
+    expect(parseExtractAudioUrl({ url: "  " })).toBeNull();
+  });
+
+  it("source pins — the board confirms the spend and lands the link in-World", () => {
+    expect(boardSrc).toContain("confirmedFetch(EXTRACT_AUDIO_PATH");
+    expect(boardSrc).toContain("overrideCost: EXTRACT_AUDIO_COST_VB");
+    expect(boardSrc).toContain('overrideFeature: tr("myClips.extractAudio")');
+    expect(boardSrc).toContain('data-testid="world-studio-clip-extract-audio"');
+    expect(boardSrc).toContain('data-testid="world-studio-clip-audio-download"');
+    expect(boardSrc).toContain('tr("myClips.downloadMp3")');
   });
 });
 

@@ -335,6 +335,8 @@ export function normalizeStudioClips(
      POST   /api/seo-score                      (the SeoScoreModal —
              its payload/result shaping is lib/world/hook-desk's,
              the diagnostics bench's own seam, reused not re-derived)
+     POST   /api/extract-audio                  (Wave 4 B4-06 — the
+             card's paid MP3 pull, confirmed at the page's 50 VB)
    Publish-to-profile is the page's deep link (lib/publish-protocol)
    offered as an explicit new-tab transfer — the palace's sanctioned
    door for a page flow. */
@@ -371,6 +373,34 @@ export function parseReviewLinkPath(payload: unknown): string | null {
   if (!isObj(payload)) return null;
   const url = str(payload["url"]);
   return url && url.startsWith("/") ? url : null;
+}
+
+/* Extract Audio (Stack 50 Wave 4, B4-06) — the My Clips card's
+   paid utility, on the page's own rail and price:
+     POST /api/extract-audio  { videoUrl, format: "mp3" } → { url }
+   The page rides confirmedFetch with overrideCost 50 (the
+   rail's registry price in Visual Bucs); the board rides the
+   same confirmed seam with the same override, and the answer's
+   url becomes the MP3 download link on the row. */
+
+export const EXTRACT_AUDIO_PATH = "/api/extract-audio";
+export const EXTRACT_AUDIO_COST_VB = 50;
+
+/** The page's extract body, verbatim. Null when the clip has no
+ *  video — there is nothing to pull audio from. */
+export function buildExtractAudioPayload(
+  clip: Pick<StudioClipRow, "videoUrl">,
+): { videoUrl: string; format: "mp3" } | null {
+  if (!clip.videoUrl) return null;
+  return { videoUrl: clip.videoUrl, format: "mp3" };
+}
+
+/** The extracted MP3's URL out of the rail's answer — null when
+ *  the answer carries none, so the row never offers a download
+ *  that isn't there. */
+export function parseExtractAudioUrl(payload: unknown): string | null {
+  if (!isObj(payload)) return null;
+  return str(payload["url"]);
 }
 
 export interface ClipAttachScene {

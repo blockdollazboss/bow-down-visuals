@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Briefcase, Check, Copy, Crown, Flame, Link2, ListChecks, Loader2, MailOpen, Play, Rocket, Share2, Target, Trash2, Trophy } from "lucide-react";
+import { Briefcase, Check, Copy, Crown, Flame, Link2, ListChecks, Loader2, MailOpen, Music2, Play, Rocket, Share2, Target, Trash2, Trophy } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiErrorMessage, plainErrorText } from "@/lib/api-error";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
@@ -23,6 +23,9 @@ import {
 import {
   buildClipAttachPayload,
   buildClipReviewLinkPayload,
+  buildExtractAudioPayload,
+  EXTRACT_AUDIO_COST_VB,
+  EXTRACT_AUDIO_PATH,
   historyStatusWord,
   latestActivityLine,
   normalizeSponsorPipeline,
@@ -34,6 +37,7 @@ import {
   normalizeStudioStrip,
   parseClipAttachProjects,
   parseClipAttachResult,
+  parseExtractAudioUrl,
   parseReviewLinkPath,
   preselectClipAttach,
   removeStudioClip,
@@ -381,6 +385,10 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
      seek THIS player (B4-07) — the desk's player is the one the
      page's badge seeks too. */
   const clipVideoRef = useRef<HTMLVideoElement>(null);
+  /* Extract Audio (B4-06): the page's paid pull, per expanded
+     clip — busy while the rail answers, then the MP3 link. */
+  const [audioBusy, setAudioBusy] = useState(false);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
 
   const toggleClipActions = (clip: StudioClipRow) => {
     if (expandedClipId === clip.id) {
@@ -407,6 +415,8 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
     setSeoChapters(false);
     setSeoCaptions(false);
     setSeoResult(null);
+    setAudioBusy(false);
+    setAudioUrl(null);
   };
 
   const deleteClip = async (clip: StudioClipRow) => {
@@ -490,6 +500,39 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
       setReviewCopied(true);
       setTimeout(() => setReviewCopied(false), 2000);
     } catch { /* clipboard unavailable — the link text is selectable in the field */ }
+  };
+
+  /* Extract Audio (B4-06) — the My Clips card's paid pull,
+     verbatim: the confirmed seam at the page's own override
+     (50 VB, named by the page's own label); a declined confirm
+     is a quiet no-op, and the answer's url becomes the row's
+     MP3 download link. */
+  const extractClipAudio = async (clip: StudioClipRow) => {
+    if (audioBusy) return;
+    const payload = buildExtractAudioPayload(clip);
+    if (!payload) return;
+    setAudioBusy(true);
+    setClipError(null);
+    setClipNote(null);
+    try {
+      const res = await confirmedFetch(EXTRACT_AUDIO_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        overrideCost: EXTRACT_AUDIO_COST_VB,
+        overrideFeature: tr("myClips.extractAudio"),
+      });
+      if (!res) return;
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      const url = parseExtractAudioUrl(data);
+      if (!res.ok || !url) throw new Error(apiErrorMessage(data, tr("myClips.extractAudioFailed")));
+      setAudioUrl(url);
+      setClipNote(tr("myClips.extractAudioDone"));
+    } catch (e) {
+      setClipError(plainErrorText(e, tr("myClips.extractAudioRefunded")));
+    } finally {
+      setAudioBusy(false);
+    }
   };
 
   const openAttachMode = async (clip: StudioClipRow) => {
@@ -1117,6 +1160,23 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
                             <button type="button" data-testid="world-studio-clip-seo-open" aria-expanded={clipMode === "seo"} onClick={() => { setClipMode(clipMode === "seo" ? null : "seo"); setClipError(null); }} className={chipCls}>
                               <Target className="h-3 w-3" /> {tr("worldBoards.sbClipSeo")}
                             </button>
+                            {audioUrl ? (
+                              <a
+                                data-testid="world-studio-clip-audio-download"
+                                href={audioUrl}
+                                download
+                                target="_blank"
+                                rel="noreferrer"
+                                className={chipCls}
+                              >
+                                <Check className="h-3 w-3 text-emerald-500" /> {tr("myClips.downloadMp3")}
+                              </a>
+                            ) : (
+                              <button type="button" data-testid="world-studio-clip-extract-audio" disabled={audioBusy} onClick={() => void extractClipAudio(c)} className={chipCls}>
+                                {audioBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Music2 className="h-3 w-3" />}{" "}
+                                {audioBusy ? tr("myClips.extracting") : tr("myClips.extractAudio")} · {tr("myClips.extractAudioCost")}
+                              </button>
+                            )}
                           </div>
                         )}
 
