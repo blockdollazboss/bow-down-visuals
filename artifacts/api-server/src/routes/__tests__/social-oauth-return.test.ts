@@ -193,11 +193,17 @@ beforeAll(async () => {
   process.env["INSTAGRAM_APP_SECRET"] = "ig-secret";
   process.env["META_APP_ID"] = "meta-app";
   process.env["META_APP_SECRET"] = "meta-secret";
+  /* D4-05: redirect URIs are explicitly configured here (as a real
+     deployment configures them) — the code no longer defaults an
+     unset redirect URI to the production origin. */
+  process.env["META_REDIRECT_URI"] = "https://bowdownvisuals.com/api/social/instagram/callback";
+  process.env["META_FACEBOOK_REDIRECT_URI"] = "https://bowdownvisuals.com/api/social/facebook/callback";
   process.env["TIKTOK_CLIENT_KEY"] = "tt-key";
   process.env["TIKTOK_CLIENT_SECRET"] = "tt-secret";
   process.env["TIKTOK_REDIRECT_URI"] = "https://bowdownvisuals.com/api/social/tiktok/callback";
   process.env["X_CLIENT_ID"] = "x-id";
   process.env["X_CLIENT_SECRET"] = "x-secret";
+  process.env["X_REDIRECT_URI"] = "https://bowdownvisuals.com/api/social/x/callback";
   const app = express();
   app.use(express.json());
   app.use("/api", socialRouter);
@@ -288,5 +294,55 @@ describe("social B-13 — OAuth return-to-World", () => {
     const location = await callback("tiktok", state);
     expect(location).toContain(`${ORIGIN}/settings?social=tiktok_error`);
     expect(location).not.toContain("/world");
+  });
+});
+
+describe("social D4-05 — house copy + no production default", () => {
+  it("an unconfigured Instagram connect answers house copy — no env names, no internals", async () => {
+    const saved = process.env["INSTAGRAM_APP_ID"];
+    delete process.env["INSTAGRAM_APP_ID"];
+    try {
+      const res = await fetch(`${base}/social/instagram/auth-url`, {
+        headers: { "x-test-user": "user-1" },
+      });
+      expect(res.status).toBe(503);
+      const data = (await res.json()) as { error: string; message: string };
+      expect(data.error).toBe("not_configured");
+      expect(data.message).toBe("Instagram auto-post isn't configured yet.");
+      expect(data.message).not.toContain("INSTAGRAM_APP");
+    } finally {
+      process.env["INSTAGRAM_APP_ID"] = saved;
+    }
+  });
+
+  it("an unconfigured Facebook connect answers house copy — no env names, no internals", async () => {
+    const saved = process.env["META_APP_ID"];
+    delete process.env["META_APP_ID"];
+    try {
+      const res = await fetch(`${base}/social/facebook/auth-url`, {
+        headers: { "x-test-user": "user-1" },
+      });
+      expect(res.status).toBe(503);
+      const data = (await res.json()) as { error: string; message: string };
+      expect(data.error).toBe("not_configured");
+      expect(data.message).toBe("Facebook auto-post isn't configured yet.");
+      expect(data.message).not.toContain("META_APP");
+    } finally {
+      process.env["META_APP_ID"] = saved;
+    }
+  });
+
+  it("with META_REDIRECT_URI unset, the callback lands on THIS deployment's origin — never production", async () => {
+    const state = await authState("instagram");
+    const saved = process.env["META_REDIRECT_URI"];
+    delete process.env["META_REDIRECT_URI"];
+    try {
+      const location = await callback("instagram", state);
+      const requestOrigin = base.replace(/\/api$/, "");
+      expect(location).toBe(`${requestOrigin}/settings?social=instagram_connected`);
+      expect(location).not.toContain("bowdownvisuals.com");
+    } finally {
+      process.env["META_REDIRECT_URI"] = saved;
+    }
   });
 });
