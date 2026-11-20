@@ -853,6 +853,11 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
           contactEmail: form.contactEmail,
           idempotencyKey: orderAttemptKey.current,
         }),
+        /* A4-19: the print charge is variable (quote-derived) and has
+           no registry row, so without this the confirmation dialog
+           could never fire — pass the modal's quoted total as the
+           overrideCost (the house variable-price mechanism). */
+        overrideCost: totalVb,
       });
       if (!res) { setOrdering(false); return; } // user cancelled
       const data = await res.json();
