@@ -2,9 +2,18 @@
    Docs: https://api-docs.printkk.com/
    Base: https://api.printkk.com/pkk-openapi
    Auth: Api-Key header (from PrintKK Dashboard → Settings → Api Management)
-   
+
    Flow: upload image → create design (async, poll) → create order → pay from wallet
    Note: No webhooks — poll for status. All timestamps UTC-8. Rate limit 60/min.
+
+   LIVE GATE (stack50 wave 4 D4-09): PrintKK has no sandbox — every
+   order placed here is a real order paid from the real wallet. An
+   API key alone must therefore never arm fulfillment: real orders
+   require the positive fail-closed gate PRINTKK_LIVE_ENABLED=1
+   (the W2-33 STRIPE_LIVE_ENABLED / LULU_LIVE_ENABLED shape).
+   fulfillRugOrder refuses at its entry while the gate is off, so
+   setting a key while testing on staging — which shares the owner's
+   real PrintKK account/wallet — spends nothing.
 */
 
 const PRINTKK_BASE = "https://api.printkk.com/pkk-openapi";
@@ -32,6 +41,27 @@ function headers(): Record<string, string> {
 
 export function printkkConfigured(): boolean {
   return PRINTKK_API_KEY.length > 0;
+}
+
+/** The explicit launch flag: only the exact value "1" enables live
+ *  fulfillment (the isStripeLiveEnabled / isLuluLiveEnabled shape). */
+export function isPrintkkLiveEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env["PRINTKK_LIVE_ENABLED"] === "1";
+}
+
+/** Refusal thrown by fulfillRugOrder while the live gate is off.
+ *  The branding-fulfillment claim machinery treats a throw as
+ *  "nothing accepted — retry later", so a paid rug order waits,
+ *  unpaid-to-provider, until the gate is deliberately opened. */
+export class PrintKKLiveGateError extends Error {
+  constructor() {
+    super(
+      "PrintKK live mode is not enabled. PRINTKK_LIVE_ENABLED=1 is not set — " +
+        "refusing to place or pay a real PrintKK order (fail-closed). " +
+        "Set PRINTKK_LIVE_ENABLED=1 deliberately at launch to enable real rug fulfillment."
+    );
+    this.name = "PrintKKLiveGateError";
+  }
 }
 
 /* Step 1: Upload artwork (multipart/form-data) */
@@ -348,6 +378,13 @@ export async function fulfillRugOrder(
   quantity: number,
   shippingAddress: PrintKKOrderAddress
 ): Promise<{ orderId: string; designCode: string }> {
+  /* 0a. Positive live gate FIRST (D4-09): while PRINTKK_LIVE_ENABLED
+     is not exactly "1", nothing is verified, uploaded, ordered or
+     paid — an API key's presence alone never spends wallet money. */
+  if (!isPrintkkLiveEnabled()) {
+    throw new PrintKKLiveGateError();
+  }
+
   // 0. Refuse loudly rather than submit unverified placeholder codes.
   await assertRugProductVerified(productCode, printAreaCode);
 
