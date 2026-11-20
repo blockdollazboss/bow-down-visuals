@@ -35,7 +35,13 @@ describe("Developer door — webhook retry copy == delivery engine", () => {
   it("the copy states attempts-in-total and the same four delays — never 'retry 5 times'", () => {
     const src = readFe("components/DeveloperApiSettings.tsx");
     expect(src).not.toContain("retry 5 times");
-    expect(src).toContain("attempted up to 5 times in total");
-    expect(src).toContain("30s, 5 min, 30 min and 2 hrs");
+    /* Stack-50 wave 4 (C4-13): the blurb is keyed now — the component
+       renders developerApi.webhooksBlurb and the en catalog carries the
+       sentence verbatim, so the engine-truth pin reads the catalog. */
+    expect(src).toContain('t("developerApi.webhooksBlurb")');
+    const en = JSON.parse(readFe("locales/en.json")) as { developerApi: Record<string, string> };
+    expect(en.developerApi.webhooksBlurb).not.toContain("retry 5 times");
+    expect(en.developerApi.webhooksBlurb).toContain("attempted up to 5 times in total");
+    expect(en.developerApi.webhooksBlurb).toContain("30s, 5 min, 30 min and 2 hrs");
   });
 });
