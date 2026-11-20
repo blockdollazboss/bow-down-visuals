@@ -21553,6 +21553,8 @@
     "winnersStageThroneHall": "Throne Hall",
     "winnersStageThroneOption": "Throne Hall — Front Row members and the house host",
     "winnersThemePrefix": "“{{theme}}” · ",
+    "winnersWorksErrorMessage": "Your published work is safe — the picker just couldn't read it. Try again, then pick a work to enter.",
+    "winnersWorksErrorTitle": "Your works wouldn't load",
     "winnersYourWork": "Your work"
   },
   "worldVideoStudio": {

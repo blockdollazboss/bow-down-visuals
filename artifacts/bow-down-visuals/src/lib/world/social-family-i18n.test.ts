@@ -139,8 +139,11 @@ describe("Social-family extraction (unit 43)", () => {
 
   it("the namespace holds the family's full extracted key set", () => {
     /* 648 + assistReplayNote (Stack400 C-36: the Post Assist replay
-       helper line, keyed in all 10 catalogs). */
-    expect(enKeys.length).toBe(649);
+       helper line, keyed in all 10 catalogs).
+       +2 for Stack 50 Wave 4 B4-12 (the Winners' Circle work
+       picker's honest load failure title + message, keyed in all
+       10 catalogs, English-verbatim in the nine — UNREVIEWED). */
+    expect(enKeys.length).toBe(651);
   });
 
   it("every catalog key is referenced by a component (no orphans, no remainder)", () => {

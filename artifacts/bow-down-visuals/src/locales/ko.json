@@ -21574,6 +21574,8 @@
     "winnersStageThroneHall": "Throne Hall",
     "winnersStageThroneOption": "Throne Hall — Front Row 회원과 하우스가 주최",
     "winnersThemePrefix": "“{{theme}}” · ",
+    "winnersWorksErrorMessage": "Your published work is safe — the picker just couldn't read it. Try again, then pick a work to enter.",
+    "winnersWorksErrorTitle": "Your works wouldn't load",
     "winnersYourWork": "내 작품"
   },
   "worldVideoStudio": {
