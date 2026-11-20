@@ -107,6 +107,8 @@ import {
   parseAiDescription,
   parseAiImageUrl,
   aiOutOfCredits,
+  parseDeliverableUpload,
+  parseOwnerProducts,
   savedProductDto,
   applyProductSave,
   removeProduct,
@@ -588,6 +590,16 @@ describe("stand management — the product form rides the page's exact payloads"
     description: "  Heavyweight fleece.  ",
     imageUrl: "  https://img.test/hoodie.png  ",
     styleHint: "  studio light  ",
+    imageAltText: "",
+    productType: "physical" as const,
+    deliverableUrl: "",
+    deliverableName: "",
+    affiliateEnabled: false,
+    affiliatePct: "",
+    isPreorder: false,
+    preorderReleaseLocal: "",
+    preorderProofRequired: false,
+    splitDrafts: [],
   };
 
   it("the save body is the My Shop page's exact shape (trimmed, price in cents)", () => {
@@ -596,6 +608,15 @@ describe("stand management — the product form rides the page's exact payloads"
       price_cents: 4999,
       description: "Heavyweight fleece.",
       image_url: "https://img.test/hoodie.png",
+      affiliate_enabled: false,
+      affiliate_commission_bps: null,
+      image_alt_text: "",
+      product_type: "physical",
+      deliverable_url: "",
+      deliverable_name: "",
+      is_preorder: false,
+      preorder_release_at: null,
+      preorder_proof_required: false,
     });
   });
 
@@ -621,6 +642,16 @@ describe("stand management — the product form rides the page's exact payloads"
       description: "",
       imageUrl: "",
       styleHint: "",
+      imageAltText: "",
+      productType: "physical",
+      deliverableUrl: "",
+      deliverableName: "",
+      affiliateEnabled: false,
+      affiliatePct: "",
+      isPreorder: false,
+      preorderReleaseLocal: "",
+      preorderProofRequired: false,
+      splitDrafts: [],
     });
     expect(productFormFromDto(PRODUCTS[1]!)).toEqual({
       name: "Cap",
@@ -628,8 +659,34 @@ describe("stand management — the product form rides the page's exact payloads"
       description: "Snapback",
       imageUrl: "",
       styleHint: "",
+      imageAltText: "",
+      productType: "physical",
+      deliverableUrl: "",
+      deliverableName: "",
+      affiliateEnabled: false,
+      affiliatePct: "",
+      isPreorder: false,
+      preorderReleaseLocal: "",
+      preorderProofRequired: false,
+      splitDrafts: [],
     });
-    expect(emptyProductForm()).toEqual({ name: "", price: "", description: "", imageUrl: "", styleHint: "" });
+    expect(emptyProductForm()).toEqual({
+      name: "",
+      price: "",
+      description: "",
+      imageUrl: "",
+      styleHint: "",
+      imageAltText: "",
+      productType: "physical",
+      deliverableUrl: "",
+      deliverableName: "",
+      affiliateEnabled: false,
+      affiliatePct: "",
+      isPreorder: false,
+      preorderReleaseLocal: "",
+      preorderProofRequired: false,
+      splitDrafts: [],
+    });
   });
 
   it("the AI bodies are the page's exact shapes — description always writes luxury", () => {
@@ -677,6 +734,256 @@ describe("stand management — the product form rides the page's exact payloads"
     /* Premium is the registry's standard price doubled — the server
        constant's own relation (100 standard / 200 premium). */
     expect(SHOP_AI_IMAGE_PREMIUM_COST_VB).toBe(SHOP_AI_IMAGE_STANDARD_COST_VB * 2);
+  });
+});
+
+describe("stand management — the FULL product form (B4-04 parity with My Shop)", () => {
+  const BASE = { ...emptyProductForm(), name: "Beat Pack", price: "25.00" };
+  const OWNER = "owner-1";
+  const DRAFT = { userId: "co-1", name: "Co Seller", slug: "co", avatarUrl: null, sharePct: "25" };
+
+  it("a digital product CAN be born in-World: kind + deliverable ride the save, trimmed", () => {
+    const payload = buildProductPayload({
+      ...BASE,
+      productType: "digital",
+      deliverableUrl: "  https://files.test/pack.zip  ",
+      deliverableName: "  pack.zip  ",
+    });
+    expect(payload?.product_type).toBe("digital");
+    expect(payload?.deliverable_url).toBe("https://files.test/pack.zip");
+    expect(payload?.deliverable_name).toBe("pack.zip");
+  });
+
+  it("the server's digital rule is a form gate: digital with no file never rides", () => {
+    const form = { ...BASE, productType: "digital" as const, deliverableUrl: "   " };
+    expect(productFormProblem(form)).toBe("A digital product needs its file first — upload it or paste its hosted URL.");
+    expect(buildProductPayload(form)).toBeNull();
+  });
+
+  it("a physical save blanks the deliverable pair, exactly as the page sends", () => {
+    const payload = buildProductPayload({
+      ...BASE,
+      productType: "physical",
+      deliverableUrl: "https://files.test/leftover.zip",
+      deliverableName: "leftover.zip",
+    });
+    expect(payload?.deliverable_url).toBe("");
+    expect(payload?.deliverable_name).toBe("");
+  });
+
+  it("the deliverable upload answer parses honestly — no URL, no attach", () => {
+    expect(parseDeliverableUpload({ url: "https://files.test/a.zip", name: "a.zip" })).toEqual({
+      url: "https://files.test/a.zip",
+      name: "a.zip",
+    });
+    expect(parseDeliverableUpload({ url: "https://files.test/a.zip" })).toEqual({
+      url: "https://files.test/a.zip",
+      name: null,
+    });
+    expect(parseDeliverableUpload({ name: "a.zip" })).toBeNull();
+    expect(parseDeliverableUpload({ url: "  " })).toBeNull();
+    expect(parseDeliverableUpload(null)).toBeNull();
+  });
+
+  it("affiliates: the typed % becomes bps of the seller's cut; off sends null", () => {
+    expect(
+      buildProductPayload({ ...BASE, affiliateEnabled: true, affiliatePct: "10" })?.affiliate_commission_bps,
+    ).toBe(1000);
+    expect(
+      buildProductPayload({ ...BASE, affiliateEnabled: true, affiliatePct: "12.5" })?.affiliate_commission_bps,
+    ).toBe(1250);
+    const off = buildProductPayload({ ...BASE, affiliateEnabled: false, affiliatePct: "10" });
+    expect(off?.affiliate_enabled).toBe(false);
+    expect(off?.affiliate_commission_bps).toBeNull();
+  });
+
+  it("affiliates: the switch on with no sane % is a gate, in the page's words", () => {
+    for (const pct of ["", "0", "-5", "101", "abc"]) {
+      const form = { ...BASE, affiliateEnabled: true, affiliatePct: pct };
+      expect(productFormProblem(form)).toBe("Set the commission you'll pay affiliates — a % of your cut, between 0 and 100.");
+      expect(buildProductPayload(form)).toBeNull();
+    }
+  });
+
+  it("pre-orders on create: the triple rides — digital proof forced off, physical proof as set", () => {
+    const digital = buildProductPayload({
+      ...BASE,
+      productType: "digital",
+      deliverableUrl: "https://files.test/pack.zip",
+      isPreorder: true,
+      preorderReleaseLocal: "2027-01-15T12:00",
+      preorderProofRequired: true,
+    });
+    expect(digital?.is_preorder).toBe(true);
+    expect(digital?.preorder_release_at).toBe(new Date("2027-01-15T12:00").toISOString());
+    expect(digital?.preorder_proof_required).toBe(false);
+    const physical = buildProductPayload({
+      ...BASE,
+      isPreorder: true,
+      preorderReleaseLocal: "2027-01-15T12:00",
+      preorderProofRequired: true,
+    });
+    expect(physical?.preorder_proof_required).toBe(true);
+    const noDate = buildProductPayload({ ...BASE, isPreorder: true, preorderReleaseLocal: "" });
+    expect(noDate?.preorder_release_at).toBeNull();
+  });
+
+  it("pre-orders on edit: an untouched triple does NOT ride — a changed one does", () => {
+    const original: PublicProductDto = {
+      id: "p9",
+      name: "Beat Pack",
+      price_cents: 2500,
+      description: null,
+      image_url: null,
+      is_preorder: true,
+      preorder_release_at: "2027-01-15T12:00:00.000Z",
+      preorder_proof_required: false,
+    };
+    const form = productFormFromDto(original, OWNER);
+    const untouched = buildProductPayload(form, { ownerUserId: OWNER, original });
+    expect(untouched).not.toHaveProperty("is_preorder");
+    expect(untouched).not.toHaveProperty("preorder_release_at");
+    const released = buildProductPayload(
+      { ...form, isPreorder: false },
+      { ownerUserId: OWNER, original },
+    );
+    expect(released?.is_preorder).toBe(false);
+    expect(released?.preorder_release_at).toBeNull();
+  });
+
+  it("splits: drafts become the page's payload — owner first with the derived share", () => {
+    const payload = buildProductPayload(
+      { ...BASE, splitDrafts: [DRAFT] },
+      { ownerUserId: OWNER },
+    );
+    expect(payload?.splits).toEqual([
+      { userId: OWNER, sharePct: 75 },
+      { userId: "co-1", sharePct: 25 },
+    ]);
+  });
+
+  it("splits: a solo product's ordinary save carries NO splits key", () => {
+    const payload = buildProductPayload({ ...BASE }, { ownerUserId: OWNER });
+    expect(payload).not.toHaveProperty("splits");
+  });
+
+  it("splits: clearing an existing split rides an explicit null (a clearing write)", () => {
+    const original: PublicProductDto = {
+      id: "p9",
+      name: "Beat Pack",
+      price_cents: 2500,
+      description: null,
+      image_url: null,
+      splits: [
+        { userId: OWNER, sharePct: 75 },
+        { userId: "co-1", sharePct: 25 },
+      ],
+    };
+    const payload = buildProductPayload(
+      { ...BASE, splitDrafts: [] },
+      { ownerUserId: OWNER, original },
+    );
+    expect(payload).toHaveProperty("splits", null);
+  });
+
+  it("splits: a draft that crowds the owner out is a gate, never a payload", () => {
+    const form = { ...BASE, splitDrafts: [{ ...DRAFT, sharePct: "100" }] };
+    expect(productFormProblem(form, undefined, OWNER)).toBe("Check the revenue splits before saving.");
+    expect(buildProductPayload(form, { ownerUserId: OWNER })).toBeNull();
+  });
+
+  it("the image alt text rides every save, trimmed", () => {
+    expect(buildProductPayload({ ...BASE, imageAltText: "  Gold hoodie on a model  " })?.image_alt_text).toBe(
+      "Gold hoodie on a model",
+    );
+  });
+
+  it("owner-row prefill restores the full form — kind, file, %, splits without the owner row", () => {
+    const dto: PublicProductDto = {
+      id: "p9",
+      name: "Beat Pack",
+      price_cents: 2500,
+      description: "Loops",
+      image_url: "https://img.test/pack.png",
+      image_alt_text: "Pack cover art",
+      product_type: "digital",
+      deliverable_url: "https://files.test/pack.zip",
+      deliverable_name: "pack.zip",
+      affiliate_enabled: true,
+      affiliate_commission_bps: 1500,
+      splits: [
+        { userId: OWNER, sharePct: 75 },
+        { userId: "co-1", sharePct: 25 },
+      ],
+    };
+    const form = productFormFromDto(dto, OWNER);
+    expect(form.productType).toBe("digital");
+    expect(form.deliverableUrl).toBe("https://files.test/pack.zip");
+    expect(form.deliverableName).toBe("pack.zip");
+    expect(form.imageAltText).toBe("Pack cover art");
+    expect(form.affiliateEnabled).toBe(true);
+    expect(form.affiliatePct).toBe("15");
+    expect(form.splitDrafts).toEqual([
+      { userId: "co-1", name: null, slug: null, avatarUrl: null, sharePct: "25" },
+    ]);
+  });
+
+  it("the owner read parses tolerantly — bent payloads are failure (null), junk rows drop", () => {
+    expect(parseOwnerProducts(null)).toBeNull();
+    expect(parseOwnerProducts({})).toBeNull();
+    expect(parseOwnerProducts({ products: "nope" })).toBeNull();
+    expect(
+      parseOwnerProducts({
+        products: [
+          { id: "p1", name: "Tee", price_cents: 2500, product_type: "digital", deliverable_url: "https://f.test/t.zip", splits: [{ userId: "u2", sharePct: 10 }] },
+          { name: "No id", price_cents: 100 },
+          { id: "p2", name: "Bad price", price_cents: "x" },
+        ],
+      }),
+    ).toEqual([
+      {
+        id: "p1",
+        name: "Tee",
+        price_cents: 2500,
+        description: null,
+        image_url: null,
+        product_type: "digital",
+        deliverable_url: "https://f.test/t.zip",
+        splits: [{ userId: "u2", sharePct: 10 }],
+      },
+    ]);
+  });
+
+  it("a confirmed save keeps the full-form columns on the stand's row", () => {
+    expect(
+      savedProductDto({
+        product: {
+          id: "p3", name: "Pack", price_cents: 2500, description: null, image_url: null,
+          product_type: "digital", deliverable_url: "https://f.test/p.zip", deliverable_name: "p.zip",
+          affiliate_enabled: true, affiliate_commission_bps: 1000, image_alt_text: "Cover",
+          splits: [{ userId: "u1", sharePct: 90 }, { userId: "u2", sharePct: 10 }],
+        },
+      }),
+    ).toEqual({
+      id: "p3", name: "Pack", price_cents: 2500, description: null, image_url: null,
+      product_type: "digital", deliverable_url: "https://f.test/p.zip", deliverable_name: "p.zip",
+      affiliate_enabled: true, affiliate_commission_bps: 1000, image_alt_text: "Cover",
+      splits: [{ userId: "u1", sharePct: 90 }, { userId: "u2", sharePct: 10 }],
+    });
+  });
+
+  it("the desk wires the full form: owner-read edit, deliverable upload, splits editor, alt field", () => {
+    expect(standsSrc).toContain("parseOwnerProducts(");
+    expect(standsSrc).toContain("productFormFromDto(ownerRow");
+    expect(standsSrc).toContain("/api/shops/${shop.id}/deliverables/upload");
+    expect(standsSrc).toContain("parseDeliverableUpload(");
+    expect(standsSrc).toContain('data-testid="world-shop-manage-type"');
+    expect(standsSrc).toContain('data-testid="world-shop-manage-preorder"');
+    expect(standsSrc).toContain('data-testid="world-shop-manage-affiliate-toggle"');
+    expect(standsSrc).toContain('data-testid="world-shop-manage-splits"');
+    expect(standsSrc).toContain("<SplitsEditor");
+    expect(standsSrc).toContain("<AltTextField");
+    expect(standsSrc).toContain("buildProductPayload(form, {");
   });
 });
 

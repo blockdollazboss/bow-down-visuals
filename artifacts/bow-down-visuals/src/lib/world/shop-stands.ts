@@ -38,6 +38,15 @@ import {
 } from "@/lib/branding-shop";
 import { SHOP_HEX_COLOR_RE } from "@/lib/shop-starters";
 import { isUnreleasedPreorder } from "@/lib/preorder-state";
+import {
+  draftsFromPresented,
+  splitsPayload,
+  validateSplitsDraft,
+  type SplitCoSellerDraft,
+} from "@/lib/splits-editor";
+import { fromDatetimeLocalValue, toDatetimeLocalValue } from "@/lib/world/scheduler-desk";
+
+export type { SplitCoSellerDraft } from "@/lib/splits-editor";
 
 /** The one marked door out (§3.9): the exact label on every stand's
  *  checkout action. It names where the walker is going — payment
@@ -107,6 +116,22 @@ export interface PublicProductDto {
   is_preorder?: boolean | null;
   preorder_release_at?: string | null;
   preorder_proof_required?: boolean | null;
+  /* The full product-form fields (B4-04): the OWNER reads (the
+     save rail's returned row, GET /api/shops/:id/products) carry
+     the product kind, the affiliate offer, the image's alt text
+     and the co-seller splits verbatim — the same columns the 2D
+     My Shop page's Product type declares. Buyer reads carry the
+     published affiliate offer and the alt text too, but NEVER the
+     deliverable (the file is the buyer's only after paying), so
+     on a public row these stay absent — absent means "not on
+     this read", never a guess at the value. */
+  product_type?: "digital" | "physical" | null;
+  deliverable_url?: string | null;
+  deliverable_name?: string | null;
+  affiliate_enabled?: boolean;
+  affiliate_commission_bps?: number | null;
+  image_alt_text?: string | null;
+  splits?: { userId: string; sharePct: number }[] | null;
 }
 
 interface DetailedCartLine extends CartLine {
@@ -797,28 +822,81 @@ export const SHOP_AI_IMAGE_STANDARD_COST_VB = 100;
 export const SHOP_AI_IMAGE_PREMIUM_COST_VB = 200;
 
 /** The product form's state — the My Shop page's own fields, with
- *  the price kept as the typed dollars string until save time. */
+ *  the price kept as the typed dollars string until save time.
+ *  B4-04 grew it to the page's FULL form: the product kind + the
+ *  deliverable a digital buyer receives, the pre-order triple,
+ *  the affiliate switch + typed commission %, the co-seller split
+ *  drafts (the shared editor's own shape) and the image alt text.
+ *  The simple physical path is the defaults: physical, no
+ *  deliverable, no switches on, no splits. */
 export interface ProductFormState {
   name: string;
   price: string;
   description: string;
   imageUrl: string;
   styleHint: string;
+  imageAltText: string;
+  productType: "physical" | "digital";
+  deliverableUrl: string;
+  deliverableName: string;
+  affiliateEnabled: boolean;
+  /** The commission as the typed percent string ("10" = 10% of
+   *  the seller's cut) — converted to bps only at save time. */
+  affiliatePct: string;
+  isPreorder: boolean;
+  /** The release instant as the datetime-local input's value. */
+  preorderReleaseLocal: string;
+  preorderProofRequired: boolean;
+  splitDrafts: SplitCoSellerDraft[];
 }
 
 export function emptyProductForm(): ProductFormState {
-  return { name: "", price: "", description: "", imageUrl: "", styleHint: "" };
+  return {
+    name: "",
+    price: "",
+    description: "",
+    imageUrl: "",
+    styleHint: "",
+    imageAltText: "",
+    productType: "physical",
+    deliverableUrl: "",
+    deliverableName: "",
+    affiliateEnabled: false,
+    affiliatePct: "",
+    isPreorder: false,
+    preorderReleaseLocal: "",
+    preorderProofRequired: false,
+    splitDrafts: [],
+  };
 }
 
 /** Prefill for an edit — the page's own derivation: the price
- *  shows as dollars with two decimals, the rest verbatim. */
-export function productFormFromDto(p: PublicProductDto): ProductFormState {
+ *  shows as dollars with two decimals, the commission as its
+ *  percent, the release as the datetime-local value, the splits
+ *  as editor drafts (the owner's own entry derived, never a
+ *  row), the rest verbatim. Fields a read doesn't carry start
+ *  from the simple path's defaults — which is exactly why the
+ *  desk prefills edits from the OWNER read (see
+ *  parseOwnerProducts): the public stand read strips the
+ *  deliverable, and a form prefilled from it would clobber a
+ *  digital product on save. */
+export function productFormFromDto(p: PublicProductDto, ownerUserId = ""): ProductFormState {
   return {
     name: p.name,
     price: (p.price_cents / 100).toFixed(2),
     description: p.description ?? "",
     imageUrl: p.image_url ?? "",
     styleHint: "",
+    imageAltText: p.image_alt_text ?? "",
+    productType: p.product_type === "digital" ? "digital" : "physical",
+    deliverableUrl: p.deliverable_url ?? "",
+    deliverableName: p.deliverable_name ?? "",
+    affiliateEnabled: p.affiliate_enabled === true,
+    affiliatePct: p.affiliate_commission_bps != null ? String(p.affiliate_commission_bps / 100) : "",
+    isPreorder: p.is_preorder === true,
+    preorderReleaseLocal: p.preorder_release_at ? toDatetimeLocalValue(p.preorder_release_at) : "",
+    preorderProofRequired: p.preorder_proof_required === true,
+    splitDrafts: draftsFromPresented(p.splits, ownerUserId),
   };
 }
 
@@ -833,6 +911,9 @@ export interface ShopFormStrings {
   taglineMax: string;
   descMax: string;
   handleProblem: string;
+  affiliatePctValid: string;
+  splitsProblem: string;
+  digitalFileFirst: string;
 }
 export const SHOP_FORM_STRINGS_EN: ShopFormStrings = {
   productNameFirst: "Give the product a name first.",
@@ -842,31 +923,131 @@ export const SHOP_FORM_STRINGS_EN: ShopFormStrings = {
   taglineMax: "The tagline tops out at {{max}} characters.",
   descMax: "The description tops out at {{max}} characters.",
   handleProblem: "The handle is {{min}}–{{max}} characters — lowercase letters, numbers and single dashes — like gold-standard.",
+  affiliatePctValid: "Set the commission you'll pay affiliates — a % of your cut, between 0 and 100.",
+  splitsProblem: "Check the revenue splits before saving.",
+  digitalFileFirst: "A digital product needs its file first — upload it or paste its hosted URL.",
 };
 
-/** The page's two save gates, in its order (name first, then a
- *  sane price), in the stand's plain words. Null = the form may
- *  ride. The AI helpers share the name gate: the page refuses to
- *  write or picture an unnamed product. */
-export function productFormProblem(form: ProductFormState, strings: ShopFormStrings = SHOP_FORM_STRINGS_EN): string | null {
+/** The page's save gates, in its order (name, price, the
+ *  affiliate % when the switch is on, the splits contract), in
+ *  the stand's plain words — plus the server's own digital rule
+ *  stated up front: a digital product with no file is refused,
+ *  so the form says so before the save rides instead of after.
+ *  Null = the form may ride. The AI helpers share the name gate:
+ *  the page refuses to write or picture an unnamed product. */
+export function productFormProblem(
+  form: ProductFormState,
+  strings: ShopFormStrings = SHOP_FORM_STRINGS_EN,
+  ownerUserId = "",
+): string | null {
   if (!form.name.trim()) return strings.productNameFirst;
   if (dollarsToCents(form.price) === null) return strings.priceValid;
+  if (form.affiliateEnabled) {
+    const pct = Number(form.affiliatePct);
+    if (!Number.isFinite(pct) || pct <= 0 || pct > 100) return strings.affiliatePctValid;
+  }
+  if (form.splitDrafts.length > 0 && !validateSplitsDraft(ownerUserId, form.splitDrafts).ok) {
+    return strings.splitsProblem;
+  }
+  if (form.productType === "digital" && !form.deliverableUrl.trim()) return strings.digitalFileFirst;
   return null;
 }
 
+/** The context a save rides with: whose splits these are, and —
+ *  on an edit — the product as the owner read last carried it.
+ *  The page's changed-only rules key off the original: the
+ *  pre-order triple rides ONLY when it changed (an ordinary edit
+ *  of an already-released pre-order must never re-arm it), and
+ *  the splits key rides ONLY when it sets or clears a split (an
+ *  explicit null is a clearing write on the server). No original
+ *  = a create, where both always ride, exactly as the page's
+ *  create does. */
+export interface ProductPayloadContext {
+  ownerUserId?: string;
+  original?: PublicProductDto | null;
+}
+
+export interface ProductSavePayload {
+  name: string;
+  price_cents: number;
+  description: string;
+  image_url: string;
+  affiliate_enabled: boolean;
+  affiliate_commission_bps: number | null;
+  splits?: { userId: string; sharePct: number }[] | null;
+  image_alt_text: string;
+  product_type: "physical" | "digital";
+  deliverable_url: string;
+  deliverable_name: string;
+  is_preorder?: boolean;
+  preorder_release_at?: string | null;
+  preorder_proof_required?: boolean;
+}
+
 /** The product save body — POST and PATCH take the page's exact
- *  shape: trimmed name/description/image_url and price_cents
- *  parsed from the typed dollars. Null when a save gate fails. */
+ *  shape (its saveProduct body, field for field): trimmed
+ *  name/description/image_url/image_alt_text, price_cents parsed
+ *  from the typed dollars, the affiliate pair, the kind +
+ *  deliverable pair (blanked for physical, as the page sends),
+ *  and the changed-only splits + pre-order rules above. Null
+ *  when a save gate fails. */
 export function buildProductPayload(
   form: ProductFormState,
-): { name: string; price_cents: number; description: string; image_url: string } | null {
-  if (productFormProblem(form)) return null;
+  ctx: ProductPayloadContext = {},
+): ProductSavePayload | null {
+  const ownerUserId = ctx.ownerUserId ?? "";
+  if (productFormProblem(form, SHOP_FORM_STRINGS_EN, ownerUserId)) return null;
+  const splitPayload = splitsPayload(ownerUserId, form.splitDrafts);
+  const splitsTouched =
+    splitPayload !== null || ((ctx.original?.splits?.length ?? 0) > 0);
+  const original = ctx.original ?? null;
+  const preorderChanged =
+    !original ||
+    (original.is_preorder === true) !== form.isPreorder ||
+    (original.preorder_proof_required === true) !== form.preorderProofRequired ||
+    (original.preorder_release_at ? toDatetimeLocalValue(original.preorder_release_at) : "") !==
+      form.preorderReleaseLocal;
   return {
     name: form.name.trim(),
     price_cents: dollarsToCents(form.price)!,
     description: form.description.trim(),
     image_url: form.imageUrl.trim(),
+    affiliate_enabled: form.affiliateEnabled,
+    affiliate_commission_bps: form.affiliateEnabled
+      ? Math.round(Number(form.affiliatePct) * 100)
+      : null,
+    ...(splitsTouched ? { splits: splitPayload } : {}),
+    image_alt_text: form.imageAltText.trim(),
+    product_type: form.productType,
+    deliverable_url: form.productType === "digital" ? form.deliverableUrl.trim() : "",
+    deliverable_name: form.productType === "digital" ? form.deliverableName.trim() : "",
+    ...(preorderChanged
+      ? {
+          is_preorder: form.isPreorder,
+          preorder_release_at:
+            form.isPreorder && form.preorderReleaseLocal
+              ? fromDatetimeLocalValue(form.preorderReleaseLocal)
+              : null,
+          /* Digital: charged at order. Physical: only as
+             made-to-order — the proof flag rides with it. */
+          preorder_proof_required: form.productType === "physical" ? form.preorderProofRequired : false,
+        }
+      : {}),
   };
+}
+
+/** The deliverable upload's answer ({ url, name }) — the pair the
+ *  form stores for the save. Null when the answer doesn't
+ *  honestly carry a URL (the caller reports the failed upload
+ *  and leaves the form's deliverable exactly as it was). */
+export function parseDeliverableUpload(
+  payload: unknown,
+): { url: string; name: string | null } | null {
+  if (!payload || typeof payload !== "object") return null;
+  const url = (payload as { url?: unknown }).url;
+  if (typeof url !== "string" || !url.trim()) return null;
+  const name = (payload as { name?: unknown }).name;
+  return { url, name: typeof name === "string" && name ? name : null };
 }
 
 /** POST /api/shops/ai/product-description — the page's exact body
@@ -918,17 +1099,16 @@ export function aiOutOfCredits(status: number, payload: unknown): boolean {
   return (payload as { error?: unknown }).error === "out_of_credits";
 }
 
-/** The product row a save answers with ({ product }), narrowed to
- *  the stand's product DTO — null when the answer doesn't honestly
- *  carry one (the caller then reports failure and keeps the list
- *  it had, rather than inventing the row). */
-export function savedProductDto(payload: unknown): PublicProductDto | null {
-  if (!payload || typeof payload !== "object") return null;
-  const p = (payload as { product?: unknown }).product;
-  if (!p || typeof p !== "object") return null;
-  const row = p as Record<string, unknown>;
+/** One product row narrowed to the stand's DTO — null when the
+ *  row doesn't honestly carry the identity fields (id, name, a
+ *  finite price). The full-form columns ride along ONLY with
+ *  their real types, so a just-saved pre-order product keeps its
+ *  badge on the shelf and an owner row keeps the fields the edit
+ *  form prefills from. */
+function narrowProductRow(row: Record<string, unknown>): PublicProductDto | null {
   if (typeof row["id"] !== "string" || typeof row["name"] !== "string") return null;
   if (typeof row["price_cents"] !== "number" || !Number.isFinite(row["price_cents"])) return null;
+  const splits = row["splits"];
   return {
     id: row["id"],
     name: row["name"],
@@ -948,7 +1128,75 @@ export function savedProductDto(payload: unknown): PublicProductDto | null {
     ...(typeof row["preorder_proof_required"] === "boolean" || row["preorder_proof_required"] === null
       ? { preorder_proof_required: row["preorder_proof_required"] as boolean | null }
       : {}),
+    ...(row["product_type"] === "digital" || row["product_type"] === "physical" || row["product_type"] === null
+      ? { product_type: row["product_type"] as "digital" | "physical" | null }
+      : {}),
+    ...(typeof row["deliverable_url"] === "string" || row["deliverable_url"] === null
+      ? { deliverable_url: row["deliverable_url"] as string | null }
+      : {}),
+    ...(typeof row["deliverable_name"] === "string" || row["deliverable_name"] === null
+      ? { deliverable_name: row["deliverable_name"] as string | null }
+      : {}),
+    ...(typeof row["affiliate_enabled"] === "boolean"
+      ? { affiliate_enabled: row["affiliate_enabled"] as boolean }
+      : {}),
+    ...(typeof row["affiliate_commission_bps"] === "number" && Number.isFinite(row["affiliate_commission_bps"])
+      ? { affiliate_commission_bps: row["affiliate_commission_bps"] as number }
+      : row["affiliate_commission_bps"] === null
+        ? { affiliate_commission_bps: null }
+        : {}),
+    ...(typeof row["image_alt_text"] === "string" || row["image_alt_text"] === null
+      ? { image_alt_text: row["image_alt_text"] as string | null }
+      : {}),
+    ...(Array.isArray(splits)
+      ? {
+          splits: (splits as Array<Record<string, unknown>>)
+            .filter(
+              (s) =>
+                s &&
+                typeof s === "object" &&
+                typeof s["userId"] === "string" &&
+                typeof s["sharePct"] === "number" &&
+                Number.isFinite(s["sharePct"]),
+            )
+            .map((s) => ({ userId: s["userId"] as string, sharePct: s["sharePct"] as number })),
+        }
+      : splits === null
+        ? { splits: null }
+        : {}),
   };
+}
+
+/** The product row a save answers with ({ product }), narrowed to
+ *  the stand's product DTO — null when the answer doesn't honestly
+ *  carry one (the caller then reports failure and keeps the list
+ *  it had, rather than inventing the row). */
+export function savedProductDto(payload: unknown): PublicProductDto | null {
+  if (!payload || typeof payload !== "object") return null;
+  const p = (payload as { product?: unknown }).product;
+  if (!p || typeof p !== "object") return null;
+  return narrowProductRow(p as Record<string, unknown>);
+}
+
+/** The OWNER product read (GET /api/shops/:id/products — the rail
+ *  the My Shop page's loadProducts rides): { products: [...] }
+ *  with the full-form columns, the deliverable included. Null
+ *  when the payload doesn't honestly carry the list — the desk
+ *  treats that as a failed edit-prefill read, never as "the
+ *  product has no fields", because a form prefilled from a
+ *  stripped read would clobber a digital product on save. Rows
+ *  without honest identity fields drop out, never repaired. */
+export function parseOwnerProducts(payload: unknown): PublicProductDto[] | null {
+  if (!payload || typeof payload !== "object") return null;
+  const rows = (payload as { products?: unknown }).products;
+  if (!Array.isArray(rows)) return null;
+  const out: PublicProductDto[] = [];
+  for (const r of rows as Array<Record<string, unknown>>) {
+    if (!r || typeof r !== "object") continue;
+    const dto = narrowProductRow(r);
+    if (dto) out.push(dto);
+  }
+  return out;
 }
 
 /** Apply a confirmed save to the stand's list — the page's own
