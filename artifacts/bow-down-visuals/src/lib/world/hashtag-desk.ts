@@ -71,6 +71,17 @@ export function hashtagPath(tag: string): string {
   return `/api/hashtag/${encodeURIComponent(tag)}`;
 }
 
+/** The challenge's own rail (Stack 50 wave 4, B4-14) — the path
+ *  the 2D challenge page reads for one challenge
+ *  (GET /api/challenges/:slug, public). A hub challenge row
+ *  opens its challenge in-World on this rail; the standings
+ *  shaping is the games lobby's (games-lobby.ts
+ *  parseChallengeStandings — the Contests Wall reads the same
+ *  rail the same way), reused not re-derived. */
+export function hashtagChallengePath(slug: string): string {
+  return `/api/challenges/${encodeURIComponent(slug)}`;
+}
+
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }

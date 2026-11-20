@@ -18,7 +18,13 @@
  *     the Shorts desk in the Hall with the panel payload; and
  *     the ShortsDesk challenge chips are buttons that hand
  *     their tag through hashtagPayload — the inert <span> chip
- *     survives only as the no-navigation fallback.
+ *     survives only as the no-navigation fallback;
+ * (f) wave 4 (B4-14): the hub's challenge rows are buttons
+ *     that open the challenge in-World on its own rail
+ *     (GET /api/challenges/:slug), standings shaped by the
+ *     games lobby's seam — a failed open is the failed state
+ *     with a retry, never an invented empty board, and no row
+ *     ejects to the 2D challenge page.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -26,6 +32,7 @@ import { fileURLToPath } from "node:url";
 import { hashtagPayload, parsePanelPayloadFor } from "./panel-payload";
 import {
   fmtHashtagCount,
+  hashtagChallengePath,
   hashtagContentCount,
   hashtagPath,
   normalizeHashtag,
@@ -155,5 +162,35 @@ describe("hashtag-desk — placement and the ShortsDesk chips", () => {
        the route it mirrors is not a door). */
     expect(deskSource).not.toContain('href="/hashtag');
     expect(deskSource).not.toContain("window.location");
+  });
+});
+
+describe("hashtag-desk — challenge rows open the challenge in-World (B4-14)", () => {
+  it("the challenge path is the 2D challenge page's exact rail", () => {
+    expect(hashtagChallengePath("king-challenge")).toBe("/api/challenges/king-challenge");
+    expect(hashtagChallengePath("a b")).toBe("/api/challenges/a%20b");
+  });
+
+  it("the row is a button that expands the challenge — no longer an inert div", () => {
+    expect(deskSource).toContain('data-testid="world-hashtag-challenge"');
+    expect(deskSource).toContain("aria-expanded={openChallengeSlug === c.slug}");
+    expect(deskSource).toContain("onClick={() => toggleChallenge(c)}");
+    expect(deskSource).toContain('t("worldHashtag.openChallenge")');
+  });
+
+  it("the opening reads the challenge rail and shapes standings with the games lobby's seam", () => {
+    expect(deskSource).toContain('data-testid="world-hashtag-challenge-open"');
+    expect(deskSource).toContain("fetch(hashtagChallengePath(challenge.slug))");
+    expect(deskSource).toContain("parseChallengeStandings(await res.json(), 5)");
+    expect(deskSource).toContain('from "@/lib/world/games-lobby"');
+  });
+
+  it("a failed challenge read is the failed state with a retry, never an invented empty board", () => {
+    expect(deskSource).toContain("setChallengeFailed(true);");
+    expect(deskSource).toContain('t("worldHashtag.challengeLoadFailedTitle")');
+    expect(deskSource).toContain("onRetry={() => void loadChallenge(c)}");
+    /* And the row never ejects to the 2D challenge page. */
+    expect(deskSource).not.toContain('href="/challenge');
+    expect(deskSource).not.toContain("window.open");
   });
 });
