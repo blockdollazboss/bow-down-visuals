@@ -23,6 +23,7 @@ import {
 } from "../../lib/objectStorage";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { fetchPublicUrl, UnsafeUrlError } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -265,8 +266,24 @@ async function runVocalPolishJob(job: VocalPolishJob): Promise<void> {
     job.status = "processing";
 
     // Download the source audio (server-side; the tab can be closed).
-    const res = await fetch(job.audioUrl);
-    if (!res.ok) throw new Error(`Could not download the source audio (HTTP ${res.status})`);
+    // SSRF guard (Aikido #7): the URL is caller-supplied, so it goes
+    // through the shared safe-fetch door — http(s) only, public
+    // addresses only, every redirect hop re-validated. Failures use
+    // house copy: the upstream status is never reflected to the caller.
+    let res: Response;
+    try {
+      res = await fetchPublicUrl(job.audioUrl);
+    } catch (err) {
+      if (err instanceof UnsafeUrlError) {
+        throw new Error(
+          "That audio link can't be fetched — please use a public link to your audio file.",
+        );
+      }
+      throw new Error("Could not download the source audio. Please check the link and try again.");
+    }
+    if (!res.ok) {
+      throw new Error("Could not download the source audio. Please check the link and try again.");
+    }
     const contentLength = Number(res.headers.get("content-length") ?? 0);
     if (contentLength > VOCAL_POLISH_MAX_BYTES) {
       throw new Error("Source audio exceeds the 50 MB limit");

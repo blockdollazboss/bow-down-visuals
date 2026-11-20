@@ -10,6 +10,7 @@ import os from "os";
 import { requireAuth } from "../../middlewares/require-auth";
 import { registerPreparedExport, PREPARE_TTL_MS, type PreparedClipEntry, type PreparedAudioEntry } from "../../lib/prepared-exports";
 import { refreshSupabaseStorageUrl } from "../../lib/objectStorage";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const execFileAsync = promisify(execFile);
 const router = Router();
@@ -69,7 +70,8 @@ function detectSourceType(url: string): string {
 
 async function headCheck(url: string): Promise<{ status: number; ok: boolean }> {
   try {
-    const r = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(15_000) });
+    // SSRF guard (Aikido #7): caller-supplied URL — shared safe-fetch door.
+    const r = await fetchPublicUrl(url, { method: "HEAD", signal: AbortSignal.timeout(15_000) });
     return { status: r.status, ok: r.ok };
   } catch {
     return { status: 0, ok: false };
@@ -83,14 +85,16 @@ interface DownloadResult {
 }
 
 async function downloadToFile(url: string, dest: string): Promise<DownloadResult> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+  // SSRF guard (Aikido #7): caller-supplied URL — shared safe-fetch door.
+  // Failure copy is house text only: no upstream status, URL, or headers
+  // are reflected back to the caller.
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(120_000) });
   const contentType = res.headers.get("content-type") ?? "";
   const status = res.status;
 
   if (!res.ok) {
     throw new Error(
-      `Download failed (HTTP ${status}): ${url.slice(0, 100)}` +
-      (contentType ? ` — Content-Type: ${contentType.split(";")[0]}` : ""),
+      "Download failed. The clip URL may be expired or invalid. Re-generate this clip.",
     );
   }
 
@@ -102,8 +106,8 @@ async function downloadToFile(url: string, dest: string): Promise<DownloadResult
     ctLower.startsWith("application/xml");
   if (isBadContent) {
     throw new Error(
-      `URL returned non-video content (${contentType.split(";")[0] || "unknown"}). ` +
-      `The clip URL may be expired or invalid. Re-generate this clip.`,
+      "URL returned something that is not video data. " +
+      "The clip URL may be expired or invalid. Re-generate this clip.",
     );
   }
 
@@ -187,20 +191,21 @@ async function probeAudio(filePath: string): Promise<AudioProbeResult> {
 
 /** Download audio without rejecting non-video content-types (audio/* expected) */
 async function downloadAudioToFile(url: string, dest: string): Promise<DownloadResult> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+  // SSRF guard (Aikido #7): caller-supplied URL — shared safe-fetch door,
+  // house failure copy only (no upstream status/URL/headers reflected).
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(120_000) });
   const contentType = res.headers.get("content-type") ?? "";
   const status = res.status;
   if (!res.ok) {
     throw new Error(
-      `Audio download failed (HTTP ${status}): ${url.slice(0, 100)}` +
-      (contentType ? ` — Content-Type: ${contentType.split(";")[0]}` : ""),
+      "Audio download failed. The audio URL may be expired or invalid.",
     );
   }
   const ctLower = contentType.toLowerCase();
   if (ctLower.startsWith("text/") || ctLower.startsWith("application/json") || ctLower.startsWith("application/xml")) {
     throw new Error(
-      `Audio URL returned non-audio content (${contentType.split(";")[0] || "unknown"}). ` +
-      `The audio URL may be expired or invalid.`,
+      "Audio URL returned something that is not audio data. " +
+      "The audio URL may be expired or invalid.",
     );
   }
   const ws = createWriteStream(dest);
