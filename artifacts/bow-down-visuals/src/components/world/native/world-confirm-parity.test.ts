@@ -39,6 +39,12 @@
  * free draft delete keeps its native confirm (it charges
  * nothing; only charges moved).
  *
+ * Stack-50 Wave 4 (B4-15) — StoryboardBench: Analyze Song
+ * Sections (100 VB) posted plain fetch while its three 2D twins
+ * (make-video, my-projects, song-and-video) all ride
+ * confirmedFetch on the identical rail. It confirms now too;
+ * the bench's per-scene clips already did.
+ *
  * The FE suite runs in node (no DOM), so these tests pin the
  * machines in source, like the honest-load family.
  */
@@ -50,6 +56,7 @@ const songTabs = read("./SongDeskTabs.tsx");
 const planner = read("./StoryboardPlanner.tsx");
 const outreach = read("./boards/BrandOutreachPanel.tsx");
 const releaseDesk = read("./ReleaseDesk.tsx");
+const storyboardBench = read("./StoryboardBench.tsx");
 const registry = read("../../../lib/credit-costs.ts");
 
 const slice = (s: string, startMarker: string, endMarker: string) => {
@@ -175,6 +182,20 @@ describe("A4-15 / B4-16 — Release Desk: every charge confirms first", () => {
   });
 });
 
+describe("B4-15 — Storyboard Bench: Analyze Song Sections confirms first", () => {
+  it("analyze rides confirmedFetch; the plain fetch is gone; cancel is a silent no-op", () => {
+    const body = slice(storyboardBench, "const analyze = async () => {", "const scenesFromAudio = async () => {");
+    expect(body).toContain('confirmedFetch("/api/analyze-sections"');
+    expect(body).toContain("if (!res) return; // user cancelled the credit confirmation");
+    expect(storyboardBench).not.toContain('fetch("/api/analyze-sections"');
+    /* The charge error and the payload builder are untouched. */
+    expect(body).toContain('if (!res.ok) throw new Error(t("worldCreateMedia.sbErrAnalysisCharge"));');
+    expect(body).toContain("buildAnalyzeSectionsPayload(lyrics)");
+    /* The response is still read strictly after the confirm gate. */
+    expect(body.indexOf("if (!res) return;")).toBeLessThan(body.indexOf("if (!res.ok) throw"));
+  });
+});
+
 describe("no price moved — the registry still charges exactly what it charged", () => {
   it.each([
     ['"/api/song-inspo/generate": { cost: 200', "Inspo generate"],
@@ -185,6 +206,7 @@ describe("no price moved — the registry still charges exactly what it charged"
     ['"/api/distribution/metadata": { cost: 100', "distribution metadata AI"],
     ['"/api/distribution/strategy": { cost: 100', "distribution strategy AI"],
     ['"/api/distribution/releases/:id/submit": { cost: 1000', "distribution submit (base tier)"],
+    ['"/api/analyze-sections": { cost: 100', "analyze song sections"],
   ])("registry pin: %s (%s)", (pin) => {
     expect(registry).toContain(pin);
   });

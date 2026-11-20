@@ -150,11 +150,12 @@ export function StoryboardBench(props: {
     setError(null);
     void quest.snapshot();
     try {
-      const res = await fetch("/api/analyze-sections", {
+      const res = await confirmedFetch("/api/analyze-sections", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildAnalyzeSectionsPayload(lyrics)),
       });
+      if (!res) return; // user cancelled the credit confirmation
       if (!res.ok) throw new Error(t("worldCreateMedia.sbErrAnalysisCharge"));
       setStructure((await res.json()) as SongStructure);
       refreshProfile();
