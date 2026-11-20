@@ -2,6 +2,7 @@ import { apiErrorMessage, plainErrorText } from "../../lib/api-error";
 import { useState } from "react";
 import { Gift, Loader2, CheckCircle2, CalendarClock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 
 /* ─── Gift-This-Product (Wave-4 #45) ───────────────────────────────────
@@ -25,7 +26,8 @@ interface GiftThisProductPanelProps {
 
 export default function GiftThisProductPanel({ productId, productKind, priceCents, quantity }: GiftThisProductPanelProps) {
   const isLight = useIsLightTheme();
-  const { user, getAccessToken } = useAuth();
+  const { user } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [open, setOpen] = useState(false);
   const [recipientEmail, setRecipientEmail] = useState("");
   const [giftMessage, setGiftMessage] = useState("");
@@ -54,12 +56,10 @@ export default function GiftThisProductPanel({ productId, productKind, priceCent
     setSending(true);
     setError(null);
     try {
-      const token = await getAccessToken();
-      const res = await fetch("/api/product-gifts/purchase", {
+      const res = await confirmedFetch("/api/product-gifts/purchase", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           productId,
@@ -69,7 +69,9 @@ export default function GiftThisProductPanel({ productId, productKind, priceCent
           ...(giftMessage.trim() ? { giftMessage: giftMessage.trim() } : {}),
           ...(deliveryDate ? { deliveryAt: new Date(`${deliveryDate}T09:00:00`).toISOString() } : {}),
         }),
+        overrideCost: totalCredits,
       });
+      if (!res) return;
       const body = (await res.json().catch(() => ({}))) as { note?: string; message?: string; error?: string };
       if (!res.ok) throw new Error(apiErrorMessage(body, "Could not send this gift."));
       setSent(body.note ?? "Gift sent — it's held for your recipient until they claim it.");
