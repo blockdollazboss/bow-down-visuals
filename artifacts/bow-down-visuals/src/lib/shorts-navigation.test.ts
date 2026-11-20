@@ -32,8 +32,10 @@ describe("Shorts front door", () => {
   });
 
   it("wires the same entry into the footer's Social links", () => {
+    // Stack-50 Wave 4 (C4-14): the footer labels were keyed — the
+    // entry now rides its labelKey through the footer's t() render.
     expect(footerSource).toContain(
-      "label: SHORTS_NAV_ENTRY.label, href: SHORTS_NAV_ENTRY.href",
+      "labelKey: SHORTS_NAV_ENTRY.labelKey, href: SHORTS_NAV_ENTRY.href",
     );
   });
 });

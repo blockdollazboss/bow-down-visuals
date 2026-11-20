@@ -67,7 +67,14 @@ describe("Developer API docs — bio generation price", () => {
   it("DeveloperApiSettings quotes 100 and never 50 for the bio endpoint", () => {
     const src = readFe("components/DeveloperApiSettings.tsx");
     expect(src).not.toContain("50 Visual Bucs");
-    expect(src).toContain("Costs <strong>100 Visual Bucs</strong>");
+    // Stack-50 Wave 4 (C4-13) keyed the panel: the quote now renders
+    // as Costs <strong>{amount}</strong> from developerApi.* — the
+    // honesty pin follows the price into the catalog.
+    expect(src).toContain('<strong>{t("developerApi.docsBioCostAmount")}</strong>');
+    const enDev = (JSON.parse(readFe("locales/en.json")) as any).developerApi;
+    expect(enDev.docsBioCostAmount).toBe("100 Visual Bucs");
+    expect(enDev.docsBioCostStart).toBe("Costs");
+    expect(JSON.stringify(enDev)).not.toContain("50 Visual Bucs");
   });
 });
 

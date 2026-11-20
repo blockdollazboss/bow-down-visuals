@@ -71,6 +71,14 @@ const BARE_ALLOWLIST: Array<[string, string]> = [
   ["LiveCaptionsStudioPanel.tsx", "setNote(r.error)"],
   ["copyright.tsx", "setError(result.error)"],
   ["ThemeKitPanel.tsx", "throw new Error(clean.error)"],
+  /* stack1700 Stack-50 Wave 4 (B4-01): the World theme-packs desk's
+     kit-save throw is the same shared builder family as ThemeKitPanel
+     above — buildKitSavePayload in lib/world/theme-packs-desk.ts
+     wraps sanitizeCustomization (lib/theme-kit.ts), whose error is
+     locally composed validation copy ("mix must be an object",
+     "unknown component …"), never a server body; the allowlist entry
+     follows the code into the World desk. */
+  ["ThemePacksWorldDesk.tsx", "throw new Error(built.error)"],
   /* join14: the World repurpose desk's stream-cut poll error is
      composed at the source — streamCutJobOf (lib/world/repurpose-desk.ts)
      only ever surfaces the server's fixed job-state sentences, and the

@@ -10,9 +10,10 @@
  * (lib/artist-profiles) returns null ONLY for a genuine 404 and
  * throws otherwise; the page catches and raises its own load-error
  * panel with a retry, and the emptyProfile is constructed only on
- * the successful no-profile outcome. The copy is hardcoded English
- * literals, so this pin asserts the literals and carries no
- * catalog block.
+ * the successful no-profile outcome. The copy was hardcoded English
+ * literals when this pin was written; Stack-50 Wave 4 (C4-11) keyed
+ * the page (artistSetup.*), so the pin now anchors on the keyed
+ * render and pins the English words in the catalog.
  *
  * The FE suite runs in node (no DOM), so — like the sibling
  * honest-load pins — these tests pin the state machine in source.
@@ -22,6 +23,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const page = read("./artist-setup.tsx");
+const enSetup = (JSON.parse(read("../locales/en.json")) as any).artistSetup;
 const lib = read("../lib/artist-profiles.ts");
 const loadAt = page.indexOf("const p = await fetchMyProfile();");
 const loader = page.slice(loadAt, page.indexOf("}, [retryNonce]);", loadAt));
@@ -47,7 +49,8 @@ describe("failure path — a failed profile load never poses as a blank first-ti
 
   it("failure renders the error panel with a retry wired to the real load, before the editor", () => {
     expect(page).toContain('data-testid="artist-setup-load-error"');
-    expect(page).toContain("Your profile couldn't load.");
+    expect(page).toContain('t("artistSetup.loadErrorTitle")');
+    expect(enSetup.loadErrorTitle).toBe("Your profile couldn't load.");
     expect(page).toContain("onClick={() => { setLoadError(false); setLoading(true); setRetryNonce((n) => n + 1); }}");
     const errAt = page.indexOf('data-testid="artist-setup-load-error"');
     const loadingAt = page.indexOf("if (loading || !profile) {");

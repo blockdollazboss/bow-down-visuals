@@ -260,7 +260,15 @@ describe("Commerce stands extraction (unit 41)", () => {
     // list's failure line and the bump form's lines — English-
     // verbatim in every catalog, UNREVIEWED; the percent reaches
     // its chip by interpolation, so none joins MONEY_KEYS).
-    expect(enKeys.length).toBe(974);
+    // +27 for Stack 50 Wave 4 B4-04 (the stand manager's full
+    // product form: type/deliverable upload, the preorder triple,
+    // affiliates, revenue splits and image alt text, plus the
+    // owner-read failure/retry lines — English-verbatim in every
+    // catalog, UNREVIEWED; percents reach their chips by
+    // interpolation, so none joins MONEY_KEYS). The lane landed
+    // the keys without updating this ledger; the count was
+    // re-derived at Wave-4 certification (974 + 27 = 1001).
+    expect(enKeys.length).toBe(1001);
   });
 
   it("every catalog key is referenced by a component or seam (no orphans, no remainder)", () => {

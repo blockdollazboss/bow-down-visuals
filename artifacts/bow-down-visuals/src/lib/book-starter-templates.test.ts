@@ -216,9 +216,16 @@ describe("the books page wires the shelf and the seed", () => {
     expect(pageSrc).toContain("body: JSON.stringify({ ai_notes: chSeed.aiNotes })");
   });
 
-  it("structure stays free — the only overrideCost in the file is still the AI assist's", () => {
-    expect(pageSrc.match(/overrideCost/g)?.length).toBe(1);
+  it("structure stays free — overrideCost rides only the two priced calls (AI assist + print order)", () => {
+    // Through Stack-50 Wave 3 the AI assist was the file's only
+    // overrideCost. Wave 4 (A4-19) deliberately gave the print order
+    // the same mechanism — the quoted totalVb rides overrideCost so
+    // CreditConfirm can fire on the variable-price rail. The count
+    // below counts code sites (`overrideCost:`), not the A4-19
+    // comment that names the mechanism; structure/seeding stays free.
+    expect(pageSrc.match(/overrideCost:/g)?.length).toBe(2);
     expect(pageSrc).toContain("overrideCost: 100");
+    expect(pageSrc).toContain("overrideCost: totalVb");
     expect(pageSrc).toContain('"/api/books/ai/assist"');
     /* Every seeding call skips the spend confirm — nothing is charged.
        The block is bounded by the missed-count report that follows it,

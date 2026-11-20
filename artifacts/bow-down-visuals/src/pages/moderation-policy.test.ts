@@ -62,7 +62,9 @@ describe("the moderation policy page — pattern and routing", () => {
   });
 
   it("is linked from both footer legal doors", () => {
-    expect(footer).toContain('{ label: "Moderation Rules", href: "/moderation" }');
+    // Stack-50 Wave 4 (C4-14): footer labels keyed — the legal door
+    // now carries its footer.moderationRules key, not the literal.
+    expect(footer).toContain('{ labelKey: "footer.moderationRules", href: "/moderation" }');
     expect(footer).toContain('<Link href="/moderation"');
   });
 

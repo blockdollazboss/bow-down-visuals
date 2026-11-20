@@ -21,7 +21,10 @@ const leaf = read("../../components/world/native/CreateDeskLeaf.tsx");
 
 describe("2.3 storyboard bench contracts", () => {
   it("docks analysis, the audio scene flow, per-scene clips, draft autosave + project save", () => {
-    expect(storyboard).toContain('fetch("/api/analyze-sections"');
+    // Stack-50 Wave 4 (B4-15): the analysis call rides CreditConfirm
+    // through confirmedFetch, like the per-scene clips below — no
+    // longer a bare fetch.
+    expect(storyboard).toContain('confirmedFetch("/api/analyze-sections"');
     expect(storyboard).toContain("runAudioSceneFlow");
     /* Creation Desk lane: per-scene clips ride the rail through
        confirmedFetch (price shown, member confirms, charge on

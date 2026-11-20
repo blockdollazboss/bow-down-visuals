@@ -1145,7 +1145,10 @@ describe("coach money sub-views in-world (Ring 4 #6)", () => {
     expect(subViews).toContain('fetch("/api/royalties/import"');
     expect(subViews).toContain('fetch("/api/royalties/platforms"');
     expect(subViews).toContain('fetch("/api/royalties/payouts"');
-    expect(subViews).toContain('fetch("/api/royalties/insights"');
+    // Stack-50 Wave 4 (B4-18): the priced insights call rides
+    // CreditConfirm through confirmedFetch — the free royalties
+    // reads above stay on plain fetch.
+    expect(subViews).toContain('confirmedFetch("/api/royalties/insights"');
     expect(subViews).toContain("ROYALTY_INSIGHTS_COST_VISUAL_BUCS");
     expect(subViews).toContain('data-testid="world-coach-royalties-panel"');
   });

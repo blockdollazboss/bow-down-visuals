@@ -252,7 +252,13 @@ describe("server link truth — every server-built destination lands on a route"
     () => {
       const { hits, counts } = collect();
       // Vacuity guards: a sweep that found almost nothing must not pass.
-      expect(counts.abs, "absolute site URLs swept").toBeGreaterThan(15);
+      // Stack-50 Wave 4 (D4-05/D4-06) deliberately shrank this count:
+      // hardcoded production-origin literals were routed through the
+      // shared site-origin resolver, so the sweep now finds 13
+      // absolute URLs (all resolving) instead of 16+. The floor drops
+      // to match the resolver reality — a sweep finding 10 or fewer
+      // still fails as vacuous.
+      expect(counts.abs, "absolute site URLs swept").toBeGreaterThan(10);
       expect(counts.tpl, "site-base templates swept").toBeGreaterThan(8);
       expect(counts.notif, "notification links swept").toBeGreaterThan(25);
       const failures = hits

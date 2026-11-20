@@ -39,6 +39,10 @@ import { readFileSync } from "node:fs";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const page = read("./creator-domains.tsx");
+/* Stack-50 Wave 4 (C4-12) keyed the page's copy (creatorDomains.*) —
+   the structural pins below anchor on the keys, and this catalog read
+   keeps the English words themselves pinned. */
+const enDomains = (JSON.parse(read("../locales/en.json")) as any).creatorDomains;
 const card = read("../components/ProfileHosting.tsx");
 const domainsRail = read("../../../api-server/src/routes/domains.ts");
 
@@ -51,9 +55,10 @@ describe("the Hosting door docks on /creator/domains, at the claim gate", () => 
   });
 
   it("the mount stands under the claim box, ahead of the domain cards", () => {
-    const claimBox = page.indexOf("Connect your own domain");
+    const claimBox = page.indexOf('t("creatorDomains.connectTitle")');
     const mount = page.indexOf("<ProfileHosting isLight={isLight} />");
     const cards = page.indexOf("{domains.map((d) => (");
+    expect(enDomains.connectTitle).toBe("Connect your own domain");
     expect(claimBox).toBeGreaterThan(-1);
     expect(mount).toBeGreaterThan(claimBox);
     expect(cards).toBeGreaterThan(mount);
@@ -61,7 +66,8 @@ describe("the Hosting door docks on /creator/domains, at the claim gate", () => 
 
   it("the mount is NOT inside the no-profile branch — page-first stays the only word there", () => {
     const noProfileBranch = page.slice(page.indexOf("noProfile ? ("), page.indexOf(") : (", page.indexOf("noProfile ? (")));
-    expect(noProfileBranch).toContain("Build my creator page");
+    expect(enDomains.buildPageButton).toBe("Build my creator page");
+    expect(noProfileBranch).toContain('t("creatorDomains.buildPageButton")');
     expect(noProfileBranch).not.toContain("ProfileHosting");
   });
 
