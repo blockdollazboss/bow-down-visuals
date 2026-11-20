@@ -9,6 +9,7 @@ import {
   CheckCircle2, AlertTriangle, Library,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import {
   newSongId,
@@ -63,6 +64,7 @@ export default function SetlistBuilder() {
   usePageTitle("Setlist Builder", "Build your live setlist and plan the show.");
   const { t } = useTranslation();
   const { getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
 
   const [songs, setSongs] = useState<SetSong[]>([]);
   const [showTitle, setShowTitle] = useState("");
@@ -185,7 +187,9 @@ export default function SetlistBuilder() {
     setFlowLoading(true);
     try {
       const token = await getAccessToken();
-      const res = await fetch("/api/setlist/flow", {
+      /* A4-13: paid call (100 VB, flat registry rail) — rides the
+         CreditConfirm dialog via confirmedFetch. */
+      const res = await confirmedFetch("/api/setlist/flow", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -201,6 +205,7 @@ export default function SetlistBuilder() {
           showNotes,
         }),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json()) as FlowResponse;
       if (res.status === 402 || data.error === "out_of_credits") {
         setOutOfCredits(true);

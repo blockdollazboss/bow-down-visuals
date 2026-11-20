@@ -9,6 +9,7 @@ import {
   AlertTriangle, RotateCcw, Pause, Play, Tag, LayoutGrid, Type,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { SectionBoundary } from "@/components/SectionBoundary";
 import PosMode from "@/components/PosMode";
@@ -132,6 +133,7 @@ export default function MyShop() {
   const isLight = useIsLightTheme();
   const { t, i18n } = useTranslation();
   const { user, getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [shops, setShops] = useState<Shop[]>([]);
   /* Shops-list load failures are NOT "no shops yet" — they get their
      own error state with a retry, scoped to the shops list. The empty
@@ -459,8 +461,12 @@ export default function MyShop() {
     setError(null);
     setOutOfCredits(false);
     try {
-      const res = await authed("/api/shops/ai/shop-description", {
+      /* A4-13: paid call (100 VB, flat registry rail) — rides the
+         CreditConfirm dialog via confirmedFetch (the local authed
+         helper stays plain fetch for this page's free calls). */
+      const res = await confirmedFetch("/api/shops/ai/shop-description", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           shopName: editName.trim() || activeShop.name,
           tagline: editTagline.trim(),
@@ -468,6 +474,7 @@ export default function MyShop() {
           products: products.map((p) => p.name).join(", "),
         }),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as { description?: string; error?: string; message?: string };
       if (paidFailed(res, data)) return;
       if (!res.ok || !data.description) throw new Error(apiErrorMessage(data, t("myShop.descriptionFailed")));
@@ -707,10 +714,15 @@ export default function MyShop() {
     setError(null);
     setOutOfCredits(false);
     try {
-      const res = await authed("/api/shops/ai/product-description", {
+      /* A4-13: paid call (100 VB, flat registry rail) — rides the
+         CreditConfirm dialog via confirmedFetch (the local authed
+         helper stays plain fetch for this page's free calls). */
+      const res = await confirmedFetch("/api/shops/ai/product-description", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productName: pName.trim(), details: pDesc.trim(), price: pPrice.trim(), tone: "luxury" }),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as { description?: string; error?: string; message?: string };
       if (paidFailed(res, data)) return;
       if (!res.ok || !data.description) throw new Error(apiErrorMessage(data, t("myShop.descriptionFailed")));
@@ -729,10 +741,15 @@ export default function MyShop() {
     setError(null);
     setOutOfCredits(false);
     try {
-      const res = await authed("/api/shops/ai/product-image", {
+      /* A4-13: paid call (100 VB, flat registry rail) — rides the
+         CreditConfirm dialog via confirmedFetch (the local authed
+         helper stays plain fetch for this page's free calls). */
+      const res = await confirmedFetch("/api/shops/ai/product-image", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productName: pName.trim(), styleHint: imageStyleHint.trim(), tier }),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string; message?: string };
       if (paidFailed(res, data)) return;
       if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, t("myShop.imageFailed")));

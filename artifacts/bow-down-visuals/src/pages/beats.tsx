@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { getCreditCost } from "@/lib/credit-costs";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { loginPathWithNext } from "@/lib/auth-next";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import SoundFitPanel from "@/components/sound-fit/SoundFitPanel";
@@ -174,6 +175,7 @@ export default function Beats() {
      the (test mode) wording; only a server-reported LIVE mode swaps
      in BEATS_PAYMENT_NOTE_LIVE (fail-safe). */
   const stripeMode = useStripeMode();
+  const { confirmedFetch } = useConfirmedApi();
   usePageTitle("Beat Marketplace", "Buy and sell beats: producers list instrumentals, and artists preview and license them by tier.");
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
@@ -496,7 +498,17 @@ export default function Beats() {
   async function suggestTagsForBeat(beatId: string): Promise<{ genre: string; moodTags: string[] } | null> {
     setAiTagging(true);
     try {
-      const res = await fetch(`/api/beats/${beatId}/ai-tags`, { method: "POST" });
+      /* A4-13: paid call (100 VB) — rides the CreditConfirm dialog.
+         The registry key is the :id route, which getCreditCost cannot
+         match against a real URL, so the registry price rides as
+         overrideCost (the :id-route pattern, cf. artist-vault). */
+      const aiTagsPrice = getCreditCost("/api/beats/:id/ai-tags");
+      const res = await confirmedFetch(`/api/beats/${beatId}/ai-tags`, {
+        method: "POST",
+        overrideCost: aiTagsPrice?.cost ?? AI_TAGS_CREDIT_COST,
+        overrideFeature: aiTagsPrice?.feature,
+      });
+      if (!res) return null; // user cancelled the credit confirmation
       if (res.status === 402) {
         setOutOfCredits(true);
         return null;

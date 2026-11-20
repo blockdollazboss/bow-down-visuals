@@ -8,6 +8,7 @@ import {
  Inbox, Send, FileText, RotateCcw, Zap, Network, MessageSquare,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import FanGraphTab from "@/components/FanGraphTab";
 import SmsFanDesk from "@/components/SmsFanDesk";
@@ -186,6 +187,7 @@ export default function EmailListBuilder() {
   const isLight = useIsLightTheme();
  const { t, i18n } = useTranslation();
  const { user, getAccessToken, refreshProfile } = useAuth();
+ const { confirmedFetch } = useConfirmedApi();
  const [tab, setTab] = useState<TabKey>("dashboard");
  /* Keyword automations live at the bottom of the newsletter tab —
   * findable only by scrolling a tab named for something else (the
@@ -790,8 +792,12 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  setError(null);
  setOutOfCredits(false);
  try {
- const res = await authedFetch("/api/email-list/newsletter", {
+ /* A4-13: paid call (100 VB, flat registry rail) — rides the
+ CreditConfirm dialog via confirmedFetch (the local authedFetch
+ stays plain fetch for this page's free calls). */
+ const res = await confirmedFetch("/api/email-list/newsletter", {
  method: "POST",
+ headers: { "Content-Type": "application/json" },
  body: JSON.stringify({
  topic: nlTopic.trim(),
  tone: nlTone,
@@ -800,6 +806,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  callToAction: nlCta.trim() || undefined,
  }),
  });
+ if (!res) return; // user cancelled the credit confirmation
  const data = await res.json();
  if (res.status === 402 || data.error === "out_of_credits") {
  setOutOfCredits(true);

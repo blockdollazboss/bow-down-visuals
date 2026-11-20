@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { SITE_FEATURES, featureName, featureTagline } from "@/data/features";
 import { SocialKitPanel } from "@/components/hub/SocialKitPanel";
@@ -125,6 +126,7 @@ export default function Promote() {
   usePageTitle("Promote", "Promote your content — campaigns, shoutouts, and spotlight placements.");
   const { t } = useTranslation();
   const { user, getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [tab, setTab] = useState<"copy" | "bio">("copy");
   const [featureKey, setFeatureKey] = useState(SITE_FEATURES[0]!.key);
   const [contentType, setContentType] = useState<ContentTypeKey>("twitter");
@@ -153,7 +155,9 @@ export default function Promote() {
     setOutOfCredits(false);
     try {
       const token = await getAccessToken();
-      const res = await fetch("/api/promo-generator", {
+      /* A4-13: paid call (100 VB, flat registry rail) — rides the
+         CreditConfirm dialog via confirmedFetch. */
+      const res = await confirmedFetch("/api/promo-generator", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -168,6 +172,7 @@ export default function Promote() {
           focus: focus.trim(),
         }),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as PromoResponse;
       if (res.status === 402 || data.error === "out_of_credits") {
         setOutOfCredits(true);

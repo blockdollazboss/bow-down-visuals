@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { submitDmcaReport, type DmcaReportForm } from "@/lib/dmca-report";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
@@ -249,6 +250,7 @@ export default function CopyrightAssistant() {
   const darkPanelCls = isLight ? "border-[#C9A84C]/35 bg-[#FBF6E9]" : "border-white/10 bg-black/50";
   usePageTitle(t("copyright.metaTitle"), t("copyright.metaDescription"));
   const { user, getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
 
   /* ── free guided form ── */
   const [workType, setWorkType] = useState<WorkType>("song");
@@ -294,9 +296,13 @@ export default function CopyrightAssistant() {
     }
   }, [regs]);
 
+  /* A4-13: this helper serves ONLY the two paid AI calls below
+     (draft + ask, 100 VB each, flat registry rails) — it rides
+     confirmedFetch so both show the CreditConfirm dialog. A cancel
+     comes back as a null res and the callers bail. */
   async function authedFetch(path: string, body: unknown) {
     const token = await getAccessToken();
-    const res = await fetch(path, {
+    const res = await confirmedFetch(path, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -304,6 +310,7 @@ export default function CopyrightAssistant() {
       },
       body: JSON.stringify(body),
     });
+    if (!res) return { res: null, data: {} as Record<string, unknown> };
     const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     return { res, data };
   }
@@ -327,6 +334,7 @@ export default function CopyrightAssistant() {
         publishedDate: publishedDate.trim(),
         notes: notes.trim(),
       });
+      if (!res) return; // user cancelled the credit confirmation
       if (res.status === 402) {
         setDraftOutOfCredits(true);
         return;
@@ -361,6 +369,7 @@ export default function CopyrightAssistant() {
         question: q,
         history: nextMessages.slice(-6).map((m) => ({ role: m.role, content: m.content })),
       });
+      if (!res) return; // user cancelled the credit confirmation
       if (res.status === 402) {
         setQaOutOfCredits(true);
         setQaMessages(nextMessages);

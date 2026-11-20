@@ -8,6 +8,7 @@ import {
   BadgeDollarSign, Package, ShieldCheck, Lightbulb, AlertTriangle,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { getCreditCost } from "@/lib/credit-costs";
@@ -111,6 +112,7 @@ export default function BrandDealCalculator() {
   usePageTitle("Brand Deal Calculator", "Estimate what to charge brands for sponsored posts and deals.");
   const { t } = useTranslation();
   const { user, getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
 
   /* Translated display strings for the option grids above. */
   const PLATFORM_OPTS = PLATFORM_DEFS.map((p) => ({
@@ -158,7 +160,9 @@ export default function BrandDealCalculator() {
     setOutOfCredits(false);
     try {
       const token = await getAccessToken();
-      const res = await fetch("/api/brand-calculator/calculate", {
+      /* A4-13: paid call (200 VB, flat registry rail) — rides the
+         CreditConfirm dialog via confirmedFetch. */
+      const res = await confirmedFetch("/api/brand-calculator/calculate", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -173,6 +177,7 @@ export default function BrandDealCalculator() {
           niche: finalNiche,
         }),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as CalcResponse;
       if (res.status === 402 || data.error === "out_of_credits") {
         setOutOfCredits(true);

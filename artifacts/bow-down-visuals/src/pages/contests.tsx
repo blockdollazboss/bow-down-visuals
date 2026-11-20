@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
+import { getCreditCost } from "@/lib/credit-costs";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import ContestHubWidget from "@/components/challenges/ContestHubWidget";
 import OpenVerseDesk from "@/components/songs/OpenVerseDesk";
@@ -83,6 +85,7 @@ export default function Contests() {
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const { addAsset } = useHubProject();
   const [view, setView] = useState<View>({ name: "list" });
   const [contests, setContests] = useState<ContestSummary[]>([]);
@@ -293,7 +296,17 @@ export default function Contests() {
     setError(null);
     setOutOfCredits(false);
     try {
-      const res = await fetch(`/api/contests/${detail.id}/announce`, { method: "POST" });
+      /* A4-13: paid call (100 VB) — rides the CreditConfirm dialog.
+         The registry key is the :id route, which getCreditCost cannot
+         match against a real URL, so the registry price rides as
+         overrideCost (the :id-route pattern, cf. artist-vault). */
+      const announcePrice = getCreditCost("/api/contests/:id/announce");
+      const res = await confirmedFetch(`/api/contests/${detail.id}/announce`, {
+        method: "POST",
+        overrideCost: announcePrice?.cost,
+        overrideFeature: announcePrice?.feature,
+      });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json()) as { url?: string; error?: string };
       if (res.status === 402) {
         setOutOfCredits(true);

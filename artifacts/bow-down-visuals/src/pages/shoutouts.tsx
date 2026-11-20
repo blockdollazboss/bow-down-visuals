@@ -9,6 +9,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
 import { useTranslation } from "react-i18next";
@@ -104,6 +105,7 @@ export default function Shoutouts() {
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [tab, setTab] = useState<"request" | "creator">("request");
 
   /* ── Fan side ── */
@@ -349,7 +351,9 @@ export default function Shoutouts() {
     setAiError("");
     setAiBusy(true);
     try {
-      const res = await fetch("/api/shoutouts/ai-message", {
+      /* A4-13: paid call (100 VB, flat registry rail) — rides the
+         CreditConfirm dialog via confirmedFetch. */
+      const res = await confirmedFetch("/api/shoutouts/ai-message", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -358,6 +362,7 @@ export default function Shoutouts() {
           creatorName: selected?.displayName ?? "",
         }),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const j = await res.json();
       if (res.status === 402) {
         setOutOfCredits(true);
