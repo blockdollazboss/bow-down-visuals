@@ -45,6 +45,11 @@
  * confirmedFetch on the identical rail. It confirms now too;
  * the bench's per-scene clips already did.
  *
+ * Stack-50 Wave 4 (B4-17) — BusinessDesks: the Promo Generator
+ * (100 VB) posted plain fetch while the promo-cards POST beside
+ * it in the same desk already rode confirmedFetch. It matches
+ * the cards now; a cancel returns the job to idle, unsaid.
+ *
  * The FE suite runs in node (no DOM), so these tests pin the
  * machines in source, like the honest-load family.
  */
@@ -57,6 +62,7 @@ const planner = read("./StoryboardPlanner.tsx");
 const outreach = read("./boards/BrandOutreachPanel.tsx");
 const releaseDesk = read("./ReleaseDesk.tsx");
 const storyboardBench = read("./StoryboardBench.tsx");
+const businessDesks = read("./BusinessDesks.tsx");
 const registry = read("../../../lib/credit-costs.ts");
 
 const slice = (s: string, startMarker: string, endMarker: string) => {
@@ -196,6 +202,25 @@ describe("B4-15 — Storyboard Bench: Analyze Song Sections confirms first", () 
   });
 });
 
+describe("B4-17 — Promote Desk: the Promo Generator confirms first, like the cards beside it", () => {
+  it("runPromo rides confirmedFetch; the plain fetch is gone; a cancel returns the job to idle; the 402 still lands", () => {
+    const body = slice(businessDesks, "const runPromo = async () => {", "const runCards = async () => {");
+    expect(body).toContain('confirmedFetch("/api/promo-generator"');
+    expect(businessDesks).not.toContain('fetch("/api/promo-generator"');
+    expect(body).toContain('setPromoJob("idle");');
+    expect(body).toContain("if (res.status === 402) {");
+    expect(body).toContain('setPromoError(t("worldCoachMoney.bizPromoOutOfBucs"));');
+    /* The payload builder is untouched — only the confirmation was added. */
+    expect(body).toContain("buildPromoGeneratorPayload({");
+  });
+
+  it("the neighboring promo-cards POST still rides confirmedFetch (the pattern matched, not moved)", () => {
+    const body = slice(businessDesks, "const runCards = async () => {", "const cardShareText = () =>");
+    expect(body).toContain('confirmedFetch("/api/promo-cards"');
+    expect(body).toContain("if (!res) return;");
+  });
+});
+
 describe("no price moved — the registry still charges exactly what it charged", () => {
   it.each([
     ['"/api/song-inspo/generate": { cost: 200', "Inspo generate"],
@@ -207,6 +232,7 @@ describe("no price moved — the registry still charges exactly what it charged"
     ['"/api/distribution/strategy": { cost: 100', "distribution strategy AI"],
     ['"/api/distribution/releases/:id/submit": { cost: 1000', "distribution submit (base tier)"],
     ['"/api/analyze-sections": { cost: 100', "analyze song sections"],
+    ['"/api/promo-generator": { cost: 100', "promo generator"],
   ])("registry pin: %s (%s)", (pin) => {
     expect(registry).toContain(pin);
   });

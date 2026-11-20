@@ -2458,9 +2458,9 @@ export function PromoteDesk({
     setPromoError(null);
     setPromoResult(null);
     try {
-      const res = await fetch("/api/promo-generator", {
+      const res = await confirmedFetch("/api/promo-generator", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           buildPromoGeneratorPayload({
             featureName: feature.name,
@@ -2472,6 +2472,11 @@ export function PromoteDesk({
           }),
         ),
       });
+      if (!res) {
+        /* User cancelled the credit confirmation — back to idle, nothing charged, nothing said. */
+        setPromoJob("idle");
+        return;
+      }
       const data: unknown = await res.json().catch(() => ({}));
       if (res.status === 402) {
         setPromoJob("failed");
