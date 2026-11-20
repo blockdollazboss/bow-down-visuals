@@ -440,6 +440,21 @@ describe("operator knowledge — price carriage (no invisible registry prices)",
       "/api/voice-effect",
       "/api/voiceover-pro",
     ].map((key) => [key, "Stack-50 Wave 3 A-23 backfill: charging rail with no FE screen caller (census-verified) — registry row is the price record; no feature exists to carry it"] as [string, string]),
+    /* Stack-50 Wave 4 registrations (A4-16/A4-17): four more charging
+       rails registered for registry completeness at their pinned
+       server constants (credit-costs-rail-truth pins). The three
+       A4-17 rails have no FE screen caller, same as the A-23 backfill.
+       /api/branding-shop/design DOES have callers (the Branding Shop
+       page and the World stand, both riding confirmedFetch since
+       A4-16), but no operator feature price fact names the endpoint,
+       so it stays uncarried until a feature carries it; the registry
+       row is the price record meanwhile. */
+    ["/api/branding-shop/design", "Stack-50 Wave 4 A4-16: charging rail registered for completeness — FE callers ride confirmedFetch, but no operator feature price fact names this endpoint; registry row is the price record"],
+    ...[
+      "/api/community/reply-draft",
+      "/api/discord/ai-announcement",
+      "/api/pre-production/pack",
+    ].map((key) => [key, "Stack-50 Wave 4 A4-17: charging rail with no FE screen caller — registry row is the price record; no feature exists to carry it"] as [string, string]),
   ]);
 
   it("every registry price is carried by at least one feature, except the reviewed allowlist", () => {

@@ -767,7 +767,10 @@ describe("POST /api/shops/ai/product-image", () => {
       tier: "standard",
     });
     expect(status).toBe(502);
-    expect(json.error).toContain("bucket still missing");
+    // Stack-50 Wave 4 (D4-04/A4-04): the raw storage error stays in the
+    // server log — the user hears the house sentence, refund included.
+    expect(json.error).toBe("Product image generation failed. Your Visual Buc was refunded.");
+    expect(json.error).not.toContain("bucket still missing");
     expect(json.error).toContain("refunded");
     expect(mockCharge).toHaveBeenCalledTimes(1);
     expect(mockRefund).toHaveBeenCalledTimes(1);

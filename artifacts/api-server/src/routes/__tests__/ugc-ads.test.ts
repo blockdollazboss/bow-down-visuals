@@ -645,7 +645,7 @@ describe("generate", () => {
     expect(h.runwayCalls).toHaveLength(0);
   });
 
-  it("a provider failure refunds in full, keeps the reason, and a retry uses a new key", async () => {
+  it("a provider failure refunds in full, stores house copy not the raw provider reason, and a retry uses a new key", async () => {
     h.runwayMode = "fail";
     const ad = await makeDraft(ALICE);
     const r = await call("POST", `/api/ugc-ads/${ad.id}/generate`, { user: ALICE, body: {} });
@@ -656,7 +656,11 @@ describe("generate", () => {
     const failedKey = h.chargeCalls[0].opts.idempotencyKey;
     const after = await call("GET", `/api/ugc-ads/${ad.id}`, { user: ALICE });
     expect(after.json.ad.status).toBe("failed");
-    expect(after.json.ad.lastError).toContain("moderation said no");
+    // Stack-50 Wave 4 (A4-06): the raw provider reason ("moderation said
+    // no") stays in the server log — the ad record the owner reads
+    // carries the house failure sentence.
+    expect(after.json.ad.lastError).toBe("The render failed — your Visual Bucs were refunded.");
+    expect(after.json.ad.lastError).not.toContain("moderation said no");
 
     h.runwayMode = "ok";
     const retry = await call("POST", `/api/ugc-ads/${ad.id}/generate`, { user: ALICE, body: {} });
