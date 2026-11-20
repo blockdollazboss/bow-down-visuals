@@ -15,6 +15,13 @@
  * songs. The "my parties" read is a courtesy read: its failure
  * leaves the last list in place and never writes a fabricated
  * empty one.
+ *
+ * B4-13 (Stack 50 Wave 4) closed the one remaining false empty:
+ * the party form's playlist PICKER load used to early-return on
+ * !ok and setPlaylists([]) on a network failure, so a failed
+ * read and "member has no playlists" rendered identically — the
+ * picker simply wasn't there. The load now lands in
+ * playlistsFailed with a retry, pinned below.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -85,6 +92,37 @@ describe("party booking — gated before the call, notice only after ok", () => 
     expect(body).toContain('setError(t("worldAudioDesk.cancelFailedError"));');
     expect(body).toContain('setNotice(t("worldAudioDesk.partyCancelledNotice"');
     expect(body.indexOf('setNotice(t("worldAudioDesk.partyCancelledNotice"')).toBeGreaterThan(body.indexOf("if (!res.ok) {"));
+  });
+});
+
+describe("party-form playlist picker load — failure is a state, never a vanished picker (B4-13)", () => {
+  it("a non-ok read throws into playlistsFailed; the list is set only after ok", () => {
+    const body = slice(src, "const loadPlaylists = async (isCancelled?: () => boolean) => {", "useEffect(() => {\n    if (isGuest) return;\n    let cancelled = false;\n    void refreshMine();");
+    expect(body).toContain('fetch("/api/playlists/mine", { headers: await authHeaders() })');
+    expect(body).toContain('if (!res.ok) throw new Error("playlists");');
+    expect(body).toContain("setPlaylists(parsed);");
+    expect(body).toContain("setPlaylistsFailed(false);");
+    expect(body).toContain("setPlaylistsFailed(true);");
+    expect(body.indexOf("setPlaylists(parsed);")).toBeGreaterThan(body.indexOf('if (!res.ok) throw new Error("playlists");'));
+  });
+
+  it("neither failure shape writes a fabricated empty list", () => {
+    const body = slice(src, "const loadPlaylists = async (isCancelled?: () => boolean) => {", "useEffect(() => {\n    if (isGuest) return;\n    let cancelled = false;\n    void refreshMine();");
+    expect(body).not.toContain("setPlaylists([])");
+    /* The old silent shapes are gone from the whole panel: the
+       early return on !ok and the catch-to-empty. */
+    expect(src).not.toContain("if (!cancelled) setPlaylists([]);");
+  });
+
+  it("the form renders the failure with a retry that re-fires the same read", () => {
+    const body = slice(src, "{playlistsFailed && (", "{playlists && playlists.length > 0 && (");
+    expect(body).toContain('data-testid="world-party-playlists-failed"');
+    expect(body).toContain('t("worldAudioDesk.partyPlaylistsLoadError")');
+    expect(body).toContain('data-testid="world-party-playlists-retry"');
+    expect(body).toContain("onClick={() => void loadPlaylists()}");
+    /* The picker itself still renders only from a proven list. */
+    expect(src).toContain("{playlists && playlists.length > 0 && (");
+    expect(src).toContain('data-testid="world-party-playlist"');
   });
 });
 

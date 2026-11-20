@@ -341,6 +341,10 @@ function ListeningPartySection(props: {
   const [queue, setQueue] = useState<PartyQueueItem[]>([]);
   const [playlistId, setPlaylistId] = useState<string | null>(null);
   const [playlists, setPlaylists] = useState<ShelfPlaylistSummary[] | null>(null);
+  /* The picker's own honest state (B4-13): a failed playlists
+     read is a failure with a retry — never a silently vanished
+     picker reading as "you have no playlists". */
+  const [playlistsFailed, setPlaylistsFailed] = useState(false);
   const [pickedPlaylist, setPickedPlaylist] = useState("");
   const [playlistNote, setPlaylistNote] = useState<string | null>(null);
   const [mine, setMine] = useState<MyParty[] | null>(null);
@@ -369,20 +373,29 @@ function ListeningPartySection(props: {
     }
   };
 
+  /* The party-form playlist picker's read (B4-13): the list is
+     written only from a proven answer; both failure shapes (a
+     non-ok rail, a dead network) land in playlistsFailed, and a
+     retry re-fires this same read. */
+  const loadPlaylists = async (isCancelled?: () => boolean) => {
+    try {
+      const res = await fetch("/api/playlists/mine", { headers: await authHeaders() });
+      if (!res.ok) throw new Error("playlists");
+      const parsed = parseShelfPlaylists(await res.json());
+      if (!isCancelled?.()) {
+        setPlaylists(parsed);
+        setPlaylistsFailed(false);
+      }
+    } catch {
+      if (!isCancelled?.()) setPlaylistsFailed(true);
+    }
+  };
+
   useEffect(() => {
     if (isGuest) return;
     let cancelled = false;
     void refreshMine();
-    (async () => {
-      try {
-        const res = await fetch("/api/playlists/mine", { headers: await authHeaders() });
-        if (!res.ok) return;
-        const parsed = parseShelfPlaylists(await res.json());
-        if (!cancelled) setPlaylists(parsed);
-      } catch {
-        if (!cancelled) setPlaylists([]);
-      }
-    })();
+    void loadPlaylists(() => cancelled);
     return () => {
       cancelled = true;
     };
@@ -671,6 +684,21 @@ function ListeningPartySection(props: {
             </div>
           </div>
 
+          {playlistsFailed && (
+            <div data-testid="world-party-playlists-failed" className="flex flex-wrap items-center gap-2">
+              <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>
+                {t("worldAudioDesk.partyPlaylistsLoadError")}
+              </p>
+              <button
+                type="button"
+                data-testid="world-party-playlists-retry"
+                onClick={() => void loadPlaylists()}
+                className={chipBtn}
+              >
+                {t("common.tryAgain")}
+              </button>
+            </div>
+          )}
           {playlists && playlists.length > 0 && (
             <div className="flex flex-wrap items-end gap-2">
               <div className="min-w-44 flex-1">

@@ -18262,6 +18262,7 @@
     "benchFillers": "Filler words — find & cut",
     "benchTranscribeUrl": "Transcribe — from a link",
     "benchTranslate": "Translate captions",
+    "partyPlaylistsLoadError": "Your playlists wouldn't load — they're safe; the picker just couldn't read them.",
     "voiceCloneNameLabel": "Voice name",
     "voiceCloneConsent": "This voice is mine — or I have permission to clone it.",
     "voiceCloneNameFirst": "Give the voice a name first.",
