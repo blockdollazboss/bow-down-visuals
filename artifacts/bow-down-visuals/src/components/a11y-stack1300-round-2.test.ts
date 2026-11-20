@@ -305,6 +305,17 @@ describe("W2 — every World desk disclosure exposes its state", () => {
     expect(board).toContain('aria-expanded={mode === "pitch"}');
     expect(board).toContain('aria-expanded={mode === "fix"}');
   });
+  it("SocialDesk's thread toggles are wired as the disclosures they are (C4-09)", () => {
+    const desk = read("components/world/native/SocialDesk.tsx");
+    const nodeAt = desk.indexOf('data-testid="world-community-node-toggle"');
+    const nodeBtn = desk.slice(Math.max(0, nodeAt - 500), nodeAt + 100);
+    expect(nodeBtn).toContain('aria-expanded={open && childState === "ready"}');
+    const threadAt = desk.indexOf('data-testid="world-community-thread-toggle"');
+    const threadBtn = desk.slice(Math.max(0, threadAt - 500), threadAt + 100);
+    expect(threadBtn).toContain(
+      'aria-expanded={repliesOpen && threadState === "ready"}',
+    );
+  });
 });
 
 describe("W3 — every World desk button has an accessible name", () => {
