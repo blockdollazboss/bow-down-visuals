@@ -113,7 +113,7 @@ describe("webhooks: an independent load, checked writes, an honest history", () 
    the honest-state lines above now resolve through the catalog. The
    safety-critical shown-once strings stay pinned verbatim in en. */
 describe("developerApi catalog carries the safety-critical copy verbatim (en)", () => {
-  const en = JSON.parse(read("../../locales/en.json")) as { developerApi: Record<string, string> };
+  const en = JSON.parse(read("../locales/en.json")) as { developerApi: Record<string, string> };
   it("shown-once + honest-state strings are exact", () => {
     expect(en.developerApi.copyKeyNow).toBe("Copy this key now — it is shown only once.");
     expect(en.developerApi.copySecretNow).toBe("Copy this signing secret now — it is shown only once.");

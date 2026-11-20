@@ -55,8 +55,11 @@ describe("failure path — delivery history never reads as empty on a failed loa
 describe("loading and genuine-empty paths stay distinct from failure", () => {
   it("the error branch renders BEFORE the loading and confirmed-empty branches", () => {
     const errAt = settings.indexOf('data-testid="webhook-deliveries-load-error"');
-    const loadAt = settings.indexOf("Loading deliveries…");
-    const emptyAt = settings.indexOf("No deliveries yet for this endpoint.");
+    /* Stack-50 wave 4 (C4-13): the loading / empty lines are keyed now —
+       developerApi.loadingDeliveries / developerApi.noDeliveriesYet carry
+       the same English in the catalog. */
+    const loadAt = settings.indexOf('t("developerApi.loadingDeliveries")');
+    const emptyAt = settings.indexOf('t("developerApi.noDeliveriesYet")');
     expect(errAt).toBeGreaterThan(-1);
     expect(loadAt).toBeGreaterThan(errAt);
     expect(emptyAt).toBeGreaterThan(loadAt);
