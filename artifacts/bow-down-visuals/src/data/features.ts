@@ -619,6 +619,16 @@ export const SITE_FEATURES: SiteFeature[] = [
     icon: Users,
   },
   {
+    key: "feature-verse",
+    name: "Feature Verse",
+    tagline: "Buy a feature verse from a creator — or sell yours at your own price",
+    keywords: "feature verse features guest verse buy a feature sell features escrow",
+    route: "/collabs?tab=featureverse",
+    category: "social",
+    creditCost: "Creator-set price in Visual Bucs",
+    icon: Mic,
+  },
+  {
     key: "fan-shoutouts",
     name: "Fan Shoutouts",
     tagline: "Fans book personal shoutouts from you",

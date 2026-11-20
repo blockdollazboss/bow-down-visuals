@@ -4415,6 +4415,10 @@
         "name": "Collabs",
         "tagline": "Find creators to make something with"
       },
+      "feature-verse": {
+        "name": "Feature Verse",
+        "tagline": "Buy a feature verse from a creator — or sell yours at your own price"
+      },
       "fan-shoutouts": {
         "name": "Fan Shoutouts",
         "tagline": "Fans book personal shoutouts from you"
