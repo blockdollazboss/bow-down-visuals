@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { useTranslation } from "react-i18next";
 import { Mail, Sparkles } from "lucide-react";
 import { JsonLd, ORGANIZATION_JSON_LD, WEBSITE_JSON_LD } from "@/components/seo/json-ld";
 import { useTiltOnHover } from "@/hooks/use-tilt-on-hover";
@@ -8,17 +9,17 @@ import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { SHORTS_NAV_ENTRY } from "@/lib/shorts-navigation";
 
 const STUDIO_LINKS = [
-  { label: "Home",        href: "/" },
-  { label: "Beta Access", href: "/beta-access" },
-  { label: "Download the App", href: "/app" },
-  { label: "Contact / Support", href: "/contact" },
+  { labelKey: "nav.home", href: "/" },
+  { labelKey: "betaAccess.pageTitle", href: "/beta-access" },
+  { labelKey: "footer.downloadApp", href: "/app" },
+  { labelKey: "terms.contactSupport", href: "/contact" },
 ];
 
 const LEGAL = [
-  { label: "Terms of Service", href: "/terms" },
-  { label: "Privacy Policy",   href: "/privacy" },
-  { label: "Refund Policy",    href: "/refund-policy" },
-  { label: "Moderation Rules", href: "/moderation" },
+  { labelKey: "terms.title", href: "/terms" },
+  { labelKey: "privacy.title", href: "/privacy" },
+  { labelKey: "refundPolicy.title", href: "/refund-policy" },
+  { labelKey: "footer.moderationRules", href: "/moderation" },
 ];
 
 /* Link columns speak the six areas — the same taxonomy as the sidebar,
@@ -28,67 +29,67 @@ const LEGAL = [
    SEO landing pages, not the app's Social surfaces. Every href lands on a
    real route — no redirect aliases. */
 const CREATE_LINKS = [
-  { label: "All AI Tools", href: "/tools" },
-  { label: "AI Thumbnail Maker", href: "/tools/ai-thumbnail-maker" },
-  { label: "AI Music Video Maker", href: "/tools/ai-music-video-maker" },
-  { label: "AI Song Maker", href: "/tools/ai-song-maker" },
+  { labelKey: "footer.allAiTools", href: "/tools" },
+  { labelKey: "footer.aiThumbnailMaker", href: "/tools/ai-thumbnail-maker" },
+  { labelKey: "footer.aiMusicVideoMaker", href: "/tools/ai-music-video-maker" },
+  { labelKey: "footer.aiSongMaker", href: "/tools/ai-song-maker" },
   /* Hook Studio lives under Create (sidebar + registry agree) — its SEO
      page sits with the other Create tool pages, not under Promote. */
-  { label: "AI Hook Generator", href: "/tools/ai-hook-generator" },
+  { labelKey: "footer.aiHookGenerator", href: "/tools/ai-hook-generator" },
   /* Template galleries (members; SEO lead magnets) — internal links from
      every page's footer are what make the galleries rank and convert. */
-  { label: "Template Library", href: "/templates" },
-  { label: "Video Templates", href: "/templates/videos" },
-  { label: "Thumbnail Templates", href: "/templates/thumbnails" },
-  { label: "Hook Templates", href: "/templates/hooks" },
-  { label: "Caption Packs", href: "/templates/captions" },
+  { labelKey: "nav.templateLibrary", href: "/templates" },
+  { labelKey: "videoTemplates.browseTitle", href: "/templates/videos" },
+  { labelKey: "footer.thumbnailTemplates", href: "/templates/thumbnails" },
+  { labelKey: "footer.hookTemplates", href: "/templates/hooks" },
+  { labelKey: "footer.captionPacks", href: "/templates/captions" },
 ];
 
 const BRANDING_LINKS = [
-  { label: "Branding Kit", href: "/branding-kit" },
-  { label: "Logo Maker", href: "/branding-kit?tab=logo" },
-  { label: "Intros & Outros", href: "/branding-kit?tab=intros" },
-  { label: "Stream Packs", href: "/branding-kit?tab=stream" },
-  { label: "Branding Shop", href: "/branding-kit?tab=shop" },
+  { labelKey: "nav.brandingKit", href: "/branding-kit" },
+  { labelKey: "logoMaker.title", href: "/branding-kit?tab=logo" },
+  { labelKey: "introsOutros.title", href: "/branding-kit?tab=intros" },
+  { labelKey: "footer.streamPacks", href: "/branding-kit?tab=stream" },
+  { labelKey: "nav.brandingShop", href: "/branding-kit?tab=shop" },
 ];
 
 const PROMOTE_LINKS = [
-  { label: "Promo Generator", href: "/promote" },
-  { label: "AI Caption Generator", href: "/tools/ai-caption-generator" },
-  { label: "AI Clip Maker", href: "/tools/ai-clip-maker" },
+  { labelKey: "footer.promoGenerator", href: "/promote" },
+  { labelKey: "footer.aiCaptionGenerator", href: "/tools/ai-caption-generator" },
+  { labelKey: "footer.aiClipMaker", href: "/tools/ai-clip-maker" },
 ];
 
 const BUSINESS_LINKS = [
-  { label: "Pricing", href: "/pricing" },
-  { label: "Money Coach", href: "/coach" },
-  { label: "Brand Deals", href: "/brand-deals" },
-  { label: "Distribute", href: "/distribute" },
-  { label: "Tips", href: "/tips" },
-  { label: "Memberships", href: "/memberships" },
-  { label: "Storefronts", href: "/storefronts" },
-  { label: "My Shop", href: "/my-shop" },
+  { labelKey: "nav.pricing", href: "/pricing" },
+  { labelKey: "footer.moneyCoach", href: "/coach" },
+  { labelKey: "nav.brandDeals", href: "/brand-deals" },
+  { labelKey: "footer.distribute", href: "/distribute" },
+  { labelKey: "nav.tips", href: "/tips" },
+  { labelKey: "nav.memberships", href: "/memberships" },
+  { labelKey: "nav.storefronts", href: "/storefronts" },
+  { labelKey: "nav.myShop", href: "/my-shop" },
 ];
 
 /* The app's real Social surfaces — the same doors the sidebar's Social
    section carries. */
 const SOCIAL_LINKS = [
-  { label: "Home Feed", href: "/home" },
-  { label: SHORTS_NAV_ENTRY.label, href: SHORTS_NAV_ENTRY.href },
-  { label: "Explore", href: "/explore" },
-  { label: "Groups", href: "/groups" },
-  { label: "Contests", href: "/contests" },
-  { label: "Winners' Circle", href: "/winners" },
+  { labelKey: "footer.homeFeed", href: "/home" },
+  { labelKey: SHORTS_NAV_ENTRY.labelKey, href: SHORTS_NAV_ENTRY.href },
+  { labelKey: "nav.explore", href: "/explore" },
+  { labelKey: "nav.groups", href: "/groups" },
+  { labelKey: "nav.contests", href: "/contests" },
+  { labelKey: "nav.winnersCircle", href: "/winners" },
 ];
 
 /* SEO audience hubs — landing pages per creator type, NOT app surfaces. */
 const CREATOR_LINKS = [
-  { label: "For Creators", href: "/for" },
-  { label: "For YouTubers", href: "/for/youtubers" },
-  { label: "For Podcasters", href: "/for/podcasters" },
-  { label: "For Streamers", href: "/for/streamers" },
-  { label: "For Musicians", href: "/for/musicians" },
-  { label: "For TikTokers", href: "/for/tiktokers" },
-  { label: "Browse Genres", href: "/genres" },
+  { labelKey: "footer.forCreators", href: "/for" },
+  { labelKey: "footer.forYoutubers", href: "/for/youtubers" },
+  { labelKey: "footer.forPodcasters", href: "/for/podcasters" },
+  { labelKey: "footer.forStreamers", href: "/for/streamers" },
+  { labelKey: "footer.forMusicians", href: "/for/musicians" },
+  { labelKey: "footer.forTiktokers", href: "/for/tiktokers" },
+  { labelKey: "footer.browseGenres", href: "/genres" },
 ];
 
 /* Social channels — the brand's accounts are live; the bottom social
@@ -102,6 +103,7 @@ const SOCIAL_ICONS: Record<SocialProfileKey, typeof InstagramIcon> = {
 };
 
 export function SiteFooter() {
+  const { t } = useTranslation();
   /* Same cursor-tilt + gold-glow treatment as the header brand mark. */
   const logoTilt = useTiltOnHover<HTMLAnchorElement>({ maxDeg: 8, maxShift: 6 });
   const isLight = useIsLightTheme();
@@ -133,139 +135,138 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-10 gap-8 mb-10">
 
           {/* Create */}
-          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label="Create">
-            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>Create</p>
+          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label={t("nav.create")}>
+            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>{t("nav.create")}</p>
             {CREATE_LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 className={`text-sm ${T.link} transition-colors w-fit flex items-center min-h-[40px] py-2 md:min-h-0 md:py-0`}
               >
-                {l.label}
+                {t(l.labelKey)}
               </Link>
             ))}
           </nav>
 
           {/* Branding */}
-          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label="Branding">
-            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>Branding</p>
+          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label={t("nav.branding")}>
+            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>{t("nav.branding")}</p>
             {BRANDING_LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 className={`text-sm ${T.link} transition-colors w-fit flex items-center min-h-[40px] py-2 md:min-h-0 md:py-0`}
               >
-                {l.label}
+                {t(l.labelKey)}
               </Link>
             ))}
           </nav>
 
           {/* Promote */}
-          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label="Promote">
-            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>Promote</p>
+          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label={t("nav.promote")}>
+            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>{t("nav.promote")}</p>
             {PROMOTE_LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 className={`text-sm ${T.link} transition-colors w-fit flex items-center min-h-[40px] py-2 md:min-h-0 md:py-0`}
               >
-                {l.label}
+                {t(l.labelKey)}
               </Link>
             ))}
           </nav>
 
           {/* Social */}
-          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label="Social">
-            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>Social</p>
+          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label={t("nav.social")}>
+            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>{t("nav.social")}</p>
             {SOCIAL_LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 className={`text-sm ${T.link} transition-colors w-fit flex items-center min-h-[40px] py-2 md:min-h-0 md:py-0`}
               >
-                {l.label}
+                {t(l.labelKey)}
               </Link>
             ))}
           </nav>
 
           {/* For Creators — SEO audience hubs */}
-          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label="For Creators">
-            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>For Creators</p>
+          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label={t("footer.forCreators")}>
+            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>{t("footer.forCreators")}</p>
             {CREATOR_LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 className={`text-sm ${T.link} transition-colors w-fit flex items-center min-h-[40px] py-2 md:min-h-0 md:py-0`}
               >
-                {l.label}
+                {t(l.labelKey)}
               </Link>
             ))}
           </nav>
 
           {/* Business / Get Paid */}
-          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label="Business / Get Paid">
-            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>Business / Get Paid</p>
+          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label={t("nav.getPaid")}>
+            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>{t("nav.getPaid")}</p>
             {BUSINESS_LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 className={`text-sm ${T.link} transition-colors w-fit flex items-center min-h-[40px] py-2 md:min-h-0 md:py-0`}
               >
-                {l.label}
+                {t(l.labelKey)}
               </Link>
             ))}
           </nav>
 
           {/* My Studio */}
-          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label="My Studio">
-            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>My Studio</p>
+          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label={t("nav.myStudio")}>
+            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>{t("nav.myStudio")}</p>
             {STUDIO_LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 className={`text-sm ${T.link} transition-colors w-fit flex items-center min-h-[40px] py-2 md:min-h-0 md:py-0`}
               >
-                {l.label}
+                {t(l.labelKey)}
               </Link>
             ))}
           </nav>
 
           {/* Legal */}
-          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label="Legal">
-            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>Legal</p>
+          <nav className="flex flex-col gap-1 md:gap-2.5" aria-label={t("footer.legalHead")}>
+            <p className={`${T.label} text-[10px] font-bold uppercase tracking-widest mb-1`}>{t("footer.legalHead")}</p>
             {LEGAL.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 className={`text-sm ${T.link} transition-colors w-fit flex items-center min-h-[40px] py-2 md:min-h-0 md:py-0`}
               >
-                {l.label}
+                {t(l.labelKey)}
               </Link>
             ))}
           </nav>
 
           {/* Brand — right side */}
           <div className="sm:col-span-2 md:col-span-2">
-            <Link href="/" ref={logoTilt} className="cursor-pointer inline-block rounded-lg" aria-label="Bow Down Visuals — home">
+            <Link href="/" ref={logoTilt} className="cursor-pointer inline-block rounded-lg" aria-label={t("footer.homeAriaLabel")}>
               <ThemedLogo className="h-40 w-auto" />
             </Link>
             <p className="font-display italic text-primary/85 text-[15px] mt-4">
-              The content creator&rsquo;s cheat code.
+              {t("footer.tagline")}
             </p>
             <span className="inline-flex items-center gap-1.5 mt-3 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-primary">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
-              Powered by Thy Cheat Code
+              {t("footer.poweredBy")}
             </span>
             <p className={`${T.body} text-xs mt-3 max-w-xs leading-relaxed`}>
-              AI creator studio for lyrics, music video plans, video prompts,
-              captions, thumbnails, promo clips, and more.
+              {t("footer.studioBlurb")}
             </p>
             <a
               href="/contact"
               className={`inline-flex items-center gap-1.5 mt-4 py-2 -my-1 text-xs ${T.muted} transition-colors`}
             >
               <Mail className="h-3 w-3 shrink-0" />
-              Contact Us
+              {t("footer.contactUs")}
             </a>
           </div>
 
@@ -273,10 +274,10 @@ export function SiteFooter() {
 
         {/* Bottom bar */}
         <div className={`border-t ${T.border} pt-6 flex flex-col sm:flex-row items-center justify-between gap-3`}>
-          <p className={`${T.copy} text-xs pl-[14%] sm:pl-[10%]`}>© 2026 Bow Down Visuals. All rights reserved.</p>
-          <p className={`${T.fine} text-[10px] pl-[14%] sm:pl-[10%] mt-1`}>All game titles, trademarks, and platform names are property of their respective owners. No affiliation or endorsement implied.</p>
+          <p className={`${T.copy} text-xs pl-[14%] sm:pl-[10%]`}>{t("footer.copyright")}</p>
+          <p className={`${T.fine} text-[10px] pl-[14%] sm:pl-[10%] mt-1`}>{t("footer.trademarkNote")}</p>
           {/* Social row — real links to the brand's live profiles */}
-          <div className="flex flex-col items-center gap-2" aria-label="Social media">
+          <div className="flex flex-col items-center gap-2" aria-label={t("footer.socialMediaAria")}>
             <div className="flex items-center gap-3">
               {SOCIAL_PROFILES.map(({ label, handle, href, key }) => {
                 const Icon = SOCIAL_ICONS[key];
@@ -305,14 +306,14 @@ export function SiteFooter() {
               {SOCIAL_HANDLE}
             </a>
           </div>
-          <p className={`${T.fine} text-[10px] select-none`} title="every arcade has its secrets">
-            psst&hellip; this site has a cheat code
+          <p className={`${T.fine} text-[10px] select-none`} title={t("footer.arcadeSecretsTitle")}>
+            {t("footer.cheatCodeHint")}
           </p>
           <div className="flex items-center gap-4">
-            <Link href="/terms"         className={`${T.copy} text-xs hover:opacity-70 transition-colors inline-flex items-center min-h-[40px] md:min-h-0 py-2`}>Terms</Link>
-            <Link href="/privacy"       className={`${T.copy} text-xs hover:opacity-70 transition-colors inline-flex items-center min-h-[40px] md:min-h-0 py-2`}>Privacy</Link>
-            <Link href="/refund-policy" className={`${T.copy} text-xs hover:opacity-70 transition-colors inline-flex items-center min-h-[40px] md:min-h-0 py-2`}>Refunds</Link>
-            <Link href="/moderation" className={`${T.copy} text-xs hover:opacity-70 transition-colors inline-flex items-center min-h-[40px] md:min-h-0 py-2`}>Moderation</Link>
+            <Link href="/terms"         className={`${T.copy} text-xs hover:opacity-70 transition-colors inline-flex items-center min-h-[40px] md:min-h-0 py-2`}>{t("footer.termsShort")}</Link>
+            <Link href="/privacy"       className={`${T.copy} text-xs hover:opacity-70 transition-colors inline-flex items-center min-h-[40px] md:min-h-0 py-2`}>{t("footer.privacyShort")}</Link>
+            <Link href="/refund-policy" className={`${T.copy} text-xs hover:opacity-70 transition-colors inline-flex items-center min-h-[40px] md:min-h-0 py-2`}>{t("footer.refundsShort")}</Link>
+            <Link href="/moderation" className={`${T.copy} text-xs hover:opacity-70 transition-colors inline-flex items-center min-h-[40px] md:min-h-0 py-2`}>{t("footer.moderationShort")}</Link>
           </div>
         </div>
       </div>
