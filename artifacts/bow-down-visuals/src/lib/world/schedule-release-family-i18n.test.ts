@@ -288,7 +288,9 @@ describe("Schedule/Release-family catalog parity (unit 45)", () => {
   });
 
   it("MONEY LAW: every money line is the English source verbatim in all 10 catalogs", () => {
-    expect(MONEY_KEYS.length).toBe(13);
+    // 13 until the Wave-4 certification retirement of relSubmitConfirm
+    // (see the MONEY_KEYS note above) — 12 standing money lines.
+    expect(MONEY_KEYS.length).toBe(12);
     for (const key of MONEY_KEYS) {
       expect(enNs[key], `en missing money key ${key}`).toBeDefined();
       for (const loc of LOCALES) {
