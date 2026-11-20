@@ -333,7 +333,7 @@ router.post("/song-cover", requireAuth, async (req, res) => {
     // Reserve-at-start: the charge already landed — refund it in full.
     req.log.error({ err }, "song-cover: generation failed");
     await refundCharge();
-    res.status(500).json({ error: err instanceof Error ? err.message : "Cover generation failed." });
+    res.status(500).json({ error: "Cover generation failed — your Visual Bucs were refunded. Please try again." });
     return;
   }
 

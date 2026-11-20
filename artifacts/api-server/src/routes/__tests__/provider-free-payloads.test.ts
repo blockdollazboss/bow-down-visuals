@@ -23,6 +23,10 @@ const productPhoto = read("../generate/product-photo.ts");
 const headshotStudio = read("../generate/headshot-studio.ts");
 const photoBackdrop = read("../generate/photo-backdrop.ts");
 const photoEnhance = read("../generate/photo-enhance.ts");
+const musicAudio = read("../generate/music-audio.ts");
+const songCover = read("../generate/song-cover.ts");
+const humToSong = read("../generate/hum-to-song.ts");
+const podcast = read("../generate/podcast.ts");
 const sponsors = read("../generate/sponsors.ts");
 const performanceBookings = read("../performance-bookings.ts");
 const stripeConnect = read("../stripe-connect.ts");
@@ -102,6 +106,43 @@ describe("A4-04 image routes: key gates + generation catches speak house copy", 
     );
     expect(productPhoto).toContain(
       '"Product photos aren\'t available right now — nothing was charged."',
+    );
+  });
+});
+
+describe("A4-05 audio routes: post-charge failures speak house refund copy", () => {
+  it("music-audio generate + extend catches never forward the caught message", () => {
+    expect(musicAudio).not.toContain("res.status(500).json({ error: message })");
+    expect(musicAudio).toContain(
+      '"Music generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+    expect(musicAudio).toContain(
+      '"Song extension failed — your Visual Bucs were refunded. Please try again."',
+    );
+  });
+
+  it("song-cover generation catch returns house refund copy", () => {
+    expect(songCover).not.toContain(
+      'res.status(500).json({ error: err instanceof Error ? err.message : "Cover generation failed." })',
+    );
+    expect(songCover).toContain(
+      '"Cover generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+  });
+
+  it("hum-to-song outer catch returns house refund copy", () => {
+    expect(humToSong).not.toContain("res.status(500).json({ error: message })");
+    expect(humToSong).toContain(
+      '"Song generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+  });
+
+  it("podcast script-resolution never forwards the raw SDK error (pre-charge stage)", () => {
+    expect(podcast).not.toContain(
+      'error: err instanceof Error ? err.message : "Could not prepare your episode — try again."',
+    );
+    expect(podcast).toContain(
+      'error: "Could not prepare your episode — please try again."',
     );
   });
 });
