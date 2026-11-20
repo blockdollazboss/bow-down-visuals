@@ -123,6 +123,18 @@ import {
   shopSettingsProblem,
   buildShopSettingsPayload,
   savedShopDto,
+  parseShopPixels,
+  shopPixelsFormFromShop,
+  shopPixelsProblem,
+  buildShopPixelsPayload,
+  parseShopBumpConfig,
+  parseOwnerProduct,
+  parseOwnerProductList,
+  managerProductRows,
+  buildProductStatusPayload,
+  buildShopBumpPayload,
+  parseShopBumpSave,
+  productIsPaused,
   emptyShopCreateForm,
   shopCreateProblem,
   buildShopCreatePayload,
@@ -1622,5 +1634,162 @@ describe("(i) pre-orders at the stand (W2-13)", () => {
     expect(standsSrc).toContain("fetch(`/api/preorders/${order.id}/proof`");
     expect(standsSrc).toContain('data-testid="world-shop-preorders"');
     expect(standsSrc).toContain('data-testid="world-shop-manage-tab-preorders"');
+  });
+});
+
+describe("stand settings — commerce pixels ride the page's pixel-only PATCH (B4-03)", () => {
+  it("the pixels object narrows honestly — bent fields fail the whole set", () => {
+    expect(parseShopPixels({ metaPixelId: "123456789012345", tiktokPixelId: null, googleTagId: "G-ABC123XYZ9" })).toEqual({
+      metaPixelId: "123456789012345",
+      tiktokPixelId: null,
+      googleTagId: "G-ABC123XYZ9",
+    });
+    expect(parseShopPixels({})).toEqual({ metaPixelId: null, tiktokPixelId: null, googleTagId: null });
+    expect(parseShopPixels({ metaPixelId: 42 })).toBeNull();
+    expect(parseShopPixels(null)).toBeNull();
+    expect(parseShopPixels("nope")).toBeNull();
+  });
+
+  it("the mine read and the settings-save answer carry the pixels through", () => {
+    const mine = parseMineShops({
+      shops: [{ id: "s1", name: "Gold", handle: "gold", pixels: { metaPixelId: "123456", tiktokPixelId: null, googleTagId: null } }],
+    });
+    expect(mine[0]?.pixels).toEqual({ metaPixelId: "123456", tiktokPixelId: null, googleTagId: null });
+    const saved = savedShopDto({
+      shop: { id: "s1", name: "Gold", handle: "gold", pixels: { metaPixelId: null, tiktokPixelId: "C9ABCDEFGHIJKLMN12", googleTagId: null } },
+    });
+    expect(saved?.mine.pixels).toEqual({ metaPixelId: null, tiktokPixelId: "C9ABCDEFGHIJKLMN12", googleTagId: null });
+  });
+
+  it("the form prefill mirrors pixelsToForm — null reads blank", () => {
+    expect(shopPixelsFormFromShop({ metaPixelId: "123456", tiktokPixelId: null, googleTagId: "G-ABC123XYZ9" })).toEqual({
+      metaPixelId: "123456",
+      tiktokPixelId: "",
+      googleTagId: "G-ABC123XYZ9",
+    });
+    expect(shopPixelsFormFromShop(undefined)).toEqual({ metaPixelId: "", tiktokPixelId: "", googleTagId: "" });
+    expect(shopPixelsFormFromShop(null)).toEqual({ metaPixelId: "", tiktokPixelId: "", googleTagId: "" });
+  });
+
+  it("the problem gate is the 2D form's own — blank allowed, bent refused in field order", () => {
+    expect(shopPixelsProblem({ metaPixelId: "", tiktokPixelId: "", googleTagId: "" })).toBeNull();
+    expect(shopPixelsProblem({ metaPixelId: "123456789012345", tiktokPixelId: "C9ABCDEFGHIJKLMN12", googleTagId: "G-ABC123XYZ9" })).toBeNull();
+    expect(shopPixelsProblem({ metaPixelId: "abc", tiktokPixelId: "", googleTagId: "" })).toBe("meta");
+    expect(shopPixelsProblem({ metaPixelId: "", tiktokPixelId: "!!", googleTagId: "" })).toBe("tiktok");
+    expect(shopPixelsProblem({ metaPixelId: "", tiktokPixelId: "", googleTagId: "nope" })).toBe("google");
+  });
+
+  it("the save body is the page's exact pixel-only shape, trimmed", () => {
+    expect(buildShopPixelsPayload({ metaPixelId: " 123456 ", tiktokPixelId: "", googleTagId: "G-ABC123XYZ9" })).toEqual({
+      meta_pixel_id: "123456",
+      tiktok_pixel_id: "",
+      google_tag_id: "G-ABC123XYZ9",
+    });
+  });
+
+  it("source pins: the settings tab carries the fields and the pixel-only save", () => {
+    expect(standsSrc).toContain('data-testid="world-shop-pixels"');
+    expect(standsSrc).toContain("world-shop-pixels-${f.key}");
+    expect(standsSrc).toContain('data-testid="world-shop-pixels-save"');
+    expect(standsSrc).toContain("body: JSON.stringify(buildShopPixelsPayload(pixelsForm))");
+    expect(standsSrc).toContain("shopPixelsFormFromShop(mineShop.pixels)");
+    expect(standsSrc).toContain("shopPixelsFormFromShop(saved.mine.pixels)");
+    expect(standsSrc).toContain('t("commercePixels.title")');
+    expect(standsSrc).toContain('t("commercePixels.blankNote")');
+  });
+});
+
+describe("stand management — pause/resume and the bump offer ride the page's verbs (B4-05)", () => {
+  const UUID_A = "11111111-1111-4111-8111-111111111111";
+  const UUID_B = "22222222-2222-4222-8222-222222222222";
+
+  it("the bump config narrows like the rail's reader — UUID target, whole percent 0–90", () => {
+    expect(parseShopBumpConfig({ bumpProductId: UUID_B, percentOff: 10 })).toEqual({ bumpProductId: UUID_B, percentOff: 10 });
+    expect(parseShopBumpConfig({ bumpProductId: "not-a-uuid", percentOff: 10 })).toBeNull();
+    expect(parseShopBumpConfig({ bumpProductId: UUID_B, percentOff: 91 })).toBeNull();
+    expect(parseShopBumpConfig({ bumpProductId: UUID_B, percentOff: 1.5 })).toBeNull();
+    expect(parseShopBumpConfig(null)).toBeNull();
+  });
+
+  it("the owner's list parses honestly — no products array is a failed read", () => {
+    expect(parseOwnerProductList(null)).toBeNull();
+    expect(parseOwnerProductList({})).toBeNull();
+    expect(parseOwnerProductList({ products: "nope" })).toBeNull();
+    const parsed = parseOwnerProductList({
+      products: [
+        { id: "p1", name: "Tee", price_cents: 2500, status: "paused", bumpConfig: { bumpProductId: UUID_B, percentOff: 15 } },
+        { id: "p2", name: "Hat", price_cents: 1500 },
+        { name: "No id", price_cents: 100 },
+      ],
+    });
+    expect(parsed).toHaveLength(2);
+    expect(parsed![0]).toMatchObject({ id: "p1", status: "paused", bumpConfig: { bumpProductId: UUID_B, percentOff: 15 } });
+    expect(parsed![1]).toMatchObject({ id: "p2", status: "active", bumpConfig: null });
+  });
+
+  it("the manager's rows merge: public rows enriched, paused owner-only rows appended", () => {
+    const pub = [
+      { id: "p1", name: "Tee", price_cents: 2500, description: null, image_url: null },
+      { id: "p2", name: "Hat", price_cents: 1500, description: null, image_url: null },
+    ];
+    const owners = parseOwnerProductList({
+      products: [
+        { id: "p1", name: "Tee", price_cents: 2500, status: "paused", bumpConfig: null },
+        { id: "p3", name: "Hidden", price_cents: 900, status: "paused", bumpConfig: null },
+      ],
+    })!;
+    const rows = managerProductRows(pub, owners);
+    expect(rows.map((r) => r.id)).toEqual(["p1", "p2", "p3"]);
+    expect(rows[0]!.status).toBe("paused");
+    expect(rows[1]!.status).toBeUndefined();
+    /* No owner list — the public rows stand, no pause state guessed. */
+    expect(managerProductRows(pub, null)).toBe(pub);
+  });
+
+  it("the pause body flips the row's truth; a just-paused row keeps its state through savedProductDto", () => {
+    expect(productIsPaused({ status: "paused" })).toBe(true);
+    expect(productIsPaused({ status: "active" })).toBe(false);
+    expect(productIsPaused({})).toBe(false);
+    expect(buildProductStatusPayload({ status: "paused" })).toEqual({ status: "active" });
+    expect(buildProductStatusPayload({ status: "active" })).toEqual({ status: "paused" });
+    expect(buildProductStatusPayload({})).toEqual({ status: "paused" });
+    const saved = savedProductDto({
+      product: { id: "p1", name: "Tee", price_cents: 2500, description: null, image_url: null, status: "paused", bumpConfig: { bumpProductId: UUID_B, percentOff: 5 } },
+    });
+    expect(saved).toMatchObject({ status: "paused", bumpConfig: { bumpProductId: UUID_B, percentOff: 5 } });
+    expect(saved!.id).toBe("p1");
+    void UUID_A;
+  });
+
+  it("the bump body carries the page's gates — whole percent 0–90, no target clears at 0", () => {
+    expect(buildShopBumpPayload(UUID_B, "25")).toEqual({ bumpProductId: UUID_B, percentOff: 25 });
+    expect(buildShopBumpPayload("", "25")).toEqual({ bumpProductId: null, percentOff: 0 });
+    expect(buildShopBumpPayload(UUID_B, "91")).toBeNull();
+    expect(buildShopBumpPayload(UUID_B, "-1")).toBeNull();
+    expect(buildShopBumpPayload(UUID_B, "abc")).toBeNull();
+  });
+
+  it("the bump save answer narrows — stored config + the live truth, nothing invented", () => {
+    expect(parseShopBumpSave({ bumpConfig: { bumpProductId: UUID_B, percentOff: 10 }, offerLive: true })).toEqual({
+      bumpConfig: { bumpProductId: UUID_B, percentOff: 10 },
+      offerLive: true,
+    });
+    expect(parseShopBumpSave({ bumpConfig: null, offerLive: false })).toEqual({ bumpConfig: null, offerLive: false });
+    expect(parseShopBumpSave({ bumpConfig: { bumpProductId: "bent", percentOff: 10 } })).toBeNull();
+    expect(parseShopBumpSave(null)).toBeNull();
+  });
+
+  it("source pins: the rows carry pause + chips, the form carries the bump editor", () => {
+    expect(standsSrc).toContain("managerProductRows(products, ownerProducts ?? null)");
+    expect(standsSrc).toContain("fetch(`/api/shops/${shop.id}/products`, { headers: await authHeaders() })");
+    expect(standsSrc).toContain("const parsed = parseOwnerProductList(data);");
+    expect(standsSrc).toContain('data-testid="world-shop-manage-pause"');
+    expect(standsSrc).toContain("body: JSON.stringify(buildProductStatusPayload(row))");
+    expect(standsSrc).toContain('data-testid="world-shop-owner-products-retry"');
+    expect(standsSrc).toContain('data-testid="world-shop-bump"');
+    expect(standsSrc).toContain("fetch(`/api/shops/${shop.id}/products/${editingProduct.id}/bump`");
+    expect(standsSrc).toContain('method: "PUT"');
+    expect(standsSrc).toContain("buildShopBumpPayload(bumpTargetId, bumpPercent)");
+    expect(standsSrc).toContain("setBumpTargetId(ownerRow.bumpConfig?.bumpProductId ?? \"\")");
   });
 });

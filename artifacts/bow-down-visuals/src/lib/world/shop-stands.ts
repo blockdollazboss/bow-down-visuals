@@ -47,6 +47,7 @@ import {
 import { fromDatetimeLocalValue, toDatetimeLocalValue } from "@/lib/world/scheduler-desk";
 
 export type { SplitCoSellerDraft } from "@/lib/splits-editor";
+import { isValidPixelId, type PixelKind } from "@/lib/smartlink-pixels";
 
 /** The one marked door out (§3.9): the exact label on every stand's
  *  checkout action. It names where the walker is going — payment
@@ -132,6 +133,44 @@ export interface PublicProductDto {
   affiliate_commission_bps?: number | null;
   image_alt_text?: string | null;
   splits?: { userId: string; sharePct: number }[] | null;
+  /* Owner-rail fields (wave 4, B4-05): the pause state and the
+     raw order-bump attachment ride ONLY owner reads (the owner's
+     product list, product save answers) — buyer reads never
+     carry them, so both stay optional and absence reads as "not
+     an owner row", never as a guess. posSellableProducts already
+     honors status: a paused row is never sellable in person. */
+  status?: "active" | "paused";
+  bumpConfig?: ShopBumpConfig | null;
+}
+
+/** The raw order-bump attachment (feature #13): the add-on
+ *  product + its percent off, as owner reads present it. */
+export interface ShopBumpConfig {
+  bumpProductId: string;
+  percentOff: number;
+}
+
+/** The bump percent ceiling — the rail's own (api order-bumps
+ *  MAX, mirrored by the store-growth seam). */
+export const SHOP_BUMP_MAX_PERCENT_OFF = 90;
+
+const SHOP_BUMP_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Narrow a raw bumpConfig — the rail's reader, mirrored: a
+ *  UUID target and a whole percent 0-90, else no config. */
+export function parseShopBumpConfig(v: unknown): ShopBumpConfig | null {
+  if (!v || typeof v !== "object") return null;
+  const row = v as Record<string, unknown>;
+  if (typeof row["bumpProductId"] !== "string" || !SHOP_BUMP_UUID_RE.test(row["bumpProductId"])) return null;
+  const pct = row["percentOff"];
+  if (typeof pct !== "number" || !Number.isInteger(pct) || pct < 0 || pct > SHOP_BUMP_MAX_PERCENT_OFF) return null;
+  return { bumpProductId: row["bumpProductId"], percentOff: pct };
+}
+
+/** A product row's pause truth — only the owner rail's explicit
+ *  "paused" pauses; absence is the public row (active shelf). */
+export function productIsPaused(p: Pick<PublicProductDto, "status">): boolean {
+  return p.status === "paused";
 }
 
 interface DetailedCartLine extends CartLine {
@@ -730,6 +769,39 @@ export interface MineShopDto {
    *  mine row — it exists only in the attach rail's answer. */
   custom_domain?: string | null;
   domain_verified?: boolean;
+  /** The shop's commerce tracking pixels (wave-4 #41), as the
+   *  sanitized `pixels` object the mine read presents (the
+   *  server's sanitizeCommercePixels — owner reads only). Absent
+   *  on hand-built rows and pre-migration payloads; the settings
+   *  tab's pixel form then starts blank, never invented. */
+  pixels?: ShopPixelsDto;
+}
+
+/** A shop's commerce pixels, sanitized shape — the owner's own
+ *  Meta / TikTok / Google IDs (lib/commerce-pixels' contract). */
+export interface ShopPixelsDto {
+  metaPixelId: string | null;
+  tiktokPixelId: string | null;
+  googleTagId: string | null;
+}
+
+/** Narrow a `pixels` object off a shop row: each field a string
+ *  or null (absent reads as null — not configured). Any field
+ *  riding a bent type fails the whole object: a half-proven
+ *  pixel set is no pixel set. */
+export function parseShopPixels(v: unknown): ShopPixelsDto | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const row = v as Record<string, unknown>;
+  const field = (k: string): string | null | undefined => {
+    const f = row[k];
+    if (f === undefined || f === null) return null;
+    return typeof f === "string" ? f : undefined;
+  };
+  const metaPixelId = field("metaPixelId");
+  const tiktokPixelId = field("tiktokPixelId");
+  const googleTagId = field("googleTagId");
+  if (metaPixelId === undefined || tiktokPixelId === undefined || googleTagId === undefined) return null;
+  return { metaPixelId, tiktokPixelId, googleTagId };
 }
 
 /** The design-color columns' schema defaults (lib/db
@@ -787,6 +859,7 @@ export function parseMineShops(payload: unknown): MineShopDto[] {
     if (typeof r["id"] !== "string" || typeof r["name"] !== "string" || typeof r["handle"] !== "string") continue;
     const colors = designColorPair(r);
     const domain = shopDomainPair(r);
+    const pixels = parseShopPixels(r["pixels"]);
     out.push({
       id: r["id"],
       name: r["name"],
@@ -796,6 +869,7 @@ export function parseMineShops(payload: unknown): MineShopDto[] {
       product_count: typeof r["product_count"] === "number" && Number.isFinite(r["product_count"]) ? r["product_count"] : 0,
       ...(colors ? { banner_color: colors.banner_color, accent_color: colors.accent_color } : {}),
       ...(domain ?? {}),
+      ...(pixels ? { pixels } : {}),
     });
   }
   return out;
@@ -1164,6 +1238,12 @@ function narrowProductRow(row: Record<string, unknown>): PublicProductDto | null
       : splits === null
         ? { splits: null }
         : {}),
+    /* The owner rails' answers carry the pause state and the raw
+       bump attachment — keep them when they ride with their real
+       types, so a just-paused or just-bumped row keeps its truth
+       on the manager's shelf (B4-05). */
+    ...(row["status"] === "paused" || row["status"] === "active" ? { status: row["status"] as "active" | "paused" } : {}),
+    ...(row["bumpConfig"] !== undefined ? { bumpConfig: parseShopBumpConfig(row["bumpConfig"]) } : {}),
   };
 }
 
@@ -1217,6 +1297,128 @@ export function applyProductSave(
  *  server confirmed the delete. */
 export function removeProduct(list: PublicProductDto[], id: string): PublicProductDto[] {
   return list.filter((x) => x.id !== id);
+}
+
+/* ── The owner's product list + row verbs (wave 4, B4-05) ────────
+   The StandManager's rows need what the public shelf can never
+   carry: GET /api/shops/:id/products is the OWNER's list — every
+   product, paused included, each with its status and its raw
+   bumpConfig (the My Shop page's management read). The public
+   slug read filters paused rows OUT, which would blind the
+   seller to their own paused products, so the manager merges
+   the two: public rows enriched with the owner truth, plus the
+   owner-only (paused) rows appended. Pause/resume rides the
+   page's PATCH { status } on the product rail; the bump offer
+   rides PUT /api/shops/:id/products/:id/bump — the page's
+   togglePauseProduct / saveBump, verb for verb. */
+
+/** One row of the owner's product list — a public row plus the
+ *  two owner truths, always present (status defaults active,
+ *  bumpConfig defaults null) once the row is proven. */
+export interface OwnerProductDto extends PublicProductDto {
+  status: "active" | "paused";
+  bumpConfig: ShopBumpConfig | null;
+}
+
+/** Narrow one owner product row — null when the row doesn't
+ *  honestly carry an id/name/price (it drops out of the owner's
+ *  list rather than rendering as an invented product). */
+export function parseOwnerProduct(row: unknown): OwnerProductDto | null {
+  if (!row || typeof row !== "object") return null;
+  const r = row as Record<string, unknown>;
+  if (typeof r["id"] !== "string" || typeof r["name"] !== "string") return null;
+  if (typeof r["price_cents"] !== "number" || !Number.isFinite(r["price_cents"])) return null;
+  return {
+    id: r["id"],
+    name: r["name"],
+    price_cents: r["price_cents"],
+    description: typeof r["description"] === "string" ? r["description"] : null,
+    image_url: typeof r["image_url"] === "string" ? r["image_url"] : null,
+    ...(typeof r["is_preorder"] === "boolean" || r["is_preorder"] === null
+      ? { is_preorder: r["is_preorder"] as boolean | null }
+      : {}),
+    ...(typeof r["preorder_release_at"] === "string" || r["preorder_release_at"] === null
+      ? { preorder_release_at: r["preorder_release_at"] as string | null }
+      : {}),
+    ...(typeof r["preorder_proof_required"] === "boolean" || r["preorder_proof_required"] === null
+      ? { preorder_proof_required: r["preorder_proof_required"] as boolean | null }
+      : {}),
+    status: r["status"] === "paused" ? "paused" : "active",
+    bumpConfig: parseShopBumpConfig(r["bumpConfig"]),
+  };
+}
+
+/** The owner's list payload, narrowed. Null when the payload
+ *  carries no products array — the read failed in shape and the
+ *  manager keeps its honest failure line instead of rendering
+ *  the public shelf as if it were the owner's truth. */
+export function parseOwnerProductList(payload: unknown): OwnerProductDto[] | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const rows = (payload as { products?: unknown }).products;
+  if (!Array.isArray(rows)) return null;
+  const out: OwnerProductDto[] = [];
+  for (const r of rows) {
+    const parsed = parseOwnerProduct(r);
+    if (parsed) out.push(parsed);
+  }
+  return out;
+}
+
+/** The manager's rows: the public shelf enriched with the owner
+ *  truth (status + bumpConfig by id), plus the owner-only rows
+ *  (the paused products the public read hides) appended in the
+ *  owner's own order. Without an owner list the public rows
+ *  stand as they are — no pause state is ever guessed. */
+export function managerProductRows(
+  publicList: PublicProductDto[],
+  ownerList: OwnerProductDto[] | null,
+): PublicProductDto[] {
+  if (!ownerList) return publicList;
+  const byId = new Map(ownerList.map((o) => [o.id, o]));
+  const rows = publicList.map((row) => {
+    const owner = byId.get(row.id);
+    return owner ? { ...row, status: owner.status, bumpConfig: owner.bumpConfig } : row;
+  });
+  const publicIds = new Set(publicList.map((row) => row.id));
+  for (const owner of ownerList) {
+    if (!publicIds.has(owner.id)) rows.push(owner);
+  }
+  return rows;
+}
+
+/** PATCH /api/shops/:id/products/:id — the pause flip's exact
+ *  body (the page's togglePauseProduct): the opposite of the
+ *  row's current truth. */
+export function buildProductStatusPayload(p: Pick<PublicProductDto, "status">): { status: "paused" | "active" } {
+  return { status: productIsPaused(p) ? "active" : "paused" };
+}
+
+/** PUT /api/shops/:id/products/:id/bump — the page's saveBump
+ *  body and gates: the percent is a whole number 0-90, and no
+ *  target means the offer comes off (percent rides 0). Null
+ *  when the percent may not ride. */
+export function buildShopBumpPayload(
+  targetId: string,
+  percentRaw: string,
+): { bumpProductId: string | null; percentOff: number } | null {
+  const pct = Number.parseInt(percentRaw, 10);
+  if (!Number.isInteger(pct) || pct < 0 || pct > SHOP_BUMP_MAX_PERCENT_OFF) return null;
+  return { bumpProductId: targetId || null, percentOff: targetId ? pct : 0 };
+}
+
+/** The bump save's answer, narrowed: the config the rail stored
+ *  (null = the offer is off) and whether the offer is LIVE —
+ *  the page's own two truths, acted on only as explicit values. */
+export function parseShopBumpSave(
+  payload: unknown,
+): { bumpConfig: ShopBumpConfig | null; offerLive: boolean } | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const p = payload as { bumpConfig?: unknown; offerLive?: unknown };
+  if (p.bumpConfig !== undefined && p.bumpConfig !== null && !parseShopBumpConfig(p.bumpConfig)) return null;
+  return {
+    bumpConfig: p.bumpConfig === undefined ? null : parseShopBumpConfig(p.bumpConfig),
+    offerLive: p.offerLive === true,
+  };
 }
 
 /* ─── Stand settings + sales — the rest of the owner's desk ───────
@@ -1306,6 +1508,7 @@ export function savedShopDto(payload: unknown): { mine: MineShopDto; pub: Public
   const description = typeof row["description"] === "string" ? row["description"] : null;
   const colors = designColorPair(row);
   const domain = shopDomainPair(row);
+  const pixels = parseShopPixels(row["pixels"]);
   return {
     mine: {
       id: row["id"],
@@ -1316,8 +1519,59 @@ export function savedShopDto(payload: unknown): { mine: MineShopDto; pub: Public
       product_count: typeof row["product_count"] === "number" && Number.isFinite(row["product_count"]) ? row["product_count"] : 0,
       ...(colors ? { banner_color: colors.banner_color, accent_color: colors.accent_color } : {}),
       ...(domain ?? {}),
+      ...(pixels ? { pixels } : {}),
     },
     pub: { id: row["id"], name: row["name"], handle: row["handle"], tagline, description },
+  };
+}
+
+/* ── Commerce pixels at the stand (wave 4, B4-03) ────────────────
+   The My Shop page's CommercePixelsSettings, on the same rail:
+   a pixel-only PATCH /api/shops/:id carrying the three raw
+   columns; the rail validates shapes and refuses bent IDs
+   before writing anything. The form mirrors the 2D component's
+   rules exactly — blank = that pixel is off (all blank =
+   nothing fires), a malformed ID is refused in the form first
+   (lib/smartlink-pixels' isValidPixelId, the 2D form's own
+   gate), and only IDs entered here ever fire. */
+
+/** The pixel form's state — the 2D form's three fields, as
+ *  typed strings until save time. */
+export interface ShopPixelsFormState {
+  metaPixelId: string;
+  tiktokPixelId: string;
+  googleTagId: string;
+}
+
+/** Prefill for the pixel form — the 2D form's own derivation
+ *  (pixelsToForm): null/absent reads as blank. */
+export function shopPixelsFormFromShop(pixels: ShopPixelsDto | null | undefined): ShopPixelsFormState {
+  return {
+    metaPixelId: pixels?.metaPixelId ?? "",
+    tiktokPixelId: pixels?.tiktokPixelId ?? "",
+    googleTagId: pixels?.googleTagId ?? "",
+  };
+}
+
+/** The first malformed field, if any — the 2D form's invalidKind
+ *  gate, in its field order (meta, tiktok, google). Blank is
+ *  always allowed: it means "not configured". */
+export function shopPixelsProblem(form: ShopPixelsFormState): PixelKind | null {
+  if (!isValidPixelId("meta", form.metaPixelId)) return "meta";
+  if (!isValidPixelId("tiktok", form.tiktokPixelId)) return "tiktok";
+  if (!isValidPixelId("google", form.googleTagId)) return "google";
+  return null;
+}
+
+/** The pixel save body — PATCH /api/shops/:id takes the page's
+ *  exact shape: the three raw columns, trimmed ("" = clear). */
+export function buildShopPixelsPayload(
+  form: ShopPixelsFormState,
+): { meta_pixel_id: string; tiktok_pixel_id: string; google_tag_id: string } {
+  return {
+    meta_pixel_id: form.metaPixelId.trim(),
+    tiktok_pixel_id: form.tiktokPixelId.trim(),
+    google_tag_id: form.googleTagId.trim(),
   };
 }
 

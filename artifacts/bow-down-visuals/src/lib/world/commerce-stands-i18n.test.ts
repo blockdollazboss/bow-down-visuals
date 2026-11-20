@@ -245,7 +245,22 @@ describe("Commerce stands extraction (unit 41)", () => {
     // nine non-en values are agent-drafted, unreviewed; only
     // shopOffersIntro states a figure — the flat-5% fee, the 2D
     // inbox's own sentence — so it alone joins MONEY_KEYS).
-    expect(enKeys.length).toBe(929);
+    // +24 for Stack 50 Wave 4 B4-02 (the stand manager's per-shop
+    // discount codes tab: the tab label, the create form's lines,
+    // the tri-state lines and the row lines — English-verbatim in
+    // every catalog, UNREVIEWED; no key states a figure — the
+    // percent reaches its chip by interpolation from the rail —
+    // so none joins MONEY_KEYS).
+    // +1 for Stack 50 Wave 4 B4-03 (the settings tab's commerce
+    // pixels saved note — the fields' own copy reuses the 2D
+    // form's commercePixels.* keys; English-verbatim everywhere,
+    // UNREVIEWED; no figure stated, so no MONEY_KEYS entry).
+    // +20 for Stack 50 Wave 4 B4-05 (the product rows' pause /
+    // resume + the bump offer editor: chips, notes, the owner
+    // list's failure line and the bump form's lines — English-
+    // verbatim in every catalog, UNREVIEWED; the percent reaches
+    // its chip by interpolation, so none joins MONEY_KEYS).
+    expect(enKeys.length).toBe(974);
   });
 
   it("every catalog key is referenced by a component or seam (no orphans, no remainder)", () => {

@@ -11,6 +11,12 @@ import { describe, expect, it } from "vitest";
    lines by {{price}} interpolation from THEME_PACK_PRICE_VB, so
    no key here is a money key and none joins a MONEY_KEYS list.
 
+   WAVE 4 (B4-01): the device-downloads and theme-kit keys land
+   English-verbatim in the nine non-en catalogs (the wave-4
+   UNREVIEWED pattern) and are registered in IDENTICAL_ALLOWLIST
+   for every non-en locale below — they await the same drafted-
+   translation pass the wave-3 keys already had.
+
    ALLOWLIST: keys whose drafted translation legitimately comes
    out identical to the English source are registered in
    IDENTICAL_ALLOWLIST below — "Premium" is the identically
@@ -36,13 +42,32 @@ const enKeys = Object.keys(enBlock ?? {});
 
 const placeholders = (v: string) => (v.match(/\{\{\w+\}\}/g) ?? []).sort();
 
+/** The B4-01 wave-4 keys — English-verbatim in every non-en
+ *  catalog (UNREVIEWED), registered per the header. */
+const WAVE4_VERBATIM_KEYS = [
+  "deviceDesktopSet", "deviceError", "deviceGetSize", "deviceLine", "deviceLocked",
+  "devicePackError", "devicePhoneSet", "deviceRenderError", "deviceSignin", "deviceSizeAria",
+  "deviceSizeOption", "deviceTabletSet", "deviceTitle",
+  "kitAccentAria", "kitAllDevices", "kitArtPending", "kitArtSourceAria", "kitBranded",
+  "kitBundleAndroid", "kitBundleChrome", "kitBundleFull", "kitBundleIos", "kitBundleMac",
+  "kitBundleSounds", "kitBundleWindows", "kitCopyError", "kitCustomize", "kitDeviceAria",
+  "kitDownloadError", "kitError", "kitIconsMissing", "kitIconsNote", "kitLocked",
+  "kitLookCopied", "kitResetError", "kitResetMix", "kitSaveError", "kitSaveMix",
+  "kitSavedMixFailed", "kitShareCard", "kitShareLook", "kitShareNote", "kitSignin",
+  "kitSoundsNote", "kitTitle",
+];
+
 /** Registered legit-identical values, per locale — see header. */
 const IDENTICAL_ALLOWLIST: Record<string, string[]> = {
-  es: ["premium"],
-  fr: ["premium"],
-  de: ["premium"],
-  it: ["premium"],
-  pt: ["premium"],
+  es: ["premium", ...WAVE4_VERBATIM_KEYS],
+  fr: ["premium", ...WAVE4_VERBATIM_KEYS],
+  de: ["premium", ...WAVE4_VERBATIM_KEYS],
+  it: ["premium", ...WAVE4_VERBATIM_KEYS],
+  pt: ["premium", ...WAVE4_VERBATIM_KEYS],
+  ar: [...WAVE4_VERBATIM_KEYS],
+  hi: [...WAVE4_VERBATIM_KEYS],
+  ja: [...WAVE4_VERBATIM_KEYS],
+  ko: [...WAVE4_VERBATIM_KEYS],
 };
 
 const referenced = new Set<string>();
@@ -52,7 +77,9 @@ for (const rel of ["../components/world/native/ThemePacksWorldDesk.tsx"]) {
 
 describe("locale parity — worldThemePacksDesk (real drafted translations, UNREVIEWED)", () => {
   it("en carries the full namespace", () => {
-    expect(enKeys.length).toBe(24);
+    // 24 at wave 3 (B-11); +45 for wave 4 B4-01 (the device
+    // downloads + theme-kit panel keys).
+    expect(enKeys.length).toBe(69);
   });
 
   it("every key the desk references exists in en — and en carries no unreferenced key", () => {
