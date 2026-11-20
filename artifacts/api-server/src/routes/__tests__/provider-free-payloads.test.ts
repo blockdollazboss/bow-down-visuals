@@ -8,6 +8,10 @@
  * message, and the "via Stripe" purchase notes. Provider names may
  * stay in server logs and code comments — only the payload strings
  * below are pinned.
+ *
+ * Stack 50 Wave 4 extends the same pins: A4-04 (image routes),
+ * A4-05 (audio routes), A4-06 (runway-clip polls) and A4-07
+ * (intro-outro / logo) — raw provider errors go to server logs only.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -16,6 +20,9 @@ import { join } from "node:path";
 const read = (p: string) => readFileSync(join(__dirname, p), "utf8");
 
 const productPhoto = read("../generate/product-photo.ts");
+const headshotStudio = read("../generate/headshot-studio.ts");
+const photoBackdrop = read("../generate/photo-backdrop.ts");
+const photoEnhance = read("../generate/photo-enhance.ts");
 const sponsors = read("../generate/sponsors.ts");
 const performanceBookings = read("../performance-bookings.ts");
 const stripeConnect = read("../stripe-connect.ts");
@@ -46,6 +53,56 @@ describe("A-11 sandbox-confirm + payout-setup payloads name no provider", () => 
   it("NOT_ONBOARDED message says payout setup, not Stripe setup", () => {
     expect(stripeConnect).not.toContain("Finish your Stripe setup");
     expect(stripeConnect).toContain('"Finish your payout setup before your first payout."');
+  });
+});
+
+describe("A4-04 image routes: key gates + generation catches speak house copy", () => {
+  it("headshot-studio 503s never name Ideogram / Gemini or demand an API key", () => {
+    expect(headshotStudio).not.toContain("Ideogram is not connected");
+    expect(headshotStudio).not.toContain("Add IDEOGRAM_API_KEY");
+    expect(headshotStudio).not.toContain("Add GEMINI_API_KEY");
+    expect(headshotStudio).toContain(
+      'error: "Headshots aren\'t available right now — nothing was charged."',
+    );
+  });
+
+  it("headshot-studio generation catch returns house copy, raw error to log only", () => {
+    expect(headshotStudio).not.toContain("res.status(500).json({ error: msg })");
+    expect(headshotStudio).toContain(
+      'res.status(500).json({ error: "Headshot generation failed — nothing was charged." })',
+    );
+  });
+
+  it("photo-backdrop 503 never names the missing env var", () => {
+    expect(photoBackdrop).not.toContain("is not set). Pick a solid color");
+    expect(photoBackdrop).not.toContain("${missing} is not set");
+    expect(photoBackdrop).toContain(
+      "AI backdrops aren't available right now — nothing was charged.",
+    );
+  });
+
+  it("photo-backdrop failure returns house refund copy (refund fields preserved)", () => {
+    expect(photoBackdrop).not.toContain("res.status(500).json({ error: message,");
+    expect(photoBackdrop).toContain(
+      '"Backdrop generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+    expect(photoBackdrop).toContain("creditsRefunded: refunded, prepCreditsRefunded: prepRefunded");
+  });
+
+  it("photo-enhance catch returns house copy for provider failures", () => {
+    expect(photoEnhance).toContain(
+      '"Photo enhancement failed — nothing was charged."',
+    );
+  });
+
+  it("product-photo generation catch returns house copy, not the caught message", () => {
+    expect(productPhoto).not.toContain("res.status(status).json({ error: msg })");
+    expect(productPhoto).toContain(
+      '"Product photo generation failed — nothing was charged."',
+    );
+    expect(productPhoto).toContain(
+      '"Product photos aren\'t available right now — nothing was charged."',
+    );
   });
 });
 

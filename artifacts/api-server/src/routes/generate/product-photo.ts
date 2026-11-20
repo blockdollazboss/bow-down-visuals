@@ -370,7 +370,17 @@ router.post("/generate-product-photo", requireAuth, generationLimiter, async (re
     const msg = err instanceof Error ? err.message : "Product photo generation failed";
     req.log.error({ err: msg }, "[product-photo] generation failed — no credits charged");
     const status = /not connected|not configured/i.test(msg) ? 503 : 500;
-    res.status(status).json({ error: msg });
+    /* The house-authored "could not load your product photo" guidance is
+       provider-free and actionable — it still reaches the user. Raw
+       provider errors stay in the log above; the user gets house copy. */
+    res.status(status).json({
+      error:
+        status === 503
+          ? "Product photos aren't available right now — nothing was charged."
+          : msg.startsWith("Could not load your product photo.")
+            ? msg
+            : "Product photo generation failed — nothing was charged.",
+    });
   }
 });
 
