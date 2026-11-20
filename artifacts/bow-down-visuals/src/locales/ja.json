@@ -6339,6 +6339,20 @@
     "creatorFallback": "クリエイター",
     "shopSharedLine": "{{count}}人の共同販売者と共有 — この販売の純額を販売者と分け合います。"
   },
+  "splitsAgreement": {
+    "pageTitle": "Splits Agreement",
+    "pageDescription": "A royalty splits agreement on Bow Down Visuals.",
+    "loading": "Loading the split agreement…",
+    "notFound": "Split agreement not found.",
+    "loadFailed": "Couldn't load the split agreement.",
+    "badge": "Royalty split agreement",
+    "agreementVersion": "Agreement v{{version}}",
+    "effective": "effective {{date}}",
+    "agreedShares": "Agreed shares",
+    "madeWith": "Made with",
+    "madeWithTagline": "— the Content Creation Cheat Code",
+    "retry": "Try again"
+  },
   "storefrontBuilder": {
     "addAnother": "さらに追加",
     "aiShopDescriptionFeature": "AIショップ説明文",

@@ -2,8 +2,8 @@ import { apiErrorMessage, plainErrorText } from "../lib/api-error";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useRoute } from "wouter";
-import { Users, Loader2, AlertTriangle, FileText, CalendarDays } from "lucide-react";
+import { useRoute, Link } from "wouter";
+import { Users, Loader2, AlertTriangle, FileText, CalendarDays, RotateCcw } from "lucide-react";
 import { roleLabel } from "@/lib/distribution";
 import { usePageTitle } from "@/hooks/use-page-title";
 
@@ -45,12 +45,15 @@ export default function SplitsAgreement() {
   const slug = params?.slug ?? "";
 
   const [data, setData] = useState<AgreementData | null>(null);
-  usePageTitle(data?.title ?? "Splits Agreement", "A royalty splits agreement on Bow Down Visuals.");
+  usePageTitle(data?.title ?? t("splitsAgreement.pageTitle"), t("splitsAgreement.pageDescription"));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setError(null);
     (async () => {
       try {
         const res = await fetch(`/api/distribution/splits/${encodeURIComponent(slug)}`);
@@ -58,17 +61,17 @@ export default function SplitsAgreement() {
           error?: string; message?: string;
         } & Partial<AgreementData>;
         if (!res.ok || !json.title) {
-          throw new Error(apiErrorMessage(json, "Split agreement not found."));
+          throw new Error(apiErrorMessage(json, t("splitsAgreement.notFound")));
         }
         if (!cancelled) setData(json as AgreementData);
       } catch (err) {
-        if (!cancelled) setError(plainErrorText(err, "Couldn't load the split agreement."));
+        if (!cancelled) setError(plainErrorText(err, t("splitsAgreement.loadFailed")));
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, [slug]);
+  }, [slug, retryNonce, t]);
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -80,26 +83,37 @@ export default function SplitsAgreement() {
         {loading ? (
           <p className="relative py-20 text-center text-sm text-white/40">
             <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-primary" />
-            Loading the split agreement…
+            {t("splitsAgreement.loading")}
           </p>
         ) : error || !data ? (
-          <div className="relative py-20 text-center">
+          /* House error-card shape (unlock/review): the bare paragraph
+             stranded collaborators on a mistyped or revoked splits link —
+             now a retry that refetches plus a door home. */
+          <div className="relative py-20 text-center" data-testid="splits-load-error">
             <AlertTriangle className="mx-auto mb-3 h-8 w-8 text-amber-400" />
-            <p className="text-sm text-white/60">{error ?? "Split agreement not found."}</p>
+            <p className="text-sm text-white/60">{error ?? t("splitsAgreement.notFound")}</p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button type="button" onClick={() => setRetryNonce((n) => n + 1)} data-testid="splits-retry-door" className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-black text-black transition hover:brightness-110">
+                <RotateCcw className="h-4 w-4" /> {t("splitsAgreement.retry")}
+              </button>
+              <Link href="/" data-testid="splits-home-door" className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-6 py-3 text-sm font-bold text-white/80 transition hover:border-primary/50 hover:text-primary">
+                {t("notFound.backToHome")}
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="relative">
             <div className="mb-8 text-center">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-primary">
-                <FileText className="h-3.5 w-3.5" /> Royalty split agreement
+                <FileText className="h-3.5 w-3.5" /> {t("splitsAgreement.badge")}
               </span>
               <h1 className="mt-4 font-display text-3xl font-black md:text-4xl">{data.title}</h1>
               <p className="mt-1 text-sm text-white/55">{data.artistName}</p>
               {data.agreementVersion > 0 && (
                 <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-white/40">
                   <CalendarDays className="h-3.5 w-3.5" />
-                  Agreement v{data.agreementVersion}
-                  {data.effectiveFrom ? ` · effective ${data.effectiveFrom.slice(0, 10)}` : ""}
+                  {t("splitsAgreement.agreementVersion", { version: data.agreementVersion })}
+                  {data.effectiveFrom ? ` · ${t("splitsAgreement.effective", { date: data.effectiveFrom.slice(0, 10) })}` : ""}
                 </p>
               )}
             </div>
@@ -107,7 +121,7 @@ export default function SplitsAgreement() {
             <div className={`overflow-hidden rounded-3xl border ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
               <div className="flex items-center gap-2 border-b border-white/10 px-5 py-4">
                 <Users className="h-4 w-4 text-primary" />
-                <p className="text-sm font-bold">Agreed shares</p>
+                <p className="text-sm font-bold">{t("splitsAgreement.agreedShares")}</p>
               </div>
               <ul className="divide-y divide-white/5">
                 {data.splits.map((s, i) => (
@@ -124,7 +138,7 @@ export default function SplitsAgreement() {
 
             <p className="mt-6 text-center text-xs leading-relaxed text-white/40">{data.disclaimer}</p>
             <p className="mt-4 text-center text-xs text-white/30">
-              Made with <span className="font-bold text-primary/70">Bow Down Visuals</span> — the Content Creation Cheat Code
+              {t("splitsAgreement.madeWith")} <span className="font-bold text-primary/70">Bow Down Visuals</span> {t("splitsAgreement.madeWithTagline")}
             </p>
           </div>
         )}

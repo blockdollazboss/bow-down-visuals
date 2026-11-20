@@ -6339,6 +6339,20 @@
     "creatorFallback": "크리에이터",
     "shopSharedLine": "공동 판매자 {{count}}명과 공유 — 이 판매의 순수익을 판매자와 나눕니다."
   },
+  "splitsAgreement": {
+    "pageTitle": "Splits Agreement",
+    "pageDescription": "A royalty splits agreement on Bow Down Visuals.",
+    "loading": "Loading the split agreement…",
+    "notFound": "Split agreement not found.",
+    "loadFailed": "Couldn't load the split agreement.",
+    "badge": "Royalty split agreement",
+    "agreementVersion": "Agreement v{{version}}",
+    "effective": "effective {{date}}",
+    "agreedShares": "Agreed shares",
+    "madeWith": "Made with",
+    "madeWithTagline": "— the Content Creation Cheat Code",
+    "retry": "Try again"
+  },
   "storefrontBuilder": {
     "addAnother": "하나 더 추가",
     "aiShopDescriptionFeature": "AI 상점 설명",
