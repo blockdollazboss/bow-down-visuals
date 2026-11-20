@@ -1114,7 +1114,7 @@ router.get("/storefront/products", publicApiLimiter, async (req, res) => {
           return { ...presented, stockAlertWaiting: alertCounts.get(row.id) ?? 0 };
         }),
       ),
-      feeNote: `Real-money purchases via Stripe. Bow Down Visuals takes ${PLATFORM_FEE_PCT}% from the creator's cut — you pay the listed price, nothing extra. This is not Visual Bucs (AI credits).`,
+      feeNote: `Real-money purchases. Bow Down Visuals takes ${PLATFORM_FEE_PCT}% from the creator's cut — you pay the listed price, nothing extra. This is not Visual Bucs (AI credits).`,
     });
   } catch (err) {
     logger.error({ err }, "[storefront] product listing failed");

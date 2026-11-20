@@ -2845,7 +2845,7 @@ router.get("/store/sales", requireAuth, async (req, res) => {
       /* Link graph: dashboard → creator's public profile. */
       profileUrl: `/artist/${profile.slug}`,
       payoutNote:
-        "Your cut is tracked as a pending payout balance. Real payouts need Stripe Connect — that's the next build before anyone gets paid out.",
+        "Your net accrues to your pending payout balance; cash out from this dashboard.",
     });
   } catch (err) {
     logger.error({ err, userId: req.userId }, "[store] sales dashboard failed");
