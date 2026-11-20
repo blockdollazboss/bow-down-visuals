@@ -557,3 +557,28 @@ describe("CREDIT_COSTS stack50-wave3 backfill rows equal the rails' charges (A-2
     });
   }
 });
+
+describe("CREDIT_COSTS stack50-wave4 rows equal the rails' charges", () => {
+  // Stack-50 Wave 4 census (Area A, A4-16): the Branding Shop AI
+  // design rail charged 200 VB (BRANDING_SHOP_DESIGN_COST default,
+  // refund + idempotency on the rail) with NO registry row, and
+  // BrandingShop called it through a plain local fetch helper — so
+  // no spend confirmation ever fired. The row now exists at exactly
+  // the charged amount and designBrandKit routes through
+  // confirmedFetch; this pin re-derives the figure from the server
+  // source so registry and rail cannot drift apart silently.
+  // Registration is completeness only — no charge moved.
+  it("/api/branding-shop/design: registry == DESIGN_CREDIT_COST (200)", () => {
+    const rail = deriveServerConstant("routes/generate/branding-shop.ts", "DESIGN_CREDIT_COST");
+    expect(rail).toBe(200);
+    expect(CREDIT_COSTS["/api/branding-shop/design"]?.cost).toBe(rail);
+  });
+
+  it("BrandingShop designBrandKit rides confirmedFetch with the cancel return", () => {
+    const shop = readFileSync(new URL("../components/branding/BrandingShop.tsx", import.meta.url), "utf8");
+    const callAt = shop.indexOf('confirmedFetch("/api/branding-shop/design"');
+    expect(callAt).toBeGreaterThanOrEqual(0);
+    expect(shop.indexOf("if (!res) return;", callAt)).toBeGreaterThan(callAt);
+    expect(shop).not.toContain('authed("/api/branding-shop/design"');
+  });
+});

@@ -636,6 +636,17 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   "/api/trim-video": { cost: 100, feature: "Trim Video" }, // TRIM_COST, routes/generate/video-trim.ts
   "/api/speak-as": { cost: 150, feature: "Speak As (Voice Clone)" }, // SPEAK_COST, routes/generate/voice-clone.ts
   "/api/showcase-items/:itemId/auto-chapters/generate": { cost: 150, feature: "Showcase Auto Chapters" }, // AUTO_CHAPTERS_COST, routes/player-upgrades.ts
+
+  // ── Stack-50 Wave 4 registry registration (A4-16): the Branding
+  // Shop AI design rail always charged 200 VB (refund +
+  // idempotency on the rail), but it had no registry row and
+  // BrandingShop called it by plain fetch — so no spend
+  // confirmation ever fired. The row records the charge at exactly
+  // the rail's figure, pinned in credit-costs-rail-truth.test.ts,
+  // and the shop now routes the call through confirmedFetch.
+  // Adding a row never changes a charge — it only makes the price
+  // quotable and confirmable.
+  "/api/branding-shop/design": { cost: 200, feature: "Branding Shop — AI Brand Kit" }, // DESIGN_CREDIT_COST, routes/generate/branding-shop.ts
 };
 
 /** Flat transcription price covering the first TRANSCRIBE_INCLUDED_MINUTES. */
