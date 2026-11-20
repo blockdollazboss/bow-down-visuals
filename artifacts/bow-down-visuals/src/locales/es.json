@@ -4238,6 +4238,10 @@
         "name": "Explore",
         "tagline": "Find creators, sounds & trends worth riding"
       },
+      "showcase": {
+        "name": "Showcase",
+        "tagline": "Opt-in gallery of community creations"
+      },
       "groups": {
         "name": "Groups",
         "tagline": "Communities for your niche & your fans"

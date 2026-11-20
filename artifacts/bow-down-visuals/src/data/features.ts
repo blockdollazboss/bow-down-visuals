@@ -521,6 +521,16 @@ export const SITE_FEATURES: SiteFeature[] = [
     icon: Compass,
   },
   {
+    key: "showcase",
+    name: "Showcase",
+    tagline: "Opt-in gallery of community creations",
+    keywords: "showcase gallery community creations public gallery",
+    route: "/showcase",
+    category: "social",
+    creditCost: "Free",
+    icon: GalleryHorizontal,
+  },
+  {
     key: "groups",
     name: "Groups",
     tagline: "Communities for your niche & your fans",

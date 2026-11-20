@@ -408,7 +408,7 @@ const W2_LEGIT: ReadonlySet<string> = new Set([
   "features.registry.social-feed.tagline",
   "features.registry.explore.name",
   "features.registry.explore.tagline",
-  "features.registry.groups.name",
+  "features.registry.showcase.name", "features.registry.showcase.tagline", "features.registry.groups.name",
   "features.registry.groups.tagline",
   "features.registry.contests.name",
   "features.registry.contests.tagline",

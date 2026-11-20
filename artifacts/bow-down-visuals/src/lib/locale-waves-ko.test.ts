@@ -319,7 +319,7 @@ export const KO_WAVE_ALLOW: Record<string, string[]> = {
     "features.registry.earnings.tagline",
     "features.registry.explore.name",
     "features.registry.explore.tagline",
-    "features.registry.green-screen.name",
+    "features.registry.showcase.name", "features.registry.showcase.tagline", "features.registry.green-screen.name",
     "features.registry.green-screen.tagline",
     "features.registry.groups.name",
     "features.registry.groups.tagline",
