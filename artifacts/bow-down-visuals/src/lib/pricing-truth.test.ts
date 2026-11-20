@@ -12,7 +12,7 @@
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CREATOR_PLANS, CREDIT_PACKS, PRICING_TEST_MODE_NOTE } from "./pricing-plans";
+import { CREATOR_PLANS, CREDIT_PACKS, PRICING_PAGE_DESCRIPTION_LIVE, PRICING_TEST_MODE_NOTE } from "./pricing-plans";
 
 function readFe(rel: string): string {
   return readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
@@ -106,16 +106,13 @@ describe("the fake ladder is gone from pricing contexts", () => {
     }
   });
 
-  it("no locale catalog carries the fake plan ladder or the false billing copy", () => {
+  it("no locale catalog carries the fake plan ladder", () => {
     const dir = new URL("../locales/", import.meta.url);
     const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
     expect(files).toHaveLength(10);
     for (const file of files) {
       const cat = JSON.parse(readFileSync(new URL(`../locales/${file}`, import.meta.url), "utf8"));
       expect(cat.pricing.plans, `${file}: pricing.plans ladder`).toBeUndefined();
-      const betaText: string = cat.pricing.betaNotice.text;
-      expect(betaText, `${file}: betaNotice`).not.toMatch(/not live|not yet live|payments are coming/i);
-      expect(cat.pricing.faq.a2, `${file}: faq.a2`).not.toMatch(/not yet\.|coming soon/i);
     }
   });
 
@@ -123,5 +120,111 @@ describe("the fake ladder is gone from pricing contexts", () => {
     expect(PRICING_TEST_MODE_NOTE).toContain("test mode");
     expect(PRICING_TEST_MODE_NOTE).toContain("no real money is charged");
     expect(PRICING_TEST_MODE_NOTE).not.toContain("not live");
+  });
+});
+
+/* ─── A4-01 (Stack-50 Wave 4): the dead catalog strings are retired,
+   and the anti-false-billing guards now target LIVE surfaces ────────
+   pricing.betaNotice.* / pricing.faq.a2 / pricing.bottomCta.{title,
+   text,joinBeta} sat in all 10 catalogs with NO rendering consumer —
+   ungated "test mode / no real money" copy one t() call away from
+   shipping false copy the day Stripe goes live. They are deleted
+   everywhere (pricing.bottomCta.tryTools stays — it is live at
+   pricing.tsx). The guards below pin the surfaces users actually
+   read, so a future UNGATED test-mode string on a live surface
+   fails: every test-mode claim on the pricing page must sit behind
+   the server-mode gate (showTestModeNote) with a live variant that
+   drops the claim. */
+describe("A4-01 — dead pricing strings retired; live surfaces carry the guard", () => {
+  const catalogs = (() => {
+    const dir = new URL("../locales/", import.meta.url);
+    const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
+    expect(files).toHaveLength(10);
+    return files.map((file) => ({
+      file,
+      cat: JSON.parse(readFileSync(new URL(`../locales/${file}`, import.meta.url), "utf8")),
+    }));
+  })();
+
+  it("the dead keys are gone from all 10 catalogs; the live tryTools key stays", () => {
+    for (const { file, cat } of catalogs) {
+      expect(cat.pricing.betaNotice, `${file}: betaNotice retired`).toBeUndefined();
+      expect(cat.pricing.faq.a2, `${file}: faq.a2 retired`).toBeUndefined();
+      expect(cat.pricing.bottomCta.title, `${file}: bottomCta.title retired`).toBeUndefined();
+      expect(cat.pricing.bottomCta.text, `${file}: bottomCta.text retired`).toBeUndefined();
+      expect(cat.pricing.bottomCta.joinBeta, `${file}: bottomCta.joinBeta retired`).toBeUndefined();
+      expect(typeof cat.pricing.bottomCta.tryTools, `${file}: bottomCta.tryTools live`).toBe("string");
+      expect(cat.pricing.bottomCta.tryTools.length, `${file}: bottomCta.tryTools`).toBeGreaterThan(0);
+    }
+  });
+
+  it("pricing.tsx never references the retired catalog keys", () => {
+    const page = readFe("pages/pricing.tsx");
+    expect(page).not.toContain("pricing.betaNotice");
+    expect(page).not.toContain("pricing.faq.a2");
+    expect(page).not.toContain("pricing.bottomCta.title");
+    expect(page).not.toContain("pricing.bottomCta.text");
+    expect(page).not.toContain("pricing.bottomCta.joinBeta");
+    expect(page).toContain('t("pricing.bottomCta.tryTools")');
+  });
+
+  it("every test-mode claim in the pricing.tsx FAQ has a gated LIVE variant that drops the claim", () => {
+    const page = readFe("pages/pricing.tsx");
+    const faqBlock = page.slice(page.indexOf("const FAQ = ["), page.indexOf("/* W3 A-05"));
+    const entries = [...faqBlock.matchAll(/\{\s*q: "([^"]+)",\s*a: "([^"]+)"/g)].map((m) => ({ q: m[1], a: m[2] }));
+    expect(entries.length).toBeGreaterThanOrEqual(6);
+    const liveBlock = page.slice(page.indexOf("const FAQ_LIVE_ANSWERS"), page.indexOf("/* ─── page"));
+    const live = Object.fromEntries([...liveBlock.matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+    const claiming = entries.filter((e) => /test mode/i.test(e.a));
+    // The guard must not be vacuous: the FAQ does claim test mode today.
+    expect(claiming.length).toBeGreaterThanOrEqual(1);
+    for (const e of claiming) {
+      expect(live[e.q], `FAQ live variant for "${e.q}"`).toBeDefined();
+      expect(live[e.q], `FAQ live variant for "${e.q}"`).not.toMatch(/test mode|no real money/i);
+    }
+    // The swap itself is wired to the server-mode gate.
+    expect(page).toContain("showTestModeNote\n    ? FAQ\n    : FAQ.map");
+  });
+
+  it("the pricing.tsx bottom CTA test-mode sentence sits behind the showTestModeNote gate", () => {
+    const page = readFe("pages/pricing.tsx");
+    const cta = page.slice(page.indexOf("BOTTOM CTA"), page.indexOf("</section>", page.indexOf("BOTTOM CTA")));
+    expect(cta).toContain("showTestModeNote");
+    expect(cta).toContain("checkout is open in test mode.");
+    // The live branch of the same ternary drops the claim entirely.
+    expect(cta).toContain('"Start free, go Pro or Elite when the features pay for themselves."');
+    expect(cta).toContain('t("pricing.bottomCta.tryTools")');
+  });
+
+  it("pricing.pageDescription's test-mode sentence is gated by its LIVE variant in every catalog", () => {
+    const page = readFe("pages/pricing.tsx");
+    expect(page).toContain('showTestModeNote ? t("pricing.pageDescription") : PRICING_PAGE_DESCRIPTION_LIVE');
+    const en = catalogs.find((c) => c.file === "en.json")!.cat;
+    // The LIVE variant is exactly the en description minus its test-mode sentence.
+    expect(en.pricing.pageDescription.replace(" Checkout is open in test mode.", "")).toBe(PRICING_PAGE_DESCRIPTION_LIVE);
+    expect(PRICING_PAGE_DESCRIPTION_LIVE).not.toMatch(/test mode/i);
+    for (const { file, cat } of catalogs) {
+      expect(typeof cat.pricing.pageDescription, `${file}: pageDescription`).toBe("string");
+      expect(cat.pricing.pageDescription, `${file}: pageDescription`).not.toMatch(/not live|not yet live|coming soon|payments are coming/i);
+    }
+  });
+
+  it("pricing.creditPacks.testMode* (live, gated) stays honest and never claims not-live/coming-soon", () => {
+    for (const { file, cat } of catalogs) {
+      const cp = cat.pricing.creditPacks;
+      for (const k of ["testModeLead", "testModeStrong", "testModeTail"]) {
+        expect(typeof cp[k], `${file}: creditPacks.${k}`).toBe("string");
+        expect(cp[k].length, `${file}: creditPacks.${k}`).toBeGreaterThan(0);
+      }
+    }
+    const en = catalogs.find((c) => c.file === "en.json")!.cat.pricing.creditPacks;
+    expect(en.testModeStrong).toBe("test mode");
+    const joined = `${en.testModeLead}${en.testModeStrong}${en.testModeTail}`;
+    expect(joined).toContain("No real money is charged.");
+    expect(joined).not.toMatch(/not live|not yet live|coming soon/i);
+    // And its rendering stays behind the same server-mode gate (see stripe-mode.test.ts for the full pin).
+    const page = readFe("pages/pricing.tsx");
+    expect(page).toContain("pricing.creditPacks.testModeLead");
+    expect(page).toContain("showTestModeNote");
   });
 });

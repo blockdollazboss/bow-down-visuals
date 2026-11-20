@@ -11346,15 +11346,7 @@
     "website": "Site web"
   },
   "pricing": {
-    "betaNotice": {
-      "cta": "Rejoignez la liste bêta pour un accès anticipé →",
-      "label": "Avis bêta :",
-      "text": "Bow Down Visuals est actuellement en version bêta. Le paiement est ouvert en mode test — aucun argent réel n'est prélevé."
-    },
     "bottomCta": {
-      "joinBeta": "Rejoindre la bêta",
-      "text": "Commencez gratuitement, passez Pro ou Elite quand les fonctions se rentabilisent — le paiement est ouvert en mode test.",
-      "title": "Entrez tôt.",
       "tryTools": "Essayer les outils"
     },
     "cancelledBanner": {
@@ -11392,7 +11384,6 @@
     },
     "faq": {
       "a1": "Les Visual Bucs sont utilisés à chaque génération IA — créer une chanson, générer un plan vidéo, créer des clips promo ou produire des clips de vidéo musicale. Chaque action puise dans votre solde mensuel de Visual Bucs.",
-      "a2": "Le paiement est ouvert en mode test : vous pouvez vous abonner à Pro ou Elite et acheter des packs de Visual Bucs dès aujourd'hui, sans aucun prélèvement réel. Les paiements réels s'activeront au lancement.",
       "a3": "Oui. Les utilisateurs bêta peuvent tester certains outils avec un solde de départ en Visual Bucs. Inscrivez-vous, explorez les outils créateur et donnez-nous vos retours. L'accès complet ouvrira avec le lancement payant.",
       "a4": "Oui — la génération de clips de vidéo musicale est une action premium et utilise plus de Visual Bucs que la génération de texte standard. Le coût exact par clip sera confirmé au lancement.",
       "a5": "Oui. Une fois la facturation active, vous pourrez passer à un niveau supérieur, inférieur ou annuler à tout moment depuis les paramètres de votre compte. Sans contrat. Sans frais d'annulation.",

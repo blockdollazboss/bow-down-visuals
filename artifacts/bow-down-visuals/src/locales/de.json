@@ -11035,15 +11035,7 @@
     "website": "Webseite"
   },
   "pricing": {
-    "betaNotice": {
-      "cta": "Trage dich für frühen Zugang in die Beta-Liste ein →",
-      "label": "Beta-Hinweis:",
-      "text": "Bow Down Visuals ist derzeit in der Beta. Die Kaufabwicklung ist im Testmodus geöffnet — es wird kein echtes Geld abgebucht."
-    },
     "bottomCta": {
-      "joinBeta": "Beta beitreten",
-      "text": "Starten Sie kostenlos und wechseln Sie zu Pro oder Elite, wenn sich die Funktionen selbst bezahlen — die Kasse ist im Testmodus geöffnet.",
-      "title": "Steige früh ein.",
       "tryTools": "Tools ausprobieren"
     },
     "cancelledBanner": {
@@ -11081,7 +11073,6 @@
     },
     "faq": {
       "a1": "Visual Bucs werden jedes Mal verwendet, wenn du eine KI-Generierung startest — einen Song erstellen, einen Videoplan generieren, Promo-Clips erstellen oder Musikvideo-Clips produzieren. Jede Aktion zieht von deinem monatlichen Visual Bucs Guthaben ab.",
-      "a2": "Die Kaufabwicklung ist im Testmodus geöffnet: Sie können Pro oder Elite abonnieren und Visual-Buc-Pakete kaufen — es wird kein echtes Geld abgebucht. Echte Zahlungen starten zum Launch.",
       "a3": "Ja. Beta-Nutzer können ausgewählte Tools mit einem Startguthaben an Visual Bucs testen. Melde dich an, erkunde die Creator-Tools und gib uns Feedback. Der volle Zugang öffnet mit dem kostenpflichtigen Start.",
       "a4": "Ja — die Generierung von Musikvideo-Clips ist eine Premium-Aktion und verbraucht mehr Visual Bucs als die Standard-Textgenerierung. Die genauen Kosten pro Clip werden zum Start bestätigt.",
       "a5": "Ja. Sobald die Abrechnung live ist, kannst du jederzeit in deinen Kontoeinstellungen upgraden, downgraden oder kündigen. Keine Verträge. Keine Kündigungsgebühren.",
