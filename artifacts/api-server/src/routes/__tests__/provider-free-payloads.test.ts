@@ -76,6 +76,19 @@ describe("A4-08 artist-voices 402s name no provider plan", () => {
   });
 });
 
+describe("A4-09 branding-shop payloads name no provider or key", () => {
+  it("demo-order message drops the API-key instruction; refresh speaks house copy", () => {
+    expect(brandingShop).not.toContain("connect a Printful API key");
+    expect(brandingShop).toContain(
+      '"Order received! Demo fulfillment is simulating the dropship flow. No payment has been taken."',
+    );
+    expect(brandingShop).not.toContain('res.status(msg === "Order not found" ? 404 : 502).json({ error: msg })');
+    expect(brandingShop).toContain(
+      '"Couldn\'t refresh that order — try again in a moment."',
+    );
+  });
+});
+
 describe("A-11 purchase notes name no provider", () => {
   it("gift-card / store / storefront notes drop 'via Stripe'", () => {
     expect(giftCards).not.toContain("Real-money purchase via Stripe");

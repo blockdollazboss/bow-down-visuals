@@ -516,7 +516,7 @@ router.post("/branding-shop/orders", requireAuth, publicApiLimiter, async (req, 
     },
     message:
       mode === "mock"
-        ? "Order received! Demo fulfillment is simulating the dropship flow — connect a Printful API key to ship real products. No payment has been taken."
+        ? "Order received! Demo fulfillment is simulating the dropship flow. No payment has been taken."
         : "Order received and sent to our print partner! Pay at checkout and production begins. No payment has been taken yet.",
   });
 });
@@ -790,7 +790,13 @@ router.post("/branding-shop/orders/:id/refresh", requireAuth, async (req, res) =
     res.json({ orderId: req.params.id, ...refreshed });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Refresh failed";
-    res.status(msg === "Order not found" ? 404 : 502).json({ error: msg });
+    if (msg === "Order not found") {
+      res.status(404).json({ error: "Order not found" });
+      return;
+    }
+    /* Provider detail stays in the server log — buyers get house copy. */
+    logger.error({ err, orderId: req.params.id }, "[branding-shop] order refresh failed");
+    res.status(502).json({ error: "Couldn't refresh that order — try again in a moment." });
   }
 });
 
