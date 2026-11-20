@@ -5,7 +5,7 @@
  * SongDeskTabs, BeatsDesk, DjDesk, ListeningBooth, JukeboxPanel —
  * rendered hard-coded English inside a 10-locale product (zero
  * useTranslation at base 23a636903). Its own copy now lives in the
- * locale catalogs under worldAudioDesk.* (619 keys — 573 at the
+ * locale catalogs under worldAudioDesk.* (620 keys — 573 at the
  * Stack-100 unit-39 extraction, +44 for Stack-400's B-07 voice
  * clone bench and B-21 media-utility benches, +1 banked by a later
  * desk fix without its count pin being bumped, +2 for the deep-pins
@@ -13,7 +13,9 @@
  * world-confirm: inspoDidntStart died with the plain-fetch inspo
  * generate whose "didn't start" error it named — a cancelled
  * CreditConfirm is a silent no-op now, so the key left all ten
- * catalogs with its only caller), plus a set of
+ * catalogs with its only caller, +1 for Stack 50 Wave 4 B4-13:
+ * partyPlaylistsLoadError, the party-form playlist picker's
+ * honest load failure line), plus a set of
  * beats.* keys the 2D beats page already carried whose en values
  * are byte-identical to the desk's (the commission line, the
  * payment note, tier names/blurbs, license-row template). These
@@ -113,8 +115,12 @@ describe("Audio family extraction (unit 39)", () => {
     }
   });
 
-  it("the namespace carries exactly 619 keys", { timeout: 30_000 }, () => {
-    expect(enKeys.length).toBe(619);
+  it("the namespace carries exactly 620 keys", { timeout: 30_000 }, () => {
+    /* 619 + partyPlaylistsLoadError (Stack 50 Wave 4 B4-13: the
+       listening-party playlist picker's honest load failure line,
+       keyed in all 10 catalogs, English-verbatim in the nine —
+       UNREVIEWED). */
+    expect(enKeys.length).toBe(620);
   });
 
   it("every catalog key is referenced by the family (no orphans)", { timeout: 30_000 }, () => {

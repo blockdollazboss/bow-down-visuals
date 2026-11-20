@@ -18170,6 +18170,7 @@
     "benchFillers": "Filler words — find & cut",
     "benchTranscribeUrl": "Transcribe — from a link",
     "benchTranslate": "Translate captions",
+    "partyPlaylistsLoadError": "Your playlists wouldn't load — they're safe; the picker just couldn't read them.",
     "voiceCloneNameLabel": "Voice name",
     "voiceCloneConsent": "This voice is mine — or I have permission to clone it.",
     "voiceCloneNameFirst": "Give the voice a name first.",
@@ -21646,6 +21647,8 @@
     "winnersStageThroneHall": "Throne Hall",
     "winnersStageThroneOption": "Throne Hall — Front Row सदस्य और घर होस्ट करते हैं",
     "winnersThemePrefix": "“{{theme}}” · ",
+    "winnersWorksErrorMessage": "Your published work is safe — the picker just couldn't read it. Try again, then pick a work to enter.",
+    "winnersWorksErrorTitle": "Your works wouldn't load",
     "winnersYourWork": "आपका काम"
   },
   "worldVideoStudio": {
@@ -24250,6 +24253,8 @@
     "sbBowRaceLine": "Bow Race: {{total}} / {{target}} बो",
     "sbBowRaceWonSuffix": " — आपने इसे जीत लिया",
     "sbChallengesTitle": "चुनौतियाँ और प्रतियोगिताएँ",
+    "sbClipFeedbackLoadFailed": "Your review feedback couldn't load — the notes are safe on the link. Try again.",
+    "sbClipFeedbackLoading": "Reading your review feedback…",
     "sbClipsEmptyDetail": "आपके बनाए क्लिप — Video Desk पर या वेबसाइट पर — यहाँ आते हैं।",
     "sbClipsEmptyMessage": "अभी कोई बनाया गया क्लिप नहीं है।",
     "sbClipsErrorMessage": "आपके क्लिप सुरक्षित हैं — शेल्फ़ ने बस जवाब नहीं दिया। फिर से प्रयास करें।",
@@ -26451,7 +26456,14 @@
     "actionRefund": "Refund the held fee in full"
   },
   "worldHashtag": {
+    "challengeLoadFailed": "The challenge is still running — this desk just couldn't read it. Try again.",
+    "challengeLoadFailedTitle": "That challenge couldn't open.",
+    "challengeLoading": "Opening the challenge…",
+    "challengeNoStandings": "No entries yet — the board is waiting for its first.",
+    "challengeStandingLine": "#{{rank}} {{title}} — {{name}} · {{votes}} votes · {{views}} views",
+    "challengeStandingsHeading": "Live standings",
     "deskTitle": "Hashtag Hub",
+    "openChallenge": "Open challenge",
     "tagline": "Every tag is a doorway: shorts, videos, tracks and challenges under one hashtag — the same hub the website opens for a tag.",
     "searchPlaceholder": "Type a hashtag",
     "searchButton": "Open tag",

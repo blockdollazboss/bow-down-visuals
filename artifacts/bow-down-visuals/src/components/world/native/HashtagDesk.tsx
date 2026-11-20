@@ -7,13 +7,16 @@ import { deskInputCls } from "@/components/world/native/CreateDeskLeaf";
 import { parsePanelPayloadFor } from "@/lib/world/panel-payload";
 import {
   fmtHashtagCount,
+  hashtagChallengePath,
   hashtagContentCount,
   hashtagPath,
   normalizeHashtag,
   parseHashtagHub,
+  type HashtagChallenge,
   type HashtagHub,
   type HashtagMedia,
 } from "@/lib/world/hashtag-desk";
+import { parseChallengeStandings, type ContestStanding } from "@/lib/world/games-lobby";
 
 /* ─── Hashtag hub, in-world (Stack 50 wave 3, item B-10) ────────
    The 2D hub at /hashtag/:tag — shorts + videos + tracks +
@@ -29,7 +32,18 @@ import {
    track the inline audio — nothing ejects to the 2D page.
    The rail is public, so guests browse the hub too. A failed
    load renders the failed state with a retry, never an
-   invented empty hub (the page's own honesty ruling). */
+   invented empty hub (the page's own honesty ruling).
+
+   Wave 4 (B4-14): the hub's challenge rows open too — each is
+   a button that expands the challenge in-World on its own
+   rail (GET /api/challenges/:slug, the 2D challenge page's
+   read), its live standings shaped by the games lobby's seam
+   the way the Contests Wall reads them. (No in-World station
+   takes a challenge slug — the Games panels' Contests Wall
+   shows only the weekly contest — so the opening lives here,
+   in the desk the walker is already standing at, exactly as
+   the media rows open here.) A failed challenge read is the
+   failed state with a retry, never an invented empty board. */
 
 type DeskState = "idle" | "loading" | "ready" | "failed";
 type Playing = { kind: "short" | "video" | "track"; media: HashtagMedia } | null;
@@ -61,6 +75,11 @@ export function HashtagDesk({
   const [state, setState] = useState<DeskState>("idle");
   const [hub, setHub] = useState<HashtagHub | null>(null);
   const [playing, setPlaying] = useState<Playing>(null);
+  /* The opened challenge (B4-14): one at a time, its standings
+     null while the rail answers, failed its own state. */
+  const [openChallengeSlug, setOpenChallengeSlug] = useState<string | null>(null);
+  const [standings, setStandings] = useState<ContestStanding[] | null>(null);
+  const [challengeFailed, setChallengeFailed] = useState(false);
   const [invalidNote, setInvalidNote] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const lastPayloadTag = useRef<string | null>(null);
@@ -69,6 +88,9 @@ export function HashtagDesk({
     setTag(next);
     setState("loading");
     setPlaying(null);
+    setOpenChallengeSlug(null);
+    setStandings(null);
+    setChallengeFailed(false);
     try {
       const res = await fetch(hashtagPath(next));
       if (!res.ok) throw new Error(`hashtag ${res.status}`);
@@ -102,6 +124,30 @@ export function HashtagDesk({
     }
     setInvalidNote(false);
     void load(next);
+  };
+
+  /* Open one hub challenge in-World (B4-14): the row expands
+     on the challenge's own rail — the same standings read the
+     Contests Wall makes — and a second tap folds it shut. */
+  const loadChallenge = async (challenge: HashtagChallenge) => {
+    setStandings(null);
+    setChallengeFailed(false);
+    try {
+      const res = await fetch(hashtagChallengePath(challenge.slug));
+      if (!res.ok) throw new Error(`challenge ${res.status}`);
+      setStandings(parseChallengeStandings(await res.json(), 5));
+    } catch {
+      setChallengeFailed(true);
+    }
+  };
+
+  const toggleChallenge = (challenge: HashtagChallenge) => {
+    if (openChallengeSlug === challenge.slug) {
+      setOpenChallengeSlug(null);
+      return;
+    }
+    setOpenChallengeSlug(challenge.slug);
+    void loadChallenge(challenge);
   };
 
   const mediaRow = (m: HashtagMedia, kind: "short" | "video" | "track") => (
@@ -231,16 +277,62 @@ export function HashtagDesk({
                       <Trophy className="h-3.5 w-3.5" /> {t("worldHashtag.challengesHeading")}
                     </p>
                     {hub.challenges.map((c) => (
-                      <div
-                        key={c.slug}
-                        data-testid="world-hashtag-challenge"
-                        className={`rounded-xl border px-3 py-2.5 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
-                      >
-                        <p className={`text-sm font-bold ${strong}`}>{c.title}</p>
-                        <p className={`text-xs ${muted}`}>
-                          {t("worldHashtag.entriesLine", { count: fmtHashtagCount(c.entryCount) })}
-                          {c.prizeText ? ` · ${c.prizeText}` : ""}
-                        </p>
+                      <div key={c.slug} className="space-y-2">
+                        <button
+                          type="button"
+                          data-testid="world-hashtag-challenge"
+                          aria-expanded={openChallengeSlug === c.slug}
+                          onClick={() => toggleChallenge(c)}
+                          className={rowCls}
+                        >
+                          <span className={`flex h-12 w-9 shrink-0 items-center justify-center rounded-lg ${isLight ? "bg-[#F3E9CF]" : "bg-white/10"}`}>
+                            <Trophy className="h-4 w-4 text-[#d4af37]" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className={`block truncate text-sm font-bold ${strong}`}>{c.title}</span>
+                            <span className={`block text-xs ${muted}`}>
+                              {t("worldHashtag.entriesLine", { count: fmtHashtagCount(c.entryCount) })}
+                              {c.prizeText ? ` · ${c.prizeText}` : ""}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-xs font-bold text-[#d4af37]">{t("worldHashtag.openChallenge")}</span>
+                        </button>
+                        {openChallengeSlug === c.slug && (
+                          <div
+                            data-testid="world-hashtag-challenge-open"
+                            className={`space-y-1.5 rounded-xl border px-3 py-2.5 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
+                          >
+                            {challengeFailed ? (
+                              <NativeErrorState
+                                isLight={isLight}
+                                title={t("worldHashtag.challengeLoadFailedTitle")}
+                                message={t("worldHashtag.challengeLoadFailed")}
+                                onRetry={() => void loadChallenge(c)}
+                              />
+                            ) : standings === null ? (
+                              <NativeLoadingState isLight={isLight} message={t("worldHashtag.challengeLoading")} />
+                            ) : standings.length === 0 ? (
+                              <p className={`text-xs ${muted}`}>{t("worldHashtag.challengeNoStandings")}</p>
+                            ) : (
+                              <>
+                                <p className={`text-xs font-black uppercase tracking-[0.12em] ${muted}`}>
+                                  {t("worldHashtag.challengeStandingsHeading")}
+                                </p>
+                                {standings.map((s) => (
+                                  <p key={s.rank} className={`truncate text-xs ${muted}`}>
+                                    {t("worldHashtag.challengeStandingLine", {
+                                      rank: s.rank,
+                                      title: s.entryTitle,
+                                      name: s.creatorName,
+                                      votes: fmtHashtagCount(s.votes),
+                                      views: fmtHashtagCount(s.views),
+                                    })}
+                                  </p>
+                                ))}
+                              </>
+                            )}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>

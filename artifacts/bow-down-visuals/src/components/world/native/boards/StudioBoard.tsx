@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Briefcase, Check, Copy, Crown, Flame, Link2, ListChecks, Loader2, MailOpen, Play, Rocket, Share2, Target, Trash2, Trophy } from "lucide-react";
+import { Briefcase, Check, Clock, Copy, Crown, Flame, Link2, ListChecks, Loader2, MailOpen, MessageSquare, Music2, Play, Rocket, Send, Share2, Target, Trash2, Trophy } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiErrorMessage, plainErrorText } from "@/lib/api-error";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
@@ -23,7 +23,13 @@ import {
 import {
   buildClipAttachPayload,
   buildClipReviewLinkPayload,
+  buildExtractAudioPayload,
+  buildReviewLinksMinePath,
+  EXTRACT_AUDIO_COST_VB,
+  EXTRACT_AUDIO_PATH,
+  formatReviewTimestamp,
   historyStatusWord,
+  markReviewLinkSeen,
   latestActivityLine,
   normalizeSponsorPipeline,
   normalizeStudioClips,
@@ -34,7 +40,9 @@ import {
   normalizeStudioStrip,
   parseClipAttachProjects,
   parseClipAttachResult,
+  parseExtractAudioUrl,
   parseReviewLinkPath,
+  parseReviewLinksMine,
   preselectClipAttach,
   removeStudioClip,
   studioNextMoves,
@@ -42,6 +50,7 @@ import {
   STUDIO_PROJECT_TABS,
   type ClipAttachProject,
   type StudioBoardStrings,
+  type StudioReviewLink,
   type SponsorPipeline,
   type StudioClipRow,
   type StudioContestSummary,
@@ -354,7 +363,7 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
      only from server-confirmed answers. Delete is two-step — the
      page's own Delete? → Yes arm, the World's discipline too. */
   const [expandedClipId, setExpandedClipId] = useState<string | null>(null);
-  const [clipMode, setClipMode] = useState<"showcase" | "review" | "attach" | "seo" | null>(null);
+  const [clipMode, setClipMode] = useState<"showcase" | "review" | "attach" | "seo" | "feedback" | null>(null);
   const [clipBusy, setClipBusy] = useState(false);
   const [clipError, setClipError] = useState<string | null>(null);
   const [clipNote, setClipNote] = useState<string | null>(null);
@@ -374,6 +383,25 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
   const [seoChapters, setSeoChapters] = useState(false);
   const [seoCaptions, setSeoCaptions] = useState(false);
   const [seoResult, setSeoResult] = useState<SeoScoreResult | null>(null);
+  /* The expanded clip's preview player (B4-08): the My Clips
+     page builds every card around a <video controls>; the board
+     renders the same player for the one expanded clip, on the
+     clip's own videoUrl. The feedback inbox's timestamp chips
+     seek THIS player (B4-07) — the desk's player is the one the
+     page's badge seeks too. */
+  const clipVideoRef = useRef<HTMLVideoElement>(null);
+  /* Extract Audio (B4-06): the page's paid pull, per expanded
+     clip — busy while the rail answers, then the MP3 link. */
+  const [audioBusy, setAudioBusy] = useState(false);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  /* Review feedback inbox (B4-07): undefined = not asked yet,
+     null = the mine read is in flight, a list = the badge's own
+     answer for this clip. A failed read is its own state — the
+     inbox never dresses a failure up as "no feedback". */
+  const [feedbackLinks, setFeedbackLinks] = useState<StudioReviewLink[] | null | undefined>(undefined);
+  const [feedbackFailed, setFeedbackFailed] = useState(false);
+  const [feedbackFreshUrl, setFeedbackFreshUrl] = useState<string | null>(null);
+  const [notifyBusy, setNotifyBusy] = useState(false);
 
   const toggleClipActions = (clip: StudioClipRow) => {
     if (expandedClipId === clip.id) {
@@ -400,6 +428,12 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
     setSeoChapters(false);
     setSeoCaptions(false);
     setSeoResult(null);
+    setAudioBusy(false);
+    setAudioUrl(null);
+    setFeedbackLinks(undefined);
+    setFeedbackFailed(false);
+    setFeedbackFreshUrl(null);
+    setNotifyBusy(false);
   };
 
   const deleteClip = async (clip: StudioClipRow) => {
@@ -483,6 +517,125 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
       setReviewCopied(true);
       setTimeout(() => setReviewCopied(false), 2000);
     } catch { /* clipboard unavailable — the link text is selectable in the field */ }
+  };
+
+  /* Extract Audio (B4-06) — the My Clips card's paid pull,
+     verbatim: the confirmed seam at the page's own override
+     (50 VB, named by the page's own label); a declined confirm
+     is a quiet no-op, and the answer's url becomes the row's
+     MP3 download link. */
+  const extractClipAudio = async (clip: StudioClipRow) => {
+    if (audioBusy) return;
+    const payload = buildExtractAudioPayload(clip);
+    if (!payload) return;
+    setAudioBusy(true);
+    setClipError(null);
+    setClipNote(null);
+    try {
+      const res = await confirmedFetch(EXTRACT_AUDIO_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        overrideCost: EXTRACT_AUDIO_COST_VB,
+        overrideFeature: tr("myClips.extractAudio"),
+      });
+      if (!res) return;
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      const url = parseExtractAudioUrl(data);
+      if (!res.ok || !url) throw new Error(apiErrorMessage(data, tr("myClips.extractAudioFailed")));
+      setAudioUrl(url);
+      setClipNote(tr("myClips.extractAudioDone"));
+    } catch (e) {
+      setClipError(plainErrorText(e, tr("myClips.extractAudioRefunded")));
+    } finally {
+      setAudioBusy(false);
+    }
+  };
+
+  /* ── Review feedback inbox (B4-07) — ReviewFeedbackBadge's
+     receiving half, in-World. Opening the mode reads the badge's
+     mine rail for this clip; links carrying unseen comments are
+     marked seen on open, exactly as the badge marks them when
+     its modal opens. A failed read is the honest failed state
+     with a retry — never an empty-looking inbox. */
+  const loadClipFeedback = async (clip: StudioClipRow) => {
+    setFeedbackLinks(null);
+    setFeedbackFailed(false);
+    try {
+      const res = await fetch(buildReviewLinksMinePath(clip), { headers: await authHeaders() });
+      if (!res.ok) throw new Error("feedback");
+      const parsed = parseReviewLinksMine(await res.json());
+      if (!parsed) throw new Error("feedback");
+      setFeedbackLinks(parsed);
+      for (const link of parsed) {
+        if (link.newCommentCount > 0) void markFeedbackSeen(link.id);
+      }
+    } catch {
+      setFeedbackLinks(undefined);
+      setFeedbackFailed(true);
+    }
+  };
+
+  const openFeedbackMode = (clip: StudioClipRow) => {
+    if (clipMode === "feedback") {
+      setClipMode(null);
+      return;
+    }
+    setClipMode("feedback");
+    setClipError(null);
+    setFeedbackFreshUrl(null);
+    if (feedbackLinks === undefined && !feedbackFailed) void loadClipFeedback(clip);
+  };
+
+  const markFeedbackSeen = async (linkId: string) => {
+    try {
+      const res = await fetch(`/api/review-links/${linkId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify({ action: "mark_seen" }),
+      });
+      if (!res.ok) return;
+      setFeedbackLinks((prev) => (Array.isArray(prev) ? markReviewLinkSeen(prev, linkId) : prev));
+    } catch { /* the badge treats mark-seen as non-critical too */ }
+  };
+
+  /* Notify reviewer — the badge's regenerate: a fresh link for
+     the latest cut (the old URL stops working), copied and
+     shown in-World so the creator can send it on. */
+  const notifyClipReviewer = async (link: StudioReviewLink) => {
+    if (notifyBusy) return;
+    setNotifyBusy(true);
+    setClipError(null);
+    try {
+      const res = await fetch(`/api/review-links/${link.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify({ action: "regenerate" }),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      const path = parseReviewLinkPath(data);
+      if (!res.ok || !path) throw new Error(apiErrorMessage(data, tr("review.notifyFailed")));
+      const fullUrl = `${window.location.origin}${path}`;
+      setFeedbackFreshUrl(fullUrl);
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        setClipNote(tr("review.notifyCopied"));
+      } catch { /* clipboard unavailable — the fresh link is shown below */ }
+    } catch (e) {
+      setClipError(plainErrorText(e, tr("review.notifyFailed")));
+    } finally {
+      setNotifyBusy(false);
+    }
+  };
+
+  /* A comment's timestamp chip seeks the desk's own preview
+     player (B4-08) — the badge seeks its card player the same
+     way. No player, no seek: the chip simply does nothing. */
+  const seekClipPreview = (sec: number) => {
+    const v = clipVideoRef.current;
+    if (!v) return;
+    v.currentTime = Math.max(0, sec);
+    v.play().catch(() => {});
   };
 
   const openAttachMode = async (clip: StudioClipRow) => {
@@ -1066,6 +1219,17 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
                       >
                         {clipError && <p className="text-xs font-semibold text-red-400">{clipError}</p>}
                         {clipNote && <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{clipNote}</p>}
+                        {c.videoUrl && (
+                          <video
+                            ref={clipVideoRef}
+                            data-testid="world-studio-clip-preview"
+                            src={c.videoUrl}
+                            controls
+                            playsInline
+                            poster={c.thumbnailUrl ?? undefined}
+                            className="max-h-64 w-full rounded-lg bg-black object-contain"
+                          />
+                        )}
                         {!c.videoUrl ? (
                           <p className={`text-xs ${muted}`}>{tr("worldBoards.sbClipNoVideo")}</p>
                         ) : (
@@ -1093,12 +1257,32 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
                             <button type="button" data-testid="world-studio-clip-review-open" aria-expanded={clipMode === "review"} onClick={() => { setClipMode(clipMode === "review" ? null : "review"); setClipError(null); }} className={chipCls}>
                               <Link2 className="h-3 w-3" /> {tr("review.shareForReview")}
                             </button>
+                            <button type="button" data-testid="world-studio-clip-feedback-open" aria-expanded={clipMode === "feedback"} onClick={() => openFeedbackMode(c)} className={chipCls}>
+                              <MessageSquare className="h-3 w-3" /> {tr("review.feedback")}
+                            </button>
                             <button type="button" data-testid="world-studio-clip-attach-open" onClick={() => void openAttachMode(c)} className={chipCls}>
                               <Link2 className="h-3 w-3" /> {tr("myClips.attachToScene")}
                             </button>
                             <button type="button" data-testid="world-studio-clip-seo-open" aria-expanded={clipMode === "seo"} onClick={() => { setClipMode(clipMode === "seo" ? null : "seo"); setClipError(null); }} className={chipCls}>
                               <Target className="h-3 w-3" /> {tr("worldBoards.sbClipSeo")}
                             </button>
+                            {audioUrl ? (
+                              <a
+                                data-testid="world-studio-clip-audio-download"
+                                href={audioUrl}
+                                download
+                                target="_blank"
+                                rel="noreferrer"
+                                className={chipCls}
+                              >
+                                <Check className="h-3 w-3 text-emerald-500" /> {tr("myClips.downloadMp3")}
+                              </a>
+                            ) : (
+                              <button type="button" data-testid="world-studio-clip-extract-audio" disabled={audioBusy} onClick={() => void extractClipAudio(c)} className={chipCls}>
+                                {audioBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Music2 className="h-3 w-3" />}{" "}
+                                {audioBusy ? tr("myClips.extracting") : tr("myClips.extractAudio")} · {tr("myClips.extractAudioCost")}
+                              </button>
+                            )}
                           </div>
                         )}
 
@@ -1189,6 +1373,88 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
                                   {clipBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : null} {tr("review.createLinkFree")}
                                 </button>
                               </>
+                            )}
+                          </div>
+                        )}
+
+                        {c.videoUrl && clipMode === "feedback" && (
+                          <div className="space-y-2" data-testid="world-studio-clip-feedback">
+                            {feedbackFailed ? (
+                              <>
+                                <p className="text-xs font-semibold text-red-400">{tr("worldBoards.sbClipFeedbackLoadFailed")}</p>
+                                <button type="button" data-testid="world-studio-clip-feedback-retry" onClick={() => void loadClipFeedback(c)} className={chipCls}>
+                                  {tr("common.tryAgain")}
+                                </button>
+                              </>
+                            ) : feedbackLinks === undefined || feedbackLinks === null ? (
+                              <p className={`flex items-center gap-2 text-xs ${muted}`}>
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" /> {tr("worldBoards.sbClipFeedbackLoading")}
+                              </p>
+                            ) : feedbackLinks.length === 0 ? (
+                              <p className={`text-xs ${muted}`}>{tr("review.noCommentsYet")}</p>
+                            ) : (
+                              feedbackLinks.map((link) => {
+                                const totalNew = link.newCommentCount;
+                                return (
+                                  <div key={link.id} className="space-y-2">
+                                    <p className={`flex flex-wrap items-center gap-2 text-xs font-semibold ${ink}`}>
+                                      <MessageSquare className="h-3.5 w-3.5 text-[#d4af37]" />
+                                      {tr("review.clientFeedback")}
+                                      <span className={muted}>
+                                        {totalNew > 0
+                                          ? tr("review.newComments", { count: totalNew })
+                                          : tr("review.commentsCount", { count: link.commentCount })}
+                                      </span>
+                                      <span className={`rounded-full border px-1.5 py-px text-[9px] font-bold uppercase tracking-wide ${muted}`}>
+                                        {tr(`review.status_${link.status}`)}
+                                      </span>
+                                    </p>
+                                    {link.latestComments.length === 0 ? (
+                                      <p className={`text-xs ${muted}`}>{tr("review.noCommentsYet")}</p>
+                                    ) : (
+                                      link.latestComments.map((comment) => (
+                                        <div
+                                          key={comment.id}
+                                          className={`rounded-xl border px-3 py-2 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
+                                        >
+                                          <div className="flex flex-wrap items-center gap-2">
+                                            <span className={`text-xs font-bold ${ink}`}>{comment.name}</span>
+                                            <button
+                                              type="button"
+                                              data-testid="world-studio-clip-feedback-seek"
+                                              onClick={() => seekClipPreview(comment.timestampSec)}
+                                              title={tr("review.seekTo")}
+                                              className="inline-flex items-center gap-1 rounded-full border border-[#d4af37]/40 px-2 py-0.5 text-[11px] font-bold text-[#d4af37] transition hover:bg-[#d4af37]/10 bdv-touch-target"
+                                            >
+                                              <Clock className="h-3 w-3" /> {formatReviewTimestamp(comment.timestampSec)}
+                                            </button>
+                                          </div>
+                                          <p className={`mt-1 whitespace-pre-wrap text-xs ${isLight ? "text-[#2a1e07]/80" : "text-white/75"}`}>{comment.text}</p>
+                                        </div>
+                                      ))
+                                    )}
+                                    <button
+                                      type="button"
+                                      data-testid="world-studio-clip-feedback-notify"
+                                      disabled={notifyBusy}
+                                      onClick={() => void notifyClipReviewer(link)}
+                                      className={goldCls}
+                                    >
+                                      {notifyBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />} {tr("review.notifyReviewer")}
+                                    </button>
+                                    <p className={`text-[11px] ${muted}`}>{tr("review.notifyHint")}</p>
+                                    {feedbackFreshUrl && (
+                                      <input
+                                        aria-label={tr("review.notifyReviewer")}
+                                        readOnly
+                                        value={feedbackFreshUrl}
+                                        onFocus={(e) => e.target.select()}
+                                        className={`${clipInputCls} text-xs`}
+                                      />
+                                    )}
+                                  </div>
+                                );
+                              })
                             )}
                           </div>
                         )}

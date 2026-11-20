@@ -161,7 +161,11 @@ describe("Boards extraction (unit 50)", () => {
     // the myClips.* / showcasePublish.* / review.* keys; the nine
     // non-en values are agent-drafted, unreviewed, and none states
     // a figure, so none joins MONEY_KEYS).
-    expect(enKeys.length).toBe(431);
+    // +2 for Stack 50 Wave 4 B4-07 (the review-feedback inbox's
+    // loading + load-failed lines — the inbox itself reuses the
+    // review.* keys; the nine non-en values are English-verbatim,
+    // unreviewed, and neither states a figure).
+    expect(enKeys.length).toBe(433);
   });
 
   it("every catalog key is referenced by a component or seam (no orphans, no remainder)", () => {

@@ -35,6 +35,29 @@ describe("the projects are the core: failure is the error state", () => {
   });
 });
 
+describe("the feedback inbox (B4-07): failure is a failed state, never an empty inbox", () => {
+  it("a non-ok or unparseable mine read lands in feedbackFailed with a retry", () => {
+    expect(board).toContain('if (!res.ok) throw new Error("feedback");');
+    expect(board).toContain("if (!parsed) throw new Error(\"feedback\");");
+    expect(board).toContain("setFeedbackFailed(true);");
+    expect(board).toContain('data-testid="world-studio-clip-feedback-retry"');
+    expect(board).toContain('tr("worldBoards.sbClipFeedbackLoadFailed")');
+    /* The failure path never records an empty inbox. */
+    expect(board).not.toContain("setFeedbackLinks([])");
+  });
+});
+
+describe("the clip preview (B4-08): the clip's own file, or no player", () => {
+  it("the player renders only from the row's proven videoUrl", () => {
+    expect(board).toContain("{c.videoUrl && (");
+    expect(board).toContain('data-testid="world-studio-clip-preview"');
+    expect(board).toContain("src={c.videoUrl}");
+    /* A clip with no video keeps the honest no-video line —
+       the player never renders over a missing file. */
+    expect(board).toContain('tr("worldBoards.sbClipNoVideo")');
+  });
+});
+
 describe("the strip is a rail: per-leg proof, honest silence", () => {
   it("each leg records only on its own ok", () => {
     expect(board).toContain("if (bonusRes.ok) setStrip(normalizeStudioStrip(await bonusRes.json()));");

@@ -31,7 +31,13 @@ import { readFileSync } from "node:fs";
 import {
   buildClipAttachPayload,
   buildClipReviewLinkPayload,
+  buildExtractAudioPayload,
+  buildReviewLinksMinePath,
+  EXTRACT_AUDIO_COST_VB,
+  EXTRACT_AUDIO_PATH,
+  formatReviewTimestamp,
   historyStatusWord,
+  markReviewLinkSeen,
   latestActivityLine,
   normalizeSponsorPipeline,
   normalizeStudioClips,
@@ -42,7 +48,9 @@ import {
   normalizeStudioStrip,
   parseClipAttachProjects,
   parseClipAttachResult,
+  parseExtractAudioUrl,
   parseReviewLinkPath,
+  parseReviewLinksMine,
   preselectClipAttach,
   removeStudioClip,
   studioNextMoves,
@@ -490,5 +498,130 @@ describe("clip row actions — the My Clips doors in-World (B-09)", () => {
     expect(boardSrc).toContain("/scene-clip");
     expect(boardSrc).toContain("SEO_SCORE_PATH");
     expect(boardSrc).toContain("buildPublishUrl");
+  });
+});
+
+describe("extract audio — the My Clips card's paid pull (B4-06)", () => {
+  const clip = {
+    id: "c1",
+    label: "Named",
+    status: "done",
+    hasVideo: true,
+    createdAt: "2026-10-20T00:00:00Z",
+    videoUrl: "https://x/v.mp4",
+    thumbnailUrl: "https://x/t.jpg",
+    projectId: "p1",
+    sceneId: "s2",
+  };
+
+  it("rides the page's own rail at the page's own price", () => {
+    expect(EXTRACT_AUDIO_PATH).toBe("/api/extract-audio");
+    expect(EXTRACT_AUDIO_COST_VB).toBe(50);
+  });
+
+  it("the body is the page's exact extract body", () => {
+    expect(buildExtractAudioPayload(clip)).toEqual({ videoUrl: "https://x/v.mp4", format: "mp3" });
+    expect(buildExtractAudioPayload({ ...clip, videoUrl: null })).toBeNull();
+  });
+
+  it("the download link exists only when the rail answered with one", () => {
+    expect(parseExtractAudioUrl({ url: "https://x/a.mp3" })).toBe("https://x/a.mp3");
+    expect(parseExtractAudioUrl({})).toBeNull();
+    expect(parseExtractAudioUrl(null)).toBeNull();
+    expect(parseExtractAudioUrl({ url: "  " })).toBeNull();
+  });
+
+  it("source pins — the board confirms the spend and lands the link in-World", () => {
+    expect(boardSrc).toContain("confirmedFetch(EXTRACT_AUDIO_PATH");
+    expect(boardSrc).toContain("overrideCost: EXTRACT_AUDIO_COST_VB");
+    expect(boardSrc).toContain('overrideFeature: tr("myClips.extractAudio")');
+    expect(boardSrc).toContain('data-testid="world-studio-clip-extract-audio"');
+    expect(boardSrc).toContain('data-testid="world-studio-clip-audio-download"');
+    expect(boardSrc).toContain('tr("myClips.downloadMp3")');
+  });
+});
+
+describe("review feedback inbox — the badge's receiving half (B4-07)", () => {
+  it("the mine read is the badge's rotation-proof source-pair lookup", () => {
+    expect(buildReviewLinksMinePath({ id: "c1" })).toBe("/api/review-links/mine?sourceType=clip&sourceId=c1");
+    expect(buildReviewLinksMinePath({ id: "a b" })).toBe("/api/review-links/mine?sourceType=clip&sourceId=a%20b");
+  });
+
+  it("a real inbox narrows through with the badge's fields", () => {
+    const links = parseReviewLinksMine({
+      links: [
+        {
+          id: "l1", title: "Final cut", status: "changes_requested", commentCount: 2, newCommentCount: 1,
+          latestComments: [
+            { id: "m1", name: "Pat", timestampSec: 65, text: "Tighten this cut", createdAt: "2026-10-21T00:00:00Z" },
+            { id: "m2", name: "Sam", timestampSec: 3725, text: "Love the ending", createdAt: "2026-10-21T01:00:00Z" },
+            { name: "Ghost — no id", timestampSec: 3, text: "dropped" },
+          ],
+        },
+        { title: "Ghost link — no id" },
+      ],
+    });
+    expect(links).toHaveLength(1);
+    expect(links![0]).toMatchObject({ id: "l1", status: "changes_requested", commentCount: 2, newCommentCount: 1 });
+    expect(links![0]!.latestComments.map((c) => c.id)).toEqual(["m1", "m2"]);
+    expect(links![0]!.latestComments[0]).toMatchObject({ name: "Pat", timestampSec: 65, text: "Tighten this cut" });
+  });
+
+  it("a payload with no links array is a failed read (null), never an invented empty inbox", () => {
+    expect(parseReviewLinksMine(null)).toBeNull();
+    expect(parseReviewLinksMine({})).toBeNull();
+    expect(parseReviewLinksMine({ links: "nope" })).toBeNull();
+    expect(parseReviewLinksMine({ links: [] })).toEqual([]);
+  });
+
+  it("mark-seen zeroes only the opened link's new count", () => {
+    const links = parseReviewLinksMine({
+      links: [
+        { id: "l1", title: "A", status: "open", commentCount: 1, newCommentCount: 3, latestComments: [] },
+        { id: "l2", title: "B", status: "open", commentCount: 1, newCommentCount: 2, latestComments: [] },
+      ],
+    })!;
+    const after = markReviewLinkSeen(links, "l1");
+    expect(after.map((l) => l.newCommentCount)).toEqual([0, 2]);
+    expect(links.map((l) => l.newCommentCount)).toEqual([3, 2]);
+  });
+
+  it("timestamps print the badge's way — m:ss, then h:mm:ss", () => {
+    expect(formatReviewTimestamp(0)).toBe("0:00");
+    expect(formatReviewTimestamp(65)).toBe("1:05");
+    expect(formatReviewTimestamp(600)).toBe("10:00");
+    expect(formatReviewTimestamp(3725)).toBe("1:02:05");
+    expect(formatReviewTimestamp(-4)).toBe("0:00");
+  });
+
+  it("source pins — the board reads, marks seen, regenerates and seeks in-World", () => {
+    expect(boardSrc).toContain("buildReviewLinksMinePath(clip)");
+    expect(boardSrc).toContain('data-testid="world-studio-clip-feedback-open"');
+    expect(boardSrc).toContain('data-testid="world-studio-clip-feedback"');
+    expect(boardSrc).toContain('body: JSON.stringify({ action: "mark_seen" })');
+    expect(boardSrc).toContain('body: JSON.stringify({ action: "regenerate" })');
+    expect(boardSrc).toContain('data-testid="world-studio-clip-feedback-seek"');
+    expect(boardSrc).toContain("seekClipPreview(comment.timestampSec)");
+    expect(boardSrc).toContain('data-testid="world-studio-clip-feedback-retry"');
+    /* A failed inbox read is a failed state, never setLinks([]). */
+    expect(boardSrc).toContain("setFeedbackFailed(true);");
+    expect(boardSrc).not.toContain("setFeedbackLinks([])");
+  });
+});
+
+describe("clip preview — the expanded clip plays in-World (B4-08)", () => {
+  it("the expanded panel renders a real player on the clip's own videoUrl", () => {
+    expect(boardSrc).toContain('data-testid="world-studio-clip-preview"');
+    expect(boardSrc).toContain("src={c.videoUrl}");
+    expect(boardSrc).toContain("ref={clipVideoRef}");
+    /* The page's player chrome: native controls, inline on
+       mobile, the clip's own thumbnail as the poster frame. */
+    expect(boardSrc).toContain("poster={c.thumbnailUrl ?? undefined}");
+    const panel = boardSrc.slice(boardSrc.indexOf('data-testid="world-studio-clip-panel"'));
+    const previewAt = panel.indexOf('data-testid="world-studio-clip-preview"');
+    const railAt = panel.indexOf('data-testid="world-studio-clip-showcase-open"');
+    expect(previewAt).toBeGreaterThan(-1);
+    /* The player sits above the action rail it previews for. */
+    expect(previewAt).toBeLessThan(railAt);
   });
 });

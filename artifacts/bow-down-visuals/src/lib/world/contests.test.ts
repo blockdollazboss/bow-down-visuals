@@ -200,6 +200,22 @@ describe("source pins — the door and the panel are wired", () => {
     expect(src).toContain("fetchWinnersCircle");
   });
 
+  it("the work picker's failed read is an error state with a retry — never a false empty (B4-12)", () => {
+    const src = read("../../components/world/native/WinnersCirclePanel.tsx");
+    /* The seam throws on !ok; the catch is the honest state, and
+       the works list is written only from the proven answer. */
+    expect(src).toContain("if (!cancelled) setWorksFailed(true);");
+    expect(src).toContain("setWorksFailed(false);");
+    expect(src).not.toContain("setWorks([])");
+    expect(src).toContain('data-testid="world-contest-works-failed"');
+    expect(src).toContain('t("worldSocialDesk.winnersWorksErrorTitle")');
+    expect(src).toContain('t("worldSocialDesk.winnersWorksErrorMessage")');
+    expect(src).toContain("onRetry={() => setWorksTick((n) => n + 1)}");
+    /* The "no published work" line still exists — for the proven
+       empty, behind the works !== null gate it always had. */
+    expect(src).toContain("works !== null && publishedWorks.length === 0");
+  });
+
   it("the Kingdom Board's slate labels a contest as a contest", () => {
     const board = read("../../components/world/native/KingdomBoardBlocks.tsx");
     expect(board).toContain('contest: "worldBoards.kbEventContest"');

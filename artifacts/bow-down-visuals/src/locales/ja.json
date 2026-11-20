@@ -18166,6 +18166,7 @@
     "benchFillers": "Filler words — find & cut",
     "benchTranscribeUrl": "Transcribe — from a link",
     "benchTranslate": "Translate captions",
+    "partyPlaylistsLoadError": "Your playlists wouldn't load — they're safe; the picker just couldn't read them.",
     "voiceCloneNameLabel": "Voice name",
     "voiceCloneConsent": "This voice is mine — or I have permission to clone it.",
     "voiceCloneNameFirst": "Give the voice a name first.",
@@ -21642,6 +21643,8 @@
     "winnersStageThroneHall": "Throne Hall",
     "winnersStageThroneOption": "Throne Hall — Front Rowメンバーとハウスが主催",
     "winnersThemePrefix": "「{{theme}}」 · ",
+    "winnersWorksErrorMessage": "Your published work is safe — the picker just couldn't read it. Try again, then pick a work to enter.",
+    "winnersWorksErrorTitle": "Your works wouldn't load",
     "winnersYourWork": "あなたの作品"
   },
   "worldVideoStudio": {
@@ -24246,6 +24249,8 @@
     "sbBowRaceLine": "Bow Race：{{total}}回のお辞儀／目標{{target}}回",
     "sbBowRaceWonSuffix": " — あなたの勝ちです",
     "sbChallengesTitle": "チャレンジとコンテスト",
+    "sbClipFeedbackLoadFailed": "Your review feedback couldn't load — the notes are safe on the link. Try again.",
+    "sbClipFeedbackLoading": "Reading your review feedback…",
     "sbClipsEmptyDetail": "ビデオデスクやウェブサイトで生成したクリップはここに届きます。",
     "sbClipsEmptyMessage": "生成したクリップはまだありません。",
     "sbClipsErrorMessage": "あなたのクリップは安全です — シェルフが応答しなかっただけです。もう一度お試しください。",
@@ -26447,7 +26452,14 @@
     "actionRefund": "Refund the held fee in full"
   },
   "worldHashtag": {
+    "challengeLoadFailed": "The challenge is still running — this desk just couldn't read it. Try again.",
+    "challengeLoadFailedTitle": "That challenge couldn't open.",
+    "challengeLoading": "Opening the challenge…",
+    "challengeNoStandings": "No entries yet — the board is waiting for its first.",
+    "challengeStandingLine": "#{{rank}} {{title}} — {{name}} · {{votes}} votes · {{views}} views",
+    "challengeStandingsHeading": "Live standings",
     "deskTitle": "Hashtag Hub",
+    "openChallenge": "Open challenge",
     "tagline": "Every tag is a doorway: shorts, videos, tracks and challenges under one hashtag — the same hub the website opens for a tag.",
     "searchPlaceholder": "Type a hashtag",
     "searchButton": "Open tag",

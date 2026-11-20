@@ -147,6 +147,11 @@ export function WinnersCirclePanel({ isLight, isGuest }: { isLight: boolean; isG
   const [detailTick, setDetailTick] = useState(0);
 
   const [works, setWorks] = useState<MyContestWork[] | null>(null);
+  /* The picker's own honest state (B4-12): a failed my-works read
+     is a failure with a retry — never an empty list wearing the
+     "you have no published work" line. */
+  const [worksFailed, setWorksFailed] = useState(false);
+  const [worksTick, setWorksTick] = useState(0);
   const [pickedWorkId, setPickedWorkId] = useState("");
   const [podium, setPodium] = useState<(string | null)[]>([null, null, null]);
 
@@ -207,7 +212,9 @@ export function WinnersCirclePanel({ isLight, isGuest }: { isLight: boolean; isG
   }, [selectedId, detailTick, tick]);
 
   /* The member's own works, for the picker (members only — a
-   * guest never fires it). */
+   * guest never fires it). The seam throws on a failed read, and
+   * the catch is the picker's error state (B4-12) — the works
+   * list itself is written only from a proven answer. */
   useEffect(() => {
     if (isGuest) return;
     let cancelled = false;
@@ -216,16 +223,19 @@ export function WinnersCirclePanel({ isLight, isGuest }: { isLight: boolean; isG
         const token = await getAccessToken().catch(() => null);
         if (!token) return;
         const mine = await fetchMyContestWorks(token);
-        if (!cancelled) setWorks(mine);
+        if (!cancelled) {
+          setWorks(mine);
+          setWorksFailed(false);
+        }
       } catch {
-        if (!cancelled) setWorks([]);
+        if (!cancelled) setWorksFailed(true);
       }
     })();
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isGuest, tick]);
+  }, [isGuest, tick, worksTick]);
 
   const myEntry = useMemo(
     () => (detail ? myContestEntry(detail.entries, userId) : null),
@@ -448,6 +458,15 @@ export function WinnersCirclePanel({ isLight, isGuest }: { isLight: boolean; isG
                   <p className={`px-1 text-sm ${sub}`} data-testid="world-contest-my-entry">
                     {t("worldSocialDesk.winnersMyEntry", { work: myEntry.workTitle })}
                   </p>
+                ) : worksFailed ? (
+                  <div data-testid="world-contest-works-failed">
+                    <NativeErrorState
+                      isLight={isLight}
+                      title={t("worldSocialDesk.winnersWorksErrorTitle")}
+                      message={t("worldSocialDesk.winnersWorksErrorMessage")}
+                      onRetry={() => setWorksTick((n) => n + 1)}
+                    />
+                  </div>
                 ) : (
                   <div className="flex flex-wrap items-end gap-2 px-1">
                     <label className={`flex min-w-56 flex-1 flex-col gap-1 text-xs font-bold ${sub}`}>
