@@ -2154,6 +2154,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 size="sm"
                 variant="outline"
                 onClick={() => setLinesVisible((v) => !v)}
+                aria-expanded={linesVisible}
                 className="gap-1.5 border-white/15"
               >
                 {linesVisible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}

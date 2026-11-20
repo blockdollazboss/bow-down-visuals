@@ -13,6 +13,10 @@
  *     layered outline-none can never suppress it) and no !-important or
  *     inline outline suppression exists in the tree;
  *  5. no toggle-shaped button without an aria state attribute.
+ *     Stack50 W4 C4-10: the class-5 scanner is extended — it sees
+ *     shadcn <Button>, follows one level of same-file handler
+ *     indirection, and follows onToggle/open/expanded prop pairs;
+ *     genuine non-disclosures sit on its explicit acquittal list.
  *
  * Acquittals (evidence in ~/workspace/stack900-a11y-round-2-report.md):
  *  - display:none file inputs are ref-triggered by named visible
@@ -222,35 +226,185 @@ function unnamedButtons(rawSrc: string): string[] {
   return bad;
 }
 
-/* ── class 5 scanner ───────────────────────────────────────────────
- * Two toggle shapes, both proven against the tree this round:
+/* ── class 5 scanner (extended, Stack50 W4 C4-10) ──────────────────
+ * Two toggle shapes, both proven against the tree:
  *  flip       — a setter called with a boolean negation
  *               (setX(!x), setX((p) => !p), toggleX(!x));
  *  disclosure — a setter called with an identity ternary
  *               (setX(cur === id ? null : id)) — accordion/panel shape.
  * Selection setters (setX(value)) and list mutators (setX(prev =>
- * prev.filter(...))) are NOT toggles and stay out of scope. */
-const CLICK_SETTER = /onClick=\{[^}]*?(set[A-Z]\w*|toggle\w*)\s*\(/g;
-const FLIP_ARG = /\(\s*(!|\(?\s*\w+\s*\)?\s*=>\s*!|prev\s*=>\s*!)/;
+ * prev.filter(...))) are NOT toggles and stay out of scope.
+ *
+ * The original scanner only saw a flip written inline in a raw
+ * <button>'s own onClick — three blind spots let C4-06…C4-09 ship
+ * stateless (census C4-10). The extended scanner also:
+ *  (a) treats shadcn <Button> as a button tag;
+ *  (b) follows one level of indirection: an onClick that calls a
+ *      handler DEFINED IN THE SAME FILE whose own body flips state.
+ *      The handler test is stricter than the inline one — the flip
+ *      argument is bounded to the call's own parentheses, the flip
+ *      shapes are anchored, and the disclosure ternary must compare
+ *      the setter's OWN state var (setX(x === id ? …)), so selection
+ *      ternaries (setMsg(mode === "x" ? …)), value coercions
+ *      (setX(!!value)) and busy-flag writes inside action handlers
+ *      whose argument merely CONTAINS a "(!" later in the body are
+ *      not flips;
+ *  (c) follows prop-drilled toggles: a button with onClick={onToggle}
+ *      inside a component that receives onToggle together with an
+ *      open/expanded prop (the FinalVideoExport shape, C4-07).
+ * A flagged button is an offender unless it sits on the explicit
+ * CLASS5_ACQUITTALS list (file + handler + why it is genuinely not a
+ * disclosure); the sweep also fails on a stale acquittal whose flag
+ * no longer exists, so the list cannot silently rot. */
+function braceEnd(s: string, i: number): number {
+  let depth = 0;
+  let quote: string | null = null;
+  while (i < s.length) {
+    const c = s[i];
+    if (quote) {
+      if (c === "\\") { i += 2; continue; }
+      if (c === quote) quote = null;
+    } else if (c === '"' || c === "'" || c === "`") quote = c;
+    else if (c === "{") depth++;
+    else if (c === "}") { depth--; if (depth === 0) return i; }
+    i++;
+  }
+  return s.length;
+}
+function parenArg(text: string, openIdx: number): string {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = openIdx; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      if (c === "\\") i++;
+      else if (c === quote) quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === "`") { quote = c; continue; }
+    if (c === "(") depth++;
+    else if (c === ")") { depth--; if (depth === 0) return text.slice(openIdx, i + 1); }
+  }
+  return text.slice(openIdx, openIdx + 120);
+}
+const FLIP_ARG_ANCHORED = /^\(\s*(!\s*[A-Za-z_$][\w$]*\s*\)|\(?\s*\w+\s*\)?\s*=>\s*!|prev\s*=>\s*!)/;
 const DISCLOSURE_ARG = /\(\s*\w+\s*(===|!==)\s*[^)]*\?/;
-function togglesWithoutState(rawSrc: string): string[] {
+function isFlipText(text: string): boolean {
+  for (const m of text.matchAll(/(set[A-Z]\w*|toggle\w*)\s*\(/g)) {
+    const argText = parenArg(text, m.index + m[0].length - 1);
+    if (FLIP_ARG_ANCHORED.test(argText) || DISCLOSURE_ARG.test(argText)) return true;
+  }
+  return false;
+}
+function isHandlerFlipText(text: string): boolean {
+  for (const m of text.matchAll(/(set[A-Z]\w*|toggle\w*)\s*\(/g)) {
+    const argText = parenArg(text, m.index + m[0].length - 1);
+    if (FLIP_ARG_ANCHORED.test(argText)) return true;
+    if (m[1].startsWith("set")) {
+      const varName = m[1].slice(3, 4).toLowerCase() + m[1].slice(4);
+      if (new RegExp(`^\\(\\s*${varName}\\s*(===|!==)`).test(argText)) return true;
+    }
+  }
+  return false;
+}
+function flipHandlers(s: string): Set<string> {
+  const names = new Set<string>();
+  for (const m of s.matchAll(/(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)) {
+    const name = m[1];
+    if (!name) continue;
+    const brace = s.indexOf("{", m.index + m[0].length);
+    if (brace === -1) continue;
+    const sig = s.slice(m.index, brace);
+    if (sig.includes(";")) continue;
+    const body = s.slice(brace, braceEnd(s, brace) + 1);
+    if (isHandlerFlipText(body)) names.add(name);
+  }
+  for (const m of s.matchAll(/const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(/g)) {
+    const name = m[1];
+    if (!name) continue;
+    const arrow = s.indexOf("=>", m.index + m[0].length);
+    if (arrow === -1) continue;
+    const between = s.slice(m.index, arrow);
+    if (between.includes(";")) continue;
+    let j = arrow + 2;
+    while (j < s.length && /\s/.test(s[j])) j++;
+    let body: string;
+    if (s[j] === "{") body = s.slice(j, braceEnd(s, j) + 1);
+    else {
+      const nl = s.indexOf("\n", j);
+      body = s.slice(j, nl === -1 ? s.length : nl);
+    }
+    if (isHandlerFlipText(body)) names.add(name);
+  }
+  return names;
+}
+function onToggleSpans(s: string): [number, number][] {
+  const spans: [number, number][] = [];
+  for (const m of s.matchAll(/(?:function\s+[A-Za-z_$][\w$]*\s*\(|const\s+[A-Za-z_$][\w$]*\s*=\s*\()/g)) {
+    const paren = s.indexOf("(", m.index);
+    const dStart = s.indexOf("{", paren);
+    if (dStart === -1) continue;
+    const dEnd = braceEnd(s, dStart);
+    const props = s.slice(dStart, dEnd + 1);
+    if (!/\bonToggle\b/.test(props) || !/(\bopen\b|\bexpanded\b)/.test(props)) continue;
+    const closeParen = s.indexOf(")", dEnd);
+    if (closeParen === -1) continue;
+    const bStart = s.indexOf("{", closeParen);
+    if (bStart === -1) continue;
+    spans.push([m.index, braceEnd(s, bStart)]);
+  }
+  return spans;
+}
+interface ToggleFlag { tag: string; via: string }
+function togglesWithoutState(rawSrc: string): ToggleFlag[] {
   const s = stripBlockComments(rawSrc);
-  const bad: string[] = [];
-  for (const m of s.matchAll(CLICK_SETTER)) {
-    const after = s.slice(m.index, m.index + 140);
-    const callAt = after.search(/(set[A-Z]\w*|toggle\w*)\s*\(/);
-    const argText = after.slice(callAt);
-    if (!FLIP_ARG.test(argText) && !DISCLOSURE_ARG.test(argText)) continue;
-    const bStart = s.lastIndexOf("<button", m.index);
-    if (bStart < 0) continue;
-    const bEnd = tagEnd(s, bStart + "<button".length);
-    if (bEnd < m.index) continue;
-    const tag = s.slice(bStart, bEnd + 1);
+  const bad: ToggleFlag[] = [];
+  const handlers = flipHandlers(s);
+  const otSpans = onToggleSpans(s);
+  for (const m of s.matchAll(/<(button|Button)\b/g)) {
+    const end = tagEnd(s, m.index + m[0].length);
+    const tag = s.slice(m.index, end + 1);
     if (/aria-expanded|aria-pressed|aria-checked|aria-selected|role=/.test(tag)) continue;
-    bad.push(tag.replace(/\s+/g, " ").slice(0, 110));
+    const ocAt = tag.indexOf("onClick={");
+    if (ocAt === -1) continue;
+    const exprStart = m.index + ocAt + "onClick=".length;
+    const expr = s.slice(exprStart, braceEnd(s, exprStart) + 1);
+    let via: string | null = null;
+    if (isFlipText(expr)) via = "direct";
+    if (!via) {
+      for (const h of handlers) {
+        if (new RegExp(`\\b${h}\\b`).test(expr)) { via = `handler:${h}`; break; }
+      }
+    }
+    if (!via && /^\{\s*(props\.)?onToggle\s*\}$/.test(expr.trim())) {
+      if (otSpans.some(([a, b]) => a <= m.index && m.index <= b)) via = "onToggle-prop";
+    }
+    if (via) bad.push({ tag: tag.replace(/\s+/g, " ").slice(0, 110), via });
   }
   return bad;
 }
+/* Explicit class-5 acquittals (C4-10): controls the extended scanner
+ * flags whose handler flips state, but which are genuinely NOT
+ * disclosures — no region is shown or hidden by the button. Social
+ * actions swap their own label/title with the server state; run /
+ * load / export actions flip only busy/phase flags on the way to
+ * doing their one job. Each entry must keep matching a live flag or
+ * the sweep fails (no stale acquittals). */
+const CLASS5_ACQUITTALS: { rel: string; via: string; reason: string }[] = [
+  { rel: "components/audio/DeverbPanel.tsx", via: "handler:startDeverb", reason: "Run button — starts the deverb job; its flips are job-phase flags and it shows/hides no region." },
+  { rel: "components/discovery/cards.tsx", via: "handler:handleRepost", reason: "Social row action — repost/undo against the server; its title swaps with the state. Not a disclosure." },
+  { rel: "components/player/MediaActions.tsx", via: "handler:handleLike", reason: "Social action — like/unlike against the server; its title swaps Like/Unlike. Not a disclosure." },
+  { rel: "components/player/MediaActions.tsx", via: "handler:handleRepost", reason: "Social action — repost/undo against the server; its title swaps with the state. Not a disclosure." },
+  { rel: "components/social/PostCard.tsx", via: "handler:toggleSave", reason: "Social action — save/unsave against the server; the bookmark icon fills when saved. Not a disclosure." },
+  { rel: "pages/artist-vault.tsx", via: "handler:loadSongs", reason: "Load action — fetches the song list; its flips are loading flags only." },
+  { rel: "pages/audio-studio.tsx", via: "handler:exportStemMidi", reason: "Export action — generates a MIDI download; its flips are busy flags only." },
+  { rel: "pages/memberships.tsx", via: "handler:load", reason: "Retry/load action — refetches the page data; its flips are loading flags only." },
+  { rel: "pages/shorts.tsx", via: "handler:doLike", reason: "Social action — like/unlike against the server. Not a disclosure." },
+  { rel: "pages/shorts.tsx", via: "handler:toggleFollow", reason: "Social action — follow/unfollow against the server; its label swaps Follow/Following. Not a disclosure." },
+  { rel: "pages/songs.tsx", via: "handler:exportMidi", reason: "Export action — generates a MIDI download; its flips are busy flags only." },
+  { rel: "pages/stream/playlist.tsx", via: "handler:handleFollow", reason: "Social action — follow/unfollow against the server; its title swaps with the state. Not a disclosure." },
+];
+
 
 describe("round 2 — class 3: every form field has an accessible name", () => {
   it("no unlabelled input/select/textarea anywhere on the 2D site", {
@@ -281,10 +435,24 @@ describe("round 2 — class 5: toggles expose their state", () => {
     timeout: 60_000,
   }, () => {
     const offenders: string[] = [];
+    const acquittedUsed = new Set<string>();
     for (const { rel, src } of allSources()) {
-      for (const tag of togglesWithoutState(src)) offenders.push(`${rel}: ${tag}`);
+      for (const flag of togglesWithoutState(src)) {
+        const acq = CLASS5_ACQUITTALS.find((a) => a.rel === rel && a.via === flag.via);
+        if (acq) {
+          acquittedUsed.add(`${acq.rel}::${acq.via}`);
+          continue;
+        }
+        offenders.push(`${rel}: ${flag.tag}`);
+      }
     }
     expect(offenders).toEqual([]);
+    /* No stale acquittals: every entry must still match a live flag. */
+    expect(
+      CLASS5_ACQUITTALS.filter((a) => !acquittedUsed.has(`${a.rel}::${a.via}`)).map(
+        (a) => `${a.rel}::${a.via} — ${a.reason}`,
+      ),
+    ).toEqual([]);
   });
 });
 

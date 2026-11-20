@@ -607,6 +607,7 @@ export default function TemplatesTabPanel({
                           variant="outline"
                           className="border-white/15 text-white/70 hover:border-[#e8c86a]/50"
                           onClick={() => setProjectPickerFor(projectPickerFor === slot.key ? null : slot.key)}
+                          aria-expanded={projectPickerFor === slot.key}
                         >
                           <Film className="h-3.5 w-3.5 mr-1.5" /> {t("videoTemplates.fromProject")}
                         </Button>
