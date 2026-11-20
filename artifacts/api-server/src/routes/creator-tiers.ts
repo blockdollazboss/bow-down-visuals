@@ -538,7 +538,7 @@ router.post("/creator-tiers/change", requireAuth, publicApiLimiter, async (req: 
     } catch (err) {
       const msg = (err as { message?: string })?.message ?? "unknown";
       logger.error({ err, msg, userId: req.userId }, "creator-tiers change: already-applied check failed");
-      res.status(502).json({ error: `Couldn't change your plan: ${msg}` });
+      res.status(502).json({ error: "Couldn't change your plan — try again in a moment." });
       return;
     }
     res.status(409).json({
@@ -603,7 +603,7 @@ router.post("/creator-tiers/change", requireAuth, publicApiLimiter, async (req: 
   } catch (err) {
     const msg = (err as { message?: string })?.message ?? "unknown";
     logger.error({ err, msg, userId: req.userId }, "creator-tiers change: subscription update failed");
-    res.status(502).json({ error: `Couldn't change your plan: ${msg}` });
+    res.status(502).json({ error: "Couldn't change your plan — try again in a moment." });
   }
 });
 
@@ -755,7 +755,7 @@ router.post("/creator-tiers/checkout", requireAuth, publicApiLimiter, async (req
     } catch (err) {
       const msg = (err as { message?: string })?.message ?? "unknown";
       logger.error({ err, msg }, "creator-tiers checkout: subscription update failed");
-      res.status(502).json({ error: `Couldn't change your plan: ${msg}` });
+      res.status(502).json({ error: "Couldn't change your plan — try again in a moment." });
     }
     return;
   }
