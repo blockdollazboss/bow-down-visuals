@@ -126,7 +126,11 @@ const MONEY_KEYS = [
   "emailWriteNewsletter",
   "relSubmitButton",
   "relSubmittedPaid",
-  "relSubmitConfirm",
+  // relSubmitConfirm retired at Stack-50 Wave 4 certification: A4-15
+  // replaced ReleaseDesk's window.confirm with CreditConfirm, which
+  // orphaned the confirm-message key (and its relYourPlatforms
+  // fallback) in all 10 catalogs; both keys were deleted everywhere,
+  // so the money-key set shrinks by the one entry.
   "relAiCostSuffix",
   "relSplitTotal",
 ];
@@ -145,7 +149,10 @@ describe("Schedule/Release-family extraction (unit 45)", () => {
   });
 
   it("the namespace holds the family's full extracted key set", () => {
-    expect(enKeys.length).toBe(471);
+    // 471 through Stack-50 Wave 4's build; −2 at Wave-4 certification
+    // (relSubmitConfirm + relYourPlatforms retired — A4-15's
+    // CreditConfirm conversion orphaned them in every catalog).
+    expect(enKeys.length).toBe(469);
   });
 
   it("every catalog key is referenced by a component (no orphans, no remainder)", () => {

@@ -22679,8 +22679,6 @@
     "relSubmitBlockedNote": "Conclua cada linha da lista de verificação e o botão de envio acenderá.",
     "relSubmittedPaid": "Submitted — {{amount}} Visual Bucs paid. Delivery status is below.",
     "relSubmittedPlain": "Enviado. O status de entrega está abaixo.",
-    "relSubmitConfirm": "Submit \"{{title}}\" for distribution for {{price}} Visual Bucs?\n\nThis pays the aggregator delivery fee and queues delivery to {{platforms}}.",
-    "relYourPlatforms": "suas plataformas",
     "relSubmittedFallback": "Lançamento enviado — entrega na fila. Acompanhe cada plataforma abaixo.",
     "relSubmitOutOfBucs": "Sem Visual Bucs — recarregue e a mesa de lançamentos estará pronta novamente. Seu rascunho está salvo.",
     "relSubmitFailedFallback": "Não foi possível enviar o lançamento.",

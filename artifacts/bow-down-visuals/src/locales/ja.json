@@ -22646,8 +22646,6 @@
     "relSubmitBlockedNote": "チェックリストのすべての行を完了すると送信ボタンが点灯します。",
     "relSubmittedPaid": "Submitted — {{amount}} Visual Bucs paid. Delivery status is below.",
     "relSubmittedPlain": "送信しました。配信ステータスは以下です。",
-    "relSubmitConfirm": "Submit \"{{title}}\" for distribution for {{price}} Visual Bucs?\n\nThis pays the aggregator delivery fee and queues delivery to {{platforms}}.",
-    "relYourPlatforms": "あなたのプラットフォーム",
     "relSubmittedFallback": "リリースを送信しました — 配信がキューに入りました。以下で各プラットフォームを追跡してください。",
     "relSubmitOutOfBucs": "Visual Bucsが不足しています — チャージすればリリースデスクが再び使えます。下書きは保存されています。",
     "relSubmitFailedFallback": "リリースを送信できませんでした。",

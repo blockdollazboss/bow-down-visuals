@@ -22650,8 +22650,6 @@
     "relSubmitBlockedNote": "체크리스트의 모든 줄을 완료하면 제출 버튼이 켜집니다.",
     "relSubmittedPaid": "Submitted — {{amount}} Visual Bucs paid. Delivery status is below.",
     "relSubmittedPlain": "제출되었습니다. 배송 상태는 아래에 있습니다.",
-    "relSubmitConfirm": "Submit \"{{title}}\" for distribution for {{price}} Visual Bucs?\n\nThis pays the aggregator delivery fee and queues delivery to {{platforms}}.",
-    "relYourPlatforms": "내 플랫폼",
     "relSubmittedFallback": "릴리스가 제출되었습니다 — 배송이 대기열에 있습니다. 아래에서 모든 플랫폼을 추적하세요.",
     "relSubmitOutOfBucs": "Visual Bucs가 부족합니다 — 충전하면 릴리스 데스크를 다시 사용할 수 있습니다. 초안이 저장되었습니다.",
     "relSubmitFailedFallback": "릴리스를 제출할 수 없습니다.",

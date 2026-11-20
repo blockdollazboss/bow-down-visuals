@@ -22766,8 +22766,6 @@
     "relSubmitBlockedNote": "أكمل كل سطر في قائمة التحقق وسيضيء زر الإرسال.",
     "relSubmittedPaid": "Submitted — {{amount}} Visual Bucs paid. Delivery status is below.",
     "relSubmittedPlain": "تم الإرسال. حالة التسليم أدناه.",
-    "relSubmitConfirm": "Submit \"{{title}}\" for distribution for {{price}} Visual Bucs?\n\nThis pays the aggregator delivery fee and queues delivery to {{platforms}}.",
-    "relYourPlatforms": "منصاتك",
     "relSubmittedFallback": "تم إرسال الإصدار — التسليم في قائمة الانتظار. تابع كل منصة أدناه.",
     "relSubmitOutOfBucs": "نفدت Visual Bucs — اشحن وسيكون مكتب الإصدارات جاهزًا مجددًا. مسودتك محفوظة.",
     "relSubmitFailedFallback": "تعذر إرسال الإصدار.",

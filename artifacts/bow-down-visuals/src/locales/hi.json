@@ -22650,8 +22650,6 @@
     "relSubmitBlockedNote": "चेकलिस्ट की हर पंक्ति पूरी करें और सबमिट बटन روشن हो जाएगा।",
     "relSubmittedPaid": "Submitted — {{amount}} Visual Bucs paid. Delivery status is below.",
     "relSubmittedPlain": "सबमिट किया गया। डिलीवरी की स्थिति नीचे है।",
-    "relSubmitConfirm": "Submit \"{{title}}\" for distribution for {{price}} Visual Bucs?\n\nThis pays the aggregator delivery fee and queues delivery to {{platforms}}.",
-    "relYourPlatforms": "आपके प्लेटफ़ॉर्म",
     "relSubmittedFallback": "रिलीज़ सबमिट की गई — डिलीवरी कतार में है। नीचे हर प्लेटफ़ॉर्म को ट्रैक करें।",
     "relSubmitOutOfBucs": "Visual Bucs खत्म — टॉप अप करें और Release Desk फिर तैयार है। आपका ड्राफ़्ट सहेजा गया है।",
     "relSubmitFailedFallback": "रिलीज़ सबमिट नहीं की जा सकी।",

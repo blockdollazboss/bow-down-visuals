@@ -22679,8 +22679,6 @@
     "relSubmitBlockedNote": "Terminez chaque ligne de la liste de contrôle et le bouton de soumission s'allumera.",
     "relSubmittedPaid": "Submitted — {{amount}} Visual Bucs paid. Delivery status is below.",
     "relSubmittedPlain": "Soumis. Le statut de livraison est ci-dessous.",
-    "relSubmitConfirm": "Submit \"{{title}}\" for distribution for {{price}} Visual Bucs?\n\nThis pays the aggregator delivery fee and queues delivery to {{platforms}}.",
-    "relYourPlatforms": "vos plateformes",
     "relSubmittedFallback": "Sortie soumise — livraison en file. Suivez chaque plateforme ci-dessous.",
     "relSubmitOutOfBucs": "Plus de Visual Bucs — rechargez et le bureau des sorties sera de nouveau prêt. Votre brouillon est enregistré.",
     "relSubmitFailedFallback": "Impossible de soumettre la sortie.",
