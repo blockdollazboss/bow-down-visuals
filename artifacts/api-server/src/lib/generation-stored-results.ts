@@ -1,7 +1,30 @@
 import { and, eq } from "drizzle-orm";
 import { db, generationStoredResultsTable } from "@workspace/db";
 import { logger } from "./logger";
-import { isMissingSchemaError } from "./pg-errors";
+import { isMissingSchemaError, schemaFallbackAllowed } from "./pg-errors";
+
+/**
+ * Launch-gated missing-schema predicate (stack50 wave 4 D4-02, the
+ * sale-splits/loop-exchange pattern): the missing-schema checks in
+ * this layer used to consult isMissingSchemaError directly, so the
+ * SCHEMA_FALLBACK_STRICT launch gate never reached this store — a
+ * missing generation_stored_results table degraded silently forever,
+ * even after the gate was armed for every sibling surface. Routing
+ * the predicate through schemaFallbackAllowed keeps the disarmed
+ * behavior byte-identical (missing schema → silent fail-open); once
+ * armed, the gate logs the missing schema at error level with the
+ * site label and refuses the SILENT fallback, so the call site's own
+ * log line fires too — the degradation is loud, never invisible.
+ * The fail-open return itself is unchanged in both postures: this
+ * layer's contract is that a storage failure can never error a paid
+ * rail or double-charge.
+ */
+export function isMissingStoredResultsStorage(
+  err: unknown,
+  site = "generation-stored-results:storage",
+): boolean {
+  return schemaFallbackAllowed(isMissingSchemaError(err), err, site);
+}
 
 /**
  * Durable stored results for the generation rails (migration 0333,
@@ -61,7 +84,7 @@ export async function findStoredGenerationResult(
     if (!row || row.userId !== userId || row.rail !== rail || !row.result) return null;
     return row.result;
   } catch (err) {
-    if (!isMissingSchemaError(err)) {
+    if (!isMissingStoredResultsStorage(err, "generation-stored-results:lookup")) {
       logger.warn(
         { err, rail, idempotencyKey },
         "[generation-stored-results] stored-result lookup failed — generating fresh (fail-open)",
@@ -130,7 +153,7 @@ export async function deleteStoredGenerationResult(
         ),
       );
   } catch (err) {
-    if (!isMissingSchemaError(err)) {
+    if (!isMissingStoredResultsStorage(err, "generation-stored-results:delete")) {
       logger.warn(
         { err, rail, idempotencyKey },
         "[generation-stored-results] stored-result delete failed — the existing row keeps being read (fail-open)",
