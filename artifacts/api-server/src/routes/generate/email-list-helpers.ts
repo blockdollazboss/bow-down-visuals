@@ -2,6 +2,7 @@
  * Email List Builder — pure helpers (pricing, validation, prompt building,
  * CSV export). Kept free of Express/DB imports so unit tests stay fast.
  */
+import { configuredSiteOrigin } from "../../lib/site-origin";
 
 /* 1 credit per AI newsletter draft — env-overridable without a deploy.
    A newsletter draft is a short GPT-6 Sol completion (a fraction of a cent
@@ -118,9 +119,13 @@ export function subscribersToCsv(
   return lines.join("\n");
 }
 
-/* Embeddable signup form snippet for the creator's own site. */
-export function buildEmbedSnippet(handle: string, listName: string): string {
-  const action = `https://bowdownvisuals.com/api/email-list/subscribe`;
+/* Embeddable signup form snippet for the creator's own site. The form
+   action resolves through the shared site-origin helper (D4-06) — an
+   explicit origin may be passed, else the configured site origin is
+   used; when neither exists the action stays site-relative rather
+   than silently posting signups to production. */
+export function buildEmbedSnippet(handle: string, listName: string, origin?: string | null): string {
+  const action = `${origin ?? configuredSiteOrigin() ?? ""}/api/email-list/subscribe`;
   return (
     `<!-- ${listName} — email signup (Bow Down Visuals) -->\n` +
     `<form action="${action}" method="POST" ` +

@@ -10,6 +10,7 @@ import { eq, and, desc, sql } from "drizzle-orm";
 import { mirrorExternalMediaUrl } from "../lib/mirrorMedia";
 import { refreshSupabaseStorageUrl } from "../lib/objectStorage";
 import { invokeRailHandler, type RailCoreDeps, type RailCoreResult } from "../lib/rail-core";
+import { resolveSiteOrigin } from "../lib/site-origin";
 
 /* Mirror-on-save (2026-10-13 law): the page avatar is re-hosted into
    permanent storage at save time; reads re-sign the stored ref fresh.
@@ -101,11 +102,15 @@ async function uniqueSlug(base: string, excludeId?: string): Promise<string> {
   return `${base}-${Date.now().toString(36)}`;
 }
 
-function publicUrl(slug: string): string {
-  return `https://bowdownvisuals.com/bio/${slug}`;
+/* D4-06: the public URL resolves through the shared site-origin
+   helper — never a hardcoded production origin. When no origin can
+   be determined the site-relative path is served instead. */
+function publicUrl(slug: string, req?: Request): string {
+  const origin = resolveSiteOrigin(req);
+  return origin ? `${origin}/bio/${slug}` : `/bio/${slug}`;
 }
 
-function toPublicPage(row: Record<string, unknown>) {
+function toPublicPage(row: Record<string, unknown>, req?: Request) {
   return {
     slug: row.slug,
     displayName: row.displayName,
@@ -118,7 +123,7 @@ function toPublicPage(row: Record<string, unknown>) {
     featured: row.featured,
     tipJarUrl: row.tipJarUrl,
     viewCount: row.viewCount,
-    url: publicUrl(String(row.slug)),
+    url: publicUrl(String(row.slug), req),
   };
 }
 
@@ -146,7 +151,7 @@ router.get("/bio-pages/me", requireAuth, async (req: Request, res: Response) => 
         tipJarUrl: r.tipJarUrl,
         isPublished: r.isPublished,
         viewCount: r.viewCount,
-        url: publicUrl(r.slug),
+        url: publicUrl(r.slug, req),
         updatedAt: r.updatedAt,
       }))),
     });
@@ -198,7 +203,7 @@ router.post("/bio-pages", requireAuth, async (req: Request, res: Response) => {
         isPublished: false,
       })
       .returning();
-    res.json({ ok: true, page: { ...toPublicPage(row as unknown as Record<string, unknown>), avatarUrl: await presentAvatar(row.avatarUrl), id: row.id, isPublished: false, url: publicUrl(slug) } });
+    res.json({ ok: true, page: { ...toPublicPage(row as unknown as Record<string, unknown>, req), avatarUrl: await presentAvatar(row.avatarUrl), id: row.id, isPublished: false, url: publicUrl(slug, req) } });
   } catch (err) {
     req.log.error({ err }, "[bio-pages] create failed");
     res.status(500).json({ ok: false, error: "Failed to create bio page" });
@@ -256,7 +261,7 @@ router.put("/bio-pages/:id", requireAuth, async (req: Request, res: Response) =>
       })
       .where(eq(bioPagesTable.id, id))
       .returning();
-    res.json({ ok: true, page: { ...toPublicPage(row as unknown as Record<string, unknown>), avatarUrl: await presentAvatar(row.avatarUrl), id: row.id, isPublished: row.isPublished, url: publicUrl(row.slug) } });
+    res.json({ ok: true, page: { ...toPublicPage(row as unknown as Record<string, unknown>, req), avatarUrl: await presentAvatar(row.avatarUrl), id: row.id, isPublished: row.isPublished, url: publicUrl(row.slug, req) } });
   } catch (err) {
     req.log.error({ err }, "[bio-pages] update failed");
     res.status(500).json({ ok: false, error: "Failed to save bio page" });
@@ -295,7 +300,7 @@ const publishBioPageHandler = async (req: Request, res: Response) => {
       return;
     }
     if (page.isPublished) {
-      res.status(409).json({ ok: false, error: "This page is already published.", url: publicUrl(page.slug) });
+      res.status(409).json({ ok: false, error: "This page is already published.", url: publicUrl(page.slug, req) });
       return;
     }
     if (!page.displayName.trim()) {
@@ -322,7 +327,7 @@ const publishBioPageHandler = async (req: Request, res: Response) => {
       .where(and(eq(bioPagesTable.id, id), eq(bioPagesTable.isPublished, false)))
       .returning();
     if (!claimed) {
-      res.status(409).json({ ok: false, error: "This page is already published.", url: publicUrl(page.slug) });
+      res.status(409).json({ ok: false, error: "This page is already published.", url: publicUrl(page.slug, req) });
       return;
     }
     const rollbackClaim = async (): Promise<void> => {
@@ -360,7 +365,7 @@ const publishBioPageHandler = async (req: Request, res: Response) => {
     try {
       res.json({
         ok: true,
-        url: publicUrl(claimed.slug),
+        url: publicUrl(claimed.slug, req),
         slug: claimed.slug,
         creditsRemaining,
       });
@@ -441,7 +446,7 @@ router.get("/bio-pages/public/:slug", async (req: Request, res: Response) => {
         .maybeSingle();
       referralCode = (data as { code?: string } | null)?.code ?? null;
     } catch { /* non-fatal */ }
-    res.json({ ok: true, page: { ...toPublicPage(page as unknown as Record<string, unknown>), avatarUrl: await presentAvatar(page.avatarUrl), referralCode } });
+    res.json({ ok: true, page: { ...toPublicPage(page as unknown as Record<string, unknown>, req), avatarUrl: await presentAvatar(page.avatarUrl), referralCode } });
   } catch (err) {
     req.log.error({ err }, "[bio-pages] public fetch failed");
     res.status(500).json({ ok: false, error: "Failed to load page" });

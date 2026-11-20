@@ -22,6 +22,7 @@ import {
   type ToolostTokens, type ToolostAiDocumentation,
 } from "../lib/distribution-toolost";
 import { refreshSupabaseStorageUrl } from "../lib/objectStorage";
+import { resolveSiteOrigin } from "../lib/site-origin";
 
 /* Stack 11 (in-house half) — Distribution & Legacy.
    Docking law: everything here serves the standalone release flow
@@ -30,7 +31,14 @@ import { refreshSupabaseStorageUrl } from "../lib/objectStorage";
    distribution.ts are untouched. */
 
 const router = Router();
-const APP_PUBLIC_URL = (process.env["APP_PUBLIC_URL"] ?? "https://bowdownvisuals.com").replace(/\/$/, "");
+
+/* D4-06: absolute URLs resolve through the shared site-origin helper
+   (lib/site-origin) — no silent production default. Redirect flows
+   answer their honest not-configured 503 when no origin can be
+   determined; JSON URL fields fall back to the site-relative path. */
+function appPublicUrl(req?: Request): string | null {
+  return resolveSiteOrigin(req);
+}
 
 function param(req: Request, name: string): string {
   const v = req.params[name];
@@ -150,7 +158,12 @@ router.get("/distribution/spotify/auth-url", requireAuth, (req, res) => {
 });
 
 router.get("/distribution/spotify/callback", async (req, res) => {
-  const fail = (reason: string) => res.redirect(`${APP_PUBLIC_URL}/presave?spotify=error&reason=${encodeURIComponent(reason)}`);
+  const origin = appPublicUrl(req);
+  if (!origin) {
+    res.status(503).json({ error: "not_configured", message: "Account pre-save isn't configured yet — fans can still pre-save by email on the landing page." });
+    return;
+  }
+  const fail = (reason: string) => res.redirect(`${origin}/presave?spotify=error&reason=${encodeURIComponent(reason)}`);
   const { code, state } = req.query as { code?: string; state?: string };
   if (typeof code !== "string" || typeof state !== "string") { fail("missing_params"); return; }
   const pending = consumeState(state);
@@ -174,7 +187,7 @@ router.get("/distribution/spotify/callback", async (req, res) => {
       INSERT INTO social_accounts (id, user_id, platform, provider_user_id, username, access_token_encrypted, refresh_token_encrypted, token_expires_at)
       VALUES (${randomUUID()}, ${userId}, 'spotify', ${me.id ?? null}, ${me.display_name ?? null}, ${encrypted}, ${refreshEncrypted}, ${expiresAt})
     `);
-    res.redirect(pending.returnSlug ? `${APP_PUBLIC_URL}/presave/${pending.returnSlug}?spotify=connected` : `${APP_PUBLIC_URL}/presave?spotify=connected`);
+    res.redirect(pending.returnSlug ? `${origin}/presave/${pending.returnSlug}?spotify=connected` : `${origin}/presave?spotify=connected`);
   } catch (err) { logger.warn({ err }, "[stack11] spotify callback failed"); fail("oauth_failed"); }
 });
 
@@ -270,7 +283,12 @@ router.get("/distribution/toolost/auth-url", requireAuth, (req, res) => {
 });
 
 router.get("/distribution/toolost/callback", async (req, res) => {
-  const fail = (reason: string) => res.redirect(`${APP_PUBLIC_URL}/distribute?toolost=error&reason=${encodeURIComponent(reason)}`);
+  const origin = appPublicUrl(req);
+  if (!origin) {
+    res.status(503).json({ error: "not_configured", message: "Delivery connection isn't configured yet — your releases and drafts are unaffected." });
+    return;
+  }
+  const fail = (reason: string) => res.redirect(`${origin}/distribute?toolost=error&reason=${encodeURIComponent(reason)}`);
   const { code, state, error } = req.query as { code?: string; state?: string; error?: string };
   if (typeof error === "string" && error) { fail("denied"); return; }
   if (typeof code !== "string" || typeof state !== "string") { fail("missing_params"); return; }
@@ -290,7 +308,7 @@ router.get("/distribution/toolost/callback", async (req, res) => {
       INSERT INTO social_accounts (id, user_id, platform, provider_user_id, username, access_token_encrypted, refresh_token_encrypted, token_expires_at)
       VALUES (${randomUUID()}, ${userId}, 'toolost', ${profile.providerUserId}, ${profile.displayName}, ${encrypted}, ${refreshEncrypted}, ${expiresAt})
     `);
-    res.redirect(`${APP_PUBLIC_URL}/distribute?toolost=connected`);
+    res.redirect(`${origin}/distribute?toolost=connected`);
   } catch (err) {
     logger.warn({ err }, "[stack11] toolost callback failed");
     fail(err instanceof TooLostApiError ? "token_exchange_failed" : "oauth_failed");
@@ -952,7 +970,7 @@ router.post("/promote/unlock-gates", requireAuth, async (req, res) => {
     await db.execute(sql`INSERT INTO social_unlock_gates (id, owner_user_id, slug, title, action, target_profile_id, content_url, content_label, active) VALUES (${id}, ${req.userId!}, ${slug}, ${parsed.data.title}, ${parsed.data.action}, ${parsed.data.targetProfileId ?? null}, ${contentUrl}, ${parsed.data.contentLabel}, true)`);
     const r = await db.execute(sql`SELECT ${GATE_COLS} FROM social_unlock_gates WHERE id = ${id}`);
     const g = r.rows[0] as unknown as GateRow;
-    res.status(201).json({ gate: { ...gatePublicDto(g), id: g.id, contentUrl: g.content_url, url: `${APP_PUBLIC_URL}/unlock/${g.slug}` } });
+    res.status(201).json({ gate: { ...gatePublicDto(g), id: g.id, contentUrl: g.content_url, url: `${appPublicUrl(req) ?? ""}/unlock/${g.slug}` } });
   } catch (err) { logger.error({ err }, "[stack11] gate create failed"); res.status(500).json({ error: "Couldn't create the gate." }); }
 });
 

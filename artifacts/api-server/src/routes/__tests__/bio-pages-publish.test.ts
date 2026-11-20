@@ -148,6 +148,11 @@ let server: any;
 let baseUrl: string;
 
 beforeAll(async () => {
+  /* D4-06: bio URLs resolve through the shared site-origin helper —
+     this suite configures the production origin explicitly (as a real
+     production deployment does) instead of relying on a hardcoded
+     default that no longer exists. */
+  process.env["PUBLIC_SITE_URL"] = "https://bowdownvisuals.com";
   const app = express();
   app.use(express.json());
   app.use("/api", router);
@@ -157,6 +162,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  delete process.env["PUBLIC_SITE_URL"];
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
 
