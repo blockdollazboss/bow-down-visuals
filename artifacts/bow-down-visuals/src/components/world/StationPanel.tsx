@@ -184,6 +184,10 @@ const EventsDesk = lazy(() => import("@/components/world/native/EventsDesk").the
 const CollabsDesk = lazy(() => import("@/components/world/native/CollabsDesk").then((m) => ({ default: m.CollabsDesk })));
 const FeatureVerseDesk = lazy(() => import("@/components/world/native/FeatureVerseDesk").then((m) => ({ default: m.FeatureVerseDesk })));
 const HashtagDesk = lazy(() => import("@/components/world/native/HashtagDesk").then((m) => ({ default: m.HashtagDesk })));
+const DiscoveryBrowseDesk = lazy(() => import("@/components/world/native/DiscoveryBrowseDesk").then((m) => ({ default: m.DiscoveryBrowseDesk })));
+const ChooseArtistDesk = lazy(() => import("@/components/world/native/ChooseArtistDesk").then((m) => ({ default: m.ChooseArtistDesk })));
+const ProductGiftSendDesk = lazy(() => import("@/components/world/native/ProductGiftingDesk").then((m) => ({ default: m.ProductGiftSendDesk })));
+const ProductGiftsDesk = lazy(() => import("@/components/world/native/ProductGiftingDesk").then((m) => ({ default: m.ProductGiftsDesk })));
 const ScenesDesk = lazy(() => import("@/components/world/native/ScenesDesk").then((m) => ({ default: m.ScenesDesk })));
 const GrantsDesk = lazy(() => import("@/components/world/native/GrantsDesk").then((m) => ({ default: m.GrantsDesk })));
 /* Stack-50 world-social: the Stories desk + Trending Topics
@@ -1229,6 +1233,17 @@ export default function StationPanel(props: StationPanelProps) {
                       /api/explore + /api/discovery/search rails. */}
                   <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                     <ExploreDesk isLight={isLight} />
+                  </DeskDoor></PanelBoundary>
+                  {/* Discovery Browse (Stack 50 wave 4, B4-09):
+                      the 2D discovery taxonomy — lanes from
+                      /browse, genres from /genres, and the
+                      /genre/:genre + /vertical/:vertical hubs
+                      drilled into in-panel — on the pages' own
+                      public /api/discovery rails, stacked in the
+                      Hall beside ExploreDesk (search's sibling:
+                      browse is the other primary discovery mode). */}
+                  <PanelBoundary isLight={isLight} resetKey={`${station.id}:discovery-browse`}><DeskDoor isLight={isLight}>
+                    <DiscoveryBrowseDesk isLight={isLight} />
                   </DeskDoor></PanelBoundary>
                   {/* Trending Topics (stack-50 census item 8):
                       the site's own live hashtag board on the
