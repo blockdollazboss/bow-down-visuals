@@ -230,6 +230,48 @@ describe("Unlock gate — load-error card (Stack50 W3 C-03)", () => {
   });
 });
 
+describe("Splits agreement — load-error card (Stack50 W4 C4-05)", () => {
+  const splits = read("pages/splits-agreement.tsx");
+
+  it("the error state is a card with a refetch retry and a home door, not a bare paragraph", () => {
+    const block = blockAfter(splits, 'data-testid="splits-load-error"', 1400);
+    expect(block).toContain('data-testid="splits-retry-door"');
+    expect(block).toContain("setRetryNonce((n) => n + 1)");
+    expect(block).toContain('data-testid="splits-home-door"');
+    expect(block).toContain('href="/"');
+    expect(block).toContain('t("notFound.backToHome")');
+    expect(app).toContain('path="/splits/:slug"');
+  });
+
+  it("the retry nonce actually re-runs the agreement fetch", () => {
+    expect(splits).toContain("}, [slug, retryNonce, t]);");
+  });
+
+  it("the page's strings ride the splitsAgreement namespace, not literals", () => {
+    expect(splits).toContain('t("splitsAgreement.loading")');
+    expect(splits).toContain('t("splitsAgreement.notFound")');
+    expect(splits).toContain('t("splitsAgreement.badge")');
+    expect(splits).toContain('t("splitsAgreement.agreedShares")');
+    expect(splits).not.toContain("Loading the split agreement");
+    expect(splits).not.toContain("Royalty split agreement");
+  });
+
+  it("splitsAgreement keys exist in all 10 catalogs, English-verbatim outside en (UNREVIEWED)", { timeout: 60_000 }, () => {
+    const en = JSON.parse(read("locales/en.json")) as Record<string, Record<string, string>>;
+    const ns = en.splitsAgreement;
+    expect(ns).toBeTruthy();
+    expect(Object.keys(ns).sort()).toEqual([
+      "agreedShares", "agreementVersion", "badge", "effective", "loadFailed",
+      "loading", "madeWith", "madeWithTagline", "notFound", "pageDescription",
+      "pageTitle", "retry",
+    ]);
+    for (const loc of ["ar", "de", "es", "fr", "hi", "it", "ja", "ko", "pt"]) {
+      const cat = JSON.parse(read(`locales/${loc}.json`)) as Record<string, Record<string, string>>;
+      expect(cat.splitsAgreement, loc).toEqual(ns);
+    }
+  });
+});
+
 describe("Groups / Events — empty-box CTAs (Stack50 W3 C-04)", () => {
   const groups = read("pages/groups.tsx");
   const events = read("pages/events.tsx");

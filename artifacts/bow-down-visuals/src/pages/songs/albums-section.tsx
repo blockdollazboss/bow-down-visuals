@@ -417,6 +417,7 @@ export default function AlbumsSection({
               variant="outline"
               size="sm"
               onClick={() => setShowPicker((v) => !v)}
+              aria-expanded={showPicker}
               className="rounded-xl border-white/15 text-white/80 w-full"
             >
               <Plus className="h-4 w-4 mr-1" /> {showPicker ? "Hide song picker" : "Add songs from library"}

@@ -1964,6 +1964,7 @@ function QualityPanel({
       <button
         type="button"
         onClick={onToggle}
+        aria-expanded={open}
         className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-primary/[0.05] transition-colors"
         data-testid="btn-quality-toggle"
       >
@@ -2319,6 +2320,7 @@ function ExportFileCheckTable({
       <button
         type="button"
         onClick={onToggle}
+        aria-expanded={expanded}
         className="w-full flex items-center justify-between px-3 py-2 bg-white/[0.03] border-b border-white/[0.06] hover:bg-white/[0.05] transition-colors"
       >
         <div className="flex items-center gap-2">

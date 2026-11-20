@@ -435,7 +435,8 @@ html, body {
 }
 .light .bg-\[\#0a0a0a\]:not([data-dark-lock]):not([data-dark-lock] *),
 .light .bg-\[\#0d0d0d\]:not([data-dark-lock]):not([data-dark-lock] *),
-.light .bg-\[\#0d0d0f\]:not([data-dark-lock]):not([data-dark-lock] *) {
+.light .bg-\[\#0d0d0f\]:not([data-dark-lock]):not([data-dark-lock] *),
+.light .bg-\[\#050510\]:not([data-dark-lock]):not([data-dark-lock] *) {
   background-color: #FDFBF5;
 }
 .light .bg-zinc-950:not([data-dark-lock]):not([data-dark-lock] *),
@@ -2805,6 +2806,25 @@ html {
   animation: gamers-grid-drift 3.2s linear infinite;
   mask-image: linear-gradient(to top, black 30%, transparent 85%);
   -webkit-mask-image: linear-gradient(to top, black 30%, transparent 85%);
+}
+/* Light theme (C4-16): the hub's two background-image layers had no
+   .light variant — the near-black scanline stripes and the neon-cyan
+   grid (tuned for the #050510 arena) sat unchanged on the cream
+   ground the bg-[#050510] rung above repaints. Light variants keep
+   both layers present but tuned for cream: a faint warm stripe and a
+   deeper cyan grid at readable contrast. Dark theme is untouched. */
+.light .gamers-scanlines::after {
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(28, 23, 18, 0.05) 4px
+  );
+}
+.light .gamers-grid-floor {
+  background-image:
+    linear-gradient(rgba(8, 145, 178, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8, 145, 178, 0.16) 1px, transparent 1px);
 }
 @keyframes gamers-float {
   0%, 100% { transform: translateY(0); }

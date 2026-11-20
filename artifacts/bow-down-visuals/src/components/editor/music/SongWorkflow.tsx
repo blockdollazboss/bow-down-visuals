@@ -327,6 +327,7 @@ export function SongWorkflow({
           {txState !== "done" && (
             <Button
               onClick={() => setShowManual((v) => !v)}
+              aria-expanded={showManual}
               variant="outline"
               className={`h-11 text-sm font-bold justify-start border-white/12 bg-white/[0.03] hover:bg-white/[0.06] ${
                 showManual ? "text-primary border-primary/30" : "text-white/60"

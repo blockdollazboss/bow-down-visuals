@@ -617,6 +617,7 @@ export default function SplitScreenPanel({
                           variant="outline"
                           className="border-white/15 text-white/70 hover:border-[#e8c86a]/50"
                           onClick={() => setProjectPickerFor(projectPickerFor === i ? null : i)}
+                          aria-expanded={projectPickerFor === i}
                         >
                           <Film className="h-3.5 w-3.5 mr-1.5" /> {t("splitScreen.fromProject")}
                         </Button>

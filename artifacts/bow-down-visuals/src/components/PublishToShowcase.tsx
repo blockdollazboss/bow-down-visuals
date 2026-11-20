@@ -80,6 +80,7 @@ export function PublishToShowcase({ mediaType, mediaUrl, thumbnailUrl, defaultTi
         size="sm"
         variant="outline"
         onClick={() => setOpen(!open)}
+        aria-expanded={open}
         className="gap-2 border-white/15 text-white/60 hover:border-[#e8c86a]/50 hover:text-white text-xs h-8"
       >
         <Share2 className="h-3.5 w-3.5" /> {t("showcasePublish.btnToggle")}

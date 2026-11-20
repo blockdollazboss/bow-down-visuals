@@ -652,6 +652,7 @@ export default function SongsPage() {
                       size="sm"
                       variant="outline"
                       onClick={() => setReworkTarget(reworkTarget === s.id ? null : s.id)}
+                      aria-expanded={reworkTarget === s.id}
                       className="rounded-xl border-primary/40 text-primary"
                       title="Remix the arrangement or replace one section"
                     >

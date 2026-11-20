@@ -38,6 +38,8 @@ export function LanguageSwitcher({ variant = "icon" }: { variant?: "icon" | "ful
         className={variant === "icon" ? "gap-1.5 h-10 w-10 min-h-[40px] min-w-[40px]" : "gap-1.5 min-h-[40px]"}
         aria-label={t("language.select")}
         title={t("language.select")}
+        aria-expanded={open}
+        aria-haspopup="menu"
         onClick={() => setOpen(!open)}
       >
         <Globe className="h-4 w-4" />

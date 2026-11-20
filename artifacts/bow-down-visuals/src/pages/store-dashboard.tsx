@@ -618,13 +618,14 @@ function SplitsCell({ p, open, onToggle }: { p: StoreProductDTO; open: boolean; 
           <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">
             Split {summary}
           </span>
-          <button onClick={onToggle} className="text-[10px] font-bold text-white/40 underline hover:text-white">
+          <button onClick={onToggle} aria-expanded={open} className="text-[10px] font-bold text-white/40 underline hover:text-white">
             {open ? "Close" : "Edit"}
           </button>
         </span>
       ) : (
         <button
           onClick={onToggle}
+          aria-expanded={open}
           className="rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-black uppercase text-white/60 hover:border-amber-400/40 hover:text-amber-300"
         >
           Split the net

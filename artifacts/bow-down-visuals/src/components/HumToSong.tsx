@@ -714,6 +714,7 @@ export function HumToSong() {
                 type="button"
                 variant="outline"
                 onClick={() => setExtendOpen((v) => !v)}
+                aria-expanded={extendOpen}
                 className="h-auto py-3.5 border-white/15 text-white/80 hover:text-white hover:border-primary/40 flex-col gap-1.5"
               >
                 <Scissors className="h-5 w-5 text-primary" />

@@ -1023,6 +1023,7 @@ function ThreadReplyNode({
           <button
             type="button"
             onClick={() => toggleChildren()}
+            aria-expanded={open && childState === "ready"}
             className={chipBtn(isLight)}
             data-testid="world-community-node-toggle"
           >
@@ -1497,7 +1498,7 @@ function NoticePostCard({
               {(counts[r.emoji] ?? 0) > 0 ? ` ${counts[r.emoji]}` : ""}
             </button>
           ))}
-          <button type="button" onClick={() => toggleReplies()} className={chipBtn(isLight)} data-testid="world-community-thread-toggle">
+          <button type="button" onClick={() => toggleReplies()} aria-expanded={repliesOpen && threadState === "ready"} className={chipBtn(isLight)} data-testid="world-community-thread-toggle">
             <MessageCircle className="h-3.5 w-3.5" />
             {threadToggleLabel(replyCount, repliesOpen && threadState === "ready", {
               replies: t("worldSocialDesk.hallThreadReplies"),
