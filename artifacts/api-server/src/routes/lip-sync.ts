@@ -124,11 +124,7 @@ router.get("/lip-sync/health", (_req, res) => {
 router.get("/lip-sync/status", (_req, res) => {
   const providerName = getLipSyncProviderName();
   const connected = isLipSyncProviderConfigured(providerName);
-  const missingKeyMessage = connected
-    ? null
-    : providerName === "latentsync"
-      ? "Lip Sync provider key missing. Add WAVESPEED_API_KEY in the server environment."
-      : "Lip Sync provider not connected. Add WAVESPEED_API_KEY for the Lip Sync route in the server environment.";
+  const missingKeyMessage = connected ? null : "Lip Sync is not connected yet.";
 
   res.json({
     connected,
@@ -464,11 +460,7 @@ router.post("/lip-sync/preview", requireAuth, freeExpensiveAiLimiter, async (req
        the poller as provider_balance — see lib/job-poller.ts.) */
     const provider = getLipSyncProviderName();
     if (!isLipSyncProviderConfigured(provider)) {
-      const msg =
-        provider === "latentsync"
-          ? "Lip Sync provider key missing. Add WAVESPEED_API_KEY in the server environment."
-          : "Lip Sync provider not connected. Add WAVESPEED_API_KEY for the Lip Sync route in the server environment.";
-      res.status(503).json({ error: msg, code: "provider_not_connected" });
+      res.status(503).json({ error: "Lip Sync isn't available right now — nothing was charged.", code: "provider_not_connected" });
       return;
     }
 
