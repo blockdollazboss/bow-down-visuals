@@ -30,6 +30,15 @@
  * the five prices are exactly what they were. Only the missing
  * confirmation was added.
  *
+ * Stack-50 Wave 4 (A4-15 / B4-16) — ReleaseDesk: the AI metadata
+ * and AI strategy benches (100 VB each) posted plain fetch, and
+ * the tier-priced distribution submit (1,000+ VB) was confirmed
+ * only via the native window.confirm. All three now ride
+ * confirmedFetch — the submit with its live tier price as
+ * overrideCost — and a cancel is a silent no-op on each. The
+ * free draft delete keeps its native confirm (it charges
+ * nothing; only charges moved).
+ *
  * The FE suite runs in node (no DOM), so these tests pin the
  * machines in source, like the honest-load family.
  */
@@ -40,6 +49,7 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
 const songTabs = read("./SongDeskTabs.tsx");
 const planner = read("./StoryboardPlanner.tsx");
 const outreach = read("./boards/BrandOutreachPanel.tsx");
+const releaseDesk = read("./ReleaseDesk.tsx");
 const registry = read("../../../lib/credit-costs.ts");
 
 const slice = (s: string, startMarker: string, endMarker: string) => {
@@ -125,6 +135,46 @@ describe("item 14 — Brand Outreach: the draft confirms; the free brief stays p
   });
 });
 
+describe("A4-15 / B4-16 — Release Desk: every charge confirms first", () => {
+  it("the desk takes the confirmed-spend hook", () => {
+    expect(releaseDesk).toContain('import { useConfirmedApi } from "@/hooks/use-confirmed-api";');
+    expect(releaseDesk).toContain("const { confirmedFetch } = useConfirmedApi();");
+  });
+
+  it("AI metadata rides confirmedFetch; the plain fetch is gone; cancel is a silent no-op; the 402 still names out-of-Bucs", () => {
+    const body = slice(releaseDesk, "const generateMetadata = async () => {", "const generateStrategy = async () => {");
+    expect(body).toContain('confirmedFetch("/api/distribution/metadata"');
+    expect(body).toContain("if (!res) return; // user cancelled the credit confirmation");
+    expect(releaseDesk).not.toContain('fetch("/api/distribution/metadata"');
+    expect(body).toContain("if (res.status === 402) {");
+    expect(body).toContain('setAiNote(t("worldScheduleRelease.relAiOutOfBucs"));');
+    /* The payload builder is untouched — only the confirmation was added. */
+    expect(body).toContain("buildMetadataPayload({ vibe, lyrics: draft.lyrics, artistName: selected.artistName, workingTitle: selected.title })");
+  });
+
+  it("AI strategy rides confirmedFetch; the plain fetch is gone; cancel is a silent no-op; the 402 still names out-of-Bucs", () => {
+    const body = slice(releaseDesk, "const generateStrategy = async () => {", "const saveAiPackage = async () => {");
+    expect(body).toContain('confirmedFetch("/api/distribution/strategy"');
+    expect(body).toContain("if (!res) return; // user cancelled the credit confirmation");
+    expect(releaseDesk).not.toContain('fetch("/api/distribution/strategy"');
+    expect(body).toContain("if (res.status === 402) {");
+    expect(body).toContain('setAiNote(t("worldScheduleRelease.relAiOutOfBucs"));');
+    expect(body).toContain("buildStrategyPayload(selected, meta)");
+  });
+
+  it("the tier-priced submit rides confirmedFetch at the live tier price; window.confirm is gone from it; the 402 still lands", () => {
+    const body = slice(releaseDesk, "const submitRelease = async () => {", "const deleteDraft = async () => {");
+    expect(body).toContain("const price = submitPriceFor(pricing, selected.releaseType);");
+    expect(body).toContain("confirmedFetch(`/api/distribution/releases/${selected.id}/submit`");
+    expect(body).toContain("overrideCost: price,");
+    expect(body).toContain("if (!res) return; // user cancelled the credit confirmation");
+    expect(body).not.toContain("window.confirm");
+    expect(body).not.toContain('fetch(`/api/distribution/releases/${selected.id}/submit`');
+    expect(body).toContain("if (res.status === 402) {");
+    expect(body).toContain('setError(t("worldScheduleRelease.relSubmitOutOfBucs"));');
+  });
+});
+
 describe("no price moved — the registry still charges exactly what it charged", () => {
   it.each([
     ['"/api/song-inspo/generate": { cost: 200', "Inspo generate"],
@@ -132,6 +182,9 @@ describe("no price moved — the registry still charges exactly what it charged"
     ['"/api/mashup": { cost: 400', "Mashup"],
     ['"/api/generate-artist-image": { cost: 200', "panel art"],
     ['"/api/brand-deals/outreach": { cost: 100', "outreach draft"],
+    ['"/api/distribution/metadata": { cost: 100', "distribution metadata AI"],
+    ['"/api/distribution/strategy": { cost: 100', "distribution strategy AI"],
+    ['"/api/distribution/releases/:id/submit": { cost: 1000', "distribution submit (base tier)"],
   ])("registry pin: %s (%s)", (pin) => {
     expect(registry).toContain(pin);
   });
