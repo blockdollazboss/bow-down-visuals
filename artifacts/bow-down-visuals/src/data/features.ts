@@ -251,6 +251,16 @@ export const SITE_FEATURES: SiteFeature[] = [
     icon: Paintbrush,
   },
   {
+    key: "theme-packs",
+    name: "Theme Packs",
+    tagline: "One tap reskins the whole site — premium packs are yours forever",
+    keywords: "theme packs skins appearance reskin look themes",
+    route: "/settings",
+    category: "branding",
+    creditCost: "1,000 Visual Bucs",
+    icon: Palette,
+  },
+  {
     key: "logo-maker",
     name: "Logo Maker",
     tagline: "A brand mark worthy of your name",

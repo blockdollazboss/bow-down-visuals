@@ -297,7 +297,7 @@ export const KO_WAVE_ALLOW: Record<string, string[]> = {
     "features.registry.brand-deals.tagline",
     "features.registry.branding-kit.name",
     "features.registry.branding-kit.tagline",
-    "features.registry.comment-replies.name",
+    "features.registry.theme-packs.name", "features.registry.theme-packs.tagline", "features.registry.comment-replies.name",
     "features.registry.comment-replies.tagline",
     "features.registry.content-calendar.name",
     "features.registry.content-calendar.tagline",

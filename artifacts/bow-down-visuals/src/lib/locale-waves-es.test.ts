@@ -355,7 +355,7 @@ const W2_LEGIT: ReadonlySet<string> = new Set([
   "features.registry.thumbnail-duels.tagline",
   "features.registry.branding-kit.name",
   "features.registry.branding-kit.tagline",
-  "features.registry.logo-maker.name",
+  "features.registry.theme-packs.name", "features.registry.theme-packs.tagline", "features.registry.logo-maker.name",
   "features.registry.logo-maker.tagline",
   "features.registry.intros-outros.name",
   "features.registry.intros-outros.tagline",
