@@ -1255,6 +1255,7 @@ export function CoachRoyaltiesSection({ isLight }: { isLight: boolean }) {
     return key ? t(key) : status;
   };
   const { user, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const authHeaders = useCoachAuthHeaders();
 
   const [summary, setSummary] = useState<SummaryData | null>(null);
@@ -1403,11 +1404,12 @@ export function CoachRoyaltiesSection({ isLight }: { isLight: boolean }) {
     setInsightsBusy(true);
     setInsightsError(null);
     try {
-      const res = await fetch("/api/royalties/insights", {
+      const res = await confirmedFetch("/api/royalties/insights", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data: unknown = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(

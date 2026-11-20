@@ -50,6 +50,12 @@
  * it in the same desk already rode confirmedFetch. It matches
  * the cards now; a cancel returns the job to idle, unsaid.
  *
+ * Stack-50 Wave 4 (B4-18) — CoachMoneySubViews: Royalties AI
+ * Insights (100 VB) posted plain fetch; the desk already knew
+ * the price (it prints it in the out-of-credits message) but
+ * never asked before spending it. It rides confirmedFetch now;
+ * the out-of-credits messaging is unchanged.
+ *
  * The FE suite runs in node (no DOM), so these tests pin the
  * machines in source, like the honest-load family.
  */
@@ -63,6 +69,7 @@ const outreach = read("./boards/BrandOutreachPanel.tsx");
 const releaseDesk = read("./ReleaseDesk.tsx");
 const storyboardBench = read("./StoryboardBench.tsx");
 const businessDesks = read("./BusinessDesks.tsx");
+const coachMoney = read("./CoachMoneySubViews.tsx");
 const registry = read("../../../lib/credit-costs.ts");
 
 const slice = (s: string, startMarker: string, endMarker: string) => {
@@ -221,6 +228,24 @@ describe("B4-17 — Promote Desk: the Promo Generator confirms first, like the c
   });
 });
 
+describe("B4-18 — Coach Money royalties: AI Insights confirms first", () => {
+  it("the royalties section takes the confirmed-spend hook", () => {
+    const section = slice(coachMoney, "export function CoachRoyaltiesSection", "const runInsights = async () => {");
+    expect(section).toContain("const { confirmedFetch } = useConfirmedApi();");
+  });
+
+  it("runInsights rides confirmedFetch; the plain fetch is gone; cancel is a silent no-op; the out-of-credits message is unchanged", () => {
+    const body = slice(coachMoney, "const runInsights = async () => {", "if (loading) return <NativeLoadingState");
+    expect(body).toContain('confirmedFetch("/api/royalties/insights"');
+    expect(body).toContain("if (!res) return; // user cancelled the credit confirmation");
+    expect(coachMoney).not.toContain('fetch("/api/royalties/insights"');
+    expect(body).toContain("isOutOfCreditsResponse(res.status, data)");
+    expect(body).toContain('t("worldCoachMoney.subInsightsOut", { cost: ROYALTY_INSIGHTS_COST_VISUAL_BUCS })');
+    /* The response is still read strictly after the confirm gate. */
+    expect(body.indexOf("if (!res) return;")).toBeLessThan(body.indexOf("if (!res.ok) {"));
+  });
+});
+
 describe("no price moved — the registry still charges exactly what it charged", () => {
   it.each([
     ['"/api/song-inspo/generate": { cost: 200', "Inspo generate"],
@@ -233,6 +258,7 @@ describe("no price moved — the registry still charges exactly what it charged"
     ['"/api/distribution/releases/:id/submit": { cost: 1000', "distribution submit (base tier)"],
     ['"/api/analyze-sections": { cost: 100', "analyze song sections"],
     ['"/api/promo-generator": { cost: 100', "promo generator"],
+    ['"/api/royalties/insights": { cost: 100', "royalty insights"],
   ])("registry pin: %s (%s)", (pin) => {
     expect(registry).toContain(pin);
   });
