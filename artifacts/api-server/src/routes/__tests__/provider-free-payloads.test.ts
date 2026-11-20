@@ -27,6 +27,7 @@ const musicAudio = read("../generate/music-audio.ts");
 const songCover = read("../generate/song-cover.ts");
 const humToSong = read("../generate/hum-to-song.ts");
 const podcast = read("../generate/podcast.ts");
+const runwayClip = read("../generate/runway-clip.ts");
 const sponsors = read("../generate/sponsors.ts");
 const performanceBookings = read("../performance-bookings.ts");
 const stripeConnect = read("../stripe-connect.ts");
@@ -143,6 +144,38 @@ describe("A4-05 audio routes: post-charge failures speak house refund copy", () 
     );
     expect(podcast).toContain(
       'error: "Could not prepare your episode — please try again."',
+    );
+  });
+});
+
+describe("A4-06 runway-clip poll + submit payloads name no provider, forward no raw text", () => {
+  it("describeRunwayFailure speaks provider-free house copy and never falls back to raw text", () => {
+    expect(runwayClip).not.toContain("Runway rejected the reference photo");
+    expect(runwayClip).not.toContain("Runway couldn't process the reference photo");
+    expect(runwayClip).not.toContain("Runway had an internal error");
+    expect(runwayClip).not.toContain("Runway generation failed with no further details.");
+    expect(runwayClip).not.toContain("return rawFailure ??");
+    expect(runwayClip).toContain(
+      "The reference photo was rejected by content moderation.",
+    );
+    expect(runwayClip).toContain("rawFailure },");
+  });
+
+  it("Veo poll failure returns house copy, not the provider's error string", () => {
+    expect(runwayClip).not.toContain('error: poll.error ?? "Veo 3.1 generation failed."');
+    expect(runwayClip).not.toContain('"Unknown or expired Veo task."');
+    expect(runwayClip).not.toContain('"Veo generated the clip but saving it failed.');
+    expect(runwayClip).toContain('"Unknown or expired clip task."');
+  });
+
+  it("poll catches return house copy and the banned fallback string is gone file-wide", () => {
+    expect(runwayClip).not.toContain('"Runway API returned an error"');
+    expect(runwayClip).not.toContain("res.status(500).json({ error: msg })");
+    expect(runwayClip).toContain(
+      '"Couldn\'t check your clip\'s progress. Please try again."',
+    );
+    expect(runwayClip).toContain(
+      '"Clip generation failed — your Visual Bucs were refunded. Please try again."',
     );
   });
 });

@@ -162,25 +162,25 @@ function cleanup(f: string) {
 }
 
 /**
- * Runway's raw `task.failure` string is explicitly documented as "not
- * recommended to return to users directly without adding context." We map
- * the machine-readable `failureCode` to a clear, actionable message — most
- * importantly for content-moderation rejections of the reference photo,
- * which should never look like a generic/confusing failure. Falls back to
- * the raw failure text (or a generic message) for anything unrecognized.
+ * The provider's raw `task.failure` string is explicitly documented as
+ * "not recommended to return to users directly without adding context" —
+ * it never reaches the user. We map the machine-readable `failureCode`
+ * to a clear, provider-free, actionable message — most importantly for
+ * content-moderation rejections of the reference photo, which should
+ * never look like a generic/confusing failure. Anything unrecognized
+ * gets the house failure sentence (the caller refunds the reserve on
+ * this path); the raw failure text is logged by the caller only.
  */
 function describeRunwayFailure(failureCode: string | null, rawFailure: string | null): string {
+  void rawFailure;
   const code = (failureCode ?? "").toUpperCase();
   if (code.includes("MODERATION") || code.includes("SAFETY") || code.includes("CONTENT")) {
-    return "Runway rejected the reference photo (content moderation). Try a different vault photo, or remove it to generate from the text prompt alone.";
+    return "The reference photo was rejected by content moderation. Try a different vault photo, or remove it to generate from the text prompt alone.";
   }
   if (code.includes("INPUT_PREPROCESSING") || code.includes("IMAGE") || code.includes("ASSET")) {
-    return "Runway couldn't process the reference photo. Try a different image — it may be corrupted, too small, or an unsupported format.";
+    return "We couldn't process the reference photo. Try a different image — it may be corrupted, too small, or an unsupported format.";
   }
-  if (code.includes("INTERNAL") || code.includes("TIMEOUT")) {
-    return "Runway had an internal error generating this clip. Please try again.";
-  }
-  return rawFailure ?? "Runway generation failed with no further details.";
+  return "Clip generation failed — your Visual Bucs were refunded. Please try again.";
 }
 
 /**
@@ -836,7 +836,7 @@ const submitRunwayClipHandler = async (req: Request, res: Response) => {
       await refundSubmitReserve();
       const msg = err instanceof Error ? err.message : "Veo 3.1 submission failed";
       req.log.error({ err: msg }, "[runway-clip] Veo 3.1 submission failed — reserve refunded");
-      res.status(500).json({ error: msg });
+      res.status(500).json({ error: "Clip generation failed — your Visual Bucs were refunded. Please try again." });
     }
     return;
   }
@@ -985,9 +985,9 @@ const submitRunwayClipHandler = async (req: Request, res: Response) => {
     });
   } catch (err: unknown) {
     await refundSubmitReserve();
-    const msg = err instanceof Error ? err.message : "Runway API returned an error";
+    const msg = err instanceof Error ? err.message : "Clip submission failed";
     req.log.error({ err: msg }, "[runway-clip] submission failed — reserve refunded");
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Clip generation failed — your Visual Bucs were refunded. Please try again." });
   }
 };
 
@@ -1093,7 +1093,7 @@ const pollRunwayClipHandler = async (req: Request, res: Response) => {
         ? (resolved.extra["veoOperation"] as string)
         : undefined) ?? memPending?.veoOperation;
     if (!resolved || !veoOperation) {
-      res.json({ status: "failed", error: "Unknown or expired Veo task." });
+      res.json({ status: "failed", error: "Unknown or expired clip task." });
       return;
     }
     const pending = {
@@ -1117,7 +1117,7 @@ const pollRunwayClipHandler = async (req: Request, res: Response) => {
         pendingTasks.delete(taskId);
         await refundOrFailGenerationIntent(generationChargeIntentStore, taskId, resolved, poll.error ? "provider failed" : "no output");
         req.log.info({ taskId, error: poll.error }, "[runway-clip] Veo 3.1 task failed — reserve refunded");
-        res.json({ status: "failed", error: poll.error ?? "Veo 3.1 generation failed." });
+        res.json({ status: "failed", error: "Clip generation failed — your Visual Bucs were refunded. Please try again." });
         return;
       }
       /* ── Download from Google, persist to Supabase Storage ──
@@ -1176,14 +1176,14 @@ const pollRunwayClipHandler = async (req: Request, res: Response) => {
         /* Save failure — refund the reserve in full, exactly once. */
         await refundOrFailGenerationIntent(generationChargeIntentStore, taskId, resolved, "save failed");
         req.log.error({ err: uploadErr }, "[runway-clip] Veo clip download/upload failed — reserve refunded");
-        res.json({ status: "failed", error: "Veo generated the clip but saving it failed. Your Visual Bucs were refunded — please try again." });
+        res.json({ status: "failed", error: "Your clip was generated but saving it failed. Your Visual Bucs were refunded — please try again." });
       } finally {
         cleanup(tmpFile);
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Veo poll failed";
       req.log.error({ err: msg, taskId }, "[runway-clip] Veo poll error");
-      res.status(500).json({ error: msg });
+      res.status(500).json({ error: "Couldn't check your clip's progress. Please try again." });
     }
     return;
   }
@@ -1363,8 +1363,9 @@ const pollRunwayClipHandler = async (req: Request, res: Response) => {
     }
 
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Failed to poll Runway task";
-    res.status(500).json({ error: msg });
+    const msg = err instanceof Error ? err.message : "Failed to poll clip task";
+    req.log.error({ err: msg, taskId }, "[runway-clip] poll error");
+    res.status(500).json({ error: "Couldn't check your clip's progress. Please try again." });
   }
 };
 
