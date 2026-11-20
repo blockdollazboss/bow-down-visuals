@@ -3974,6 +3974,7 @@ function StandManager({
 function BrandingShopStand({ isLight, isGuest }: { isLight: boolean; isGuest: boolean }) {
   const { t, i18n } = useTranslation();
   const authHeaders = useAuthHeaders();
+  const { confirmedFetch } = useConfirmedApi();
   const [sel, setSel] = useState<Record<ProductKey, { color: ColorKey; size: string; qty: number }>>(() =>
     Object.fromEntries(
       BRANDING_PRODUCTS.map((p) => [p.key, { color: "black" as ColorKey, size: p.sizes[0]!, qty: 1 }]),
@@ -4094,11 +4095,12 @@ function BrandingShopStand({ isLight, isGuest }: { isLight: boolean; isGuest: bo
     setError(null);
     setOutOfCredits(false);
     try {
-      const res = await fetch("/api/branding-shop/design", {
+      const res = await confirmedFetch("/api/branding-shop/design", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify(form),
       });
+      if (!res) return; /* the walker declined the spend confirm — nothing charged, nothing changed */
       const data = (await res.json().catch(() => ({}))) as BrandingDesignResult & { error?: string; message?: string };
       if (res.status === 402 || data.error === "out_of_credits") {
         setOutOfCredits(true);
