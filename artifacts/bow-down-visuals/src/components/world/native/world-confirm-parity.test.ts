@@ -30,6 +30,32 @@
  * the five prices are exactly what they were. Only the missing
  * confirmation was added.
  *
+ * Stack-50 Wave 4 (A4-15 / B4-16) — ReleaseDesk: the AI metadata
+ * and AI strategy benches (100 VB each) posted plain fetch, and
+ * the tier-priced distribution submit (1,000+ VB) was confirmed
+ * only via the native window.confirm. All three now ride
+ * confirmedFetch — the submit with its live tier price as
+ * overrideCost — and a cancel is a silent no-op on each. The
+ * free draft delete keeps its native confirm (it charges
+ * nothing; only charges moved).
+ *
+ * Stack-50 Wave 4 (B4-15) — StoryboardBench: Analyze Song
+ * Sections (100 VB) posted plain fetch while its three 2D twins
+ * (make-video, my-projects, song-and-video) all ride
+ * confirmedFetch on the identical rail. It confirms now too;
+ * the bench's per-scene clips already did.
+ *
+ * Stack-50 Wave 4 (B4-17) — BusinessDesks: the Promo Generator
+ * (100 VB) posted plain fetch while the promo-cards POST beside
+ * it in the same desk already rode confirmedFetch. It matches
+ * the cards now; a cancel returns the job to idle, unsaid.
+ *
+ * Stack-50 Wave 4 (B4-18) — CoachMoneySubViews: Royalties AI
+ * Insights (100 VB) posted plain fetch; the desk already knew
+ * the price (it prints it in the out-of-credits message) but
+ * never asked before spending it. It rides confirmedFetch now;
+ * the out-of-credits messaging is unchanged.
+ *
  * The FE suite runs in node (no DOM), so these tests pin the
  * machines in source, like the honest-load family.
  */
@@ -40,6 +66,10 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
 const songTabs = read("./SongDeskTabs.tsx");
 const planner = read("./StoryboardPlanner.tsx");
 const outreach = read("./boards/BrandOutreachPanel.tsx");
+const releaseDesk = read("./ReleaseDesk.tsx");
+const storyboardBench = read("./StoryboardBench.tsx");
+const businessDesks = read("./BusinessDesks.tsx");
+const coachMoney = read("./CoachMoneySubViews.tsx");
 const registry = read("../../../lib/credit-costs.ts");
 
 const slice = (s: string, startMarker: string, endMarker: string) => {
@@ -125,6 +155,97 @@ describe("item 14 — Brand Outreach: the draft confirms; the free brief stays p
   });
 });
 
+describe("A4-15 / B4-16 — Release Desk: every charge confirms first", () => {
+  it("the desk takes the confirmed-spend hook", () => {
+    expect(releaseDesk).toContain('import { useConfirmedApi } from "@/hooks/use-confirmed-api";');
+    expect(releaseDesk).toContain("const { confirmedFetch } = useConfirmedApi();");
+  });
+
+  it("AI metadata rides confirmedFetch; the plain fetch is gone; cancel is a silent no-op; the 402 still names out-of-Bucs", () => {
+    const body = slice(releaseDesk, "const generateMetadata = async () => {", "const generateStrategy = async () => {");
+    expect(body).toContain('confirmedFetch("/api/distribution/metadata"');
+    expect(body).toContain("if (!res) return; // user cancelled the credit confirmation");
+    expect(releaseDesk).not.toContain('fetch("/api/distribution/metadata"');
+    expect(body).toContain("if (res.status === 402) {");
+    expect(body).toContain('setAiNote(t("worldScheduleRelease.relAiOutOfBucs"));');
+    /* The payload builder is untouched — only the confirmation was added. */
+    expect(body).toContain("buildMetadataPayload({ vibe, lyrics: draft.lyrics, artistName: selected.artistName, workingTitle: selected.title })");
+  });
+
+  it("AI strategy rides confirmedFetch; the plain fetch is gone; cancel is a silent no-op; the 402 still names out-of-Bucs", () => {
+    const body = slice(releaseDesk, "const generateStrategy = async () => {", "const saveAiPackage = async () => {");
+    expect(body).toContain('confirmedFetch("/api/distribution/strategy"');
+    expect(body).toContain("if (!res) return; // user cancelled the credit confirmation");
+    expect(releaseDesk).not.toContain('fetch("/api/distribution/strategy"');
+    expect(body).toContain("if (res.status === 402) {");
+    expect(body).toContain('setAiNote(t("worldScheduleRelease.relAiOutOfBucs"));');
+    expect(body).toContain("buildStrategyPayload(selected, meta)");
+  });
+
+  it("the tier-priced submit rides confirmedFetch at the live tier price; window.confirm is gone from it; the 402 still lands", () => {
+    const body = slice(releaseDesk, "const submitRelease = async () => {", "const deleteDraft = async () => {");
+    expect(body).toContain("const price = submitPriceFor(pricing, selected.releaseType);");
+    expect(body).toContain("confirmedFetch(`/api/distribution/releases/${selected.id}/submit`");
+    expect(body).toContain("overrideCost: price,");
+    expect(body).toContain("if (!res) return; // user cancelled the credit confirmation");
+    expect(body).not.toContain("window.confirm");
+    expect(body).not.toContain('fetch(`/api/distribution/releases/${selected.id}/submit`');
+    expect(body).toContain("if (res.status === 402) {");
+    expect(body).toContain('setError(t("worldScheduleRelease.relSubmitOutOfBucs"));');
+  });
+});
+
+describe("B4-15 — Storyboard Bench: Analyze Song Sections confirms first", () => {
+  it("analyze rides confirmedFetch; the plain fetch is gone; cancel is a silent no-op", () => {
+    const body = slice(storyboardBench, "const analyze = async () => {", "const scenesFromAudio = async () => {");
+    expect(body).toContain('confirmedFetch("/api/analyze-sections"');
+    expect(body).toContain("if (!res) return; // user cancelled the credit confirmation");
+    expect(storyboardBench).not.toContain('fetch("/api/analyze-sections"');
+    /* The charge error and the payload builder are untouched. */
+    expect(body).toContain('if (!res.ok) throw new Error(t("worldCreateMedia.sbErrAnalysisCharge"));');
+    expect(body).toContain("buildAnalyzeSectionsPayload(lyrics)");
+    /* The response is still read strictly after the confirm gate. */
+    expect(body.indexOf("if (!res) return;")).toBeLessThan(body.indexOf("if (!res.ok) throw"));
+  });
+});
+
+describe("B4-17 — Promote Desk: the Promo Generator confirms first, like the cards beside it", () => {
+  it("runPromo rides confirmedFetch; the plain fetch is gone; a cancel returns the job to idle; the 402 still lands", () => {
+    const body = slice(businessDesks, "const runPromo = async () => {", "const runCards = async () => {");
+    expect(body).toContain('confirmedFetch("/api/promo-generator"');
+    expect(businessDesks).not.toContain('fetch("/api/promo-generator"');
+    expect(body).toContain('setPromoJob("idle");');
+    expect(body).toContain("if (res.status === 402) {");
+    expect(body).toContain('setPromoError(t("worldCoachMoney.bizPromoOutOfBucs"));');
+    /* The payload builder is untouched — only the confirmation was added. */
+    expect(body).toContain("buildPromoGeneratorPayload({");
+  });
+
+  it("the neighboring promo-cards POST still rides confirmedFetch (the pattern matched, not moved)", () => {
+    const body = slice(businessDesks, "const runCards = async () => {", "const cardShareText = () =>");
+    expect(body).toContain('confirmedFetch("/api/promo-cards"');
+    expect(body).toContain("if (!res) return;");
+  });
+});
+
+describe("B4-18 — Coach Money royalties: AI Insights confirms first", () => {
+  it("the royalties section takes the confirmed-spend hook", () => {
+    const section = slice(coachMoney, "export function CoachRoyaltiesSection", "const runInsights = async () => {");
+    expect(section).toContain("const { confirmedFetch } = useConfirmedApi();");
+  });
+
+  it("runInsights rides confirmedFetch; the plain fetch is gone; cancel is a silent no-op; the out-of-credits message is unchanged", () => {
+    const body = slice(coachMoney, "const runInsights = async () => {", "if (loading) return <NativeLoadingState");
+    expect(body).toContain('confirmedFetch("/api/royalties/insights"');
+    expect(body).toContain("if (!res) return; // user cancelled the credit confirmation");
+    expect(coachMoney).not.toContain('fetch("/api/royalties/insights"');
+    expect(body).toContain("isOutOfCreditsResponse(res.status, data)");
+    expect(body).toContain('t("worldCoachMoney.subInsightsOut", { cost: ROYALTY_INSIGHTS_COST_VISUAL_BUCS })');
+    /* The response is still read strictly after the confirm gate. */
+    expect(body.indexOf("if (!res) return;")).toBeLessThan(body.indexOf("if (!res.ok) {"));
+  });
+});
+
 describe("no price moved — the registry still charges exactly what it charged", () => {
   it.each([
     ['"/api/song-inspo/generate": { cost: 200', "Inspo generate"],
@@ -132,6 +253,12 @@ describe("no price moved — the registry still charges exactly what it charged"
     ['"/api/mashup": { cost: 400', "Mashup"],
     ['"/api/generate-artist-image": { cost: 200', "panel art"],
     ['"/api/brand-deals/outreach": { cost: 100', "outreach draft"],
+    ['"/api/distribution/metadata": { cost: 100', "distribution metadata AI"],
+    ['"/api/distribution/strategy": { cost: 100', "distribution strategy AI"],
+    ['"/api/distribution/releases/:id/submit": { cost: 1000', "distribution submit (base tier)"],
+    ['"/api/analyze-sections": { cost: 100', "analyze song sections"],
+    ['"/api/promo-generator": { cost: 100', "promo generator"],
+    ['"/api/royalties/insights": { cost: 100', "royalty insights"],
   ])("registry pin: %s (%s)", (pin) => {
     expect(registry).toContain(pin);
   });

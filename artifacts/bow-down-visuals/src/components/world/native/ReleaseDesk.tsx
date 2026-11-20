@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Barcode, Check, Disc3, Link2, Mail, Pencil, Plus, Share2, Sparkles, Trash2, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import {
   DISTRIBUTION_PLATFORMS,
   SPLIT_ROLES,
@@ -71,10 +72,12 @@ import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "./Native
    the release's smartlink / pre-save surface (mint the link, edit
    its settings + the creator's own retargeting pixels, read its
    view/click analytics). Prices are read live from
-   GET /api/distribution/pricing, exactly like the 2D page; the
-   paid submit follows the 2D page's own confirmation law (a
-   window.confirm naming the live tier price, then the POST).
-   Everything else here is free on the rails and is called free. */
+   GET /api/distribution/pricing, exactly like the 2D page; every
+   charge here rides the house CreditConfirm (P4): the paid submit
+   posts through confirmedFetch with the live tier price as
+   overrideCost, and the two AI benches confirm at their registry
+   price the same way. Everything else here is free on the rails
+   and is called free. */
 
 function useReleaseAuthHeaders() {
   const { getAccessToken } = useAuth();
@@ -323,6 +326,7 @@ function ReleaseDeskBody({ isLight, prefill, prefillNonce }: { isLight: boolean;
     collaborator: t("distribution.roleCollaborator"),
   };
   const authHeaders = useReleaseAuthHeaders();
+  const { confirmedFetch } = useConfirmedApi();
   const { refreshProfile } = useAuth();
 
   const [pricing, setPricing] = useState<ReleasePricing | null>(null);
@@ -501,26 +505,22 @@ function ReleaseDeskBody({ isLight, prefill, prefillNonce }: { isLight: boolean;
     }
   };
 
-  /* Paid submit — the 2D page's confirmation law, verbatim shape. */
+  /* Paid submit — the house CreditConfirm law (P4): the live tier
+     price rides confirmedFetch as overrideCost, as the desk's
+     other confirmed charges do; a cancel is a silent no-op. */
   const submitRelease = async () => {
     if (busy || !selected || selected.status !== "draft" || !pricing) return;
     const price = submitPriceFor(pricing, selected.releaseType);
-    if (typeof window !== "undefined" && !window.confirm(
-      t("worldScheduleRelease.relSubmitConfirm", {
-        title: selected.title,
-        price,
-        platforms: selected.platforms.map(platformLabel).join(", ") || t("worldScheduleRelease.relYourPlatforms"),
-      }),
-    )) return;
     setBusy("submit");
     setError(null);
     setNote(null);
     setSubmitChecklist([]);
     try {
-      const res = await fetch(`/api/distribution/releases/${selected.id}/submit`, {
+      const res = await confirmedFetch(`/api/distribution/releases/${selected.id}/submit`, {
         method: "POST",
-        headers: await authHeaders(),
+        overrideCost: price,
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data: unknown = await res.json().catch(() => ({}));
       if (res.status === 402) {
         setError(t("worldScheduleRelease.relSubmitOutOfBucs"));
@@ -700,11 +700,12 @@ function ReleaseDeskBody({ isLight, prefill, prefillNonce }: { isLight: boolean;
     setBusy("metadata");
     setAiNote(null);
     try {
-      const res = await fetch("/api/distribution/metadata", {
+      const res = await confirmedFetch("/api/distribution/metadata", {
         method: "POST",
-        headers: await jsonHeaders(),
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildMetadataPayload({ vibe, lyrics: draft.lyrics, artistName: selected.artistName, workingTitle: selected.title })),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data: unknown = await res.json().catch(() => ({}));
       if (res.status === 402) {
         setAiNote(t("worldScheduleRelease.relAiOutOfBucs"));
@@ -732,11 +733,12 @@ function ReleaseDeskBody({ isLight, prefill, prefillNonce }: { isLight: boolean;
       const meta = metaResult
         ? { genreTags: metaResult.genreTags }
         : selected.metadata;
-      const res = await fetch("/api/distribution/strategy", {
+      const res = await confirmedFetch("/api/distribution/strategy", {
         method: "POST",
-        headers: await jsonHeaders(),
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildStrategyPayload(selected, meta)),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data: unknown = await res.json().catch(() => ({}));
       if (res.status === 402) {
         setAiNote(t("worldScheduleRelease.relAiOutOfBucs"));
