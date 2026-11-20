@@ -76,6 +76,15 @@ ENV NODE_ENV=production
 
 EXPOSE 8080
 
+# Run as the node image's built-in non-root user (Aikido SAST #10
+# hardening). The build above runs as root; at runtime the service
+# only needs to read the app tree and write its own caches, so hand
+# /app to the node user and drop privileges before CMD. The media
+# pipelines' scratch dirs live in /tmp (world-writable), and the
+# demucs venv + caption fonts are world-readable system paths.
+RUN chown -R node:node /app
+USER node
+
 # Run pending SQL migrations on every boot before starting the server.
 # migrate-boot.mjs applies lib/db/migrations/*.sql in order, exactly once
 # (tracked in data_migrations), non-interactively, under an advisory lock.
