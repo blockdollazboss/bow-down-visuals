@@ -6,13 +6,14 @@
  * schema.org markup directly in the HTML response.
  */
 import { SOCIAL_PROFILES } from "@/components/social-icons";
+import { serializeJsonLd } from "./json-ld-serialize";
 
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script
       type="application/ld+json"
       // eslint-disable-next-line react/no-danger
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
     />
   );
 }
