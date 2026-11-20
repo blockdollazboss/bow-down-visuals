@@ -214,6 +214,29 @@ describe("the manager's commerce pixels (B4-03): form truth only, server row ado
   });
 });
 
+describe("the manager's owner product list (B4-05): failure is a line + retry, never a guessed shelf", () => {
+  it("the owner list loads on the owner's rail, parse-gated — a bent payload is failure", () => {
+    expect(stands).toContain("fetch(`/api/shops/${shop.id}/products`, { headers: await authHeaders() })");
+    expect(stands).toContain("const parsed = parseOwnerProducts(data);");
+    expect(stands).toContain('if (!parsed) throw new Error("owner-products");');
+    expect(stands).toContain("setOwnerProducts(null);");
+  });
+
+  it("the failure line renders with a retry wired to the real loader, above the rows", () => {
+    expect(stands).toContain("ownerProducts === null && (");
+    expect(stands).toContain('data-testid="world-shop-owner-products-retry"');
+    expect(stands).toContain("onClick={() => { setOwnerProducts(undefined); void loadOwnerProducts(); }}");
+    expect(stands).toContain("managerRows.map((p) => (");
+  });
+
+  it("pause flips only from the server's confirmed row; the shelf mirrors its visibility", () => {
+    expect(stands).toContain("const saved = savedProductDto(data);");
+    expect(stands).toContain("if (nextStatus === \"paused\") {");
+    expect(stands).toContain("setProducts((ps) => removeProduct(ps, row.id));");
+    expect(stands).toContain('data-testid="world-shop-manage-pause"');
+  });
+});
+
 describe("the manager's writes apply server truth only — unchanged", () => {
   it("a product save applies the server's returned row, never the form's guess", () => {
     expect(stands).toContain("const saved = savedProductDto(data);");

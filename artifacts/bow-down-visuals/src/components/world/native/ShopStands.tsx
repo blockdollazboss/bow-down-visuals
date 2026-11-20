@@ -2,7 +2,7 @@ import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  BadgeCheck, Banknote, BarChart3, Check, Copy, Crown, Gem, Gift, Globe, ImagePlus, Loader2, Megaphone, MessageSquare, Minus, Package, Pencil, Percent, Plus, QrCode, RefreshCw,
+  BadgeCheck, Banknote, BarChart3, Check, Copy, Crown, Gem, Gift, Globe, ImagePlus, Loader2, Megaphone, MessageSquare, Minus, Package, Pause, Pencil, Percent, Play, Plus, QrCode, RefreshCw,
   Settings2, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, Trash2, Upload, Users, Wallet, X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -49,6 +49,9 @@ import {
   sellerEarningsRows, shopDesignColors,
   buildShopPixelsPayload, shopPixelsFormFromShop, shopPixelsProblem,
   type ShopPixelsFormState,
+  buildProductStatusPayload, buildShopBumpPayload, managerProductRows,
+  parseOwnerProducts, parseShopBumpSave, productIsPaused,
+  type OwnerProductDto,
   SHOP_DOMAIN_CNAME_TARGET,
   buildShopDomainAttachBody, parseShopDomainAttachResult, parseShopDomainVerifyResult,
   shopDomainStatus, shopDomainVerifyHost,
@@ -1375,6 +1378,21 @@ function StandManager({
      row, the second fires the DELETE. Never one-click. */
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  /* The owner's product list (wave 4, B4-05): GET
+     /api/shops/:id/products — every product, paused included,
+     with status + bumpConfig. undefined = not asked yet, null =
+     asked and the list wouldn't open (an honest failure line
+     with a retry — the manager then shows the public shelf
+     WITHOUT pause/bump truth, and says so). */
+  const [ownerProducts, setOwnerProducts] = useState<OwnerProductDto[] | null | undefined>(undefined);
+  const [ownerProductsBusy, setOwnerProductsBusy] = useState(false);
+  const [pauseTogglingId, setPauseTogglingId] = useState<string | null>(null);
+  /* The bump offer's form state (the page's saveBump drafts) —
+     seeded from the edited row's own bumpConfig. */
+  const [bumpTargetId, setBumpTargetId] = useState("");
+  const [bumpPercent, setBumpPercent] = useState("0");
+  const [bumpSaving, setBumpSaving] = useState(false);
+  const [bumpMsg, setBumpMsg] = useState<string | null>(null);
   const [aiDescBusy, setAiDescBusy] = useState(false);
   const [aiImageBusy, setAiImageBusy] = useState<"standard" | "premium" | null>(null);
 
@@ -1496,6 +1514,9 @@ function StandManager({
     setManageError(null);
     setManageNote(null);
     setConfirmingDeleteId(null);
+    setBumpTargetId("");
+    setBumpPercent("0");
+    setBumpMsg(null);
     setFormOpen(true);
   };
   const openEdit = (p: PublicProductDto) => {
@@ -1504,6 +1525,11 @@ function StandManager({
     setManageError(null);
     setManageNote(null);
     setConfirmingDeleteId(null);
+    /* The bump drafts seed from the row's own attachment — the
+       page's openEditProduct does the same from bumpConfig. */
+    setBumpTargetId(p.bumpConfig?.bumpProductId ?? "");
+    setBumpPercent(String(p.bumpConfig?.percentOff ?? 0));
+    setBumpMsg(null);
     setFormOpen(true);
   };
   const closeForm = () => {
@@ -1539,6 +1565,7 @@ function StandManager({
       const saved = savedProductDto(data);
       if (!saved) throw new Error(t("worldCommerceStands.shopProductSaveEmpty"));
       setProducts((ps) => applyProductSave(ps, saved, editingProduct ? editingProduct.id : null));
+      syncOwnerAfterSave(saved, editingProduct ? editingProduct.id : null);
       setManageNote(editingProduct ? t("worldCommerceStands.shopProductUpdatedNote", { name: saved.name }) : t("worldCommerceStands.shopProductAddedNote", { name: saved.name }));
       setFormOpen(false);
       setEditingProduct(null);
@@ -1565,6 +1592,7 @@ function StandManager({
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       if (!res.ok) throw new Error(typeof data["error"] === "string" ? data["error"] : t("worldCommerceStands.shopProductDeleteFailed"));
       setProducts((ps) => removeProduct(ps, p.id));
+      setOwnerProducts((prev) => (prev ? removeProduct(prev, p.id) as OwnerProductDto[] : prev));
       if (editingProduct?.id === p.id) closeForm();
       setConfirmingDeleteId(null);
       setManageNote(t("worldCommerceStands.shopProductDeletedNote", { name: p.name }));
@@ -2136,6 +2164,140 @@ function StandManager({
     }
   };
 
+  /* ── The owner's product list + row verbs (B4-05) ─────────────
+     The manager's rows merge the public shelf with this owner
+     list (managerProductRows): the public read hides paused
+     products entirely, so without this read the seller's own
+     paused products would be invisible in-World. */
+  const managerRows = useMemo(
+    () => managerProductRows(products, ownerProducts ?? null),
+    [products, ownerProducts],
+  );
+  const loadOwnerProducts = async () => {
+    if (ownerProductsBusy) return;
+    setOwnerProductsBusy(true);
+    try {
+      const res = await fetch(`/api/shops/${shop.id}/products`, { headers: await authHeaders() });
+      const data = (await res.json().catch(() => ({}))) as unknown;
+      if (!res.ok) throw new Error("owner-products");
+      const parsed = parseOwnerProducts(data);
+      if (!parsed) throw new Error("owner-products");
+      setOwnerProducts(parsed);
+    } catch {
+      setOwnerProducts(null);
+    } finally {
+      setOwnerProductsBusy(false);
+    }
+  };
+  useEffect(() => {
+    void loadOwnerProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* Keep the owner list truthful after a product save: the row
+     takes the SERVER's returned product, with the owner truths
+     the save answer didn't carry kept from the list's own row. */
+  const syncOwnerAfterSave = (saved: PublicProductDto, editingId: string | null) => {
+    setOwnerProducts((prev) => {
+      if (!prev) return prev;
+      const existing = prev.find((x) => x.id === (editingId ?? saved.id));
+      const row: OwnerProductDto = {
+        ...saved,
+        status: saved.status ?? existing?.status ?? "active",
+        bumpConfig: saved.bumpConfig !== undefined ? saved.bumpConfig : (existing?.bumpConfig ?? null),
+      };
+      return applyProductSave(prev, row, editingId) as OwnerProductDto[];
+    });
+  };
+
+  /* Pause / resume — the page's togglePauseProduct, verb for
+     verb: PATCH { status } on the product rail, and the row
+     changes ONLY from the server's confirmed response — a
+     failed flip shows the error and leaves every list exactly
+     as it was. The public shelf mirrors the server's visibility
+     truth: a paused product leaves it, a resumed one returns. */
+  const togglePauseProduct = async (row: PublicProductDto) => {
+    if (pauseTogglingId) return;
+    const intended = buildProductStatusPayload(row).status;
+    setPauseTogglingId(row.id);
+    setManageError(null);
+    setManageNote(null);
+    try {
+      const res = await fetch(`/api/shops/${shop.id}/products/${row.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildProductStatusPayload(row)),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(typeof data["error"] === "string" ? data["error"] : t("worldCommerceStands.shopProductPauseFailed"));
+      const saved = savedProductDto(data);
+      if (!saved) throw new Error(t("worldCommerceStands.shopProductPauseFailed"));
+      const nextStatus = saved.status ?? intended;
+      setOwnerProducts((prev) =>
+        prev
+          ? prev.map((x) =>
+              x.id === row.id
+                ? { ...x, ...saved, status: nextStatus, bumpConfig: saved.bumpConfig !== undefined ? saved.bumpConfig : x.bumpConfig }
+                : x,
+            )
+          : prev,
+      );
+      if (nextStatus === "paused") {
+        setProducts((ps) => removeProduct(ps, row.id));
+      } else {
+        setProducts((ps) => (ps.some((x) => x.id === row.id) ? ps.map((x) => (x.id === row.id ? saved : x)) : [...ps, saved]));
+      }
+      setManageNote(
+        nextStatus === "paused"
+          ? t("worldCommerceStands.shopProductPausedNote", { name: saved.name })
+          : t("worldCommerceStands.shopProductResumedNote", { name: saved.name }),
+      );
+    } catch (e) {
+      setManageError(plainErrorText(e, t("worldCommerceStands.shopProductPauseFailed")));
+    } finally {
+      setPauseTogglingId(null);
+    }
+  };
+
+  /* The bump offer — the page's saveBump, verb for verb: PUT the
+     attachment on the edited product's own bump rail; the lists
+     take the rail's stored config, and the message names which
+     world landed (removed / live / saved-but-not-offered). */
+  const saveBump = async () => {
+    if (!editingProduct || bumpSaving) return;
+    const payload = buildShopBumpPayload(bumpTargetId, bumpPercent);
+    if (!payload) { setBumpMsg(t("worldCommerceStands.shopBumpInvalid")); return; }
+    setBumpSaving(true);
+    setBumpMsg(null);
+    try {
+      const res = await fetch(`/api/shops/${shop.id}/products/${editingProduct.id}/bump`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("worldCommerceStands.shopBumpSaveFailed")));
+      const parsed = parseShopBumpSave(data);
+      if (!parsed) throw new Error(t("worldCommerceStands.shopBumpSaveFailed"));
+      setOwnerProducts((prev) =>
+        prev ? prev.map((x) => (x.id === editingProduct.id ? { ...x, bumpConfig: parsed.bumpConfig } : x)) : prev,
+      );
+      setProducts((ps) => ps.map((x) => (x.id === editingProduct.id ? { ...x, bumpConfig: parsed.bumpConfig } : x)));
+      setEditingProduct((cur) => (cur ? { ...cur, bumpConfig: parsed.bumpConfig } : cur));
+      setBumpMsg(
+        !payload.bumpProductId
+          ? t("worldCommerceStands.shopBumpRemoved")
+          : parsed.offerLive
+            ? t("worldCommerceStands.shopBumpLive")
+            : t("worldCommerceStands.shopBumpSavedNotLive"),
+      );
+    } catch (e) {
+      setBumpMsg(plainErrorText(e, t("worldCommerceStands.shopBumpSaveFailed")));
+    } finally {
+      setBumpSaving(false);
+    }
+  };
+
   /* ── Per-shop discount codes (B4-02) — the card's own rails ────
      GET/POST /api/shops/:id/discounts, PATCH/DELETE on the code's
      own path. A use counts only when a sale actually records —
@@ -2353,15 +2515,38 @@ function StandManager({
         <div className="space-y-2" data-testid="world-shop-manage">
         {manageError && <p className="text-xs font-semibold text-red-400">{manageError}</p>}
         {manageNote && <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{manageNote}</p>}
+        {ownerProducts === null && (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-semibold text-red-400">{t("worldCommerceStands.shopOwnerProductsFailed")}</p>
+            <button
+              type="button"
+              data-testid="world-shop-owner-products-retry"
+              onClick={() => { setOwnerProducts(undefined); void loadOwnerProducts(); }}
+              className={chipBtn(isLight)}
+            >
+              <RefreshCw className="h-3 w-3" /> {t("worldCommerceStands.shopTryAgain")}
+            </button>
+          </div>
+        )}
 
         <div className="space-y-1.5">
-          {products.map((p) => (
+          {managerRows.map((p) => (
             <div
               key={p.id}
               data-testid="world-shop-manage-row"
               className={`flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
             >
               <span className={`min-w-0 flex-1 truncate text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{p.name}</span>
+              {productIsPaused(p) && (
+                <span className="shrink-0 rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">
+                  {t("worldCommerceStands.shopProductPausedChip")}
+                </span>
+              )}
+              {p.bumpConfig ? (
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${isLight ? "bg-[#C9A84C]/15 text-[#6B5B36]" : "bg-white/[0.06] text-white/60"}`}>
+                  {p.bumpConfig.percentOff > 0 ? t("worldCommerceStands.shopBumpChipPct", { pct: p.bumpConfig.percentOff }) : t("worldCommerceStands.shopBumpChipSet")}
+                </span>
+              ) : null}
               <span className="text-sm font-black text-[#d4af37]">{centsToDisplay(p.price_cents, i18n.language)}</span>
               {confirmingDeleteId === p.id ? (
                 <>
@@ -2379,6 +2564,18 @@ function StandManager({
                 </>
               ) : (
                 <>
+                  {p.status !== undefined && (
+                    <button
+                      type="button"
+                      data-testid="world-shop-manage-pause"
+                      onClick={() => void togglePauseProduct(p)}
+                      disabled={pauseTogglingId === p.id}
+                      className={chipBtn(isLight)}
+                    >
+                      {pauseTogglingId === p.id ? <Loader2 className="h-3 w-3 animate-spin" /> : productIsPaused(p) ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
+                      {productIsPaused(p) ? t("worldCommerceStands.shopProductResume") : t("worldCommerceStands.shopProductPause")}
+                    </button>
+                  )}
                   <button type="button" data-testid="world-shop-manage-edit" onClick={() => openEdit(p)} className={chipBtn(isLight)}>
                     <Pencil className="h-3 w-3" /> {t("worldCommerceStands.shopEdit")}
                   </button>
@@ -2394,7 +2591,7 @@ function StandManager({
               )}
             </div>
           ))}
-          {products.length === 0 && (
+          {managerRows.length === 0 && (
             <p className={`text-xs ${muted(isLight)}`}>{t("worldCommerceStands.shopStandBare")}</p>
           )}
         </div>
@@ -2486,6 +2683,48 @@ function StandManager({
             <p className={`text-[11px] ${muted(isLight)}`}>
               {t("worldCommerceStands.shopHelpersNote")}
             </p>
+            {editingProduct && (
+              <div className="space-y-2 border-t border-[#d4af37]/25 pt-3" data-testid="world-shop-bump">
+                <p className={`text-xs font-black uppercase tracking-[0.14em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
+                  {t("worldCommerceStands.shopBumpTitle")}
+                </p>
+                <p className={`text-[11px] ${muted(isLight)}`}>{t("worldCommerceStands.shopBumpIntro")}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <select
+                    value={bumpTargetId}
+                    onChange={(e) => setBumpTargetId(e.target.value)}
+                    aria-label={t("worldCommerceStands.shopBumpTargetLabel")}
+                    data-testid="world-shop-bump-target"
+                    className={`${inputCls(isLight)} w-auto flex-1`}
+                  >
+                    <option value="">{t("worldCommerceStands.shopBumpNone")}</option>
+                    {managerRows.filter((x) => x.id !== editingProduct.id).map((x) => (
+                      <option key={x.id} value={x.id}>{x.name}</option>
+                    ))}
+                  </select>
+                  <input
+                    value={bumpPercent}
+                    onChange={(e) => setBumpPercent(e.target.value.replace(/[^0-9]/g, ""))}
+                    placeholder={t("worldCommerceStands.shopBumpPercentLabel")}
+                    aria-label={t("worldCommerceStands.shopBumpPercentLabel")}
+                    inputMode="numeric"
+                    data-testid="world-shop-bump-percent"
+                    className={`${inputCls(isLight)} w-24`}
+                  />
+                  <button
+                    type="button"
+                    data-testid="world-shop-bump-save"
+                    onClick={() => void saveBump()}
+                    disabled={bumpSaving}
+                    className={goldBtn(bumpSaving)}
+                  >
+                    {bumpSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                    {t("worldCommerceStands.shopBumpSave")}
+                  </button>
+                </div>
+                {bumpMsg && <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{bumpMsg}</p>}
+              </div>
+            )}
             <div className="flex flex-wrap gap-1.5">
               <button type="button" data-testid="world-shop-manage-save" onClick={() => void saveProduct()} disabled={saving} className={goldBtn(saving)}>
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}

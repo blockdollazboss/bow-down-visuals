@@ -108,6 +108,44 @@ export interface PublicProductDto {
   is_preorder?: boolean | null;
   preorder_release_at?: string | null;
   preorder_proof_required?: boolean | null;
+  /* Owner-rail fields (wave 4, B4-05): the pause state and the
+     raw order-bump attachment ride ONLY owner reads (the owner's
+     product list, product save answers) — buyer reads never
+     carry them, so both stay optional and absence reads as "not
+     an owner row", never as a guess. posSellableProducts already
+     honors status: a paused row is never sellable in person. */
+  status?: "active" | "paused";
+  bumpConfig?: ShopBumpConfig | null;
+}
+
+/** The raw order-bump attachment (feature #13): the add-on
+ *  product + its percent off, as owner reads present it. */
+export interface ShopBumpConfig {
+  bumpProductId: string;
+  percentOff: number;
+}
+
+/** The bump percent ceiling — the rail's own (api order-bumps
+ *  MAX, mirrored by the store-growth seam). */
+export const SHOP_BUMP_MAX_PERCENT_OFF = 90;
+
+const SHOP_BUMP_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Narrow a raw bumpConfig — the rail's reader, mirrored: a
+ *  UUID target and a whole percent 0-90, else no config. */
+export function parseShopBumpConfig(v: unknown): ShopBumpConfig | null {
+  if (!v || typeof v !== "object") return null;
+  const row = v as Record<string, unknown>;
+  if (typeof row["bumpProductId"] !== "string" || !SHOP_BUMP_UUID_RE.test(row["bumpProductId"])) return null;
+  const pct = row["percentOff"];
+  if (typeof pct !== "number" || !Number.isInteger(pct) || pct < 0 || pct > SHOP_BUMP_MAX_PERCENT_OFF) return null;
+  return { bumpProductId: row["bumpProductId"], percentOff: pct };
+}
+
+/** A product row's pause truth — only the owner rail's explicit
+ *  "paused" pauses; absence is the public row (active shelf). */
+export function productIsPaused(p: Pick<PublicProductDto, "status">): boolean {
+  return p.status === "paused";
 }
 
 interface DetailedCartLine extends CartLine {
@@ -984,6 +1022,12 @@ export function savedProductDto(payload: unknown): PublicProductDto | null {
     ...(typeof row["preorder_proof_required"] === "boolean" || row["preorder_proof_required"] === null
       ? { preorder_proof_required: row["preorder_proof_required"] as boolean | null }
       : {}),
+    /* The owner rails' answers carry the pause state and the raw
+       bump attachment — keep them when they ride with their real
+       types, so a just-paused or just-bumped row keeps its truth
+       on the manager's shelf (B4-05). */
+    ...(row["status"] === "paused" || row["status"] === "active" ? { status: row["status"] as "active" | "paused" } : {}),
+    ...(row["bumpConfig"] !== undefined ? { bumpConfig: parseShopBumpConfig(row["bumpConfig"]) } : {}),
   };
 }
 
@@ -1005,6 +1049,128 @@ export function applyProductSave(
  *  server confirmed the delete. */
 export function removeProduct(list: PublicProductDto[], id: string): PublicProductDto[] {
   return list.filter((x) => x.id !== id);
+}
+
+/* ── The owner's product list + row verbs (wave 4, B4-05) ────────
+   The StandManager's rows need what the public shelf can never
+   carry: GET /api/shops/:id/products is the OWNER's list — every
+   product, paused included, each with its status and its raw
+   bumpConfig (the My Shop page's management read). The public
+   slug read filters paused rows OUT, which would blind the
+   seller to their own paused products, so the manager merges
+   the two: public rows enriched with the owner truth, plus the
+   owner-only (paused) rows appended. Pause/resume rides the
+   page's PATCH { status } on the product rail; the bump offer
+   rides PUT /api/shops/:id/products/:id/bump — the page's
+   togglePauseProduct / saveBump, verb for verb. */
+
+/** One row of the owner's product list — a public row plus the
+ *  two owner truths, always present (status defaults active,
+ *  bumpConfig defaults null) once the row is proven. */
+export interface OwnerProductDto extends PublicProductDto {
+  status: "active" | "paused";
+  bumpConfig: ShopBumpConfig | null;
+}
+
+/** Narrow one owner product row — null when the row doesn't
+ *  honestly carry an id/name/price (it drops out of the owner's
+ *  list rather than rendering as an invented product). */
+export function parseOwnerProduct(row: unknown): OwnerProductDto | null {
+  if (!row || typeof row !== "object") return null;
+  const r = row as Record<string, unknown>;
+  if (typeof r["id"] !== "string" || typeof r["name"] !== "string") return null;
+  if (typeof r["price_cents"] !== "number" || !Number.isFinite(r["price_cents"])) return null;
+  return {
+    id: r["id"],
+    name: r["name"],
+    price_cents: r["price_cents"],
+    description: typeof r["description"] === "string" ? r["description"] : null,
+    image_url: typeof r["image_url"] === "string" ? r["image_url"] : null,
+    ...(typeof r["is_preorder"] === "boolean" || r["is_preorder"] === null
+      ? { is_preorder: r["is_preorder"] as boolean | null }
+      : {}),
+    ...(typeof r["preorder_release_at"] === "string" || r["preorder_release_at"] === null
+      ? { preorder_release_at: r["preorder_release_at"] as string | null }
+      : {}),
+    ...(typeof r["preorder_proof_required"] === "boolean" || r["preorder_proof_required"] === null
+      ? { preorder_proof_required: r["preorder_proof_required"] as boolean | null }
+      : {}),
+    status: r["status"] === "paused" ? "paused" : "active",
+    bumpConfig: parseShopBumpConfig(r["bumpConfig"]),
+  };
+}
+
+/** The owner's list payload, narrowed. Null when the payload
+ *  carries no products array — the read failed in shape and the
+ *  manager keeps its honest failure line instead of rendering
+ *  the public shelf as if it were the owner's truth. */
+export function parseOwnerProducts(payload: unknown): OwnerProductDto[] | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const rows = (payload as { products?: unknown }).products;
+  if (!Array.isArray(rows)) return null;
+  const out: OwnerProductDto[] = [];
+  for (const r of rows) {
+    const parsed = parseOwnerProduct(r);
+    if (parsed) out.push(parsed);
+  }
+  return out;
+}
+
+/** The manager's rows: the public shelf enriched with the owner
+ *  truth (status + bumpConfig by id), plus the owner-only rows
+ *  (the paused products the public read hides) appended in the
+ *  owner's own order. Without an owner list the public rows
+ *  stand as they are — no pause state is ever guessed. */
+export function managerProductRows(
+  publicList: PublicProductDto[],
+  ownerList: OwnerProductDto[] | null,
+): PublicProductDto[] {
+  if (!ownerList) return publicList;
+  const byId = new Map(ownerList.map((o) => [o.id, o]));
+  const rows = publicList.map((row) => {
+    const owner = byId.get(row.id);
+    return owner ? { ...row, status: owner.status, bumpConfig: owner.bumpConfig } : row;
+  });
+  const publicIds = new Set(publicList.map((row) => row.id));
+  for (const owner of ownerList) {
+    if (!publicIds.has(owner.id)) rows.push(owner);
+  }
+  return rows;
+}
+
+/** PATCH /api/shops/:id/products/:id — the pause flip's exact
+ *  body (the page's togglePauseProduct): the opposite of the
+ *  row's current truth. */
+export function buildProductStatusPayload(p: Pick<PublicProductDto, "status">): { status: "paused" | "active" } {
+  return { status: productIsPaused(p) ? "active" : "paused" };
+}
+
+/** PUT /api/shops/:id/products/:id/bump — the page's saveBump
+ *  body and gates: the percent is a whole number 0-90, and no
+ *  target means the offer comes off (percent rides 0). Null
+ *  when the percent may not ride. */
+export function buildShopBumpPayload(
+  targetId: string,
+  percentRaw: string,
+): { bumpProductId: string | null; percentOff: number } | null {
+  const pct = Number.parseInt(percentRaw, 10);
+  if (!Number.isInteger(pct) || pct < 0 || pct > SHOP_BUMP_MAX_PERCENT_OFF) return null;
+  return { bumpProductId: targetId || null, percentOff: targetId ? pct : 0 };
+}
+
+/** The bump save's answer, narrowed: the config the rail stored
+ *  (null = the offer is off) and whether the offer is LIVE —
+ *  the page's own two truths, acted on only as explicit values. */
+export function parseShopBumpSave(
+  payload: unknown,
+): { bumpConfig: ShopBumpConfig | null; offerLive: boolean } | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const p = payload as { bumpConfig?: unknown; offerLive?: unknown };
+  if (p.bumpConfig !== undefined && p.bumpConfig !== null && !parseShopBumpConfig(p.bumpConfig)) return null;
+  return {
+    bumpConfig: p.bumpConfig === undefined ? null : parseShopBumpConfig(p.bumpConfig),
+    offerLive: p.offerLive === true,
+  };
 }
 
 /* ─── Stand settings + sales — the rest of the owner's desk ───────
