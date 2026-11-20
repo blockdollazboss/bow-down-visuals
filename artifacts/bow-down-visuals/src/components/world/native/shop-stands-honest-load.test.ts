@@ -196,6 +196,24 @@ describe("the manager's per-shop discount codes tab (B4-02): the same null-state
   });
 });
 
+describe("the manager's commerce pixels (B4-03): form truth only, server row adopted", () => {
+  it("the pixel form prefills from the mine row's sanitized pixels — never invented", () => {
+    expect(stands).toContain("shopPixelsFormFromShop(mineShop.pixels)");
+    expect(stands).toContain('data-testid="world-shop-pixels"');
+  });
+
+  it("a malformed ID is refused in the form before any PATCH rides", () => {
+    expect(stands).toContain("const problem = shopPixelsProblem(pixelsForm);");
+    expect(stands).toContain("disabled={pixelsSaving || shopPixelsProblem(pixelsForm) !== null}");
+  });
+
+  it("the save is pixel-only and adopts the server's returned row", () => {
+    expect(stands).toContain("body: JSON.stringify(buildShopPixelsPayload(pixelsForm))");
+    expect(stands).toContain("setPixelsForm(shopPixelsFormFromShop(saved.mine.pixels));");
+    expect(stands).toContain('data-testid="world-shop-pixels-save"');
+  });
+});
+
 describe("the manager's writes apply server truth only — unchanged", () => {
   it("a product save applies the server's returned row, never the form's guess", () => {
     expect(stands).toContain("const saved = savedProductDto(data);");

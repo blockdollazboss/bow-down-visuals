@@ -20563,7 +20563,8 @@
     "shopDiscountsUnlimited": "no limit",
     "shopDiscountsUpdateFailed": "Couldn't update that code — try again.",
     "shopDiscountsUsed": "{{used}} used",
-    "shopTabDiscounts": "Discount codes"
+    "shopTabDiscounts": "Discount codes",
+    "shopPixelsSavedNote": "Pixel settings saved for this shop."
   },
   "worldCatalogLibrary": {
     "sharedTryAgain": "Erneut versuchen",

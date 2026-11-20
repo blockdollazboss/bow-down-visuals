@@ -2,7 +2,7 @@ import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  BadgeCheck, Banknote, BarChart3, Check, Copy, Crown, Gem, Gift, Globe, ImagePlus, Loader2, MessageSquare, Minus, Package, Pencil, Percent, Plus, QrCode, RefreshCw,
+  BadgeCheck, Banknote, BarChart3, Check, Copy, Crown, Gem, Gift, Globe, ImagePlus, Loader2, Megaphone, MessageSquare, Minus, Package, Pencil, Percent, Plus, QrCode, RefreshCw,
   Settings2, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, Trash2, Upload, Users, Wallet, X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -47,6 +47,8 @@ import {
   parseMineShops, parseSellerEarnings, parseShopAnalytics, productFormFromDto, productFormProblem,
   recentShopPending, recentShopSales, removeProduct, savedProductDto, savedShopDto,
   sellerEarningsRows, shopDesignColors,
+  buildShopPixelsPayload, shopPixelsFormFromShop, shopPixelsProblem,
+  type ShopPixelsFormState,
   SHOP_DOMAIN_CNAME_TARGET,
   buildShopDomainAttachBody, parseShopDomainAttachResult, parseShopDomainVerifyResult,
   shopDomainStatus, shopDomainVerifyHost,
@@ -1390,6 +1392,14 @@ function StandManager({
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [settingsError, setSettingsError] = useState<string | null>(null);
   const [settingsNote, setSettingsNote] = useState<string | null>(null);
+  /* Commerce pixels (wave 4, B4-03) — prefilled from the mine
+     row's sanitized pixels; a pixel-only PATCH saves them, and
+     the stand adopts the SERVER's returned row like every other
+     settings write. */
+  const [pixelsForm, setPixelsForm] = useState<ShopPixelsFormState>(() => shopPixelsFormFromShop(mineShop.pixels));
+  const [pixelsSaving, setPixelsSaving] = useState(false);
+  const [pixelsError, setPixelsError] = useState<string | null>(null);
+  const [pixelsNote, setPixelsNote] = useState<string | null>(null);
   const [shopNiche, setShopNiche] = useState("");
   const [aiShopDescBusy, setAiShopDescBusy] = useState(false);
   /* Org wave #4: the Look starters shelf (the My Shop page's design
@@ -1668,6 +1678,45 @@ function StandManager({
       setSettingsError(plainErrorText(e, t("worldCommerceStands.shopSettingsSaveFailed")));
     } finally {
       setSettingsSaving(false);
+    }
+  };
+
+  /* Commerce pixels save (B4-03) — the page's pixel-only PATCH:
+     the three raw columns and nothing else, so a pixel save can
+     never clobber the shop's name, tagline or story. A malformed
+     ID is refused in the form first (the 2D form's own gate);
+     the server validates again before writing. The stand adopts
+     the SERVER's returned row; a failure keeps the form and
+     changes nothing. */
+  const savePixels = async () => {
+    if (pixelsSaving) return;
+    const problem = shopPixelsProblem(pixelsForm);
+    if (problem) {
+      setPixelsError(t("commercePixels.invalidId", {
+        field: t(problem === "meta" ? "commercePixels.metaLabel" : problem === "tiktok" ? "commercePixels.tiktokLabel" : "commercePixels.googleLabel"),
+      }));
+      return;
+    }
+    setPixelsSaving(true);
+    setPixelsError(null);
+    setPixelsNote(null);
+    try {
+      const res = await fetch(`/api/shops/${shop.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify(buildShopPixelsPayload(pixelsForm)),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("commercePixels.saveFailed")));
+      const saved = savedShopDto(data);
+      if (!saved) throw new Error(t("commercePixels.saveFailed"));
+      onShopSaved(saved.pub, { ...saved.mine, product_count: mineShop.product_count });
+      setPixelsForm(shopPixelsFormFromShop(saved.mine.pixels));
+      setPixelsNote(t("worldCommerceStands.shopPixelsSavedNote"));
+    } catch (e) {
+      setPixelsError(plainErrorText(e, t("commercePixels.saveFailed")));
+    } finally {
+      setPixelsSaving(false);
     }
   };
 
@@ -2510,6 +2559,51 @@ function StandManager({
           <p className={`text-[11px] ${muted(isLight)}`}>
             {t("worldCommerceStands.shopWriterNote")}
           </p>
+          {/* Commerce pixels (wave 4, B4-03) — the My Shop page's
+              CommercePixelsSettings on its pixel-only PATCH rail:
+              the seller's OWN Meta / TikTok / Google IDs for THIS
+              shop. Only IDs entered here ever fire; blank
+              everywhere = nothing fires. The field copy is the 2D
+              form's own commercePixels.* lines. */}
+          <div className="space-y-2 border-t border-[#d4af37]/25 pt-3" data-testid="world-shop-pixels">
+            <p className={`flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
+              <Megaphone className="h-3.5 w-3.5" /> {t("commercePixels.title")}
+            </p>
+            <p className={`text-[11px] leading-relaxed ${muted(isLight)}`}>{t("commercePixels.blurb")}</p>
+            {pixelsError && <p className="text-xs font-semibold text-red-400">{pixelsError}</p>}
+            {pixelsNote && <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{pixelsNote}</p>}
+            <div className="grid gap-2 sm:grid-cols-3">
+              {(
+                [
+                  { key: "metaPixelId", labelKey: "commercePixels.metaLabel", placeholder: "123456789012345" },
+                  { key: "tiktokPixelId", labelKey: "commercePixels.tiktokLabel", placeholder: "C9ABCDEFGHIJKLMN12" },
+                  { key: "googleTagId", labelKey: "commercePixels.googleLabel", placeholder: "G-ABC123XYZ9" },
+                ] as const
+              ).map((f) => (
+                <label key={f.key} className="block">
+                  <span className={`text-[11px] font-semibold ${muted(isLight)}`}>{t(f.labelKey)}</span>
+                  <input
+                    value={pixelsForm[f.key]}
+                    onChange={(e) => setPixelsForm((v) => ({ ...v, [f.key]: e.target.value }))}
+                    placeholder={f.placeholder}
+                    aria-label={t(f.labelKey)}
+                    maxLength={64}
+                    autoComplete="off"
+                    spellCheck={false}
+                    data-testid={`world-shop-pixels-${f.key}`}
+                    className={`${inputCls(isLight)} mt-1`}
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" data-testid="world-shop-pixels-save" onClick={() => void savePixels()} disabled={pixelsSaving || shopPixelsProblem(pixelsForm) !== null} className={goldBtn(pixelsSaving || shopPixelsProblem(pixelsForm) !== null)}>
+                {pixelsSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                {t("commercePixels.save")}
+              </button>
+              <span className={`text-[11px] ${muted(isLight)}`}>{t("commercePixels.blankNote")}</span>
+            </div>
+          </div>
           {/* Org wave #4: the Look starters shelf — the My Shop page's
               design starters from the ONE registry (lib/shop-starters),
               with the preview mirroring the storefront's own banner:

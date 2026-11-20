@@ -251,7 +251,11 @@ describe("Commerce stands extraction (unit 41)", () => {
     // every catalog, UNREVIEWED; no key states a figure — the
     // percent reaches its chip by interpolation from the rail —
     // so none joins MONEY_KEYS).
-    expect(enKeys.length).toBe(953);
+    // +1 for Stack 50 Wave 4 B4-03 (the settings tab's commerce
+    // pixels saved note — the fields' own copy reuses the 2D
+    // form's commercePixels.* keys; English-verbatim everywhere,
+    // UNREVIEWED; no figure stated, so no MONEY_KEYS entry).
+    expect(enKeys.length).toBe(954);
   });
 
   it("every catalog key is referenced by a component or seam (no orphans, no remainder)", () => {

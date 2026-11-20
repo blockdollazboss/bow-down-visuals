@@ -38,6 +38,7 @@ import {
 } from "@/lib/branding-shop";
 import { SHOP_HEX_COLOR_RE } from "@/lib/shop-starters";
 import { isUnreleasedPreorder } from "@/lib/preorder-state";
+import { isValidPixelId, type PixelKind } from "@/lib/smartlink-pixels";
 
 /** The one marked door out (§3.9): the exact label on every stand's
  *  checkout action. It names where the walker is going — payment
@@ -705,6 +706,39 @@ export interface MineShopDto {
    *  mine row — it exists only in the attach rail's answer. */
   custom_domain?: string | null;
   domain_verified?: boolean;
+  /** The shop's commerce tracking pixels (wave-4 #41), as the
+   *  sanitized `pixels` object the mine read presents (the
+   *  server's sanitizeCommercePixels — owner reads only). Absent
+   *  on hand-built rows and pre-migration payloads; the settings
+   *  tab's pixel form then starts blank, never invented. */
+  pixels?: ShopPixelsDto;
+}
+
+/** A shop's commerce pixels, sanitized shape — the owner's own
+ *  Meta / TikTok / Google IDs (lib/commerce-pixels' contract). */
+export interface ShopPixelsDto {
+  metaPixelId: string | null;
+  tiktokPixelId: string | null;
+  googleTagId: string | null;
+}
+
+/** Narrow a `pixels` object off a shop row: each field a string
+ *  or null (absent reads as null — not configured). Any field
+ *  riding a bent type fails the whole object: a half-proven
+ *  pixel set is no pixel set. */
+export function parseShopPixels(v: unknown): ShopPixelsDto | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const row = v as Record<string, unknown>;
+  const field = (k: string): string | null | undefined => {
+    const f = row[k];
+    if (f === undefined || f === null) return null;
+    return typeof f === "string" ? f : undefined;
+  };
+  const metaPixelId = field("metaPixelId");
+  const tiktokPixelId = field("tiktokPixelId");
+  const googleTagId = field("googleTagId");
+  if (metaPixelId === undefined || tiktokPixelId === undefined || googleTagId === undefined) return null;
+  return { metaPixelId, tiktokPixelId, googleTagId };
 }
 
 /** The design-color columns' schema defaults (lib/db
@@ -762,6 +796,7 @@ export function parseMineShops(payload: unknown): MineShopDto[] {
     if (typeof r["id"] !== "string" || typeof r["name"] !== "string" || typeof r["handle"] !== "string") continue;
     const colors = designColorPair(r);
     const domain = shopDomainPair(r);
+    const pixels = parseShopPixels(r["pixels"]);
     out.push({
       id: r["id"],
       name: r["name"],
@@ -771,6 +806,7 @@ export function parseMineShops(payload: unknown): MineShopDto[] {
       product_count: typeof r["product_count"] === "number" && Number.isFinite(r["product_count"]) ? r["product_count"] : 0,
       ...(colors ? { banner_color: colors.banner_color, accent_color: colors.accent_color } : {}),
       ...(domain ?? {}),
+      ...(pixels ? { pixels } : {}),
     });
   }
   return out;
@@ -1058,6 +1094,7 @@ export function savedShopDto(payload: unknown): { mine: MineShopDto; pub: Public
   const description = typeof row["description"] === "string" ? row["description"] : null;
   const colors = designColorPair(row);
   const domain = shopDomainPair(row);
+  const pixels = parseShopPixels(row["pixels"]);
   return {
     mine: {
       id: row["id"],
@@ -1068,8 +1105,59 @@ export function savedShopDto(payload: unknown): { mine: MineShopDto; pub: Public
       product_count: typeof row["product_count"] === "number" && Number.isFinite(row["product_count"]) ? row["product_count"] : 0,
       ...(colors ? { banner_color: colors.banner_color, accent_color: colors.accent_color } : {}),
       ...(domain ?? {}),
+      ...(pixels ? { pixels } : {}),
     },
     pub: { id: row["id"], name: row["name"], handle: row["handle"], tagline, description },
+  };
+}
+
+/* ── Commerce pixels at the stand (wave 4, B4-03) ────────────────
+   The My Shop page's CommercePixelsSettings, on the same rail:
+   a pixel-only PATCH /api/shops/:id carrying the three raw
+   columns; the rail validates shapes and refuses bent IDs
+   before writing anything. The form mirrors the 2D component's
+   rules exactly — blank = that pixel is off (all blank =
+   nothing fires), a malformed ID is refused in the form first
+   (lib/smartlink-pixels' isValidPixelId, the 2D form's own
+   gate), and only IDs entered here ever fire. */
+
+/** The pixel form's state — the 2D form's three fields, as
+ *  typed strings until save time. */
+export interface ShopPixelsFormState {
+  metaPixelId: string;
+  tiktokPixelId: string;
+  googleTagId: string;
+}
+
+/** Prefill for the pixel form — the 2D form's own derivation
+ *  (pixelsToForm): null/absent reads as blank. */
+export function shopPixelsFormFromShop(pixels: ShopPixelsDto | null | undefined): ShopPixelsFormState {
+  return {
+    metaPixelId: pixels?.metaPixelId ?? "",
+    tiktokPixelId: pixels?.tiktokPixelId ?? "",
+    googleTagId: pixels?.googleTagId ?? "",
+  };
+}
+
+/** The first malformed field, if any — the 2D form's invalidKind
+ *  gate, in its field order (meta, tiktok, google). Blank is
+ *  always allowed: it means "not configured". */
+export function shopPixelsProblem(form: ShopPixelsFormState): PixelKind | null {
+  if (!isValidPixelId("meta", form.metaPixelId)) return "meta";
+  if (!isValidPixelId("tiktok", form.tiktokPixelId)) return "tiktok";
+  if (!isValidPixelId("google", form.googleTagId)) return "google";
+  return null;
+}
+
+/** The pixel save body — PATCH /api/shops/:id takes the page's
+ *  exact shape: the three raw columns, trimmed ("" = clear). */
+export function buildShopPixelsPayload(
+  form: ShopPixelsFormState,
+): { meta_pixel_id: string; tiktok_pixel_id: string; google_tag_id: string } {
+  return {
+    meta_pixel_id: form.metaPixelId.trim(),
+    tiktok_pixel_id: form.tiktokPixelId.trim(),
+    google_tag_id: form.googleTagId.trim(),
   };
 }
 

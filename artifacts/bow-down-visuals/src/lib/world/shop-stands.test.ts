@@ -121,6 +121,10 @@ import {
   shopSettingsProblem,
   buildShopSettingsPayload,
   savedShopDto,
+  parseShopPixels,
+  shopPixelsFormFromShop,
+  shopPixelsProblem,
+  buildShopPixelsPayload,
   emptyShopCreateForm,
   shopCreateProblem,
   buildShopCreatePayload,
@@ -1315,5 +1319,67 @@ describe("(i) pre-orders at the stand (W2-13)", () => {
     expect(standsSrc).toContain("fetch(`/api/preorders/${order.id}/proof`");
     expect(standsSrc).toContain('data-testid="world-shop-preorders"');
     expect(standsSrc).toContain('data-testid="world-shop-manage-tab-preorders"');
+  });
+});
+
+describe("stand settings — commerce pixels ride the page's pixel-only PATCH (B4-03)", () => {
+  it("the pixels object narrows honestly — bent fields fail the whole set", () => {
+    expect(parseShopPixels({ metaPixelId: "123456789012345", tiktokPixelId: null, googleTagId: "G-ABC123XYZ9" })).toEqual({
+      metaPixelId: "123456789012345",
+      tiktokPixelId: null,
+      googleTagId: "G-ABC123XYZ9",
+    });
+    expect(parseShopPixels({})).toEqual({ metaPixelId: null, tiktokPixelId: null, googleTagId: null });
+    expect(parseShopPixels({ metaPixelId: 42 })).toBeNull();
+    expect(parseShopPixels(null)).toBeNull();
+    expect(parseShopPixels("nope")).toBeNull();
+  });
+
+  it("the mine read and the settings-save answer carry the pixels through", () => {
+    const mine = parseMineShops({
+      shops: [{ id: "s1", name: "Gold", handle: "gold", pixels: { metaPixelId: "123456", tiktokPixelId: null, googleTagId: null } }],
+    });
+    expect(mine[0]?.pixels).toEqual({ metaPixelId: "123456", tiktokPixelId: null, googleTagId: null });
+    const saved = savedShopDto({
+      shop: { id: "s1", name: "Gold", handle: "gold", pixels: { metaPixelId: null, tiktokPixelId: "C9ABCDEFGHIJKLMN12", googleTagId: null } },
+    });
+    expect(saved?.mine.pixels).toEqual({ metaPixelId: null, tiktokPixelId: "C9ABCDEFGHIJKLMN12", googleTagId: null });
+  });
+
+  it("the form prefill mirrors pixelsToForm — null reads blank", () => {
+    expect(shopPixelsFormFromShop({ metaPixelId: "123456", tiktokPixelId: null, googleTagId: "G-ABC123XYZ9" })).toEqual({
+      metaPixelId: "123456",
+      tiktokPixelId: "",
+      googleTagId: "G-ABC123XYZ9",
+    });
+    expect(shopPixelsFormFromShop(undefined)).toEqual({ metaPixelId: "", tiktokPixelId: "", googleTagId: "" });
+    expect(shopPixelsFormFromShop(null)).toEqual({ metaPixelId: "", tiktokPixelId: "", googleTagId: "" });
+  });
+
+  it("the problem gate is the 2D form's own — blank allowed, bent refused in field order", () => {
+    expect(shopPixelsProblem({ metaPixelId: "", tiktokPixelId: "", googleTagId: "" })).toBeNull();
+    expect(shopPixelsProblem({ metaPixelId: "123456789012345", tiktokPixelId: "C9ABCDEFGHIJKLMN12", googleTagId: "G-ABC123XYZ9" })).toBeNull();
+    expect(shopPixelsProblem({ metaPixelId: "abc", tiktokPixelId: "", googleTagId: "" })).toBe("meta");
+    expect(shopPixelsProblem({ metaPixelId: "", tiktokPixelId: "!!", googleTagId: "" })).toBe("tiktok");
+    expect(shopPixelsProblem({ metaPixelId: "", tiktokPixelId: "", googleTagId: "nope" })).toBe("google");
+  });
+
+  it("the save body is the page's exact pixel-only shape, trimmed", () => {
+    expect(buildShopPixelsPayload({ metaPixelId: " 123456 ", tiktokPixelId: "", googleTagId: "G-ABC123XYZ9" })).toEqual({
+      meta_pixel_id: "123456",
+      tiktok_pixel_id: "",
+      google_tag_id: "G-ABC123XYZ9",
+    });
+  });
+
+  it("source pins: the settings tab carries the fields and the pixel-only save", () => {
+    expect(standsSrc).toContain('data-testid="world-shop-pixels"');
+    expect(standsSrc).toContain("world-shop-pixels-${f.key}");
+    expect(standsSrc).toContain('data-testid="world-shop-pixels-save"');
+    expect(standsSrc).toContain("body: JSON.stringify(buildShopPixelsPayload(pixelsForm))");
+    expect(standsSrc).toContain("shopPixelsFormFromShop(mineShop.pixels)");
+    expect(standsSrc).toContain("shopPixelsFormFromShop(saved.mine.pixels)");
+    expect(standsSrc).toContain('t("commercePixels.title")');
+    expect(standsSrc).toContain('t("commercePixels.blankNote")');
   });
 });
