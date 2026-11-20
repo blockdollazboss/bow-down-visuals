@@ -146,6 +146,14 @@ export function YourOwnTag(props: {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tagId: tag.id }),
+        // The registry prefix row (/api/producer-tag, 100 VB) is NOT
+        // what this rail charges for an approval: the server charges
+        // 0 for the first approval (the house gift) and the tag price
+        // only afterwards — the same truth approveCost() renders and
+        // the draft response's priceToApprove carries. Passing it as
+        // overrideCost keeps the confirmation dialog from quoting
+        // 100 VB for a free first approval (A4-20).
+        overrideCost: approveCost(tag),
       });
       if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as ApproveResponse;
