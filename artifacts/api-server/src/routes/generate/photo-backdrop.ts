@@ -27,10 +27,10 @@ const router = Router();
      with responseModalities: ["IMAGE"], imageSize 2K
    - Ideogram 4.0 (alternative) via IDEOGRAM_API_KEY → ideogram-v4/generate
 
-   GATED: returns 503 naming the missing env var when the chosen provider's
-   key is not configured — the UI shows a clear "not connected" message and
-   disables the option. No job is created and no credits are charged when
-   unconfigured.
+   GATED: returns 503 with house "not available" copy when the chosen
+   provider's key is not configured (the missing env var name stays
+   server-side only) — the UI shows the message and disables the option.
+   No job is created and no credits are charged when unconfigured.
 
    *** PRICE RATIFIED — owner ruling 2026-11-07 ***
    Price 100 VB (~$0.50), approved as-is. Real provider cost is
@@ -192,9 +192,10 @@ router.post("/photo-backdrop", requireAuth, generationLimiter, async (req, res) 
   /* ── Gate FIRST: clear 503 before any credit check or spend ── */
   const missing = missingKey(provider);
   if (missing) {
+    req.log.info({ provider, missing }, "[photo-backdrop] provider key not configured — 503 gate");
     res.status(503).json({
       error: "PROVIDER_NOT_CONNECTED",
-      message: `AI backdrops are not connected on this server (${missing} is not set). Pick a solid color or preset scene instead.`,
+      message: "AI backdrops aren't available right now — nothing was charged. Pick a solid color or preset scene instead.",
     });
     return;
   }
@@ -300,7 +301,7 @@ router.post("/photo-backdrop", requireAuth, generationLimiter, async (req, res) 
         );
       }
     }
-    res.status(500).json({ error: message, creditsRefunded: refunded, prepCreditsRefunded: prepRefunded });
+    res.status(500).json({ error: "Backdrop generation failed — your Visual Bucs were refunded. Please try again.", creditsRefunded: refunded, prepCreditsRefunded: prepRefunded });
   }
 });
 

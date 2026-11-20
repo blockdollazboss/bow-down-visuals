@@ -203,9 +203,9 @@ router.post("/generate-intro-outro", requireAuth, generationLimiter, async (req,
     if (refundOutcome === "refund_failed") {
       req.log.error({ taskId: jobId, userId: req.userId }, "[intro-outro] CRITICAL: submission-failure refund failed — reserve stands under the job id for manual reconciliation");
     }
-    const msg = err instanceof Error ? err.message : "Runway API returned an error";
+    const msg = err instanceof Error ? err.message : "Intro/outro submission failed";
     req.log.error({ err: msg }, "[intro-outro] submission failed — reserve refunded");
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Intro/outro generation failed — your Visual Bucs were refunded. Please try again." });
   }
 });
 
@@ -331,10 +331,13 @@ router.get("/generate-intro-outro/:taskId", requireAuth, async (req, res) => {
       } else {
         await markGenerationIntentFailed(generationChargeIntentStore, taskId);
       }
-      req.log.info({ taskId, status: task.status }, "[intro-outro] task failed — reserve refunded");
+      req.log.info(
+        { taskId, status: task.status, failure: (task as { failure?: string }).failure ?? null },
+        "[intro-outro] task failed — reserve refunded",
+      );
       res.json({
         status: task.status === "CANCELLED" ? "cancelled" : "failed",
-        error: (task as { failure?: string }).failure ?? "Intro/outro generation failed.",
+        error: "Intro/outro generation failed — your Visual Bucs were refunded.",
       });
     } else {
       const running = task as { progress?: number };
@@ -342,7 +345,8 @@ router.get("/generate-intro-outro/:taskId", requireAuth, async (req, res) => {
     }
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to poll intro/outro task";
-    res.status(500).json({ error: msg });
+    req.log.error({ err: msg, taskId }, "[intro-outro] poll error");
+    res.status(500).json({ error: "Couldn't check your intro/outro's progress. Please try again." });
   }
 });
 

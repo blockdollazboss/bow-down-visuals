@@ -259,8 +259,17 @@ router.post("/photo-enhance", requireAuth, generationLimiter, async (req, res) =
     req.log.error({ err: msg }, "[photo-enhance] enhancement failed — no credits charged");
     const status =
       /GEMINI_API_KEY is not configured/.test(msg) || /not connected/.test(msg) ? 503 : 500;
+    /* House-authored source-photo errors are provider-free and actionable
+       ("Source photo is empty or too large…") — those still reach the user.
+       Raw provider errors stay in the log above; the user gets house copy. */
+    const isSourcePhotoError = /^Source (photo|URL)/.test(msg);
     res.status(status).json({
-      error: status === 503 ? "photo_enhance_not_connected" : msg,
+      error:
+        status === 503
+          ? "photo_enhance_not_connected"
+          : isSourcePhotoError
+            ? msg
+            : "Photo enhancement failed — nothing was charged.",
       message:
         status === 503
           ? "Photo Enhance is not connected yet — the AI image service still needs to be set up on the server."

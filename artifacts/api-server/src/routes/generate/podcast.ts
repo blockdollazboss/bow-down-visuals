@@ -564,7 +564,7 @@ router.post(
     } catch (err) {
       logger.error({ err }, "podcast: script resolution failed");
       res.status(502).json({
-        error: err instanceof Error ? err.message : "Could not prepare your episode — try again.",
+        error: "Could not prepare your episode — please try again.",
       });
       return;
     }

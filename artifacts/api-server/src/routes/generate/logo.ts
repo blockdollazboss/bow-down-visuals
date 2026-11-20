@@ -227,7 +227,7 @@ router.post("/generate-logo", requireAuth, generationLimiter, async (req, res) =
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Logo generation failed";
       req.log.error({ err: msg }, "[logo] generation failed — reserve refunded");
-      res.status(500).json({ error: msg });
+      res.status(500).json({ error: "Logo generation failed — your Visual Bucs were refunded. Please try again." });
     }
     return;
   }
@@ -308,9 +308,9 @@ router.post("/generate-logo", requireAuth, generationLimiter, async (req, res) =
     if (refundOutcome === "refund_failed") {
       req.log.error({ taskId: jobId, userId: req.userId }, "[logo] CRITICAL: submission-failure refund failed — reserve stands under the job id for manual reconciliation");
     }
-    const msg = err instanceof Error ? err.message : "Runway API returned an error";
+    const msg = err instanceof Error ? err.message : "Logo submission failed";
     req.log.error({ err: msg }, "[logo] submission failed — reserve refunded");
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Logo generation failed — your Visual Bucs were refunded. Please try again." });
   }
 });
 
@@ -418,10 +418,13 @@ router.get("/generate-logo/:taskId", requireAuth, async (req, res) => {
       } else {
         await markGenerationIntentFailed(generationChargeIntentStore, taskId);
       }
-      req.log.info({ taskId, status: task.status }, "[logo] task failed — reserve refunded");
+      req.log.info(
+        { taskId, status: task.status, failure: (task as { failure?: string }).failure ?? null },
+        "[logo] task failed — reserve refunded",
+      );
       res.json({
         status: task.status === "CANCELLED" ? "cancelled" : "failed",
-        error: (task as { failure?: string }).failure ?? "Logo generation failed.",
+        error: "Logo generation failed — your Visual Bucs were refunded.",
       });
     } else {
       const running = task as { progress?: number };
@@ -429,7 +432,8 @@ router.get("/generate-logo/:taskId", requireAuth, async (req, res) => {
     }
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to poll logo task";
-    res.status(500).json({ error: msg });
+    req.log.error({ err: msg, taskId }, "[logo] poll error");
+    res.status(500).json({ error: "Couldn't check your logo's progress. Please try again." });
   }
 });
 

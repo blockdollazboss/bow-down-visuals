@@ -524,12 +524,11 @@ const generateMusicAudioHandler = async (req: Request, res: Response) => {
     await storeGenerationResult("music-audio-generate", genKey, req.userId!, { ...genBody });
     res.json(genBody);
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Generation failed";
     req.log.error({ err }, "generate-music-audio: unexpected error");
     // Reserve-at-start: any failure that reaches here (provider error,
     // empty audio, history write) refunds the charge in full.
     await refundCharge();
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Music generation failed — your Visual Bucs were refunded. Please try again." });
   }
 };
 
@@ -874,10 +873,9 @@ router.post("/generate-music-audio/extend", requireAuth, async (req, res) => {
     await storeGenerationResult("music-audio-extend", extKey, req.userId!, { ...extBody });
     res.json(extBody);
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Extension failed";
     req.log.error({ err }, "generate-music-audio/extend: failed");
     // Reserve-at-start: provider/join/upload/history failures refund.
     await refundCharge();
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Song extension failed — your Visual Bucs were refunded. Please try again." });
   }
 });

@@ -567,9 +567,8 @@ router.post("/hum-to-song", requireAuth, upload.single("hum"), async (req, res) 
       throw genErr;
     }
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Generation failed";
     req.log.error({ err }, "[hum-to-song] generation failed");
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Song generation failed — your Visual Bucs were refunded. Please try again." });
   }
 });
 

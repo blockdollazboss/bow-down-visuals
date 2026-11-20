@@ -8,6 +8,10 @@
  * message, and the "via Stripe" purchase notes. Provider names may
  * stay in server logs and code comments — only the payload strings
  * below are pinned.
+ *
+ * Stack 50 Wave 4 extends the same pins: A4-04 (image routes),
+ * A4-05 (audio routes), A4-06 (runway-clip polls) and A4-07
+ * (intro-outro / logo) — raw provider errors go to server logs only.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -16,6 +20,16 @@ import { join } from "node:path";
 const read = (p: string) => readFileSync(join(__dirname, p), "utf8");
 
 const productPhoto = read("../generate/product-photo.ts");
+const headshotStudio = read("../generate/headshot-studio.ts");
+const photoBackdrop = read("../generate/photo-backdrop.ts");
+const photoEnhance = read("../generate/photo-enhance.ts");
+const musicAudio = read("../generate/music-audio.ts");
+const songCover = read("../generate/song-cover.ts");
+const humToSong = read("../generate/hum-to-song.ts");
+const podcast = read("../generate/podcast.ts");
+const runwayClip = read("../generate/runway-clip.ts");
+const introOutro = read("../generate/intro-outro.ts");
+const logo = read("../generate/logo.ts");
 const sponsors = read("../generate/sponsors.ts");
 const performanceBookings = read("../performance-bookings.ts");
 const stripeConnect = read("../stripe-connect.ts");
@@ -106,6 +120,162 @@ describe("D4-04 books.ts 5xx responses never forward raw err.message", () => {
     expect(books).toContain('res.status(500).json({ error: "Failed to list books" })');
     expect(books).toContain('res.status(500).json({ error: "Print order failed" })');
     expect(books).toContain('res.status(500).json({ error: "Quote failed" })');
+  });
+});
+
+describe("A4-04 image routes: key gates + generation catches speak house copy", () => {
+  it("headshot-studio 503s never name Ideogram / Gemini or demand an API key", () => {
+    expect(headshotStudio).not.toContain("Ideogram is not connected");
+    expect(headshotStudio).not.toContain("Add IDEOGRAM_API_KEY");
+    expect(headshotStudio).not.toContain("Add GEMINI_API_KEY");
+    expect(headshotStudio).toContain(
+      'error: "Headshots aren\'t available right now — nothing was charged."',
+    );
+  });
+
+  it("headshot-studio generation catch returns house copy, raw error to log only", () => {
+    expect(headshotStudio).not.toContain("res.status(500).json({ error: msg })");
+    expect(headshotStudio).toContain(
+      'res.status(500).json({ error: "Headshot generation failed — nothing was charged." })',
+    );
+  });
+
+  it("photo-backdrop 503 never names the missing env var", () => {
+    expect(photoBackdrop).not.toContain("is not set). Pick a solid color");
+    expect(photoBackdrop).not.toContain("${missing} is not set");
+    expect(photoBackdrop).toContain(
+      "AI backdrops aren't available right now — nothing was charged.",
+    );
+  });
+
+  it("photo-backdrop failure returns house refund copy (refund fields preserved)", () => {
+    expect(photoBackdrop).not.toContain("res.status(500).json({ error: message,");
+    expect(photoBackdrop).toContain(
+      '"Backdrop generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+    expect(photoBackdrop).toContain("creditsRefunded: refunded, prepCreditsRefunded: prepRefunded");
+  });
+
+  it("photo-enhance catch returns house copy for provider failures", () => {
+    expect(photoEnhance).toContain(
+      '"Photo enhancement failed — nothing was charged."',
+    );
+  });
+
+  it("product-photo generation catch returns house copy, not the caught message", () => {
+    expect(productPhoto).not.toContain("res.status(status).json({ error: msg })");
+    expect(productPhoto).toContain(
+      '"Product photo generation failed — nothing was charged."',
+    );
+    expect(productPhoto).toContain(
+      '"Product photos aren\'t available right now — nothing was charged."',
+    );
+  });
+});
+
+describe("A4-05 audio routes: post-charge failures speak house refund copy", () => {
+  it("music-audio generate + extend catches never forward the caught message", () => {
+    expect(musicAudio).not.toContain("res.status(500).json({ error: message })");
+    expect(musicAudio).toContain(
+      '"Music generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+    expect(musicAudio).toContain(
+      '"Song extension failed — your Visual Bucs were refunded. Please try again."',
+    );
+  });
+
+  it("song-cover generation catch returns house refund copy", () => {
+    expect(songCover).not.toContain(
+      'res.status(500).json({ error: err instanceof Error ? err.message : "Cover generation failed." })',
+    );
+    expect(songCover).toContain(
+      '"Cover generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+  });
+
+  it("hum-to-song outer catch returns house refund copy", () => {
+    expect(humToSong).not.toContain("res.status(500).json({ error: message })");
+    expect(humToSong).toContain(
+      '"Song generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+  });
+
+  it("podcast script-resolution never forwards the raw SDK error (pre-charge stage)", () => {
+    expect(podcast).not.toContain(
+      'error: err instanceof Error ? err.message : "Could not prepare your episode — try again."',
+    );
+    expect(podcast).toContain(
+      'error: "Could not prepare your episode — please try again."',
+    );
+  });
+});
+
+describe("A4-06 runway-clip poll + submit payloads name no provider, forward no raw text", () => {
+  it("describeRunwayFailure speaks provider-free house copy and never falls back to raw text", () => {
+    expect(runwayClip).not.toContain("Runway rejected the reference photo");
+    expect(runwayClip).not.toContain("Runway couldn't process the reference photo");
+    expect(runwayClip).not.toContain("Runway had an internal error");
+    expect(runwayClip).not.toContain("Runway generation failed with no further details.");
+    expect(runwayClip).not.toContain("return rawFailure ??");
+    expect(runwayClip).toContain(
+      "The reference photo was rejected by content moderation.",
+    );
+    expect(runwayClip).toContain("rawFailure },");
+  });
+
+  it("Veo poll failure returns house copy, not the provider's error string", () => {
+    expect(runwayClip).not.toContain('error: poll.error ?? "Veo 3.1 generation failed."');
+    expect(runwayClip).not.toContain('"Unknown or expired Veo task."');
+    expect(runwayClip).not.toContain('"Veo generated the clip but saving it failed.');
+    expect(runwayClip).toContain('"Unknown or expired clip task."');
+  });
+
+  it("poll catches return house copy and the banned fallback string is gone file-wide", () => {
+    expect(runwayClip).not.toContain('"Runway API returned an error"');
+    expect(runwayClip).not.toContain("res.status(500).json({ error: msg })");
+    expect(runwayClip).toContain(
+      '"Couldn\'t check your clip\'s progress. Please try again."',
+    );
+    expect(runwayClip).toContain(
+      '"Clip generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+  });
+});
+
+describe("A4-07 intro-outro + logo: no raw provider errors, no banned fallback", () => {
+  it("neither file contains the Wave-3-banned fallback or forwards a caught message", () => {
+    for (const src of [introOutro, logo]) {
+      expect(src).not.toContain('"Runway API returned an error"');
+      expect(src).not.toContain("res.status(500).json({ error: msg })");
+    }
+  });
+
+  it("intro-outro submit + poll failures speak house refund copy; raw failure is logged", () => {
+    expect(introOutro).toContain(
+      '"Intro/outro generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+    expect(introOutro).toContain(
+      '"Intro/outro generation failed — your Visual Bucs were refunded."',
+    );
+    expect(introOutro).not.toContain("error: (task as { failure?: string }).failure ??");
+    expect(introOutro).toContain("failure: (task as { failure?: string }).failure ?? null");
+    expect(introOutro).toContain(
+      '"Couldn\'t check your intro/outro\'s progress. Please try again."',
+    );
+  });
+
+  it("logo submit, premium catch + poll failures speak house refund copy; raw failure is logged", () => {
+    expect(logo).toContain(
+      '"Logo generation failed — your Visual Bucs were refunded. Please try again."',
+    );
+    expect(logo).toContain(
+      '"Logo generation failed — your Visual Bucs were refunded."',
+    );
+    expect(logo).not.toContain("error: (task as { failure?: string }).failure ??");
+    expect(logo).toContain("failure: (task as { failure?: string }).failure ?? null");
+    expect(logo).toContain(
+      '"Couldn\'t check your logo\'s progress. Please try again."',
+    );
   });
 });
 

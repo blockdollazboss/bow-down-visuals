@@ -170,8 +170,8 @@ const headshotStudioSchema = z.object({
 });
 
 /**
- * 503 key-gate: clear "not connected" message naming the exact env var, so
- * the frontend can show an actionable error instead of a generic 500.
+ * 503 key-gate: house "not available" copy when the chosen model's key is
+ * missing — provider names and env var names stay server-side only.
  */
 function providerKeyGate(model: "nano-banana-2.1" | "ideogram-4.0") {
   if (model === "ideogram-4.0") {
@@ -179,7 +179,7 @@ function providerKeyGate(model: "nano-banana-2.1" | "ideogram-4.0") {
       return {
         status: 503,
         body: {
-          error: "Ideogram is not connected. Add IDEOGRAM_API_KEY to enable headshots.",
+          error: "Headshots aren't available right now — nothing was charged.",
           code: "provider_not_connected",
         },
       };
@@ -189,7 +189,7 @@ function providerKeyGate(model: "nano-banana-2.1" | "ideogram-4.0") {
       return {
         status: 503,
         body: {
-          error: "AI Headshots are not connected. Add GEMINI_API_KEY to enable headshots.",
+          error: "Headshots aren't available right now — nothing was charged.",
           code: "provider_not_connected",
         },
       };
@@ -303,7 +303,7 @@ const generateHeadshotHandler = async (req: Request, res: Response) => {
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Headshot generation failed";
     req.log.error({ err: msg }, "[headshot-studio] generation failed — no credits charged");
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Headshot generation failed — nothing was charged." });
   }
 };
 
