@@ -43,6 +43,7 @@
  */
 import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from "vitest";
 import { randomUUID } from "crypto";
+import { readFileSync } from "node:fs";
 import express from "express";
 import type { AddressInfo } from "node:net";
 
@@ -637,5 +638,23 @@ describe("money-checklist shop-product nudges (stack1200 — G5C leftover)", () 
     const activate = item(json, "activate");
     expect(activate.done).toBe(true);
     expect(activate.detail).toContain("3 product(s) sitting in draft.");
+  });
+});
+
+describe("D4-10 provider-free copy pins", () => {
+  const storefrontSrc = readFileSync(new URL("../storefront.ts", import.meta.url), "utf8");
+  const storeSrc = readFileSync(new URL("../store.ts", import.meta.url), "utf8");
+
+  it("the public storefront feeNote names no provider", () => {
+    expect(storefrontSrc).toContain("Real-money purchases. Bow Down Visuals takes");
+    expect(storefrontSrc).not.toContain("Real-money purchases via Stripe");
+  });
+
+  it("the sales-dashboard payoutNote is honest, provider-free, and describes no unfinished work", () => {
+    expect(storeSrc).toContain(
+      "Your net accrues to your pending payout balance; cash out from this dashboard.",
+    );
+    expect(storeSrc).not.toContain("Real payouts need Stripe Connect");
+    expect(storeSrc).not.toContain("next build before anyone gets paid out");
   });
 });

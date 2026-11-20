@@ -60,6 +60,7 @@ import { logger } from "./logger";
 import { emailButton, emailShell, EMAIL_THEME_COLORS, isEmailConfigured, sendEmail, type SendEmailResult, type EmailTheme } from "./email";
 import { resolveEmailThemeForRecipient } from "./email-theme-rotation";
 import { getSupabaseAdmin } from "./supabase-admin";
+import { configuredSiteOrigin } from "./site-origin";
 
 const GROUP_DIGEST_KIND = "group_digest";
 
@@ -435,7 +436,10 @@ function escapeHtml(s: string): string {
 }
 
 export function buildDigestEmailHtml(title: string, body: string, link: string, theme?: EmailTheme): string {
-  const base = (process.env["PUBLIC_SITE_URL"] ?? "https://bowdownvisuals.com").replace(/\/$/, "");
+  /* D4-06: the button base resolves through the shared site-origin
+     helper — no silent production default; with no configured origin
+     the link stays relative rather than pointing at production. */
+  const base = configuredSiteOrigin() ?? "";
   /* House shell, like every other family: the pre-shell digest set
      #1a1a1a text on NO background — 1.21:1 in a dark inbox (invisible) —
      and carried no lockup. `theme` is the recipient's rotation theme. */

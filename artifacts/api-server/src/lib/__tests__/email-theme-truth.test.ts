@@ -323,6 +323,10 @@ describe("tracked campaign dispatch (email-campaign-send path)", () => {
 });
 
 describe("group digest", () => {
+  /* D4-06: the digest button base resolves through the shared
+     site-origin helper — configured explicitly here (as a real
+     deployment configures it) instead of a hardcoded default. */
+  process.env["PUBLIC_SITE_URL"] = "https://bowdownvisuals.com";
   const html = buildDigestEmailHtml("Your group moved", "3 new posts in The Lab.", "/groups/the-lab");
   it("renders inside the shell with the house button — never naked dark text", () => {
     expectShellTruth(html, "light");

@@ -741,3 +741,21 @@ describe("money push category — the four tells (ruling #14)", () => {
     expect(accepted.json.offer.status).toBe("accepted");
   });
 });
+
+/* D4-03: missing storage must not look like an honest empty offer list —
+   the reads flag pending_setup, matching the loop-exchange shape.
+   Runs last: it drops the table out from under the shared test DB. */
+describe("missing storage (D4-03 pending_setup parity)", () => {
+  it("mine / received / for-item flag pending_setup when the table is absent", async () => {
+    await h.db.execute(sql`DROP TABLE product_offers`);
+    const mine = await req("GET", "/product-offers/mine");
+    expect(mine.status).toBe(200);
+    expect(mine.json).toEqual({ offers: [], pending_setup: true });
+    const received = await req("GET", "/product-offers/received");
+    expect(received.status).toBe(200);
+    expect(received.json).toEqual({ offers: [], pending_setup: true });
+    const forItem = await req("GET", `/product-offers/for-item?itemKind=store_product&itemId=${STORE_PRODUCT}`);
+    expect(forItem.status).toBe(200);
+    expect(forItem.json).toEqual({ offer: null, pending_setup: true });
+  });
+});

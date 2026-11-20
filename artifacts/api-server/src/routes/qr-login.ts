@@ -6,6 +6,7 @@ import { sql } from "drizzle-orm";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
 import { getSupabaseAdmin } from "../lib/supabase-admin";
+import { configuredSiteOrigin, requestSiteOrigin } from "../lib/site-origin";
 
 const router = Router();
 
@@ -46,29 +47,12 @@ async function verifySupabaseJwt(req: Request): Promise<string | null> {
 }
 
 /** Derive the public base URL for QR codes from the request, with an allowlist
- *  guard against Host header injection. Falls back to PUBLIC_URL. */
-function getQrBaseUrl(req: Request): string {
-  const forwardedHost = (req.headers["x-forwarded-host"] as string)?.split(",")[0]?.trim();
-  const rawHost = forwardedHost || req.get("host") || "";
-  const proto =
-    (req.headers["x-forwarded-proto"] as string)?.split(",")[0]?.trim() ||
-    req.protocol ||
-    "https";
-  const hostname = rawHost.split(":")[0].toLowerCase();
-
-  const allowed = new Set([
-    "bowdownvisuals.com",
-    "www.bowdownvisuals.com",
-    "bow-down-visuals-staging.onrender.com",
-  ]);
-  const isAllowed =
-    hostname &&
-    (allowed.has(hostname) || hostname === "localhost" || hostname === "127.0.0.1");
-
-  if (isAllowed) {
-    return `${proto}://${rawHost}`;
-  }
-  return process.env.PUBLIC_URL ?? "https://bowdownvisuals.com";
+ *  guard against Host header injection (the shared lib/site-origin posture).
+ *  Falls back to the configured site origin — never a hardcoded production
+ *  default (D4-06): null when no origin can be determined, and the caller
+ *  answers its honest not-configured shape. */
+function getQrBaseUrl(req: Request): string | null {
+  return requestSiteOrigin(req) ?? configuredSiteOrigin();
 }
 
 // Generate a new QR login token
@@ -84,6 +68,10 @@ router.post("/auth/qr-token", publicApiLimiter, async (req, res) => {
     `);
 
     const baseUrl = getQrBaseUrl(req);
+    if (!baseUrl) {
+      res.status(503).json({ error: "QR sign-in isn't configured yet." });
+      return;
+    }
     res.json({
       token,
       qrUrl: `${baseUrl}/qr-login?token=${token}`,

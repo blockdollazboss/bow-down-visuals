@@ -144,6 +144,27 @@ import {
   resolveOAuthReturnTarget,
   type OAuthReturnTarget,
 } from "../lib/oauth-return";
+import { resolveSiteOrigin } from "../lib/site-origin";
+
+/* D4-05: OAuth redirect URIs and callback landings resolve through
+   the shared site-origin helper (lib/site-origin) — an explicitly
+   configured redirect URI wins, else the URI is derived from this
+   deployment's own origin. There is NO production default: when no
+   origin can be determined the flow fails with the house
+   not-configured shape rather than silently targeting production. */
+function derivedRedirectUri(req: Request | undefined, path: string): string | null {
+  const origin = resolveSiteOrigin(req);
+  return origin ? `${origin}${path}` : null;
+}
+
+function callbackSiteOrigin(req: Request, redirectEnv: string | undefined): string | null {
+  if (redirectEnv) {
+    try {
+      return new URL(redirectEnv).origin;
+    } catch { /* fall through to the resolved origin */ }
+  }
+  return resolveSiteOrigin(req);
+}
 
 /* ── Instagram auto-post MVP ─────────────────────────────────────────────
    GET  /social/instagram/auth-url   (authed)  → Meta OAuth authorize URL
@@ -164,7 +185,7 @@ const router = Router();
 const INSTAGRAM_POST_CREDITS = Number(process.env["INSTAGRAM_POST_CREDITS"]) || 100;
 const FACEBOOK_POST_CREDITS = Number(process.env["FACEBOOK_POST_CREDITS"]) || 100;
 
-function metaConfig(): MetaOAuthConfig {
+function metaConfig(req?: Request): MetaOAuthConfig {
   /* Instagram Login credentials: the Instagram app ID/secret from the Meta
      app's Instagram product (API setup with Instagram login) — NOT the
      Facebook app ID (META_APP_ID), which belongs to the legacy flow. */
@@ -172,11 +193,10 @@ function metaConfig(): MetaOAuthConfig {
   const appSecret = process.env["INSTAGRAM_APP_SECRET"] ?? "";
   const redirectUri =
     process.env["META_REDIRECT_URI"] ??
-    "https://bowdownvisuals.com/api/social/instagram/callback";
-  if (!appId || !appSecret) {
-    throw new MetaApiError(
-      "Instagram auto-post isn't configured yet. The site owner needs to set INSTAGRAM_APP_ID and INSTAGRAM_APP_SECRET.",
-    );
+    derivedRedirectUri(req, "/api/social/instagram/callback") ??
+    "";
+  if (!appId || !appSecret || !redirectUri) {
+    throw new MetaApiError("Instagram auto-post isn't configured yet.");
   }
   return { appId, appSecret, redirectUri };
 }
@@ -185,16 +205,15 @@ function metaConfig(): MetaOAuthConfig {
    META_APP_SECRET) -- a different product on the same Meta app than the
    Instagram credentials metaConfig() reads. Never derive this from
    metaConfig(): the Instagram Login token can't hit graph.facebook.com. */
-function facebookConfig(): FacebookOAuthConfig {
+function facebookConfig(req?: Request): FacebookOAuthConfig {
   const appId = process.env["META_APP_ID"] ?? "";
   const appSecret = process.env["META_APP_SECRET"] ?? "";
   const redirectUri =
     process.env["META_FACEBOOK_REDIRECT_URI"] ??
-    "https://bowdownvisuals.com/api/social/facebook/callback";
-  if (!appId || !appSecret) {
-    throw new MetaApiError(
-      "Facebook auto-post isn't configured yet. The site owner needs to set META_APP_ID and META_APP_SECRET.",
-    );
+    derivedRedirectUri(req, "/api/social/facebook/callback") ??
+    "";
+  if (!appId || !appSecret || !redirectUri) {
+    throw new MetaApiError("Facebook auto-post isn't configured yet.");
   }
   return { appId, appSecret, redirectUri };
 }
@@ -307,11 +326,11 @@ async function upsertFacebookPages(
 /* ── 1. OAuth authorize URL ───────────────────────────────────────────── */
 router.get("/social/instagram/auth-url", requireAuth, (_req: Request, res: Response) => {
   try {
-    const cfg = metaConfig();
+    const cfg = metaConfig(_req);
     if (!isSocialTokenKeyConfigured()) {
       res.status(503).json({
         error: "not_configured",
-        message: "Instagram auto-post isn't configured yet (missing token encryption key).",
+        message: "Instagram auto-post isn't configured yet.",
       });
       return;
     }
@@ -325,12 +344,11 @@ router.get("/social/instagram/auth-url", requireAuth, (_req: Request, res: Respo
 
 /* ── 2. OAuth callback (public — validates `state`) ───────────────────── */
 router.get("/social/instagram/callback", async (req: Request, res: Response) => {
-  let siteOrigin = "https://bowdownvisuals.com";
-  try {
-    siteOrigin = new URL(
-      process.env["META_REDIRECT_URI"] ?? "https://bowdownvisuals.com/api/social/instagram/callback",
-    ).origin;
-  } catch { /* keep default */ }
+  const siteOrigin = callbackSiteOrigin(req, process.env["META_REDIRECT_URI"]);
+  if (!siteOrigin) {
+    res.status(503).json({ error: "not_configured", message: "Instagram auto-post isn't configured yet." });
+    return;
+  }
   const fail = (reason: string, returnTarget?: OAuthReturnTarget | null) =>
     res.redirect(socialCallbackUrl(siteOrigin, returnTarget, `social=error&reason=${encodeURIComponent(reason)}`));
 
@@ -342,7 +360,7 @@ router.get("/social/instagram/callback", async (req: Request, res: Response) => 
   const igReturn = entry!.returnTarget;
 
   try {
-    const cfg = metaConfig();
+    const cfg = metaConfig(req);
     const { accessToken, expiresInSec, igUserId } = await exchangeCodeForLongLivedToken(cfg, code);
     const profile = await fetchInstagramProfile(accessToken).catch(() => ({ igUserId, username: "" }));
     const username = profile.username || "";
@@ -384,11 +402,11 @@ router.get("/social/instagram/callback", async (req: Request, res: Response) => 
 
 router.get("/social/facebook/auth-url", requireAuth, (_req: Request, res: Response) => {
   try {
-    const cfg = facebookConfig();
+    const cfg = facebookConfig(_req);
     if (!isSocialTokenKeyConfigured()) {
       res.status(503).json({
         error: "not_configured",
-        message: "Facebook auto-post isn't configured yet (missing token encryption key).",
+        message: "Facebook auto-post isn't configured yet.",
       });
       return;
     }
@@ -404,13 +422,11 @@ router.get("/social/facebook/auth-url", requireAuth, (_req: Request, res: Respon
    For users without an Instagram Business account: connects every Page they
    admin as a publishable target. No Instagram permission is requested. */
 router.get("/social/facebook/callback", async (req: Request, res: Response) => {
-  let siteOrigin = "https://bowdownvisuals.com";
-  try {
-    siteOrigin = new URL(
-      process.env["META_FACEBOOK_REDIRECT_URI"] ??
-        "https://bowdownvisuals.com/api/social/facebook/callback",
-    ).origin;
-  } catch { /* keep default */ }
+  const siteOrigin = callbackSiteOrigin(req, process.env["META_FACEBOOK_REDIRECT_URI"]);
+  if (!siteOrigin) {
+    res.status(503).json({ error: "not_configured", message: "Facebook auto-post isn't configured yet." });
+    return;
+  }
   const fail = (reason: string, returnTarget?: OAuthReturnTarget | null) =>
     res.redirect(socialCallbackUrl(siteOrigin, returnTarget, `social=error&reason=${encodeURIComponent(reason)}`));
 
@@ -422,7 +438,7 @@ router.get("/social/facebook/callback", async (req: Request, res: Response) => {
   const fbReturn = fbEntry!.returnTarget;
 
   try {
-    const cfg = facebookConfig();
+    const cfg = facebookConfig(req);
     const { accessToken } = await exchangeFacebookCodeForLongLivedToken(cfg, code);
     const stored = await upsertFacebookPages(userId, await listPages(accessToken), logger);
     if (stored === 0) {
@@ -723,7 +739,7 @@ function tiktokConfig(): TikTokOAuthConfig {
   const clientSecret = (process.env.TIKTOK_CLIENT_SECRET || "").trim();
   const redirectUri = (process.env.TIKTOK_REDIRECT_URI || "").trim();
   if (!clientKey || !clientSecret || !redirectUri) {
-    throw new TikTokApiError("TikTok isn't configured on this server yet (TIKTOK_CLIENT_KEY/SECRET/REDIRECT_URI).");
+    throw new TikTokApiError("TikTok auto-post isn't configured yet.");
   }
   return { clientKey, clientSecret, redirectUri };
 }
@@ -732,7 +748,7 @@ router.get("/social/tiktok/auth-url", requireAuth, (_req: Request, res: Response
   try {
     const cfg = tiktokConfig();
     if (!isSocialTokenKeyConfigured()) {
-      res.status(500).json({ error: "tiktok_not_configured", message: "TikTok auto-post isn't configured on this server yet." });
+      res.status(500).json({ error: "tiktok_not_configured", message: "TikTok auto-post isn't configured yet." });
       return;
     }
     const state = createLoginState(_req.userId!, "tiktok", undefined, resolveOAuthReturnTarget(_req.query["from"]));
@@ -744,12 +760,11 @@ router.get("/social/tiktok/auth-url", requireAuth, (_req: Request, res: Response
 });
 
 router.get("/social/tiktok/callback", async (req: Request, res: Response) => {
-  let siteOrigin = "https://bowdownvisuals.com";
-  try {
-    siteOrigin = new URL(
-      process.env["TIKTOK_REDIRECT_URI"] ?? "https://bowdownvisuals.com/api/social/tiktok/callback",
-    ).origin;
-  } catch { /* keep default */ }
+  const siteOrigin = callbackSiteOrigin(req, process.env["TIKTOK_REDIRECT_URI"]);
+  if (!siteOrigin) {
+    res.status(503).json({ error: "not_configured", message: "TikTok auto-post isn't configured yet." });
+    return;
+  }
   const fail = (reason: string, returnTarget?: OAuthReturnTarget | null) =>
     res.redirect(302, socialCallbackUrl(siteOrigin, returnTarget, `social=tiktok_error&reason=${encodeURIComponent(reason)}`));
 
@@ -1050,16 +1065,15 @@ router.post("/social/tiktok/publish", requireAuth, async (req: Request, res: Res
    developer app) every route answers the same not_configured state as the
    other platforms — nothing fakes a connection or a post. */
 
-function xConfig(): XOAuthConfig {
+function xConfig(req?: Request): XOAuthConfig {
   const clientId = (process.env.X_CLIENT_ID || "").trim();
   const clientSecret = (process.env.X_CLIENT_SECRET || "").trim();
   const redirectUri =
     (process.env.X_REDIRECT_URI || "").trim() ||
-    "https://bowdownvisuals.com/api/social/x/callback";
+    derivedRedirectUri(req, "/api/social/x/callback") ||
+    "";
   if (!clientId || !clientSecret) {
-    throw new XApiError(
-      "X auto-post isn't configured yet. The site owner needs to set X_CLIENT_ID and X_CLIENT_SECRET.",
-    );
+    throw new XApiError("X auto-post isn't configured yet.");
   }
   return { clientId, clientSecret, redirectUri };
 }
@@ -1070,11 +1084,11 @@ const X_POST_CREDITS = Number(process.env["X_POST_CREDITS"]) || 100;
 
 router.get("/social/x/auth-url", requireAuth, (_req: Request, res: Response) => {
   try {
-    const cfg = xConfig();
-    if (!isSocialTokenKeyConfigured()) {
+    const cfg = xConfig(_req);
+    if (!cfg.redirectUri || !isSocialTokenKeyConfigured()) {
       res.status(503).json({
         error: "not_configured",
-        message: "X auto-post isn't configured yet (missing token encryption key).",
+        message: "X auto-post isn't configured yet.",
       });
       return;
     }
@@ -1090,12 +1104,11 @@ router.get("/social/x/auth-url", requireAuth, (_req: Request, res: Response) => 
 });
 
 router.get("/social/x/callback", async (req: Request, res: Response) => {
-  let siteOrigin = "https://bowdownvisuals.com";
-  try {
-    siteOrigin = new URL(
-      process.env["X_REDIRECT_URI"] ?? "https://bowdownvisuals.com/api/social/x/callback",
-    ).origin;
-  } catch { /* keep default */ }
+  const siteOrigin = callbackSiteOrigin(req, process.env["X_REDIRECT_URI"]);
+  if (!siteOrigin) {
+    res.status(503).json({ error: "not_configured", message: "X auto-post isn't configured yet." });
+    return;
+  }
   const fail = (reason: string, returnTarget?: OAuthReturnTarget | null) =>
     res.redirect(socialCallbackUrl(siteOrigin, returnTarget, `social=x_error&reason=${encodeURIComponent(reason)}`));
 
@@ -1106,7 +1119,7 @@ router.get("/social/x/callback", async (req: Request, res: Response) => {
   const userId = entry.userId;
 
   try {
-    const cfg = xConfig();
+    const cfg = xConfig(req);
     const tokens = await exchangeCodeForXTokens(cfg, code, entry.codeVerifier);
     const info = await fetchXUserInfo(tokens.accessToken);
     const encryptedAccess = encryptToken(tokens.accessToken); // fail closed

@@ -19,7 +19,7 @@ import type { AddressInfo } from "node:net";
 const ME = "11111111-1111-4111-8111-111111111111";
 const CREATOR = "22222222-2222-4222-8222-222222222222";
 
-const h = vi.hoisted(() => ({ chargeCalls: 0 }));
+const h = vi.hoisted(() => ({ chargeCalls: 0, missingTable: false }));
 
 vi.mock("../../middlewares/require-auth", () => ({
   requireAuth: (req: any, _res: any, next: any) => { req.userId = ME; next(); },
@@ -42,7 +42,14 @@ vi.mock("@workspace/db", async (importOriginal) => {
     from: () => chain,
     where: () => chain,
     orderBy: () => chain,
-    limit: async () => [],
+    limit: async () => {
+      if (h.missingTable) {
+        const e: any = new Error('relation "priority_dms" does not exist');
+        e.code = "42P01";
+        throw e;
+      }
+      return [];
+    },
     then: (res: any, rej: any) => Promise.resolve([]).then(res, rej),
   };
   const fakeDb: any = {
@@ -133,6 +140,23 @@ describe("gate OFF (the PRIORITY_DM_ENABLED=false kill switch)", () => {
     expect(res.status).toBe(403);
     expect(body.error).toBe("priority_dm_unavailable");
     expect(h.chargeCalls).toBe(0);
+  });
+});
+
+describe("missing storage (D4-03 pending_setup parity)", () => {
+  it("GET /inbox and /mine flag pending_setup when the table is absent", async () => {
+    h.missingTable = true;
+    try {
+      const inbox = await fetch(`${baseUrl}/priority-dms/inbox`);
+      expect(inbox.status).toBe(200);
+      expect(await inbox.json()).toEqual({ platform_enabled: true, priority: [], pending_setup: true });
+
+      const mine = await fetch(`${baseUrl}/priority-dms/mine`);
+      expect(mine.status).toBe(200);
+      expect(await mine.json()).toEqual({ platform_enabled: true, priority: [], pending_setup: true });
+    } finally {
+      h.missingTable = false;
+    }
   });
 });
 

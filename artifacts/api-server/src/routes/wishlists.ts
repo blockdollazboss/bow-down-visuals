@@ -26,7 +26,7 @@ import { db } from "@workspace/db";
 import { requireAuth } from "../middlewares/require-auth";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
-import { isUndefinedTable, schemaFallbackAllowed } from "../lib/pg-errors";
+import { isUndefinedTable, isMissingSchemaError, schemaFallbackAllowed } from "../lib/pg-errors";
 import {
   addWishlistItem,
   removeWishlistItem,
@@ -61,8 +61,8 @@ router.get("/wishlists", requireAuth, publicApiLimiter, async (req, res) => {
     const items = await listWishlistItems(req.userId!);
     res.json({ items });
   } catch (err) {
-    if (schemaFallbackAllowed(isUndefinedTable(err), err, "wishlists:list")) {
-      res.json({ items: [] });
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "wishlists:list")) {
+      res.json({ items: [], pending_setup: true });
       return;
     }
     logger.error({ err, userId: req.userId }, "[wishlists] list failed");
