@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Briefcase, Check, Copy, Crown, Flame, Link2, ListChecks, Loader2, MailOpen, Play, Rocket, Share2, Target, Trash2, Trophy } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -374,6 +374,13 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
   const [seoChapters, setSeoChapters] = useState(false);
   const [seoCaptions, setSeoCaptions] = useState(false);
   const [seoResult, setSeoResult] = useState<SeoScoreResult | null>(null);
+  /* The expanded clip's preview player (B4-08): the My Clips
+     page builds every card around a <video controls>; the board
+     renders the same player for the one expanded clip, on the
+     clip's own videoUrl. The feedback inbox's timestamp chips
+     seek THIS player (B4-07) — the desk's player is the one the
+     page's badge seeks too. */
+  const clipVideoRef = useRef<HTMLVideoElement>(null);
 
   const toggleClipActions = (clip: StudioClipRow) => {
     if (expandedClipId === clip.id) {
@@ -1066,6 +1073,17 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
                       >
                         {clipError && <p className="text-xs font-semibold text-red-400">{clipError}</p>}
                         {clipNote && <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{clipNote}</p>}
+                        {c.videoUrl && (
+                          <video
+                            ref={clipVideoRef}
+                            data-testid="world-studio-clip-preview"
+                            src={c.videoUrl}
+                            controls
+                            playsInline
+                            poster={c.thumbnailUrl ?? undefined}
+                            className="max-h-64 w-full rounded-lg bg-black object-contain"
+                          />
+                        )}
                         {!c.videoUrl ? (
                           <p className={`text-xs ${muted}`}>{tr("worldBoards.sbClipNoVideo")}</p>
                         ) : (

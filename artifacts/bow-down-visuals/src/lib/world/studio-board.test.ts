@@ -492,3 +492,20 @@ describe("clip row actions — the My Clips doors in-World (B-09)", () => {
     expect(boardSrc).toContain("buildPublishUrl");
   });
 });
+
+describe("clip preview — the expanded clip plays in-World (B4-08)", () => {
+  it("the expanded panel renders a real player on the clip's own videoUrl", () => {
+    expect(boardSrc).toContain('data-testid="world-studio-clip-preview"');
+    expect(boardSrc).toContain("src={c.videoUrl}");
+    expect(boardSrc).toContain("ref={clipVideoRef}");
+    /* The page's player chrome: native controls, inline on
+       mobile, the clip's own thumbnail as the poster frame. */
+    expect(boardSrc).toContain("poster={c.thumbnailUrl ?? undefined}");
+    const panel = boardSrc.slice(boardSrc.indexOf('data-testid="world-studio-clip-panel"'));
+    const previewAt = panel.indexOf('data-testid="world-studio-clip-preview"');
+    const railAt = panel.indexOf('data-testid="world-studio-clip-showcase-open"');
+    expect(previewAt).toBeGreaterThan(-1);
+    /* The player sits above the action rail it previews for. */
+    expect(previewAt).toBeLessThan(railAt);
+  });
+});
