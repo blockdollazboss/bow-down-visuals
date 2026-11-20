@@ -57,9 +57,37 @@ describe("S27-48 — dead admin repair buttons are gone", () => {
 
   it("every other admin panel function is untouched", () => {
     expect(adminPanel).toContain("<PromoReset");
-    expect(adminPanel).toContain("<CopyArtists");
+    expect(adminPanel).toContain("<ArtistCleanup");
     expect(adminPanel).toContain("<BowRaceControls");
     expect(adminPanel).toContain("<JackpotCreator");
     expect(adminPanel).toContain('fetch("/api/admin/bow-challenge"');
+  });
+});
+
+describe("D4-07 — no cross-environment admin sync ships in the bundle", () => {
+  const authContext = read("../../contexts/AuthContext.tsx");
+
+  it("the panel carries no hardcoded other-environment origin and no cross-origin export fetch", () => {
+    expect(adminPanel).not.toContain("bow-down-visuals-staging.onrender.com");
+    expect(adminPanel).not.toContain("export-my-artists");
+    expect(adminPanel).not.toContain("Copy my artists");
+    expect(adminPanel).not.toContain("CopyArtists");
+  });
+
+  it("the panel's same-origin cleanup action survives", () => {
+    expect(adminPanel).toContain('fetch("/api/admin/remove-duplicate-shark"');
+    expect(adminPanel).toContain("Remove duplicate Shark King");
+  });
+
+  it("AuthContext no longer auto-syncs on admin profile load", () => {
+    expect(authContext).not.toContain("export-my-artists");
+    expect(authContext).not.toContain("import-artists");
+    expect(authContext).not.toContain("bowdownvisuals.com/api/admin");
+    expect(authContext).not.toContain('hostname.includes("staging")');
+  });
+
+  it("AuthContext still does its same-origin admin check", () => {
+    expect(authContext).toContain('fetch("/api/admin/status"');
+    expect(authContext).toContain('data.plan = "studio"');
   });
 });

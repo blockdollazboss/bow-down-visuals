@@ -10009,7 +10009,7 @@
     },
     "marketplace": {
       "title": "Marketplace Purchases",
-      "intro": "Sellers sell on Bow Down Visuals; the site takes a flat 5% fee. Sellers are paid through Stripe Connect.",
+      "intro": "Sellers sell on Bow Down Visuals; the site takes a flat 5% fee. Sellers are paid out through their connected payout account.",
       "digitalTitle": "Digital items (downloads, templates, packs):",
       "digitalDesc": " if the file is broken, missing, or not what the listing promised, report it within 14 days. If it is wrong, full refund, and the seller's payout for that sale is reversed.",
       "asDescribedTitle": "Delivered as described = sale is final.",

@@ -64,6 +64,9 @@ describe("refund policy page carries the approved part (a) terms", () => {
 
   it("marketplace: broken/undelivered/wrong items refunded in full within 14 days including the 5% fee; as-described sales final", () => {
     expect(RP.marketplace.intro).toContain("flat 5% fee");
+    /* A4-11: the intro names no payout provider — provider-free house copy. */
+    expect(RP.marketplace.intro).toContain("Sellers are paid out through their connected payout account.");
+    expect(RP.marketplace.intro).not.toContain("Stripe");
     expect(RP.marketplace.digitalDesc).toContain("report it within 14 days");
     expect(RP.marketplace.digitalDesc).toContain("full refund");
     expect(RP.marketplace.neverDeliversDesc).toContain("full refund automatically");
@@ -76,6 +79,15 @@ describe("refund policy page carries the approved part (a) terms", () => {
     expect(RP.howTo.body).toContain("support@bowdownvisuals.com");
     expect(RP.howTo.body).toContain("order or receipt details");
     expect(RP.promise.body).toContain("If we made the mistake, the customer does not pay for it.");
+  });
+
+  it("A4-11: every locale's marketplace intro is provider-free with the same payout sentence and the flat 5% fee intact", () => {
+    for (const loc of ["ar", "de", "es", "fr", "hi", "it", "ja", "ko", "pt"]) {
+      const intro = load(loc).refundPolicy.marketplace.intro as string;
+      expect(intro, loc).toContain("flat 5% fee");
+      expect(intro, loc).toContain("Sellers are paid out through their connected payout account.");
+      expect(intro, loc).not.toContain("Stripe Connect");
+    }
   });
 
   it("the superseded pre-approval terms are gone", () => {

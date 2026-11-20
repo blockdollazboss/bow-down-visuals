@@ -268,8 +268,8 @@ function AdminTools({
       {/* Extension promo preview reset */}
       <PromoReset labelCls={labelCls} btnCls={btnCls} />
 
-      {/* Copy artists from staging */}
-      <CopyArtists getAccessToken={getAccessToken} labelCls={labelCls} btnCls={btnCls} />
+      {/* Artist cleanup (same-origin actions only) */}
+      <ArtistCleanup getAccessToken={getAccessToken} labelCls={labelCls} btnCls={btnCls} />
 
       {/* Bow Race settings */}
       <BowRaceControls getAccessToken={getAccessToken} inputCls={inputCls} btnCls={btnCls} labelCls={labelCls} />
@@ -280,7 +280,16 @@ function AdminTools({
   );
 }
 
-function CopyArtists({
+/* D4-07: this block used to carry a copy-artists-to-production
+ * action that fetched the staging origin's export endpoint with the
+ * current origin's bearer token (a hardcoded cross-environment URL
+ * baked into the shipped bundle). The codebase has no clean config
+ * source for another environment's origin — the only site-URL config
+ * (VITE_MAIN_SITE_URL in lib/domains.ts) names the main site for
+ * links, not a sync source — so the cross-origin fetch was removed
+ * rather than re-pointed. The same-origin cleanup action below is
+ * untouched. */
+function ArtistCleanup({
   getAccessToken,
   labelCls,
   btnCls,
@@ -291,40 +300,6 @@ function CopyArtists({
 }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-
-  async function copy() {
-    setBusy(true);
-    setMsg(null);
-    try {
-      const token = await getAccessToken();
-      // 1. Fetch vaults from staging via the gate-bypassed admin export endpoint
-      // Note: no credentials:include — we use Bearer token, and staging CORS
-      // does not allow credentials with wildcard origin.
-      const stagingRes = await fetch("https://bow-down-visuals-staging.onrender.com/api/admin/export-my-artists", {
-        headers: { Authorization: `Bearer ${token ?? ""}` },
-      });
-      if (!stagingRes.ok) throw new Error(`Staging fetch failed (${stagingRes.status})`);
-      const { vaults } = (await stagingRes.json()) as { vaults?: unknown[] };
-      if (!vaults || vaults.length === 0) throw new Error("No artists found on staging");
-      // 2. Import to production
-      const importRes = await fetch("/api/admin/import-artists", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token ?? ""}`,
-        },
-        credentials: "include",
-        body: JSON.stringify({ vaults }),
-      });
-      const data = (await importRes.json()) as { ok?: boolean; imported?: number; skipped?: number; error?: string; rootError?: string };
-      if (!data.ok) throw new Error(data.rootError ? `${data.rootError} | ${data.error}` : data.error || "Import failed");
-      setMsg(`✓ Copied ${data.imported} artist(s)${data.skipped ? `, skipped ${data.skipped} (already exist)` : ""}.`);
-    } catch (e) {
-      setMsg(`✗ ${plainErrorText(e, "Failed.")}`);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function removeDuplicate() {
     setBusy(true);
@@ -348,11 +323,8 @@ function CopyArtists({
 
   return (
     <div>
-      <p className={labelCls}>Copy artists from staging</p>
-      <button type="button" onClick={() => void copy()} disabled={busy} className={btnCls}>
-        {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : "Copy my artists → production"}
-      </button>
-      <button type="button" onClick={() => void removeDuplicate()} disabled={busy} className={btnCls} style={{ marginTop: 6 }}>
+      <p className={labelCls}>Artist cleanup</p>
+      <button type="button" onClick={() => void removeDuplicate()} disabled={busy} className={btnCls}>
         {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : "Remove duplicate Shark King"}
       </button>
       {msg && <p className="text-[10px] mt-1 text-white/60 break-words">{msg}</p>}
