@@ -24157,6 +24157,8 @@
     "sbBowRaceLine": "Bow Race: {{total}} of {{target}} bows",
     "sbBowRaceWonSuffix": " — you won it",
     "sbChallengesTitle": "Challenges & contests",
+    "sbClipFeedbackLoadFailed": "Your review feedback couldn't load — the notes are safe on the link. Try again.",
+    "sbClipFeedbackLoading": "Reading your review feedback…",
     "sbClipsEmptyDetail": "Clips you generate — at the Video Desk or on the website — land here.",
     "sbClipsEmptyMessage": "No generated clips yet.",
     "sbClipsErrorMessage": "Your clips are safe — the shelf just didn't answer. Try again.",

@@ -24207,6 +24207,8 @@
     "sbBowRaceLine": "Bow Race: {{total}} di {{target}} bow",
     "sbBowRaceWonSuffix": " — l’hai vinta tu",
     "sbChallengesTitle": "Sfide e concorsi",
+    "sbClipFeedbackLoadFailed": "Your review feedback couldn't load — the notes are safe on the link. Try again.",
+    "sbClipFeedbackLoading": "Reading your review feedback…",
     "sbClipsEmptyDetail": "Le clip che generi — alla Scrivania Video o sul sito web — arrivano qui.",
     "sbClipsEmptyMessage": "Nessuna clip generata ancora.",
     "sbClipsErrorMessage": "Le tue clip sono al sicuro — lo scaffale non ha risposto. Riprova.",

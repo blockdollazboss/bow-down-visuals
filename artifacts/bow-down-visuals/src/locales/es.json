@@ -24207,6 +24207,8 @@
     "sbBowRaceLine": "Carrera Bow: {{total}} de {{target}} lazos",
     "sbBowRaceWonSuffix": " — lo ganaste",
     "sbChallengesTitle": "Desafíos y concursos",
+    "sbClipFeedbackLoadFailed": "Your review feedback couldn't load — the notes are safe on the link. Try again.",
+    "sbClipFeedbackLoading": "Reading your review feedback…",
     "sbClipsEmptyDetail": "Los clips que generes, en el Escritorio de Video o en el sitio web, llegan aquí.",
     "sbClipsEmptyMessage": "Todavía no hay clips generados.",
     "sbClipsErrorMessage": "Tus clips están seguros: el estante simplemente no respondió. Inténtalo de nuevo.",

@@ -24178,6 +24178,8 @@
     "sbBowRaceLine": "Bow Race: {{total}} / {{target}} बो",
     "sbBowRaceWonSuffix": " — आपने इसे जीत लिया",
     "sbChallengesTitle": "चुनौतियाँ और प्रतियोगिताएँ",
+    "sbClipFeedbackLoadFailed": "Your review feedback couldn't load — the notes are safe on the link. Try again.",
+    "sbClipFeedbackLoading": "Reading your review feedback…",
     "sbClipsEmptyDetail": "आपके बनाए क्लिप — Video Desk पर या वेबसाइट पर — यहाँ आते हैं।",
     "sbClipsEmptyMessage": "अभी कोई बनाया गया क्लिप नहीं है।",
     "sbClipsErrorMessage": "आपके क्लिप सुरक्षित हैं — शेल्फ़ ने बस जवाब नहीं दिया। फिर से प्रयास करें।",

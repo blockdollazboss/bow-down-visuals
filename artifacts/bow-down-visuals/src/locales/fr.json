@@ -24207,6 +24207,8 @@
     "sbBowRaceLine": "Course Bow : {{total}} sur {{target}} bows",
     "sbBowRaceWonSuffix": " — vous l’avez gagnée",
     "sbChallengesTitle": "Défis et concours",
+    "sbClipFeedbackLoadFailed": "Your review feedback couldn't load — the notes are safe on the link. Try again.",
+    "sbClipFeedbackLoading": "Reading your review feedback…",
     "sbClipsEmptyDetail": "Les clips que vous générez — au Bureau vidéo ou sur le site web — arrivent ici.",
     "sbClipsEmptyMessage": "Aucun clip généré pour le moment.",
     "sbClipsErrorMessage": "Vos clips sont en sécurité — l’étagère n’a simplement pas répondu. Réessayez.",

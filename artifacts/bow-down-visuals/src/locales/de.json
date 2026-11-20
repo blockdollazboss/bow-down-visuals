@@ -24178,6 +24178,8 @@
     "sbBowRaceLine": "Bow Race: {{total}} von {{target}} Bows",
     "sbBowRaceWonSuffix": " — du hast es gewonnen",
     "sbChallengesTitle": "Herausforderungen & Wettbewerbe",
+    "sbClipFeedbackLoadFailed": "Your review feedback couldn't load — the notes are safe on the link. Try again.",
+    "sbClipFeedbackLoading": "Reading your review feedback…",
     "sbClipsEmptyDetail": "Clips, die du generierst — am Video Desk oder auf der Website — landen hier.",
     "sbClipsEmptyMessage": "Noch keine generierten Clips.",
     "sbClipsErrorMessage": "Deine Clips sind sicher — das Regal hat nur nicht geantwortet. Versuch es noch einmal.",

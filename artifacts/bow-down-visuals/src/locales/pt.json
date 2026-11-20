@@ -24207,6 +24207,8 @@
     "sbBowRaceLine": "Corrida Bow: {{total}} de {{target}} laços",
     "sbBowRaceWonSuffix": " — você venceu",
     "sbChallengesTitle": "Desafios e concursos",
+    "sbClipFeedbackLoadFailed": "Your review feedback couldn't load — the notes are safe on the link. Try again.",
+    "sbClipFeedbackLoading": "Reading your review feedback…",
     "sbClipsEmptyDetail": "Os clipes que você gerar — na Mesa de Vídeo ou no site — chegam aqui.",
     "sbClipsEmptyMessage": "Ainda não há clipes gerados.",
     "sbClipsErrorMessage": "Seus clipes estão seguros — a prateleira só não respondeu. Tente novamente.",

@@ -337,6 +337,9 @@ export function normalizeStudioClips(
              the diagnostics bench's own seam, reused not re-derived)
      POST   /api/extract-audio                  (Wave 4 B4-06 — the
              card's paid MP3 pull, confirmed at the page's 50 VB)
+     GET    /api/review-links/mine              (Wave 4 B4-07 — the
+     PATCH  /api/review-links/:id                feedback inbox: the
+             badge's receiving half, mark_seen + regenerate)
    Publish-to-profile is the page's deep link (lib/publish-protocol)
    offered as an explicit new-tab transfer — the palace's sanctioned
    door for a page flow. */
@@ -401,6 +404,99 @@ export function buildExtractAudioPayload(
 export function parseExtractAudioUrl(payload: unknown): string | null {
   if (!isObj(payload)) return null;
   return str(payload["url"]);
+}
+
+/* Review feedback inbox (Stack 50 Wave 4, B4-07) — the receiving
+   half of the review links the board already sends (B-09). The
+   2D surface is ShareForReview's ReviewFeedbackBadge on the
+   My Clips card, on the badge's own rails:
+     GET   /api/review-links/mine?sourceType=clip&sourceId=<id>
+     PATCH /api/review-links/:id  { action: "mark_seen" }
+     PATCH /api/review-links/:id  { action: "regenerate" }
+   The (sourceType, sourceId) lookup is the badge's own
+   rotation-proof match — clip storage URLs rotate, the source
+   pair does not. The regenerate answer carries the fresh link's
+   path in the same { url } shape parseReviewLinkPath reads. */
+
+export interface StudioReviewComment {
+  id: string;
+  name: string;
+  timestampSec: number;
+  text: string;
+  createdAt: string | null;
+}
+
+export interface StudioReviewLink {
+  id: string;
+  title: string;
+  status: string;
+  commentCount: number;
+  newCommentCount: number;
+  latestComments: StudioReviewComment[];
+}
+
+/** The badge's mine-read for one clip: the rotation-proof
+ *  source pair, exactly as the badge builds it. */
+export function buildReviewLinksMinePath(clip: Pick<StudioClipRow, "id">): string {
+  return `/api/review-links/mine?sourceType=clip&sourceId=${encodeURIComponent(clip.id)}`;
+}
+
+/** Shape GET /api/review-links/mine into inbox rows. Null when
+ *  the payload carries no links array at all — a failed read,
+ *  never an invented "no feedback"; rows without an id drop,
+ *  bent comments drop, counts fall back to the comments that
+ *  actually parsed. */
+export function parseReviewLinksMine(payload: unknown): StudioReviewLink[] | null {
+  if (!isObj(payload) || !Array.isArray(payload["links"])) return null;
+  const out: StudioReviewLink[] = [];
+  for (const row of payload["links"]) {
+    if (!isObj(row)) continue;
+    const id = str(row["id"]);
+    if (!id) continue;
+    const comments: StudioReviewComment[] = [];
+    if (Array.isArray(row["latestComments"])) {
+      for (const c of row["latestComments"]) {
+        if (!isObj(c)) continue;
+        const cid = str(c["id"]);
+        if (!cid) continue;
+        comments.push({
+          id: cid,
+          name: str(c["name"]) ?? "",
+          timestampSec: num(c["timestampSec"]) ?? 0,
+          text: str(c["text"]) ?? "",
+          createdAt: str(c["createdAt"]),
+        });
+      }
+    }
+    out.push({
+      id,
+      title: str(row["title"]) ?? "",
+      status: str(row["status"]) ?? "open",
+      commentCount: num(row["commentCount"]) ?? comments.length,
+      newCommentCount: num(row["newCommentCount"]) ?? 0,
+      latestComments: comments,
+    });
+  }
+  return out;
+}
+
+/** Mark-seen, the badge's own optimistic update: the opened
+ *  link's new-count zeroes; every other link is untouched. */
+export function markReviewLinkSeen(
+  links: readonly StudioReviewLink[],
+  id: string,
+): StudioReviewLink[] {
+  return links.map((l) => (l.id === id ? { ...l, newCommentCount: 0 } : l));
+}
+
+/** A comment timestamp the way the badge prints it (m:ss, or
+ *  h:mm:ss past the hour) — the chip that seeks the player. */
+export function formatReviewTimestamp(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const h = Math.floor(m / 60);
+  const mm = h > 0 ? String(m % 60).padStart(2, "0") : String(m);
+  return `${h > 0 ? `${h}:` : ""}${mm}:${String(s % 60).padStart(2, "0")}`;
 }
 
 export interface ClipAttachScene {

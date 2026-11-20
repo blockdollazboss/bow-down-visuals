@@ -24294,6 +24294,8 @@
     "sbBowRaceLine": "سباق القوس: {{total}} من {{target}} قوس",
     "sbBowRaceWonSuffix": " — لقد فزت به",
     "sbChallengesTitle": "التحديات والمسابقات",
+    "sbClipFeedbackLoadFailed": "Your review feedback couldn't load — the notes are safe on the link. Try again.",
+    "sbClipFeedbackLoading": "Reading your review feedback…",
     "sbClipsEmptyDetail": "المقاطع التي تنشئها — في مكتب الفيديو أو على الموقع — تصل إلى هنا.",
     "sbClipsEmptyMessage": "لا توجد مقاطع مُنشأة بعد.",
     "sbClipsErrorMessage": "مقاطعك آمنة — الرف فقط لم يستجب. حاول مرة أخرى.",

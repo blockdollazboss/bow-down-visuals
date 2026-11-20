@@ -24178,6 +24178,8 @@
     "sbBowRaceLine": "Bow Race: 절 {{total}}회 / 목표 {{target}}회",
     "sbBowRaceWonSuffix": " — 당신이 이겼습니다",
     "sbChallengesTitle": "챌린지와 콘테스트",
+    "sbClipFeedbackLoadFailed": "Your review feedback couldn't load — the notes are safe on the link. Try again.",
+    "sbClipFeedbackLoading": "Reading your review feedback…",
     "sbClipsEmptyDetail": "비디오 데스크나 웹사이트에서 생성한 클립은 여기에 도착합니다.",
     "sbClipsEmptyMessage": "아직 생성한 클립이 없습니다.",
     "sbClipsErrorMessage": "당신의 클립은 안전합니다 — 선반이 응답하지 않았을 뿐입니다. 다시 시도하세요.",

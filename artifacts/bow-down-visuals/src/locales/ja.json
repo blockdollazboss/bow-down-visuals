@@ -24174,6 +24174,8 @@
     "sbBowRaceLine": "Bow Race：{{total}}回のお辞儀／目標{{target}}回",
     "sbBowRaceWonSuffix": " — あなたの勝ちです",
     "sbChallengesTitle": "チャレンジとコンテスト",
+    "sbClipFeedbackLoadFailed": "Your review feedback couldn't load — the notes are safe on the link. Try again.",
+    "sbClipFeedbackLoading": "Reading your review feedback…",
     "sbClipsEmptyDetail": "ビデオデスクやウェブサイトで生成したクリップはここに届きます。",
     "sbClipsEmptyMessage": "生成したクリップはまだありません。",
     "sbClipsErrorMessage": "あなたのクリップは安全です — シェルフが応答しなかっただけです。もう一度お試しください。",
