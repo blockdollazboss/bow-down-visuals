@@ -1532,9 +1532,25 @@ export default function StationPanel(props: StationPanelProps) {
                 </DeskDoor></PanelBoundary>
               )
             ) : resolution.pattern === "shop" ? (
-              <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
-                <ShopStand station={station} isLight={isLight} isGuest={isGuest} />
-              </DeskDoor></PanelBoundary>
+              <div className="flex flex-col gap-6">
+                <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
+                  <ShopStand station={station} isLight={isLight} isGuest={isGuest} />
+                </DeskDoor></PanelBoundary>
+                {/* Product gifting — send side (Stack 50 wave 4,
+                    B4-11): the storefront product page's "Send as
+                    a gift" panel as a desk in the World's shop
+                    context — pick a creator store's giftable
+                    product on the public storefront rail and gift
+                    the PRODUCT itself at its listed price in
+                    Visual Bucs via POST /api/product-gifts/purchase
+                    through the confirmed spend seam. Distinct
+                    from gift CARDS (stored value, GiftCardsDesk
+                    inside the stand) — different feature,
+                    different rails. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:product-gift-send`}><DeskDoor isLight={isLight}>
+                  <ProductGiftSendDesk isLight={isLight} isGuest={isGuest} />
+                </DeskDoor></PanelBoundary>
+              </div>
             ) : resolution.pattern === "board" && station.id === "charts-desk" ? (
               <div className="flex flex-col gap-6">
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
@@ -1758,6 +1774,19 @@ export default function StationPanel(props: StationPanelProps) {
                     Library desk it belongs to. */}
                 <PanelBoundary isLight={isLight} resetKey={`${station.id}:purchases`}><DeskDoor isLight={isLight}>
                   <PurchasesDesk isLight={isLight} />
+                </DeskDoor></PanelBoundary>
+                {/* Product gifts — claim side (Stack 50 wave 4,
+                    B4-11): the Library's GiftsForYou in-World —
+                    received product gifts to claim into your
+                    purchases and sent gifts to re-send while
+                    unclaimed, on GET /api/product-gifts/mine +
+                    POST /:id/claim + /:id/resend — stacked
+                    directly under the Purchases desk, in the
+                    Library/Purchases area where the 2D section
+                    lives. Distinct from gift CARDS (a different
+                    feature, at the Marketplace). */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:product-gifts`}><DeskDoor isLight={isLight}>
+                  <ProductGiftsDesk isLight={isLight} />
                 </DeskDoor></PanelBoundary>
                 {/* Setlist Builder (stack1500 parity wave #3):
                     the free hand builder + the 100-Buc AI flow on
