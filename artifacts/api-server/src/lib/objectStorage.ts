@@ -1,4 +1,3 @@
-import { Storage, File } from "@google-cloud/storage";
 import { Readable } from "stream";
 import { createReadStream, statSync } from "fs";
 import { randomUUID } from "crypto";
@@ -21,23 +20,13 @@ export function r2KeyForBucket(bucket: string, objectName: string): string {
 
 const REPLIT_SIDECAR_ENDPOINT = "http://127.0.0.1:1106";
 
-export const objectStorageClient = new Storage({
-  credentials: {
-    audience: "replit",
-    subject_token_type: "access_token",
-    token_url: `${REPLIT_SIDECAR_ENDPOINT}/token`,
-    type: "external_account",
-    credential_source: {
-      url: `${REPLIT_SIDECAR_ENDPOINT}/credential`,
-      format: {
-        type: "json",
-        subject_token_field_name: "access_token",
-      },
-    },
-    universe_domain: "googleapis.com",
-  },
-  projectId: "",
-});
+/* The sidecar-backed GCS client (objectStorageClient) was removed in
+   Stack 50 Wave 4 (D4-08): every live caller now goes through the
+   R2/Supabase helpers in this file (uploadMediaToSupabaseStorage,
+   uploadPublicMediaToR2, uploadFileStreamToSupabaseStorage). The
+   endpoint constant remains only for signObjectURL below, the
+   fail-soft legacy-GCS-URL re-sign path (it returns the stored URL
+   unchanged when the sidecar is unreachable, as it is on Render). */
 
 class ObjectNotFoundError extends Error {
   constructor() {

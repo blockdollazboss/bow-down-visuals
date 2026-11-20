@@ -10,7 +10,6 @@ import { join } from "path";
 import { tmpdir } from "os";
 import { requireAuth } from "../middlewares/require-auth";
 import { freeExpensiveAiLimiter } from "../lib/rate-limit";
-import { objectStorageClient } from "../lib/objectStorage";
 import {
   PROVIDER_LIMIT_SEC,
   buildResolutionMeta,
@@ -20,7 +19,6 @@ import {
   normalizeLipSyncProvider,
   probeUrl,
   probeVideoDimensions,
-  signGetUrl,
   uploadAudioToSupabase,
 } from "../lib/lip-sync-core";
 import {
@@ -41,7 +39,11 @@ import {
 import { requestPollerTick } from "../lib/job-poller";
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
-import { refreshSupabaseStorageUrlsDeep } from "../lib/objectStorage";
+import {
+  refreshSupabaseStorageUrlsDeep,
+  uploadMediaToSupabaseStorage,
+  refreshSupabaseStorageUrl,
+} from "../lib/objectStorage";
 import { getSupabaseAdmin } from "../lib/supabase-admin";
 import { recordLipSyncHistory } from "../lib/payment-record";
 import { mirrorExternalMediaUrl } from "../lib/mirrorMedia";
@@ -62,9 +64,6 @@ import {
 
 const router = Router();
 const execFileAsync = promisify(execFile);
-
-/** Replit object-storage bucket id for vocal stems (media prep moved to lib/lip-sync-core). */
-const STEM_BUCKET = process.env["DEFAULT_OBJECT_STORAGE_BUCKET_ID"];
 
 /* ── Client-facing shape for a durable lip-sync job ──────────────────────
    Kept identical to the old in-memory record so the frontend keeps polling
@@ -624,13 +623,6 @@ router.post(
           .json({ error: "No valid audio data received.", code: "empty_file" });
         return;
       }
-      if (!STEM_BUCKET) {
-        res
-          .status(500)
-          .json({ error: "Object storage not configured.", code: "no_bucket" });
-        return;
-      }
-
       const ct = (req.headers["content-type"] ?? "audio/mpeg").toLowerCase();
       const ext = ct.includes("wav")
         ? "wav"
@@ -649,25 +641,14 @@ router.post(
               : "audio/mpeg";
 
       const objectName = `vocal-stems/${req.userId}/${randomUUID()}.${ext}`;
-      const bucket = objectStorageClient.bucket(STEM_BUCKET);
-      await bucket
-        .file(objectName)
-        .save(buffer, { contentType, resumable: false });
-
-      // Try Replit sidecar first; fall back to Supabase if it fails
-      let url: string;
-      try {
-        url = await signGetUrl(STEM_BUCKET, objectName);
-      } catch (signErr) {
-        req.log.warn(
-          { err: signErr, objectName },
-          "[lip-sync] Replit sidecar signing failed for vocal stem — trying Supabase",
-        );
-        url = await uploadAudioToSupabase(
-          buffer,
-          `vocal-stems/${req.userId}/${randomUUID()}.${ext}`,
-        );
-      }
+      /* R2/Supabase storage layer: uploadAudioToSupabase writes to R2
+         when configured (Supabase Storage otherwise) and returns the
+         signed URL in one step. The old path saved through the Replit
+         sidecar GCS client FIRST — on Render that save always threw,
+         so the Supabase fallback behind the sign step never ran. When
+         no store is configured the helper throws and the catch answers
+         the house upload_failed shape. */
+      const url = await uploadAudioToSupabase(buffer, objectName, contentType);
 
       req.log.info(
         { objectName, bytes: buffer.length },
@@ -926,44 +907,44 @@ async function processSceneTestJob(
     /* ── 6: Upload to GCS + sign URL (with fallback on failure) ─────────── */
     update({ step: "uploading result" });
 
-    const bucketId = process.env["DEFAULT_OBJECT_STORAGE_BUCKET_ID"] ?? null;
     const objectName = `lip-sync-tests/${jobId}.mp4`;
-    dbg({ bucketName: bucketId, objectPath: objectName });
+    dbg({ objectPath: objectName });
 
     let signedUrl: string | null = null;
     let storageError: string | null = null;
 
-    if (bucketId) {
-      try {
-        dbg({ uploadStarted: true });
-        const bucket = objectStorageClient.bucket(bucketId);
-        await bucket
-          .file(objectName)
-          .save(fileBuffer, { contentType: "video/mp4", resumable: false });
-        dbg({ uploadFinished: true });
+    try {
+      dbg({ uploadStarted: true });
+      /* R2/Supabase storage layer — the old path saved + signed through
+         the Replit sidecar GCS client, which does not exist on Render,
+         so every scene test silently degraded to the fallback download.
+         The shared helper writes to R2 when configured (Supabase
+         Storage otherwise) and returns a stable ref to sign from. */
+      const ref = await uploadMediaToSupabaseStorage(
+        objectName,
+        fileBuffer,
+        "video/mp4",
+      );
+      dbg({ uploadFinished: true });
 
-        dbg({ signRequestStarted: true });
-        signedUrl = await signGetUrl(bucketId, objectName);
-        dbg({
-          signRequestFinished: true,
-          signedUrlCreated: true,
-          resultUrl: signedUrl,
-        });
-      } catch (storErr) {
-        storageError =
-          storErr instanceof Error ? storErr.message : String(storErr);
-        dbg({
-          signRequestFinished: true,
-          signedUrlCreated: false,
-          lastStorageError: storageError,
-        });
-
-        // Replit object storage signing can fail even when the render worked.
-        // Do not fail the Scene Only Test; use backend fallback download route.
-      }
-    } else {
+      dbg({ signRequestStarted: true });
+      signedUrl = await refreshSupabaseStorageUrl(ref);
+      dbg({
+        signRequestFinished: true,
+        signedUrlCreated: true,
+        resultUrl: signedUrl,
+      });
+    } catch (storErr) {
       storageError =
-        "DEFAULT_OBJECT_STORAGE_BUCKET_ID not set — using fallback download";
+        storErr instanceof Error ? storErr.message : String(storErr);
+      dbg({
+        signRequestFinished: true,
+        signedUrlCreated: false,
+        lastStorageError: storageError,
+      });
+
+      // Storage can fail even when the render worked.
+      // Do not fail the Scene Only Test; use backend fallback download route.
     }
 
     /* ── 7: Fallback — serve via on-disk download route ────────────────── */

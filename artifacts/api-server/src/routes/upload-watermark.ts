@@ -2,28 +2,12 @@ import { Router } from "express";
 import express from "express";
 import { randomUUID } from "crypto";
 import { requireAuth } from "../middlewares/require-auth";
-import { objectStorageClient } from "../lib/objectStorage";
+import {
+  uploadMediaToSupabaseStorage,
+  refreshSupabaseStorageUrl,
+} from "../lib/objectStorage";
 
-const SIDECAR = "http://127.0.0.1:1106";
 const router = Router();
-
-export async function signGetUrl(bucketName: string, objectName: string): Promise<string> {
-  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-  const res = await fetch(`${SIDECAR}/object-storage/signed-object-url`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      bucket_name: bucketName,
-      object_name: objectName,
-      method: "GET",
-      expires_at: expiresAt,
-    }),
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!res.ok) throw new Error(`Failed to sign URL: ${res.status}`);
-  const { signed_url } = (await res.json()) as { signed_url: string };
-  return signed_url;
-}
 
 router.post(
   "/upload-watermark",
@@ -43,18 +27,18 @@ router.post(
         : "png";
       const contentType = `image/${ext === "jpg" ? "jpeg" : ext}`;
 
-      const bucketId = process.env["DEFAULT_OBJECT_STORAGE_BUCKET_ID"];
-      if (!bucketId) throw new Error("DEFAULT_OBJECT_STORAGE_BUCKET_ID not set");
-
+      /* R2/Supabase storage layer (the Replit sidecar at 127.0.0.1:1106
+         does not exist on Render): upload via the shared helper, which
+         writes to R2 when configured and Supabase Storage otherwise,
+         then mint a fresh signed URL from the stable ref. When neither
+         store is configured the helper throws and the catch answers the
+         honest house 500 below — never a doomed sidecar call. */
       const objectName = `watermarks/${randomUUID()}.${ext}`;
-      const bucket = objectStorageClient.bucket(bucketId);
-      await bucket.file(objectName).save(buffer, { contentType, resumable: false });
-
-      const url = await signGetUrl(bucketId, objectName);
+      const ref = await uploadMediaToSupabaseStorage(objectName, buffer, contentType);
+      const url = await refreshSupabaseStorageUrl(ref);
       req.log.info({ objectName, bytes: buffer.length }, "[upload-watermark] saved");
       res.json({ url });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Upload failed";
       req.log.error({ err }, "[upload-watermark] failed");
       res.status(500).json({ error: "Upload failed" });
     }

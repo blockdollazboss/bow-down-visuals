@@ -6,8 +6,10 @@ import { publicApiLimiter } from "../../lib/rate-limit";
 import { logger } from "../../lib/logger";
 import { requireAuth } from "../../middlewares/require-auth";
 import { chargeCredits, refundCredits, OutOfCreditsError } from "../../lib/credits";
-import { objectStorageClient } from "../../lib/objectStorage";
-import { signGetUrl } from "../upload-watermark";
+import {
+  uploadMediaToSupabaseStorage,
+  refreshSupabaseStorageUrl,
+} from "../../lib/objectStorage";
 import {
   db,
   milestonesTable,
@@ -746,19 +748,16 @@ router.post(
         res.status(400).json({ error: "bad_image", message: "Send a PNG image (max 2MB)." });
         return;
       }
-      const bucketId = process.env["DEFAULT_OBJECT_STORAGE_BUCKET_ID"];
-      if (!bucketId) throw new Error("DEFAULT_OBJECT_STORAGE_BUCKET_ID not set");
+      /* R2/Supabase storage layer — the Replit sidecar does not exist
+         on Render, so the old DEFAULT_OBJECT_STORAGE_BUCKET_ID +
+         sidecar-sign path could only fail there. */
       const objectName = `brag-cards/${randomUUID()}.png`;
-      await objectStorageClient
-        .bucket(bucketId)
-        .file(objectName)
-        .save(buffer, { contentType: "image/png", resumable: false });
-      const url = await signGetUrl(bucketId, objectName);
+      const ref = await uploadMediaToSupabaseStorage(objectName, buffer, "image/png");
+      const url = await refreshSupabaseStorageUrl(ref);
       logger.info({ objectName, bytes: buffer.length }, "[milestones/brag-card] saved");
       res.json({ url });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Upload failed";
-      logger.error({ err: msg }, "[milestones/brag-card] failed");
+      logger.error({ err }, "[milestones/brag-card] failed");
       res.status(500).json({ error: "upload_failed", message: "Couldn't upload the card — try again." });
     }
   },
