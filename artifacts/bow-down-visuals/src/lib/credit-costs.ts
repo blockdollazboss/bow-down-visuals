@@ -577,6 +577,15 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   // constant's own default, pinned in credit-costs-rail-truth.test.ts.
   // Adding a row never changes a charge — it only makes the price
   // quotable and confirmable.
+  // Stack-50 Wave 5 (A5-10): the bare POST /api/repurpose text-pack
+  // rail always charged 200 VB (balance pre-check, idempotency key
+  // and refunds verified on the rail) but had no registry row — its
+  // /analyze, /reroll and /reroll-thumbnail siblings were registered
+  // in Wave 2 and it was not. The row records the charge at exactly
+  // the rail's figure, pinned in credit-costs-rail-truth.test.ts.
+  // Registration is completeness only — no charge moved, and
+  // getCreditCost's longest-match keeps the sibling rows' prices.
+  "/api/repurpose": { cost: 200, feature: "Repurpose — Text Pack" }, // REPURPOSE_TEXT_CREDITS, routes/generate/repurpose.ts
   "/api/repurpose/analyze": { cost: 500, feature: "Repurpose — Content Pack" }, // REPURPOSE_PACK_CREDITS, routes/generate/repurpose.ts
   "/api/repurpose/reroll": { cost: 100, feature: "Repurpose — Re-roll" }, // REPURPOSE_REROLL_CREDITS, routes/generate/repurpose.ts
   "/api/repurpose/reroll-thumbnail": { cost: 100, feature: "Repurpose — Thumbnail Re-roll" }, // REPURPOSE_REROLL_CREDITS, routes/generate/repurpose.ts
