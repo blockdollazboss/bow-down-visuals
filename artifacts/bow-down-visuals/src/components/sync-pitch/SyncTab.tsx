@@ -7,6 +7,7 @@ import {
   Share2, FileText, Briefcase, Target, DollarSign, Disc3, Link2,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { useTranslation } from "react-i18next";
 import { getCreditCost } from "@/lib/credit-costs";
@@ -166,6 +167,7 @@ export default function SyncTab({
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
   const { user, getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [subTab, setSubTab] = useState<SubTab>("onesheet");
 
   /* ── generator state ── */
@@ -298,8 +300,13 @@ export default function SyncTab({
     setError(null);
     setOutOfCredits(false);
     try {
-      const { res, data } = await authedFetch(getAccessToken, "/api/sync-pitch/one-sheet", {
+      /* Priced (150 VB, registry-priced): route through the confirmed
+         path like every other spend — confirmedFetch shows the spend
+         confirmation at the registry price and attaches the auth
+         token. A cancel returns null: no request, no charge. */
+      const res = await confirmedFetch("/api/sync-pitch/one-sheet", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           songTitle: finalTitle,
           artistName: artistName.trim(),
@@ -316,6 +323,8 @@ export default function SyncTab({
           contactEmail: contactEmail.trim(),
         }),
       });
+      if (!res) return; // user cancelled the credit confirmation
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; message?: string };
       if (res.status === 402 || data.error === "out_of_credits") {
         setOutOfCredits(true);
         refreshProfile();

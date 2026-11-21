@@ -43,6 +43,6 @@ describe("FIX: the songs load errors honestly instead of asserting an empty vaul
 
 describe("draft creation names the exact song that failed", () => {
   it("the per-item throw is pinned", () => {
-    expect(src).toContain('if (!res.ok) throw new Error(`Draft failed for "${item.title}"`);');
+    expect(src).toContain('if (!res || !res.ok) throw new Error(`Draft failed for "${item.title}"`);');
   });
 });

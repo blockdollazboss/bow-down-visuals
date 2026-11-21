@@ -620,3 +620,26 @@ describe("CREDIT_COSTS stack50-wave4 rows equal the rails' charges", () => {
     });
   }
 });
+
+describe("CREDIT_COSTS stack50-wave5 rows equal the rails' charges", () => {
+  // Stack-50 Wave 5 census (Area A, A5-10): the bare POST
+  // /api/repurpose text-pack rail charged 200 VB
+  // (REPURPOSE_TEXT_CREDITS default, balance pre-check + idempotency
+  // + refunds on the rail) with NO registry row, while its /analyze,
+  // /reroll and /reroll-thumbnail siblings were registered in Wave 2.
+  // The row now exists at exactly the charged amount; this pin
+  // re-derives the figure from the server source so registry and
+  // rail cannot drift apart silently. Registration is completeness
+  // only — no charge moved.
+  it("/api/repurpose: registry == REPURPOSE_TEXT_CREDITS (200)", () => {
+    const rail = deriveServerConstant("routes/generate/repurpose.ts", "REPURPOSE_TEXT_CREDITS");
+    expect(rail).toBe(200);
+    expect(CREDIT_COSTS["/api/repurpose"]?.cost).toBe(rail);
+  });
+
+  it("the bare row does not shadow its longer sibling rows", () => {
+    expect(CREDIT_COSTS["/api/repurpose/analyze"]?.cost).toBe(500);
+    expect(CREDIT_COSTS["/api/repurpose/reroll"]?.cost).toBe(100);
+    expect(CREDIT_COSTS["/api/repurpose/reroll-thumbnail"]?.cost).toBe(100);
+  });
+});

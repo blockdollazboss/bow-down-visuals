@@ -9,6 +9,7 @@ import type { LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { getCreditCost } from "@/lib/credit-costs";
@@ -105,7 +106,8 @@ export default function InterviewPrep() {
   const isLight = useIsLightTheme();
   usePageTitle("Interview Prep", "Prep for interviews and press with AI-coached answers.");
   const { t } = useTranslation();
-  const { user, getAccessToken, refreshProfile } = useAuth();
+  const { user, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
 
   /* setup */
   const [interviewType, setInterviewType] = useState<InterviewType>("podcast");
@@ -129,18 +131,10 @@ export default function InterviewPrep() {
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
 
-  async function authedPost(path: string, body: unknown) {
-    const token = await getAccessToken();
-    return fetch(path, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify(body),
-    });
-  }
-
+  /* Both calls below are priced (session 200 VB, feedback 100 VB,
+     registry-priced): they route through confirmedFetch, which shows
+     the spend confirmation at the registry price and attaches the
+     auth token. A cancel returns null: no request, no charge. */
   async function generateSession() {
     if (loading || !user) return;
     if (!artistName.trim()) {
@@ -153,14 +147,19 @@ export default function InterviewPrep() {
     setFeedback(null);
     setPracticeIdx(null);
     try {
-      const res = await authedPost("/api/interview-prep/session", {
-        interviewType,
-        artistName: artistName.trim(),
-        genre: genre.trim(),
-        latestProject: latestProject.trim(),
-        currentStory: currentStory.trim(),
-        audienceSize: audienceSize.trim(),
+      const res = await confirmedFetch("/api/interview-prep/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          interviewType,
+          artistName: artistName.trim(),
+          genre: genre.trim(),
+          latestProject: latestProject.trim(),
+          currentStory: currentStory.trim(),
+          audienceSize: audienceSize.trim(),
+        }),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as {
         session?: PrepSession; error?: string; message?: string;
       };
@@ -205,12 +204,17 @@ export default function InterviewPrep() {
     setFeedbackLoading(true);
     setFeedbackError(null);
     try {
-      const res = await authedPost("/api/interview-prep/feedback", {
-        interviewType: session.interviewType,
-        artistName: artistName.trim(),
-        question: q.question,
-        answer: answer.trim(),
+      const res = await confirmedFetch("/api/interview-prep/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          interviewType: session.interviewType,
+          artistName: artistName.trim(),
+          question: q.question,
+          answer: answer.trim(),
+        }),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as {
         feedback?: AnswerFeedback; error?: string; message?: string;
       };
