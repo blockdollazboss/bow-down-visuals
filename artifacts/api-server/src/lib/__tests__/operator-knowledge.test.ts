@@ -454,6 +454,17 @@ describe("operator knowledge — price carriage (no invisible registry prices)",
       "/api/discord/ai-announcement",
       "/api/pre-production/pack",
     ].map((key) => [key, "Stack-50 Wave 4 A4-17: charging rail with no FE screen caller — registry row is the price record; no feature exists to carry it"] as [string, string]),
+    /* Stack-50 Wave 5 registration (A5-10): the bare POST /api/repurpose
+       text-pack rail was registered at its pinned 200 VB server constant
+       (credit-costs-rail-truth pin). The Repurpose screen calls only its
+       /analyze, /reroll and /reroll-thumbnail siblings (census-verified
+       in src/pages/repurpose.tsx) — the bare rail has no FE screen
+       caller, same as the A-23 backfill. Added by the Wave 5
+       certification lane when the joined-tree API suite caught the
+       registry row with no allowlist entry. */
+    ...[
+      "/api/repurpose",
+    ].map((key) => [key, "Stack-50 Wave 5 A5-10: charging rail with no FE screen caller — registry row is the price record; no feature exists to carry it"] as [string, string]),
   ]);
 
   it("every registry price is carried by at least one feature, except the reviewed allowlist", () => {
