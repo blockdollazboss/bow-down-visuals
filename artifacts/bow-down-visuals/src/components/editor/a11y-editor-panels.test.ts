@@ -297,8 +297,8 @@ describe("B-1 round 2 — Radix sliders/switches and icon buttons carry names", 
     expect(read("./sections/BrandingSection.tsx")).toContain('aria-label="Remove custom logo"');
     expect(read("./sections/BrandingSection.tsx")).toContain('aria-label="Enable Watermark"');
     expect(read("./sections/CaptionsSection.tsx")).toContain("aria-label={label}");
-    expect(read("./sections/CaptionsSection.tsx")).toContain('aria-label="Show Caption Safe Area"');
-    expect(read("./sections/CaptionsSection.tsx")).toContain('aria-label="Delete caption line"');
+    expect(read("./sections/CaptionsSection.tsx")).toContain('aria-label={t("captionsSection.showSafeAreaLabel")}');
+    expect(read("./sections/CaptionsSection.tsx")).toContain('aria-label={t("captionsSection.deleteLineAria")}');
     expect(read("./sections/AiCaptionSuite.tsx")).toContain('aria-label={t("captionSuite.emojiLabel")}');
     expect(read("./sections/AiCaptionSuite.tsx")).toContain('aria-label={t("captionSuite.endCardLabel")}');
     expect(read("./music/AiAutoMix.tsx")).toContain('aria-label="Clean radio mode"');

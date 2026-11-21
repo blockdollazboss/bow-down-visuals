@@ -1,5 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { probeMediaDurationSec, transcribeCostForDurationSec } from "@/lib/credit-costs";
 import {
@@ -621,12 +622,13 @@ function StatusBadge({ status }: { status: Status }) {
 }
 
 const SPLIT_STYLE_DEFS = [
-  { id: "short",  label: "Short",  hint: "3–6 words" },
-  { id: "medium", label: "Medium", hint: "5–8 words" },
-  { id: "long",   label: "Long",   hint: "8–12 words" },
+  { id: "short",  labelKey: "captionsSection.splitShortLabel",  hintKey: "captionsSection.splitShortHint" },
+  { id: "medium", labelKey: "captionsSection.splitMediumLabel", hintKey: "captionsSection.splitMediumHint" },
+  { id: "long",   labelKey: "captionsSection.splitLongLabel",   hintKey: "captionsSection.splitLongHint" },
 ] as const;
 
 export function CaptionsSection({ settings, setSettings, lyrics, songDuration, audioSourceLoading, selectedCaptionId, onSelectCaption, audioUrl, getAccessToken, visiblePresetIds }: Props) {
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
   /* Vocal offset — seconds before the first word is sung */
   const [vocalOffsetInput, setVocalOffsetInput] = useState("0");
@@ -743,7 +745,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
     if (!text) {
       setGenerateStatus({
         type: "error",
-        message: "No lyrics found. Paste lyrics or upload a song first.",
+        message: t("captionsSection.generateNoLyrics"),
       });
       return;
     }
@@ -751,7 +753,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
     if (lines.length === 0) {
       setGenerateStatus({
         type: "error",
-        message: "Could not generate captions: no lyric text found after cleaning.",
+        message: t("captionsSection.generateEmpty"),
       });
       return;
     }
@@ -762,12 +764,16 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
     });
     setLinesVisible(true);
     const timingNote = songDuration
-      ? `Spread evenly across ${fmtDuration(songDuration)}.`
-      : "Caption timing is estimated. Adjust manually to sync with your song.";
-    const beatNote = beatSnapped !== lines ? " Snapped to the song's beat." : "";
+      ? t("captionsSection.spreadEvenlyNote", { duration: fmtDuration(songDuration) })
+      : t("captionsSection.estimatedTimingNote");
+    const beatNote = beatSnapped !== lines ? t("captionsSection.snappedToBeatNote") : "";
     setGenerateStatus({
       type: "success",
-      message: `Captions generated — ${beatSnapped.length} caption${beatSnapped.length !== 1 ? "s" : ""} saved. ${timingNote}${beatNote}`,
+      message: [
+        t(beatSnapped.length !== 1 ? "captionsSection.generatedSavedOther" : "captionsSection.generatedSavedOne", { count: beatSnapped.length }),
+        timingNote,
+        beatNote,
+      ].filter(Boolean).join(" "),
     });
   }
 
@@ -794,7 +800,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
   async function runAiSync() {
     setShowAiConfirm(false);
     setAiSyncing(true);
-    setAiSyncPhase("Transcribing song with timestamps…");
+    setAiSyncPhase(t("captionsSection.phaseTranscribing"));
     setAiSyncStatus(null);
     setAiSyncDetails(null);
 
@@ -818,7 +824,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
       if (!res) return; // user cancelled the credit confirmation
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: "Transcription failed" })) as { error?: string; message?: string };
-        throw new Error(apiErrorMessage(err, "Transcription failed"));
+        throw new Error(apiErrorMessage(err, t("captionsSection.transcriptionFailed")));
       }
 
       const data = await res.json() as {
@@ -829,10 +835,10 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
       const segments = data.segments;
       if (!segments || segments.length === 0) {
-        throw new Error("No timestamped segments returned. The song may have no vocals, or try again.");
+        throw new Error(t("captionsSection.noSegments"));
       }
 
-      setAiSyncPhase("Matching captions to vocals…");
+      setAiSyncPhase(t("captionsSection.phaseMatching"));
       const { syncedLines, matchedCount, needsReviewCount } = matchCaptionsToTranscript(c.lines, segments, data.words);
 
       /* ── Validate before saving — never overwrite with bad timings ── */
@@ -848,7 +854,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
         });
         setAiSyncStatus({
           type: "error",
-          message: `Sync failed validation — ${Math.round(bad * 100)}% of rows had invalid timings. Existing captions were not overwritten.`,
+          message: t("captionsSection.syncFailedValidation", { pct: Math.round(bad * 100) }),
         });
         return;
       }
@@ -872,14 +878,14 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
         type: hasIssues ? "info" : "success",
         message: [
           hasIssues
-            ? `Captions synced to vocals — ${needsReviewCount} line${needsReviewCount !== 1 ? "s" : ""} need review.`
-            : `Captions synced to vocals — all ${matchedCount} lines matched.`,
-          autoRepaired ? "Timing was auto-repaired before saving." : "",
+            ? t(needsReviewCount !== 1 ? "captionsSection.aiSyncNeedsReviewOther" : "captionsSection.aiSyncNeedsReviewOne", { count: needsReviewCount })
+            : t("captionsSection.aiSyncAllMatched", { count: matchedCount }),
+          autoRepaired ? t("captionsSection.autoRepairedNote") : "",
         ].filter(Boolean).join(" "),
       });
     } catch (e) {
-      const msg = plainErrorText(e, "Unknown error");
-      setAiSyncStatus({ type: "error", message: `AI sync failed: ${msg}` });
+      const msg = plainErrorText(e, t("captionsSection.unknownError"));
+      setAiSyncStatus({ type: "error", message: t("captionsSection.aiSyncFailed", { msg }) });
       setAiSyncDetails((prev) => prev ?? { audioFound: !!audioUrl, hasTranscript: false, matched: 0, needsReview: c.lines.length, avgConfidencePct: 0 });
     } finally {
       setAiSyncing(false);
@@ -891,11 +897,11 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
   function handleAutoSync() {
     if (!songDuration || songDuration <= 0) {
-      setSyncStatus({ type: "error", message: "No song duration detected. Go to Music tab and attach your song first." });
+      setSyncStatus({ type: "error", message: t("captionsSection.autoSyncNoDuration") });
       return;
     }
     if (c.lines.length === 0) {
-      setSyncStatus({ type: "error", message: "No captions to sync. Generate captions from lyrics first." });
+      setSyncStatus({ type: "error", message: t("captionsSection.autoSyncNoCaptions") });
       return;
     }
 
@@ -933,10 +939,14 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
     setCaption("lines", maybeBeatSnap(synced));
     setLinesVisible(true);
-    const offsetNote = vocalOffset > 0 ? ` First caption starts at ${vocalOffset}s (vocal offset applied).` : "";
+    const offsetNote = vocalOffset > 0 ? t("captionsSection.autoSyncOffsetNote", { offset: vocalOffset }) : "";
     setSyncStatus({
       type: "success",
-      message: `${synced.length} captions synced across ${fmtDuration(songDuration)}.${offsetNote} Timing weighted by lyric length.`,
+      message: [
+        t("captionsSection.autoSyncSuccess", { count: synced.length, duration: fmtDuration(songDuration) }),
+        offsetNote,
+        t("captionsSection.autoSyncWeightedNote"),
+      ].filter(Boolean).join(" "),
     });
   }
 
@@ -962,7 +972,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
     const firstStart = c.lines[0]?.startSec ?? 0;
     const delta = offset - firstStart;
     if (Math.abs(delta) < 0.01) {
-      setSyncStatus({ type: "info", message: `First caption already starts at ${offset}s.` });
+      setSyncStatus({ type: "info", message: t("captionsSection.offsetAlreadyAt", { offset }) });
       return;
     }
     const shifted = c.lines.map((l) => ({
@@ -971,7 +981,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
       endSec:   parseFloat(Math.max(0.1, l.endSec + delta).toFixed(2)),
     }));
     setCaption("lines", shifted);
-    setSyncStatus({ type: "success", message: `Vocal offset applied — first caption now starts at ${offset}s.` });
+    setSyncStatus({ type: "success", message: t("captionsSection.offsetApplied", { offset }) });
   }
 
   function handleShift(delta: number) {
@@ -999,14 +1009,14 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
     });
     stretched[stretched.length - 1]!.endSec = parseFloat(songDuration.toFixed(2));
     setCaption("lines", stretched);
-    setSyncStatus({ type: "success", message: `Captions stretched to fill ${fmtDuration(songDuration)}.` });
+    setSyncStatus({ type: "success", message: t("captionsSection.stretchedToSong", { duration: fmtDuration(songDuration) }) });
   }
 
   function handleCompressToSong() {
     if (!songDuration || c.lines.length === 0) return;
     const lastEnd = c.lines[c.lines.length - 1]!.endSec;
     if (lastEnd <= songDuration) {
-      setSyncStatus({ type: "info", message: "Captions already fit within song duration." });
+      setSyncStatus({ type: "info", message: t("captionsSection.compressAlreadyFit") });
       return;
     }
     const scale = songDuration / lastEnd;
@@ -1019,14 +1029,14 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
     });
     compressed[compressed.length - 1]!.endSec = parseFloat(songDuration.toFixed(2));
     setCaption("lines", compressed);
-    setSyncStatus({ type: "success", message: `Captions compressed to fit within ${fmtDuration(songDuration)}.` });
+    setSyncStatus({ type: "success", message: t("captionsSection.compressedToSong", { duration: fmtDuration(songDuration) }) });
   }
 
   /* ── Repair & Reset ── */
 
   function handleRepairTiming() {
     if (c.lines.length === 0) {
-      setRepairStatus({ type: "error", message: "No captions to repair." });
+      setRepairStatus({ type: "error", message: t("captionsSection.repairNoCaptions") });
       return;
     }
     const before = calcHealth(c.lines);
@@ -1034,32 +1044,32 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
     setCaption("lines", repaired);
     setRepairStatus({
       type: "success",
-      message: `Repaired ${before.invalid} invalid row${before.invalid !== 1 ? "s" : ""}. Captions sorted and timing fixed.`,
+      message: t(before.invalid !== 1 ? "captionsSection.repairedOther" : "captionsSection.repairedOne", { count: before.invalid }),
     });
   }
 
   function handleResetFromLyrics() {
     const text = quickLyrics.trim() || c.lyricsText.trim();
     if (!text) {
-      setRepairStatus({ type: "error", message: "No lyrics found. Paste lyrics into the Generate From Lyrics box first." });
+      setRepairStatus({ type: "error", message: t("captionsSection.resetNoLyrics") });
       return;
     }
     const lines = buildCaptionLines(text, splitStyle, songDuration);
     setSettings({ ...settings, captions: { ...c, mode: "auto", lyricsText: text, lines } });
     setRepairStatus({
       type: "success",
-      message: `Reset to ${lines.length} clean caption${lines.length !== 1 ? "s" : ""} with safe timing${songDuration ? ` across ${fmtDuration(songDuration)}` : ""}.`,
+      message: `${t(lines.length !== 1 ? "captionsSection.resetOther" : "captionsSection.resetOne", { count: lines.length })}${songDuration ? t("captionsSection.resetAcross", { duration: fmtDuration(songDuration) }) : ""}.`,
     });
   }
 
   /* ── Rebuild captions directly from vocal transcript ── */
   async function handleRebuildFromVocals() {
     if (!audioUrl) {
-      setRebuildStatus({ type: "error", message: "No audio attached. Go to the Music tab and attach your song first." });
+      setRebuildStatus({ type: "error", message: t("captionsSection.rebuildNoAudio") });
       return;
     }
     setRebuilding(true);
-    setRebuildPhase("Transcribing song with timestamps…");
+    setRebuildPhase(t("captionsSection.phaseTranscribing"));
     setRebuildStatus(null);
     setRebuildDetails(null);
 
@@ -1083,7 +1093,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
       if (!res) return; // user cancelled the credit confirmation
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: "Transcription failed" })) as { error?: string; message?: string };
-        throw new Error(apiErrorMessage(err, "Transcription failed"));
+        throw new Error(apiErrorMessage(err, t("captionsSection.transcriptionFailed")));
       }
 
       const data = await res.json() as { transcript: string; segments?: WhisperSegment[]; words?: WhisperWord[] };
@@ -1092,10 +1102,10 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
       if (!segments || segments.length === 0) {
         setRebuildDetails({ audioFound: true, hasTranscript: false, newCaptions: 0, invalidRows: 0, lastEndsAt: 0, songDuration: songDuration ?? null, saved: false });
-        throw new Error("No timestamped segments returned. The song may have no vocals, or try again.");
+        throw new Error(t("captionsSection.noSegments"));
       }
 
-      setRebuildPhase("Building captions from transcript…");
+      setRebuildPhase(t("captionsSection.rebuildPhaseBuilding"));
       // Word-level timing directly reflects sung cadence (uneven pacing,
       // held notes) instead of assuming words are spaced evenly within a
       // segment, so prefer it whenever the API returned word timestamps.
@@ -1117,11 +1127,11 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
       setRebuildDetails(details);
 
       if (newLines.length === 0) {
-        setRebuildStatus({ type: "error", message: "Transcript returned no usable captions. The song may have no vocals." });
+        setRebuildStatus({ type: "error", message: t("captionsSection.rebuildNoUsable") });
         return;
       }
       if (invalid > 0) {
-        setRebuildStatus({ type: "error", message: `Validation failed — ${invalid} invalid row${invalid !== 1 ? "s" : ""} found. Existing captions were not changed.` });
+        setRebuildStatus({ type: "error", message: t(invalid !== 1 ? "captionsSection.rebuildInvalidOther" : "captionsSection.rebuildInvalidOne", { count: invalid }) });
         return;
       }
 
@@ -1133,11 +1143,14 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
       setRebuildDetails({ ...details, saved: true });
       setRebuildStatus({
         type: "success",
-        message: `${newLines.length} captions built from vocal transcript and saved.${c.lines.length > 0 ? " Previous captions backed up — use Restore below if needed." : ""}`,
+        message: [
+          t("captionsSection.rebuildSuccess", { count: newLines.length }),
+          c.lines.length > 0 ? t("captionsSection.rebuildBackupNote") : "",
+        ].filter(Boolean).join(" "),
       });
     } catch (e) {
-      const msg = plainErrorText(e, "Unknown error");
-      setRebuildStatus({ type: "error", message: `Rebuild failed: ${msg}` });
+      const msg = plainErrorText(e, t("captionsSection.unknownError"));
+      setRebuildStatus({ type: "error", message: t("captionsSection.rebuildFailed", { msg }) });
     } finally {
       setRebuilding(false);
       setRebuildPhase(null);
@@ -1148,7 +1161,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
     if (!captionBackup) return;
     setCaption("lines", captionBackup);
     setCaptionBackup(null);
-    setRebuildStatus({ type: "success", message: `Previous ${captionBackup.length} captions restored.` });
+    setRebuildStatus({ type: "success", message: t("captionsSection.restoreSuccess", { count: captionBackup.length }) });
     setRebuildDetails(null);
   }
 
@@ -1159,10 +1172,10 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
   /* ── Timing health ── */
   const health = calcHealth(c.lines);
   const syncLabel =
-    !songDuration ? "No song attached"
-    : c.lines.length === 0 ? "No captions"
-    : isSynced ? "Synced ✓"
-    : "Needs adjustment ⚠";
+    !songDuration ? t("captionsSection.syncLabelNoSong")
+    : c.lines.length === 0 ? t("captionsSection.syncLabelNoCaptions")
+    : isSynced ? t("captionsSection.syncLabelSynced")
+    : t("captionsSection.syncLabelNeedsAdjustment");
 
   function addManualLine() {
     const lastEnd = c.lines[c.lines.length - 1]?.endSec ?? 0;
@@ -1190,8 +1203,8 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           GENERATE CAPTIONS FROM LYRICS — always visible
       ══════════════════════════════════════════════════ */}
       <EditorCard
-        title="Generate Captions From Lyrics"
-        subtitle="Auto-fill from your project or paste lyrics — one phrase becomes one caption"
+        title={t("captionsSection.generateTitle")}
+        subtitle={t("captionsSection.generateSubtitle")}
         icon={<Wand2 className="h-4 w-4" />}
       >
         <div className="space-y-3">
@@ -1200,17 +1213,15 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {lyricsAutoFilled && (
             <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-primary/20 bg-primary/[0.06] text-xs text-primary/70">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-              Lyrics sent to captions.
+              {t("captionsSection.lyricsSentBadge")}
             </div>
           )}
 
           {/* Lyrics textarea */}
-          <textarea aria-label="Lyrics for captions"
+          <textarea aria-label={t("captionsSection.lyricsAriaLabel")}
             value={quickLyrics}
             onChange={(e) => { setQuickLyrics(e.target.value); setGenerateStatus(null); }}
-            placeholder={
-              "Paste your lyrics here — one paragraph is fine.\n\nEach phrase becomes one caption. [Verse], [Hook], [Chorus] labels are stripped automatically."
-            }
+            placeholder={t("captionsSection.lyricsPlaceholder")}
             rows={9}
             data-testid="caption-lyrics-input"
             className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
@@ -1218,7 +1229,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
           {/* Caption split style */}
           <div className="space-y-1.5">
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">Caption split style</p>
+            <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">{t("captionsSection.splitStyleLabel")}</p>
             <div className="flex gap-2">
               {SPLIT_STYLE_DEFS.map((s) => {
                 const active = splitStyle === s.id;
@@ -1234,8 +1245,8 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                         : "border-white/[0.08] bg-white/[0.02] text-white/50 hover:border-white/20"
                     }`}
                   >
-                    <p className="text-xs font-bold">{s.label}</p>
-                    <p className="text-[10px] text-white/35 mt-0.5">{s.hint}</p>
+                    <p className="text-xs font-bold">{t(s.labelKey)}</p>
+                    <p className="text-[10px] text-white/35 mt-0.5">{t(s.hintKey)}</p>
                   </button>
                 );
               })}
@@ -1246,12 +1257,12 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {songDuration ? (
             <p className="text-[11px] text-white/40 flex items-center gap-1.5">
               <Info className="h-3 w-3 shrink-0" />
-              Song duration: {fmtDuration(songDuration)} — captions spread evenly across the song.
+              {t("captionsSection.timingInfoDuration", { duration: fmtDuration(songDuration) })}
             </p>
           ) : (
             <p className="text-[11px] text-white/35 flex items-center gap-1.5">
               <Info className="h-3 w-3 shrink-0" />
-              Caption timing is estimated (2 sec each). Adjust manually to sync with your song.
+              {t("captionsSection.timingInfoEstimated")}
             </p>
           )}
 
@@ -1262,7 +1273,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             className="w-full gold-glow font-bold gap-2"
           >
             <Wand2 className="h-4 w-4" />
-            Generate Captions From Lyrics
+            {t("captionsSection.generateTitle")}
           </Button>
 
           {/* Status message */}
@@ -1274,8 +1285,8 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           REBUILD SYNCED CAPTIONS FROM VOCALS  ← RECOMMENDED
       ══════════════════════════════════════════════════ */}
       <EditorCard
-        title="Rebuild Synced Captions From Vocals"
-        subtitle="Transcribes the song and builds brand-new captions directly from the vocals — always accurate"
+        title={t("captionsSection.rebuildTitle")}
+        subtitle={t("captionsSection.rebuildSubtitle")}
         icon={<Sparkles className="h-4 w-4" />}
       >
         <div className="space-y-4">
@@ -1283,15 +1294,15 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {/* Pre-flight status */}
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 space-y-0.5">
-              <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">Audio Source</p>
+              <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">{t("captionsSection.audioSourceLabel")}</p>
               <p className={`text-sm font-black ${audioUrl ? "text-green-400" : "text-red-400/70"}`}>
-                {audioUrl ? "Found ✓" : "No audio"}
+                {audioUrl ? t("captionsSection.audioFound") : t("captionsSection.noAudio")}
               </p>
             </div>
             <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 space-y-0.5">
-              <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">Song Duration</p>
+              <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">{t("captionsSection.songDurationLabel")}</p>
               <p className={`text-sm font-black ${songDuration ? "text-white/75" : "text-white/35"}`}>
-                {songDuration ? fmtDuration(songDuration) : "Unknown"}
+                {songDuration ? fmtDuration(songDuration) : t("captionsSection.unknown")}
               </p>
             </div>
           </div>
@@ -1299,7 +1310,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {!audioUrl && (
             <p className="text-[11px] text-amber-400 flex items-start gap-1.5">
               <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-px" />
-              No audio attached. Go to the Music tab and upload or select your song first.
+              {t("captionsSection.noAudioAttachedNote")}
             </p>
           )}
 
@@ -1307,7 +1318,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {rebuilding && (
             <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-primary/20 bg-primary/[0.06]">
               <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
-              <span className="text-sm font-semibold text-white/70">{rebuildPhase ?? "Working…"}</span>
+              <span className="text-sm font-semibold text-white/70">{rebuildPhase ?? t("captionStyler.statusWorking")}</span>
             </div>
           )}
 
@@ -1319,8 +1330,8 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             className="w-full gold-glow font-bold gap-2"
           >
             {rebuilding
-              ? <><Loader2 className="h-4 w-4 animate-spin" />Rebuilding…</>
-              : <><Sparkles className="h-4 w-4" />Rebuild Synced Captions From Vocals</>
+              ? <><Loader2 className="h-4 w-4 animate-spin" />{t("captionsSection.rebuildingLabel")}</>
+              : <><Sparkles className="h-4 w-4" />{t("captionsSection.rebuildTitle")}</>
             }
           </Button>
 
@@ -1330,15 +1341,15 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {/* Rebuild details */}
           {rebuildDetails && (
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-1.5">
-              <p className="text-[10px] font-black text-white/35 uppercase tracking-widest mb-2">Rebuild Sync Status</p>
+              <p className="text-[10px] font-black text-white/35 uppercase tracking-widest mb-2">{t("captionsSection.rebuildSyncStatusTitle")}</p>
               {[
-                ["Audio found",            rebuildDetails.audioFound   ? "yes ✓" : "no",  rebuildDetails.audioFound   ? "text-green-400" : "text-red-400"],
-                ["Timestamped transcript",  rebuildDetails.hasTranscript ? "yes ✓" : "no", rebuildDetails.hasTranscript ? "text-green-400" : "text-red-400"],
-                ["New captions created",   String(rebuildDetails.newCaptions),              "text-white/70"],
-                ["Invalid rows",           String(rebuildDetails.invalidRows),              rebuildDetails.invalidRows > 0 ? "text-red-400" : "text-green-400"],
-                ["Last caption ends at",   rebuildDetails.lastEndsAt > 0 ? `${rebuildDetails.lastEndsAt.toFixed(1)}s` : "—", "text-white/70"],
-                ["Song duration",          rebuildDetails.songDuration != null ? `${rebuildDetails.songDuration.toFixed(1)}s` : "—", "text-white/70"],
-                ["Saved",                  rebuildDetails.saved ? "yes ✓" : "no",          rebuildDetails.saved ? "text-green-400" : "text-white/35"],
+                [t("captionsSection.detailAudioFound"),            rebuildDetails.audioFound   ? t("captionsSection.yesCheck") : t("captionsSection.noValue"),  rebuildDetails.audioFound   ? "text-green-400" : "text-red-400"],
+                [t("captionsSection.detailTimestampedTranscript"),  rebuildDetails.hasTranscript ? t("captionsSection.yesCheck") : t("captionsSection.noValue"), rebuildDetails.hasTranscript ? "text-green-400" : "text-red-400"],
+                [t("captionsSection.detailNewCaptions"),   String(rebuildDetails.newCaptions),              "text-white/70"],
+                [t("captionsSection.detailInvalidRows"),           String(rebuildDetails.invalidRows),              rebuildDetails.invalidRows > 0 ? "text-red-400" : "text-green-400"],
+                [t("captionsSection.detailLastCaptionEndsAt"),   rebuildDetails.lastEndsAt > 0 ? `${rebuildDetails.lastEndsAt.toFixed(1)}s` : "—", "text-white/70"],
+                [t("captionsSection.detailSongDuration"),          rebuildDetails.songDuration != null ? `${rebuildDetails.songDuration.toFixed(1)}s` : "—", "text-white/70"],
+                [t("captionsSection.detailSaved"),                  rebuildDetails.saved ? t("captionsSection.yesCheck") : t("captionsSection.noValue"),          rebuildDetails.saved ? "text-green-400" : "text-white/35"],
               ].map(([label, value, cls]) => (
                 <div key={label} className="flex items-center justify-between text-[11px]">
                   <span className="text-white/35">{label}:</span>
@@ -1357,7 +1368,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               className="w-full gap-2 border-white/15"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Restore Previous Captions ({captionBackup.length} lines)
+              {t("captionsSection.restorePrevious", { count: captionBackup.length })}
             </Button>
           )}
 
@@ -1365,7 +1376,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {captionBackup && rebuildDetails?.saved && (
             <p className="text-[11px] text-green-400/70 flex items-center gap-1.5">
               <CheckCircle2 className="h-3 w-3 shrink-0" />
-              Existing captions backed up — click Restore above to undo.
+              {t("captionsSection.backedUpNotice")}
             </p>
           )}
         </div>
@@ -1375,8 +1386,8 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           AI SYNC CAPTIONS TO VOCALS  (Advanced)
       ══════════════════════════════════════════════════ */}
       <EditorCard
-        title="Sync Captions To Vocals (Advanced)"
-        subtitle="Matches your existing caption text to vocal timestamps — use Rebuild above if sync fails"
+        title={t("captionsSection.aiSyncTitle")}
+        subtitle={t("captionsSection.aiSyncSubtitle")}
         icon={<Wand2 className="h-4 w-4" />}
       >
         <div className="space-y-4">
@@ -1384,15 +1395,15 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {/* Pre-flight status */}
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 space-y-0.5">
-              <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">Audio Source</p>
+              <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">{t("captionsSection.audioSourceLabel")}</p>
               <p className={`text-sm font-black ${audioUrl ? "text-green-400" : "text-red-400/70"}`}>
-                {audioUrl ? "Found ✓" : "No audio"}
+                {audioUrl ? t("captionsSection.audioFound") : t("captionsSection.noAudio")}
               </p>
             </div>
             <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 space-y-0.5">
-              <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">Captions</p>
+              <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">{t("captionsSection.captionsLabel")}</p>
               <p className={`text-sm font-black ${c.lines.length > 0 ? "text-white/75" : "text-white/35"}`}>
-                {c.lines.length > 0 ? `${c.lines.length} lines` : "None"}
+                {c.lines.length > 0 ? t("captionsSection.linesCount", { count: c.lines.length }) : t("captionsSection.none")}
               </p>
             </div>
           </div>
@@ -1401,13 +1412,13 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {!audioUrl && (
             <p className="text-[11px] text-amber-400 flex items-start gap-1.5">
               <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-px" />
-              No audio attached. Go to the Music tab and upload or select your song first.
+              {t("captionsSection.noAudioAttachedNote")}
             </p>
           )}
           {c.lines.length === 0 && (
             <p className="text-[11px] text-amber-400 flex items-start gap-1.5">
               <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-px" />
-              No captions yet. Generate captions from your lyrics above first.
+              {t("captionsSection.noCaptionsYetNote")}
             </p>
           )}
 
@@ -1416,18 +1427,18 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-4 space-y-3">
               <p className="text-sm font-bold text-amber-400 flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 shrink-0" />
-                AI Caption Sync uses Visual Bucs
+                {t("captionsSection.aiSyncConfirmTitle")}
               </p>
               <p className="text-xs text-white/55 leading-relaxed">
-                This calls Thy Cheat Code AI to transcribe your song and timestamp every word. It may use Visual Bucs from your account. Continue?
+                {t("captionsSection.aiSyncConfirmBody")}
               </p>
               <div className="flex gap-2">
                 <Button size="sm" onClick={() => void runAiSync()} className="gold-glow font-bold gap-1.5">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Yes, Sync To Vocals
+                  {t("captionsSection.yesSyncButton")}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setShowAiConfirm(false)} className="text-white/50">
-                  Cancel
+                  {t("captionsSection.cancel")}
                 </Button>
               </div>
             </div>
@@ -1437,7 +1448,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {aiSyncing && (
             <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-primary/20 bg-primary/[0.05]">
               <Loader2 className="h-4 w-4 text-primary animate-spin shrink-0" />
-              <span className="text-sm text-primary/70 font-semibold">{aiSyncPhase ?? "Syncing captions…"}</span>
+              <span className="text-sm text-primary/70 font-semibold">{aiSyncPhase ?? t("captionsSection.syncingCaptionsDefault")}</span>
             </div>
           )}
 
@@ -1450,8 +1461,8 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               className="w-full gold-glow font-bold gap-2"
             >
               {aiSyncing
-                ? <><Loader2 className="h-4 w-4 animate-spin" /> Syncing…</>
-                : <><Sparkles className="h-4 w-4" /> Sync Captions To Vocals</>
+                ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("captionsSection.syncingLabel")}</>
+                : <><Sparkles className="h-4 w-4" /> {t("captionsSection.syncButton")}</>
               }
             </Button>
           )}
@@ -1459,32 +1470,32 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {/* AI Sync Status panel */}
           {aiSyncDetails && (
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-2">
-              <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">Sync Status</p>
+              <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">{t("captionsSection.syncStatusTitle")}</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-white/40">Audio found</span>
+                  <span className="text-[11px] text-white/40">{t("captionsSection.detailAudioFound")}</span>
                   <span className={`text-[11px] font-bold ${aiSyncDetails.audioFound ? "text-green-400" : "text-red-400"}`}>
-                    {aiSyncDetails.audioFound ? "Yes" : "No"}
+                    {aiSyncDetails.audioFound ? t("captionsSection.yesValue") : t("captionsSection.noCapital")}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-white/40">Transcript</span>
+                  <span className="text-[11px] text-white/40">{t("captionsSection.detailTranscript")}</span>
                   <span className={`text-[11px] font-bold ${aiSyncDetails.hasTranscript ? "text-green-400" : "text-red-400"}`}>
-                    {aiSyncDetails.hasTranscript ? "Ready" : "Failed"}
+                    {aiSyncDetails.hasTranscript ? t("captionsSection.transcriptReady") : t("captionsSection.transcriptFailed")}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-white/40">Matched</span>
+                  <span className="text-[11px] text-white/40">{t("captionsSection.detailMatched")}</span>
                   <span className="text-[11px] font-bold text-green-400">{aiSyncDetails.matched}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-white/40">Needs review</span>
+                  <span className="text-[11px] text-white/40">{t("captionsSection.detailNeedsReview")}</span>
                   <span className={`text-[11px] font-bold ${aiSyncDetails.needsReview > 0 ? "text-amber-400" : "text-white/35"}`}>
                     {aiSyncDetails.needsReview}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-white/40">Avg confidence</span>
+                  <span className="text-[11px] text-white/40">{t("captionsSection.detailAvgConfidence")}</span>
                   <span className={`text-[11px] font-bold ${aiSyncDetails.avgConfidencePct >= 70 ? "text-green-400" : aiSyncDetails.avgConfidencePct >= 40 ? "text-amber-400" : "text-red-400"}`}>
                     {aiSyncDetails.avgConfidencePct}%
                   </span>
@@ -1498,12 +1509,12 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
           {/* Confidence legend */}
           <div className="flex flex-wrap gap-3 pt-1">
-            <p className="text-[10px] text-white/25 w-full">Confidence shown in caption list:</p>
+            <p className="text-[10px] text-white/25 w-full">{t("captionsSection.confidenceLegendIntro")}</p>
             {[
-              { label: "High",         color: "bg-green-500" },
-              { label: "Medium",       color: "bg-yellow-500" },
-              { label: "Low",          color: "bg-orange-500" },
-              { label: "Needs Review", color: "bg-red-500" },
+              { label: t("captionsSection.confidenceHigh"),         color: "bg-green-500" },
+              { label: t("captionsSection.confidenceMedium"),       color: "bg-yellow-500" },
+              { label: t("captionsSection.confidenceLow"),          color: "bg-orange-500" },
+              { label: t("captionsSection.confidenceNeedsReview"), color: "bg-red-500" },
             ].map(({ label, color }) => (
               <span key={label} className="flex items-center gap-1.5 text-[10px] text-white/40">
                 <span className={`inline-block w-2 h-2 rounded-full ${color} opacity-70`} />
@@ -1519,8 +1530,8 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           AUTO SYNC CAPTIONS TO SONG
       ══════════════════════════════════════════════════ */}
       <EditorCard
-        title="Auto Sync Captions To Song"
-        subtitle="Spread captions proportionally across the song — longer lyrics get more time"
+        title={t("captionsSection.autoSyncTitle")}
+        subtitle={t("captionsSection.autoSyncSubtitle")}
         icon={<Music2 className="h-4 w-4" />}
       >
         <div className="space-y-4">
@@ -1529,21 +1540,21 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {[
               {
-                label: "Song Duration",
+                label: t("captionsSection.songDurationLabel"),
                 value: songDuration != null
                   ? fmtDuration(songDuration)
                   : audioSourceLoading
-                  ? "Detecting…"
+                  ? t("captionsSection.detecting")
                   : "—",
                 color: songDuration != null ? "text-green-400"
                   : audioSourceLoading ? "text-yellow-400"
                   : "text-white/35",
               },
-              { label: "Captions", value: String(c.lines.length) },
-              { label: "Last Caption Ends", value: c.lines.length > 0 ? `${lastCaptionEnd.toFixed(1)}s` : "—" },
+              { label: t("captionsSection.captionsLabel"), value: String(c.lines.length) },
+              { label: t("captionsSection.lastCaptionEndsLabel"), value: c.lines.length > 0 ? `${lastCaptionEnd.toFixed(1)}s` : "—" },
               {
-                label: "Sync Status",
-                value: !songDuration && audioSourceLoading ? "Loading audio…"
+                label: t("captionsSection.syncStatusTitle"),
+                value: !songDuration && audioSourceLoading ? t("captionsSection.loadingAudio")
                   : syncLabel,
                 color: !songDuration || c.lines.length === 0
                   ? audioSourceLoading ? "text-yellow-400" : "text-white/35"
@@ -1560,10 +1571,10 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
           {/* First vocal offset */}
           <div className="space-y-1.5">
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">First Vocal Offset</p>
+            <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">{t("captionsSection.firstVocalOffsetLabel")}</p>
             <div className="flex gap-2">
               <div className="flex-1 relative">
-                <input aria-label="First vocal offset (seconds)"
+                <input aria-label={t("captionsSection.firstVocalOffsetAria")}
                   type="number"
                   min="0"
                   step="0.5"
@@ -1580,22 +1591,22 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 disabled={c.lines.length === 0}
                 className="px-3 py-2 rounded-lg border border-white/10 bg-white/[0.04] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors disabled:opacity-40 whitespace-nowrap"
               >
-                Apply Offset
+                {t("captionsSection.applyOffset")}
               </button>
             </div>
             <p className="text-[10px] text-white/25 leading-relaxed">
-              Seconds of instrumental intro before lyrics start. Used by Auto Sync and Apply Offset above.
+              {t("captionsSection.firstVocalOffsetHint")}
             </p>
           </div>
 
           {/* Beat sync — captions always land on the song's beat grid */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">Beat Sync</p>
+              <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">{t("captionsSection.beatSyncLabel")}</p>
               <Switch
                 checked={beatSyncEnabled}
                 onCheckedChange={setBeatSyncEnabled}
-                aria-label="Snap captions to the song's beat"
+                aria-label={t("captionsSection.beatSyncAria")}
               />
             </div>
             <button
@@ -1607,10 +1618,10 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               disabled={c.lines.length === 0 || !beatGrid}
               className="w-full px-3 py-2 rounded-lg border border-white/10 bg-white/[0.04] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors disabled:opacity-40 whitespace-nowrap"
             >
-              {beatGrid ? `Snap To Beat (${beatGrid.bpm} BPM)` : "Snap To Beat (detecting…)"}
+              {beatGrid ? t("captionsSection.snapToBeatBpm", { bpm: beatGrid.bpm }) : t("captionsSection.snapToBeatDetecting")}
             </button>
             <p className="text-[10px] text-white/25 leading-relaxed">
-              Every caption boundary lands exactly on a beat. Auto-applies when generating or syncing captions.
+              {t("captionsSection.beatSyncHint")}
             </p>
           </div>
 
@@ -1622,13 +1633,13 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             className="w-full gold-glow font-bold gap-2"
           >
             <Music2 className="h-4 w-4" />
-            Auto Sync Captions To Song
+            {t("captionsSection.autoSyncTitle")}
           </Button>
 
           {/* Manual timing controls */}
           {c.lines.length > 0 && (
             <div className="space-y-2">
-              <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">Shift All Captions</p>
+              <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">{t("captionsSection.shiftAllLabel")}</p>
               <div className="grid grid-cols-4 gap-1.5">
                 <button
                   type="button"
@@ -1673,7 +1684,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   data-testid="btn-stretch-captions"
                   className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors disabled:opacity-40"
                 >
-                  <Expand className="h-3.5 w-3.5" /> Stretch To Song
+                  <Expand className="h-3.5 w-3.5" /> {t("captionsSection.stretchToSong")}
                 </button>
                 <button
                   type="button"
@@ -1682,15 +1693,15 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   data-testid="btn-compress-captions"
                   className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors disabled:opacity-40"
                 >
-                  <Shrink className="h-3.5 w-3.5" /> Compress To Song
+                  <Shrink className="h-3.5 w-3.5" /> {t("captionsSection.compressToSong")}
                 </button>
               </div>
 
               {/* Nudge selected caption */}
               <div className="space-y-1.5">
                 <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">
-                  Nudge Selected Caption
-                  {selectedCaptionId ? "" : " — select a caption row first"}
+                  {t("captionsSection.nudgeSelectedLabel")}
+                  {selectedCaptionId ? "" : t("captionsSection.nudgeSelectFirst")}
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -1700,7 +1711,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                     data-testid="btn-nudge-earlier"
                     className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors disabled:opacity-35"
                   >
-                    <ChevronsLeft className="h-3.5 w-3.5" /> Earlier (0.5s)
+                    <ChevronsLeft className="h-3.5 w-3.5" /> {t("captionsSection.nudgeEarlier")}
                   </button>
                   <button
                     type="button"
@@ -1709,7 +1720,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                     data-testid="btn-nudge-later"
                     className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors disabled:opacity-35"
                   >
-                    Later (0.5s) <ChevronsRight className="h-3.5 w-3.5" />
+                    {t("captionsSection.nudgeLater")} <ChevronsRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -1723,8 +1734,8 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
       {/* ── Mode Selector ── */}
       <EditorCard
-        title="Caption Mode"
-        subtitle="Choose how captions are added to the video"
+        title={t("captionsSection.modeTitle")}
+        subtitle={t("captionsSection.modeSubtitle")}
         icon={<Captions className="h-4 w-4" />}
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1753,10 +1764,10 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
       {/* ── Style Presets ── */}
       {hasCaptions && (
         <EditorCard
-          title="Caption Style"
+          title={t("captionsSection.styleTitle")}
           subtitle={filteredCaptionPresets.length < CAPTION_STYLE_PRESET_DEFS.length && !showAllCaptionPresets
-            ? `Curated for your template · ${filteredCaptionPresets.length} of ${CAPTION_STYLE_PRESET_DEFS.length}`
-            : "Visual look burned into the video"}
+            ? t("captionsSection.styleSubtitleCurated", { shown: filteredCaptionPresets.length, total: CAPTION_STYLE_PRESET_DEFS.length })
+            : t("captionsSection.styleSubtitleDefault")}
         >
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {(showAllCaptionPresets ? CAPTION_STYLE_PRESET_DEFS : filteredCaptionPresets).map((p) => {
@@ -1772,7 +1783,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   }}
                   onClick={() => setStylePreset(p.id)}
                   data-testid={`caption-style-${p.id}`}
-                  title="Click to apply · drag onto the preview to apply"
+                  title={t("captionsSection.presetDragTitle")}
                   className={`text-left rounded-xl border bg-gradient-to-br p-3 transition-all ${
                     active
                       ? `${p.accent} opacity-100`
@@ -1792,7 +1803,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               className="mt-2.5 text-[11px] font-bold text-[#C9A84C] hover:text-[#C9A84C]"
               data-testid="caption-presets-show-all"
             >
-              {showAllCaptionPresets ? "← Back to template picks" : `Show all ${CAPTION_STYLE_PRESET_DEFS.length} styles`}
+              {showAllCaptionPresets ? t("captionsSection.backToTemplatePicks") : t("captionsSection.showAllStyles", { count: CAPTION_STYLE_PRESET_DEFS.length })}
             </button>
           )}
         </EditorCard>
@@ -1800,18 +1811,18 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
       {/* ── Caption Controls ── */}
       {hasCaptions && (
-        <EditorCard title="Caption Controls" subtitle="Fine-tune how captions look">
+        <EditorCard title={t("captionsSection.controlsTitle")} subtitle={t("captionsSection.controlsSubtitle")}>
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Font Size">
+              <Field label={t("captionsSection.fontSizeLabel")}>
                 <Segmented
                   value={c.fontSize as typeof CAPTION_FONT_SIZES[number]}
                   options={CAPTION_FONT_SIZES.map((s) => ({ value: s, label: s }))}
                   onChange={(v) => setCaption("fontSize", v)}
                 />
               </Field>
-              <Field label="Font" hint="Burned into the export in the same face">
-                <select aria-label="Font"
+              <Field label={t("captionsSection.fontLabel")} hint={t("captionsSection.fontHint")}>
+                <select aria-label={t("captionsSection.fontLabel")}
                   value={c.fontFamily || ""}
                   onChange={(e) => setCaption("fontFamily", e.target.value)}
                   className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs font-bold text-white/80 outline-none focus:border-[#C9A84C]/50 [&>optgroup]:bg-[#141414] [&>option]:bg-[#141414]"
@@ -1832,7 +1843,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   if (f) {
                     return (
                       <p className="mt-1.5 text-lg leading-none text-white/90" style={{ fontFamily: `"${f.family}", sans-serif` }}>
-                        Bow down visuals
+                        {t("captionsSection.fontPreviewText")}
                       </p>
                     );
                   }
@@ -1841,7 +1852,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   const cf = getCreatorFont(c.fontFamily);
                   return cf ? (
                     <p className="mt-1.5 text-lg leading-none text-white/90" style={{ fontFamily: creatorFontFamily(cf.id) }}>
-                      Bow down visuals
+                      {t("captionsSection.fontPreviewText")}
                     </p>
                   ) : null;
                 })()}
@@ -1853,7 +1864,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                     and previews live above. */}
                 <div className="mt-3">
                   <CreatorFontPicker
-                    label="Creator font library"
+                    label={t("captionsSection.creatorFontLibraryLabel")}
                     value={getCaptionFont(c.fontFamily)?.family ?? c.fontFamily}
                     onChange={(font) => {
                       const bundled = CAPTION_FONTS.find((f) => f.family === font.family);
@@ -1862,19 +1873,19 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   />
                 </div>
               </Field>
-              <Field label="Position">
+              <Field label={t("captionStyler.positionLabel")}>
                 <Segmented
                   value={c.position as "Top" | "Center" | "Bottom" | "Lower Third"}
                   options={[
-                    { value: "Top",         label: "Top"    },
-                    { value: "Center",      label: "Center" },
-                    { value: "Bottom",      label: "Bottom" },
-                    { value: "Lower Third", label: "Lower ⅓" },
+                    { value: "Top",         label: t("captionStyler.positions.top") },
+                    { value: "Center",      label: t("captionsSection.positionCenter") },
+                    { value: "Bottom",      label: t("captionStyler.positions.bottom") },
+                    { value: "Lower Third", label: t("captionsSection.positionLowerThird") },
                   ]}
                   onChange={(v) => setCaption("position", v)}
                 />
               </Field>
-              <Field label="Animation">
+              <Field label={t("captionsSection.animationLabel")}>
                 <Segmented
                   value={(c.animation ?? "none") as CaptionAnimation}
                   options={CAPTION_ANIMATIONS.map((a) => ({ value: a.id, label: a.label }))}
@@ -1885,14 +1896,14 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
             {/* ── Caption Style Status ── */}
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-1">
-              <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">Caption Style Applied</p>
+              <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">{t("captionsSection.styleAppliedTitle")}</p>
               {[
-                ["Preset",           CAPTION_STYLE_PRESET_DEFS.find(p => p.id === c.stylePreset)?.name ?? c.stylePreset],
-                ["Position",         c.position],
-                ["Size",             c.fontSize],
-                ["Animation",        CAPTION_ANIMATIONS.find(a => a.id === (c.animation ?? "none"))?.label ?? "None"],
-                ["Saved",            "yes ✓"],
-                ["Master player connected", "yes ✓"],
+                [t("captionsSection.styleRowPreset"),           CAPTION_STYLE_PRESET_DEFS.find(p => p.id === c.stylePreset)?.name ?? c.stylePreset],
+                [t("captionStyler.positionLabel"),         c.position],
+                [t("captionsSection.styleRowSize"),             c.fontSize],
+                [t("captionsSection.animationLabel"),        CAPTION_ANIMATIONS.find(a => a.id === (c.animation ?? "none"))?.label ?? t("captionsSection.none")],
+                [t("captionsSection.detailSaved"),            t("captionsSection.yesCheck")],
+                [t("captionsSection.styleRowMasterPlayer"), t("captionsSection.yesCheck")],
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between text-[11px]">
                   <span className="text-white/30">{label}:</span>
@@ -1900,13 +1911,13 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 </div>
               ))}
               <p className="text-[10px] text-white/25 pt-1 border-t border-white/[0.06]">
-                Caption style preview ready. Export styling connected.
+                {t("captionsSection.styleAppliedNote")}
               </p>
             </div>
 
-            <Field label="Text Color">
+            <Field label={t("captionsSection.textColorLabel")}>
               <div className="flex items-center gap-3">
-                <input aria-label="Text Color"
+                <input aria-label={t("captionsSection.textColorLabel")}
                   type="color"
                   value={c.textColor}
                   onChange={(e) => setCaption("textColor", e.target.value)}
@@ -1920,10 +1931,13 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             <div className="grid grid-cols-2 gap-3">
               {(
                 [
-                  { key: "outline",    label: "Outline",        hint: "Text outline / border" },
-                  { key: "background", label: "Background Box", hint: "Filled box behind text" },
+                  { key: "outline",    labelKey: "captionsSection.outlineLabel",        hintKey: "captionsSection.outlineHint" },
+                  { key: "background", labelKey: "captionsSection.backgroundBoxLabel", hintKey: "captionsSection.backgroundBoxHint" },
                 ] as const
-              ).map(({ key, label, hint }) => (
+              ).map(({ key, labelKey, hintKey }) => {
+                const label = t(labelKey);
+                const hint = t(hintKey);
+                return (
                 <div key={key} className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
                   <div>
                     <p className="text-xs font-semibold text-white/70">{label}</p>
@@ -1936,46 +1950,47 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                     data-testid={`caption-toggle-${key}`}
                   />
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold text-white/70">Show Artist Name</p>
-                  <p className="text-[10px] text-white/30">Burn artist name at the start of video</p>
+                  <p className="text-xs font-semibold text-white/70">{t("captionsSection.showArtistNameLabel")}</p>
+                  <p className="text-[10px] text-white/30">{t("captionsSection.showArtistNameHint")}</p>
                 </div>
                 <Switch
                   checked={c.showArtistName}
                   onCheckedChange={(v) => setCaption("showArtistName", v)}
-                  aria-label="Show Artist Name"
+                  aria-label={t("captionsSection.showArtistNameLabel")}
                   data-testid="caption-toggle-artist"
                 />
               </div>
               {c.showArtistName && (
                 <TextInput
                   value={c.artistNameText}
-                  placeholder="Artist name"
+                  placeholder={t("captionsSection.artistNamePlaceholder")}
                   onChange={(v) => setCaption("artistNameText", v)}
                   testId="caption-artist-name"
                 />
               )}
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold text-white/70">Show Song Title</p>
-                  <p className="text-[10px] text-white/30">Burn song title at the start of video</p>
+                  <p className="text-xs font-semibold text-white/70">{t("captionsSection.showSongTitleLabel")}</p>
+                  <p className="text-[10px] text-white/30">{t("captionsSection.showSongTitleHint")}</p>
                 </div>
                 <Switch
                   checked={c.showSongTitle}
                   onCheckedChange={(v) => setCaption("showSongTitle", v)}
-                  aria-label="Show Song Title"
+                  aria-label={t("captionsSection.showSongTitleLabel")}
                   data-testid="caption-toggle-title"
                 />
               </div>
               {c.showSongTitle && (
                 <TextInput
                   value={c.songTitleText}
-                  placeholder="Song title"
+                  placeholder={t("captionsSection.songTitlePlaceholder")}
                   onChange={(v) => setCaption("songTitleText", v)}
                   testId="caption-song-title"
                 />
@@ -1987,27 +2002,27 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
       {/* ── Caption Layout — safe area, max width, max lines ── */}
         <EditorCard
-          title="Caption Layout"
-          subtitle="Safe area, canvas width, and max visible lines"
+          title={t("captionsSection.layoutTitle")}
+          subtitle={t("captionsSection.layoutSubtitle")}
           icon={<LayoutTemplate className="h-4 w-4" />}
         >
           <div className="space-y-4">
             {/* Show Safe Area toggle */}
             <div className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
               <div>
-                <p className="text-xs font-semibold text-white/70">Show Caption Safe Area</p>
-                <p className="text-[10px] text-white/30">Dashed guide box in the master player</p>
+                <p className="text-xs font-semibold text-white/70">{t("captionsSection.showSafeAreaLabel")}</p>
+                <p className="text-[10px] text-white/30">{t("captionsSection.showSafeAreaHint")}</p>
               </div>
               <Switch
                 checked={c.showSafeArea ?? false}
                 onCheckedChange={(v) => setCaption("showSafeArea", v)}
-                aria-label="Show Caption Safe Area"
+                aria-label={t("captionsSection.showSafeAreaLabel")}
                 data-testid="caption-toggle-safe-area"
               />
             </div>
 
             {/* Max Width */}
-            <Field label="Max Caption Width">
+            <Field label={t("captionsSection.maxWidthLabel")}>
               <Segmented
                 value={(c.maxWidth ?? "80%") as "60%" | "70%" | "80%" | "90%"}
                 options={[
@@ -2021,12 +2036,12 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             </Field>
 
             {/* Max Lines */}
-            <Field label="Max Lines">
+            <Field label={t("captionsSection.maxLinesLabel")}>
               <Segmented
                 value={(c.maxLines ?? "2") as "2" | "3"}
                 options={[
-                  { value: "2", label: "2 lines" },
-                  { value: "3", label: "3 lines" },
+                  { value: "2", label: t("captionsSection.maxLinesOption", { count: 2 }) },
+                  { value: "3", label: t("captionsSection.maxLinesOption", { count: 3 }) },
                 ]}
                 onChange={(v) => setCaption("maxLines", v as "2" | "3")}
               />
@@ -2035,7 +2050,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             {/* Caption Layout Debug */}
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-1">
               <p className="text-[10px] font-black text-white/30 uppercase tracking-widest mb-1.5">
-                Caption Layout Debug
+                {t("captionsSection.debugTitle")}
               </p>
               {(() => {
                 const fmt        = (settings.export.format ?? "9:16") as VideoFormat;
@@ -2046,26 +2061,31 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 const posLower   = c.position === "Bottom" || c.position === "Lower Third";
                 const overlapsWm = posLower && (wmPos.startsWith("bottom") || wmPos.startsWith("top"));
                 const overlapsWf = posLower && (wfPos === "bottom-safe" || wfPos === "bottom");
+                const yesValue = t("captionsSection.debugYes");
+                const noValue = t("captionsSection.debugNo");
+                const possibleValue = t("captionsSection.debugPossible");
                 return ([
-                  ["project format",             fmtLabel],
-                  ["canvas width × height",      `${cw}×${ch}px`],
-                  ["caption position",            c.position],
-                  ["max width",                   c.maxWidth ?? "80%"],
-                  ["max lines",                   c.maxLines ?? "2"],
-                  ["caption safe area active",    (c.showSafeArea ?? false) ? "yes" : "no"],
-                  ["caption inside frame",        "yes — %-based margins"],
-                  ["overlaps watermark",          overlapsWm ? "possible — check position" : "no"],
-                  ["overlaps waveform",           overlapsWf ? "possible — check position" : "no"],
-                  ["export uses same layout",     "yes — ASS margins match"],
-                ] as [string, string][]).map(([label, value]) => (
+                  [t("captionsSection.debugProjectFormat"),    fmtLabel, "plain"],
+                  [t("captionsSection.debugCanvasSize"),       `${cw}×${ch}px`, "plain"],
+                  [t("captionsSection.debugCaptionPosition"),  c.position, "plain"],
+                  [t("captionsSection.debugMaxWidth"),         c.maxWidth ?? "80%", "plain"],
+                  [t("captionsSection.debugMaxLines"),         c.maxLines ?? "2", "plain"],
+                  [t("captionsSection.debugSafeAreaActive"),   (c.showSafeArea ?? false) ? yesValue : noValue, (c.showSafeArea ?? false) ? "green" : "muted"],
+                  [t("captionsSection.debugInsideFrame"),      t("captionsSection.debugInsideFrameValue"), "green"],
+                  [t("captionsSection.debugOverlapsWatermark"), overlapsWm ? possibleValue : noValue, overlapsWm ? "yellow" : "muted"],
+                  [t("captionsSection.debugOverlapsWaveform"),  overlapsWf ? possibleValue : noValue, overlapsWf ? "yellow" : "muted"],
+                  [t("captionsSection.debugExportSameLayout"), t("captionsSection.debugExportValue"), "green"],
+                ] as [string, string, string][]).map(([label, value, tone]) => (
                   <div key={label} className="flex items-center justify-between gap-2">
                     <span className="text-[9px] font-mono text-white/30">{label}</span>
                     <span className={`text-[9px] font-mono font-bold ${
-                      value === "yes" || value.startsWith("yes")
+                      tone === "green"
                         ? "text-green-400"
-                        : value.startsWith("possible") || value.startsWith("no")
-                          ? value.startsWith("possible") ? "text-yellow-400" : "text-white/45"
-                          : "text-white/55"
+                        : tone === "yellow"
+                          ? "text-yellow-400"
+                          : tone === "muted"
+                            ? "text-white/45"
+                            : "text-white/55"
                     }`}>{value}</span>
                   </div>
                 ));
@@ -2076,29 +2096,29 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
       {/* ── Content by mode (lyrics / hook / best-bar text inputs) ── */}
       {c.mode === "auto" && (
-        <EditorCard title="Full Lyrics" subtitle="Paste full lyrics — captions will be split automatically">
+        <EditorCard title={t("captionsSection.fullLyricsTitle")} subtitle={t("captionsSection.fullLyricsSubtitle")}>
           <div className="space-y-3">
-            <textarea aria-label="Full lyrics"
+            <textarea aria-label={t("captionsSection.fullLyricsAria")}
               value={c.lyricsText}
               onChange={(e) => setCaption("lyricsText", e.target.value)}
-              placeholder={"Paste your lyrics here…\n\nEach phrase becomes one caption.\n[Section headers] are stripped automatically."}
+              placeholder={t("captionsSection.fullLyricsPlaceholder")}
               rows={10}
               data-testid="caption-full-lyrics-input"
               className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
             />
             <p className="text-[11px] text-white/30">
-              Each phrase → one caption. Section labels like [Verse 1] are stripped. Timing is spread evenly; adjust manually after generating.
+              {t("captionsSection.fullLyricsHint")}
             </p>
           </div>
         </EditorCard>
       )}
 
       {c.mode === "hook" && (
-        <EditorCard title="Hook Text" subtitle="Type the hook or chorus lines you want to show">
-          <textarea aria-label="Hook text"
+        <EditorCard title={t("captionsSection.hookTitle")} subtitle={t("captionsSection.hookSubtitle")}>
+          <textarea aria-label={t("captionsSection.hookAria")}
             value={c.hookText}
             onChange={(e) => setCaption("hookText", e.target.value)}
-            placeholder={"Type your hook / chorus here…\nOne line per caption."}
+            placeholder={t("captionsSection.hookPlaceholder")}
             rows={5}
             data-testid="caption-hook-input"
             className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
@@ -2107,17 +2127,17 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
       )}
 
       {c.mode === "best-bar" && (
-        <EditorCard title="Best Bar" subtitle="The one bar you want burned over the entire video">
+        <EditorCard title={t("captionsSection.bestBarTitle")} subtitle={t("captionsSection.bestBarSubtitle")}>
           <div className="space-y-3">
-            <textarea aria-label="Type your best bar here…"
+            <textarea aria-label={t("captionsSection.bestBarPlaceholder")}
               value={c.bestBarText}
               onChange={(e) => setCaption("bestBarText", e.target.value)}
-              placeholder="Type your best bar here…"
+              placeholder={t("captionsSection.bestBarPlaceholder")}
               rows={3}
               data-testid="caption-bestbar-input"
               className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
             />
-            <p className="text-[11px] text-white/30">This line will be shown throughout the entire video.</p>
+            <p className="text-[11px] text-white/30">{t("captionsSection.bestBarHint")}</p>
           </div>
         </EditorCard>
       )}
@@ -2133,7 +2153,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               className="gap-1.5"
             >
               <Wand2 className="h-3.5 w-3.5" />
-              Re-Generate
+              {t("captionsSection.regenerate")}
             </Button>
           )}
           {c.mode === "manual" && (
@@ -2145,7 +2165,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               className="gap-1.5 border-white/15"
             >
               <Plus className="h-3.5 w-3.5" />
-              Add Caption
+              {t("captionsSection.addCaption")}
             </Button>
           )}
           {c.lines.length > 0 && (
@@ -2158,7 +2178,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 className="gap-1.5 border-white/15"
               >
                 {linesVisible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                {linesVisible ? "Hide" : "Show"} Lines ({c.lines.length})
+                {t(linesVisible ? "captionsSection.hideLines" : "captionsSection.showLines", { count: c.lines.length })}
               </Button>
               <Button
                 size="sm"
@@ -2168,7 +2188,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 className="gap-1.5 text-red-400/70 hover:text-red-400 hover:bg-red-500/10"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Clear All
+                {t("captionsSection.clearAll")}
               </Button>
             </>
           )}
@@ -2184,7 +2204,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 className={`gap-1.5 border-white/15 ${health.invalid > 0 ? "border-amber-500/40 text-amber-400 hover:bg-amber-500/10" : ""}`}
               >
                 <Wand2 className="h-3.5 w-3.5" />
-                Repair Caption Timing
+                {t("captionsSection.repairTiming")}
                 {health.invalid > 0 && (
                   <span className="ml-1 text-[10px] font-black bg-amber-500/20 text-amber-400 rounded px-1">{health.invalid}</span>
                 )}
@@ -2197,7 +2217,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 className="gap-1.5 border-white/15"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset Timing From Lyrics
+                {t("captionsSection.resetTiming")}
               </Button>
             </div>
           )}
@@ -2219,20 +2239,20 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           }`}
         >
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-black uppercase tracking-widest text-white/35">Caption Timing Health</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-white/35">{t("captionsSection.healthTitle")}</p>
             <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
               health.status === "healthy"
                 ? "bg-green-500/15 text-green-400"
                 : "bg-amber-500/15 text-amber-400"
             }`}>
-              {health.status === "healthy" ? "Healthy ✓" : `Needs Repair — ${health.invalid} invalid`}
+              {health.status === "healthy" ? t("captionsSection.healthHealthy") : t("captionsSection.healthNeedsRepair", { count: health.invalid })}
             </span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 text-[11px]">
-            <span className="text-white/30">Valid rows: <span className="text-green-400 font-bold">{health.valid}</span></span>
-            <span className="text-white/30">Invalid rows: <span className={health.invalid > 0 ? "text-red-400 font-bold" : "text-white/30"}>{health.invalid}</span></span>
-            <span className="text-white/30">Song: <span className="text-white/60 font-bold">{songDuration ? fmtDuration(songDuration) : "—"}</span></span>
-            <span className="text-white/30">Last ends: <span className="text-white/60 font-bold">{health.lastEnd > 0 ? `${health.lastEnd.toFixed(1)}s` : "—"}</span></span>
+            <span className="text-white/30">{t("captionsSection.healthValidRows")} <span className="text-green-400 font-bold">{health.valid}</span></span>
+            <span className="text-white/30">{t("captionsSection.healthInvalidRows")} <span className={health.invalid > 0 ? "text-red-400 font-bold" : "text-white/30"}>{health.invalid}</span></span>
+            <span className="text-white/30">{t("captionsSection.healthSong")} <span className="text-white/60 font-bold">{songDuration ? fmtDuration(songDuration) : "—"}</span></span>
+            <span className="text-white/30">{t("captionsSection.healthLastEnds")} <span className="text-white/60 font-bold">{health.lastEnd > 0 ? `${health.lastEnd.toFixed(1)}s` : "—"}</span></span>
           </div>
           {health.invalid > 0 && (
             <Button
@@ -2241,7 +2261,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               className="w-full gold-glow font-bold gap-2 mt-1"
             >
               <Wand2 className="h-3.5 w-3.5" />
-              Repair All Invalid Caption Times
+              {t("captionsSection.repairAllInvalid")}
             </Button>
           )}
         </div>
@@ -2250,21 +2270,21 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
       {/* ── Caption Lines table ── */}
       {(hasCaptions || c.lines.length > 0) && c.lines.length > 0 && linesVisible && (
         <EditorCard
-          title={`Caption Lines — ${c.lines.length}${health.invalid > 0 ? ` (${health.invalid} invalid)` : ""}`}
-          subtitle="Edit timing and text for each line. Changes save automatically."
+          title={`${t("captionsSection.linesTitle", { count: c.lines.length })}${health.invalid > 0 ? t("captionsSection.linesTitleInvalid", { count: health.invalid }) : ""}`}
+          subtitle={t("captionsSection.linesSubtitle")}
         >
           <div className="space-y-2">
             {/* Header */}
             <div className="grid grid-cols-[70px_70px_1fr_auto] gap-2 px-1">
-              <span className="text-[10px] font-black text-white/30 uppercase tracking-wider">Start (s)</span>
-              <span className="text-[10px] font-black text-white/30 uppercase tracking-wider">End (s)</span>
-              <span className="text-[10px] font-black text-white/30 uppercase tracking-wider">Caption Text</span>
-              <span className="text-[10px] font-black text-white/30 uppercase tracking-wider">Del</span>
+              <span className="text-[10px] font-black text-white/30 uppercase tracking-wider">{t("captionsSection.colStart")}</span>
+              <span className="text-[10px] font-black text-white/30 uppercase tracking-wider">{t("captionsSection.colEnd")}</span>
+              <span className="text-[10px] font-black text-white/30 uppercase tracking-wider">{t("captionsSection.colText")}</span>
+              <span className="text-[10px] font-black text-white/30 uppercase tracking-wider">{t("captionsSection.colDel")}</span>
             </div>
 
             {/* Selection hint */}
             <p className="text-[10px] text-white/30 px-1 -mt-1">
-              Click a row to preview it in Live Preview →
+              {t("captionsSection.selectionHint")}
             </p>
 
             <div className="space-y-1.5 max-h-[480px] overflow-y-auto pr-1">
@@ -2283,7 +2303,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                     key={line.id}
                     data-testid={`caption-row-${i}`}
                     onClick={() => onSelectCaption?.(isSelected ? null : line.id)}
-                    title={invalid ? `⚠ Invalid timing: start ${line.startSec}s ≥ end ${line.endSec}s` : undefined}
+                    title={invalid ? t("captionsSection.rowInvalidTitle", { start: line.startSec, end: line.endSec }) : undefined}
                     className={`grid grid-cols-[70px_70px_1fr_auto] gap-2 items-center group rounded-lg px-1 py-0.5 cursor-pointer transition-colors border-l-2 ${confBorder} ${
                       invalid
                         ? "bg-red-500/[0.07]"
@@ -2292,7 +2312,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                         : "hover:bg-white/[0.03]"
                     }`}
                   >
-                    <input aria-label={`Caption line ${i + 1} start (seconds)`}
+                    <input aria-label={t("captionsSection.rowStartAria", { n: i + 1 })}
                       type="number"
                       value={line.startSec}
                       min={0}
@@ -2303,7 +2323,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                       title={secToLabel(line.startSec)}
                       className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white/70 focus:outline-none focus:border-primary/40 transition-colors [appearance:textfield]"
                     />
-                    <input aria-label={`Caption line ${i + 1} end (seconds)`}
+                    <input aria-label={t("captionsSection.rowEndAria", { n: i + 1 })}
                       type="number"
                       value={line.endSec}
                       min={0}
@@ -2311,10 +2331,10 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                       onClick={(e) => e.stopPropagation()}
                       onChange={(e) => { updateLine(line.id, { endSec: parseFloat(e.target.value) || 0 }); onSelectCaption?.(line.id); }}
                       data-testid={`caption-line-${i}-end`}
-                      title={line.endSec >= 999 ? "Full video" : secToLabel(line.endSec)}
+                      title={line.endSec >= 999 ? t("captionsSection.rowFullVideo") : secToLabel(line.endSec)}
                       className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white/70 focus:outline-none focus:border-primary/40 transition-colors [appearance:textfield]"
                     />
-                    <input aria-label={`Caption line ${i + 1} text`}
+                    <input aria-label={t("captionsSection.rowTextAria", { n: i + 1 })}
                       type="text"
                       value={line.text}
                       onClick={(e) => e.stopPropagation()}
@@ -2324,7 +2344,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                     />
                     <button
                       type="button"
-                      aria-label="Delete caption line"
+                      aria-label={t("captionsSection.deleteLineAria")}
                       onClick={(e) => { e.stopPropagation(); deleteLine(line.id); if (isSelected) onSelectCaption?.(null); }}
                       data-testid={`caption-line-${i}-delete`}
                       className="text-white/20 hover:text-red-400 transition-colors p-1 opacity-0 group-hover:opacity-100"
