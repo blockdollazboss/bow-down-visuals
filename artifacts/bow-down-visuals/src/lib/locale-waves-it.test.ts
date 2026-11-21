@@ -80,6 +80,8 @@ const W1_NAMESPACES = [
    (Email, Film, No, Dashboard, Software, Fitness, Gaming, Lifestyle, Tech,
    Marketplace, Merch, Design, Logo, Host, Branding, Management, Creator…). */
 const W1_LEGIT = new Set([
+  // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+  "royalties.insights.title",
   // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
   "myShop.preorderToggle",
   "myShop.preorderHelp",
@@ -139,6 +141,9 @@ const W1_LEGIT = new Set([
   // English source verbatim (money copy is never agent-translated)
   // until a reviewed translation lands.
   "pricing.hero.subtitle",
+  // C5-01: hero titleLines reset to current en verbatim (UNREVIEWED) — the old values were translations of the retired fake-ladder hero.
+  "pricing.hero.titleLine1",
+  "pricing.hero.titleLine2",
   "pricing.plans.crimeBoss.name",
   "pricing.plans.gangster.features.f2",
   "pricing.plans.gangster.name",
@@ -268,11 +273,11 @@ describe("it-W1 (Stack-28 #75) — commerce namespaces fully Italian", () => {
   it("leaves no REAL untranslated identicals", () => {
     expect(r.realIdentical).toEqual([]);
   });
-  it("carries pricing.wantedMeter plurals whole (_one/_other/_many)", () => {
-    for (const base of ["pricing.wantedMeter.hoverLabel", "pricing.wantedMeter.starOption"]) {
-      for (const suffix of ["_one", "_other", "_many"]) {
-        expect(typeof IT[`${base}${suffix}`], `${base}${suffix}`).toBe("string");
-      }
+  it("carries podcast.script.wordsCount plurals whole (_one/_other/_many)", () => {
+    // C5-01: re-aimed from pricing.wantedMeter (retired dead family)
+    // to the live podcast wordsCount plural family, same guard shape.
+    for (const suffix of ["_one", "_other", "_many"]) {
+      expect(typeof IT[`podcast.script.wordsCount${suffix}`], `podcast.script.wordsCount${suffix}`).toBe("string");
     }
   });
 });
@@ -776,6 +781,10 @@ describe("it-W4 (Stack-28 appendix) — audio + tools namespaces fully Italian",
 // ---- W5 (Stack-28 appendix): scheduler + projects/promo band closed
 const W5_NAMESPACES: string[] = ["scheduler", "myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "scriptWriter", "randomizer", "library", "artistVault", "catalogVault", "streamPack", "importPage", "viralityCheck", "email-list", "titles", "interviewPrep", "trends", "audit", "chooseArtist", "introsOutros", "generations", "hub", "analytics", "retention", "setlist", "content-calendar"];
 const W5_LEGIT: string[] = [
+  // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+  "scheduler.bestTime.title",
+  "scheduler.toast.aiCaptionFailed",
+  "randomizer.generateAi",
   // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
   "library.preorderArrives",
   "library.preorderCancel",

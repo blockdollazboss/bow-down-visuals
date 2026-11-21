@@ -11556,17 +11556,6 @@
       "title": "Visual Buc Packs"
     },
     "faq": {
-      "a1": "Visual Bucs are used each time you run an AI generation — making a song, generating a video plan, creating promo clips, or producing music video clips. Each action draws from your monthly Visual Bucs balance.",
-      "a3": "Yes. Beta users can test selected tools with a starter Visual Bucs balance. Sign up, explore the creator tools, and give us feedback. Full access opens with the paid launch.",
-      "a4": "Yes — music video clip generation is a premium action and uses more Visual Bucs than standard text generation. The exact cost per clip will be confirmed at launch.",
-      "a5": "Yes. You can upgrade, downgrade, or cancel any time from your account settings. You keep your tier until the end of the billing period, then glide back to Free. No contracts. No cancellation fees.",
-      "a6": "AI song vocals and full beat generation are planned but not fully launched yet. Right now the platform creates professional lyrics, hooks, verses, AI music prompts, video treatments, and promo content — everything you need to direct and produce your release.",
-      "q1": "What are Visual Bucs?",
-      "q2": "Are payments live yet?",
-      "q3": "Can I use Bow Down Visuals during beta?",
-      "q4": "Do music video clips cost Visual Bucs?",
-      "q5": "Can I cancel later?",
-      "q6": "Does this make real songs with vocals yet?",
       "title": "Frequently Asked Questions"
     },
     "hero": {
@@ -11584,17 +11573,7 @@
     "pageDescription": "Free, Pro $12/mo and Elite $29/mo creator plans, plus Visual Buc packs. Checkout is open in test mode.",
     "pageTitle": "Pricing",
     "planCard": {
-      "bestFor": "Best for: {{bestFor}}",
-      "perMonth": "/month",
-      "wantedStarsAria": "{{stars}} out of 6 wanted stars"
-    },
-    "wantedMeter": {
-      "ariaLabel": "Preview rank",
-      "hint": "Hover the stars, then tap a level to jump to its plan",
-      "hoverLabel_one": "{{count}} Star — {{name}} · ${{price}}/mo",
-      "hoverLabel_other": "{{count}} Stars — {{name}} · ${{price}}/mo",
-      "starOption_one": "{{count}} star — {{name}} ${{price}}/month",
-      "starOption_other": "{{count}} stars — {{name}} ${{price}}/month"
+      "perMonth": "/month"
     }
   },
   "privacy": {

@@ -9643,7 +9643,7 @@
       "platforms": "보고 중인 플랫폼 {{num}}개"
     },
     "insights": {
-      "title": "AI earnings insights",
+      "title": "Earnings insights",
       "cost": "{{cost}} Visual Buc",
       "analyze": "내 수익 분석하기",
       "needData": "먼저 아래에서 로열티 데이터를 가져오세요 — 분석할 숫자가 필요합니다."
@@ -10115,7 +10115,7 @@
     "yourRoll": "당신의 굴림",
     "orDeeper": "또는 더 깊이",
     "cooking": "아이디어 요리 중…",
-    "generateAi": "Generate 5 fresh with AI",
+    "generateAi": "Generate 5 fresh",
     "signInToGenerate": "AI로 생성하려면 로그인",
     "costPerRoll": "{{cost}} Visual Buc per AI roll · powered by Thy Cheat Code",
     "freshFromAi": "AI에서 방금 나온",
@@ -10772,25 +10772,14 @@
       "title": "테스트 Visual Buc 팩"
     },
     "faq": {
-      "a1": "Visual Bucs는 AI 생성을 실행할 때마다 사용됩니다 — 노래 만들기, 비디오 플랜 생성, 프로모 클립 만들기, 뮤직비디오 클립 제작 등입니다. 각 작업은 월간 Visual Bucs 잔액에서 차감됩니다.",
-      "a3": "네. 베타 사용자는 스타터 Visual Bucs 잔액으로 일부 도구를 테스트할 수 있습니다. 가입하고 크리에이터 도구를 둘러본 뒤 피드백을 주세요. 전체 액세스는 유료 출시와 함께 열립니다.",
-      "a4": "네 — 뮤직비디오 클립 생성은 프리미엄 작업이라 일반 텍스트 생성보다 Visual Bucs를 더 많이 사용합니다. 클립당 정확한 비용은 출시 때 확정됩니다.",
-      "a5": "네. 결제가 시작되면 계정 설정에서 언제든 업그레이드, 다운그레이드, 취소할 수 있습니다. 계약도, 취소 수수료도 없습니다.",
-      "a6": "AI 노래 보컬과 풀 비트 생성은 계획 중이지만 아직 완전히 출시되지는 않았습니다. 지금 플랫폼은 전문 가사, 훅, 벌스, AI 음악 프롬프트, 비디오 트리트먼트, 프로모 콘텐츠를 만듭니다 — 릴리스를 연출하고 제작하는 데 필요한 모든 것입니다.",
-      "q1": "Visual Bucs란 무엇인가요?",
-      "q2": "결제가 이미 시작됐나요?",
-      "q3": "베타 기간에 Bow Down Visuals를 쓸 수 있나요?",
-      "q4": "뮤직비디오 클립에도 Visual Bucs가 드나요?",
-      "q5": "나중에 취소할 수 있나요?",
-      "q6": "보컬이 있는 실제 노래도 만드나요?",
       "title": "자주 묻는 질문"
     },
     "hero": {
       "disclaimer": "무료 생성은 없습니다. 숨은 컴퓨팅 요금도 없습니다. 만들기 전에 Visual Buc 비용을 확인하세요.",
       "kicker": "요금제",
       "subtitle": "Three creator plans — Free, Pro and Elite — every one at the same flat 5% platform fee. Paid tiers add pro analytics and AI promotion boosts.",
-      "titleLine1": "당신의",
-      "titleLine2": "등급을 선택하세요",
+      "titleLine1": "Plans &",
+      "titleLine2": "Visual Bucs",
       "videoAriaLabel": "레벨업하는 Thy Cheat Code"
     },
     "jsonLd": {
@@ -10799,17 +10788,7 @@
     },
     "pageDescription": "Free, 월 12달러 Pro, 월 29달러 Elite 크리에이터 플랜과 Visual Bucs 팩. 결제는 테스트 모드로 열려 있습니다.",
     "planCard": {
-      "bestFor": "추천 대상: {{bestFor}}",
-      "perMonth": "/월",
-      "wantedStarsAria": "원티드 별 6개 중 {{stars}}개"
-    },
-    "wantedMeter": {
-      "ariaLabel": "등급 미리보기",
-      "hint": "별에 마우스를 올린 뒤 레벨을 탭하면 해당 요금제로 이동합니다",
-      "hoverLabel_one": "별 {{count}}개 — {{name}} · ${{price}}/월",
-      "hoverLabel_other": "별 {{count}}개 — {{name}} · ${{price}}/월",
-      "starOption_one": "별 {{count}}개 — {{name}} ${{price}}/월",
-      "starOption_other": "별 {{count}}개 — {{name}} ${{price}}/월"
+      "perMonth": "/월"
     }
   },
   "scheduler": {
@@ -10881,7 +10860,7 @@
       "draft": "초안"
     },
     "bestTime": {
-      "title": "AI best-time suggestions",
+      "title": "Best time to post",
       "cost": "75 Visual Bucs",
       "niche": "틈새 분야",
       "postsPerWeek": "게시물 / 주",
@@ -10992,7 +10971,7 @@
       "videoUploaded": "비디오 업로드됨",
       "readyToSchedule": "예약할 준비가 됐습니다.",
       "noCaption": "AI가 캡션을 반환하지 않았습니다.",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "예약됨",
       "scheduledCost": "예약됨 · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — 언제든 취소하면 환불됩니다.",

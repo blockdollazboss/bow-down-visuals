@@ -11063,25 +11063,14 @@
       "title": "Paquetes de Visual Bucs de prueba"
     },
     "faq": {
-      "a1": "Los Visual Bucs se usan cada vez que ejecutas una generación con IA: hacer una canción, generar un plan de video, crear clips promocionales o producir clips de video musical. Cada acción se descuenta de tu balance mensual de Visual Bucs.",
-      "a3": "Sí. Los usuarios beta pueden probar herramientas seleccionadas con un balance inicial de Visual Bucs. Regístrate, explora las herramientas para creadores y danos tu opinión. El acceso completo se abre con el lanzamiento de pago.",
-      "a4": "Sí: la generación de clips de video musical es una acción premium y usa más Visual Bucs que la generación de texto estándar. El costo exacto por clip se confirmará en el lanzamiento.",
-      "a5": "Sí. Una vez que la facturación esté activa, puedes subir, bajar o cancelar en cualquier momento desde los ajustes de tu cuenta. Sin contratos. Sin cargos por cancelación.",
-      "a6": "Las voces de canciones con IA y la generación completa de ritmos están planeadas, pero aún no están totalmente lanzadas. Ahora mismo la plataforma crea letras profesionales, ganchos, versos, prompts de música con IA, tratamientos de video y contenido promocional: todo lo que necesitas para dirigir y producir tu lanzamiento.",
-      "q1": "¿Qué son los Visual Bucs?",
-      "q2": "¿Ya están activos los pagos?",
-      "q3": "¿Puedo usar Bow Down Visuals durante la beta?",
-      "q4": "¿Los clips de video musical cuestan Visual Bucs?",
-      "q5": "¿Puedo cancelar después?",
-      "q6": "¿Ya hace canciones reales con voces?",
       "title": "Preguntas frecuentes"
     },
     "hero": {
       "disclaimer": "Sin generaciones gratis. Sin cargos ocultos de cómputo. Ve el costo en Visual Bucs antes de crear.",
       "kicker": "Precios",
       "subtitle": "Three creator plans — Free, Pro and Elite — every one at the same flat 5% platform fee. Paid tiers add pro analytics and AI promotion boosts.",
-      "titleLine1": "Elige tu",
-      "titleLine2": "Rango",
+      "titleLine1": "Plans &",
+      "titleLine2": "Visual Bucs",
       "videoAriaLabel": "Thy Cheat Code subiendo de nivel"
     },
     "jsonLd": {
@@ -11091,19 +11080,7 @@
     "pageDescription": "Planes para creadores Gratis, Pro por $12/mes y Elite por $29/mes, más paquetes de Visual Bucs. El pago está abierto en modo de prueba.",
     "pageTitle": "Precios",
     "planCard": {
-      "bestFor": "Ideal para: {{bestFor}}",
-      "perMonth": "/mes",
-      "wantedStarsAria": "{{stars}} de 6 estrellas buscadas"
-    },
-    "wantedMeter": {
-      "ariaLabel": "Vista previa del rango",
-      "hint": "Pasa el cursor sobre las estrellas y luego toca un nivel para saltar a su plan",
-      "hoverLabel_one": "{{count}} estrella — {{name}} · ${{price}}/mes",
-      "hoverLabel_other": "{{count}} estrellas — {{name}} · ${{price}}/mes",
-      "starOption_one": "{{count}} estrella — {{name}} ${{price}}/mes",
-      "starOption_other": "{{count}} estrellas — {{name}} ${{price}}/mes",
-      "hoverLabel_many": "{{count}} estrellas — {{name}} · ${{price}}/mes",
-      "starOption_many": "{{count}} estrellas — {{name}} ${{price}}/mes"
+      "perMonth": "/mes"
     }
   },
   "privacy": {
@@ -11505,7 +11482,7 @@
       "draft": "Borrador"
     },
     "bestTime": {
-      "title": "AI best-time suggestions",
+      "title": "Best time to post",
       "cost": "75 Visual Bucs",
       "niche": "Nicho",
       "postsPerWeek": "Publicaciones / semana",
@@ -11616,7 +11593,7 @@
       "videoUploaded": "Video subido",
       "readyToSchedule": "Listo para programar.",
       "noCaption": "La IA no devolvió un texto.",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "Programado",
       "scheduledCost": "Programado · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — cancela cuando quieras para un reembolso.",

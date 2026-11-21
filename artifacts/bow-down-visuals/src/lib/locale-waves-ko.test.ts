@@ -84,6 +84,8 @@ export const KO_WAVES: Record<string, string[]> = {
 /** Legit-identical allowlists, per wave — see header for the classes. */
 export const KO_WAVE_ALLOW: Record<string, string[]> = {
   W1: [
+    // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+    "royalties.insights.title",
     // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
     "myShop.preorderToggle",
     "myShop.preorderHelp",
@@ -203,6 +205,9 @@ export const KO_WAVE_ALLOW: Record<string, string[]> = {
     "pricing.creditPacks.packs.500.credits",
     "pricing.creditPacks.packs.500.price",
     "pricing.hero.subtitle",
+    // C5-01: hero titleLines reset to current en verbatim (UNREVIEWED) — the old values were translations of the retired fake-ladder hero.
+    "pricing.hero.titleLine1",
+    "pricing.hero.titleLine2",
     "myShop.shopNamePlaceholder",
     "myShop.handlePlaceholder",
     "myShop.productNamePlaceholder",
@@ -448,6 +453,9 @@ export const KO_WAVE_ALLOW: Record<string, string[]> = {
     "songAndVideo.simpleTabLabel", "mixMaster.stemTypes.fx", "harmony.modeAiShort",
   ],
   W4: [
+    // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+    "scheduler.bestTime.title",
+    "scheduler.toast.aiCaptionFailed",
     // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
     // genre / platform / format names and abbreviations
     "samples.genres.rnb", "samples.bpm", "stems.midi", "stems.wav",
@@ -519,6 +527,8 @@ export const KO_WAVE_ALLOW: Record<string, string[]> = {
     "voiceover.voicesRetry",
   ],
   W5: [
+    // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+    "randomizer.generateAi",
     "analytics.creditsPerRun",
     "artistVault.creditsCount",
     "artistVault.sharedWithTeam",

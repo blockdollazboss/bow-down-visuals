@@ -123,7 +123,8 @@ describe("the fake ladder is gone from pricing contexts", () => {
   });
 });
 
-/* ─── A4-01 (Stack-50 Wave 4): the dead catalog strings are retired,
+/* ─── A4-01 (Stack-50 Wave 4) + C5-01 (Stack-50 Wave 5): the dead
+   catalog strings are retired,
    and the anti-false-billing guards now target LIVE surfaces ────────
    pricing.betaNotice.* / pricing.faq.a2 / pricing.bottomCta.{title,
    text,joinBeta} sat in all 10 catalogs with NO rendering consumer —
@@ -150,6 +151,20 @@ describe("A4-01 — dead pricing strings retired; live surfaces carry the guard"
     for (const { file, cat } of catalogs) {
       expect(cat.pricing.betaNotice, `${file}: betaNotice retired`).toBeUndefined();
       expect(cat.pricing.faq.a2, `${file}: faq.a2 retired`).toBeUndefined();
+      // C5-01 (Stack-50 Wave 5): the rest of the A-05 dead family —
+      // the catalog FAQ twins (the page renders its hardcoded FAQ /
+      // FAQ_LIVE_ANSWERS consts), the two planCard leaves with no
+      // consumer, and the whole wantedMeter sub-namespace (the
+      // component no longer exists on the page).
+      for (const k of ["q1", "q2", "q3", "q4", "q5", "q6", "a1", "a3", "a4", "a5", "a6"]) {
+        expect(cat.pricing.faq[k], `${file}: faq.${k} retired`).toBeUndefined();
+      }
+      expect(typeof cat.pricing.faq.title, `${file}: faq.title live`).toBe("string");
+      for (const k of ["bestFor", "wantedStarsAria"]) {
+        expect(cat.pricing.planCard[k], `${file}: planCard.${k} retired`).toBeUndefined();
+      }
+      expect(typeof cat.pricing.planCard.perMonth, `${file}: planCard.perMonth live`).toBe("string");
+      expect(cat.pricing.wantedMeter, `${file}: wantedMeter retired`).toBeUndefined();
       expect(cat.pricing.bottomCta.title, `${file}: bottomCta.title retired`).toBeUndefined();
       expect(cat.pricing.bottomCta.text, `${file}: bottomCta.text retired`).toBeUndefined();
       expect(cat.pricing.bottomCta.joinBeta, `${file}: bottomCta.joinBeta retired`).toBeUndefined();
@@ -158,10 +173,32 @@ describe("A4-01 — dead pricing strings retired; live surfaces carry the guard"
     }
   });
 
+  it("pricing hero is wired to the catalog, and every catalog carries the current en hero wording (no fake-ladder resurrection)", () => {
+    const page = readFe("pages/pricing.tsx");
+    expect(page).toContain('t("pricing.hero.titleLine1")');
+    expect(page).toContain('t("pricing.hero.titleLine2")');
+    expect(page).toContain('t("pricing.hero.subtitle")');
+    const en = catalogs.find((c) => c.file === "en.json")!.cat.pricing.hero;
+    expect(en.titleLine1).toBe("Plans &");
+    expect(en.titleLine2).toBe("Visual Bucs");
+    // C5-01 wire-and-reset: the non-en titleLines were translations
+    // of the RETIRED fake-ladder hero ("choose your rank") — they
+    // were reset to the current en verbatim (UNREVIEWED) before the
+    // H1 was wired, so no catalog may carry ladder wording here.
+    for (const { file, cat } of catalogs) {
+      for (const k of ["titleLine1", "titleLine2", "subtitle"]) {
+        expect(cat.pricing.hero[k], `${file}: hero.${k} is current en verbatim`).toBe(en[k]);
+      }
+    }
+  });
+
   it("pricing.tsx never references the retired catalog keys", () => {
     const page = readFe("pages/pricing.tsx");
     expect(page).not.toContain("pricing.betaNotice");
     expect(page).not.toContain("pricing.faq.a2");
+    expect(page).not.toContain("pricing.planCard.bestFor");
+    expect(page).not.toContain("pricing.planCard.wantedStarsAria");
+    expect(page).not.toContain("pricing.wantedMeter");
     expect(page).not.toContain("pricing.bottomCta.title");
     expect(page).not.toContain("pricing.bottomCta.text");
     expect(page).not.toContain("pricing.bottomCta.joinBeta");

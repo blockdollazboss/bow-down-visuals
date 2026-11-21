@@ -9754,7 +9754,7 @@
       "platforms": "{{num}} منصة تبلّغ"
     },
     "insights": {
-      "title": "AI earnings insights",
+      "title": "Earnings insights",
       "cost": "{{cost}} Visual Buc",
       "analyze": "حلّل أرباحي",
       "needData": "استورد بعض بيانات العوائد أدناه أولاً — أحتاج أرقاماً للتحليل."
@@ -10263,7 +10263,7 @@
     "yourRoll": "رميتك",
     "orDeeper": "أو تعمّق أكثر",
     "cooking": "جارٍ طبخ الأفكار…",
-    "generateAi": "Generate 5 fresh with AI",
+    "generateAi": "Generate 5 fresh",
     "signInToGenerate": "سجل الدخول للإنشاء بالذكاء الاصطناعي",
     "costPerRoll": "{{cost}} Visual Buc per AI roll · powered by Thy Cheat Code",
     "freshFromAi": "طازج من الذكاء الاصطناعي",
@@ -11120,25 +11120,14 @@
       "title": "حزم Visual Bucs التجريبية"
     },
     "faq": {
-      "a1": "تُستخدم Visual Bucs في كل مرة تشغّل فيها توليداً بالذكاء الاصطناعي — صناعة أغنية، أو توليد خطة فيديو، أو إنشاء مقاطع ترويجية، أو إنتاج مقاطع فيديو موسيقية. كل إجراء يسحب من رصيد Visual Bucs الشهري.",
-      "a3": "نعم. يمكن لمستخدمي البيتا اختبار أدوات مختارة برصيد Visual Bucs ابتدائي. سجّل، واستكشف أدوات المنشئ، وشاركنا ملاحظاتك. يُفتح الوصول الكامل مع الإطلاق المدفوع.",
-      "a4": "نعم — توليد مقاطع الفيديو الموسيقية إجراء مميز ويستخدم Visual Bucs أكثر من توليد النصوص القياسي. ستُؤكَّد التكلفة الدقيقة لكل مقطع عند الإطلاق.",
-      "a5": "نعم. بمجرد تفعيل الفوترة، يمكنك الترقية أو التخفيض أو الإلغاء في أي وقت من إعدادات حسابك. بدون عقود. بدون رسوم إلغاء.",
-      "a6": "أصوات الأغاني بالذكاء الاصطناعي وتوليد الإيقاعات الكاملة مخطط لها لكنها لم تُطلق بالكامل بعد. حالياً تنشئ المنصة كلمات احترافية وخطافات ومقاطع شعرية وموجهات موسيقية بالذكاء الاصطناعي ومعالجات فيديو ومحتوى ترويجياً — كل ما تحتاجه لإخراج وإنتاج إصدارك.",
-      "q1": "ما هي Visual Bucs؟",
-      "q2": "هل المدفوعات مفعّلة بعد؟",
-      "q3": "هل يمكنني استخدام Bow Down Visuals أثناء البيتا؟",
-      "q4": "هل تكلّف مقاطع الفيديو الموسيقية Visual Bucs؟",
-      "q5": "هل يمكنني الإلغاء لاحقاً؟",
-      "q6": "هل يصنع هذا أغاني حقيقية بأصوات بعد؟",
       "title": "الأسئلة الشائعة"
     },
     "hero": {
       "disclaimer": "لا توليدات مجانية. لا رسوم حوسبة خفية. شاهد تكلفة Visual Bucs قبل أن تنشئ.",
       "kicker": "الأسعار",
       "subtitle": "Three creator plans — Free, Pro and Elite — every one at the same flat 5% platform fee. Paid tiers add pro analytics and AI promotion boosts.",
-      "titleLine1": "اختر",
-      "titleLine2": "رتبتك",
+      "titleLine1": "Plans &",
+      "titleLine2": "Visual Bucs",
       "videoAriaLabel": "Thy Cheat Code يرتقي بالمستوى"
     },
     "jsonLd": {
@@ -11148,25 +11137,7 @@
     "pageDescription": "خطط للصنّاع: مجانية، وPro بسعر 12 دولاراً شهرياً، وElite بسعر 29 دولاراً شهرياً، بالإضافة إلى حزم Visual Bucs. الدفع مفتوح في وضع الاختبار.",
     "pageTitle": "الأسعار",
     "planCard": {
-      "bestFor": "الأفضل لـ: {{bestFor}}",
-      "perMonth": "/شهرياً",
-      "wantedStarsAria": "{{stars}} من 6 نجوم مطلوبة"
-    },
-    "wantedMeter": {
-      "ariaLabel": "معاينة الرتبة",
-      "hint": "مرّر فوق النجوم، ثم اضغط على مستوى للانتقال إلى خطته",
-      "hoverLabel_zero": "{{count}} نجوم — {{name}} · ${{price}}/mo",
-      "hoverLabel_one": "{{count}} نجمة — {{name}} · ${{price}}/mo",
-      "hoverLabel_two": "{{count}} نجمتين — {{name}} · ${{price}}/mo",
-      "hoverLabel_few": "{{count}} نجوم — {{name}} · ${{price}}/mo",
-      "hoverLabel_many": "{{count}} نجمة — {{name}} · ${{price}}/mo",
-      "hoverLabel_other": "{{count}} نجوم — {{name}} · ${{price}}/mo",
-      "starOption_zero": "{{count}} نجوم — {{name}} ${{price}}/month",
-      "starOption_one": "{{count}} نجمة — {{name}} ${{price}}/month",
-      "starOption_two": "{{count}} نجمتين — {{name}} ${{price}}/month",
-      "starOption_few": "{{count}} نجوم — {{name}} ${{price}}/month",
-      "starOption_many": "{{count}} نجمة — {{name}} ${{price}}/month",
-      "starOption_other": "{{count}} نجوم — {{name}} ${{price}}/month"
+      "perMonth": "/شهرياً"
     }
   },
   "privacy": {
@@ -11574,7 +11545,7 @@
       "draft": "مسودة"
     },
     "bestTime": {
-      "title": "AI best-time suggestions",
+      "title": "Best time to post",
       "cost": "75 Visual Bucs",
       "niche": "المجال",
       "postsPerWeek": "منشورات / أسبوع",
@@ -11685,7 +11656,7 @@
       "videoUploaded": "رُفع الفيديو",
       "readyToSchedule": "جاهز للجدولة.",
       "noCaption": "الذكاء الاصطناعي لم يعد بتعليق.",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "مجدول",
       "scheduledCost": "مجدول · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — ألغِ في أي وقت للاسترداد.",

@@ -388,14 +388,13 @@ export default function Pricing() {
             />
           </div>
           <h1 className="text-5xl md:text-6xl font-black text-white tracking-tight mb-5 leading-[0.92]">
-            Plans &amp;<br />
+            {t("pricing.hero.titleLine1")}<br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E3C566] via-primary to-[#F0D98C]">
-              Visual Bucs
+              {t("pricing.hero.titleLine2")}
             </span>
           </h1>
           <p className="text-white/50 text-xl max-w-2xl mx-auto leading-relaxed">
-            Three creator plans — Free, Pro and Elite — every one at the same flat 5% platform fee.
-            Paid tiers add pro analytics and AI promotion boosts.
+            {t("pricing.hero.subtitle")}
           </p>
           <p className="text-white/35 text-sm max-w-xl mx-auto mt-3">
             {t("pricing.hero.disclaimer")}

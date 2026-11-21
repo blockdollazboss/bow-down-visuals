@@ -10007,7 +10007,7 @@
       "platforms": "{{num}} plateformes qui rapportent"
     },
     "insights": {
-      "title": "AI earnings insights",
+      "title": "Earnings insights",
       "cost": "{{cost}} Visual Buc",
       "analyze": "Analyser mes gains",
       "needData": "Importez d'abord des données de redevances ci-dessous — il me faut des chiffres à analyser."
@@ -10513,7 +10513,7 @@
     "yourRoll": "Votre lancer",
     "orDeeper": "ou allez plus profond",
     "cooking": "Cuisine des idées…",
-    "generateAi": "Generate 5 fresh with AI",
+    "generateAi": "Generate 5 fresh",
     "signInToGenerate": "Connectez-vous pour générer avec l'IA",
     "costPerRoll": "{{cost}} Visual Buc per AI roll · powered by Thy Cheat Code",
     "freshFromAi": "Frais de l'IA",
@@ -11355,25 +11355,14 @@
       "title": "Packs de Visual Bucs (test)"
     },
     "faq": {
-      "a1": "Les Visual Bucs sont utilisés à chaque génération IA — créer une chanson, générer un plan vidéo, créer des clips promo ou produire des clips de vidéo musicale. Chaque action puise dans votre solde mensuel de Visual Bucs.",
-      "a3": "Oui. Les utilisateurs bêta peuvent tester certains outils avec un solde de départ en Visual Bucs. Inscrivez-vous, explorez les outils créateur et donnez-nous vos retours. L'accès complet ouvrira avec le lancement payant.",
-      "a4": "Oui — la génération de clips de vidéo musicale est une action premium et utilise plus de Visual Bucs que la génération de texte standard. Le coût exact par clip sera confirmé au lancement.",
-      "a5": "Oui. Une fois la facturation active, vous pourrez passer à un niveau supérieur, inférieur ou annuler à tout moment depuis les paramètres de votre compte. Sans contrat. Sans frais d'annulation.",
-      "a6": "Les voix de chansons IA et la génération complète de beats sont prévues mais pas encore entièrement lancées. Pour l'instant, la plateforme crée des paroles professionnelles, des accroches, des couplets, des prompts musicaux IA, des traitements vidéo et du contenu promo — tout ce qu'il vous faut pour diriger et produire votre sortie.",
-      "q1": "Que sont les Visual Bucs ?",
-      "q2": "Les paiements sont-ils déjà actifs ?",
-      "q3": "Puis-je utiliser Bow Down Visuals pendant la bêta ?",
-      "q4": "Les clips de vidéo musicale coûtent-ils des Visual Bucs ?",
-      "q5": "Puis-je annuler plus tard ?",
-      "q6": "Est-ce que ça crée déjà de vraies chansons avec voix ?",
       "title": "Questions fréquentes"
     },
     "hero": {
       "disclaimer": "Aucune génération gratuite. Aucun frais de calcul caché. Voyez le coût en Visual Bucs avant de créer.",
       "kicker": "Tarifs",
       "subtitle": "Three creator plans — Free, Pro and Elite — every one at the same flat 5% platform fee. Paid tiers add pro analytics and AI promotion boosts.",
-      "titleLine1": "Choisissez votre",
-      "titleLine2": "Rang",
+      "titleLine1": "Plans &",
+      "titleLine2": "Visual Bucs",
       "videoAriaLabel": "Thy Cheat Code monte de niveau"
     },
     "jsonLd": {
@@ -11383,19 +11372,7 @@
     "pageDescription": "Offres créateur Gratuite, Pro à 12 $/mois et Elite à 29 $/mois, plus des packs de Visual Bucs. Le paiement est ouvert en mode test.",
     "pageTitle": "Tarifs",
     "planCard": {
-      "bestFor": "Idéal pour : {{bestFor}}",
-      "perMonth": "/mois",
-      "wantedStarsAria": "{{stars}} étoiles recherchées sur 6"
-    },
-    "wantedMeter": {
-      "ariaLabel": "Aperçu du rang",
-      "hint": "Survolez les étoiles, puis touchez un niveau pour aller à sa formule",
-      "hoverLabel_one": "{{count}} étoile — {{name}} · {{price}} $/mois",
-      "hoverLabel_many": "{{count}} étoiles — {{name}} · {{price}} $/mois",
-      "hoverLabel_other": "{{count}} étoiles — {{name}} · {{price}} $/mois",
-      "starOption_one": "{{count}} étoile — {{name}} {{price}} $/mois",
-      "starOption_many": "{{count}} étoiles — {{name}} {{price}} $/mois",
-      "starOption_other": "{{count}} étoiles — {{name}} {{price}} $/mois"
+      "perMonth": "/mois"
     }
   },
   "privacy": {
@@ -11797,7 +11774,7 @@
       "draft": "Brouillon"
     },
     "bestTime": {
-      "title": "AI best-time suggestions",
+      "title": "Best time to post",
       "cost": "75 Visual Bucs",
       "niche": "Niche",
       "postsPerWeek": "Publications / semaine",
@@ -11908,7 +11885,7 @@
       "videoUploaded": "Vidéo téléversée",
       "readyToSchedule": "Prêt à programmer.",
       "noCaption": "L'IA n'a renvoyé aucune légende.",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "Programmé",
       "scheduledCost": "Programmé · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — annulez à tout moment pour un remboursement.",

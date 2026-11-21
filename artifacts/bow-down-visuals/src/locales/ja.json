@@ -9642,7 +9642,7 @@
       "platforms": "{{num}}のプラットフォームから報告"
     },
     "insights": {
-      "title": "AI earnings insights",
+      "title": "Earnings insights",
       "cost": "{{cost}} Visual Buc",
       "analyze": "私の収益を分析",
       "needData": "まず下からロイヤリティデータを取り込んでください — 分析には数字が必要です。"
@@ -10114,7 +10114,7 @@
     "yourRoll": "あなたの出目",
     "orDeeper": "またはもっと深く",
     "cooking": "アイデアを調理中…",
-    "generateAi": "Generate 5 fresh with AI",
+    "generateAi": "Generate 5 fresh",
     "signInToGenerate": "AIで生成するにはサインイン",
     "costPerRoll": "{{cost}} Visual Buc per AI roll · powered by Thy Cheat Code",
     "freshFromAi": "AIから新鮮",
@@ -10771,25 +10771,14 @@
       }
     },
     "faq": {
-      "a1": "Visual Bucsは、曲の作成、動画プランの生成、プロモクリップの作成、ミュージックビデオクリップの制作など、AI生成を実行するたびに使用されます。各アクションは月間Visual Bucs残高から引かれます。",
-      "a3": "はい。ベータユーザーはスターターVisual Bucs残高で一部のツールをテストできます。登録してクリエイターツールを探索し、フィードバックをお寄せください。フルアクセスは有料ローンチとともに開放されます。",
-      "a4": "はい — ミュージックビデオクリップの生成はプレミアムアクションで、標準のテキスト生成より多くのVisual Bucsを使用します。クリップごとの正確なコストはローンチ時に確定します。",
-      "a5": "はい。課金が開始されたら、アカウント設定からいつでもアップグレード、ダウングレード、キャンセルができます。契約なし。解約手数料なし。",
-      "a6": "AIソングボーカルとフルビート生成は計画中ですが、まだ完全にはローンチしていません。現在プラットフォームは、プロ仕様の歌詞、フック、バース、AI音楽プロンプト、動画トリートメント、プロモコンテンツを作成します — リリースを指揮し制作するために必要なすべてです。",
-      "q1": "Visual Bucsとは？",
-      "q2": "支払いはもう開始されていますか？",
-      "q3": "ベータ期間中にBow Down Visualsを使えますか？",
-      "q4": "ミュージックビデオクリップにはVisual Bucsがかかりますか？",
-      "q5": "後でキャンセルできますか？",
-      "q6": "ボーカル入りの本物の曲はもう作れますか？",
       "title": "よくある質問"
     },
     "hero": {
       "disclaimer": "無料生成はありません。隠れた計算料金もありません。作成前にVisual Bucコストを確認できます。",
       "kicker": "料金",
       "subtitle": "Three creator plans — Free, Pro and Elite — every one at the same flat 5% platform fee. Paid tiers add pro analytics and AI promotion boosts.",
-      "titleLine1": "あなたの",
-      "titleLine2": "ランクを選ぶ",
+      "titleLine1": "Plans &",
+      "titleLine2": "Visual Bucs",
       "videoAriaLabel": "レベルアップするThy Cheat Code"
     },
     "jsonLd": {
@@ -10798,15 +10787,7 @@
     },
     "pageDescription": "Free、月額12ドルのPro、月額29ドルのEliteのクリエイタープランと、Visual Bucsパック。チェックアウトはテストモードで開いています。",
     "planCard": {
-      "bestFor": "おすすめ：{{bestFor}}",
-      "perMonth": "/月",
-      "wantedStarsAria": "ウォンテッドスター6つ中{{stars}}つ"
-    },
-    "wantedMeter": {
-      "ariaLabel": "ランクをプレビュー",
-      "hint": "星にホバーしてから、レベルをタップするとそのプランへジャンプします",
-      "hoverLabel_other": "{{count}}つ星 — {{name}} · ${{price}}/月",
-      "starOption_other": "{{count}}つ星 — {{name}} ${{price}}/月"
+      "perMonth": "/月"
     }
   },
   "scheduler": {
@@ -10878,7 +10859,7 @@
       "draft": "下書き"
     },
     "bestTime": {
-      "title": "AI best-time suggestions",
+      "title": "Best time to post",
       "cost": "75 Visual Bucs",
       "niche": "ニッチ",
       "postsPerWeek": "投稿 / 週",
@@ -10989,7 +10970,7 @@
       "videoUploaded": "動画をアップロードしました",
       "readyToSchedule": "スケジュールの準備ができました。",
       "noCaption": "AIはキャプションを返しませんでした。",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "スケジュールしました",
       "scheduledCost": "スケジュール済み · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — いつでもキャンセルして返金を受けられます。",
