@@ -114,7 +114,11 @@ describe("toolost auth-url", () => {
     expect(url.origin + url.pathname).toBe("https://toolost.com/oauth/authorize");
     expect(url.searchParams.get("response_type")).toBe("code");
     expect(url.searchParams.get("client_id")).toBe("tl-test-client");
-    expect(url.searchParams.get("redirect_uri")).toBe("https://bowdownvisuals.com/api/distribution/toolost/callback");
+    /* D5-05: no silent production default — with no TOOLOST_REDIRECT_URI
+       set, the redirect derives from this deployment's own origin,
+       which for this test server is its 127.0.0.1 origin. */
+    const deploymentOrigin = baseUrl.replace(/\/api$/, "");
+    expect(url.searchParams.get("redirect_uri")).toBe(`${deploymentOrigin}/api/distribution/toolost/callback`);
     expect(url.searchParams.get("scope")).toBe("read:profile read:catalog write:releases read:analytics read:earnings");
     expect(url.searchParams.get("code_challenge_method")).toBe("S256");
     expect(url.searchParams.get("code_challenge")).toMatch(/^[A-Za-z0-9\-_]{43}$/);

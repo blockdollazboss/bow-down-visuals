@@ -1,5 +1,6 @@
 import { logger } from "./logger";
 import { generateCodeVerifier, codeChallengeS256 } from "./social-x";
+import { resolveSiteOrigin } from "./site-origin";
 
 /* Too Lost distribution partner API — OAuth half (connect flow only).
    Mirrors the social-x.ts house pattern: every network function takes an
@@ -51,7 +52,7 @@ export class TooLostApiError extends Error {
   }
 }
 
-/* ── Config (env-only; nothing is ever hardcoded) ──────────────────────── */
+/* ── Config (env-first, origin-derived; nothing is ever hardcoded) ───── */
 
 export interface ToolostOAuthConfig {
   clientId: string;
@@ -63,17 +64,34 @@ export function toolostConfigured(): boolean {
   return Boolean(process.env["TOOLOST_CLIENT_ID"] && process.env["TOOLOST_CLIENT_SECRET"]);
 }
 
-export function toolostRedirectUri(): string {
-  return process.env["TOOLOST_REDIRECT_URI"] ?? "https://bowdownvisuals.com/api/distribution/toolost/callback";
+/* D5-05: the redirect URI follows the shared site-origin doctrine
+   (lib/site-origin, the canonical social.ts shape) — an explicitly
+   configured TOOLOST_REDIRECT_URI wins, else the URI is derived from
+   this deployment's own resolved origin (configured origin env, else
+   the allowlisted request origin). There is NO production default:
+   when nothing resolves, the honest answer is "" and the connect
+   routes turn that into their not-configured 503 rather than silently
+   presenting the production callback on staging. (Token refresh does
+   not send a redirect URI, so a stored connection keeps working
+   through toolostOAuthConfig() even when no origin resolves.) */
+export function toolostRedirectUri(
+  req?: Parameters<typeof resolveSiteOrigin>[0],
+): string {
+  const explicit = (process.env["TOOLOST_REDIRECT_URI"] ?? "").trim();
+  if (explicit) return explicit;
+  const origin = resolveSiteOrigin(req);
+  return origin ? `${origin}/api/distribution/toolost/callback` : "";
 }
 
 /** Full OAuth config, or null when the integration is unconfigured —
     callers turn null into the honest "not configured" state. */
-export function toolostOAuthConfig(): ToolostOAuthConfig | null {
+export function toolostOAuthConfig(
+  req?: Parameters<typeof resolveSiteOrigin>[0],
+): ToolostOAuthConfig | null {
   const clientId = process.env["TOOLOST_CLIENT_ID"];
   const clientSecret = process.env["TOOLOST_CLIENT_SECRET"];
   if (!clientId || !clientSecret) return null;
-  return { clientId, clientSecret, redirectUri: toolostRedirectUri() };
+  return { clientId, clientSecret, redirectUri: toolostRedirectUri(req) };
 }
 
 /* ── PKCE (helpers live in social-x.ts; re-exported for this surface) ──── */

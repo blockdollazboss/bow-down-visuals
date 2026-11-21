@@ -190,10 +190,56 @@ describe("config (env-only)", () => {
     expect(toolostOAuthConfig()).toMatchObject({ clientId: "only-id", clientSecret: "only-secret" });
   });
 
-  it("defaults the redirect URI to the registered production callback", () => {
-    delete process.env["TOOLOST_REDIRECT_URI"];
-    expect(toolostRedirectUri()).toBe("https://bowdownvisuals.com/api/distribution/toolost/callback");
-    process.env["TOOLOST_REDIRECT_URI"] = "https://staging.test/api/distribution/toolost/callback";
-    expect(toolostRedirectUri()).toBe("https://staging.test/api/distribution/toolost/callback");
+  /* D5-05: NO silent production default. The shared site-origin
+     doctrine (lib/site-origin) governs: explicit env wins, else the
+     deployment's own resolved origin, else honest "". */
+  describe("redirect URI (D5-05 site-origin doctrine)", () => {
+    const ORIGIN_KEYS = ["SITE_ORIGIN", "PUBLIC_SITE_URL", "APP_PUBLIC_URL", "PUBLIC_URL", "SITE_URL", "PUBLIC_BASE_URL"] as const;
+    const savedOrigin = Object.fromEntries(ORIGIN_KEYS.map((k) => [k, process.env[k]]));
+    afterEach(() => {
+      for (const k of ORIGIN_KEYS) {
+        if (savedOrigin[k] === undefined) delete process.env[k];
+        else process.env[k] = savedOrigin[k];
+      }
+    });
+    function req(host: string, proto = "https") {
+      return {
+        headers: { host, "x-forwarded-proto": proto },
+        protocol: proto,
+        get: (name: string) => (name === "host" ? host : undefined),
+      };
+    }
+
+    it("is honestly empty with no explicit env and no resolvable origin — never the production callback", () => {
+      delete process.env["TOOLOST_REDIRECT_URI"];
+      for (const k of ORIGIN_KEYS) delete process.env[k];
+      expect(toolostRedirectUri()).toBe("");
+      expect(toolostRedirectUri(req("evil.example.com"))).toBe("");
+    });
+
+    it("derives from the deployment's configured origin", () => {
+      delete process.env["TOOLOST_REDIRECT_URI"];
+      for (const k of ORIGIN_KEYS) delete process.env[k];
+      process.env["SITE_ORIGIN"] = "https://bow-down-visuals-staging.onrender.com";
+      expect(toolostRedirectUri()).toBe(
+        "https://bow-down-visuals-staging.onrender.com/api/distribution/toolost/callback",
+      );
+    });
+
+    it("derives from an allowlisted request origin (staging stays staging)", () => {
+      delete process.env["TOOLOST_REDIRECT_URI"];
+      for (const k of ORIGIN_KEYS) delete process.env[k];
+      expect(toolostRedirectUri(req("bow-down-visuals-staging.onrender.com"))).toBe(
+        "https://bow-down-visuals-staging.onrender.com/api/distribution/toolost/callback",
+      );
+    });
+
+    it("explicit TOOLOST_REDIRECT_URI wins over any derived origin", () => {
+      process.env["TOOLOST_REDIRECT_URI"] = "https://staging.test/api/distribution/toolost/callback";
+      process.env["SITE_ORIGIN"] = "https://bow-down-visuals-staging.onrender.com";
+      expect(toolostRedirectUri(req("bowdownvisuals.com"))).toBe(
+        "https://staging.test/api/distribution/toolost/callback",
+      );
+    });
   });
 });
