@@ -60,6 +60,8 @@ function waveSuite(wave: string, namespaces: readonly string[], legit: ReadonlyS
 
 const W1_NAMESPACES = ["pricing", "referrals", "memberships", "merch", "royalties", "moneyTracker", "refundPolicy", "llcGuide", "tips", "myShop", "jewelry", "storefrontBuilder", "liveShopping", "brandingShop", "jewelryShop", "contracts", "tipPage", "credit-history", "shop", "storefronts", "syncPitch", "labelPitch", "distribute", "brandDeals", "playlistPitch", "brandCalculator"] as const;
 const W1_LEGIT: ReadonlySet<string> = new Set([
+  // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+  "royalties.insights.title",
   // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
   "myShop.preorderToggle",
   "myShop.preorderHelp",
@@ -574,6 +576,9 @@ describe("pt W3 (Stack-28 #96) — namespaces closed whole", () => {
 
 const W4_NAMESPACES = ["lrcExport", "samples", "vocalPolish", "vocalTune", "songRework", "producerTag", "audioStudio", "stems", "singingVoice", "beatMaker", "bgReplace", "makeSong", "aiAudio", "songs", "sounds", "beats", "sfx", "translate", "vocalRemoval", "audioCleanup", "voiceover", "scheduler"] as const;
 const W4_LEGIT: ReadonlySet<string> = new Set([
+  // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+  "scheduler.bestTime.title",
+  "scheduler.toast.aiCaptionFailed",
   "beatMaker.soundBankComing",
   "beatMaker.soundGroupBank",
   "beatMaker.soundBankGroupDrums",
@@ -826,6 +831,8 @@ const W6_LEGIT = new Set([
 ]);
 const W5_NAMESPACES = ["myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "scriptWriter", "randomizer", "library", "artistVault", "catalogVault", "streamPack", "viralityCheck", "titles", "interviewPrep", "audit", "trends", "email-list", "importPage", "chooseArtist", "analytics", "retention", "introsOutros", "setlist", "generations", "hub", "linkInBio", "weekly_contest", "shows", "discord-bot", "contests", "team", "extension", "shoutouts", "community", "collabs", "gamers", "tour", "commentReplies", "goLive", "nfcCards"] as const;
 const W5_LEGIT: ReadonlySet<string> = new Set([
+  // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+  "randomizer.generateAi",
   // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
   "library.preorderArrives",
   "library.preorderCancel",

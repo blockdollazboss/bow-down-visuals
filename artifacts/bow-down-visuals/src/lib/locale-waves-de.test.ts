@@ -42,6 +42,8 @@ function checkWave(namespaces: string[], allowlist: Set<string>) {
 
 const W1_NAMESPACES = ["pricing", "referrals", "merch", "memberships", "royalties", "moneyTracker", "refundPolicy", "brandingShop", "liveShopping", "myShop", "llcGuide", "storefrontBuilder", "tips", "jewelry", "contracts", "credit-history", "storefronts", "jewelryShop", "tipPage", "shop", "syncPitch", "brandDeals"];
 const W1_LEGIT_IDENTICAL = new Set([
+  // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+  "royalties.insights.title",
   // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
   "myShop.preorderToggle",
   "myShop.preorderHelp",
@@ -976,6 +978,10 @@ describe("de locale wave W4 (Stack-28 appendix)", () => {
 
 const W5_NAMESPACES = ["scheduler", "myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "randomizer", "scriptWriter", "artistVault", "library", "viralityCheck", "streamPack", "trends", "catalogVault", "titles", "email-list", "audit", "interviewPrep", "importPage", "retention", "introsOutros", "generations"];
 const W5_LEGIT_IDENTICAL = new Set([
+  // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+  "scheduler.bestTime.title",
+  "scheduler.toast.aiCaptionFailed",
+  "randomizer.generateAi",
   // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
   "library.preorderArrives",
   "library.preorderCancel",

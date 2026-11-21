@@ -9721,7 +9721,7 @@
       "platforms": "{{num}} Plattformen berichten"
     },
     "insights": {
-      "title": "AI earnings insights",
+      "title": "Earnings insights",
       "cost": "{{cost}} Visual Buc",
       "analyze": "Meine Einnahmen analysieren",
       "needData": "Importiere zuerst unten einige Royalty-Daten — ich brauche Zahlen zum Analysieren."
@@ -10231,7 +10231,7 @@
     "yourRoll": "Dein Wurf",
     "orDeeper": "oder geh tiefer",
     "cooking": "Kocht Ideen…",
-    "generateAi": "Generate 5 fresh with AI",
+    "generateAi": "Generate 5 fresh",
     "signInToGenerate": "Melde dich an, um mit KI zu generieren",
     "costPerRoll": "{{cost}} Visual Buc per AI roll · powered by Thy Cheat Code",
     "freshFromAi": "Frisch von der KI",
@@ -11485,7 +11485,7 @@
       "draft": "Entwurf"
     },
     "bestTime": {
-      "title": "AI best-time suggestions",
+      "title": "Best time to post",
       "cost": "75 Visual Bucs",
       "niche": "Nische",
       "postsPerWeek": "Posts / Woche",
@@ -11600,7 +11600,7 @@
       "videoUploaded": "Video hochgeladen",
       "readyToSchedule": "Bereit zum Planen.",
       "noCaption": "Die KI hat keine Caption zurückgegeben.",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "Geplant",
       "scheduledCost": "Geplant · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — jederzeit abbrechen für eine Rückerstattung.",

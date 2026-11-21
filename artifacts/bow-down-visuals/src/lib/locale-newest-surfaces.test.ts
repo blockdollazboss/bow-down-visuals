@@ -1554,3 +1554,63 @@ describe("captionSuite — no untranslated English residue", () => {
     }
   });
 });
+
+/* C5-02 (Stack-50 Wave 5) — the stale-English-variant family.
+   Four live keys carried a RETIRED en wording in the non-en catalogs —
+   in English, differing from current en, so the wave checks mistook
+   them for translations. en had been shortened (the "AI" wording
+   dropped) after the non-en values were drafted; the variants were
+   never updated. Disposition (en-verbatim reset route — no agent
+   translation, no money copy: royalties.insights.title is a heading
+   with no figure/rate):
+   - the stale values below were reset to the current en verbatim
+     (UNREVIEWED) in the listed catalogs;
+   - real translations of the CURRENT en stay untouched: it
+     scheduler.bestTime.title, es royalties.insights.title,
+     es randomizer.generateAi.
+   This pin records the family: the retired variant may never return
+   in any catalog, and every reset value must track en exactly — a
+   future en edit to one of these keys fails here until the non-en
+   variants are re-based, which is the flag the census asked for. */
+const C5_02_STALE: Record<string, { stale: string; resetIn: readonly string[] }> = {
+  "scheduler.bestTime.title": {
+    stale: "AI best-time suggestions",
+    resetIn: ["ar", "de", "es", "fr", "hi", "ja", "ko", "pt"],
+  },
+  "scheduler.toast.aiCaptionFailed": {
+    stale: "AI caption failed.",
+    resetIn: ["ar", "de", "es", "fr", "hi", "it", "ja", "ko", "pt"],
+  },
+  "royalties.insights.title": {
+    stale: "AI earnings insights",
+    resetIn: ["ar", "de", "fr", "hi", "it", "ja", "ko", "pt"],
+  },
+  "randomizer.generateAi": {
+    stale: "Generate 5 fresh with AI",
+    resetIn: ["ar", "de", "fr", "hi", "it", "ja", "ko", "pt"],
+  },
+};
+
+describe("C5-02 — stale-variant family reset to current en verbatim", () => {
+  const NON_EN = ALL.filter((l) => l !== "en");
+
+  it("no catalog carries a retired stale variant, and en does not carry one either", () => {
+    for (const [key, { stale }] of Object.entries(C5_02_STALE)) {
+      for (const locale of ALL) {
+        expect(CATALOGS[locale]![key], `${locale} ${key} resurrected the stale variant`).not.toBe(stale);
+      }
+    }
+  });
+
+  it.each(NON_EN)("%s: reset values are current en verbatim; kept translations differ from en and from the stale variant", (locale) => {
+    const cat = CATALOGS[locale]!;
+    for (const [key, { stale, resetIn }] of Object.entries(C5_02_STALE)) {
+      if (resetIn.includes(locale)) {
+        expect(cat[key], `${locale} ${key} must be current en verbatim (UNREVIEWED reset)`).toBe(EN[key]);
+      } else {
+        expect(cat[key], `${locale} ${key} kept translation must differ from en`).not.toBe(EN[key]);
+        expect(cat[key], `${locale} ${key} kept translation must not be the stale variant`).not.toBe(stale);
+      }
+    }
+  });
+});

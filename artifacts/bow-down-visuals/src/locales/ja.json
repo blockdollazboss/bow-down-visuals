@@ -9661,7 +9661,7 @@
       "platforms": "{{num}}のプラットフォームから報告"
     },
     "insights": {
-      "title": "AI earnings insights",
+      "title": "Earnings insights",
       "cost": "{{cost}} Visual Buc",
       "analyze": "私の収益を分析",
       "needData": "まず下からロイヤリティデータを取り込んでください — 分析には数字が必要です。"
@@ -10138,7 +10138,7 @@
     "yourRoll": "あなたの出目",
     "orDeeper": "またはもっと深く",
     "cooking": "アイデアを調理中…",
-    "generateAi": "Generate 5 fresh with AI",
+    "generateAi": "Generate 5 fresh",
     "signInToGenerate": "AIで生成するにはサインイン",
     "costPerRoll": "{{cost}} Visual Buc per AI roll · powered by Thy Cheat Code",
     "freshFromAi": "AIから新鮮",
@@ -10883,7 +10883,7 @@
       "draft": "下書き"
     },
     "bestTime": {
-      "title": "AI best-time suggestions",
+      "title": "Best time to post",
       "cost": "75 Visual Bucs",
       "niche": "ニッチ",
       "postsPerWeek": "投稿 / 週",
@@ -10998,7 +10998,7 @@
       "videoUploaded": "動画をアップロードしました",
       "readyToSchedule": "スケジュールの準備ができました。",
       "noCaption": "AIはキャプションを返しませんでした。",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "スケジュールしました",
       "scheduledCost": "スケジュール済み · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — いつでもキャンセルして返金を受けられます。",

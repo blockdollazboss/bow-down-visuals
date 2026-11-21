@@ -9662,7 +9662,7 @@
       "platforms": "보고 중인 플랫폼 {{num}}개"
     },
     "insights": {
-      "title": "AI earnings insights",
+      "title": "Earnings insights",
       "cost": "{{cost}} Visual Buc",
       "analyze": "내 수익 분석하기",
       "needData": "먼저 아래에서 로열티 데이터를 가져오세요 — 분석할 숫자가 필요합니다."
@@ -10139,7 +10139,7 @@
     "yourRoll": "당신의 굴림",
     "orDeeper": "또는 더 깊이",
     "cooking": "아이디어 요리 중…",
-    "generateAi": "Generate 5 fresh with AI",
+    "generateAi": "Generate 5 fresh",
     "signInToGenerate": "AI로 생성하려면 로그인",
     "costPerRoll": "{{cost}} Visual Buc per AI roll · powered by Thy Cheat Code",
     "freshFromAi": "AI에서 방금 나온",
@@ -10884,7 +10884,7 @@
       "draft": "초안"
     },
     "bestTime": {
-      "title": "AI best-time suggestions",
+      "title": "Best time to post",
       "cost": "75 Visual Bucs",
       "niche": "틈새 분야",
       "postsPerWeek": "게시물 / 주",
@@ -10999,7 +10999,7 @@
       "videoUploaded": "비디오 업로드됨",
       "readyToSchedule": "예약할 준비가 됐습니다.",
       "noCaption": "AI가 캡션을 반환하지 않았습니다.",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "예약됨",
       "scheduledCost": "예약됨 · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — 언제든 취소하면 환불됩니다.",

@@ -9773,7 +9773,7 @@
       "platforms": "{{num}} منصة تبلّغ"
     },
     "insights": {
-      "title": "AI earnings insights",
+      "title": "Earnings insights",
       "cost": "{{cost}} Visual Buc",
       "analyze": "حلّل أرباحي",
       "needData": "استورد بعض بيانات العوائد أدناه أولاً — أحتاج أرقاماً للتحليل."
@@ -10287,7 +10287,7 @@
     "yourRoll": "رميتك",
     "orDeeper": "أو تعمّق أكثر",
     "cooking": "جارٍ طبخ الأفكار…",
-    "generateAi": "Generate 5 fresh with AI",
+    "generateAi": "Generate 5 fresh",
     "signInToGenerate": "سجل الدخول للإنشاء بالذكاء الاصطناعي",
     "costPerRoll": "{{cost}} Visual Buc per AI roll · powered by Thy Cheat Code",
     "freshFromAi": "طازج من الذكاء الاصطناعي",
@@ -11569,7 +11569,7 @@
       "draft": "مسودة"
     },
     "bestTime": {
-      "title": "AI best-time suggestions",
+      "title": "Best time to post",
       "cost": "75 Visual Bucs",
       "niche": "المجال",
       "postsPerWeek": "منشورات / أسبوع",
@@ -11684,7 +11684,7 @@
       "videoUploaded": "رُفع الفيديو",
       "readyToSchedule": "جاهز للجدولة.",
       "noCaption": "الذكاء الاصطناعي لم يعد بتعليق.",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "مجدول",
       "scheduledCost": "مجدول · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — ألغِ في أي وقت للاسترداد.",

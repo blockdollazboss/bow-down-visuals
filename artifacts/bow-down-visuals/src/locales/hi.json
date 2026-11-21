@@ -9662,7 +9662,7 @@
       "platforms": "{{num}} प्लेटफ़ॉर्म रिपोर्ट कर रहे हैं"
     },
     "insights": {
-      "title": "AI earnings insights",
+      "title": "Earnings insights",
       "cost": "{{cost}} Visual Buc",
       "analyze": "मेरी कमाई का विश्लेषण करें",
       "needData": "पहले नीचे कुछ royalty डेटा इम्पोर्ट करें — विश्लेषण के लिए मुझे संख्याएँ चाहिए।"
@@ -10139,7 +10139,7 @@
     "yourRoll": "आपका रोल",
     "orDeeper": "या और गहराई में जाएँ",
     "cooking": "आइडिया बनाए जा रहे हैं…",
-    "generateAi": "Generate 5 fresh with AI",
+    "generateAi": "Generate 5 fresh",
     "signInToGenerate": "AI से जनरेट करने के लिए साइन इन करें",
     "costPerRoll": "प्रति AI रोल {{cost}} Visual Bucs · Thy Cheat Code द्वारा संचालित",
     "freshFromAi": "AI से ताज़ा",
@@ -10884,7 +10884,7 @@
       "draft": "ड्राफ़्ट"
     },
     "bestTime": {
-      "title": "AI best-time suggestions",
+      "title": "Best time to post",
       "cost": "75 Visual Bucs",
       "niche": "Niche",
       "postsPerWeek": "पोस्ट / सप्ताह",
@@ -10999,7 +10999,7 @@
       "videoUploaded": "वीडियो अपलोड हुआ",
       "readyToSchedule": "शेड्यूल करने के लिए तैयार।",
       "noCaption": "AI ने कोई कैप्शन नहीं लौटाया।",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "शेड्यूल हुआ",
       "scheduledCost": "शेड्यूल हुआ · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — रिफ़ंड के लिए कभी भी रद्द करें।",

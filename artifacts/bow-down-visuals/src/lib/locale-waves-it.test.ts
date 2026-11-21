@@ -80,6 +80,8 @@ const W1_NAMESPACES = [
    (Email, Film, No, Dashboard, Software, Fitness, Gaming, Lifestyle, Tech,
    Marketplace, Merch, Design, Logo, Host, Branding, Management, Creator…). */
 const W1_LEGIT = new Set([
+  // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+  "royalties.insights.title",
   // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
   "myShop.preorderToggle",
   "myShop.preorderHelp",
@@ -781,6 +783,10 @@ describe("it-W4 (Stack-28 appendix) — audio + tools namespaces fully Italian",
 // ---- W5 (Stack-28 appendix): scheduler + projects/promo band closed
 const W5_NAMESPACES: string[] = ["scheduler", "myProjects", "mashup", "repurpose", "myClips", "hooks", "mediaDetector", "scriptWriter", "randomizer", "library", "artistVault", "catalogVault", "streamPack", "importPage", "viralityCheck", "email-list", "titles", "interviewPrep", "trends", "audit", "chooseArtist", "introsOutros", "generations", "hub", "analytics", "retention", "setlist", "content-calendar"];
 const W5_LEGIT: string[] = [
+  // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+  "scheduler.bestTime.title",
+  "scheduler.toast.aiCaptionFailed",
+  "randomizer.generateAi",
   // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
   "library.preorderArrives",
   "library.preorderCancel",

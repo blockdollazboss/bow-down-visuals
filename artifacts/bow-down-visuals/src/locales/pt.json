@@ -9675,7 +9675,7 @@
       "platforms": "{{num}} plataformas reportando"
     },
     "insights": {
-      "title": "AI earnings insights",
+      "title": "Earnings insights",
       "cost": "{{cost}} Visual Buc",
       "analyze": "Analisar meus ganhos",
       "needData": "Importe alguns dados de royalties abaixo primeiro — preciso de números para analisar."
@@ -10152,7 +10152,7 @@
     "yourRoll": "Sua jogada",
     "orDeeper": "ou vá mais fundo",
     "cooking": "Cozinhando ideias…",
-    "generateAi": "Generate 5 fresh with AI",
+    "generateAi": "Generate 5 fresh",
     "signInToGenerate": "Entre para gerar com IA",
     "costPerRoll": "{{cost}} Visual Buc per AI roll · powered by Thy Cheat Code",
     "freshFromAi": "Fresco da IA",
@@ -10902,7 +10902,7 @@
       "draft": "Rascunho"
     },
     "bestTime": {
-      "title": "AI best-time suggestions",
+      "title": "Best time to post",
       "cost": "75 Visual Bucs",
       "niche": "Nicho",
       "postsPerWeek": "Postagens / semana",
@@ -11017,7 +11017,7 @@
       "videoUploaded": "Vídeo enviado",
       "readyToSchedule": "Pronto para agendar.",
       "noCaption": "A IA não devolveu uma legenda.",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "Agendado",
       "scheduledCost": "Agendado · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — cancele quando quiser para reembolso.",

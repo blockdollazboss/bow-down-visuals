@@ -9675,7 +9675,7 @@
       "platforms": "{{num}} piattaforme che riportano"
     },
     "insights": {
-      "title": "AI earnings insights",
+      "title": "Earnings insights",
       "cost": "{{cost}} Visual Buc",
       "analyze": "Analizza le mie entrate",
       "needData": "Prima importa qui sotto qualche dato sulle royalties — ho bisogno di numeri da analizzare."
@@ -10152,7 +10152,7 @@
     "yourRoll": "Il tuo lancio",
     "orDeeper": "o vai più a fondo",
     "cooking": "Preparazione delle idee…",
-    "generateAi": "Generate 5 fresh with AI",
+    "generateAi": "Generate 5 fresh",
     "signInToGenerate": "Accedi per generare con l'IA",
     "costPerRoll": "{{cost}} Visual Buc per AI roll · powered by Thy Cheat Code",
     "freshFromAi": "Fresche dall'IA",
@@ -11017,7 +11017,7 @@
       "videoUploaded": "Video caricato",
       "readyToSchedule": "Pronto da programmare.",
       "noCaption": "L'IA non ha restituito una didascalia.",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "Programmato",
       "scheduledCost": "Programmato · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — annulla in qualsiasi momento per un rimborso.",

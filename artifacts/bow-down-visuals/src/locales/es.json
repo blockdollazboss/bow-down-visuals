@@ -11506,7 +11506,7 @@
       "draft": "Borrador"
     },
     "bestTime": {
-      "title": "AI best-time suggestions",
+      "title": "Best time to post",
       "cost": "75 Visual Bucs",
       "niche": "Nicho",
       "postsPerWeek": "Publicaciones / semana",
@@ -11621,7 +11621,7 @@
       "videoUploaded": "Video subido",
       "readyToSchedule": "Listo para programar.",
       "noCaption": "La IA no devolvió un texto.",
-      "aiCaptionFailed": "AI caption failed.",
+      "aiCaptionFailed": "Caption failed.",
       "scheduled": "Programado",
       "scheduledCost": "Programado · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — cancela cuando quieras para un reembolso.",

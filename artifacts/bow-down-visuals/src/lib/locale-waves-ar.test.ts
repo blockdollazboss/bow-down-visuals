@@ -79,6 +79,8 @@ const W1_NS = [
   "brandCalculator", "playlistPitch",
 ];
 const W1_ALLOW = new Set([
+  // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+  "royalties.insights.title",
   // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
   "myShop.preorderToggle",
   "myShop.preorderHelp",
@@ -462,6 +464,9 @@ const W4_NS = [
   "scheduler", "myProjects", "mashup", "repurpose",
 ];
 const W4_ALLOW = new Set([
+  // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+  "scheduler.bestTime.title",
+  "scheduler.toast.aiCaptionFailed",
   "bgReplace.ai.notConfigured",
   "beatMaker.bpmLabel",
   "beatMaker.bpmValue",
@@ -563,6 +568,8 @@ describe("ar-W4 (Stack-28 #97) audio + scheduler/projects namespaces fully trans
    URLs/example identifiers, pure formats, house feature names. */
 const W5_NS = ["myClips", "hooks", "mediaDetector", "randomizer", "scriptWriter", "library", "artistVault", "catalogVault", "streamPack", "viralityCheck", "importPage", "audit", "titles", "email-list", "interviewPrep", "trends", "chooseArtist", "retention", "generations", "analytics", "setlist", "linkInBio", "weekly_contest", "discord-bot", "shoutouts", "community", "collabs", "goLive", "contests", "team", "extension", "shows", "tour", "nfcCards", "privacy"];
 const W5_ALLOW = new Set([
+  // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
+  "randomizer.generateAi",
   // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
   "library.preorderArrives",
   "library.preorderCancel",
