@@ -846,7 +846,6 @@ const W5_LEGIT: ReadonlySet<string> = new Set([
   "extension.bdv",
   "extension.chrome_extensions",
   "extension.thy_cheat_code",
-  "generations.type.video",
   "hooks.hashtagsLabel",
   "hooks.heroTitleA",
   "hooks.scoreOutOf",

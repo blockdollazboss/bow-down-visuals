@@ -951,7 +951,6 @@ const W5_LEGIT: ReadonlySet<string> = new Set([
   "extension.thy_cheat_code",
   "gamers.niche_angle",
   "gamers.tags",
-  "generations.type.image",
   "goLive.streamFallback",
   "goLive.streamsLoading",
   "goLive.streamsLoadError",

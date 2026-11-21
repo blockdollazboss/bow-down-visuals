@@ -3104,9 +3104,6 @@
       }
     },
     "tones": {
-      "friendly": "フレンドリー",
-      "playful": "遊び心",
-      "professional": "プロフェッショナル",
       "hype": "ハイプ"
     },
     "alerts": {
@@ -4630,22 +4627,6 @@
     "plays_that": "プレイで",
     "win_viewers": "視聴者を獲得",
     "tell_us_which_game_first_the_ai": "先にゲームを教えてください — AIにはターゲットが必要です。"
-  },
-  "generations": {
-    "my_generations": "マイジェネレーション",
-    "every_image_video_song_and_voice": "生成した画像、動画、曲、ボイスはすべてここに自動保存されます。",
-    "no_generations_yet": "まだ生成がありません",
-    "your_ai_generations_will_appear": "AI生成物はここに自動的に表示されます。",
-    "view": "見る",
-    "metaTitle": "マイジェネレーション",
-    "all": "すべて",
-    "type": {
-      "image": "画像",
-      "video": "動画",
-      "song": "曲",
-      "voice": "ボイス"
-    },
-    "download": "ダウンロード"
   },
   "goLive": {
     "pageTitle": "Go Live",
@@ -10012,7 +9993,6 @@
       "moreTo": "あと{{num}}人で",
       "nextReward": "{{pct}}% ＋ {{bonus}} VBボーナス",
       "top": "頂点。The Don。",
-      "myRanks": "あなたのランク",
       "thisWeek": "今週",
       "thisMonth": "今月",
       "allTime": "全期間",
@@ -10061,17 +10041,13 @@
       "prizeFor": "#{{rank}} — {{prize}} VB",
       "standingsTitle": "今月のレース",
       "lastWinnersTitle": "先月の勝者",
-      "noWinners": "まだコンテストは決着していません — 最初の伝説になろう。",
       "qualified": "資格達成",
       "needMore": "資格まであと{{n}}人の登録",
-      "you": "あなた",
       "yourSpots": "今月のあなたの登録数：{{n}}",
       "shareWin": "{{name}}がBow Down Visuals月間バイラルコンテストで優勝 — {{signups}}人のクリエイターを集めて{{prize}} Visual Bucsを獲得！彼らより多く集められると思う？ {{link}}",
       "share": "シェア",
       "copied": "コピーしました",
-      "copy": "コピー",
-      "signups": "登録数",
-      "revenue": "獲得したVB"
+      "signups": "登録数"
     },
     "leaderboard": {
       "title": "リクルーターリーダーボード",
@@ -10931,8 +10907,7 @@
       "copied": "コピーしました",
       "copyFailed": "リンクをコピーできませんでした",
       "linkReady": "スケジュールリンクの準備完了 — どこにでも投稿してください",
-      "failed": "スケジュールを構築できませんでした — もう一度お試しください。",
-      "outOfCredits": "ベストタイム最適化にはVisual Bucsが不足しています。"
+      "failed": "スケジュールを構築できませんでした — もう一度お試しください。"
     },
     "calendar": {
       "prevMonth": "前月",
@@ -10962,9 +10937,7 @@
     },
     "posted": {
       "emptyTitle": "まだ何も投稿されていません",
-      "emptyHint": "発火した投稿は、プラットフォームごとの結果とともにここに届きます。",
-      "postedAt": "投稿日時 {{datetime}}",
-      "updatedAt": "更新日時 {{datetime}}"
+      "emptyHint": "発火した投稿は、プラットフォームごとの結果とともにここに届きます。"
     },
     "composer": {
       "close": "閉じる",
@@ -11013,7 +10986,6 @@
       "futureDate": "未来の日付を選んでください。",
       "rescheduled": "再スケジュールしました",
       "couldntReschedule": "再スケジュールできませんでした",
-      "bestTimeFailed": "ベストタイムに失敗しました",
       "videoUploaded": "動画をアップロードしました",
       "readyToSchedule": "スケジュールの準備ができました。",
       "noCaption": "AIはキャプションを返しませんでした。",
@@ -11088,10 +11060,7 @@
       "powered": "Bow Down Visualsで作成",
       "dismiss": "閉じる"
     },
-    "plan": {
-      "sendHint": "日を選ぶとスケジューラーのコンポーザーに自動入力されます。",
-      "scheduleDay": "この日をスケジュール"
-    }
+    "plan": {}
   },
   "myShop": {
     "loadShopsFailed": "ショップを読み込めませんでした。",
@@ -12615,12 +12584,6 @@
       "alreadyClaimedToday": "今日のボーナスはすでに受け取り済みです — 明日またお越しください！",
       "crateFailed": "今はクレートを開けませんでした — もう一度お試しください。",
       "crateCooldown": "少し前にクレートを開きました — 次はまもなく解放されます。"
-    },
-    "streakWidget": {
-      "atRiskTitle": "{{streak}}日ストリークを失わないで！",
-      "atRiskSub": "今日受け取らないと、ストリークがゼロにリセットされます。",
-      "freezeSalvageTitle": "🧊 {{streak}}日ストリークを救おう！",
-      "freezeSalvageSub": "昨日を逃しました — ストリークフリーズがチェーンを救います。今日受け取りましょう！"
     },
     "streak_load_error": "Your creation streak couldn't load — rewards you can claim may be waiting.",
     "streak_retry": "Try again"
@@ -16375,9 +16338,7 @@
     "tab": "プロフィールリンク",
     "hero": {
       "badge": "プロフィールリンク",
-      "title": "1つのページ。",
-      "titleAccent": "あなたのリンクすべて。",
-      "subtitle": "ファンのための豪華なゴールドのリンクインバイオページを作成。作成は無料 — 公開は{{cost}} Visual Bucsです。"
+      "title": "1つのページ。"
     },
     "profile": {
       "title": "プロフィールヘッダー",
@@ -16450,9 +16411,7 @@
     "featured": {
       "title": "注目の作品",
       "hint": "Hubプロジェクトから目立つ作品を取り込みます — ファンはあなたのショーケースやクリップに直接たどり着きます。",
-      "fromHub": "Hubプロジェクトから",
       "noAssets": "Hubプロジェクトにまだアセットがありません — まず何か作成してください。",
-      "added": "追加済み",
       "add": "追加",
       "empty": "まだ注目作品がありません。曲、動画、サムネイルをハイライトしましょう。",
       "remove": "削除"

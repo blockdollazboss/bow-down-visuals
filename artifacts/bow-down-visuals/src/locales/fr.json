@@ -3217,9 +3217,6 @@
       }
     },
     "tones": {
-      "friendly": "Amical",
-      "playful": "Joueur",
-      "professional": "Pro",
       "hype": "Hype"
     },
     "alerts": {
@@ -4795,22 +4792,6 @@
     "plays_that": "Les plays qui",
     "win_viewers": "gagnent des viewers",
     "tell_us_which_game_first_the_ai": "Dis-nous d'abord à quel jeu tu joues — l'IA a besoin d'une cible."
-  },
-  "generations": {
-    "my_generations": "Mes générations",
-    "every_image_video_song_and_voice": "Chaque image, vidéo, chanson et voix que tu génères est automatiquement enregistrée ici.",
-    "no_generations_yet": "Aucune génération pour l'instant",
-    "your_ai_generations_will_appear": "Tes générations IA apparaîtront ici automatiquement.",
-    "view": "Voir",
-    "metaTitle": "Mes générations",
-    "all": "Tout",
-    "type": {
-      "image": "Image",
-      "video": "Vidéo",
-      "song": "Chanson",
-      "voice": "Voix"
-    },
-    "download": "Télécharger"
   },
   "goLive": {
     "pageTitle": "Passer en direct",
@@ -10411,7 +10392,6 @@
       "moreTo": "{{num}} de plus pour",
       "nextReward": "{{pct}} % + {{bonus}} VB de bonus",
       "top": "Le sommet de la montagne. Le Don.",
-      "myRanks": "Vos rangs",
       "thisWeek": "Cette semaine",
       "thisMonth": "Ce mois-ci",
       "allTime": "Tout le temps",
@@ -10460,17 +10440,13 @@
       "prizeFor": "#{{rank}} — {{prize}} VB",
       "standingsTitle": "La course de ce mois-ci",
       "lastWinnersTitle": "Les gagnants du mois dernier",
-      "noWinners": "Aucun concours réglé pour l'instant — soyez la première légende.",
       "qualified": "Qualifié",
       "needMore": "{{n}} inscriptions de plus pour vous qualifier",
-      "you": "VOUS",
       "yourSpots": "Vos inscriptions ce mois-ci : {{n}}",
       "shareWin": "{{name}} vient de gagner le concours viral mensuel Bow Down Visuals — {{prize}} Visual Bucs pour avoir recruté {{signups}} créateurs ! Vous pensez pouvoir faire mieux ? {{link}}",
       "share": "Partager",
       "copied": "Copié",
-      "copy": "Copier",
-      "signups": "inscriptions",
-      "revenue": "VB gagnés"
+      "signups": "inscriptions"
     },
     "leaderboard": {
       "title": "Classement des recruteurs",
@@ -11850,8 +11826,7 @@
       "copied": "Copié",
       "copyFailed": "Impossible de copier le lien",
       "linkReady": "Lien de planning prêt — postez-le où vous voulez",
-      "failed": "Impossible de construire le planning — réessayez.",
-      "outOfCredits": "Pas assez de Visual Bucs pour une optimisation de meilleure heure."
+      "failed": "Impossible de construire le planning — réessayez."
     },
     "calendar": {
       "prevMonth": "Mois précédent",
@@ -11881,9 +11856,7 @@
     },
     "posted": {
       "emptyTitle": "Rien de publié pour le moment",
-      "emptyHint": "Les publications déclenchées atterrissent ici avec les résultats par plateforme.",
-      "postedAt": "Publié {{datetime}}",
-      "updatedAt": "Mis à jour {{datetime}}"
+      "emptyHint": "Les publications déclenchées atterrissent ici avec les résultats par plateforme."
     },
     "composer": {
       "close": "Fermer",
@@ -11932,7 +11905,6 @@
       "futureDate": "Choisissez une date dans le futur.",
       "rescheduled": "Reprogrammé",
       "couldntReschedule": "Reprogrammation impossible",
-      "bestTimeFailed": "La meilleure heure a échoué",
       "videoUploaded": "Vidéo téléversée",
       "readyToSchedule": "Prêt à programmer.",
       "noCaption": "L'IA n'a renvoyé aucune légende.",
@@ -12007,10 +11979,7 @@
       "powered": "Propulsé par Bow Down Visuals",
       "dismiss": "Ignorer"
     },
-    "plan": {
-      "sendHint": "Choisissez un jour pour pré-remplir le compositeur du programmateur.",
-      "scheduleDay": "Programmer ce jour"
-    }
+    "plan": {}
   },
   "myShop": {
     "loadShopsFailed": "Impossible de charger tes boutiques.",
@@ -14271,12 +14240,6 @@
       "crateFailed": "Nous n'avons pas pu ouvrir la caisse pour le moment — veuillez réessayer.",
       "crateCooldown": "Vous avez ouvert une caisse il y a peu — la prochaine se débloque bientôt."
     },
-    "streakWidget": {
-      "atRiskTitle": "Ne perds pas ta série de {{streak}} jours !",
-      "atRiskSub": "Réclame aujourd'hui ou ta série retombe à zéro.",
-      "freezeSalvageTitle": "🧊 Sauve ta série de {{streak}} jours !",
-      "freezeSalvageSub": "Tu as manqué hier : un gel de série sauvera ta chaîne. Réclame aujourd'hui !"
-    },
     "streak_load_error": "Your creation streak couldn't load — rewards you can claim may be waiting.",
     "streak_retry": "Try again"
   },
@@ -16418,9 +16381,7 @@
     "tab": "Lien en bio",
     "hero": {
       "badge": "Lien en bio",
-      "title": "Une page.",
-      "titleAccent": "Tous vos liens.",
-      "subtitle": "Créez une page lien-en-bio de luxe doré pour vos fans. La rédaction est gratuite — la publication coûte {{cost}} Visual Bucs."
+      "title": "Une page."
     },
     "profile": {
       "title": "En-tête du profil",
@@ -16493,9 +16454,7 @@
     "featured": {
       "title": "Contenu vedette",
       "hint": "Importez le travail marquant de votre projet hub — les fans atterrissent directement sur votre vitrine et vos clips.",
-      "fromHub": "Depuis le projet hub",
       "noAssets": "Aucun asset dans votre projet hub pour le moment — générez quelque chose d'abord.",
-      "added": "Ajouté",
       "add": "Ajouter",
       "empty": "Rien en vedette pour le moment. Mettez en avant une chanson, une vidéo ou une miniature.",
       "remove": "Retirer"

@@ -3114,10 +3114,7 @@
     },
     "the_ai_suggests_you_decide_nothi": "Die KI schlägt vor — du entscheidest. Nichts wird ohne deine Freigabe gelöscht oder gepostet.",
     "tones": {
-      "friendly": "Freundlich",
-      "hype": "Hype",
-      "playful": "Verspielt",
-      "professional": "Professionell"
+      "hype": "Hype"
     },
     "watch_out": "Achtung",
     "what_fans_are_saying": "Was Fans sagen",
@@ -4630,22 +4627,6 @@
     "video_ideas": "Video-Ideen",
     "win_viewers": "Zuschauer gewinnen",
     "your_game": "Ihr Spiel"
-  },
-  "generations": {
-    "all": "Alle",
-    "every_image_video_song_and_voice": "Jedes Bild, Video, Song und jede Stimme, die Sie generieren, wird automatisch hier gespeichert.",
-    "metaTitle": "Meine Generierungen",
-    "my_generations": "Meine Generierungen",
-    "no_generations_yet": "Noch keine Generierungen",
-    "type": {
-      "image": "Bild",
-      "song": "Song",
-      "video": "Video",
-      "voice": "Stimme"
-    },
-    "view": "Ansehen",
-    "your_ai_generations_will_appear": "Ihre KI-Generierungen erscheinen hier automatisch.",
-    "download": "Herunterladen"
   },
   "goLive": {
     "announceButton": "Auf Discord ankündigen",
@@ -10106,7 +10087,6 @@
       "nextReward": "{{pct}}% + {{bonus}} VB bonus",
       "top": "Gipfel des Berges. Der Don.",
       "allTime": "Gesamtzeit",
-      "myRanks": "Deine Ränge",
       "thisMonth": "Dieser Monat",
       "thisWeek": "Diese Woche",
       "unranked": "Nicht eingestuft"
@@ -10143,19 +10123,16 @@
     "footer": "Du verdienst {{pct}}% der Visual Buc Käufe jedes geworbenen Creators, ausgezahlt in Visual Bucs, für {{days}} Tage nach seinem Beitritt. Auszahlungen landen automatisch, wenn er kauft.",
     "contest": {
       "copied": "Kopiert",
-      "copy": "Kopieren",
       "days": "T",
       "endsIn": "Endet in",
       "hours": "Std.",
       "lastWinnersTitle": "Gewinner des letzten Monats",
       "mins": "Min.",
       "needMore": "Noch {{n}} Anmeldungen zur Qualifikation",
-      "noWinners": "Noch kein Contest abgerechnet — werde die erste Legende.",
       "pool": "{{total}} Visual Bucs Preispool",
       "prizeFor": "#{{rank}} — {{prize}} VB",
       "prizesTitle": "Preise",
       "qualified": "Qualifiziert",
-      "revenue": "Verdiente VB",
       "rulesTitle": "So gewinnst du",
       "secs": "Sek.",
       "share": "Teilen",
@@ -10163,7 +10140,6 @@
       "signups": "Anmeldungen",
       "standingsTitle": "Das Rennen dieses Monats",
       "title": "Monatlicher Viral Contest",
-      "you": "DU",
       "yourSpots": "Deine Anmeldungen diesen Monat: {{n}}"
     },
     "leaderboard": {
@@ -11535,8 +11511,7 @@
       "copied": "Kopiert",
       "copyFailed": "Konnte den Link nicht kopieren",
       "linkReady": "Zeitplan-Link bereit — poste ihn überall",
-      "failed": "Konnte den Zeitplan nicht erstellen — versuch es erneut.",
-      "outOfCredits": "Nicht genug Visual Bucs für eine Beste-Zeit-Optimierung."
+      "failed": "Konnte den Zeitplan nicht erstellen — versuch es erneut."
     },
     "calendar": {
       "prevMonth": "Voriger Monat",
@@ -11566,9 +11541,7 @@
     },
     "posted": {
       "emptyTitle": "Noch nichts gepostet",
-      "emptyHint": "Gefeuerte Posts landen hier mit Ergebnissen pro Plattform.",
-      "postedAt": "Gepostet {{datetime}}",
-      "updatedAt": "Aktualisiert {{datetime}}"
+      "emptyHint": "Gefeuerte Posts landen hier mit Ergebnissen pro Plattform."
     },
     "composer": {
       "close": "Schließen",
@@ -11617,7 +11590,6 @@
       "futureDate": "Wähle ein Datum in der Zukunft.",
       "rescheduled": "Umgeplant",
       "couldntReschedule": "Konnte nicht umplanen",
-      "bestTimeFailed": "Beste Zeit fehlgeschlagen",
       "videoUploaded": "Video hochgeladen",
       "readyToSchedule": "Bereit zum Planen.",
       "noCaption": "Die KI hat keine Caption zurückgegeben.",
@@ -11692,10 +11664,7 @@
       "powered": "Powered by Bow Down Visuals",
       "dismiss": "Schließen"
     },
-    "plan": {
-      "sendHint": "Wähle einen Tag, um den Scheduler-Composer auszufüllen.",
-      "scheduleDay": "Diesen Tag planen"
-    }
+    "plan": {}
   },
   "myShop": {
     "loadShopsFailed": "Deine Shops konnten nicht geladen werden.",
@@ -13549,12 +13518,6 @@
       "alreadyClaimedToday": "Du hast den heutigen Bonus bereits abgeholt — komm morgen für den nächsten wieder!",
       "crateFailed": "Wir konnten die Kiste gerade nicht öffnen — bitte versuche es erneut.",
       "crateCooldown": "Du hast vor Kurzem eine Kiste geöffnet — die nächste wird bald freigeschaltet."
-    },
-    "streakWidget": {
-      "atRiskTitle": "Verliere deine {{streak}}-Tage-Serie nicht!",
-      "atRiskSub": "Löse heute ein, sonst wird deine Serie auf null zurückgesetzt.",
-      "freezeSalvageTitle": "🧊 Rette deine {{streak}}-Tage-Serie!",
-      "freezeSalvageSub": "Du hast gestern verpasst — ein Serien-Freeze rettet deine Kette. Löse heute ein!"
     },
     "streak_load_error": "Your creation streak couldn't load — rewards you can claim may be waiting.",
     "streak_retry": "Try again"
@@ -16425,9 +16388,7 @@
     "tab": "Link in Bio",
     "hero": {
       "badge": "Link in Bio",
-      "title": "Eine Seite.",
-      "titleAccent": "Alle deine Links.",
-      "subtitle": "Erstelle eine luxuriöse goldene Link-in-Bio-Seite für deine Fans. Schreiben ist kostenlos — Veröffentlichen kostet {{cost}} Visual Bucs."
+      "title": "Eine Seite."
     },
     "profile": {
       "title": "Profilkopf",
@@ -16500,9 +16461,7 @@
     "featured": {
       "title": "Vorgestellte Werke",
       "hint": "Hole dir herausragende Werke aus deinem Hub-Projekt — Fans landen direkt bei deiner Vitrine und deinen Clips.",
-      "fromHub": "Aus dem Hub-Projekt",
       "noAssets": "Noch keine Assets in deinem Hub-Projekt — erstelle zuerst etwas.",
-      "added": "Hinzugefügt",
       "add": "Hinzufügen",
       "empty": "Noch nichts vorgestellt. Hebe einen Song, ein Video oder ein Thumbnail hervor.",
       "remove": "Entfernen"

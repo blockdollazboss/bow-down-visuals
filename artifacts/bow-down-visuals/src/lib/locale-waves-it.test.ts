@@ -848,7 +848,6 @@ const W5_LEGIT: string[] = [
   "email-list.dashboard",
   "email-list.join_2",
   "email-list.thy_cheat_code",
-  "generations.type.video",
   "hooks.callToAction",
   "hooks.pfHashtagsPlaceholder",
   "hooks.scoreOutOf",

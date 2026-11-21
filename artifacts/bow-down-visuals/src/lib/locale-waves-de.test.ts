@@ -1031,8 +1031,6 @@ const W5_LEGIT_IDENTICAL = new Set([
   "email-list.join_2",
   "email-list.tags",
   "email-list.thy_cheat_code",
-  "generations.type.song",
-  "generations.type.video",
   "hooks.ctaPlacement.closer.label",
   "hooks.ctaPlacement.mid-roll.label",
   "hooks.ctaPlacement.opener.label",

@@ -3132,9 +3132,6 @@
       }
     },
     "tones": {
-      "friendly": "ودود",
-      "playful": "مرح",
-      "professional": "احترافي",
       "hype": "حماسي"
     },
     "alerts": {
@@ -4658,22 +4655,6 @@
     "plays_that": "لقطات",
     "win_viewers": "تكسب المشاهدين",
     "tell_us_which_game_first_the_ai": "أخبرنا أي لعبة أولاً — يحتاج الذكاء الاصطناعي إلى هدف."
-  },
-  "generations": {
-    "my_generations": "إنشاءاتي",
-    "every_image_video_song_and_voice": "كل صورة وفيديو وأغنية وصوت تُنشئها تُحفظ هنا تلقائيًا.",
-    "no_generations_yet": "لا إنشاءات بعد",
-    "your_ai_generations_will_appear": "ستظهر إنشاءات الذكاء الاصطناعي هنا تلقائيًا.",
-    "view": "عرض",
-    "metaTitle": "إنشاءاتي",
-    "all": "الكل",
-    "type": {
-      "image": "صورة",
-      "video": "فيديو",
-      "song": "أغنية",
-      "voice": "صوت"
-    },
-    "download": "تنزيل"
   },
   "goLive": {
     "pageTitle": "ابدأ البث",
@@ -10161,7 +10142,6 @@
       "moreTo": "{{num}} أخرى إلى",
       "nextReward": "{{pct}}% + مكافأة {{bonus}} VB",
       "top": "قمة الجبل. الزعيم.",
-      "myRanks": "رتبك",
       "thisWeek": "هذا الأسبوع",
       "thisMonth": "هذا الشهر",
       "allTime": "كل الوقت",
@@ -10210,17 +10190,13 @@
       "prizeFor": "#{{rank}} — {{prize}} VB",
       "standingsTitle": "سباق هذا الشهر",
       "lastWinnersTitle": "فائزو الشهر الماضي",
-      "noWinners": "لم تُحسم أي مسابقة بعد — كن الأسطورة الأولى.",
       "qualified": "مؤهل",
       "needMore": "{{n}} تسجيلات أخرى للتأهل",
-      "you": "أنت",
       "yourSpots": "تسجيلاتك هذا الشهر: {{n}}",
       "shareWin": "{{name}} فاز للتو بمسابقة Bow Down Visuals الفيروسية الشهرية — {{prize}} Visual Bucs لاستقطاب {{signups}} منشئ! هل تعتقد أنك تستطيع تجاوزه؟ {{link}}",
       "share": "مشاركة",
       "copied": "نُسخ",
-      "copy": "نسخ",
-      "signups": "تسجيلات",
-      "revenue": "VB المكتسبة"
+      "signups": "تسجيلات"
     },
     "leaderboard": {
       "title": "لوحة متصدري المستقطبين",
@@ -11621,7 +11597,6 @@
       "nicheTuned": "مضبوط للمجال",
       "optimize": "تحسين · 75 Visual Bucs",
       "optimizing": "جارٍ التحسين…",
-      "outOfCredits": "Visual Bucs غير كافية لتحسين أفضل وقت.",
       "scheduleAtThisTime": "الجدولة في هذا الوقت",
       "score": "الدرجة {{num}}",
       "share": "مشاركة الجدول",
@@ -11658,9 +11633,7 @@
     },
     "posted": {
       "emptyTitle": "لا شيء منشور بعد",
-      "emptyHint": "المنشورات المطلقة تهبط هنا بنتائج لكل منصة.",
-      "postedAt": "نُشر {{datetime}}",
-      "updatedAt": "حُدّث {{datetime}}"
+      "emptyHint": "المنشورات المطلقة تهبط هنا بنتائج لكل منصة."
     },
     "composer": {
       "close": "إغلاق",
@@ -11709,7 +11682,6 @@
       "futureDate": "اختر تاريخاً في المستقبل.",
       "rescheduled": "أُعيدت الجدولة",
       "couldntReschedule": "تعذّرت إعادة الجدولة",
-      "bestTimeFailed": "فشل أفضل وقت",
       "videoUploaded": "رُفع الفيديو",
       "readyToSchedule": "جاهز للجدولة.",
       "noCaption": "الذكاء الاصطناعي لم يعد بتعليق.",
@@ -11774,10 +11746,7 @@
       "variants": "التنويعة {{num}}"
     },
     "fromRelease": "من الإصدار",
-    "plan": {
-      "scheduleDay": "جدولة هذا اليوم",
-      "sendHint": "اختر يوماً لملء ملحّن المجدول مسبقاً."
-    },
+    "plan": {},
     "shared": {
       "badge": "جدول النشر",
       "buildMine": "بناء جدولي",
@@ -13622,12 +13591,6 @@
       "alreadyClaimedToday": "لقد حصلت على مكافأة اليوم بالفعل — عد غدًا للحصول على التالية!",
       "crateFailed": "لم نتمكن من فتح الصندوق الآن — حاول مرة أخرى.",
       "crateCooldown": "لقد فتحت صندوقًا منذ قليل — سيُفتح التالي قريبًا."
-    },
-    "streakWidget": {
-      "atRiskTitle": "لا تخسر سلسلتك من {{streak}} يوماً!",
-      "atRiskSub": "اطلب اليوم وإلا ستُصفَّر سلسلتك.",
-      "freezeSalvageTitle": "🧊 أنقذ سلسلتك من {{streak}} يوماً!",
-      "freezeSalvageSub": "فاتك الأمس — تجميد السلسلة سينقذ سلسلتك. اطلب اليوم!"
     },
     "streak_load_error": "Your creation streak couldn't load — rewards you can claim may be waiting.",
     "streak_retry": "Try again"
@@ -16487,9 +16450,7 @@
     "tab": "الرابط في البايو",
     "hero": {
       "badge": "الرابط في البايو",
-      "title": "صفحة واحدة.",
-      "titleAccent": "كل روابطك.",
-      "subtitle": "ابنِ صفحة رابط في البايو فاخرة بالذهبي لمعجبيك. الصياغة مجانية — النشر يكلف {{cost}} Visual Bucs."
+      "title": "صفحة واحدة."
     },
     "profile": {
       "title": "ترويسة الملف الشخصي",
@@ -16562,9 +16523,7 @@
     "featured": {
       "title": "المحتوى المميز",
       "hint": "اسحب أعمالًا بارزة من مشروع الهب الخاص بك — يهبط المعجبون مباشرة على معرضك ومقاطعك.",
-      "fromHub": "من مشروع الهب",
       "noAssets": "لا توجد أصول في مشروع الهب بعد — أنشئ شيئًا أولًا.",
-      "added": "تمت الإضافة",
       "add": "إضافة",
       "empty": "لا شيء مميز بعد. سلّط الضوء على أغنية أو فيديو أو صورة مصغرة.",
       "remove": "إزالة"

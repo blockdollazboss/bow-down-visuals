@@ -3104,9 +3104,6 @@
       }
     },
     "tones": {
-      "friendly": "दोस्ताना",
-      "playful": "चंचल",
-      "professional": "पेशेवर",
       "hype": "हाइप"
     },
     "alerts": {
@@ -4630,22 +4627,6 @@
     "plays_that": "ऐसे प्लेज़ जो",
     "win_viewers": "व्यूअर्स जीतें",
     "tell_us_which_game_first_the_ai": "पहले बताएं कौन सा गेम है — AI को टारगेट चाहिए।"
-  },
-  "generations": {
-    "my_generations": "मेरे जनरेशन",
-    "every_image_video_song_and_voice": "आपकी हर बनाई गई इमेज, वीडियो, गीत और वॉइस यहां अपने आप सेव होती है।",
-    "no_generations_yet": "अभी तक कोई जनरेशन नहीं",
-    "your_ai_generations_will_appear": "आपके AI जनरेशन यहां अपने आप दिखेंगे।",
-    "view": "देखें",
-    "metaTitle": "मेरे जनरेशन",
-    "all": "सभी",
-    "type": {
-      "image": "इमेज",
-      "video": "वीडियो",
-      "song": "गीत",
-      "voice": "वॉइस"
-    },
-    "download": "डाउनलोड करें"
   },
   "goLive": {
     "pageTitle": "लाइव हो जाओ",
@@ -10013,7 +9994,6 @@
       "moreTo": "{{num}} और चाहिए",
       "nextReward": "{{pct}}% + {{bonus}} VB बोनस",
       "top": "पहाड़ की चोटी। The Don।",
-      "myRanks": "आपके ranks",
       "thisWeek": "इस सप्ताह",
       "thisMonth": "इस महीने",
       "allTime": "सर्वकालिक",
@@ -10062,17 +10042,13 @@
       "prizeFor": "#{{rank}} — {{prize}} VB",
       "standingsTitle": "इस महीने की दौड़",
       "lastWinnersTitle": "पिछले महीने के विजेता",
-      "noWinners": "अभी कोई contest तय नहीं हुआ — पहले legend बनें।",
       "qualified": "योग्य",
       "needMore": "योग्य होने के लिए {{n}} और साइनअप चाहिए",
-      "you": "आप",
       "yourSpots": "इस महीने आपके साइनअप: {{n}}",
       "shareWin": "{{name}} ने अभी-अभी Bow Down Visuals Monthly Viral Contest जीता — {{signups}} creators भर्ती करने के लिए {{prize}} Visual Bucs! क्या लगता है, आप उनसे ज़्यादा भर्ती कर सकते हैं? {{link}}",
       "share": "शेयर करें",
       "copied": "कॉपी हुआ",
-      "copy": "कॉपी करें",
-      "signups": "साइनअप",
-      "revenue": "कमाए गए VB"
+      "signups": "साइनअप"
     },
     "leaderboard": {
       "title": "Recruiter Leaderboard",
@@ -10934,8 +10910,7 @@
       "copied": "कॉपी हुआ",
       "copyFailed": "लिंक कॉपी नहीं हो सका",
       "linkReady": "शेड्यूल लिंक तैयार — इसे कहीं भी पोस्ट करें",
-      "failed": "शेड्यूल नहीं बन सका — फिर से प्रयास करें।",
-      "outOfCredits": "बेस्ट-टाइम ऑप्टिमाइज़ेशन के लिए पर्याप्त Visual Bucs नहीं हैं।"
+      "failed": "शेड्यूल नहीं बन सका — फिर से प्रयास करें।"
     },
     "calendar": {
       "prevMonth": "पिछला महीना",
@@ -10965,9 +10940,7 @@
     },
     "posted": {
       "emptyTitle": "अभी कुछ पोस्ट नहीं हुआ",
-      "emptyHint": "चली गई पोस्ट प्रति-प्लेटफ़ॉर्म परिणामों के साथ यहाँ आती हैं।",
-      "postedAt": "{{datetime}} पोस्ट हुआ",
-      "updatedAt": "{{datetime}} अपडेट हुआ"
+      "emptyHint": "चली गई पोस्ट प्रति-प्लेटफ़ॉर्म परिणामों के साथ यहाँ आती हैं।"
     },
     "composer": {
       "close": "बंद करें",
@@ -11016,7 +10989,6 @@
       "futureDate": "भविष्य की तिथि चुनें।",
       "rescheduled": "फिर से शेड्यूल हुआ",
       "couldntReschedule": "फिर से शेड्यूल नहीं हो सका",
-      "bestTimeFailed": "बेस्ट-टाइम विफल रहा",
       "videoUploaded": "वीडियो अपलोड हुआ",
       "readyToSchedule": "शेड्यूल करने के लिए तैयार।",
       "noCaption": "AI ने कोई कैप्शन नहीं लौटाया।",
@@ -11091,10 +11063,7 @@
       "powered": "Bow Down Visuals के साथ बनाया गया",
       "dismiss": "बंद करें"
     },
-    "plan": {
-      "sendHint": "शेड्यूलर कंपोज़र को पहले से भरने के लिए एक दिन चुनें।",
-      "scheduleDay": "इस दिन को शेड्यूल करें"
-    }
+    "plan": {}
   },
   "myShop": {
     "loadShopsFailed": "आपकी शॉप लोड नहीं हो सकीं।",
@@ -12618,12 +12587,6 @@
       "alreadyClaimedToday": "आप आज का बोनस पहले ही ले चुके हैं — अगले के लिए कल फिर आएं!",
       "crateFailed": "हम अभी क्रेट नहीं खोल सके — कृपया फिर से कोशिश करें।",
       "crateCooldown": "आपने थोड़ी देर पहले एक क्रेट खोला था — अगला जल्द ही खुलेगा।"
-    },
-    "streakWidget": {
-      "atRiskTitle": "अपनी {{streak}} दिन की स्ट्रीक न खोएं!",
-      "atRiskSub": "आज क्लेम करें वरना आपकी स्ट्रीक शून्य पर रीसेट हो जाएगी।",
-      "freezeSalvageTitle": "🧊 अपनी {{streak}} दिन की स्ट्रीक बचाएं!",
-      "freezeSalvageSub": "आप कल चूक गए — एक स्ट्रीक फ़्रीज़ आपकी चेन बचा लेगा। आज क्लेम करें!"
     },
     "streak_load_error": "Your creation streak couldn't load — rewards you can claim may be waiting.",
     "streak_retry": "Try again"
@@ -16209,9 +16172,7 @@
     "tab": "बायो में लिंक",
     "hero": {
       "badge": "बायो में लिंक",
-      "title": "एक पेज।",
-      "titleAccent": "आपके सभी लिंक।",
-      "subtitle": "अपने फैंस के लिए शानदार गोल्डन लिंक-इन-बायो पेज बनाएँ। लिखना मुफ़्त है — पब्लिश करना {{cost}} Visual Bucs है।"
+      "title": "एक पेज।"
     },
     "profile": {
       "title": "प्रोफ़ाइल हेडर",
@@ -16284,9 +16245,7 @@
     "featured": {
       "title": "फ़ीचर्ड वर्क",
       "hint": "अपने हब प्रोजेक्ट से स्टैंडआउट वर्क खींचें — फैंस सीधे आपके शोकेस और क्लिप पर पहुँचेंगे।",
-      "fromHub": "हब प्रोजेक्ट से",
       "noAssets": "अभी आपके हब प्रोजेक्ट में कोई एसेट नहीं है — पहले कुछ बनाएँ।",
-      "added": "जुड़ गया",
       "add": "जोड़ें",
       "empty": "अभी कुछ फ़ीचर नहीं है। कोई गाना, वीडियो या थंबनेल हाइलाइट करें।",
       "remove": "हटाएँ"

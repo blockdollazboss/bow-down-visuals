@@ -3291,9 +3291,6 @@
       }
     },
     "tones": {
-      "friendly": "Friendly",
-      "playful": "Playful",
-      "professional": "Professional",
       "hype": "Hype"
     },
     "alerts": {
@@ -4910,22 +4907,6 @@
     "plays_that": "Plays that",
     "win_viewers": "win viewers",
     "tell_us_which_game_first_the_ai": "Tell us which game first — the AI needs a target."
-  },
-  "generations": {
-    "my_generations": "My Generations",
-    "every_image_video_song_and_voice": "Every image, video, song, and voice you generate is automatically saved here.",
-    "no_generations_yet": "No generations yet",
-    "your_ai_generations_will_appear": "Your AI generations will appear here automatically.",
-    "view": "View",
-    "metaTitle": "My Generations",
-    "all": "All",
-    "type": {
-      "image": "Image",
-      "video": "Video",
-      "song": "Song",
-      "voice": "Voice"
-    },
-    "download": "Download"
   },
   "goLive": {
     "pageTitle": "Go Live",
@@ -10617,7 +10598,6 @@
       "moreTo": "{{num}} more to",
       "nextReward": "{{pct}}% + {{bonus}} VB bonus",
       "top": "Top of the mountain. The Don.",
-      "myRanks": "Your ranks",
       "thisWeek": "This week",
       "thisMonth": "This month",
       "allTime": "All time",
@@ -10666,17 +10646,13 @@
       "prizeFor": "#{{rank}} — {{prize}} VB",
       "standingsTitle": "This month's race",
       "lastWinnersTitle": "Last month's winners",
-      "noWinners": "No contest settled yet — be the first legend.",
       "qualified": "Qualified",
       "needMore": "{{n}} more signups to qualify",
-      "you": "YOU",
       "yourSpots": "Your signups this month: {{n}}",
       "shareWin": "{{name}} just won the Bow Down Visuals Monthly Viral Contest — {{prize}} Visual Bucs for recruiting {{signups}} creators! Think you can out-recruit them? {{link}}",
       "share": "Share",
       "copied": "Copied",
-      "copy": "Copy",
-      "signups": "signups",
-      "revenue": "VB earned"
+      "signups": "signups"
     },
     "leaderboard": {
       "title": "Recruiter Leaderboard",
@@ -12059,8 +12035,7 @@
       "copied": "Copied",
       "copyFailed": "Couldn't copy the link",
       "linkReady": "Schedule link ready — post it anywhere",
-      "failed": "Couldn't build the schedule — try again.",
-      "outOfCredits": "Not enough Visual Bucs for a best-time optimization."
+      "failed": "Couldn't build the schedule — try again."
     },
     "calendar": {
       "prevMonth": "Previous month",
@@ -12101,9 +12076,7 @@
     },
     "posted": {
       "emptyTitle": "Nothing posted yet",
-      "emptyHint": "Fired posts land here with per-platform results.",
-      "postedAt": "Posted {{datetime}}",
-      "updatedAt": "Updated {{datetime}}"
+      "emptyHint": "Fired posts land here with per-platform results."
     },
     "composer": {
       "close": "Close",
@@ -12152,7 +12125,6 @@
       "futureDate": "Pick a date in the future.",
       "rescheduled": "Rescheduled",
       "couldntReschedule": "Couldn't reschedule",
-      "bestTimeFailed": "Best-time failed",
       "videoUploaded": "Video uploaded",
       "readyToSchedule": "Ready to schedule.",
       "noCaption": "The AI didn't return a caption.",
@@ -12215,10 +12187,7 @@
       "powered": "Made with Bow Down Visuals",
       "dismiss": "Dismiss"
     },
-    "plan": {
-      "sendHint": "Pick a day to prefill the scheduler composer.",
-      "scheduleDay": "Schedule this day"
-    }
+    "plan": {}
   },
   "myShop": {
     "loadShopsFailed": "Couldn't load your shops.",
@@ -13305,9 +13274,7 @@
     "tab": "Link in Bio",
     "hero": {
       "badge": "Link in Bio",
-      "title": "One page.",
-      "titleAccent": "Every link.",
-      "subtitle": "Build a gold-luxury link-in-bio page for your fans. Drafting is free — publishing costs {{cost}} Visual Bucs."
+      "title": "One page."
     },
     "profile": {
       "title": "Profile header",
@@ -13380,9 +13347,7 @@
     "featured": {
       "title": "Featured content",
       "hint": "Pull standout work from your hub project — fans land right back on your showcase and clips.",
-      "fromHub": "From hub project",
       "noAssets": "No assets in your hub project yet — generate something first.",
-      "added": "Added",
       "add": "Add",
       "empty": "Nothing featured yet. Spotlight a song, video, or thumbnail.",
       "remove": "Remove"
@@ -14996,12 +14961,6 @@
       "alreadyClaimedToday": "You've already claimed today's bonus — come back tomorrow for the next one!",
       "crateFailed": "We couldn't open the crate just now — please try again.",
       "crateCooldown": "You opened a crate not long ago — your next one unlocks soon."
-    },
-    "streakWidget": {
-      "atRiskTitle": "Don't lose your {{streak}}-day streak!",
-      "atRiskSub": "Claim today or your streak resets to zero.",
-      "freezeSalvageTitle": "🧊 Save your {{streak}}-day streak!",
-      "freezeSalvageSub": "You missed yesterday — a streak freeze will save your chain. Claim today!"
     },
     "streak_load_error": "Your creation streak couldn't load — rewards you can claim may be waiting.",
     "streak_retry": "Try again"
