@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Mic2, Loader2, PenLine, ShieldCheck, PackageCheck, AlertTriangle, RotateCcw, BadgeDollarSign } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
+import { FEATURE_VERSE_FUND_FEATURE } from "@/lib/world/feature-verse-desk";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import {
   FEATURE_VERSE_LISTINGS_PATH,
@@ -53,6 +55,7 @@ export function FeatureVersePanel({
 }) {
   const isLight = useIsLightTheme();
   const { user, getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [fallbackAuthed] = useState<Authed>(() => async (path: string, opts: { method?: string; body?: unknown } = {}) => {
     const token = await getAccessToken();
     const res = await fetch(path, {
@@ -204,7 +207,27 @@ export function FeatureVersePanel({
         : undefined;
       if (action === "deliver" && !body?.deliveryNote) { setMsg("Add a delivery note (or say where the delivered feature is) first."); return; }
       if (action === "dispute" && !body?.reason) { setMsg("Say what went wrong with the delivery first."); return; }
-      const { res, data } = await authed(featureVerseActionPath(order.id, action), { method: "POST", body });
+      /* The fund is the one charge: it holds the buyer's fee at the
+         order's own price, behind the standing CreditConfirm —
+         mirroring the World desk (FeatureVerseDesk) exactly. A cancel
+         returns null: nothing was sent, nothing held. Every other
+         action stays on the plain authed path; only fund charges. */
+      let res: Response;
+      let data: Record<string, unknown>;
+      if (action === "fund") {
+        const fundRes = await confirmedFetch(featureVerseActionPath(order.id, action), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          ...(body ? { body: JSON.stringify(body) } : {}),
+          overrideCost: order.priceVb,
+          overrideFeature: FEATURE_VERSE_FUND_FEATURE,
+        });
+        if (!fundRes) return; // user cancelled the credit confirmation
+        res = fundRes;
+        data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      } else {
+        ({ res, data } = await authed(featureVerseActionPath(order.id, action), { method: "POST", body }));
+      }
       if (!res.ok) throw new Error(apiErrorMessage(data, "That action didn't go through."));
       await load();
     } catch (e) {
