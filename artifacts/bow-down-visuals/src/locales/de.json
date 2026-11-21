@@ -20994,6 +20994,13 @@
     "moviesHistoryMake": "Erstellung",
     "moviesClipDetectionFallback": "Clip-Erkennung"
   },
+  "worldDmCalls": {
+    "callBack": "Call back",
+    "creatorFallback": "Creator",
+    "loadError": "Call history in this thread couldn't load — past calls may be missing from the timeline.",
+    "retry": "Try again",
+    "videoCallFallback": "Video call"
+  },
   "worldSocialDesk": {
     "assistButton": "Write it for me · {{cost}} VB",
     "assistDidntAnswer": "Die Hilfe hat nicht geantwortet — eine fehlgeschlagene Hilfe wird erstattet. Versuch es noch einmal.",

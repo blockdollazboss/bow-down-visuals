@@ -21110,6 +21110,13 @@
     "moviesHistoryMake": "صنع",
     "moviesClipDetectionFallback": "اكتشاف المقاطع"
   },
+  "worldDmCalls": {
+    "callBack": "Call back",
+    "creatorFallback": "Creator",
+    "loadError": "Call history in this thread couldn't load — past calls may be missing from the timeline.",
+    "retry": "Try again",
+    "videoCallFallback": "Video call"
+  },
   "worldSocialDesk": {
     "assistButton": "Write it for me · {{cost}} VB",
     "assistDidntAnswer": "لم ترد المساعدة — تُسترد قيمة المساعدة الفاشلة. حاول مرة أخرى.",

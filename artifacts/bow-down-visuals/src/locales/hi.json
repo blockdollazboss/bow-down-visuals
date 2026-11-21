@@ -20994,6 +20994,13 @@
     "moviesHistoryMake": "बनाएँ",
     "moviesClipDetectionFallback": "क्लिप पहचान"
   },
+  "worldDmCalls": {
+    "callBack": "Call back",
+    "creatorFallback": "Creator",
+    "loadError": "Call history in this thread couldn't load — past calls may be missing from the timeline.",
+    "retry": "Try again",
+    "videoCallFallback": "Video call"
+  },
   "worldSocialDesk": {
     "assistButton": "Write it for me · {{cost}} VB",
     "assistDidntAnswer": "सहायता ने जवाब नहीं दिया — विफल सहायता का पैसा वापस मिलता है। फिर से कोशिश करें।",

@@ -20990,6 +20990,13 @@
     "moviesHistoryMake": "作成",
     "moviesClipDetectionFallback": "クリップ検出"
   },
+  "worldDmCalls": {
+    "callBack": "Call back",
+    "creatorFallback": "Creator",
+    "loadError": "Call history in this thread couldn't load — past calls may be missing from the timeline.",
+    "retry": "Try again",
+    "videoCallFallback": "Video call"
+  },
   "worldSocialDesk": {
     "assistButton": "Write it for me · {{cost}} VB",
     "assistDidntAnswer": "アシストから返事がありませんでした。失敗したアシストは返金されます。もう一度お試しください。",

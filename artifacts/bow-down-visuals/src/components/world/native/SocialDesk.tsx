@@ -1,11 +1,13 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Send, Check, X, Ban, Plus, Pin, MessageCircle, Star, BarChart3, Loader2,
   Paperclip, Search, Link2, Sparkles, Music2, Clapperboard, Image as ImageIcon,
   Repeat2, Bookmark, Trash2, Clock3, Flame, Radio,
+  PhoneMissed, PhoneOutgoing, Video,
 } from "lucide-react";
+import { VideoCallDock } from "@/components/messages/VideoCallDock";
 import { useAuth } from "@/contexts/AuthContext";
 import { EmojiTray, KingTokenText, ReactionSticker } from "@/components/social/KingEmoji";
 import { insertAtCursor } from "@/lib/king-emoji";
@@ -25,6 +27,8 @@ import {
   dmMessageAttachment, dmAttachmentKindForMime, dmAttachmentKindForUrl,
   dmAttachmentNameForUrl, dmWorkLabel, dmFilterMessages, dmConversationMatches,
   dmThreadHighlightSegments,
+  dmCallsPath, normalizeDmCalls, dmThreadItems,
+  callHistoryLabel, isMissedForViewer, type CallHistoryEntry,
   COMMUNITY_SUPERFANS_PATH, COMMUNITY_SENTIMENT_PATH,
   GENERATE_COMMUNITY_POST_PATH, COMMUNITY_POST_PLATFORMS_PATH, POSTS_PATH,
   REACT_PATH, reactRemovePath, postRepliesPath, postReplyPath,
@@ -200,18 +204,61 @@ function DmWorkCard({ att, isLight, mine, highlightQuery }: {
   );
 }
 
+/* ─── One call-ledger entry in-thread (B5-05) ────────────────────────
+   The Messages page's CallHistoryRow, in-World dress: a centered
+   honest line — what happened — with a Call back door on the ones
+   the viewer missed. Calls are ledger rows, never fake messages. */
+function WorldCallHistoryRow({ call, viewerId, isLight, onCallBack }: {
+  call: CallHistoryEntry; viewerId: string | null; isLight: boolean; onCallBack: () => void;
+}) {
+  const { t } = useTranslation();
+  const missed = viewerId ? isMissedForViewer(call, viewerId) : false;
+  const mine = call.callerUserId === viewerId;
+  return (
+    <div className="flex justify-center" data-testid="world-dm-call-history-row" data-call-status={call.status}>
+      <div className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs ${
+        missed
+          ? isLight
+            ? "border-red-700/40 bg-red-600/10 text-red-900"
+            : "border-red-400/40 bg-red-400/10 text-red-200"
+          : isLight
+            ? "border-[#7A5A12]/30 bg-white/50 text-[#6B5B36]"
+            : "border-white/10 bg-white/5 text-white/60"}`}>
+        {missed ? <PhoneMissed className="h-3.5 w-3.5" />
+          : mine ? <PhoneOutgoing className="h-3.5 w-3.5" />
+          : <Video className="h-3.5 w-3.5" />}
+        <span className="font-semibold">{viewerId ? callHistoryLabel(call, viewerId) : t("worldDmCalls.videoCallFallback")}</span>
+        {missed && (
+          <button type="button" onClick={onCallBack} data-testid="world-dm-call-back"
+            className={`font-bold hover:underline ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
+            {t("worldDmCalls.callBack")}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ═══ Post Office ═══════════════════════════════════════════════════ */
 
 export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
   const { t } = useTranslation();
   const authHeaders = useAuthHeaders();
-  const { user } = useAuth();
+  const { user, getAccessToken } = useAuth();
   const [inbox, setInbox] = useState<DmConversation[]>([]);
   const [requests, setRequests] = useState<DmConversation[]>([]);
   const [tab, setTab] = useState<"inbox" | "requests">("inbox");
   const [listState, setListState] = useState<"loading" | "ready" | "failed">("loading");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<DmMessage[]>([]);
+  /* In-thread call history (B5-05): ledger entries for the open
+     thread, interleaved with its messages by time. Chat never
+     depends on it — but a failed history read is NOT "you never
+     called": it raises callsFailed and the thread shows a one-line
+     honest note with a retry (messages.tsx's own law). */
+  const [calls, setCalls] = useState<CallHistoryEntry[]>([]);
+  const [callsFailed, setCallsFailed] = useState(false);
+  const callStarterRef = useRef<(() => void) | null>(null);
   const [threadStatus, setThreadStatus] = useState<string>("inbox");
   const [threadState, setThreadState] = useState<"idle" | "loading" | "ready" | "failed">("idle");
   const [draft, setDraft] = useState("");
@@ -246,10 +293,41 @@ export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /* The VideoCallDock's {get, post} adapter over this desk's own
+     apiJson seam — the same shape pages/messages.tsx passes (its
+     useCommunityApi client), so the ONE dock component serves both
+     surfaces and its REST writes ride the member token identically. */
+  const authHeadersRef = useRef(authHeaders);
+  authHeadersRef.current = authHeaders;
+  const dockApi = useMemo(() => ({
+    get: (p: string) => apiJson<unknown>((...a) => authHeadersRef.current(...a), p),
+    post: (p: string, body?: unknown) =>
+      apiJson<unknown>((...a) => authHeadersRef.current(...a), p, { method: "POST", body: body ?? {} }),
+  }), []);
+
+  const loadCalls = useCallback(async (id: string, reqId?: number) => {
+    try {
+      const d = await apiJson<unknown>(authHeaders, dmCallsPath(id));
+      if (reqId !== undefined && reqId !== threadReqRef.current) return;
+      setCalls(normalizeDmCalls(d));
+      setCallsFailed(false);
+    } catch {
+      if (reqId !== undefined && reqId !== threadReqRef.current) return;
+      /* Empty-lie fix, mirrored from messages.tsx: a failed
+         call-history read is NOT "no calls" — leave the entries
+         alone and raise the honest failed note. */
+      setCallsFailed(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const loadThread = useCallback(async (id: string) => {
     const reqId = ++threadReqRef.current;
     setThreadState("loading");
     setMsgs([]);
+    setCalls([]);
+    setCallsFailed(false);
+    void loadCalls(id, reqId);
     try {
       const d = await apiJson<{ messages: DmMessage[]; status: string }>(
         authHeaders, dmMessagesPath(id),
@@ -361,6 +439,9 @@ export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
   const needsAnswer = dmNeedsAnswer(threadStatus, active);
   const list = (tab === "inbox" ? inbox : requests).filter((c) => dmConversationMatches(c, listQuery));
   const visibleMsgs = dmFilterMessages(msgs, threadQuery);
+  /* Calls interleave with messages by time — except while searching,
+     where the scope stays the messages the search actually covers. */
+  const threadItems = dmThreadItems(visibleMsgs, calls, threadQuery.trim().length > 0);
   const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
 
   async function startBySlug() {
@@ -554,6 +635,25 @@ export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
         <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{notice}</p>
       )}
 
+      {/* Video calls (B5-05) dock here — the Messages page's own
+          VideoCallDock, never a World-only re-implementation: always
+          mounted at the Post Office so its signaling socket is live
+          and a ring lands wherever in the desk you are; its call bar
+          binds to the open thread. */}
+      <div className={`overflow-hidden rounded-xl border ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-black/30"}`}>
+        <VideoCallDock
+          api={dockApi}
+          getAccessToken={getAccessToken}
+          currentUserId={user?.id ?? null}
+          activeConversationId={activeId}
+          activeStatus={threadStatus}
+          otherName={active ? dmConversationName(active) : t("worldDmCalls.creatorFallback")}
+          onOpenConversation={(id) => setActiveId(id)}
+          onCallsChanged={() => { if (activeId) void loadCalls(activeId); }}
+          registerStarter={(fn) => { callStarterRef.current = fn; }}
+        />
+      </div>
+
       <div className="relative">
         <Search className={`pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 ${muted}`} />
         <input
@@ -684,6 +784,20 @@ export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
                 </div>
               )}
 
+              {callsFailed && threadState === "ready" && !threadQuery.trim() && (
+                <p className={`mb-2 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
+                  isLight ? "border-red-700/30 bg-red-600/[0.04] text-red-900" : "border-red-500/30 bg-red-500/[0.04] text-red-300"
+                }`} data-testid="world-dm-calls-load-error">
+                  {t("worldDmCalls.loadError")}
+                  <button type="button" onClick={() => { if (activeId) void loadCalls(activeId); }}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                      isLight ? "border-[#7A5A12]/30 text-[#7A5A12]" : "border-amber-500/30 text-amber-200/80 hover:bg-amber-500/10"
+                    }`}>
+                    {t("worldDmCalls.retry")}
+                  </button>
+                </p>
+              )}
+
               <div className="max-h-[30vh] flex-1 space-y-2 overflow-y-auto pr-1">
                 {threadState === "loading" ? (
                   <NativeLoadingState isLight={isLight} message={t("worldSocialDesk.dmThreadLoading")} />
@@ -694,12 +808,20 @@ export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
                     message={t("worldSocialDesk.dmThreadErrorMessage")}
                     onRetry={() => activeId && void loadThread(activeId)}
                   />
-                ) : msgs.length === 0 ? (
+                ) : msgs.length === 0 && calls.length === 0 ? (
                   <NativeEmptyState isLight={isLight} message={t("worldSocialDesk.dmThreadEmpty")} />
-                ) : visibleMsgs.length === 0 ? (
+                ) : threadItems.length === 0 ? (
                   <NativeEmptyState isLight={isLight} message={t("worldSocialDesk.dmThreadSearchEmpty")} />
                 ) : (
-                  visibleMsgs.map((m) => {
+                  threadItems.map((item) => {
+                    if (item.kind === "call") {
+                      return (
+                        <WorldCallHistoryRow key={`call-${item.call.id}`} call={item.call}
+                          viewerId={user?.id ?? null} isLight={isLight}
+                          onCallBack={() => callStarterRef.current?.()} />
+                      );
+                    }
+                    const m = item.message;
                     const mine = m.senderUserId === user?.id;
                     const att = dmMessageAttachment(m);
                     return (

@@ -20994,6 +20994,13 @@
     "moviesHistoryMake": "만들기",
     "moviesClipDetectionFallback": "클립 감지"
   },
+  "worldDmCalls": {
+    "callBack": "Call back",
+    "creatorFallback": "Creator",
+    "loadError": "Call history in this thread couldn't load — past calls may be missing from the timeline.",
+    "retry": "Try again",
+    "videoCallFallback": "Video call"
+  },
   "worldSocialDesk": {
     "assistButton": "Write it for me · {{cost}} VB",
     "assistDidntAnswer": "어시스트가 응답하지 않았습니다. 실패한 어시스트는 환불됩니다. 다시 시도해 주세요.",
