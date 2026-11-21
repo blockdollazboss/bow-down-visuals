@@ -1,20 +1,20 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "a1fd0510c0642b2ba1fb418de9fe27c9b1e303a1",
+  "baseCommit": "c4c694e9aa908ec870c6ff4ac0084cf19e3ef2fa",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
     "description": "The AI studio for every creator — songs, videos, promo clips, branding, and business tools. Create, brand, promote, and get paid: pay only for what you create.",
     "source": "artifacts/bow-down-visuals/index.html (og:title / meta description)"
   },
-  "generatedAt": "2026-11-19",
+  "generatedAt": "2026-11-21",
   "counts": {
     "routesInApp": 249,
     "pageFiles": 179,
     "features": 258,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 327,
+    "pricedActions": 331,
     "routeFileEndpoints": 30,
     "guides": 11,
     "desks": 5,
@@ -22,8 +22,8 @@
     "withDescriptions": 258,
     "withoutDescriptions": 0,
     "serverRouteFiles": 443,
-    "serverEndpoints": 1820,
-    "serverEndpointsVisible": 1145,
+    "serverEndpoints": 1818,
+    "serverEndpointsVisible": 1144,
     "serverFilesClassified": 95
   },
   "packs": [
@@ -182,7 +182,6 @@
       "component": "Home",
       "endpoints": [
         "/api/admin/challenges/weekly-launch",
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/challenges/weekly",
@@ -211,7 +210,6 @@
         "/api/academy/ask",
         "/api/academy/learning-path",
         "/api/academy/lesson",
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -254,7 +252,6 @@
         "/api/academy/ask",
         "/api/academy/learning-path",
         "/api/academy/lesson",
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -332,7 +329,6 @@
         "/api/admin/credits/grant",
         "/api/admin/dmca-reports",
         "/api/admin/dmca-reports/:param",
-        "/api/admin/import-artists",
         "/api/admin/operator-actions",
         "/api/admin/payment-reversals",
         "/api/admin/payment-reversals/:param/resolve",
@@ -395,7 +391,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/analytics-hub.tsx",
       "component": "AnalyticsHub",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-coach",
         "/api/analytics-hub/insights",
@@ -530,7 +525,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/analytics-hub.tsx",
       "component": "AnalyticsHub",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-coach",
         "/api/analytics-hub/insights",
@@ -651,7 +645,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/analytics-hub.tsx",
       "component": "AnalyticsHub",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-coach",
         "/api/analytics-hub/insights",
@@ -772,7 +765,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/analytics-hub.tsx",
       "component": "AnalyticsHub",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-coach",
         "/api/analytics-hub/insights",
@@ -908,7 +900,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/arcade.tsx",
       "component": "ArcadePage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/arcade/crownfall/rooms",
         "/api/arcade/leaderboard",
@@ -934,7 +925,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/artist-setup.tsx",
       "component": "ArtistSetup",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-page-designer/banner",
         "/api/ai-page-designer/bio",
@@ -976,15 +966,15 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
+      "description": "Build your creator profile into a public page with your profile, catalog, store, and tip jar all in one place. Use the AI designer for the heavy lifting, or shape themes, colors, fonts, sections, and their order yourself before publishing.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Promote",
           "path": "/promote",
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
-      ],
-      "description": "Build your creator profile into a public page with your profile, catalog, store, and tip jar all in one place. Use the AI designer for the heavy lifting, or shape themes, colors, fonts, sections, and their order yourself before publishing.",
-      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
+      ]
     },
     {
       "id": "artist-vault",
@@ -996,7 +986,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/artist-vault.tsx",
       "component": "ArtistVault",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/artist-vaults/:id/reference-video",
@@ -1165,7 +1154,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -1425,7 +1413,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -1679,7 +1666,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -1926,7 +1912,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -2173,7 +2158,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -2420,7 +2404,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -2671,7 +2654,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -2922,7 +2904,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -3169,7 +3150,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -3444,7 +3424,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -3676,7 +3655,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -3930,7 +3908,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -4187,7 +4164,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/audio-studio.tsx",
       "component": "AudioStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audio-cleanup",
         "/api/audio-cleanup/:param",
@@ -4497,7 +4473,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/beats.tsx",
       "component": "Beats",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/beats",
         "/api/beats/:id/ai-tags",
@@ -4637,7 +4612,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/brand-calculator.tsx",
       "component": "BrandDealCalculator",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/brand-calculator/calculate",
         "/api/credits/claim-trial",
@@ -4666,7 +4640,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/brand-deals.tsx",
       "component": "BrandDeals",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/brand-deals",
@@ -4758,7 +4731,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/brand-deals.tsx",
       "component": "BrandDeals",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/brand-deals",
@@ -4846,7 +4818,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/brand-deals.tsx",
       "component": "BrandDeals",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/brand-deals",
@@ -4934,7 +4905,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/brand-deals.tsx",
       "component": "BrandDeals",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/brand-deals",
@@ -5022,7 +4992,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/brand-deals.tsx",
       "component": "BrandDeals",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/brand-deals",
@@ -5143,6 +5112,12 @@
         "/api/wallpapers/screensaver-render"
       ],
       "prices": [
+        {
+          "feature": "Branding Shop — AI Brand Kit",
+          "vb": 200,
+          "endpoint": "/api/branding-shop/design",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
         {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
@@ -5282,6 +5257,12 @@
       ],
       "prices": [
         {
+          "feature": "Branding Shop — AI Brand Kit",
+          "vb": 200,
+          "endpoint": "/api/branding-shop/design",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
           "endpoint": "/api/generate-artist-image",
@@ -5420,6 +5401,12 @@
       ],
       "prices": [
         {
+          "feature": "Branding Shop — AI Brand Kit",
+          "vb": 200,
+          "endpoint": "/api/branding-shop/design",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
           "endpoint": "/api/generate-artist-image",
@@ -5557,6 +5544,12 @@
         "/api/wallpapers/screensaver-render"
       ],
       "prices": [
+        {
+          "feature": "Branding Shop — AI Brand Kit",
+          "vb": 200,
+          "endpoint": "/api/branding-shop/design",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
         {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
@@ -5698,6 +5691,12 @@
         "/api/wave8/merch-drop/plan"
       ],
       "prices": [
+        {
+          "feature": "Branding Shop — AI Brand Kit",
+          "vb": 200,
+          "endpoint": "/api/branding-shop/design",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
         {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
@@ -5855,6 +5854,12 @@
       ],
       "prices": [
         {
+          "feature": "Branding Shop — AI Brand Kit",
+          "vb": 200,
+          "endpoint": "/api/branding-shop/design",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
           "endpoint": "/api/generate-artist-image",
@@ -5992,6 +5997,12 @@
         "/api/wallpapers/screensaver-render"
       ],
       "prices": [
+        {
+          "feature": "Branding Shop — AI Brand Kit",
+          "vb": 200,
+          "endpoint": "/api/branding-shop/design",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
         {
           "feature": "Generate Artist Image (Pro)",
           "vb": 200,
@@ -6173,7 +6184,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/carousel-maker.tsx",
       "component": "CarouselMaker",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/carousel/export",
@@ -6210,7 +6220,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/catalog-import.tsx",
       "component": "CatalogImport",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/catalog-import",
         "/api/catalog-import/approve",
@@ -6247,7 +6256,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/challenge.tsx",
       "component": "ChallengePage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/challenges/trending",
         "/api/credits/claim-trial",
@@ -6269,7 +6277,6 @@
       "component": "WinnersPage",
       "endpoints": [
         "/api/admin/challenges/weekly-launch",
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/challenges/hall-of-fame",
         "/api/challenges/weekly",
@@ -6397,7 +6404,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/choose-artist.tsx",
       "component": "ChooseArtist",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/artist-vaults/spotlight-order",
@@ -6419,7 +6425,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/coach.tsx",
       "component": "MonetizationCoach",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/analyze-niche",
         "/api/coach/action-items",
@@ -6475,7 +6480,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/coach.tsx",
       "component": "MonetizationCoach",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/analyze-niche",
         "/api/coach/action-items",
@@ -6531,7 +6535,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/collabs.tsx",
       "component": "Collabs",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/collabs/match",
         "/api/collabs/profile",
@@ -6597,7 +6600,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/community.tsx",
       "component": "CommunityManager",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/comment-replies",
         "/api/community/moderate",
@@ -6647,7 +6649,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/community-grants.tsx",
       "component": "CommunityGrantsPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/community-grants",
         "/api/community-grants/:param/projects",
@@ -6671,7 +6672,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/community.tsx",
       "component": "CommunityManager",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/comment-replies",
         "/api/community/moderate",
@@ -6739,10 +6739,10 @@
       "component": "Contests",
       "endpoints": [
         "/api/admin/challenges/weekly-launch",
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/challenges/weekly",
         "/api/contests",
+        "/api/contests/:id/announce",
         "/api/contests/:param",
         "/api/contests/:param/announce",
         "/api/contests/:param/draw",
@@ -6791,7 +6791,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/contracts.tsx",
       "component": "Contracts",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/collabs/profiles",
         "/api/contracts/analyze",
@@ -6833,7 +6832,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/copyright.tsx",
       "component": "CopyrightAssistant",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/copyright/ask",
         "/api/copyright/draft",
@@ -8235,7 +8233,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/creator-pricing.tsx",
       "component": "CreatorPricing",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/creator-hosting/checkout",
         "/api/creator-hosting/me",
@@ -8270,7 +8267,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/creator-domains.tsx",
       "component": "CreatorDomainsPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/creator-hosting/checkout",
         "/api/creator-hosting/me",
@@ -8282,15 +8278,15 @@
         "/api/referrals/apply"
       ],
       "prices": [],
+      "description": "Creator Domains lets members connect a custom domain they own to their creator page and storefront. Claim the domain, add the verification and connection records where it is registered, and check the status here until your own address points at your Bow Down Visuals site.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Promote",
           "path": "/promote",
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
-      ],
-      "description": "Creator Domains lets members connect a custom domain they own to their creator page and storefront. Claim the domain, add the verification and connection records where it is registered, and check the status here until your own address points at your Bow Down Visuals site.",
-      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
+      ]
     },
     {
       "id": "credit-history",
@@ -8302,7 +8298,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/credit-history.tsx",
       "component": "CreditHistory",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/credits/history",
@@ -8341,7 +8336,6 @@
       "endpoints": [
         "/api/activity/feed",
         "/api/admin/challenges/weekly-launch",
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/bonus/status",
@@ -8435,7 +8429,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/media-detector.tsx",
       "component": "MediaDetector",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/detect/media",
@@ -8470,7 +8463,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/distribute.tsx",
       "component": "Distribute",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/catalog-vault/status",
@@ -8571,7 +8563,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/distribute.tsx",
       "component": "Distribute",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/catalog-vault/status",
@@ -8689,7 +8680,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/earnings.tsx",
       "component": "Earnings",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/affiliates/codes",
         "/api/affiliates/codes/mine",
@@ -8736,7 +8726,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/email-list.tsx",
       "component": "EmailList",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -8840,7 +8829,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/events.tsx",
       "component": "Events",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/events",
@@ -8862,7 +8850,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/event-detail.tsx",
       "component": "EventDetailPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/events/:param",
@@ -9069,7 +9056,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/discovery/genre.tsx",
       "component": "GenrePage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/referrals/apply",
@@ -9232,7 +9218,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/go-live.tsx",
       "component": "GoLive",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/creator-profiles/me",
         "/api/credits/claim-trial",
@@ -9401,7 +9386,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/go-live.tsx",
       "component": "GoLive",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/creator-profiles/me",
         "/api/credits/claim-trial",
@@ -9494,7 +9478,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/go-live.tsx",
       "component": "GoLive",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/creator-profiles/me",
         "/api/credits/claim-trial",
@@ -9587,7 +9570,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/go-live.tsx",
       "component": "GoLive",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/creator-profiles/me",
         "/api/credits/claim-trial",
@@ -9684,7 +9666,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/stream-controller.tsx",
       "component": "StreamControllerPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/referrals/apply"
@@ -9719,7 +9700,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/groups.tsx",
       "component": "Groups",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/groups",
@@ -9741,7 +9721,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/group-detail.tsx",
       "component": "GroupDetail",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/groups/:param",
@@ -9799,7 +9778,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/feed.tsx",
       "component": "SocialHome",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/content-warning/preferences",
         "/api/creator-tiers/me",
@@ -9847,7 +9825,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/hooks.tsx",
       "component": "HookStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-interview/package",
         "/api/ai-interview/questions",
@@ -9957,7 +9934,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/hooks.tsx",
       "component": "HookStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-interview/package",
         "/api/ai-interview/questions",
@@ -10067,7 +10043,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/hooks.tsx",
       "component": "HookStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-interview/package",
         "/api/ai-interview/questions",
@@ -10177,7 +10152,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/hooks.tsx",
       "component": "HookStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-interview/package",
         "/api/ai-interview/questions",
@@ -10294,7 +10268,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/hooks.tsx",
       "component": "HookStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-interview/package",
         "/api/ai-interview/questions",
@@ -10425,7 +10398,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/import.tsx",
       "component": "MediaImport",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -10457,7 +10429,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/interview-prep.tsx",
       "component": "InterviewPrep",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -10514,7 +10485,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/jewelry-shop.tsx",
       "component": "JewelryShop",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/jewelry/order",
@@ -10559,7 +10529,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/label-pitch.tsx",
       "component": "LabelPitch",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -10697,7 +10666,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/library.tsx",
       "component": "Library",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/content-warning/preferences",
         "/api/credits/claim-trial",
@@ -10727,7 +10695,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/link-game.tsx",
       "component": "LinkGame",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/content-warning/preferences",
         "/api/credits/claim-trial",
@@ -10750,7 +10717,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/live-shopping.tsx",
       "component": "LiveShopping",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -10796,7 +10762,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/live-watch.tsx",
       "component": "LiveWatch",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/live-guest/session",
@@ -10890,7 +10855,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/llc-guide.tsx",
       "component": "LlcGuide",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -10926,7 +10890,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/login.tsx",
       "component": "Login",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/auth/qr-exchange",
         "/api/auth/qr-token",
@@ -10955,7 +10918,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/memberships.tsx",
       "component": "Memberships",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -10988,7 +10950,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/messages.tsx",
       "component": "Messages",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dm/:param/accept",
@@ -11047,7 +11008,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/move-home.tsx",
       "component": "MoveHome",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/move-home",
@@ -11083,7 +11043,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/movies.tsx",
       "component": "Movies",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -11121,7 +11080,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/my-music.tsx",
       "component": "MyMusic",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/referrals/apply",
@@ -11145,7 +11103,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/my-projects.tsx",
       "component": "MyProjects",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/albums",
         "/api/albums/:param",
@@ -11175,6 +11132,7 @@
         "/api/seo-score",
         "/api/song-cover/covers/:param",
         "/api/songs",
+        "/api/songs/:id/remix",
         "/api/songs/:param/midi",
         "/api/songs/:param/remix",
         "/api/songs/upload",
@@ -11251,7 +11209,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/my-projects.tsx",
       "component": "MyProjects",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/albums",
         "/api/albums/:param",
@@ -11281,6 +11238,7 @@
         "/api/seo-score",
         "/api/song-cover/covers/:param",
         "/api/songs",
+        "/api/songs/:id/remix",
         "/api/songs/:param/midi",
         "/api/songs/:param/remix",
         "/api/songs/upload",
@@ -11357,7 +11315,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/my-projects.tsx",
       "component": "MyProjects",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/albums",
         "/api/albums/:param",
@@ -11387,6 +11344,7 @@
         "/api/seo-score",
         "/api/song-cover/covers/:param",
         "/api/songs",
+        "/api/songs/:id/remix",
         "/api/songs/:param/midi",
         "/api/songs/:param/remix",
         "/api/songs/upload",
@@ -11463,7 +11421,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/my-projects.tsx",
       "component": "MyProjects",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/album-publish",
         "/api/albums",
@@ -11494,6 +11451,7 @@
         "/api/seo-score",
         "/api/song-cover/covers/:param",
         "/api/songs",
+        "/api/songs/:id/remix",
         "/api/songs/:param/midi",
         "/api/songs/:param/remix",
         "/api/songs/upload",
@@ -11602,7 +11560,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/my-shop.tsx",
       "component": "MyShop",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -11678,7 +11635,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/nfc-cards.tsx",
       "component": "NfcCards",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/credits/claim-trial",
@@ -11757,7 +11713,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/party.tsx",
       "component": "PartyPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/party/leaderboard",
@@ -11795,7 +11750,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/pitch-fix.tsx",
       "component": "PitchFixPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/pitch-fix/:param/vote",
@@ -11835,7 +11789,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/stream/playlist.tsx",
       "component": "StreamPlaylistPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/playlists",
@@ -11859,7 +11812,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/post.tsx",
       "component": "PostPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/content-warning/preferences",
         "/api/credits/claim-trial",
@@ -11890,7 +11842,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/premiere.tsx",
       "component": "PremierePage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/analytics/retention/heartbeat",
         "/api/credits/claim-trial",
@@ -11936,7 +11887,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/presave.tsx",
       "component": "Presave",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/referrals/apply"
@@ -11956,7 +11906,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/press-kit.tsx",
       "component": "PressKit",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/brand-kit",
@@ -12065,7 +12014,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/pricing.tsx",
       "component": "Pricing",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/creator-tiers/me",
         "/api/credits/claim-trial",
@@ -12111,7 +12059,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/promote.tsx",
       "component": "Promote",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/bio-pages",
@@ -12193,7 +12140,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/publish.tsx",
       "component": "Publish",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/challenges/live-now",
@@ -12238,7 +12184,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/qr-login.tsx",
       "component": "QRLoginApprove",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/auth/qr-approve",
         "/api/credits/claim-trial",
@@ -12259,7 +12204,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/referrals.tsx",
       "component": "Referrals",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/referrals/apply",
@@ -12335,7 +12279,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/review.tsx",
       "component": "ReviewPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/referrals/apply",
@@ -12358,7 +12301,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/saved.tsx",
       "component": "Saved",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/content-warning/preferences",
         "/api/credits/claim-trial",
@@ -12424,7 +12366,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/scheduler.tsx",
       "component": "Scheduler",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/asset-library",
         "/api/best-time",
@@ -12558,7 +12499,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/scheduler.tsx",
       "component": "Scheduler",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/asset-library",
         "/api/best-time",
@@ -12685,7 +12625,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/scheduler.tsx",
       "component": "Scheduler",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/asset-library",
         "/api/best-time",
@@ -12812,7 +12751,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/discovery/search.tsx",
       "component": "DiscoverySearch",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/discovery/search",
@@ -12839,7 +12777,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/setlist.tsx",
       "component": "SetlistBuilder",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -12879,7 +12816,6 @@
         "/api/account/export",
         "/api/account/vault",
         "/api/account/vault/:param",
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/api-keys",
         "/api/api-keys/:param",
@@ -13039,7 +12975,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/shop.tsx",
       "component": "ShopStorefront",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/preorders/physical/reserve",
@@ -13067,7 +13002,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/shorts.tsx",
       "component": "ShortsFeed",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/audience-room",
         "/api/challenges/trending",
@@ -13102,7 +13036,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/shoutouts.tsx",
       "component": "Shoutouts",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -13156,7 +13089,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/showcase/item.tsx",
       "component": "ShowcaseItemPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/referrals/apply",
@@ -13193,7 +13125,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/signup.tsx",
       "component": "Signup",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/bow",
         "/api/credits/claim-trial",
@@ -13234,9 +13165,9 @@
       "component": "SplitsAgreement",
       "endpoints": [],
       "prices": [],
-      "nextSteps": [],
       "description": "A royalty splits agreement on Bow Down Visuals, showing the agreed shares for everyone credited on a work, from the artist and featured performers to producers, writers, and collaborators. Everyone named can see exactly how the split was set.",
-      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
+      "nextSteps": []
     },
     {
       "id": "sponsors--id",
@@ -13248,7 +13179,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/sponsor-deal-detail.tsx",
       "component": "SponsorDealDetail",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -13292,7 +13222,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/store-buy.tsx",
       "component": "StoreBuy",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/referrals/apply",
@@ -13331,7 +13260,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/store-dashboard.tsx",
       "component": "StoreDashboard",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/calendar-sync/disconnect",
         "/api/calendar-sync/reconcile",
@@ -13454,7 +13382,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/store-success.tsx",
       "component": "StoreSuccess",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/gift-cards",
@@ -13478,7 +13405,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/storefront-product.tsx",
       "component": "StorefrontProduct",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/gift-cards",
@@ -13559,7 +13485,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/storefront-builder.tsx",
       "component": "StorefrontBuilder",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/referrals/apply",
@@ -13607,7 +13532,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/team.tsx",
       "component": "TeamPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/referrals/apply",
@@ -13713,7 +13637,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/templates/videos.tsx",
       "component": "VideoTemplates",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/referrals/apply",
@@ -13759,7 +13682,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/thumbnail-studio.tsx",
       "component": "ThumbnailStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-page-designer/upload",
         "/api/artist-vaults",
@@ -13923,7 +13845,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/thumbnail-studio.tsx",
       "component": "ThumbnailStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-page-designer/upload",
         "/api/artist-vaults",
@@ -14106,7 +14027,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/thumbnail-studio.tsx",
       "component": "ThumbnailStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-page-designer/upload",
         "/api/artist-vaults",
@@ -14295,7 +14215,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/thumbnail-studio.tsx",
       "component": "ThumbnailStudio",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-page-designer/upload",
         "/api/artist-vaults",
@@ -14469,7 +14388,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/tips.tsx",
       "component": "Tips",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/payments/config",
@@ -14635,7 +14553,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/tour.tsx",
       "component": "TourPlanner",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
@@ -14672,7 +14589,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/stream/track.tsx",
       "component": "StreamTrackPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/playlists",
@@ -14696,7 +14612,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/trending.tsx",
       "component": "Trending",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/content-warning/preferences",
         "/api/credits/claim-trial",
@@ -14720,7 +14635,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/unlock.tsx",
       "component": "UnlockGate",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/referrals/apply"
@@ -14740,7 +14654,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/discovery/vertical.tsx",
       "component": "VerticalPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/discovery/vertical/:param",
@@ -14767,7 +14680,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/video-editor.tsx",
       "component": "VideoEditor",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-copilot/analyze",
         "/api/ai-upscale",
@@ -15475,7 +15387,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/video-editor.tsx",
       "component": "VideoEditor",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-copilot/analyze",
         "/api/ai-upscale",
@@ -15930,7 +15841,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/video-editor.tsx",
       "component": "VideoEditor",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-copilot/analyze",
         "/api/ai-upscale",
@@ -16410,7 +16320,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/video-editor.tsx",
       "component": "VideoEditor",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-copilot/analyze",
         "/api/ai-upscale",
@@ -16895,7 +16804,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/video-editor.tsx",
       "component": "VideoEditor",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-copilot/analyze",
         "/api/ai-upscale",
@@ -17381,7 +17289,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/video-editor.tsx",
       "component": "VideoEditor",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-copilot/analyze",
         "/api/ai-upscale",
@@ -17861,7 +17768,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/video-editor.tsx",
       "component": "VideoEditor",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/ai-copilot/analyze",
         "/api/ai-upscale",
@@ -18384,7 +18290,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/stream/watch.tsx",
       "component": "StreamWatchPage",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/playlists",
@@ -18408,7 +18313,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/website-builder.tsx",
       "component": "WebsiteBuilder",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/brand-kit",
         "/api/brand-kit/apply",
@@ -18472,7 +18376,6 @@
       "component": "WinnersPage",
       "endpoints": [
         "/api/admin/challenges/weekly-launch",
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/challenges/hall-of-fame",
         "/api/challenges/weekly",
@@ -18497,7 +18400,6 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/world.tsx",
       "component": "World",
       "endpoints": [
-        "/api/admin/import-artists",
         "/api/admin/status",
         "/api/artist-vaults",
         "/api/artist-vaults/:param",
@@ -19205,10 +19107,9 @@
       },
       {
         "file": "artifacts/api-server/src/routes/admin.ts",
-        "endpoints": 24,
-        "visible": 17,
+        "endpoints": 22,
+        "visible": 16,
         "unseen": [
-          "/api/admin/export-my-artists",
           "/api/admin/remove-duplicate-shark",
           "/api/admin/reports/:id/actions",
           "/api/admin/users/:id/ban",
