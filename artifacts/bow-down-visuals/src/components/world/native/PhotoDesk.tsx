@@ -14,7 +14,7 @@
  * the family's own rails (lib/world/photo-desk.ts).
  */
 import { useState } from "react";
-import { Camera, Droplets, Eraser, ImagePlus, MonitorUp, Sparkles, User, Wand2 } from "lucide-react";
+import { Camera, Droplets, Eraser, ImagePlus, Layers, MonitorUp, Sparkles, User, Wand2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PanelBoundary } from "@/components/world/panel-boundary";
 import type { CreateDeskProps } from "./CreateDesks";
@@ -31,7 +31,10 @@ import {
   type DeskPhoto,
 } from "./PhotoBenches";
 
+import { PhotoCanvasBench } from "./PhotoCanvasBench";
+
 type PhotoBenchId =
+  | "editor"
   | "remove"
   | "backdrop"
   | "plate"
@@ -50,6 +53,7 @@ export function PhotoDesk(props: CreateDeskProps) {
   const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
 
   const tabs: Array<{ id: PhotoBenchId; icon: typeof Camera; label: string }> = [
+    { id: "editor", icon: Layers, label: t("worldPhotoCanvasDesk.tabLabel") },
     { id: "remove", icon: Eraser, label: t("bgStudio.removeCta") },
     { id: "backdrop", icon: Sparkles, label: t("bgStudio.kind.ai") },
     { id: "plate", icon: Wand2, label: t("worldPhotoDesk.plateTitle", { defaultValue: "Background plates" }) },
@@ -102,6 +106,7 @@ export function PhotoDesk(props: CreateDeskProps) {
       </div>
 
       <PanelBoundary isLight={isLight} resetKey={`photo-desk-${bench}`}>
+        {bench === "editor" ? <PhotoCanvasBench isLight={isLight} /> : null}
         {bench === "remove" ? <RemoveBackgroundBench isLight={isLight} photo={photo} /> : null}
         {bench === "backdrop" ? <PhotoBackdropBench isLight={isLight} photo={photo} /> : null}
         {bench === "plate" ? <BgPlateBench isLight={isLight} /> : null}
