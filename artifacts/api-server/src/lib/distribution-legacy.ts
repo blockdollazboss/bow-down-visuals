@@ -1,3 +1,5 @@
+import { resolveSiteOrigin } from "./site-origin";
+
 /* Stack 11 (in-house half) — pure helpers for Distribution & Legacy.
    No I/O here: every function is unit-testable and the routes stay thin.
    Honesty rules baked in:
@@ -46,15 +48,32 @@ export function spotifyLibrarySaveUrl(item: SpotifyItem): string {
 export function spotifyConfigured(): boolean {
   return Boolean(process.env["SPOTIFY_CLIENT_ID"] && process.env["SPOTIFY_CLIENT_SECRET"]);
 }
-export function spotifyRedirectUri(): string {
-  return process.env["SPOTIFY_REDIRECT_URI"] ?? "https://bowdownvisuals.com/api/distribution/spotify/callback";
+/* D5-05: the redirect URI follows the shared site-origin doctrine
+   (lib/site-origin, the canonical social.ts shape) — an explicitly
+   configured SPOTIFY_REDIRECT_URI wins, else the URI is derived from
+   this deployment's own resolved origin (configured origin env, else
+   the allowlisted request origin). There is NO production default:
+   when nothing resolves, the honest answer is "" and the route turns
+   that into its not-configured 503 rather than silently presenting
+   the production callback on staging. */
+export function spotifyRedirectUri(
+  req?: Parameters<typeof resolveSiteOrigin>[0],
+): string {
+  const explicit = (process.env["SPOTIFY_REDIRECT_URI"] ?? "").trim();
+  if (explicit) return explicit;
+  const origin = resolveSiteOrigin(req);
+  return origin ? `${origin}/api/distribution/spotify/callback` : "";
 }
-export function buildSpotifyAuthUrl(clientId: string, state: string): string {
+export function buildSpotifyAuthUrl(
+  clientId: string,
+  state: string,
+  req?: Parameters<typeof resolveSiteOrigin>[0],
+): string {
   const params = new URLSearchParams({
     response_type: "code",
     client_id: clientId,
     scope: "user-library-modify user-library-read",
-    redirect_uri: spotifyRedirectUri(),
+    redirect_uri: spotifyRedirectUri(req),
     state,
   });
   return `https://accounts.spotify.com/authorize?${params.toString()}`;

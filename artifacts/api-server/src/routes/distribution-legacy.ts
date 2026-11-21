@@ -148,13 +148,16 @@ function consumeState(state: string): PendingSpotify | null {
 }
 
 router.get("/distribution/spotify/auth-url", requireAuth, (req, res) => {
-  if (!spotifyConfigured() || !isSocialTokenKeyConfigured()) {
+  /* D5-05: no resolvable redirect URI (no explicit env, no deployment
+     origin) is the same honest not-configured state — never a silent
+     production callback. */
+  if (!spotifyConfigured() || !isSocialTokenKeyConfigured() || !spotifyRedirectUri(req)) {
     res.status(503).json({ error: "not_configured", message: "Account pre-save isn't configured yet — fans can still pre-save by email on the landing page." });
     return;
   }
   const rawReturn = typeof req.query["returnTo"] === "string" ? req.query["returnTo"] : "";
   const returnSlug = /^[a-z0-9-]{1,60}$/i.test(rawReturn) ? rawReturn : null;
-  res.json({ authUrl: buildSpotifyAuthUrl(process.env["SPOTIFY_CLIENT_ID"]!, mintState(req.userId!, returnSlug)) });
+  res.json({ authUrl: buildSpotifyAuthUrl(process.env["SPOTIFY_CLIENT_ID"]!, mintState(req.userId!, returnSlug), req) });
 });
 
 router.get("/distribution/spotify/callback", async (req, res) => {
@@ -173,7 +176,7 @@ router.get("/distribution/spotify/callback", async (req, res) => {
     const tokenRes = await fetch("https://accounts.spotify.com/api/token", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded", authorization: `Basic ${Buffer.from(`${process.env["SPOTIFY_CLIENT_ID"]}:${process.env["SPOTIFY_CLIENT_SECRET"]}`).toString("base64")}` },
-      body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: spotifyRedirectUri() }).toString(),
+      body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: spotifyRedirectUri(req) }).toString(),
     });
     if (!tokenRes.ok) { fail("token_exchange_failed"); return; }
     const tok = (await tokenRes.json()) as { access_token: string; refresh_token?: string; expires_in?: number };
@@ -272,8 +275,11 @@ function consumeToolostState(state: string): PendingToolost | null {
 }
 
 router.get("/distribution/toolost/auth-url", requireAuth, (req, res) => {
-  const cfg = toolostOAuthConfig();
-  if (!cfg || !isSocialTokenKeyConfigured()) {
+  const cfg = toolostOAuthConfig(req);
+  /* D5-05: an empty redirectUri means no explicit env and no resolvable
+     deployment origin — the same honest not-configured state, never a
+     silent production callback. */
+  if (!cfg || !cfg.redirectUri || !isSocialTokenKeyConfigured()) {
     res.status(503).json({ error: "not_configured", message: "Delivery connection isn't configured yet — your releases and drafts are unaffected." });
     return;
   }
@@ -294,7 +300,7 @@ router.get("/distribution/toolost/callback", async (req, res) => {
   if (typeof code !== "string" || typeof state !== "string") { fail("missing_params"); return; }
   const pending = consumeToolostState(state);
   if (!pending) { fail("bad_state"); return; }
-  const cfg = toolostOAuthConfig();
+  const cfg = toolostOAuthConfig(req);
   if (!cfg) { fail("not_configured"); return; }
   const userId = pending.userId;
   try {
@@ -466,7 +472,7 @@ router.get("/distribution/toolost/submissions", requireAuth, async (req, res) =>
 router.post("/distribution/toolost/releases/:id/submit", requireAuth, async (req, res) => {
   const releaseId = param(req, "id");
   const userId = req.userId!;
-  const cfg = toolostOAuthConfig();
+  const cfg = toolostOAuthConfig(req);
   if (!cfg || !isSocialTokenKeyConfigured()) {
     res.status(503).json({ error: "not_configured", message: "Release delivery isn't switched on yet — this release stays a draft here, and nothing was sent." });
     return;
