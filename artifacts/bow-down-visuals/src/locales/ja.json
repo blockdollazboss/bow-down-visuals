@@ -10859,7 +10859,7 @@
       "draft": "下書き"
     },
     "bestTime": {
-      "title": "Best time to post",
+      "title": "投稿に最適な時間",
       "cost": "75 Visual Bucs",
       "niche": "ニッチ",
       "postsPerWeek": "投稿 / 週",
@@ -10970,7 +10970,7 @@
       "videoUploaded": "動画をアップロードしました",
       "readyToSchedule": "スケジュールの準備ができました。",
       "noCaption": "AIはキャプションを返しませんでした。",
-      "aiCaptionFailed": "Caption failed.",
+      "aiCaptionFailed": "キャプションに失敗しました。",
       "scheduled": "スケジュールしました",
       "scheduledCost": "スケジュール済み · 100 Visual Bucs",
       "scheduledDesc": "{{datetime}} — いつでもキャンセルして返金を受けられます。",
