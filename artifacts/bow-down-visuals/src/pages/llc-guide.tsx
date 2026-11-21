@@ -9,6 +9,7 @@ import {
   AlertTriangle, ArrowRight, Building2, BadgeCheck, Search, RotateCcw,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import {
   LLC_STATES,
@@ -74,7 +75,8 @@ export default function LlcGuide() {
   const sectionCls = isLight ? "border-[#C9A84C]/35 bg-[#F7ECD2]/80" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]";
   const { t } = useTranslation();
   usePageTitle(t("llcGuide.pageTitle"), t("llcGuide.pageDescription"));
-  const { user, getAccessToken, refreshProfile } = useAuth();
+  const { user, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
 
   /* ── AI Q&A chat ─────────────────────────────────────────────────── */
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -182,18 +184,10 @@ export default function LlcGuide() {
     setChecked(Array(CHECKLIST.length).fill(false));
   }
 
-  async function authedPost(path: string, body: unknown) {
-    const token = await getAccessToken();
-    return fetch(path, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify(body),
-    });
-  }
-
+  /* Both AI calls below are priced (ask 100 VB, plan 100 VB,
+     registry-priced): they route through confirmedFetch, which shows
+     the spend confirmation at the registry price and attaches the
+     auth token. A cancel returns null: no request, no charge. */
   function handleOutOfCredits(setter: (v: boolean) => void) {
     setter(true);
     refreshProfile();
@@ -209,11 +203,20 @@ export default function LlcGuide() {
     setMessages(nextMessages);
     setQuestion("");
     try {
-      const res = await authedPost("/api/llc-guide/ask", {
-        question: q,
-        state: chatState || undefined,
-        history: nextMessages.slice(-10),
+      const res = await confirmedFetch("/api/llc-guide/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: q,
+          state: chatState || undefined,
+          history: nextMessages.slice(-10),
+        }),
       });
+      if (!res) {
+        // user cancelled the credit confirmation — restore the chat
+        setMessages(messages);
+        return;
+      }
       const data = (await res.json().catch(() => ({}))) as {
         answer?: string; error?: string; message?: string;
       };
@@ -241,11 +244,16 @@ export default function LlcGuide() {
     setPlanError(null);
     setPlanOutOfCredits(false);
     try {
-      const res = await authedPost("/api/llc-guide/plan", {
-        state: planState,
-        creatorType,
-        businessName: businessName.trim(),
+      const res = await confirmedFetch("/api/llc-guide/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          state: planState,
+          creatorType,
+          businessName: businessName.trim(),
+        }),
       });
+      if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as {
         plan?: FilingPlan; error?: string; message?: string;
       };

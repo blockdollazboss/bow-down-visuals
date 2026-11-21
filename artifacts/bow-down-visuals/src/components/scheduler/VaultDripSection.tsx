@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Droplets, Loader2, Plus, Check, Music2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useToast } from "@/hooks/use-toast";
 
 /* ── Vault Drip ───────────────────────────────────────────────────────────
@@ -42,6 +43,7 @@ export default function VaultDripSection() {
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
   const { getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
 
   const [songs, setSongs] = useState<SongRecord[]>([]);
@@ -114,15 +116,18 @@ export default function VaultDripSection() {
     setCreating(true);
     setError(null);
     try {
-      const token = await getAccessToken();
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      };
       for (const item of plan) {
-        const res = await fetch("/api/scheduler/posts", {
+        /* These posts are DRAFTS (scheduledAt: null): the scheduler
+           rail charges its 100 VB registry price only when a post is
+           actually scheduled (wantsSchedule on the server), and a
+           draft costs 0 — so this rides confirmedFetch with
+           skipConfirm, the Hum-analyze house shape for the free leg
+           of a priced endpoint. No dialog, no charge claim; the
+           confirmed path still attaches the auth token. */
+        const res = await confirmedFetch("/api/scheduler/posts", {
           method: "POST",
-          headers,
+          headers: { "Content-Type": "application/json" },
+          skipConfirm: true, // drafts are free — no credit prompt
           body: JSON.stringify({
             mediaUrl: item.audioUrl,
             mediaType: "audio",
@@ -133,7 +138,7 @@ export default function VaultDripSection() {
             scheduledAt: null, // drafts are free; user schedules from the drafts tab
           }),
         });
-        if (!res.ok) throw new Error(`Draft failed for "${item.title}"`);
+        if (!res || !res.ok) throw new Error(`Draft failed for "${item.title}"`);
       }
       setDone(true);
       toast({

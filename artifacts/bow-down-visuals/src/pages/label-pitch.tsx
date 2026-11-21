@@ -11,6 +11,7 @@ import {
 import { useLocation } from "wouter";
 import { buildSchedulerHref } from "@/lib/scheduler-handoff";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import SyncTab from "@/components/sync-pitch/SyncTab";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -135,6 +136,7 @@ export default function LabelPitch() {
   const { t } = useTranslation();
   const [, setLocation] = useLocation();
   const { user, getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const [tab, setTab] = useState<Tab>("kit");
 
   /* ── merged surface: Labels (original) · Playlists (absorbed from
@@ -283,8 +285,13 @@ export default function LabelPitch() {
     setError(null);
     setOutOfCredits(false);
     try {
-      const { res, data } = await authedFetch(getAccessToken, "/api/label-pitch/kit", {
+      /* Priced (300 VB, registry-priced): route through the confirmed
+         path like every other spend — confirmedFetch shows the spend
+         confirmation at the registry price and attaches the auth
+         token. A cancel returns null: no request, no charge. */
+      const res = await confirmedFetch("/api/label-pitch/kit", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           songTitle: finalTitle,
           artistName: artistName.trim(),
@@ -302,6 +309,8 @@ export default function LabelPitch() {
           autoTarget: autoTarget,
         }),
       });
+      if (!res) return; // user cancelled the credit confirmation
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; message?: string };
       if (res.status === 402 || data.error === "out_of_credits") {
         setOutOfCredits(true);
         refreshProfile();
