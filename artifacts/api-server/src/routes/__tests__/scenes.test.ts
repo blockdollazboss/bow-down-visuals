@@ -349,8 +349,12 @@ describe("pre-migration (declared_city not landed yet)", () => {
     const dir = await get("/scenes");
     expect(dir.status).toBe(200);
     expect(dir.json.cities).toEqual([]);
+    /* D5-08: missing-schema degradations carry the D4-03
+       pending_setup marker — "not set up yet", not "genuinely empty". */
+    expect(dir.json.pending_setup).toBe(true);
     const page = await get("/scenes/new-york");
     expect(page.status).toBe(404);
     expect(page.json.scene).toBeNull();
+    expect(page.json.pending_setup).toBe(true);
   });
 });
