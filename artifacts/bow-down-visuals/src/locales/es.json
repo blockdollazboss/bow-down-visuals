@@ -15694,13 +15694,13 @@
   "speedRamp": {
     "title": "Rampa de velocidad",
     "subtitle": "Cámara lenta, preajustes de velocidad y rampas animadas: estilo pro",
-    "priceBadge": "{slow} VB cámara lenta · {preset} VB preajustes",
+    "priceBadge": "{{slow}} VB cámara lenta · {{preset}} VB preajustes",
     "clipToRetime": "Clip para retemporizar",
     "noClips": "Aún no hay clips en la línea de tiempo",
     "noClipsHint": "Primero agrega un clip a una escena y luego retemporízalo aquí.",
     "slowmo": {
       "title": "Cámara lenta sedosa",
-      "desc": "Cámara lenta con flujo óptico. Un toque, {cost} VB cada una.",
+      "desc": "Cámara lenta con flujo óptico. Un toque, {{cost}} VB cada una.",
       "simple": "Simple",
       "buttery": "Sedosa",
       "dramatic": "Dramática",

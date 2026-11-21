@@ -14617,13 +14617,13 @@
   "speedRamp": {
     "title": "Rampe de vitesse",
     "subtitle": "Ralenti, préréglages de vitesse et rampes animées — style pro",
-    "priceBadge": "{slow} VB ralenti · {preset} VB préréglages",
+    "priceBadge": "{{slow}} VB ralenti · {{preset}} VB préréglages",
     "clipToRetime": "Clip à retimer",
     "noClips": "Aucun clip sur la chronologie pour l'instant",
     "noClipsHint": "Ajoute d'abord un clip à une scène, puis retime-le ici.",
     "slowmo": {
       "title": "Ralenti beurré",
-      "desc": "Ralenti en flux optique. Un toucher, {cost} VB chacun.",
+      "desc": "Ralenti en flux optique. Un toucher, {{cost}} VB chacun.",
       "simple": "Simple",
       "buttery": "Beurré",
       "dramatic": "Dramatique",

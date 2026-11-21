@@ -15431,13 +15431,13 @@
   "speedRamp": {
     "title": "Speed Ramp",
     "subtitle": "Slow-mo, speed presets & animated ramps — pro-style",
-    "priceBadge": "{slow} VB slow-mo · {preset} VB presets",
+    "priceBadge": "{{slow}} VB slow-mo · {{preset}} VB presets",
     "clipToRetime": "Clip to retime",
     "noClips": "No clips on the timeline yet",
     "noClipsHint": "Add a clip to a scene first, then retime it here.",
     "slowmo": {
       "title": "Buttery slow-mo",
-      "desc": "Optical-flow slow motion. One tap, {cost} VB each.",
+      "desc": "Optical-flow slow motion. One tap, {{cost}} VB each.",
       "simple": "Simple",
       "buttery": "Buttery",
       "dramatic": "Dramatic",

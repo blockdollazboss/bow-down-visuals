@@ -15551,7 +15551,7 @@
       "desc": "Velocità costanti da 0.25x a 4x.",
       "title": "Preset di velocità"
     },
-    "priceBadge": "{slow} VB slow-mo · {preset} VB preset",
+    "priceBadge": "{{slow}} VB slow-mo · {{preset}} VB preset",
     "ramps": {
       "desc": "Curve di velocità animate — lente in entrata, scatto in uscita.",
       "presetOnlyNote": "Le rampe per ora sono curve preset — le curve disegnate a mano richiedono un aggiornamento futuro.",
@@ -15564,7 +15564,7 @@
     },
     "slowmo": {
       "buttery": "Morbida",
-      "desc": "Slow motion a flusso ottico. Un tocco, {cost} VB ciascuno.",
+      "desc": "Slow motion a flusso ottico. Un tocco, {{cost}} VB ciascuno.",
       "dramatic": "Drammatica",
       "extreme": "Estrema",
       "rendered": "Slow-mo renderizzato",

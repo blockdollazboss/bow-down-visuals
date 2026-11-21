@@ -1,5 +1,6 @@
 import { apiErrorMessage } from "../../../lib/api-error";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Gauge, Turtle, Rabbit, Zap, Loader2, CheckCircle2, XCircle,
   Film, Scissors, Download, Waves, Activity,
@@ -101,6 +102,7 @@ export function SpeedRampSection({
   /** Handoff: jump to the Export tab with the adjusted clip queued for multi-ratio export. */
   onGoToExport?: (videoUrl?: string) => void;
 }) {
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
 
@@ -161,16 +163,16 @@ export function SpeedRampSection({
         message?: string;
       };
       if (!res.ok || !data.url) {
-        setError(apiErrorMessage(data, "Slow motion failed — no Visual Bucs were spent."));
+        setError(apiErrorMessage(data, t("speedRamp.errors.slowmoFailed")));
         return;
       }
-      setResult({ kind: "slowmo", url: data.url, label: `${data.slowFactor ?? factor}x Buttery Slow-Mo`, factor: data.slowFactor ?? factor });
+      setResult({ kind: "slowmo", url: data.url, label: `${data.slowFactor ?? factor}x ${t("speedRamp.slowmo.title")}`, factor: data.slowFactor ?? factor });
       toast({
-        title: "Slow-mo rendered",
-        description: `${data.slowFactor ?? factor}x optical-flow slow-mo — ${SLOW_MO_COST} Visual Bucs.`,
+        title: t("speedRamp.slowmo.rendered"),
+        description: t("speedRamp.slowmo.renderedDesc"),
       });
     } catch {
-      setError("Slow motion failed — no Visual Bucs were spent.");
+      setError(t("speedRamp.errors.slowmoFailed"));
     } finally {
       setWorking(null);
     }
@@ -196,16 +198,16 @@ export function SpeedRampSection({
         message?: string;
       };
       if (!res.ok || !data.url) {
-        setError(apiErrorMessage(data, "Speed change failed — no Visual Bucs were spent."));
+        setError(apiErrorMessage(data, t("speedRamp.errors.speedFailed")));
         return;
       }
       setResult({ kind: "preset", url: data.url, label: activePreset.label, presetKey: activePreset.key });
       toast({
-        title: activePreset.kind === "ramp" ? "Ramp applied" : "Speed applied",
+        title: activePreset.kind === "ramp" ? t("speedRamp.result.rampApplied") : t("speedRamp.result.applied"),
         description: `"${activePreset.label}" — ${SPEED_PRESET_COST} Visual Bucs.`,
       });
     } catch {
-      setError("Speed change failed — no Visual Bucs were spent.");
+      setError(t("speedRamp.errors.speedFailed"));
     } finally {
       setWorking(null);
     }
@@ -218,7 +220,7 @@ export function SpeedRampSection({
     try {
       onReplaceClipVideo(activeScene.id, result.url);
       toast({
-        title: "In the timeline",
+        title: t("speedRamp.inTimeline"),
         description: `Scene ${activeScene.sceneNumber} now plays the "${result.label}" render.`,
       });
     } finally {
@@ -233,14 +235,14 @@ export function SpeedRampSection({
   if (clips.length === 0) {
     return (
       <EditorCard
-        title="Speed Ramp"
-        subtitle="Slow-mo, speed presets & animated ramps — pro-style"
+        title={t("speedRamp.title")}
+        subtitle={t("speedRamp.subtitle")}
         icon={<Gauge className="h-4 w-4" />}
       >
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5 text-center">
           <Film className="h-6 w-6 mx-auto text-white/25 mb-2" />
-          <p className="text-sm font-semibold text-white/80">No clips on the timeline yet</p>
-          <p className="text-xs text-white/40 mt-1">Add a clip to a scene first, then retime it here.</p>
+          <p className="text-sm font-semibold text-white/80">{t("speedRamp.noClips")}</p>
+          <p className="text-xs text-white/40 mt-1">{t("speedRamp.noClipsHint")}</p>
         </div>
       </EditorCard>
     );
@@ -248,19 +250,19 @@ export function SpeedRampSection({
 
   return (
     <EditorCard
-      title="Speed Ramp"
-      subtitle="Slow-mo, speed presets & animated ramps — pro-style"
+      title={t("speedRamp.title")}
+      subtitle={t("speedRamp.subtitle")}
       icon={<Gauge className="h-4 w-4" />}
       right={
         <span className="text-[10px] font-black uppercase tracking-wider text-[#C9A84C] border border-[#C9A84C]/40 bg-[#C9A84C]/10 rounded-full px-2 py-0.5">
-          {SLOW_MO_COST} VB slow-mo · {SPEED_PRESET_COST} VB presets
+          {t("speedRamp.priceBadge", { slow: SLOW_MO_COST, preset: SPEED_PRESET_COST })}
         </span>
       }
     >
       <div className="space-y-5">
         {/* ── Scene picker ── */}
         <div>
-          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">Clip to retime</p>
+          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">{t("speedRamp.clipToRetime")}</p>
           <div className="flex flex-wrap gap-2">
             {clips.map((s) => (
               <button aria-pressed={s.id === activeScene?.id}
@@ -282,11 +284,10 @@ export function SpeedRampSection({
         <div>
           <div className="flex items-center gap-1.5 mb-1">
             <Turtle className="h-3.5 w-3.5 text-[#C9A84C]" />
-            <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">Buttery slow-mo</p>
+            <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("speedRamp.slowmo.title")}</p>
           </div>
           <p className="text-[11px] text-white/40 mb-2">
-            Optical-flow interpolation synthesizes frames between real ones — smooth, not choppy.
-            One tap, {SLOW_MO_COST} VB each.
+            {t("speedRamp.slowmo.desc", { cost: SLOW_MO_COST })}
           </p>
           <div className="grid grid-cols-3 gap-2">
             {SLOW_FACTORS.map((f) => (
@@ -303,7 +304,7 @@ export function SpeedRampSection({
               >
                 {f === 2 && (
                   <span className="absolute -top-2 left-1/2 -translate-x-1/2 text-[9px] font-black uppercase tracking-wider text-black bg-[#C9A84C] rounded-full px-1.5 py-px">
-                    Simple
+                    {t("speedRamp.slowmo.simple")}
                   </span>
                 )}
                 <span className="flex items-center justify-center">
@@ -316,7 +317,7 @@ export function SpeedRampSection({
                   )}
                 </span>
                 <p className="text-sm font-black text-white mt-1">{f}x</p>
-                <p className="text-[10px] text-white/40">{f === 2 ? "Buttery" : f === 4 ? "Dramatic" : "Extreme"}</p>
+                <p className="text-[10px] text-white/40">{f === 2 ? t("speedRamp.slowmo.buttery") : f === 4 ? t("speedRamp.slowmo.dramatic") : t("speedRamp.slowmo.extreme")}</p>
               </button>
             ))}
           </div>
@@ -326,13 +327,13 @@ export function SpeedRampSection({
         <div>
           <div className="flex items-center gap-1.5 mb-1">
             <Rabbit className="h-3.5 w-3.5 text-[#C9A84C]" />
-            <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">Speed presets</p>
+            <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("speedRamp.presets.title")}</p>
           </div>
           <p className="text-[11px] text-white/40 mb-2">
-            Constant speed from 0.25x to 4x — slow-down or speed-up. {SPEED_PRESET_COST} VB to apply.
+            {t("speedRamp.presets.desc")}
           </p>
           {constantPresets.length === 0 ? (
-            <p className="text-[11px] text-white/30 italic">Loading presets…</p>
+            <p className="text-[11px] text-white/30 italic">{t("speedRamp.errors.loadingPresets")}</p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {constantPresets.map((p) => {
@@ -364,10 +365,10 @@ export function SpeedRampSection({
         <div>
           <div className="flex items-center gap-1.5 mb-1">
             <Waves className="h-3.5 w-3.5 text-[#C9A84C]" />
-            <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">Speed ramps</p>
+            <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("speedRamp.ramps.title")}</p>
           </div>
           <p className="text-[11px] text-white/40 mb-2">
-            Speed changes over time — e.g. slow-mo in, then ramp out. {SPEED_PRESET_COST} VB to apply.
+            {t("speedRamp.ramps.desc")}
           </p>
           {rampPresets.length === 0 ? (
             <p className="text-[11px] text-white/30 italic">Loading ramps…</p>
@@ -396,7 +397,7 @@ export function SpeedRampSection({
             </div>
           )}
           <p className="text-[10px] text-white/30 mt-2 italic">
-            Note: this desk applies preset curves. To draw your own ramp point-by-point, open Pro Tools → Speed &amp; Reverse → Custom speed ramp.
+            {t("speedRamp.ramps.presetOnlyNote")}
           </p>
         </div>
 
@@ -414,12 +415,13 @@ export function SpeedRampSection({
               <button
                 onClick={() => void handleApplyPreset()}
                 disabled={working !== null}
+                title={t("speedRamp.applyPresetDesc")}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-black bg-[#C9A84C] hover:bg-[#d9b95c] disabled:opacity-50 transition-colors"
               >
                 {working === "preset" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Gauge className="h-3.5 w-3.5" />}
                 {working === "preset"
-                  ? "Rendering…"
-                  : `Apply "${activePreset.label}" · ${SPEED_PRESET_COST} VB`}
+                  ? t("speedRamp.rendering")
+                  : `${t("speedRamp.applyPreset")} "${activePreset.label}" · ${SPEED_PRESET_COST} VB`}
               </button>
               <span className="text-[11px] text-white/40">{activePreset.blurb}</span>
             </div>
@@ -442,7 +444,7 @@ export function SpeedRampSection({
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-black bg-[#C9A84C] hover:bg-[#d9b95c] disabled:opacity-50 transition-colors"
                 >
                   {using ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Scissors className="h-3.5 w-3.5" />}
-                  {using ? "Attaching…" : "Use in editor"}
+                  {using ? t("speedRamp.attaching") : t("speedRamp.useInEditor")}
                 </button>
               )}
               {onGoToExport && (
@@ -450,7 +452,7 @@ export function SpeedRampSection({
                   onClick={() => onGoToExport(result.url)}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-white/15 text-white hover:bg-white/10 transition-colors"
                 >
-                  Multi-ratio export
+                  {t("speedRamp.multiRatioExport")}
                 </button>
               )}
               <a
@@ -459,7 +461,7 @@ export function SpeedRampSection({
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-white/15 text-white hover:bg-white/10 transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />
-                Download
+                {t("speedRamp.download")}
               </a>
             </div>
           </div>

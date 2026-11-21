@@ -15594,7 +15594,7 @@
       "desc": "Konstante Geschwindigkeiten von 0.25x bis 4x.",
       "title": "Geschwindigkeits-Presets"
     },
-    "priceBadge": "{slow} VB Zeitlupe · {preset} VB Presets",
+    "priceBadge": "{{slow}} VB Zeitlupe · {{preset}} VB Presets",
     "ramps": {
       "desc": "Animierte Geschwindigkeitskurven — langsam rein, explosionsartig raus.",
       "presetOnlyNote": "Rampen sind vorerst Preset-Kurven — selbst gezeichnete Kurven brauchen ein zukünftiges Update.",
@@ -15607,7 +15607,7 @@
     },
     "slowmo": {
       "buttery": "Buttery",
-      "desc": "Optical-Flow-Zeitlupe. Ein Tippen, {cost} VB pro Stück.",
+      "desc": "Optical-Flow-Zeitlupe. Ein Tippen, {{cost}} VB pro Stück.",
       "dramatic": "Dramatisch",
       "extreme": "Extrem",
       "rendered": "Zeitlupe gerendert",

@@ -15157,13 +15157,13 @@
   "speedRamp": {
     "title": "스피드 램프",
     "subtitle": "슬로모션, 속도 프리셋 & 애니메이션 램프 — 프로 스타일",
-    "priceBadge": "{slow} VB 슬로모션 · {preset} VB 프리셋",
+    "priceBadge": "{{slow}} VB 슬로모션 · {{preset}} VB 프리셋",
     "clipToRetime": "리타임할 클립",
     "noClips": "타임라인에 아직 클립이 없습니다",
     "noClipsHint": "먼저 장면에 클립을 추가한 뒤 여기서 리타임하세요.",
     "slowmo": {
       "title": "버터 같은 슬로모션",
-      "desc": "옵티컬 플로우 슬로모션. 한 번의 탭, 각각 {cost} VB.",
+      "desc": "옵티컬 플로우 슬로모션. 한 번의 탭, 각각 {{cost}} VB.",
       "simple": "심플",
       "buttery": "버터리",
       "dramatic": "드라마틱",

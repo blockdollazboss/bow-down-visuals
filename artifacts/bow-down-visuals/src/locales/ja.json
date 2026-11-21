@@ -15153,13 +15153,13 @@
   "speedRamp": {
     "title": "スピードランプ",
     "subtitle": "スローモーション、スピードプリセット＆アニメーションランプ — プロスタイル",
-    "priceBadge": "{slow} VB スローモーション · {preset} VB プリセット",
+    "priceBadge": "{{slow}} VB スローモーション · {{preset}} VB プリセット",
     "clipToRetime": "リタイミングするクリップ",
     "noClips": "タイムラインにまだクリップがありません",
     "noClipsHint": "まずシーンにクリップを追加してから、ここでリタイミングしてください。",
     "slowmo": {
       "title": "なめらかなスローモーション",
-      "desc": "オプティカルフローのスローモーション。ワンタップ、各{cost} VB。",
+      "desc": "オプティカルフローのスローモーション。ワンタップ、各{{cost}} VB。",
       "simple": "Turbo",
       "buttery": "なめらか",
       "dramatic": "ドラマチック",

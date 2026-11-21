@@ -15195,7 +15195,7 @@
       "desc": "Velocidades constantes de 0.25x a 4x.",
       "title": "Predefinições de velocidade"
     },
-    "priceBadge": "{slow} VB câmera lenta · {preset} VB predefinições",
+    "priceBadge": "{{slow}} VB câmera lenta · {{preset}} VB predefinições",
     "ramps": {
       "desc": "Curvas de velocidade animadas — entra devagar, sai em explosão.",
       "presetOnlyNote": "Rampas são curvas predefinidas por enquanto — curvas desenhadas sob medida precisam de uma atualização futura.",
@@ -15208,7 +15208,7 @@
     },
     "slowmo": {
       "buttery": "Suave",
-      "desc": "Câmera lenta com fluxo óptico. Um toque, {cost} VB cada.",
+      "desc": "Câmera lenta com fluxo óptico. Um toque, {{cost}} VB cada.",
       "dramatic": "Dramático",
       "extreme": "Extremo",
       "rendered": "Câmera lenta renderizada",
