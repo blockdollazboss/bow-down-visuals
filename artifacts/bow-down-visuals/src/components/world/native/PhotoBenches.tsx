@@ -615,8 +615,8 @@ export function PhotoBackdropBench({ isLight, photo }: { isLight: boolean; photo
                 value: p,
                 label:
                   p === "nano-banana-2.1"
-                    ? t("worldPhotoDesk.providerNano", { defaultValue: "Nano Banana 2.1" })
-                    : t("worldPhotoDesk.providerIdeogram", { defaultValue: "Ideogram 4.0" }),
+                    ? t("productPhotoStudio.modelNano")
+                    : t("productPhotoStudio.modelIdeogram"),
               }))}
             />
             <DeskSelectField
