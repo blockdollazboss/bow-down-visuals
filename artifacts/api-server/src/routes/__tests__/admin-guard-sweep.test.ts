@@ -138,13 +138,14 @@ import studioGearRouter from "../studio-gear";
    2026-11-01, git grep over the twelve route files; +2 reads from
    the stack1200 admin-benches lane: GET /admin/challenges and
    GET /admin/remix-king/events — the two list reads the new /admin
-   benches ride, guarded identically to every other admin door). */
+   benches ride, guarded identically to every other admin door;
+   −2 at Stack-50 Wave 5 D5-04: GET /admin/export-my-artists and
+   POST /admin/import-artists were DELETED, not unguarded — they
+   answer 404 now and leave this census). */
 const GUARDED: Array<[string, string]> = [
   // routes/admin.ts
   ["POST", "/api/admin/credits/grant"],
   ["POST", "/api/admin/plan/set"],
-  ["GET", "/api/admin/export-my-artists"],
-  ["POST", "/api/admin/import-artists"],
   ["POST", "/api/admin/remove-duplicate-shark"],
   ["GET", "/api/admin/spotlight-inquiries"],
   ["PATCH", `/api/admin/spotlight-inquiries/${SAMPLE_ID}`],
@@ -253,8 +254,8 @@ async function call(method: string, path: string, who?: { id: string; email: str
 }
 
 describe("admin guard sweep — every admin route in the joined tree", () => {
-  it("the census carries all 57 guarded routes", () => {
-    expect(GUARDED).toHaveLength(57);
+  it("the census carries all 55 guarded routes", () => {
+    expect(GUARDED).toHaveLength(55);
   });
 
   it("guests get 401 on every guarded route", async () => {
