@@ -198,12 +198,9 @@ router.post("/wave8/adlib/generate", requireAuth, publicApiLimiter, async (req, 
   try {
     getOpenAI();
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
     res.status(503).json({
       error: "ai_unavailable",
-      message: msg.includes("OPENAI_API_KEY")
-        ? "The AI Ad-Lib Generator is unavailable right now."
-        : "The AI Ad-Lib Generator is unavailable right now.",
+      message: "The AI Ad-Lib Generator is unavailable right now.",
     });
     return;
   }
