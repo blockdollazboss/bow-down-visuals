@@ -66,7 +66,11 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
        constructs normally and the event is verified + processed. */
     const msg = (err as { message?: string })?.message ?? "Stripe is not configured";
     logger.warn({ msg }, "Stripe webhook: Stripe client refused");
-    res.status(200).json({ received: true, warning: msg });
+    /* House code only — the raw refusal text stays in the log above;
+       this caller is unauthenticated (D5-06, D4-01 shape). The 200
+       itself is deliberate: fail closed on processing without
+       triggering a Stripe 500-retry loop. */
+    res.status(200).json({ received: true, warning: "stripe_client_refused" });
     return;
   }
 
