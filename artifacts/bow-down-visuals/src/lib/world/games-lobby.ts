@@ -462,6 +462,13 @@ export interface ContestStanding {
   entryTitle: string;
   votes: number;
   views: number;
+  /** The entry's own id — the vote rail's video_id (B5-02).
+   *  Null when the rail's row didn't carry one: such a row
+   *  renders its count but no vote button. */
+  entryId: string | null;
+  /** Whether the walker already voted for this entry — the
+   *  detail rail's viewer_voted, explicit true only. */
+  viewerVoted: boolean;
 }
 
 function winnerStandingFromRow(r: unknown, fallbackChallengeTitle: string): ContestWinnerStanding | null {
@@ -568,9 +575,11 @@ export function parseChallengeStandings(data: unknown, limit = 3): ContestStandi
   for (const e of entries) {
     if (out.length >= limit) break;
     const row = e as {
+      id?: unknown;
       title?: unknown;
       vote_count?: unknown;
       view_count?: unknown;
+      viewer_voted?: unknown;
       creator?: { slug?: unknown; display_name?: unknown };
     };
     out.push({
@@ -583,9 +592,79 @@ export function parseChallengeStandings(data: unknown, limit = 3): ContestStandi
       entryTitle: typeof row.title === "string" ? row.title : "",
       votes: typeof row.vote_count === "number" ? row.vote_count : 0,
       views: typeof row.view_count === "number" ? row.view_count : 0,
+      entryId: typeof row.id === "string" && row.id ? row.id : null,
+      viewerVoted: row.viewer_voted === true,
     });
   }
   return out;
+}
+
+/* ─── Challenge voting (B5-02) — the 2D challenge page's defining
+ *     action, on its own rail: POST /api/challenges/:slug/vote
+ *     with { video_id } toggles the walker's vote; the answer
+ *     carries the entry's new count and the walker's new state.
+ *     Voting is free — no CreditConfirm, exactly as on the page.
+ *     The page gates the button on the challenge lifecycle:
+ *     live or judging (canVote). ─────────────────────────────── */
+
+/** The vote rail — the challenge page's exact path. */
+export function challengeVotePath(slug: string): string {
+  return `/api/challenges/${encodeURIComponent(slug)}/vote`;
+}
+
+/** POST /api/challenges/:slug/vote — the rail's exact body. */
+export function buildChallengeVotePayload(entryId: string): { video_id: string } {
+  return { video_id: entryId };
+}
+
+/** The page's vote gate, verbatim: voting is open while the
+ *  challenge is live or in judging — closed otherwise. */
+export function challengeCanVote(status: string): boolean {
+  return status === "live" || status === "judging";
+}
+
+export interface ChallengeVoting {
+  status: string;
+  canVote: boolean;
+}
+
+/** The voting facts off one challenge detail payload (the same
+ *  GET /api/challenges/:slug the standings parse): the
+ *  lifecycle status and the page's gate on it. A payload
+ *  without a status reads as closed — never invented-open. */
+export function parseChallengeVoting(data: unknown): ChallengeVoting {
+  const status = (data as { challenge?: { status?: unknown } } | null)?.challenge?.status;
+  const s = typeof status === "string" ? status : "";
+  return { status: s, canVote: challengeCanVote(s) };
+}
+
+export interface ChallengeVoteOutcome {
+  /** The entry's new vote count — null when the answer didn't
+   *  carry one (the caller keeps the count it has). */
+  voteCount: number | null;
+  voted: boolean;
+}
+
+/** The vote answer, narrowed the page's own way: voted is the
+ *  explicit flag, the count rides through when it's a number.
+ *  Null when the payload isn't an object at all — the caller
+ *  reports the miss instead of flipping the button on a guess. */
+export function parseChallengeVote(payload: unknown): ChallengeVoteOutcome | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const p = payload as { vote_count?: unknown; voted?: unknown };
+  return {
+    voteCount: typeof p.vote_count === "number" && Number.isFinite(p.vote_count) ? p.vote_count : null,
+    voted: p.voted === true,
+  };
+}
+
+/** The server's own refusal off a vote error payload (its
+ *  `error` line — e.g. voting your own entry), or null when it
+ *  sent none, so the surface falls back to its catalog line. */
+export function challengeVoteServerError(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const error = (payload as { error?: unknown }).error;
+  return typeof error === "string" && error ? error : null;
 }
 
 /** GET /api/challenges/hall-of-fame → the Winners' Circle wall,

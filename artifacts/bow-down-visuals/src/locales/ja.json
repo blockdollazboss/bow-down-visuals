@@ -24277,7 +24277,17 @@
     "smSettledEmptyDetail": "シーズンはそれでも確定しました。その壁は正直に空のまま立っています。",
     "smSettledHeadline": "最終の宮廷、変わり目で凍結 — これらのマークは動きません。",
     "smSettledTitle": "{{name}} — 確定済み",
-    "smTurnsOn": "変わり目：{{date}}"
+    "smTurnsOn": "変わり目：{{date}}",
+    "ebPendingAccrued": "accrued {{amount}}",
+    "ebPendingPayoutLoadFailed": "Your money is safe — this card just couldn't read the ledger. Try again.",
+    "ebPendingPayoutLoadFailedTitle": "Couldn't load your payable balance",
+    "ebPendingPayoutLoading": "Loading your payable balance…",
+    "ebPendingPayoutNote": "What the payout ledger owes you: every completed sale's net, plus released brand deals and co-seller splits, minus refunds and what's already paid out. Co-seller splits land here without joining the total above, so this figure can honestly sit higher.",
+    "ebPendingPayoutTitle": "Pending payout — your payable balance",
+    "ebPendingReleased": "brand deals released {{amount}}",
+    "ebPendingReversalSuffix": " — refund reversal",
+    "ebPendingReversed": "refunds reversed {{amount}}",
+    "ebPendingSettled": "already paid out {{amount}}"
   },
   "worldPrimitives": {
     "stLoadingDefault": "デスクを開いています…",
@@ -24405,7 +24415,11 @@
     "gmYouSuffix": " — あなた",
     "gmPointsMeta": "{{points}} pts",
     "gmYouStandAt": "あなたの順位は",
-    "gmBoardInSight": "— ボードの頂点が見えてきた。"
+    "gmBoardInSight": "— ボードの頂点が見えてきた。",
+    "gmVote": "Vote",
+    "gmVoteFailed": "That vote didn't land — try again.",
+    "gmVoteSignin": "Sign in to vote — votes are free.",
+    "gmVoted": "Voted"
   },
   "worldRemainder": {
     "acdGuestTitle": "Creator Academy — コース、ガイド、ハウツー動画",
@@ -26382,7 +26396,13 @@
     "byCreator": "@{{name}}",
     "noPlayable": "This row doesn't carry a playable file here.",
     "invalidTag": "That's not a tag — letters and numbers, up to 60 characters.",
-    "closePlayer": "Close"
+    "closePlayer": "Close",
+    "challengeVote": "Vote",
+    "challengeVoteFailed": "That vote didn't land — try again.",
+    "challengeVoteNote": "One vote per entry — no voting your own; your fans have to do that.",
+    "challengeVoteSignin": "Sign in to vote — votes are free.",
+    "challengeVoted": "Voted",
+    "challengeVotingClosed": "Voting is closed for this challenge."
   },
   "worldTranslatorBench": {
     "addedToProject": "Finished dubs are added to your project, ready for the editor and the scheduler.",
@@ -26601,7 +26621,31 @@
     "kitShareNote": "Sharing carries your exact mix. A paid pack's link lands on the pack wearing your mix as a preview — the price still applies to own it.",
     "kitSignin": "Sign in to use the theme kit.",
     "kitSoundsNote": "Sounds sync from the site sound library — this pack's ringtone, notifications and sound scheme are the signature set by role, the same files the site plays. Applying the pack applies them. iPhone/iPad icons use Apple's Shortcuts route — guided setup included, no fake system theme.",
-    "kitTitle": "The whole-device kit — {{count}} components, light + dark"
+    "kitTitle": "The whole-device kit — {{count}} components, light + dark",
+    "creatorBaseLabel": "Base pack",
+    "creatorBuy": "Buy",
+    "creatorBuyError": "That purchase hit a snag.",
+    "creatorCreateError": "That design hit a snag.",
+    "creatorDraftSaved": "Draft saved — publish it when the mix is right.",
+    "creatorDraftSuffix": " · draft",
+    "creatorFree": "Free",
+    "creatorGet": "Get it",
+    "creatorLine": "Design a pack from a house base with the customization layer, then sell it or give it away in your store. Sales ride the store rails: the flat 5% platform fee comes off the top, you keep 95% in Visual Bucs. Fans wear your look — paid packs still respect the price.",
+    "creatorLive": "Your pack is live in the creator store below.",
+    "creatorLoadFailed": "The creator store couldn't load.",
+    "creatorNameLabel": "Pack name",
+    "creatorNamePlaceholder": "Midnight Royalty",
+    "creatorOwned": "Pack owned — find it in your kit downloads above, wearing the creator's mix.",
+    "creatorPriceLabel": "Price (VB, 0 = free)",
+    "creatorPriceLine": "{{price}} VB",
+    "creatorPublish": "Publish to my store",
+    "creatorPublishSnag": "Your pack saved as a draft below, but publishing hit a snag — it isn't live yet.",
+    "creatorRetry": "Try again",
+    "creatorSaveDraft": "Save draft",
+    "creatorSignin": "Sign in to design and sell your own packs.",
+    "creatorSigninBuy": "Sign in to buy a creator pack.",
+    "creatorSigninCreate": "Sign in to design a pack.",
+    "creatorTitle": "Creator-made packs"
   },
   "worldDiscoveryBrowse": {
     "deskTitle": "Browse Discovery",
@@ -26628,7 +26672,8 @@
     "emptyVerticals": "No lanes came back — the catalog is still here, try again from the top.",
     "genreEmpty": "Nothing tagged \"{{genre}}\" yet — this sound is unclaimed.",
     "verticalEmpty": "The {{name}} lane is wide open — nothing here yet.",
-    "closePlayer": "Close player"
+    "closePlayer": "Close player",
+    "creatorRoomAria": "Open {{name}}'s room"
   },
   "worldChooseArtist": {
     "deskTitle": "Choose Your Artist",

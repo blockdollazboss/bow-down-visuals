@@ -14,6 +14,9 @@
  *   GET /api/earnings/statements/:year/pdf     (the PDF download)
  *   GET /api/distribution/permanence           (status rows, read-only)
  *   GET /api/content-id/claims                 (status rows, read-only)
+ *   GET /api/earnings/pending-payout           (the payable-balance
+ *     ledger card — B5-07: the earnings page's PendingPayoutCard,
+ *     its own load and failure state, in the earnings tab)
  * The earnings payload itself is normalized by the house guard
  * (lib/earnings-data) — this module reuses it, never re-derives it.
  * This module's permanence/claims shaping stays the board's STATUS
@@ -500,6 +503,136 @@ export async function loadBoardStatement(
     const stmt = statementFromPayload(await res.json());
     if (!stmt) throw new Error("statement payload malformed");
     return stmt;
+  });
+}
+
+/* ─── The pending-payout ledger card (B5-07) ──────────────────────
+   The earnings page's PendingPayoutCard — the payable balance
+   with its composition (accrued / refunds reversed / brand
+   deals released / already settled) and up to 8 ledger rows —
+   read from THE ledger: GET /api/earnings/pending-payout
+   (pending_payout_ledger: every completed sale accrues its net
+   exactly once, a refund reverses it exactly once). The card is
+   an independent section on the page in EVERY page state; the
+   board's card is the same — it rides its own patient load and
+   its own failure state, never hostage to the headline load,
+   and a failed read says so, never $0.00. This figure is NOT
+   the PayoutDesk's pendingCents (the Connect cash-out total):
+   this is the ledger that explains it. */
+
+export const PENDING_PAYOUT_PATH = "/api/earnings/pending-payout";
+
+/** The card shows at most this many ledger rows — the page's
+ *  own cap. */
+export const PENDING_PAYOUT_ROW_LIMIT = 8;
+
+export interface PendingPayoutRow {
+  id: string;
+  sourceKind: string;
+  entryType: "accrual" | "reversal";
+  netCents: number;
+}
+
+export interface PendingPayout {
+  pendingCents: number;
+  accruedCents: number;
+  reversedCents: number;
+  sponsorReleasedCents: number;
+  settledCents: number;
+  rows: PendingPayoutRow[];
+}
+
+const cents = (v: unknown): number | null =>
+  typeof v === "number" && Number.isFinite(v) ? v : null;
+
+/** Shape GET /api/earnings/pending-payout. Null when any of the
+ *  five money totals isn't an honest number — a partial money
+ *  read is a FAILED read (the card retries), never a balance
+ *  with invented zeros. Ledger rows narrow tolerantly: a row
+ *  without an id or a net drops out; entryType is "reversal"
+ *  only on the rail's exact word, "accrual" otherwise. */
+export function parsePendingPayout(payload: unknown): PendingPayout | null {
+  if (!isObj(payload)) return null;
+  const pendingCents = cents(payload["pendingCents"]);
+  const accruedCents = cents(payload["accruedCents"]);
+  const reversedCents = cents(payload["reversedCents"]);
+  const sponsorReleasedCents = cents(payload["sponsorReleasedCents"]);
+  const settledCents = cents(payload["settledCents"]);
+  if (
+    pendingCents === null || accruedCents === null || reversedCents === null ||
+    sponsorReleasedCents === null || settledCents === null
+  ) {
+    return null;
+  }
+  const rows: PendingPayoutRow[] = [];
+  if (payload["rows"] !== undefined) {
+    if (!Array.isArray(payload["rows"])) return null;
+    for (const row of payload["rows"]) {
+      if (!isObj(row)) continue;
+      const id = str(row["id"]);
+      const net = cents(row["netCents"]);
+      if (!id || net === null) continue;
+      rows.push({
+        id,
+        sourceKind: str(row["sourceKind"]) ?? "",
+        entryType: row["entryType"] === "reversal" ? "reversal" : "accrual",
+        netCents: net,
+      });
+    }
+  }
+  return { pendingCents, accruedCents, reversedCents, sponsorReleasedCents, settledCents, rows };
+}
+
+/** The composition line's parts, in the page's own order and
+ *  under its own rule: accrued always; refunds reversed, brand
+ *  deals released and already settled only when they moved
+ *  money (> 0). */
+export function pendingPayoutBreakdown(
+  read: PendingPayout,
+): Array<{ part: "accrued" | "reversed" | "released" | "settled"; cents: number }> {
+  const parts: Array<{ part: "accrued" | "reversed" | "released" | "settled"; cents: number }> = [
+    { part: "accrued", cents: read.accruedCents },
+  ];
+  if (read.reversedCents > 0) parts.push({ part: "reversed", cents: read.reversedCents });
+  if (read.sponsorReleasedCents > 0) parts.push({ part: "released", cents: read.sponsorReleasedCents });
+  if (read.settledCents > 0) parts.push({ part: "settled", cents: read.settledCents });
+  return parts;
+}
+
+/** The rows the card renders — the page's cap of 8. */
+export function pendingPayoutRows(read: PendingPayout): PendingPayoutRow[] {
+  return read.rows.slice(0, PENDING_PAYOUT_ROW_LIMIT);
+}
+
+/** Ledger-kind → the shared earnings.ledger* catalog key — the
+ *  page's own label map (its LEDGER_KIND_KEY), so a kind reads
+ *  the same word on the page and on the board. Kinds the map
+ *  doesn't know render under their raw rail name, as on the
+ *  page. */
+export const PENDING_PAYOUT_LEDGER_KEYS: Record<string, string> = {
+  digital_sale: "earnings.ledgerDigitalSale",
+  store_order: "earnings.ledgerStoreOrder",
+  shop_event: "earnings.ledgerShopEvent",
+  beat_license: "earnings.ledgerBeatLicense",
+  membership: "earnings.ledgerMembership",
+  shoutout_request: "earnings.ledgerShoutout",
+  tip_jar_tip: "earnings.ledgerTipJarTip",
+};
+
+/** The pending-payout read as one patient load — the statement
+ *  load's shape: the parse rides INSIDE the attempt, so a
+ *  malformed payload is a failed attempt that retries, and only
+ *  exhaustion surfaces the card's honest failure state. */
+export async function loadBoardPendingPayout(
+  deps: BoardLoadDeps,
+  options: BoardLoadOptions = {},
+): Promise<PendingPayout> {
+  return withBoardRetries(deps, options, async ({ token, signal, fetchFn }) => {
+    const res = await fetchFn(PENDING_PAYOUT_PATH, { headers: bearer(token), signal });
+    if (!res.ok) throw new Error(`pending payout fetch failed (${res.status})`);
+    const parsed = parsePendingPayout(await res.json());
+    if (!parsed) throw new Error("pending payout payload malformed");
+    return parsed;
   });
 }
 

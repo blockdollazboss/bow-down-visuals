@@ -18,6 +18,7 @@ import {
   Loader2,
   Play,
   Radio,
+  ThumbsUp,
   Trophy,
   Users,
   X,
@@ -37,11 +38,16 @@ import {
   contestStatusLine,
   createPartyRoomBody,
   dropQualifies,
+  buildChallengeVotePayload,
+  challengeCanVote,
+  challengeVotePath,
+  challengeVoteServerError,
   gamesSurfaceForStation,
   outcomeForFailedScore,
   outcomeForSavedScore,
   parseArcadeMe,
   parseChallengeStandings,
+  parseChallengeVote,
   parseCreatedPartyRoom,
   parseHallOfFame,
   parseMyLiveStream,
@@ -519,7 +525,14 @@ function WinnerStandingRow({
 
 function ContestsWall({ isLight }: { isLight: boolean }) {
   const authHeaders = useAuthHeaders();
+  const { user, getAccessToken } = useAuth();
   const { t, i18n } = useTranslation();
+  /* Voting (B5-02): the walker's settled vote per entry on the
+     weekly contest — seeded from the standings read, folded
+     from each vote's answer, refusals named below the rows. */
+  const [voteState, setVoteState] = useState<Record<string, { count: number; voted: boolean }>>({});
+  const [votingId, setVotingId] = useState<string | null>(null);
+  const [voteError, setVoteError] = useState<string | null>(null);
   const [weekly, setWeekly] = useState<WeeklyContest | null>(null);
   const [lastWeek, setLastWeek] = useState<{
     challengeTitle: string;
@@ -553,7 +566,13 @@ function ContestsWall({ isLight }: { isLight: boolean }) {
                 { headers },
               );
               if (detailRes.ok && !cancelled) {
-                setStandings(parseChallengeStandings(await detailRes.json()));
+                const rows = parseChallengeStandings(await detailRes.json());
+                setStandings(rows);
+                setVoteState(
+                  Object.fromEntries(
+                    rows.filter((r) => r.entryId).map((r) => [r.entryId!, { count: r.votes, voted: r.viewerVoted }]),
+                  ),
+                );
               }
             } catch {
               /* The contest card stands without its standings. */
@@ -572,6 +591,36 @@ function ContestsWall({ isLight }: { isLight: boolean }) {
       cancelled = true;
     };
   }, [authHeaders]);
+
+  /* Cast or withdraw one vote on the weekly contest (B5-02) —
+     the challenge page's toggle on its own rail, free. The
+     fold takes the server's answer; a refusal is named with
+     the server's own words when it sent them. */
+  const vote = async (entryId: string) => {
+    if (!weekly || votingId) return;
+    setVotingId(entryId);
+    setVoteError(null);
+    try {
+      const token = await getAccessToken();
+      const res = await fetch(challengeVotePath(weekly.slug), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify(buildChallengeVotePayload(entryId)),
+      });
+      const json = (await res.json().catch(() => null)) as unknown;
+      if (!res.ok) throw new Error(challengeVoteServerError(json) ?? t("worldPrimitives.gmVoteFailed"));
+      const outcome = parseChallengeVote(json);
+      if (!outcome) throw new Error(t("worldPrimitives.gmVoteFailed"));
+      setVoteState((prev) => ({
+        ...prev,
+        [entryId]: { count: outcome.voteCount ?? prev[entryId]?.count ?? 0, voted: outcome.voted },
+      }));
+    } catch (err) {
+      setVoteError(plainErrorText(err, t("worldPrimitives.gmVoteFailed")));
+    } finally {
+      setVotingId(null);
+    }
+  };
 
   const ink = isLight ? "text-[#2a1e07]" : "text-white";
   const muted = isLight ? "text-[#6B5B36]" : "text-white/55";
@@ -642,24 +691,60 @@ function ContestsWall({ isLight }: { isLight: boolean }) {
                 <p className={`pb-1 text-[11px] font-black uppercase tracking-wide ${muted}`}>
                   {t("worldPrimitives.gmWhosAhead")}
                 </p>
-                {standings.map((s) => (
-                  <NativeBoardRow
-                    key={`${s.rank}-${s.creatorName}`}
-                    isLight={isLight}
-                    highlighted={s.rank === 1}
-                    title={`${s.rank}. ${s.creatorName}${s.rank === 1 ? t("worldPrimitives.gmInTheLead") : ""}`}
-                    detail={s.entryTitle ? `“${s.entryTitle}”` : undefined}
-                    meta={t("worldPrimitives.gmVotesViewsMeta", {
-                      votes: s.votes.toLocaleString(i18n.language),
-                      views: s.views.toLocaleString(i18n.language),
-                    })}
-                    action={
-                      s.rank === 1 ? (
-                        <Crown className="h-4 w-4 text-[#C9A84C]" />
-                      ) : undefined
-                    }
-                  />
-                ))}
+                {standings.map((s) => {
+                  const mine = s.entryId ? voteState[s.entryId] : undefined;
+                  const count = mine?.count ?? s.votes;
+                  const voted = mine?.voted ?? s.viewerVoted;
+                  const canVote = challengeCanVote(weekly.status);
+                  return (
+                    <NativeBoardRow
+                      key={`${s.rank}-${s.creatorName}`}
+                      isLight={isLight}
+                      highlighted={s.rank === 1}
+                      title={`${s.rank}. ${s.creatorName}${s.rank === 1 ? t("worldPrimitives.gmInTheLead") : ""}`}
+                      detail={s.entryTitle ? `“${s.entryTitle}”` : undefined}
+                      meta={t("worldPrimitives.gmVotesViewsMeta", {
+                        votes: count.toLocaleString(i18n.language),
+                        views: s.views.toLocaleString(i18n.language),
+                      })}
+                      action={
+                        s.entryId && canVote && user ? (
+                          <button
+                            type="button"
+                            data-testid="world-contest-vote"
+                            aria-pressed={voted}
+                            disabled={votingId === s.entryId}
+                            onClick={() => void vote(s.entryId!)}
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black transition bdv-touch-target ${
+                              voted
+                                ? "bg-[#d4af37] text-black"
+                                : isLight
+                                  ? "border border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]"
+                                  : "border border-white/15 text-white/75 hover:text-white"
+                            }`}
+                          >
+                            {votingId === s.entryId ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <ThumbsUp className="h-3 w-3" />
+                            )}
+                            {voted ? t("worldPrimitives.gmVoted") : t("worldPrimitives.gmVote")}
+                            {" · "}
+                            {count.toLocaleString(i18n.language)}
+                          </button>
+                        ) : s.rank === 1 ? (
+                          <Crown className="h-4 w-4 text-[#C9A84C]" />
+                        ) : undefined
+                      }
+                    />
+                  );
+                })}
+                {challengeCanVote(weekly.status) && !user ? (
+                  <p className={`px-1 pt-1 text-xs ${muted}`}>{t("worldPrimitives.gmVoteSignin")}</p>
+                ) : null}
+                {voteError ? (
+                  <p role="alert" className="px-1 pt-1 text-xs font-semibold text-red-400">{voteError}</p>
+                ) : null}
               </div>
             ) : weekly.status !== "winners" ? (
               <p className={`text-xs ${muted}`}>

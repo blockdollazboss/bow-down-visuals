@@ -11,6 +11,10 @@
 import { describe, it, expect } from "vitest";
 import {
   ARCADE_CABINETS,
+  buildChallengeVotePayload,
+  challengeCanVote,
+  challengeVotePath,
+  challengeVoteServerError,
   contestStatusLine,
   createPartyRoomBody,
   dropQualifies,
@@ -19,6 +23,8 @@ import {
   outcomeForSavedScore,
   parseArcadeMe,
   parseChallengeStandings,
+  parseChallengeVote,
+  parseChallengeVoting,
   parseCreatedPartyRoom,
   parseHallOfFame,
   parseMyLiveStream,
@@ -418,5 +424,58 @@ describe("contests + the Winners' Circle (2.24)", () => {
     expect(contestStatusLine("live")).toContain("Live now");
     expect(contestStatusLine("winners")).toBe("Winners crowned");
     expect(contestStatusLine("judging")).toContain("Judging");
+  });
+});
+
+describe("challenge voting (B5-02) — the challenge page's own rail", () => {
+  it("the vote path and payload are the page's exact rail", () => {
+    expect(challengeVotePath("king-challenge")).toBe("/api/challenges/king-challenge/vote");
+    expect(challengeVotePath("a b")).toBe("/api/challenges/a%20b/vote");
+    expect(buildChallengeVotePayload("vid1")).toEqual({ video_id: "vid1" });
+  });
+
+  it("the gate is the page's canVote: live or judging, nothing else", () => {
+    expect(challengeCanVote("live")).toBe(true);
+    expect(challengeCanVote("judging")).toBe(true);
+    expect(challengeCanVote("upcoming")).toBe(false);
+    expect(challengeCanVote("winners")).toBe(false);
+    expect(challengeCanVote("")).toBe(false);
+  });
+
+  it("standings now carry the vote facts: the entry id and the walker's settled vote", () => {
+    const rows = parseChallengeStandings({
+      entries: [
+        { id: "v1", title: "Mine", vote_count: 3, view_count: 10, viewer_voted: true, creator: { slug: "a", display_name: "A" } },
+        { id: "v2", title: "Theirs", vote_count: 1, view_count: 5, creator: { slug: "b", display_name: "B" } },
+        { title: "No id", vote_count: 0, view_count: 0, creator: { slug: "c", display_name: "C" } },
+      ],
+    });
+    expect(rows[0]).toMatchObject({ entryId: "v1", viewerVoted: true });
+    expect(rows[1]).toMatchObject({ entryId: "v2", viewerVoted: false });
+    expect(rows[2]).toMatchObject({ entryId: null, viewerVoted: false });
+  });
+
+  it("the voting gate reads off the detail payload — a missing status reads closed", () => {
+    expect(parseChallengeVoting({ challenge: { status: "live" } })).toEqual({ status: "live", canVote: true });
+    expect(parseChallengeVoting({ challenge: { status: "winners" } })).toEqual({ status: "winners", canVote: false });
+    expect(parseChallengeVoting({})).toEqual({ status: "", canVote: false });
+    expect(parseChallengeVoting(null)).toEqual({ status: "", canVote: false });
+  });
+
+  it("the vote answer folds the page's way: its count when sent, its voted verdict either way", () => {
+    expect(parseChallengeVote({ vote_count: 12, voted: true })).toEqual({ voteCount: 12, voted: true });
+    expect(parseChallengeVote({ voted: false })).toEqual({ voteCount: null, voted: false });
+    expect(parseChallengeVote({ vote_count: "12", voted: 1 })).toEqual({ voteCount: null, voted: false });
+    expect(parseChallengeVote(null)).toBeNull();
+    expect(parseChallengeVote("nope")).toBeNull();
+  });
+
+  it("the server's own refusal reads through, or nothing", () => {
+    expect(challengeVoteServerError({ error: "You can't vote for your own entry." })).toBe(
+      "You can't vote for your own entry.",
+    );
+    expect(challengeVoteServerError({ error: "" })).toBeNull();
+    expect(challengeVoteServerError({})).toBeNull();
+    expect(challengeVoteServerError(null)).toBeNull();
   });
 });

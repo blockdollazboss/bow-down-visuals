@@ -1243,7 +1243,7 @@ export default function StationPanel(props: StationPanelProps) {
                       Hall beside ExploreDesk (search's sibling:
                       browse is the other primary discovery mode). */}
                   <PanelBoundary isLight={isLight} resetKey={`${station.id}:discovery-browse`}><DeskDoor isLight={isLight}>
-                    <DiscoveryBrowseDesk isLight={isLight} />
+                    <DiscoveryBrowseDesk isLight={isLight} isGuest={isGuest} onEnterRoom={props.onEnterRoom} />
                   </DeskDoor></PanelBoundary>
                   {/* Trending Topics (stack-50 census item 8):
                       the site's own live hashtag board on the

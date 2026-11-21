@@ -37,6 +37,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { THEME_PACKS, THEME_PACK_PRICE_VB } from "@/lib/theme-packs";
 import {
+  CREATOR_PACKS_ENDPOINT,
+  CREATOR_PACK_BASE_IDS,
   THEME_KIT_BUNDLE_KINDS,
   THEME_PACKS_PURCHASE_ENDPOINT,
   THEME_PACKS_STATE_ENDPOINT,
@@ -44,14 +46,19 @@ import {
   THEME_PACK_DEVICE_RENDER_ENDPOINT,
   THEME_PACK_DEVICE_ZIP_ENDPOINT,
   THEME_PACK_WORLD_PRICE_VB,
+  buildCreatorPackPayload,
   buildDeviceRenderPayload,
   buildDeviceZipPayload,
   buildKitDownloadPayload,
   buildKitResetPayload,
   buildKitSavePayload,
   buildThemePackPurchasePayload,
+  creatorPackPublishEndpoint,
+  creatorPackPurchaseEndpoint,
   devicePresetsForKind,
   deviceSetName,
+  parseCreatedCreatorPackId,
+  parseCreatorPacks,
   parseDeviceRenderUrl,
   parseSavedMix,
   parseThemePackPurchase,
@@ -284,5 +291,77 @@ describe("theme-packs-desk — the theme-kit panel rides ThemeKitPanel's rails (
     expect(deskSource).toContain("world-theme-kit-download-");
     expect(deskSource).toContain("worldThemePacksDesk.kitSavedMixFailed");
     expect(deskSource).toContain("worldThemePacksDesk.kitLocked");
+  });
+});
+
+describe("theme-packs-desk — creator-made packs ride CreatorPacksSection's rails (B5-01)", () => {
+  it("endpoint constants and builders are the section's exact paths", () => {
+    expect(CREATOR_PACKS_ENDPOINT).toBe("/api/theme-packs/creator-packs");
+    expect(creatorPackPublishEndpoint("cp1")).toBe("/api/theme-packs/creator-packs/cp1/publish");
+    expect(creatorPackPurchaseEndpoint("cp1")).toBe("/api/theme-packs/creator-packs/cp1/purchase");
+  });
+
+  it("the base list is the 2D section's eight house packs, in its order — all real registry packs", () => {
+    expect(CREATOR_PACK_BASE_IDS).toEqual([
+      "golden-marble", "shark-tank", "golden-hour", "kings-set",
+      "arcade-gold", "crimson-marble", "sapphire-marble", "emerald-marble",
+    ]);
+    for (const id of CREATOR_PACK_BASE_IDS) {
+      expect(THEME_PACKS.some((p) => p.id === id), id).toBe(true);
+    }
+  });
+
+  it("the create payload is the rail's exact body — name, base, price, empty mix", () => {
+    expect(buildCreatorPackPayload("Midnight Royalty", "kings-set", 250)).toEqual({
+      name: "Midnight Royalty",
+      basePackId: "kings-set",
+      priceVb: 250,
+      mix: {},
+    });
+  });
+
+  it("the store list parses honestly — bent rows drop, a bent payload is a failed read", () => {
+    expect(parseCreatorPacks({
+      packs: [
+        { id: "cp1", name: "Neon Court", priceVb: 300, published: true, creatorUserId: "u2" },
+        { id: "cp2", name: "Quiet Draft", published: false },
+        { name: "No id" },
+        { id: "cp3" },
+        "junk",
+      ],
+    })).toEqual([
+      { id: "cp1", name: "Neon Court", priceVb: 300, published: true, creatorUserId: "u2" },
+      { id: "cp2", name: "Quiet Draft", priceVb: 0, published: false, creatorUserId: "" },
+    ]);
+    expect(parseCreatorPacks({ packs: [] })).toEqual([]);
+    expect(parseCreatorPacks({})).toBeNull();
+    expect(parseCreatorPacks(null)).toBeNull();
+    expect(parseCreatorPacks([])).toBeNull();
+  });
+
+  it("the create answer's id reads through, or nothing", () => {
+    expect(parseCreatedCreatorPackId({ id: "cp9" })).toBe("cp9");
+    expect(parseCreatedCreatorPackId({ id: "" })).toBeNull();
+    expect(parseCreatedCreatorPackId({ message: "nope" })).toBeNull();
+    expect(parseCreatedCreatorPackId(null)).toBeNull();
+  });
+
+  it("source pins: the section creates, publishes and buys in-World on those rails", () => {
+    expect(deskSource).toContain("<CreatorPacksWorldSection isLight={isLight} />");
+    expect(deskSource).toContain('data-testid="world-creator-packs"');
+    expect(deskSource).toContain("fetch(CREATOR_PACKS_ENDPOINT");
+    expect(deskSource).toContain("fetch(creatorPackPublishEndpoint(createdId)");
+    /* The purchase is the section's one charge: confirmedFetch
+       with the pack's own price as the override — the 2D
+       section's P4 shape — and a cancelled dialog sends nothing. */
+    expect(deskSource).toContain("confirmedFetch(creatorPackPurchaseEndpoint(pack.id)");
+    expect(deskSource).toContain("overrideCost: pack.priceVb");
+    expect(deskSource).toContain("if (!res) return;");
+    expect(deskSource).toContain("world-creator-pack-buy-");
+    expect(deskSource).toContain("world-creator-pack-publish");
+    /* A failed store read is named with a retry, never an
+       invented empty store. */
+    expect(deskSource).toContain("worldThemePacksDesk.creatorLoadFailed");
+    expect(deskSource).toContain("setLoadFailed(true);");
   });
 });

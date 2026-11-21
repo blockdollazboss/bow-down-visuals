@@ -21,6 +21,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
   DISCOVERY_VERTICALS_PATH,
+  discoveryFollowingPath,
   discoveryGenreDetailEmpty,
   discoveryGenrePath,
   discoveryGenresPath,
@@ -182,6 +183,43 @@ describe("discovery-browse — desk + placement pins", () => {
     const browseAt = panelSource.indexOf("<DiscoveryBrowseDesk");
     expect(exploreAt).toBeGreaterThan(-1);
     expect(browseAt).toBeGreaterThan(exploreAt);
-    expect(panelSource).toContain("<DiscoveryBrowseDesk isLight={isLight} />");
+    /* B5-03: the desk now also takes the guest flag (the follow
+       gate) and the room door (the profile door) — the pin
+       follows the render, same strictness. */
+    expect(panelSource).toContain("<DiscoveryBrowseDesk isLight={isLight} isGuest={isGuest} onEnterRoom={props.onEnterRoom} />");
+  });
+});
+
+describe("discovery-browse — creator rows act: follow + profile door (B5-03)", () => {
+  it("the batched follow-state path is the pages' own rail", () => {
+    expect(discoveryFollowingPath(["p1", "p2"])).toBe("/api/discovery/following?ids=p1%2Cp2");
+    expect(discoveryFollowingPath([])).toBe("/api/discovery/following?ids=");
+  });
+
+  it("the follow toggle rides the ChartsBoard's seam — imported, never re-derived", () => {
+    expect(deskSource).toContain('from "@/lib/world/charts-board"');
+    expect(deskSource).toContain("normalizeFollowStates(await res.json())");
+    expect(deskSource).toContain("fetch(discoveryFollowingPath(creatorKey.split(\",\"))");
+    expect(deskSource).toContain("const { method } = followRequest(following);");
+    expect(deskSource).toContain("fetch(followUrl(c.id, following)");
+    expect(deskSource).toContain("followStateFromResponse(await res.json().catch(() => null))");
+    /* The labels are the Charts board's own keys — one follow
+       vocabulary across the palace. */
+    expect(deskSource).toContain('t("worldBoards.chFollowing")');
+    expect(deskSource).toContain('t("worldBoards.chFollow")');
+    expect(deskSource).toContain('data-testid="world-discovery-browse-follow"');
+  });
+
+  it("the follow gate is the Charts board's: members only", () => {
+    expect(deskSource).toContain("if (isGuest || !creatorKey) return;");
+    expect(deskSource).toContain("!isGuest ? (");
+  });
+
+  it("the profile door walks into the creator's palace room — no 2D ejection", () => {
+    expect(deskSource).toContain('data-testid="world-discovery-browse-creator-door"');
+    expect(deskSource).toContain("onClick={() => onEnterRoom(creatorRoomId(c.slug))}");
+    expect(deskSource).toContain('from "@/lib/world/palace-layout"');
+    expect(deskSource).not.toContain('href="/artist');
+    expect(deskSource).toContain('t("worldDiscoveryBrowse.creatorRoomAria"');
   });
 });

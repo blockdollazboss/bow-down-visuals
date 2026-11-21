@@ -22,16 +22,22 @@
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import {
+  PENDING_PAYOUT_LEDGER_KEYS,
+  PENDING_PAYOUT_PATH,
   describeLedgerUsage,
   earningsSourceRows,
   EarningsLoadCancelled,
   fetchBoardJson,
   loadBoardLedger,
+  loadBoardPendingPayout,
   loadBoardStatement,
   normalizeClaims,
   normalizeEarningsResponse,
   normalizeLedger,
   normalizePermanence,
+  parsePendingPayout,
+  pendingPayoutBreakdown,
+  pendingPayoutRows,
   statementLineRows,
   statementPdfPath,
   statementPath,
@@ -499,5 +505,113 @@ describe("the EarningsBoard surface (source pins)", () => {
   it("the host dispatches the board pattern's get-paid station to it", () => {
     expect(stationPanelSrc).toContain('resolution.pattern === "board" && station.id === "get-paid-room"');
     expect(stationPanelSrc).toContain("<EarningsBoard isLight={isLight} isGuest={isGuest} />");
+  });
+});
+
+/* B5-07: the pending-payout ledger card — the earnings page's
+   PendingPayoutCard, in-World: the payable balance with its
+   composition and up to 8 ledger rows, on the page's own rail,
+   an independent section with its own patient load and its own
+   failure state. */
+describe("pending payout (B5-07) — the payable-balance ledger card", () => {
+  const PAYOUT = {
+    pendingCents: 4200,
+    accruedCents: 5000,
+    reversedCents: 300,
+    sponsorReleasedCents: 500,
+    settledCents: 1000,
+    rows: [
+      { id: "r1", sourceKind: "digital_sale", entryType: "accrual", netCents: 1900 },
+      { id: "r2", sourceKind: "store_order", entryType: "reversal", netCents: 300 },
+      { id: "r3", sourceKind: "mystery_kind", entryType: "accrual", netCents: 100 },
+      { sourceKind: "digital_sale", entryType: "accrual", netCents: 5 },
+    ],
+  };
+
+  it("the rail is the page's exact path", () => {
+    expect(PENDING_PAYOUT_PATH).toBe("/api/earnings/pending-payout");
+  });
+
+  it("a real read narrows through; bent rows drop, entryType is reversal only on the exact word", () => {
+    const read = parsePendingPayout(PAYOUT);
+    expect(read?.pendingCents).toBe(4200);
+    expect(read?.rows).toEqual([
+      { id: "r1", sourceKind: "digital_sale", entryType: "accrual", netCents: 1900 },
+      { id: "r2", sourceKind: "store_order", entryType: "reversal", netCents: 300 },
+      { id: "r3", sourceKind: "mystery_kind", entryType: "accrual", netCents: 100 },
+    ]);
+  });
+
+  it("a partial money read is a FAILED read — never a balance with invented zeros", () => {
+    expect(parsePendingPayout(null)).toBeNull();
+    expect(parsePendingPayout({})).toBeNull();
+    expect(parsePendingPayout({ ...PAYOUT, settledCents: "1000" })).toBeNull();
+    expect(parsePendingPayout({ ...PAYOUT, rows: "x" })).toBeNull();
+    const noRows = { ...PAYOUT } as Record<string, unknown>;
+    delete noRows["rows"];
+    expect(parsePendingPayout(noRows)?.rows).toEqual([]);
+  });
+
+  it("the composition follows the page's rule: accrued always, the rest only when they moved money", () => {
+    expect(pendingPayoutBreakdown(parsePendingPayout(PAYOUT)!)).toEqual([
+      { part: "accrued", cents: 5000 },
+      { part: "reversed", cents: 300 },
+      { part: "released", cents: 500 },
+      { part: "settled", cents: 1000 },
+    ]);
+    const quiet = parsePendingPayout({ ...PAYOUT, reversedCents: 0, sponsorReleasedCents: 0, settledCents: 0 })!;
+    expect(pendingPayoutBreakdown(quiet)).toEqual([{ part: "accrued", cents: 5000 }]);
+  });
+
+  it("the card caps at the page's 8 rows", () => {
+    const many = parsePendingPayout({
+      ...PAYOUT,
+      rows: Array.from({ length: 12 }, (_, i) => ({ id: `r${i}`, sourceKind: "digital_sale", entryType: "accrual", netCents: i })),
+    })!;
+    expect(pendingPayoutRows(many)).toHaveLength(8);
+    expect(pendingPayoutRows(many)[7]?.id).toBe("r7");
+  });
+
+  it("the kind labels are the page's own earnings.ledger* keys", () => {
+    expect(PENDING_PAYOUT_LEDGER_KEYS["digital_sale"]).toBe("earnings.ledgerDigitalSale");
+    expect(PENDING_PAYOUT_LEDGER_KEYS["tip_jar_tip"]).toBe("earnings.ledgerTipJarTip");
+    expect(PENDING_PAYOUT_LEDGER_KEYS["mystery_kind"]).toBeUndefined();
+  });
+
+  it("the load rides the patient loop: a malformed payload is a failed attempt, then the real read lands", async () => {
+    let call = 0;
+    const fetchFn = vi.fn(async (input: string) => {
+      expect(input).toBe("/api/earnings/pending-payout");
+      return ++call === 1 ? jsonRes({ nope: true }) : jsonRes(PAYOUT);
+    });
+    const read = await loadBoardPendingPayout(boardDeps({ fetchFn }), { backoffMs: [1] });
+    expect(read.pendingCents).toBe(4200);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
+  it("exhaustion throws — the card's failure state, never a fake $0.00", async () => {
+    const fetchFn = vi.fn(async () => jsonRes({ error: "down" }, 500));
+    await expect(loadBoardPendingPayout(boardDeps({ fetchFn }), { attempts: 2, backoffMs: [1] })).rejects.toThrow();
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
+  it("source pins: the card is an independent section on the earnings tab, in every tab state", () => {
+    expect(boardSrc).toContain("function PendingPayoutWorldCard");
+    expect(boardSrc).toContain("loadBoardPendingPayout({");
+    expect(boardSrc).toContain('data-testid="world-earnings-pending-payout"');
+    expect(boardSrc).toContain('data-testid="world-earnings-pending-payout-failed"');
+    expect(boardSrc).toContain('t("worldBoards.ebPendingPayoutTitle")');
+    expect(boardSrc).toContain("pendingPayoutBreakdown(read)");
+    expect(boardSrc).toContain("pendingPayoutRows(read)");
+    /* It stands BEFORE the headline ternary — present while the
+       headline loads, fails or lands, like its 2D twin. */
+    const cardAt = boardSrc.indexOf("<PendingPayoutWorldCard isLight={isLight} />");
+    const ternaryAt = boardSrc.indexOf("{earningsFailed ? (", cardAt);
+    expect(cardAt).toBeGreaterThan(-1);
+    expect(ternaryAt).toBeGreaterThan(cardAt);
+    /* English copy pins (the catalog carries the page's words). */
+    expect(boards.ebPendingPayoutTitle).toBe("Pending payout — your payable balance");
+    expect(boards.ebPendingAccrued).toBe("accrued {{amount}}");
+    expect(boards.ebPendingReversalSuffix).toBe(" — refund reversal");
   });
 });

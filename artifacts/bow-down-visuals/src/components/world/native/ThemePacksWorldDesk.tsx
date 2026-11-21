@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Clock, Copy, Download, Loader2, Lock, Moon, Palette, RotateCcw, Share2, SlidersHorizontal, Sparkles, Sun } from "lucide-react";
+import { Check, Clock, Copy, Download, Loader2, Lock, Moon, Palette, RotateCcw, Share2, SlidersHorizontal, Sparkles, Store, Sun } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { NativeCard } from "./NativeCard";
@@ -44,20 +44,27 @@ import {
   type PackCustomization,
 } from "@/lib/theme-kit";
 import {
+  CREATOR_PACKS_ENDPOINT,
+  CREATOR_PACK_BASE_IDS,
   THEME_KIT_BUNDLE_KINDS,
   THEME_PACKS_PURCHASE_ENDPOINT,
   THEME_PACKS_STATE_ENDPOINT,
   THEME_PACK_DEVICE_KINDS,
   THEME_PACK_DEVICE_RENDER_ENDPOINT,
   THEME_PACK_DEVICE_ZIP_ENDPOINT,
+  buildCreatorPackPayload,
   buildDeviceRenderPayload,
   buildDeviceZipPayload,
   buildKitDownloadPayload,
   buildKitResetPayload,
   buildKitSavePayload,
   buildThemePackPurchasePayload,
+  creatorPackPublishEndpoint,
+  creatorPackPurchaseEndpoint,
   devicePresetsForKind,
   deviceSetName,
+  parseCreatedCreatorPackId,
+  parseCreatorPacks,
   parseDeviceRenderUrl,
   parseSavedMix,
   parseThemePackPurchase,
@@ -66,6 +73,7 @@ import {
   themeKitCustomizationsEndpoint,
   themeKitDownloadEndpoint,
   themePackServerMessage,
+  type CreatorPack,
 } from "@/lib/world/theme-packs-desk";
 
 /* ─── ThemePacksWorldDesk — Settings' Theme Packs, in-World ─────
@@ -102,7 +110,12 @@ import {
    customization mix, the GET THIS LOOK share), so a walker who
    buys a pack here can actually receive it here. (WallpapersDesk
    nearby is a different feature — wallpaper generation — and
-   is untouched.) */
+   is untouched.)
+   WAVE 5 (B5-01): the desk's third 2D section — CREATOR-MADE
+   PACKS — closes the desk at the bottom: create from a house
+   base, save draft or publish to your store, buy other
+   creators' packs, on the creator-packs rails with the
+   purchase on confirmedFetch at the pack's own price. */
 
 function chipBtn(isLight: boolean) {
   return `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition bdv-touch-target disabled:opacity-50 ${
@@ -667,6 +680,218 @@ function ThemeKitWorldPanel({
   );
 }
 
+/* ─── Creator-made packs (B5-01) — the 2D desk's third section
+   (ThemeKitPanel's CreatorPacksSection), in-World: design a
+   pack from a house base, save it as a draft or publish it to
+   your store, and buy other creators' packs — on the section's
+   own /api/theme-packs/creator-packs rails. The purchase rides
+   confirmedFetch with the pack's own price as the override
+   (variable price, confirmed — the P4 shape the 2D section
+   itself uses); cancelling the dialog sends nothing. A failed
+   store read is named with a retry, never an invented empty
+   store (the World's honesty rule, one step past the 2D
+   section's silent keep). ────────────────────────────────────── */
+function CreatorPacksWorldSection({ isLight }: { isLight: boolean }) {
+  const { t, i18n } = useTranslation();
+  const { user, getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
+  const [name, setName] = useState("");
+  const [basePackId, setBasePackId] = useState<string>(CREATOR_PACK_BASE_IDS[0]);
+  const [priceVb, setPriceVb] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [packs, setPacks] = useState<CreatorPack[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const load = async () => {
+    try {
+      const token = await getAccessToken();
+      const res = await fetch(CREATOR_PACKS_ENDPOINT, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error(`creator packs ${res.status}`);
+      const parsed = parseCreatorPacks(await res.json().catch(() => null));
+      if (!parsed) throw new Error("creator packs shape");
+      setPacks(parsed);
+      setLoadFailed(false);
+    } catch {
+      setLoadFailed(true);
+    }
+  };
+  useEffect(() => {
+    if (!user) return;
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  const create = async (publish: boolean) => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const token = await getAccessToken();
+      if (!token) throw new Error(t("worldThemePacksDesk.creatorSigninCreate"));
+      const res = await fetch(CREATOR_PACKS_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(buildCreatorPackPayload(name, basePackId, priceVb)),
+      });
+      const json = (await res.json().catch(() => null)) as unknown;
+      const createdId = parseCreatedCreatorPackId(json);
+      if (!res.ok || !createdId) throw new Error(apiErrorMessage(json, t("worldThemePacksDesk.creatorCreateError")));
+      if (publish) {
+        const pub = await fetch(creatorPackPublishEndpoint(createdId), {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        /* "Live in the store" is a claim the publish call has to
+           earn (the 2D section's own rule): the draft exists
+           either way — say which world landed. */
+        if (!pub.ok) throw new Error(t("worldThemePacksDesk.creatorPublishSnag"));
+      }
+      setMessage(publish ? t("worldThemePacksDesk.creatorLive") : t("worldThemePacksDesk.creatorDraftSaved"));
+      setName("");
+      void load();
+    } catch (err) {
+      setMessage(plainErrorText(err, t("worldThemePacksDesk.creatorCreateError")));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const buy = async (pack: CreatorPack) => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const token = await getAccessToken();
+      if (!token) throw new Error(t("worldThemePacksDesk.creatorSigninBuy"));
+      const res = await confirmedFetch(creatorPackPurchaseEndpoint(pack.id), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+        overrideCost: pack.priceVb,
+      });
+      if (!res) return;
+      const json = (await res.json().catch(() => null)) as unknown;
+      if (!res.ok) throw new Error(apiErrorMessage(json, t("worldThemePacksDesk.creatorBuyError")));
+      setMessage(t("worldThemePacksDesk.creatorOwned"));
+    } catch (err) {
+      setMessage(plainErrorText(err, t("worldThemePacksDesk.creatorBuyError")));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section data-testid="world-creator-packs" className={`rounded-xl border px-3 py-3 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}>
+      <p className={`flex items-center gap-2 text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>
+        <Store className="h-4 w-4 text-[#d4af37]" /> {t("worldThemePacksDesk.creatorTitle")}
+      </p>
+      <p className={`mt-1 text-[11px] leading-relaxed ${muted(isLight)}`}>{t("worldThemePacksDesk.creatorLine")}</p>
+      {user ? (
+        <div className="mt-3 flex flex-wrap items-end gap-2">
+          <label className={`flex flex-col gap-1 text-[11px] font-semibold ${muted(isLight)}`}>
+            {t("worldThemePacksDesk.creatorNameLabel")}
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={80}
+              className={fieldCls(isLight)}
+              placeholder={t("worldThemePacksDesk.creatorNamePlaceholder")}
+            />
+          </label>
+          <label className={`flex flex-col gap-1 text-[11px] font-semibold ${muted(isLight)}`}>
+            {t("worldThemePacksDesk.creatorBaseLabel")}
+            <select value={basePackId} onChange={(e) => setBasePackId(e.target.value)} className={fieldCls(isLight)}>
+              {CREATOR_PACK_BASE_IDS.map((id) => {
+                const base = THEME_PACKS.find((p) => p.id === id);
+                return (
+                  <option key={id} value={id}>
+                    {base ? themePackCopy(base, t).name : id}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+          <label className={`flex flex-col gap-1 text-[11px] font-semibold ${muted(isLight)}`}>
+            {t("worldThemePacksDesk.creatorPriceLabel")}
+            <input
+              type="number"
+              min={0}
+              max={100000}
+              value={priceVb}
+              onChange={(e) => setPriceVb(Number(e.target.value))}
+              className={`${fieldCls(isLight)} w-28`}
+            />
+          </label>
+          <button
+            type="button"
+            disabled={busy || !name.trim()}
+            onClick={() => void create(false)}
+            data-testid="world-creator-pack-save-draft"
+            className={chipBtn(isLight)}
+          >
+            {t("worldThemePacksDesk.creatorSaveDraft")}
+          </button>
+          <button
+            type="button"
+            disabled={busy || !name.trim()}
+            onClick={() => void create(true)}
+            data-testid="world-creator-pack-publish"
+            className={chipBtn(isLight)}
+          >
+            {t("worldThemePacksDesk.creatorPublish")}
+          </button>
+        </div>
+      ) : (
+        <p className={`mt-2 text-[11px] ${muted(isLight)}`}>{t("worldThemePacksDesk.creatorSignin")}</p>
+      )}
+      {message ? (
+        <p className={`mt-2 text-[11px] ${muted(isLight)}`} role="status">{message}</p>
+      ) : null}
+      {loadFailed && user ? (
+        <p role="alert" className="mt-2 text-[11px] font-semibold text-red-400">
+          {t("worldThemePacksDesk.creatorLoadFailed")}{" "}
+          <button type="button" className="underline" onClick={() => void load()}>
+            {t("worldThemePacksDesk.creatorRetry")}
+          </button>
+        </p>
+      ) : null}
+      {packs.length > 0 ? (
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          {packs.map((p) => (
+            <li
+              key={p.id}
+              data-testid={`world-creator-pack-${p.id}`}
+              className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 ${isLight ? "border-[#7A5A12]/20" : "border-white/10"}`}
+            >
+              <span className="text-[11px]">
+                <span className={`font-semibold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{p.name}</span>
+                <span className={muted(isLight)}>
+                  {" "}— {p.priceVb === 0
+                    ? t("worldThemePacksDesk.creatorFree")
+                    : t("worldThemePacksDesk.creatorPriceLine", { price: p.priceVb.toLocaleString(i18n.language) })}
+                  {p.published ? "" : t("worldThemePacksDesk.creatorDraftSuffix")}
+                </span>
+              </span>
+              {p.published ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void buy(p)}
+                  data-testid={`world-creator-pack-buy-${p.id}`}
+                  className={`${chipBtn(isLight)} shrink-0`}
+                >
+                  {p.priceVb === 0 ? t("worldThemePacksDesk.creatorGet") : t("worldThemePacksDesk.creatorBuy")}
+                </button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
 export function ThemePacksWorldDesk({ isLight }: { isLight: boolean }) {
   const { t, i18n } = useTranslation();
   const { user, getAccessToken } = useAuth();
@@ -944,6 +1169,11 @@ export function ThemePacksWorldDesk({ isLight }: { isLight: boolean }) {
             </article>
           );
         })}
+
+        {/* B5-01: the desk's third 2D section — creator-made
+            packs: design from a house base, publish to your
+            store, buy other creators' packs, in-World. */}
+        <CreatorPacksWorldSection isLight={isLight} />
 
         {!activePack.house ? (
           <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3 py-2 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}>

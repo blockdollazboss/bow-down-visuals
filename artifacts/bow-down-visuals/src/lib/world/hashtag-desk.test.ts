@@ -194,3 +194,45 @@ describe("hashtag-desk — challenge rows open the challenge in-World (B4-14)", 
     expect(deskSource).not.toContain("window.open");
   });
 });
+
+describe("hashtag-desk — the opened challenge votes in-World (B5-02)", () => {
+  const gamesSource = read("../../components/world/native/GamesPanels.tsx");
+
+  it("the expansion reads the voting gate off the same challenge read", () => {
+    expect(deskSource).toContain("parseChallengeVoting(await detailClone.json().catch(() => null))");
+    expect(deskSource).toContain("setVoteState(");
+    expect(deskSource).toContain("viewerVoted");
+  });
+
+  it("each standing carries a vote toggle on the challenge page's own rail", () => {
+    expect(deskSource).toContain('data-testid="world-hashtag-challenge-vote"');
+    expect(deskSource).toContain("fetch(challengeVotePath(openChallengeSlug)");
+    expect(deskSource).toContain("body: JSON.stringify(buildChallengeVotePayload(entryId))");
+    expect(deskSource).toContain("parseChallengeVote(json)");
+    expect(deskSource).toContain("challengeVoteServerError(json)");
+    /* Voting is free — the toggle never routes through the
+       credit-confirmation flow the paid rails use. */
+    expect(deskSource).not.toContain("confirmedFetch");
+    expect(deskSource).not.toContain("useConfirmedApi");
+  });
+
+  it("the gate is honest: closed challenges say so, guests are told to sign in", () => {
+    expect(deskSource).toContain('t("worldHashtag.challengeVotingClosed")');
+    expect(deskSource).toContain('t("worldHashtag.challengeVoteSignin")');
+    expect(deskSource).toContain('t("worldHashtag.challengeVoteNote")');
+    expect(deskSource).toContain("voting?.canVote && user");
+  });
+
+  it("a refused vote is named, never a silent no-flip", () => {
+    expect(deskSource).toContain("setVoteError(plainErrorText(err, t(\"worldHashtag.challengeVoteFailed\")))");
+    expect(deskSource).toContain('role="alert"');
+  });
+
+  it("the Contests Wall carries the same vote on the same seam", () => {
+    expect(gamesSource).toContain('data-testid="world-contest-vote"');
+    expect(gamesSource).toContain("fetch(challengeVotePath(weekly.slug)");
+    expect(gamesSource).toContain("challengeCanVote(weekly.status)");
+    expect(gamesSource).toContain('t("worldPrimitives.gmVoteSignin")');
+    expect(gamesSource).toContain("parseChallengeVote(json)");
+  });
+});

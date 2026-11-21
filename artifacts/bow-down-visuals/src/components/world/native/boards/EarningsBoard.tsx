@@ -24,12 +24,16 @@ import { TipJarDesk } from "@/components/world/native/TipJarDesk";
 import { ledgerPage } from "@/lib/world/money-desks-2";
 import { GUEST_SIGN_IN_HREF } from "@/lib/world/guest-honest";
 import {
+  PENDING_PAYOUT_LEDGER_KEYS,
   earningsSourceRows,
   fetchBoardJson,
   loadBoardLedger,
+  loadBoardPendingPayout,
   loadBoardStatement,
   normalizeClaims,
   normalizePermanence,
+  pendingPayoutBreakdown,
+  pendingPayoutRows,
   statementIsEmpty,
   statementLineRows,
   statementLineText,
@@ -43,6 +47,7 @@ import {
   type EarningsResponse,
   type EarningsStatement,
   type LedgerEntry,
+  type PendingPayout,
 } from "@/lib/world/earnings-board";
 
 /* ─── EarningsBoard — the Get Paid Room as a palace board ────────────
@@ -79,9 +84,119 @@ import {
    fresh token per attempt — so a waking box or a token hiccup
    reads as "still trying", never as a dead board. Guests hold no
    hand: earnings are member data, so a guest gets the sign-in
-   pitch and no fetch ever fires for them. */
+   pitch and no fetch ever fires for them.
+   Wave 5 (B5-07): the earnings tab also carries the page's
+   PendingPayoutCard — the payable-balance ledger card
+   (composition + up to 8 rows) on /api/earnings/pending-payout,
+   an independent section in every tab state with its own load
+   and failure states, exactly as the page mounts it. */
 
 type EarningsTab = "earnings" | "ledger";
+
+/* ─── The pending-payout ledger card (B5-07) ───────────────────
+   The earnings page's PendingPayoutCard, in-World: the payable
+   balance with its composition and up to 8 ledger rows, on
+   GET /api/earnings/pending-payout. Like its 2D twin it is an
+   INDEPENDENT section — its own patient load, its own loading
+   and failure+retry states — rendered in every state of the
+   earnings tab, never hostage to the headline load above it.
+   A failed read says so; it never renders $0.00. (This is the
+   ledger behind the PayoutDesk's Connect total below — the
+   breakdown a creator checks before cashing out.) */
+function PendingPayoutWorldCard({ isLight }: { isLight: boolean }) {
+  const { t, i18n } = useTranslation();
+  const { getAccessToken } = useAuth();
+  const [read, setRead] = useState<PendingPayout | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [tick, setTick] = useState(0);
+  const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
+  const strong = isLight ? "text-[#2a1e07]" : "text-white";
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const parsed = await loadBoardPendingPayout({
+          getToken: () => getAccessToken(),
+          isCancelled: () => cancelled,
+        });
+        if (!cancelled) {
+          setRead(parsed);
+          setFailed(false);
+        }
+      } catch (err) {
+        if (!cancelled && !(err instanceof EarningsLoadCancelled)) setFailed(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tick]);
+
+  const partLabel = (part: "accrued" | "reversed" | "released" | "settled", cents: number) =>
+    t(
+      part === "accrued"
+        ? "worldBoards.ebPendingAccrued"
+        : part === "reversed"
+          ? "worldBoards.ebPendingReversed"
+          : part === "released"
+            ? "worldBoards.ebPendingReleased"
+            : "worldBoards.ebPendingSettled",
+      { amount: usd(cents, i18n.language) },
+    );
+
+  return (
+    <NativeCard isLight={isLight} title={t("worldBoards.ebPendingPayoutTitle")}>
+      <div data-testid="world-earnings-pending-payout">
+        <p className={`text-xs ${muted}`}>{t("worldBoards.ebPendingPayoutNote")}</p>
+        {failed ? (
+          <div className="mt-2" data-testid="world-earnings-pending-payout-failed">
+            <NativeErrorState
+              isLight={isLight}
+              title={t("worldBoards.ebPendingPayoutLoadFailedTitle")}
+              message={t("worldBoards.ebPendingPayoutLoadFailed")}
+              onRetry={() => {
+                setFailed(false);
+                setRead(null);
+                setTick((n) => n + 1);
+              }}
+            />
+          </div>
+        ) : !read ? (
+          <p className={`mt-2 text-sm ${muted}`}>{t("worldBoards.ebPendingPayoutLoading")}</p>
+        ) : (
+          <>
+            <p className={`mt-2 text-2xl font-black ${strong}`}>{usd(read.pendingCents, i18n.language)}</p>
+            <p className={`mt-1 text-xs ${muted}`}>
+              {pendingPayoutBreakdown(read)
+                .map((p) => partLabel(p.part, p.cents))
+                .join(" · ")}
+            </p>
+            {read.rows.length > 0 && (
+              <ul className="mt-3 space-y-1">
+                {pendingPayoutRows(read).map((r) => (
+                  <li key={r.id} className={`flex justify-between gap-2 text-xs ${muted}`}>
+                    <span>
+                      {PENDING_PAYOUT_LEDGER_KEYS[r.sourceKind]
+                        ? t(PENDING_PAYOUT_LEDGER_KEYS[r.sourceKind]!)
+                        : r.sourceKind}
+                      {r.entryType === "reversal" ? t("worldBoards.ebPendingReversalSuffix") : ""}
+                    </span>
+                    <span className={r.entryType === "reversal" ? "font-semibold text-red-400" : `font-semibold ${strong}`}>
+                      {r.entryType === "reversal" ? "−" : "+"}
+                      {usd(r.netCents, i18n.language)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </div>
+    </NativeCard>
+  );
+}
 
 function fmtDate(iso: string | null, locale: string): string {
   if (!iso) return "";
@@ -378,7 +493,12 @@ export function EarningsBoard({ isLight, isGuest }: { isLight: boolean; isGuest:
       </div>
 
       {tab === "earnings" ? (
-        earningsFailed ? (
+        <>
+          {/* B5-07: the pending-payout ledger card — an
+              independent section in every state of the tab,
+              exactly as its 2D twin mounts in every page state. */}
+          <PendingPayoutWorldCard isLight={isLight} />
+          {earningsFailed ? (
           <NativeErrorState
             isLight={isLight}
             title={t("worldBoards.ebMoneyLedgerWontOpen")}
@@ -570,7 +690,8 @@ export function EarningsBoard({ isLight, isGuest }: { isLight: boolean; isGuest:
                 the money it earns. */}
             <ReferralsDesk isLight={isLight} />
           </>
-        )
+        )}
+        </>
       ) : ledgerFailed ? (
         <NativeErrorState
           isLight={isLight}
