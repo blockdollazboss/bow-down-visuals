@@ -13,6 +13,7 @@ import {
 } from "@/components/world/native";
 import { loadEarnings, EarningsLoadCancelled } from "@/lib/earnings-data";
 import { PayoutDesk } from "@/components/world/native/PayoutDesk";
+import { AffiliatesDesk } from "@/components/world/native/AffiliatesDesk";
 import { MoneyActionsDesk } from "@/components/world/native/MoneyActionsDesk";
 import { CatalogExportDesk } from "@/components/world/native/CatalogExportDesk";
 import { SuccessionDesk } from "@/components/world/native/SuccessionDesk";
@@ -521,6 +522,13 @@ export function EarningsBoard({ isLight, isGuest }: { isLight: boolean; isGuest:
                 earnings it pays out. Bank onboarding is the hosted
                 flow (sanctioned exit, same as the website). */}
             <PayoutDesk isLight={isLight} />
+
+            {/* Stack 50 Wave 5 (B5-08): the affiliate desk — the
+                earnings page's two-chair ledger (who resells your
+                products + what you earn reselling), offer claiming
+                and share links on the /api/affiliates rails, under
+                the payout desk it settles through. */}
+            <AffiliatesDesk isLight={isLight} />
 
             {/* Stack-100 #67: the management desk — permanence
                 elections and Content-ID claim actions on the 2D
