@@ -537,7 +537,7 @@ router.post("/hum-to-song", requireAuth, upload.single("hum"), async (req, res) 
         influenceNote:
           influence === "audio-conditioning"
             ? "Your hum was passed to the music model as an audio reference, so the arrangement follows its melody directly."
-            : "This ElevenLabs account can't take audio references, so the arrangement was built from your hum's extracted melody (tempo, key, phrasing) as a detailed text brief. The hum is saved to your project and can be re-referenced.",
+            : "This surface can't take audio references, so the arrangement was built from your hum's extracted melody (tempo, key, phrasing) as a detailed text brief. The hum is saved to your project and can be re-referenced.",
         creditsRemaining: creditsAfter,
         genHistoryId,
       };

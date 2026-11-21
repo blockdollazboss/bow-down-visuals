@@ -26,6 +26,7 @@ const photoEnhance = read("../generate/photo-enhance.ts");
 const musicAudio = read("../generate/music-audio.ts");
 const songCover = read("../generate/song-cover.ts");
 const humToSong = read("../generate/hum-to-song.ts");
+const finishMySong = read("../generate/finish-my-song.ts");
 const podcast = read("../generate/podcast.ts");
 const runwayClip = read("../generate/runway-clip.ts");
 const introOutro = read("../generate/intro-outro.ts");
@@ -206,6 +207,29 @@ describe("A4-05 audio routes: post-charge failures speak house refund copy", () 
     );
     expect(podcast).toContain(
       'error: "Could not prepare your episode — please try again."',
+    );
+  });
+});
+
+describe("A5-01 hum-to-song + finish-my-song success influenceNote names no provider", () => {
+  it("text-reference success notes speak house copy in both routes", () => {
+    for (const src of [humToSong, finishMySong]) {
+      expect(src).not.toContain("This ElevenLabs account can't take audio references");
+    }
+    expect(humToSong).toContain(
+      "This surface can't take audio references, so the arrangement was built from your hum's extracted melody (tempo, key, phrasing) as a detailed text brief. The hum is saved to your project and can be re-referenced.",
+    );
+    expect(finishMySong).toContain(
+      "This surface can't take audio references, so the finished song was built from your demo's extracted melody (tempo, key, phrasing) plus the completed lyrics as a detailed brief.",
+    );
+  });
+
+  it("audio-conditioning success notes keep the house 'music model' wording", () => {
+    expect(humToSong).toContain(
+      "Your hum was passed to the music model as an audio reference, so the arrangement follows its melody directly.",
+    );
+    expect(finishMySong).toContain(
+      "Your demo was passed to the music model as an audio reference, so the finished song follows its melody directly.",
     );
   });
 });

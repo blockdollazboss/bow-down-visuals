@@ -310,7 +310,7 @@ router.post("/finish-my-song/complete", requireAuth, publicApiLimiter, upload.si
       influenceNote:
         influence === "audio-conditioning"
           ? "Your demo was passed to the music model as an audio reference, so the finished song follows its melody directly."
-          : "This ElevenLabs account can't take audio references, so the finished song was built from your demo's extracted melody (tempo, key, phrasing) plus the completed lyrics as a detailed brief.",
+          : "This surface can't take audio references, so the finished song was built from your demo's extracted melody (tempo, key, phrasing) plus the completed lyrics as a detailed brief.",
       creditsUsed: FINISH_CREDIT_COST,
       creditsRemaining,
     };
