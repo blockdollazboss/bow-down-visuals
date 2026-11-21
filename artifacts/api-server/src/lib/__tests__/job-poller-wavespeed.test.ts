@@ -28,6 +28,7 @@ import {
   getLipSyncJob,
   markJobSubmitted,
   mergeLipSyncJobResultMeta,
+  recordJobPoll,
   type LipSyncJob,
 } from "../lip-sync-jobs";
 import { __setJobNotificationsDb, listPendingNotifications } from "../job-notifications";
@@ -184,6 +185,32 @@ describe("runSubmitWorker — WaveSpeed route", () => {
     expect(mockWsSubmit).toHaveBeenCalledTimes(1);
     expect(await listPendingNotifications()).toHaveLength(1);
   });
+
+  it("A5-05: a permanent submit rejection stores house copy only — the raw provider text never reaches the job record or the notification", async () => {
+    mockWsSubmit.mockRejectedValue(
+      new WaveSpeedError(
+        "WaveSpeed submit failed: HTTP 422 — bytedance/latentsync rejected field 'video': RAW_PROVIDER_DETAIL",
+        422,
+      ),
+    );
+    const job = await claimedJob();
+
+    await __testHooks.runSubmitWorker(job, "ws-key");
+
+    const failed = (await getLipSyncJob(job.id))!;
+    expect(failed.state).toBe("failed");
+    expect(failed.error?.code).toBe("provider_rejected");
+    expect(failed.error?.message).toBe(
+      "The lip-sync provider rejected this job, so it was not submitted. Please check your clip and audio, then try again.",
+    );
+    expect(failed.error?.message).not.toContain("RAW_PROVIDER_DETAIL");
+    expect(failed.error?.message).not.toContain("WaveSpeed");
+    expect(failed.error?.message).not.toContain("422");
+    const pending = await listPendingNotifications();
+    expect(pending).toHaveLength(1);
+    expect(pending[0].message).not.toContain("RAW_PROVIDER_DETAIL");
+    expect(pending[0].message).not.toContain("WaveSpeed");
+  });
 });
 
 describe("pollOneJob — WaveSpeed route", () => {
@@ -233,6 +260,66 @@ describe("pollOneJob — WaveSpeed route", () => {
     expect(failed.error?.code).toBe("provider_failed");
     expect(failed.error?.message).toContain("Lip Sync reported the generation failed");
     expect(mockWsStatus).toHaveBeenCalledTimes(1); // no silent re-polls of a terminal state
+  });
+
+  it("A5-05: a provider-reported failure stores house copy only — the raw provider error never reaches the job record or the notification", async () => {
+    mockWsStatus.mockResolvedValue({ status: "failed", error: "RAW_PROVIDER_DETAIL: latentsync CUDA OOM" });
+    const job = await pollingJob();
+
+    await __testHooks.pollOneJob(job, "ws-key");
+
+    const failed = (await getLipSyncJob(job.id))!;
+    expect(failed.state).toBe("failed");
+    expect(failed.error?.code).toBe("provider_failed");
+    expect(failed.error?.message).toBe("Lip Sync reported the generation failed. Please try again.");
+    expect(failed.error?.message).not.toContain("RAW_PROVIDER_DETAIL");
+    expect(failed.error?.message).not.toContain("CUDA");
+    const pending = await listPendingNotifications();
+    expect(pending).toHaveLength(1);
+    expect(pending[0].message).not.toContain("RAW_PROVIDER_DETAIL");
+  });
+
+  it("A5-05: poll transport exhaustion stores house copy only — no 'Last error' raw tail on the job record or the notification", async () => {
+    const job = await pollingJob();
+    // Burn 4 of the 5 allowed consecutive poll errors first.
+    for (let i = 0; i < 4; i++) {
+      await recordJobPoll(job.id, { ok: false, error: "earlier transport failure", nextPollInMs: 0 });
+    }
+    const current = (await getLipSyncJob(job.id))!;
+    expect(current.consecutivePollErrors).toBe(4);
+    mockWsStatus.mockRejectedValue(
+      new WaveSpeedError("WaveSpeed status check failed (no response): RAW_PROVIDER_DETAIL socket hang up", null),
+    );
+
+    await __testHooks.pollOneJob(current, "ws-key");
+
+    const failed = (await getLipSyncJob(job.id))!;
+    expect(failed.state).toBe("failed");
+    expect(failed.error?.code).toBe("provider_unreachable");
+    expect(failed.error?.message).toBe(
+      "The lip-sync provider could not be reached after 5 attempts. Please try again later.",
+    );
+    expect(failed.error?.message).not.toContain("RAW_PROVIDER_DETAIL");
+    expect(failed.error?.message).not.toContain("Last error");
+    const pending = await listPendingNotifications();
+    expect(pending).toHaveLength(1);
+    expect(pending[0].message).not.toContain("RAW_PROVIDER_DETAIL");
+  });
+
+  it("A5-05: an interim poll transport failure stores house copy on the still-polling job, not the raw error", async () => {
+    mockWsStatus.mockRejectedValue(
+      new WaveSpeedError("WaveSpeed status check failed (no response): RAW_PROVIDER_DETAIL socket hang up", null),
+    );
+    const job = await pollingJob();
+
+    await __testHooks.pollOneJob(job, "ws-key");
+
+    const still = (await getLipSyncJob(job.id))!;
+    expect(still.state).toBe("polling");
+    expect(still.consecutivePollErrors).toBe(1);
+    expect(still.error?.code).toBe("provider_poll_error");
+    expect(still.error?.message).toBe("The lip-sync provider could not be reached — checking again shortly.");
+    expect(still.error?.message).not.toContain("RAW_PROVIDER_DETAIL");
   });
 
   it("a balance error while polling fails closed instead of burning the poll budget", async () => {
