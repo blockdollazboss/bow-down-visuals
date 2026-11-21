@@ -1,11 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, Compass, Disc3, Flame, Music2, Play, Sparkles, Tags, Users, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Compass, Disc3, Flame, Music2, Play, Plus, Sparkles, Tags, Users, X } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import { NativeCard } from "@/components/world/native/NativeCard";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "@/components/world/native/NativeStates";
 import { VERTICALS, VERTICAL_META, isVerticalKey } from "@/lib/verticals";
 import {
+  followRequest,
+  followStateFromResponse,
+  followUrl,
+  normalizeFollowStates,
+} from "@/lib/world/charts-board";
+import { creatorRoomId } from "@/lib/world/palace-layout";
+import {
   DISCOVERY_VERTICALS_PATH,
+  discoveryFollowingPath,
   discoveryGenreDetailEmpty,
   discoveryGenrePath,
   discoveryGenresPath,
@@ -16,6 +25,7 @@ import {
   parseDiscoveryGenres,
   parseDiscoveryVerticalDetail,
   parseDiscoveryVerticals,
+  type DiscoveryCreator,
   type DiscoveryGenreDetail,
   type DiscoveryGenreRow,
   type DiscoveryVerticalDetail,
@@ -39,7 +49,14 @@ import {
    the rails are public, exactly as the pages are.
    Honest states: each list and each hub loads, fails (error +
    retry, never dressed as an empty lane), or reads empty on
-   its own. */
+   its own.
+   Wave 5 (B5-03): the creator rows act — a FOLLOW toggle on
+   the ChartsBoard's follow seam (the pages' useFollowStates
+   pattern: one batched state read, the toggle folding the
+   server's answer; members only, exactly as the Charts board
+   gates it) and a PROFILE DOOR: the name/avatar walks the
+   walker into that creator's palace room, the in-World form
+   of the 2D CreatorCard's /artist/:slug link. */
 
 type ListState<T> = { kind: "loading" } | { kind: "error" } | { kind: "ready"; rows: T[] };
 type View = { kind: "home" } | { kind: "genre"; genre: string } | { kind: "vertical"; key: string };
@@ -50,8 +67,21 @@ type DetailState =
   | { kind: "ready"; vertical: DiscoveryVerticalDetail };
 type Playing = { kind: "track" | "video"; title: string; url: string } | null;
 
-export function DiscoveryBrowseDesk({ isLight }: { isLight: boolean }) {
+export function DiscoveryBrowseDesk({
+  isLight,
+  isGuest,
+  onEnterRoom,
+}: {
+  isLight: boolean;
+  isGuest: boolean;
+  onEnterRoom?: (roomId: string) => void;
+}) {
   const { t } = useTranslation();
+  const { getAccessToken } = useAuth();
+  const authHeaders = useCallback(async (): Promise<Record<string, string>> => {
+    const token = await getAccessToken().catch(() => null);
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }, [getAccessToken]);
   const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
   const strong = isLight ? "text-[#2a1e07]" : "text-white";
   const rowCls = `flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition bdv-touch-target ${
@@ -73,6 +103,11 @@ export function DiscoveryBrowseDesk({ isLight }: { isLight: boolean }) {
   const [view, setView] = useState<View>({ kind: "home" });
   const [detail, setDetail] = useState<DetailState | null>(null);
   const [playing, setPlaying] = useState<Playing>(null);
+  /* Follow state for the creator rows on show (B5-03) — the
+     ChartsBoard's pattern: one batched read, members only; a
+     toggle's server answer settles the row either way. */
+  const [followStates, setFollowStates] = useState<Record<string, boolean>>({});
+  const [followBusy, setFollowBusy] = useState<string | null>(null);
 
   const loadVerticals = useCallback(async () => {
     setVerticals({ kind: "loading" });
@@ -102,6 +137,62 @@ export function DiscoveryBrowseDesk({ isLight }: { isLight: boolean }) {
 
   useEffect(() => { void loadVerticals(); }, [loadVerticals]);
   useEffect(() => { void loadGenres(); }, [loadGenres]);
+
+  /* The follow-state seed for the hub on show: every creator
+     row across the hub's shelves (creators + rising), one
+     batched read — the pages' useFollowStates pattern. */
+  const detailCreators: DiscoveryCreator[] =
+    detail?.kind === "ready"
+      ? "genre" in detail
+        ? detail.genre.creators
+        : [...detail.vertical.creators, ...detail.vertical.rising]
+      : [];
+  const creatorKey = detailCreators.map((c) => c.id).join(",");
+  useEffect(() => {
+    if (isGuest || !creatorKey) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(discoveryFollowingPath(creatorKey.split(",")), {
+          headers: await authHeaders(),
+        });
+        if (!res.ok) return;
+        const states = normalizeFollowStates(await res.json());
+        if (!cancelled) setFollowStates((prev) => ({ ...prev, ...states }));
+      } catch {
+        /* unknown state — the toggle still works off the response */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [creatorKey, isGuest]);
+
+  /* The follow toggle — the ChartsBoard's fold, verbatim: the
+     server's answer settles the row; on failure nothing flips. */
+  const toggleFollow = async (c: DiscoveryCreator) => {
+    if (followBusy) return;
+    const following = followStates[c.id] === true;
+    setFollowBusy(c.id);
+    try {
+      const { method } = followRequest(following);
+      const res = await fetch(followUrl(c.id, following), {
+        method,
+        headers: await authHeaders(),
+      });
+      const state = followStateFromResponse(await res.json().catch(() => null));
+      if (res.ok && state) {
+        setFollowStates((prev) => ({ ...prev, [c.id]: state.followed }));
+      } else if (res.ok) {
+        setFollowStates((prev) => ({ ...prev, [c.id]: !following }));
+      }
+    } catch {
+      /* the button just doesn't flip — no toast spam in-world */
+    } finally {
+      setFollowBusy(null);
+    }
+  };
 
   const openGenre = async (genre: string) => {
     setView({ kind: "genre", genre });
@@ -143,23 +234,63 @@ export function DiscoveryBrowseDesk({ isLight }: { isLight: boolean }) {
   const verticalLabel = (key: string) =>
     statFor(key)?.label ?? (isVerticalKey(key) ? VERTICAL_META[key].label : key);
 
-  const creatorRow = (c: DiscoveryGenreDetail["creators"][number]) => (
-    <div key={c.id} data-testid="world-discovery-browse-creator" className={rowCls}>
-      {c.avatarUrl ? (
-        <img src={c.avatarUrl} alt={c.displayName} className="h-9 w-9 shrink-0 rounded-full object-cover" loading="lazy" />
-      ) : (
-        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${isLight ? "bg-[#F3E9CF]" : "bg-white/10"}`}>
-          <Users className="h-4 w-4 text-[#d4af37]" />
+  const creatorRow = (c: DiscoveryGenreDetail["creators"][number]) => {
+    const following = followStates[c.id] === true;
+    const face = (
+      <>
+        {c.avatarUrl ? (
+          <img src={c.avatarUrl} alt={c.displayName} className="h-9 w-9 shrink-0 rounded-full object-cover" loading="lazy" />
+        ) : (
+          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${isLight ? "bg-[#F3E9CF]" : "bg-white/10"}`}>
+            <Users className="h-4 w-4 text-[#d4af37]" />
+          </span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span className={`block truncate text-sm font-bold ${strong}`}>{c.displayName}</span>
+          <span className={`block text-xs ${muted}`}>
+            @{c.slug} · {t("worldDiscoveryBrowse.followersLine", { count: fmtDiscoveryCount(c.followerCount) })}
+          </span>
         </span>
-      )}
-      <span className="min-w-0 flex-1">
-        <span className={`block truncate text-sm font-bold ${strong}`}>{c.displayName}</span>
-        <span className={`block text-xs ${muted}`}>
-          @{c.slug} · {t("worldDiscoveryBrowse.followersLine", { count: fmtDiscoveryCount(c.followerCount) })}
-        </span>
-      </span>
-    </div>
-  );
+      </>
+    );
+    return (
+      <div key={c.id} data-testid="world-discovery-browse-creator" className={rowCls}>
+        {onEnterRoom ? (
+          <button
+            type="button"
+            data-testid="world-discovery-browse-creator-door"
+            aria-label={t("worldDiscoveryBrowse.creatorRoomAria", { name: c.displayName })}
+            onClick={() => onEnterRoom(creatorRoomId(c.slug))}
+            className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          >
+            {face}
+          </button>
+        ) : (
+          face
+        )}
+        {!isGuest ? (
+          <button
+            type="button"
+            data-testid="world-discovery-browse-follow"
+            onClick={() => void toggleFollow(c)}
+            disabled={followBusy === c.id}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition bdv-touch-target ${
+              following
+                ? isLight
+                  ? "border border-[#7A5A12]/30 text-[#6B5B36]"
+                  : "border border-white/15 text-white/75"
+                : "bg-[#d4af37] text-black hover:scale-105 disabled:opacity-50"
+            }`}
+          >
+            {following ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+            {following ? t("worldBoards.chFollowing") : t("worldBoards.chFollow")}
+          </button>
+        ) : onEnterRoom ? (
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#d4af37]" />
+        ) : null}
+      </div>
+    );
+  };
 
   const creatorRows = (rows: DiscoveryGenreDetail["creators"]) => (
     <div className="space-y-2">

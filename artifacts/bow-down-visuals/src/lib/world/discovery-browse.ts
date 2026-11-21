@@ -41,6 +41,13 @@
  * ruling, carried here). A malformed ROW drops out rather than
  * rendering as an invented creator or drop.
  *
+ * WAVE 5 (B5-03) — the creator rows act: a FOLLOW toggle on the
+ * discovery follow rails (the ChartsBoard's seam, the pages'
+ * own useFollowStates pattern — members only, as on the pages)
+ * and a PROFILE DOOR: the row's name/avatar walks the walker
+ * into that creator's palace room (creator:<slug> — the
+ * in-World form of the 2D card's /artist/:slug link).
+ *
  * Everything in this module is pure (no fetch, no React); the
  * component in components/world/native/DiscoveryBrowseDesk.tsx
  * is the shell that fetches and renders.
@@ -66,6 +73,19 @@ export function discoveryGenrePath(genre: string, vertical: string | null): stri
 /** The vertical page's own rail (its exact limit). */
 export function discoveryVerticalPath(vertical: string): string {
   return `/api/discovery/vertical/${encodeURIComponent(vertical)}?limit=8`;
+}
+
+/** The batched follow-state read for the creator rows on show
+ *  (B5-03) — the genre/vertical pages' own pattern
+ *  (useFollowStates) and the ChartsBoard's: one GET
+ *  /api/discovery/following?ids= for every row's profile id,
+ *  members only. The toggle itself rides the charts seam's
+ *  rails (lib/world/charts-board followUrl / followRequest /
+ *  followStateFromResponse / normalizeFollowStates) — imported,
+ *  never re-derived, so a follow made here and a follow made
+ *  on the Charts board can never disagree. */
+export function discoveryFollowingPath(ids: string[]): string {
+  return `/api/discovery/following?ids=${encodeURIComponent(ids.join(","))}`;
 }
 
 /* ─── The taxonomy lists ────────────────────────────────────────── */

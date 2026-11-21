@@ -26755,7 +26755,8 @@
     "emptyVerticals": "No lanes came back — the catalog is still here, try again from the top.",
     "genreEmpty": "Nothing tagged \"{{genre}}\" yet — this sound is unclaimed.",
     "verticalEmpty": "The {{name}} lane is wide open — nothing here yet.",
-    "closePlayer": "Close player"
+    "closePlayer": "Close player",
+    "creatorRoomAria": "Open {{name}}'s room"
   },
   "worldChooseArtist": {
     "deskTitle": "Choose Your Artist",
