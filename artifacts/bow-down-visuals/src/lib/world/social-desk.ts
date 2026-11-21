@@ -17,6 +17,10 @@
  *   GET  /api/dm/:id/draft                → { draft } (STACK-20 #15: my saved reply)
  *   PUT  /api/dm/:id/draft                { body } (an empty body clears it)
  *   DELETE /api/dm/:id/draft              (clear my saved reply)
+ *   POST /api/dm/:id/call                 → start a video call (B5-05)
+ *   GET  /api/dm/:id/calls                → { calls } (the thread's call ledger)
+ *   POST /api/dm/calls/:callId/accept · /decline · /end
+ *   WS   /api/dm/calls/ws                 (ringing/signaling socket)
  *
  * Community rails (pages/community.tsx + pages/scheduler.tsx +
  * components/social/PostCard.tsx, verbatim):
@@ -74,6 +78,13 @@
  *   GET|PUT /api/creator-profiles/me/theme-settings      { colorway, headingFont, bodyFont }
  */
 import type { FeedPost } from "@/lib/social-api";
+import {
+  mergeThreadItems, callHistoryLabel, isMissedForViewer,
+  type CallHistoryEntry,
+} from "@/lib/video-call";
+
+export { callHistoryLabel, isMissedForViewer };
+export type { CallHistoryEntry };
 
 /* ─── DM wire shapes (pages/messages.tsx, mirrored exactly) ──────── */
 
@@ -184,6 +195,95 @@ type DmDraftSaveDecision = "skip" | "clear" | "save";
 export function dmDraftSaveDecision(text: string, savedText: string): DmDraftSaveDecision {
   if (text === savedText) return "skip";
   return text.trim().length === 0 ? "clear" : "save";
+}
+
+/* ─── DM video calls (B5-05) ────────────────────────────────────────
+   The Post Office grows the Messages page's call rails, verbatim
+   (pages/messages.tsx + components/messages/VideoCallDock.tsx):
+     POST /api/dm/:id/call                 → start a call in a thread
+     GET  /api/dm/:id/calls                → the thread's call ledger
+     POST /api/dm/calls/:callId/accept · /decline · /end
+     WS   /api/dm/calls/ws                 → ringing/signaling socket
+   The dock component itself is shared with the 2D page — only the
+   history interleave and the seam live here. Call entries are
+   ledger rows, never fake message rows: they merge into the thread
+   by time (lib/video-call's mergeThreadItems, the page's own
+   merger) and render as their own honest line, with a Call back
+   door on the ones the viewer missed (isMissedForViewer). */
+
+export const DM_CALLS_WS_PATH = "/api/dm/calls/ws";
+
+export function dmCallsPath(conversationId: string): string {
+  return `/api/dm/${encodeURIComponent(conversationId)}/calls`;
+}
+
+export function dmStartCallPath(conversationId: string): string {
+  return `/api/dm/${encodeURIComponent(conversationId)}/call`;
+}
+
+type DmCallAction = "accept" | "decline" | "end";
+
+export function dmCallActionPath(callId: string, action: DmCallAction): string {
+  return `/api/dm/calls/${encodeURIComponent(callId)}/${action}`;
+}
+
+const DM_CALL_STATUSES: readonly string[] = [
+  "ringing", "accepted", "declined", "missed", "cancelled",
+  "busy", "blocked", "failed", "ended",
+];
+
+/** Guard a calls payload into ledger entries: a row rides only when
+ *  it carries the server's full identity (ids, a known status, a
+ *  creation stamp); the nullable fields coerce to null rather than
+ *  dropping the row — a call that happened is never silently erased
+ *  over a missing duration. Anything else reads as no calls, never
+ *  a crash. */
+export function normalizeDmCalls(payload: unknown): CallHistoryEntry[] {
+  const rows = (payload as { calls?: unknown } | null | undefined)?.calls;
+  if (!Array.isArray(rows)) return [];
+  const out: CallHistoryEntry[] = [];
+  for (const raw of rows) {
+    if (!raw || typeof raw !== "object") continue;
+    const c = raw as Record<string, unknown>;
+    if (
+      typeof c["id"] !== "string"
+      || typeof c["conversationId"] !== "string"
+      || typeof c["callerUserId"] !== "string"
+      || typeof c["calleeUserId"] !== "string"
+      || typeof c["status"] !== "string"
+      || !DM_CALL_STATUSES.includes(c["status"])
+      || typeof c["createdAt"] !== "string"
+    ) continue;
+    out.push({
+      id: c["id"],
+      conversationId: c["conversationId"],
+      callerUserId: c["callerUserId"],
+      calleeUserId: c["calleeUserId"],
+      status: c["status"] as CallHistoryEntry["status"],
+      endReason: typeof c["endReason"] === "string" ? c["endReason"] : null,
+      durationSeconds: typeof c["durationSeconds"] === "number" ? c["durationSeconds"] : null,
+      createdAt: c["createdAt"],
+      answeredAt: typeof c["answeredAt"] === "string" ? c["answeredAt"] : null,
+      endedAt: typeof c["endedAt"] === "string" ? c["endedAt"] : null,
+    });
+  }
+  return out;
+}
+
+/** One chronological Post Office thread: messages and call entries
+ *  interleaved by time via the page's own merger. While a thread
+ *  search is active the calls step out — the search's scope is the
+ *  messages it actually covers (messages.tsx's own rule). */
+export type DmThreadItem =
+  | { kind: "message"; at: number; message: DmMessage }
+  | { kind: "call"; at: number; call: CallHistoryEntry };
+
+export function dmThreadItems(
+  messages: readonly DmMessage[],
+  calls: readonly CallHistoryEntry[],
+  searching: boolean,
+): DmThreadItem[] {
+  return mergeThreadItems(messages, searching ? [] : calls) as DmThreadItem[];
 }
 
 export function profileResolvePath(slug: string): string {

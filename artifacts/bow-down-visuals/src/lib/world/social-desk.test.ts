@@ -49,6 +49,9 @@ import {
   dmAttachmentNameForUrl, dmWorkLabel, dmFilterMessages, dmConversationMatches,
   dmThreadHighlightSegments,
   dmDraftPath, normalizeDmDraft, dmDraftSaveDecision,
+  DM_CALLS_WS_PATH, dmCallsPath, dmStartCallPath, dmCallActionPath,
+  normalizeDmCalls, dmThreadItems, callHistoryLabel, isMissedForViewer,
+  type CallHistoryEntry,
   COMMUNITY_SUPERFANS_PATH, COMMUNITY_SENTIMENT_PATH,
   GENERATE_COMMUNITY_POST_PATH, COMMUNITY_POST_PLATFORMS_PATH, POSTS_PATH,
   REACT_PATH, reactRemovePath, feedPath, postRepliesPath, postReplyPath,
@@ -162,6 +165,98 @@ describe("DM thread rules — mirrored from messages.tsx", () => {
     expect(normalizeDmConversations({ inbox: [a] })).toEqual({ inbox: [a], requests: [] });
     expect(normalizeDmConversations(null)).toEqual({ inbox: [], requests: [] });
     expect(normalizeDmConversations({ inbox: "nope", requests: 4 })).toEqual({ inbox: [], requests: [] });
+  });
+});
+
+describe("DM video calls (B5-05) — the Messages page's call rails, in-World", () => {
+  function call(over: Partial<CallHistoryEntry> = {}): CallHistoryEntry {
+    return {
+      id: "call1",
+      conversationId: "c1",
+      callerUserId: "u2",
+      calleeUserId: "me",
+      status: "ended",
+      endReason: null,
+      durationSeconds: 125,
+      createdAt: "2026-11-21T10:00:00.000Z",
+      answeredAt: "2026-11-21T10:00:05.000Z",
+      endedAt: "2026-11-21T10:02:10.000Z",
+      ...over,
+    };
+  }
+
+  it("pins every call path verbatim — start, history, actions, socket", () => {
+    expect(dmStartCallPath("c1")).toBe("/api/dm/c1/call");
+    expect(dmStartCallPath("c 1")).toBe("/api/dm/c%201/call");
+    expect(dmCallsPath("c1")).toBe("/api/dm/c1/calls");
+    expect(dmCallsPath("c 1/x")).toBe("/api/dm/c%201%2Fx/calls");
+    expect(dmCallActionPath("call1", "accept")).toBe("/api/dm/calls/call1/accept");
+    expect(dmCallActionPath("call1", "decline")).toBe("/api/dm/calls/call1/decline");
+    expect(dmCallActionPath("call 1", "end")).toBe("/api/dm/calls/call%201/end");
+    expect(DM_CALLS_WS_PATH).toBe("/api/dm/calls/ws");
+  });
+
+  it("a well-formed ledger reads back exactly", () => {
+    expect(normalizeDmCalls({ calls: [call()] })).toEqual([call()]);
+  });
+
+  it("nullable fields coerce to null — a real call is never dropped over a missing duration", () => {
+    const raw = { ...call(), durationSeconds: "125", answeredAt: 42, endedAt: undefined, endReason: 7 };
+    expect(normalizeDmCalls({ calls: [raw] })).toEqual([
+      call({ durationSeconds: null, answeredAt: null, endedAt: null, endReason: null }),
+    ]);
+  });
+
+  it("rows without the server's full identity are dropped; junk payloads read as no calls", () => {
+    expect(normalizeDmCalls({ calls: [call({ status: "exploded" as CallHistoryEntry["status"] })] })).toEqual([]);
+    expect(normalizeDmCalls({ calls: [{ ...call(), callerUserId: 9 }] })).toEqual([]);
+    expect(normalizeDmCalls({ calls: [{ ...call(), createdAt: null }] })).toEqual([]);
+    expect(normalizeDmCalls({ calls: [null, "ring", call({ id: "ok" })] }).map((c) => c.id)).toEqual(["ok"]);
+    expect(normalizeDmCalls({ calls: "nope" })).toEqual([]);
+    expect(normalizeDmCalls({})).toEqual([]);
+    expect(normalizeDmCalls(null)).toEqual([]);
+    expect(normalizeDmCalls(undefined)).toEqual([]);
+  });
+
+  it("the thread merge interleaves calls with messages by time (the page's own merger)", () => {
+    const msgs: DmMessage[] = [
+      { id: "m1", senderUserId: "me", body: "before", created_at: "2026-11-21T09:00:00.000Z" },
+      { id: "m2", senderUserId: "u2", body: "after", created_at: "2026-11-21T11:00:00.000Z" },
+    ];
+    const items = dmThreadItems(msgs, [call()], false);
+    expect(items.map((i) => i.kind)).toEqual(["message", "call", "message"]);
+    expect(items[1]).toMatchObject({ kind: "call", call: { id: "call1" } });
+  });
+
+  it("while searching, calls step out — the search's scope is the messages it covers", () => {
+    const msgs: DmMessage[] = [
+      { id: "m1", senderUserId: "me", body: "only", created_at: "2026-11-21T09:00:00.000Z" },
+    ];
+    expect(dmThreadItems(msgs, [call()], true).map((i) => i.kind)).toEqual(["message"]);
+  });
+
+  it("labels and the missed rule are the page's own (lib/video-call, re-exported by the seam)", () => {
+    expect(callHistoryLabel(call(), "me")).toBe("Video call · 2m 05s");
+    expect(callHistoryLabel(call({ status: "missed", durationSeconds: null }), "me")).toBe("Missed video call");
+    expect(isMissedForViewer(call({ status: "missed" }), "me")).toBe(true);
+    expect(isMissedForViewer(call({ status: "busy" }), "me")).toBe(true);
+    expect(isMissedForViewer(call({ status: "missed" }), "u2")).toBe(false);
+    expect(isMissedForViewer(call({ status: "ended" }), "me")).toBe(false);
+  });
+
+  it("the desk mounts the real dock and renders the ledger in-thread — no pretend stub", () => {
+    expect(deskSrc).toContain("VideoCallDock");
+    expect(deskSrc).toContain("dmCallsPath(id)");
+    expect(deskSrc).toContain("normalizeDmCalls(d)");
+    expect(deskSrc).toContain("setCallsFailed(true)");
+    expect(deskSrc).toContain('data-testid="world-dm-call-history-row"');
+    expect(deskSrc).toContain('data-testid="world-dm-call-back"');
+    expect(deskSrc).toContain('data-testid="world-dm-calls-load-error"');
+    expect(deskSrc).toContain("callStarterRef.current?.()");
+    expect(deskSrc).toContain("getAccessToken={getAccessToken}");
+    expect(deskSrc).toContain("dmThreadItems(visibleMsgs, calls");
+    /* The dock's REST writes ride the desk's own apiJson seam. */
+    expect(deskSrc).toContain("const dockApi = useMemo(");
   });
 });
 
