@@ -41,6 +41,7 @@ const books = read("../books.ts");
 const artistVoices = read("../artist-voices.ts");
 const brandingShop = read("../generate/branding-shop.ts");
 const creatorTiers = read("../creator-tiers.ts");
+const thumbnail = read("../generate/thumbnail.ts");
 
 describe("A-11 product-photo provider-key gates speak house copy", () => {
   it("503s never name Nano Banana / Gemini / Ideogram or demand an API key", () => {
@@ -231,6 +232,18 @@ describe("A5-01 hum-to-song + finish-my-song success influenceNote names no prov
     expect(finishMySong).toContain(
       "Your demo was passed to the music model as an audio reference, so the finished song follows its melody directly.",
     );
+  });
+});
+
+describe("A5-06 thumbnail success payload imageError speaks house copy", () => {
+  it("generateThumbnailImage catch logs the raw SDK error and returns a house sentence", () => {
+    expect(thumbnail).not.toContain(
+      'error: err instanceof Error ? err.message : "Image generation failed."',
+    );
+    expect(thumbnail).toContain(
+      'error: "The thumbnail image couldn\'t be rendered right now — please try again."',
+    );
+    expect(thumbnail).toContain('"[generate-thumbnail] image generation failed"');
   });
 });
 

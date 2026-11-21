@@ -202,7 +202,10 @@ async function generateThumbnailImage(
   content: string,
   platform: string | undefined,
   referenceImageUrl: string | null | undefined,
-  log?: { info: (obj: Record<string, unknown>, msg: string) => void },
+  log?: {
+    info: (obj: Record<string, unknown>, msg: string) => void;
+    error?: (obj: Record<string, unknown>, msg: string) => void;
+  },
 ): Promise<{ url: string | null; error: string | null }> {
   const mainImagePrompt = extractSection(content, /main image prompt/i);
   if (!mainImagePrompt) {
@@ -256,7 +259,10 @@ async function generateThumbnailImage(
     const url = await refreshSupabaseStorageUrl(storageRef);
     return { url, error: null };
   } catch (err: unknown) {
-    return { url: null, error: err instanceof Error ? err.message : "Image generation failed." };
+    /* A5-06: the raw SDK error names the model/provider — log it
+       server-side only; the success body's imageError speaks house copy. */
+    log?.error?.({ err }, "[generate-thumbnail] image generation failed");
+    return { url: null, error: "The thumbnail image couldn't be rendered right now — please try again." };
   }
 }
 
