@@ -100,7 +100,11 @@ describe("unit 51 extraction (worldPrimitives)", () => {
   });
 
   it("en namespace holds exactly 126 keys; referenced keys == catalog keys (zero orphans, zero missing)", () => {
-    expect(enKeys.length).toBe(126);
+    // 126 at unit 51; +4 for Stack 50 Wave 5 B5-02 (the Contests
+    // Wall's challenge vote: gmVote / gmVoted / gmVoteFailed /
+    // gmVoteSignin — the nine non-en values are English-verbatim,
+    // UNREVIEWED; none states a figure, so none joins MONEY_KEYS).
+    expect(enKeys.length).toBe(130);
     const referenced = new Set<string>();
     for (const m of allSource.matchAll(/worldPrimitives\.([A-Za-z0-9_]+)/g)) {
       referenced.add(m[1]);

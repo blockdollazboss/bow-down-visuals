@@ -24531,7 +24531,11 @@
     "gmYouSuffix": " — toi",
     "gmPointsMeta": "{{points}} pts",
     "gmYouStandAt": "Tu es à la place",
-    "gmBoardInSight": "— le haut du classement est en vue."
+    "gmBoardInSight": "— le haut du classement est en vue.",
+    "gmVote": "Vote",
+    "gmVoteFailed": "That vote didn't land — try again.",
+    "gmVoteSignin": "Sign in to vote — votes are free.",
+    "gmVoted": "Voted"
   },
   "worldRemainder": {
     "acdGuestTitle": "Creator Academy — cours, guides et vidéos pratiques",
@@ -26508,7 +26512,13 @@
     "byCreator": "@{{name}}",
     "noPlayable": "This row doesn't carry a playable file here.",
     "invalidTag": "That's not a tag — letters and numbers, up to 60 characters.",
-    "closePlayer": "Close"
+    "closePlayer": "Close",
+    "challengeVote": "Vote",
+    "challengeVoteFailed": "That vote didn't land — try again.",
+    "challengeVoteNote": "One vote per entry — no voting your own; your fans have to do that.",
+    "challengeVoteSignin": "Sign in to vote — votes are free.",
+    "challengeVoted": "Voted",
+    "challengeVotingClosed": "Voting is closed for this challenge."
   },
   "worldTranslatorBench": {
     "addedToProject": "Finished dubs are added to your project, ready for the editor and the scheduler.",

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Hash, Loader2, Music2, Play, Search, Trophy, X } from "lucide-react";
+import { Hash, Loader2, Music2, Play, Search, ThumbsUp, Trophy, X } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { plainErrorText } from "@/lib/api-error";
 import { NativeCard } from "@/components/world/native/NativeCard";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "@/components/world/native/NativeStates";
 import { deskInputCls } from "@/components/world/native/CreateDeskLeaf";
@@ -16,7 +18,16 @@ import {
   type HashtagHub,
   type HashtagMedia,
 } from "@/lib/world/hashtag-desk";
-import { parseChallengeStandings, type ContestStanding } from "@/lib/world/games-lobby";
+import {
+  buildChallengeVotePayload,
+  challengeVotePath,
+  challengeVoteServerError,
+  parseChallengeStandings,
+  parseChallengeVote,
+  parseChallengeVoting,
+  type ChallengeVoting,
+  type ContestStanding,
+} from "@/lib/world/games-lobby";
 
 /* ─── Hashtag hub, in-world (Stack 50 wave 3, item B-10) ────────
    The 2D hub at /hashtag/:tag — shorts + videos + tracks +
@@ -43,7 +54,15 @@ import { parseChallengeStandings, type ContestStanding } from "@/lib/world/games
    shows only the weekly contest — so the opening lives here,
    in the desk the walker is already standing at, exactly as
    the media rows open here.) A failed challenge read is the
-   failed state with a retry, never an invented empty board. */
+   failed state with a retry, never an invented empty board.
+
+   Wave 5 (B5-02): the opened challenge VOTES too — the 2D
+   page's defining action (POST /api/challenges/:slug/vote,
+   free, no charge) on the games lobby's vote seam: one toggle
+   button per entry while the challenge is live or judging,
+   the server's answer folding back into the row, a refusal
+   named out loud, guests told to sign in. The Contests Wall
+   carries the same vote on the same seam. */
 
 type DeskState = "idle" | "loading" | "ready" | "failed";
 type Playing = { kind: "short" | "video" | "track"; media: HashtagMedia } | null;
@@ -57,6 +76,7 @@ export function HashtagDesk({
   panelPayload?: unknown;
 }) {
   const { t } = useTranslation();
+  const { user, getAccessToken } = useAuth();
   const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
   const strong = isLight ? "text-[#2a1e07]" : "text-white";
   const goldBtn =
@@ -80,6 +100,14 @@ export function HashtagDesk({
   const [openChallengeSlug, setOpenChallengeSlug] = useState<string | null>(null);
   const [standings, setStandings] = useState<ContestStanding[] | null>(null);
   const [challengeFailed, setChallengeFailed] = useState(false);
+  /* Voting (B5-02): the opened challenge's lifecycle gate, the
+     walker's settled vote per entry (seeded from the standings
+     read, folded from each vote's answer), the in-flight entry
+     and the last refusal — named, never silent. */
+  const [voting, setVoting] = useState<ChallengeVoting | null>(null);
+  const [voteState, setVoteState] = useState<Record<string, { count: number; voted: boolean }>>({});
+  const [votingId, setVotingId] = useState<string | null>(null);
+  const [voteError, setVoteError] = useState<string | null>(null);
   const [invalidNote, setInvalidNote] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const lastPayloadTag = useRef<string | null>(null);
@@ -132,12 +160,58 @@ export function HashtagDesk({
   const loadChallenge = async (challenge: HashtagChallenge) => {
     setStandings(null);
     setChallengeFailed(false);
+    setVoting(null);
+    setVoteState({});
+    setVoteError(null);
     try {
       const res = await fetch(hashtagChallengePath(challenge.slug));
       if (!res.ok) throw new Error(`challenge ${res.status}`);
-      setStandings(parseChallengeStandings(await res.json(), 5));
+      /* One read, two shapes: the standings (the B4-14 form) and
+         the voting gate + the walker's settled votes (B5-02) —
+         the clone lets both parses drink from the same answer. */
+      const detailClone = res.clone();
+      const rows = parseChallengeStandings(await res.json(), 5);
+      setStandings(rows);
+      setVoting(parseChallengeVoting(await detailClone.json().catch(() => null)));
+      setVoteState(
+        Object.fromEntries(
+          rows.filter((r) => r.entryId).map((r) => [r.entryId!, { count: r.votes, voted: r.viewerVoted }]),
+        ),
+      );
     } catch {
       setChallengeFailed(true);
+    }
+  };
+
+  /* Cast or withdraw one vote (B5-02) — the challenge page's
+     toggle on its own rail: free, no confirmation charge. The
+     fold takes the server's answer (its count when it sends
+     one, its voted verdict either way); a refusal — voting
+     closed, your own entry — is named with the server's own
+     words when it sent them. */
+  const vote = async (entryId: string) => {
+    if (!openChallengeSlug || votingId) return;
+    setVotingId(entryId);
+    setVoteError(null);
+    try {
+      const token = await getAccessToken();
+      const res = await fetch(challengeVotePath(openChallengeSlug), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify(buildChallengeVotePayload(entryId)),
+      });
+      const json = (await res.json().catch(() => null)) as unknown;
+      if (!res.ok) throw new Error(challengeVoteServerError(json) ?? t("worldHashtag.challengeVoteFailed"));
+      const outcome = parseChallengeVote(json);
+      if (!outcome) throw new Error(t("worldHashtag.challengeVoteFailed"));
+      setVoteState((prev) => ({
+        ...prev,
+        [entryId]: { count: outcome.voteCount ?? prev[entryId]?.count ?? 0, voted: outcome.voted },
+      }));
+    } catch (err) {
+      setVoteError(plainErrorText(err, t("worldHashtag.challengeVoteFailed")));
+    } finally {
+      setVotingId(null);
     }
   };
 
@@ -318,17 +392,61 @@ export function HashtagDesk({
                                 <p className={`text-xs font-black uppercase tracking-[0.12em] ${muted}`}>
                                   {t("worldHashtag.challengeStandingsHeading")}
                                 </p>
-                                {standings.map((s) => (
-                                  <p key={s.rank} className={`truncate text-xs ${muted}`}>
-                                    {t("worldHashtag.challengeStandingLine", {
-                                      rank: s.rank,
-                                      title: s.entryTitle,
-                                      name: s.creatorName,
-                                      votes: fmtHashtagCount(s.votes),
-                                      views: fmtHashtagCount(s.views),
-                                    })}
-                                  </p>
-                                ))}
+                                {standings.map((s) => {
+                                  const mine = s.entryId ? voteState[s.entryId] : undefined;
+                                  const count = mine?.count ?? s.votes;
+                                  const voted = mine?.voted ?? s.viewerVoted;
+                                  return (
+                                    <div key={s.rank} className="flex items-center gap-2">
+                                      <p className={`min-w-0 flex-1 truncate text-xs ${muted}`}>
+                                        {t("worldHashtag.challengeStandingLine", {
+                                          rank: s.rank,
+                                          title: s.entryTitle,
+                                          name: s.creatorName,
+                                          votes: fmtHashtagCount(count),
+                                          views: fmtHashtagCount(s.views),
+                                        })}
+                                      </p>
+                                      {s.entryId && voting?.canVote && user ? (
+                                        <button
+                                          type="button"
+                                          data-testid="world-hashtag-challenge-vote"
+                                          aria-pressed={voted}
+                                          disabled={votingId === s.entryId}
+                                          onClick={() => void vote(s.entryId!)}
+                                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black transition bdv-touch-target ${
+                                            voted
+                                              ? "bg-[#d4af37] text-black"
+                                              : isLight
+                                                ? "border border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]"
+                                                : "border border-white/15 text-white/75 hover:text-white"
+                                          }`}
+                                        >
+                                          {votingId === s.entryId ? (
+                                            <Loader2 className="h-3 w-3 animate-spin" />
+                                          ) : (
+                                            <ThumbsUp className="h-3 w-3" />
+                                          )}
+                                          {voted ? t("worldHashtag.challengeVoted") : t("worldHashtag.challengeVote")}
+                                          {" · "}
+                                          {fmtHashtagCount(count)}
+                                        </button>
+                                      ) : null}
+                                    </div>
+                                  );
+                                })}
+                                {voting && !voting.canVote ? (
+                                  <p className={`text-xs ${muted}`}>{t("worldHashtag.challengeVotingClosed")}</p>
+                                ) : null}
+                                {voting?.canVote && !user ? (
+                                  <p className={`text-xs ${muted}`}>{t("worldHashtag.challengeVoteSignin")}</p>
+                                ) : null}
+                                {voting?.canVote && user ? (
+                                  <p className={`text-xs ${muted}`}>{t("worldHashtag.challengeVoteNote")}</p>
+                                ) : null}
+                                {voteError ? (
+                                  <p role="alert" className="text-xs font-semibold text-red-400">{voteError}</p>
+                                ) : null}
                               </>
                             )}
                           </div>
