@@ -14,9 +14,17 @@
  * that the rail did not confirm. There is no separate 402 panel:
  * an out-of-credits answer travels the same non-ok path into the
  * server's own words.
+ *
+ * Stack-50 Wave 5 C5-04 wired the section to the speedRamp.*
+ * catalog namespace: the loading line and both no-spend sentences
+ * now resolve through t() instead of bare literals. The pins below
+ * assert the t() call sites AND pin the en catalog values
+ * byte-exact, so the copy itself keeps the same guard it had as
+ * literals.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import en from "../../../locales/en.json";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./SpeedRampSection.tsx");
@@ -33,7 +41,8 @@ describe("presets — documented enhancement; apply stays gated on a loaded pres
     expect(body).toContain("if (res?.ok) {");
     expect(body.indexOf("setPresets(data.presets ?? []);")).toBeGreaterThan(body.indexOf("if (res?.ok) {"));
     expect(body).toContain("/* non-fatal */");
-    expect(src).toContain("Loading presets…");
+    expect(src).toContain('t("speedRamp.errors.loadingPresets")');
+    expect(en.speedRamp.errors.loadingPresets).toBe("Loading presets…");
     expect(src).toContain("Loading ramps…");
   });
 
@@ -50,16 +59,18 @@ describe("paid runs — decline returns; the result and toast sit behind the ok+
     const body = slice(src, "async function handleSlowMotion(factor: 2 | 4 | 8) {", "/* ── 2+3.");
     expect(body).toContain("if (res === null) return; // user cancelled the credit confirm");
     expect(body).toContain("if (!res.ok || !data.url) {");
-    expect(body).toContain('setError(apiErrorMessage(data, "Slow motion failed — no Visual Bucs were spent."));');
+    expect(body).toContain('setError(apiErrorMessage(data, t("speedRamp.errors.slowmoFailed")));');
+    expect(en.speedRamp.errors.slowmoFailed).toBe("Slow motion failed — no Visual Bucs were spent.");
     expect(body.indexOf("setResult({ kind: \"slowmo\"")).toBeGreaterThan(body.indexOf("if (!res.ok || !data.url) {"));
-    expect(body.indexOf('title: "Slow-mo rendered"')).toBeGreaterThan(body.indexOf("setResult({ kind: \"slowmo\""));
+    expect(body.indexOf('title: t("speedRamp.slowmo.rendered")')).toBeGreaterThan(body.indexOf("setResult({ kind: \"slowmo\""));
   });
 
   it("preset/ramp: the same shape, with its own no-spend copy", () => {
     const body = slice(src, "async function handleApplyPreset() {", "/* ── Handoff:");
     expect(body).toContain("if (res === null) return; // user cancelled the credit confirm");
     expect(body).toContain("if (!res.ok || !data.url) {");
-    expect(body).toContain('setError(apiErrorMessage(data, "Speed change failed — no Visual Bucs were spent."));');
+    expect(body).toContain('setError(apiErrorMessage(data, t("speedRamp.errors.speedFailed")));');
+    expect(en.speedRamp.errors.speedFailed).toBe("Speed change failed — no Visual Bucs were spent.");
     expect(body.indexOf("setResult({ kind: \"preset\"")).toBeGreaterThan(body.indexOf("if (!res.ok || !data.url) {"));
   });
 });
