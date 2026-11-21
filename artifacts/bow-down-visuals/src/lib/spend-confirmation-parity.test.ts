@@ -26,6 +26,12 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
 
 const tour = read("../pages/tour.tsx");
 const hub = read("../pages/analytics-hub.tsx");
+const syncTab = read("../components/sync-pitch/SyncTab.tsx");
+const labelPitch = read("../pages/label-pitch.tsx");
+const interviewPrep = read("../pages/interview-prep.tsx");
+const llcGuide = read("../pages/llc-guide.tsx");
+const vaultDrip = read("../components/scheduler/VaultDripSection.tsx");
+const featureVersePanel = read("../components/collabs/FeatureVersePanel.tsx");
 
 /** Slice a top-level function body out of a page source. */
 function bodyOf(src: string, startNeedle: string, endNeedle: string): string {
@@ -92,5 +98,62 @@ describe("the prices the confirmation shows are the ruled ones (unchanged)", () 
     expect(getCreditCost("/api/tour/optimize")?.cost).toBe(300);
     expect(getCreditCost("/api/analytics/insights")?.cost).toBe(100);
     expect(getCreditCost("/api/analytics/suggestions")?.cost).toBe(100);
+  });
+});
+
+describe("stack50 wave5 A5-08 — the missed 2D cluster confirms first", () => {
+  it("SyncTab one-sheet (150) rides confirmedFetch with the cancel return", () => {
+    const callAt = syncTab.indexOf('confirmedFetch("/api/sync-pitch/one-sheet"');
+    expect(callAt).toBeGreaterThanOrEqual(0);
+    expect(syncTab.indexOf("if (!res) return;", callAt)).toBeGreaterThan(callAt);
+    expect(syncTab).not.toContain('authedFetch(getAccessToken, "/api/sync-pitch/one-sheet"');
+  });
+
+  it("label-pitch kit (300) rides confirmedFetch with the cancel return", () => {
+    const callAt = labelPitch.indexOf('confirmedFetch("/api/label-pitch/kit"');
+    expect(callAt).toBeGreaterThanOrEqual(0);
+    expect(labelPitch.indexOf("if (!res) return;", callAt)).toBeGreaterThan(callAt);
+    expect(labelPitch).not.toContain('authedFetch(getAccessToken, "/api/label-pitch/kit"');
+  });
+
+  it("interview-prep session (200) + feedback (100) ride confirmedFetch; the plain helper is gone", () => {
+    expect(interviewPrep).toContain('confirmedFetch("/api/interview-prep/session"');
+    expect(interviewPrep).toContain('confirmedFetch("/api/interview-prep/feedback"');
+    expect(interviewPrep).not.toContain("authedPost(");
+    expect(interviewPrep.split("if (!res) return;").length - 1).toBeGreaterThanOrEqual(2);
+  });
+
+  it("llc-guide ask (100) + plan (100) ride confirmedFetch; the plain helper is gone", () => {
+    expect(llcGuide).toContain('confirmedFetch("/api/llc-guide/ask"');
+    expect(llcGuide).toContain('confirmedFetch("/api/llc-guide/plan"');
+    expect(llcGuide).not.toContain("authedPost(");
+  });
+
+  it("VaultDrip drafts ride confirmedFetch with skipConfirm — drafts are free on the rail", () => {
+    expect(vaultDrip).toContain('confirmedFetch("/api/scheduler/posts"');
+    expect(vaultDrip).toContain("skipConfirm: true");
+    expect(vaultDrip).not.toContain('fetch("/api/scheduler/posts"');
+  });
+
+  it("registry: the A5-08 prices are the ruled ones (unchanged)", () => {
+    expect(getCreditCost("/api/sync-pitch/one-sheet")?.cost).toBe(150);
+    expect(getCreditCost("/api/label-pitch/kit")?.cost).toBe(300);
+    expect(getCreditCost("/api/interview-prep/session")?.cost).toBe(200);
+    expect(getCreditCost("/api/interview-prep/feedback")?.cost).toBe(100);
+    expect(getCreditCost("/api/llc-guide/ask")?.cost).toBe(100);
+    expect(getCreditCost("/api/llc-guide/plan")?.cost).toBe(100);
+    expect(getCreditCost("/api/scheduler/posts")?.cost).toBe(100);
+  });
+});
+
+describe("stack50 wave5 A5-09 — Feature Verse fund confirms at the order's own price", () => {
+  it("only the fund action rides confirmedFetch, with overrideCost + overrideFeature mirroring the World desk", () => {
+    expect(featureVersePanel).toContain('import { useConfirmedApi } from "@/hooks/use-confirmed-api";');
+    expect(featureVersePanel).toContain('if (action === "fund")');
+    expect(featureVersePanel).toContain("overrideCost: order.priceVb");
+    expect(featureVersePanel).toContain("overrideFeature: FEATURE_VERSE_FUND_FEATURE");
+    expect(featureVersePanel).toContain("if (!fundRes) return;");
+    /* Other actions stay on the plain authed path. */
+    expect(featureVersePanel).toContain("await authed(featureVerseActionPath(order.id, action), { method: \"POST\", body })");
   });
 });
