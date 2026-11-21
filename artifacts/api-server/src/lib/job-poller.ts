@@ -655,7 +655,14 @@ async function handleWaveSpeedSubmitError(
     return;
   }
 
-  await fail(message, "provider_rejected");
+  /* House copy only in the job record (A5-05, the runway-clip
+     describeRunwayFailure pattern): the raw provider rejection text
+     stays in the server log below, never in error.message — the job
+     DTO and the failure notification carry that field to the member. */
+  await fail(
+    "The lip-sync provider rejected this job, so it was not submitted. Please check your clip and audio, then try again.",
+    "provider_rejected",
+  );
   logger.error({ jobId: job.id, err: message }, "[job-poller] submit permanently rejected by WaveSpeed");
 }
 
@@ -741,12 +748,22 @@ async function pollOneJob(
     }
     const errors = job.consecutivePollErrors + 1;
     if (errors >= MAX_POLL_ERRORS) {
+      /* House copy only (A5-05): the raw transport error stays in the
+         server log, never in the stored error.message. */
       await fail(
-        `The lip-sync provider could not be reached after ${errors} attempts. Last error: ${message}`,
+        `The lip-sync provider could not be reached after ${errors} attempts. Please try again later.`,
         "provider_unreachable",
       );
+      logger.error({ jobId: job.id, errors, err: message }, "[job-poller] provider unreachable after repeated poll failures");
     } else {
-      await recordJobPoll(job.id, { ok: false, error: message, nextPollInMs: pollBackoffMs(job.polls) });
+      /* The interim poll error is stored on the job record too (and the
+         DTO returns error.message at any state), so it gets the same
+         house treatment — raw detail in the log line below only. */
+      await recordJobPoll(job.id, {
+        ok: false,
+        error: "The lip-sync provider could not be reached — checking again shortly.",
+        nextPollInMs: pollBackoffMs(job.polls),
+      });
       logger.warn({ jobId: job.id, errors, err: message }, "[job-poller] provider poll transport failure");
     }
     return;
@@ -815,10 +832,16 @@ async function pollOneJob(
 
   if (status === "failed") {
     /* Provider-reported FAILED is terminal for that generation — no silent
-       re-submits (each one would spend the user's provider budget). */
+       re-submits (each one would spend the user's provider budget).
+       House copy only (A5-05): the provider's raw error string stays in
+       the server log, never in the stored error.message. */
     await fail(
-      `${display} reported the generation failed: ${remote.error ?? "unknown error"}`,
+      `${display} reported the generation failed. Please try again.`,
       "provider_failed",
+    );
+    logger.error(
+      { jobId: job.id, err: remote.error ?? "unknown error" },
+      "[job-poller] provider reported lip-sync generation failed",
     );
     return;
   }

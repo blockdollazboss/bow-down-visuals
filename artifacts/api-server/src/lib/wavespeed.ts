@@ -122,6 +122,13 @@ function unwrap(payload: unknown): Record<string, unknown> {
   return {};
 }
 
+/**
+ * SERVER-INTERNAL ONLY (A5-05): this text feeds submit-error
+ * classification (the balance regex reads it) and server logs. It
+ * carries the provider's raw detail, so callers must NEVER store it
+ * as a job's error.message or return it to a member — map it to a
+ * house sentence first (the job-poller terminal paths do).
+ */
 function providerErrorMessage(action: string, status: number, bodyText: string): string {
   let detail = bodyText.slice(0, 400);
   try {
@@ -212,14 +219,25 @@ export async function waveSpeedStatus(
   const outputs = data["outputs"];
   const firstOutput = Array.isArray(outputs) ? outputs[0] : undefined;
   const rawError = data["error"];
+  const rawErrorText =
+    typeof rawError === "string"
+      ? rawError
+      : rawError && typeof rawError === "object"
+        ? JSON.stringify(rawError).slice(0, 300)
+        : undefined;
+  if (rawErrorText) {
+    /* A5-05: the provider's raw failure text is logged server-side
+       only. Callers (the job poller, check-provider-job, run-all
+       recovery) receive the house sentence, never the raw string —
+       several of them return this field to members verbatim. */
+    logger.error(
+      { predictionId, providerError: rawErrorText },
+      "[lip-sync] WaveSpeed reported a generation failure (raw detail, server log only)",
+    );
+  }
   return {
     status: typeof data["status"] === "string" ? data["status"] : "",
     outputUrl: typeof firstOutput === "string" ? firstOutput : undefined,
-    error:
-      typeof rawError === "string"
-        ? rawError
-        : rawError && typeof rawError === "object"
-          ? JSON.stringify(rawError).slice(0, 300)
-          : undefined,
+    error: rawErrorText ? "The lip-sync provider reported the generation failed." : undefined,
   };
 }

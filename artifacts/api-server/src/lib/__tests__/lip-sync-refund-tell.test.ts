@@ -317,7 +317,15 @@ describe("the failure tell carries the refund verdict", () => {
     expect(notes).toHaveLength(1);
     expect(notes[0].status).toBe("failed");
     expect(notes[0].title).toBe("Lip sync failed");
-    expect(notes[0].message).toContain("HTTP 422");
+    /* A5-05 re-pin: this expectation used to require the raw provider
+       text ("HTTP 422") in the member's notification — that WAS the
+       leak. The tell now carries the house rejection sentence; the raw
+       provider detail stays in server logs only. */
+    expect(notes[0].message).toContain(
+      "The lip-sync provider rejected this job, so it was not submitted.",
+    );
+    expect(notes[0].message).not.toContain("HTTP 422");
+    expect(notes[0].message).not.toContain("bad payload");
     expect(notes[0].message).toContain(REFUND_SENTENCE);
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({ kind: "lip_sync_failed", category: "money" });
@@ -336,7 +344,11 @@ describe("the failure tell carries the refund verdict", () => {
     expect(refundRows()).toHaveLength(1);
     const notes = await listPendingNotifications();
     expect(notes).toHaveLength(1);
-    expect(notes[0].message).toContain("provider died");
+    /* A5-05 re-pin: this used to require the provider's raw error
+       ("provider died") in the member's notification — that WAS the
+       leak. The tell now carries the house failure sentence only. */
+    expect(notes[0].message).toContain("Lip Sync reported the generation failed.");
+    expect(notes[0].message).not.toContain("provider died");
     expect(notes[0].message).toContain(REFUND_SENTENCE);
     expect(events).toHaveLength(1);
     expect(events[0].body).toContain(REFUND_SENTENCE);

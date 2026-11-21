@@ -115,6 +115,31 @@ describe("waveSpeedStatus + normalizeWaveSpeedStatus", () => {
     expect(url).toBe("https://ws.example/api/v3/predictions/pred-1/result");
   });
 
+  it("A5-05: a provider-reported failure returns house copy only — the raw provider error never leaves the client", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(200, {
+        data: { status: "failed", error: "RAW_PROVIDER_DETAIL: latentsync CUDA OOM in bytedance/latentsync" },
+      }),
+    );
+    const job = await waveSpeedStatus("pred-1", "ws-key");
+    expect(job.status).toBe("failed");
+    expect(job.error).toBe("The lip-sync provider reported the generation failed.");
+    expect(job.error).not.toContain("RAW_PROVIDER_DETAIL");
+    expect(job.error).not.toContain("CUDA");
+    expect(job.error).not.toContain("latentsync");
+  });
+
+  it("A5-05: a provider error object is likewise replaced with house copy, never JSON-stringified raw detail", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(200, {
+        data: { status: "failed", error: { code: "RAW_PROVIDER_DETAIL", detail: "internal stack" } },
+      }),
+    );
+    const job = await waveSpeedStatus("pred-1", "ws-key");
+    expect(job.error).toBe("The lip-sync provider reported the generation failed.");
+    expect(job.error).not.toContain("RAW_PROVIDER_DETAIL");
+  });
+
   it("terminal failure spellings all normalize to failed", () => {
     for (const s of ["failed", "cancelled", "timeout", "deleted"]) {
       expect(normalizeWaveSpeedStatus({ status: s })).toBe("failed");
