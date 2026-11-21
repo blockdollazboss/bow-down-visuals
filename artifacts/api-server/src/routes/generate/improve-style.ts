@@ -103,7 +103,7 @@ function classifyImproveStyleError(
       return {
         status,
         errorType: "invalid_prompt",
-        message: err.message || "The AI provider rejected this style as invalid.",
+        message: "The AI provider rejected this style as invalid.",
       };
     }
   }

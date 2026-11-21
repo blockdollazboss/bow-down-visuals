@@ -187,7 +187,7 @@ function classifyImprovePromptError(
       return {
         status,
         errorType: "invalid_prompt",
-        message: err.message || "The AI provider rejected this prompt as invalid.",
+        message: "The AI provider rejected this prompt as invalid.",
       };
     }
   }

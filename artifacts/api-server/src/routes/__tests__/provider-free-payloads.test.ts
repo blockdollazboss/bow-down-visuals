@@ -42,6 +42,8 @@ const artistVoices = read("../artist-voices.ts");
 const brandingShop = read("../generate/branding-shop.ts");
 const creatorTiers = read("../creator-tiers.ts");
 const thumbnail = read("../generate/thumbnail.ts");
+const improvePrompt = read("../generate/improve-prompt.ts");
+const improveStyle = read("../generate/improve-style.ts");
 
 describe("A-11 product-photo provider-key gates speak house copy", () => {
   it("503s never name Nano Banana / Gemini / Ideogram or demand an API key", () => {
@@ -244,6 +246,20 @@ describe("A5-06 thumbnail success payload imageError speaks house copy", () => {
       'error: "The thumbnail image couldn\'t be rendered right now — please try again."',
     );
     expect(thumbnail).toContain('"[generate-thumbnail] image generation failed"');
+  });
+});
+
+describe("A5-07 improve-prompt + improve-style generic 4xx speaks house copy", () => {
+  it("neither classifier passes the raw SDK message through on the 4xx branch", () => {
+    for (const src of [improvePrompt, improveStyle]) {
+      expect(src).not.toContain("message: err.message ||");
+    }
+    expect(improvePrompt).toContain(
+      'message: "The AI provider rejected this prompt as invalid."',
+    );
+    expect(improveStyle).toContain(
+      'message: "The AI provider rejected this style as invalid."',
+    );
   });
 });
 
