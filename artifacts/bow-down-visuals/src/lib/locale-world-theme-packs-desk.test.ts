@@ -57,17 +57,28 @@ const WAVE4_VERBATIM_KEYS = [
   "kitSoundsNote", "kitTitle",
 ];
 
+/** The B5-01 wave-5 keys (creator-made packs) — English-verbatim
+ *  in every non-en catalog (UNREVIEWED), same treatment. */
+const WAVE5_VERBATIM_KEYS = [
+  "creatorBaseLabel", "creatorBuy", "creatorBuyError", "creatorCreateError",
+  "creatorDraftSaved", "creatorDraftSuffix", "creatorFree", "creatorGet",
+  "creatorLine", "creatorLive", "creatorLoadFailed", "creatorNameLabel",
+  "creatorNamePlaceholder", "creatorOwned", "creatorPriceLabel", "creatorPriceLine",
+  "creatorPublish", "creatorPublishSnag", "creatorRetry", "creatorSaveDraft",
+  "creatorSignin", "creatorSigninBuy", "creatorSigninCreate", "creatorTitle",
+];
+
 /** Registered legit-identical values, per locale — see header. */
 const IDENTICAL_ALLOWLIST: Record<string, string[]> = {
-  es: ["premium", ...WAVE4_VERBATIM_KEYS],
-  fr: ["premium", ...WAVE4_VERBATIM_KEYS],
-  de: ["premium", ...WAVE4_VERBATIM_KEYS],
-  it: ["premium", ...WAVE4_VERBATIM_KEYS],
-  pt: ["premium", ...WAVE4_VERBATIM_KEYS],
-  ar: [...WAVE4_VERBATIM_KEYS],
-  hi: [...WAVE4_VERBATIM_KEYS],
-  ja: [...WAVE4_VERBATIM_KEYS],
-  ko: [...WAVE4_VERBATIM_KEYS],
+  es: ["premium", ...WAVE4_VERBATIM_KEYS, ...WAVE5_VERBATIM_KEYS],
+  fr: ["premium", ...WAVE4_VERBATIM_KEYS, ...WAVE5_VERBATIM_KEYS],
+  de: ["premium", ...WAVE4_VERBATIM_KEYS, ...WAVE5_VERBATIM_KEYS],
+  it: ["premium", ...WAVE4_VERBATIM_KEYS, ...WAVE5_VERBATIM_KEYS],
+  pt: ["premium", ...WAVE4_VERBATIM_KEYS, ...WAVE5_VERBATIM_KEYS],
+  ar: [...WAVE4_VERBATIM_KEYS, ...WAVE5_VERBATIM_KEYS],
+  hi: [...WAVE4_VERBATIM_KEYS, ...WAVE5_VERBATIM_KEYS],
+  ja: [...WAVE4_VERBATIM_KEYS, ...WAVE5_VERBATIM_KEYS],
+  ko: [...WAVE4_VERBATIM_KEYS, ...WAVE5_VERBATIM_KEYS],
 };
 
 const referenced = new Set<string>();
@@ -78,8 +89,9 @@ for (const rel of ["../components/world/native/ThemePacksWorldDesk.tsx"]) {
 describe("locale parity — worldThemePacksDesk (real drafted translations, UNREVIEWED)", () => {
   it("en carries the full namespace", () => {
     // 24 at wave 3 (B-11); +45 for wave 4 B4-01 (the device
-    // downloads + theme-kit panel keys).
-    expect(enKeys.length).toBe(69);
+    // downloads + theme-kit panel keys); +24 for wave 5 B5-01
+    // (the creator-made packs section keys).
+    expect(enKeys.length).toBe(93);
   });
 
   it("every key the desk references exists in en — and en carries no unreferenced key", () => {

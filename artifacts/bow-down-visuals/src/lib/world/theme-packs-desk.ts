@@ -67,6 +67,14 @@
  * mix). These are the pack-DELIVERY rails, not the wallpaper
  * GENERATION desk (WallpapersDesk — its ten-pack bundle and
  * screen-saver rails are a different feature, untouched here).
+ *
+ * WAVE 5 (B5-01) — the desk's third 2D section joins at the
+ * bottom: CREATOR-MADE PACKS (ThemeKitPanel's
+ * CreatorPacksSection) — create from a house base, save draft
+ * or publish, buy other creators' packs — on the section's own
+ * /api/theme-packs/creator-packs rails, its purchase riding
+ * confirmedFetch with the pack's own price as the override,
+ * exactly as the 2D section's purchase does.
  */
 import { THEME_PACK_PRICE_VB, type ThemePack, type ThemePackMode } from "@/lib/theme-packs";
 import { WALLPAPER_PRESETS, type WallpaperPreset } from "@/lib/wallpapers";
@@ -292,4 +300,98 @@ export function buildKitSavePayload(
  *  2D panel's QC-200 Q140 reset). */
 export function buildKitResetPayload(): { mix: PackCustomization } {
   return { mix: {} };
+}
+
+/* ─── Creator-made packs (B5-01) — the 2D desk's third section
+ *     (ThemeKitPanel's CreatorPacksSection), on its own rails:
+ *     design a pack from a house base, save it as a draft or
+ *     publish it to your store, and buy other creators' packs.
+ *     Sales ride the store rails — the flat 5% platform fee
+ *     comes off the top, the creator keeps 95% in Visual Bucs
+ *     (the 2D section's own copy). The purchase is the section's
+ *     one charge and rides confirmedFetch with the pack's own
+ *     price as the override — variable price, confirmed, the
+ *     P4-correct shape the 2D section itself uses. ─────────────── */
+
+export const CREATOR_PACKS_ENDPOINT = "/api/theme-packs/creator-packs";
+
+/** POST /api/theme-packs/creator-packs/:id/publish — the rail's
+ *  exact path for taking one of your drafts live. */
+export function creatorPackPublishEndpoint(id: string): string {
+  return `/api/theme-packs/creator-packs/${encodeURIComponent(id)}/publish`;
+}
+
+/** POST /api/theme-packs/creator-packs/:id/purchase — the rail's
+ *  exact path for buying one published creator pack. */
+export function creatorPackPurchaseEndpoint(id: string): string {
+  return `/api/theme-packs/creator-packs/${encodeURIComponent(id)}/purchase`;
+}
+
+/** The house bases a creator pack is designed from — the 2D
+ *  section's own eight, in its order; every id is a house pack
+ *  in lib/theme-packs' registry, so the desk labels them with
+ *  themePackCopy's names, never a second list of names. */
+export const CREATOR_PACK_BASE_IDS = [
+  "golden-marble",
+  "shark-tank",
+  "golden-hour",
+  "kings-set",
+  "arcade-gold",
+  "crimson-marble",
+  "sapphire-marble",
+  "emerald-marble",
+] as const;
+
+export interface CreatorPack {
+  id: string;
+  name: string;
+  priceVb: number;
+  published: boolean;
+  creatorUserId: string;
+}
+
+/** GET /api/theme-packs/creator-packs → the store list, narrowed
+ *  the section's own tolerant way: a row without an id or a name
+ *  is not a pack and drops out; price defaults to free, publish
+ *  state only on an explicit true. Null when the payload isn't
+ *  the rail's shape at all — a FAILED read, which the desk names
+ *  with a retry instead of rendering an invented empty store. */
+export function parseCreatorPacks(payload: unknown): CreatorPack[] | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const rows = (payload as { packs?: unknown }).packs;
+  if (!Array.isArray(rows)) return null;
+  const out: CreatorPack[] = [];
+  for (const row of rows) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) continue;
+    const r = row as { id?: unknown; name?: unknown; priceVb?: unknown; published?: unknown; creatorUserId?: unknown };
+    if (typeof r.id !== "string" || !r.id || typeof r.name !== "string" || !r.name) continue;
+    out.push({
+      id: r.id,
+      name: r.name,
+      priceVb: typeof r.priceVb === "number" && Number.isFinite(r.priceVb) ? r.priceVb : 0,
+      published: r.published === true,
+      creatorUserId: typeof r.creatorUserId === "string" ? r.creatorUserId : "",
+    });
+  }
+  return out;
+}
+
+/** POST /api/theme-packs/creator-packs — the rail's exact body:
+ *  the design starts from the house base with an empty mix (the
+ *  customization layer is worked in the kit panel above). */
+export function buildCreatorPackPayload(
+  name: string,
+  basePackId: string,
+  priceVb: number,
+): { name: string; basePackId: string; priceVb: number; mix: Record<string, never> } {
+  return { name, basePackId, priceVb, mix: {} };
+}
+
+/** The create answer's new pack id — null when the answer
+ *  doesn't honestly carry one (the section reports the snag
+ *  instead of announcing a pack that may not exist). */
+export function parseCreatedCreatorPackId(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const id = (payload as { id?: unknown }).id;
+  return typeof id === "string" && id ? id : null;
 }
