@@ -107,7 +107,6 @@ import {
   uploadDraftToTikTok,
   downloadVideoBytes,
   TikTokApiError,
-  type TikTokOAuthConfig,
 } from "../lib/social-tiktok";
 import {
   buildXAuthUrl,
@@ -120,9 +119,12 @@ import {
   downloadMediaBytes,
   TWEET_MAX_CHARS,
   XApiError,
-  type XOAuthConfig,
   type XMediaCategory,
 } from "../lib/social-x";
+import {
+  tiktokOAuthConfig as tiktokConfig,
+  xOAuthConfig as xConfig,
+} from "../lib/social-oauth-config";
 import { logger } from "../lib/logger";
 import {
   audienceVisible,
@@ -734,15 +736,8 @@ router.post("/social/instagram/publish", requireAuth, async (req: Request, res: 
    Drafts-tier honesty contract: the response says the video was SENT TO THE
    USER'S TIKTOK INBOX for them to finish publishing — never "published". */
 
-function tiktokConfig(): TikTokOAuthConfig {
-  const clientKey = (process.env.TIKTOK_CLIENT_KEY || "").trim();
-  const clientSecret = (process.env.TIKTOK_CLIENT_SECRET || "").trim();
-  const redirectUri = (process.env.TIKTOK_REDIRECT_URI || "").trim();
-  if (!clientKey || !clientSecret || !redirectUri) {
-    throw new TikTokApiError("TikTok auto-post isn't configured yet.");
-  }
-  return { clientKey, clientSecret, redirectUri };
-}
+/* tiktokConfig is the shared builder (lib/social-oauth-config,
+   D5-01) — one config for the routes and the scheduler worker. */
 
 router.get("/social/tiktok/auth-url", requireAuth, (_req: Request, res: Response) => {
   try {
@@ -1065,18 +1060,10 @@ router.post("/social/tiktok/publish", requireAuth, async (req: Request, res: Res
    developer app) every route answers the same not_configured state as the
    other platforms — nothing fakes a connection or a post. */
 
-function xConfig(req?: Request): XOAuthConfig {
-  const clientId = (process.env.X_CLIENT_ID || "").trim();
-  const clientSecret = (process.env.X_CLIENT_SECRET || "").trim();
-  const redirectUri =
-    (process.env.X_REDIRECT_URI || "").trim() ||
-    derivedRedirectUri(req, "/api/social/x/callback") ||
-    "";
-  if (!clientId || !clientSecret) {
-    throw new XApiError("X auto-post isn't configured yet.");
-  }
-  return { clientId, clientSecret, redirectUri };
-}
+/* xConfig is the shared builder (lib/social-oauth-config, D5-01) —
+   X_REDIRECT_URI wins, else the redirect is derived from this
+   deployment's own origin via the shared site-origin resolver;
+   no production default. */
 
 /* Credits charged per X post — env-overridable without a deploy. Same
    100 Visual Bucs as the other publish rails (registry-pinned). */
