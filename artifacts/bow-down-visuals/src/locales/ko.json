@@ -21174,6 +21174,7 @@
     "dmStatusRequest": "메시지 요청",
     "dmTabInbox": "받은편지함",
     "dmTabRequests": "요청",
+    "dmTabPriority": "우선",
     "dmThreadEmpty": "아직 메시지가 없습니다 — 첫 말을 건네 보세요.",
     "dmThreadErrorMessage": "대화는 괜찮습니다 — 가져오기에 실패했습니다.",
     "dmThreadErrorTitle": "이 스레드를 열지 못했습니다",

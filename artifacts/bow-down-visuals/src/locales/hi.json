@@ -21174,6 +21174,7 @@
     "dmStatusRequest": "संदेश अनुरोध",
     "dmTabInbox": "इनबॉक्स",
     "dmTabRequests": "अनुरोध",
+    "dmTabPriority": "प्राथमिकता",
     "dmThreadEmpty": "अभी कोई संदेश नहीं — पहला शब्द कहें।",
     "dmThreadErrorMessage": "बातचीत ठीक है — लाना फिसल गया।",
     "dmThreadErrorTitle": "यह थ्रेड नहीं खुला",

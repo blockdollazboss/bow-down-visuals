@@ -21174,6 +21174,7 @@
     "dmStatusRequest": "Message request",
     "dmTabInbox": "Inbox",
     "dmTabRequests": "Requests",
+    "dmTabPriority": "Priority",
     "dmThreadEmpty": "No messages yet — say the first word.",
     "dmThreadErrorMessage": "The conversation is fine — the fetch slipped.",
     "dmThreadErrorTitle": "This thread wouldn't open",

@@ -34,6 +34,12 @@
  *   save-decision seam, and the card wiring (restore on thread open,
  *   tone chips, debounced save with an honest save line, markers
  *   cleared on send, guests never touch the rail);
+ * - Stack 50 Wave 5 (B5-06): Priority DMs reach the Post Office —
+ *   the desk mounts PriorityDmPanel's own settings card, lane and
+ *   in-thread buy composer on the community api adapter; the seam
+ *   names the panel's rails; the send stays the panel's
+ *   confirmedFetch at the registry's ruled platform price of
+ *   100 VB (platform-set — no creator pricing);
  * - source pins: the desk components ride these builders, the host
  *   dispatches pattern "social" to them, and the host still renders
  *   the ONE TransferFooter for native resolutions.
@@ -60,6 +66,8 @@ import {
   threadCountOf, threadToggleLabel, mergeThreadChildren, threadReplyAllowed,
   threadReactAllowed,
   SOCIAL_NATIVE_FOLLOW_ONS, SOCIAL_RING2_PROMOTIONS,
+  PRIORITY_DM_SETTINGS_PATH, PRIORITY_DM_INBOX_PATH, PRIORITY_DM_SEND_PATH,
+  priorityDmStatusPath,
   type DmConversation, type DmMessage,
 } from "./social-desk";
 import type { FeedPost } from "@/lib/social-api";
@@ -69,6 +77,8 @@ import { resolveStationPanel } from "./station-panel";
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const deskSrc = read("../../components/world/native/SocialDesk.tsx");
 const panelSrc = read("../../components/world/StationPanel.tsx");
+const priorityPanelSrc = read("../../components/PriorityDmPanel.tsx");
+const creditCostsSrc = read("../../lib/credit-costs.ts");
 
 function conv(over: Partial<DmConversation> = {}): DmConversation {
   return {
@@ -622,5 +632,60 @@ describe("source pins — the desk and its host dispatch", () => {
     // The host still renders exactly one TransferFooter for native
     // resolutions — the desks render none of their own.
     expect(deskSrc).not.toContain("TransferFooter");
+  });
+});
+
+describe("priority DMs in-World (Stack 50 Wave 5, B5-06) — the panel's own three pieces, mounted", () => {
+  it("the seam names the panel's exact rails", () => {
+    expect(PRIORITY_DM_SETTINGS_PATH).toBe("/api/priority-dms/my-settings");
+    expect(PRIORITY_DM_INBOX_PATH).toBe("/api/priority-dms/inbox");
+    expect(PRIORITY_DM_SEND_PATH).toBe("/api/priority-dms/send");
+    expect(priorityDmStatusPath("u 2")).toBe("/api/priority-dms/status?creator=u%202");
+    /* …and the panel itself fetches those very strings. */
+    expect(priorityPanelSrc).toContain('"/api/priority-dms/my-settings"');
+    expect(priorityPanelSrc).toContain('"/api/priority-dms/inbox"');
+    expect(priorityPanelSrc).toContain("/api/priority-dms/status?creator=");
+  });
+
+  it("the desk mounts all three panel pieces — nothing re-implemented", () => {
+    expect(deskSrc).toContain('from "@/components/PriorityDmPanel"');
+    expect(deskSrc).toContain("PriorityDmSettingsCard");
+    expect(deskSrc).toContain("PriorityDmLane");
+    expect(deskSrc).toContain("PriorityDmComposer");
+    /* The api they receive is the community adapter messages.tsx
+       itself hands them. */
+    expect(deskSrc).toContain("const priorityApi = useCommunityApi();");
+    expect(deskSrc).toContain("<PriorityDmSettingsCard api={priorityApi} onNotice={setNotice} />");
+    expect(deskSrc).toContain("<PriorityDmLane");
+    expect(deskSrc).toContain("api={priorityApi}");
+  });
+
+  it("the priority tab sits beside inbox/requests and the lane opens its conversation in-World", () => {
+    expect(deskSrc).toContain('data-testid="world-dm-tab-priority"');
+    expect(deskSrc).toContain('t("worldSocialDesk.dmTabPriority")');
+    expect(deskSrc).toContain('useState<"inbox" | "requests" | "priority">("inbox")');
+    /* A lane tap lands on the thread in THIS desk — no ejection. */
+    expect(deskSrc).toContain('onOpenConversation={(cid) => { void loadConvs(); setTab("inbox"); setActiveId(cid); }}');
+  });
+
+  it("the fan's buy composer rides the open thread, addressed to the other member, fed by the composer draft", () => {
+    expect(deskSrc).toContain("<PriorityDmComposer");
+    expect(deskSrc).toContain("creatorUserId={active.other.user_id}");
+    expect(deskSrc).toContain("body={draft}");
+    expect(deskSrc).toContain("onNotice={setNotice}");
+  });
+
+  it("the charge is the ruled platform 100 VB through CreditConfirm — never a bare post, never creator-priced", () => {
+    /* The send rides confirmedFetch inside the panel itself… */
+    expect(priorityPanelSrc).toContain('confirmedFetch("/api/priority-dms/send"');
+    expect(priorityPanelSrc).not.toContain('api.post("/api/priority-dms/send"');
+    /* …at the registry's ruled price (platform-set; the owner's
+       final ruling — no creator pricing anywhere in the flow). */
+    expect(creditCostsSrc).toContain('"/api/priority-dms/send": { cost: 100, feature: "Priority DM" }');
+    expect(priorityPanelSrc).toContain("PRIORITY_DM_GATE_OFF_COPY");
+    /* The settings save carries only the opt-in + the reply window —
+       the price is never the creator's to send. */
+    expect(priorityPanelSrc).toContain("opted_in: optedIn,");
+    expect(priorityPanelSrc).toContain("reply_window_hours: windowHours,");
   });
 });

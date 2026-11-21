@@ -142,8 +142,12 @@ describe("Social-family extraction (unit 43)", () => {
        helper line, keyed in all 10 catalogs).
        +2 for Stack 50 Wave 4 B4-12 (the Winners' Circle work
        picker's honest load failure title + message, keyed in all
-       10 catalogs, English-verbatim in the nine — UNREVIEWED). */
-    expect(enKeys.length).toBe(651);
+       10 catalogs, English-verbatim in the nine — UNREVIEWED).
+       +1 for Stack 50 Wave 5 B5-06 (dmTabPriority: the Post
+       Office's Priority tab label, keyed in all 10 catalogs —
+       agent-drafted in the nine like the rest of this namespace,
+       UNREVIEWED). */
+    expect(enKeys.length).toBe(652);
   });
 
   it("every catalog key is referenced by a component (no orphans, no remainder)", () => {

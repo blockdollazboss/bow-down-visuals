@@ -21203,6 +21203,7 @@
     "dmStatusRequest": "Solicitação de mensagem",
     "dmTabInbox": "Caixa de entrada",
     "dmTabRequests": "Solicitações",
+    "dmTabPriority": "Prioridade",
     "dmThreadEmpty": "Ainda sem mensagens — diga a primeira palavra.",
     "dmThreadErrorMessage": "A conversa está bem — a busca falhou.",
     "dmThreadErrorTitle": "Esta conversa não abriu",

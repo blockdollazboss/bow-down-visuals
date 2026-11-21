@@ -21203,6 +21203,7 @@
     "dmStatusRequest": "Richiesta di messaggio",
     "dmTabInbox": "Posta in arrivo",
     "dmTabRequests": "Richieste",
+    "dmTabPriority": "Priorità",
     "dmThreadEmpty": "Ancora nessun messaggio — di' la prima parola.",
     "dmThreadErrorMessage": "La conversazione sta bene — è il recupero che è scivolato.",
     "dmThreadErrorTitle": "Questo thread non si è aperto",

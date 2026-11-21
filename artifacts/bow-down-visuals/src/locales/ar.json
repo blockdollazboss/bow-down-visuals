@@ -21290,6 +21290,7 @@
     "dmStatusRequest": "طلب رسالة",
     "dmTabInbox": "صندوق الوارد",
     "dmTabRequests": "الطلبات",
+    "dmTabPriority": "الأولوية",
     "dmThreadEmpty": "لا توجد رسائل بعد — قل الكلمة الأولى.",
     "dmThreadErrorMessage": "المحادثة بخير — تعثر الجلب.",
     "dmThreadErrorTitle": "تعذر فتح هذا الخيط",

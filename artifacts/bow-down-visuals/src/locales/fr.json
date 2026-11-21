@@ -21203,6 +21203,7 @@
     "dmStatusRequest": "Demande de message",
     "dmTabInbox": "Boîte de réception",
     "dmTabRequests": "Demandes",
+    "dmTabPriority": "Priorité",
     "dmThreadEmpty": "Aucun message pour le moment — dites le premier mot.",
     "dmThreadErrorMessage": "La conversation va bien — la récupération a glissé.",
     "dmThreadErrorTitle": "Ce fil n'a pas pu s'ouvrir",

@@ -4,9 +4,13 @@ import { useTranslation } from "react-i18next";
 import {
   Send, Check, X, Ban, Plus, Pin, MessageCircle, Star, BarChart3, Loader2,
   Paperclip, Search, Link2, Sparkles, Music2, Clapperboard, Image as ImageIcon,
-  Repeat2, Bookmark, Trash2, Clock3, Flame, Radio,
+  Repeat2, Bookmark, Trash2, Clock3, Flame, Radio, Zap,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCommunityApi } from "@/lib/community-ui";
+import {
+  PriorityDmComposer, PriorityDmLane, PriorityDmSettingsCard,
+} from "@/components/PriorityDmPanel";
 import { EmojiTray, KingTokenText, ReactionSticker } from "@/components/social/KingEmoji";
 import { insertAtCursor } from "@/lib/king-emoji";
 import {
@@ -206,9 +210,17 @@ export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
   const { t } = useTranslation();
   const authHeaders = useAuthHeaders();
   const { user } = useAuth();
+  /* Priority DMs (Stack 50 Wave 5, B5-06): the desk mounts the
+     Messages page's own PriorityDmPanel pieces — settings card,
+     priority lane, in-thread buy composer — on the community api
+     adapter messages.tsx itself hands them, so the World form is
+     the 2D form: same rails, same ruled 100 VB, same CreditConfirm
+     on the send (the composer's confirmedFetch), same gate-off
+     honesty. Nothing is re-implemented here. */
+  const priorityApi = useCommunityApi();
   const [inbox, setInbox] = useState<DmConversation[]>([]);
   const [requests, setRequests] = useState<DmConversation[]>([]);
-  const [tab, setTab] = useState<"inbox" | "requests">("inbox");
+  const [tab, setTab] = useState<"inbox" | "requests" | "priority">("inbox");
   const [listState, setListState] = useState<"loading" | "ready" | "failed">("loading");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<DmMessage[]>([]);
@@ -518,6 +530,16 @@ export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
         </button>
         <button
           type="button"
+          data-testid="world-dm-tab-priority"
+          onClick={() => setTab("priority")}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition bdv-touch-target ${
+            tab === "priority" ? "bg-[#d4af37] text-black" : chipBtn(isLight)
+          }`}
+        >
+          <Zap className="h-3.5 w-3.5" /> {t("worldSocialDesk.dmTabPriority")}
+        </button>
+        <button
+          type="button"
           data-testid="world-dm-new"
           onClick={() => setShowNew((v) => !v)}
           aria-expanded={showNew}
@@ -567,8 +589,18 @@ export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
       </div>
 
       <div className="grid gap-3 md:grid-cols-[240px_1fr]">
-        <div className="max-h-[38vh] space-y-1.5 overflow-y-auto pr-1">
-          {list.length === 0 ? (
+        <div className="space-y-3">
+          {/* The creator's priority controls ride the desk's left
+              column, exactly where Messages keeps them: always in
+              reach, whatever tab is open (B5-06). */}
+          <PriorityDmSettingsCard api={priorityApi} onNotice={setNotice} />
+          <div className="max-h-[38vh] space-y-1.5 overflow-y-auto pr-1">
+          {tab === "priority" ? (
+            <PriorityDmLane
+              api={priorityApi}
+              onOpenConversation={(cid) => { void loadConvs(); setTab("inbox"); setActiveId(cid); }}
+            />
+          ) : list.length === 0 ? (
             <NativeEmptyState
               isLight={isLight}
               message={
@@ -620,6 +652,7 @@ export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
               );
             })
           )}
+          </div>
         </div>
 
         <NativeCard isLight={isLight}>
@@ -738,6 +771,29 @@ export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
                 )}
                 <div ref={bottomRef} />
               </div>
+
+              {canChat && (
+                <div className="mt-2">
+                  {/* The fan's priority buy (B5-06): the panel's own
+                      composer — it self-gates on the creator's
+                      status rail (renders nothing when priority is
+                      off for this creator), states the ruled 100 VB
+                      + window + auto-refund before paying, and its
+                      send rides confirmedFetch, never a bare post. */}
+                  <PriorityDmComposer
+                    api={priorityApi}
+                    creatorUserId={active.other.user_id}
+                    body={draft}
+                    onNotice={setNotice}
+                    onSent={() => {
+                      setDraft("");
+                      draftTextRef.current = "";
+                      savedTextRef.current = "";
+                      if (activeId) { void loadThread(activeId); void loadConvs(); }
+                    }}
+                  />
+                </div>
+              )}
 
               {canChat && pendingAtt && (
                 <div

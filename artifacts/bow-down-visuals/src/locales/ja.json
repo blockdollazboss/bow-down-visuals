@@ -21170,6 +21170,7 @@
     "dmStatusRequest": "メッセージリクエスト",
     "dmTabInbox": "受信箱",
     "dmTabRequests": "リクエスト",
+    "dmTabPriority": "優先",
     "dmThreadEmpty": "まだメッセージがありません。最初の言葉をかけてください。",
     "dmThreadErrorMessage": "会話は問題ありません。取得に失敗しました。",
     "dmThreadErrorTitle": "このスレッドを開けませんでした",

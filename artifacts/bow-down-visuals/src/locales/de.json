@@ -21174,6 +21174,7 @@
     "dmStatusRequest": "Nachrichtenanfrage",
     "dmTabInbox": "Posteingang",
     "dmTabRequests": "Anfragen",
+    "dmTabPriority": "Priorität",
     "dmThreadEmpty": "Noch keine Nachrichten — sag das erste Wort.",
     "dmThreadErrorMessage": "Die Unterhaltung ist in Ordnung — der Abruf ist fehlgeschlagen.",
     "dmThreadErrorTitle": "Dieser Verlauf ließ sich nicht öffnen",
