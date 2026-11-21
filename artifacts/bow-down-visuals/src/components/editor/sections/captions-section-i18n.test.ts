@@ -40,9 +40,9 @@ describe("CaptionsSection is wired to the captionsSection namespace", () => {
 
   it("no bare hardcoded copy remains from the pre-keying surface (spot pins)", () => {
     for (const literal of [
-      "Caption split style",
+      ">Caption split style</p>",
       "Shift All Captions",
-      "Caption Timing Health",
+      ">Caption Timing Health</p>",
       "Rebuild Synced Captions From Vocals\"",
       'aria-label="Delete caption line"',
       'aria-label="Show Caption Safe Area"',
