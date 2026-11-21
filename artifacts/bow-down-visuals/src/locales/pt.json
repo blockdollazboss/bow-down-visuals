@@ -21105,6 +21105,7 @@
     "dmStatusRequest": "Solicitação de mensagem",
     "dmTabInbox": "Caixa de entrada",
     "dmTabRequests": "Solicitações",
+    "dmTabPriority": "Prioridade",
     "dmThreadEmpty": "Ainda sem mensagens — diga a primeira palavra.",
     "dmThreadErrorMessage": "A conversa está bem — a busca falhou.",
     "dmThreadErrorTitle": "Esta conversa não abriu",
@@ -27332,5 +27333,30 @@
     "tabLabel": "Canvas Editor",
     "title": "Photo Canvas Editor",
     "subtitle": "The full hand editor, in-world — layers, develop sliders, built-in and saved looks, multi-format export and batch look-sync, on the same rails as the 2D editor. Editing and exports here are free."
+  },
+  "worldAffiliatesDesk": {
+    "title": "Affiliate program",
+    "subtitle": "Fans resell your products · you set the %",
+    "loadError": "Couldn't load your affiliate picture — the rest of your earnings are unaffected.",
+    "loading": "Loading your affiliate picture…",
+    "oweTitle": "You owe affiliates",
+    "sellerLineOne": "1 attributed sale · {{paid}} already paid",
+    "sellerLineMany": "{{count}} attributed sales · {{paid}} already paid",
+    "sellerEmpty": "Nobody is reselling your products yet. Turn affiliates on for a product in your store or shop settings, set the commission you'll pay, and fans can grab a link here.",
+    "codeSalesLineOne": "1 sale · {{gross}} sold",
+    "codeSalesLineMany": "{{count}} sales · {{gross}} sold",
+    "rowOwed": "{{amount}} owed",
+    "rowPaid": "{{amount}} paid",
+    "earnedTitle": "You've earned reselling",
+    "earnedLine": "{{owed}} owed to you · {{paid}} paid · {{count}} sales through your links",
+    "codeLine": "{{link}} · {{count}} sales · {{owed}} owed",
+    "copyLink": "Copy link",
+    "copied": "Copied!",
+    "codesEmpty": "No share links yet — grab one from the offers below and earn the commission the creator set on every sale through it.",
+    "offersTitle": "Open to affiliates",
+    "offerLine": "by {{seller}} · {{price}} · you earn {{pct}} of the creator's cut",
+    "claimButton": "Get my link",
+    "claimingButton": "Getting link…",
+    "claimError": "That link didn't land — the offer is unchanged. Try again."
   }
 }

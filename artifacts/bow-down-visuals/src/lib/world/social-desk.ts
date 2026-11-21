@@ -6,6 +6,17 @@
  * ride the EXACT rails the website's own pages ride, named here
  * once so the components and the tests read the same table.
  *
+ * Priority DM rails (components/PriorityDmPanel.tsx, verbatim —
+ * Stack 50 Wave 5, B5-06: the Post Office mounts the panel's own
+ * three pieces, so the World form IS the 2D form):
+ *   GET  /api/priority-dms/my-settings    → creator controls read
+ *   PUT  /api/priority-dms/my-settings    { opted_in, reply_window_hours }
+ *   GET  /api/priority-dms/inbox          → { platform_enabled, priority }
+ *   GET  /api/priority-dms/status?creator=…  → the fan's buy gate
+ *   POST /api/priority-dms/send           (confirmedFetch — the
+ *        platform-ruled 100 VB, credit-costs registry row; the
+ *        price is PLATFORM-SET, creators never set it)
+ *
  * DM rails (pages/messages.tsx, verbatim; attachments are Ring 2):
  *   GET  /api/dm/conversations            → { inbox, requests }
  *   GET  /api/dm/:id/messages             → { messages, status }
@@ -154,6 +165,23 @@ type DmRequestAction = "accept" | "decline" | "block";
 
 export function dmRequestActionPath(conversationId: string, action: DmRequestAction): string {
   return `/api/dm/${encodeURIComponent(conversationId)}/${action}`;
+}
+
+/* ─── Priority DM endpoints (Stack 50 Wave 5, B5-06) ────────────────
+   The PriorityDmPanel's own rails, named here so the seam table and
+   the tests read the same strings the panel fetches. The panel
+   components themselves do the fetching (the desk mounts them with
+   the community api adapter, exactly as messages.tsx does); the
+   charged send rides the panel's confirmedFetch at the ruled
+   platform price — PRIORITY_DM_PRICE_VB in lib/priority-dms.ts,
+   pinned by the credit-costs registry row for the send path. */
+
+export const PRIORITY_DM_SETTINGS_PATH = "/api/priority-dms/my-settings";
+export const PRIORITY_DM_INBOX_PATH = "/api/priority-dms/inbox";
+export const PRIORITY_DM_SEND_PATH = "/api/priority-dms/send";
+
+export function priorityDmStatusPath(creatorUserId: string): string {
+  return `/api/priority-dms/status?creator=${encodeURIComponent(creatorUserId)}`;
 }
 
 /* ─── DM reply drafts (STACK-20 #15) ────────────────────────────────
