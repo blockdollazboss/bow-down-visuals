@@ -27408,5 +27408,10 @@
     "yesCheck": "yes ✓",
     "yesSyncButton": "Yes, Sync To Vocals",
     "yesValue": "Yes"
+  },
+  "worldPhotoCanvasDesk": {
+    "tabLabel": "Canvas Editor",
+    "title": "Photo Canvas Editor",
+    "subtitle": "The full hand editor, in-world — layers, develop sliders, built-in and saved looks, multi-format export and batch look-sync, on the same rails as the 2D editor. Editing and exports here are free."
   }
 }
