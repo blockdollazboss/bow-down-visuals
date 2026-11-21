@@ -259,7 +259,9 @@ router.post("/singing-voice", requireAuth, async (req: Request, res: Response) =
       return;
     }
     if (e instanceof LedgerWriteError) {
-      res.status(500).json({ error: "LEDGER_ERROR", message: e.message });
+      /* House copy, matching the other charge rails (D5-03) — the
+         error's own message is an internal code, not member copy. */
+      res.status(500).json({ error: "LEDGER_ERROR", message: "Credit ledger write failed — no Visual Bucs were charged. Please try again." });
       return;
     }
     throw e;

@@ -40,6 +40,12 @@ const books = read("../books.ts");
 const artistVoices = read("../artist-voices.ts");
 const brandingShop = read("../generate/branding-shop.ts");
 const creatorTiers = read("../creator-tiers.ts");
+const artistVaults = read("../artist-vaults.ts");
+const stemSplitter = read("../generate/stem-splitter.ts");
+const songRemix = read("../song-remix.ts");
+const singingVoice = read("../generate/singing-voice.ts");
+const upscaleGenerative = read("../generate/upscale-generative.ts");
+const admin = read("../admin.ts");
 
 describe("A-11 product-photo provider-key gates speak house copy", () => {
   it("503s never name Nano Banana / Gemini / Ideogram or demand an API key", () => {
@@ -276,6 +282,52 @@ describe("A4-07 intro-outro + logo: no raw provider errors, no banned fallback",
     expect(logo).toContain(
       '"Couldn\'t check your logo\'s progress. Please try again."',
     );
+  });
+});
+
+describe("D5-03 raw err.message never reaches a user-facing 5xx payload", () => {
+  it("artist-vaults insert failure carries house copy only, no detail field", () => {
+    expect(artistVaults).not.toContain("detail: err instanceof Error ? err.message");
+    expect(artistVaults).toContain('"Could not save the vault. Please try again."');
+  });
+
+  it("music-audio + song-cover unexpected charge failures speak house copy", () => {
+    expect(musicAudio).not.toContain("deductErr instanceof Error ? deductErr.message");
+    expect(musicAudio).toContain('res.status(500).json({ error: "Generation failed" })');
+    expect(musicAudio).toContain('res.status(500).json({ error: "Extension failed" })');
+    expect(songCover).not.toContain("deductErr instanceof Error ? deductErr.message");
+    expect(songCover).toContain('res.status(500).json({ error: "Cover generation failed." })');
+  });
+
+  it("stem-splitter remix failure speaks house copy", () => {
+    expect(stemSplitter).not.toContain('error: err instanceof Error ? err.message : "Remix failed"');
+    expect(stemSplitter).toContain('error: "Remix failed"');
+  });
+
+  it("song-remix catches + provider throw speak house refund copy only", () => {
+    expect(songRemix).not.toContain("err instanceof Error ? err.message");
+    expect(songRemix).not.toContain("Music provider error (${res.status})");
+    expect(songRemix).toContain(
+      '"Remix failed — your Visual Bucs were refunded. Please try again."',
+    );
+    expect(songRemix).toContain(
+      '"Section replacement failed — your Visual Bucs were refunded. Please try again."',
+    );
+  });
+
+  it("singing-voice + upscale-generative LEDGER_ERROR branches speak house copy", () => {
+    for (const src of [singingVoice, upscaleGenerative]) {
+      expect(src).not.toContain('error: "LEDGER_ERROR", message: e.message');
+      expect(src).toContain(
+        'error: "LEDGER_ERROR", message: "Credit ledger write failed — no Visual Bucs were charged. Please try again."',
+      );
+    }
+  });
+
+  it("admin set-plan-tier + remove-duplicate-shark failures speak house copy", () => {
+    expect(admin).not.toContain("Could not set plan tier: ${detail}");
+    expect(admin).toContain('"Could not set plan tier. Please try again."');
+    expect(admin).toContain('"Could not remove the duplicate vault. Please try again."');
   });
 });
 

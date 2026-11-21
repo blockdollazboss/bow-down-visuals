@@ -213,9 +213,8 @@ router.post("/admin/plan/set", requireAuth, requireAdmin, async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "admin: set plan tier failed");
-    /* Return the specific error to the admin for debugging — this is an admin-only route. */
-    const detail = err instanceof Error ? err.message : "Unknown error.";
-    res.status(500).json({ error: `Could not set plan tier: ${detail}` });
+    /* House copy only — the raw error stays in the log (D5-03). */
+    res.status(500).json({ error: "Could not set plan tier. Please try again." });
   }
 });
 
@@ -379,7 +378,8 @@ router.post("/admin/remove-duplicate-shark", requireAuth, requireAdmin, async (r
     res.json({ ok: true, deleted, total: vaults.length });
   } catch (err) {
     req.log.error({ err }, "admin: remove duplicate shark failed");
-    res.status(500).json({ ok: false, error: err instanceof Error ? err.message : "Unknown" });
+    /* House copy only — the raw error stays in the log (D5-03). */
+    res.status(500).json({ ok: false, error: "Could not remove the duplicate vault. Please try again." });
   }
 });
 

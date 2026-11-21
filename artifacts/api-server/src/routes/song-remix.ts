@@ -37,6 +37,7 @@ import { randomUUID } from "crypto";
 import { db, songsTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { requireAuth } from "../middlewares/require-auth";
+import { logger } from "../lib/logger";
 import {
   chargeCredits,
   refundCredits,
@@ -188,7 +189,13 @@ async function generateMusicSegment({ prompt, lengthMs, instrumental, vocalGende
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
-    throw new Error(`Music provider error (${res.status}): ${errText.slice(0, 200)}`);
+    /* The raw provider body stays in the server log only — callers
+       answer with the house refund sentences (D5-03, folded A/D). */
+    logger.error(
+      { status: res.status, providerBody: errText.slice(0, 200) },
+      "song-remix: music provider error",
+    );
+    throw new Error("Music generation failed — your Visual Bucs were refunded. Please try again.");
   }
   const audio = Buffer.from(await res.arrayBuffer());
   if (audio.length === 0) throw new Error("Music provider returned empty audio.");
@@ -546,7 +553,7 @@ router.post("/song-remix", requireAuth, async (req, res) => {
       if (remixRefunded && remixKey) await voidChargeIdempotencyKey(remixKey);
     }
     res.status(500).json({
-      error: err instanceof Error ? err.message : "Remix failed — your Visual Bucs were refunded. Please try again.",
+      error: "Remix failed — your Visual Bucs were refunded. Please try again.",
       code: "remix_failed",
     });
   }
@@ -713,7 +720,7 @@ router.post("/song-replace-section", requireAuth, async (req, res) => {
       if (replaceRefunded && replaceKey) await voidChargeIdempotencyKey(replaceKey);
     }
     res.status(500).json({
-      error: err instanceof Error ? err.message : "Section replacement failed — your Visual Bucs were refunded. Please try again.",
+      error: "Section replacement failed — your Visual Bucs were refunded. Please try again.",
       code: "replace_failed",
     });
   }

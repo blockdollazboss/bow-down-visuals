@@ -290,7 +290,9 @@ router.post("/song-cover", requireAuth, async (req, res) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed — no Visual Bucs were charged." });
       return;
     }
-    res.status(500).json({ error: deductErr instanceof Error ? deductErr.message : "Cover generation failed." });
+    /* Unexpected charge failure — house copy only (D5-03). */
+    req.log.error({ err: deductErr }, "song-cover: charge failed");
+    res.status(500).json({ error: "Cover generation failed." });
     return;
   }
   let chargeLive = true;
