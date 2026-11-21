@@ -10814,25 +10814,14 @@
       "title": "Pacotes de Visual Bucs de Teste"
     },
     "faq": {
-      "a1": "Os Visual Bucs são usados cada vez que você executa uma geração de IA — fazer uma música, gerar um plano de vídeo, criar clipes promocionais ou produzir clipes de videoclipe. Cada ação desconta do seu saldo mensal de Visual Bucs.",
-      "a3": "Sim. Usuários beta podem testar ferramentas selecionadas com um saldo inicial de Visual Bucs. Cadastre-se, explore as ferramentas de criador e envie seu feedback. O acesso completo abre com o lançamento pago.",
-      "a4": "Sim — a geração de clipes de videoclipe é uma ação premium e usa mais Visual Bucs do que a geração de texto padrão. O custo exato por clipe será confirmado no lançamento.",
-      "a5": "Sim. Quando a cobrança estiver ativa, você poderá fazer upgrade, downgrade ou cancelar a qualquer momento nas configurações da sua conta. Sem contratos. Sem taxas de cancelamento.",
-      "a6": "Vocais de música por IA e geração completa de beats estão planejados, mas ainda não foram totalmente lançados. No momento, a plataforma cria letras profissionais, refrões, versos, prompts de música por IA, roteiros de vídeo e conteúdo promocional — tudo o que você precisa para dirigir e produzir seu lançamento.",
-      "q1": "O que são Visual Bucs?",
-      "q2": "Os pagamentos já estão ativos?",
-      "q3": "Posso usar o Bow Down Visuals durante o beta?",
-      "q4": "Clipes de videoclipe custam Visual Bucs?",
-      "q5": "Posso cancelar depois?",
-      "q6": "Já faz músicas reais com vocais?",
       "title": "Perguntas Frequentes"
     },
     "hero": {
       "disclaimer": "Sem gerações grátis. Sem cobranças ocultas de computação. Veja o custo em Visual Bucs antes de criar.",
       "kicker": "Preços",
       "subtitle": "Three creator plans — Free, Pro and Elite — every one at the same flat 5% platform fee. Paid tiers add pro analytics and AI promotion boosts.",
-      "titleLine1": "Escolha Seu",
-      "titleLine2": "Nível",
+      "titleLine1": "Plans &",
+      "titleLine2": "Visual Bucs",
       "videoAriaLabel": "Thy Cheat Code subindo de nível"
     },
     "jsonLd": {
@@ -10841,19 +10830,7 @@
     },
     "pageDescription": "Planos para criadores Grátis, Pro por US$ 12/mês e Elite por US$ 29/mês, além de pacotes de Visual Bucs. O checkout está aberto em modo de teste.",
     "planCard": {
-      "bestFor": "Ideal para: {{bestFor}}",
-      "perMonth": "/mês",
-      "wantedStarsAria": "{{stars}} de 6 estrelas procuradas"
-    },
-    "wantedMeter": {
-      "ariaLabel": "Pré-visualizar nível",
-      "hint": "Passe o mouse sobre as estrelas e toque em um nível para ir ao plano dele",
-      "hoverLabel_one": "{{count}} Estrela — {{name}} · ${{price}}/mês",
-      "hoverLabel_other": "{{count}} Estrelas — {{name}} · ${{price}}/mês",
-      "hoverLabel_many": "{{count}} Estrelas — {{name}} · ${{price}}/mês",
-      "starOption_one": "{{count}} estrela — {{name}} ${{price}}/mês",
-      "starOption_other": "{{count}} estrelas — {{name}} ${{price}}/mês",
-      "starOption_many": "{{count}} estrelas — {{name}} ${{price}}/mês"
+      "perMonth": "/mês"
     }
   },
   "scheduler": {

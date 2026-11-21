@@ -139,6 +139,9 @@ const W1_LEGIT = new Set([
   // English source verbatim (money copy is never agent-translated)
   // until a reviewed translation lands.
   "pricing.hero.subtitle",
+  // C5-01: hero titleLines reset to current en verbatim (UNREVIEWED) — the old values were translations of the retired fake-ladder hero.
+  "pricing.hero.titleLine1",
+  "pricing.hero.titleLine2",
   "pricing.plans.crimeBoss.name",
   "pricing.plans.gangster.features.f2",
   "pricing.plans.gangster.name",
@@ -268,11 +271,11 @@ describe("it-W1 (Stack-28 #75) — commerce namespaces fully Italian", () => {
   it("leaves no REAL untranslated identicals", () => {
     expect(r.realIdentical).toEqual([]);
   });
-  it("carries pricing.wantedMeter plurals whole (_one/_other/_many)", () => {
-    for (const base of ["pricing.wantedMeter.hoverLabel", "pricing.wantedMeter.starOption"]) {
-      for (const suffix of ["_one", "_other", "_many"]) {
-        expect(typeof IT[`${base}${suffix}`], `${base}${suffix}`).toBe("string");
-      }
+  it("carries podcast.script.wordsCount plurals whole (_one/_other/_many)", () => {
+    // C5-01: re-aimed from pricing.wantedMeter (retired dead family)
+    // to the live podcast wordsCount plural family, same guard shape.
+    for (const suffix of ["_one", "_other", "_many"]) {
+      expect(typeof IT[`podcast.script.wordsCount${suffix}`], `podcast.script.wordsCount${suffix}`).toBe("string");
     }
   });
 });

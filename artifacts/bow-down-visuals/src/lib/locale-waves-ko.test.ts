@@ -203,6 +203,9 @@ export const KO_WAVE_ALLOW: Record<string, string[]> = {
     "pricing.creditPacks.packs.500.credits",
     "pricing.creditPacks.packs.500.price",
     "pricing.hero.subtitle",
+    // C5-01: hero titleLines reset to current en verbatim (UNREVIEWED) — the old values were translations of the retired fake-ladder hero.
+    "pricing.hero.titleLine1",
+    "pricing.hero.titleLine2",
     "myShop.shopNamePlaceholder",
     "myShop.handlePlaceholder",
     "myShop.productNamePlaceholder",

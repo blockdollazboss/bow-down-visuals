@@ -11068,25 +11068,14 @@
       "title": "Visual Buc Testpakete"
     },
     "faq": {
-      "a1": "Visual Bucs werden jedes Mal verwendet, wenn du eine KI-Generierung startest — einen Song erstellen, einen Videoplan generieren, Promo-Clips erstellen oder Musikvideo-Clips produzieren. Jede Aktion zieht von deinem monatlichen Visual Bucs Guthaben ab.",
-      "a3": "Ja. Beta-Nutzer können ausgewählte Tools mit einem Startguthaben an Visual Bucs testen. Melde dich an, erkunde die Creator-Tools und gib uns Feedback. Der volle Zugang öffnet mit dem kostenpflichtigen Start.",
-      "a4": "Ja — die Generierung von Musikvideo-Clips ist eine Premium-Aktion und verbraucht mehr Visual Bucs als die Standard-Textgenerierung. Die genauen Kosten pro Clip werden zum Start bestätigt.",
-      "a5": "Ja. Sobald die Abrechnung live ist, kannst du jederzeit in deinen Kontoeinstellungen upgraden, downgraden oder kündigen. Keine Verträge. Keine Kündigungsgebühren.",
-      "a6": "KI-Songgesang und die vollständige Beat-Generierung sind geplant, aber noch nicht vollständig gestartet. Aktuell erstellt die Plattform professionelle Songtexte, Hooks, Strophen, KI-Musikprompts, Video-Treatments und Promo-Inhalte — alles, was du brauchst, um deine Veröffentlichung zu inszenieren und zu produzieren.",
-      "q1": "Was sind Visual Bucs?",
-      "q2": "Sind Zahlungen schon live?",
-      "q3": "Kann ich Bow Down Visuals während der Beta nutzen?",
-      "q4": "Kosten Musikvideo-Clips Visual Bucs?",
-      "q5": "Kann ich später kündigen?",
-      "q6": "Macht das schon echte Songs mit Gesang?",
       "title": "Häufig gestellte Fragen"
     },
     "hero": {
       "disclaimer": "Keine kostenlosen Generierungen. Keine versteckten Rechenkosten. Sieh dir die Visual Buc Kosten an, bevor du erstellst.",
       "kicker": "Preise",
       "subtitle": "Three creator plans — Free, Pro and Elite — every one at the same flat 5% platform fee. Paid tiers add pro analytics and AI promotion boosts.",
-      "titleLine1": "Wähle deinen",
-      "titleLine2": "Rang",
+      "titleLine1": "Plans &",
+      "titleLine2": "Visual Bucs",
       "videoAriaLabel": "Thy Cheat Code steigt auf"
     },
     "jsonLd": {
@@ -11096,17 +11085,7 @@
     "pageDescription": "Creator-Pläne: Free, Pro für 12 $/Monat und Elite für 29 $/Monat, plus Visual-Bucs-Pakete. Die Kasse ist im Testmodus geöffnet.",
     "pageTitle": "Preise",
     "planCard": {
-      "bestFor": "Am besten für: {{bestFor}}",
-      "perMonth": "/month",
-      "wantedStarsAria": "{{stars}} von 6 Wanted-Sternen"
-    },
-    "wantedMeter": {
-      "ariaLabel": "Rang-Vorschau",
-      "hint": "Fahre über die Sterne und tippe dann auf eine Stufe, um zu ihrem Plan zu springen",
-      "hoverLabel_one": "{{count}} Stern — {{name}} · ${{price}}/Mon.",
-      "hoverLabel_other": "{{count}} Sterne — {{name}} · ${{price}}/Mon.",
-      "starOption_one": "{{count}} Stern — {{name}} ${{price}}/Monat",
-      "starOption_other": "{{count}} Sterne — {{name}} ${{price}}/Monat"
+      "perMonth": "/month"
     }
   },
   "privacy": {

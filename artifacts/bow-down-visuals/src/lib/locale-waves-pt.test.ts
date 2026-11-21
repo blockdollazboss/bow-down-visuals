@@ -163,6 +163,9 @@ const W1_LEGIT: ReadonlySet<string> = new Set([
   // English source verbatim (money copy is never agent-translated)
   // until a reviewed translation lands.
   "pricing.hero.subtitle",
+  // C5-01: hero titleLines reset to current en verbatim (UNREVIEWED) — the old values were translations of the retired fake-ladder hero.
+  "pricing.hero.titleLine1",
+  "pricing.hero.titleLine2",
   "referrals.contest.days",
   "referrals.contest.hours",
   "referrals.contest.mins",
@@ -244,11 +247,12 @@ const W1_LEGIT: ReadonlySet<string> = new Set([
 
 describe("pt W1 (Stack-28 #78) — namespaces closed whole", () => {
   waveSuite("W1", W1_NAMESPACES, W1_LEGIT);
-  it("pt carries the _many plural forms for the pricing families (§4)", () => {
-    for (const k of ["pricing.wantedMeter.hoverLabel_many", "pricing.wantedMeter.starOption_many"]) {
-      expect(PT[k], `${k} missing`).toBeDefined();
-      expect(nonEmpty(PT[k])).toBe(true);
-    }
+  it("pt carries the _many plural form for the live podcast wordsCount family (§4)", () => {
+    // C5-01: re-aimed from pricing.wantedMeter (retired dead family)
+    // to the live podcast wordsCount plural family, same guard shape.
+    const k = "podcast.script.wordsCount_many";
+    expect(PT[k], `${k} missing`).toBeDefined();
+    expect(nonEmpty(PT[k])).toBe(true);
   });
 });
 

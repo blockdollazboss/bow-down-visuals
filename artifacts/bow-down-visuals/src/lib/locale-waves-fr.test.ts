@@ -155,6 +155,9 @@ const W1_LEGIT: ReadonlySet<string> = new Set([
   // English source verbatim (money copy is never agent-translated)
   // until a reviewed translation lands.
   "pricing.hero.subtitle",
+  // C5-01: hero titleLines reset to current en verbatim (UNREVIEWED) — the old values were translations of the retired fake-ladder hero.
+  "pricing.hero.titleLine1",
+  "pricing.hero.titleLine2",
   "pricing.plans.crimeBoss.name",
   "pricing.plans.gangster.name",
   "pricing.plans.hustler.name",
