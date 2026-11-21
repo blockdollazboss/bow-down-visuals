@@ -71,7 +71,7 @@ export const KO_WAVES: Record<string, string[]> = {
   ],
   W4: [
     "samples", "vocalPolish", "vocalTune", "songRework", "producerTag",
-    "audioStudio", "singingVoice", "stems", "bgReplace", "aiAudio", "songs",
+    "audioStudio", "singingVoice", "stems", "aiAudio", "songs",
     "beatMaker", "beats", "sounds", "makeSong", "translate", "sfx", "lyricVideo",
     "voiceover", "scheduler", "myProjects", "mashup",
   ],
@@ -449,7 +449,6 @@ export const KO_WAVE_ALLOW: Record<string, string[]> = {
   ],
   W4: [
     // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
-    "bgReplace.ai.notConfigured",
     // genre / platform / format names and abbreviations
     "samples.genres.rnb", "samples.bpm", "stems.midi", "stems.wav",
     "beatMaker.bpmLabel", "beatMaker.track808", "beats.bpmLabel",

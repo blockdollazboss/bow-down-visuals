@@ -565,7 +565,7 @@ describe("es W3 (Stack-28 #90) — namespaces closed whole", () => {
   });
 });
 
-const W4_NAMESPACES = ["mastering", "samples", "vocalPolish", "vocalTune", "songRework", "producerTag", "audioStudio", "stems", "singingVoice", "bgReplace", "beatMaker", "aiAudio", "makeSong", "songs", "sounds", "sfx", "beats", "translate", "vocalRemoval", "audioCleanup", "voiceover", "scheduler"] as const;
+const W4_NAMESPACES = ["mastering", "samples", "vocalPolish", "vocalTune", "songRework", "producerTag", "audioStudio", "stems", "singingVoice", "beatMaker", "aiAudio", "makeSong", "songs", "sounds", "sfx", "beats", "translate", "vocalRemoval", "audioCleanup", "voiceover", "scheduler"] as const;
 const W4_LEGIT: ReadonlySet<string> = new Set([
   "aiAudio.tabs.beats",
   "aiAudio.tabs.samples",
@@ -622,8 +622,6 @@ const W4_LEGIT: ReadonlySet<string> = new Set([
   "beats.soldExclusively",
   "beats.tierPremiumLabel",
   "beats.titlePlaceholder",
-  "bgReplace.ai.presetsTab",
-  "bgReplace.ai.notConfigured",
   "makeSong.genreAfrobeats",
   "makeSong.genreCountry",
   "makeSong.genreDancehall",
@@ -846,7 +844,6 @@ const W5_LEGIT: ReadonlySet<string> = new Set([
   "extension.bdv",
   "extension.chrome_extensions",
   "extension.thy_cheat_code",
-  "generations.type.video",
   "hooks.hashtagsLabel",
   "hooks.heroTitleA",
   "hooks.scoreOutOf",

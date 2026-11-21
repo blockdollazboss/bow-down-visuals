@@ -568,7 +568,7 @@ describe("pt W3 (Stack-28 #96) — namespaces closed whole", () => {
   });
 });
 
-const W4_NAMESPACES = ["lrcExport", "samples", "vocalPolish", "vocalTune", "songRework", "producerTag", "audioStudio", "stems", "singingVoice", "beatMaker", "bgReplace", "makeSong", "aiAudio", "songs", "sounds", "beats", "sfx", "translate", "vocalRemoval", "audioCleanup", "voiceover", "scheduler"] as const;
+const W4_NAMESPACES = ["lrcExport", "samples", "vocalPolish", "vocalTune", "songRework", "producerTag", "audioStudio", "stems", "singingVoice", "beatMaker", "makeSong", "aiAudio", "songs", "sounds", "beats", "sfx", "translate", "vocalRemoval", "audioCleanup", "voiceover", "scheduler"] as const;
 const W4_LEGIT: ReadonlySet<string> = new Set([
   "beatMaker.soundBankComing",
   "beatMaker.soundGroupBank",
@@ -594,8 +594,6 @@ const W4_LEGIT: ReadonlySet<string> = new Set([
   "beats.signInToLicenseButton",
   "beats.soldExclusively",
   "vocalTune.styleHardtuneLabel",
-  "bgReplace.ai.presetsTab",
-  "bgReplace.ai.notConfigured",
   "lrcExport.aiCost",
   "stems.instrumentalHubAssetLabel",
   "aiAudio.tabs.beats",
@@ -637,7 +635,6 @@ const W4_LEGIT: ReadonlySet<string> = new Set([
   "beats.keyPlaceholder",
   "beats.tierPremiumLabel",
   "beats.titlePlaceholder",
-  "bgReplace.ai.styleStudio",
   "makeSong.genreAfrobeats",
   "makeSong.genreCountry",
   "makeSong.genreDancehall",

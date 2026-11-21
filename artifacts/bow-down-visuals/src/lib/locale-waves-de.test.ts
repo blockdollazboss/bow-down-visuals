@@ -763,7 +763,7 @@ describe("de locale wave W3 (Stack-28)", () => {
   it("every en key exists non-empty in de and no untranslated residue remains", () => checkWave(W3_NAMESPACES, W3_LEGIT_IDENTICAL));
 });
 
-const W4_NAMESPACES = ["deverb", "fillerRemover", "lrcExport", "mastering", "samples", "vocalPolish", "vocalTune", "songRework", "producerTag", "audioStudio", "stems", "singingVoice", "beatMaker", "bgReplace", "makeSong", "sounds", "songs", "aiAudio", "beats", "sfx", "audioCleanup", "vocalRemoval", "voiceover", "translate"];
+const W4_NAMESPACES = ["deverb", "fillerRemover", "lrcExport", "mastering", "samples", "vocalPolish", "vocalTune", "songRework", "producerTag", "audioStudio", "stems", "singingVoice", "beatMaker", "makeSong", "sounds", "songs", "aiAudio", "beats", "sfx", "audioCleanup", "vocalRemoval", "voiceover", "translate"];
 const W4_LEGIT_IDENTICAL = new Set([
   "aiAudio.tabs.beats",
   "aiAudio.tabs.samples",
@@ -834,9 +834,6 @@ const W4_LEGIT_IDENTICAL = new Set([
   "beats.tierExclusiveLabel",
   "beats.tierPremiumLabel",
   "beats.titlePlaceholder",
-  "bgReplace.ai.presetsTab",
-  "bgReplace.ai.styleStudio",
-  "bgReplace.ai.notConfigured",
   "deverb.abOriginal",
   "deverb.featureName",
   "deverb.labelOriginal",
@@ -1031,8 +1028,6 @@ const W5_LEGIT_IDENTICAL = new Set([
   "email-list.join_2",
   "email-list.tags",
   "email-list.thy_cheat_code",
-  "generations.type.song",
-  "generations.type.video",
   "hooks.ctaPlacement.closer.label",
   "hooks.ctaPlacement.mid-roll.label",
   "hooks.ctaPlacement.opener.label",

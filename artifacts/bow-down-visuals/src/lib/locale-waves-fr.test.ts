@@ -537,7 +537,6 @@ const W3_LEGIT: ReadonlySet<string> = new Set([
   "mixMaster.stemTypes.other",
   "mixMaster.tabMixStems",
   "photoEnhance.featureName",
-  "photoShoot.scenePacks.tags.pressKit",
   "songAndVideo.cleanOption",
   "songAndVideo.costBadge",
   "songAndVideo.fieldGenre",
@@ -633,7 +632,7 @@ describe("fr-W3 (Stack-28 #91)", () => {
 });
 
 
-const W4_NAMESPACES = ["mastering", "samples", "vocalPolish", "vocalTune", "songRework", "producerTag", "audioStudio", "stems", "singingVoice", "bgReplace", "beatMaker", "aiAudio", "makeSong", "songs", "sounds", "sfx", "beats", "translate", "vocalRemoval", "audioCleanup", "voiceover", "scheduler"] as const;
+const W4_NAMESPACES = ["mastering", "samples", "vocalPolish", "vocalTune", "songRework", "producerTag", "audioStudio", "stems", "singingVoice", "beatMaker", "aiAudio", "makeSong", "songs", "sounds", "sfx", "beats", "translate", "vocalRemoval", "audioCleanup", "voiceover", "scheduler"] as const;
 const W4_LEGIT: ReadonlySet<string> = new Set([
   "beatMaker.soundBankComing",
   "beatMaker.soundGroupBank",
@@ -659,8 +658,6 @@ const W4_LEGIT: ReadonlySet<string> = new Set([
   "beats.signInToLicenseButton",
   "beats.soldExclusively",
   "vocalTune.styleHardtuneLabel",
-  "bgReplace.ai.styleLabel",
-  "bgReplace.ai.notConfigured",
   "scheduler.bestTime.score",
   "scheduler.tabs.plan",
   "songRework.sectionLabel",
@@ -698,8 +695,6 @@ const W4_LEGIT: ReadonlySet<string> = new Set([
   "beats.genreLabel",
   "beats.tierPremiumLabel",
   "beats.titlePlaceholder",
-  "bgReplace.ai.presetsTab",
-  "bgReplace.ai.styleStudio",
   "makeSong.cleanOption",
   "makeSong.genreAfrobeats",
   "makeSong.genreCountry",
@@ -951,7 +946,6 @@ const W5_LEGIT: ReadonlySet<string> = new Set([
   "extension.thy_cheat_code",
   "gamers.niche_angle",
   "gamers.tags",
-  "generations.type.image",
   "goLive.streamFallback",
   "goLive.streamsLoading",
   "goLive.streamsLoadError",

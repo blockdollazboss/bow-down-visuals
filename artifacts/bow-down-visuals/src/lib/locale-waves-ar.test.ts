@@ -454,12 +454,11 @@ describe("ar-W3 (Stack-28 #88) studio-tool namespaces fully translated", () => {
    unit "st" / "{{n}} st". */
 const W4_NS = [
   "vocalPolish", "vocalTune", "songRework", "producerTag", "audioStudio",
-  "singingVoice", "stems", "bgReplace", "aiAudio", "songs", "beatMaker",
+  "singingVoice", "stems", "aiAudio", "songs", "beatMaker",
   "sounds", "beats", "translate", "makeSong", "sfx", "voiceover",
   "scheduler", "myProjects", "mashup", "repurpose",
 ];
 const W4_ALLOW = new Set([
-  "bgReplace.ai.notConfigured",
   "beatMaker.bpmLabel",
   "beatMaker.bpmValue",
   "beatMaker.presetJerseyClub",

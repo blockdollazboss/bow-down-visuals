@@ -3111,9 +3111,6 @@
       }
     },
     "tones": {
-      "friendly": "Amichevole",
-      "playful": "Giocoso",
-      "professional": "Professionale",
       "hype": "Hype"
     },
     "alerts": {
@@ -4637,22 +4634,6 @@
     "plays_that": "Giocate che",
     "win_viewers": "conquistano spettatori",
     "tell_us_which_game_first_the_ai": "Dicci prima quale gioco — l'AI ha bisogno di un obiettivo."
-  },
-  "generations": {
-    "all": "Tutti",
-    "every_image_video_song_and_voice": "Ogni immagine, video, canzone e voce che generi viene salvata automaticamente qui.",
-    "metaTitle": "Le mie generazioni",
-    "my_generations": "Le mie generazioni",
-    "no_generations_yet": "Nessuna generazione ancora",
-    "type": {
-      "image": "Immagine",
-      "song": "Canzone",
-      "video": "Video",
-      "voice": "Voce"
-    },
-    "view": "Visualizza",
-    "your_ai_generations_will_appear": "Le tue generazioni AI appariranno qui automaticamente.",
-    "download": "Scarica"
   },
   "goLive": {
     "pageTitle": "Go Live",
@@ -10027,7 +10008,6 @@
       "nextReward": "{{pct}}% + {{bonus}} VB di bonus",
       "top": "In cima alla montagna. Il Don.",
       "allTime": "Di sempre",
-      "myRanks": "Le tue classifiche",
       "thisMonth": "Questo mese",
       "thisWeek": "Questa settimana",
       "unranked": "Non classificato"
@@ -10064,19 +10044,16 @@
     "footer": "Guadagni il {{pct}}% degli acquisti di Visual Bucs di ogni creator che inviti, pagato in Visual Bucs, per {{days}} giorni dalla sua iscrizione. I pagamenti arrivano automaticamente quando acquistano.",
     "contest": {
       "copied": "Copiato",
-      "copy": "Copia",
       "days": "g",
       "endsIn": "Termina tra",
       "hours": "h",
       "lastWinnersTitle": "I vincitori del mese scorso",
       "mins": "min",
       "needMore": "Altre {{n}} iscrizioni per qualificarti",
-      "noWinners": "Nessun concorso ancora concluso — sii tu la prima leggenda.",
       "pool": "Montepremi di {{total}} Visual Bucs",
       "prizeFor": "#{{rank}} — {{prize}} VB",
       "prizesTitle": "Premi",
       "qualified": "Qualificato",
-      "revenue": "VB guadagnati",
       "rulesTitle": "Come vincere",
       "secs": "s",
       "share": "Condividi",
@@ -10084,7 +10061,6 @@
       "signups": "iscrizioni",
       "standingsTitle": "La gara di questo mese",
       "title": "Concorso virale mensile",
-      "you": "TU",
       "yourSpots": "Le tue iscrizioni questo mese: {{n}}"
     },
     "leaderboard": {
@@ -10954,8 +10930,7 @@
       "copied": "Copiato",
       "copyFailed": "Impossibile copiare il link",
       "linkReady": "Link di programmazione pronto — pubblicalo ovunque",
-      "failed": "Impossibile creare la programmazione — riprova.",
-      "outOfCredits": "Visual Bucs insufficienti per un'ottimizzazione dell'orario migliore."
+      "failed": "Impossibile creare la programmazione — riprova."
     },
     "calendar": {
       "prevMonth": "Mese precedente",
@@ -10985,9 +10960,7 @@
     },
     "posted": {
       "emptyTitle": "Ancora niente di pubblicato",
-      "emptyHint": "I post attivati arrivano qui con i risultati per piattaforma.",
-      "postedAt": "Pubblicato {{datetime}}",
-      "updatedAt": "Aggiornato {{datetime}}"
+      "emptyHint": "I post attivati arrivano qui con i risultati per piattaforma."
     },
     "composer": {
       "close": "Chiudi",
@@ -11036,7 +11009,6 @@
       "futureDate": "Scegli una data nel futuro.",
       "rescheduled": "Riprogrammato",
       "couldntReschedule": "Impossibile riprogrammare",
-      "bestTimeFailed": "Orario migliore non riuscito",
       "videoUploaded": "Video caricato",
       "readyToSchedule": "Pronto da programmare.",
       "noCaption": "L'IA non ha restituito una didascalia.",
@@ -11111,10 +11083,7 @@
       "powered": "Realizzato con Bow Down Visuals",
       "dismiss": "Ignora"
     },
-    "plan": {
-      "sendHint": "Scegli un giorno per precompilare il compositore della programmazione.",
-      "scheduleDay": "Programma questo giorno"
-    }
+    "plan": {}
   },
   "myShop": {
     "loadShopsFailed": "Impossibile caricare i tuoi negozi.",
@@ -12638,12 +12607,6 @@
       "alreadyClaimedToday": "Hai già riscattato il bonus di oggi — torna domani per il prossimo!",
       "crateFailed": "Non siamo riusciti ad aprire la cassa in questo momento — riprova.",
       "crateCooldown": "Hai aperto una cassa poco fa — la prossima si sblocca presto."
-    },
-    "streakWidget": {
-      "atRiskTitle": "Non perdere la tua serie di {{streak}} giorni!",
-      "atRiskSub": "Riscuoti oggi o la tua serie si azzera.",
-      "freezeSalvageTitle": "🧊 Salva la tua serie di {{streak}} giorni!",
-      "freezeSalvageSub": "Hai saltato ieri — un congelamento della serie salverà la tua catena. Riscuoti oggi!"
     },
     "streak_load_error": "Your creation streak couldn't load — rewards you can claim may be waiting.",
     "streak_retry": "Try again"
@@ -15375,22 +15338,6 @@
           "blurb": "White-wall gallery portrait — clean, cultured, press-ready."
         }
       },
-      "tags": {
-        "albumArt": "Arte album",
-        "announcementGraphics": "Grafiche di annuncio",
-        "bioPhoto": "Foto bio",
-        "dropAnnouncements": "Annunci di uscita",
-        "heroBranding": "Branding eroe",
-        "logoAdjacent": "Accanto al logo",
-        "magazineStyle": "Stile rivista",
-        "merchTieIn": "Collegamento merch",
-        "pressKit": "Kit stampa",
-        "profilePic": "Foto profilo",
-        "singleCover": "Copertina singolo",
-        "socialContent": "Contenuti social",
-        "streamBranding": "Branding stream",
-        "tourPromo": "Promo tour"
-      },
       "title": "Pacchetti di scene"
     }
   },
@@ -15551,7 +15498,7 @@
       "desc": "Velocità costanti da 0.25x a 4x.",
       "title": "Preset di velocità"
     },
-    "priceBadge": "{slow} VB slow-mo · {preset} VB preset",
+    "priceBadge": "{{slow}} VB slow-mo · {{preset}} VB preset",
     "ramps": {
       "desc": "Curve di velocità animate — lente in entrata, scatto in uscita.",
       "presetOnlyNote": "Le rampe per ora sono curve preset — le curve disegnate a mano richiedono un aggiornamento futuro.",
@@ -15564,7 +15511,7 @@
     },
     "slowmo": {
       "buttery": "Morbida",
-      "desc": "Slow motion a flusso ottico. Un tocco, {cost} VB ciascuno.",
+      "desc": "Slow motion a flusso ottico. Un tocco, {{cost}} VB ciascuno.",
       "dramatic": "Drammatica",
       "extreme": "Estrema",
       "rendered": "Slow-mo renderizzato",
@@ -15903,31 +15850,6 @@
     "notConfiguredError": "La conversione in voce cantata non è ancora collegata.",
     "pollFailed": "Couldn't check the conversion — please try again.",
     "doneNoResult": "The conversion finished without a result — please try again."
-  },
-  "bgReplace": {
-    "ai": {
-      "tab": "Generazione IA",
-      "presetsTab": "Preset",
-      "checking": "Controllo dello stato IA…",
-      "notConfigured": "AI background generation isn't available yet. Presets and uploads keep working.",
-      "promptLabel": "Descrivi il tuo sfondo",
-      "promptPlaceholder": "es. un jazz club fumoso con luci di scena dorate…",
-      "styleLabel": "Stile",
-      "styleStudio": "Studio",
-      "styleNeonCity": "Città al Neon",
-      "styleGoldenPalace": "Palazzo Dorato",
-      "styleBeachSunset": "Spiaggia al Tramonto",
-      "generate": "Genera lo sfondo ({{cost}} VB)",
-      "generating": "Generazione…",
-      "priceNote": "Prezzo non definitivo — il prezzo degli sfondi IA non è ancora stato fissato.",
-      "needPrompt": "Descrivi prima lo sfondo che vuoi.",
-      "generateFirst": "Genera prima uno sfondo IA — o torna ai Preset.",
-      "generateError": "Impossibile generare quello sfondo — riprova.",
-      "loadError": "Impossibile caricare l'immagine dello sfondo generato.",
-      "readyNote": "Sfondo IA pronto — premi Sostituisci lo sfondo qui sotto per inserirlo.",
-      "generatedTitle": "Sfondo generato",
-      "confirmFeature": "Piastra di sfondo"
-    }
   },
   "vocalTune": {
     "abHint": "Passa dall'una all'altra per sentire esattamente cosa ha cambiato l'accordatura.",
@@ -16410,9 +16332,7 @@
     "tab": "Link in Bio",
     "hero": {
       "badge": "Link in Bio",
-      "title": "Un link. Tutta la tua carriera.",
-      "titleAccent": "Ogni link.",
-      "subtitle": "Crea una pagina link-in-bio lusso-oro per i tuoi fan. La bozza è gratuita — la pubblicazione costa {{cost}} Visual Bucs."
+      "title": "Un link. Tutta la tua carriera."
     },
     "profile": {
       "title": "La tua pagina",
@@ -16485,9 +16405,7 @@
     "featured": {
       "title": "Contenuti in evidenza",
       "hint": "Prendi i lavori migliori dal tuo progetto hub — i fan arrivano direttamente sulla tua vetrina e sui tuoi clip.",
-      "fromHub": "Dal progetto hub",
       "noAssets": "Nessun asset nel tuo progetto hub ancora — genera prima qualcosa.",
-      "added": "Aggiunto",
       "add": "Aggiungi",
       "empty": "Niente in evidenza ancora. Metti in luce una canzone, un video o una miniatura.",
       "remove": "Rimuovi"

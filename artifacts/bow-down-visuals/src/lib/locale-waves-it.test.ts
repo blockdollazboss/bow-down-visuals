@@ -583,7 +583,7 @@ describe("it-W3 (Stack-28 #93) — create video/image + audio namespaces fully I
 });
 
 // ── it-W4 (Stack-28 appendix) — audio + tools namespaces closed whole ──
-const W4_NAMESPACES = ["fillerRemover", "mastering", "lrcExport", "samples", "vocalPolish", "vocalTune", "songRework", "producerTag", "audioStudio", "stems", "singingVoice", "beatMaker", "bgReplace", "makeSong", "aiAudio", "sounds", "songs", "beats", "sfx", "translate", "vocalRemoval", "voiceover"];
+const W4_NAMESPACES = ["fillerRemover", "mastering", "lrcExport", "samples", "vocalPolish", "vocalTune", "songRework", "producerTag", "audioStudio", "stems", "singingVoice", "beatMaker", "makeSong", "aiAudio", "sounds", "songs", "beats", "sfx", "translate", "vocalRemoval", "voiceover"];
 const W4_LEGIT = new Set([
   "beatMaker.soundBankComing",
   "beatMaker.soundGroupBank",
@@ -647,8 +647,6 @@ const W4_LEGIT = new Set([
   "beats.bpmLabel",
   "beats.tierPremiumLabel",
   "beats.titlePlaceholder",
-  "bgReplace.ai.styleStudio",
-  "bgReplace.ai.notConfigured",
   "makeSong.cleanOption",
   "makeSong.explicitOption",
   "makeSong.genreAfrobeats",
@@ -848,7 +846,6 @@ const W5_LEGIT: string[] = [
   "email-list.dashboard",
   "email-list.join_2",
   "email-list.thy_cheat_code",
-  "generations.type.video",
   "hooks.callToAction",
   "hooks.pfHashtagsPlaceholder",
   "hooks.scoreOutOf",

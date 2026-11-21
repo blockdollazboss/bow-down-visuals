@@ -286,7 +286,7 @@ const NUMERIC_ALLOWLIST: Record<string, Record<string, string>> = {
       "llcGuide.feesSubtitle", "retention.drops.grow-on-tiktok-hook.description",
       "retention.drops.product-promo-punch.description", "retention.prefs.questsEnabled.desc",
       "retention.quest_export_video_desc", "retention.quest_generate_song_desc", "retention.quest_make_thumbnail_desc",
-      "retention.streakWidget.atRiskSub", "shows.errorNeedTypes", "sponsorsPost.costNote", "stems.remixHint",
+      "shows.errorNeedTypes", "sponsorsPost.costNote", "stems.remixHint",
       "terms.section6Body", "thumbnailMaker.selectedSummary", "tour.budgetFood", "translate.languageRequired",
       "trends.platformRequiredError", "videoEditor.subjectReframe.workingHint", "vocalRemoval.resultReady",
       "contentIntelligence.step1Blurb", "hubSpine.promoCards.generating", "podcast.script.placeholder",
