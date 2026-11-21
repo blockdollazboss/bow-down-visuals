@@ -108,6 +108,10 @@ const MONEY_KEYS = [
   "chDraftOutOfBucs",
   "ebBrandDeals",
   "ebLedgerCharge",
+  "ebPendingAccrued",
+  "ebPendingReleased",
+  "ebPendingReversed",
+  "ebPendingSettled",
   "ebLedgerFree",
   "ebLedgerGrant",
   "ebLedgerRefund",
@@ -165,7 +169,13 @@ describe("Boards extraction (unit 50)", () => {
     // loading + load-failed lines — the inbox itself reuses the
     // review.* keys; the nine non-en values are English-verbatim,
     // unreviewed, and neither states a figure).
-    expect(enKeys.length).toBe(433);
+    // +10 for Stack 50 Wave 5 B5-07 (the pending-payout ledger
+    // card: title/note/loading/failure lines, the four
+    // composition parts and the reversal suffix — the nine
+    // non-en values are English-verbatim, unreviewed; the four
+    // composition parts state money facts by interpolation and
+    // join MONEY_KEYS below).
+    expect(enKeys.length).toBe(443);
   });
 
   it("every catalog key is referenced by a component or seam (no orphans, no remainder)", () => {
@@ -250,7 +260,9 @@ describe("Boards catalog parity (unit 50)", () => {
   });
 
   it("MONEY LAW: every money line is the English source verbatim in all 10 catalogs", () => {
-    expect(MONEY_KEYS.length).toBe(35);
+    // 35 at unit 50 through wave 4; +4 for wave 5 B5-07 (the
+    // pending-payout composition parts).
+    expect(MONEY_KEYS.length).toBe(39);
     for (const key of MONEY_KEYS) {
       expect(enNs[key], `en missing money key ${key}`).toBeDefined();
       for (const loc of LOCALES) {

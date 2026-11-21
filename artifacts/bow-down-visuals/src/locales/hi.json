@@ -24374,7 +24374,17 @@
     "smSettledEmptyDetail": "सीज़न फिर भी तय हो गया; उसकी दीवार ईमानदारी से खाली खड़ी है।",
     "smSettledHeadline": "अंतिम दरबार, बारी पर जमा हुआ — ये अंक नहीं हिलते।",
     "smSettledTitle": "{{name}} — तय हो गया",
-    "smTurnsOn": "बारी {{date}} को"
+    "smTurnsOn": "बारी {{date}} को",
+    "ebPendingAccrued": "accrued {{amount}}",
+    "ebPendingPayoutLoadFailed": "Your money is safe — this card just couldn't read the ledger. Try again.",
+    "ebPendingPayoutLoadFailedTitle": "Couldn't load your payable balance",
+    "ebPendingPayoutLoading": "Loading your payable balance…",
+    "ebPendingPayoutNote": "What the payout ledger owes you: every completed sale's net, plus released brand deals and co-seller splits, minus refunds and what's already paid out. Co-seller splits land here without joining the total above, so this figure can honestly sit higher.",
+    "ebPendingPayoutTitle": "Pending payout — your payable balance",
+    "ebPendingReleased": "brand deals released {{amount}}",
+    "ebPendingReversalSuffix": " — refund reversal",
+    "ebPendingReversed": "refunds reversed {{amount}}",
+    "ebPendingSettled": "already paid out {{amount}}"
   },
   "worldPrimitives": {
     "stLoadingDefault": "डेस्क खोली जा रही है…",
