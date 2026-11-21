@@ -271,12 +271,9 @@ router.post("/wave9d/camera/prompt", requireAuth, publicApiLimiter, async (req, 
   try {
     getOpenAI();
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
     res.status(503).json({
       error: "ai_unavailable",
-      message: msg.includes("OPENAI_API_KEY")
-        ? "The Camera Move Planner is unavailable right now."
-        : "The Camera Move Planner is unavailable right now.",
+      message: "The Camera Move Planner is unavailable right now.",
     });
     return;
   }
@@ -399,12 +396,9 @@ router.post("/wave9d/camera/design", requireAuth, publicApiLimiter, freeAiLimite
   try {
     getOpenAI();
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
     res.status(503).json({
       error: "ai_unavailable",
-      message: msg.includes("OPENAI_API_KEY")
-        ? "The Shot Designer is unavailable right now."
-        : "The Shot Designer is unavailable right now.",
+      message: "The Shot Designer is unavailable right now.",
     });
     return;
   }

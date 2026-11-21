@@ -2179,12 +2179,9 @@ function pipelineOpenAiUnavailable(res: Response): boolean {
     getOpenAI();
     return false;
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
     res.status(503).json({
       error: "ai_unavailable",
-      message: msg.includes("OPENAI_API_KEY")
-        ? "The follow-up drafter is unavailable right now."
-        : "The follow-up drafter is unavailable right now.",
+      message: "The follow-up drafter is unavailable right now.",
     });
     return true;
   }

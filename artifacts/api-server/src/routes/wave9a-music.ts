@@ -137,13 +137,10 @@ const uuidParam = z.string().uuid("Invalid id.");
 function aiUnavailable(res: Response, feature: string): boolean {
   try {
     getOpenAI();
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
+  } catch {
     res.status(503).json({
       error: "ai_unavailable",
-      message: msg.includes("OPENAI_API_KEY")
-        ? `${feature} is unavailable right now.`
-        : `${feature} is unavailable right now.`,
+      message: `${feature} is unavailable right now.`,
     });
     return true;
   }

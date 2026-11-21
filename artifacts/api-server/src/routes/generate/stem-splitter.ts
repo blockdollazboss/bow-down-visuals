@@ -813,8 +813,10 @@ router.post("/stems/:jobId/remix", requireAuth, async (req, res) => {
     const { url } = await runRemixJob(job, levels);
     res.json({ url });
   } catch (err) {
+    /* House copy only — the raw error goes to the log (D5-03). */
+    req.log.error({ err }, "stem-splitter: remix failed");
     res.status(500).json({
-      error: err instanceof Error ? err.message : "Remix failed",
+      error: "Remix failed",
     });
   }
 });

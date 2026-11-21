@@ -127,10 +127,16 @@ async function loadShows(): Promise<ShowRow[]> {
   return rows.rows as unknown as ShowRow[];
 }
 
-function noScene(res: Response): void {
+function noScene(res: Response, pendingSetup = false): void {
   res.status(404).json({
     error: "No scene here yet — no creator has declared this city.",
     scene: null,
+    /* D5-08: on a missing-schema degradation the 404 also carries
+       the D4-03 pending_setup marker, so "not set up yet" never
+       masquerades as a genuinely empty scene. A real no-scene 404
+       (creators exist in the schema, none declared this city) is
+       NOT flagged. */
+    ...(pendingSetup ? { pending_setup: true } : {}),
   });
 }
 
@@ -170,8 +176,10 @@ router.get("/scenes", publicApiLimiter, asyncHandler(async (_req, res) => {
     res.json(await refreshSupabaseStorageUrlsDeep({ cities }));
   } catch (err) {
     if (schemaFallbackAllowed(isMissingSchemaError(err), err, "scenes:directory")) {
-      /* declared_city not migrated yet: the honest directory is empty. */
-      res.json({ cities: [] });
+      /* declared_city not migrated yet: the honest directory is
+         empty AND flagged pending_setup (D4-03 family shape, D5-08)
+         so the FE can tell "not set up yet" from "genuinely empty". */
+      res.json({ cities: [], pending_setup: true });
       return;
     }
     throw err;
@@ -202,7 +210,9 @@ router.get("/scenes/:slug", publicApiLimiter, asyncHandler(async (req, res) => {
     );
   } catch (err) {
     if (schemaFallbackAllowed(isMissingSchemaError(err), err, "scenes:city")) {
-      noScene(res);
+      /* Missing-schema 404 — flagged pending_setup (D5-08); a real
+         no-scene 404 below stays unflagged. */
+      noScene(res, true);
       return;
     }
     throw err;

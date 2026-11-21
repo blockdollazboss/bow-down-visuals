@@ -444,12 +444,11 @@ describe("operator knowledge — price carriage (no invisible registry prices)",
        rails registered for registry completeness at their pinned
        server constants (credit-costs-rail-truth pins). The three
        A4-17 rails have no FE screen caller, same as the A-23 backfill.
-       /api/branding-shop/design DOES have callers (the Branding Shop
-       page and the World stand, both riding confirmedFetch since
-       A4-16), but no operator feature price fact names the endpoint,
-       so it stays uncarried until a feature carries it; the registry
-       row is the price record meanwhile. */
-    ["/api/branding-shop/design", "Stack-50 Wave 4 A4-16: charging rail registered for completeness — FE callers ride confirmedFetch, but no operator feature price fact names this endpoint; registry row is the price record"],
+       /api/branding-shop/design stood here under A4-16 until the
+       Stack-50 Wave 5 D5-04 operator-KB regeneration, whose derived
+       cross-checks now have a feature carrying it at its registry
+       price — it graduated off this allowlist (the exact-equality
+       pin below is what proves the graduation). */
     ...[
       "/api/community/reply-draft",
       "/api/discord/ai-announcement",

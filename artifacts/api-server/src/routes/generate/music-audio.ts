@@ -271,9 +271,10 @@ const generateMusicAudioHandler = async (req: Request, res: Response) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed — no Visual Bucs were charged. Please try again." });
       return;
     }
-    // Same response the old post-generation charge produced for an
-    // unexpected charge failure (its outer catch rendered the message).
-    res.status(500).json({ error: deductErr instanceof Error ? deductErr.message : "Generation failed" });
+    /* Unexpected charge failure — house copy only; the raw error
+       never reaches the payload (D5-03). */
+    req.log.error({ err: deductErr }, "music-audio: generate charge failed");
+    res.status(500).json({ error: "Generation failed" });
     return;
   }
   let chargeLive = true;
@@ -712,7 +713,9 @@ router.post("/generate-music-audio/extend", requireAuth, async (req, res) => {
       res.status(500).json({ error: "ledger_write_failed", message: "Credit ledger write failed — no Visual Bucs were charged." });
       return;
     }
-    res.status(500).json({ error: deductErr instanceof Error ? deductErr.message : "Extension failed" });
+    /* Unexpected charge failure — house copy only (D5-03). */
+    req.log.error({ err: deductErr }, "music-audio: extend charge failed");
+    res.status(500).json({ error: "Extension failed" });
     return;
   }
   let chargeLive = true;

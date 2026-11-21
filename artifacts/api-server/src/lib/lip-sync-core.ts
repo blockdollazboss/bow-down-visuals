@@ -101,8 +101,6 @@ export function isLipSyncProviderConfigured(
   return false;
 }
 
-const SIDECAR = "http://127.0.0.1:1106";
-
 /** Provider plan limit in seconds for the live lip-sync route. */
 export const PROVIDER_LIMIT_SEC = 60;
 
@@ -345,37 +343,6 @@ export async function uploadAudioToSupabase(
   }
 
   return signData.signedUrl;
-}
-
-/* ── Replit object storage signed URL (kept for vocal stems) ─────────────── */
-export async function signGetUrl(
-  bucketName: string,
-  objectName: string,
-): Promise<string> {
-  const expiresAt = new Date(
-    Date.now() + 30 * 24 * 60 * 60 * 1000,
-  ).toISOString();
-  const res = await fetch(`${SIDECAR}/object-storage/signed-object-url`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      bucket_name: bucketName,
-      object_name: objectName,
-      method: "GET",
-      expires_at: expiresAt,
-    }),
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(
-      `Object storage signing failed: HTTP ${res.status}` +
-        ` — bucket: ${bucketName}, path: ${objectName}` +
-        (body ? ` — ${body.slice(0, 200)}` : ""),
-    );
-  }
-  const { signed_url } = (await res.json()) as { signed_url: string };
-  return signed_url;
 }
 
 /* ── Audio segmentation (FFmpeg + Supabase storage) ──────────────────────── */

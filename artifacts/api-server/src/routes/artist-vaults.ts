@@ -146,9 +146,9 @@ router.post("/artist-vaults", requireAuth, async (req, res) => {
     res.status(201).json({ id: row?.id });
   } catch (err) {
     req.log.error({ err, userId: req.userId }, "artist-vaults: insert failed");
+    /* House copy only — the raw error is in the log line above (D5-03). */
     res.status(500).json({
       error: "Could not save the vault. Please try again.",
-      detail: err instanceof Error ? err.message : String(err),
     });
   }
 });

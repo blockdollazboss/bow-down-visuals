@@ -26,7 +26,6 @@ import {
   downloadVideoBytes,
   refreshTikTokTokens,
   TikTokApiError,
-  type TikTokOAuthConfig,
 } from "./social-tiktok";
 import {
   publishToX,
@@ -34,9 +33,12 @@ import {
   tweetCharCount,
   TWEET_MAX_CHARS,
   XApiError,
-  type XOAuthConfig,
   type XMediaCategory,
 } from "./social-x";
+import {
+  tiktokOAuthConfig as tiktokConfig,
+  xOAuthConfig as xConfig,
+} from "./social-oauth-config";
 import { refreshSupabaseStorageUrl, isStorageRef } from "./objectStorage";
 import { refundCredits } from "./credits";
 import { captionWithDisclosure, disclosureChannelFor } from "./publish-provenance";
@@ -83,29 +85,12 @@ const TIKTOK_MAX_BYTES = 256 * 1024 * 1024;
  *  this way and keep the existing retry behavior. */
 class PermanentPlatformError extends Error {}
 
-function tiktokConfig(): TikTokOAuthConfig {
-  const clientKey = (process.env.TIKTOK_CLIENT_KEY || "").trim();
-  const clientSecret = (process.env.TIKTOK_CLIENT_SECRET || "").trim();
-  const redirectUri = (process.env.TIKTOK_REDIRECT_URI || "").trim();
-  if (!clientKey || !clientSecret || !redirectUri) {
-    throw new TikTokApiError(
-      "TikTok isn't configured on this server yet (TIKTOK_CLIENT_KEY/SECRET/REDIRECT_URI).",
-    );
-  }
-  return { clientKey, clientSecret, redirectUri };
-}
-
-function xConfig(): XOAuthConfig {
-  const clientId = (process.env.X_CLIENT_ID || "").trim();
-  const clientSecret = (process.env.X_CLIENT_SECRET || "").trim();
-  const redirectUri =
-    (process.env.X_REDIRECT_URI || "").trim() ||
-    "https://bowdownvisuals.com/api/social/x/callback";
-  if (!clientId || !clientSecret) {
-    throw new XApiError("X isn't configured on this server yet (X_CLIENT_ID/SECRET).");
-  }
-  return { clientId, clientSecret, redirectUri };
-}
+/* TikTok/X OAuth configs come from the ONE shared builder
+   (lib/social-oauth-config, D5-01) — the same configs the social
+   routes use: house not-configured copy (never env names) and an
+   X redirect derived from this deployment's own origin, never a
+   hardcoded production default. The scheduler has no request, so
+   the builder resolves the configured site origin only. */
 
 /* ── Dependency injection seams (tests stub these; production uses the
       real provider helpers). Mirrors the __testHooks pattern in job-poller. */

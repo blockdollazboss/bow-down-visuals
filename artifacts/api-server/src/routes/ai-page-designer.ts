@@ -411,12 +411,9 @@ function openAiUnavailable(res: { status: (c: number) => { json: (b: unknown) =>
     getOpenAI();
     return false;
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
     res.status(503).json({
       error: "ai_unavailable",
-      message: msg.includes("OPENAI_API_KEY")
-        ? "The AI Page Designer is unavailable right now."
-        : "The AI Page Designer is unavailable right now.",
+      message: "The AI Page Designer is unavailable right now.",
     });
     return true;
   }

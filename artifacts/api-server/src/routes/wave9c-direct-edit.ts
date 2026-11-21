@@ -291,12 +291,9 @@ router.post("/wave9c/direct/edit", requireAuth, publicApiLimiter, async (req, re
   try {
     getOpenAI();
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
     res.status(503).json({
       error: "ai_unavailable",
-      message: msg.includes("OPENAI_API_KEY")
-        ? "Voice-Directed Edits is unavailable right now."
-        : "Voice-Directed Edits is unavailable right now.",
+      message: "Voice-Directed Edits is unavailable right now.",
     });
     return;
   }

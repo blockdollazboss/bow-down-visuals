@@ -8,8 +8,10 @@
  * REAL stripeWebhookHandler with the REAL lib/stripe-client (unlike
  * qcproof-webhook-sweep, which mocks the client) and proves the two
  * compose:
- *   - live key + flag OFF  → client refused → 200 ack, warning names
- *     the test-mode refusal, signature verification never reached;
+ *   - live key + flag OFF  → client refused → 200 ack, warning is the
+ *     house code (D5-06: the raw refusal text stays in the log only,
+ *     never in the payload to this unauthenticated caller),
+ *     signature verification never reached;
  *   - live key + flag ON   → client constructs → the handler proceeds
  *     to signature verification, which refuses the forged signature
  *     with the SDK's 400 — proof the gate let it through;
@@ -89,7 +91,10 @@ describe("webhook × STRIPE_LIVE_ENABLED gate (W2-33)", () => {
     const res = await deliver();
     expect(res.statusCode).toBe(200);
     expect(res.body?.["received"]).toBe(true);
-    expect(String(res.body?.["warning"] ?? "")).toMatch(/test mode only/);
+    /* D5-06: house warning code only — the raw guarded-client
+       refusal ("test mode only" …) must NOT reach the payload. */
+    expect(res.body?.["warning"]).toBe("stripe_client_refused");
+    expect(String(res.body?.["warning"] ?? "")).not.toMatch(/test mode only/);
   });
 
   it("live key with STRIPE_LIVE_ENABLED=1: gate passes, forged signature is refused 400 by verification", async () => {

@@ -213,123 +213,8 @@ router.post("/admin/plan/set", requireAuth, requireAdmin, async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "admin: set plan tier failed");
-    /* Return the specific error to the admin for debugging — this is an admin-only route. */
-    const detail = err instanceof Error ? err.message : "Unknown error.";
-    res.status(500).json({ error: `Could not set plan tier: ${detail}` });
-  }
-});
-
-/**
- * GET /api/admin/export-my-artists
- * Returns the requesting admin's artist vaults as JSON.
- * Used by staging to pull the owner's data from production (auto-sync).
- * Temporary — remove after use.
- */
-router.get("/admin/export-my-artists", requireAuth, requireAdmin, async (req, res) => {
-  try {
-    const vaults = await db
-      .select()
-      .from(artistVaultsTable)
-      .where(and(eq(artistVaultsTable.user_id, req.userId!), isNull(artistVaultsTable.deleted_at)))
-      .orderBy(artistVaultsTable.created_at);
-    res.json({ ok: true, vaults });
-  } catch (err) {
-    req.log.error({ err }, "admin: export artists failed");
-    res.status(500).json({ ok: false, error: err instanceof Error ? err.message : "Unknown" });
-  }
-});
-
-/**
- * POST /api/admin/import-artists
- * One-time: import artist vaults from staging to production.
- * Body: { vaults: [...] } — vault objects from staging's GET /api/artist-vaults.
- * Skips vaults that already exist (by id) to avoid duplicates.
- * Temporary — remove after use.
- */
-router.post("/admin/import-artists", requireAuth, requireAdmin, async (req, res) => {
-  try {
-    const { vaults } = req.body as { vaults?: Record<string, unknown>[] };
-    if (!Array.isArray(vaults) || vaults.length === 0) {
-      res.status(400).json({ ok: false, error: "No vaults provided" });
-      return;
-    }
-    const userId = req.userId!;
-    let imported = 0;
-    let skipped = 0;
-
-    // Bulletproof: discover which columns actually exist on production's
-    // artist_vaults table, and only insert those. Handles schema drift
-    // between staging and production without guessing at migrations.
-    // Uses Drizzle's own connection (not a separate Pool) to guarantee
-    // we're inspecting the same database we're inserting into.
-    const { sql } = await import("drizzle-orm");
-    let existingCols: Set<string>;
-    {
-      const colRes = await db.execute(
-        sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'artist_vaults' AND table_schema = 'public'`
-      );
-      const rows = (colRes as any).rows ?? colRes;
-      existingCols = new Set((rows as any[]).map((r: any) => r.column_name));
-    }
-
-    for (const v of vaults) {
-      const vid = String(v["id"] ?? "");
-      if (!vid) continue;
-      // Skip if already exists
-      const [existing] = await db
-        .select({ id: artistVaultsTable.id })
-        .from(artistVaultsTable)
-        .where(eq(artistVaultsTable.id, vid))
-        .limit(1);
-      if (existing) {
-        skipped++;
-        continue;
-      }
-      // Only keep columns that exist on production. Always set id/user_id.
-      // Drop timestamps so DB defaults apply.
-      const filtered: Record<string, unknown> = { id: vid, user_id: userId };
-      for (const [k, val] of Object.entries(v)) {
-        if (k === "id" || k === "user_id") continue;
-        if (k === "created_at" || k === "updated_at" || k === "deleted_at") continue;
-        if (!existingCols.has(k)) continue;
-        // Drop empty strings — Postgres can't cast "" to UUID/timestamp/etc.
-        // Let the column default (usually NULL) apply instead.
-        if (val === "") continue;
-        filtered[k] = val;
-      }
-      // Retry loop: if Postgres reports a missing column (42703), drop it
-      // and retry. Handles any schema drift the information_schema check missed.
-      for (let attempt = 0; attempt < 10; attempt++) {
-        try {
-          await db.insert(artistVaultsTable).values(filtered as typeof artistVaultsTable.$inferInsert);
-          break;
-        } catch (insertErr) {
-          const code = (insertErr as any)?.cause?.code;
-          const msg = (insertErr as any)?.cause?.message || "";
-          const m = msg.match(/column "([^"]+)" of relation/);
-          if (code === "42703" && m && m[1] && m[1] in filtered) {
-            delete filtered[m[1]];
-            existingCols.delete(m[1]);
-            continue;
-          }
-          throw insertErr;
-        }
-      }
-      imported++;
-    }
-    res.json({ ok: true, imported, skipped });
-  } catch (err) {
-    req.log.error({ err }, "admin: import artists failed");
-    // Include the root Postgres error (code/detail) not just Drizzle's wrapper
-    const cause = (err as any)?.cause;
-    const rootMsg = cause?.message || cause?.detail || "";
-    const rootCode = cause?.code ? ` [${cause.code}]` : "";
-    const fullError = err instanceof Error ? err.message : "Unknown";
-    res.status(500).json({
-      ok: false,
-      error: fullError,
-      rootError: rootMsg ? `${rootMsg}${rootCode}` : undefined,
-    });
+    /* House copy only — the raw error stays in the log (D5-03). */
+    res.status(500).json({ error: "Could not set plan tier. Please try again." });
   }
 });
 
@@ -379,7 +264,8 @@ router.post("/admin/remove-duplicate-shark", requireAuth, requireAdmin, async (r
     res.json({ ok: true, deleted, total: vaults.length });
   } catch (err) {
     req.log.error({ err }, "admin: remove duplicate shark failed");
-    res.status(500).json({ ok: false, error: err instanceof Error ? err.message : "Unknown" });
+    /* House copy only — the raw error stays in the log (D5-03). */
+    res.status(500).json({ ok: false, error: "Could not remove the duplicate vault. Please try again." });
   }
 });
 
