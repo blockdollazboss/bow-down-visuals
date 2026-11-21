@@ -15237,22 +15237,6 @@
           "name": "Gallery Opening",
           "blurb": "White-wall gallery portrait — clean, cultured, press-ready."
         }
-      },
-      "tags": {
-        "albumArt": "アルバムアート",
-        "singleCover": "シングルカバー",
-        "tourPromo": "ツアープロモ",
-        "pressKit": "プレスキット",
-        "bioPhoto": "プロフィール写真",
-        "magazineStyle": "雑誌スタイル",
-        "profilePic": "プロフィール写真",
-        "streamBranding": "配信ブランディング",
-        "logoAdjacent": "ロゴ隣接",
-        "socialContent": "ソーシャルコンテンツ",
-        "dropAnnouncements": "ドロップ告知",
-        "merchTieIn": "マーチ連携",
-        "heroBranding": "ヒーローブランディング",
-        "announcementGraphics": "告知グラフィック"
       }
     }
   },
@@ -15727,31 +15711,6 @@
     "notConfiguredError": "歌声変換はまだ接続されていません。",
     "pollFailed": "Couldn't check the conversion — please try again.",
     "doneNoResult": "The conversion finished without a result — please try again."
-  },
-  "bgReplace": {
-    "ai": {
-      "tab": "AI生成",
-      "presetsTab": "プリセット",
-      "checking": "AIのステータスを確認中…",
-      "notConfigured": "AI background generation isn't available yet. Presets and uploads keep working.",
-      "promptLabel": "背景を説明",
-      "promptPlaceholder": "例：金のステージライトのあるムーディーなジャズクラブ…",
-      "styleLabel": "スタイル",
-      "styleStudio": "スタジオ",
-      "styleNeonCity": "ネオンシティ",
-      "styleGoldenPalace": "金の宮殿",
-      "styleBeachSunset": "ビーチの夕日",
-      "generate": "背景を生成（{{cost}} VB）",
-      "generating": "生成中…",
-      "priceNote": "価格は未確定 — AI背景の価格はまだ設定されていません。",
-      "needPrompt": "まず希望する背景を説明してください。",
-      "generateFirst": "まずAI背景を生成してください — またはプリセットに戻ってください。",
-      "generateError": "その背景を生成できませんでした — もう一度お試しください。",
-      "loadError": "生成された背景画像を読み込めませんでした。",
-      "readyNote": "AI背景の準備完了 — 下の「背景を置き換える」を押して入れ替えてください。",
-      "generatedTitle": "背景を生成しました",
-      "confirmFeature": "背景プレート"
-    }
   },
   "aiAudio": {
     "back": "戻る",

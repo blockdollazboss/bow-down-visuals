@@ -15434,22 +15434,6 @@
           "blurb": "White-wall gallery portrait — clean, cultured, press-ready."
         }
       },
-      "tags": {
-        "albumArt": "Album Art",
-        "announcementGraphics": "Ankündigungsgrafiken",
-        "bioPhoto": "Bio-Foto",
-        "dropAnnouncements": "Drop-Ankündigungen",
-        "heroBranding": "Hero Branding",
-        "logoAdjacent": "Logo-angrenzend",
-        "magazineStyle": "Magazin-Stil",
-        "merchTieIn": "Merch-Anbindung",
-        "pressKit": "Press Kit",
-        "profilePic": "Profilbild",
-        "singleCover": "Single Cover",
-        "socialContent": "Social Content",
-        "streamBranding": "Stream Branding",
-        "tourPromo": "Tour Promo"
-      },
       "title": "Szenen-Packs"
     }
   },
@@ -16150,31 +16134,6 @@
     "notConfiguredError": "Die Singstimmen-Konvertierung ist noch nicht angebunden.",
     "pollFailed": "Couldn't check the conversion — please try again.",
     "doneNoResult": "The conversion finished without a result — please try again."
-  },
-  "bgReplace": {
-    "ai": {
-      "tab": "KI generieren",
-      "presetsTab": "Presets",
-      "checking": "KI-Status wird geprüft…",
-      "notConfigured": "AI background generation isn't available yet. Presets and uploads keep working.",
-      "promptLabel": "Beschreiben Sie Ihren Hintergrund",
-      "promptPlaceholder": "z. B. ein stimmungsvoller Jazzclub mit goldenen Bühnenlichtern…",
-      "styleLabel": "Stil",
-      "styleStudio": "Studio",
-      "styleNeonCity": "Neon-Stadt",
-      "styleGoldenPalace": "Goldener Palast",
-      "styleBeachSunset": "Strand-Sonnenuntergang",
-      "generate": "Hintergrund generieren ({{cost}} VB)",
-      "generating": "Wird generiert…",
-      "priceNote": "Preis nicht final — die KI-Hintergrund-Preise sind noch nicht festgelegt.",
-      "needPrompt": "Beschreiben Sie zuerst den gewünschten Hintergrund.",
-      "generateFirst": "Generieren Sie zuerst einen KI-Hintergrund — oder wechseln Sie zurück zu den Presets.",
-      "generateError": "Dieser Hintergrund konnte nicht generiert werden — bitte erneut versuchen.",
-      "loadError": "Das generierte Hintergrundbild konnte nicht geladen werden.",
-      "readyNote": "KI-Hintergrund bereit — tippen Sie unten auf Hintergrund ersetzen, um ihn einzusetzen.",
-      "generatedTitle": "Hintergrund generiert",
-      "confirmFeature": "Hintergrundplatte"
-    }
   },
   "vocalTune": {
     "abHint": "Wechseln Sie zwischen beiden, um genau zu hören, was die Stimmung geändert hat.",

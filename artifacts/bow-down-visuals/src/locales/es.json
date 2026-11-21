@@ -15778,22 +15778,6 @@
           "name": "Gallery Opening",
           "blurb": "White-wall gallery portrait — clean, cultured, press-ready."
         }
-      },
-      "tags": {
-        "albumArt": "Arte del álbum",
-        "singleCover": "Portada del sencillo",
-        "tourPromo": "Promoción de gira",
-        "pressKit": "Kit de prensa",
-        "bioPhoto": "Foto de biografía",
-        "magazineStyle": "Estilo revista",
-        "profilePic": "Foto de perfil",
-        "streamBranding": "Marca de transmisión",
-        "logoAdjacent": "Junto al logo",
-        "socialContent": "Contenido social",
-        "dropAnnouncements": "Anuncios de lanzamiento",
-        "merchTieIn": "Vínculo con la mercancía",
-        "heroBranding": "Marca heroica",
-        "announcementGraphics": "Gráficos de anuncio"
       }
     }
   },
@@ -16206,31 +16190,6 @@
     "notConfiguredError": "La conversión de voz cantada aún no está conectada.",
     "pollFailed": "Couldn't check the conversion — please try again.",
     "doneNoResult": "The conversion finished without a result — please try again."
-  },
-  "bgReplace": {
-    "ai": {
-      "tab": "Generar con IA",
-      "presetsTab": "Presets",
-      "checking": "Comprobando el estado de la IA…",
-      "notConfigured": "AI background generation isn't available yet. Presets and uploads keep working.",
-      "promptLabel": "Describe tu fondo",
-      "promptPlaceholder": "ej. un club de jazz con ambiente y luces doradas de escenario…",
-      "styleLabel": "Estilo",
-      "styleStudio": "Estudio",
-      "styleNeonCity": "Ciudad neón",
-      "styleGoldenPalace": "Palacio dorado",
-      "styleBeachSunset": "Atardecer en la playa",
-      "generate": "Generar fondo ({{cost}} VB)",
-      "generating": "Generando…",
-      "priceNote": "Precio no final — el precio de los fondos IA aún no se ha definido.",
-      "needPrompt": "Describe primero el fondo que quieres.",
-      "generateFirst": "Genera primero un fondo IA — o vuelve a Presets.",
-      "generateError": "No se pudo generar ese fondo — inténtalo de nuevo.",
-      "loadError": "No se pudo cargar la imagen de fondo generada.",
-      "readyNote": "Fondo IA listo — pulsa Reemplazar fondo abajo para aplicarlo.",
-      "generatedTitle": "Fondo generado",
-      "confirmFeature": "Placa de fondo"
-    }
   },
   "vocalTune": {
     "abHint": "Alterna entre los dos para oír exactamente qué cambió la afinación.",

@@ -14558,22 +14558,6 @@
           "name": "Gallery Opening",
           "blurb": "White-wall gallery portrait — clean, cultured, press-ready."
         }
-      },
-      "tags": {
-        "albumArt": "Art d'album",
-        "singleCover": "Couverture de single",
-        "tourPromo": "Promo de tournée",
-        "pressKit": "Press kit",
-        "bioPhoto": "Photo de bio",
-        "magazineStyle": "Style magazine",
-        "profilePic": "Photo de profil",
-        "streamBranding": "Branding de stream",
-        "logoAdjacent": "Adjacent au logo",
-        "socialContent": "Contenu social",
-        "dropAnnouncements": "Annonces de sortie",
-        "merchTieIn": "Lien merch",
-        "heroBranding": "Branding héro",
-        "announcementGraphics": "Graphismes d'annonce"
       }
     }
   },
@@ -16206,31 +16190,6 @@
     "notConfiguredError": "La conversion en voix chantée n'est pas encore connectée.",
     "pollFailed": "Couldn't check the conversion — please try again.",
     "doneNoResult": "The conversion finished without a result — please try again."
-  },
-  "bgReplace": {
-    "ai": {
-      "tab": "Génération IA",
-      "presetsTab": "Presets",
-      "checking": "Vérification du statut IA…",
-      "notConfigured": "AI background generation isn't available yet. Presets and uploads keep working.",
-      "promptLabel": "Décrivez votre fond",
-      "promptPlaceholder": "ex. un club de jazz feutré avec des lumières de scène dorées…",
-      "styleLabel": "Style",
-      "styleStudio": "Studio",
-      "styleNeonCity": "Ville Néon",
-      "styleGoldenPalace": "Palais Doré",
-      "styleBeachSunset": "Plage au Coucher du Soleil",
-      "generate": "Générer le fond ({{cost}} VB)",
-      "generating": "Génération…",
-      "priceNote": "Prix non définitif — le prix des fonds IA n'a pas encore été fixé.",
-      "needPrompt": "Décrivez d'abord le fond que vous voulez.",
-      "generateFirst": "Générez d'abord un fond IA — ou revenez aux Presets.",
-      "generateError": "Impossible de générer ce fond — réessayez.",
-      "loadError": "Impossible de charger l'image de fond générée.",
-      "readyNote": "Fond IA prêt — appuyez sur Remplacer le fond ci-dessous pour l'installer.",
-      "generatedTitle": "Fond généré",
-      "confirmFeature": "Plaque de fond"
-    }
   },
   "vocalTune": {
     "abHint": "Basculez entre les deux pour entendre exactement ce que l'accordage a changé.",

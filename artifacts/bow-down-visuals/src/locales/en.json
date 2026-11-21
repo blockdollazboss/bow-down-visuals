@@ -15310,22 +15310,6 @@
           "name": "Gallery Opening",
           "blurb": "White-wall gallery portrait — clean, cultured, press-ready."
         }
-      },
-      "tags": {
-        "albumArt": "Album art",
-        "singleCover": "Single cover",
-        "tourPromo": "Tour promo",
-        "pressKit": "Press kit",
-        "bioPhoto": "Bio photo",
-        "magazineStyle": "Magazine style",
-        "profilePic": "Profile pic",
-        "streamBranding": "Stream branding",
-        "logoAdjacent": "Logo-adjacent",
-        "socialContent": "Social content",
-        "dropAnnouncements": "Drop announcements",
-        "merchTieIn": "Merch tie-in",
-        "heroBranding": "Hero branding",
-        "announcementGraphics": "Announcement graphics"
       }
     }
   },
@@ -15361,31 +15345,6 @@
     "timelineToast": "Added to timeline",
     "timelineToastDesc": "The stabilized clip replaced the scene clip.",
     "errorGeneric": "Stabilization failed — try again."
-  },
-  "bgReplace": {
-    "ai": {
-      "tab": "AI Generate",
-      "presetsTab": "Presets",
-      "checking": "Checking AI status…",
-      "notConfigured": "AI background generation isn't available yet. Presets and uploads keep working.",
-      "promptLabel": "Describe your background",
-      "promptPlaceholder": "e.g. a moody jazz club with gold stage lights…",
-      "styleLabel": "Style",
-      "styleStudio": "Studio",
-      "styleNeonCity": "Neon City",
-      "styleGoldenPalace": "Golden Palace",
-      "styleBeachSunset": "Beach Sunset",
-      "generate": "Generate background ({{cost}} VB)",
-      "generating": "Generating…",
-      "priceNote": "Price not final — AI background pricing hasn't been set yet.",
-      "needPrompt": "Describe the background you want first.",
-      "generateFirst": "Generate an AI background first — or switch back to Presets.",
-      "generateError": "Couldn't generate that background — try again.",
-      "loadError": "Couldn't load the generated background image.",
-      "readyNote": "AI background ready — hit Replace background below to swap it in.",
-      "generatedTitle": "Background generated",
-      "confirmFeature": "Background plate"
-    }
   },
   "speedRamp": {
     "title": "Speed Ramp",

@@ -15241,22 +15241,6 @@
           "name": "Gallery Opening",
           "blurb": "White-wall gallery portrait — clean, cultured, press-ready."
         }
-      },
-      "tags": {
-        "albumArt": "앨범 아트",
-        "singleCover": "싱글 커버",
-        "tourPromo": "투어 프로모",
-        "pressKit": "프레스 키트",
-        "bioPhoto": "바이오 사진",
-        "magazineStyle": "매거진 스타일",
-        "profilePic": "프로필 사진",
-        "streamBranding": "스트림 브랜딩",
-        "logoAdjacent": "로고 인접",
-        "socialContent": "소셜 콘텐츠",
-        "dropAnnouncements": "발매 발표",
-        "merchTieIn": "머치 연계",
-        "heroBranding": "히어로 브랜딩",
-        "announcementGraphics": "발표 그래픽"
       }
     }
   },
@@ -15867,31 +15851,6 @@
     "notConfiguredError": "노래 목소리 변환은 아직 연결되지 않았습니다.",
     "pollFailed": "Couldn't check the conversion — please try again.",
     "doneNoResult": "The conversion finished without a result — please try again."
-  },
-  "bgReplace": {
-    "ai": {
-      "tab": "AI 생성",
-      "presetsTab": "프리셋",
-      "checking": "AI 상태 확인 중…",
-      "notConfigured": "AI background generation isn't available yet. Presets and uploads keep working.",
-      "promptLabel": "배경을 설명하세요",
-      "promptPlaceholder": "예: 금색 무대 조명이 있는 무디한 재즈 클럽…",
-      "styleLabel": "스타일",
-      "styleStudio": "스튜디오",
-      "styleNeonCity": "네온 시티",
-      "styleGoldenPalace": "황금 궁전",
-      "styleBeachSunset": "해변 석양",
-      "generate": "배경 생성 ({{cost}} VB)",
-      "generating": "생성 중…",
-      "priceNote": "가격이 최종이 아닙니다 — AI 배경 가격이 아직 정해지지 않았습니다.",
-      "needPrompt": "먼저 원하는 배경을 설명하세요.",
-      "generateFirst": "먼저 AI 배경을 생성하세요 — 또는 프리셋으로 돌아가세요.",
-      "generateError": "그 배경을 생성할 수 없었습니다 — 다시 시도하세요.",
-      "loadError": "생성된 배경 이미지를 불러올 수 없었습니다.",
-      "readyNote": "AI 배경 준비 완료 — 아래 배경 교체를 눌러 교체하세요.",
-      "generatedTitle": "배경이 생성됐습니다",
-      "confirmFeature": "배경 플레이트"
-    }
   },
   "aiAudio": {
     "back": "뒤로",

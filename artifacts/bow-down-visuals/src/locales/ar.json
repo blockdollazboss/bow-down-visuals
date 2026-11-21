@@ -15847,22 +15847,6 @@
           "name": "Gallery Opening",
           "blurb": "White-wall gallery portrait — clean, cultured, press-ready."
         }
-      },
-      "tags": {
-        "albumArt": "فن الألبوم",
-        "singleCover": "غلاف منفرد",
-        "tourPromo": "ترويج الجولة",
-        "pressKit": "حزمة صحفية",
-        "bioPhoto": "صورة السيرة",
-        "magazineStyle": "نمط مجلة",
-        "profilePic": "صورة الملف الشخصي",
-        "streamBranding": "علامة البث",
-        "logoAdjacent": "بجوار الشعار",
-        "socialContent": "محتوى اجتماعي",
-        "dropAnnouncements": "إعلانات الإصدار",
-        "merchTieIn": "ربط المنتجات",
-        "heroBranding": "علامة بطلة",
-        "announcementGraphics": "رسومات الإعلانات"
       }
     }
   },
@@ -16298,31 +16282,6 @@
     "notConfiguredError": "تحويل صوت الغناء غير متصل بعد.",
     "pollFailed": "Couldn't check the conversion — please try again.",
     "doneNoResult": "The conversion finished without a result — please try again."
-  },
-  "bgReplace": {
-    "ai": {
-      "checking": "جارٍ التحقق من حالة الذكاء الاصطناعي…",
-      "confirmFeature": "لوحة الخلفية",
-      "generate": "توليد خلفية ({{cost}} VB)",
-      "generateError": "تعذّر توليد تلك الخلفية — حاول مجدداً.",
-      "generateFirst": "ولّد خلفية ذكاء اصطناعي أولاً — أو عد إلى الإعدادات.",
-      "generatedTitle": "وُلّدت الخلفية",
-      "generating": "جارٍ التوليد…",
-      "loadError": "تعذّر تحميل صورة الخلفية المولّدة.",
-      "needPrompt": "صِف الخلفية التي تريدها أولاً.",
-      "notConfigured": "AI background generation isn't available yet. Presets and uploads keep working.",
-      "presetsTab": "الإعدادات",
-      "priceNote": "السعر ليس نهائياً — تسعير خلفيات الذكاء الاصطناعي لم يُضبط بعد.",
-      "promptLabel": "صِف خلفيتك",
-      "promptPlaceholder": "مثال: نادٍ جاز مزاجي بأضواء مسرح ذهبية…",
-      "readyNote": "خلفية الذكاء الاصطناعي جاهزة — اضغط استبدال الخلفية أدناه لتبديلها.",
-      "styleBeachSunset": "غروب الشاطئ",
-      "styleGoldenPalace": "القصر الذهبي",
-      "styleLabel": "النمط",
-      "styleNeonCity": "مدينة نيون",
-      "styleStudio": "استوديو",
-      "tab": "توليد ذكاء اصطناعي"
-    }
   },
   "aiAudio": {
     "back": "رجوع",

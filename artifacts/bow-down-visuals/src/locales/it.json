@@ -15338,22 +15338,6 @@
           "blurb": "White-wall gallery portrait — clean, cultured, press-ready."
         }
       },
-      "tags": {
-        "albumArt": "Arte album",
-        "announcementGraphics": "Grafiche di annuncio",
-        "bioPhoto": "Foto bio",
-        "dropAnnouncements": "Annunci di uscita",
-        "heroBranding": "Branding eroe",
-        "logoAdjacent": "Accanto al logo",
-        "magazineStyle": "Stile rivista",
-        "merchTieIn": "Collegamento merch",
-        "pressKit": "Kit stampa",
-        "profilePic": "Foto profilo",
-        "singleCover": "Copertina singolo",
-        "socialContent": "Contenuti social",
-        "streamBranding": "Branding stream",
-        "tourPromo": "Promo tour"
-      },
       "title": "Pacchetti di scene"
     }
   },
@@ -15866,31 +15850,6 @@
     "notConfiguredError": "La conversione in voce cantata non è ancora collegata.",
     "pollFailed": "Couldn't check the conversion — please try again.",
     "doneNoResult": "The conversion finished without a result — please try again."
-  },
-  "bgReplace": {
-    "ai": {
-      "tab": "Generazione IA",
-      "presetsTab": "Preset",
-      "checking": "Controllo dello stato IA…",
-      "notConfigured": "AI background generation isn't available yet. Presets and uploads keep working.",
-      "promptLabel": "Descrivi il tuo sfondo",
-      "promptPlaceholder": "es. un jazz club fumoso con luci di scena dorate…",
-      "styleLabel": "Stile",
-      "styleStudio": "Studio",
-      "styleNeonCity": "Città al Neon",
-      "styleGoldenPalace": "Palazzo Dorato",
-      "styleBeachSunset": "Spiaggia al Tramonto",
-      "generate": "Genera lo sfondo ({{cost}} VB)",
-      "generating": "Generazione…",
-      "priceNote": "Prezzo non definitivo — il prezzo degli sfondi IA non è ancora stato fissato.",
-      "needPrompt": "Descrivi prima lo sfondo che vuoi.",
-      "generateFirst": "Genera prima uno sfondo IA — o torna ai Preset.",
-      "generateError": "Impossibile generare quello sfondo — riprova.",
-      "loadError": "Impossibile caricare l'immagine dello sfondo generato.",
-      "readyNote": "Sfondo IA pronto — premi Sostituisci lo sfondo qui sotto per inserirlo.",
-      "generatedTitle": "Sfondo generato",
-      "confirmFeature": "Piastra di sfondo"
-    }
   },
   "vocalTune": {
     "abHint": "Passa dall'una all'altra per sentire esattamente cosa ha cambiato l'accordatura.",

@@ -15595,22 +15595,6 @@
           "name": "Gallery Opening",
           "blurb": "White-wall gallery portrait — clean, cultured, press-ready."
         }
-      },
-      "tags": {
-        "albumArt": "एल्बम आर्ट",
-        "singleCover": "सिंगल कवर",
-        "tourPromo": "टूर प्रोमो",
-        "pressKit": "प्रेस किट",
-        "bioPhoto": "बायो फ़ोटो",
-        "magazineStyle": "मैगज़ीन स्टाइल",
-        "profilePic": "प्रोफ़ाइल तस्वीर",
-        "streamBranding": "स्ट्रीम ब्रांडिंग",
-        "logoAdjacent": "लोगो-निकट",
-        "socialContent": "सोशल कंटेंट",
-        "dropAnnouncements": "ड्रॉप घोषणाएँ",
-        "merchTieIn": "Merch टाई-इन",
-        "heroBranding": "हीरो ब्रांडिंग",
-        "announcementGraphics": "घोषणा ग्राफ़िक्स"
       }
     }
   },
@@ -15867,31 +15851,6 @@
     "notConfiguredError": "गायन-आवाज़ रूपांतरण अभी कनेक्ट नहीं है।",
     "pollFailed": "Couldn't check the conversion — please try again.",
     "doneNoResult": "The conversion finished without a result — please try again."
-  },
-  "bgReplace": {
-    "ai": {
-      "tab": "AI जनरेट",
-      "presetsTab": "प्रीसेट",
-      "checking": "AI स्थिति जांची जा रही है…",
-      "notConfigured": "AI background generation isn't available yet. Presets and uploads keep working.",
-      "promptLabel": "अपनी पृष्ठभूमि का वर्णन करें",
-      "promptPlaceholder": "उदा. सोने की स्टेज लाइटों वाला मूडी जैज़ क्लब…",
-      "styleLabel": "स्टाइल",
-      "styleStudio": "स्टूडियो",
-      "styleNeonCity": "नियॉन सिटी",
-      "styleGoldenPalace": "गोल्डन पैलेस",
-      "styleBeachSunset": "बीच सनसेट",
-      "generate": "पृष्ठभूमि जनरेट करें ({{cost}} VB)",
-      "generating": "जनरेट हो रहा है…",
-      "priceNote": "कीमत अंतिम नहीं — AI पृष्ठभूमि मूल्य निर्धारण अभी तय नहीं हुआ है।",
-      "needPrompt": "पहले अपनी मनचाही पृष्ठभूमि का वर्णन करें।",
-      "generateFirst": "पहले एक AI पृष्ठभूमि जनरेट करें — या प्रीसेट पर वापस बदलें।",
-      "generateError": "वह पृष्ठभूमि जनरेट नहीं हो सकी — फिर से प्रयास करें।",
-      "loadError": "जनरेट की गई पृष्ठभूमि इमेज लोड नहीं हो सकी।",
-      "readyNote": "AI पृष्ठभूमि तैयार — इसे बदलने के लिए नीचे पृष्ठभूमि बदलें दबाएं।",
-      "generatedTitle": "पृष्ठभूमि जनरेट हुई",
-      "confirmFeature": "पृष्ठभूमि प्लेट"
-    }
   },
   "aiAudio": {
     "back": "वापस",
