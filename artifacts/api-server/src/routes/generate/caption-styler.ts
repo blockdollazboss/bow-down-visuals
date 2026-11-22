@@ -24,6 +24,8 @@ import {
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
 import { tmpUploadStorage, createAdminAwareUpload } from "../../lib/upload-storage";
+import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -365,7 +367,7 @@ async function transcribeWords(audioPath: string): Promise<WordTiming[]> {
     .map((w) => ({ word: w.word.trim(), start: w.start, end: w.end }));
 
   if (words.length === 0) {
-    throw new Error("No speech detected in this video — captions need spoken words to work with.");
+    throw new HouseJobError("No speech detected in this video — captions need spoken words to work with.");
   }
   return words;
 }
@@ -408,7 +410,7 @@ export async function runCaptionStylerJob(job: CaptionStylerJob, uploadedPath: s
 
     const audioStat = await fs.stat(audioPath);
     if (audioStat.size > WHISPER_MAX_BYTES) {
-      throw new Error(
+      throw new HouseJobError(
         "This video's audio is too large to transcribe (over 25 MB). Try a shorter clip.",
       );
     }
@@ -417,7 +419,7 @@ export async function runCaptionStylerJob(job: CaptionStylerJob, uploadedPath: s
     const words = await transcribeWords(audioPath);
     const chunks = groupWordsIntoChunks(words);
     if (chunks.length === 0) {
-      throw new Error("Could not build captions from this video's audio.");
+      throw new HouseJobError("Could not build captions from this video's audio.");
     }
 
     // 3. Render: probe size, build ASS, burn in with ffmpeg.
@@ -446,7 +448,8 @@ export async function runCaptionStylerJob(job: CaptionStylerJob, uploadedPath: s
       await storeGenerationResult("caption-styler", job.chargeKey, job.userId, job.replayBody);
     }
   } catch (err) {
-    job.error = err instanceof Error ? err.message : "Caption styling failed";
+    logger.error({ err, jobId: job.id }, "[caption-styler] job failed");
+    job.error = memberJobError(err, "Caption styling failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. The refund still
        lands BEFORE the job reads "failed" (and before the key void),

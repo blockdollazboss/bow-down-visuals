@@ -32,6 +32,8 @@ import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
 import { tmpUploadStorage, createAdminAwareUpload } from "../../lib/upload-storage";
 import { librarySongTitle, recordLibrarySong } from "../../lib/library-song";
+import { logger } from "../../lib/logger";
+import { memberJobError } from "../../lib/job-error";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -280,7 +282,8 @@ async function runAudioCleanupJob(
     job.status = "done";
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Audio cleanup failed";
+    logger.error({ err, jobId: job.id }, "[audio-cleanup] job failed");
+    job.error = memberJobError(err, "Audio cleanup failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed (in this process, or settled from the
        persisted row after a restart) never refunds twice. */
