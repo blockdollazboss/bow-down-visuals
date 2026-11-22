@@ -179,6 +179,36 @@ describe("stack50 wave6 A6-03 — Academy 2D page confirms all three 100 VB rail
   });
 });
 
+describe("stack50 wave6 A6-04 — UGC Ads panel confirms persona (100) + ad video (400), station-style overrides", () => {
+  it("the lib routes both charged calls through the passed confirmed fetch with the station's overrides", () => {
+    expect(ugcAdsLib).toContain('apiConfirmed<any>("/api/ugc-ads/persona"');
+    expect(ugcAdsLib).toContain("overrideCost: UGC_PERSONA_CREDIT_COST");
+    expect(ugcAdsLib).toContain('overrideFeature: "UGC Creator Persona"');
+    expect(ugcAdsLib).toContain("overrideCost: UGC_VIDEO_CREDIT_COST");
+    expect(ugcAdsLib).toContain('overrideFeature: "UGC Ad Video"');
+    expect(ugcAdsLib).toContain("if (res === null) return null;");
+  });
+
+  it("the panel passes confirmedFetch at all three charged call sites and returns quietly on cancel", () => {
+    expect(ugcAdsPanel).toContain('import { useConfirmedApi } from "@/hooks/use-confirmed-api";');
+    expect(ugcAdsPanel).toContain("const { confirmedFetch } = useConfirmedApi();");
+    expect(ugcAdsPanel).toContain("personaKeyRef.current, confirmedFetch)");
+    expect(ugcAdsPanel.split("generateUgcAdVideo(await token(), ad.id, confirmedFetch)").length - 1).toBe(2);
+    expect(ugcAdsPanel).toContain("if (!persona) return;");
+    expect(ugcAdsPanel).toContain("if (!generated) return;");
+  });
+
+  it("the brief-funding Stripe rail is untouched by the conversion", () => {
+    expect(ugcAdsPanel).toContain("confirmUgcBriefFunding");
+    expect(ugcAdsLib).not.toContain("apiConfirmed<any>(\"/api/ugc-briefs");
+  });
+
+  it("registry: persona 100, video generate 400 (unchanged)", () => {
+    expect(getCreditCost("/api/ugc-ads/persona")?.cost).toBe(100);
+    expect(getCreditCost("/api/ugc-ads/:id/generate")?.cost).toBe(400);
+  });
+});
+
 describe("stack50 wave5 A5-09 — Feature Verse fund confirms at the order's own price", () => {
   it("only the fund action rides confirmedFetch, with overrideCost + overrideFeature mirroring the World desk", () => {
     expect(featureVersePanel).toContain('import { useConfirmedApi } from "@/hooks/use-confirmed-api";');

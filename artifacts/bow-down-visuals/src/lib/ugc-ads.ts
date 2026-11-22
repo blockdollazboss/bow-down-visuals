@@ -1,4 +1,5 @@
 import { apiErrorMessage, plainErrorText } from "./api-error";
+import type { FetchImpl } from "@/hooks/use-confirmed-api";
 /* ─── UGC Product Ads seam (owner order Oct 19, 2026) ──────────────────
    Pure shaping + the thin API client for the Promote-docked UGC ads
    panel, kept out of the component so the honesty rules are
@@ -505,12 +506,43 @@ export async function generateUgcScript(
   return script;
 }
 
+/* One charged call through the member's confirmed fetch — the World
+   station's path (Stack 50 Wave 6 A6-04): the CreditConfirm popup
+   shows the seam's price as an override (the station's own rule), the
+   confirmed fetch attaches the auth token itself, and a cancel
+   resolves null — no request sent, nothing charged. */
+async function apiConfirmed<T>(
+  path: string,
+  body: unknown,
+  fetchImpl: FetchImpl,
+  confirm: { overrideCost: number; overrideFeature: string },
+): Promise<{ status: number; data: T } | null> {
+  const init: RequestInit & { overrideCost?: number; overrideFeature?: string } = {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    ...confirm,
+  };
+  const res = await fetchImpl(path, init);
+  if (res === null) return null; /* member cancelled the spend confirmation */
+  const data = (await res.json().catch(() => ({}))) as T;
+  return { status: res.status, data };
+}
+
 export async function generateUgcPersona(
   token: string | null,
   description: string,
   idempotencyKey: string,
-): Promise<{ personaUrl: string; creditsUsed: number }> {
-  const { status, data } = await api<any>(token, "POST", "/api/ugc-ads/persona", { description, idempotencyKey });
+  fetchImpl?: FetchImpl,
+): Promise<{ personaUrl: string; creditsUsed: number } | null> {
+  const result = fetchImpl
+    ? await apiConfirmed<any>("/api/ugc-ads/persona", { description, idempotencyKey }, fetchImpl, {
+        overrideCost: UGC_PERSONA_CREDIT_COST,
+        overrideFeature: "UGC Creator Persona",
+      })
+    : await api<any>(token, "POST", "/api/ugc-ads/persona", { description, idempotencyKey });
+  if (result === null) return null; /* confirmation declined — nothing charged */
+  const { status, data } = result;
   if (status !== 200 || typeof (data as any)?.personaUrl !== "string") {
     throw new Error(apiErrorMessage(data, "ugcAds.personaGenFailed"));
   }
@@ -541,8 +573,17 @@ export async function createUgcAd(token: string | null, input: CreateUgcAdInput)
 export async function generateUgcAdVideo(
   token: string | null,
   adId: string,
-): Promise<{ ad: UgcAd; creditsUsed: number; alreadyGenerated: boolean }> {
-  const { status, data } = await api<any>(token, "POST", `/api/ugc-ads/${adId}/generate`, {});
+  fetchImpl?: FetchImpl,
+): Promise<{ ad: UgcAd; creditsUsed: number; alreadyGenerated: boolean } | null> {
+  const path = `/api/ugc-ads/${adId}/generate`;
+  const result = fetchImpl
+    ? await apiConfirmed<any>(path, {}, fetchImpl, {
+        overrideCost: UGC_VIDEO_CREDIT_COST,
+        overrideFeature: "UGC Ad Video",
+      })
+    : await api<any>(token, "POST", path, {});
+  if (result === null) return null; /* confirmation declined — nothing charged */
+  const { status, data } = result;
   const ad = normalizeUgcAd((data as any)?.ad);
   if (status !== 200 || !ad) {
     throw new Error(apiErrorMessage(data, "ugcAds.videoGenFailed"));

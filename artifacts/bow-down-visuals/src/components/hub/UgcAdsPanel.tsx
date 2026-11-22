@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useToast } from "@/hooks/use-toast";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import {
@@ -90,6 +91,7 @@ type ListState = "loading" | "ready" | "failed";
 export function UgcAdsPanel() {
   const isLight = useIsLightTheme();
   const { user, getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
   /* Locale wiring (Stack-200 D6): this panel renders through the same
      worldLivePromo.ugc* catalog keys its World twin (UgcAdsStation)
@@ -246,8 +248,9 @@ export function UgcAdsPanel() {
       if (!personaKeyRef.current) {
         personaKeyRef.current = `persona-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
       }
-      const { personaUrl: url } = await generateUgcPersona(await token(), personaDescription.trim(), personaKeyRef.current);
-      setPersonaUrl(url);
+      const persona = await generateUgcPersona(await token(), personaDescription.trim(), personaKeyRef.current, confirmedFetch);
+      if (!persona) return; /* confirmation declined — nothing charged; the idempotency key stays for the retry */
+      setPersonaUrl(persona.personaUrl);
       refreshProfile();
     } catch (err) {
       /* A failed attempt was refunded — the retry must be a NEW intent
@@ -295,7 +298,9 @@ export function UgcAdsPanel() {
         script,
         briefId: makingForBrief?.id,
       });
-      const { ad: ready } = await generateUgcAdVideo(await token(), ad.id);
+      const generated = await generateUgcAdVideo(await token(), ad.id, confirmedFetch);
+      if (!generated) { void loadAds(); return; } /* declined at the confirmation — the free draft waits in My ads, as at the World station */
+      const { ad: ready } = generated;
       setLatestAd(ready);
       setAds((prev) => [ready, ...prev.filter((a) => a.id !== ready.id)]);
       setAdsState("ready");
@@ -312,7 +317,9 @@ export function UgcAdsPanel() {
   async function regenerate(ad: UgcAd) {
     setBusyAdId(ad.id);
     try {
-      const { ad: ready } = await generateUgcAdVideo(await token(), ad.id);
+      const generated = await generateUgcAdVideo(await token(), ad.id, confirmedFetch);
+      if (!generated) return; /* confirmation declined — nothing charged */
+      const { ad: ready } = generated;
       setAds((prev) => prev.map((a) => (a.id === ready.id ? ready : a)));
       if (latestAd?.id === ready.id) setLatestAd(ready);
       refreshProfile();
