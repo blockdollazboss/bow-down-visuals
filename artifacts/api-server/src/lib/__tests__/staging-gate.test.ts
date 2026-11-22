@@ -118,6 +118,15 @@ describe("unauthenticated requests", () => {
     expect(String(r.body)).toContain('name="password"');
   });
 
+  it("the deleted admin export path gets NO bypass (D6-03: D5-04 removed the route; the gate exception died with it)", () => {
+    const r = fakeRes();
+    const next = vi.fn();
+    stagingGate(fakeReq({ path: "/api/admin/export-my-artists" }), r.res, next);
+    expect(next).not.toHaveBeenCalled();
+    expect(r.statusCode).toBe(401);
+    expect(r.body).toMatchObject({ error: "staging_locked" });
+  });
+
   it("a wrong cookie value is refused like no cookie", () => {
     const r = fakeRes();
     const next = vi.fn();
