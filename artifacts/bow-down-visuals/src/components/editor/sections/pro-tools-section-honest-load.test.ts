@@ -25,7 +25,7 @@ const src = read("./ProToolsSection.tsx");
 
 describe("both charged tools gate success on ok + the proven payload", () => {
   it("auto-grade requires the correction; slow motion requires the url", () => {
-    expect(src).toContain('if (!res.ok || !body.correction) throw new Error(apiErrorMessage(body, "Auto-grade failed"));');
-    expect(src).toContain('if (!res.ok || !body.url) throw new Error(apiErrorMessage(body, "Slow motion render failed"));');
+    expect(src).toContain('if (!res.ok || !body.correction) throw new Error(apiErrorMessage(body, t("proToolsSection.errAutoGradeFailed")));');
+    expect(src).toContain('if (!res.ok || !body.url) throw new Error(apiErrorMessage(body, t("proToolsSection.errSlowMoFailed")));');
   });
 });

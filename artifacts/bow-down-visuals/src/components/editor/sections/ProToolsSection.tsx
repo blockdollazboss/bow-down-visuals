@@ -1,5 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import {
   SlidersHorizontal, Sparkles, RotateCw, FlipHorizontal2, FlipVertical2,
@@ -49,16 +50,16 @@ import { useToast } from "@/hooks/use-toast";
  * buildProToolsFilterChain() (api-server: pro-tools-ffmpeg.ts).
  */
 
-const SLIDERS: { key: keyof ColorCorrectionSettings; label: string }[] = [
-  { key: "brightness", label: "Brightness" },
-  { key: "contrast", label: "Contrast" },
-  { key: "saturation", label: "Saturation" },
-  { key: "temperature", label: "Warmth" },
-  { key: "tint", label: "Tint" },
-  { key: "highlights", label: "Highlights" },
-  { key: "shadows", label: "Shadows" },
-  { key: "vibrance", label: "Vibrance" },
-  { key: "exposure", label: "Exposure" },
+const SLIDERS: { key: keyof ColorCorrectionSettings; labelKey: string }[] = [
+  { key: "brightness", labelKey: "proToolsSection.sliders.brightness" },
+  { key: "contrast", labelKey: "proToolsSection.sliders.contrast" },
+  { key: "saturation", labelKey: "proToolsSection.sliders.saturation" },
+  { key: "temperature", labelKey: "proToolsSection.sliders.temperature" },
+  { key: "tint", labelKey: "proToolsSection.sliders.tint" },
+  { key: "highlights", labelKey: "proToolsSection.sliders.highlights" },
+  { key: "shadows", labelKey: "proToolsSection.sliders.shadows" },
+  { key: "vibrance", labelKey: "proToolsSection.sliders.vibrance" },
+  { key: "exposure", labelKey: "proToolsSection.sliders.exposure" },
 ];
 
 function SliderRow({
@@ -120,6 +121,7 @@ export function ProToolsSection({
   onReplaceClipVideo?: (sceneId: string, url: string) => void;
 }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
   const isLight = useIsLightTheme();
   const [sceneId, setSceneId] = useState<string | null>(null);
@@ -158,8 +160,8 @@ export function ProToolsSection({
     const frame = video ? captureFrameDataUrl(video) : null;
     if (!frame && !look.trim()) {
       toast({
-        title: "No frame to analyze",
-        description: "Play the clip so a frame is loaded, or describe the look you want.",
+        title: t("proToolsSection.toastNoFrameTitle"),
+        description: t("proToolsSection.toastNoFrameDesc"),
         variant: "destructive",
       });
       return;
@@ -174,21 +176,21 @@ export function ProToolsSection({
       if (!res) return; // user cancelled the credit confirmation (finally resets state)
       const body = await res.json().catch(() => ({}));
       if (res.status === 402) {
-        toast({ title: "Out of Visual Bucs", description: "Top up to use Auto-Grade.", variant: "destructive" });
+        toast({ title: t("proToolsSection.toastOutOfBucsTitle"), description: t("proToolsSection.toastTopUpAutoGradeDesc"), variant: "destructive" });
         return;
       }
-      if (!res.ok || !body.correction) throw new Error(apiErrorMessage(body, "Auto-grade failed"));
+      if (!res.ok || !body.correction) throw new Error(apiErrorMessage(body, t("proToolsSection.errAutoGradeFailed")));
       patchColor(body.correction);
       toast({
-        title: "✨ Auto-Grade applied",
+        title: t("proToolsSection.toastAutoGradeAppliedTitle"),
         description: body.usedVision
-          ? "Vision AI analyzed your frame and set the correction."
-          : "AI set the correction from your look description (frame analysis unavailable).",
+          ? t("proToolsSection.toastAutoGradeVisionDesc")
+          : t("proToolsSection.toastAutoGradeLookDesc"),
       });
     } catch (err) {
       toast({
-        title: "Auto-grade failed",
-        description: plainErrorText(err, "Try again."),
+        title: t("proToolsSection.errAutoGradeFailed"),
+        description: plainErrorText(err, t("proToolsSection.toastTryAgain")),
         variant: "destructive",
       });
     } finally {
@@ -200,23 +202,23 @@ export function ProToolsSection({
   function handleAutoLevels() {
     const video = videoRef.current;
     if (!video) {
-      toast({ title: "No frame", description: "Play the clip first.", variant: "destructive" });
+      toast({ title: t("proToolsSection.toastNoFrameShortTitle"), description: t("proToolsSection.toastPlayFirstDesc"), variant: "destructive" });
       return;
     }
     const levels = autoLevelsFromFrame(video);
     if (!levels) {
-      toast({ title: "Couldn't sample frame", description: "The video source blocks frame sampling.", variant: "destructive" });
+      toast({ title: t("proToolsSection.toastCouldntSampleTitle"), description: t("proToolsSection.toastCouldntSampleDesc"), variant: "destructive" });
       return;
     }
     patchColor(levels);
-    toast({ title: "Auto-Levels applied", description: "Free instant histogram correction — no Visual Bucs used." });
+    toast({ title: t("proToolsSection.toastAutoLevelsTitle"), description: t("proToolsSection.toastAutoLevelsDesc") });
   }
 
   /* ── AI Auto-Key (client-side dominant-color detection, free) ── */
   function handleAutoKey() {
     const video = videoRef.current;
     if (!video) {
-      toast({ title: "No frame", description: "Play the clip first.", variant: "destructive" });
+      toast({ title: t("proToolsSection.toastNoFrameShortTitle"), description: t("proToolsSection.toastPlayFirstDesc"), variant: "destructive" });
       return;
     }
     setKeying(true);
@@ -224,8 +226,8 @@ export function ProToolsSection({
       const found = detectChromaColor(video);
       if (!found) {
         toast({
-          title: "No green/blue backdrop found",
-          description: "Point the camera at a solid green or blue background, or pick the color manually in Advanced.",
+          title: t("proToolsSection.toastNoBackdropTitle"),
+          description: t("proToolsSection.toastNoBackdropDesc"),
           variant: "destructive",
         });
         return;
@@ -233,7 +235,7 @@ export function ProToolsSection({
       patchProTools({
         chromaKey: { ...pt.chromaKey, enabled: true, color: found.color, similarity: found.similarity },
       });
-      toast({ title: "✨ Auto-Key applied", description: `Detected backdrop ${found.color} — free, no Visual Bucs used.` });
+      toast({ title: t("proToolsSection.toastAutoKeyTitle"), description: t("proToolsSection.toastAutoKeyDesc", { color: found.color }) });
     } finally {
       setKeying(false);
     }
@@ -248,7 +250,7 @@ export function ProToolsSection({
     const hex = samplePixelHex(video, nx, ny);
     if (hex) {
       patchProTools({ chromaKey: { ...pt.chromaKey, enabled: true, color: hex } });
-      toast({ title: "Color picked", description: hex });
+      toast({ title: t("proToolsSection.toastColorPickedTitle"), description: hex });
     }
     setEyedropperOn(false);
   }
@@ -259,13 +261,13 @@ export function ProToolsSection({
       ...settings,
       clips: { ...settings.clips, [activeScene.id]: { ...clip, proTools: defaultProTools() } },
     });
-    toast({ title: "Pro Tools reset", description: "All tools back to neutral for this clip." });
+    toast({ title: t("proToolsSection.toastResetTitle"), description: t("proToolsSection.toastResetDesc") });
   }
 
   /* ── AI Slow Motion (server-side optical-flow frame interpolation) ── */
   async function handleSlowMotion() {
     if (!activeScene?.demoClipUrl) {
-      toast({ title: "No clip", description: "Add a video clip to this scene first.", variant: "destructive" });
+      toast({ title: t("proToolsSection.toastNoClipTitle"), description: t("proToolsSection.toastNoClipDesc"), variant: "destructive" });
       return;
     }
     setSlowBusy(true);
@@ -279,19 +281,19 @@ export function ProToolsSection({
       if (!res) return; // user cancelled the credit confirmation (finally resets state)
       const body = await res.json().catch(() => ({}));
       if (res.status === 402) {
-        toast({ title: "Out of Visual Bucs", description: "Top up to use AI Slow Motion.", variant: "destructive" });
+        toast({ title: t("proToolsSection.toastOutOfBucsTitle"), description: t("proToolsSection.toastSlowMoBucsDesc"), variant: "destructive" });
         return;
       }
-      if (!res.ok || !body.url) throw new Error(apiErrorMessage(body, "Slow motion render failed"));
+      if (!res.ok || !body.url) throw new Error(apiErrorMessage(body, t("proToolsSection.errSlowMoFailed")));
       setSlowResult(body.url as string);
       toast({
-        title: `✨ ${slowFactor}× slow-mo ready`,
-        description: "Optical-flow interpolation rendered server-side — use it in the editor or download it.",
+        title: t("proToolsSection.toastSlowMoReadyTitle", { factor: slowFactor }),
+        description: t("proToolsSection.toastSlowMoReadyDesc"),
       });
     } catch (err) {
       toast({
-        title: "Slow motion failed",
-        description: plainErrorText(err, "Try again."),
+        title: t("proToolsSection.toastSlowMoFailedTitle"),
+        description: plainErrorText(err, t("proToolsSection.toastTryAgain")),
         variant: "destructive",
       });
     } finally {
@@ -301,8 +303,8 @@ export function ProToolsSection({
 
   if (!activeScene) {
     return (
-      <EditorCard title="Pro Tools" subtitle="Color, keying, speed, geometry" icon={<SlidersHorizontal className="h-4 w-4" />}>
-        <p className="text-white/40 text-sm">Add a video clip to a scene to unlock Pro Tools.</p>
+      <EditorCard title={t("proToolsSection.cardProToolsTitle")} subtitle={t("proToolsSection.cardProToolsSubtitle")} icon={<SlidersHorizontal className="h-4 w-4" />}>
+        <p className="text-white/40 text-sm">{t("proToolsSection.emptyText")}</p>
       </EditorCard>
     );
   }
@@ -313,7 +315,7 @@ export function ProToolsSection({
     <div className="space-y-4">
       {/* Scene picker */}
       <div className="flex items-center gap-3">
-        <select aria-label="Scene"
+        <select aria-label={t("proToolsSection.sceneAria")}
           value={activeScene.id}
           onChange={(e) => setSceneId(e.target.value)}
           data-testid="pro-tools-scene-picker"
@@ -321,7 +323,7 @@ export function ProToolsSection({
           style={{ colorScheme: isLight ? "light" : "dark" }}
         >
           {clips.map((s, i) => (
-            <option key={s.id} value={s.id}>Scene {i + 1}</option>
+            <option key={s.id} value={s.id}>{t("proToolsSection.sceneOption", { n: i + 1 })}</option>
           ))}
         </select>
         {proToolsActive(pt) && (
@@ -330,40 +332,40 @@ export function ProToolsSection({
             className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white/40 hover:text-white/70 transition-colors"
             data-testid="pro-tools-reset"
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Reset clip
+            <RefreshCw className="h-3.5 w-3.5" /> {t("proToolsSection.resetClip")}
           </button>
         )}
       </div>
 
       {/* ── 1. Color correction ── */}
       <EditorCard
-        title="Color Correction"
-        subtitle="AI grades the frame — or dial it in by hand"
+        title={t("proToolsSection.colorTitle")}
+        subtitle={t("proToolsSection.colorSubtitle")}
         icon={<Droplets className="h-4 w-4" />}
         data-testid="pro-card-color"
       >
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <AiButton onClick={handleAutoGrade} loading={grading} testId="pro-ai-auto-grade"
-              title="100 Visual Bucs — AI analyzes the frame and sets every slider">
-              Auto-Grade · 100 Visual Bucs
+              title={t("proToolsSection.autoGradeTitle")}>
+              {t("proToolsSection.autoGradeBtn")}
             </AiButton>
             <button
               type="button" onClick={handleAutoLevels}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-white/10 bg-white/[0.03] text-white/60 hover:text-white hover:border-white/25 transition-colors"
-              data-testid="pro-auto-levels" title="Free — instant histogram-based levels, no Visual Bucs"
+              data-testid="pro-auto-levels" title={t("proToolsSection.autoLevelsTitle")}
             >
-              <Wand2 className="h-3.5 w-3.5" /> Auto-Levels · Free
+              <Wand2 className="h-3.5 w-3.5" /> {t("proToolsSection.autoLevelsBtn")}
             </button>
           </div>
-          <input aria-label="Describe the look"
+          <input aria-label={t("proToolsSection.lookAria")}
             type="text" value={look} onChange={(e) => setLook(e.target.value)}
-            placeholder='Describe the look — e.g. "warm cinematic", "cold drill night" (optional)'
+            placeholder={t("proToolsSection.lookPlaceholder")}
             className="w-full px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-[#C9A84C]/50"
             data-testid="pro-look-input"
           />
           <div>
-            <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-2">Grade presets — starting points</p>
+            <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-2">{t("proToolsSection.gradePresetsLabel")}</p>
             <div className="flex flex-wrap gap-1.5">
               {Object.keys(GRADE_PRESET_CORRECTIONS).map((name) => (
                 <Chip
@@ -379,7 +381,7 @@ export function ProToolsSection({
               ))}
               {pt.colorGradePreset && (
                 <Chip active={false} onClick={() => patchProTools({ colorGradePreset: null })}>
-                  ✕ Clear preset
+                  {t("proToolsSection.clearPreset")}
                 </Chip>
               )}
             </div>
@@ -389,10 +391,10 @@ export function ProToolsSection({
             onChange={(curves) => patchProTools({ curves })}
             videoRef={videoRef}
           />
-          <Collapsible title={`Advanced — manual sliders${ccActive ? " ●" : ""}`}>
+          <Collapsible title={`${t("proToolsSection.advancedSliders")}${ccActive ? " ●" : ""}`}>
             <div className="space-y-1">
-              {SLIDERS.map(({ key, label }) => (
-                <SliderRow key={key} label={label} value={pt.colorCorrection[key]}
+              {SLIDERS.map(({ key, labelKey }) => (
+                <SliderRow key={key} label={t(labelKey)} value={pt.colorCorrection[key]}
                   onChange={(v) => patchColor({ [key]: v } as Partial<ColorCorrectionSettings>)} />
               ))}
               <button
@@ -401,7 +403,7 @@ export function ProToolsSection({
                 className="text-[11px] font-bold text-white/35 hover:text-white/60 transition-colors pt-1"
                 data-testid="pro-color-reset"
               >
-                Reset sliders
+                {t("proToolsSection.resetSliders")}
               </button>
             </div>
           </Collapsible>
@@ -410,16 +412,16 @@ export function ProToolsSection({
 
       {/* ── 2. Chroma key ── */}
       <EditorCard
-        title="Chroma Key"
-        subtitle="Remove green/blue backdrops"
+        title={t("proToolsSection.chromaTitle")}
+        subtitle={t("proToolsSection.chromaSubtitle")}
         icon={<Pipette className="h-4 w-4" />}
         data-testid="pro-card-chroma"
       >
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <AiButton onClick={handleAutoKey} loading={keying} testId="pro-ai-auto-key"
-              title="Free — detects the dominant green/blue backdrop and sets tolerance automatically">
-              AI Auto-Key · Free
+              title={t("proToolsSection.autoKeyTitle")}>
+              {t("proToolsSection.autoKeyBtn")}
             </AiButton>
             <label className="inline-flex items-center gap-2 text-xs font-bold text-white/60 cursor-pointer ml-1">
               <input
@@ -428,13 +430,13 @@ export function ProToolsSection({
                 className="h-4 w-4" style={{ accentColor: "#C9A84C" }}
                 data-testid="pro-chroma-enabled"
               />
-              Enabled
+              {t("proToolsSection.enabledLabel")}
             </label>
           </div>
-          <Collapsible title={`Advanced — color picker & edges${pt.chromaKey.enabled ? " ●" : ""}`}>
+          <Collapsible title={`${t("proToolsSection.advancedChroma")}${pt.chromaKey.enabled ? " ●" : ""}`}>
             <div className="space-y-3">
               <div className="flex items-center gap-2 flex-wrap">
-                <input aria-label="Chroma key color"
+                <input aria-label={t("proToolsSection.chromaColorAria")}
                   type="color" value={pt.chromaKey.color}
                   onChange={(e) => patchProTools({ chromaKey: { ...pt.chromaKey, enabled: true, color: e.target.value } })}
                   className="h-9 w-12 rounded cursor-pointer bg-transparent"
@@ -458,7 +460,7 @@ export function ProToolsSection({
                   data-testid="pro-chroma-eyedropper"
                 >
                   <Pipette className="h-3.5 w-3.5" />
-                  {eyedropperOn ? "Click the frame…" : "Eyedropper"}
+                  {eyedropperOn ? t("proToolsSection.eyedropperClick") : t("proToolsSection.eyedropper")}
                 </button>
               </div>
               {eyedropperOn && activeScene.demoClipUrl && (
@@ -471,19 +473,19 @@ export function ProToolsSection({
                   data-testid="pro-chroma-eyedropper-video"
                 />
               )}
-              <SliderRow label="Tolerance" value={pt.chromaKey.similarity}
+              <SliderRow label={t("proToolsSection.toleranceLabel")} value={pt.chromaKey.similarity}
                 onChange={(v) => patchProTools({ chromaKey: { ...pt.chromaKey, similarity: v } })} />
-              <SliderRow label="Edge blend" value={pt.chromaKey.blend}
+              <SliderRow label={t("proToolsSection.edgeBlendLabel")} value={pt.chromaKey.blend}
                 onChange={(v) => patchProTools({ chromaKey: { ...pt.chromaKey, blend: v } })} />
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-semibold text-white/60 w-24 shrink-0">Backdrop</span>
-                <input aria-label="Chroma key backdrop color"
+                <span className="text-[11px] font-semibold text-white/60 w-24 shrink-0">{t("proToolsSection.backdropLabel")}</span>
+                <input aria-label={t("proToolsSection.chromaBgAria")}
                   type="color" value={pt.chromaKey.bgColor}
                   onChange={(e) => patchProTools({ chromaKey: { ...pt.chromaKey, bgColor: e.target.value } })}
                   className="h-8 w-11 rounded cursor-pointer bg-transparent"
                   data-testid="pro-chroma-bg"
                 />
-                <span className="text-[11px] text-white/35">Color behind the keyed subject on export</span>
+                <span className="text-[11px] text-white/35">{t("proToolsSection.backdropHint")}</span>
               </div>
             </div>
           </Collapsible>
@@ -492,8 +494,8 @@ export function ProToolsSection({
 
       {/* ── 3. Speed & reverse ── */}
       <EditorCard
-        title="Speed & Reverse"
-        subtitle="One-tap motion presets"
+        title={t("proToolsSection.speedTitle")}
+        subtitle={t("proToolsSection.speedSubtitle")}
         icon={<Gauge className="h-4 w-4" />}
         data-testid="pro-card-speed"
       >
@@ -508,7 +510,7 @@ export function ProToolsSection({
           </div>
           {/* Speed curves (CapCut-style variable speed) */}
           <div>
-            <p className="text-[11px] font-bold text-white/60 mb-1.5">Speed curves</p>
+            <p className="text-[11px] font-bold text-white/60 mb-1.5">{t("proToolsSection.speedCurvesLabel")}</p>
             <div className="flex flex-wrap gap-1.5">
               {SPEED_CURVE_PRESETS.filter((c) => c.id !== "flat").map((c) => {
                 const active = pt.speedCurve != null &&
@@ -529,16 +531,16 @@ export function ProToolsSection({
             </div>
             {pt.speedCurve && (
               <p className="text-[11px] text-white/40 mt-1.5">
-                Curve active — speed varies across the clip. Tap again to return to constant speed.
+                {t("proToolsSection.curveActiveNote")}
               </p>
             )}
           </div>
           <SpeedSegmentsPanel pt={pt} patchProTools={patchProTools} />
-          <Collapsible title={`Advanced — precise speed & reverse${pt.speed !== 1 || pt.reverse ? " ●" : ""}`}>
+          <Collapsible title={`${t("proToolsSection.advancedSpeed")}${pt.speed !== 1 || pt.reverse ? " ●" : ""}`}>
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-semibold text-white/60 w-24 shrink-0">Speed</span>
-                <input aria-label="Speed"
+                <span className="text-[11px] font-semibold text-white/60 w-24 shrink-0">{t("proToolsSection.speedLabel")}</span>
+                <input aria-label={t("proToolsSection.speedLabel")}
                   type="range" min={0.25} max={4} step={0.05} value={pt.speed}
                   onChange={(e) => patchProTools({ speed: Number(e.target.value) })}
                   className="flex-1 h-1 cursor-pointer" style={{ accentColor: "#C9A84C" }}
@@ -553,32 +555,32 @@ export function ProToolsSection({
                   className="h-4 w-4" style={{ accentColor: "#C9A84C" }}
                   data-testid="pro-reverse-toggle"
                 />
-                Reverse clip
-                <span className="font-normal text-white/30">(applies on export)</span>
+                {t("proToolsSection.reverseLabel")}
+                <span className="font-normal text-white/30">{t("proToolsSection.reverseNote")}</span>
               </label>
             </div>
           </Collapsible>
           {/* Slow Mo — AI optical-flow frame interpolation (300 Visual Bucs) */}
           <div className="pt-3 border-t border-white/5" data-testid="pro-slow-mo">
             <p className="text-[11px] font-bold text-white/60 mb-1.5">
-              ✨ Slow Mo — AI optical flow
-              <span className="font-normal text-white/35"> · 300 Visual Bucs</span>
+              {t("proToolsSection.slowMoHeading")}
+              <span className="font-normal text-white/35">{t("proToolsSection.slowMoPrice")}</span>
             </p>
             <p className="text-[11px] text-white/40 mb-2">
-              True frame interpolation — buttery {slowFactor}× slow-mo, not choppy speed changes.
+              {t("proToolsSection.slowMoBody", { factor: slowFactor })}
             </p>
             <div className="flex flex-wrap gap-1.5 mb-2">
               {([2, 4, 8] as const).map((f) => (
                 <Chip key={f} active={slowFactor === f}
                   onClick={() => setSlowFactor(f)}
                   data-testid={`pro-slow-mo-factor-${f}`}>
-                  {f}× slow
+                  {t("proToolsSection.slowFactorLabel", { f })}
                 </Chip>
               ))}
             </div>
             <AiButton onClick={handleSlowMotion} loading={slowBusy} testId="pro-slow-mo-generate"
-              title="Render smooth optical-flow slow motion server-side">
-              Generate {slowFactor}× slow-mo
+              title={t("proToolsSection.slowMoGenerateTitle")}>
+              {t("proToolsSection.generateSlowMo", { factor: slowFactor })}
             </AiButton>
             {slowResult && (
               <div className="mt-3 rounded-xl border border-[#C9A84C]/30 bg-white/[0.02] p-2.5">
@@ -590,14 +592,14 @@ export function ProToolsSection({
                     onClick={() => {
                       if (activeScene && onReplaceClipVideo) {
                         onReplaceClipVideo(activeScene.id, slowResult);
-                        toast({ title: "Added to editor", description: "The slow-mo clip replaced the scene's video." });
+                        toast({ title: t("proToolsSection.toastAddedToEditorTitle"), description: t("proToolsSection.toastAddedToEditorDesc") });
                       }
                     }}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black
                       bg-gradient-to-r from-[#C9A84C] to-[#8a6f2e] text-black hover:from-[#e0bc58] hover:to-[#a5853a]"
                     data-testid="pro-slow-mo-use-in-editor"
                   >
-                    Use in editor
+                    {t("proToolsSection.useInEditor")}
                   </button>
                   <a
                     href={slowResult} download={`slow-mo-${slowFactor}x.mp4`}
@@ -605,7 +607,7 @@ export function ProToolsSection({
                       border border-white/15 text-white/70 hover:text-white hover:border-white/30"
                     data-testid="pro-slow-mo-download"
                   >
-                    Download
+                    {t("common.download")}
                   </a>
                 </div>
               </div>
@@ -616,8 +618,8 @@ export function ProToolsSection({
 
       {/* ── 4. Rotate & flip ── */}
       <EditorCard
-        title="Rotate & Flip"
-        subtitle="One-tap geometry"
+        title={t("proToolsSection.rotateTitle")}
+        subtitle={t("proToolsSection.rotateSubtitle")}
         icon={<RotateCw className="h-4 w-4" />}
         data-testid="pro-card-rotate"
       >
@@ -629,14 +631,14 @@ export function ProToolsSection({
             </Chip>
           ))}
           <Chip active={pt.flipH} onClick={() => patchProTools({ flipH: !pt.flipH })}>
-            <FlipHorizontal2 className="h-3 w-3 inline mr-1" />Flip H
+            <FlipHorizontal2 className="h-3 w-3 inline mr-1" />{t("proToolsSection.flipH")}
           </Chip>
           <Chip active={pt.flipV} onClick={() => patchProTools({ flipV: !pt.flipV })}>
-            <FlipVertical2 className="h-3 w-3 inline mr-1" />Flip V
+            <FlipVertical2 className="h-3 w-3 inline mr-1" />{t("proToolsSection.flipV")}
           </Chip>
           {(pt.rotation !== 0 || pt.flipH || pt.flipV) && (
             <Chip active={false} onClick={() => patchProTools({ rotation: 0, flipH: false, flipV: false })}>
-              ✕ Reset
+              {t("proToolsSection.resetGeometry")}
             </Chip>
           )}
         </div>
@@ -644,15 +646,15 @@ export function ProToolsSection({
 
       {/* ── 5. Crop ── */}
       <EditorCard
-        title="Crop"
-        subtitle="Smart reframe for any platform"
+        title={t("proToolsSection.cropTitle")}
+        subtitle={t("proToolsSection.cropSubtitle")}
         icon={<Scissors className="h-4 w-4" />}
         data-testid="pro-card-crop"
       >
         <div className="space-y-4">
           <div>
             <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-2">
-              ✨ Smart Reframe — one tap
+              {t("proToolsSection.smartReframeLabel")}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {CROP_ASPECTS.filter((a) => a.value !== "free").map((a) => (
@@ -668,25 +670,25 @@ export function ProToolsSection({
               ))}
               {pt.crop.enabled && (
                 <Chip active={false} onClick={() => patchProTools({ crop: { ...pt.crop, enabled: false } })}>
-                  ✕ No crop
+                  {t("proToolsSection.noCrop")}
                 </Chip>
               )}
             </div>
           </div>
-          <Collapsible title={`Advanced — free crop${pt.crop.enabled && pt.crop.aspect === "free" ? " ●" : ""}`}>
+          <Collapsible title={`${t("proToolsSection.advancedCrop")}${pt.crop.enabled && pt.crop.aspect === "free" ? " ●" : ""}`}>
             <div className="space-y-1">
               <div className="flex flex-wrap gap-1.5 pb-2">
                 <Chip active={pt.crop.aspect === "free"}
                   onClick={() => patchProTools({ crop: { ...pt.crop, enabled: true, aspect: "free" } })}>
-                  Free crop
+                  {t("proToolsSection.freeCrop")}
                 </Chip>
               </div>
               {(["x", "y", "w", "h"] as const).map((k) => (
                 <div key={k} className="flex items-center gap-2 py-0.5">
                   <span className="text-[11px] font-semibold text-white/60 w-24 shrink-0 capitalize">
-                    {k === "x" ? "Left" : k === "y" ? "Top" : k === "w" ? "Width" : "Height"}
+                    {k === "x" ? t("proToolsSection.cropLeft") : k === "y" ? t("proToolsSection.cropTop") : k === "w" ? t("proToolsSection.cropWidth") : t("proToolsSection.cropHeight")}
                   </span>
-                  <input aria-label={k === "x" ? "Crop left" : k === "y" ? "Crop top" : k === "w" ? "Crop width" : "Crop height"}
+                  <input aria-label={k === "x" ? t("proToolsSection.cropLeftAria") : k === "y" ? t("proToolsSection.cropTopAria") : k === "w" ? t("proToolsSection.cropWidthAria") : t("proToolsSection.cropHeightAria")}
                     type="range" min={0} max={100} value={Math.round(pt.crop[k] * 100)}
                     onChange={(e) => {
                       const v = Number(e.target.value) / 100;
