@@ -182,7 +182,10 @@ describe("applying a lip-sync starter preset", () => {
     expect(card).not.toContain("callLipSyncBackend");
     expect(card).not.toContain("applyToSelected");
     expect(card).not.toContain("applyToAll");
-    /* The card says so, plainly, next to the starters. */
-    expect(card).toContain("never starts a job");
+    /* The card says so, plainly, next to the starters. Wave 6 C6-04:
+       the note is keyed — the plain wording is pinned in the en catalog. */
+    expect(card).toContain('t("lipSyncSection.startersNote")');
+    const enCat = JSON.parse(readFileSync(new URL("../locales/en.json", import.meta.url), "utf8")) as { lipSyncSection: Record<string, string> };
+    expect(enCat.lipSyncSection.startersNote).toContain("never starts a job");
   });
 });

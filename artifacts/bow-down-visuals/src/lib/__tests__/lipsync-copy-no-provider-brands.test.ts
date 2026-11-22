@@ -66,8 +66,11 @@ describe("LipSyncSection rendered copy — no provider brand names", () => {
     expect(source).not.toContain("Open Engine Dashboard");
     expect(source).not.toContain("https://sync.so");
     // Check-failed / processing error defaults.
-    expect(source).toContain('"Lip sync job failed."');
-    expect(source).toContain('"Still processing. Check again in a few minutes."');
+    // Wave 6 C6-04: both defaults are keyed into lipSyncSection.* now —
+    // the wording itself is pinned verbatim in the section's i18n pin.
+    expect(source).toContain('t("lipSyncSection.errJobFailed")');
+    expect(source).toContain('i18n.t("lipSyncSection.errJobFailed")');
+    expect(source).toContain('i18n.t("lipSyncSection.errStillProcessing")');
     // Diagnostics cards.
     expect(source).toContain("Validate Lip Sync Payload");
     expect(source).toContain('title="Lip Sync Account Check"');
@@ -95,7 +98,11 @@ describe("LipSyncSection rendered copy — no provider brand names", () => {
   });
 
   it("A-09 honesty survives: the over-limit warning still says what to do", () => {
-    expect(source).toContain("limit for one job. Trim this scene or split it in two.");
+    // Wave 6 C6-04: the warning is keyed verbatim into
+    // lipSyncSection.overLimitWarning — wording pinned in the en catalog.
+    expect(source).toContain('t("lipSyncSection.overLimitWarning"');
+    const enCat = JSON.parse(readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8")) as { lipSyncSection: Record<string, string> };
+    expect(enCat.lipSyncSection.overLimitWarning).toContain("limit for one job. Trim this scene or split it in two.");
     expect(source).not.toContain("upgrade your");
   });
 });
