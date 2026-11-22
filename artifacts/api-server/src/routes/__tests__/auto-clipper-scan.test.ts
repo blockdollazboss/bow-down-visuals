@@ -91,6 +91,7 @@ import {
   type AutoClipperScanRecord,
 } from "../../lib/clipper-scan";
 import type { SemanticHighlight } from "../../lib/semantic-highlights";
+import { HouseJobError } from "../../lib/job-error";
 
 /* ── The fixture stream ──────────────────────────────────────────────────
    ~50 minutes of word-timed segments. Filler everywhere; a joke at
@@ -454,11 +455,40 @@ describe("transcribe-stage failure", () => {
     const { body } = await postScan({ source: twitchSource });
     const done = await waitForTerminal(body["scanId"] as unknown as string);
     expect(done["status"]).toBe("failed");
-    expect(done["error"]).toContain("Scribe exploded");
+    /* D6-01: a raw external-seam error stores ONLY the house sentence. */
+    expect(done["error"]).toBe("The scan failed.");
+    expect(done["error"]).not.toContain("Scribe exploded");
     expect(state.charges).toHaveLength(1);
     expect(state.refunds).toHaveLength(1);
     expect(state.refunds[0]!.amount).toBe(300);
     expect(state.balance).toBe(5000);
+  });
+});
+
+/* ── D6-01 error mapping ─────────────────────────────────────────────── */
+
+describe("fetch-stage error mapping (D6-01)", () => {
+  it("a raw fetch failure stores only the house sentence", async () => {
+    state.fetchImpl = async () => {
+      throw new Error("yt-dlp exited 1: HTTP 403 from upstream CDN");
+    };
+    const { body } = await postScan({ source: twitchSource });
+    const done = await waitForTerminal(body["scanId"] as unknown as string);
+    expect(done["status"]).toBe("failed");
+    expect(done["error"]).toBe("The scan failed.");
+    expect(done["error"]).not.toContain("yt-dlp");
+    expect(state.refunds).toHaveLength(1);
+  });
+
+  it("a house fetch failure keeps its member copy", async () => {
+    state.fetchImpl = async () => {
+      throw new HouseJobError("This source has no link to scan.");
+    };
+    const { body } = await postScan({ source: twitchSource });
+    const done = await waitForTerminal(body["scanId"] as unknown as string);
+    expect(done["status"]).toBe("failed");
+    expect(done["error"]).toBe("This source has no link to scan.");
+    expect(state.refunds).toHaveLength(1);
   });
 });
 

@@ -241,6 +241,7 @@ vi.mock("@workspace/db", () => {
 });
 
 import router from "../artist-vaults";
+import { VideoLoopError } from "../../lib/video-loop";
 
 let server: any;
 let baseUrl: string;
@@ -575,7 +576,9 @@ describe("GET /artist-vaults/:id/reference-video/loop/:taskId — loop poll", ()
     const taskId = await submitLoopAsOwner();
     const body = await pollUntilTerminal(taskId);
     expect(body.status).toBe("failed");
-    expect(body.error).toMatch(/ffmpeg died/);
+    /* D6-01: a raw seam error stores ONLY the house sentence. */
+    expect(body.error).toBe("Loop processing failed.");
+    expect(body.error).not.toMatch(/ffmpeg died/);
     expect(state.chargeCalls).toHaveLength(1);
     expect(state.refundCalls).toEqual([
       {
@@ -587,6 +590,15 @@ describe("GET /artist-vaults/:id/reference-video/loop/:taskId — loop poll", ()
     const again = await get(`/artist-vaults/vault-own/reference-video/loop/${taskId}`);
     expect(again.status).toBe(404);
     expect(state.refundCalls).toHaveLength(1); // no double refund
+  });
+
+  it("a house VideoLoopError keeps its member copy (D6-01)", async () => {
+    state.loopImpl = async () => { throw new VideoLoopError("That video is too long to loop."); };
+    const taskId = await submitLoopAsOwner();
+    const body = await pollUntilTerminal(taskId);
+    expect(body.status).toBe("failed");
+    expect(body.error).toBe("That video is too long to loop.");
+    expect(state.refundCalls).toHaveLength(1);
   });
 
   it("if the vault stops being the caller's before the poll, the reserve is refunded and nothing is saved", async () => {

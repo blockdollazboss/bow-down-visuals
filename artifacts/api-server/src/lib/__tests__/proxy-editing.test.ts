@@ -125,6 +125,15 @@ describe("request flow — on demand only", () => {
     expect(again.outcome).toBe("queued");
     expect(store.rows.size).toBe(1);
   });
+  it("failed generation stores only the house sentence (D6-01)", async () => {
+    const store = memoryStore();
+    const q = await requestProxy(store, USER_A, { originalUrl: "https://x/heavy.mp4", ...HEAVY });
+    if (q.outcome !== "queued") throw new Error("expected queued");
+    const failed = await runProxyGeneration(store, USER_A, q.row.id, async () => { throw new Error("ffmpeg died at /srv/media/secret-path"); });
+    expect(failed.status).toBe("failed");
+    expect(failed.error).toBe("Proxy generation failed.");
+    expect(failed.error).not.toContain("ffmpeg");
+  });
   it("successful generation marks ready with the proxy URL", async () => {
     const store = memoryStore();
     const q = await requestProxy(store, USER_A, { originalUrl: "https://x/heavy.mp4", ...HEAVY });

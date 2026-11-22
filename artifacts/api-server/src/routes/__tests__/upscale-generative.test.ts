@@ -218,7 +218,9 @@ describe("POST /ai-upscale — charge rail agrees at 1,500 VB", () => {
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
     expect(job["status"]).toBe("failed");
-    expect(String(job["error"])).toContain("provider submit failed");
+    /* D6-01: a raw provider error stores ONLY the house sentence. */
+    expect(String(job["error"])).toBe("Generative upscale failed");
+    expect(String(job["error"])).not.toContain("provider submit failed");
     expect(job["creditsCharged"]).toBe(1500);
     expect(state.submitCalls).toBe(1);
 

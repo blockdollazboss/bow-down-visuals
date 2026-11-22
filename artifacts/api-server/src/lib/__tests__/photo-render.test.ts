@@ -65,7 +65,9 @@ describe("batch look-sync per-photo outcomes", () => {
     expect(outcome.succeeded).toBe(2);
     expect(outcome.failed).toBe(1);
     expect(outcome.results.map((r) => r.ok)).toEqual([true, false, true]);
-    expect(outcome.results[1]!.error).toContain("404");
+    /* D6-01: a raw render error stores ONLY the house sentence. */
+    expect(outcome.results[1]!.error).toBe("Render failed.");
+    expect(outcome.results[1]!.error).not.toContain("404");
     expect(outcome.results[0]!.url).toBe("https://cdn/out-1.jpg");
   });
 });
