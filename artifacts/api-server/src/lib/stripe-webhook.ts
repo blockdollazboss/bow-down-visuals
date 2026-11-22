@@ -608,7 +608,7 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
       const msg = (err as { message?: string })?.message ?? "unknown";
       logger.error({ err, msg, type: event.type }, "Stripe webhook: charge reversal failed");
       // 500 so Stripe retries (P0-7) — the engine marked its claim failed.
-      res.status(500).json({ error: `Charge reversal failed: ${msg}` });
+      res.status(500).json({ error: "charge_reversal_failed" });
     }
     return;
   }
@@ -642,7 +642,7 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
         const msg = (err as { message?: string })?.message ?? "unknown";
         logger.error({ err, msg, dealId }, "Stripe webhook: sponsor PI escrow funding failed");
         // 500 so Stripe retries — silently dropping a paid escrow is worse.
-        res.status(500).json({ error: `Sponsor escrow funding failed: ${msg}` });
+        res.status(500).json({ error: "sponsor_escrow_funding_failed" });
       }
       return;
     }
@@ -690,7 +690,7 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
       const msg = (err as { message?: string })?.message ?? "unknown";
       logger.error({ err, msg, piId: pi.id, userId }, "Stripe webhook: express_pay grant failed");
       // 500 → Stripe retries. fulfillCreditPurchase marked the row failed.
-      res.status(500).json({ error: `Express grant failed: ${msg}` });
+      res.status(500).json({ error: "express_grant_failed" });
     }
     return;
   }
@@ -738,7 +738,7 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
       const msg = (err as { message?: string })?.message ?? "unknown";
       logger.error({ err, msg, dealId }, "Stripe webhook: escrow funding failed");
       // P0-7: 500 so Stripe retries — 200 would silently drop a paid escrow.
-      res.status(500).json({ error: `Escrow funding failed: ${msg}` });
+      res.status(500).json({ error: "escrow_funding_failed" });
     }
     return;
   }
@@ -769,7 +769,7 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
       const msg = (err as { message?: string })?.message ?? "unknown";
       logger.error({ err, msg, bookingId }, "Stripe webhook: performance escrow funding failed");
       // P0-7 twin: 500 so Stripe retries — 200 would silently drop a paid escrow.
-      res.status(500).json({ error: `Performance escrow funding failed: ${msg}` });
+      res.status(500).json({ error: "performance_escrow_funding_failed" });
     }
     return;
   }
@@ -800,7 +800,7 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
       const msg = (err as { message?: string })?.message ?? "unknown";
       logger.error({ err, msg, briefId }, "Stripe webhook: UGC brief escrow funding failed");
       // P0-7 twin: 500 so Stripe retries — 200 would silently drop a paid escrow.
-      res.status(500).json({ error: `UGC brief escrow funding failed: ${msg}` });
+      res.status(500).json({ error: "ugc_brief_escrow_funding_failed" });
     }
     return;
   }
@@ -1050,7 +1050,7 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
       const msg = (err as { message?: string })?.message ?? "unknown";
       logger.error({ err, msg, brandingOrderId }, "Stripe webhook: branding payment claim failed");
       // Fail closed (P0-7): 500 so Stripe retries — never fulfill unclaimed.
-      res.status(500).json({ error: `Branding payment claim failed: ${msg}` });
+      res.status(500).json({ error: "branding_payment_claim_failed" });
       return;
     }
 
@@ -1085,7 +1085,7 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
       await markPaymentFailed(session.id).catch(() => {});
       logger.error({ err, msg, brandingOrderId }, "Stripe webhook: branding order fulfillment failed");
       // P0-7: 500 so Stripe retries — 200 would silently drop a paid order.
-      res.status(500).json({ error: `Branding fulfillment failed: ${msg}` });
+      res.status(500).json({ error: "branding_fulfillment_failed" });
     }
     return;
   }
@@ -1137,6 +1137,6 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
     const msg = (err as { message?: string })?.message ?? "unknown";
     logger.error({ err, msg, userId, creditsAmount }, "Stripe webhook: credit grant failed");
     // P0-7: 500 so Stripe retries. fulfillCreditPurchase marked the row failed.
-    res.status(500).json({ error: `Credit grant failed: ${msg}` });
+    res.status(500).json({ error: "credit_grant_failed" });
   }
 }
