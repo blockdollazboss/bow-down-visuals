@@ -71,8 +71,8 @@ describe("CaptionsSection is wired to the captionsSection namespace", () => {
 });
 
 describe("captionsSection catalog parity across all 10 catalogs", () => {
-  it("en carries the full namespace (274 leaf keys)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(274);
+  it("en carries the full namespace (282 leaf keys)", () => {
+    expect(Object.keys(CATS.en!).length).toBe(282);
   });
 
   it("every catalog carries the same key set, non-empty, English-verbatim UNREVIEWED", () => {
@@ -92,7 +92,7 @@ describe("captionsSection catalog parity across all 10 catalogs", () => {
     // display-only font-size / font-vibe key maps in CaptionsSection.
     const all = [src, templatesSrc, settingsSrc].join("\n");
     const refs = new Set([...all.matchAll(/captionsSection\.([A-Za-z0-9]+(?:\.[A-Za-z0-9-]+)*)/g)].map((m) => m[1]!));
-    expect(refs.size).toBe(274);
+    expect(refs.size).toBe(282);
     for (const r of refs) expect(CATS.en![r], r).toBeTypeOf("string");
   });
 
@@ -110,6 +110,13 @@ describe("captionsSection catalog parity across all 10 catalogs", () => {
     expect(src).toContain("t(a.labelKey)");
     expect(templatesSrc).toContain("t(presetDef.nameKey)");
     expect(templatesSrc).toContain("t(animDef.labelKey)");
+    // C6-02 display-only: stored values stay English, rendered labels keyed.
+    expect(CATS.en!["fontSizes.small"]).toBe("Small");
+    expect(CATS.en!["fontSizes.xl"]).toBe("XL");
+    expect(CATS.en!["fontVibes.street"]).toBe("Street");
+    expect(CATS.en!["fontVibes.luxury"]).toBe("Luxury");
+    expect(src).toContain("t(CAPTION_FONT_SIZE_KEYS[s])");
+    expect(src).toContain("t(FONT_VIBE_KEYS[vibe])");
   });
 
   it("no plural-suffixed (_one/_other) families were introduced — count messages select their full key literally", () => {

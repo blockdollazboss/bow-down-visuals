@@ -27251,6 +27251,18 @@
     "fontLabel": "Font",
     "fontPreviewText": "Bow down visuals",
     "fontSizeLabel": "Font Size",
+    "fontSizes": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "xl": "XL"
+    },
+    "fontVibes": {
+      "street": "Street",
+      "modern": "Modern",
+      "playful": "Playful",
+      "luxury": "Luxury"
+    },
     "fullLyricsAria": "Full lyrics",
     "fullLyricsHint": "Each phrase → one caption. Section labels like [Verse 1] are stripped. Timing is spread evenly; adjust manually after generating.",
     "fullLyricsPlaceholder": "Paste your lyrics here…\n\nEach phrase becomes one caption.\n[Section headers] are stripped automatically.",

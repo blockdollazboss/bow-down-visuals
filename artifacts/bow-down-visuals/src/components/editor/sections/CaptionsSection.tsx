@@ -627,6 +627,23 @@ const SPLIT_STYLE_DEFS = [
   { id: "long",   labelKey: "captionsSection.splitLongLabel",   hintKey: "captionsSection.splitLongHint" },
 ] as const;
 
+/* Display-only i18n for value-identity defs (Wave 6, C6-02): the strings in
+   CAPTION_FONT_SIZES and FONT_VIBES ARE stored values / type literals /
+   filter keys, so storage stays English forever — only the rendered label
+   maps value -> key here. */
+const CAPTION_FONT_SIZE_KEYS: Record<(typeof CAPTION_FONT_SIZES)[number], string> = {
+  Small: "captionsSection.fontSizes.small",
+  Medium: "captionsSection.fontSizes.medium",
+  Large: "captionsSection.fontSizes.large",
+  XL: "captionsSection.fontSizes.xl",
+};
+const FONT_VIBE_KEYS: Record<(typeof FONT_VIBES)[number], string> = {
+  Street: "captionsSection.fontVibes.street",
+  Modern: "captionsSection.fontVibes.modern",
+  Playful: "captionsSection.fontVibes.playful",
+  Luxury: "captionsSection.fontVibes.luxury",
+};
+
 export function CaptionsSection({ settings, setSettings, lyrics, songDuration, audioSourceLoading, selectedCaptionId, onSelectCaption, audioUrl, getAccessToken, visiblePresetIds }: Props) {
   const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
@@ -1817,7 +1834,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               <Field label={t("captionsSection.fontSizeLabel")}>
                 <Segmented
                   value={c.fontSize as typeof CAPTION_FONT_SIZES[number]}
-                  options={CAPTION_FONT_SIZES.map((s) => ({ value: s, label: s }))}
+                  options={CAPTION_FONT_SIZES.map((s) => ({ value: s, label: t(CAPTION_FONT_SIZE_KEYS[s]) }))}
                   onChange={(v) => setCaption("fontSize", v)}
                 />
               </Field>
@@ -1829,7 +1846,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   data-testid="caption-font-select"
                 >
                   {FONT_VIBES.map((vibe) => (
-                    <optgroup key={vibe} label={vibe}>
+                    <optgroup key={vibe} label={t(FONT_VIBE_KEYS[vibe])}>
                       {CAPTION_FONTS.filter((f) => f.vibe === vibe).map((f) => (
                         <option key={f.id} value={f.id} style={{ fontFamily: `"${f.family}", sans-serif` }}>
                           {f.label}
@@ -1900,7 +1917,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               {[
                 [t("captionsSection.styleRowPreset"),           (() => { const p = CAPTION_STYLE_PRESET_DEFS.find(p => p.id === c.stylePreset); return p ? t(p.nameKey) : c.stylePreset; })()],
                 [t("captionStyler.positionLabel"),         c.position],
-                [t("captionsSection.styleRowSize"),             c.fontSize],
+                [t("captionsSection.styleRowSize"),             CAPTION_FONT_SIZE_KEYS[c.fontSize as (typeof CAPTION_FONT_SIZES)[number]] ? t(CAPTION_FONT_SIZE_KEYS[c.fontSize as (typeof CAPTION_FONT_SIZES)[number]]) : c.fontSize],
                 [t("captionsSection.animationLabel"),        (() => { const a = CAPTION_ANIMATIONS.find(a => a.id === (c.animation ?? "none")); return a ? t(a.labelKey) : t("captionsSection.none"); })()],
                 [t("captionsSection.detailSaved"),            t("captionsSection.yesCheck")],
                 [t("captionsSection.styleRowMasterPlayer"), t("captionsSection.yesCheck")],
