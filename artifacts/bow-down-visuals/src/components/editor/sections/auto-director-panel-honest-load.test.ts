@@ -25,7 +25,7 @@ const src = read("./AutoDirectorPanel.tsx");
 
 describe("the plan applies only from an ok response", () => {
   it("the gate and the apply precondition are pinned", () => {
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Plan generation failed"));');
-    expect(src).toContain('setError("Add at least one scene with a video prompt before applying.");');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("autoDirectorPanel.errPlanFailed")));');
+    expect(src).toContain('setError(t("autoDirectorPanel.errNeedScenePrompt"));');
   });
 });
