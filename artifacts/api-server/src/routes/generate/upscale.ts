@@ -24,6 +24,8 @@ import {
 } from "../../lib/objectStorage";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 import { tmpUploadStorage, createAdminAwareUpload } from "../../lib/upload-storage";
 
 const router = Router();
@@ -207,7 +209,7 @@ export async function runUpscaleJob(job: UpscaleJob, uploadedPath: string, origi
     const sourceHeight = await probeVideoHeight(inputPath);
     const targetHeight = resolveUpscaleTarget(sourceHeight, job.target);
     if (targetHeight == null) {
-      throw new Error(
+      throw new HouseJobError(
         `This video is already ${sourceHeight}p — upscaling to ${job.target} would not improve it. No point spending credits on that.`,
       );
     }
@@ -238,7 +240,8 @@ export async function runUpscaleJob(job: UpscaleJob, uploadedPath: string, origi
     }
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Upscale failed";
+    job.error = memberJobError(err, "Upscale failed");
+    logger.error({ err, jobId: job.id }, "[upscale] job failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
     const claimed = await jobStore.claimRefund(job);

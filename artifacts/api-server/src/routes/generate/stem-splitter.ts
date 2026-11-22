@@ -36,6 +36,8 @@ import { runGatedDemucs, DEMUCS_THREAD_ENV } from "../../lib/demucs-gate";
 import { buildMelodyMidi, midiFilenameBase, NoMelodyError } from "../../lib/midi-file";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 
 const router = Router();
 
@@ -401,7 +403,7 @@ async function probeAudioDurationSeconds(inputPath: string): Promise<number> {
     30_000,
   );
   const secs = Number(stdout.trim());
-  if (!Number.isFinite(secs) || secs <= 0) throw new Error("Could not probe audio duration.");
+  if (!Number.isFinite(secs) || secs <= 0) throw new HouseJobError("Could not probe audio duration.");
   return secs;
 }
 
@@ -462,7 +464,7 @@ export async function runStemJob(job: StemJob, inputBuffer: Buffer, originalName
     const duration = await probeAudioDurationSeconds(inputPath);
     job.durationSeconds = duration;
     if (duration > STEM_MAX_DURATION_SECONDS) {
-      throw new Error(
+      throw new HouseJobError(
         `This track is ${Math.round(duration / 60)} minutes — stem splitting is capped at 10 minutes. ` +
         `Trim it down and try again. No credits were wasted on a job that couldn't finish.`,
       );
@@ -527,7 +529,8 @@ export async function runStemJob(job: StemJob, inputBuffer: Buffer, originalName
     }
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Stem splitting failed";
+    job.error = memberJobError(err, "Stem splitting failed");
+    logger.error({ err, jobId: job.id }, "[stem-splitter] job failed");
     // Refund: the user paid for stems they didn't get.
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */

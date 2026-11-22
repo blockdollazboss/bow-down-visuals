@@ -13,6 +13,7 @@ import { transcribeAudioTimed } from "../../lib/transcription";
 import { getOpenAI, getTextModel } from "../../lib/ai-clients";
 import { publicApiLimiter } from "../../lib/rate-limit";
 import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 import { requireAuth } from "../../middlewares/require-auth";
 import {
   chargeCredits,
@@ -585,7 +586,7 @@ async function runClipJob(job: RepurposeJob, videoRef: string): Promise<void> {
     const attributionFontfile = job.attribution ? await resolveAttributionFont() : null;
     const signedUrl = await refreshSupabaseStorageUrl(videoRef);
     const resp = await fetch(signedUrl, { signal: AbortSignal.timeout(300_000) });
-    if (!resp.ok) throw new Error(`Could not download source video (${resp.status})`);
+    if (!resp.ok) throw new HouseJobError(`Could not download source video (${resp.status})`);
     const inputPath = join(workDir, "source.mp4");
     await fs.writeFile(inputPath, Buffer.from(await resp.arrayBuffer()));
 
@@ -608,7 +609,7 @@ async function runClipJob(job: RepurposeJob, videoRef: string): Promise<void> {
     job.status = "done";
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Clip cutting failed";
+    job.error = memberJobError(err, "Clip cutting failed");
     logger.error({ err, jobId: job.id }, "[repurpose] clip job failed");
   } finally {
     void repurposeJobStore.sync(job); // durable: the settled state is the post-restart record
@@ -637,7 +638,7 @@ async function runThumbnailJob(job: RepurposeJob): Promise<void> {
     job.status = "done";
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Thumbnail generation failed";
+    job.error = memberJobError(err, "Thumbnail generation failed");
     logger.error({ err, jobId: job.id }, "[repurpose] thumbnail job failed");
   } finally {
     void repurposeJobStore.sync(job); // durable: the settled state is the post-restart record
