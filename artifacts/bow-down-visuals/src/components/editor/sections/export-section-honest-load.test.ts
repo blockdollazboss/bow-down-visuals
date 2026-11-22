@@ -29,7 +29,7 @@ const src = read("./ExportSection.tsx");
 
 describe("the watermark enters settings only from a proven upload", () => {
   it("the gate precedes the settings write; the flag clears in finally", () => {
-    const gateIdx = src.indexOf('throw new Error(apiErrorMessage(body, "Upload failed"));');
+    const gateIdx = src.indexOf('throw new Error(apiErrorMessage(body, t("exportSection.uploadFailed")));');
     const writeIdx = src.indexOf("setExport({ customWatermarkUrl: url });");
     expect(gateIdx).toBeGreaterThan(-1);
     expect(writeIdx).toBeGreaterThan(gateIdx);

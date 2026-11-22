@@ -20,6 +20,9 @@ import {
 const page = readFileSync(new URL("../../pages/video-editor.tsx", import.meta.url), "utf8");
 const musicStudio = readFileSync(new URL("./music/MusicStudio.tsx", import.meta.url), "utf8");
 const exportSection = readFileSync(new URL("./sections/ExportSection.tsx", import.meta.url), "utf8");
+const enCatalog = JSON.parse(readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8")) as {
+  exportSection: Record<string, string>;
+};
 
 const SIMPLE_VISIBLE = ["music", "clips", "templates", "pre-production", "lip-sync", "timeline", "captions", "promo-clips", "export"];
 
@@ -126,11 +129,19 @@ describe("export tab — every setting-carrying Simple gate is a visible locked 
     expect(exportSection).toContain('testId="export-audio-options-gate"');
     expect(exportSection).toContain('testId="export-caption-export-gate"');
     expect(exportSection).toContain('testId="export-range-gate"');
-    expect(exportSection).toContain("still apply to this export");
+    // Wave 6 C6-03: the gate bodies are keyed into exportSection.* — the
+    // still-applies wording is pinned verbatim in the en catalog instead.
+    expect(exportSection).toContain('t("exportSection.audioOptionsGateBody")');
+    expect(exportSection).toContain('t("exportSection.captionGateBody"');
+    expect(exportSection).toContain('t("exportSection.rangeGateBody"');
+    expect(enCatalog.exportSection.audioOptionsGateBody).toContain("still apply to this export");
+    expect(enCatalog.exportSection.captionGateBody).toContain("still applies to this export");
+    expect(enCatalog.exportSection.rangeGateBody).toContain("still applies to this export");
   });
   it("Resolution renders a locked read-only row in Simple instead of vanishing", () => {
     expect(exportSection).toContain('data-testid="export-resolution-gate"');
-    expect(exportSection).toContain("Advanced mode to change · platform presets below still apply");
+    expect(exportSection).toContain('t("exportSection.resolutionGateNote")');
+    expect(enCatalog.exportSection.resolutionGateNote).toBe("Advanced mode to change · platform presets below still apply");
   });
   it("all gate cards carry the shared mode-gate marker", () => {
     expect(exportSection).toContain('data-mode-gate="advanced"');

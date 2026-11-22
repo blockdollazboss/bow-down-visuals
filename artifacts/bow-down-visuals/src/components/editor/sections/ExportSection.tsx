@@ -1,4 +1,5 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
+import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getDefaultWatermarkUrl } from "@/lib/watermark";
 import { buildSchedulerHref } from "@/lib/scheduler-handoff";
@@ -176,48 +177,48 @@ function RangeSlider({
 /* ── Audio source option definitions ───────────────────── */
 interface AudioSourceOption {
   value: VideoAudioSource;
-  label: string;
-  description: string;
+  labelKey: string;
+  descKey: string;
   icon: React.ReactNode;
 }
 
 const AUDIO_SOURCE_OPTIONS: AudioSourceOption[] = [
   {
     value: "uploaded",
-    label: "Uploaded Original Song",
-    description: "The song uploaded to this project",
+    labelKey: "exportSection.audioUploadedLabel",
+    descKey: "exportSection.audioUploadedDesc",
     icon: <Radio className="h-3.5 w-3.5" />,
   },
   {
     value: "full-mix",
-    label: "Exported Full Mix",
-    description: "Your exported stems mix (MP3/WAV)",
+    labelKey: "exportSection.audioFullMixLabel",
+    descKey: "exportSection.audioFullMixDesc",
     icon: <Music2 className="h-3.5 w-3.5" />,
   },
   {
     value: "instrumental",
-    label: "Exported Instrumental",
-    description: "Beat-only stem mix, no vocals",
+    labelKey: "exportSection.audioInstrumentalLabel",
+    descKey: "exportSection.audioInstrumentalDesc",
     icon: <Drum className="h-3.5 w-3.5" />,
   },
   {
     value: "acapella",
-    label: "Exported Acapella",
-    description: "Vocals only, no beat",
+    labelKey: "exportSection.audioAcapellaLabel",
+    descKey: "exportSection.audioAcapellaDesc",
     icon: <Mic2 className="h-3.5 w-3.5" />,
   },
   {
     value: "none",
-    label: "No Audio",
-    description: "Video only, silent",
+    labelKey: "exportSection.audioNoneLabel",
+    descKey: "exportSection.audioNoneDesc",
     icon: <VolumeX className="h-3.5 w-3.5" />,
   },
 ];
 
-const RESOLUTION_OPTIONS: { value: ExportResolution; label: string }[] = [
-  { value: "720p", label: "720p" },
-  { value: "1080p", label: "1080p" },
-  { value: "4k", label: "4K Masterpiece" },
+const RESOLUTION_OPTIONS: { value: ExportResolution; labelKey: string }[] = [
+  { value: "720p", labelKey: "exportSection.res720p" },
+  { value: "1080p", labelKey: "exportSection.res1080p" },
+  { value: "4k", labelKey: "exportSection.res4k" },
 ];
 function isSourceAvailable(
   source: VideoAudioSource,
@@ -265,6 +266,7 @@ export function ExportSection({
   const ms = settings.musicStudio;
   const va = ms.videoAudio;
   const { getAccessToken, profile } = useAuth();
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
 
   /* ── Watermark decision (stack400 lane 3): the toggle below is the
@@ -305,11 +307,11 @@ export function ExportSection({
 
   async function handleWatermarkFile(file: File) {
     if (!file.type.startsWith("image/")) {
-      setWmError("Please choose a PNG, JPG, or WebP image.");
+      setWmError(t("exportSection.wmTypeError"));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setWmError("Image must be under 5 MB.");
+      setWmError(t("exportSection.wmSizeError"));
       return;
     }
     setWmUploading(true);
@@ -327,12 +329,12 @@ export function ExportSection({
       });
       if (!res.ok) {
         const body = (await res.json()) as { error?: string };
-        throw new Error(apiErrorMessage(body, "Upload failed"));
+        throw new Error(apiErrorMessage(body, t("exportSection.uploadFailed")));
       }
       const { url } = (await res.json()) as { url: string };
       setExport({ customWatermarkUrl: url });
     } catch (err) {
-      setWmError(plainErrorText(err, "Upload failed"));
+      setWmError(plainErrorText(err, t("exportSection.uploadFailed")));
     } finally {
       setWmUploading(false);
     }
@@ -348,7 +350,7 @@ export function ExportSection({
   useEffect(() => {
     if (!resolvedAudioUrl) {
       setAudioReachable(false);
-      setAudioReachError(audioUrl === null ? "no project.video_audio_url found" : "audio URL could not be resolved for selected source");
+      setAudioReachError(audioUrl === null ? t("exportSection.probeNoProjectUrl") : t("exportSection.probeUnresolved"));
       return;
     }
     let cancelled = false;
@@ -359,13 +361,13 @@ export function ExportSection({
       .then((r) => {
         if (!cancelled) {
           setAudioReachable(r.ok);
-          if (!r.ok) setAudioReachError("The audio file couldn't be reached — it may have moved or expired");
+          if (!r.ok) setAudioReachError(t("exportSection.probeUnreachable"));
         }
       })
       .catch((e) => {
         if (!cancelled) {
           setAudioReachable(false);
-          setAudioReachError(plainErrorText(e, "fetch failed"));
+          setAudioReachError(plainErrorText(e, t("exportSection.fetchFailed")));
         }
       })
       .finally(() => { if (!cancelled) setAudioChecking(false); });
@@ -376,7 +378,7 @@ export function ExportSection({
   const isAvailable = isSourceAvailable(va.source, audioUrl, ms.exports);
   const selectedMixMissing = audioResolution.missingExport && va.source !== "uploaded" && va.source !== "none";
 
-  const audioSourceLabel = selectedOption?.label ?? "";
+  const audioSourceLabel = selectedOption ? t(selectedOption.labelKey) : "";
   const aspectRatio = settings.export.format;
 
   /* ── Export range ── */
@@ -401,12 +403,12 @@ export function ExportSection({
   const exportDuration = Math.max(0, resolved.endSec - resolved.startSec);
   const isFullExport   = rangeMode === "full";
 
-  const RANGE_MODE_OPTIONS: { value: ExportRangeMode; label: string }[] = [
-    { value: "full",     label: "Full Video"    },
-    { value: "first-10", label: "First 10 s"   },
-    { value: "first-15", label: "First 15 s"   },
-    { value: "first-30", label: "First 30 s"   },
-    { value: "custom",   label: "Custom Range"  },
+  const RANGE_MODE_OPTIONS: { value: ExportRangeMode; labelKey: string }[] = [
+    { value: "full",     labelKey: "exportSection.rangeFull"    },
+    { value: "first-10", labelKey: "exportSection.rangeFirst10" },
+    { value: "first-15", labelKey: "exportSection.rangeFirst15" },
+    { value: "first-30", labelKey: "exportSection.rangeFirst30" },
+    { value: "custom",   labelKey: "exportSection.rangeCustom"  },
   ];
 
   return (
@@ -423,12 +425,12 @@ export function ExportSection({
           </span>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-black text-white group-hover:text-primary transition-colors">
-              Turbo Edit Whole Video {settings.aiEdit?.applied ? "✓ Applied" : "→ Effects Tab"}
+              {t("exportSection.aiEditTitle")} {settings.aiEdit?.applied ? t("exportSection.aiEditApplied") : t("exportSection.aiEditGo")}
             </p>
             <p className="text-[10px] text-white/35 mt-0.5">
               {settings.aiEdit?.applied
-                ? `Edit is active — style: ${settings.aiEdit.style}`
-                : "Let AI plan transitions, effects, color grade & caption style before export"}
+                ? t("exportSection.aiEditActive", { style: settings.aiEdit.style })
+                : t("exportSection.aiEditHint")}
             </p>
           </div>
         </button>
@@ -436,8 +438,8 @@ export function ExportSection({
 
       {/* ── Audio Source ── */}
       <EditorCard
-        title="Audio Source"
-        subtitle="Which audio plays under the final video"
+        title={t("exportSection.audioSourceTitle")}
+        subtitle={t("exportSection.audioSourceSubtitle")}
         icon={<Volume2 className="h-4 w-4" />}
       >
         <div className="space-y-4">
@@ -464,14 +466,14 @@ export function ExportSection({
                   </span>
                   <span className="flex-1 min-w-0">
                     <span className={`text-sm font-bold block ${active ? "text-primary" : "text-white/80"}`}>
-                      {opt.label}
+                      {t(opt.labelKey)}
                     </span>
-                    <span className="text-[11px] text-white/35 block">{opt.description}</span>
+                    <span className="text-[11px] text-white/35 block">{t(opt.descKey)}</span>
                   </span>
                   {avail ? (
-                    <span className="text-[10px] font-bold text-green-400/70 shrink-0">Available</span>
+                    <span className="text-[10px] font-bold text-green-400/70 shrink-0">{t("exportSection.available")}</span>
                   ) : opt.value !== "none" ? (
-                    <span className="text-[10px] font-bold text-white/45 shrink-0">Not exported</span>
+                    <span className="text-[10px] font-bold text-white/45 shrink-0">{t("exportSection.notExported")}</span>
                   ) : null}
                   {active && (
                     <span className="ml-1 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
@@ -487,22 +489,24 @@ export function ExportSection({
               <AlertCircle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
               <div className="min-w-0">
                  <p className="text-xs font-semibold text-amber-300">
-                   {selectedMixMissing ? "Selected audio mix is not rendered" : "Audio source not available"}
+                   {selectedMixMissing ? t("exportSection.mixMissingTitle") : t("exportSection.audioUnavailableTitle")}
                  </p>
                 <p className="text-xs text-amber-200/60 mt-0.5 leading-relaxed">
                    {selectedMixMissing
-                     ? `${VIDEO_AUDIO_SOURCE_LABELS[va.source]} is selected, but no matching render exists. Preview and export will use ${
-                         audioResolution.fallbackSource === "project-audio"
-                           ? "the uploaded song"
-                           : audioResolution.fallbackSource === "first-stem"
-                           ? "the first uploaded stem"
-                           : "no audio"
-                       } instead.`
+                     ? t("exportSection.mixMissingBody", {
+                         label: VIDEO_AUDIO_SOURCE_LABELS[va.source],
+                         fallback:
+                           audioResolution.fallbackSource === "project-audio"
+                             ? t("exportSection.fallbackUploadedSong")
+                             : audioResolution.fallbackSource === "first-stem"
+                             ? t("exportSection.fallbackFirstStem")
+                             : t("exportSection.fallbackNoAudio"),
+                       })
                      : va.source === "uploaded" && !rawProjectAudioUrl && !audioUrl
-                    ? "No audio saved to this project yet — no project.video_audio_url found."
+                    ? t("exportSection.noAudioSavedBody")
                     : va.source === "uploaded"
-                    ? "Audio URL found but could not be resolved. Check Export Audio Debug below."
-                    : `No ${selectedOption?.label.toLowerCase() ?? "export"} found. Go to Music Studio to export audio first.`}
+                    ? t("exportSection.audioUnresolvedBody")
+                    : t("exportSection.noExportFound", { source: (audioSourceLabel || "export").toLowerCase() })}
                     {selectedMixMissing && (onRenderMissingMix || onGoToMusicStudio) && (
                      <>
                        {" "}
@@ -514,11 +518,11 @@ export function ExportSection({
                          className="inline-flex items-center gap-1 underline text-amber-300 hover:text-amber-200 transition-colors disabled:opacity-60"
                        >
                          {directRenderStatus?.status === "rendering" ? (
-                           <><Loader2 className="h-3 w-3 animate-spin no-underline" /> Rendering…</>
+                           <><Loader2 className="h-3 w-3 animate-spin no-underline" /> {t("exportSection.rendering")}</>
                          ) : canRenderMissingMix ? (
-                           "Render mix now →"
+                           t("exportSection.renderMixNow")
                          ) : (
-                           "Open Music Studio →"
+                           t("exportSection.openMusicStudio")
                          )}
                        </button>
                      </>
@@ -527,7 +531,7 @@ export function ExportSection({
                     <>
                       {" "}
                       <button type="button" onClick={onGoToMusicStudio} className="underline text-amber-300 hover:text-amber-200 transition-colors">
-                        Open Music Studio →
+                        {t("exportSection.openMusicStudio")}
                       </button>
                     </>
                   )}
@@ -543,19 +547,18 @@ export function ExportSection({
           silently vanish. ── */}
       {isSimple && va.source !== "none" && (
         <ModeGateCard
-          title="Audio Options"
-          subtitle="Fade and loop settings for the selected audio"
+          title={t("exportSection.audioOptionsTitle")}
+          subtitle={t("exportSection.audioOptionsSubtitle")}
           icon={<Music2 className="h-4 w-4" />}
           testId="export-audio-options-gate"
         >
-          Fade, loop and song-start settings are Advanced-mode controls. Any you already set
-          still apply to this export — switch the editor to Advanced in the top bar to change them.
+          {t("exportSection.audioOptionsGateBody")}
         </ModeGateCard>
       )}
       {!isSimple && va.source !== "none" && (
         <EditorCard
-          title="Audio Options"
-          subtitle="Fade and loop settings for the selected audio"
+          title={t("exportSection.audioOptionsTitle")}
+          subtitle={t("exportSection.audioOptionsSubtitle")}
           icon={<Music2 className="h-4 w-4" />}
         >
           <div className="flex flex-wrap gap-2">
@@ -563,35 +566,35 @@ export function ExportSection({
               active={va.fadeIn > 0}
               onClick={() => setVideoAudio({ fadeIn: va.fadeIn > 0 ? 0 : 2 })}
             >
-              Fade audio in{va.fadeIn > 0 ? ` (${va.fadeIn.toFixed(1)}s)` : ""}
+              {t("exportSection.fadeInChip")}{va.fadeIn > 0 ? t("exportSection.fadeSecondsSuffix", { sec: va.fadeIn.toFixed(1) }) : ""}
             </Chip>
             <Chip
               active={va.fadeOut > 0}
               onClick={() => setVideoAudio({ fadeOut: va.fadeOut > 0 ? 0 : 2 })}
             >
-              Fade audio out{va.fadeOut > 0 ? ` (${va.fadeOut.toFixed(1)}s)` : ""}
+              {t("exportSection.fadeOutChip")}{va.fadeOut > 0 ? t("exportSection.fadeSecondsSuffix", { sec: va.fadeOut.toFixed(1) }) : ""}
             </Chip>
             <Chip
               active={va.loopAudio}
               onClick={() => setVideoAudio({ loopAudio: !va.loopAudio })}
             >
-              Loop if shorter than video
+              {t("exportSection.loopChip")}
             </Chip>
           </div>
           <p className="text-[10px] text-white/45 mt-2">
-            Drag the fade handles on the Studio timeline for precise fade durations.
+            {t("exportSection.fadeHint")}
           </p>
 
           {/* Song start point — nudges where in the track playback begins */}
           <div className="mt-4 pt-3 border-t border-white/10 space-y-2">
             <label className="text-[11px] text-white/40 font-semibold uppercase tracking-widest">
-              Song start point
+              {t("exportSection.songStartLabel")}
             </label>
             <p className="text-[10px] text-white/45">
-              Skip ahead into the track before it plays under the video — great for skipping a silent intro or landing the hook right on scene 1.
+              {t("exportSection.songStartHint")}
             </p>
             <div className="flex gap-2 items-center">
-              <input aria-label="Song start point"
+              <input aria-label={t("exportSection.songStartLabel")}
                 type="text"
                 value={startSecInput}
                 onChange={(e) => setStartSecInput(e.target.value)}
@@ -605,7 +608,7 @@ export function ExportSection({
               />
               <button
                 type="button"
-                title="Set start from playhead"
+                title={t("exportSection.setStartTitle")}
                 onClick={() => {
                   const v = Math.max(0, masterCurrentTimeSec);
                   setVideoAudio({ startSec: v });
@@ -613,37 +616,37 @@ export function ExportSection({
                 }}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/30 bg-primary/5 hover:bg-primary/10 text-primary text-[10px] font-bold transition-colors shrink-0"
               >
-                <Crosshair className="h-3 w-3" /> Set From Playhead
+                <Crosshair className="h-3 w-3" /> {t("exportSection.setFromPlayhead")}
               </button>
               {va.startSec > 0 && (
                 <button
                   type="button"
-                  title="Reset to 0:00"
+                  title={t("exportSection.resetTitle")}
                   onClick={() => {
                     setVideoAudio({ startSec: 0 });
                     setStartSecInput(fmtTimecode(0));
                   }}
                   className="px-3 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/5 text-white/50 text-[10px] font-bold transition-colors shrink-0"
                 >
-                  Reset
+                  {t("exportSection.reset")}
                 </button>
               )}
             </div>
             {va.startSec > 0 && (
               <p className={`text-[11px] leading-relaxed ${isLight ? "text-cyan-800" : "text-cyan-300/80"}`}>
-                Playback (preview + export) will begin {fmtTimecode(va.startSec)} into the track.
+                {t("exportSection.playbackBeginNote", { time: fmtTimecode(va.startSec) })}
               </p>
             )}
           </div>
 
           {va.loopAudio && (
             <p className="text-[11px] text-white/50 mt-2 leading-relaxed">
-              If the audio is shorter than the video, it will repeat seamlessly until the video ends.
+              {t("exportSection.loopNote")}
             </p>
           )}
           {!va.loopAudio && (
             <p className="text-[11px] text-white/50 mt-2 leading-relaxed">
-              If audio is shorter than the video, it ends naturally — the video continues silently.
+              {t("exportSection.noLoopNote")}
             </p>
           )}
         </EditorCard>
@@ -651,14 +654,14 @@ export function ExportSection({
 
       {/* ── Export Format ── */}
       <EditorCard
-        title="Export Format"
-        subtitle="Resolution and output quality — use the Format icon in the player to change aspect ratio"
+        title={t("exportSection.formatTitle")}
+        subtitle={t("exportSection.formatSubtitle")}
         icon={<Download className="h-4 w-4" />}
       >
         <div className="space-y-5">
           {/* Active format read-only status */}
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 flex items-center justify-between gap-2">
-            <span className="text-[10px] text-white/40">Canvas format</span>
+            <span className="text-[10px] text-white/40">{t("exportSection.canvasFormat")}</span>
             <span className="text-[10px] font-bold text-white/60 font-mono">
               {settings.export.format ?? "9:16"} · {(() => {
                 const [w, h] = (settings.export.format ?? "9:16").split(":").map(Number);
@@ -668,50 +671,50 @@ export function ExportSection({
             </span>
           </div>
           {!isSimple && (
-            <Field label="Resolution">
+            <Field label={t("videoExport.fResolution")}>
               <Segmented
                 value={settings.export.resolution}
-                options={RESOLUTION_OPTIONS}
+                options={RESOLUTION_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
                 onChange={(v) => setExport({ resolution: v })}
               />
             </Field>
           )}
           {isSimple && (
-            <Field label="Resolution">
+            <Field label={t("videoExport.fResolution")}>
               <div
                 data-testid="export-resolution-gate"
                 data-mode-gate="advanced"
                 className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2"
-                title="Resolution is an Advanced-mode control — switch the editor to Advanced in the top bar to change it. Platform presets below still set it in Simple mode."
+                title={t("exportSection.resolutionGateTitle")}
               >
                 <Lock className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span className="text-xs font-bold text-white/60 capitalize">{settings.export.resolution}</span>
-                <span className="text-[10px] text-white/40">Advanced mode to change · platform presets below still apply</span>
+                <span className="text-[10px] text-white/40">{t("exportSection.resolutionGateNote")}</span>
               </div>
             </Field>
           )}
           {/* ── Platform presets: one tap sets format + resolution ── */}
           <div>
-            <p className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">Platform presets</p>
+            <p className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("exportSection.platformPresets")}</p>
             <div className="grid grid-cols-2 gap-1.5">
-              {[
-                { name: "YouTube", format: "16:9", resolution: "1080p", desc: "1920×1080 landscape" },
-                { name: "TikTok", format: "9:16", resolution: "1080p", desc: "1080×1920 vertical" },
-                { name: "Reels / Shorts", format: "9:16", resolution: "1080p", desc: "1080×1920 vertical" },
-                { name: "Instagram", format: "4:5", resolution: "1080p", desc: "1080×1350 portrait" },
-              ].map((p) => {
+              {([
+                { name: "YouTube", format: "16:9", resolution: "1080p", descKey: "exportSection.presetLandscape" },
+                { name: "TikTok", format: "9:16", resolution: "1080p", descKey: "exportSection.presetVertical" },
+                { nameKey: "exportSection.reelsShortsName", format: "9:16", resolution: "1080p", descKey: "exportSection.presetVertical" },
+                { name: "Instagram", format: "4:5", resolution: "1080p", descKey: "exportSection.presetPortrait" },
+              ] as { name?: string; nameKey?: string; format: string; resolution: string; descKey: string }[]).map((p) => {
                 const active = (settings.export.format ?? "9:16") === p.format;
                 return (
-                  <button aria-pressed={active} key={p.name} type="button"
+                  <button aria-pressed={active} key={p.name ?? p.nameKey} type="button"
                     onClick={() => setExport({ format: p.format as typeof settings.export.format, resolution: p.resolution as typeof settings.export.resolution })}
-                    title={`${p.name}: ${p.desc}`}
+                    title={`${p.nameKey ? t(p.nameKey) : p.name}: ${t(p.descKey)}`}
                     className={`px-2 py-2 rounded-lg text-left border transition-colors ${
                       active
                         ? "border-[#C9A84C]/50 bg-[#C9A84C]/10"
                         : "border-white/[0.08] bg-white/[0.02] hover:border-white/20"
                     }`}>
-                    <span className={`block text-[11px] font-black ${active ? "text-[#C9A84C]" : "text-white/80"}`}>{p.name}</span>
-                    <span className="block text-[9px] text-white/40 font-mono">{p.desc}</span>
+                    <span className={`block text-[11px] font-black ${active ? "text-[#C9A84C]" : "text-white/80"}`}>{p.nameKey ? t(p.nameKey) : p.name}</span>
+                    <span className="block text-[9px] text-white/40 font-mono">{t(p.descKey)}</span>
                   </button>
                 );
               })}
@@ -723,8 +726,8 @@ export function ExportSection({
       {/* ── Export Options: Watermark — always visible so anyone can find the toggle.
            Simple 123: no hunting through modes for a paid feature. ── */}
       <EditorCard
-        title="Watermark"
-        subtitle="Burned into the bottom-right corner of the exported video"
+        title={t("exportSection.watermarkTitle")}
+        subtitle={t("exportSection.watermarkSubtitle")}
         icon={<ImageIcon className="h-4 w-4" />}
       >
         <div className="space-y-4">
@@ -734,12 +737,12 @@ export function ExportSection({
             active={effectiveWatermark}
             onClick={() => setExport({ watermark: !settings.export.watermark })}
           >
-            Add watermark to video
+            {t("exportSection.watermarkChip")}
           </Chip>
           <p className="text-[11px] text-white/40 leading-relaxed">
             {effectiveWatermark
-              ? "Branded export — free (0 Visual Bucs)."
-              : "Clean export — 400 Visual Bucs, reserved when the render starts and released in full if the export fails or is cancelled."}
+              ? t("exportSection.wmBrandedNote")
+              : t("exportSection.wmCleanNote")}
           </p>
 
           {settings.export.watermark && (
@@ -749,12 +752,12 @@ export function ExportSection({
                 <div className="flex items-center gap-3 p-3 rounded-xl border border-primary/20 bg-primary/5">
                   <img
                     src={settings.export.customWatermarkUrl}
-                    alt="Custom watermark"
+                    alt={t("exportSection.customWmAlt")}
                     className="h-10 w-auto max-w-[120px] object-contain rounded"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-white/80">Your custom watermark</p>
-                    <p className="text-[11px] text-white/35 mt-0.5">Will appear bottom-right on the video</p>
+                    <p className="text-xs font-bold text-white/80">{t("exportSection.customWmTitle")}</p>
+                    <p className="text-[11px] text-white/35 mt-0.5">{t("exportSection.customWmNote")}</p>
                   </div>
                   <button
                     type="button"
@@ -763,8 +766,8 @@ export function ExportSection({
                       if (wmInputRef.current) wmInputRef.current.value = "";
                     }}
                     className="shrink-0 p-1 rounded-lg hover:bg-white/10 text-white/40 hover:text-white/70 transition-colors"
-                    aria-label="Remove custom watermark"
-                    title="Remove custom watermark"
+                    aria-label={t("exportSection.removeWm")}
+                    title={t("exportSection.removeWm")}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -773,19 +776,19 @@ export function ExportSection({
                 <div className="flex items-center gap-3 p-3 rounded-xl border border-white/10 bg-white/[0.03]">
                   <img
                     src={getDefaultWatermarkUrl(isLight)}
-                    alt="Bow Down Visuals watermark"
+                    alt={t("exportSection.defaultWmAlt")}
                     className="h-10 w-auto max-w-[120px] object-contain"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-white/80">Bow Down Visuals logo</p>
-                    <p className="text-[11px] text-white/35 mt-0.5">Default — used automatically</p>
+                    <p className="text-xs font-bold text-white/80">{t("exportSection.defaultWmTitle")}</p>
+                    <p className="text-[11px] text-white/35 mt-0.5">{t("exportSection.defaultWmNote")}</p>
                   </div>
                 </div>
               )}
 
               {/* Upload custom */}
               <div>
-                <input aria-label="Upload custom watermark image"
+                <input aria-label={t("exportSection.uploadWmAria")}
                   ref={wmInputRef}
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
@@ -804,8 +807,8 @@ export function ExportSection({
                   {wmUploading
                     ? <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
                     : <Upload className="h-3.5 w-3.5 shrink-0" />}
-                  <span>{wmUploading ? "Uploading…" : settings.export.customWatermarkUrl ? "Replace with a different image" : "Upload your own logo / watermark"}</span>
-                  <span className="ml-auto text-[10px] text-white/45">PNG · JPG · WebP · max 5 MB</span>
+                  <span>{wmUploading ? t("exportSection.uploading") : settings.export.customWatermarkUrl ? t("exportSection.replaceImage") : t("exportSection.uploadOwnLogo")}</span>
+                  <span className="ml-auto text-[10px] text-white/45">{t("exportSection.wmFormatsNote")}</span>
                 </button>
                 {wmError && (
                   <p className="text-[11px] text-red-400 mt-1.5">{wmError}</p>
@@ -820,14 +823,12 @@ export function ExportSection({
           to the export, so it is named, not vanished. ── */}
       {isSimple && (
         <ModeGateCard
-          title="Caption Export"
-          subtitle="How captions travel with the exported video"
+          title={t("exportSection.captionExportTitle")}
+          subtitle={t("exportSection.captionGateSubtitle")}
           icon={<Subtitles className="h-4 w-4" />}
           testId="export-caption-export-gate"
         >
-          Caption export mode is an Advanced-mode control. Your current mode
-          ({(settings.export.captionExportMode as CaptionExportMode) ?? "burn"}) still applies to
-          this export — switch the editor to Advanced in the top bar to change it.
+          {t("exportSection.captionGateBody", { mode: (settings.export.captionExportMode as CaptionExportMode) ?? "burn" })}
         </ModeGateCard>
       )}
       {!isSimple && (
@@ -843,19 +844,19 @@ export function ExportSection({
           Doctor gate card below points Simple users to Advanced for
           export diagnostics. ── */}
       {!isSimple && (
-      <EditorCard title="Export Audio Debug" subtitle="Live diagnostic — shows the same audio the master player uses">
+      <EditorCard title={t("exportSection.debugTitle")} subtitle={t("exportSection.debugSubtitle")}>
         <div className="space-y-1">
           {([
-            ["project audio URL found",      !!rawProjectAudioUrl,               rawProjectAudioUrl ? "yes ✓" : "no — no project.video_audio_url saved"],
-            ["master player audio URL found", !!masterAudioUrl,                  masterAudioUrl ? "yes ✓" : "no"],
-            ["export audio URL found",        !!resolvedAudioUrl,                resolvedAudioUrl ? "yes ✓" : "no"],
-            ["audio selected",               !!resolvedAudioUrl && va.source !== "none", resolvedAudioUrl && va.source !== "none" ? "yes ✓" : "no"],
-            ["audio source",                 true,                               va.source],
-            ["audio name / stem count",      true,                               rawProjectAudioUrl ? "uploaded song" : ms.stems.length > 0 ? `${ms.stems.length} stem(s) — using first` : "none"],
-            ["audio duration",               true,                               "—"],
-            ["audio file reachable",         audioReachable === true,            audioChecking ? "checking…" : audioReachable === true ? "yes ✓" : audioReachable === false ? "no ✗" : "—"],
-            ["last audio error",             false,                              audioReachError ?? "none"],
-            ["using master/project audio",   !!resolvedAudioUrl,                 resolvedAudioUrl ? "yes ✓" : "no"],
+            [t("exportSection.dbgProjectUrl"),      !!rawProjectAudioUrl,               rawProjectAudioUrl ? t("videoExport.readyFieldYes") : t("exportSection.dbgNoProjectUrl")],
+            [t("exportSection.dbgMasterUrl"), !!masterAudioUrl,                  masterAudioUrl ? t("videoExport.readyFieldYes") : t("videoExport.no")],
+            [t("exportSection.dbgExportUrl"),        !!resolvedAudioUrl,                resolvedAudioUrl ? t("videoExport.readyFieldYes") : t("videoExport.no")],
+            [t("exportSection.dbgAudioSelected"),               !!resolvedAudioUrl && va.source !== "none", resolvedAudioUrl && va.source !== "none" ? t("videoExport.readyFieldYes") : t("videoExport.no")],
+            [t("exportSection.dbgAudioSource"),                 true,                               va.source],
+            [t("exportSection.dbgAudioName"),      true,                               rawProjectAudioUrl ? t("exportSection.uploadedSong") : ms.stems.length > 0 ? t("exportSection.stemsUsingFirst", { count: ms.stems.length }) : t("videoExport.valueNone")],
+            [t("exportSection.dbgAudioDuration"),               true,                               "—"],
+            [t("exportSection.dbgReachable"),         audioReachable === true,            audioChecking ? t("videoExport.checking") : audioReachable === true ? t("videoExport.readyFieldYes") : audioReachable === false ? t("videoExport.readyFieldNo") : "—"],
+            [t("exportSection.dbgLastError"),             false,                              audioReachError ?? t("videoExport.valueNone")],
+            [t("exportSection.dbgUsingMaster"),   !!resolvedAudioUrl,                 resolvedAudioUrl ? t("videoExport.readyFieldYes") : t("videoExport.no")],
           ] as [string, boolean, string][]).map(([label, ok, value]) => (
             <div key={label} className="flex items-center justify-between gap-2 text-[11px]">
               <span className="text-white/50 font-mono">{label}:</span>
@@ -867,10 +868,10 @@ export function ExportSection({
           {!resolvedAudioUrl && (
             <p className="text-[11px] text-amber-400 pt-1 border-t border-white/10 leading-relaxed">
               {!rawProjectAudioUrl && ms.stems.length === 0
-                ? "No audio saved to project. Upload your song in the Music tab, then return here."
+                ? t("exportSection.dbgNoAudioSaved")
                 : !rawProjectAudioUrl && ms.stems.length > 0
-                ? "Audio found in stems — select 'Uploaded Original Song' above to use it."
-                : "Audio URL found but source type does not resolve. Try selecting 'Uploaded Original Song'."}
+                ? t("exportSection.dbgStemsFound")
+                : t("exportSection.dbgSourceUnresolved")}
             </p>
           )}
         </div>
@@ -881,20 +882,18 @@ export function ExportSection({
           the export, so the effective range is named, not hidden. ── */}
       {isSimple && (
         <ModeGateCard
-          title="Export Range"
-          subtitle="Choose which part of the video to export"
+          title={t("exportSection.rangeTitle")}
+          subtitle={t("exportSection.rangeSubtitle")}
           icon={<Scissors className="h-4 w-4" />}
           testId="export-range-gate"
         >
-          Export range is an Advanced-mode control. Your current range
-          ({rangeMode === "full" ? "full video" : rangeMode}) still applies to this export —
-          switch the editor to Advanced in the top bar to change it.
+          {t("exportSection.rangeGateBody", { range: rangeMode === "full" ? t("exportSection.rangeFullVideo") : rangeMode })}
         </ModeGateCard>
       )}
       {!isSimple && (
       <EditorCard
-        title="Export Range"
-        subtitle="Choose which part of the video to export"
+        title={t("exportSection.rangeTitle")}
+        subtitle={t("exportSection.rangeSubtitle")}
         icon={<Scissors className="h-4 w-4" />}
       >
         <div className="space-y-4">
@@ -911,7 +910,7 @@ export function ExportSection({
                     : "border-white/10 bg-white/[0.03] text-white/50 hover:border-white/20"
                 }`}
               >
-                {opt.label}
+                {t(opt.labelKey)}
               </button>
             ))}
           </div>
@@ -921,9 +920,9 @@ export function ExportSection({
             <div className="space-y-3">
               {/* Start time */}
               <div className="space-y-1">
-                <label className="text-[11px] text-white/40 font-semibold uppercase tracking-widest">Start time</label>
+                <label className="text-[11px] text-white/40 font-semibold uppercase tracking-widest">{t("exportSection.startTimeLabel")}</label>
                 <div className="flex gap-2">
-                  <input aria-label="Start time"
+                  <input aria-label={t("exportSection.startTimeLabel")}
                     type="text"
                     value={customStartInput}
                     onChange={(e) => setCustomStartInput(e.target.value)}
@@ -937,7 +936,7 @@ export function ExportSection({
                   />
                   <button
                     type="button"
-                    title="Set start from playhead"
+                    title={t("exportSection.setStartTitle")}
                     onClick={() => {
                       const v = Math.max(0, masterCurrentTimeSec);
                       setExportRange({ customStartSec: v });
@@ -945,16 +944,16 @@ export function ExportSection({
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/30 bg-primary/5 hover:bg-primary/10 text-primary text-[10px] font-bold transition-colors shrink-0"
                   >
-                    <Crosshair className="h-3 w-3" /> Set From Playhead
+                    <Crosshair className="h-3 w-3" /> {t("exportSection.setFromPlayhead")}
                   </button>
                 </div>
               </div>
 
               {/* End time */}
               <div className="space-y-1">
-                <label className="text-[11px] text-white/40 font-semibold uppercase tracking-widest">End time</label>
+                <label className="text-[11px] text-white/40 font-semibold uppercase tracking-widest">{t("exportSection.endTimeLabel")}</label>
                 <div className="flex gap-2">
-                  <input aria-label="End time"
+                  <input aria-label={t("exportSection.endTimeLabel")}
                     type="text"
                     value={customEndInput}
                     onChange={(e) => setCustomEndInput(e.target.value)}
@@ -968,7 +967,7 @@ export function ExportSection({
                   />
                   <button
                     type="button"
-                    title="Set end from playhead"
+                    title={t("exportSection.setEndTitle")}
                     onClick={() => {
                       const v = Math.max(0, masterCurrentTimeSec);
                       setExportRange({ customEndSec: v });
@@ -976,20 +975,20 @@ export function ExportSection({
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/30 bg-primary/5 hover:bg-primary/10 text-primary text-[10px] font-bold transition-colors shrink-0"
                   >
-                    <Crosshair className="h-3 w-3" /> Set From Playhead
+                    <Crosshair className="h-3 w-3" /> {t("exportSection.setFromPlayhead")}
                   </button>
                 </div>
               </div>
 
               {/* Validation errors */}
               {!startValid && (
-                <p className="text-[11px] text-red-400">Start time cannot be below zero.</p>
+                <p className="text-[11px] text-red-400">{t("exportSection.errStartBelowZero")}</p>
               )}
               {resolved.endSec <= resolved.startSec && startValid && (
-                <p className="text-[11px] text-red-400">End time must be after start time.</p>
+                <p className="text-[11px] text-red-400">{t("exportSection.errEndAfterStart")}</p>
               )}
               {resolved.endSec > projectDur + 0.5 && (
-                <p className="text-[11px] text-amber-400">End time exceeds project duration ({fmtTimecode(projectDur)}). It will be clamped.</p>
+                <p className="text-[11px] text-amber-400">{t("exportSection.errEndExceeds", { duration: fmtTimecode(projectDur) })}</p>
               )}
             </div>
           )}
@@ -1021,10 +1020,10 @@ export function ExportSection({
           {/* Time info */}
           <div className="grid grid-cols-2 gap-2 pt-1">
             {[
-              ["Project duration", fmtTimecode(projectDur)],
-              ["Export duration",  fmtTimecode(exportDuration)],
-              ["Selected start",   fmtTimecode(resolved.startSec)],
-              ["Selected end",     fmtTimecode(Math.min(resolved.endSec, projectDur))],
+              [t("exportSection.infoProjectDuration"), fmtTimecode(projectDur)],
+              [t("exportSection.infoExportDuration"),  fmtTimecode(exportDuration)],
+              [t("exportSection.infoSelectedStart"),   fmtTimecode(resolved.startSec)],
+              [t("exportSection.infoSelectedEnd"),     fmtTimecode(Math.min(resolved.endSec, projectDur))],
             ].map(([label, value]) => (
               <div key={label} className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2">
                 <p className="text-[10px] text-white/50">{label}</p>
@@ -1036,17 +1035,17 @@ export function ExportSection({
           {/* Range status debug */}
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] overflow-hidden">
             <div className="px-3 py-1.5 border-b border-white/10 bg-white/[0.03]">
-              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">Export Range Status</p>
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{t("exportSection.rangeStatusTitle")}</p>
             </div>
             <div className="divide-y divide-white/5">
               {([
-                ["export range mode",         null,          rangeMode],
-                ["start time",               startValid,     fmtTimecode(resolved.startSec)],
-                ["end time",                 endValid,       fmtTimecode(resolved.endSec)],
-                ["selected duration",         exportDuration > 0, `${exportDuration.toFixed(2)}s`],
-                ["range sent to renderer",   !isFullExport && rangeValid, !isFullExport && rangeValid ? "yes ✓" : isFullExport ? "n/a (full)" : "no (invalid range)"],
-                ["renderer used selected range", !isFullExport && rangeValid, !isFullExport && rangeValid ? "yes ✓" : isFullExport ? "n/a (full)" : "pending"],
-                ["validation",               rangeValid,     rangeValid ? "passed ✓" : "failed ✗"],
+                [t("exportSection.rsMode"),         null,          rangeMode],
+                [t("exportSection.rsStart"),               startValid,     fmtTimecode(resolved.startSec)],
+                [t("exportSection.rsEnd"),                 endValid,       fmtTimecode(resolved.endSec)],
+                [t("exportSection.rsDuration"),         exportDuration > 0, `${exportDuration.toFixed(2)}s`],
+                [t("exportSection.rsSent"),   !isFullExport && rangeValid, !isFullExport && rangeValid ? t("videoExport.readyFieldYes") : isFullExport ? t("exportSection.rsNaFull") : t("exportSection.rsNoInvalid")],
+                [t("exportSection.rsUsed"), !isFullExport && rangeValid, !isFullExport && rangeValid ? t("videoExport.readyFieldYes") : isFullExport ? t("exportSection.rsNaFull") : t("exportSection.rsPending")],
+                [t("exportSection.rsValidation"),               rangeValid,     rangeValid ? t("exportSection.rsPassed") : t("exportSection.rsFailed")],
               ] as [string, boolean | null, string][]).map(([label, ok, value]) => (
                 <div key={label} className="flex items-center justify-between px-3 py-1.5 gap-2">
                   <span className="text-[10px] text-white/40">{label}</span>
@@ -1091,10 +1090,10 @@ export function ExportSection({
         rangeInvalidReason={
           !isFullExport && !rangeValid
             ? !startValid
-              ? "Custom export range start time cannot be below zero."
+              ? t("exportSection.rangeInvalidStart")
               : resolved.endSec <= resolved.startSec
-              ? "Custom export range end time must be after the start time. Fix it in Export Range above, or use \"Set From Playhead\"."
-              : "Custom export range end time exceeds the project duration. Adjust it in Export Range above."
+              ? t("exportSection.rangeInvalidEnd")
+              : t("exportSection.rangeInvalidExceeds")
             : undefined
         }
         clipTransitions={scenes.filter(isExportSelected).map((s) => {
@@ -1185,13 +1184,13 @@ export function ExportSection({
               href={schedulerHref}
               className="inline-flex items-center justify-center gap-2 rounded-2xl border border-primary/40 bg-primary/[0.06] px-5 py-3.5 text-sm font-bold text-primary hover:bg-primary/10 transition-all"
             >
-              <CalendarClock className="h-4 w-4" /> Post it — schedule this video
+              <CalendarClock className="h-4 w-4" /> {t("exportSection.scheduleBtn")}
             </a>
             <a
               href={distributeHref}
               className="inline-flex items-center justify-center gap-2 rounded-2xl border border-primary/40 bg-primary/[0.06] px-5 py-3.5 text-sm font-bold text-primary hover:bg-primary/10 transition-all"
             >
-              <Rocket className="h-4 w-4" /> Distribute — release this video
+              <Rocket className="h-4 w-4" /> {t("exportSection.distributeBtn")}
             </a>
           </div>
         );
@@ -1223,12 +1222,12 @@ export function ExportSection({
       />
       {finalVideoUrl && (
         <p className="text-xs text-white/45">
-          Finished video in hand?{" "}
+          {t("exportSection.finishedNote")}{" "}
           <Link
             href={`/publish?type=video&videoUrl=${encodeURIComponent(finalVideoUrl)}&from=${encodeURIComponent("/video-editor")}&fromLabel=${encodeURIComponent("Video Editor")}`}
             className="font-bold text-[#e8c86a] hover:underline"
           >
-            Publish this exact export →
+            {t("exportSection.publishExact")}
           </Link>
         </p>
       )}
@@ -1246,43 +1245,44 @@ interface CaptionExportCardProps {
 
 const CAPTION_EXPORT_OPTIONS: {
   value: CaptionExportMode;
-  label: string;
-  description: string;
+  labelKey: string;
+  descKey: string;
   icon: React.ReactNode;
   comingSoon?: boolean;
 }[] = [
   {
     value: "off",
-    label: "Captions Off",
-    description: "No captions in the exported video file",
+    labelKey: "exportSection.capOffLabel",
+    descKey: "exportSection.capOffDesc",
     icon: <VolumeX className="h-3.5 w-3.5" />,
   },
   {
     value: "overlay",
-    label: "Preview Overlay Only",
-    description: "Captions show in the editor preview but are not added to the exported file",
+    labelKey: "exportSection.capOverlayLabel",
+    descKey: "exportSection.capOverlayDesc",
     icon: <Eye className="h-3.5 w-3.5" />,
   },
   {
     value: "burn",
-    label: "Burn Captions Into Video",
-    description: "Captions are permanently rendered into every frame of the final video",
+    labelKey: "exportSection.capBurnLabel",
+    descKey: "exportSection.capBurnDesc",
     icon: <Flame className="h-3.5 w-3.5" />,
   },
 ];
 
 function CaptionExportCard({ mode, hasCaptions, onChange }: CaptionExportCardProps) {
+  const { t } = useTranslation();
   return (
     <EditorCard
-      title="Caption Export"
-      subtitle="How captions appear in the final exported video"
+      title={t("exportSection.captionExportTitle")}
+      subtitle={t("exportSection.captionCardSubtitle")}
       icon={<Subtitles className="h-4 w-4" />}
     >
       <div className="space-y-3">
         {!hasCaptions && (
           <div className="flex items-start gap-2.5 p-3 rounded-xl border border-white/10 bg-white/[0.03] text-xs text-white/35">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-white/45" />
-            No captions generated yet. Go to the Captions tab to create them.
+            {t("exportSection.noCaptionsNote")}
           </div>
         )}
 
@@ -1305,14 +1305,14 @@ function CaptionExportCard({ mode, hasCaptions, onChange }: CaptionExportCardPro
                 </span>
                 <span className="flex-1 min-w-0">
                   <span className={`text-sm font-bold block ${active ? "text-primary" : "text-white/80"}`}>
-                    {opt.label}
+                    {t(opt.labelKey)}
                     {opt.comingSoon && (
                       <span className="ml-2 text-[9px] font-black uppercase tracking-widest text-amber-400 border border-amber-400/30 px-1.5 py-0.5 rounded-full align-middle">
-                        coming soon
+                        {t("exportSection.comingSoon")}
                       </span>
                     )}
                   </span>
-                  <span className="text-[11px] text-white/35 block mt-0.5">{opt.description}</span>
+                  <span className="text-[11px] text-white/35 block mt-0.5">{t(opt.descKey)}</span>
                 </span>
                 {active && (
                   <span className="ml-1 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
@@ -1326,10 +1326,9 @@ function CaptionExportCard({ mode, hasCaptions, onChange }: CaptionExportCardPro
           <div className="flex items-start gap-2.5 p-3 rounded-xl border border-green-500/20 bg-green-500/5">
             <AlertCircle className="h-4 w-4 text-green-400 shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-green-300">Burned-in captions connected ✓</p>
+              <p className="text-xs font-semibold text-green-300">{t("exportSection.burnConnectedTitle")}</p>
               <p className="text-xs text-green-200/60 mt-0.5 leading-relaxed">
-                Your synced caption lines, style, position, and size are sent to the FFmpeg render pipeline
-                and permanently burned into each video frame. See Export Caption Debug below for details.
+                {t("exportSection.burnConnectedBody")}
               </p>
             </div>
           </div>
@@ -1337,18 +1336,16 @@ function CaptionExportCard({ mode, hasCaptions, onChange }: CaptionExportCardPro
 
         {mode === "overlay" && (
           <p className="text-[11px] text-white/50 leading-relaxed px-1">
-            Overlay captions appear in the Timeline Preview only. They are not burned into the
-            exported video file. Switch to <strong className="text-white/50">Burn Captions Into Video</strong>{" "}
-            to make captions permanent in the export.
+            {t("exportSection.overlayNotePre")}<strong className="text-white/50">{t("exportSection.capBurnLabel")}</strong>{" "}
+            {t("exportSection.overlayNotePost")}
           </p>
         )}
 
         <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-white/[0.07] bg-white/[0.02] text-[10px] text-white/50 leading-relaxed">
           <Eye className="h-3 w-3 shrink-0 mt-0.5 text-white/20" />
           <span>
-            Preview captions always show as HTML overlays in the Timeline tab. Use{" "}
-            <strong className="text-white/45">Preview Burned-In Caption Style</strong> in the Timeline tab
-            to see how burned-in captions will look on the final video.
+            {t("exportSection.previewNotePre")}{" "}
+            <strong className="text-white/45">{t("exportSection.previewBurnedStyleName")}</strong>{t("exportSection.previewNotePost")}
           </span>
         </div>
       </div>
