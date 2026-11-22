@@ -1145,8 +1145,6 @@ export async function handleCalendarNotification(
    but only runs its own pass on the reconcile cadence. */
 const RECONCILE_INTERVAL_MS = Math.max(60_000, Number(process.env["CALENDAR_SYNC_RECONCILE_MS"] ?? String(15 * 60_000)));
 let lastReconcileAt = 0;
-/** Test seam. */
-export function __resetCalendarReconcileThrottle(): void { lastReconcileAt = 0; }
 
 export async function runCalendarReconcileSweep(nowMs: number = Date.now()): Promise<ReconcileResult | null> {
   if (nowMs - lastReconcileAt < RECONCILE_INTERVAL_MS) return null;

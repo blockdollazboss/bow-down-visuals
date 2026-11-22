@@ -498,11 +498,6 @@ const CONTEST_ANNOUNCE_RAIL = "contest-announce";
 
 const announceInFlight = new Map<string, Promise<Record<string, unknown>>>();
 
-/** Test hook: forget every in-flight announce run. */
-export function __resetContestAnnounceReplayState(): void {
-  announceInFlight.clear();
-}
-
 async function runContestAnnounce(args: {
   userId: string;
   contest: typeof contestsTable.$inferSelect;
