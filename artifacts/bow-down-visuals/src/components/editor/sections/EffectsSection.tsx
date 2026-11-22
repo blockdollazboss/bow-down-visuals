@@ -1,5 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Wand2, Film, ArrowLeftRight, FlaskConical, RotateCcw, Palette, Scissors, Loader2 } from "lucide-react";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { CostBadge } from "@/components/CostBadge";
@@ -59,6 +60,7 @@ function IntensityRow({
   onChange: (v: number) => void;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center gap-2 w-full min-w-0 py-0.5">
       <span className="text-[11px] font-semibold text-white/60 w-28 shrink-0 truncate">{label}</span>
@@ -75,8 +77,8 @@ function IntensityRow({
       <button
         onClick={onRemove}
         className="shrink-0 text-white/25 hover:text-white/60 transition-colors text-xs leading-none px-0.5"
-        aria-label={`Remove ${label}`}
-        title={`Remove ${label}`}
+        aria-label={t("effectsSection.removeAria", { label })}
+        title={t("effectsSection.removeAria", { label })}
       >
         ×
       </button>
@@ -85,6 +87,7 @@ function IntensityRow({
 }
 
 export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTestEffect, onTestTransition, onTestOverlay, activeTransitionType, onPreviewTransition, visibleEffects, visibleColorGrades, onReplaceClipVideo, onGoToCaptions, onGoToExport }: EffectsSectionProps) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { confirmedFetch } = useConfirmedApi();
   const [bgRemovalScene, setBgRemovalScene] = useState<string>("");
@@ -96,7 +99,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
     const scene = scenes.find((s) => s.id === bgRemovalScene);
     const videoUrl = scene?.demoClipUrl;
     if (!videoUrl) {
-      setBgRemovalError("Selected scene has no video to process.");
+      setBgRemovalError(t("effectsSection.errNoVideo"));
       return;
     }
     setBgRemovalError("");
@@ -112,14 +115,14 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
       if (!res) { setBgRemoving(false); return; } // user cancelled
       const data = await res.json();
       if (!res.ok) {
-        setBgRemovalError(apiErrorMessage(data, "Background removal failed."));
+        setBgRemovalError(apiErrorMessage(data, t("effectsSection.errBgRemovalFailed")));
       } else if (data.url && onReplaceClipVideo) {
         onReplaceClipVideo(bgRemovalScene, data.url);
       } else {
-        setBgRemovalError("No output URL returned.");
+        setBgRemovalError(t("effectsSection.errNoOutputUrl"));
       }
     } catch (e) {
-      setBgRemovalError(plainErrorText(e, "Background removal failed."));
+      setBgRemovalError(plainErrorText(e, t("effectsSection.errBgRemovalFailed")));
     } finally {
       setBgRemoving(false);
     }
@@ -159,22 +162,22 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
   return (
     <div className="space-y-5">
       {/* ── One-click effect chains ── */}
-      <EditorCard title="One-Click Looks" subtitle="Tap for a complete cinematic look" icon={<Wand2 className="h-4 w-4" />}>
+      <EditorCard title={t("effectsSection.looksTitle")} subtitle={t("effectsSection.looksSubtitle")} icon={<Wand2 className="h-4 w-4" />}>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {[
-            { label: "🎬 Cinematic", effects: ["Cinematic Bars", "Teal & Orange", "Film Grain"] },
-            { label: "🎵 Music Video", effects: ["Vibrant Pop", "Glow", "Slow Zoom"] },
-            { label: "📼 Vintage", effects: ["VHS", "Warm Grade", "Film Grain"] },
-            { label: "🌙 Dark Moody", effects: ["Moody Desaturated", "Vignette", "Dark Drill"] },
-            { label: "💎 Luxury", effects: ["Luxury Gold", "Glow", "Cinematic Bars"] },
-            { label: "⚡ Neon Nights", effects: ["Neon Glow", "Street Night", "Vignette"] },
+            { labelKey: "effectsSection.looks.cinematic", effects: ["Cinematic Bars", "Teal & Orange", "Film Grain"] },
+            { labelKey: "effectsSection.looks.musicVideo", effects: ["Vibrant Pop", "Glow", "Slow Zoom"] },
+            { labelKey: "effectsSection.looks.vintage", effects: ["VHS", "Warm Grade", "Film Grain"] },
+            { labelKey: "effectsSection.looks.darkMoody", effects: ["Moody Desaturated", "Vignette", "Dark Drill"] },
+            { labelKey: "effectsSection.looks.luxury", effects: ["Luxury Gold", "Glow", "Cinematic Bars"] },
+            { labelKey: "effectsSection.looks.neonNights", effects: ["Neon Glow", "Street Night", "Vignette"] },
           ].map((preset) => (
             <button
-              key={preset.label}
+              key={preset.labelKey}
               onClick={() => setSettings({ ...settings, effects: preset.effects })}
               className="p-3 rounded-xl border border-primary/30 bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all text-center"
             >
-              <span className="text-sm font-semibold">{preset.label}</span>
+              <span className="text-sm font-semibold">{t(preset.labelKey)}</span>
             </button>
           ))}
         </div>
@@ -195,7 +198,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
       />
 
       {/* ── Global Effects ── */}
-      <EditorCard title="Global Effects" subtitle="Applied across the whole video" icon={<Wand2 className="h-4 w-4" />}>
+      <EditorCard title={t("effectsSection.globalEffectsTitle")} subtitle={t("effectsSection.globalEffectsSubtitle")} icon={<Wand2 className="h-4 w-4" />}>
         <div className="flex flex-wrap gap-2">
           {shownEffects.map((fx) => (
             <Chip
@@ -223,7 +226,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
       />
 
       {/* ── Color Grade ── */}
-      <EditorCard title="Color Grade" subtitle="Pick a cinematic look — one at a time" icon={<Wand2 className="h-4 w-4" />}>
+      <EditorCard title={t("effectsSection.colorGradeTitle")} subtitle={t("effectsSection.colorGradeSubtitle")} icon={<Wand2 className="h-4 w-4" />}>
         <div className="flex flex-wrap gap-2">
           {shownGrades.map((grade) => {
             const active = settings.effects.includes(grade);
@@ -257,7 +260,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
           className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-black text-[#C9A84C] hover:brightness-125 transition-colors"
         >
           <Palette className="h-3.5 w-3.5" />
-          …or import your own LUT (.cube / .3dl)
+          {t("effectsSection.lutLink")}
         </button>
       </EditorCard>
 
@@ -283,7 +286,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
         className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-black text-[#C9A84C] hover:brightness-125 transition-colors"
       >
         <Wand2 className="h-3.5 w-3.5" />
-        …or burn a real grade into a clip (AI presets · auto-grade · wheels)
+        {t("effectsSection.proGradeLink")}
       </button>
       {showColorGrade && (
         <div ref={gradeRef} className="scroll-mt-4">
@@ -297,8 +300,8 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
 
       {/* ── Overlays ── */}
       <EditorCard
-        title="Overlays"
-        subtitle="Animated visual effects — visible immediately in the player"
+        title={t("effectsSection.overlaysTitle")}
+        subtitle={t("effectsSection.overlaysSubtitle")}
         icon={<Film className="h-4 w-4" />}
       >
         {/* ── Test Music Video Overlay Pack ── */}
@@ -321,7 +324,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
           })}
           className="w-full mb-3 text-left text-[10px] font-bold text-[#C9A84C] bg-[#C9A84C]/[0.06] border border-[#C9A84C]/20 rounded-md px-3 py-2 hover:bg-[#C9A84C]/[0.12] transition-colors"
         >
-          ✦ Test Music Video Overlay Pack — Light Leaks 35% · Sparks 35% · Dust 25% · Lens Flare 30% · Waveform 45%
+          {t("effectsSection.testPackLabel")}
         </button>
 
         {/* Chip row */}
@@ -345,12 +348,12 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                   }
                   setSettings({ ...settings, overlays: newOverlays, overlayIntensity: newIntensity });
                 }}
-                title={previewOnly ? "Preview only — won't appear on export yet" : undefined}
+                title={previewOnly ? t("effectsSection.previewOnlyTitle") : undefined}
               >
                 {ov}
                 {previewOnly && (
                   <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wide text-white/40 bg-white/5 rounded px-1 py-0.5">
-                    Preview
+                    {t("effectsSection.previewBadge")}
                   </span>
                 )}
               </Chip>
@@ -362,7 +365,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
         {settings.overlays.length > 0 && (
           <div className="mt-2 space-y-1 border-t border-white/[0.06] pt-3">
             <p className="text-[10px] text-white/30 mb-2 uppercase tracking-wide font-semibold">
-              Effect Intensity
+              {t("effectsSection.effectIntensity")}
             </p>
             {settings.overlays.map((ov) => {
               const isSolo = settings.soloPreviewOverlay === ov;
@@ -391,7 +394,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                             : "bg-white/[0.04] border-white/[0.08] text-white/30 hover:text-white/55"
                         }`}
                       >
-                        {isSolo ? "EXIT SOLO" : "Preview Only This"}
+                        {isSolo ? t("effectsSection.exitSolo") : t("effectsSection.previewOnlyThis")}
                       </button>
                     </div>
                   )}
@@ -404,7 +407,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                 onClick={() => setSettings({ ...settings, soloPreviewOverlay: null })}
                 className="w-full text-[9px] text-amber-400 border border-amber-500/20 rounded px-2 py-1 bg-amber-500/[0.06] hover:bg-amber-500/[0.12] transition-colors mt-1"
               >
-                ← Exit Solo Preview (show all overlays)
+                {t("effectsSection.exitSoloBanner")}
               </button>
             )}
           </div>
@@ -412,17 +415,17 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
 
         {settings.overlays.length === 0 && (
           <p className="text-[11px] text-white/25 mt-1">
-            Click a chip above to add a live overlay effect to the master player.
+            {t("effectsSection.overlaysEmpty")}
           </p>
         )}
 
         {/* ── Watermark settings ── */}
         {settings.overlays.includes("Logo / Watermark") && (
           <div className="mt-3 pt-2 border-t border-white/[0.06] space-y-3">
-            <p className="text-[10px] font-black text-white/30 uppercase tracking-wide">Watermark</p>
+            <p className="text-[10px] font-black text-white/30 uppercase tracking-wide">{t("effectsSection.watermarkHeading")}</p>
             {/* Type selector */}
             <div>
-              <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">Type</label>
+              <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("effectsSection.wmTypeLabel")}</label>
               <div className="flex gap-1.5">
                 {(["logo", "text", "none"] as const).map((t) => (
                   <button key={t} type="button"
@@ -432,7 +435,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                         ? "bg-[#C9A84C]/20 border-[#C9A84C]/50 text-[#C9A84C]"
                         : "bg-white/[0.03] border-white/[0.08] text-white/40 hover:text-white/60"
                     }`}>
-                    {t === "logo" ? "BDV Logo" : t === "text" ? "Text" : "None"}
+                    {t === "logo" ? t("effectsSection.wmTypeLogo") : t === "text" ? t("effectsSection.textLabel") : t("effectsSection.wmTypeNone")}
                   </button>
                 ))}
               </div>
@@ -443,14 +446,14 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                 {/* Visual preview on a mid-grey swatch so transparency is obvious */}
                 <div data-dark-lock className="flex items-center gap-3 rounded-lg px-3 py-2.5 border border-white/[0.08]"
                   style={{ background: "linear-gradient(135deg,#2a2a2a 50%,#1a1a1a 50%)" }}>
-                  <img src={getDefaultWatermarkUrl(isLight)} alt="Bow Down Visuals watermark"
+                  <img src={getDefaultWatermarkUrl(isLight)} alt={t("effectsSection.wmLogoAlt")}
                     className="h-8 w-auto"
                     style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.7))" }} />
-                  <span className="text-[10px] text-white/40 leading-tight">Transparent PNG — no background</span>
+                  <span className="text-[10px] text-white/40 leading-tight">{t("effectsSection.wmTransparentNote")}</span>
                 </div>
                 {/* Status rows */}
                 <div className="bg-white/[0.02] rounded px-2.5 py-2 border border-white/[0.06] space-y-1">
-                  <p className="text-[9px] font-black text-white/25 uppercase tracking-widest mb-1.5">Watermark Logo Status</p>
+                  <p className="text-[9px] font-black text-white/25 uppercase tracking-widest mb-1.5">{t("effectsSection.wmStatusTitle")}</p>
                   {([
                     ["source file", "bdv-watermark.webp"],
                     ["file type", "PNG"],
@@ -470,11 +473,11 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
             {/* Text input */}
             {(settings.watermarkType ?? "logo") === "text" && (
               <div>
-                <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">Text</label>
-                <input aria-label="Text" type="text"
+                <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("effectsSection.textLabel")}</label>
+                <input aria-label={t("effectsSection.textLabel")} type="text"
                   value={settings.watermarkText ?? "Bow Down Visuals"}
                   onChange={(e) => setSettings({ ...settings, watermarkText: e.target.value })}
-                  placeholder="Bow Down Visuals"
+                  placeholder={t("effectsSection.wmTextPlaceholder")}
                   className="w-full bg-white/[0.04] border border-white/10 rounded-md px-2.5 py-1.5 text-xs text-white/80 placeholder:text-white/20 focus:outline-none focus:border-[#C9A84C]/40"
                 />
               </div>
@@ -482,7 +485,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
             {/* Position */}
             {(settings.watermarkType ?? "logo") !== "none" && (<>
               <div>
-                <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">Position</label>
+                <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("captionStyler.positionLabel")}</label>
                 <div className="grid grid-cols-2 gap-1">
                   {(["top-left", "top-right", "bottom-left", "bottom-right"] as const).map((pos) => (
                     <button key={pos} type="button"
@@ -492,14 +495,14 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                           ? "bg-[#C9A84C]/20 border-[#C9A84C]/50 text-[#C9A84C]"
                           : "bg-white/[0.03] border-white/[0.08] text-white/40 hover:text-white/60"
                       }`}>
-                      {pos.replace("-", " ")}
+                      {t(`effectsSection.positions.${pos === "top-left" ? "topLeft" : pos === "top-right" ? "topRight" : pos === "bottom-left" ? "bottomLeft" : "bottomRight"}`)}
                     </button>
                   ))}
                 </div>
               </div>
               {/* Size */}
               <div>
-                <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">Size</label>
+                <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("effectsSection.sizeLabel")}</label>
                 <div className="flex gap-1.5">
                   {(["small", "medium", "large"] as const).map((s) => (
                     <button key={s} type="button"
@@ -509,7 +512,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                           ? "bg-[#C9A84C]/20 border-[#C9A84C]/50 text-[#C9A84C]"
                           : "bg-white/[0.03] border-white/[0.08] text-white/40 hover:text-white/60"
                       }`}>
-                      {s}
+                      {t(`effectsSection.sizes.${s}`)}
                     </button>
                   ))}
                 </div>
@@ -517,9 +520,9 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
               {/* Margin */}
               <div>
                 <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1">
-                  Edge margin — {settings.watermarkMargin ?? 16}px
+                  {t("effectsSection.marginLabel", { px: settings.watermarkMargin ?? 16 })}
                 </label>
-                <input aria-label="Size" type="range" min={4} max={48} step={2}
+                <input aria-label={t("effectsSection.sizeLabel")} type="range" min={4} max={48} step={2}
                   value={settings.watermarkMargin ?? 16}
                   onChange={(e) => setSettings({ ...settings, watermarkMargin: Number(e.target.value) })}
                   className="w-full accent-[#C9A84C] h-1"
@@ -529,23 +532,23 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
             {/* Show / Include toggles */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-white/45">Show on preview</span>
+                <span className="text-[10px] text-white/45">{t("effectsSection.showOnPreview")}</span>
                 <button type="button"
                   onClick={() => setSettings({ ...settings, watermarkShowOnPreview: !(settings.watermarkShowOnPreview ?? true) })}
                   className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
                     (settings.watermarkShowOnPreview ?? true) ? "bg-green-500/20 text-green-400" : "bg-white/5 text-white/30"
                   }`}>
-                  {(settings.watermarkShowOnPreview ?? true) ? "On" : "Off"}
+                  {(settings.watermarkShowOnPreview ?? true) ? t("effectsSection.onLabel") : t("effectsSection.offLabel")}
                 </button>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-white/45">Include in export</span>
+                <span className="text-[10px] text-white/45">{t("effectsSection.includeInExport")}</span>
                 <button type="button"
                   onClick={() => setSettings({ ...settings, watermarkIncludeInExport: !(settings.watermarkIncludeInExport ?? true) })}
                   className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
                     (settings.watermarkIncludeInExport ?? true) ? "bg-green-500/20 text-green-400" : "bg-white/5 text-white/30"
                   }`}>
-                  {(settings.watermarkIncludeInExport ?? true) ? "On" : "Off"}
+                  {(settings.watermarkIncludeInExport ?? true) ? t("effectsSection.onLabel") : t("effectsSection.offLabel")}
                 </button>
               </div>
             </div>
@@ -556,7 +559,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
         {settings.overlays.includes("Animated Waveform") && (
           <div className="mt-3 pt-2 border-t border-white/[0.06]">
             <label className="text-[10px] font-semibold text-white/40 uppercase tracking-wide block mb-1.5">
-              Waveform Position
+              {t("effectsSection.waveformPositionLabel")}
             </label>
             <Dropdown
               value={settings.waveformPosition ?? "bottom-safe"}
@@ -564,7 +567,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
               onChange={(v) => setSettings({ ...settings, waveformPosition: v })}
             />
             <p className="text-[10px] text-white/25 mt-1">
-              "bottom-safe" keeps the waveform above the caption area.
+              {t("effectsSection.waveformNote")}
             </p>
           </div>
         )}
@@ -572,7 +575,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
         {/* ── Overlay Strength mode ── */}
         {settings.overlays.filter((o) => VISUAL_EFFECTS.includes(o)).length > 0 && (
           <div className="mt-3 pt-2 border-t border-white/[0.06]">
-            <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">Overlay Strength</label>
+            <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("effectsSection.overlayStrengthLabel")}</label>
             <div className="flex gap-1.5 flex-wrap">
               {(["off", "subtle", "visible", "music-video", "heavy"] as const).map((mode) => (
                 <button key={mode} type="button"
@@ -591,37 +594,37 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                       ? "bg-[#C9A84C]/20 border-[#C9A84C]/50 text-[#C9A84C]"
                       : "bg-white/[0.03] border-white/[0.08] text-white/40 hover:text-white/60"
                   }`}>
-                  {mode === "music-video" ? "Music Video" : mode.charAt(0).toUpperCase() + mode.slice(1)}
+                  {t(`effectsSection.strength.${mode === "music-video" ? "musicVideo" : mode}`)}
                 </button>
               ))}
             </div>
-            <p className="text-[10px] text-white/25 mt-1">Sets intensity of all active visual overlays instantly.</p>
+            <p className="text-[10px] text-white/25 mt-1">{t("effectsSection.overlayStrengthNote")}</p>
           </div>
         )}
 
         {/* ── Safe areas ── */}
         {settings.overlays.length > 0 && (
           <div className="mt-3 pt-2 border-t border-white/[0.06]">
-            <p className="text-[10px] font-black text-white/30 uppercase tracking-wide mb-2">Safe Areas</p>
+            <p className="text-[10px] font-black text-white/30 uppercase tracking-wide mb-2">{t("effectsSection.safeAreasTitle")}</p>
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-white/40">Protect captions area</span>
+                <span className="text-[10px] text-white/40">{t("effectsSection.protectCaptions")}</span>
                 <button type="button"
                   onClick={() => setSettings({ ...settings, overlayProtectCaptions: !(settings.overlayProtectCaptions ?? true) })}
                   className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
                     (settings.overlayProtectCaptions ?? true) ? "bg-green-500/20 text-green-400" : "bg-white/5 text-white/30"
                   }`}>
-                  {(settings.overlayProtectCaptions ?? true) ? "On" : "Off"}
+                  {(settings.overlayProtectCaptions ?? true) ? t("effectsSection.onLabel") : t("effectsSection.offLabel")}
                 </button>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-white/40">Protect face / center</span>
+                <span className="text-[10px] text-white/40">{t("effectsSection.protectFace")}</span>
                 <button type="button"
                   onClick={() => setSettings({ ...settings, overlayProtectFace: !(settings.overlayProtectFace ?? true) })}
                   className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
                     (settings.overlayProtectFace ?? true) ? "bg-green-500/20 text-green-400" : "bg-white/5 text-white/30"
                   }`}>
-                  {(settings.overlayProtectFace ?? true) ? "On" : "Off"}
+                  {(settings.overlayProtectFace ?? true) ? t("effectsSection.onLabel") : t("effectsSection.offLabel")}
                 </button>
               </div>
             </div>
@@ -651,7 +654,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
           ];
           return (
             <div className="mt-3 pt-2 border-t border-white/[0.06] space-y-1">
-              <p className="text-[10px] font-black text-white/25 uppercase tracking-widest mb-1.5">Overlay Debug</p>
+              <p className="text-[10px] font-black text-white/25 uppercase tracking-widest mb-1.5">{t("effectsSection.overlayDebugTitle")}</p>
               <div className="bg-white/[0.02] rounded px-2.5 py-2 border border-white/[0.05] space-y-1">
                 {rows.map(([label, val, state]) => (
                   <div key={label} className="flex items-center justify-between gap-2">
@@ -669,25 +672,25 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
 
       {/* ── Background Removal — one-click AI (chroma-key) ── */}
       <EditorCard
-        title="Remove Background"
-        subtitle="One-click AI background removal — works best with solid backgrounds"
+        title={t("effectsSection.bgRemovalTitle")}
+        subtitle={t("effectsSection.bgRemovalSubtitle")}
         icon={<Scissors className="h-4 w-4" />}
       >
         <div className="space-y-3">
           <p className="text-xs text-white/50">
-            Select a scene, and AI will remove the background (outputs with alpha channel for overlays).
+            {t("effectsSection.bgRemovalBody")}
             <CostBadge cost={500} className="ml-2" />
           </p>
           <div className="flex gap-2">
-            <select aria-label="Scene for background removal"
+            <select aria-label={t("effectsSection.bgRemovalSceneAria")}
               value={bgRemovalScene}
               onChange={(e) => setBgRemovalScene(e.target.value)}
               className="flex-1 rounded-lg bg-white/[0.04] border border-white/10 px-3 py-2 text-sm text-white"
             >
-              <option value="">Select a scene…</option>
+              <option value="">{t("effectsSection.selectScenePlaceholder")}</option>
               {scenes.map((s, i) => (
                 <option key={s.id} value={s.id}>
-                  Scene {i + 1}{s.demoClipUrl ? "" : " (no video)"}
+                  {t("effectsSection.sceneLabel", { n: i + 1 })}{s.demoClipUrl ? "" : t("effectsSection.sceneNoVideoSuffix")}
                 </option>
               ))}
             </select>
@@ -698,7 +701,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
               className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-black text-black hover:brightness-110 disabled:opacity-40 transition-all"
             >
               {bgRemoving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Scissors className="h-4 w-4" />}
-              {bgRemoving ? "Removing…" : "Remove"}
+              {bgRemoving ? t("effectsSection.removingLabel") : t("effectsSection.removeLabel")}
             </button>
           </div>
           {bgRemovalError && (
@@ -708,7 +711,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
       </EditorCard>
 
       {/* ── Transitions ── */}
-      <EditorCard title="Transitions" subtitle="Set the transition into each clip" icon={<ArrowLeftRight className="h-4 w-4" />}>
+      <EditorCard title={t("effectsSection.transitionsTitle")} subtitle={t("effectsSection.transitionsSubtitle")} icon={<ArrowLeftRight className="h-4 w-4" />}>
         {scenes.length === 0 ? <EmptyScenes /> : (
           <div className="space-y-2.5">
             {scenes.map((scene, i) => {
@@ -716,7 +719,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
               return (
                 <div key={scene.id} className="flex items-center gap-3">
                   <span className="h-6 w-6 rounded-md bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0 text-[10px] font-black text-white/40">{i + 1}</span>
-                  <span className="flex-1 min-w-0 text-xs text-white/55 truncate">{scene.section || scene.lyricLine || `Scene ${i + 1}`}</span>
+                  <span className="flex-1 min-w-0 text-xs text-white/55 truncate">{scene.section || scene.lyricLine || t("effectsSection.sceneLabel", { n: i + 1 })}</span>
                   <div className="w-44 shrink-0">
                     <Dropdown
                       value={edit.transition}
@@ -734,7 +737,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
 
       {/* ── Preview Tests ── */}
       {(onTestTransition || onTestOverlay) && (
-        <EditorCard title="Preview Tests" subtitle="Fire a transition or overlay in the master player" icon={<FlaskConical className="h-4 w-4" />}>
+        <EditorCard title={t("effectsSection.previewTestsTitle")} subtitle={t("effectsSection.previewTestsSubtitle")} icon={<FlaskConical className="h-4 w-4" />}>
           <div className="flex flex-wrap gap-2">
             {onTestTransition && (
               <button
@@ -742,7 +745,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                 className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-white/15 bg-white/5 hover:bg-white/[0.12] text-white/70 hover:text-white transition-colors"
                 data-testid="btn-test-transition"
               >
-                Test Transition
+                {t("effectsSection.testTransitionBtn")}
               </button>
             )}
             {onTestOverlay && (
@@ -751,12 +754,12 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                 className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#C9A84C]/30 bg-[#C9A84C]/10 hover:bg-[#C9A84C]/20 text-[#C9A84C] transition-colors"
                 data-testid="btn-test-overlay"
               >
-                Test Overlay Render
+                {t("effectsSection.testOverlayBtn")}
               </button>
             )}
           </div>
           <p className="text-[10px] text-white/30 mt-2">
-            "Test Overlay Render" fires Rain + Sparks + Lens Flare + OVERLAY TEST ACTIVE for 3 s. If nothing shows in the player, overlays are not connected.
+            {t("effectsSection.previewTestsNote")}
           </p>
         </EditorCard>
       )}
@@ -769,12 +772,12 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
           data-testid="btn-reset-effects"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          Reset All Effects
+          {t("effectsSection.resetAllEffects")}
         </button>
       )}
 
       {/* ── Per-Clip Effects ── */}
-      <Collapsible title="Per-Clip Effects">
+      <Collapsible title={t("effectsSection.perClipEffectsTitle")}>
         {scenes.length === 0 ? <EmptyScenes /> : (
           <div className="space-y-2.5">
             {scenes.map((scene, i) => {
@@ -782,7 +785,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
               return (
                 <div key={scene.id} className="flex items-center gap-3">
                   <span className="h-6 w-6 rounded-md bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0 text-[10px] font-black text-white/40">{i + 1}</span>
-                  <span className="flex-1 min-w-0 text-xs text-white/55 truncate">{scene.section || scene.lyricLine || `Scene ${i + 1}`}</span>
+                  <span className="flex-1 min-w-0 text-xs text-white/55 truncate">{scene.section || scene.lyricLine || t("effectsSection.sceneLabel", { n: i + 1 })}</span>
                   <div className="w-44 shrink-0">
                     <Dropdown value={edit.effect} options={["None", ...EFFECTS]} onChange={(v) => patchClip(scene.id, { effect: v })} testId={`effect-${i}`} />
                   </div>
