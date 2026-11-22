@@ -1753,8 +1753,8 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                     : "border-white/[0.08] bg-white/[0.02] hover:border-white/20"
                 }`}
               >
-                <p className={`text-sm font-black ${active ? "text-white" : "text-white/65"}`}>{m.label}</p>
-                <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{m.description}</p>
+                <p className={`text-sm font-black ${active ? "text-white" : "text-white/65"}`}>{t(m.labelKey)}</p>
+                <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{t(m.descKey)}</p>
               </button>
             );
           })}
@@ -1790,8 +1790,8 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                       : "border-white/[0.08] bg-white/[0.02] hover:border-white/20"
                   }`}
                 >
-                  <p className={`text-xs font-black ${active ? "text-white" : "text-white/60"}`}>{p.name}</p>
-                  <p className="text-[10px] text-white/35 mt-0.5 leading-relaxed">{p.description}</p>
+                  <p className={`text-xs font-black ${active ? "text-white" : "text-white/60"}`}>{t(p.nameKey)}</p>
+                  <p className="text-[10px] text-white/35 mt-0.5 leading-relaxed">{t(p.descKey)}</p>
                 </button>
               );
             })}
@@ -1888,7 +1888,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               <Field label={t("captionsSection.animationLabel")}>
                 <Segmented
                   value={(c.animation ?? "none") as CaptionAnimation}
-                  options={CAPTION_ANIMATIONS.map((a) => ({ value: a.id, label: a.label }))}
+                  options={CAPTION_ANIMATIONS.map((a) => ({ value: a.id, label: t(a.labelKey) }))}
                   onChange={(v) => setCaption("animation", v as CaptionAnimation)}
                 />
               </Field>
@@ -1898,10 +1898,10 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-1">
               <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">{t("captionsSection.styleAppliedTitle")}</p>
               {[
-                [t("captionsSection.styleRowPreset"),           CAPTION_STYLE_PRESET_DEFS.find(p => p.id === c.stylePreset)?.name ?? c.stylePreset],
+                [t("captionsSection.styleRowPreset"),           (() => { const p = CAPTION_STYLE_PRESET_DEFS.find(p => p.id === c.stylePreset); return p ? t(p.nameKey) : c.stylePreset; })()],
                 [t("captionStyler.positionLabel"),         c.position],
                 [t("captionsSection.styleRowSize"),             c.fontSize],
-                [t("captionsSection.animationLabel"),        CAPTION_ANIMATIONS.find(a => a.id === (c.animation ?? "none"))?.label ?? t("captionsSection.none")],
+                [t("captionsSection.animationLabel"),        (() => { const a = CAPTION_ANIMATIONS.find(a => a.id === (c.animation ?? "none")); return a ? t(a.labelKey) : t("captionsSection.none"); })()],
                 [t("captionsSection.detailSaved"),            t("captionsSection.yesCheck")],
                 [t("captionsSection.styleRowMasterPlayer"), t("captionsSection.yesCheck")],
               ].map(([label, value]) => (

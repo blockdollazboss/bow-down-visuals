@@ -245,8 +245,10 @@ export function CaptionTemplatesSection({
   }
 
   function appliesAsLabel(tpl: CaptionTemplateDef) {
-    const preset = CAPTION_STYLE_PRESET_DEFS.find((p) => p.id === tpl.base.stylePreset)?.name ?? tpl.base.stylePreset;
-    const anim = CAPTION_ANIMATIONS.find((a) => a.id === tpl.base.animation)?.label ?? tpl.base.animation;
+    const presetDef = CAPTION_STYLE_PRESET_DEFS.find((p) => p.id === tpl.base.stylePreset);
+    const preset = presetDef ? t(presetDef.nameKey) : tpl.base.stylePreset;
+    const animDef = CAPTION_ANIMATIONS.find((a) => a.id === tpl.base.animation);
+    const anim = animDef ? t(animDef.labelKey) : tpl.base.animation;
     return `${preset} · ${anim} · ${tpl.base.position}`;
   }
 

@@ -108,14 +108,14 @@ export type CaptionStylePreset =
 
 export type CaptionAnimation = "none" | "fade" | "pop" | "bounce" | "slide-up" | "typewriter" | "word-pop";
 
-export const CAPTION_ANIMATIONS: { id: CaptionAnimation; label: string }[] = [
-  { id: "none",       label: "None"       },
-  { id: "fade",       label: "Fade"       },
-  { id: "pop",        label: "Pop"        },
-  { id: "bounce",     label: "Bounce"     },
-  { id: "slide-up",   label: "Slide Up"   },
-  { id: "typewriter", label: "Typewriter" },
-  { id: "word-pop",   label: "Word Pop"   },
+export const CAPTION_ANIMATIONS: { id: CaptionAnimation; label: string; labelKey: string }[] = [
+  { id: "none",       label: "None",       labelKey: "captionsSection.none" },
+  { id: "fade",       label: "Fade",       labelKey: "captionsSection.animations.fade.label" },
+  { id: "pop",        label: "Pop",        labelKey: "captionsSection.animations.pop.label" },
+  { id: "bounce",     label: "Bounce",     labelKey: "captionsSection.animations.bounce.label" },
+  { id: "slide-up",   label: "Slide Up",   labelKey: "captionsSection.animations.slide-up.label" },
+  { id: "typewriter", label: "Typewriter", labelKey: "captionsSection.animations.typewriter.label" },
+  { id: "word-pop",   label: "Word Pop",   labelKey: "captionsSection.animations.word-pop.label" },
 ];
 
 /** Word-level timing for karaoke-style captions. Optional per line. */
@@ -194,33 +194,33 @@ export interface CaptionLine {
   words?: CaptionWord[];
 }
 
-export const CAPTION_MODE_DEFS: { id: CaptionMode; label: string; description: string }[] = [
-  { id: "auto",     label: "Auto from Lyrics", description: "Split pasted lyrics into timed caption lines" },
-  { id: "manual",   label: "Manual Captions",  description: "Add rows with custom timing and text" },
-  { id: "hook",     label: "Hook Only",         description: "Show hook / chorus text as a caption" },
-  { id: "best-bar", label: "Best Bar",          description: "Burn one standout bar as a text overlay" },
-  { id: "none",     label: "No Captions",       description: "Export without any text overlay" },
+export const CAPTION_MODE_DEFS: { id: CaptionMode; label: string; description: string; labelKey: string; descKey: string }[] = [
+  { id: "auto",     label: "Auto from Lyrics", description: "Split pasted lyrics into timed caption lines", labelKey: "captionsSection.modes.auto.label",     descKey: "captionsSection.modes.auto.description" },
+  { id: "manual",   label: "Manual Captions",  description: "Add rows with custom timing and text",          labelKey: "captionsSection.modes.manual.label",   descKey: "captionsSection.modes.manual.description" },
+  { id: "hook",     label: "Hook Only",         description: "Show hook / chorus text as a caption",           labelKey: "captionsSection.modes.hook.label",     descKey: "captionsSection.modes.hook.description" },
+  { id: "best-bar", label: "Best Bar",          description: "Burn one standout bar as a text overlay",        labelKey: "captionsSection.modes.best-bar.label", descKey: "captionsSection.modes.best-bar.description" },
+  { id: "none",     label: "No Captions",       description: "Export without any text overlay",                labelKey: "captionsSection.modes.none.label",     descKey: "captionsSection.modes.none.description" },
 ];
 
 export const CAPTION_STYLE_PRESET_DEFS: {
-  id: CaptionStylePreset; name: string; description: string; accent: string;
+  id: CaptionStylePreset; name: string; description: string; accent: string; nameKey: string; descKey: string;
 }[] = [
-  { id: "clean-white",   name: "Clean White",    description: "Bold white · black outline · light shadow",          accent: "from-white/10 to-white/5 border-white/20" },
-  { id: "gold-hiphop",   name: "Gold Hip-Hop",   description: "Gold/yellow text · black outline · strong shadow",   accent: "from-yellow-500/20 to-amber-600/10 border-yellow-500/30" },
-  { id: "karaoke",       name: "Karaoke",        description: "White text · gold underline highlight",              accent: "from-yellow-400/10 to-white/5 border-yellow-400/20" },
-  { id: "boxed",         name: "Boxed",          description: "White text · semi-transparent black box",            accent: "from-white/10 to-black/20 border-white/15" },
-  { id: "viral-shorts",  name: "Viral Shorts",   description: "Large bold uppercase · thick outline · center-bottom", accent: "from-red-500/20 to-pink-500/10 border-red-500/30" },
-  { id: "minimal",       name: "Minimal",        description: "Small clean white · soft shadow · bottom",           accent: "from-white/5 to-white/0 border-white/10" },
+  { id: "clean-white",   name: "Clean White",    description: "Bold white · black outline · light shadow",          accent: "from-white/10 to-white/5 border-white/20", nameKey: "captionsSection.presets.clean-white.name", descKey: "captionsSection.presets.clean-white.description" },
+  { id: "gold-hiphop",   name: "Gold Hip-Hop",   description: "Gold/yellow text · black outline · strong shadow",   accent: "from-yellow-500/20 to-amber-600/10 border-yellow-500/30", nameKey: "captionsSection.presets.gold-hiphop.name", descKey: "captionsSection.presets.gold-hiphop.description" },
+  { id: "karaoke",       name: "Karaoke",        description: "White text · gold underline highlight",              accent: "from-yellow-400/10 to-white/5 border-yellow-400/20", nameKey: "captionsSection.presets.karaoke.name", descKey: "captionsSection.presets.karaoke.description" },
+  { id: "boxed",         name: "Boxed",          description: "White text · semi-transparent black box",            accent: "from-white/10 to-black/20 border-white/15", nameKey: "captionsSection.presets.boxed.name", descKey: "captionsSection.presets.boxed.description" },
+  { id: "viral-shorts",  name: "Viral Shorts",   description: "Large bold uppercase · thick outline · center-bottom", accent: "from-red-500/20 to-pink-500/10 border-red-500/30", nameKey: "captionsSection.presets.viral-shorts.name", descKey: "captionsSection.presets.viral-shorts.description" },
+  { id: "minimal",       name: "Minimal",        description: "Small clean white · soft shadow · bottom",           accent: "from-white/5 to-white/0 border-white/10", nameKey: "captionsSection.presets.minimal.name", descKey: "captionsSection.presets.minimal.description" },
   /* Legacy presets — match the export renderer's built-in styles. */
-  { id: "drill",         name: "Drill",          description: "White · red outline · hard edge · uppercase",        accent: "from-red-600/20 to-black/20 border-red-600/30" },
-  { id: "luxury",        name: "Luxury",         description: "Gold serif · soft shadow · refined",                 accent: "from-yellow-400/15 to-amber-600/5 border-yellow-400/25" },
-  { id: "rnb",           name: "R&B",            description: "Warm soft white · gentle glow",                      accent: "from-orange-200/10 to-white/5 border-orange-200/20" },
-  { id: "kids",          name: "Kids",           description: "Playful yellow · thick outline",                    accent: "from-yellow-300/15 to-orange-400/10 border-yellow-300/30" },
+  { id: "drill",         name: "Drill",          description: "White · red outline · hard edge · uppercase",        accent: "from-red-600/20 to-black/20 border-red-600/30", nameKey: "captionsSection.presets.drill.name", descKey: "captionsSection.presets.drill.description" },
+  { id: "luxury",        name: "Luxury",         description: "Gold serif · soft shadow · refined",                 accent: "from-yellow-400/15 to-amber-600/5 border-yellow-400/25", nameKey: "captionsSection.presets.luxury.name", descKey: "captionsSection.presets.luxury.description" },
+  { id: "rnb",           name: "R&B",            description: "Warm soft white · gentle glow",                      accent: "from-orange-200/10 to-white/5 border-orange-200/20", nameKey: "captionsSection.presets.rnb.name", descKey: "captionsSection.presets.rnb.description" },
+  { id: "kids",          name: "Kids",           description: "Playful yellow · thick outline",                    accent: "from-yellow-300/15 to-orange-400/10 border-yellow-300/30", nameKey: "captionsSection.presets.kids.name", descKey: "captionsSection.presets.kids.description" },
   /* New generation. */
-  { id: "neon-glow",     name: "Neon Glow",      description: "Cyan glow on dark · night-street energy",            accent: "from-cyan-400/20 to-fuchsia-500/10 border-cyan-400/30" },
-  { id: "pill-pop",      name: "Pill Pop",       description: "Bold text on a gold pill · max readability",        accent: "from-yellow-500/25 to-amber-600/10 border-yellow-500/40" },
-  { id: "brutalist",     name: "Brutalist",      description: "Black box · stark white · no blur",                 accent: "from-white/15 to-black/30 border-white/25" },
-  { id: "karaoke-word",  name: "Word Karaoke",   description: "Word-by-word highlight · TikTok viral style",        accent: "from-fuchsia-500/20 to-yellow-400/10 border-fuchsia-400/30" },
+  { id: "neon-glow",     name: "Neon Glow",      description: "Cyan glow on dark · night-street energy",            accent: "from-cyan-400/20 to-fuchsia-500/10 border-cyan-400/30", nameKey: "captionsSection.presets.neon-glow.name", descKey: "captionsSection.presets.neon-glow.description" },
+  { id: "pill-pop",      name: "Pill Pop",       description: "Bold text on a gold pill · max readability",        accent: "from-yellow-500/25 to-amber-600/10 border-yellow-500/40", nameKey: "captionsSection.presets.pill-pop.name", descKey: "captionsSection.presets.pill-pop.description" },
+  { id: "brutalist",     name: "Brutalist",      description: "Black box · stark white · no blur",                 accent: "from-white/15 to-black/30 border-white/25", nameKey: "captionsSection.presets.brutalist.name", descKey: "captionsSection.presets.brutalist.description" },
+  { id: "karaoke-word",  name: "Word Karaoke",   description: "Word-by-word highlight · TikTok viral style",        accent: "from-fuchsia-500/20 to-yellow-400/10 border-fuchsia-400/30", nameKey: "captionsSection.presets.karaoke-word.name", descKey: "captionsSection.presets.karaoke-word.description" },
 ];
 
 /* ── AI Edit types ───────────────────────────────────── */
