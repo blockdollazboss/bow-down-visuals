@@ -8,6 +8,8 @@
  * packs. Raster photos only; nothing here claims RAW/DNG parity.
  */
 
+import { logger } from "./logger";
+
 export interface DevelopSettings {
   exposure: number; brightness: number; contrast: number; temperature: number;
   hue: number; saturation: number; lightness: number;
@@ -164,9 +166,10 @@ export async function runBatchLookSync(
       const url = await renderOne(imageUrl, develop);
       results.push({ imageUrl, ok: true, url, error: null });
     } catch (err) {
+      logger.error({ err, imageUrl }, "[photo-render] batch look-sync item failed");
       results.push({
         imageUrl, ok: false, url: null,
-        error: err instanceof Error ? err.message : "Render failed.",
+        error: "Render failed.",
       });
     }
   }

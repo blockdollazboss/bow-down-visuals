@@ -19,6 +19,7 @@ import {
 } from "../../lib/generative-upscale-client";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { logger } from "../../lib/logger";
 
 const router = Router();
 
@@ -123,7 +124,8 @@ async function runGenerativeUpscaleJob(job: GenerativeUpscaleJob): Promise<void>
     }
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Generative upscale failed";
+    job.error = err instanceof GenerativeUpscaleNotConfiguredError ? err.message : "Generative upscale failed";
+    logger.error({ err, jobId: job.id }, "[upscale-generative] upscale job failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
     const claimed = await jobStore.claimRefund(job);

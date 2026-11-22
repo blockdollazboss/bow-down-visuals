@@ -15,6 +15,7 @@ import {
   type AutoClipperScanTranscript,
 } from "@workspace/db";
 import { logger } from "./logger";
+import { HouseJobError, memberJobError } from "./job-error";
 import {
   chargeCredits,
   refundCreditsGuaranteed,
@@ -401,20 +402,20 @@ async function fetchAudioDefault(job: AutoClipperScanJob, workDir: string): Prom
   const { source } = job;
   if (source.kind === "upload" || source.kind === "bdv-live") {
     const ref = source.storageRef ?? source.sourceUrl;
-    if (!ref) throw new Error("This source has no stored file to scan.");
+    if (!ref) throw new HouseJobError("This source has no stored file to scan.");
     const url = /^https?:\/\//i.test(ref) ? ref : await refreshSupabaseStorageUrl(ref);
     const resp = await fetch(url, { signal: AbortSignal.timeout(STORAGE_FETCH_TIMEOUT_MS) });
     if (!resp.ok || !resp.body) {
-      throw new Error(`Could not fetch the stored source (${resp.status}).`);
+      throw new HouseJobError(`Could not fetch the stored source (${resp.status}).`);
     }
     const dest = join(workDir, "source-media");
     await pipeline(resp.body as Parameters<typeof pipeline>[0], createWriteStream(dest));
     return dest;
   }
-  if (!source.sourceUrl) throw new Error("This source has no link to scan.");
+  if (!source.sourceUrl) throw new HouseJobError("This source has no link to scan.");
   const ytdlp = await findYtDlp();
   if (!ytdlp) {
-    throw new Error("The media downloader isn't available on this server right now — try again later.");
+    throw new HouseJobError("The media downloader isn't available on this server right now — try again later.");
   }
   const outTemplate = join(workDir, "audio.%(ext)s");
   await execFileAsync(ytdlp.cmd, [...ytdlp.args, ...buildScanAudioYtDlpArgs(source.sourceUrl, outTemplate)], {
@@ -423,7 +424,7 @@ async function fetchAudioDefault(job: AutoClipperScanJob, workDir: string): Prom
   });
   const entries = await fs.readdir(workDir);
   const audio = entries.find((e) => e.startsWith("audio."));
-  if (!audio) throw new Error("The downloader produced no audio file for this source.");
+  if (!audio) throw new HouseJobError("The downloader produced no audio file for this source.");
   return join(workDir, audio);
 }
 
@@ -977,7 +978,7 @@ async function runScanJob(job: AutoClipperScanJob): Promise<void> {
     await syncScan(job);
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "The scan failed.";
+    job.error = memberJobError(err, "The scan failed.");
     logger.error({ err, scanId: job.id }, "[auto-clipper] scan job failed — refunding in full");
     await settleScanRefund(job, "failed").catch(() => {});
     await syncScan(job).catch(() => {});

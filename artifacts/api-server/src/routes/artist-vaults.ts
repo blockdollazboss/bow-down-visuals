@@ -16,6 +16,7 @@ import { refreshSupabaseStorageUrlsDeep } from "../lib/objectStorage";
 import { randomUUID } from "crypto";
 import { readFile, rm } from "fs/promises";
 import { loopVideoFromUrl, VideoLoopError } from "../lib/video-loop";
+import { logger } from "../lib/logger";
 import { sanitizeCharacterVoiceProfile } from "../lib/character-voice-profile";
 import multer from "multer";
 import {
@@ -962,7 +963,8 @@ async function runRefVideoLoop(taskId: string, videoUrl: string) {
     task.path = filePath;
   } catch (err) {
     task.status = "failed";
-    task.error = err instanceof Error ? err.message : "Loop processing failed.";
+    task.error = err instanceof VideoLoopError ? err.message : "Loop processing failed.";
+    logger.error({ err, taskId }, "[artist-vaults] reference-video loop failed");
   } finally {
     if (workDir) await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }

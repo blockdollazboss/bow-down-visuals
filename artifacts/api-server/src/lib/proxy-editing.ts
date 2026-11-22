@@ -22,6 +22,7 @@ import { mkdtempSync, rmSync } from "fs";
 import os from "os";
 import path from "path";
 import { db, proxyMediaTable, proxyPrefsTable, PROXY_MAX_EDGE } from "@workspace/db";
+import { logger } from "./logger";
 import { and, eq, inArray } from "drizzle-orm";
 import { uploadPublicMediaFileToR2, SUPABASE_CLIPS_BUCKET } from "./objectStorage";
 
@@ -256,7 +257,8 @@ export async function runProxyGeneration(store: ProxyStore, userId: string, id: 
     const out = await generate(row);
     return await store.updateRow(userId, id, { status: "ready", proxy_url: out.proxyUrl, proxy_width: out.proxyWidth, proxy_height: out.proxyHeight, error: null });
   } catch (err) {
-    return await store.updateRow(userId, id, { status: "failed", error: err instanceof Error ? err.message.slice(0, 500) : String(err).slice(0, 500) });
+    logger.error({ err, userId, proxyId: id }, "[proxy-editing] proxy generation failed");
+    return await store.updateRow(userId, id, { status: "failed", error: "Proxy generation failed." });
   }
 }
 

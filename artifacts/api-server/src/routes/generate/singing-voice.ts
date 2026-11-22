@@ -26,6 +26,7 @@ import {
 } from "../../lib/singing-voice-client";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { logger } from "../../lib/logger";
 
 const router = Router();
 
@@ -126,7 +127,8 @@ async function runSingingJob(job: SingingJob): Promise<void> {
     }
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Singing-voice conversion failed";
+    job.error = err instanceof SingingVoiceNotConfiguredError ? err.message : "Singing-voice conversion failed";
+    logger.error({ err, jobId: job.id }, "[singing-voice] conversion job failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
     const claimed = await jobStore.claimRefund(job);
