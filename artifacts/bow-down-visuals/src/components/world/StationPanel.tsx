@@ -2254,6 +2254,7 @@ export default function StationPanel(props: StationPanelProps) {
           case "creator-music":
           case "creator-screen":
           case "creator-store":
+          case "creator-gallery":
           case "creator-front-row": {
             /* Inside a creator's room (3.5): the room the walker
              * stands in names the host — the slug rides the room

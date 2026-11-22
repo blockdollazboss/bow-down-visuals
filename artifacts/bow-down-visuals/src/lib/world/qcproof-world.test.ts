@@ -334,7 +334,8 @@ describe("Q173 parity registry — 48 stations, no page kind, all four families 
       expect(s.panel.kind, s.id).not.toBe("page");
     }
     const creator = creatorRoomStations("creator:proof-act");
-    expect(creator).toHaveLength(4);
+    /* Five doors since Wave 6 B6-03 added the Gallery wall. */
+    expect(creator).toHaveLength(5);
     for (const s of creator) expect(s.panel.kind).toBe("custom");
     // Two stations share a NAME (the Kingdom Board stands in the
     // hall and on the plaza monument) — 47 unique names over 48 ids.
