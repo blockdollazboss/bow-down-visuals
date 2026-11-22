@@ -179,6 +179,10 @@ const CommunityHallBoard = lazy(() => import("@/components/world/native/SocialDe
 const ExploreDesk = lazy(() => import("@/components/world/native/SocialWave2").then((m) => ({ default: m.ExploreDesk })));
 const ShortsDesk = lazy(() => import("@/components/world/native/ShortsDesk").then((m) => ({ default: m.ShortsDesk })));
 const MyProfileDesk = lazy(() => import("@/components/world/native/SocialWave2").then((m) => ({ default: m.MyProfileDesk })));
+/* Fan Art review (Stack 50 Wave 6, B6-02): the artist-setup
+   review desk itself, mounted whole — it is self-contained and
+   rides the free lib/profile-website rails. */
+const FanArtReviewDesk = lazy(() => import("@/components/artist/FanArtReviewDesk"));
 const GroupsDesk = lazy(() => import("@/components/world/native/GroupsDesk").then((m) => ({ default: m.GroupsDesk })));
 const EventsDesk = lazy(() => import("@/components/world/native/EventsDesk").then((m) => ({ default: m.EventsDesk })));
 const CollabsDesk = lazy(() => import("@/components/world/native/CollabsDesk").then((m) => ({ default: m.CollabsDesk })));
@@ -1651,6 +1655,20 @@ export default function StationPanel(props: StationPanelProps) {
                     reaches the board pattern (guest-pitch instead). */}
                 <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
                   <MyProfileDesk isLight={isLight} />
+                </DeskDoor></PanelBoundary>
+                {/* Fan Art review queue (Stack 50 Wave 6, B6-02):
+                    the artist-setup FanArtReviewDesk, mounted
+                    whole beside the profile desk it sits beside
+                    on 2D (the B5-06 mount-the-2D-component
+                    pattern) — approve / reject / revoke fan
+                    submissions in-World on the free
+                    lib/profile-website rails (GET + PATCH
+                    /api/creator-profiles/me/fan-art). Its own
+                    honest states ride along: 404 = no creator
+                    profile yet (honest empty), any other failure
+                    is an error + retry, never a fake-empty queue. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:fan-art-review`}><DeskDoor isLight={isLight}>
+                  <FanArtReviewDesk />
                 </DeskDoor></PanelBoundary>
                 {/* Choose Artist (Stack 50 wave 4, B4-10): the
                     /choose-artist pick in-World — set the active
