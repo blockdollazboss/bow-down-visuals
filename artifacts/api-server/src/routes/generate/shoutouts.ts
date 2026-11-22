@@ -31,7 +31,7 @@ const REPLAY_NOTE =
 import { normalizeToStorageRef, refreshSupabaseStorageUrl } from "../../lib/objectStorage";
 import { mirrorExternalMediaUrl } from "../../lib/mirrorMedia";
 import { buildCheckoutSessionIdempotencyKey, createGuardedStripeClient, fingerprintStripeRequestParams } from "../../lib/stripe-client";
-import { refundCheckoutSessionPayment, retrieveCheckoutSession } from "../../lib/stripe-checkout";
+import { checkoutBaseUrl, refundCheckoutSessionPayment, retrieveCheckoutSession } from "../../lib/stripe-checkout";
 import { isEmbeddedCheckoutEnabled } from "../../lib/embedded-checkout";
 import { notifyUserEvent, type UserEventInput } from "../../lib/push-events";
 import { sendEmail, emailShell, emailButton, escapeHtml, type EmailTheme } from "../../lib/email";
@@ -326,17 +326,6 @@ export function buildShoutoutCheckoutKey(args: {
   });
 }
 
-function getBaseUrl(req: import("express").Request): string {
-  const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
-  if (domain) return `https://${domain}`;
-  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
-  if (devDomain) return `https://${devDomain}`;
-  const proto = req.headers["x-forwarded-proto"] ?? "https";
-  const host = req.headers["host"];
-  if (host) return `${proto}://${host}`;
-  return "http://localhost";
-}
-
 /* GET /api/shoutouts/creators — public list of creators accepting requests (free).
    Exposes the settings id as the public creator identifier, never user UUIDs. */
 router.get("/shoutouts/creators", publicApiLimiter, async (_req, res) => {
@@ -502,7 +491,7 @@ router.post("/shoutouts/requests/:id/checkout", publicApiLimiter, async (req, re
     res.status(503).json({ error: "Payments are not configured yet." });
     return;
   }
-  const base = getBaseUrl(req);
+  const base = checkoutBaseUrl(req);
   const embeddedRequested =
     parsed.data.uiMode === "embedded" && isEmbeddedCheckoutEnabled();
   const successUrl = `${base}/shoutouts?request=${request.id}&session_id={CHECKOUT_SESSION_ID}`;

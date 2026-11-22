@@ -10,6 +10,7 @@ import {
   createGuardedStripeClient,
   getStripeMode,
 } from "../lib/stripe-client";
+import { checkoutBaseUrl } from "../lib/stripe-checkout";
 import { stripeTaxSessionFields, isStripeTaxEnabled } from "../lib/stripe-tax";
 import { canBuyCreditPack, CREDIT_PACK_SALES_PAUSED_MESSAGE } from "../lib/credits";
 
@@ -52,19 +53,6 @@ async function awardReferralShare(
       "checkout/verify: referral award attempt failed (non-fatal)"
     );
   }
-}
-
-function getBaseUrl(req?: import("express").Request): string {
-  const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
-  if (domain) return `https://${domain}`;
-  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
-  if (devDomain) return `https://${devDomain}`;
-  if (req) {
-    const proto = req.headers["x-forwarded-proto"] ?? "https";
-    const host = req.headers["host"];
-    if (host) return `${proto}://${host}`;
-  }
-  return "http://localhost";
 }
 
 /* ── GET /api/payments/config ── public server-config (W2-34) ──
@@ -188,7 +176,7 @@ router.post("/create-checkout-session", requireAuth, async (req, res) => {
   });
 
   try {
-    const baseUrl = getBaseUrl(req);
+    const baseUrl = checkoutBaseUrl(req);
     logger.info({ userId: req.userId, pack: packInfo.label, priceId, baseUrl }, "Creating checkout session");
 
     const session = await stripe.checkout.sessions.create({

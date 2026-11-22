@@ -154,16 +154,12 @@ export function isStripeConfigured(): boolean {
  * funding" beats a checkout that strands a paid booking.
  */
 export function performanceEscrowBaseUrl(req: import("express").Request): string {
-  const base = checkoutBaseUrl(req);
-  const deployed =
-    process.env["NODE_ENV"] === "production" || !!process.env["RENDER"];
-  const loopback = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/.test(base);
-  if (deployed && isStripeConfigured() && loopback) {
-    throw new Error(
-      "Refusing to build a checkout return URL on a loopback base — no public base URL is configured for this deployment",
-    );
-  }
-  return base;
+  // D6-04: the deployed-loopback refusal now lives in the canonical
+  // checkoutBaseUrl itself (same deployed test, same loopback shape,
+  // same Stripe-key condition, same sentence) — this wrapper delegates.
+  // Behavior at its sole call site is identical: the fund handler only
+  // reaches here after the !isStripeConfigured() sandbox early-return.
+  return checkoutBaseUrl(req);
 }
 
 function uuidParam(raw: unknown): string | null {

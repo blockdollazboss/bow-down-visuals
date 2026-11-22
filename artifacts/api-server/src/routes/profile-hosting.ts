@@ -9,6 +9,7 @@ import { logger } from "../lib/logger";
 import { HOSTING_PLAN, HOSTING_INCLUDED_WITH_TIER, hostingPriceUsdPerMonth, hostingPriceConfigured } from "../lib/platform-fees";
 import { resolveHostingEntitlement, resolvePaidPlan } from "../lib/profile-website";
 import { buildCheckoutSessionIdempotencyKey, createGuardedStripeClient, fingerprintStripeRequestParams } from "../lib/stripe-client";
+import { checkoutBaseUrl } from "../lib/stripe-checkout";
 import { getOrCreateStripeCustomerForUser } from "../lib/creator-stripe-customer";
 import { stripeTaxSessionFields } from "../lib/stripe-tax";
 
@@ -61,19 +62,6 @@ import { stripeTaxSessionFields } from "../lib/stripe-tax";
    and never carries the provider's name or raw error.   */
 
 const router = Router();
-
-function getBaseUrl(req?: Request): string {
-  const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
-  if (domain) return `https://${domain}`;
-  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
-  if (devDomain) return `https://${devDomain}`;
-  if (req) {
-    const proto = req.headers["x-forwarded-proto"] ?? "https";
-    const host = req.headers["host"];
-    if (host) return `${proto}://${host}`;
-  }
-  return "http://localhost";
-}
 
 /** MODE GATE: the shared guard refuses live keys unless STRIPE_LIVE_ENABLED=1. */
 function getTestStripe(): Stripe {
@@ -297,7 +285,7 @@ router.post("/creator-hosting/checkout", requireAuth, publicApiLimiter, async (r
   }
 
   const back = parsed.data.returnTo ?? "/creator-pricing";
-  const baseUrl = getBaseUrl(req);
+  const baseUrl = checkoutBaseUrl(req);
   try {
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       mode: "subscription",

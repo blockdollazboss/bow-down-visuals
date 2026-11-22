@@ -40,6 +40,7 @@ import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
 import { formatUsd } from "../lib/platform-fees";
 import { buildCheckoutSessionIdempotencyKey, createGuardedStripeClient, fingerprintStripeRequestParams } from "../lib/stripe-client";
+import { checkoutBaseUrl } from "../lib/stripe-checkout";
 import { isEmbeddedCheckoutEnabled } from "../lib/embedded-checkout";
 import { sendEmail, emailShellForRecipient, emailButton, money as emailMoney, escapeHtml, baseUrlForEmail, EMAIL_COLORS } from "../lib/email";
 import {
@@ -60,19 +61,6 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 function getStripe(): Stripe {
   return createGuardedStripeClient();
-}
-
-function getBaseUrl(req?: import("express").Request): string {
-  const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
-  if (domain) return `https://${domain}`;
-  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
-  if (devDomain) return `https://${devDomain}`;
-  if (req) {
-    const proto = req.headers["x-forwarded-proto"] ?? "https";
-    const host = req.headers["host"];
-    if (host) return `${proto}://${host}`;
-  }
-  return "http://localhost";
 }
 
 function unavailable(res: import("express").Response) {
@@ -196,7 +184,7 @@ router.post("/gift-cards/checkout", requireAuth, publicApiLimiter, async (req, r
       return;
     }
 
-    const baseUrl = getBaseUrl(req);
+    const baseUrl = checkoutBaseUrl(req);
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       mode: "payment",
       line_items: [
