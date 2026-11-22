@@ -2,6 +2,7 @@ import { plainErrorText } from "../../../lib/api-error";
 import { apiErrorMessage } from "../../../lib/api-error";
 import { uploadClipDirect } from "../../../lib/clip-upload";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Eye, EyeOff, CheckCircle2, Volume2, VolumeX, Video, ArrowUp, ArrowDown,
   Copy, Trash2, Link2, ShieldCheck, Film, Loader2, Sparkles, AlertCircle,
@@ -132,6 +133,7 @@ export function ClipGeneratorSection({
   artistName = "",
   songTitle = "",
 }: ClipGeneratorSectionProps) {
+  const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { confirmSpend } = useCreditConfirm();
   /* Clip uploads ride /api/upload-clip: members 80 MB, owner 1 GB. */
@@ -212,14 +214,14 @@ export function ClipGeneratorSection({
   useEffect(() => {
     if (!mutatedRef.current) return;
     if (saveState === "saved") {
-      setTimelineSaveMsg("Timeline saved");
+      setTimelineSaveMsg(t("clipGeneratorSection.timelineSaved"));
       setTimelineSaveMsgType("saved");
       mutatedRef.current = false;
       const t = setTimeout(() => setTimelineSaveMsg(null), 4000);
       return () => clearTimeout(t);
     }
     if (saveState === "error") {
-      setTimelineSaveMsg("Timeline save failed — your changes are still here. Try saving again.");
+      setTimelineSaveMsg(t("clipGeneratorSection.timelineSaveFailed"));
       setTimelineSaveMsgType("error");
     }
     return;
@@ -261,8 +263,8 @@ export function ClipGeneratorSection({
     // One confirmation for the whole batch (~5 credits per clip)
     const ok = await confirmSpend({
       cost: ids.length * 5,
-      feature: `Generate ${ids.length} Video Clips`,
-      details: "Creates clips for every scene without one, sequentially.",
+      feature: t("clipGeneratorSection.createAllFeature", { count: ids.length }),
+      details: t("clipGeneratorSection.createAllDetails"),
     });
     if (!ok) return;
     setCreateAllQueue(ids);
@@ -347,7 +349,7 @@ export function ClipGeneratorSection({
 
   function splitAtPlayhead() {
     if (!totalDurationSec || totalDurationSec <= 0 || scenes.length === 0) {
-      setSplitError("Cannot split — no audio duration available");
+      setSplitError(t("clipGeneratorSection.splitErrNoDuration"));
       setSplitStatus("error");
       return;
     }
@@ -363,7 +365,7 @@ export function ClipGeneratorSection({
     const splitWithin = Math.max(0.1, Math.min(playheadTimeSec - sceneStart, sceneDuration - 0.1));
 
     if (splitWithin <= 0 || splitWithin >= sceneDuration) {
-      setSplitError("Playhead is at a scene boundary — move it into the scene first");
+      setSplitError(t("clipGeneratorSection.splitErrBoundary"));
       setSplitStatus("error");
       return;
     }
@@ -394,7 +396,7 @@ export function ClipGeneratorSection({
     if (!file) return;
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (file.size > uploadLimitBytes(isAdmin, 80 * 1024 * 1024)) {
-      setUploadError(`That clip is over ${uploadLimitLabel(isAdmin, 80 * 1024 * 1024)} — trim it or pick a smaller file.`);
+      setUploadError(t("clipGeneratorSection.uploadErrTooBig", { limit: uploadLimitLabel(isAdmin, 80 * 1024 * 1024) }));
       setUploadStatus("error");
       return;
     }
@@ -403,7 +405,7 @@ export function ClipGeneratorSection({
        new scene, so timing, captions and effects are untouched. */
     const targetScene = scenes.find((s) => s.id === selectedSceneId);
     if (!targetScene) {
-      setUploadError("Select a scene first — the uploaded clip will be attached to it.");
+      setUploadError(t("clipGeneratorSection.uploadErrSelectScene"));
       setUploadStatus("error");
       return;
     }
@@ -418,7 +420,7 @@ export function ClipGeneratorSection({
       } catch {
         token = null;
       }
-      if (!token) throw new Error("Not signed in. Please sign in and try again.");
+      if (!token) throw new Error(t("clipGeneratorSection.uploadErrNotSignedIn"));
 
       /* 1. Upload through the direct storage door (lib/clip-upload) —
          bytes go browser → storage, never through the site's server. */
@@ -434,7 +436,7 @@ export function ClipGeneratorSection({
         });
         if (!patchRes.ok) {
           const pData = (await patchRes.json().catch(() => ({}))) as { error?: string };
-          throw new Error(apiErrorMessage(pData, `Could not attach the clip to the scene (${patchRes.status}).`));
+          throw new Error(apiErrorMessage(pData, t("clipGeneratorSection.errAttachClip", { status: patchRes.status })));
         }
       }
 
@@ -450,7 +452,7 @@ export function ClipGeneratorSection({
       setUploadStatus("done");
       setTimeout(() => setUploadStatus("idle"), 3000);
     } catch (err) {
-      const msg = plainErrorText(err, "Upload failed.");
+      const msg = plainErrorText(err, t("clipGeneratorSection.errUploadFailed"));
       setUploadError(msg);
       setUploadStatus("error");
     }
@@ -521,7 +523,7 @@ export function ClipGeneratorSection({
         s.demoClipUrl && s.demoClipUrl.startsWith("http")
           ? [{
               id: s.id,
-              label: `Scene ${i + 1}${s.section ? ` · ${s.section.slice(0, 32)}` : ""}`,
+              label: `${t("clipGeneratorSection.sceneLabel", { n: i + 1 })}${s.section ? t("clipGeneratorSection.clipOptionSectionSuffix", { section: s.section.slice(0, 32) }) : ""}`,
               url: s.demoClipUrl,
             }]
           : [],
@@ -545,12 +547,12 @@ export function ClipGeneratorSection({
     try {
       token = await getAccessToken();
     } catch {
-      setEnhanceStatus({ type: "error", message: "Could not authenticate. Please refresh and try again." });
+      setEnhanceStatus({ type: "error", message: t("clipGeneratorSection.enhanceAuthError") });
       setEnhancing(false);
       return;
     }
     if (!token) {
-      setEnhanceStatus({ type: "error", message: "Not signed in. Please sign in and try again." });
+      setEnhanceStatus({ type: "error", message: t("clipGeneratorSection.enhanceNotSignedIn") });
       setEnhancing(false);
       return;
     }
@@ -599,19 +601,19 @@ export function ClipGeneratorSection({
     setEnhanceProgress(null);
 
     if (failed === 0) {
-      setEnhanceStatus({ type: "success", message: `All ${scenes.length} scene prompts enhanced with cinematic variety. No Visual Bucs used.` });
+      setEnhanceStatus({ type: "success", message: t("clipGeneratorSection.enhanceSuccessAll", { count: scenes.length }) });
     } else if (failed < scenes.length) {
-      setEnhanceStatus({ type: "warning", message: `${scenes.length - failed} of ${scenes.length} prompts enhanced. ${failed} scene${failed !== 1 ? "s" : ""} failed — try again.` });
+      setEnhanceStatus({ type: "warning", message: failed === 1 ? t("clipGeneratorSection.enhanceWarningOne", { ok: scenes.length - failed, total: scenes.length }) : t("clipGeneratorSection.enhanceWarningOther", { ok: scenes.length - failed, total: scenes.length, failed }) });
     } else {
-      setEnhanceStatus({ type: "error", message: "Enhancement failed — none of the scenes could be enhanced. Try again." });
+      setEnhanceStatus({ type: "error", message: t("clipGeneratorSection.enhanceFailedAll") });
     }
   }
 
   const INSERT_MODE_LABELS: Record<InsertMode, string> = {
-    end: "Add at end",
-    before: "Insert before selected",
-    after: "Insert after selected",
-    playhead: "Insert at playhead",
+    end: "clipGeneratorSection.insertModes.end",
+    before: "clipGeneratorSection.insertModes.before",
+    after: "clipGeneratorSection.insertModes.after",
+    playhead: "clipGeneratorSection.insertModes.playhead",
   };
 
   const scenesWithoutClip = scenes.filter((s) => !sceneHasClip(s));
@@ -628,14 +630,14 @@ export function ClipGeneratorSection({
       <div className="space-y-4">
         <div className="text-center py-8">
           <Film className="h-10 w-10 text-white/10 mx-auto mb-3" />
-          <p className="text-sm font-bold text-white/40">No scenes loaded yet</p>
-          <p className="text-[11px] text-white/45 mt-1">Rebuild scenes from your saved video plan above, or add a blank clip.</p>
+          <p className="text-sm font-bold text-white/40">{t("clipGeneratorSection.emptyTitle")}</p>
+          <p className="text-[11px] text-white/45 mt-1">{t("clipGeneratorSection.emptyBody")}</p>
           <button
             type="button"
             onClick={() => { markMutated(); setScenes([makeBlankScene(0)]); }}
             className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-primary/30 bg-primary/10 text-primary text-xs font-bold hover:bg-primary/20 transition-colors"
           >
-            <Plus className="h-3.5 w-3.5" /> Add First Clip
+            <Plus className="h-3.5 w-3.5" /> {t("clipGeneratorSection.addFirstClip")}
           </button>
         </div>
       </div>
@@ -675,16 +677,16 @@ export function ClipGeneratorSection({
               {timelineSaveMsg}
             </>
           ) : reorderStatus === "saved" ? (
-            <><CheckCircle2 className="h-4 w-4 shrink-0" /> Order saved</>
+            <><CheckCircle2 className="h-4 w-4 shrink-0" /> {t("clipGeneratorSection.orderSaved")}</>
           ) : reorderStatus === "failed" ? (
-            <><AlertCircle className="h-4 w-4 shrink-0" /> Order save failed — click Undo to restore</>
+            <><AlertCircle className="h-4 w-4 shrink-0" /> {t("clipGeneratorSection.orderSaveFailed")}</>
           ) : (
-            <><span className="h-4 w-4 shrink-0 inline-flex items-center justify-center"><span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" /></span> Saving…</>
+            <><span className="h-4 w-4 shrink-0 inline-flex items-center justify-center"><span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" /></span> {t("clipGeneratorSection.savingLabel")}</>
           )}
           {undoSnapshot && (
             <button type="button" onClick={undoReorder}
               className="ml-auto flex items-center gap-1.5 px-3 py-1 rounded-lg border border-white/10 bg-white/[0.04] text-white/60 hover:text-white hover:border-white/20 transition-colors text-xs font-bold">
-              <Undo2 className="h-3.5 w-3.5" /> Undo Reorder
+              <Undo2 className="h-3.5 w-3.5" /> {t("clipGeneratorSection.undoReorder")}
             </button>
           )}
         </div>
@@ -698,7 +700,7 @@ export function ClipGeneratorSection({
             : "border-red-500/30 bg-red-500/[0.06] text-red-400"
         }`}>
           {splitStatus === "done"
-            ? <><Check className="h-4 w-4 shrink-0" /> Clip split — two scenes created with trim points set</>
+            ? <><Check className="h-4 w-4 shrink-0" /> {t("clipGeneratorSection.splitDone")}</>
             : <><AlertCircle className="h-4 w-4 shrink-0" /> {splitError}</>}
         </div>
       )}
@@ -715,10 +717,10 @@ export function ClipGeneratorSection({
           {uploadStatus === "uploading" && <Loader2 className="h-4 w-4 shrink-0 animate-spin" />}
           {uploadStatus === "done" && <CheckCircle2 className="h-4 w-4 shrink-0" />}
           {uploadStatus === "error" && <AlertCircle className="h-4 w-4 shrink-0" />}
-          {uploadStatus === "uploading" && "Uploading clip…"}
-          {uploadStatus === "done" && "Clip uploaded and attached to the selected scene"}
+          {uploadStatus === "uploading" && t("clipGeneratorSection.uploadingClip")}
+          {uploadStatus === "done" && t("clipGeneratorSection.uploadDone")}
           {uploadStatus === "error" && (
-            <span>Upload failed: {uploadError ?? "unknown error"}</span>
+            <span>{t("clipGeneratorSection.uploadFailedPrefix", { msg: uploadError ?? t("clipGeneratorSection.unknownError") })}</span>
           )}
         </div>
       )}
@@ -729,11 +731,11 @@ export function ClipGeneratorSection({
           <div className="space-y-0.5">
             <p className="text-sm font-black text-white/80 flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-primary" />
-              Enhance Scene Prompts
+              {t("clipGeneratorSection.enhanceTitle")}
             </p>
             <p className="text-[11px] text-white/40 leading-relaxed">
-              Rewrites every AI video prompt to be more cinematic — each scene gets a unique camera angle, location, and action.
-              <span className="ml-1 text-green-400 font-semibold">Free — no Visual Bucs used.</span>
+              {t("clipGeneratorSection.enhanceBodyStart")}
+              <span className="ml-1 text-green-400 font-semibold">{t("clipGeneratorSection.enhanceFreeNote")}</span>
             </p>
           </div>
           <Button
@@ -745,9 +747,9 @@ export function ClipGeneratorSection({
             data-testid="btn-enhance-all-prompts"
           >
             {enhancing ? (
-              <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Enhancing {enhanceProgress ? `${enhanceProgress.done}/${enhanceProgress.total}` : "…"}</>
+              <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {enhanceProgress ? t("clipGeneratorSection.enhancingProgress", { done: enhanceProgress.done, total: enhanceProgress.total }) : t("clipGeneratorSection.enhancingPlain")}</>
             ) : (
-              <><Sparkles className="h-3.5 w-3.5" /> Enhance Scene Prompts</>
+              <><Sparkles className="h-3.5 w-3.5" /> {t("clipGeneratorSection.enhanceTitle")}</>
             )}
           </Button>
         </div>
@@ -772,14 +774,14 @@ export function ClipGeneratorSection({
       {/* ── Timeline editing toolbar ── */}
       <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">Timeline Controls</p>
+          <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">{t("clipGeneratorSection.timelineControls")}</p>
           <button aria-expanded={showMoreClipControls}
             type="button"
             onClick={() => setShowMoreClipControls((v) => !v)}
             className="flex items-center gap-1 text-[10px] font-bold text-white/35 hover:text-white/60 transition-colors"
             data-testid="btn-more-clip-options"
           >
-            {showMoreClipControls ? "Hide options" : "More options"}
+            {showMoreClipControls ? t("clipGeneratorSection.hideOptions") : t("clipGeneratorSection.moreOptions")}
             {showMoreClipControls ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
           </button>
         </div>
@@ -793,17 +795,17 @@ export function ClipGeneratorSection({
                 type="button"
                 onClick={() => addClipAt(insertMode)}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-white/[0.04] text-white/60 hover:text-white hover:bg-white/10 transition-colors text-xs font-bold"
-                title={INSERT_MODE_LABELS[insertMode]}
+                title={t(INSERT_MODE_LABELS[insertMode])}
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add Clip
+                {t("clipGeneratorSection.addClip")}
               </button>
               <button aria-expanded={showInsertMenu}
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setShowInsertMenu((v) => !v); }}
                 className="flex items-center px-2 border-l border-white/10 bg-white/[0.04] text-white/40 hover:text-white hover:bg-white/10 transition-colors"
-                aria-label="Choose insert position"
-                title="Choose insert position"
+                aria-label={t("clipGeneratorSection.chooseInsertPosition")}
+                title={t("clipGeneratorSection.chooseInsertPosition")}
               >
                 <ChevronDown className="h-3 w-3" />
               </button>
@@ -828,7 +830,7 @@ export function ClipGeneratorSection({
                   >
                     {insertMode === mode && <Check className="h-3 w-3 shrink-0" />}
                     {insertMode !== mode && <span className="w-3" />}
-                    {INSERT_MODE_LABELS[mode]}
+                    {t(INSERT_MODE_LABELS[mode])}
                   </button>
                 ))}
               </div>
@@ -841,12 +843,12 @@ export function ClipGeneratorSection({
             onClick={() => fileInputRef.current?.click()}
             disabled={uploadStatus === "uploading"}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 bg-white/[0.04] text-white/60 hover:text-white hover:bg-white/10 transition-colors text-xs font-bold disabled:opacity-50"
-            title="Upload your own video file"
+            title={t("clipGeneratorSection.uploadVideoTitle")}
           >
             {uploadStatus === "uploading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-            Upload Video
+            {t("clipGeneratorSection.uploadVideo")}
           </button>
-          <input aria-label="Upload your own video file"
+          <input aria-label={t("clipGeneratorSection.uploadFileAria")}
             ref={fileInputRef}
             type="file"
             accept="video/*"
@@ -868,13 +870,13 @@ export function ClipGeneratorSection({
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   <span data-testid="text-create-all-progress">
-                    Generating {createAllTotal - createAllQueue.length + 1} of {createAllTotal}…
+                    {t("clipGeneratorSection.generatingProgress", { current: createAllTotal - createAllQueue.length + 1, total: createAllTotal })}
                   </span>
                 </>
               ) : (
                 <>
                   <Video className="h-3.5 w-3.5" />
-                  Create All ({scenesWithoutClip.length})
+                  {t("clipGeneratorSection.createAllBtn", { count: scenesWithoutClip.length })}
                 </>
               )}
             </Button>
@@ -890,10 +892,10 @@ export function ClipGeneratorSection({
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadStatus === "uploading"}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 bg-white/[0.04] text-white/60 hover:text-white hover:bg-white/10 transition-colors text-xs font-bold disabled:opacity-50"
-                title="Upload a local video file"
+                title={t("clipGeneratorSection.uploadClipTitle")}
               >
                 {uploadStatus === "uploading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                Upload Clip
+                {t("clipGeneratorSection.uploadClip")}
               </button>
 
               {/* Split at playhead */}
@@ -902,10 +904,10 @@ export function ClipGeneratorSection({
                 onClick={splitAtPlayhead}
                 disabled={!canSplit}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 bg-white/[0.04] text-white/60 hover:text-white hover:bg-white/10 transition-colors text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed"
-                title={canSplit ? `Split scene ${activeSceneIdx + 1} at playhead (${playheadTimeSec.toFixed(1)}s)` : "Load audio first to enable split"}
+                title={canSplit ? t("clipGeneratorSection.splitTitleCan", { n: activeSceneIdx + 1, s: playheadTimeSec.toFixed(1) }) : t("clipGeneratorSection.splitTitleNoAudio")}
               >
                 <Scissors className="h-3.5 w-3.5" />
-                Split at ▶
+                {t("clipGeneratorSection.splitLabel")}
               </button>
             </div>
 
@@ -918,15 +920,15 @@ export function ClipGeneratorSection({
                 <div className="flex items-center gap-2 text-[10px] text-white/40">
                   <div className="h-1 w-1 rounded-full bg-primary/60" />
                   <span>
-                    Selected: <span className="text-white/60 font-semibold">Scene {selIdx + 1} — {selScene.section || "New Clip"}</span>
-                    {" "}— inserts will go <span className="text-primary/70 font-semibold">{INSERT_MODE_LABELS[insertMode]}</span>
+                    {t("clipGeneratorSection.selectedPrefix")} <span className="text-white/60 font-semibold">{t("clipGeneratorSection.selectedScene", { n: selIdx + 1, section: selScene.section || "New Clip" })}</span>
+                    {" "}{t("clipGeneratorSection.selectedInserts")} <span className="text-primary/70 font-semibold">{t(INSERT_MODE_LABELS[insertMode])}</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelectedSceneId(null)}
                     className="ml-auto text-white/50 hover:text-white/60 transition-colors"
-                    aria-label="Clear selection"
-                    title="Clear selection"
+                    aria-label={t("clipGeneratorSection.clearSelectionAria")}
+                    title={t("clipGeneratorSection.clearSelectionAria")}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -939,9 +941,9 @@ export function ClipGeneratorSection({
               <div className="flex items-center gap-2 text-[10px] text-white/50">
                 <Clock className="h-3 w-3 shrink-0" />
                 <span>
-                  Playhead: <span className="text-white/50">{playheadTimeSec.toFixed(2)}s</span>
+                  {t("clipGeneratorSection.playheadLabel")} <span className="text-white/50">{playheadTimeSec.toFixed(2)}s</span>
                   {activeSceneIdx >= 0 && (
-                    <> · Active scene: <span className="text-white/50">Scene {activeSceneIdx + 1}</span></>
+                    <> {t("clipGeneratorSection.activeSceneLabel")} <span className="text-white/50">{t("clipGeneratorSection.sceneLabel", { n: activeSceneIdx + 1 })}</span></>
                   )}
                 </span>
               </div>
@@ -950,7 +952,7 @@ export function ClipGeneratorSection({
             {/* Debug status (collapsed) */}
             <details className="group">
               <summary className="text-[9px] font-bold text-white/20 uppercase tracking-widest cursor-pointer list-none hover:text-white/40 transition-colors">
-                ▸ Debug
+                {t("clipGeneratorSection.debugSummary")}
               </summary>
               <div className="pt-1.5 flex flex-wrap gap-x-4 gap-y-0.5">
                 {([
@@ -974,15 +976,15 @@ export function ClipGeneratorSection({
       {/* ── Scene count ── */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <p className="text-xs font-black text-white/60 uppercase tracking-widest">
-          {scenes.length} Scene{scenes.length !== 1 ? "s" : ""}
+          {scenes.length === 1 ? t("clipGeneratorSection.sceneCountOne") : t("clipGeneratorSection.sceneCountOther", { count: scenes.length })}
           {scenesWithoutClip.length > 0 && (
             <span className="ml-1.5 text-white/50 font-normal normal-case tracking-normal">
-              · {scenesWithoutClip.length} without a clip
+              {t("clipGeneratorSection.withoutClipSuffix", { count: scenesWithoutClip.length })}
             </span>
           )}
         </p>
         {selectedSceneId && (
-          <p className="text-[10px] text-white/50">Click a card to change selection</p>
+          <p className="text-[10px] text-white/50">{t("clipGeneratorSection.clickToSelectHint")}</p>
         )}
       </div>
 
@@ -1042,6 +1044,7 @@ function DurationInput({
   seconds: number;
   onCommit: (durSec: number) => void;
 }) {
+  const { t } = useTranslation();
   const [text, setText] = useState<string | null>(null);
   const shown = text ?? String(Math.round(seconds * 10) / 10);
 
@@ -1067,7 +1070,7 @@ function DurationInput({
         if (e.key === "Escape") setText(null);
       }}
       className="h-8 text-xs font-mono bg-white/[0.04] border-white/[0.1] text-white/80 focus:border-primary/50"
-      aria-label={`Scene ${index + 1} duration in seconds`}
+      aria-label={t("clipGeneratorSection.durationAria", { n: index + 1 })}
     />
   );
 }
@@ -1151,6 +1154,7 @@ function SceneClipCard({
   timing,
   onSetDuration,
 }: SceneClipCardProps) {
+  const { t } = useTranslation();
   const [detailOpen, setDetailOpen] = useState(false);
   const [clipUrlDraft, setClipUrlDraft] = useState("");
   const [reuseError, setReuseError] = useState<string | null>(null);
@@ -1158,7 +1162,7 @@ function SceneClipCard({
   function applyReusedClip() {
     const url = clipUrlDraft.trim();
     if (!/^https?:\/\//i.test(url)) {
-      setReuseError("Paste a valid http(s) clip URL.");
+      setReuseError(t("clipGeneratorSection.reuseErrInvalidUrl"));
       return;
     }
     setReuseError(null);
@@ -1191,7 +1195,7 @@ function SceneClipCard({
         role="button"
         tabIndex={0}
         aria-pressed={isSelected}
-        aria-label={isSelected ? `Deselect clip ${index + 1}` : `Select clip ${index + 1} for insert positioning`}
+        aria-label={isSelected ? t("clipGeneratorSection.deselectAria", { n: index + 1 }) : t("clipGeneratorSection.selectAria", { n: index + 1 })}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return;
           if (e.key === "Enter" || e.key === " ") {
@@ -1199,14 +1203,14 @@ function SceneClipCard({
             onSelect();
           }
         }}
-        title={isSelected ? "Click to deselect" : "Click to select for insert positioning"}
+        title={isSelected ? t("clipGeneratorSection.clickDeselectTitle") : t("clipGeneratorSection.clickSelectTitle")}
       >
         {dragHandleProps && (
           <div
             {...dragHandleProps}
             onClick={(e) => e.stopPropagation()}
             className="shrink-0 cursor-grab active:cursor-grabbing text-white/20 hover:text-white/50 transition-colors touch-none"
-            title="Drag to reorder"
+            title={t("clipGeneratorSection.dragTitle")}
           >
             <GripVertical className="h-3.5 w-3.5" />
           </div>
@@ -1223,25 +1227,25 @@ function SceneClipCard({
           )}
           {isEnhanced && (
             <span className="flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-primary/[0.15] border border-primary/30 text-[8px] font-bold text-primary shrink-0">
-              <Sparkles className="h-2 w-2" /> Enhanced
+              <Sparkles className="h-2 w-2" /> {t("clipGeneratorSection.enhancedBadge")}
             </span>
           )}
           {hasConsistency && (
             <span className="flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-green-500/[0.12] border border-green-500/25 text-[8px] font-bold text-green-400 shrink-0">
-              <ShieldCheck className="h-2 w-2" /> Consistent
+              <ShieldCheck className="h-2 w-2" /> {t("clipGeneratorSection.consistentBadge")}
             </span>
           )}
           {isSelected && (
             <span className="flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-[8px] font-black text-primary shrink-0">
-              ✓ Selected
+              {t("clipGeneratorSection.selectedBadge")}
             </span>
           )}
         </div>
 
         {hasClip ? (
-          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-green-500/30 bg-green-500/10 text-green-400 shrink-0">Ready</span>
+          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-green-500/30 bg-green-500/10 text-green-400 shrink-0">{t("clipGeneratorSection.readyBadge")}</span>
         ) : (
-          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-white/10 text-white/45 shrink-0">No clip</span>
+          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-white/10 text-white/45 shrink-0">{t("clipGeneratorSection.noClipBadge")}</span>
         )}
       </div>
 
@@ -1260,11 +1264,11 @@ function SceneClipCard({
             onClick={() => onPreview(scene.id)}
             data-testid={`btn-preview-clip-${index}`}
             className="absolute inset-0 flex items-center justify-center bg-transparent hover:bg-black/40 transition-colors group"
-            aria-label="Preview in master player"
+            aria-label={t("clipGeneratorSection.previewAria")}
           >
             {isPreviewing ? (
               <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary text-black text-[9px] font-black shadow-lg">
-                <Eye className="h-2.5 w-2.5" /> In Master Player
+                <Eye className="h-2.5 w-2.5" /> {t("clipGeneratorSection.inMasterPlayer")}
               </div>
             ) : (
               <div className="h-10 w-10 rounded-full bg-black/60 border border-white/20 flex items-center justify-center backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1275,7 +1279,7 @@ function SceneClipCard({
         )}
         {!hasClip && (
           <button type="button" onClick={() => setDetailOpen(true)} className="absolute inset-0 flex items-center justify-center">
-            <span className="text-[10px] text-white/20 hover:text-primary font-bold transition-colors">+ Generate clip</span>
+            <span className="text-[10px] text-white/20 hover:text-primary font-bold transition-colors">{t("clipGeneratorSection.generateClipCta")}</span>
           </button>
         )}
       </div>
@@ -1285,7 +1289,7 @@ function SceneClipCard({
         {timing && (
           <span
             className="flex items-center gap-1 text-[9px] font-mono text-white/35 shrink-0 mr-1"
-            title="Where this scene sits on the song timeline (start → end)"
+            title={t("clipGeneratorSection.timingTitle")}
             data-testid={`timing-readout-${index}`}
           >
             <Clock className="h-3 w-3 text-white/25" />
@@ -1304,27 +1308,27 @@ function SceneClipCard({
             }`}
           >
             <CheckCircle2 className="h-3 w-3" />
-            {scene.approved ? "Approved" : "Approve"}
+            {scene.approved ? t("clipGeneratorSection.approvedLabel") : t("clipGeneratorSection.approveLabel")}
           </button>
         )}
 
         <div className="flex items-center gap-0.5 ml-auto">
-          <IconBtn title="Move to start" disabled={index === 0} onClick={() => onMoveToStart(index)} testId={`btn-start-${index}`}>
+          <IconBtn title={t("clipGeneratorSection.moveToStart")} disabled={index === 0} onClick={() => onMoveToStart(index)} testId={`btn-start-${index}`}>
             <ChevronsUp className="h-3 w-3" />
           </IconBtn>
-          <IconBtn title="Move up" disabled={index === 0} onClick={() => onMove(index, -1)} testId={`btn-up-${index}`}>
+          <IconBtn title={t("clipGeneratorSection.moveUp")} disabled={index === 0} onClick={() => onMove(index, -1)} testId={`btn-up-${index}`}>
             <ArrowUp className="h-3 w-3" />
           </IconBtn>
-          <IconBtn title="Move down" disabled={index === totalScenes - 1} onClick={() => onMove(index, 1)} testId={`btn-down-${index}`}>
+          <IconBtn title={t("clipGeneratorSection.moveDown")} disabled={index === totalScenes - 1} onClick={() => onMove(index, 1)} testId={`btn-down-${index}`}>
             <ArrowDown className="h-3 w-3" />
           </IconBtn>
-          <IconBtn title="Move to end" disabled={index === totalScenes - 1} onClick={() => onMoveToEnd(index)} testId={`btn-end-${index}`}>
+          <IconBtn title={t("clipGeneratorSection.moveToEnd")} disabled={index === totalScenes - 1} onClick={() => onMoveToEnd(index)} testId={`btn-end-${index}`}>
             <ChevronsDown className="h-3 w-3" />
           </IconBtn>
-          <IconBtn title="Duplicate clip" onClick={() => onDuplicate(index)} testId={`btn-dup-${index}`}>
+          <IconBtn title={t("clipGeneratorSection.duplicateClip")} onClick={() => onDuplicate(index)} testId={`btn-dup-${index}`}>
             <Copy className="h-3 w-3" />
           </IconBtn>
-          <IconBtn title="Ripple delete (removes clip and closes gap)" danger onClick={() => onRemove(scene.id)} testId={`btn-rem-${index}`}>
+          <IconBtn title={t("clipGeneratorSection.rippleDelete")} danger onClick={() => onRemove(scene.id)} testId={`btn-rem-${index}`}>
             <Trash2 className="h-3 w-3" />
           </IconBtn>
           <button aria-expanded={detailOpen}
@@ -1336,7 +1340,7 @@ function SceneClipCard({
                 : "border-white/10 bg-white/[0.03] text-white/40 hover:text-white/70"
             }`}
           >
-            {detailOpen ? "▲ Details" : "▼ Details"}
+            {detailOpen ? t("clipGeneratorSection.detailsOpen") : t("clipGeneratorSection.detailsClosed")}
           </button>
         </div>
       </div>
@@ -1355,31 +1359,30 @@ function SceneClipCard({
           {timing && onSetDuration && (
             <div className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5">
               <p className="text-[10px] font-bold text-white/50 mb-2 flex items-center gap-1.5">
-                <Clock className="h-3 w-3" /> Timing
+                <Clock className="h-3 w-3" /> {t("clipGeneratorSection.timingHeading")}
               </p>
               <div className="flex items-end gap-2">
                 <div className="flex-1 min-w-0">
-                  <p className="text-[9px] text-white/35 font-bold mb-1">Starts at</p>
+                  <p className="text-[9px] text-white/35 font-bold mb-1">{t("clipGeneratorSection.startsAt")}</p>
                   <p className="text-xs font-mono text-white/70 h-8 flex items-center" data-testid={`timing-start-${index}`}>
                     {formatClock(timing.startSec)}
                   </p>
                 </div>
                 <div className="flex-1 min-w-0">
                   <label htmlFor={`scene-duration-${index}`} className="text-[9px] text-white/35 font-bold mb-1 block">
-                    Duration (sec)
+                    {t("clipGeneratorSection.durationSecLabel")}
                   </label>
                   <DurationInput index={index} seconds={timing.durationSec} onCommit={onSetDuration} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[9px] text-white/35 font-bold mb-1">Ends at</p>
+                  <p className="text-[9px] text-white/35 font-bold mb-1">{t("clipGeneratorSection.endsAt")}</p>
                   <p className="text-xs font-mono text-white/70 h-8 flex items-center" data-testid={`timing-end-${index}`}>
                     {formatClock(timing.endSec)}
                   </p>
                 </div>
               </div>
               <p className="text-[9px] text-white/25 mt-2 leading-snug">
-                Type an exact duration — later scenes shift automatically (back-to-back).
-                Same timing the master player and export use.
+                {t("clipGeneratorSection.timingNote")}
               </p>
             </div>
           )}
@@ -1388,7 +1391,7 @@ function SceneClipCard({
           {scene.aiVideoPrompt && (
             <details className="group">
               <summary className="text-[10px] text-white/35 hover:text-white/60 cursor-pointer font-bold list-none flex items-center gap-1.5">
-                <Eye className="h-3 w-3" /> Video Prompt
+                <Eye className="h-3 w-3" /> {t("clipGeneratorSection.videoPromptSummary")}
               </summary>
               <pre className="mt-1.5 text-[10px] text-white/50 leading-relaxed whitespace-pre-wrap bg-white/[0.02] border border-white/10 rounded-lg px-3 py-2 font-mono max-h-28 overflow-y-auto">
                 {scene.aiVideoPrompt}
@@ -1400,7 +1403,7 @@ function SceneClipCard({
             <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-primary/[0.06] border border-primary/20">
               <ShieldCheck className="h-3 w-3 text-primary shrink-0" />
               <p className="text-[9px] text-primary/70 leading-snug">
-                {artistVault!.artist_name} consistency auto-injected into the scene prompt.
+                {t("clipGeneratorSection.consistencyNote", { name: artistVault!.artist_name })}
               </p>
             </div>
           )}
@@ -1421,10 +1424,10 @@ function SceneClipCard({
           {!hasClip && (
             <div className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5">
               <p className="text-[10px] font-bold text-white/50 mb-1.5 flex items-center gap-1.5">
-                <Link2 className="h-3 w-3" /> Use existing clip
+                <Link2 className="h-3 w-3" /> {t("clipGeneratorSection.reuseHeading")}
               </p>
               <p className="text-[9px] text-white/35 mb-2 leading-snug">
-                Reuse a clip from another scene — free, nothing regenerates.
+                {t("clipGeneratorSection.reuseBody")}
               </p>
               {siblingClips.length > 0 && (
                 <select
@@ -1432,9 +1435,9 @@ function SceneClipCard({
                   onChange={(e) => { if (e.target.value) setClipUrlDraft(e.target.value); }}
                   className="w-full h-8 text-xs bg-white/[0.04] border border-white/[0.1] rounded-md text-white/80 px-2 mb-2"
                   data-testid={`select-reuse-clip-${index}`}
-                  aria-label="Choose a clip from another scene"
+                  aria-label={t("clipGeneratorSection.reuseSelectAria")}
                 >
-                  <option value="">Choose a scene's clip…</option>
+                  <option value="">{t("clipGeneratorSection.reuseSelectPlaceholder")}</option>
                   {siblingClips.map((c) => (
                     <option key={c.id} value={c.url}>{c.label}</option>
                   ))}
@@ -1444,10 +1447,10 @@ function SceneClipCard({
                 <Input
                   value={clipUrlDraft}
                   onChange={(e) => setClipUrlDraft(e.target.value)}
-                  placeholder="…or paste a clip URL"
+                  placeholder={t("clipGeneratorSection.reuseInputPlaceholder")}
                   className="h-8 text-xs bg-white/[0.04] border-white/[0.1] text-white/80"
                   data-testid={`input-reuse-clip-${index}`}
-                  aria-label="Clip URL to reuse"
+                  aria-label={t("clipGeneratorSection.reuseInputAria")}
                 />
                 <Button
                   type="button"
@@ -1456,7 +1459,7 @@ function SceneClipCard({
                   onClick={applyReusedClip}
                   data-testid={`btn-reuse-clip-${index}`}
                 >
-                  <Check className="h-3 w-3 mr-1" /> Use clip
+                  <Check className="h-3 w-3 mr-1" /> {t("clipGeneratorSection.useClipBtn")}
                 </Button>
               </div>
               {reuseError && (
@@ -1481,34 +1484,34 @@ function SceneClipCard({
                   }`}
                 >
                   {edit.muted ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
-                  {edit.muted ? "Muted" : "Mute clip"}
+                  {edit.muted ? t("clipGeneratorSection.mutedLabel") : t("clipGeneratorSection.muteClipLabel")}
                 </button>
               </div>
 
               {/* Trim · Volume · Fade · Replace */}
-              <Collapsible title="Trim · Volume · Fade · Replace URL">
+              <Collapsible title={t("clipGeneratorSection.trimCollapsibleTitle")}>
                 <div className="space-y-3">
-                  <Field label="Trim start" hint={`${edit.trimStart.toFixed(1)}s`}>
+                  <Field label={t("clipGeneratorSection.trimStartLabel")} hint={`${edit.trimStart.toFixed(1)}s`}>
                     <Slider value={[edit.trimStart]} min={0} max={15} step={0.5}
                       onValueChange={([v]) => onPatchClip(scene.id, { trimStart: v ?? 0 })} />
                   </Field>
-                  <Field label="Trim end" hint={`${edit.trimEnd.toFixed(1)}s`}>
+                  <Field label={t("clipGeneratorSection.trimEndLabel")} hint={`${edit.trimEnd.toFixed(1)}s`}>
                     <Slider value={[edit.trimEnd]} min={0} max={15} step={0.5}
                       onValueChange={([v]) => onPatchClip(scene.id, { trimEnd: v ?? 0 })} />
                   </Field>
-                  <Field label="Clip volume" hint={`${edit.volume}%`}>
+                  <Field label={t("clipGeneratorSection.clipVolumeLabel")} hint={`${edit.volume}%`}>
                     <Slider value={[edit.volume]} min={0} max={100} step={5}
                       onValueChange={([v]) => onPatchClip(scene.id, { volume: v ?? 100 })} />
                   </Field>
-                  <Field label="Fade in" hint={`${edit.fadeIn.toFixed(1)}s`}>
+                  <Field label={t("clipGeneratorSection.fadeInLabel")} hint={`${edit.fadeIn.toFixed(1)}s`}>
                     <Slider value={[edit.fadeIn]} min={0} max={5} step={0.1}
                       onValueChange={([v]) => onPatchClip(scene.id, { fadeIn: v ?? 0 })} />
                   </Field>
-                  <Field label="Fade out" hint={`${edit.fadeOut.toFixed(1)}s`}>
+                  <Field label={t("clipGeneratorSection.fadeOutLabel")} hint={`${edit.fadeOut.toFixed(1)}s`}>
                     <Slider value={[edit.fadeOut]} min={0} max={5} step={0.1}
                       onValueChange={([v]) => onPatchClip(scene.id, { fadeOut: v ?? 0 })} />
                   </Field>
-                  <Field label="Replace clip URL">
+                  <Field label={t("clipGeneratorSection.replaceUrlLabel")}>
                     <div className="flex items-center gap-2">
                       <Link2 className="h-4 w-4 text-white/50 shrink-0" />
                       <Input
