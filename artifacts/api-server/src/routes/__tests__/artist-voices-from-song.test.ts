@@ -211,7 +211,10 @@ describe("POST /api/artist-vaults/:id/voice/from-song hardening", () => {
     // JSON error body (never an HTML error page), credits refunded.
     expect(status).toBe(500);
     expect(contentType).toContain("application/json");
-    expect(json.error).toContain("137");
+    // D6-01 cousin (FIN-D601-B2): a plain seam error carries no numeric
+    // status, so the answer is the house fallback sentence at 500 — the
+    // raw Demucs exit text ("…code 137") no longer leaks to the member.
+    expect(json.error).toBe("Could not build a voice from this song. Please try again.");
     expect(sbState.updates).toHaveLength(2);
     expect(sbState.updates[0]).toEqual({ credits: 800 }); // deducted
     expect(sbState.updates[1]).toEqual({ credits: 1000 }); // refund restores the full charge
