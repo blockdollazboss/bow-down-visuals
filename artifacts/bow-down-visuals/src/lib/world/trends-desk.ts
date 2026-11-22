@@ -39,7 +39,6 @@ import { getCreditCost } from "../credit-costs";
 
 export const TREND_FORECAST_PATH = "/api/trend-predictor/forecast";
 export const TREND_IDEAS_PATH = "/api/trend-predictor/ideas";
-export const TREND_PARENT_PATH = "/api/trend-predictor";
 export const TREND_FEATURE_FORECAST = "Trend Forecast";
 export const TREND_FEATURE_IDEAS = "Trend Predictor";
 export const TREND_WATCHLIST_KEY = "bdv-trend-watchlist";

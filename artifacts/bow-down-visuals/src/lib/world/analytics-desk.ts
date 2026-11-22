@@ -175,9 +175,6 @@ export const ANALYTICS_OVERVIEW_PATH = "/api/analytics/overview";
  *  constant so the desk's copy and its tests pin the same fact. */
 export const ANALYTICS_OVERVIEW_COST_VB = 0;
 
-export const ANALYTICS_OVERVIEW_FAILED_LINE =
-  "Couldn't load your analytics overview — try again.";
-
 export type AnalyticsPlatformKey = "instagram" | "tiktok" | "facebook";
 
 export const ANALYTICS_PLATFORM_LABELS: Record<AnalyticsPlatformKey, string> = {
@@ -338,8 +335,6 @@ export function buildAnalyticsAiBody(
 export const ANALYTICS_INSIGHTS_PATH = "/api/analytics/insights";
 export const ANALYTICS_INSIGHTS_COST_VB = registryCost(ANALYTICS_INSIGHTS_PATH);
 export const ANALYTICS_INSIGHTS_FEATURE = registryFeature(ANALYTICS_INSIGHTS_PATH);
-export const ANALYTICS_INSIGHTS_FAILED_LINE =
-  "The AI couldn't analyze your stats right now — try again in a bit.";
 
 export interface AnalyticsInsightMover {
   platform: string;
@@ -392,8 +387,6 @@ export function normalizeAnalyticsInsights(data: unknown): AnalyticsInsights | n
 export const ANALYTICS_SUGGESTIONS_PATH = "/api/analytics/suggestions";
 export const ANALYTICS_SUGGESTIONS_COST_VB = registryCost(ANALYTICS_SUGGESTIONS_PATH);
 export const ANALYTICS_SUGGESTIONS_FEATURE = registryFeature(ANALYTICS_SUGGESTIONS_PATH);
-export const ANALYTICS_SUGGESTIONS_FAILED_LINE =
-  "The AI couldn't cook up ideas right now — try again in a bit.";
 
 export interface AnalyticsSuggestion {
   title: string;
@@ -564,8 +557,6 @@ export function withPlatformStats(
 export const GROWTH_PLAN_PATH = "/api/analytics-hub/insights";
 export const GROWTH_PLAN_COST_VB = registryCost(GROWTH_PLAN_PATH);
 export const GROWTH_PLAN_FEATURE = registryFeature(GROWTH_PLAN_PATH);
-export const GROWTH_PLAN_NO_DATA_LINE =
-  "Add your numbers for at least one platform first — the Growth Plan reads the stats you keep here.";
 export const GROWTH_PLAN_FAILED_LINE =
   "The Growth Plan couldn't be written — if the rail took your Bucs they come back on failure. Try again.";
 
@@ -611,8 +602,6 @@ export function normalizeGrowthPlan(data: unknown): GrowthPlan | null {
 export const CHANNEL_AUDIT_PATH = "/api/channel-audit";
 export const CHANNEL_AUDIT_COST_VB = registryCost(CHANNEL_AUDIT_PATH);
 export const CHANNEL_AUDIT_FEATURE = registryFeature(CHANNEL_AUDIT_PATH);
-export const CHANNEL_AUDIT_FAILED_LINE =
-  "The audit couldn't be run — if the rail took your Bucs they come back on failure. Try again.";
 
 /** The rail's platform enum (auditSchema) — "multi" included,
  *  unlike the virality rail's. */
@@ -747,8 +736,6 @@ export function normalizeChannelAudit(data: unknown): ChannelAuditResult | null 
 export const VIRALITY_CHECK_PATH = "/api/virality-check";
 export const VIRALITY_CHECK_COST_VB = registryCost(VIRALITY_CHECK_PATH);
 export const VIRALITY_CHECK_FEATURE = registryFeature(VIRALITY_CHECK_PATH);
-export const VIRALITY_CHECK_FAILED_LINE =
-  "The pre-flight check couldn't be scored — if the rail took your Bucs they come back on failure. Try again.";
 
 /** The rail's platform enum (viralityCheckSchema) — X included,
  *  "multi" not. */
@@ -838,8 +825,6 @@ export function normalizeViralityCheck(data: unknown): ViralityResult | null {
 export const COMPETITOR_ANALYSIS_PATH = "/api/competitor-analysis";
 export const COMPETITOR_COST_VB = registryCost(COMPETITOR_ANALYSIS_PATH);
 export const COMPETITOR_FEATURE = registryFeature(COMPETITOR_ANALYSIS_PATH);
-export const COMPETITOR_FAILED_LINE =
-  "The competitor read couldn't be built — if the rail took your Bucs they come back on failure. Try again.";
 
 export interface CompetitorForm {
   name: string;
@@ -956,10 +941,6 @@ export function normalizeCompetitorAnalysis(data: unknown): CompetitorResult | n
 export const AI_COACH_PATH = "/api/ai-coach";
 export const AI_COACH_COST_VB = registryCost(AI_COACH_PATH);
 export const AI_COACH_FEATURE = registryFeature(AI_COACH_PATH);
-export const AI_COACH_FAILED_LINE =
-  "The coach couldn't read your numbers — if the rail took your Bucs they come back on failure. Try again.";
-export const AI_COACH_NEED_POST_LINE =
-  "Add at least one post with a title first — that's what the coach breaks down.";
 
 /** The rail's platform enum (aiCoachSchema): youtube, tiktok,
  *  instagram — no X on this rail. */

@@ -404,8 +404,6 @@ export const BOOK_PRINT_COLORS = [
   { key: "color", label: "Color" },
 ] as const;
 
-export const BOOK_PRINT_SHIPPING_LEVELS = ["MAIL", "PRIORITY_MAIL", "GROUND", "EXPEDITED", "EXPRESS"] as const;
-
 export interface BookPrintAddressForm {
   name: string;
   street1: string;

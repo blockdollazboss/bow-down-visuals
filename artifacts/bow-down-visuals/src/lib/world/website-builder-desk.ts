@@ -672,16 +672,6 @@ export function websiteSourceLabel(source: string, s: WebsiteSourceLabelStrings 
 /** The rail's ownership line, verbatim from the generate response. */
 export const WEBSITE_BUILDER_OWNERSHIP_LINE =
   "You own these files outright. Host them on your own domain — nothing is published or hosted on bowdownvisuals.com.";
-export const WEBSITE_BUILDER_FEE_NOTE =
-  "One-time fee. You preview before anything is final, and you own the files outright.";
-export const WEBSITE_BUILDER_OUT_OF_CREDITS_LINE =
-  "Not enough Visual Bucs for that — nothing was charged. Top up at the Treasury and try again.";
-export const WEBSITE_BUILDER_GENERATION_FAILED_LINE =
-  "Generation failed — Visual Bucs were refunded.";
-export const WEBSITE_BUILDER_EDIT_FAILED_LINE = "Edit failed — Visual Bucs were refunded.";
-export const WEBSITE_BUILDER_SAVE_FAILED_LINE =
-  "Your site was built, but it couldn't be saved to your account. Download the zip to be safe, or retry the save.";
-export const WEBSITE_BUILDER_PREVIEW_OPENS_NOTE = "Preview renders live when you open it";
 
 export const WEBSITE_BUILDER_DESK_PROMOTION =
   "#97 Website Builder in the My Studio stack: describe a site and the AI builds the full package on the /api/website-builder rails — generate at the registry's Website Build price and conversational edits at the Website Edit price through the standing spend confirm, projects + version history + restore on the free projects rails, private in-desk preview and the zip download in the room — nothing is published or hosted on bowdownvisuals.com";

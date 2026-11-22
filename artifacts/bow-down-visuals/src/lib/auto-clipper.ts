@@ -78,7 +78,6 @@ export const AUTO_CLIPPER_SCAN_EXTRA_HOUR_VB = 150;
 export const STREAMER_CUT_COST_PER_CLIP_VB = 200;
 export const AUTO_REFRAME_COST_VB = 200;
 export const AUTO_CAPTIONS_COST_VB = 300;
-export const CLEAN_EXPORT_COST_VB = 400;
 
 /** The Auto-Clipper scan price for a source of `durationSec`
  *  seconds: 300 for the first hour, +150 per additional STARTED

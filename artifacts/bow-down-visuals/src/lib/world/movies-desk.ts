@@ -108,16 +108,8 @@ export function moviesDeskModeFeature(mode: MoviesDeskMode): string {
 export const MOVIES_FORMATS = ["movie", "web-series", "limited-series"] as const;
 export type MoviesFormat = (typeof MOVIES_FORMATS)[number];
 
-/** The page's format labels (movies.formats.*). */
-export const MOVIES_FORMAT_LABELS: Record<MoviesFormat, string> = {
-  movie: "Movie",
-  "web-series": "Web Series",
-  "limited-series": "Limited Series",
-};
-
 /** conceptSchema bounds: idea 50–5000 chars, episodeCount 1–24. */
 export const MOVIES_IDEA_MIN = 50;
-export const MOVIES_IDEA_MAX = 5000;
 export const MOVIES_EPISODE_COUNT_MIN = 1;
 export const MOVIES_EPISODE_COUNT_MAX = 24;
 /** conceptSchema's episodeCount default — the desk's Advanced
@@ -127,7 +119,6 @@ export const MOVIES_EPISODE_COUNT_DEFAULT = 8;
 /** clipDetectSchema bounds: description 50–5000 chars,
  *  streamLengthMin 1–1440, clipCount 1–20. */
 export const MOVIES_DESCRIPTION_MIN = 50;
-export const MOVIES_DESCRIPTION_MAX = 5000;
 export const MOVIES_STREAM_LENGTH_MIN = 1;
 export const MOVIES_STREAM_LENGTH_MAX = 1440;
 /** clipDetectSchema's defaults — the desk's Advanced defaults. */

@@ -57,12 +57,6 @@ import { dollarsToCents } from "@/lib/shops";
  *  in the form; the rail re-checks it regardless. */
 export const MAX_BUMP_PERCENT_OFF = 90;
 
-/** The flat platform fee the add-on rails charge — read off the
- *  storefront rail's own fee note / the dashboard's bump copy
- *  ("The flat 5% platform fee applies to the add-on too"). Shown
- *  as copy only; no fee is ever computed here. */
-export const ADDON_FEE_LABEL = "flat 5% platform fee";
-
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /* ─── The seller's product shape, narrowed from the dashboard's

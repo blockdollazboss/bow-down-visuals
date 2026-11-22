@@ -306,5 +306,3 @@ export function buildShoutoutVerifyPayload(sessionId: string) {
   return { sessionId };
 }
 
-export const SHOUTOUTS_PROMOTION =
-  "Shoutouts marketplace in the hall marketplace square: the 2D page's own rails in-World — browse the creators accepting requests (public rail), send a request (free requests reach the creator at once), pay a priced request embedded-first with the new-tab fallback at the money moment only and verify-on-return, plus the member's own selling settings (the flat 5% platform fee comes out of the creator's side)";

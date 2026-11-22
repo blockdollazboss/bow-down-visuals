@@ -66,10 +66,6 @@ export const LINK_TO_HIT_DEFAULT_GENRE = "Comedy Pop";
 /** The panel's caps: at most 20 comments; url ≤ 500 chars,
  *  description ≤ 1000, each comment ≤ 500, custom genre ≤ 60. */
 export const LINK_TO_HIT_MAX_COMMENTS = 20;
-export const LINK_TO_HIT_URL_MAX = 500;
-export const LINK_TO_HIT_DESCRIPTION_MAX = 1000;
-export const LINK_TO_HIT_COMMENT_MAX = 500;
-export const LINK_TO_HIT_CUSTOM_GENRE_MAX = 60;
 
 /** The member upload ceiling on the clip door (the
  *  panel's 80 MB; the owner-admin ceiling is the upload

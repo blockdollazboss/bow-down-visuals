@@ -285,5 +285,3 @@ export function moveHomeAnswersReady(draft: MoveHomeAnswersDraft): boolean {
 export const MOVE_HOME_ALL_SETTLED_COPY =
   "Your move is complete — every step is live or skipped by your choice. You can reopen any step below to change it.";
 
-export const MOVE_HOME_PROMOTION =
-  "Move Home in the My Studio stack: the guided five-step setup on the page's own free rails — the intake answers, the draft run, per-step previews with typed editors on each step's own schema, and approve / skip / reopen with the rail's own titles, blurbs, and blockers shown as-is";

@@ -38,7 +38,6 @@ export const COMMENT_TO_VIDEO_FEATURE = "Comment-to-Video";
 /** The section's own caps: at most 20 pasted comments, each
  *  input capped at 500 chars, the niche at 120. */
 export const COMMENT_TO_VIDEO_MAX_COMMENTS = 20;
-export const COMMENT_TO_VIDEO_COMMENT_MAX = 500;
 export const COMMENT_TO_VIDEO_NICHE_MAX = 120;
 /** The section always asks for 3 scripts. */
 export const COMMENT_TO_VIDEO_SCRIPT_COUNT = 3;
