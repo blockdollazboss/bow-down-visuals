@@ -225,7 +225,8 @@ export function Composer({
         throw new Error(apiErrorMessage(data, `Request failed (${res.status})`));
       }
       if (data.boost) setBoostsLeft(data.boost.remaining);
-      if (data.draft) setBody((b) => (b ? `${b}\n\n${data.draft}` : data.draft).slice(0, 500));
+      const draft = data.draft;
+      if (draft) setBody((b) => (b ? `${b}\n\n${draft}` : draft).slice(0, 500));
       if (data.replayed) {
         setAssistNote("This is the draft you already made for this request — tweak the words for a fresh one.");
       }
