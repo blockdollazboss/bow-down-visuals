@@ -1284,7 +1284,7 @@ export default function StationPanel(props: StationPanelProps) {
                       /api/discovery/scenes rails, in the room for
                       members and guests alike. */}
                   <PanelBoundary isLight={isLight} resetKey={station.id}><DeskDoor isLight={isLight}>
-                    <ScenesDesk isLight={isLight} />
+                    <ScenesDesk isLight={isLight} isGuest={isGuest} onEnterRoom={props.onEnterRoom} />
                   </DeskDoor></PanelBoundary>
                   {/* Community Grants (stack1500 parity wave #3):
                       the monthly VB pool — read rounds, submit,

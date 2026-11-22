@@ -1,9 +1,9 @@
 /**
  * scenes-desk-components — stack1500 world parity wave #3
- * item 16 source-contract pins. The Local Scenes desk must
- * sit in the Community Hall stack as a board desk
- * ({ isLight } — the rails are public, guests browse in
- * full), with:
+ * item 16 source-contract pins, extended by Wave 6 B6-05.
+ * The Local Scenes desk must sit in the Community Hall stack
+ * as a board desk (the browse rails are public, guests browse
+ * in full), with:
  * - the directory rendered from the shaped city rows, and
  *   each city's page in-panel: window chips (today / week /
  *   all), creators, shows, and both chart halves;
@@ -22,13 +22,14 @@ const panel = read("../../components/world/StationPanel.tsx");
 
 describe("the board-desk shape + the Hall mount", () => {
   it("is a named board desk rooted at its testid", () => {
-    expect(desk).toContain("export function ScenesDesk({ isLight }: { isLight: boolean })");
+    expect(desk).toContain("export function ScenesDesk({");
+    expect(desk).toContain("onEnterRoom?: (roomId: string) => void;");
     expect(desk).toContain('data-testid="world-scenes-desk"');
   });
 
   it("StationPanel stacks it at the Community Hall board behind a DeskDoor", () => {
     expect(panel).toContain('const ScenesDesk = lazy(() => import("@/components/world/native/ScenesDesk")');
-    expect(panel).toContain("<ScenesDesk isLight={isLight} />");
+    expect(panel).toContain("<ScenesDesk isLight={isLight} isGuest={isGuest} onEnterRoom={props.onEnterRoom} />");
   });
 });
 
@@ -56,10 +57,34 @@ describe("the scene in-panel", () => {
     expect(desk).toContain("worldCreateMedia.tryAgain");
   });
 
-  it("public rails: no auth headers, no spend path", () => {
+  it("browse rails stay public; no spend path anywhere", () => {
     expect(desk).not.toContain("useDeskAuthHeaders");
     expect(desk).not.toContain("confirmedFetch");
     expect(desk).not.toContain("useConfirmedApi");
+  });
+});
+
+describe("the creator rows act (Wave 6, B6-05 — the B5-03 fold, one surface over)", () => {
+  it("the follow toggle rides the ChartsBoard seam, seeded by the batched read", () => {
+    for (const needle of [
+      "scenesFollowingPath(creatorKey.split(\",\"))",
+      "normalizeFollowStates(await res.json())",
+      "followUrl(c.profileId, following)",
+      "followStateFromResponse(await res.json().catch(() => null))",
+      'data-testid="world-scenes-desk-follow"',
+      't("worldBoards.chFollowing")',
+      't("worldBoards.chFollow")',
+    ]) {
+      expect(desk, needle).toContain(needle);
+    }
+    /* Members only — the Charts gate: guests never see a toggle. */
+    expect(desk).toContain("{!isGuest ? (");
+  });
+
+  it("the row's door walks into the creator's palace room", () => {
+    expect(desk).toContain('data-testid="world-scenes-desk-creator-door"');
+    expect(desk).toContain("onEnterRoom(creatorRoomId(c.slug))");
+    expect(desk).toContain('data-testid="world-scenes-desk-creator"');
   });
 });
 

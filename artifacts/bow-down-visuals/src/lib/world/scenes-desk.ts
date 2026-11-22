@@ -45,6 +45,19 @@ export const SCENE_WINDOWS: ReadonlyArray<{ key: SceneWindow; label: string }> =
 export { fetchScene, fetchSceneDirectory, visibleCities };
 export type { SceneCityEntry, ScenePage };
 
+/** The batched follow-state read for the scene's creator rows
+ *  (Wave 6, B6-05) — the same rail the Discovery Browse desk
+ *  (B5-03) and the ChartsBoard read: one GET
+ *  /api/discovery/following?ids= for every row's profile id,
+ *  members only. The toggle itself rides the charts seam's
+ *  rails (lib/world/charts-board followUrl / followRequest /
+ *  followStateFromResponse / normalizeFollowStates) — imported,
+ *  never re-derived, so a follow made here, in Browse, and on
+ *  the Charts board can never disagree. */
+export function scenesFollowingPath(ids: string[]): string {
+  return `/api/discovery/following?ids=${encodeURIComponent(ids.join(","))}`;
+}
+
 export interface SceneCityRow {
   slug: string;
   name: string;
