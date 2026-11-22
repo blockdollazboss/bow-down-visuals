@@ -10484,7 +10484,6 @@
         "audiogramAudioUrl": "오디오 URL (에피소드 또는 클립)",
         "audiogramCoverUrl": "커버 아트 URL",
         "audiogramWaveColor": "파형 색상",
-        "audiogramStyle": "비주얼라이저 스타일",
         "audiogramGenerate": "오디오그램 만들기 · {{cost}} Visual Bucs"
       },
       "errors": {

@@ -10802,7 +10802,6 @@
         "audiogramAudioUrl": "رابط الصوت (حلقة أو مقطع)",
         "audiogramCoverUrl": "رابط صورة الغلاف",
         "audiogramWaveColor": "لون الموجة",
-        "audiogramStyle": "أسلوب المؤثر البصري",
         "audiogramGenerate": "إنشاء أوديوغرام · {{cost}} Visual Bucs"
       },
       "errors": {

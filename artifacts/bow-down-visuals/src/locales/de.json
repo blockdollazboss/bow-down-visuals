@@ -10738,7 +10738,6 @@
         "audiogramAudioUrl": "Audio-URL (Episode oder Clip)",
         "audiogramCoverUrl": "Cover-Art-URL",
         "audiogramWaveColor": "Wellenfarbe",
-        "audiogramStyle": "Visualizer-Stil",
         "audiogramGenerate": "Audiogramm erstellen · {{cost}} Visual Bucs"
       },
       "errors": {

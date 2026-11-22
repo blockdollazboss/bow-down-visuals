@@ -10499,7 +10499,6 @@
         "audiogramAudioUrl": "URL audio (episodio o clip)",
         "audiogramCoverUrl": "URL della copertina",
         "audiogramWaveColor": "Colore dell'onda",
-        "audiogramStyle": "Stile del visualizzatore",
         "audiogramGenerate": "Crea audiogramma · {{cost}} Visual Bucs"
       },
       "errors": {

@@ -10483,7 +10483,6 @@
         "audiogramAudioUrl": "音声URL（エピソードまたはクリップ）",
         "audiogramCoverUrl": "カバーアートURL",
         "audiogramWaveColor": "波形の色",
-        "audiogramStyle": "ビジュアライザーのスタイル",
         "audiogramGenerate": "オーディオグラムを作る · {{cost}} Visual Bucs"
       },
       "errors": {

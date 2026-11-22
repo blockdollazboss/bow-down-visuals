@@ -11046,7 +11046,6 @@
         "audiogramAudioUrl": "URL de l'audio (épisode ou clip)",
         "audiogramCoverUrl": "URL de la pochette",
         "audiogramWaveColor": "Couleur de l'onde",
-        "audiogramStyle": "Style du visualiseur",
         "audiogramGenerate": "Créer l'audiogramme · {{cost}} Visual Bucs"
       },
       "errors": {

@@ -10484,7 +10484,6 @@
         "audiogramAudioUrl": "ऑडियो URL (एपिसोड या क्लिप)",
         "audiogramCoverUrl": "कवर आर्ट URL",
         "audiogramWaveColor": "वेव रंग",
-        "audiogramStyle": "विज़ुअलाइज़र शैली",
         "audiogramGenerate": "ऑडियोग्राम बनाएँ · {{cost}} Visual Bucs"
       },
       "errors": {

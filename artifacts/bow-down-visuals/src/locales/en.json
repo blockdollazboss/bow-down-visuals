@@ -11250,7 +11250,6 @@
         "audiogramAudioUrl": "Audio URL (episode or clip)",
         "audiogramCoverUrl": "Cover art URL",
         "audiogramWaveColor": "Wave color",
-        "audiogramStyle": "Visualizer style",
         "audiogramGenerate": "Make audiogram · {{cost}} Visual Bucs"
       },
       "errors": {
