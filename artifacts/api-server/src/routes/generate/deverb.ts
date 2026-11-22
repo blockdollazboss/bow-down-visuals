@@ -52,6 +52,7 @@ import {
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
 import { tmpUploadStorage, createAdminAwareUpload } from "../../lib/upload-storage";
+import { logger } from "../../lib/logger";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -266,6 +267,7 @@ async function runDeverbJob(
   } catch (err) {
     // job.error is member-visible via the poll route — house copy only,
     // never the raw provider/internal error (which can name server config).
+    logger.error({ err, jobId: job.id }, "[deverb] job failed");
     job.error = "De-reverb failed — please try again.";
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. The refund still

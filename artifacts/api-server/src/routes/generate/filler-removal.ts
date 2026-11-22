@@ -26,6 +26,8 @@ import {
 } from "../../lib/objectStorage";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -337,13 +339,13 @@ async function downloadMedia(mediaUrl: string, destPath: string): Promise<void> 
   try {
     parsed = new URL(mediaUrl);
   } catch {
-    throw new Error("Invalid media URL.");
+    throw new HouseJobError("Invalid media URL.");
   }
   if (supabaseUrl) {
     try {
       const allowed = new URL(supabaseUrl).hostname;
       if (parsed.hostname !== allowed) {
-        throw new Error("Media URL must be from your project storage.");
+        throw new HouseJobError("Media URL must be from your project storage.");
       }
     } catch (err) {
       if (err instanceof Error && err.message === "Media URL must be from your project storage.") {
@@ -359,17 +361,17 @@ async function downloadMedia(mediaUrl: string, destPath: string): Promise<void> 
   }).catch(() => null);
   const contentLength = headRes?.headers.get("content-length");
   if (contentLength && Number(contentLength) > FILLER_MAX_BYTES) {
-    throw new Error(
+    throw new HouseJobError(
       `This video is ${(Number(contentLength) / 1024 / 1024).toFixed(0)} MB — the filler remover handles files up to 250 MB.`,
     );
   }
 
   const res = await fetch(mediaUrl, { signal: AbortSignal.timeout(180_000) });
-  if (!res.ok) throw new Error(`Could not download the video (HTTP ${res.status}).`);
+  if (!res.ok) throw new HouseJobError(`Could not download the video (HTTP ${res.status}).`);
   const buffer = Buffer.from(await res.arrayBuffer());
-  if (buffer.length === 0) throw new Error("Downloaded file is empty.");
+  if (buffer.length === 0) throw new HouseJobError("Downloaded file is empty.");
   if (buffer.length > FILLER_MAX_BYTES) {
-    throw new Error("This video exceeds the 250 MB size limit for filler removal.");
+    throw new HouseJobError("This video exceeds the 250 MB size limit for filler removal.");
   }
   await fs.writeFile(destPath, buffer);
 }
@@ -437,7 +439,7 @@ function isTranscriptionUnconfigured(err: unknown): boolean {
 async function transcribeWords(audioPath: string): Promise<VerboseTranscription> {
   const buffer = await fs.readFile(audioPath);
   if (buffer.length > WHISPER_MAX_BYTES) {
-    throw new Error(
+    throw new HouseJobError(
       "The extracted audio still exceeds the 25 MB transcription limit — try a shorter video.",
     );
   }
@@ -456,7 +458,7 @@ async function transcribeWords(audioPath: string): Promise<VerboseTranscription>
     };
   } catch (err) {
     if (isTranscriptionUnconfigured(err)) {
-      throw new Error(
+      throw new HouseJobError(
         "Transcription is not configured on this server — the filler remover can't run without it.",
       );
     }
@@ -716,7 +718,8 @@ async function runFillerAnalyzeJob(job: FillerAnalyzeJob): Promise<void> {
       await storeGenerationResult("filler-removal-analyze", job.chargeKey, job.userId, job.replayBody);
     }
   } catch (err) {
-    job.error = err instanceof Error ? err.message : "Filler analysis failed.";
+    logger.error({ err, jobId: job.id }, "[filler-removal] analysis failed");
+    job.error = memberJobError(err, "Filler analysis failed.");
     /* Refund (+ key void) lands BEFORE the job reads "failed", so a
        retry that sees the failed job always charges fresh. Durable
        (0335): the refund is claimed first — a job whose refund
@@ -745,11 +748,11 @@ async function runFillerRenderJob(
 
     const probe = await probeMedia(inputPath);
     const duration = probe.duration ?? analyzeJob.durationSec;
-    if (!duration) throw new Error("Could not determine the video duration.");
+    if (!duration) throw new HouseJobError("Could not determine the video duration.");
 
     const keeps = buildKeepSegments(duration, job.cuts);
     if (keeps.length === 0) {
-      throw new Error("These cuts would remove the entire video — keep at least one segment.");
+      throw new HouseJobError("These cuts would remove the entire video — keep at least one segment.");
     }
 
     job.status = "cutting";
@@ -779,7 +782,8 @@ async function runFillerRenderJob(
     job.status = "done";
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Filler render failed.";
+    logger.error({ err, jobId: job.id }, "[filler-removal] render failed");
+    job.error = memberJobError(err, "Filler render failed.");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
     if (await renderStore.claimRefund(job)) {
