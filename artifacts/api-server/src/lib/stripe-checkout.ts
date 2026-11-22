@@ -46,18 +46,32 @@ export function isCheckoutTestMode(): boolean {
   return isStripeTestModeKey();
 }
 
-/** Base URL for checkout success/cancel redirects (same logic as store.ts). */
+/** Base URL for checkout success/cancel redirects (same logic as store.ts).
+ *  D6-04: on a deployed runtime (production NODE_ENV or Render) with a real
+ *  Stripe key configured, a loopback base is refused outright — a checkout
+ *  that returns the buyer to localhost strands a paid purchase on a dead
+ *  page. Local/dev loopback and the no-key sandbox posture are unchanged. */
 export function checkoutBaseUrl(req?: Request): string {
+  let base: string | undefined;
   const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
-  if (domain) return `https://${domain}`;
+  if (domain) base = `https://${domain}`;
   const devDomain = process.env["REPLIT_DEV_DOMAIN"];
-  if (devDomain) return `https://${devDomain}`;
-  if (req) {
+  if (!base && devDomain) base = `https://${devDomain}`;
+  if (!base && req) {
     const proto = req.headers["x-forwarded-proto"] ?? "https";
     const host = req.headers["host"];
-    if (host) return `${proto}://${host}`;
+    if (host) base = `${proto}://${host}`;
   }
-  return "http://localhost";
+  if (!base) base = "http://localhost";
+  const deployed =
+    process.env["NODE_ENV"] === "production" || !!process.env["RENDER"];
+  const loopback = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/.test(base);
+  if (deployed && !!process.env["STRIPE_SECRET_KEY"] && loopback) {
+    throw new Error(
+      "Refusing to build a checkout return URL on a loopback base — no public base URL is configured for this deployment",
+    );
+  }
+  return base;
 }
 
 export interface PaymentCheckoutInput {
