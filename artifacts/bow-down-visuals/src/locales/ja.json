@@ -10483,7 +10483,6 @@
         "audiogramAudioUrl": "音声URL（エピソードまたはクリップ）",
         "audiogramCoverUrl": "カバーアートURL",
         "audiogramWaveColor": "波形の色",
-        "audiogramStyle": "ビジュアライザーのスタイル",
         "audiogramGenerate": "オーディオグラムを作る · {{cost}} Visual Bucs"
       },
       "errors": {
@@ -27126,6 +27125,26 @@
     "aiSyncSubtitle": "Matches your existing caption text to vocal timestamps — use Rebuild above if sync fails",
     "aiSyncTitle": "Sync Captions To Vocals (Advanced)",
     "animationLabel": "Animation",
+    "animations": {
+      "fade": {
+        "label": "Fade"
+      },
+      "pop": {
+        "label": "Pop"
+      },
+      "bounce": {
+        "label": "Bounce"
+      },
+      "slide-up": {
+        "label": "Slide Up"
+      },
+      "typewriter": {
+        "label": "Typewriter"
+      },
+      "word-pop": {
+        "label": "Word Pop"
+      }
+    },
     "applyOffset": "Apply Offset",
     "artistNamePlaceholder": "Artist name",
     "audioFound": "Found ✓",
@@ -27204,6 +27223,18 @@
     "fontLabel": "Font",
     "fontPreviewText": "Bow down visuals",
     "fontSizeLabel": "Font Size",
+    "fontSizes": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "xl": "XL"
+    },
+    "fontVibes": {
+      "street": "Street",
+      "modern": "Modern",
+      "playful": "Playful",
+      "luxury": "Luxury"
+    },
     "fullLyricsAria": "Full lyrics",
     "fullLyricsHint": "Each phrase → one caption. Section labels like [Verse 1] are stripped. Timing is spread evenly; adjust manually after generating.",
     "fullLyricsPlaceholder": "Paste your lyrics here…\n\nEach phrase becomes one caption.\n[Section headers] are stripped automatically.",
@@ -27243,6 +27274,28 @@
     "maxWidthLabel": "Max Caption Width",
     "modeSubtitle": "Choose how captions are added to the video",
     "modeTitle": "Caption Mode",
+    "modes": {
+      "auto": {
+        "label": "Auto from Lyrics",
+        "description": "Split pasted lyrics into timed caption lines"
+      },
+      "manual": {
+        "label": "Manual Captions",
+        "description": "Add rows with custom timing and text"
+      },
+      "hook": {
+        "label": "Hook Only",
+        "description": "Show hook / chorus text as a caption"
+      },
+      "best-bar": {
+        "label": "Best Bar",
+        "description": "Burn one standout bar as a text overlay"
+      },
+      "none": {
+        "label": "No Captions",
+        "description": "Export without any text overlay"
+      }
+    },
     "noAudio": "No audio",
     "noAudioAttachedNote": "No audio attached. Go to the Music tab and upload or select your song first.",
     "noCapital": "No",
@@ -27263,6 +27316,64 @@
     "positionCenter": "Center",
     "positionLowerThird": "Lower ⅓",
     "presetDragTitle": "Click to apply · drag onto the preview to apply",
+    "presets": {
+      "clean-white": {
+        "name": "Clean White",
+        "description": "Bold white · black outline · light shadow"
+      },
+      "gold-hiphop": {
+        "name": "Gold Hip-Hop",
+        "description": "Gold/yellow text · black outline · strong shadow"
+      },
+      "karaoke": {
+        "name": "Karaoke",
+        "description": "White text · gold underline highlight"
+      },
+      "boxed": {
+        "name": "Boxed",
+        "description": "White text · semi-transparent black box"
+      },
+      "viral-shorts": {
+        "name": "Viral Shorts",
+        "description": "Large bold uppercase · thick outline · center-bottom"
+      },
+      "minimal": {
+        "name": "Minimal",
+        "description": "Small clean white · soft shadow · bottom"
+      },
+      "drill": {
+        "name": "Drill",
+        "description": "White · red outline · hard edge · uppercase"
+      },
+      "luxury": {
+        "name": "Luxury",
+        "description": "Gold serif · soft shadow · refined"
+      },
+      "rnb": {
+        "name": "R&B",
+        "description": "Warm soft white · gentle glow"
+      },
+      "kids": {
+        "name": "Kids",
+        "description": "Playful yellow · thick outline"
+      },
+      "neon-glow": {
+        "name": "Neon Glow",
+        "description": "Cyan glow on dark · night-street energy"
+      },
+      "pill-pop": {
+        "name": "Pill Pop",
+        "description": "Bold text on a gold pill · max readability"
+      },
+      "brutalist": {
+        "name": "Brutalist",
+        "description": "Black box · stark white · no blur"
+      },
+      "karaoke-word": {
+        "name": "Word Karaoke",
+        "description": "Word-by-word highlight · TikTok viral style"
+      }
+    },
     "rebuildBackupNote": "Previous captions backed up — use Restore below if needed.",
     "rebuildFailed": "Rebuild failed: {{msg}}",
     "rebuildInvalidOne": "Validation failed — {{count}} invalid row found. Existing captions were not changed.",
