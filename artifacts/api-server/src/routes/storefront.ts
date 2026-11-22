@@ -5383,6 +5383,11 @@ router.get("/storefront/orders/sales", requireAuth, async (req, res) => {
        without the shops tables degrades to the profile store alone
        instead of 500ing the seller's Orders tab. */
     let shopOrders: ReturnType<typeof shopSaleShape>[] = [];
+    /* D6-09: when the shops sub-read degrades on missing schema, the
+       composed list is PARTIAL (profile-store sales only) — it must
+       say so on its face (pending_setup, the D5-08 shape) instead of
+       presenting the half-list as the seller's complete sales. */
+    let shopOrdersDegraded = false;
     try {
       const shopR = await db.execute(sql`
         SELECT e.id, e.product_id, p.name AS product_name,
@@ -5402,6 +5407,7 @@ router.get("/storefront/orders/sales", requireAuth, async (req, res) => {
       );
     } catch (err) {
       if (!schemaFallbackAllowed(isMissingSchemaError(err), err, "storefront:shop-orders")) throw err;
+      shopOrdersDegraded = true;
     }
     const orders = [...storeOrders, ...shopOrders]
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
@@ -5415,6 +5421,7 @@ router.get("/storefront/orders/sales", requireAuth, async (req, res) => {
       { grossCents: 0, feeCents: 0, netCents: 0 }
     );
     res.json({
+      ...(shopOrdersDegraded ? { pending_setup: true } : {}),
       orders,
       totals: {
         ...totals,
@@ -6046,7 +6053,7 @@ router.get("/storefront/promote/email", requireAuth, async (req, res) => {
    database without the shops tables (pre-0030), per this file's
    best-effort rule — a missing shops schema must never 500 the
    dashboard. */
-async function shopSalesTotals(userId: string): Promise<{ n: number; gross: number; fee: number; net: number }> {
+async function shopSalesTotals(userId: string): Promise<{ n: number; gross: number; fee: number; net: number; degraded: boolean }> {
   try {
     const r = await db.execute(sql`
       SELECT COUNT(*)::int AS n,
@@ -6062,9 +6069,10 @@ async function shopSalesTotals(userId: string): Promise<{ n: number; gross: numb
       gross: Number(row["gross"]),
       fee: Number(row["fee"]),
       net: Number(row["net"]),
+      degraded: false,
     };
   } catch (err) {
-    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "storefront:sales-totals")) return { n: 0, gross: 0, fee: 0, net: 0 };
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "storefront:sales-totals")) return { n: 0, gross: 0, fee: 0, net: 0, degraded: true };
     throw err;
   }
 }
@@ -6072,7 +6080,7 @@ async function shopSalesTotals(userId: string): Promise<{ n: number; gross: numb
 /* Shop sales not yet logged to the Money Tracker ('Shop sale <id>'
    markers, written by POST /storefront/orders/:id/log-to-tracker) —
    the checklist's unlogged count covers both sales ledgers. */
-async function shopUnloggedSalesCount(userId: string): Promise<number> {
+async function shopUnloggedSalesCount(userId: string): Promise<{ count: number; degraded: boolean }> {
   try {
     const r = await db.execute(sql`
       SELECT COUNT(*)::int AS n FROM shop_events se
@@ -6084,9 +6092,9 @@ async function shopUnloggedSalesCount(userId: string): Promise<number> {
         AND se.event_type = 'sale'
         AND me.id IS NULL
     `);
-    return Number((r.rows[0] as Record<string, unknown>)["n"]);
+    return { count: Number((r.rows[0] as Record<string, unknown>)["n"]), degraded: false };
   } catch (err) {
-    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "storefront:unlogged-sales")) return 0;
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "storefront:unlogged-sales")) return { count: 0, degraded: true };
     throw err;
   }
 }
@@ -6102,7 +6110,7 @@ async function shopUnloggedSalesCount(userId: string): Promise<number> {
    products have no sold-out semantics to count. Guarded like the
    sales reads above — a database without the shops tables reads as
    zero shop products, never a 500. */
-async function shopProductCounts(userId: string): Promise<{ total: number; active: number }> {
+async function shopProductCounts(userId: string): Promise<{ total: number; active: number; degraded: boolean }> {
   try {
     const r = await db.execute(sql`
       SELECT COUNT(*)::int AS total,
@@ -6112,9 +6120,9 @@ async function shopProductCounts(userId: string): Promise<{ total: number; activ
       WHERE s.user_id = ${userId}
     `);
     const row = r.rows[0] as Record<string, unknown>;
-    return { total: Number(row["total"]), active: Number(row["active"]) };
+    return { total: Number(row["total"]), active: Number(row["active"]), degraded: false };
   } catch (err) {
-    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "storefront:product-counts")) return { total: 0, active: 0 };
+    if (schemaFallbackAllowed(isMissingSchemaError(err), err, "storefront:product-counts")) return { total: 0, active: 0, degraded: true };
     throw err;
   }
 }
@@ -6182,7 +6190,8 @@ router.get("/storefront/money-checklist", requireAuth, async (req, res) => {
        every best-effort read in this file: a database without the
        shops tables reads as zero shop sales, never a 500. */
     const shopTotals = await shopSalesTotals(req.userId!);
-    const shopUnlogged = await shopUnloggedSalesCount(req.userId!);
+    const shopUnloggedRead = await shopUnloggedSalesCount(req.userId!);
+    const shopUnlogged = shopUnloggedRead.count;
     /* The first two nudges count BOTH product ledgers too: a seller
        whose only products live in their customer shop has listed a
        product, and the activate detail must cite the combined true
@@ -6294,6 +6303,11 @@ router.get("/storefront/money-checklist", requireAuth, async (req, res) => {
     const nextMove = open[0] ?? null;
 
     res.json({
+      /* D6-09: any degraded shop sub-read marks the composed answer —
+         its earnings/counts are partial, never presented as whole. */
+      ...(shopTotals.degraded || shopUnloggedRead.degraded || shopProducts.degraded
+        ? { pending_setup: true }
+        : {}),
       earnings,
       checklist,
       nextMove,
