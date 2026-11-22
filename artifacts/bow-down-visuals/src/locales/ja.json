@@ -27375,6 +27375,9 @@
     "offerLine": "by {{seller}} · {{price}} · you earn {{pct}} of the creator's cut",
     "claimButton": "Get my link",
     "claimingButton": "Getting link…",
-    "claimError": "That link didn't land — the offer is unchanged. Try again."
+    "claimError": "That link didn't land — the offer is unchanged. Try again.",
+    "codesLoadError": "Your share links couldn't load — links you already have may be earning right now. Try again.",
+    "offersLoadError": "The offers couldn't load — offers may be waiting for you. Try again.",
+    "subLoadRetry": "Try again"
   }
 }

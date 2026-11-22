@@ -71,3 +71,41 @@ describe("render order: failure (isolated, retryable), loading, then the desk", 
     );
   });
 });
+
+describe("sub-load failures name themselves per rail (Wave 6, B6-06)", () => {
+  it("each tolerated rail records its own failure on a non-ok response", () => {
+    expect(desk).toContain("const [codesFailed, setCodesFailed] = useState(false);");
+    expect(desk).toContain("const [offersFailed, setOffersFailed] = useState(false);");
+    expect(desk).toContain("else setCodesFailed(true);");
+    expect(desk).toContain("else setOffersFailed(true);");
+    /* …and each new attempt clears the flags before the reads settle. */
+    expect(desk).toContain("setCodesFailed(false);");
+    expect(desk).toContain("setOffersFailed(false);");
+  });
+
+  it("a failed codes rail shows its own error + retry — never the 'No share links yet' line", () => {
+    expect(desk).toContain('data-testid="affiliate-codes-error"');
+    expect(desk).toContain("Your share links couldn&apos;t load");
+    expect(desk).toContain('data-testid="affiliate-codes-retry"');
+    const errAt = desk.indexOf('data-testid="affiliate-codes-error"');
+    const emptyAt = desk.indexOf("No share links yet");
+    expect(errAt).toBeGreaterThan(-1);
+    expect(emptyAt).toBeGreaterThan(errAt);
+    /* The codes error branch is a ternary ahead of the list/empty
+       render, so a failed rail can never reach the empty copy. */
+    expect(desk).toContain("codesFailed ? (");
+  });
+
+  it("a failed offers rail shows its own strip + retry instead of silently vanishing", () => {
+    expect(desk).toContain('data-testid="affiliate-offers-error"');
+    expect(desk).toContain("The offers couldn&apos;t load");
+    expect(desk).toContain('data-testid="affiliate-offers-retry"');
+    expect(desk).toContain("offersFailed && (");
+  });
+
+  it("the sub-load retries re-run the load through the same reload key", () => {
+    const retryCount = desk.split("onClick={() => setReloadKey((k) => k + 1)}").length - 1;
+    /* whole-section retry + codes retry + offers retry */
+    expect(retryCount).toBe(3);
+  });
+});
