@@ -19,6 +19,7 @@ import {
   SCENE_WINDOWS,
   cityRowOf,
   sceneDetailOf,
+  scenesFollowingPath,
   type ScenePage,
 } from "./scenes-desk";
 import type { SceneCityEntry } from "@/lib/scenes";
@@ -68,6 +69,13 @@ describe("the rails — the website's own public pair", () => {
     expect(lib).toContain('getJson<{ cities: SceneCityEntry[] }>("/api/discovery/scenes")');
     expect(lib).toContain("/api/discovery/scenes/${encodeURIComponent(slug)}?window=${window}");
     expect(SCENE_WINDOWS.map((w) => w.key)).toEqual(["today", "week", "all"]);
+  });
+});
+
+describe("the follow seed rail (Wave 6, B6-05)", () => {
+  it("is the discovery following read the Browse desk and Charts board share", () => {
+    expect(scenesFollowingPath(["p1", "p2"])).toBe("/api/discovery/following?ids=p1%2Cp2");
+    expect(scenesFollowingPath([])).toBe("/api/discovery/following?ids=");
   });
 });
 

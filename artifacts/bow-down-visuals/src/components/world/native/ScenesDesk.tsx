@@ -13,15 +13,34 @@
  * city exists here only because a real creator claimed it,
  * and an unknown city says "No scene here yet" plainly,
  * exactly like the website.
+ *
+ * Wave 6 (B6-05): the scene's creator rows act, exactly as
+ * B5-03 made Discovery Browse's rows act — a FOLLOW toggle
+ * on the ChartsBoard's follow seam (one batched state read,
+ * the toggle folding the server's answer; members only) and
+ * a creator-room door: the row walks the walker into that
+ * creator's palace room, the in-World form of the 2D scene
+ * page's CreatorCard profile link.
  */
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Check, ChevronRight, Plus } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  followRequest,
+  followStateFromResponse,
+  followUrl,
+  normalizeFollowStates,
+} from "@/lib/world/charts-board";
+import { creatorRoomId } from "@/lib/world/palace-layout";
 import {
   SCENE_WINDOWS,
   cityRowOf,
   fetchScene,
   fetchSceneDirectory,
   sceneDetailOf,
+  scenesFollowingPath,
+  type SceneCreatorRow,
   type SceneCityRow,
   type SceneDetail,
   type SceneWindow,
@@ -35,14 +54,32 @@ const WINDOW_LABEL_KEYS: Record<SceneWindow, string> = {
   all: "worldCreateMedia.scenesWindowAll",
 };
 
-export function ScenesDesk({ isLight }: { isLight: boolean }) {
+export function ScenesDesk({
+  isLight,
+  isGuest,
+  onEnterRoom,
+}: {
+  isLight: boolean;
+  isGuest: boolean;
+  onEnterRoom?: (roomId: string) => void;
+}) {
   const { t, i18n } = useTranslation();
+  const { getAccessToken } = useAuth();
+  const authHeaders = useCallback(async (): Promise<Record<string, string>> => {
+    const token = await getAccessToken().catch(() => null);
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }, [getAccessToken]);
   const [cities, setCities] = useState<SceneCityRow[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [windowKey, setWindowKey] = useState<SceneWindow>("all");
   const [detail, setDetail] = useState<SceneDetail | null>(null);
   const [detailState, setDetailState] = useState<"idle" | "loading" | "ready" | "noscene">("idle");
+  /* Follow state for the scene's creator rows (Wave 6, B6-05) —
+     the B5-03 / ChartsBoard pattern: one batched read, members
+     only; a toggle's server answer settles the row either way. */
+  const [followStates, setFollowStates] = useState<Record<string, boolean>>({});
+  const [followBusy, setFollowBusy] = useState<string | null>(null);
 
   const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
   const strong = isLight ? "text-[#2a1e07]" : "text-white";
@@ -88,6 +125,58 @@ export function ScenesDesk({ isLight }: { isLight: boolean }) {
   useEffect(() => {
     if (selected) void openCity(selected, windowKey);
   }, [selected, windowKey, openCity]);
+
+  /* The follow-state seed for the scene on show: every creator
+     row in the city's page, one batched read — the pages'
+     useFollowStates pattern, via the B5-03 seam. A failed seed
+     is tolerated by design: the toggle settles from its own
+     response (the ChartsBoard fold). */
+  const creatorKey = (detail?.creators ?? []).map((c) => c.profileId).join(",");
+  useEffect(() => {
+    if (isGuest || !creatorKey) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(scenesFollowingPath(creatorKey.split(",")), {
+          headers: await authHeaders(),
+        });
+        if (!res.ok) return;
+        const states = normalizeFollowStates(await res.json());
+        if (!cancelled) setFollowStates((prev) => ({ ...prev, ...states }));
+      } catch {
+        /* unknown state — the toggle still works off the response */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [creatorKey, isGuest]);
+
+  /* The follow toggle — the ChartsBoard's fold, verbatim: the
+     server's answer settles the row; on failure nothing flips. */
+  const toggleFollow = async (c: SceneCreatorRow) => {
+    if (followBusy) return;
+    const following = followStates[c.profileId] === true;
+    setFollowBusy(c.profileId);
+    try {
+      const { method } = followRequest(following);
+      const res = await fetch(followUrl(c.profileId, following), {
+        method,
+        headers: await authHeaders(),
+      });
+      const state = followStateFromResponse(await res.json().catch(() => null));
+      if (res.ok && state) {
+        setFollowStates((prev) => ({ ...prev, [c.profileId]: state.followed }));
+      } else if (res.ok) {
+        setFollowStates((prev) => ({ ...prev, [c.profileId]: !following }));
+      }
+    } catch {
+      /* the button just doesn't flip — no toast spam in-world */
+    } finally {
+      setFollowBusy(null);
+    }
+  };
 
   if (loadFailed) {
     return (
@@ -186,18 +275,62 @@ export function ScenesDesk({ isLight }: { isLight: boolean }) {
                   <p className={`mt-1 text-sm ${muted}`}>{t("worldCreateMedia.scenesNoCreators")}</p>
                 ) : (
                   <ul className="mt-2 space-y-1.5">
-                    {detail.creators.map((c) => (
-                      <li key={c.profileId} className={`rounded-xl border px-3 py-2 ${cardCls}`}>
-                        <span className={`text-sm font-bold ${strong}`}>{c.displayName}</span>
-                        <span className={`ml-2 text-xs ${muted}`}>
-                          {c.vertical ? `${c.vertical} · ` : ""}
-                          {t("worldCreateMedia.scenesFollowersPlays", {
-                            followers: c.followerCount.toLocaleString(i18n.language),
-                            plays: c.totalPlays.toLocaleString(i18n.language),
-                          })}
-                        </span>
-                      </li>
-                    ))}
+                    {detail.creators.map((c) => {
+                      const following = followStates[c.profileId] === true;
+                      const face = (
+                        <>
+                          <span className={`text-sm font-bold ${strong}`}>{c.displayName}</span>
+                          <span className={`ml-2 text-xs ${muted}`}>
+                            {c.vertical ? `${c.vertical} · ` : ""}
+                            {t("worldCreateMedia.scenesFollowersPlays", {
+                              followers: c.followerCount.toLocaleString(i18n.language),
+                              plays: c.totalPlays.toLocaleString(i18n.language),
+                            })}
+                          </span>
+                        </>
+                      );
+                      return (
+                        <li
+                          key={c.profileId}
+                          data-testid="world-scenes-desk-creator"
+                          className={`flex items-center gap-2 rounded-xl border px-3 py-2 ${cardCls}`}
+                        >
+                          {onEnterRoom && c.slug ? (
+                            <button
+                              type="button"
+                              data-testid="world-scenes-desk-creator-door"
+                              aria-label={t("worldDiscoveryBrowse.creatorRoomAria", { name: c.displayName })}
+                              onClick={() => onEnterRoom(creatorRoomId(c.slug))}
+                              className="min-w-0 flex-1 text-left"
+                            >
+                              {face}
+                            </button>
+                          ) : (
+                            <span className="min-w-0 flex-1">{face}</span>
+                          )}
+                          {!isGuest ? (
+                            <button
+                              type="button"
+                              data-testid="world-scenes-desk-follow"
+                              onClick={() => void toggleFollow(c)}
+                              disabled={followBusy === c.profileId}
+                              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition bdv-touch-target ${
+                                following
+                                  ? isLight
+                                    ? "border border-[#7A5A12]/30 text-[#6B5B36]"
+                                    : "border border-white/15 text-white/75"
+                                  : "bg-[#d4af37] text-black hover:scale-105 disabled:opacity-50"
+                              }`}
+                            >
+                              {following ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                              {following ? t("worldBoards.chFollowing") : t("worldBoards.chFollow")}
+                            </button>
+                          ) : onEnterRoom && c.slug ? (
+                            <ChevronRight className="h-4 w-4 shrink-0 text-[#d4af37]" />
+                          ) : null}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>

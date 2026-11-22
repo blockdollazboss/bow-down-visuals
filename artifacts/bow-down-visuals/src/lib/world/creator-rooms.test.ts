@@ -123,18 +123,19 @@ describe("the stations", () => {
     expect(nearestStation(COURTYARD_ID, 9.5, 24.6)?.id).toBe("creator-rooms");
   });
 
-  it("a creator room answers with the template's four doors — and only there", () => {
+  it("a creator room answers with the template's five doors — and only there", () => {
     const stations = creatorRoomStations("creator:nova-reyes");
     expect(stations.map((s) => s.id)).toEqual([
       "creator-front-row",
       "creator-music",
       "creator-screen",
       "creator-store",
+      "creator-gallery",
     ]);
     expect(stations.every((s) => s.roomId === "creator:nova-reyes")).toBe(true);
     expect(stations.every((s) => s.membersOnly === false)).toBe(true);
     expect(creatorRoomStations("world:kings-hall")).toEqual([]);
-    expect(stationsInRoom("creator:nova-reyes")).toHaveLength(4);
+    expect(stationsInRoom("creator:nova-reyes")).toHaveLength(5);
     expect(nearestStation("creator:nova-reyes", 9.5, 36.5)?.id).toBe("creator-screen");
     expect(nearestStation("creator:nova-reyes", 3.9, 34.4)?.id).toBe("creator-music");
     /* The fixed rooms keep exactly their own stations. */
@@ -150,6 +151,9 @@ describe("the stations", () => {
     expect(byId.get("creator-store")!.websitePath).toBe("/artist/nova-reyes");
     expect(byId.get("creator-music")!.websitePath).toBe("/artist/nova-reyes");
     expect(byId.get("creator-screen")!.websitePath).toBe("/artist/nova-reyes");
+    /* The Gallery door (B6-03) hangs on the same page — the
+       fan art wall is a block of the artist page. */
+    expect(byId.get("creator-gallery")!.websitePath).toBe("/artist/nova-reyes");
     expect(byId.get("creator-store")!.websitePath).toBe(portraitWebsitePath("nova-reyes"));
     /* The Front Row keeps null — its transfer lives one level
        down, on each Portrait Card itself. */

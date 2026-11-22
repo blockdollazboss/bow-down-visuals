@@ -70,6 +70,7 @@ import {
   roomDressingStyleWords,
 } from "@/lib/world/creator-room-dressing";
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
+import { FanArtWallBlock } from "@/components/world/native/FanArtWallBlock";
 import { useUserMode } from "@/contexts/UserModeContext";
 import { centsToDisplay, type CartLine } from "@/lib/shops";
 import {
@@ -1518,6 +1519,27 @@ export function CreatorRoomStation({
         <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
           {tr("worldCreatorRooms.stationScreenFooter")}
         </p>
+      </div>
+    );
+  }
+
+  if (stationId === "creator-gallery") {
+    /* The Gallery wall (Wave 6, B6-03): the room's fan-art
+     * block — the approved wall, the fan submit door, and the
+     * fan's own submissions — on the profile-website rails,
+     * riding at the room's head like the office block. */
+    return (
+      <div>
+        {evoHeader}
+        {dressingDesk}
+        {officeBlock}
+        <FanArtWallBlock
+          slug={slug}
+          creatorName={detail.displayName}
+          isLight={isLight}
+          isGuest={isGuest}
+          isOwnRoom={!!mySlug && mySlug === slug}
+        />
       </div>
     );
   }

@@ -813,7 +813,8 @@ export const PALACE_STATIONS: PalaceStation[] = [
 ];
 
 /* ── Creator-room stations (Ring 2, item 3.5) ────────────────────────
- * The template's four doors, laid out on the template floor plan
+ * The template's doors (four from Ring 2; the Gallery wall
+ * joined as the fifth in Wave 6, B6-03), laid out on the template floor plan
  * (palace-layout CREATOR_ROOM_TEMPLATE: interior x 2.6..16.4,
  * z 26.4..38.0, the arch on its north wall at x 9.5). They can't
  * live in PALACE_STATIONS — their room id is dynamic
@@ -835,7 +836,8 @@ export const PALACE_STATIONS: PalaceStation[] = [
  * gives the same room's Portrait Cards, and the panel frame ends
  * those three panels with the standard TransferFooter. The Front
  * Row keeps null: its transfer already lives one level down, on
- * each Portrait Card itself. */
+ * each Portrait Card itself. The Gallery door (B6-03) carries
+ * the same artist page — the fan art wall hangs on it. */
 export function creatorRoomStations(roomId: string): PalaceStation[] {
   const slug = creatorSlugFromRoomId(roomId);
   if (!slug) return [];
@@ -880,6 +882,20 @@ export function creatorRoomStations(roomId: string): PalaceStation[] {
       x: 15.1,
       z: 34.6,
       panel: { kind: "custom", id: "creator-store" } as StationPanel,
+      websitePath: artistPath,
+    },
+    {
+      /* The Gallery wall (Wave 6, B6-03): the room's fifth
+       * door, mirroring the Front Row across the floor — the
+       * fan art wall that hangs on the host's artist page,
+       * so it carries that page as its transfer target too. */
+      ...base,
+      id: "creator-gallery",
+      name: "Their Gallery",
+      tagline: "Fan art their people made for them — approved piece by piece.",
+      x: 15.1,
+      z: 29.6,
+      panel: { kind: "custom", id: "creator-gallery" } as StationPanel,
       websitePath: artistPath,
     },
   ];
