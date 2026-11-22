@@ -299,7 +299,6 @@ router.post("/producer-tag", requireAuth, async (req, res) => {
     if (!process.env.ELEVENLABS_API_KEY) {
       res.status(503).json({
         error: "Cloned-voice tags are not available right now.",
-        detail: "Missing ELEVENLABS_API_KEY on the server.",
       });
       return;
     }
@@ -315,7 +314,6 @@ router.post("/producer-tag", requireAuth, async (req, res) => {
   } else if (!process.env.OPENAI_API_KEY) {
     res.status(503).json({
       error: "Producer Tag voice service is not configured.",
-      detail: "Missing OPENAI_API_KEY on the server.",
     });
     return;
   }

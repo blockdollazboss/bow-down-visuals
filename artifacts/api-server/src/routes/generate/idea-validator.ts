@@ -324,6 +324,7 @@ async function runIdeaValidation(
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Idea validation failed.";
+    // Raw SDK/provider error stays server-side only — members get house copy.
     log.error({ err: message }, "[idea-validator] failed");
     /* Refund + VOID so a genuine retry charges fresh instead of
        being suppressed as a replay and running free. */
@@ -338,7 +339,7 @@ async function runIdeaValidation(
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey);
     }
-    return { __status: 500, error: message };
+    return { __status: 500, error: "Idea validation failed — please try again. Your credits were refunded." };
   }
 }
 
