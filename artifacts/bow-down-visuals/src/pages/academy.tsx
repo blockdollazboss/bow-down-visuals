@@ -15,6 +15,7 @@ import {
  type AcademyCourse,
  type AcademyLevel,
 } from "@/lib/academy-courses";
+import { useConfirmedApi, type FetchImpl } from "@/hooks/use-confirmed-api";
 import { useTranslation } from "react-i18next";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -130,15 +131,19 @@ const LEVEL_OPTS: { key: AcademyLevel; blurbKey: string }[] = [
 const inputClass =
  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
-async function postAcademy<T>(path: string, body: unknown, token: string | null): Promise<T> {
- const res = await fetch(path, {
+/* Every Academy AI rail costs 100 VB (registry-priced for all three
+   endpoints), so the spend rides confirmedFetch — the CreditConfirm
+   popup shows the price and a cancel sends nothing and charges
+   nothing, exactly like the World Academy Desk (Stack 50 Wave 6
+   A6-03). confirmedFetch attaches the auth token itself. A cancel
+   resolves null; the callers below return quietly on it. */
+async function postAcademy<T>(path: string, body: unknown, fetchImpl: FetchImpl): Promise<T | null> {
+ const res = await fetchImpl(path, {
  method: "POST",
- headers: {
- "Content-Type": "application/json",
- ...(token ? { Authorization: `Bearer ${token}` } : {}),
- },
+ headers: { "Content-Type": "application/json" },
  body: JSON.stringify(body),
  });
+ if (res === null) return null; /* member cancelled the spend confirmation */
  const data = (await res.json().catch(() => ({}))) as T & { error?: string; message?: string };
  if (res.status === 402 || data.error === "out_of_credits") {
  throw new Error("__OUT_OF_CREDITS__");
@@ -153,7 +158,8 @@ function AcademyMain() {
  const isLight = useIsLightTheme();
  const { t } = useTranslation();
  usePageTitle(t("academy.pageTitle"), t("academy.pageDescription"));
- const { user, getAccessToken, refreshProfile } = useAuth();
+ const { user, refreshProfile } = useAuth();
+ const { confirmedFetch } = useConfirmedApi();
 
  /* navigation: catalog → course detail */
  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
@@ -222,14 +228,14 @@ function AcademyMain() {
  setError(null);
  setOutOfCredits(false);
  try {
- const token = await getAccessToken();
  const data = await postAcademy<LearningPath>("/api/academy/learning-path", {
  goals: goals.trim().slice(0, 500),
  niche: niche.trim().slice(0, 120) || "General",
  level,
  platforms,
  hoursPerWeek: Math.max(1, Math.min(80, parseInt(hours, 10) || 5)),
- }, token);
+ }, confirmedFetch);
+ if (!data) return; /* member cancelled the spend confirmation */
  if (!data.path || data.path.length === 0 || !data.firstStep) {
  throw new Error(t("academy.errorPathEmpty"));
  }
@@ -255,11 +261,11 @@ function AcademyMain() {
  if (!user) return;
  setLessonLoading(true);
  try {
- const token = await getAccessToken();
  const data = await postAcademy<{ lesson: GeneratedLesson }>("/api/academy/lesson", {
  courseId: course.id,
  lessonId,
- }, token);
+ }, confirmedFetch);
+ if (!data) { setActiveLessonKey(null); return; } /* cancelled — close the empty lesson slot, as the World desk does */
  if (!data.lesson || !data.lesson.sections?.length) {
  throw new Error(t("academy.errorLessonEmpty"));
  }
@@ -294,11 +300,11 @@ function AcademyMain() {
  setCoachThreads((prev) => ({ ...prev, [course.id]: [...thread, { role: "user", text: question }] }));
  setCoachInput("");
  try {
- const token = await getAccessToken();
  const data = await postAcademy<{ answer: string }>("/api/academy/ask", {
  courseId: course.id,
  question: question.slice(0, 1000),
- }, token);
+ }, confirmedFetch);
+ if (!data) return; /* member cancelled the spend confirmation */
  if (!data.answer) throw new Error(t("academy.errorCoachEmpty"));
  setCoachThreads((prev) => ({
  ...prev,

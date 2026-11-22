@@ -32,6 +32,12 @@ const interviewPrep = read("../pages/interview-prep.tsx");
 const llcGuide = read("../pages/llc-guide.tsx");
 const vaultDrip = read("../components/scheduler/VaultDripSection.tsx");
 const featureVersePanel = read("../components/collabs/FeatureVersePanel.tsx");
+const academy = read("../pages/academy.tsx");
+const ugcAdsPanel = read("../components/hub/UgcAdsPanel.tsx");
+const ugcAdsLib = read("./ugc-ads.ts");
+const brandKitPanel = read("../components/branding/BrandKitPanel.tsx");
+const brandKitLib = read("./brand-kit.ts");
+const socialComposer = read("../components/social/Composer.tsx");
 
 /** Slice a top-level function body out of a page source. */
 function bodyOf(src: string, startNeedle: string, endNeedle: string): string {
@@ -143,6 +149,33 @@ describe("stack50 wave5 A5-08 — the missed 2D cluster confirms first", () => {
     expect(getCreditCost("/api/llc-guide/ask")?.cost).toBe(100);
     expect(getCreditCost("/api/llc-guide/plan")?.cost).toBe(100);
     expect(getCreditCost("/api/scheduler/posts")?.cost).toBe(100);
+  });
+});
+
+describe("stack50 wave6 A6-03 — Academy 2D page confirms all three 100 VB rails", () => {
+  it("postAcademy rides the passed confirmed fetch, never a bare fetch, and a cancel resolves null", () => {
+    expect(academy).toContain('import { useConfirmedApi, type FetchImpl } from "@/hooks/use-confirmed-api";');
+    const helper = bodyOf(academy, "async function postAcademy", "function AcademyMain()");
+    expect(helper).toContain("await fetchImpl(path, {");
+    expect(helper).toContain("if (res === null) return null;");
+    expect(helper).not.toContain("await fetch(");
+    expect(academy).not.toContain("await fetch(");
+  });
+
+  it("all three call sites pass confirmedFetch and return quietly on cancel", () => {
+    expect(academy).toContain('postAcademy<LearningPath>("/api/academy/learning-path"');
+    expect(academy).toContain('postAcademy<{ lesson: GeneratedLesson }>("/api/academy/lesson"');
+    expect(academy).toContain('postAcademy<{ answer: string }>("/api/academy/ask"');
+    expect(academy.split("}, confirmedFetch);").length - 1).toBe(3);
+    expect(academy.split("if (!data) return;").length - 1).toBeGreaterThanOrEqual(2);
+    expect(academy).toContain("if (!data) { setActiveLessonKey(null); return; }");
+    expect(academy).toContain("const { confirmedFetch } = useConfirmedApi();");
+  });
+
+  it("registry: the three academy prices are the ruled 100 (unchanged)", () => {
+    expect(getCreditCost("/api/academy/learning-path")?.cost).toBe(100);
+    expect(getCreditCost("/api/academy/lesson")?.cost).toBe(100);
+    expect(getCreditCost("/api/academy/ask")?.cost).toBe(100);
   });
 });
 
