@@ -32,6 +32,12 @@ const interviewPrep = read("../pages/interview-prep.tsx");
 const llcGuide = read("../pages/llc-guide.tsx");
 const vaultDrip = read("../components/scheduler/VaultDripSection.tsx");
 const featureVersePanel = read("../components/collabs/FeatureVersePanel.tsx");
+const academy = read("../pages/academy.tsx");
+const ugcAdsPanel = read("../components/hub/UgcAdsPanel.tsx");
+const ugcAdsLib = read("./ugc-ads.ts");
+const brandKitPanel = read("../components/branding/BrandKitPanel.tsx");
+const brandKitLib = read("./brand-kit.ts");
+const socialComposer = read("../components/social/Composer.tsx");
 
 /** Slice a top-level function body out of a page source. */
 function bodyOf(src: string, startNeedle: string, endNeedle: string): string {
@@ -143,6 +149,111 @@ describe("stack50 wave5 A5-08 — the missed 2D cluster confirms first", () => {
     expect(getCreditCost("/api/llc-guide/ask")?.cost).toBe(100);
     expect(getCreditCost("/api/llc-guide/plan")?.cost).toBe(100);
     expect(getCreditCost("/api/scheduler/posts")?.cost).toBe(100);
+  });
+});
+
+describe("stack50 wave6 A6-03 — Academy 2D page confirms all three 100 VB rails", () => {
+  it("postAcademy rides the passed confirmed fetch, never a bare fetch, and a cancel resolves null", () => {
+    expect(academy).toContain('import { useConfirmedApi, type FetchImpl } from "@/hooks/use-confirmed-api";');
+    const helper = bodyOf(academy, "async function postAcademy", "function AcademyMain()");
+    expect(helper).toContain("await fetchImpl(path, {");
+    expect(helper).toContain("if (res === null) return null;");
+    expect(helper).not.toContain("await fetch(");
+    expect(academy).not.toContain("await fetch(");
+  });
+
+  it("all three call sites pass confirmedFetch and return quietly on cancel", () => {
+    expect(academy).toContain('postAcademy<LearningPath>("/api/academy/learning-path"');
+    expect(academy).toContain('postAcademy<{ lesson: GeneratedLesson }>("/api/academy/lesson"');
+    expect(academy).toContain('postAcademy<{ answer: string }>("/api/academy/ask"');
+    expect(academy.split("}, confirmedFetch);").length - 1).toBe(3);
+    expect(academy.split("if (!data) return;").length - 1).toBeGreaterThanOrEqual(2);
+    expect(academy).toContain("if (!data) { setActiveLessonKey(null); return; }");
+    expect(academy).toContain("const { confirmedFetch } = useConfirmedApi();");
+  });
+
+  it("registry: the three academy prices are the ruled 100 (unchanged)", () => {
+    expect(getCreditCost("/api/academy/learning-path")?.cost).toBe(100);
+    expect(getCreditCost("/api/academy/lesson")?.cost).toBe(100);
+    expect(getCreditCost("/api/academy/ask")?.cost).toBe(100);
+  });
+});
+
+describe("stack50 wave6 A6-04 — UGC Ads panel confirms persona (100) + ad video (400), station-style overrides", () => {
+  it("the lib routes both charged calls through the passed confirmed fetch with the station's overrides", () => {
+    expect(ugcAdsLib).toContain('apiConfirmed<any>("/api/ugc-ads/persona"');
+    expect(ugcAdsLib).toContain("overrideCost: UGC_PERSONA_CREDIT_COST");
+    expect(ugcAdsLib).toContain('overrideFeature: "UGC Creator Persona"');
+    expect(ugcAdsLib).toContain("overrideCost: UGC_VIDEO_CREDIT_COST");
+    expect(ugcAdsLib).toContain('overrideFeature: "UGC Ad Video"');
+    expect(ugcAdsLib).toContain("if (res === null) return null;");
+  });
+
+  it("the panel passes confirmedFetch at all three charged call sites and returns quietly on cancel", () => {
+    expect(ugcAdsPanel).toContain('import { useConfirmedApi } from "@/hooks/use-confirmed-api";');
+    expect(ugcAdsPanel).toContain("const { confirmedFetch } = useConfirmedApi();");
+    expect(ugcAdsPanel).toContain("personaKeyRef.current, confirmedFetch)");
+    expect(ugcAdsPanel.split("generateUgcAdVideo(await token(), ad.id, confirmedFetch)").length - 1).toBe(2);
+    expect(ugcAdsPanel).toContain("if (!persona) return;");
+    expect(ugcAdsPanel).toContain("if (!generated) return;");
+  });
+
+  it("the brief-funding Stripe rail is untouched by the conversion", () => {
+    expect(ugcAdsPanel).toContain("confirmUgcBriefFunding");
+    expect(ugcAdsLib).not.toContain("apiConfirmed<any>(\"/api/ugc-briefs");
+  });
+
+  it("registry: persona 100, video generate 400 (unchanged)", () => {
+    expect(getCreditCost("/api/ugc-ads/persona")?.cost).toBe(100);
+    expect(getCreditCost("/api/ugc-ads/:id/generate")?.cost).toBe(400);
+  });
+});
+
+describe("stack50 wave6 A6-05 — Brand Kit generation (200 VB) confirms first", () => {
+  it("the lib's charged rail accepts the confirmed fetch and reads a cancel as null; free rails keep the plain path", () => {
+    expect(brandKitLib).toContain('import type { FetchImpl } from "@/hooks/use-confirmed-api";');
+    expect(brandKitLib).toContain("if (confirmedRes === null) return null;");
+    expect(brandKitLib).toContain("if (data === null) return null;");
+    expect(brandKitLib).toContain("}, fetchImpl);");
+  });
+
+  it("the panel — the only generateBrandKit caller — passes confirmedFetch and returns quietly on cancel", () => {
+    expect(brandKitPanel).toContain('import { useConfirmedApi } from "@/hooks/use-confirmed-api";');
+    expect(brandKitPanel).toContain("const { confirmedFetch } = useConfirmedApi();");
+    expect(brandKitPanel).toContain("}, confirmedFetch);");
+    expect(brandKitPanel).toContain("if (!result) return;");
+  });
+
+  it("registry: brand-kit generate is the ruled 200 (unchanged)", () => {
+    expect(getCreditCost("/api/brand-kit")?.cost).toBe(200);
+  });
+});
+
+describe("stack50 wave6 A6-06 — Social Composer Post Assist confirms; a boost-funded assist is never dialog-blocked", () => {
+  const assist = bodyOf(socialComposer, "async function assist()", "async function publish()");
+
+  it("assist rides confirmedFetch, never the plain apiJson, with the cancel return before any response handling", () => {
+    expect(socialComposer).toContain('import { useConfirmedApi } from "@/hooks/use-confirmed-api";');
+    expect(assist).toContain('confirmedFetch("/api/posts/assist"');
+    expect(assist).not.toContain("apiJson");
+    const callAt = assist.indexOf('confirmedFetch("/api/posts/assist"');
+    const cancelAt = assist.indexOf("if (!res) return;", callAt);
+    const readAt = assist.indexOf("res.json()", callAt);
+    expect(cancelAt).toBeGreaterThan(callAt);
+    expect(readAt).toBeGreaterThan(cancelAt);
+  });
+
+  it("the boost-funded case rides skipConfirm (server funding order: boost first, charge only past the allowance)", () => {
+    expect(assist).toContain("const boostFunded = boostsLeft !== null && boostsLeft > 0;");
+    expect(assist).toContain("...(boostFunded ? { skipConfirm: true } : {})");
+    /* The response's boost report still updates the standing, and a
+       replay still reads as a replay — the funding never double-fires. */
+    expect(assist).toContain("if (data.boost) setBoostsLeft(data.boost.remaining);");
+    expect(assist).toContain("if (data.replayed)");
+  });
+
+  it("registry: post assist is the ruled 100 (unchanged)", () => {
+    expect(getCreditCost("/api/posts/assist")?.cost).toBe(100);
   });
 });
 

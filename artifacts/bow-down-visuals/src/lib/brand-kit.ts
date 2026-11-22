@@ -9,6 +9,8 @@
    Bucs, server-side, exactly as the endpoint always has). Throws on
    failure: callers show an honest error state, never a fake empty kit. */
 
+import type { FetchImpl } from "@/hooks/use-confirmed-api";
+
 export interface BrandKitColor {
   hex: string;
   name: string;
@@ -144,7 +146,35 @@ async function brandKitFetch(
   getAccessToken: GetAccessToken,
   path: string,
   init?: RequestInit,
+  fetchImpl?: FetchImpl,
 ): Promise<any> {
+  /* A passed confirmed fetch (the charged generate rail, Stack 50
+     Wave 6 A6-05) attaches the auth token itself and resolves null
+     when the member cancels the spend confirmation — no request
+     sent, nothing charged; the caller reads that null as a cancel. */
+  if (fetchImpl) {
+    const confirmedRes = await fetchImpl(path, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+    });
+    if (confirmedRes === null) return null;
+    const confirmedData = (await confirmedRes.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!confirmedRes.ok) {
+      throw new BrandKitRequestError(
+        confirmedRes.status,
+        typeof confirmedData["message"] === "string"
+          ? (confirmedData["message"] as string)
+          : typeof confirmedData["error"] === "string"
+            ? (confirmedData["error"] as string)
+            : `brand kit request failed: ${confirmedRes.status}`,
+        typeof confirmedData["error"] === "string" ? (confirmedData["error"] as string) : null,
+      );
+    }
+    return confirmedData;
+  }
   const token = await getAccessToken();
   const res = await fetch(path, {
     ...init,
@@ -209,15 +239,19 @@ export async function fetchBrandKit(getAccessToken: GetAccessToken): Promise<Bra
 }
 
 /** Generate a fresh kit (charges 200 Visual Bucs server-side) and persist
- *  it as the brand record. Manual fields survive the re-generation. */
+ *  it as the brand record. Manual fields survive the re-generation.
+ *  Pass confirmedFetch (useConfirmedApi) as fetchImpl to confirm the
+ *  spend first — the panel always does; a cancel resolves null. */
 export async function generateBrandKit(
   getAccessToken: GetAccessToken,
   input: { brandName: string; vibe: string; industry?: string },
-): Promise<GenerateBrandKitResult> {
+  fetchImpl?: FetchImpl,
+): Promise<GenerateBrandKitResult | null> {
   const data = await brandKitFetch(getAccessToken, "/api/brand-kit", {
     method: "POST",
     body: JSON.stringify(input),
-  });
+  }, fetchImpl);
+  if (data === null) return null; /* member cancelled the spend confirmation */
   return {
     kit: data.kit,
     brandKit: (data.brandKit as BrandKit | null) ?? null,

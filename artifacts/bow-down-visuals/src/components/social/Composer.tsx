@@ -1,8 +1,9 @@
-import { plainErrorText } from "../../lib/api-error";
+import { apiErrorMessage, plainErrorText } from "../../lib/api-error";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ImagePlus, Link2, Music2, ShoppingBag, CalendarDays, Sparkles, Plus, X, BarChart3, Globe, Users, Heart, Crown, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { apiJson, type Attachment, type FeedPost } from "@/lib/social-api";
 import { CONTENT_WARNING_LABELS, CONTENT_WARNING_DISPLAY_NAMES, type ContentWarningLabel } from "@/lib/content-warnings";
@@ -30,6 +31,7 @@ export function Composer({
   placeholder?: string;
 }) {
   const { getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
   const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const kingTheme = useKingArtTheme();
@@ -192,16 +194,39 @@ export function Composer({
     setError(null);
     setAssistNote(null);
     try {
-      const data = await apiJson<{
-        draft: string;
+      /* Funding order on the rail (api-server routes/social.ts): a
+         plan boost pays first when one remains; only past the
+         allowance does the 100 VB charge land — the two never both
+         fire. So the spend rides confirmedFetch exactly like the
+         World composer's PostAssistBlock (Stack 50 Wave 6 A6-06),
+         with one composer-specific truth: this surface already read
+         the member's boost standing when the assist box opened, and
+         its price copy already said "Free with a plan boost" — with
+         boosts known left, the call rides skipConfirm so no 100 VB
+         dialog blocks (or mislabels) a boost-funded draft. Standing
+         unknown or exhausted → the registry-priced CreditConfirm
+         shows first, and a cancel sends nothing and charges nothing. */
+      const boostFunded = boostsLeft !== null && boostsLeft > 0;
+      const res = await confirmedFetch("/api/posts/assist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: assistPrompt.trim(), tone: "hype" }),
+        ...(boostFunded ? { skipConfirm: true } : {}),
+      });
+      if (!res) return; /* member cancelled the spend confirmation */
+      const data = (await res.json().catch(() => ({}))) as {
+        draft?: string;
         boost?: { applied: boolean; allowance: number; used: number; remaining: number } | null;
         replayed?: boolean;
-      }>(getAccessToken, "/api/posts/assist", {
-        method: "POST",
-        body: JSON.stringify({ prompt: assistPrompt.trim(), tone: "hype" }),
-      });
+        error?: string;
+        message?: string;
+      };
+      if (!res.ok) {
+        throw new Error(apiErrorMessage(data, `Request failed (${res.status})`));
+      }
       if (data.boost) setBoostsLeft(data.boost.remaining);
-      if (data.draft) setBody((b) => (b ? `${b}\n\n${data.draft}` : data.draft).slice(0, 500));
+      const draft = data.draft;
+      if (draft) setBody((b) => (b ? `${b}\n\n${draft}` : draft).slice(0, 500));
       if (data.replayed) {
         setAssistNote("This is the draft you already made for this request — tweak the words for a fresh one.");
       }

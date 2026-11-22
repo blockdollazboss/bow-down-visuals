@@ -5,6 +5,7 @@ import {
   AlertTriangle, Check, Download, ImagePlus, Loader2, Plus, RefreshCw, Save, Sparkles, X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import {
   applyBrandKit,
@@ -46,6 +47,7 @@ export function BrandKitPanel() {
     background: t("brandingKit.colorRole.background"),
   };
   const { getAccessToken } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
 
   const [kit, setKit] = useState<BrandKit | null>(null);
   const [loading, setLoading] = useState(true);
@@ -124,7 +126,8 @@ export function BrandKitPanel() {
         brandName: brandName.trim(),
         vibe: vibe.trim(),
         industry: industry.trim() || undefined,
-      });
+      }, confirmedFetch);
+      if (!result) return; /* member cancelled the 200 VB spend confirmation — nothing charged */
       if (result.brandKit) hydrate(result.brandKit);
       setNotice(
         result.saved

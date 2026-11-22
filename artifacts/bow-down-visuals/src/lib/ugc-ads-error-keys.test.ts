@@ -165,6 +165,39 @@ describe("ugcErrorText — the render seam", () => {
   });
 });
 
+describe("wave6 A6-04 — the two charged rails ride the confirmed fetch when one is passed", () => {
+  it("a cancelled confirmation resolves null and never touches the plain fetch", async () => {
+    const plain = vi.fn(async () => { throw new Error("plain fetch must not run"); });
+    vi.stubGlobal("fetch", plain);
+    const cancelFetch = vi.fn(async () => null);
+    await expect(generateUgcPersona("tok", "a creator", "key-1", cancelFetch as never)).resolves.toBeNull();
+    await expect(generateUgcAdVideo("tok", "ad-1", cancelFetch as never)).resolves.toBeNull();
+    expect(cancelFetch).toHaveBeenCalledTimes(2);
+    expect(plain).not.toHaveBeenCalled();
+  });
+
+  it("persona + video calls carry the station's override prices and features", async () => {
+    const calls: Array<{ url: string; init: Record<string, unknown> }> = [];
+    const okFetch = vi.fn(async (url: string, init?: Record<string, unknown>) => {
+      calls.push({ url, init: init ?? {} });
+      const body = url.endsWith("/persona")
+        ? { personaUrl: "https://cdn.example/persona.png", creditsUsed: 100 }
+        : { ad: { id: "ad-1", productName: "Tee", status: "ready" }, creditsUsed: 400 };
+      return { status: 200, ok: true, json: async () => body } as Response;
+    });
+    const persona = await generateUgcPersona("tok", "a creator", "key-1", okFetch as never);
+    expect(persona?.personaUrl).toBe("https://cdn.example/persona.png");
+    expect(calls[0]?.url).toBe("/api/ugc-ads/persona");
+    expect(calls[0]?.init.overrideCost).toBe(100);
+    expect(calls[0]?.init.overrideFeature).toBe("UGC Creator Persona");
+    const video = await generateUgcAdVideo("tok", "ad-1", okFetch as never);
+    expect(video?.creditsUsed).toBe(400);
+    expect(calls[1]?.url).toBe("/api/ugc-ads/ad-1/generate");
+    expect(calls[1]?.init.overrideCost).toBe(400);
+    expect(calls[1]?.init.overrideFeature).toBe("UGC Ad Video");
+  });
+});
+
 describe("item 110 + 113b — surface wiring pins", () => {
   it("promote.tsx wraps exactly the nine hub panels in SectionBoundary isolation", () => {
     const src = read("../pages/promote.tsx");
