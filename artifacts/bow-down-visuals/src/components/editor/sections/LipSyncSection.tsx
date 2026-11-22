@@ -30,6 +30,7 @@ import {
   lipSyncSettingsMatchPreset,
 } from "@/lib/lip-sync-presets";
 import i18n from "@/lib/i18n";
+import { useTranslation } from "react-i18next";
 import { PollFailureBudget, isTransientPollHttpStatus } from "@/lib/poll-tolerance";
 import { EditorCard, Collapsible, Segmented } from "@/components/editor/controls";
 import { EmptyScenes } from "@/components/editor/sections/shared";
@@ -294,6 +295,7 @@ export function LipSyncSection({
   const ls = settings.lipSync;
   const ms = settings.musicStudio;
   const { getAccessToken } = useAuth();
+  const { t } = useTranslation();
   /* The character in front of the camera — lip-sync jobs record who
      they were made as (0142, G8). */
   const { activeArtist } = useActiveArtist();
@@ -636,7 +638,7 @@ export function LipSyncSection({
   /* ── Upload vocal stem ── */
   async function uploadVocalStem(file: File) {
     if (file.size > 100 * 1024 * 1024) {
-      setStemUploadError("That stem is over 100 MB — pick a smaller file.");
+      setStemUploadError(t("lipSyncSection.errStemTooBig"));
       return;
     }
     setStemUploading(true);
@@ -653,11 +655,11 @@ export function LipSyncSection({
       });
       const data = await res.json() as { url?: string; error?: string };
       if (!res.ok || !data.url) {
-        throw new Error(apiErrorMessage(data, "Upload failed."));
+        throw new Error(apiErrorMessage(data, t("lipSyncSection.errUploadFailedPeriod")));
       }
       updateLipSync({ uploadedVocalStemUrl: data.url, audioSource: "vocals" });
     } catch (err) {
-      setStemUploadError(plainErrorText(err, "Upload failed"));
+      setStemUploadError(plainErrorText(err, t("lipSyncSection.errUploadFailed")));
     } finally {
       setStemUploading(false);
     }
@@ -674,14 +676,14 @@ export function LipSyncSection({
       s.name?.toLowerCase().includes("background")
     );
     if (acapellaStems.length === 0) {
-      setAcapellaError("No vocal stems found in Music Mixer. Label your stems (Lead, Acapella, Background) and try again.");
+      setAcapellaError(t("lipSyncSection.errNoVocalStems"));
       return;
     }
     setAcapellaExporting(true);
     setAcapellaError(null);
     try {
       const token = await getAccessToken();
-      if (!token) throw new Error("You need to be signed in to export audio.");
+      if (!token) throw new Error(t("lipSyncSection.errSignInExport"));
       /* /api/music/export is async: it answers 202 { jobId, status: "queued" }
          and the file URL only exists in the polled job result, so the old
          direct read of data.url always failed. requestAudioExport owns that
@@ -709,7 +711,7 @@ export function LipSyncSection({
       if (!resp) return; // user cancelled the credit confirmation
       updateLipSync({ uploadedVocalStemUrl: resp.url, audioSource: "vocals" });
     } catch (err) {
-      setAcapellaError(plainErrorText(err, "Export failed"));
+      setAcapellaError(plainErrorText(err, t("lipSyncSection.errExportFailed")));
     } finally {
       setAcapellaExporting(false);
     }
@@ -729,7 +731,7 @@ export function LipSyncSection({
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-        throw new Error(apiErrorMessage(body, "We couldn't check that job — please try again."));
+        throw new Error(apiErrorMessage(body, t("lipSyncSection.errCheckJob")));
       }
       const data = await res.json() as { status: string; outputUrl?: string; error?: string; provider?: string | null };
       const normalStatus = data.status.toLowerCase();
@@ -748,14 +750,14 @@ export function LipSyncSection({
       if (normalStatus === "failed") {
         updateClipEdit(selectedScene.id, {
           lipSyncStatus: "failed",
-          lipSyncError:  plainErrorText(data.error, "Lip sync job failed."),
+          lipSyncError:  plainErrorText(data.error, t("lipSyncSection.errJobFailed")),
         });
         /* Do NOT setApplyError — shown in checkJobResult panel */
       }
       /* "completed": do NOT auto-save — user chooses via buttons in the panel.
          "processing" / "pending": leave status as-is, never mark failed. */
     } catch (err) {
-      setApplyError(plainErrorText(err, "We couldn't check that job — please try again."));
+      setApplyError(plainErrorText(err, t("lipSyncSection.errCheckJob")));
     } finally {
       setCheckJobLoading(false);
     }
@@ -828,13 +830,13 @@ export function LipSyncSection({
   /* ── Apply to selected ── */
   async function applyToSelected() {
     if (!selectedScene) return;
-    if (!clipAttached)  { setApplyError("This scene has no video clip yet — add one before lip sync."); return; }
+    if (!clipAttached)  { setApplyError(t("lipSyncSection.errNoClip")); return; }
 
     /* Guard: don't resubmit if a the provider job is already in flight */
     const existingJobId = getClipEdit(settings, selectedScene.id).lipSyncJobId;
     const existingStatus = getClipEdit(settings, selectedScene.id).lipSyncStatus;
     if (existingJobId && existingStatus === "processing") {
-      setApplyError("Lip Sync job already processing. Checking status instead of submitting again.");
+      setApplyError(t("lipSyncSection.errAlreadyProcessing"));
       return;
     }
 
@@ -850,20 +852,20 @@ export function LipSyncSection({
     }
 
     if (!providerConnected) {
-      setApplyError("Lip Sync is not connected on this site yet — real lip sync is unavailable right now. Demo mode still works.");
+      setApplyError(t("lipSyncSection.errNotConnectedDemo"));
       return;
     }
-    if (!audioReady) { setApplyError("No audio source available."); return; }
+    if (!audioReady) { setApplyError(t("lipSyncSection.errNoAudioSource")); return; }
 
     /* ── Pre-flight: check both URLs are reachable before burning credits ── */
     const check = await checkInputs(effectiveAudioUrl!, selectedScene.demoClipUrl!);
     if (check) {
       if (!check.audio.found) {
-        setApplyError("The audio file couldn't be reached — check it and try again.");
+        setApplyError(t("lipSyncSection.errAudioUnreachable"));
         return;
       }
       if (!check.clip.found) {
-        setApplyError("The scene clip couldn't be reached — try again, or pick a different clip.");
+        setApplyError(t("lipSyncSection.errClipUnreachable"));
         return;
       }
     }
@@ -934,7 +936,7 @@ export function LipSyncSection({
         lipSyncTimingMismatch:  false,
       });
     } catch (err) {
-      const msg = plainErrorText(err, "Lip sync didn't land — try again.");
+      const msg = plainErrorText(err, t("lipSyncSection.errDidntLand"));
       if (err instanceof StillProcessingError) {
         /* Keep status as processing — the provider may still be running */
         updateClipEdit(sceneId, { lipSyncError: msg });
@@ -950,7 +952,7 @@ export function LipSyncSection({
   /* ── Apply to all ── */
   async function applyToAll() {
     const eligible = clipsWithFaces.filter(s => !!s.demoClipUrl);
-    if (eligible.length === 0) { setApplyError("No clips with detectable faces found."); return; }
+    if (eligible.length === 0) { setApplyError(t("lipSyncSection.errNoClipsWithFaces")); return; }
 
     /* Demo mode — simulate each clip, no real API calls */
     if (demoMode) {
@@ -977,10 +979,10 @@ export function LipSyncSection({
     }
 
     if (!providerConnected) {
-      setApplyError("Lip Sync is not connected on this site yet — real lip sync is unavailable right now. Demo mode still works.");
+      setApplyError(t("lipSyncSection.errNotConnectedDemo"));
       return;
     }
-    if (!audioReady) { setApplyError("No audio source available."); return; }
+    if (!audioReady) { setApplyError(t("lipSyncSection.errNoAudioSource")); return; }
 
     setApplyError(null);
     setApplyDebug(null);
@@ -1049,7 +1051,7 @@ export function LipSyncSection({
           },
           fetchImpl: skipConfirmFetch,
         });
-        if (!result) { setApplyError("Cancelled."); return; } // cannot happen (pre-confirmed), defensive
+        if (!result) { setApplyError(t("lipSyncSection.errCancelled")); return; } // cannot happen (pre-confirmed), defensive
         updateClipEdit(scene.id, {
           lipSyncUrl:         result.url,
           lipSyncStatus:      "done",
@@ -1061,13 +1063,13 @@ export function LipSyncSection({
           replaceUrl:         result.url,
         });
       } catch (err) {
-        const msg = plainErrorText(err, "Lip sync didn't land — try again.");
+        const msg = plainErrorText(err, t("lipSyncSection.errDidntLand"));
         if (err instanceof StillProcessingError) {
           updateClipEdit(scene.id, { lipSyncError: msg });
-          setProcessState(p => p ? { ...p, lastError: `Scene ${scene.sceneNumber}: still processing` } : null);
+          setProcessState(p => p ? { ...p, lastError: t("lipSyncSection.sceneStillProcessing", { number: scene.sceneNumber }) } : null);
         } else {
           updateClipEdit(scene.id, { lipSyncStatus: "failed", lipSyncError: msg });
-          setProcessState(p => p ? { ...p, lastError: `Scene ${scene.sceneNumber}: ${msg}` } : null);
+          setProcessState(p => p ? { ...p, lastError: t("lipSyncSection.sceneErrorLine", { number: scene.sceneNumber, message: msg }) } : null);
           if (err instanceof LipSyncNetworkError) setApplyDebug(err.debug);
         }
       }
@@ -1084,7 +1086,7 @@ export function LipSyncSection({
     setAutoAiOk(null);
 
     if (!selectedScene) {
-      setAutoAiMessage("No scene selected. Choose a scene with a video clip from the selector above.");
+      setAutoAiMessage(t("lipSyncSection.msgNoScene"));
       setAutoAiOk(false);
       return;
     }
@@ -1093,14 +1095,14 @@ export function LipSyncSection({
 
     /* Guard: completed result already exists — do not resubmit */
     if (ce.lipSyncStatus === "done" && ce.lipSyncUrl) {
-      setAutoAiMessage("Completed lip sync result already found. Use the actions below or submit a new job if you want to update.");
+      setAutoAiMessage(t("lipSyncSection.msgCompletedFound"));
       setAutoAiOk(true);
       return;
     }
 
     /* Guard: processing job exists — check instead of resubmit */
     if (ce.lipSyncJobId && ce.lipSyncStatus === "processing") {
-      setAutoAiMessage("Existing lip sync job is processing. Checking status instead of submitting again…");
+      setAutoAiMessage(t("lipSyncSection.msgProcessingCheck"));
       setAutoAiOk(null);
       void checkExistingJob();
       return;
@@ -1108,21 +1110,21 @@ export function LipSyncSection({
 
     /* Check provider */
     if (!providerConnected) {
-      setAutoAiMessage("Lip Sync is not connected on this site yet — real lip sync is unavailable right now.");
+      setAutoAiMessage(t("lipSyncSection.msgNotConnected"));
       setAutoAiOk(false);
       return;
     }
 
     /* Check audio source */
     if (!audioReady) {
-      setAutoAiMessage("No audio source available. Upload project audio or connect Music Mixer first.");
+      setAutoAiMessage(t("lipSyncSection.msgNoAudio"));
       setAutoAiOk(false);
       return;
     }
 
     /* Check clip */
     if (!selectedScene.demoClipUrl) {
-      setAutoAiMessage("No video clip on this scene. Generate clips first in the Clips tab.");
+      setAutoAiMessage(t("lipSyncSection.msgNoClip"));
       setAutoAiOk(false);
       return;
     }
@@ -1130,13 +1132,13 @@ export function LipSyncSection({
     /* Auto-fix timing if mismatch detected */
     if (timingBlock) {
       rebuildFromRealClipDuration();
-      setAutoAiMessage("Timing mismatch auto-detected — audio segment rebuilt from real clip duration. Click Auto Lip Sync again once the clip duration reloads.");
+      setAutoAiMessage(t("lipSyncSection.msgTimingRebuilt"));
       setAutoAiOk(false);
       return;
     }
 
     /* All checks passed — open the confirmation dialog */
-    setAutoAiMessage("All checks passed. Confirm the paid lip sync job in the dialog below.");
+    setAutoAiMessage(t("lipSyncSection.msgAllChecksPassed"));
     setAutoAiOk(true);
     setApplyError(null);
     setConfirmOpen("single");
@@ -1293,8 +1295,8 @@ export function LipSyncSection({
       analyzedAt: new Date().toLocaleTimeString(), lastError: null,
     });
 
-    if (!selectedScene || !ce) return blank("No clip selected", "Select a clip in the Scene Selector above.");
-    if (!ce.lipSyncUrl)        return blank("No lip sync result yet", "Run Auto Lip Sync first, then re-analyze.");
+    if (!selectedScene || !ce) return blank(t("lipSyncSection.docNoClipLabel"), t("lipSyncSection.docNoClipFix"));
+    if (!ce.lipSyncUrl)        return blank(t("lipSyncSection.docNoResultLabel"), t("lipSyncSection.docNoResultFix"));
 
     /* ── Offsets ── */
     const previewOffset     = ce.lipSyncAudioOffset  ?? 0;   // shifts audio window sent to the engine
@@ -1346,8 +1348,8 @@ export function LipSyncSection({
     /* ── Diagnosis — highest-priority issue wins ─────────────────────────────
        IMPORTANT: "perfect" must NEVER fire when exportMatchesPreview = false.  ── */
     let issue: DoctorIssue = "perfect";
-    let label  = "Perfect — timing verified";
-    let fix    = "Export offset matches preview. No changes required.";
+    let label  = t("lipSyncSection.docPerfectLabel");
+    let fix    = t("lipSyncSection.docPerfectFix");
     let conf   = 95;
     let recOff: number | null = null;
 
@@ -1355,48 +1357,48 @@ export function LipSyncSection({
       /* Export has an offset that doesn't align with what the preview confirmed */
       if (totalExportOffset > ABS) {
         issue = "export-mismatch";
-        label = "Export mismatch detected";
-        fix   = `Export will delay lip sync video by ${fmtOff2(totalExportOffset)} but preview offset is ${fmtOff2(previewOffset)}. Verify in preview first, then re-analyze.`;
+        label = t("lipSyncSection.docExportMismatchLabel");
+        fix   = t("lipSyncSection.docMismatchDelayFix", { export: fmtOff2(totalExportOffset), preview: fmtOff2(previewOffset) });
         conf  = 85;
       } else if (totalExportOffset < -ABS) {
         issue = "export-mismatch";
-        label = "Export mismatch detected";
-        fix   = `Export will advance lip sync video by ${fmtOff2(totalExportOffset)} but preview offset is ${fmtOff2(previewOffset)}. Verify in preview first, then re-analyze.`;
+        label = t("lipSyncSection.docExportMismatchLabel");
+        fix   = t("lipSyncSection.docMismatchAdvanceFix", { export: fmtOff2(totalExportOffset), preview: fmtOff2(previewOffset) });
         conf  = 85;
       } else {
         /* preview has offset but export is near zero */
         issue = "offset-missing-in-export";
-        label = "Offset missing in export";
-        fix   = `Preview audio was shifted by ${fmtOff2(previewOffset)} but export fine-tune is 0. Apply ${fmtOff2(previewOffset)} to export.`;
+        label = t("lipSyncSection.docOffsetMissingLabel");
+        fix   = t("lipSyncSection.docMissingFix1", { preview: fmtOff2(previewOffset) });
         conf  = 88; recOff = previewOffset;
       }
     } else if (mode === "export" && offsetMissing) {
-      issue = "offset-missing-in-export"; label = "Offset missing in export";
-      fix   = `Apply preview offset (${fmtOff2(previewOffset)}) to export fine-tune.`; conf = 88; recOff = previewOffset;
+      issue = "offset-missing-in-export"; label = t("lipSyncSection.docOffsetMissingLabel");
+      fix   = t("lipSyncSection.docMissingFix2", { preview: fmtOff2(previewOffset) }); conf = 88; recOff = previewOffset;
     } else if (mode === "export" && offsetReversed) {
-      issue = "offset-reversed-in-export"; label = "Offset reversed in export";
-      fix   = `Flip export fine-tune from ${fmtOff2(exportFineTune)} to ${fmtOff2(previewOffset)}.`; conf = 85; recOff = previewOffset;
+      issue = "offset-reversed-in-export"; label = t("lipSyncSection.docReversedLabel");
+      fix   = t("lipSyncSection.docReversedFix", { fineTune: fmtOff2(exportFineTune), preview: fmtOff2(previewOffset) }); conf = 85; recOff = previewOffset;
     } else if (mode === "export" && offsetDoubleApplied) {
-      issue = "offset-double-applied"; label = "Offset double-applied";
-      fix   = `Export fine-tune looks doubled. Halve it to ${fmtOff2(previewOffset)}.`; conf = 80; recOff = previewOffset;
+      issue = "offset-double-applied"; label = t("lipSyncSection.docDoubleLabel");
+      fix   = t("lipSyncSection.docDoubleFix", { preview: fmtOff2(previewOffset) }); conf = 80; recOff = previewOffset;
     } else if (previewOffset > ABS) {
       /* Mouth opened before audio in preview → delay the lip sync VIDEO */
-      issue = "mouth-too-early"; label = "Mouth too early";
-      fix   = `Delay lip sync video by ${fmtOff2(previewOffset)} (add black padding at video start; scene audio unchanged).`; conf = 82; recOff = previewOffset;
+      issue = "mouth-too-early"; label = t("lipSyncSection.docEarlyLabel");
+      fix   = t("lipSyncSection.docEarlyFix", { preview: fmtOff2(previewOffset) }); conf = 82; recOff = previewOffset;
     } else if (previewOffset < -ABS) {
       /* Mouth opened after audio in preview → advance the lip sync VIDEO */
-      issue = "mouth-too-late"; label = "Mouth too late";
-      fix   = `Advance lip sync video by ${fmtOff2(-previewOffset)} (trim video start; scene audio unchanged).`; conf = 82; recOff = previewOffset;
+      issue = "mouth-too-late"; label = t("lipSyncSection.docLateLabel");
+      fix   = t("lipSyncSection.docLateFix", { amount: fmtOff2(-previewOffset) }); conf = 82; recOff = previewOffset;
     } else if (timingDiff != null && timingDiff > 0.4) {
-      issue = "audio-starts-too-early"; label = "Audio section timing mismatch";
-      fix   = "Adjust audio offset in Fine-tune Timing above until timing diff < 0.25s."; conf = 78;
+      issue = "audio-starts-too-early"; label = t("lipSyncSection.docAudioMismatchLabel");
+      fix   = t("lipSyncSection.docAudioMismatchFix"); conf = 78;
     } else if (timingOk === false) {
-      issue = "low-confidence"; label = "Timing borderline — verify manually";
-      fix   = "Preview the lip sync result and make small manual adjustments."; conf = 65;
+      issue = "low-confidence"; label = t("lipSyncSection.docBorderlineLabel");
+      fix   = t("lipSyncSection.docBorderlineFix"); conf = 65;
     } else if (!exportMatchesPreview) {
       /* Catch-all — should not reach here, but guarantee no false "perfect" */
-      issue = "export-mismatch"; label = "Export mismatch detected";
-      fix   = "Export offset does not match preview. Re-analyze after adjusting."; conf = 70;
+      issue = "export-mismatch"; label = t("lipSyncSection.docExportMismatchLabel");
+      fix   = t("lipSyncSection.docMismatchFixGeneric"); conf = 70;
     }
 
     return {
@@ -1582,7 +1584,7 @@ export function LipSyncSection({
       }
       throw new Error("Scene test timed out after 4 minutes.");
     } catch (err) {
-      const msg = plainErrorText(err, "Lip sync didn't land — try again.");
+      const msg = plainErrorText(err, t("lipSyncSection.errDidntLand"));
       setSceneTestError(msg);
     } finally {
       setSceneTestRunning(false);
@@ -1599,15 +1601,15 @@ export function LipSyncSection({
 
       {/* ── Enable Lip Sync ── */}
       <EditorCard
-        title="Lip Sync"
-        subtitle="Match artist mouth movement to project audio"
+        title={t("lipSyncSection.cardTitle")}
+        subtitle={t("lipSyncSection.cardSubtitle")}
         icon={<Mic2 className="h-4 w-4" />}
       >
         <Toggle
           value={ls.enabled}
           onChange={v => updateLipSync({ enabled: v })}
-          label="Enable Lip Sync"
-          sub="Applies lip sync to video clips using project vocals"
+          label={t("lipSyncSection.enableLabel")}
+          sub={t("lipSyncSection.enableSub")}
         />
       </EditorCard>
 
@@ -1616,8 +1618,8 @@ export function LipSyncSection({
           helper. It never starts a job and never charges; generation
           keeps charging on its existing rail when a job is submitted. ── */}
       <EditorCard
-        title="Lip Sync Starters"
-        subtitle="Pick a starting setup — it only fills in the settings on this page"
+        title={t("lipSyncSection.startersTitle")}
+        subtitle={t("lipSyncSection.startersSubtitle")}
         icon={<Sparkles className="h-4 w-4" />}
       >
         <div className="space-y-3" data-testid="lipsync-starter-presets">
@@ -1663,9 +1665,7 @@ export function LipSyncSection({
             })}
           </div>
           <p className="text-[10px] text-white/35 leading-relaxed">
-            Choosing a starter is free and never starts a job — it only
-            fills in the settings below. When you apply lip sync to a clip,
-            generation is charged as usual.
+            {t("lipSyncSection.startersNote")}
           </p>
         </div>
       </EditorCard>
@@ -1695,13 +1695,13 @@ export function LipSyncSection({
               {!providerLoading && !providerConnected && demoMode && (
                 <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-blue-500/30 bg-blue-500/[0.06] text-blue-400 text-[11px] font-semibold">
                   <FlaskConical className="h-3.5 w-3.5 shrink-0" />
-                  Demo Mode Active — simulations only, no real API calls
+                  {t("lipSyncSection.demoBanner")}
                   <button
                     type="button"
                     onClick={() => setDemoMode(false)}
                     className="ml-auto text-white/50 hover:text-white/60 transition-colors"
-                    aria-label="Exit demo mode"
-                    title="Exit demo mode"
+                    aria-label={t("lipSyncSection.exitDemo")}
+                    title={t("lipSyncSection.exitDemo")}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -1714,10 +1714,10 @@ export function LipSyncSection({
                   <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] text-amber-400 text-[11px] font-semibold">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                     <span>
-                      {providerStatus?.missingKeyMessage ?? "Lip Sync is not connected yet."}
+                      {providerStatus?.missingKeyMessage ?? t("lipSyncSection.notConnectedFallback")}
                       <br />
                       <span className="font-normal text-amber-400">
-                        Real lip sync turns on when the site connects its lip-sync service. Until then, Demo Mode below still lets you rehearse the full flow.
+                        {t("lipSyncSection.notConnectedNote")}
                       </span>
                     </span>
                   </div>
@@ -1726,12 +1726,12 @@ export function LipSyncSection({
                     <>
                       {/* Setup steps */}
                       <div className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-3 space-y-2">
-                        <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">Lip Sync Setup</p>
+                        <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">{t("lipSyncSection.setupHeading")}</p>
                         {[
-                          "Lip Sync is a site service — there is nothing for you to install or connect.",
-                          "When the service is connected, this panel shows Connected and Apply runs for real.",
-                          "Your project, clips, and settings are saved either way.",
-                          "Use Demo Mode below to rehearse the flow with simulations.",
+                          t("lipSyncSection.setupStep1"),
+                          t("lipSyncSection.setupStep2"),
+                          t("lipSyncSection.setupStep3"),
+                          t("lipSyncSection.setupStep4"),
                         ].map((step, i) => (
                           <div key={i} className="flex items-start gap-2">
                             <span className="shrink-0 inline-flex items-center justify-center h-4 w-4 rounded-full bg-white/10 text-[9px] font-black text-white/50 mt-0.5">{i + 1}</span>
@@ -1747,7 +1747,7 @@ export function LipSyncSection({
                           className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-primary/40 bg-primary/[0.08] text-primary text-[11px] font-bold hover:bg-primary/[0.15] transition-colors"
                         >
                           <KeyRound className="h-3.5 w-3.5" />
-                          Why Is It Off?
+                          {t("lipSyncSection.whyOffBtn")}
                         </button>
                         <button
                           type="button"
@@ -1755,7 +1755,7 @@ export function LipSyncSection({
                           className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.03] text-white/60 text-[11px] font-bold hover:bg-white/5 transition-colors"
                         >
                           <FlaskConical className="h-3.5 w-3.5" />
-                          Use Demo Mode For Now
+                          {t("lipSyncSection.demoModeBtn")}
                         </button>
                       </div>
                     </>
@@ -1764,12 +1764,12 @@ export function LipSyncSection({
                   {/* "Why Is It Off?" instructions */}
                   {showKeyInstructions && (
                     <div className="rounded-xl border border-primary/20 bg-primary/[0.04] px-3 py-3 space-y-2.5">
-                      <p className="text-[11px] font-bold text-primary">Lip Sync is connected by the site, not by creators:</p>
+                      <p className="text-[11px] font-bold text-primary">{t("lipSyncSection.whyOffHeading")}</p>
                       <div className="space-y-1.5">
                         {[
-                          "There is no key for you to add — the connection lives on the site's server.",
-                          "When the site connects the service, this panel flips to Connected on its own.",
-                          "Hit Refresh to check again, or use Demo Mode to keep working.",
+                          t("lipSyncSection.whyOffStep1"),
+                          t("lipSyncSection.whyOffStep2"),
+                          t("lipSyncSection.whyOffStep3"),
                         ].map((step, i) => (
                           <div key={i} className="flex items-start gap-2">
                             <span className="shrink-0 inline-flex items-center justify-center h-4 w-4 rounded-full bg-primary/20 text-[9px] font-black text-primary/70 mt-0.5">{i + 1}</span>
@@ -1784,14 +1784,14 @@ export function LipSyncSection({
                           disabled={providerLoading}
                           className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-primary text-black text-[11px] font-bold hover:bg-primary/90 transition-colors disabled:opacity-50"
                         >
-                          <RefreshCw className="h-3 w-3" /> Refresh
+                          <RefreshCw className="h-3 w-3" /> {t("lipSyncSection.refreshBtn")}
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowKeyInstructions(false)}
                           className="px-3 py-2 rounded-xl border border-white/10 text-white/40 text-[11px] hover:bg-white/[0.04] transition-colors"
                         >
-                          Back
+                          {t("lipSyncSection.backBtn")}
                         </button>
                       </div>
                     </div>
@@ -2031,14 +2031,14 @@ export function LipSyncSection({
           </EditorCard>
 
           {/* ── Audio Source ── */}
-          <EditorCard title="Lip Sync Audio Source" icon={<Radio className="h-4 w-4" />}>
+          <EditorCard title={t("lipSyncSection.audioCardTitle")} icon={<Radio className="h-4 w-4" />}>
             <div className="space-y-3">
               <Segmented
                 value={ls.audioSource}
                 onChange={(v: "vocals" | "full") => updateLipSync({ audioSource: v })}
                 options={[
-                  { value: "vocals" as const, label: "Vocals Only" },
-                  { value: "full"   as const, label: "Full Mix" },
+                  { value: "vocals" as const, label: t("lipSyncSection.vocalsOnly") },
+                  { value: "full"   as const, label: t("lipSyncSection.fullMix") },
                 ]}
               />
               <div className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5 space-y-1.5">
@@ -2090,15 +2090,14 @@ export function LipSyncSection({
               {ls.audioSource === "vocals" && !vocalStemFound && (
                 <div className="flex items-start gap-2 px-3 py-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.05] text-amber-400 text-[10px]">
                   <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5" />
-                  No vocal stem found. Using full mix may reduce lip sync accuracy.
-                  Upload or export a vocal stem below for better results.
+                  {t("lipSyncSection.fullMixWarning")}
                 </div>
               )}
 
               {/* Upload vocal stem */}
               <div className="space-y-2">
-                <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Upload Vocal Stem</p>
-                <input aria-label="Upload vocal stem"
+                <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">{t("lipSyncSection.uploadStemHeading")}</p>
+                <input aria-label={t("lipSyncSection.uploadStemAria")}
                   ref={stemInputRef}
                   type="file"
                   accept="audio/*"
@@ -2116,8 +2115,8 @@ export function LipSyncSection({
                   className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border border-white/10 bg-white/[0.03] text-white/60 text-[11px] font-semibold hover:bg-white/5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {stemUploading
-                    ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Uploading…</>
-                    : <><Upload className="h-3.5 w-3.5" /> Upload Vocal Stem</>}
+                    ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("lipSyncSection.uploading")}</>
+                    : <><Upload className="h-3.5 w-3.5" /> {t("lipSyncSection.uploadStemBtn")}</>}
                 </button>
                 {stemUploadError && (
                   <p className="text-[10px] text-red-400/80">{stemUploadError}</p>
@@ -2125,14 +2124,14 @@ export function LipSyncSection({
                 {ls.uploadedVocalStemUrl && (
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] text-green-400/80 flex items-center gap-1">
-                      <CheckCircle2 className="h-3 w-3" /> Vocal stem uploaded
+                      <CheckCircle2 className="h-3 w-3" /> {t("lipSyncSection.stemUploaded")}
                     </span>
                     <button
                       type="button"
                       onClick={() => updateLipSync({ uploadedVocalStemUrl: null })}
                       className="text-[10px] text-white/50 hover:text-red-400 transition-colors"
                     >
-                      Remove
+                      {t("lipSyncSection.removeBtn")}
                     </button>
                   </div>
                 )}
@@ -2140,21 +2139,21 @@ export function LipSyncSection({
 
               {/* Export acapella from Music Mixer */}
               <div className="space-y-2">
-                <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Export Vocals from Music Mixer</p>
+                <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">{t("lipSyncSection.exportVocalsHeading")}</p>
                 <button
                   type="button"
                   disabled={acapellaExporting || ms.stems.length === 0}
                   onClick={() => void exportAcapellaStem()}
                   className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border border-white/10 bg-white/[0.03] text-white/60 text-[11px] font-semibold hover:bg-white/5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                  title={ms.stems.length === 0 ? "Add stems in the Music Mixer first" : undefined}
+                  title={ms.stems.length === 0 ? t("lipSyncSection.addStemsTitle") : undefined}
                 >
                   {acapellaExporting
-                    ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Exporting…</>
-                    : <><Music className="h-3.5 w-3.5" /> Export Vocals / Acapella Stem</>}
+                    ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("lipSyncSection.exporting")}</>
+                    : <><Music className="h-3.5 w-3.5" /> {t("lipSyncSection.exportVocalsBtn")}</>}
                 </button>
                 {ms.stems.length === 0 && (
                   <p className="text-[10px] text-white/45">
-                    Vocal stem export not connected yet — add stems in the Music Mixer tab.
+                    {t("lipSyncSection.exportVocalsNote")}
                   </p>
                 )}
                 {acapellaError && (
@@ -2165,11 +2164,11 @@ export function LipSyncSection({
           </EditorCard>
 
           {/* ── Scene selector ── */}
-          <EditorCard title="Select Clip / Scene" icon={<Sliders className="h-4 w-4" />}>
+          <EditorCard title={t("lipSyncSection.sceneCardTitle")} icon={<Sliders className="h-4 w-4" />}>
             <div className="space-y-3">
               {clipsWithFaces.length === 0 ? (
                 <div className="text-[11px] text-white/40 text-center py-3">
-                  No clips with video URLs found. Generate or upload clips first.
+                  {t("lipSyncSection.noClipsNote")}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-1 max-h-48 overflow-y-auto">
@@ -2205,7 +2204,7 @@ export function LipSyncSection({
 
           {/* ── Clip Check (no face detection runs — see N-04 note above) ── */}
           {selectedScene && (
-            <EditorCard title="Clip Check" icon={<User className="h-4 w-4" />}>
+            <EditorCard title={t("lipSyncSection.clipCheckTitle")} icon={<User className="h-4 w-4" />}>
               <div className="space-y-2">
                 <div className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5 space-y-1.5">
                   <StatusRow label="scene selected"    value={`Scene ${selectedScene.sceneNumber}`} ok={null} />
@@ -2216,7 +2215,7 @@ export function LipSyncSection({
                 {!clipAttached && (
                   <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] text-amber-400 text-[11px] font-semibold">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                    This scene has no video clip yet — add one before lip sync.
+                    {t("lipSyncSection.errNoClip")}
                   </div>
                 )}
               </div>
@@ -2224,39 +2223,36 @@ export function LipSyncSection({
           )}
 
           {/* ── Settings ── */}
-          <EditorCard title="Lip Sync Settings" icon={<Sliders className="h-4 w-4" />}>
+          <EditorCard title={t("lipSyncSection.settingsTitle")} icon={<Sliders className="h-4 w-4" />}>
             <div className="space-y-4">
               <div>
-                <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-2">Strength</p>
+                <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-2">{t("lipSyncSection.strengthHeading")}</p>
                 <Segmented
                   value={ls.strength}
                   onChange={(v: LipSyncStrength) => updateLipSync({ strength: v })}
                   options={[
-                    { value: "low"    as const, label: "Low" },
-                    { value: "medium" as const, label: "Medium" },
-                    { value: "high"   as const, label: "High" },
+                    { value: "low"    as const, label: t("lipSyncSection.strengthLow") },
+                    { value: "medium" as const, label: t("lipSyncSection.strengthMedium") },
+                    { value: "high"   as const, label: t("lipSyncSection.strengthHigh") },
                   ]}
                 />
                 <p className="mt-2 text-[10px] leading-relaxed text-white/35">
-                  How expressive the mouth performance is. Your choice is
-                  recorded with every job — the current model sets
-                  expression automatically, and this dial takes effect on
-                  the lipsync-2 model.
+                  {t("lipSyncSection.strengthNote")}
                 </p>
               </div>
               <div className="space-y-1 divide-y divide-white/5">
                 <Toggle
                   value={ls.preserveFaceIdentity}
                   onChange={v => updateLipSync({ preserveFaceIdentity: v })}
-                  label="Preserve Face Identity"
-                  sub="Always on — the model preserves the original face by design; the provider offers no off switch"
+                  label={t("lipSyncSection.preserveFaceLabel")}
+                  sub={t("lipSyncSection.preserveFaceSub")}
                 />
                 <div className="pt-1">
                   <Toggle
                     value={ls.preserveArtistLook}
                     onChange={v => updateLipSync({ preserveArtistLook: v })}
-                    label="Preserve Artist Look"
-                    sub="Always on — the model keeps the artist's style, skin tone, and expression automatically"
+                    label={t("lipSyncSection.preserveLookLabel")}
+                    sub={t("lipSyncSection.preserveLookSub")}
                   />
                 </div>
               </div>
@@ -2406,7 +2402,7 @@ export function LipSyncSection({
           )}
 
           {/* ── Auto AI Lip Sync ── */}
-          <EditorCard title="Auto Lip Sync" icon={<Radio className="h-4 w-4" />}>
+          <EditorCard title={t("lipSyncSection.autoCardTitle")} icon={<Radio className="h-4 w-4" />}>
             {(() => {
               const ce = selectedClipEdit;
               const hasCompletedResult = ce?.lipSyncStatus === "done" && !!ce.lipSyncUrl;
@@ -2467,8 +2463,8 @@ export function LipSyncSection({
                     const canSave      = !!selectedScene && !!resultUrl;
                     const canUse       = !!selectedScene && !!resultUrl;
                     const disabledReason =
-                      !selectedScene ? "no scene selected"
-                      : !resultUrl   ? "result URL missing"
+                      !selectedScene ? t("lipSyncSection.noSceneSelected")
+                      : !resultUrl   ? t("lipSyncSection.resultUrlMissing")
                       : null;
 
                     /* Inline save — does not require a jobId */
@@ -2493,10 +2489,10 @@ export function LipSyncSection({
                       <div className="rounded-xl border border-green-500/30 bg-green-500/[0.05] px-3 py-3 space-y-2.5">
                         <div className="flex items-center gap-2">
                           <CheckCircle2 className="h-4 w-4 text-green-400 shrink-0" />
-                          <p className="text-[12px] font-bold text-green-300">Completed lip sync result already found.</p>
+                          <p className="text-[12px] font-bold text-green-300">{t("lipSyncSection.completedHeadline")}</p>
                         </div>
                         <p className="text-[10px] text-green-400/70 leading-snug">
-                          Do not resubmit. Use the actions below, or scroll to Apply Lip Sync to submit a corrected job if needed.
+                          {t("lipSyncSection.completedNote")}
                         </p>
                         {/* Item 191: the 0230 result_meta, stated plainly —
                             final dimensions + any resolution reduction. */}
@@ -2516,9 +2512,9 @@ export function LipSyncSection({
                               onClick={() => resultUrl && setPreviewModalUrl(resultUrl)}
                               className="flex items-center justify-center gap-1.5 py-2 rounded-lg border border-white/10 bg-white/[0.04] text-white/70 text-[11px] font-semibold hover:bg-white/10 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
                             >
-                              <Play className="h-3 w-3" /> Preview Result
+                              <Play className="h-3 w-3" /> {t("lipSyncSection.previewResultBtn")}
                             </button>
-                            {!canPreview && <p className="text-[9px] text-red-400/70 text-center">result URL missing</p>}
+                            {!canPreview && <p className="text-[9px] text-red-400/70 text-center">{t("lipSyncSection.resultUrlMissing")}</p>}
                           </div>
 
                           {/* Use in Player */}
@@ -2529,7 +2525,7 @@ export function LipSyncSection({
                               onClick={() => attachResult(true)}
                               className="flex items-center justify-center gap-1.5 py-2 rounded-lg border border-primary/30 bg-primary/[0.06] text-primary text-[11px] font-semibold hover:bg-primary/[0.12] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
                             >
-                              <CheckCircle2 className="h-3 w-3" /> Use in Player
+                              <CheckCircle2 className="h-3 w-3" /> {t("lipSyncSection.useInPlayerBtn")}
                             </button>
                             {!canUse && <p className="text-[9px] text-red-400/70 text-center">{disabledReason}</p>}
                           </div>
@@ -2542,7 +2538,7 @@ export function LipSyncSection({
                               onClick={() => attachResult(false)}
                               className="flex items-center justify-center gap-1.5 py-2 rounded-lg border border-white/10 bg-white/[0.04] text-white/70 text-[11px] font-semibold hover:bg-white/10 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
                             >
-                              <Save className="h-3 w-3" /> Save to Scene
+                              <Save className="h-3 w-3" /> {t("lipSyncSection.saveToSceneBtn")}
                             </button>
                             {!canSave && <p className="text-[9px] text-red-400/70 text-center">{disabledReason}</p>}
                           </div>
@@ -2554,7 +2550,7 @@ export function LipSyncSection({
                               onClick={() => fineTuneRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
                               className="flex items-center justify-center gap-1.5 py-2 rounded-lg border border-white/10 bg-white/[0.04] text-white/60 text-[11px] font-semibold hover:bg-white/10 transition-colors"
                             >
-                              <Sliders className="h-3 w-3" /> Adjust Timing ↓
+                              <Sliders className="h-3 w-3" /> {t("lipSyncSection.adjustTimingBtn")}
                             </button>
                           </div>
                         </div>
@@ -2567,7 +2563,7 @@ export function LipSyncSection({
                           className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-primary/50 bg-primary/[0.10] text-primary text-[11px] font-bold hover:bg-primary/[0.18] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          Force Attach Completed Result
+                          {t("lipSyncSection.forceAttachBtn")}
                         </button>
                         {!canUse && (
                           <p className="text-[9px] text-red-400/70 text-center -mt-1">{disabledReason}</p>
@@ -2594,10 +2590,10 @@ export function LipSyncSection({
                     <div className="rounded-xl border border-amber-500/35 bg-amber-500/[0.06] px-3 py-3 space-y-2">
                       <div className="flex items-center gap-2">
                         <Loader2 className="h-4 w-4 text-amber-400 animate-spin shrink-0" />
-                        <p className="text-[12px] font-bold text-amber-300">Existing lip sync job processing.</p>
+                        <p className="text-[12px] font-bold text-amber-300">{t("lipSyncSection.processingHeadline")}</p>
                       </div>
                       <p className="text-[10px] text-amber-400 leading-snug">
-                        Checking status instead of submitting again.
+                        {t("lipSyncSection.processingNote")}
                       </p>
                       <button
                         type="button"
@@ -2606,8 +2602,8 @@ export function LipSyncSection({
                         className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg border border-amber-500/30 bg-amber-500/[0.08] text-amber-400 text-[11px] font-semibold hover:bg-amber-500/[0.14] disabled:opacity-50 transition-colors"
                       >
                         {checkJobLoading
-                          ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Checking…</>
-                          : <><RefreshCw className="h-3.5 w-3.5" /> Check Job Status</>}
+                          ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("lipSyncSection.checkingBtn")}</>
+                          : <><RefreshCw className="h-3.5 w-3.5" /> {t("lipSyncSection.checkJobStatusBtn")}</>}
                       </button>
                     </div>
                   )}
@@ -2621,7 +2617,7 @@ export function LipSyncSection({
                       className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-black text-[12px] font-bold hover:opacity-90 active:opacity-80 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Radio className="h-4 w-4" />
-                      Auto Lip Sync Selected Scene
+                      {t("lipSyncSection.autoRunBtn")}
                     </button>
                   )}
 
@@ -2629,11 +2625,10 @@ export function LipSyncSection({
                   {hasCompletedResult && selectedScene && (
                     <div ref={fineTuneRef} className="rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 space-y-2">
                       <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest">
-                        Auto Fine Tune Lip Sync
+                        {t("lipSyncSection.fineTuneHeading")}
                       </p>
                       <p className="text-[10px] text-white/40 leading-snug">
-                        Click <span className="text-white/60 font-semibold">Later +0.05s</span> if the mouth moves early (video is ahead of audio).
-                        Click <span className="text-white/60 font-semibold">Earlier −0.05s</span> if the mouth moves late.
+                        {t("lipSyncSection.fineTuneGuidePre")}<span className="text-white/60 font-semibold">{t("lipSyncSection.fineTuneLaterLabel")}</span>{t("lipSyncSection.fineTuneGuideMid")}<span className="text-white/60 font-semibold">{t("lipSyncSection.fineTuneEarlierLabel")}</span>{t("lipSyncSection.fineTuneGuidePost")}
                       </p>
                       <div className="flex gap-2">
                         <button
@@ -2641,20 +2636,20 @@ export function LipSyncSection({
                           onClick={() => selectedScene && updateClipEdit(selectedScene.id, { lipSyncOffsetSeconds: Math.max(-2, +(clipOffset - 0.05).toFixed(2)) })}
                           className="flex-1 py-2 rounded-lg border border-white/10 bg-white/[0.03] text-white/70 text-[11px] font-semibold hover:bg-white/5 transition-colors"
                         >
-                          Earlier −0.05s
+                          {t("lipSyncSection.fineTuneEarlierLabel")}
                         </button>
                         <button
                           type="button"
                           onClick={() => selectedScene && updateClipEdit(selectedScene.id, { lipSyncOffsetSeconds: Math.min(2, +(clipOffset + 0.05).toFixed(2)) })}
                           className="flex-1 py-2 rounded-lg border border-primary/30 bg-primary/[0.06] text-primary text-[11px] font-semibold hover:bg-primary/[0.12] transition-colors"
                         >
-                          Later +0.05s
+                          {t("lipSyncSection.fineTuneLaterLabel")}
                         </button>
                       </div>
                       {clipOffset !== 0 && (
                         <div className="flex items-center justify-between">
                           <span className="text-[10px] text-white/40">
-                            Current offset:{" "}
+                            {t("lipSyncSection.currentOffsetLabel")}{" "}
                             <span className="text-primary font-semibold">
                               {clipOffset >= 0 ? "+" : ""}{clipOffset.toFixed(2)}s
                             </span>
@@ -2664,7 +2659,7 @@ export function LipSyncSection({
                             onClick={() => selectedScene && updateClipEdit(selectedScene.id, { lipSyncOffsetSeconds: 0 })}
                             className="text-[10px] text-white/50 hover:text-white/60 transition-colors"
                           >
-                            Reset 0.00s
+                            {t("lipSyncSection.resetZeroBtn")}
                           </button>
                         </div>
                       )}
@@ -2679,12 +2674,12 @@ export function LipSyncSection({
                     type="button"
                     disabled={clipsWithFaces.length === 0 || (!demoMode && !audioReady)}
                     onClick={() => { setApplyError(null); setConfirmOpen("all"); }}
-                    title="Opens the Apply to All confirmation in the Apply Lip Sync card below"
+                    title={t("lipSyncSection.applyAllTitle")}
                     className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-white/10 bg-white/[0.03] text-white/60 text-[11px] font-bold hover:bg-white/5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     data-testid="btn-lip-sync-apply-all-auto"
                   >
                     <SkipForward className="h-3.5 w-3.5" />
-                    Apply to All Clips
+                    {t("lipSyncSection.applyAllClipsBtn")}
                   </button>
 
                 </div>
@@ -3589,8 +3584,8 @@ export function LipSyncSection({
                         className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-primary/30 bg-primary/[0.06] text-primary text-[11px] font-semibold hover:bg-primary/[0.12] disabled:opacity-40 transition-colors"
                       >
                         {checkJobLoading
-                          ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Checking…</>
-                          : <><RefreshCw className="h-3.5 w-3.5" /> Check Job Status</>}
+                          ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("lipSyncSection.checkingBtn")}</>
+                          : <><RefreshCw className="h-3.5 w-3.5" /> {t("lipSyncSection.checkJobStatusBtn")}</>}
                       </button>
                       <button
                         type="button"
@@ -4260,7 +4255,7 @@ async function callLipSyncBackend(req: LipSyncBackendRequest): Promise<LipSyncRe
 
   const startData = await startRes.json() as { jobId?: string; error?: string; code?: string };
   if (!startRes.ok || !startData.jobId) {
-    throw new Error(apiErrorMessage(startData, "Lip sync failed to start — please try again."));
+    throw new Error(apiErrorMessage(startData, i18n.t("lipSyncSection.errStartFailed")));
   }
 
   const { jobId } = startData;
@@ -4292,7 +4287,7 @@ async function callLipSyncBackend(req: LipSyncBackendRequest): Promise<LipSyncRe
           continue;
         }
         const body = (await pollRes.json().catch(() => ({}))) as { error?: string; message?: string };
-        throw new Error(`Job polling failed — ${apiErrorMessage(body, "please try again in a moment.")}`);
+        throw new Error(i18n.t("lipSyncSection.errPollingFailed", { message: apiErrorMessage(body, i18n.t("lipSyncSection.errPleaseTryMoment")) }));
       }
 
       job = await pollRes.json() as typeof job;
@@ -4301,7 +4296,7 @@ async function callLipSyncBackend(req: LipSyncBackendRequest): Promise<LipSyncRe
       if (err instanceof Error && err.message.startsWith("Job polling failed")) throw err;
       if (!pollBudget.noteTransientFailure()) {
         throw new Error(
-          "Job status checks kept failing — the lip sync job may still be running on the server. Use 'Check Job Status' to follow up.",
+          i18n.t("lipSyncSection.errStatusChecksFailed"),
         );
       }
       continue;
@@ -4316,7 +4311,7 @@ async function callLipSyncBackend(req: LipSyncBackendRequest): Promise<LipSyncRe
     }
 
     if (job.status === "done") {
-      if (!job.url) throw new Error("Lip sync job completed but returned no URL.");
+      if (!job.url) throw new Error(i18n.t("lipSyncSection.errCompletedNoUrl"));
       return { url: job.url, provider: job.provider ?? null, resultMeta: job.resultMeta ?? null };
     }
     if (job.status === "failed") {
@@ -4337,7 +4332,7 @@ async function callLipSyncBackend(req: LipSyncBackendRequest): Promise<LipSyncRe
       }
       throw new Error(
         withLipSyncRefundNote(
-          apiErrorMessage(verdictJob, "Lip sync job failed."),
+          apiErrorMessage(verdictJob, i18n.t("lipSyncSection.errJobFailed")),
           verdictJob,
           (credits) => i18n.t("lipSync.refundNote", { credits }),
         ),
@@ -4346,13 +4341,13 @@ async function callLipSyncBackend(req: LipSyncBackendRequest): Promise<LipSyncRe
     /* Backend polled the provider until its own limit — job may still be running */
     if (job.status === "processing" && job.code === "still_processing") {
       throw new StillProcessingError(
-        job.error ?? "Still processing. Check again in a few minutes.",
+        job.error ?? i18n.t("lipSyncSection.errStillProcessing"),
       );
     }
     /* "queued" | "processing" — keep polling */
   }
 
   throw new StillProcessingError(
-    "Lip sync is taking longer than 8 minutes. The job may still be running — use 'Check Job Status' to follow up.",
+    i18n.t("lipSyncSection.errTakingLong"),
   );
 }

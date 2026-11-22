@@ -49,7 +49,7 @@ describe("the provider status is a closed gate", () => {
   });
 
   it("a not-connected apply refuses with a plain error instead of fake-running", () => {
-    expect(lip).toContain('setApplyError("Lip Sync is not connected on this site yet — real lip sync is unavailable right now. Demo mode still works.");');
+    expect(lip).toContain('setApplyError(t("lipSyncSection.errNotConnectedDemo"));');
   });
 });
 
@@ -82,19 +82,19 @@ describe("the input pre-flight never fabricates a pass", () => {
   });
 
   it("a real found=false verdict blocks the apply with a specific error", () => {
-    expect(lip).toContain('setApplyError("The audio file couldn\'t be reached — check it and try again.");');
-    expect(lip).toContain('setApplyError("The scene clip couldn\'t be reached — try again, or pick a different clip.");');
+    expect(lip).toContain('setApplyError(t("lipSyncSection.errAudioUnreachable"));');
+    expect(lip).toContain('setApplyError(t("lipSyncSection.errClipUnreachable"));');
   });
 });
 
 describe("job checks surface the provider's truth", () => {
   it("a non-ok job check throws the server's message into the apply error", () => {
-    expect(lip).toContain('throw new Error(apiErrorMessage(body, "We couldn\'t check that job — please try again."));');
-    expect(lip).toContain('setApplyError(plainErrorText(err, "We couldn\'t check that job — please try again."));');
+    expect(lip).toContain('throw new Error(apiErrorMessage(body, t("lipSyncSection.errCheckJob")));');
+    expect(lip).toContain('setApplyError(plainErrorText(err, t("lipSyncSection.errCheckJob")));');
   });
 
   it("a provider-failed status marks the clip failed with the provider's error", () => {
-    expect(lip).toContain('lipSyncError:  plainErrorText(data.error, "Lip sync job failed."),');
+    expect(lip).toContain('lipSyncError:  plainErrorText(data.error, t("lipSyncSection.errJobFailed")),');
   });
 
   it("processing and pending are never marked failed", () => {
