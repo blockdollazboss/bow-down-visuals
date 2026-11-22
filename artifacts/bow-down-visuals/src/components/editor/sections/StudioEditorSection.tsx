@@ -22,6 +22,7 @@ import { plainErrorText } from "../../../lib/api-error";
  */
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Lock, LockOpen, Download,
   ChevronDown, ChevronUp, Copy, Check,
@@ -116,6 +117,7 @@ const CLIP_COLORS = [
 /* ─── Per-Clip Validation Row ────────────────────────────────────────── */
 
 function ClipValidRow({ v }: { v: ClipValidation }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(!v.ready);
   return (
     <div className={`rounded-lg border mb-1 overflow-hidden ${v.ready ? "border-green-500/15 bg-green-500/[0.03]" : "border-amber-500/30 bg-amber-500/[0.04]"}`}>
@@ -130,25 +132,25 @@ function ClipValidRow({ v }: { v: ClipValidation }) {
         </span>
         <span className="text-[8px] font-mono text-white/30 shrink-0">{fmt(v.timelineStart)}–{fmt(v.timelineEnd)}</span>
         <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ${v.ready ? "bg-green-500/15 text-green-400" : "bg-amber-500/15 text-amber-400"}`}>
-          {v.ready ? "Ready" : "Not ready"}
+          {v.ready ? t("studioEditorSection.readyBadge") : t("studioEditorSection.notReadyBadge")}
         </span>
         <span className="text-[8px] text-white/25 shrink-0">{open ? "▲" : "▼"}</span>
       </button>
       {open && (
         <div className="px-3 pb-2 grid grid-cols-2 gap-x-4 gap-y-1">
           {([
-            ["URL Exists",     v.urlExists ? "yes" : "⚠ NO",        v.urlExists],
-            ["URL Valid",      v.urlValid  ? "yes" : "⚠ INVALID",   v.urlValid],
-            ["Timeline Start", fmt(v.timelineStart),                  true],
-            ["Timeline End",   fmt(v.timelineEnd),                    true],
-            ["Timeline Dur",   `${v.timelineDur}s`,                   true],
-            ["Trim Start",     `${v.trimStart.toFixed(1)}s`,          true],
-            ["Trim End",       `${v.trimEnd.toFixed(1)}s`,            true],
-            ["Source Dur",     `${v.sourceDur.toFixed(1)}s`,          true],
-            ["Export Dur",     `${v.exportDur.toFixed(1)}s`,          v.exportDur > 0],
+            ["studioEditorSection.detailUrlExists",     v.urlExists ? t("studioEditorSection.valYes") : t("studioEditorSection.valNoUrl"),        v.urlExists],
+            ["studioEditorSection.detailUrlValid",      v.urlValid  ? t("studioEditorSection.valYes") : t("studioEditorSection.valInvalid"),   v.urlValid],
+            ["studioEditorSection.detailTimelineStart", fmt(v.timelineStart),                  true],
+            ["studioEditorSection.detailTimelineEnd",   fmt(v.timelineEnd),                    true],
+            ["studioEditorSection.detailTimelineDur",   t("studioEditorSection.seconds", { s: v.timelineDur }),                   true],
+            ["studioEditorSection.detailTrimStart",     t("studioEditorSection.seconds", { s: v.trimStart.toFixed(1) }),          true],
+            ["studioEditorSection.detailTrimEnd",       t("studioEditorSection.seconds", { s: v.trimEnd.toFixed(1) }),            true],
+            ["studioEditorSection.detailSourceDur",     t("studioEditorSection.seconds", { s: v.sourceDur.toFixed(1) }),          true],
+            ["studioEditorSection.detailExportDur",     t("studioEditorSection.seconds", { s: v.exportDur.toFixed(1) }),          v.exportDur > 0],
           ] as [string, string, boolean][]).map(([k, val, ok]) => (
             <div key={k} className="flex gap-2 text-[8px] font-mono items-baseline">
-              <span className="text-white/25 shrink-0 min-w-[80px]">{k}</span>
+              <span className="text-white/25 shrink-0 min-w-[80px]">{t(k)}</span>
               <span className={ok ? "text-white/60" : "text-amber-400 font-bold"}>{val}</span>
             </div>
           ))}
@@ -180,6 +182,7 @@ function ClipRepairPanel({
   /** While the timeline is locked, attaching a URL is an edit — refused. */
   timelineLocked?: boolean;
 }) {
+  const { t } = useTranslation();
   const [busy, setBusy] = useState<"repair" | "placeholder" | "regenerate" | null>(null);
   const [result, setResult] = useState<RepairResult | null>(null);
   const [regenJobId, setRegenJobId] = useState<string | null>(null);
@@ -230,7 +233,7 @@ function ClipRepairPanel({
           res.allClipsNowValid = true;
           applyUrl(found);
         } else {
-          res.lastError = `No URL found in scene data. Fields checked: videoUrl, url, outputUrl, resultUrl, generatedVideoUrl, clipUrl, assetUrl, mediaUrl`;
+          res.lastError = t("studioEditorSection.errNoUrlFound");
         }
       } else if (action === "placeholder") {
         // Stack-100 #3 Lane D (N-01, P0): this branch used to FABRICATE a
@@ -239,8 +242,7 @@ function ClipRepairPanel({
         // "all clips now valid" — no such file is ever created, so preview
         // and export chased a nonexistent video. Placeholder generation
         // does not exist; say so and attach nothing.
-        res.lastError =
-          "Placeholder videos aren't generated yet — attach a real clip (Generate or Upload in the Clips tab), or use Repair if this scene already has a URL in its data.";
+        res.lastError = t("studioEditorSection.errPlaceholder");
       } else {
         // Stack-100 #3 Lane D (N-02, P1): this branch used to invent a job
         // id (gen_<random>) and report "regenerate started" without calling
@@ -250,11 +252,10 @@ function ClipRepairPanel({
         res.attachedUrlValue = null;
         res.allClipsNowValid = false;
         setRegenJobId(null);
-        res.lastError =
-          "Clip regeneration isn't available in this panel — regenerate this scene from the Clips tab.";
+        res.lastError = t("studioEditorSection.errRegenUnavailable");
       }
     } catch (e) {
-      res.lastError = plainErrorText(e, "Unknown error");
+      res.lastError = plainErrorText(e, t("studioEditorSection.errUnknown"));
     }
 
     setResult(res);
@@ -262,13 +263,13 @@ function ClipRepairPanel({
   };
 
   const debugRows: [string, string, boolean][] = result ? [
-    ["found existing URL",   result.foundExisting     ? "yes" : "no", result.foundExisting],
-    ["attached URL",         result.attachedUrl       ? "yes" : "no", result.attachedUrl],
-    ["placeholder created",  result.placeholderCreated ? "yes" : "no", result.placeholderCreated],
-    ["regenerate started",   result.regenerateStarted ? "yes" : "no", result.regenerateStarted],
-    ["saved to project",     result.savedToProject    ? "yes" : "no", result.savedToProject],
-    ["all clips now valid",  result.allClipsNowValid  ? "yes" : "no", result.allClipsNowValid],
-    ["last error",           result.lastError ?? "none",              !result.lastError],
+    ["studioEditorSection.rowFoundExisting",   result.foundExisting     ? t("studioEditorSection.valYes") : t("studioEditorSection.valNo"), result.foundExisting],
+    ["studioEditorSection.rowAttachedUrl",         result.attachedUrl       ? t("studioEditorSection.valYes") : t("studioEditorSection.valNo"), result.attachedUrl],
+    ["studioEditorSection.rowPlaceholderCreated",  result.placeholderCreated ? t("studioEditorSection.valYes") : t("studioEditorSection.valNo"), result.placeholderCreated],
+    ["studioEditorSection.rowRegenerateStarted",   result.regenerateStarted ? t("studioEditorSection.valYes") : t("studioEditorSection.valNo"), result.regenerateStarted],
+    ["studioEditorSection.rowSavedToProject",     result.savedToProject    ? t("studioEditorSection.valYes") : t("studioEditorSection.valNo"), result.savedToProject],
+    ["studioEditorSection.rowAllClipsNowValid",  result.allClipsNowValid  ? t("studioEditorSection.valYes") : t("studioEditorSection.valNo"), result.allClipsNowValid],
+    ["studioEditorSection.rowLastError",           result.lastError ?? t("studioEditorSection.valNone"),              !result.lastError],
   ] : [];
 
   return (
@@ -276,13 +277,13 @@ function ClipRepairPanel({
       {/* Header */}
       <div className="flex items-center gap-2">
         <Wrench className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-        <p className="text-xs font-black text-white">Clip URL Repair</p>
+        <p className="text-xs font-black text-white">{t("studioEditorSection.repairTitle")}</p>
         <span className="text-[9px] px-1.5 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/15 text-amber-300">
-          Clip {clipNum} · {scene.section || `Scene ${clipNum}`}
+          {t("studioEditorSection.clipBadge", { n: clipNum, section: scene.section || t("studioEditorSection.sceneFallback", { n: clipNum }) })}
         </span>
       </div>
       <p className="text-[9px] text-white/35">
-        This clip is missing a video URL and will block Lock Timeline.
+        {t("studioEditorSection.repairIntro")}
       </p>
       {timelineLocked && (
         <p className="text-[9px] text-amber-300/80">{TIMELINE_LOCKED_MESSAGE}</p>
@@ -291,13 +292,13 @@ function ClipRepairPanel({
       {/* Info grid */}
       <div className="grid grid-cols-2 gap-1.5">
         {([
-          ["Current URL",    currentUrl ?? "⚠ null — not set"],
-          ["Section",        scene.section ?? "—"],
-          ["Timestamp",      scene.timestamp ?? "—"],
-          ["Scene ID",       scene.id.slice(0, 16) + "…"],
+          ["studioEditorSection.currentUrlLabel",    currentUrl ?? t("studioEditorSection.currentUrlNotSet")],
+          ["studioEditorSection.sectionLabel",        scene.section ?? "—"],
+          ["studioEditorSection.timestampLabel",      scene.timestamp ?? "—"],
+          ["studioEditorSection.sceneIdLabel",       scene.id.slice(0, 16) + "…"],
         ] as [string, string][]).map(([k, v]) => (
           <div key={k} className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-2.5 py-2">
-            <p className="text-[7px] text-white/30 uppercase tracking-wider mb-1">{k}</p>
+            <p className="text-[7px] text-white/30 uppercase tracking-wider mb-1">{t(k)}</p>
             <p className={`text-[8px] font-mono break-all leading-tight ${v.startsWith("⚠") ? "text-red-400" : "text-white/55"}`}>{v}</p>
           </div>
         ))}
@@ -312,33 +313,33 @@ function ClipRepairPanel({
             ? <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin" />
             : <Wrench className="h-3.5 w-3.5 shrink-0" />}
           <div>
-            <p className="text-[11px] font-bold">Repair Clip {clipNum} URL</p>
-            <p className="text-[8px] text-white/35">Search scene data: videoUrl, url, outputUrl, resultUrl, generatedVideoUrl, assetUrl…</p>
+            <p className="text-[11px] font-bold">{t("studioEditorSection.repairBtnTitle", { n: clipNum })}</p>
+            <p className="text-[8px] text-white/35">{t("studioEditorSection.repairBtnSub")}</p>
           </div>
         </button>
 
         <button type="button"
           disabled
-          title="Not available — placeholder videos aren't generated yet. Attach a real clip from the Clips tab."
+          title={t("studioEditorSection.placeholderBtnTooltip")}
           className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-amber-500/30 bg-amber-500/[0.06] text-amber-400 text-left disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
           <ImageOff className="h-3.5 w-3.5 shrink-0" />
           <div>
-            <p className="text-[11px] font-bold">Use Placeholder for Clip {clipNum}</p>
+            <p className="text-[11px] font-bold">{t("studioEditorSection.placeholderBtnTitle", { n: clipNum })}</p>
             <p className="text-[8px] text-white/35">
-              Not available — placeholder videos aren't generated yet · attach a real clip instead
+              {t("studioEditorSection.placeholderBtnSub")}
             </p>
           </div>
         </button>
 
         <button type="button"
           disabled
-          title="Not available in this panel — regenerate this scene from the Clips tab."
+          title={t("studioEditorSection.regenBtnTooltip")}
           className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-violet-500/30 bg-violet-500/[0.06] text-violet-400 text-left disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
           <Sparkles className="h-3.5 w-3.5 shrink-0" />
           <div>
-            <p className="text-[11px] font-bold">Regenerate Clip {clipNum} · {scene.section ?? "Scene"}</p>
+            <p className="text-[11px] font-bold">{t("studioEditorSection.regenBtnTitle", { n: clipNum, section: scene.section ?? "Scene" })}</p>
             <p className="text-[8px] text-white/35">
-              Not available in this panel — regenerate from the Clips tab
+              {t("studioEditorSection.regenBtnSub")}
             </p>
           </div>
         </button>
@@ -352,21 +353,21 @@ function ClipRepairPanel({
           : "border-red-500/25 bg-red-500/[0.05]"
         }`}>
           <p className={`text-[9px] font-bold ${result.allClipsNowValid ? "text-green-400" : result.regenerateStarted ? "text-blue-400" : "text-red-400"}`}>
-            {result.allClipsNowValid ? "✓ URL attached — clip is now valid"
-              : result.regenerateStarted ? `◷ Regeneration queued · Job: ${regenJobId}`
-              : "✕ Repair failed — see error below"}
+            {result.allClipsNowValid ? t("studioEditorSection.resultOk")
+              : result.regenerateStarted ? t("studioEditorSection.resultQueued", { job: regenJobId })
+              : t("studioEditorSection.resultFailed")}
           </p>
           {result.attachedUrlValue && (
             <p className="text-[7px] font-mono text-white/35 break-all">{result.attachedUrlValue}</p>
           )}
           <p className="text-[8px] font-bold text-white/30 uppercase tracking-wider">
-            Clip {clipNum} URL Repair Result
+            {t("studioEditorSection.resultHeading", { n: clipNum })}
           </p>
           <div className="space-y-0.5">
             {debugRows.map(([k, v, ok]) => (
               <div key={k} className="flex gap-2 text-[8px] font-mono">
                 <span className={ok ? "text-green-400/60" : "text-white/25"}>{ok ? "✓" : "○"}</span>
-                <span className="text-white/30 shrink-0 min-w-[140px]">{k}</span>
+                <span className="text-white/30 shrink-0 min-w-[140px]">{t(k)}</span>
                 <span className={ok ? "text-white/55" : "text-amber-400 break-all"}>{v}</span>
               </div>
             ))}
@@ -426,6 +427,7 @@ export function StudioEditorSection({
   const [validationResults, setValidationResults] = useState<ClipValidation[] | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [showValidation, setShowValidation] = useState(false);
+  const { t } = useTranslation();
   const [debugOpen, setDebugOpen] = useState(false);
 
   /* ── Compute clip positions from timestamps ──
@@ -451,7 +453,7 @@ export function StudioEditorSection({
     .map((s, i) => {
       const ce = clipEdits[s.id];
       const useLipSync = !!(ce?.useLipSync && ce.lipSyncStatus === "done" && ce.lipSyncUrl);
-      return useLipSync || s.demoClipUrl ? null : `#${i + 1} ${s.section || `Scene ${i + 1}`}`;
+      return useLipSync || s.demoClipUrl ? null : `#${i + 1} ${s.section || t("studioEditorSection.sceneFallback", { n: i + 1 })}`;
     })
     .filter(Boolean) as string[];
 
@@ -483,11 +485,11 @@ export function StudioEditorSection({
       const clipDur = durs[i] ?? 5;
       const exportDur = Math.max(0, clipDur - trimStart - trimEnd);
       const clipNum = i + 1;
-      const label = scene.section || `Scene ${clipNum}`;
+      const label = scene.section || t("studioEditorSection.sceneFallback", { n: clipNum });
       const errors: string[] = [];
-      if (!urlExists) errors.push(`Missing video URL: Clip #${clipNum} ${label}`);
-      else if (!urlValid) errors.push(`Invalid URL format: Clip #${clipNum} ${label}`);
-      if (exportDur <= 0) errors.push(`Trim removes entire clip: Clip #${clipNum} ${label}`);
+      if (!urlExists) errors.push(t("studioEditorSection.errMissingUrl", { n: clipNum, label }));
+      else if (!urlValid) errors.push(t("studioEditorSection.errInvalidUrl", { n: clipNum, label }));
+      if (exportDur <= 0) errors.push(t("studioEditorSection.errTrimRemoves", { n: clipNum, label }));
       return {
         clipNum, sceneId: scene.id, section: label, urlExists, urlValid, url,
         timelineStart: offsets[i] ?? 0,
@@ -517,7 +519,7 @@ export function StudioEditorSection({
       const clipDur = durs[i] ?? 5;
       return {
         sceneIdx: i, sceneId: s.id,
-        title: s.section || `Scene ${i + 1}`,
+        title: s.section || t("studioEditorSection.sceneFallback", { n: i + 1 }),
         url, startSec: offsets[i] ?? 0,
         endSec: (offsets[i] ?? 0) + clipDur,
         dur: clipDur, trimStart, trimEnd,
@@ -551,9 +553,9 @@ export function StudioEditorSection({
      reopens locked (with no local snapshot panel). */
   const isLocked = isTimelineLocked(settings);
   const stableChecks = [
-    { label: "Audio is master clock", ok: !!audioUrl,        detail: audioUrl ? "song audio loaded ✓" : "no song set — go to Music Studio" },
-    { label: "All clips have URLs",   ok: allClipsHaveUrls,  detail: allClipsHaveUrls ? `${scenes.length}/${scenes.length} clips ✓` : `${clipsWithUrl}/${scenes.length} — missing: ${missingClips.join(", ")}` },
-    { label: "Timeline locked",       ok: isLocked,          detail: isLocked ? (lockedTimeline ? `ID: ${lockedTimeline.id}` : "locked — unlock to edit") : "click Lock Timeline" },
+    { label: t("studioEditorSection.checkAudioLabel"), ok: !!audioUrl,        detail: audioUrl ? t("studioEditorSection.checkAudioOk") : t("studioEditorSection.checkAudioNo") },
+    { label: t("studioEditorSection.checkClipsLabel"),   ok: allClipsHaveUrls,  detail: allClipsHaveUrls ? t("studioEditorSection.checkClipsOk", { a: scenes.length, b: scenes.length }) : t("studioEditorSection.checkClipsMissing", { a: clipsWithUrl, b: scenes.length, list: missingClips.join(", ") }) },
+    { label: t("studioEditorSection.checkLockedLabel"),       ok: isLocked,          detail: isLocked ? (lockedTimeline ? t("studioEditorSection.checkLockedId", { id: lockedTimeline.id }) : t("studioEditorSection.checkLockedNoSnapshot")) : t("studioEditorSection.checkLockedPrompt") },
   ];
   const isStable = stableChecks.every(c => c.ok);
   const exportReady = isStable && isLocked;
@@ -574,11 +576,11 @@ export function StudioEditorSection({
         <div>
           <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
             <span className="text-primary text-base">✦</span>
-            Bow Down Studio Editor
+            {t("studioEditorSection.headerTitle")}
           </h2>
           <p className="text-[10px] text-white/30 mt-0.5">
-            Studio timeline · {scenes.length} clips · {audioDuration ? fmt(audioDuration) : "--:--"} total
-            {isLocked && <span className="ml-2 text-primary/60">· Locked{lockedTimeline ? `: ${lockedTimeline.id}` : ""}</span>}
+            {t("studioEditorSection.headerMeta", { count: scenes.length, total: audioDuration ? fmt(audioDuration) : "--:--" })}
+            {isLocked && <span className="ml-2 text-primary/60">{lockedTimeline ? t("studioEditorSection.lockedSuffixId", { id: lockedTimeline.id }) : t("studioEditorSection.lockedSuffix")}</span>}
           </p>
         </div>
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -586,20 +588,20 @@ export function StudioEditorSection({
             onClick={() => { if (isLocked) unlockTimeline(); else void validateAndLock(); }}
             aria-pressed={isLocked}
             disabled={validating || (!isLocked && scenes.length === 0)}
-            title={isLocked ? "Unlock the timeline so clips can be edited again" : "Validate every clip, snapshot the timeline, and lock it against edits"}
+            title={isLocked ? t("studioEditorSection.unlockTitle") : t("studioEditorSection.lockTitle")}
             className={`gap-1.5 text-xs h-7 ${isLocked ? "border-green-500/30 text-green-400 hover:bg-green-500/[0.08]" : "border-primary/30 text-primary hover:bg-primary/10"}`}>
             {validating
-              ? <><RefreshCw className="h-3 w-3 animate-spin" /> Validating…</>
+              ? <><RefreshCw className="h-3 w-3 animate-spin" /> {t("studioEditorSection.validating")}</>
               : isLocked
-                ? <><LockOpen className="h-3 w-3" /> Unlock Timeline</>
-                : <><Lock className="h-3 w-3" /> Lock Timeline</>}
+                ? <><LockOpen className="h-3 w-3" /> {t("studioEditorSection.unlockTimeline")}</>
+                : <><Lock className="h-3 w-3" /> {t("studioEditorSection.lockTimeline")}</>}
           </Button>
           <Button variant="outline" size="sm"
             onClick={onGoToExport}
             disabled={!exportReady}
             className="gap-1.5 border-green-500/30 text-green-400 hover:bg-green-500/[0.08] text-xs h-7 disabled:opacity-40"
-            title={!exportReady ? "Lock Timeline first" : "Go to Export"}>
-            <Download className="h-3 w-3" /> Export
+            title={!exportReady ? t("studioEditorSection.exportBtnTitleLocked") : t("studioEditorSection.exportBtnTitleGo")}>
+            <Download className="h-3 w-3" /> {t("studioEditorSection.exportBtn")}
           </Button>
         </div>
       </div>
@@ -621,20 +623,20 @@ export function StudioEditorSection({
         <div className="flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-500/[0.05] px-3 py-2.5">
           <AlertCircle className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
           <div>
-            <p className="text-[10px] font-bold text-amber-300">No song audio set</p>
+            <p className="text-[10px] font-bold text-amber-300">{t("studioEditorSection.noAudioTitle")}</p>
             <p className="text-[9px] text-white/40 mt-0.5">
-              The audio element is the master clock. Go to{" "}
+              {t("studioEditorSection.noAudioBodyStart")}{" "}
               <button type="button" onClick={onGoToMusic} className="text-amber-300 underline hover:text-amber-200">
-                Music Studio
+                {t("studioEditorSection.musicStudioLink")}
               </button>{" "}
-              and set a song to enable the timeline.
+              {t("studioEditorSection.noAudioBodyEnd")}
             </p>
           </div>
         </div>
       )}
 
       <p className="text-[9px] text-white/25 -mt-1">
-        Transport, waveform, and clip track now live in the persistent timeline dock at the bottom of the screen.
+        {t("studioEditorSection.dockNote")}
       </p>
 
       {/* ── Selected clip: repair panel or inspector ── */}
@@ -666,34 +668,34 @@ export function StudioEditorSection({
               style={{ borderColor: `${color}44`, background: `${color}08` }}>
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs font-bold text-white">{selScene.section || `Scene ${selectedIdx + 1}`}</p>
+                  <p className="text-xs font-bold text-white">{selScene.section || t("studioEditorSection.sceneFallback", { n: selectedIdx + 1 })}</p>
                   <p className="text-[9px] text-white/40 font-mono mt-0.5">
-                    {fmt(clipStart)} – {fmt(clipStart + clipDur)} · clip {selectedIdx + 1} of {scenes.length}
+                    {t("studioEditorSection.clipMeta", { start: fmt(clipStart), end: fmt(clipStart + clipDur), n: selectedIdx + 1, total: scenes.length })}
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  {useLipSync && <span className="text-[8px] px-1.5 py-0.5 rounded-full border border-violet-500/30 bg-violet-500/10 text-violet-300">Lip Sync</span>}
-                  {!selScene.demoClipUrl && <span className="text-[8px] px-1.5 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300">No clip</span>}
-                  <button type="button" aria-label="Clear selection" onClick={() => setSelectedIdx(null)} className="text-[9px] text-white/25 hover:text-white/60 ml-1">✕</button>
+                  {useLipSync && <span className="text-[8px] px-1.5 py-0.5 rounded-full border border-violet-500/30 bg-violet-500/10 text-violet-300">{t("studioEditorSection.lipSyncBadge")}</span>}
+                  {!selScene.demoClipUrl && <span className="text-[8px] px-1.5 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300">{t("studioEditorSection.noClipBadge")}</span>}
+                  <button type="button" aria-label={t("studioEditorSection.clearSelectionAria")} onClick={() => setSelectedIdx(null)} className="text-[9px] text-white/25 hover:text-white/60 ml-1">✕</button>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center text-[9px]">
-                {[["Source", `${clipDur.toFixed(1)}s`], ["Trimmed", `${effectiveDur.toFixed(1)}s`], ["In timeline", fmt(clipStart)]].map(([k, v]) => (
+                {[["studioEditorSection.statSource", `${clipDur.toFixed(1)}s`, false], ["studioEditorSection.statTrimmed", `${effectiveDur.toFixed(1)}s`, true], ["studioEditorSection.statInTimeline", fmt(clipStart), false]].map(([k, v, accent]) => (
                   <div key={k} className="rounded-lg border border-white/[0.06] bg-white/[0.02] py-1.5">
-                    <p className="text-white/30">{k}</p>
-                    <p className={`font-mono font-bold mt-0.5 ${k === "Trimmed" ? "text-primary" : "text-white/60"}`}>{v}</p>
+                    <p className="text-white/30">{t(k as string)}</p>
+                    <p className={`font-mono font-bold mt-0.5 ${accent ? "text-primary" : "text-white/60"}`}>{v}</p>
                   </div>
                 ))}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {(["trimStart", "trimEnd"] as const).map((key) => {
                   const val = key === "trimStart" ? trimStart : trimEnd;
-                  const label = key === "trimStart" ? "Trim Start" : "Trim End";
-                  const hint = key === "trimStart" ? `Skip first ${val.toFixed(1)}s` : `Skip last ${val.toFixed(1)}s`;
+                  const label = key === "trimStart" ? t("studioEditorSection.trimStartLabel") : t("studioEditorSection.trimEndLabel");
+                  const hint = key === "trimStart" ? t("studioEditorSection.trimSkipFirst", { s: val.toFixed(1) }) : t("studioEditorSection.trimSkipLast", { s: val.toFixed(1) });
                   return (
                     <div key={key}>
                       <label className="text-[9px] text-white/40 uppercase tracking-wider font-bold block mb-1">
-                        {label}: {val.toFixed(1)}s
+                        {t("studioEditorSection.trimLabelLine", { label, val: val.toFixed(1) })}
                       </label>
                       <input aria-label={label} type="range" min={0} max={clipDur * 0.45} step={0.1} value={val}
                         disabled={isLocked}
@@ -705,11 +707,11 @@ export function StudioEditorSection({
                 })}
               </div>
               {useLipSync && ce && (
-                <p className="text-[9px] text-violet-300/60">Lip sync offset: +{(ce.lipSyncOffsetSeconds ?? 0).toFixed(2)}s applied in export</p>
+                <p className="text-[9px] text-violet-300/60">{t("studioEditorSection.lipSyncOffset", { s: (ce.lipSyncOffsetSeconds ?? 0).toFixed(2) })}</p>
               )}
               <button type="button" onClick={() => onSeek(clipStart)}
                 className="text-[9px] text-primary/60 hover:text-primary/90 underline underline-offset-2 transition-colors">
-                Jump to {fmt(clipStart)} →
+                {t("studioEditorSection.jumpTo", { time: fmt(clipStart) })}
               </button>
             </div>
           );
@@ -719,9 +721,9 @@ export function StudioEditorSection({
       {/* ── Readiness status ── */}
       <div className={`rounded-xl border px-3 py-2.5 ${isStable ? "border-green-500/20 bg-green-500/[0.03]" : "border-white/[0.06] bg-white/[0.02]"}`}>
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[9px] font-black text-white/35 uppercase tracking-widest">Master Player Stable</p>
+          <p className="text-[9px] font-black text-white/35 uppercase tracking-widest">{t("studioEditorSection.stableTitle")}</p>
           <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${isStable ? "bg-green-500/15 text-green-400 border-green-500/20" : "bg-amber-500/15 text-amber-400 border-amber-500/20"}`}>
-            {isStable ? "✓ Stable — ready to export" : "○ Not stable yet"}
+            {isStable ? t("studioEditorSection.stableBadgeOk") : t("studioEditorSection.stableBadgeNo")}
           </span>
         </div>
         <div className="space-y-1.5">
@@ -735,7 +737,7 @@ export function StudioEditorSection({
         </div>
         {isStable && !isLocked && (
           <p className="text-[9px] text-primary/50 mt-2">
-            Everything ready — click <strong className="text-primary/70">Lock Timeline</strong> above to generate the export blueprint.
+            {t("studioEditorSection.stableReadyStart")} <strong className="text-primary/70">{t("studioEditorSection.lockTimeline")}</strong> {t("studioEditorSection.stableReadyEnd")}
           </p>
         )}
       </div>
@@ -747,8 +749,8 @@ export function StudioEditorSection({
             className={`w-full flex items-center justify-between px-3 py-2.5 text-[10px] font-black uppercase tracking-widest ${validationError ? "text-red-400" : "text-green-400"}`}>
             <span className="flex items-center gap-1.5">
               {validationError ? <AlertTriangle className="h-3 w-3" /> : <Check className="h-3 w-3" />}
-              Clip Validation · {validationResults.filter(r => r.ready).length}/{validationResults.length} ready
-              {validationError && <span className="text-red-400">— {validationResults.filter(r => !r.ready).length} failed</span>}
+              {t("studioEditorSection.validationHeading", { ready: validationResults.filter(r => r.ready).length, total: validationResults.length })}
+              {validationError && <span className="text-red-400">{t("studioEditorSection.validationFailed", { n: validationResults.filter(r => !r.ready).length })}</span>}
             </span>
             <ChevronDown className="h-3 w-3" />
           </button>
@@ -765,16 +767,16 @@ export function StudioEditorSection({
             className="w-full flex items-center justify-between px-3 py-2.5 text-[10px] font-black text-primary/70 uppercase tracking-widest hover:text-primary/90 transition-colors">
             <span className="flex items-center gap-1.5">
               <Lock className="h-3 w-3" />
-              Locked Timeline · {lockedTimeline.id} · {lockedTimeline.clipCount} clips · {audioDuration ? fmt(audioDuration) : "--:--"}
+              {t("studioEditorSection.lockedJsonHeading", { id: lockedTimeline.id, count: lockedTimeline.clipCount, dur: audioDuration ? fmt(audioDuration) : "--:--" })}
             </span>
             <div className="flex items-center gap-2">
               <button type="button" onClick={(e) => { e.stopPropagation(); copyJson(); }}
                 className="flex items-center gap-1 text-[9px] text-white/35 hover:text-white/70 border border-white/[0.08] rounded px-1.5 py-0.5 font-normal normal-case tracking-normal">
-                {copied ? <><Check className="h-2.5 w-2.5 text-green-400" /> Copied!</> : <><Copy className="h-2.5 w-2.5" /> Copy JSON</>}
+                {copied ? <><Check className="h-2.5 w-2.5 text-green-400" /> {t("common.copied")}</> : <><Copy className="h-2.5 w-2.5" /> {t("studioEditorSection.copyJsonBtn")}</>}
               </button>
               <button type="button" onClick={(e) => { e.stopPropagation(); onGoToExport(); }}
                 className="flex items-center gap-1 text-[9px] text-green-400/70 hover:text-green-400 border border-green-500/20 rounded px-1.5 py-0.5 font-normal normal-case tracking-normal">
-                <Download className="h-2.5 w-2.5" /> Export
+                <Download className="h-2.5 w-2.5" /> {t("studioEditorSection.exportBtn")}
               </button>
               {jsonOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             </div>
@@ -783,21 +785,21 @@ export function StudioEditorSection({
             <div className="border-t border-primary/10 px-3 pb-3">
               <div className="grid grid-cols-3 gap-2 py-2 mb-2">
                 {[
-                  ["Version", "1"],
-                  ["Audio start", "0:00.0 (0.00s)"],
-                  ["Total duration", audioDuration ? `${fmt(audioDuration)} (${audioDuration.toFixed(1)}s)` : "unknown"],
-                  ["Clip count", String(lockedTimeline.clipCount)],
-                  ["Locked at", new Date(lockedTimeline.createdAt).toLocaleTimeString()],
-                  ["Export ready", isStable ? "✓ Yes" : "○ No"],
+                  ["studioEditorSection.versionLabel", "1"],
+                  ["studioEditorSection.audioStartLabel", t("studioEditorSection.audioStartValue")],
+                  ["studioEditorSection.totalDurationLabel", audioDuration ? t("studioEditorSection.totalDurationValue", { fmt: fmt(audioDuration), s: audioDuration.toFixed(1) }) : t("studioEditorSection.unknownLabel")],
+                  ["studioEditorSection.clipCountLabel", String(lockedTimeline.clipCount)],
+                  ["studioEditorSection.lockedAtLabel", new Date(lockedTimeline.createdAt).toLocaleTimeString()],
+                  ["studioEditorSection.exportReadyLabel", isStable ? t("studioEditorSection.exportReadyYes") : t("studioEditorSection.exportReadyNo")],
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-lg border border-white/[0.05] bg-white/[0.02] px-2 py-1.5">
-                    <p className="text-[8px] text-white/25 uppercase tracking-wider">{k}</p>
+                    <p className="text-[8px] text-white/25 uppercase tracking-wider">{t(k)}</p>
                     <p className="text-[9px] font-mono text-white/60 mt-0.5">{v}</p>
                   </div>
                 ))}
               </div>
               <div className="space-y-0.5 mb-2 max-h-40 overflow-y-auto">
-                <p className="text-[8px] text-white/25 uppercase tracking-wider mb-1">Clip List</p>
+                <p className="text-[8px] text-white/25 uppercase tracking-wider mb-1">{t("studioEditorSection.clipListLabel")}</p>
                 {lockedTimeline.clips.map((c) => (
                   <div key={c.sceneIdx}
                     className="grid grid-cols-[1.5rem_1fr_4rem_4rem_4rem] gap-1 px-1.5 py-1 rounded text-[8px] font-mono border border-white/5 bg-white/[0.02]">
@@ -806,13 +808,13 @@ export function StudioEditorSection({
                     <span className="text-white/35 text-right">{fmt(c.startSec)}</span>
                     <span className="text-white/35 text-right">{c.dur.toFixed(1)}s</span>
                     <span className="text-right">
-                      {c.url ? <span className="text-green-400/60">✓ url</span> : <span className="text-amber-400">no url</span>}
+                      {c.url ? <span className="text-green-400/60">{t("studioEditorSection.urlYes")}</span> : <span className="text-amber-400">{t("studioEditorSection.urlNo")}</span>}
                     </span>
                   </div>
                 ))}
               </div>
               <details>
-                <summary className="text-[8px] text-white/25 cursor-pointer hover:text-white/50 py-1">Show raw JSON</summary>
+                <summary className="text-[8px] text-white/25 cursor-pointer hover:text-white/50 py-1">{t("studioEditorSection.showRawJson")}</summary>
                 <pre className="text-[7px] text-white/30 font-mono overflow-x-auto max-h-40 mt-1 leading-relaxed bg-black/30 rounded p-2">
                   {JSON.stringify(lockedTimeline, null, 2)}
                 </pre>
@@ -826,24 +828,24 @@ export function StudioEditorSection({
       <div className="rounded-xl border border-white/[0.05] bg-white/[0.02] overflow-hidden">
         <button aria-expanded={debugOpen} type="button" onClick={() => setDebugOpen(o => !o)}
           className="w-full flex items-center justify-between px-3 py-2 text-[8px] font-black text-white/25 uppercase tracking-widest hover:text-white/40 transition-colors">
-          <span>Studio Editor Readiness — Debug</span>
+          <span>{t("studioEditorSection.debugTitle")}</span>
           {debugOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
         </button>
         {debugOpen && (
           <div className="border-t border-white/5 px-3 py-2.5 grid grid-cols-2 gap-x-6 gap-y-1">
             {([
-              ["audio loaded",         !!audioUrl ? "yes" : "no",                      !!audioUrl],
-              ["clip count",           String(scenes.length),                           true],
-              ["valid clip URLs",      `${clipsWithUrl} / ${scenes.length}`,            allClipsHaveUrls],
-              ["missing clip URLs",    missingClips.length > 0 ? missingClips.join(", ") : "none", missingClips.length === 0],
-              ["timeline locked",      isLocked ? "yes" : "no",                         isLocked],
-              ["locked timeline id",   lockedTimeline ? lockedTimeline.id : "—",        isLocked],
-              ["export ready",         exportReady ? "yes" : "no",                      exportReady],
-              ["last error",           validationError ?? "none",                        !validationError],
+              ["studioEditorSection.dbgAudioLoaded",         !!audioUrl ? t("studioEditorSection.valYes") : t("studioEditorSection.valNo"),                      !!audioUrl],
+              ["studioEditorSection.dbgClipCount",           String(scenes.length),                           true],
+              ["studioEditorSection.dbgValidUrls",      t("studioEditorSection.validUrlsValue", { a: clipsWithUrl, b: scenes.length }),            allClipsHaveUrls],
+              ["studioEditorSection.dbgMissingUrls",    missingClips.length > 0 ? missingClips.join(", ") : t("studioEditorSection.valNone"), missingClips.length === 0],
+              ["studioEditorSection.dbgTimelineLocked",      isLocked ? t("studioEditorSection.valYes") : t("studioEditorSection.valNo"),                         isLocked],
+              ["studioEditorSection.dbgLockedId",   lockedTimeline ? lockedTimeline.id : "—",        isLocked],
+              ["studioEditorSection.dbgExportReady",         exportReady ? t("studioEditorSection.valYes") : t("studioEditorSection.valNo"),                      exportReady],
+              ["studioEditorSection.dbgLastError",           validationError ?? t("studioEditorSection.valNone"),                        !validationError],
             ] as [string, string, boolean][]).map(([k, v, ok]) => (
               <div key={k} className="flex gap-2 text-[8px] font-mono">
                 <span className={ok ? "text-green-400/60" : "text-amber-400"}>{ok ? "✓" : "○"}</span>
-                <span className="text-white/25 shrink-0 min-w-[130px]">{k}</span>
+                <span className="text-white/25 shrink-0 min-w-[130px]">{t(k)}</span>
                 <span className={`${ok ? "text-white/50" : "text-amber-400"} break-all`}>{v}</span>
               </div>
             ))}
