@@ -264,7 +264,9 @@ async function runDeverbJob(
       await storeGenerationResult("deverb", job.chargeKey, job.userId, job.replayBody);
     }
   } catch (err) {
-    job.error = err instanceof Error ? err.message : "De-reverb failed";
+    // job.error is member-visible via the poll route — house copy only,
+    // never the raw provider/internal error (which can name server config).
+    job.error = "De-reverb failed — please try again.";
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. The refund still
        lands (and the key is still voided) BEFORE the job reads
@@ -365,8 +367,8 @@ router.post("/deverb", requireAuth, upload.single("audio"), async (req: Request,
     res.status(503).json({
       error: "DEVERB_PROVIDER_NOT_CONFIGURED",
       message:
-        "De-reverb isn't available yet — the AI de-reverb provider hasn't been connected " +
-        "(DEVERB_API_KEY is not set on the server). No credits were charged.",
+        "De-reverb isn't available yet — the AI de-reverb provider hasn't been connected. " +
+        "No credits were charged.",
     });
     return;
   }

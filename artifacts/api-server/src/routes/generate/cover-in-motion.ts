@@ -137,7 +137,7 @@ router.post("/cover-in-motion/animate", requireAuth, publicApiLimiter, async (re
     res.status(503).json({
       error: "Video generation isn't configured on this server.",
       code: "video_gen_unavailable",
-      message: "RUNWAYML_API_SECRET is not set — Cover in Motion can't animate until it's configured.",
+      message: "Cover in Motion can't animate right now — video generation isn't set up yet.",
     });
     return;
   }

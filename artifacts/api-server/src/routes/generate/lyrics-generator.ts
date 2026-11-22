@@ -186,6 +186,7 @@ async function runLyricsGeneration(
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Lyrics generation failed.";
+    // Raw SDK/provider error stays server-side only — members get house copy.
     log.error({ err: message }, "[generate-lyrics] failed");
     /* Refund + VOID: without the void, the refunded attempt's key
        still reads as "already charged", so the retry would be
@@ -202,7 +203,7 @@ async function runLyricsGeneration(
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey);
     }
-    return { __status: 500, error: message };
+    return { __status: 500, error: "Lyrics generation failed — please try again. Your credits were refunded." };
   }
 }
 

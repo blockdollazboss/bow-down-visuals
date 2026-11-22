@@ -259,7 +259,22 @@ router.post("/media", requireAuth, publicApiLimiter, upload.single("file"), asyn
       try {
         fetched = await fetchImageFromUrl(body.mediaUrl);
       } catch (e) {
-        res.status(400).json({ error: "fetch_failed", message: e instanceof Error ? e.message : "Could not fetch URL." });
+        // The helper's own throws are house literals (bad status, non-image,
+        // oversize) and may pass through. A rejected fetch() itself (DNS,
+        // timeout/abort) carries raw network wording — map it to house copy
+        // and keep the raw error in the server log only.
+        const raw = e instanceof Error ? e.message : "";
+        const isHouseLiteral =
+          /^fetch failed: \d+$/.test(raw) ||
+          raw.startsWith("URL did not return an image") ||
+          raw === "Remote image exceeds 15MB";
+        if (!isHouseLiteral) {
+          logger.error({ err: e }, "[media-detector] media URL fetch failed");
+        }
+        res.status(400).json({
+          error: "fetch_failed",
+          message: isHouseLiteral ? raw : "Could not fetch that URL — check the link and try again.",
+        });
         return;
       }
       kind = "image";
