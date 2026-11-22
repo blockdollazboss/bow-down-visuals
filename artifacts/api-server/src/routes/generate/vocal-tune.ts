@@ -24,6 +24,8 @@ import {
 } from "../../lib/objectStorage";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { logger } from "../../lib/logger";
+import { memberJobError } from "../../lib/job-error";
 /* Transparent style reuses vocal-polish's gentle global-drift engine —
    same DSP helpers, same honest limits. Hard-tune needs note-by-note
    snapping, which that engine cannot do, so it lives here. */
@@ -496,7 +498,8 @@ async function runVocalTuneJob(job: VocalTuneJob, sourceBuffer: Buffer): Promise
     }
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Vocal tuning failed";
+    job.error = memberJobError(err, "Vocal tuning failed");
+    logger.error({ err, jobId: job.id }, "[vocal-tune] job failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
     const claimed = await jobStore.claimRefund(job);

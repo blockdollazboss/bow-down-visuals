@@ -23,6 +23,8 @@ import {
 } from "../../lib/objectStorage";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -216,7 +218,7 @@ export async function runWatermarkJob(job: WatermarkJob, inputBuffer: Buffer, or
 
     const size = await probeFrameSize(inputPath);
     if (!size) {
-      throw new Error("Could not read this video's dimensions — the file may be corrupt.");
+      throw new HouseJobError("Could not read this video's dimensions — the file may be corrupt.");
     }
     const filter = buildDelogoFilter(job.region, size.width, size.height);
 
@@ -245,7 +247,8 @@ export async function runWatermarkJob(job: WatermarkJob, inputBuffer: Buffer, or
     }
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Watermark removal failed";
+    job.error = memberJobError(err, "Watermark removal failed");
+    logger.error({ err, jobId: job.id }, "[watermark-removal] job failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
     const claimed = await jobStore.claimRefund(job);
