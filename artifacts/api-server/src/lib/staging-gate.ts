@@ -126,13 +126,6 @@ export function stagingGate(req: Request, res: Response, next: NextFunction): vo
     return;
   }
 
-  // Admin export endpoint bypasses the gate (has its own requireAuth + requireAdmin).
-  // This allows production to pull the owner's data for syncing.
-  if (req.path === "/api/admin/export-my-artists") {
-    next();
-    return;
-  }
-
   // Public subscribe door (lib/public-subscribe-door.ts): the pre-launch
   // signup page at join.bowdownvisuals.com posts new subscribers to
   // POST /api/email-list/subscribe. That endpoint is unauthenticated and
