@@ -349,9 +349,6 @@ export interface UpsellOrderDTO {
   lines: UpsellReceiptLineDTO[];
 }
 
-export const getUpsellOffer = (token: string, orderId: string) =>
-  get<{ upsell: UpsellOfferDTO | null }>(`/orders/${orderId}/upsell`, token);
-
 export const acceptUpsell = (token: string, orderId: string) =>
   post<{
     success: boolean; duplicate: boolean;

@@ -504,8 +504,6 @@ export function buildDesignSystemContext(resolved: ResolvedDesignSystem): string
   }
 }
 
-/** Alias matching the renderer's other natural name. */
-export const renderDesignSystemBlock = buildDesignSystemContext;
 /* ─── Step 7 — the persisted snapshot ──────────────────────────────────
    A build stores its resolved DesignSystem inside the project brief
    (JSONB — see routes/generate/website-builder.ts). These two helpers

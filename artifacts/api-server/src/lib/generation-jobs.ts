@@ -107,27 +107,6 @@ function jobKey(rail: string, id: string) {
 }
 
 /**
- * Insert a freshly created job. Conflict-do-nothing: the row is
- * keyed by (rail, job id), so a concurrent twin's insert can
- * never clobber the first job's record. Never throws.
- */
-export async function persistGenerationJob(job: GenerationJobRecord): Promise<void> {
-  try {
-    await db
-      .insert(generationJobsTable)
-      .values({ id: job.id, ...recordValues(job) })
-      .onConflictDoNothing({ target: [generationJobsTable.rail, generationJobsTable.id] });
-  } catch (err) {
-    if (!isMissingGenerationJobsStorage(err, "generation-jobs:persist")) {
-      logger.error(
-        { err, rail: job.rail, jobId: job.id },
-        "[generation-jobs] failed to persist the job — it lives in-process only (fail-open)",
-      );
-    }
-  }
-}
-
-/**
  * Mirror a job mutation (status transition, result refs, refund
  * claim) into its row. Upsert on (rail, id): a mutation for a job
  * whose insert was lost to a storage outage re-creates the row

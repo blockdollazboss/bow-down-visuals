@@ -79,12 +79,6 @@ export const EMAIL_LOGO_LIGHT_URL =
   process.env.EMAIL_LOGO_LIGHT_URL ??
   "https://cdn.jsdelivr.net/gh/blockdollazboss/bow-down-visuals@theme-asset/theme/logo-email-light-transparent.png";
 
-/** The lockup a themed send carries — dark logo on the dark send,
-    light logo on the light send, header crest and signature alike. */
-export function emailLogoUrlForTheme(theme: EmailTheme): string {
-  return theme === "dark" ? EMAIL_LOGO_URL : EMAIL_LOGO_LIGHT_URL;
-}
-
 /**
  * The marble splash stones, exactly as the approved design's export
  * carries them (same hosted masters the Brevo sends use): black

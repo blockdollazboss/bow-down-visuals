@@ -12,7 +12,7 @@
  * file is fetched + decoded on first use (ensureBeatSampleBuffer),
  * exactly like a saved library sample.
  */
-import { registerBeatSoundManifest, type BeatSoundEntry } from "@/lib/beat-sounds";
+import { registerBeatSoundManifest } from "@/lib/beat-sounds";
 import { BANK_SOUND_MANIFEST } from "@/lib/beat-sound-bank-manifest";
 
 export { BANK_SOUND_MANIFEST };
@@ -26,13 +26,6 @@ export const BANK_SOUND_COUNT = BANK_SOUND_MANIFEST.length;
  *  how many entries the registry accepted. */
 export function registerBankSounds(): number {
   return registerBeatSoundManifest(BANK_SOUND_MANIFEST);
-}
-
-/** Bank entries of one bank category, in manifest order. */
-export function bankSoundsByCategory(
-  category: NonNullable<BeatSoundEntry["bankCategory"]>,
-): typeof BANK_SOUND_MANIFEST {
-  return BANK_SOUND_MANIFEST.filter((e) => e.bankCategory === category);
 }
 
 /** Category → count for the shipped bank, derived from the manifest

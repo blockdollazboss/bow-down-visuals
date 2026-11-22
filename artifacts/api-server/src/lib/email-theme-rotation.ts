@@ -105,11 +105,6 @@ export function setEmailThemeRotationStore(
   activeStore = store ?? inMemoryStore;
 }
 
-/** The store currently backing the rotation (exposed for tests). */
-export function getEmailThemeRotationStore(): EmailThemeRotationStore {
-  return activeStore;
-}
-
 async function readState(
   recipientKey: string,
 ): Promise<EmailThemeRotationState> {

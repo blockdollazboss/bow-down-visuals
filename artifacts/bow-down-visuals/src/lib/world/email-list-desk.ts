@@ -89,9 +89,6 @@ export const FAN_GRAPH_PAGE_SIZE = 25;
 export function emailListSubscribersPath(listId: string): string {
   return `${EMAIL_LISTS_PATH}/${encodeURIComponent(listId)}/subscribers`;
 }
-export function emailListItemPath(listId: string): string {
-  return `${EMAIL_LISTS_PATH}/${encodeURIComponent(listId)}`;
-}
 export function emailListUnsubscribePath(listId: string): string {
   return `${EMAIL_LISTS_PATH}/${encodeURIComponent(listId)}/unsubscribe`;
 }
