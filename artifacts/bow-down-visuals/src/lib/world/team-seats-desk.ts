@@ -125,20 +125,6 @@ export function isTeamSeatAssignableRole(v: unknown): v is TeamSeatAssignableRol
    the rail's own words (routes/team-seats.ts), so the desk and the
    page never drift apart. Pinned against both sources by test. */
 
-export const TEAM_SEATS_TITLE = "Team Seats";
-export const TEAM_SEATS_SUBTITLE = "Roles for collaborators & managers";
-export const TEAM_SEATS_FREE_BADGE = "Free";
-export const TEAM_SEATS_MATRIX_HEADING = "What each role can do";
-export const TEAM_SEATS_LOADING = "Loading your team…";
-export const TEAM_SEATS_LOAD_ERROR =
-  "Couldn't load your team — check your connection and try again.";
-export const TEAM_SEATS_EMPTY =
-  "No team members yet — invite your manager or collaborators above.";
-export const TEAM_SEATS_INVITE_HEADING = "Invite a team member";
-export const TEAM_SEATS_EMAIL_PLACEHOLDER = "Teammate's email";
-export const TEAM_SEATS_NAME_PLACEHOLDER = "Name (optional)";
-export const TEAM_SEATS_ROLE_LABEL = "Role";
-export const TEAM_SEATS_INVITE_BUTTON = "Create invite";
 export const TEAM_SEATS_STATUS_INVITED = "Invite pending";
 export const TEAM_SEATS_STATUS_ACTIVE = "Active";
 /** The 2D surface has no revoked label (see header); this is the
@@ -146,16 +132,6 @@ export const TEAM_SEATS_STATUS_ACTIVE = "Active";
 export const TEAM_SEATS_STATUS_REVOKED = "Revoked";
 export const TEAM_SEATS_CANCEL = "Cancel invite";
 export const TEAM_SEATS_REVOKE = "Revoke";
-export const TEAM_SEATS_COPY_LINK = "Copy link";
-export const TEAM_SEATS_COPIED = "Copied!";
-export const TEAM_SEATS_COPY_FAILED = "Couldn't copy — select the link manually.";
-export const TEAM_SEATS_NO_EMAIL_NOTE =
-  "Email isn't set up yet, so no email was sent. Copy this link and share it with them manually.";
-export const TEAM_SEATS_AUTH_GAP_NOTE =
-  "Team seats activate when the invited person signs in with the invited email and accepts the link. The app can't yet create a sign-in for someone from an invite — they must already have a way to log in (email or Google sign-in), so matching happens by email address.";
-export const TEAM_SEATS_ACCEPTED_TITLE = "Invite accepted";
-export const TEAM_SEATS_ACCEPTED_DESC = "You're on the team — your role is live now.";
-export const TEAM_SEATS_ACCEPTED_ALREADY = "You're already an active member of this team.";
 
 /* ─── Shapes ─────────────────────────────────────────────────────── */
 

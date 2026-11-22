@@ -86,7 +86,6 @@ const requestAttempts = new Map<string, number[]>();
 export function __resetCallInPacing(): void {
   requestAttempts.clear();
 }
-export const __callInPacingForTest = { requestAttempts };
 
 function requestTooOften(userId: string, now: number): boolean {
   const key = `fan:${userId}`;

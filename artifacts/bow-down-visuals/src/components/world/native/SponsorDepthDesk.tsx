@@ -653,7 +653,7 @@ export function SponsorDepthDesk({ isLight }: { isLight: boolean }) {
                     </div>
                   )}
                   {deal.status === "completed" && (
-                    <div className={`rounded-xl border p-3 ${isLight ? "border-emerald-500/30 bg-emerald-500/5" : "border-emerald-500/30 bg-emerald-500/5"}`}>
+                    <div className="rounded-xl border p-3 border-emerald-500/30 bg-emerald-500/5">
                       <p className={`flex items-center gap-1.5 text-sm font-bold ${strong}`}>
                         <Banknote className="h-4 w-4 text-emerald-500" /> {t("worldSponsorPress.spReleaseTitle", { amount: sponsorMoneyCents(deal.agreedAmountCents, i18n.language) })}
                       </p>

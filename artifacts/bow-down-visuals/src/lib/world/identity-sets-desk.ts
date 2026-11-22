@@ -353,5 +353,3 @@ export function buildIdentitySelectPayload(draft: IdentityShotDraft, overridePho
 export const IDENTITY_REMOVE_COPY =
   "Removing takes the photo out of the set. The file itself is kept in storage — nothing is destroyed.";
 
-export const IDENTITY_SETS_PROMOTION =
-  "Identity Sets in the My Studio stack: each vault character's labeled photo set on the artist-vault identity rails — the set grid with angle / expression / wardrobe labels, the rail's own coverage checklist, add / relabel / remove for the character's owner (reads + the shot pick work on team-shared characters too), and the pick-for-a-shot panel with the rail's stated reason and a one-tap override";

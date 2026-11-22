@@ -87,23 +87,9 @@ export const TOUR_OPTIMIZE_FEATURE = "Tour Planner — AI routing + budget";
 export const TOUR_STATUSES = ["upcoming", "confirmed", "completed", "cancelled"] as const;
 export type TourStatus = (typeof TOUR_STATUSES)[number];
 
-export const TOUR_STATUS_LABELS: Record<TourStatus, string> = {
-  upcoming: "Upcoming",
-  confirmed: "Confirmed",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
-
 /** The optimizer schema's transport modes (rail enum — pinned). */
 export const TOUR_TRANSPORTS = ["van", "bus", "flights", "mixed"] as const;
 export type TourTransport = (typeof TOUR_TRANSPORTS)[number];
-
-export const TOUR_TRANSPORT_LABELS: Record<TourTransport, string> = {
-  van: "Van",
-  bus: "Tour bus",
-  flights: "Flights",
-  mixed: "Mixed",
-};
 
 /** Rail bounds (routes/generate/tour-planner.ts — pinned in tests). */
 export const MAX_TOUR_DATES = 30;

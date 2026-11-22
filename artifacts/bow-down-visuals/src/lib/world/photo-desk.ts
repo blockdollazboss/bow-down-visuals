@@ -114,8 +114,6 @@ export function removeBackgroundCost(): number {
   return entry.cost;
 }
 
-export const REMOVE_BACKGROUND_DEFAULT_AGGRESSIVENESS = 0.5;
-
 /** BgStudio's own post body, byte for byte. */
 export function buildRemoveBackgroundPayload(imageUrl: string, aggressiveness: number) {
   return { imageUrl, aggressiveness };

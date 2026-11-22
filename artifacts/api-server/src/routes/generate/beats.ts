@@ -54,8 +54,6 @@ import { logger } from "../../lib/logger";
    public presentation carries only the BOOLEAN has_stems — the stems
    URL itself stays masked (presentBeatPublic) and is delivered only
    through a completed stems license. */
-export const STEMS_LICENSE_FORMATS: readonly BeatLicenseFormat[] = ["wav_mp3_stems", "ownership_stems"];
-
 export function isStemsFormat(format: BeatLicenseFormat | string | null | undefined): boolean {
   return format === "wav_mp3_stems" || format === "ownership_stems";
 }

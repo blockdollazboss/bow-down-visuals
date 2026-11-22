@@ -42,7 +42,6 @@ export const LYRIC_STORY_CARD_COUNTS = [3, 4, 5] as const;
 export const LYRIC_STORIES_DEFAULT_COUNT = 4;
 /** The section's input caps: lyrics ≤ 3000 chars, style ≤ 120. */
 export const LYRIC_STORIES_LYRICS_MAX = 3000;
-export const LYRIC_STORIES_STYLE_MAX = 120;
 
 /** The section's clamp: any count lands inside 3–5, junk
  *  input lands on the default 4. */

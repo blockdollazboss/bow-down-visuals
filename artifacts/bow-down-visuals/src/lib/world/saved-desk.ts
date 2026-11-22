@@ -41,13 +41,6 @@ export const SAVE_KIND_LABELS: Record<SaveKind, string> = {
   profile: "Profiles",
 };
 
-export const SAVE_KIND_SINGULAR: Record<SaveKind, string> = {
-  post: "post",
-  track: "track",
-  video: "video",
-  profile: "profile",
-};
-
 export function saveDeletePath(kind: SaveKind, targetId: string): string {
   return `${SAVES_BASE_PATH}/${encodeURIComponent(kind)}/${encodeURIComponent(targetId)}`;
 }

@@ -118,9 +118,6 @@ export const PUBLISH_VERTICAL_LABELS: Record<PublishVertical, string> = {
 /** The page's own split: these verticals default to audio, the
  *  rest to video (pages/publish.tsx AUDIO_VERTICALS). */
 export const PUBLISH_AUDIO_VERTICALS: readonly PublishVertical[] = ["music", "podcast", "education"];
-export const PUBLISH_VIDEO_VERTICALS: readonly PublishVertical[] = [
-  "video", "gaming", "film", "tv", "influencer",
-];
 
 export function publishKindForVertical(v: PublishVertical): PublishKind {
   return PUBLISH_AUDIO_VERTICALS.includes(v) ? "track" : "video";

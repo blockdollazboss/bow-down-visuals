@@ -41,12 +41,6 @@ export const DREAM_COLLAB_PATH = "/api/dream-collab/concept";
 export const DREAM_COLLAB_COST = 200;
 export const DREAM_COLLAB_FEATURE = "Dream Collab";
 
-/** The panel's input caps: collaborator ≤ 120, style ≤ 200,
- *  theme ≤ 300. */
-export const DREAM_COLLAB_COLLABORATOR_MAX = 120;
-export const DREAM_COLLAB_STYLE_MAX = 200;
-export const DREAM_COLLAB_THEME_MAX = 300;
-
 /** The station the song hand-off opens in-world. */
 export const DREAM_COLLAB_SONG_STATION_ID = "song-desk";
 

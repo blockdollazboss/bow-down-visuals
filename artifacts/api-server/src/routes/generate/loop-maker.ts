@@ -61,12 +61,6 @@ const storedResults = new Map<string, StoredResult>();
 const inFlight = new Map<string, Promise<Record<string, unknown>>>();
 const MAX_STORED_RESULTS = 500;
 
-/** Test hook: forget every stored result and in-flight wait. */
-export function __resetLoopMakerReplayCache(): void {
-  storedResults.clear();
-  inFlight.clear();
-}
-
 /**
  * Serve one replayable run: durable + in-process stored-result
  * pre-checks before any funding, the in-flight twin wait for a

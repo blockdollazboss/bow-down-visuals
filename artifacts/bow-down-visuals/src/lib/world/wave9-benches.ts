@@ -47,7 +47,6 @@ export const WAVE9_TEMPLATES_PATH = "/api/wave9b/templates/apply";
 export const WAVE9_BG_CHARGE_PATH = "/api/wave9b/bg/charge";
 export const WAVE9_DIRECT_PATH = "/api/wave9c/direct/edit";
 export const WAVE9_CAMERA_PATH = "/api/wave9d/camera/prompt";
-export const WAVE9_CAMERA_PRESETS_PATH = "/api/wave9d/camera/presets";
 export const WAVE9_DIRECTOR_PATH = "/api/wave9d/director/plan";
 
 /** A rail's price, read live from the registry — the same

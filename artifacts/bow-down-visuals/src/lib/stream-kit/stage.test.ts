@@ -199,3 +199,42 @@ describe("Stage operations", () => {
     expect(stage.transitioning).toBe(true); // fade is rendering the blend
   });
 });
+
+describe("SourcePool.mediaFor kind selection (D6-08)", () => {
+  it("loads video-extension URLs as video entries and other URLs as image entries", () => {
+    const g = globalThis as { document?: unknown; Image?: unknown };
+    const realDocument = g.document;
+    const realImage = g.Image;
+    class FakeImage {
+      crossOrigin = "";
+      onload: unknown = null;
+      onerror: unknown = null;
+      src = "";
+    }
+    g.Image = FakeImage;
+    g.document = {
+      createElement: (tag: string) => {
+        if (tag === "video") {
+          return {
+            crossOrigin: "", muted: false, loop: false, playsInline: false,
+            onloadeddata: null, onerror: null, src: "",
+            play: () => Promise.resolve(),
+          };
+        }
+        if (tag === "canvas") return new FakeCanvas();
+        throw new Error(`unexpected element ${tag}`);
+      },
+    };
+    try {
+      const pool = new SourcePool();
+      const video = pool.mediaFor(src({ type: "media", mediaUrl: "https://cdn.example/clip.mp4" }));
+      expect(video?.kind).toBe("video");
+      const image = pool.mediaFor(src({ type: "media", mediaUrl: "https://cdn.example/poster.png" }));
+      expect(image?.kind).toBe("image");
+      expect(image?.el).toBeInstanceOf(FakeImage);
+    } finally {
+      g.document = realDocument;
+      g.Image = realImage;
+    }
+  });
+});

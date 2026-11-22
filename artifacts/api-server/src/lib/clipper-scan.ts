@@ -1014,10 +1014,6 @@ const scanJobStore = new DurableJobStore<AutoClipperScanJob>(scanJobs, {
   ttlMs: 24 * 60 * 60 * 1000,
 });
 
-export function getAutoClipperScanJob(id: string): AutoClipperScanJob | undefined {
-  return scanJobs.get(id);
-}
-
 /** Test hook: simulate a restart — the in-process cache empties,
  *  the durable rows (job store + scan records) survive. */
 export function __resetAutoClipperScansForTests(): void {
@@ -1267,9 +1263,3 @@ export async function findInAutoClipperScan(
   return { kind: "ok", matches };
 }
 
-/** Test hook: run a scan job to completion in-process (the worker
- *  normally runs detached from the submit request). */
-export async function __runAutoClipperScanForTests(id: string): Promise<void> {
-  const job = scanJobs.get(id);
-  if (job) await runScanJob(job);
-}

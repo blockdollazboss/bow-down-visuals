@@ -264,7 +264,6 @@ export function wave8MediaKitOf(data: unknown): Wave8MediaKit | null {
 /** The page's energy picks, verbatim (default "hype"). */
 export const WAVE8_ADLIB_ENERGIES = ["chill", "hype", "dark"] as const;
 export type Wave8AdlibEnergy = (typeof WAVE8_ADLIB_ENERGIES)[number];
-export const WAVE8_ADLIB_DEFAULT_ENERGY: Wave8AdlibEnergy = "hype";
 
 /** The page's generate body, field for field: the three text
  *  fields trimmed, the energy carried as picked. */
@@ -333,7 +332,6 @@ export function wave8AdlibOf(data: unknown): Wave8AdlibResult | null {
  *  video job rail the Caption Styler bench rides. */
 export const WAVE8_CAPTION_BURN_PRESETS = ["karaoke", "popin", "lowerthird"] as const;
 export type Wave8CaptionBurnPreset = (typeof WAVE8_CAPTION_BURN_PRESETS)[number];
-export const WAVE8_CAPTION_BURN_DEFAULT_PRESET: Wave8CaptionBurnPreset = "karaoke";
 export const WAVE8_CAPTION_BURN_DEFAULT_WPS = 3;
 
 /** The page's burn body, field for field: the transcript
