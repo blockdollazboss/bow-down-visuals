@@ -229,6 +229,34 @@ describe("stack50 wave6 A6-05 — Brand Kit generation (200 VB) confirms first",
   });
 });
 
+describe("stack50 wave6 A6-06 — Social Composer Post Assist confirms; a boost-funded assist is never dialog-blocked", () => {
+  const assist = bodyOf(socialComposer, "async function assist()", "async function publish()");
+
+  it("assist rides confirmedFetch, never the plain apiJson, with the cancel return before any response handling", () => {
+    expect(socialComposer).toContain('import { useConfirmedApi } from "@/hooks/use-confirmed-api";');
+    expect(assist).toContain('confirmedFetch("/api/posts/assist"');
+    expect(assist).not.toContain("apiJson");
+    const callAt = assist.indexOf('confirmedFetch("/api/posts/assist"');
+    const cancelAt = assist.indexOf("if (!res) return;", callAt);
+    const readAt = assist.indexOf("res.json()", callAt);
+    expect(cancelAt).toBeGreaterThan(callAt);
+    expect(readAt).toBeGreaterThan(cancelAt);
+  });
+
+  it("the boost-funded case rides skipConfirm (server funding order: boost first, charge only past the allowance)", () => {
+    expect(assist).toContain("const boostFunded = boostsLeft !== null && boostsLeft > 0;");
+    expect(assist).toContain("...(boostFunded ? { skipConfirm: true } : {})");
+    /* The response's boost report still updates the standing, and a
+       replay still reads as a replay — the funding never double-fires. */
+    expect(assist).toContain("if (data.boost) setBoostsLeft(data.boost.remaining);");
+    expect(assist).toContain("if (data.replayed)");
+  });
+
+  it("registry: post assist is the ruled 100 (unchanged)", () => {
+    expect(getCreditCost("/api/posts/assist")?.cost).toBe(100);
+  });
+});
+
 describe("stack50 wave5 A5-09 — Feature Verse fund confirms at the order's own price", () => {
   it("only the fund action rides confirmedFetch, with overrideCost + overrideFeature mirroring the World desk", () => {
     expect(featureVersePanel).toContain('import { useConfirmedApi } from "@/hooks/use-confirmed-api";');
