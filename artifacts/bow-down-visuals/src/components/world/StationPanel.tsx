@@ -183,6 +183,10 @@ const MyProfileDesk = lazy(() => import("@/components/world/native/SocialWave2")
    review desk itself, mounted whole — it is self-contained and
    rides the free lib/profile-website rails. */
 const FanArtReviewDesk = lazy(() => import("@/components/artist/FanArtReviewDesk"));
+/* Unlock Gates (Stack 50 Wave 6, B6-04): the Promote page's
+   creator panel itself, mounted whole — self-contained, on the
+   free /api/promote/unlock-gates rails. */
+const UnlockGatesPanel = lazy(() => import("@/components/promote/UnlockGatesPanel").then((m) => ({ default: m.UnlockGatesPanel })));
 const GroupsDesk = lazy(() => import("@/components/world/native/GroupsDesk").then((m) => ({ default: m.GroupsDesk })));
 const EventsDesk = lazy(() => import("@/components/world/native/EventsDesk").then((m) => ({ default: m.EventsDesk })));
 const CollabsDesk = lazy(() => import("@/components/world/native/CollabsDesk").then((m) => ({ default: m.CollabsDesk })));
@@ -2168,6 +2172,18 @@ export default function StationPanel(props: StationPanelProps) {
                     hub project as a script. */}
                 <PanelBoundary isLight={isLight} resetKey={`${station.id}:promo-clip`}><DeskDoor isLight={isLight}>
                   <PromoClipBench isLight={isLight} />
+                </DeskDoor></PanelBoundary>
+                {/* Unlock Gates (Stack 50 Wave 6, B6-04): the
+                    Promote page's creator panel, mounted whole
+                    beside the room's promo surfaces (the B5-06
+                    mount-the-2D-component pattern) — list /
+                    create / turn off follow-or-share unlock
+                    gates in-World on the free
+                    /api/promote/unlock-gates rails; a failed
+                    load is the panel's own error + retry, never
+                    a fake-empty gate list. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:unlock-gates`}><DeskDoor isLight={isLight}>
+                  <UnlockGatesPanel />
                 </DeskDoor></PanelBoundary>
               </div>
             ) : (
