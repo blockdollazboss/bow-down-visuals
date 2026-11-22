@@ -90,7 +90,15 @@ describe("F3 — clip-generator card header is keyboard-operable", () => {
     expect(header).toContain('role="button"');
     expect(header).toContain("tabIndex={0}");
     expect(header).toContain("aria-pressed={isSelected}");
-    expect(header).toContain("Select clip ${index + 1} for insert positioning");
+    /* Stack-50 Wave 6 C6-05 keyed the header's aria-label (was the literal
+       `Select clip ${index + 1} for insert positioning` template). The pin
+       now proves the name still resolves to the same copy: the keyed call
+       in source AND the en catalog value it resolves to, in the catalog's
+       {{n}} interpolation form. */
+    expect(header).toContain('aria-label={isSelected ? t("clipGeneratorSection.deselectAria", { n: index + 1 }) : t("clipGeneratorSection.selectAria", { n: index + 1 })}');
+    const enNs = (JSON.parse(read("../locales/en.json")) as Record<string, any>)
+      .clipGeneratorSection as Record<string, string>;
+    expect(enNs.selectAria).toBe("Select clip {{n}} for insert positioning");
   });
   it("Enter and Space fire the same onSelect the click fires", () => {
     const at = section.indexOf("Header — click to select");

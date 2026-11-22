@@ -69,7 +69,14 @@ describe("subject reframe editor wiring", () => {
   });
 
   it("the neighbouring features are untouched: Pro Tools chip keeps its name, Multi-Ratio stays its own card", () => {
-    expect(proTools).toContain("✨ Smart Reframe — one tap");
+    /* Stack-50 Wave 6 C6-05 keyed the Pro Tools chip label (was the literal
+       "✨ Smart Reframe — one tap"). The pin now proves the chip keeps its
+       name: the keyed usage in source AND the en catalog value it resolves
+       to, unchanged. */
+    expect(proTools).toContain('t("proToolsSection.smartReframeLabel")');
+    const enProTools = (JSON.parse(read("../locales/en.json")) as Record<string, any>)
+      .proToolsSection as Record<string, string>;
+    expect(enProTools.smartReframeLabel).toBe("✨ Smart Reframe — one tap");
     expect(proTools).not.toContain("auto-reframe");
     expect(proTools).not.toContain("SubjectReframeCard");
     expect(exportSection).toContain("MultiRatioExportCard");

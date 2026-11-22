@@ -64,7 +64,12 @@ describe("seller docking", () => {
 
 describe("client lib", () => {
   it("talks to the offers router only", () => {
-    expect(lib).toContain("/api/product-offers/mine");
+    /* "/api/product-offers/mine" is no longer expected here: its only
+       carrier, fetchMyOffers, was deleted as proven-dead in Stack-50
+       Wave 6 D6-05 (zero callers tree-wide). The server route itself was
+       NOT deleted — it stays live via other callers. The remaining pins
+       keep the core assertion at full strength: every fetch in this lib
+       targets the offers router and nothing else. */
     expect(lib).toContain("/api/product-offers/received");
     expect(lib).toContain("/api/product-offers/for-item");
     expect(lib).toContain("`/api/product-offers/${offerId}/act`");

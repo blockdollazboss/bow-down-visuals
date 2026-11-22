@@ -294,8 +294,19 @@ describe("B-1 round 2 — Radix sliders/switches and icon buttons carry names", 
   it("the round-2 named sites stay named (spot pins)", () => {
     expect(read("./TimelineDock.tsx")).toContain('aria-label="Zoom out"');
     expect(read("./TimelineDock.tsx")).toContain('aria-label="Zoom in"');
-    expect(read("./sections/BrandingSection.tsx")).toContain('aria-label="Remove custom logo"');
-    expect(read("./sections/BrandingSection.tsx")).toContain('aria-label="Enable Watermark"');
+    /* Stack-50 Wave 6 C6-05 keyed this aria-label (was the literal
+       aria-label="Remove custom logo"). The pin now proves the name still
+       resolves to the same copy: the keyed call in source AND the en
+       catalog value it resolves to. */
+    expect(read("./sections/BrandingSection.tsx")).toContain('aria-label={t("brandingSection.removeCustomLogo")}');
+    const enBranding = (JSON.parse(read("../../locales/en.json")) as Record<string, any>)
+      .brandingSection as Record<string, string>;
+    expect(enBranding.removeCustomLogo).toBe("Remove custom logo");
+    /* Same C6-05 keying, masked behind the removeCustomLogo assertion
+       above in the baseline run: the watermark switch's aria-label is now
+       aria-label={t("brandingSection.enableWm")}, en value unchanged. */
+    expect(read("./sections/BrandingSection.tsx")).toContain('aria-label={t("brandingSection.enableWm")}');
+    expect(enBranding.enableWm).toBe("Enable Watermark");
     expect(read("./sections/CaptionsSection.tsx")).toContain("aria-label={label}");
     expect(read("./sections/CaptionsSection.tsx")).toContain('aria-label={t("captionsSection.showSafeAreaLabel")}');
     expect(read("./sections/CaptionsSection.tsx")).toContain('aria-label={t("captionsSection.deleteLineAria")}');
@@ -307,8 +318,16 @@ describe("B-1 round 2 — Radix sliders/switches and icon buttons carry names", 
     expect(read("./sections/MotionGraphicsSection.tsx")).toContain("aria-label={c}");
     expect(read("./sections/ProToolsSection.tsx")).toContain("aria-label={c}");
     expect(read("./sections/MotionTrackCard.tsx")).toContain("aria-label={`Remove anchor at ${a.t.toFixed(1)}s`}");
-    expect(read("./sections/PreProductionSection.tsx")).toContain('aria-label="Remove"');
-    expect(read("./sections/StudioEditorSection.tsx")).toContain('aria-label="Clear selection"');
+    /* Same C6-05 keying, also masked in the baseline run: both aria-labels
+       below are keyed calls now; en values carry the original names. */
+    expect(read("./sections/PreProductionSection.tsx")).toContain('aria-label={t("preProductionSection.remove")}');
+    const enPreProduction = (JSON.parse(read("../../locales/en.json")) as Record<string, any>)
+      .preProductionSection as Record<string, string>;
+    expect(enPreProduction.remove).toBe("Remove");
+    expect(read("./sections/StudioEditorSection.tsx")).toContain('aria-label={t("studioEditorSection.clearSelectionAria")}');
+    const enStudioEditor = (JSON.parse(read("../../locales/en.json")) as Record<string, any>)
+      .studioEditorSection as Record<string, string>;
+    expect(enStudioEditor.clearSelectionAria).toBe("Clear selection");
     expect(read("./sections/LipSyncSection.tsx")).toContain('aria-label={t("lipSyncSection.dismissAria")}');
   });
 });

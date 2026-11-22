@@ -17,18 +17,25 @@ const autoAiEdit = readFileSync(new URL("./sections/AutoAiEditSection.tsx", impo
 const transport = readFileSync(new URL("./music/PreviewTransport.tsx", import.meta.url), "utf8");
 const keyframes = readFileSync(new URL("./sections/KeyframesSection.tsx", import.meta.url), "utf8");
 const threeSecondLab = readFileSync(new URL("./sections/ThreeSecondLabSection.tsx", import.meta.url), "utf8");
+/* Stack-50 Wave 6 C6-05 keyed the N-01/N-02/N-05 honesty sentences into
+   studioEditorSection.* / autoAiEditSection.*; the sentences now live in
+   the en catalog. The pins below prove both halves: the keyed usage in
+   source AND the honest sentence verbatim in the catalog value. */
+const enCatalog = JSON.parse(readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8")) as Record<string, any>;
 
 describe("editor honesty fixes (N-series)", () => {
   it("N-01: Studio Editor never fabricates a placeholder video URL", () => {
     expect(studio).not.toContain("storage.bowdownvisuals.com/placeholders");
     expect(studio).not.toContain("placeholderCreated = true");
-    expect(studio).toContain("Placeholder videos aren't generated yet");
+    expect(studio).toContain('t("studioEditorSection.errPlaceholder")');
+    expect((enCatalog.studioEditorSection as Record<string, string>).errPlaceholder).toContain("Placeholder videos aren't generated yet");
   });
 
   it("N-02: Studio Editor never invents a regeneration job", () => {
     expect(studio).not.toContain("gen_${Math.random()");
     expect(studio).not.toContain("res.regenerateStarted = true");
-    expect(studio).toContain("Clip regeneration isn't available in this panel");
+    expect(studio).toContain('t("studioEditorSection.errRegenUnavailable")');
+    expect((enCatalog.studioEditorSection as Record<string, string>).errRegenUnavailable).toContain("Clip regeneration isn't available in this panel");
   });
 
   it("N-03: recipe cut ops are planned, not counted as applied", () => {
@@ -47,7 +54,8 @@ describe("editor honesty fixes (N-series)", () => {
 
   it("N-05: AutoAiEdit no longer claims transitions are preview-only", () => {
     expect(autoAiEdit).not.toContain('"no (preview only)"');
-    expect(autoAiEdit).toContain("yes — burned into export");
+    expect(autoAiEdit).toContain('t("autoAiEditSection.valExportBurned")');
+    expect((enCatalog.autoAiEditSection as Record<string, string>).valExportBurned).toBe("yes — burned into export");
   });
 
   it("N-06: PreviewTransport no longer promises export 'in the next phase'", () => {
