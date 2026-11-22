@@ -25,6 +25,8 @@ import { separateVocalStems, cleanupWorkdir } from "../../lib/stem-separation";
 import { transcribeAudioTimed } from "../../lib/transcription";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { logger } from "../../lib/logger";
+import { memberJobError } from "../../lib/job-error";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -253,7 +255,8 @@ export async function runVocalRemovalJob(
     }
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Vocal removal failed";
+    job.error = memberJobError(err, "Vocal removal failed");
+    logger.error({ err, jobId: job.id }, "[vocal-removal] job failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
     const claimed = await jobStore.claimRefund(job);

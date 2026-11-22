@@ -13,6 +13,7 @@ import { transcribeAudioTimed } from "../../lib/transcription";
 import { getOpenAI, getTextModel } from "../../lib/ai-clients";
 import { publicApiLimiter } from "../../lib/rate-limit";
 import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 import { requireAuth } from "../../middlewares/require-auth";
 import {
   chargeCredits,
@@ -668,7 +669,7 @@ async function runCutJob(job: CutJob, videoRef: string): Promise<void> {
     const attributionFontfile = job.attribution ? await resolveAttributionFont() : null;
     const signedUrl = await refreshSupabaseStorageUrl(videoRef);
     const resp = await fetch(signedUrl, { signal: AbortSignal.timeout(300_000) });
-    if (!resp.ok) throw new Error(`Could not download source video (${resp.status})`);
+    if (!resp.ok) throw new HouseJobError(`Could not download source video (${resp.status})`);
     const inputPath = join(workDir, "source.mp4");
     await fs.writeFile(inputPath, Buffer.from(await resp.arrayBuffer()));
 
@@ -699,7 +700,8 @@ async function runCutJob(job: CutJob, videoRef: string): Promise<void> {
     }
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Clip cutting failed";
+    job.error = memberJobError(err, "Clip cutting failed");
+    logger.error({ err, jobId: job.id }, "[streamer-clips] cut job failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
     const claimed = await cutJobStore.claimRefund(job);

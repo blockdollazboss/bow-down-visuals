@@ -175,7 +175,9 @@ describe("runVocalRemovalJob", () => {
     const job = makeJob();
     await runVocalRemovalJob(job, Buffer.from("song-bytes"), "song.mp3");
     expect(job.status).toBe("failed");
-    expect(job.error).toContain("Demucs");
+    // D6-01 (FIN-D601-B2): the job store holds house copy only — the raw
+    // Demucs seam message goes to the logger, never to job.error.
+    expect(job.error).toBe("Vocal removal failed");
     expect(mockRefund).toHaveBeenCalledWith("user-456", 300, {
       action: "Vocal Removal — Refund (job failed)",
     });

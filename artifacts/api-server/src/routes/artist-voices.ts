@@ -705,8 +705,11 @@ router.post(
     } catch (err: any) {
       req.log.error({ err }, "artist-voices: from-song error");
       await refund();
-      res.status(err?.status ?? 500).json({
-        error: err?.message ?? "Could not build a voice from this song. Please try again.",
+      const hasHouseStatus = typeof err?.status === "number";
+      res.status(hasHouseStatus ? err.status : 500).json({
+        error: hasHouseStatus
+          ? err.message
+          : "Could not build a voice from this song. Please try again.",
       });
     }
   },

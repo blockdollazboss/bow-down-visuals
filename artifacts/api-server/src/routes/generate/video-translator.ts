@@ -43,6 +43,7 @@ import {
 import { deterministicJobId, findJobCreateReplay, storeCompletedJobResult } from "./ca6-replay-guard";
 import { publicApiLimiter } from "../../lib/rate-limit";
 import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 import { getOpenAI, getTextModel } from "../../lib/ai-clients";
 import { transcribeAudioTimed } from "../../lib/transcription";
 import {
@@ -340,7 +341,7 @@ async function translateSegments(
     { signal: AbortSignal.timeout(120_000) },
   );
   const text = completion.choices[0]?.message?.content ?? "";
-  if (!text.trim()) throw new Error(`Translation to ${target.label} returned empty output`);
+  if (!text.trim()) throw new HouseJobError(`Translation to ${target.label} returned empty output`);
   return parseTranslatedLines(text, segments.length);
 }
 
@@ -350,7 +351,7 @@ async function synthesizeSpeech(
   languageCode: string,
 ): Promise<Buffer> {
   const apiKey = elevenKey();
-  if (!apiKey) throw new Error("Voice service is not configured on this server.");
+  if (!apiKey) throw new HouseJobError("Voice service is not configured on this server.");
   const res = await fetch(
     `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`,
     {
@@ -368,10 +369,10 @@ async function synthesizeSpeech(
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
     logger.error({ status: res.status, errText: errText.slice(0, 300) }, "video-translator: TTS failed");
-    throw new Error(`Dubbing voice generation failed (${res.status})`);
+    throw new HouseJobError(`Dubbing voice generation failed (${res.status})`);
   }
   const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length === 0) throw new Error("Dubbing voice generation returned empty audio");
+  if (buf.length === 0) throw new HouseJobError("Dubbing voice generation returned empty audio");
   return buf;
 }
 
@@ -453,7 +454,7 @@ export async function runTranslateJob(
     // 2. Transcribe
     const segments = await transcribeAudio(audioBuffer, "audio.mp3");
     if (segments.length === 0) {
-      throw new Error("No speech detected in this video — nothing to translate.");
+      throw new HouseJobError("No speech detected in this video — nothing to translate.");
     }
 
     // Virality: resolve the attribution font once for the burn (opt-in; paid export).
@@ -508,15 +509,14 @@ export async function runTranslateJob(
         output.videoRef = videoRef;
         output.videoUrl = await refreshSupabaseStorageUrl(videoRef);
       } catch (langErr) {
-        output.error =
-          langErr instanceof Error ? langErr.message : `Failed to dub ${languageLabel(langCode)}`;
+        output.error = memberJobError(langErr, `Failed to dub ${languageLabel(langCode)}`);
         logger.error({ langErr, langCode }, "video-translator: language failed");
       }
     }
 
     const succeeded = job.outputs.filter((o) => o.videoUrl);
     if (succeeded.length === 0) {
-      throw new Error(job.outputs[0]?.error ?? "Translation failed for all languages.");
+      throw new HouseJobError(job.outputs[0]?.error ?? "Translation failed for all languages.");
     }
     job.status = "done";
     /* CA-6: persist the create body durably at success (a partial
@@ -550,7 +550,8 @@ export async function runTranslateJob(
     }
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Translation failed";
+    job.error = memberJobError(err, "Translation failed");
+    logger.error({ err, jobId: job.id }, "[video-translator] job failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
     const claimed = await jobStore.claimRefund(job);

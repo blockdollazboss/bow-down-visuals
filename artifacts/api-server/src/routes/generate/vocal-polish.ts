@@ -23,6 +23,8 @@ import {
 } from "../../lib/objectStorage";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 import { fetchPublicUrl, UnsafeUrlError } from "../../lib/safe-fetch";
 
 const router = Router();
@@ -275,22 +277,22 @@ async function runVocalPolishJob(job: VocalPolishJob): Promise<void> {
       res = await fetchPublicUrl(job.audioUrl);
     } catch (err) {
       if (err instanceof UnsafeUrlError) {
-        throw new Error(
+        throw new HouseJobError(
           "That audio link can't be fetched — please use a public link to your audio file.",
         );
       }
-      throw new Error("Could not download the source audio. Please check the link and try again.");
+      throw new HouseJobError("Could not download the source audio. Please check the link and try again.");
     }
     if (!res.ok) {
-      throw new Error("Could not download the source audio. Please check the link and try again.");
+      throw new HouseJobError("Could not download the source audio. Please check the link and try again.");
     }
     const contentLength = Number(res.headers.get("content-length") ?? 0);
     if (contentLength > VOCAL_POLISH_MAX_BYTES) {
-      throw new Error("Source audio exceeds the 50 MB limit");
+      throw new HouseJobError("Source audio exceeds the 50 MB limit");
     }
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length === 0 || buf.length > VOCAL_POLISH_MAX_BYTES) {
-      throw new Error("Source audio is empty or exceeds the 50 MB limit");
+      throw new HouseJobError("Source audio is empty or exceeds the 50 MB limit");
     }
     await fs.writeFile(inputPath, buf);
 
@@ -379,7 +381,8 @@ async function runVocalPolishJob(job: VocalPolishJob): Promise<void> {
     }
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Vocal polish failed";
+    job.error = memberJobError(err, "Vocal polish failed");
+    logger.error({ err, jobId: job.id }, "[vocal-polish] job failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
     const claimed = await jobStore.claimRefund(job);
