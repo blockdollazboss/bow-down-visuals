@@ -27281,6 +27281,130 @@
     "writingBible": "Writing Bible…",
     "yourArtist": "your artist"
   },
+  "brandingSection": {
+    "artistNameLabel": "Artist Name",
+    "artistNamePlaceholder": "Artist name…",
+    "bdvWmHint": "Use the official BDV logo",
+    "bdvWmLabel": "Bow Down Visuals watermark",
+    "brandKitLogoNote": "That’s the logo from your brand kit — no upload needed.",
+    "ctaLabel": "Call to Action",
+    "ctaPresets": {
+      "created-with-bdv": {
+        "label": "Created with Bow Down Visuals"
+      },
+      "custom": {
+        "label": "Custom text…"
+      },
+      "follow-for-more": {
+        "label": "Follow for more"
+      },
+      "new-music-out-now": {
+        "label": "New music out now"
+      },
+      "stream-now": {
+        "label": "Stream now"
+      },
+      "watch-full-video": {
+        "label": "Watch full video"
+      }
+    },
+    "customCtaPlaceholder": "Type your custom call-to-action…",
+    "customLogoAlt": "Custom logo",
+    "customLogoLabel": "Custom Logo",
+    "durationLabel": "Duration",
+    "durations": {
+      "s1": "1s",
+      "s2": "2s",
+      "s3": "3s",
+      "s5": "5s"
+    },
+    "enableIntro": "Enable Intro Card",
+    "enableIntroHint": "Prepends a branded title card to the video",
+    "enableOutro": "Enable Outro Card",
+    "enableOutroHint": "Appends a branded closing card to the video",
+    "enableWm": "Enable Watermark",
+    "enableWmHint": "Show a logo/watermark over the video",
+    "errUploadFailed": "Upload failed",
+    "errUploadSize": "Image must be under 5 MB.",
+    "errUploadType": "Upload a PNG, JPG, or WebP image.",
+    "introStyles": {
+      "clean-minimal": {
+        "desc": "White bg · black text · modern",
+        "name": "Clean Minimal"
+      },
+      "club-neon": {
+        "desc": "Cyan/magenta · pure black · electric",
+        "name": "Club Neon"
+      },
+      "drill-street": {
+        "desc": "White uppercase · red outline · raw",
+        "name": "Drill Street"
+      },
+      "kids-bright": {
+        "desc": "Yellow · electric blue · playful",
+        "name": "Kids Bright"
+      },
+      "luxury-dark": {
+        "desc": "Gold text · deep black · cinematic",
+        "name": "Luxury Dark"
+      },
+      "rnb-smooth": {
+        "desc": "Soft rose · deep purple · romantic",
+        "name": "R&B Smooth"
+      }
+    },
+    "introSubtitle": "Title card shown before the first clip",
+    "introTitle": "Intro Card",
+    "mainTextLabel": "Main Text",
+    "mainTextPlaceholder": "e.g. Thank you for watching",
+    "opacity": {
+      "high": "High",
+      "low": "Low",
+      "medium": "Medium"
+    },
+    "opacityLabel": "Opacity",
+    "outroSubtitle": "Closing card shown after the last clip",
+    "outroTitle": "Outro Card",
+    "positions": {
+      "bottomLeft": "↙ Bottom Left",
+      "bottomRight": "↘ Bottom Right",
+      "topLeft": "↖ Top Left",
+      "topRight": "↗ Top Right"
+    },
+    "removeCustomLogo": "Remove custom logo",
+    "replaceLogo": "Replace logo",
+    "secondLineLabel": "Second Line",
+    "secondLinePlaceholder": "e.g. Follow @yourtag for more",
+    "showArtistName": "Show Artist Name",
+    "showArtistNameHint": "Displayed in the lower-left for the first 5s of video",
+    "showSongTitle": "Show Song Title",
+    "showSongTitleHint": "Displayed below the artist name for the first 5s of video",
+    "sizeLabel": "Size",
+    "sizes": {
+      "large": "Large",
+      "medium": "Medium",
+      "small": "Small"
+    },
+    "songTitleLabel": "Song Title",
+    "songTitlePlaceholder": "Song title…",
+    "taglineLabel": "Subtitle / Tagline",
+    "taglinePlaceholder": "e.g. Off the upcoming EP · Out Now",
+    "textStyleLabel": "Text Style",
+    "titleOverlaySubtitle": "Artist name and song title shown during the video",
+    "titleOverlayTitle": "Title Overlay",
+    "titleStyles": {
+      "cleanWhite": "Clean White",
+      "luxuryGold": "Luxury Gold",
+      "minimal": "Minimal"
+    },
+    "uploadLogoAria": "Upload watermark logo",
+    "uploadYourLogo": "Upload your logo",
+    "uploading": "Uploading…",
+    "useBrandLogo": "Use my brand logo",
+    "useBrandTagline": "Use my brand tagline — “{{tagline}}”",
+    "wmSubtitle": "Branded overlay burned into every frame of the video",
+    "wmTitle": "Watermark & Logo"
+  },
   "captionsSection": {
     "addCaption": "Add Caption",
     "aiSyncAllMatched": "Captions synced to vocals — all {{count}} lines matched.",

@@ -28,6 +28,6 @@ describe("the logo enters settings only from a proven upload", () => {
     expect(src).toContain('fetch("/api/upload-watermark", {');
     expect(src).toContain("if (!res.ok) {");
     expect(src).toContain("setWmUploading(false);");
-    expect(src).toContain('wm.customLogoUrl ? "Replace logo" : "Upload your logo"');
+    expect(src).toContain('wm.customLogoUrl ? t("brandingSection.replaceLogo") : t("brandingSection.uploadYourLogo")');
   });
 });
