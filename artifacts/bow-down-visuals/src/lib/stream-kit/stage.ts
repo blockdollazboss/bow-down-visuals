@@ -149,7 +149,7 @@ export class SourcePool {
     if (!url) return null;
     let entry = this._media.get(source.id);
     if (!entry || entry.url !== url) {
-      entry = this._makeMedia(source.id, url, VIDEO_EXT.test(url) ? "video" : "video");
+      entry = this._makeMedia(source.id, url, VIDEO_EXT.test(url) ? "video" : "image");
       this._media.set(source.id, entry);
     }
     return entry;

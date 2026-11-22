@@ -206,7 +206,7 @@ export function First100FansCard() {
               <Circle className={`h-4 w-4 shrink-0 ${isLight ? "text-zinc-400" : "text-zinc-600"}`} />
             )}
             <span
-              className={`text-sm ${step.done ? (isLight ? "text-zinc-500 line-through" : "text-zinc-500 line-through") : `font-semibold ${heading}`}`}
+              className={`text-sm ${step.done ? "text-zinc-500 line-through" : `font-semibold ${heading}`}`}
             >
               {step.title}
             </span>
