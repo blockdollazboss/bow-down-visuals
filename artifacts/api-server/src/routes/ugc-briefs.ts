@@ -927,12 +927,14 @@ async function persistUgcBriefFundingSessionId(briefId: string, sessionId: strin
  *  deployed runtime — a checkout that returns to a loopback origin
  *  silently strands the buyer (the sponsors' guard, cloned). */
 function ugcBriefEscrowBaseUrl(req: Request): string {
-  const base = checkoutBaseUrl(req);
-  const deployed = !!process.env["RENDER"] || process.env["NODE_ENV"] === "production";
-  if (deployed && /^(https?:\/\/)?(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(base)) {
-    throw new Error("UGC brief escrow return URL resolved to a loopback origin on a deployed runtime");
-  }
-  return base;
+  // D6-04: delegates to the canonical checkoutBaseUrl, which now carries
+  // the deployed-loopback refusal centrally. NOTE: this wrapper's old
+  // local guard had NO Stripe-key condition and a different error
+  // sentence — but it was unreachable without a key (the fund handler
+  // returns early in sandbox mode when !isStripeConfigured()), so
+  // centralizing changes only the error TEXT at this call site, never
+  // whether it throws.
+  return checkoutBaseUrl(req);
 }
 
 const fundBriefSchema = z.object({
