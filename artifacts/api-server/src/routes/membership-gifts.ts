@@ -30,6 +30,7 @@ import { requireAuth } from "../middlewares/require-auth";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
 import { buildCheckoutSessionIdempotencyKey, createGuardedStripeClient, fingerprintStripeRequestParams } from "../lib/stripe-client";
+import { checkoutBaseUrl } from "../lib/stripe-checkout";
 import {
   GIFT_NO_RENEW_COPY,
   GIFT_COLLISION_COPY,
@@ -47,19 +48,6 @@ const router = Router();
 
 function getStripe(): Stripe {
   return createGuardedStripeClient();
-}
-
-function getBaseUrl(req?: Request): string {
-  const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
-  if (domain) return `https://${domain}`;
-  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
-  if (devDomain) return `https://${devDomain}`;
-  if (req) {
-    const proto = req.headers["x-forwarded-proto"] ?? "https";
-    const host = req.headers["host"];
-    if (host) return `${proto}://${host}`;
-  }
-  return "http://localhost";
 }
 
 function unavailable(res: Response) {
@@ -196,7 +184,7 @@ router.post("/membership-gifts/checkout", requireAuth, publicApiLimiter, async (
   }
 
   const back = returnTo ?? "/creator-pricing";
-  const baseUrl = getBaseUrl(req);
+  const baseUrl = checkoutBaseUrl(req);
   try {
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       mode: "payment",

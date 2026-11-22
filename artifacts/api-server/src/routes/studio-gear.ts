@@ -13,6 +13,7 @@ import {
   createGuardedStripeClient,
   fingerprintStripeRequestParams,
 } from "../lib/stripe-client";
+import { checkoutBaseUrl } from "../lib/stripe-checkout";
 import { isEmbeddedCheckoutEnabled } from "../lib/embedded-checkout";
 import {
   STUDIO_GEAR_PRODUCTS,
@@ -187,19 +188,6 @@ async function selectOrder(
 /* ── The house embedded rail (shared with branding-shop / gifts) ─────── */
 function getStripe(): Stripe {
   return createGuardedStripeClient(undefined, { timeout: 15_000, maxNetworkRetries: 1 });
-}
-
-function getBaseUrl(req?: Request): string {
-  const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
-  if (domain) return `https://${domain}`;
-  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
-  if (devDomain) return `https://${devDomain}`;
-  if (req) {
-    const proto = req.headers["x-forwarded-proto"] ?? "https";
-    const host = req.headers["host"];
-    if (host) return `${proto}://${host}`;
-  }
-  return "http://localhost";
 }
 
 /** Deterministic Stripe idempotency key for a gear checkout: the same
@@ -499,7 +487,7 @@ router.post("/studio-gear/checkout", requireAuth, publicApiLimiter, async (req, 
     res.status(500).json({ error: "Checkout isn't available right now.", code: "CHECKOUT_UNAVAILABLE" });
     return;
   }
-  const baseUrl = getBaseUrl(req);
+  const baseUrl = checkoutBaseUrl(req);
   try {
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       mode: "payment",

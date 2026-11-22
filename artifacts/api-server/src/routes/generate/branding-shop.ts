@@ -35,6 +35,7 @@ const BRANDING_SHOP_REPLAY_NOTE =
 import { db } from "@workspace/db";
 import { getSupabaseAdmin } from "../../lib/supabase-admin";
 import { buildCheckoutSessionIdempotencyKey, createGuardedStripeClient, fingerprintStripeRequestParams } from "../../lib/stripe-client";
+import { checkoutBaseUrl } from "../../lib/stripe-checkout";
 import { isEmbeddedCheckoutEnabled } from "../../lib/embedded-checkout";
 import { r2Upload } from "../../lib/r2-client";
 import {
@@ -548,17 +549,6 @@ export function buildBrandingOrderCheckoutKey(args: {
   });
 }
 
-function getBaseUrl(req: import("express").Request): string {
-  const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
-  if (domain) return `https://${domain}`;
-  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
-  if (devDomain) return `https://${devDomain}`;
-  const proto = req.headers["x-forwarded-proto"] ?? "https";
-  const host = req.headers["host"];
-  if (host) return `${proto}://${host}`;
-  return "http://localhost";
-}
-
 /* ── POST /api/branding-shop/checkout — pay for an order (Stripe USD) ─────
    Creates a Stripe Checkout Session with retail-price line items (USD).
    Server recomputes the total from the catalog — the client total is never
@@ -635,7 +625,7 @@ router.post("/branding-shop/checkout", requireAuth, publicApiLimiter, async (req
   }
 
   const stripe = createGuardedStripeClient(stripeKey);
-  const baseUrl = getBaseUrl(req);
+  const baseUrl = checkoutBaseUrl(req);
   /* Embedded presentation is asked for per-request and honored only
      while the EMBEDDED_CHECKOUT kill switch is on — the metadata and
      the server-recomputed total are identical either way; the

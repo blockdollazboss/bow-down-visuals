@@ -8,6 +8,7 @@ import { publicApiLimiter } from "../../lib/rate-limit";
 import { logger } from "../../lib/logger";
 import { requireAuth } from "../../middlewares/require-auth";
 import { buildCheckoutSessionIdempotencyKey, createGuardedStripeClient, fingerprintStripeRequestParams } from "../../lib/stripe-client";
+import { checkoutBaseUrl } from "../../lib/stripe-checkout";
 import { isEmbeddedCheckoutEnabled } from "../../lib/embedded-checkout";
 import { createJobNotification } from "../../lib/job-notifications";
 import { notifyUserEvent } from "../../lib/push-events";
@@ -1061,17 +1062,6 @@ export function buildTipCheckoutKey(args: {
   });
 }
 
-function getBaseUrl(req: import("express").Request): string {
-  const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
-  if (domain) return `https://${domain}`;
-  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
-  if (devDomain) return `https://${devDomain}`;
-  const proto = req.headers["x-forwarded-proto"] ?? "https";
-  const host = req.headers["host"];
-  if (host) return `${proto}://${host}`;
-  return "http://localhost";
-}
-
 const paymentsConfigured = () => !!process.env["STRIPE_SECRET_KEY"];
 
 /* POST /api/tips/:handle/checkout { amount, fanName, message } — record
@@ -1124,7 +1114,7 @@ router.post("/tips/:handle/checkout", publicApiLimiter, async (req, res) => {
     })
     .returning();
   try {
-    const base = getBaseUrl(req);
+    const base = checkoutBaseUrl(req);
     /* The fan lands where the tip started: a door that passed a
        house-shaped returnPath (the watch-page panel) gets its fan
        back; every other caller keeps the tip page. Settlement does

@@ -11,6 +11,7 @@ import { logger } from "../lib/logger";
 import { ensureKingsWelcome } from "../lib/kings-welcome";
 import { maybeGrantPendingReferralWelcome } from "../lib/referral-welcome";
 import { buildCheckoutSessionIdempotencyKey, createGuardedStripeClient, fingerprintStripeRequestParams } from "../lib/stripe-client";
+import { checkoutBaseUrl } from "../lib/stripe-checkout";
 import { getOrCreateStripeCustomerForUser, resolveStoredStripeCustomerId, verifyStoredStripeCustomer } from "../lib/creator-stripe-customer";
 import { changeCreatorTierSubscription, previewCreatorTierChange } from "../lib/creator-tier-upgrade";
 import {
@@ -59,19 +60,6 @@ import {
    grants neither. */
 
 const router = Router();
-
-function getBaseUrl(req?: Request): string {
-  const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
-  if (domain) return `https://${domain}`;
-  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
-  if (devDomain) return `https://${devDomain}`;
-  if (req) {
-    const proto = req.headers["x-forwarded-proto"] ?? "https";
-    const host = req.headers["host"];
-    if (host) return `${proto}://${host}`;
-  }
-  return "http://localhost";
-}
 
 /** MODE GATE: the shared guard refuses live keys unless STRIPE_LIVE_ENABLED=1. */
 function getTestStripe(): Stripe {
@@ -781,7 +769,7 @@ router.post("/creator-tiers/checkout", requireAuth, publicApiLimiter, async (req
   }
 
   const back = returnTo ?? "/dashboard";
-  const baseUrl = getBaseUrl(req);
+  const baseUrl = checkoutBaseUrl(req);
   try {
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       mode: "subscription",
@@ -871,7 +859,7 @@ router.post("/creator-tiers/portal", requireAuth, publicApiLimiter, async (req: 
   try {
     const session = await stripe.billingPortal.sessions.create({
       customer: customerId,
-      return_url: `${getBaseUrl(req)}${back}`,
+      return_url: `${checkoutBaseUrl(req)}${back}`,
     });
     res.json({ url: session.url });
   } catch (err) {

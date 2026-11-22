@@ -64,6 +64,7 @@ import { STOREFRONT_PLATFORM_FEE_BPS } from "./generate/storefronts";
 import { createJobNotification } from "../lib/job-notifications";
 import { notifyUserEvent } from "../lib/push-events";
 import { buildCheckoutSessionIdempotencyKey, createGuardedStripeClient, fingerprintStripeRequestParams } from "../lib/stripe-client";
+import { checkoutBaseUrl } from "../lib/stripe-checkout";
 import { isEmbeddedCheckoutEnabled } from "../lib/embedded-checkout";
 import {
   applyStripeTaxToPriceData,
@@ -208,19 +209,6 @@ function getTokenSecret(): string {
     process.env["STRIPE_SECRET_KEY"];
   if (!s) throw new Error("No download-token secret configured");
   return s;
-}
-
-function getBaseUrl(req?: import("express").Request): string {
-  const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
-  if (domain) return `https://${domain}`;
-  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
-  if (devDomain) return `https://${devDomain}`;
-  if (req) {
-    const proto = req.headers["x-forwarded-proto"] ?? "https";
-    const host = req.headers["host"];
-    if (host) return `${proto}://${host}`;
-  }
-  return "http://localhost";
 }
 
 function money(cents: number): string {
@@ -1320,7 +1308,7 @@ router.post("/store/checkout", requireAuth, publicApiLimiter, async (req, res) =
     const completedSaleCount = Number(
       (countResult.rows[0] as { c?: number } | undefined)?.c ?? 0,
     );
-    const baseUrl = getBaseUrl(req);
+    const baseUrl = checkoutBaseUrl(req);
     /* Same stored artwork value flows to Stripe as the checkout image:
        an r2:// / supabase:// ref is unfetchable by Stripe, so refresh
        it to a signed URL here too. */

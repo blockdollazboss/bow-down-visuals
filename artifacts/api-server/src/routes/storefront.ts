@@ -148,6 +148,7 @@ import {
   officeHoursChargeLanded,
 } from "../lib/office-hours";
 import { buildCheckoutSessionIdempotencyKey, createGuardedStripeClient, fingerprintStripeRequestParams } from "../lib/stripe-client";
+import { checkoutBaseUrl } from "../lib/stripe-checkout";
 import { isEmbeddedCheckoutEnabled } from "../lib/embedded-checkout";
 import {
   applyStripeTaxToPriceData,
@@ -534,19 +535,6 @@ function getTokenSecret(): string {
     process.env["STRIPE_SECRET_KEY"];
   if (!s) throw new Error("No download-token secret configured");
   return s;
-}
-
-function getBaseUrl(req?: import("express").Request): string {
-  const domain = process.env["REPLIT_DOMAINS"]?.split(",")[0];
-  if (domain) return `https://${domain}`;
-  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
-  if (devDomain) return `https://${devDomain}`;
-  if (req) {
-    const proto = req.headers["x-forwarded-proto"] ?? "https";
-    const host = req.headers["host"];
-    if (host) return `${proto}://${host}`;
-  }
-  return "http://localhost";
 }
 
 function money(cents: number): string {
@@ -2640,7 +2628,7 @@ router.post("/storefront/checkout", requireAuth, publicApiLimiter, async (req, r
     const completedOrderCount = Number(
       (countResult.rows[0] as { c?: number } | undefined)?.c ?? 0,
     );
-    const baseUrl = getBaseUrl(req);
+    const baseUrl = checkoutBaseUrl(req);
     /* The session parameters are built BEFORE the idempotency key:
        the key fingerprints these exact parameters (below), so any
        parameter change — presentation, gift-card tender, affiliate /
@@ -6012,8 +6000,8 @@ router.get("/storefront/promote/email", requireAuth, async (req, res) => {
       LIMIT 50
     `);
     const productUrl = product
-      ? `${getBaseUrl(req)}/storefront/product/${product.id}`
-      : `${getBaseUrl(req)}/artist/${profile.slug}`;
+      ? `${checkoutBaseUrl(req)}/storefront/product/${product.id}`
+      : `${checkoutBaseUrl(req)}/artist/${profile.slug}`;
     const prefill = product
       ? {
           subject: `New drop: ${product.title} 👑`,
