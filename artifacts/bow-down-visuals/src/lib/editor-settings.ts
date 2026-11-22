@@ -235,17 +235,20 @@ export type AiEditStylePreset =
   | "street-performance"
   | "gold-luxury-brand";
 
+/* `name` is the English API-payload string (ai-edit-plan styleName,
+   read by AutoAiEditSection + world CreateDesks) — payload only,
+   never rendered. Display goes through labelKey/descKey. */
 export const AI_EDIT_STYLE_DEFS: {
-  id: AiEditStylePreset; name: string; description: string; accent: string;
+  id: AiEditStylePreset; name: string; labelKey: string; descKey: string; accent: string;
 }[] = [
-  { id: "viral-tiktok",       name: "Viral TikTok / Reels",  description: "Fast cuts · trending effects · bold captions",     accent: "from-red-500/20 to-pink-500/10 border-red-500/30" },
-  { id: "luxury-hiphop",      name: "Luxury Hip-Hop",        description: "Smooth glides · warm gold grade · premium feel",   accent: "from-yellow-500/20 to-amber-600/10 border-yellow-500/30" },
-  { id: "dark-drill",         name: "Dark Drill Video",       description: "Hard cuts · cold grade · raw street energy",       accent: "from-slate-500/20 to-blue-900/20 border-slate-400/20" },
-  { id: "clean-music-video",  name: "Clean Music Video",      description: "Balanced pacing · neutral grade · professional",   accent: "from-white/10 to-white/5 border-white/20" },
-  { id: "high-energy-promo",  name: "High Energy Promo",      description: "Zoom punches · flash transitions · max hype",      accent: "from-fuchsia-500/20 to-red-500/10 border-fuchsia-500/30" },
-  { id: "cinematic-story",    name: "Cinematic Story",        description: "Long holds · cinematic bars · deep emotion",       accent: "from-zinc-500/20 to-slate-700/10 border-zinc-400/20" },
-  { id: "street-performance", name: "Street Performance",     description: "Handheld energy · gritty grade · raw documentary", accent: "from-orange-500/20 to-amber-800/10 border-orange-500/20" },
-  { id: "gold-luxury-brand",  name: "Gold Luxury Brand",      description: "Gold accents · slow-mo · premium brand identity",  accent: "from-yellow-400/20 to-amber-500/10 border-yellow-400/30" },
+  { id: "viral-tiktok", name: "Viral TikTok / Reels", labelKey: "autoAiEditSection.styles.viral-tiktok.name", descKey: "autoAiEditSection.styles.viral-tiktok.desc", accent: "from-red-500/20 to-pink-500/10 border-red-500/30" },
+  { id: "luxury-hiphop", name: "Luxury Hip-Hop", labelKey: "autoAiEditSection.styles.luxury-hiphop.name", descKey: "autoAiEditSection.styles.luxury-hiphop.desc", accent: "from-yellow-500/20 to-amber-600/10 border-yellow-500/30" },
+  { id: "dark-drill", name: "Dark Drill Video", labelKey: "autoAiEditSection.styles.dark-drill.name", descKey: "autoAiEditSection.styles.dark-drill.desc", accent: "from-slate-500/20 to-blue-900/20 border-slate-400/20" },
+  { id: "clean-music-video", name: "Clean Music Video", labelKey: "autoAiEditSection.styles.clean-music-video.name", descKey: "autoAiEditSection.styles.clean-music-video.desc", accent: "from-white/10 to-white/5 border-white/20" },
+  { id: "high-energy-promo", name: "High Energy Promo", labelKey: "autoAiEditSection.styles.high-energy-promo.name", descKey: "autoAiEditSection.styles.high-energy-promo.desc", accent: "from-fuchsia-500/20 to-red-500/10 border-fuchsia-500/30" },
+  { id: "cinematic-story", name: "Cinematic Story", labelKey: "autoAiEditSection.styles.cinematic-story.name", descKey: "autoAiEditSection.styles.cinematic-story.desc", accent: "from-zinc-500/20 to-slate-700/10 border-zinc-400/20" },
+  { id: "street-performance", name: "Street Performance", labelKey: "autoAiEditSection.styles.street-performance.name", descKey: "autoAiEditSection.styles.street-performance.desc", accent: "from-orange-500/20 to-amber-800/10 border-orange-500/20" },
+  { id: "gold-luxury-brand", name: "Gold Luxury Brand", labelKey: "autoAiEditSection.styles.gold-luxury-brand.name", descKey: "autoAiEditSection.styles.gold-luxury-brand.desc", accent: "from-yellow-400/20 to-amber-500/10 border-yellow-400/30" },
 ];
 
 interface AiSceneNote {
