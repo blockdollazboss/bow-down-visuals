@@ -25,9 +25,9 @@ const src = read("./EffectsSection.tsx");
 
 describe("background removal: error, no-output, or proven replace — never a silent swap", () => {
   it("the three-way branch and the busy release are pinned", () => {
-    expect(src).toContain('setBgRemovalError(apiErrorMessage(data, "Background removal failed."));');
+    expect(src).toContain('setBgRemovalError(apiErrorMessage(data, t("effectsSection.errBgRemovalFailed")));');
     expect(src).toContain("} else if (data.url && onReplaceClipVideo) {");
-    expect(src).toContain('setBgRemovalError("No output URL returned.");');
+    expect(src).toContain('setBgRemovalError(t("effectsSection.errNoOutputUrl"));');
     expect(src).toContain("setBgRemoving(false);");
   });
 });

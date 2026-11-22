@@ -41,7 +41,7 @@ describe("local state claims completed only after upload AND attach prove", () =
 
   it("validation speaks before bytes move; improve-prompt is ok-gated", () => {
     expect(src).toContain("uploadLimitLabel(isAdmin, 80 * 1024 * 1024)");
-    expect(src).toContain('setUploadError("Select a scene first — the uploaded clip will be attached to it.");');
+    expect(src).toContain('setUploadError(t("clipGeneratorSection.uploadErrSelectScene"));');
     expect(src).toContain("if (res.ok) {");
   });
 });

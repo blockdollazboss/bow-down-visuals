@@ -1,5 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import {
   Clapperboard, Sparkles, Plus, Trash2, ChevronDown, Pencil, Check, Copy, Loader2, AlertTriangle,
@@ -72,6 +73,7 @@ export function AutoDirectorPanel({
   songTitle, artistName, artistVault, getAccessToken, onMutated,
 }: AutoDirectorPanelProps) {
   const { confirmedFetch } = useConfirmedApi();
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(true);
   const [videoStyle, setVideoStyle] = useState("Cinematic");
   const [directorNotes, setDirectorNotes] = useState("");
@@ -97,8 +99,8 @@ export function AutoDirectorPanel({
     setApplyMsg(null);
     try {
       const token = await getAccessToken?.();
-      if (!token) throw new Error("Not signed in — please refresh and sign in.");
-      if (!(durationSec > 0)) throw new Error("No song duration found — add audio first.");
+      if (!token) throw new Error(t("autoDirectorPanel.errNotSignedIn"));
+      if (!(durationSec > 0)) throw new Error(t("autoDirectorPanel.errNoDuration"));
 
       const timings = computeSceneTimings(scenes, durationSec);
       const sections = scenes.map((s, i) => ({
@@ -125,15 +127,15 @@ export function AutoDirectorPanel({
       const data = (await res.json().catch(() => ({}))) as {
         plan?: DirectorPlan; error?: string; message?: string;
       };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Plan generation failed"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("autoDirectorPanel.errPlanFailed")));
       if (!data.plan || !Array.isArray(data.plan.scenes) || data.plan.scenes.length === 0) {
-        throw new Error("The director returned an empty plan — try again.");
+        throw new Error(t("autoDirectorPanel.errEmptyPlan"));
       }
       setPlan(data.plan);
       setDrafts(data.plan.scenes);
       setOpenSceneIdx(0);
     } catch (e) {
-      setError(plainErrorText(e, "Plan generation failed"));
+      setError(plainErrorText(e, t("autoDirectorPanel.errPlanFailed")));
     } finally {
       setGenerating(false);
     }
@@ -171,13 +173,13 @@ export function AutoDirectorPanel({
       .sort((a, b) => a.startSec - b.startSec)
       .filter((s) => s.endSec > s.startSec && s.videoPrompt.trim().length > 0);
     if (list.length === 0) {
-      setError("Add at least one scene with a video prompt before applying.");
+      setError(t("autoDirectorPanel.errNeedScenePrompt"));
       return;
     }
     const clipsAttached = scenes.filter((s) => s.demoClipUrl).length;
     if (clipsAttached > 0) {
       const ok = window.confirm(
-        `Replace the timeline with this ${list.length}-scene plan?\n\n${clipsAttached} existing scene(s) already have clips — those clips will be detached (not deleted).`,
+        t("autoDirectorPanel.confirmReplace", { count: list.length, clips: clipsAttached }),
       );
       if (!ok) return;
     }
@@ -207,7 +209,7 @@ export function AutoDirectorPanel({
     setScenes(mapped);
     onMutated();
     setError(null);
-    setApplyMsg(`Applied ${mapped.length} scene${mapped.length === 1 ? "" : "s"} to the timeline — prompts are loaded and ready to generate.`);
+    setApplyMsg(mapped.length === 1 ? t("autoDirectorPanel.appliedOne") : t("autoDirectorPanel.appliedOther", { count: mapped.length }));
   }
 
   function copyArtist() {
@@ -229,9 +231,9 @@ export function AutoDirectorPanel({
           <Clapperboard className="h-4.5 w-4.5 text-primary" />
         </span>
         <span className="flex-1 min-w-0">
-          <span className="block text-sm font-bold text-white">Turbo Director</span>
+          <span className="block text-sm font-bold text-white">{t("autoDirectorPanel.title")}</span>
           <span className="block text-xs text-white/45 truncate">
-            Song → shoot-ready video plan with elite prompts. Turbo, or build it by hand.
+            {t("autoDirectorPanel.subtitle")}
           </span>
         </span>
         <ChevronDown className={`h-4 w-4 text-white/40 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
@@ -242,27 +244,27 @@ export function AutoDirectorPanel({
           {/* Controls */}
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">Video style</span>
+              <span className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">{t("autoDirectorPanel.videoStyleLabel")}</span>
               <input
                 value={videoStyle}
                 onChange={(e) => setVideoStyle(e.target.value)}
-                placeholder="Cinematic"
+                placeholder={t("autoDirectorPanel.videoStylePlaceholder")}
                 className="mt-1 w-full rounded-lg bg-white/[0.04] border border-white/10 px-2.5 py-1.5 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50"
               />
             </label>
             <div className="flex items-end">
               <span className="text-[10px] text-white/35 pb-2">
-                {durationSec > 0 ? `Song: ${fmtClock(durationSec)}` : "Add audio to set duration"}
-                {captions.length > 0 ? ` · ${captions.length} lyric lines` : ""}
+                {durationSec > 0 ? t("autoDirectorPanel.songDuration", { time: fmtClock(durationSec) }) : t("autoDirectorPanel.addAudioHint")}
+                {captions.length > 0 ? t("autoDirectorPanel.lyricLines", { count: captions.length }) : ""}
               </span>
             </div>
           </div>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">Director notes (optional)</span>
+            <span className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">{t("autoDirectorPanel.directorNotesLabel")}</span>
             <textarea
               value={directorNotes}
               onChange={(e) => setDirectorNotes(e.target.value)}
-              placeholder="e.g. The artist wears a crown the whole time. Dark, royal, triumphant. No nightclubs."
+              placeholder={t("autoDirectorPanel.directorNotesPlaceholder")}
               rows={2}
               className="mt-1 w-full rounded-lg bg-white/[0.04] border border-white/10 px-2.5 py-1.5 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 resize-none"
             />
@@ -276,7 +278,7 @@ export function AutoDirectorPanel({
               className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-black disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110"
             >
               {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-              {generating ? "Directing…" : "Generate plan from song · 200 Visual Bucs"}
+              {generating ? t("autoDirectorPanel.generating") : t("autoDirectorPanel.generatePlan")}
             </button>
             <button
               type="button"
@@ -284,7 +286,7 @@ export function AutoDirectorPanel({
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] px-3 py-2 text-xs font-semibold text-white/70 hover:bg-white/5"
             >
               <Pencil className="h-3.5 w-3.5" />
-              Manual plan
+              {t("autoDirectorPanel.manualPlan")}
             </button>
           </div>
 
@@ -304,11 +306,11 @@ export function AutoDirectorPanel({
           {/* Plan treatment */}
           {plan && (plan.treatment || plan.visualStyle || plan.colorPalette.length > 0) && (
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-1.5">
-              {plan.treatment && <p className="text-xs text-white/60 leading-relaxed"><span className="font-bold text-white/80">Vision — </span>{plan.treatment}</p>}
-              {plan.visualStyle && <p className="text-xs text-white/45"><span className="font-semibold text-white/65">Style — </span>{plan.visualStyle}</p>}
+              {plan.treatment && <p className="text-xs text-white/60 leading-relaxed"><span className="font-bold text-white/80">{t("autoDirectorPanel.visionLabel")}</span>{plan.treatment}</p>}
+              {plan.visualStyle && <p className="text-xs text-white/45"><span className="font-semibold text-white/65">{t("autoDirectorPanel.styleLabel")}</span>{plan.visualStyle}</p>}
               {plan.colorPalette.length > 0 && (
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] text-white/40 font-semibold">Palette:</span>
+                  <span className="text-[10px] text-white/40 font-semibold">{t("autoDirectorPanel.paletteLabel")}</span>
                   {plan.colorPalette.map((c, i) => (
                     <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-white/55">{c}</span>
                   ))}
@@ -317,10 +319,10 @@ export function AutoDirectorPanel({
               {plan.suggestedArtist && (
                 <div className="pt-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-white/40 font-semibold uppercase tracking-wider">Suggested artist look — save to your Creator Vault</span>
+                    <span className="text-[10px] text-white/40 font-semibold uppercase tracking-wider">{t("autoDirectorPanel.suggestedArtistLabel")}</span>
                     <button type="button" onClick={copyArtist} className="inline-flex items-center gap-1 text-[10px] text-primary hover:brightness-110">
                       {copiedArtist ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                      {copiedArtist ? "Copied" : "Copy"}
+                      {copiedArtist ? t("autoDirectorPanel.copied") : t("common.copy")}
                     </button>
                   </div>
                   <p className="text-xs text-white/60 leading-relaxed mt-1">{plan.suggestedArtist}</p>
@@ -334,10 +336,10 @@ export function AutoDirectorPanel({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white/70">
-                  {drafts.length} scene{drafts.length === 1 ? "" : "s"} — review & edit, then apply
+                  {drafts.length === 1 ? t("autoDirectorPanel.scenesHeaderOne") : t("autoDirectorPanel.scenesHeaderOther", { count: drafts.length })}
                 </span>
                 <button type="button" onClick={addDraftScene} className="inline-flex items-center gap-1 text-[11px] text-primary hover:brightness-110 font-semibold">
-                  <Plus className="h-3 w-3" /> Add scene
+                  <Plus className="h-3 w-3" /> {t("autoDirectorPanel.addScene")}
                 </button>
               </div>
 
@@ -355,7 +357,7 @@ export function AutoDirectorPanel({
                       </span>
                       <span className="flex-1 min-w-0">
                         <span className="block text-xs font-semibold text-white truncate">
-                          {i + 1}. {s.title || <span className="text-white/30">Untitled scene</span>}
+                          {i + 1}. {s.title || <span className="text-white/30">{t("autoDirectorPanel.untitledScene")}</span>}
                         </span>
                         {s.section && <span className="block text-[10px] text-white/35">{s.section}</span>}
                       </span>
@@ -366,72 +368,72 @@ export function AutoDirectorPanel({
                       <div className="px-3 pb-3 space-y-2 border-t border-white/[0.06] pt-2.5">
                         <div className="grid grid-cols-4 gap-1.5">
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">Start (s)</span>
+                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.startLabel")}</span>
                             <input type="number" min={0} step={0.1} value={s.startSec}
                               onChange={(e) => updateDraft(i, { startSec: Math.max(0, Number(e.target.value) || 0) })}
                               className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white" />
                           </label>
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">End (s)</span>
+                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.endLabel")}</span>
                             <input type="number" min={0} step={0.1} value={s.endSec}
                               onChange={(e) => updateDraft(i, { endSec: Math.max(0, Number(e.target.value) || 0) })}
                               className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white" />
                           </label>
                           <label className="block col-span-2">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">Section</span>
-                            <input value={s.section} onChange={(e) => updateDraft(i, { section: e.target.value })} placeholder="Hook"
+                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.sectionLabel")}</span>
+                            <input value={s.section} onChange={(e) => updateDraft(i, { section: e.target.value })} placeholder={t("autoDirectorPanel.sectionPlaceholder")}
                               className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
                           </label>
                         </div>
                         <div className="grid grid-cols-2 gap-1.5">
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">Title</span>
-                            <input value={s.title} onChange={(e) => updateDraft(i, { title: e.target.value })} placeholder="Crown reveal"
+                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.sceneTitleLabel")}</span>
+                            <input value={s.title} onChange={(e) => updateDraft(i, { title: e.target.value })} placeholder={t("autoDirectorPanel.titlePlaceholder")}
                               className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
                           </label>
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">Lyric cue</span>
-                            <input value={s.lyricCue} onChange={(e) => updateDraft(i, { lyricCue: e.target.value })} placeholder="Lyric or moment"
+                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.lyricCueLabel")}</span>
+                            <input value={s.lyricCue} onChange={(e) => updateDraft(i, { lyricCue: e.target.value })} placeholder={t("autoDirectorPanel.lyricCuePlaceholder")}
                               className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
                           </label>
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">Location</span>
-                            <input value={s.location} onChange={(e) => updateDraft(i, { location: e.target.value })} placeholder="Rooftop at night"
+                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.locationLabel")}</span>
+                            <input value={s.location} onChange={(e) => updateDraft(i, { location: e.target.value })} placeholder={t("autoDirectorPanel.locationPlaceholder")}
                               className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
                           </label>
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">Action</span>
-                            <input value={s.action} onChange={(e) => updateDraft(i, { action: e.target.value })} placeholder="Artist raises the crown"
+                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.actionLabel")}</span>
+                            <input value={s.action} onChange={(e) => updateDraft(i, { action: e.target.value })} placeholder={t("autoDirectorPanel.actionPlaceholder")}
                               className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
                           </label>
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">Camera</span>
-                            <input value={s.camera} onChange={(e) => updateDraft(i, { camera: e.target.value })} placeholder="Slow dolly push-in, 35mm"
+                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.cameraLabel")}</span>
+                            <input value={s.camera} onChange={(e) => updateDraft(i, { camera: e.target.value })} placeholder={t("autoDirectorPanel.cameraPlaceholder")}
                               className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
                           </label>
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">Lighting / mood</span>
+                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.lightingMoodLabel")}</span>
                             <input value={`${s.lighting}${s.mood ? ` · ${s.mood}` : ""}`}
                               onChange={(e) => updateDraft(i, { lighting: e.target.value })}
-                              placeholder="Neon glow · triumphant"
+                              placeholder={t("autoDirectorPanel.lightingPlaceholder")}
                               className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
                           </label>
                         </div>
                         <label className="block">
-                          <span className="text-[9px] uppercase text-primary/70 font-bold">Video prompt — the money shot</span>
+                          <span className="text-[9px] uppercase text-primary/70 font-bold">{t("autoDirectorPanel.videoPromptLabel")}</span>
                           <textarea value={s.videoPrompt} onChange={(e) => updateDraft(i, { videoPrompt: e.target.value })}
-                            rows={4} placeholder="The elite prompt for this scene…"
+                            rows={4} placeholder={t("autoDirectorPanel.videoPromptPlaceholder")}
                             className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-primary/25 px-2 py-1.5 text-[11px] text-white placeholder:text-white/25 focus:outline-none focus:border-primary/60 resize-y leading-relaxed" />
                         </label>
                         <label className="block">
-                          <span className="text-[9px] uppercase text-white/35 font-semibold">Negative prompt</span>
+                          <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.negativePromptLabel")}</span>
                           <input value={s.negativePrompt} onChange={(e) => updateDraft(i, { negativePrompt: e.target.value })}
                             className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white/70" />
                         </label>
                         <div className="flex justify-end">
                           <button type="button" onClick={() => removeDraftScene(i)}
                             className="inline-flex items-center gap-1 text-[11px] text-red-400/80 hover:text-red-300">
-                            <Trash2 className="h-3 w-3" /> Remove scene
+                            <Trash2 className="h-3 w-3" /> {t("autoDirectorPanel.removeScene")}
                           </button>
                         </div>
                       </div>
@@ -446,10 +448,10 @@ export function AutoDirectorPanel({
                 className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-bold text-black hover:brightness-110"
               >
                 <Check className="h-4 w-4" />
-                Apply {drafts.length} scene{drafts.length === 1 ? "" : "s"} to timeline
+                {drafts.length === 1 ? t("autoDirectorPanel.applyOne") : t("autoDirectorPanel.applyOther", { count: drafts.length })}
               </button>
               <p className="text-[10px] text-white/35 text-center">
-                Applying sets scene timings and loads each prompt into the clip generator — nothing generates until you say so.
+                {t("autoDirectorPanel.applyNote")}
               </p>
             </div>
           )}

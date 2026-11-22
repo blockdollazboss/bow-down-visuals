@@ -28,8 +28,8 @@ const src = read("./AutoAiEditSection.tsx");
 
 describe("the plan applies only from an ok response, and names its real source", () => {
   it("the gate, the provenance toast, and the timeout are pinned", () => {
-    expect(src).toContain('throw new Error(apiErrorMessage(j, "Edit failed."));');
-    expect(src).toContain('data.source === "ai" ? "Thy Cheat Code AI" : "smart defaults"');
+    expect(src).toContain('throw new Error(apiErrorMessage(j, t("autoAiEditSection.errEditFailed")));');
+    expect(src).toContain('data.source === "ai" ? t("autoAiEditSection.planReadyDescAi") : t("autoAiEditSection.planReadyDescDefaults")');
     expect(src).toContain("signal: AbortSignal.timeout(60_000),");
   });
 });
