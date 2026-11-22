@@ -680,7 +680,7 @@ export function StudioEditorSection({
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center text-[9px]">
-                {[["studioEditorSection.statSource", `${clipDur.toFixed(1)}s`, false], ["studioEditorSection.statTrimmed", `${effectiveDur.toFixed(1)}s`, true], ["studioEditorSection.statInTimeline", fmt(clipStart), false]].map(([k, v, accent]) => (
+                {([[ "studioEditorSection.statSource", `${clipDur.toFixed(1)}s`, false], ["studioEditorSection.statTrimmed", `${effectiveDur.toFixed(1)}s`, true], ["studioEditorSection.statInTimeline", fmt(clipStart), false]] as [string, string, boolean][]).map(([k, v, accent]) => (
                   <div key={k} className="rounded-lg border border-white/[0.06] bg-white/[0.02] py-1.5">
                     <p className="text-white/30">{t(k as string)}</p>
                     <p className={`font-mono font-bold mt-0.5 ${accent ? "text-primary" : "text-white/60"}`}>{v}</p>

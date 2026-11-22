@@ -204,8 +204,8 @@ export function ClipGeneratorSection({
     if (undoSnapshot === null) return;
     if (saveState === "saved") {
       setReorderStatus("saved");
-      const t = setTimeout(() => setReorderStatus(null), 3000);
-      return () => clearTimeout(t);
+      const timer = setTimeout(() => setReorderStatus(null), 3000);
+      return () => clearTimeout(timer);
     }
     if (saveState === "error") setReorderStatus("failed");
     return;
@@ -217,8 +217,8 @@ export function ClipGeneratorSection({
       setTimelineSaveMsg(t("clipGeneratorSection.timelineSaved"));
       setTimelineSaveMsgType("saved");
       mutatedRef.current = false;
-      const t = setTimeout(() => setTimelineSaveMsg(null), 4000);
-      return () => clearTimeout(t);
+      const timer = setTimeout(() => setTimelineSaveMsg(null), 4000);
+      return () => clearTimeout(timer);
     }
     if (saveState === "error") {
       setTimelineSaveMsg(t("clipGeneratorSection.timelineSaveFailed"));
@@ -229,16 +229,16 @@ export function ClipGeneratorSection({
 
   useEffect(() => {
     if (splitStatus === "done") {
-      const t = setTimeout(() => setSplitStatus("idle"), 3000);
-      return () => clearTimeout(t);
+      const timer = setTimeout(() => setSplitStatus("idle"), 3000);
+      return () => clearTimeout(timer);
     }
     return;
   }, [splitStatus]);
 
   useEffect(() => {
     if (uploadStatus === "done") {
-      const t = setTimeout(() => setUploadStatus("idle"), 3000);
-      return () => clearTimeout(t);
+      const timer = setTimeout(() => setUploadStatus("idle"), 3000);
+      return () => clearTimeout(timer);
     }
     return;
   }, [uploadStatus]);

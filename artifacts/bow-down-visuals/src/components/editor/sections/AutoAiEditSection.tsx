@@ -369,23 +369,23 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
           <PlanCard icon={<ArrowLeftRight className="h-3.5 w-3.5" />} title={t("autoAiEditSection.cardTransitions")}>
             {plan.transitionPlan?.length > 0 ? (
               <div className="space-y-2 pt-2">
-                {plan.transitionPlan.map((t) => {
-                  const scene = scenes[t.sceneIndex];
-                  const normalized = t.sceneIndex === 0 ? "Cut" : normalizeTransitionName(t.transition);
+                {plan.transitionPlan.map((tp) => {
+                  const scene = scenes[tp.sceneIndex];
+                  const normalized = tp.sceneIndex === 0 ? "Cut" : normalizeTransitionName(tp.transition);
                   const clipTransition = scene ? getClipEdit(settings, scene.id).transition : null;
                   const rowApplied = aiEdit.transitionsApplied && clipTransition === normalized;
                   return (
-                    <div key={t.sceneIndex} className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-2 space-y-1.5">
+                    <div key={tp.sceneIndex} className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-2 space-y-1.5">
                       <div className="flex items-center gap-2">
-                        <span className="shrink-0 text-[9px] font-black text-white/30 w-12">{t("autoAiEditSection.sceneLabel", { n: t.sceneIndex + 1 })}</span>
-                        <select aria-label={t("autoAiEditSection.transitionForSceneAria", { n: t.sceneIndex + 1 })}
+                        <span className="shrink-0 text-[9px] font-black text-white/30 w-12">{t("autoAiEditSection.sceneLabel", { n: tp.sceneIndex + 1 })}</span>
+                        <select aria-label={t("autoAiEditSection.transitionForSceneAria", { n: tp.sceneIndex + 1 })}
                           value={normalized}
-                          onChange={(e) => setRowTransition(t.sceneIndex, e.target.value)}
-                          disabled={t.sceneIndex === 0}
+                          onChange={(e) => setRowTransition(tp.sceneIndex, e.target.value)}
+                          disabled={tp.sceneIndex === 0}
                           className="flex-1 min-w-0 bg-black/40 border border-white/10 rounded-md px-2 py-1 text-[10px] font-bold text-primary/90 focus:outline-none focus:border-primary/40 disabled:opacity-50"
-                          data-testid={`ai-transition-select-${t.sceneIndex}`}
+                          data-testid={`ai-transition-select-${tp.sceneIndex}`}
                         >
-                          {(t.sceneIndex === 0 ? ["Cut"] : TRANSITIONS).map((opt) => (
+                          {(tp.sceneIndex === 0 ? ["Cut"] : TRANSITIONS).map((opt) => (
                             <option key={opt} value={opt}>{opt}</option>
                           ))}
                         </select>
@@ -397,24 +397,24 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
                           <span className="shrink-0 text-[9px] font-black text-white/30 border border-white/10 px-1.5 py-0.5 rounded-full uppercase">{t("autoAiEditSection.pendingBadge")}</span>
                         )}
                       </div>
-                      {t.note && <p className="text-[10px] text-white/35 pl-12 leading-relaxed">{t.note}</p>}
+                      {tp.note && <p className="text-[10px] text-white/35 pl-12 leading-relaxed">{tp.note}</p>}
                       <div className="flex items-center gap-1.5 pl-12">
-                        {onPreviewTransition && t.sceneIndex > 0 && (
+                        {onPreviewTransition && tp.sceneIndex > 0 && (
                           <button
                             type="button"
-                            onClick={() => onPreviewTransition(t.sceneIndex)}
+                            onClick={() => onPreviewTransition(tp.sceneIndex)}
                             className="flex items-center gap-1 text-[9px] font-bold text-white/55 hover:text-primary border border-white/10 hover:border-primary/30 bg-white/[0.03] px-2 py-1 rounded-md transition-colors"
-                            data-testid={`ai-transition-preview-${t.sceneIndex}`}
+                            data-testid={`ai-transition-preview-${tp.sceneIndex}`}
                           >
                             <Play className="h-2.5 w-2.5" /> {t("autoAiEditSection.previewBtn")}
                           </button>
                         )}
                         <button
                           type="button"
-                          onClick={() => removeRowTransition(t.sceneIndex)}
-                          disabled={t.sceneIndex === 0 || normalized === "Cut"}
+                          onClick={() => removeRowTransition(tp.sceneIndex)}
+                          disabled={tp.sceneIndex === 0 || normalized === "Cut"}
                           className="flex items-center gap-1 text-[9px] font-bold text-white/45 hover:text-red-400 border border-white/10 hover:border-red-500/30 bg-white/[0.03] px-2 py-1 rounded-md transition-colors disabled:opacity-30 disabled:hover:text-white/45"
-                          data-testid={`ai-transition-remove-${t.sceneIndex}`}
+                          data-testid={`ai-transition-remove-${tp.sceneIndex}`}
                         >
                           <X className="h-2.5 w-2.5" /> {t("autoAiEditSection.removeBtn")}
                         </button>

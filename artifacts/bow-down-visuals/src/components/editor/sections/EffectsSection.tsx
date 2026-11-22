@@ -427,15 +427,15 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
             <div>
               <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("effectsSection.wmTypeLabel")}</label>
               <div className="flex gap-1.5">
-                {(["logo", "text", "none"] as const).map((t) => (
-                  <button key={t} type="button"
-                    onClick={() => setSettings({ ...settings, watermarkType: t })}
+                {(["logo", "text", "none"] as const).map((wmType) => (
+                  <button key={wmType} type="button"
+                    onClick={() => setSettings({ ...settings, watermarkType: wmType })}
                     className={`flex-1 py-1.5 rounded text-[10px] font-bold border transition-colors ${
-                      (settings.watermarkType ?? "logo") === t
+                      (settings.watermarkType ?? "logo") === wmType
                         ? "bg-[#C9A84C]/20 border-[#C9A84C]/50 text-[#C9A84C]"
                         : "bg-white/[0.03] border-white/[0.08] text-white/40 hover:text-white/60"
                     }`}>
-                    {t === "logo" ? t("effectsSection.wmTypeLogo") : t === "text" ? t("effectsSection.textLabel") : t("effectsSection.wmTypeNone")}
+                    {wmType === "logo" ? t("effectsSection.wmTypeLogo") : wmType === "text" ? t("effectsSection.textLabel") : t("effectsSection.wmTypeNone")}
                   </button>
                 ))}
               </div>
