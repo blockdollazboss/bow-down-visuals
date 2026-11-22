@@ -25,8 +25,8 @@ const src = read("./PreProductionSection.tsx");
 
 describe("each generator fails on its own line; payloads come only past ok", () => {
   it("the helper throw and the per-tool error lines are pinned", () => {
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Request failed"));');
-    expect(src).toContain('setError(plainErrorText(e, "Bible generation failed."));');
-    expect(src).toContain('setError(plainErrorText(e, "Storyboard generation failed."));');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("preProductionSection.errRequestFailed")));');
+    expect(src).toContain('setError(plainErrorText(e, t("preProductionSection.errBibleFailed")));');
+    expect(src).toContain('setError(plainErrorText(e, t("preProductionSection.errStoryboardFailed")));');
   });
 });

@@ -27196,6 +27196,91 @@
     "videoStylePlaceholder": "Cinematic",
     "visionLabel": "Vision — "
   },
+  "preProductionSection": {
+    "artistLook": "{{name}}'s look",
+    "assetDescribeAria": "Describe the {{category}}",
+    "assetDescribePlaceholder": "Describe the {{category}}… e.g. \"gold-plated vintage microphone\"",
+    "categories": {
+      "location": "Location",
+      "other": "Other",
+      "prop": "Prop",
+      "setPiece": "Set Piece",
+      "vehicle": "Vehicle",
+      "wardrobe": "Wardrobe"
+    },
+    "dismiss": "Dismiss",
+    "downloadFrame": "Download frame",
+    "emptyAssets": "No assets yet. Generate props, wardrobe, locations — everything the shoot needs.",
+    "emptyStoryboard": "No shots yet. Generate a storyboard to get start + end frames for every shot.",
+    "errBibleFailed": "Bible generation failed.",
+    "errFailed": "Failed",
+    "errRequestFailed": "Request failed",
+    "errStoryboardFailed": "Storyboard generation failed.",
+    "fields": {
+      "cast": {
+        "hint": "Who appears — artist, extras, roles",
+        "label": "Cast"
+      },
+      "colorPalette": {
+        "hint": "Exact colors — primary, secondary, accent, shadows",
+        "label": "Color Palette"
+      },
+      "concept": {
+        "hint": "The story of the video in 2-3 sentences",
+        "label": "Concept / Logline"
+      },
+      "doNotChange": {
+        "hint": "Rules that must never break — tattoos, jewelry, hair",
+        "label": "Do Not Change (continuity lock)"
+      },
+      "locations": {
+        "hint": "Every location, with a visual description",
+        "label": "Locations"
+      },
+      "mood": {
+        "hint": "Emotional tone",
+        "label": "Mood"
+      },
+      "propsNeeded": {
+        "hint": "Every hero prop this video needs",
+        "label": "Props Needed"
+      },
+      "visualStyle": {
+        "hint": "e.g. gritty 35mm film, neon-noir, documentary realism",
+        "label": "Visual Style"
+      },
+      "wardrobe": {
+        "hint": "Hero outfit + alternates, fabrics, colors",
+        "label": "Wardrobe"
+      }
+    },
+    "frameAlt": "{{label}} shot {{n}}",
+    "frameEnd": "END FRAME",
+    "frameGenerate": "Generate (200 Visual Bucs)",
+    "frameGenerating": "Generating…",
+    "frameRetry": "Retry (200 Visual Bucs)",
+    "frameStart": "START FRAME",
+    "generateAsset": "Generate (2)",
+    "generateBible": "Generate Bible (100 Visual Bucs)",
+    "generateStoryboard": "Generate Storyboard (100 Visual Bucs)",
+    "lockBible": "Lock Bible",
+    "lockedIn": "Locked In",
+    "lockedNote": "All generation follows this bible.",
+    "remove": "Remove",
+    "removeShot": "Remove shot",
+    "shotBadge": "SHOT {{n}}",
+    "shotMeta": "{{sec}}s · {{angle}}",
+    "storyboarding": "Boarding…",
+    "subtitle": "Bible, storyboard & assets — everything locked to {{look}}.",
+    "tabAssets": "Assets ({{count}})",
+    "tabBible": "Bible",
+    "tabStoryboard": "Storyboard",
+    "tipAssets": "Tip: lock your bible so assets match the video's world.",
+    "tipStoryboard": "Tip: lock your bible first so frames stay on-vision.",
+    "title": "Pre-Production",
+    "writingBible": "Writing Bible…",
+    "yourArtist": "your artist"
+  },
   "captionsSection": {
     "addCaption": "Add Caption",
     "aiSyncAllMatched": "Captions synced to vocals — all {{count}} lines matched.",
