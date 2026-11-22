@@ -74,6 +74,26 @@ describe("brand kit client", () => {
     expect(init.method).toBe("POST");
   });
 
+  it("generateBrandKit rides a passed confirmed fetch; a cancel resolves null and never touches the plain fetch (wave6 A6-05)", async () => {
+    const plain = stubFetch(() => { throw new Error("plain fetch must not run"); });
+    const cancelFetch = vi.fn(async () => null);
+    await expect(
+      generateBrandKit(async () => "tok", { brandName: "X", vibe: "yyy" }, cancelFetch as never),
+    ).resolves.toBeNull();
+    expect(cancelFetch).toHaveBeenCalledTimes(1);
+    expect(plain).not.toHaveBeenCalled();
+
+    const okFetch = vi.fn(async () =>
+      okJson({ kit: { colors: sample.colors, fonts: sample.fonts, logoPrompt: sample.logoPrompt, taglines: sample.taglines }, brandKit: sample, saved: true, creditsRemaining: 600 }),
+    );
+    const result = await generateBrandKit(async () => "tok", { brandName: "X", vibe: "yyy" }, okFetch as never);
+    expect(result?.saved).toBe(true);
+    expect(result?.creditsRemaining).toBe(600);
+    const [url, init] = okFetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/api/brand-kit");
+    expect(init.method).toBe("POST");
+  });
+
   it("a 402 surfaces as an out-of-credits error", async () => {
     stubFetch(() => ({ ok: false, status: 402, json: async () => ({ error: "out_of_credits", message: "Not enough Visual Bucs." }) }));
     const err = await generateBrandKit(async () => "tok", { brandName: "X", vibe: "yyy" }).catch((e) => e);

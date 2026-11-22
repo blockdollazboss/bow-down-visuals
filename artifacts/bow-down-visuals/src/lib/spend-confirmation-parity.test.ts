@@ -209,6 +209,26 @@ describe("stack50 wave6 A6-04 — UGC Ads panel confirms persona (100) + ad vide
   });
 });
 
+describe("stack50 wave6 A6-05 — Brand Kit generation (200 VB) confirms first", () => {
+  it("the lib's charged rail accepts the confirmed fetch and reads a cancel as null; free rails keep the plain path", () => {
+    expect(brandKitLib).toContain('import type { FetchImpl } from "@/hooks/use-confirmed-api";');
+    expect(brandKitLib).toContain("if (confirmedRes === null) return null;");
+    expect(brandKitLib).toContain("if (data === null) return null;");
+    expect(brandKitLib).toContain("}, fetchImpl);");
+  });
+
+  it("the panel — the only generateBrandKit caller — passes confirmedFetch and returns quietly on cancel", () => {
+    expect(brandKitPanel).toContain('import { useConfirmedApi } from "@/hooks/use-confirmed-api";');
+    expect(brandKitPanel).toContain("const { confirmedFetch } = useConfirmedApi();");
+    expect(brandKitPanel).toContain("}, confirmedFetch);");
+    expect(brandKitPanel).toContain("if (!result) return;");
+  });
+
+  it("registry: brand-kit generate is the ruled 200 (unchanged)", () => {
+    expect(getCreditCost("/api/brand-kit")?.cost).toBe(200);
+  });
+});
+
 describe("stack50 wave5 A5-09 — Feature Verse fund confirms at the order's own price", () => {
   it("only the fund action rides confirmedFetch, with overrideCost + overrideFeature mirroring the World desk", () => {
     expect(featureVersePanel).toContain('import { useConfirmedApi } from "@/hooks/use-confirmed-api";');
