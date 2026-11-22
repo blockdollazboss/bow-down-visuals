@@ -189,6 +189,7 @@ const ChooseArtistDesk = lazy(() => import("@/components/world/native/ChooseArti
 const ProductGiftSendDesk = lazy(() => import("@/components/world/native/ProductGiftingDesk").then((m) => ({ default: m.ProductGiftSendDesk })));
 const ProductGiftsDesk = lazy(() => import("@/components/world/native/ProductGiftingDesk").then((m) => ({ default: m.ProductGiftsDesk })));
 const ScenesDesk = lazy(() => import("@/components/world/native/ScenesDesk").then((m) => ({ default: m.ScenesDesk })));
+const ShowcaseDesk = lazy(() => import("@/components/world/native/ShowcaseDesk").then((m) => ({ default: m.ShowcaseDesk })));
 const GrantsDesk = lazy(() => import("@/components/world/native/GrantsDesk").then((m) => ({ default: m.GrantsDesk })));
 /* Stack-50 world-social: the Stories desk + Trending Topics
    board in the Community Hall stack, and the Fan Collection
@@ -1244,6 +1245,16 @@ export default function StationPanel(props: StationPanelProps) {
                       browse is the other primary discovery mode). */}
                   <PanelBoundary isLight={isLight} resetKey={`${station.id}:discovery-browse`}><DeskDoor isLight={isLight}>
                     <DiscoveryBrowseDesk isLight={isLight} isGuest={isGuest} onEnterRoom={props.onEnterRoom} />
+                  </DeskDoor></PanelBoundary>
+                  {/* Showcase (Stack 50 wave 6, B6-07): the
+                      community gallery's audience half — browse
+                      the filterable /api/showcase list, open an
+                      item in-panel, like it on the free rail —
+                      stacked beside Discovery Browse, the browse
+                      surfaces it neighbours on 2D. (The publish
+                      half already lives on the Studio board.) */}
+                  <PanelBoundary isLight={isLight} resetKey={`${station.id}:showcase`}><DeskDoor isLight={isLight}>
+                    <ShowcaseDesk isLight={isLight} />
                   </DeskDoor></PanelBoundary>
                   {/* Trending Topics (stack-50 census item 8):
                       the site's own live hashtag board on the
