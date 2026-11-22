@@ -23,6 +23,8 @@ import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
 import { tmpUploadStorage, createAdminAwareUpload } from "../../lib/upload-storage";
 import { librarySongTitle, recordLibrarySong } from "../../lib/library-song";
+import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -178,7 +180,7 @@ async function measureLoudness(inputPath: string, preset: MasteringPreset): Prom
   }
   const m = parseLoudnormJson(stderr);
   if (!m) {
-    throw new Error("Could not analyze the mix loudness — the file may be corrupt or silent.");
+    throw new HouseJobError("Could not analyze the mix loudness — the file may be corrupt or silent.");
   }
   return m;
 }
@@ -267,7 +269,8 @@ export async function runMasteringJob(job: MasteringJob, uploadedPath: string, o
     job.status = "done";
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Mastering failed";
+    logger.error({ err, jobId: job.id }, "[mastering] job failed");
+    job.error = memberJobError(err, "Mastering failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
     const claimed = await jobStore.claimRefund(job);

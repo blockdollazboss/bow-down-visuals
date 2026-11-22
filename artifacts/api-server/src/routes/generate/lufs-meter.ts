@@ -26,6 +26,8 @@ import {
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
 import { tmpUploadStorage, createAdminAwareUpload } from "../../lib/upload-storage";
+import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -221,7 +223,7 @@ async function runLoudnessAnalysis(
   const loudnormStderr = await runLoudnormMeasure(inputPath, targetI);
   const { summary, measured, durationSec } = parseLoudnormJson(loudnormStderr);
   if (summary.integratedLufs == null) {
-    throw new Error("Could not measure the audio loudness. The file may have no audio track.");
+    throw new HouseJobError("Could not measure the audio loudness. The file may have no audio track.");
   }
   let ebur128: Ebur128Stats = { momentaryMax: null, momentaryMean: null, shortTermMax: null, shortTermMean: null };
   try {
@@ -490,7 +492,7 @@ async function runLufsNormalizeJob(
     const analysis = await runLoudnessAnalysis(inputPath, job.targetLufs);
     job.before = analysis.summary;
     if (!analysis.measured) {
-      throw new Error("Could not measure the audio loudness. The file may have no audio track.");
+      throw new HouseJobError("Could not measure the audio loudness. The file may have no audio track.");
     }
 
     // Pass 2: apply the measured correction.
@@ -519,7 +521,8 @@ async function runLufsNormalizeJob(
     job.outputRef = ref;
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Loudness normalization failed";
+    logger.error({ err, jobId: job.id }, "[lufs-meter] job failed");
+    job.error = memberJobError(err, "Loudness normalization failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
     const claimed = await jobStore.claimRefund(job);
