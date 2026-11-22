@@ -32,11 +32,11 @@ for (const rel of ["../components/world/native/AffiliatesDesk.tsx"]) {
 
 describe("locale parity — worldAffiliatesDesk (UNREVIEWED English-verbatim in the other nine)", () => {
   it("en carries the full namespace", () => {
-    expect(enKeys.length).toBe(23);
+    expect(enKeys.length).toBe(26);
   });
 
   it("every key the desk references exists in en — and en carries no unreferenced key", () => {
-    expect(referenced.size).toBe(23);
+    expect(referenced.size).toBe(26);
     for (const key of referenced) {
       expect(enBlock, `en missing referenced key ${key}`).toHaveProperty(key);
     }

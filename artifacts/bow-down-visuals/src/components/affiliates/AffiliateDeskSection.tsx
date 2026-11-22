@@ -39,6 +39,13 @@ export default function AffiliateDeskSection() {
   const [codes, setCodes] = useState<MyCode[] | null>(null);
   const [offers, setOffers] = useState<Offer[] | null>(null);
   const [failed, setFailed] = useState(false);
+  /* Per-rail sub-load failures (Wave 6, B6-06 — the same fix the
+     World desk got, so the surfaces don't diverge): a failed codes
+     or offers rail is tracked on its own, so its strip can say so
+     instead of the null dressing up as "no codes / no offers"
+     while the ledger stands. */
+  const [codesFailed, setCodesFailed] = useState(false);
+  const [offersFailed, setOffersFailed] = useState(false);
   const [claiming, setClaiming] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -56,12 +63,16 @@ export default function AffiliateDeskSection() {
     if (!desk) throw new Error("desk payload malformed");
     setDesk(desk);
     if (c.ok) setCodes(normalizeAffiliateCodes(await c.json()));
+    else setCodesFailed(true);
     if (o.ok) setOffers(normalizeAffiliateOffers(await o.json()));
+    else setOffersFailed(true);
   }, [getAccessToken]);
 
   useEffect(() => {
     let cancelled = false;
     setFailed(false);
+    setCodesFailed(false);
+    setOffersFailed(false);
     load().catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
   }, [load, reloadKey]);
@@ -148,7 +159,21 @@ export default function AffiliateDeskSection() {
               <div className="mt-1 text-xs text-muted-foreground">
                 {usd(desk.asAffiliate.totals.owedCents)} owed to you · {usd(desk.asAffiliate.totals.paidCents)} paid · {desk.asAffiliate.totals.salesCount} sales through your links
               </div>
-              {codes && codes.length > 0 ? (
+              {codesFailed ? (
+                <div className="mt-3" data-testid="affiliate-codes-error">
+                  <p className="text-xs font-semibold text-destructive">
+                    Your share links couldn&apos;t load — links you already have may be earning right now.
+                  </p>
+                  <button
+                    type="button"
+                    className="mt-2 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold"
+                    onClick={() => setReloadKey((k) => k + 1)}
+                    data-testid="affiliate-codes-retry"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : codes && codes.length > 0 ? (
                 <ul className="mt-3 space-y-2">
                   {codes.map((c) => (
                     <li key={c.id} className="flex items-center justify-between gap-2 text-sm">
@@ -171,6 +196,23 @@ export default function AffiliateDeskSection() {
               )}
             </div>
           </div>
+
+          {offersFailed && (
+            <div className="mt-4" data-testid="affiliate-offers-error">
+              <div className="text-sm font-semibold">Open to affiliates</div>
+              <p className="mt-2 text-xs font-semibold text-destructive">
+                The offers couldn&apos;t load — offers may be waiting for you.
+              </p>
+              <button
+                type="button"
+                className="mt-2 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold"
+                onClick={() => setReloadKey((k) => k + 1)}
+                data-testid="affiliate-offers-retry"
+              >
+                Try again
+              </button>
+            </div>
+          )}
 
           {offers && offers.length > 0 && (
             <div className="mt-4">

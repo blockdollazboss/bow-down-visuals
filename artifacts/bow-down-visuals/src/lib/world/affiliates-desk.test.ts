@@ -168,6 +168,37 @@ describe("affiliates-desk — source pins", () => {
     expect(deskSource).toContain('data-testid="world-affiliates-claim-error"');
   });
 
+  it("sub-load failures are tracked per rail and never dress up as empty (B6-06)", () => {
+    /* Each tolerated rail now records its own failure… */
+    expect(deskSource).toContain("const [codesFailed, setCodesFailed] = useState(false);");
+    expect(deskSource).toContain("const [offersFailed, setOffersFailed] = useState(false);");
+    expect(deskSource).toContain("else setCodesFailed(true);");
+    expect(deskSource).toContain("else setOffersFailed(true);");
+    /* …and each failed strip shows its own error + retry while
+       the ledger stands — the codes strip ahead of the genuine
+       empty line, the offers strip ahead of the offers list. */
+    expect(deskSource).toContain('data-testid="world-affiliates-codes-error"');
+    expect(deskSource).toContain('t("worldAffiliatesDesk.codesLoadError")');
+    expect(deskSource).toContain('data-testid="world-affiliates-codes-retry"');
+    expect(deskSource).toContain('data-testid="world-affiliates-offers-error"');
+    expect(deskSource).toContain('t("worldAffiliatesDesk.offersLoadError")');
+    expect(deskSource).toContain('data-testid="world-affiliates-offers-retry"');
+    expect(deskSource).toContain('t("worldAffiliatesDesk.subLoadRetry")');
+    const codesErrAt = deskSource.indexOf('data-testid="world-affiliates-codes-error"');
+    const codesEmptyAt = deskSource.indexOf('t("worldAffiliatesDesk.codesEmpty")');
+    expect(codesErrAt).toBeGreaterThan(-1);
+    expect(codesEmptyAt).toBeGreaterThan(codesErrAt);
+    /* A retry re-runs the whole load (the tick the effect rides),
+       and each attempt starts by clearing the sub-load flags. */
+    expect(deskSource).toContain("setCodesFailed(false);");
+    expect(deskSource).toContain("setOffersFailed(false);");
+    /* The deliberate-keep stands: a failed CLAIM still names
+       itself inline (B5-08) — the sub-load fix never routes a
+       claim failure into the whole-desk error state. */
+    expect(deskSource).toContain("setClaimFailed(true);");
+    expect(deskSource).toContain('data-testid="world-affiliates-claim-error"');
+  });
+
   it("the EarningsBoard stacks the desk directly under the PayoutDesk", () => {
     const payoutAt = boardSource.indexOf("<PayoutDesk isLight={isLight} />");
     const affiliatesAt = boardSource.indexOf("<AffiliatesDesk isLight={isLight} />");

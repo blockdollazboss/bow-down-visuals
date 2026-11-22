@@ -166,20 +166,47 @@ export function PriorityDmLane({ api, onOpenConversation }: {
   api: Api;
   onOpenConversation: (conversationId: string) => void;
 }) {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<PriorityDmRowDto[]>([]);
-  const [enabled, setEnabled] = useState(false);
+  /* enabled starts UNKNOWN (null): the gate-off copy may render
+     only when a settled load actually reports enabled=false. */
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(() => {
+    setLoadFailed(false);
     api.get("/api/priority-dms/inbox").then(
       (d) => {
         const data = d as { platform_enabled: boolean; priority: PriorityDmRowDto[] };
         setEnabled(data.platform_enabled);
         setRows(data.priority);
       },
-      () => { setRows([]); },
+      /* Empty-lie fix (Wave 6, B6-01): a failed inbox load is NOT
+         "priority DMs are switched off" — the old handler swallowed
+         the failure into an empty list while enabled stayed false,
+         so the render fell into the platform kill-switch copy (and
+         that same copy flashed on every mount while the read was
+         still in flight). Now failure shows an error + retry, the
+         in-flight read shows a loading line, and the gate-off copy
+         renders only on a settled enabled=false — the same honest
+         states this file's SettingsCard and Composer already keep. */
+      () => { setLoadFailed(true); },
     );
   }, [api]);
   useEffect(() => { load(); }, [load]);
 
+  if (loadFailed) {
+    return (
+      <div className="py-8 text-center" data-testid="priority-lane-load-error">
+        <p className="text-sm text-red-300">{t("priorityDm.laneLoadError")}</p>
+        <button type="button" onClick={load} className={`${ghostButton} mt-3`} data-testid="priority-lane-retry">
+          {t("priorityDm.retry")}
+        </button>
+      </div>
+    );
+  }
+  if (enabled === null) {
+    return <p className="py-8 text-center text-sm text-white/40" data-testid="priority-lane-loading">{t("priorityDm.laneLoading")}</p>;
+  }
   if (!enabled) {
     return <p className="py-8 text-center text-sm text-white/40" data-testid="priority-lane-gate-off">{PRIORITY_DM_GATE_OFF_COPY}</p>;
   }

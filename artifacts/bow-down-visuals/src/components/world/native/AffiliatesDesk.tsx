@@ -40,7 +40,10 @@ import {
    takes the rest of the board down, exactly as the section
    promises on the page. Claiming is a free rail (no charge, no
    CreditConfirm); a failed claim names itself inline and the
-   ledger stays standing. */
+   ledger stays standing. The codes/offers sub-loads fail on
+   their own too (Wave 6, B6-06): a failed strip shows its own
+   error + retry while the ledger stands — never a false
+   "no codes / no offers". */
 
 const chipBtn = (isLight: boolean) =>
   `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition bdv-touch-target disabled:opacity-50 ${
@@ -59,6 +62,12 @@ export function AffiliatesDesk({ isLight }: { isLight: boolean }) {
   const [codes, setCodes] = useState<AffiliateCode[] | null>(null);
   const [offers, setOffers] = useState<AffiliateOffer[] | null>(null);
   const [failed, setFailed] = useState(false);
+  /* Per-rail sub-load failures (Wave 6, B6-06): a failed codes or
+     offers rail is tracked on its own, so its strip can say so —
+     the null it leaves behind must never dress up as "no codes /
+     no offers" while the ledger stands. */
+  const [codesFailed, setCodesFailed] = useState(false);
+  const [offersFailed, setOffersFailed] = useState(false);
   const [claiming, setClaiming] = useState<string | null>(null);
   const [claimFailed, setClaimFailed] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
@@ -76,13 +85,17 @@ export function AffiliatesDesk({ isLight }: { isLight: boolean }) {
     if (!parsed) throw new Error("desk payload malformed");
     setDesk(parsed);
     if (c.ok) setCodes(normalizeAffiliateCodes(await c.json()));
+    else setCodesFailed(true);
     if (o.ok) setOffers(normalizeAffiliateOffers(await o.json()));
+    else setOffersFailed(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     let cancelled = false;
     setFailed(false);
+    setCodesFailed(false);
+    setOffersFailed(false);
     load().catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
   }, [load, tick]);
@@ -189,7 +202,21 @@ export function AffiliatesDesk({ isLight }: { isLight: boolean }) {
                     count: desk.asAffiliate.totals.salesCount,
                   })}
                 </div>
-                {codes && codes.length > 0 ? (
+                {codesFailed ? (
+                  <div className="mt-3" data-testid="world-affiliates-codes-error">
+                    <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>
+                      {t("worldAffiliatesDesk.codesLoadError")}
+                    </p>
+                    <button
+                      type="button"
+                      className={`${chipBtn(isLight)} mt-2`}
+                      onClick={() => setTick((n) => n + 1)}
+                      data-testid="world-affiliates-codes-retry"
+                    >
+                      {t("worldAffiliatesDesk.subLoadRetry")}
+                    </button>
+                  </div>
+                ) : codes && codes.length > 0 ? (
                   <ul className="mt-3 space-y-2">
                     {codes.map((c) => (
                       <li key={c.id} className="flex items-center justify-between gap-2 text-sm">
@@ -215,6 +242,23 @@ export function AffiliatesDesk({ isLight }: { isLight: boolean }) {
                 )}
               </div>
             </div>
+
+            {offersFailed && (
+              <div data-testid="world-affiliates-offers-error">
+                <div className={`text-sm font-semibold ${strong}`}>{t("worldAffiliatesDesk.offersTitle")}</div>
+                <p className={`mt-2 text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>
+                  {t("worldAffiliatesDesk.offersLoadError")}
+                </p>
+                <button
+                  type="button"
+                  className={`${chipBtn(isLight)} mt-2`}
+                  onClick={() => setTick((n) => n + 1)}
+                  data-testid="world-affiliates-offers-retry"
+                >
+                  {t("worldAffiliatesDesk.subLoadRetry")}
+                </button>
+              </div>
+            )}
 
             {offers && offers.length > 0 && (
               <div>

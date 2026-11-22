@@ -25697,7 +25697,9 @@
   "priorityDm": {
     "settingsLoading": "Loading your priority DM settings…",
     "settingsLoadError": "Your priority DM settings couldn't load, so nothing here is guessed — your real settings are unchanged and nothing can be saved until they load. Try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "laneLoading": "Loading your priority inbox…",
+    "laneLoadError": "Your priority inbox couldn't load — priority DMs may be waiting here. Check your connection and try again."
   },
   "bookArtist": {
     "loadError": "Bookings couldn't load — bookings may be waiting here. Check your connection and try again.",
@@ -27373,6 +27375,9 @@
     "offerLine": "by {{seller}} · {{price}} · you earn {{pct}} of the creator's cut",
     "claimButton": "Get my link",
     "claimingButton": "Getting link…",
-    "claimError": "That link didn't land — the offer is unchanged. Try again."
+    "claimError": "That link didn't land — the offer is unchanged. Try again.",
+    "codesLoadError": "Your share links couldn't load — links you already have may be earning right now. Try again.",
+    "offersLoadError": "The offers couldn't load — offers may be waiting for you. Try again.",
+    "subLoadRetry": "Try again"
   }
 }

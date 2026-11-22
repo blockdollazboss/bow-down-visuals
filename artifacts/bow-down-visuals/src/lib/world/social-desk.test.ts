@@ -783,4 +783,31 @@ describe("priority DMs in-World (Stack 50 Wave 5, B5-06) — the panel's own thr
     expect(priorityPanelSrc).toContain("opted_in: optedIn,");
     expect(priorityPanelSrc).toContain("reply_window_hours: windowHours,");
   });
+
+  it("the lane's load states are honest (B6-01): loading, failure + retry, gate-off only on a settled enabled=false", () => {
+    /* enabled starts UNKNOWN — never false — so neither the
+       in-flight read nor a failed one can fall into the gate-off
+       copy; the failure handler raises the error state instead of
+       swallowing the failure into an empty list. */
+    expect(priorityPanelSrc).toContain("useState<boolean | null>(null)");
+    expect(priorityPanelSrc).toContain("() => { setLoadFailed(true); }");
+    expect(priorityPanelSrc).not.toContain("() => { setRows([]); }");
+    expect(priorityPanelSrc).toContain('data-testid="priority-lane-loading"');
+    expect(priorityPanelSrc).toContain('t("priorityDm.laneLoading")');
+    expect(priorityPanelSrc).toContain('data-testid="priority-lane-load-error"');
+    expect(priorityPanelSrc).toContain('t("priorityDm.laneLoadError")');
+    expect(priorityPanelSrc).toContain('data-testid="priority-lane-retry"');
+    expect(priorityPanelSrc).toContain('t("priorityDm.retry")');
+    /* Render order is the contract: failure, then loading, then
+       the gate-off copy — the gate-off line is reachable only
+       behind a settled enabled === false. */
+    const failAt = priorityPanelSrc.indexOf('data-testid="priority-lane-load-error"');
+    const loadAt = priorityPanelSrc.indexOf('data-testid="priority-lane-loading"');
+    const gateAt = priorityPanelSrc.indexOf('data-testid="priority-lane-gate-off"');
+    expect(failAt).toBeGreaterThan(-1);
+    expect(loadAt).toBeGreaterThan(failAt);
+    expect(gateAt).toBeGreaterThan(loadAt);
+    expect(priorityPanelSrc).toContain("if (enabled === null)");
+    expect(priorityPanelSrc).toContain("if (!enabled)");
+  });
 });
