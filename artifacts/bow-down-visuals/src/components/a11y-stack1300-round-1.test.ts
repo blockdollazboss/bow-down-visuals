@@ -77,7 +77,7 @@ describe("F2 — Lip Sync Result Preview modal carries the dialog contract", () 
     expect(overlay).toContain("ref={previewDialogRef}");
     expect(overlay).toContain('role="dialog"');
     expect(overlay).toContain('aria-modal="true"');
-    expect(overlay).toContain('aria-label="Lip Sync Result Preview"');
+    expect(overlay).toContain('aria-label={t("lipSyncSection.previewModalTitle")}');
     expect(overlay).toContain("tabIndex={-1}");
   });
 });

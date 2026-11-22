@@ -1466,12 +1466,12 @@ export function LipSyncSection({
   async function handleSceneOnlyTest() {
     const ce    = selectedClipEdit;
     const scene = selectedScene;
-    if (!ce || !scene) { setSceneTestError("No scene selected."); return; }
+    if (!ce || !scene) { setSceneTestError(t("lipSyncSection.errSceneTestNoScene")); return; }
 
     const clipUrl = ce.useLipSync && ce.lipSyncUrl ? ce.lipSyncUrl : (scene.demoClipUrl ?? null);
-    if (!clipUrl) { setSceneTestError("No lip sync video URL found for this scene."); return; }
-    if (!effectiveAudioUrl) { setSceneTestError("No audio URL configured. Add audio to the project first."); return; }
-    if (!selectedTiming) { setSceneTestError("Scene timing unavailable — cannot trim audio section."); return; }
+    if (!clipUrl) { setSceneTestError(t("lipSyncSection.errSceneTestNoUrl")); return; }
+    if (!effectiveAudioUrl) { setSceneTestError(t("lipSyncSection.errSceneTestNoAudio")); return; }
+    if (!selectedTiming) { setSceneTestError(t("lipSyncSection.errSceneTestNoTiming")); return; }
 
     /* Export fine-tune offset applied to video (positive = delay, negative = advance) */
     const videoOffsetSec = ce.lipSyncOffsetSeconds ?? 0;
@@ -1501,7 +1501,7 @@ export function LipSyncSection({
 
       if (!startRes.ok) {
         const errBody = await startRes.json().catch(() => ({})) as { error?: string };
-        throw new Error(apiErrorMessage(errBody, "The scene test could not start — please try again."));
+        throw new Error(apiErrorMessage(errBody, t("lipSyncSection.errSceneTestStart")));
       }
 
       const { jobId } = (await startRes.json()) as { jobId: string };
@@ -1554,7 +1554,7 @@ export function LipSyncSection({
             if (isTransientPollHttpStatus(pollRes.status) && pollBudget.noteTransientFailure()) {
               continue;
             }
-            throw new Error("Poll failed — the scene test status couldn't be checked. Please try again.");
+            throw new Error(t("lipSyncSection.errSceneTestPoll"));
           }
           job = (await pollRes.json()) as typeof job;
           pollBudget.noteSuccess();
@@ -1562,14 +1562,14 @@ export function LipSyncSection({
           if (err instanceof Error && err.message.startsWith("Poll failed")) throw err;
           if (!pollBudget.noteTransientFailure()) {
             throw new Error(
-              "Status checks kept failing — the scene test may still be rendering on the server. Please try again in a bit.",
+              t("lipSyncSection.errSceneTestStatusFailed"),
             );
           }
           continue;
         }
 
         /* Update step label */
-        const stepLabel = STEP_LABELS[job.step ?? ""] ?? job.step ?? "running…";
+        const stepLabel = STEP_LABELS[job.step ?? ""] ?? job.step ?? t("lipSyncSection.stepRunningFallback");
         setSceneTestStep(stepLabel);
         if (job.debug) setSceneTestDebug(job.debug);
 
@@ -1579,10 +1579,10 @@ export function LipSyncSection({
           return;
         }
         if (job.status === "failed") {
-          throw new Error(apiErrorMessage(job, "Scene test render failed"));
+          throw new Error(apiErrorMessage(job, t("lipSyncSection.errSceneTestRender")));
         }
       }
-      throw new Error("Scene test timed out after 4 minutes.");
+      throw new Error(t("lipSyncSection.errSceneTestTimeout"));
     } catch (err) {
       const msg = plainErrorText(err, t("lipSyncSection.errDidntLand"));
       setSceneTestError(msg);
@@ -2688,7 +2688,7 @@ export function LipSyncSection({
           </EditorCard>
 
           {/* ── Apply / Preview / Save (manual controls) ── */}
-          <EditorCard title="Apply Lip Sync" icon={<Mic2 className="h-4 w-4" />}>
+          <EditorCard title={t("lipSyncSection.applyCardTitle")} icon={<Mic2 className="h-4 w-4" />}>
             <div className="space-y-3">
 
               {applyError && (
@@ -2718,19 +2718,19 @@ export function LipSyncSection({
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
-                          <p className="text-[12px] font-bold text-amber-300">Paid job confirmation</p>
+                          <p className="text-[12px] font-bold text-amber-300">{t("lipSyncSection.paidConfirmTitle")}</p>
                         </div>
                         <p className="text-[11px] text-amber-400 leading-snug">
-                          This will submit a new paid lip sync job and may use Visual Bucs.
+                          {t("lipSyncSection.paidConfirmSub")}
                         </p>
                       </div>
                     ) : (
                       <p className="text-[11px] text-white/70 font-semibold">
                         {demoMode
                           ? confirmOpen === "single"
-                            ? `Run Demo simulation on Scene ${selectedScene?.sceneNumber ?? "—"}?`
-                            : `Run Demo simulation on all ${clipsWithFaces.length} clips?`
-                          : `Apply lip sync to all ${clipsWithFaces.length} clips with faces?`}
+                            ? t("lipSyncSection.demoSingleQuestion", { number: selectedScene?.sceneNumber ?? "—" })
+                            : t("lipSyncSection.demoAllQuestion", { count: clipsWithFaces.length })
+                          : t("lipSyncSection.applyAllQuestion", { count: clipsWithFaces.length })}
                       </p>
                     )}
 
@@ -2760,32 +2760,31 @@ export function LipSyncSection({
                     {!safeToSubmit && (
                       <div className="flex items-start gap-1.5 text-[10px] text-red-400/90 font-semibold">
                         <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5" />
-                        Audio segment is {segmentDuration.toFixed(1)}s — over the {PROVIDER_LIMIT_SEC}s limit for one job. Trim this scene or split it in two.
+                        {t("lipSyncSection.overLimitWarning", { seconds: segmentDuration.toFixed(1), limit: PROVIDER_LIMIT_SEC })}
                       </div>
                     )}
 
                     {demoMode ? (
                       <div className="flex items-center gap-1.5 text-[10px] text-blue-400/80">
                         <FlaskConical className="h-3 w-3 shrink-0" />
-                        Demo mode — no real API call. No Visual Bucs charged.
+                        {t("lipSyncSection.demoNoChargeNote")}
                       </div>
                     ) : !providerConnected ? (
                       <p className="text-[10px] text-red-400/80 font-semibold">
-                        ⚠ Lip Sync is not connected on this site yet — real lip sync is unavailable right now.
+                        {t("lipSyncSection.notConnectedWarning")}
                       </p>
                     ) : null}
 
                     {/* Corrected-job note when an existing result exists */}
                     {!demoMode && selectedClipEdit?.lipSyncUrl && confirmOpen === "single" && (
                       <div className="text-[10px] text-amber-400 font-semibold leading-snug">
-                        ⚠ This will submit a new lip sync job using the corrected scene audio segment.
-                        The existing result is kept until the corrected job succeeds.
+                        {t("lipSyncSection.correctedJobNote")}
                       </div>
                     )}
 
                     {!demoMode && usingFullMix && ls.audioSource === "vocals" && (
                       <p className="text-[10px] text-amber-400">
-                        ⚠ No vocal stem found — using full mix. Accuracy may be lower.
+                        {t("lipSyncSection.fullMixNote")}
                       </p>
                     )}
 
@@ -2795,7 +2794,7 @@ export function LipSyncSection({
                         onClick={() => setConfirmOpen(null)}
                         className="flex-1 py-2 rounded-lg border border-white/10 text-white/50 text-[11px] font-semibold hover:bg-white/[0.04] transition-colors"
                       >
-                        Cancel
+                        {t("lipSyncSection.cancelBtn")}
                       </button>
                       <button
                         type="button"
@@ -2803,7 +2802,7 @@ export function LipSyncSection({
                         onClick={confirmOpen === "single" ? () => void applyToSelected() : () => void applyToAll()}
                         className="flex-1 py-2 rounded-lg bg-amber-500 text-black text-[11px] font-bold hover:bg-amber-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        {demoMode ? "Run Simulation" : "Submit Paid Job"}
+                        {demoMode ? t("lipSyncSection.runSimulationBtn") : t("lipSyncSection.submitPaidJobBtn")}
                       </button>
                     </div>
                   </div>
@@ -2817,12 +2816,12 @@ export function LipSyncSection({
                   {selectedClipEdit?.lipSyncJobId ? (
                     <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] text-amber-400 text-[11px] font-semibold">
                       <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                      <span>Existing lip sync job found — check status instead of submitting again.</span>
+                      <span>{t("lipSyncSection.existingJobBanner")}</span>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-white/10 bg-white/[0.02] text-white/50 text-[10px] font-semibold">
                       <CheckCircle2 className="h-3 w-3 shrink-0" />
-                      No existing job — safe to submit.
+                      {t("lipSyncSection.noExistingJobBanner")}
                     </div>
                   )}
 
@@ -2967,7 +2966,7 @@ export function LipSyncSection({
                   {selectedTiming && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <p className="text-[10px] font-bold text-white/35 uppercase tracking-widest">Audio Segment Offset</p>
+                        <p className="text-[10px] font-bold text-white/35 uppercase tracking-widest">{t("lipSyncSection.audioSegmentOffsetHeading")}</p>
                         <p className="text-[10px] font-bold text-white/50">{audioOffset >= 0 ? "+" : ""}{audioOffset.toFixed(1)}s</p>
                       </div>
                       <div className="flex gap-1">
@@ -2994,7 +2993,7 @@ export function LipSyncSection({
                         >
                           −0.1s
                         </button>
-                        <p className="flex-[2] text-center text-[10px] text-white/50 font-semibold">Fine adjust</p>
+                        <p className="flex-[2] text-center text-[10px] text-white/50 font-semibold">{t("lipSyncSection.fineAdjustLabel")}</p>
                         <button
                           type="button"
                           onClick={() => setAudioOffset(audioOffset + 0.1)}
@@ -3020,15 +3019,15 @@ export function LipSyncSection({
                         }`}
                       >
                         {isPreviewingAudio
-                          ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Stop Preview</>
-                          : <><Play className="h-3.5 w-3.5" /> Preview Audio Segment</>}
+                          ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("lipSyncSection.stopPreviewBtn")}</>
+                          : <><Play className="h-3.5 w-3.5" /> {t("lipSyncSection.previewAudioBtn")}</>}
                       </button>
                       <button aria-expanded={showTimingValidation}
                         type="button"
                         onClick={() => setShowTimingValidation(v => !v)}
                         className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-white/10 bg-white/[0.02] text-white/50 text-[11px] font-semibold hover:bg-white/5 transition-colors"
                       >
-                        <ScanSearch className="h-3.5 w-3.5" /> Validate Timing
+                        <ScanSearch className="h-3.5 w-3.5" /> {t("lipSyncSection.validateTimingBtn")}
                       </button>
                     </div>
                   )}
@@ -3057,8 +3056,8 @@ export function LipSyncSection({
                     >
                       <RefreshCw className={`h-3.5 w-3.5 ${clipVideoDuration === null && selectedScene?.demoClipUrl ? "animate-spin" : ""}`} />
                       {clipVideoDuration !== null
-                        ? `Rebuild Audio Segment — using ${clipVideoDuration.toFixed(2)}s clip`
-                        : "Rebuild Audio Segment From Real Clip Duration"}
+                        ? t("lipSyncSection.rebuildUsingBtn", { seconds: clipVideoDuration.toFixed(2) })
+                        : t("lipSyncSection.rebuildBtn")}
                     </button>
                   )}
 
@@ -3067,8 +3066,7 @@ export function LipSyncSection({
                     <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border border-red-500/30 bg-red-500/[0.06] text-red-400 text-[11px] font-semibold">
                       <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                       <span>
-                        Audio segment ({audioSegmentDuration.toFixed(2)}s) does not match clip ({(clipVideoDuration ?? 0).toFixed(2)}s).
-                        Adjust the offset or fix the scene timestamp before submitting.
+                        {t("lipSyncSection.timingMismatchError", { segment: audioSegmentDuration.toFixed(2), clip: (clipVideoDuration ?? 0).toFixed(2) })}
                       </span>
                     </div>
                   )}
@@ -3093,8 +3091,8 @@ export function LipSyncSection({
                       className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-primary/30 bg-primary/[0.06] text-primary text-[11px] font-semibold hover:bg-primary/[0.12] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
                     >
                       {checkJobLoading
-                        ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Checking…</>
-                        : <><RefreshCw className="h-3.5 w-3.5" /> Check Job Status</>}
+                        ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("lipSyncSection.checkingBtn")}</>
+                        : <><RefreshCw className="h-3.5 w-3.5" /> {t("lipSyncSection.checkJobStatusBtn")}</>}
                     </button>
                     <button
                       type="button"
@@ -3102,7 +3100,7 @@ export function LipSyncSection({
                       disabled={!selectedClipEdit?.lipSyncJobId}
                       className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-red-500/20 bg-red-500/[0.04] text-red-400/70 text-[11px] font-semibold hover:bg-red-500/[0.08] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
                     >
-                      <X className="h-3.5 w-3.5" /> Stop Tracking
+                      <X className="h-3.5 w-3.5" /> {t("lipSyncSection.stopTrackingBtn")}
                     </button>
                   </div>
 
@@ -3119,10 +3117,10 @@ export function LipSyncSection({
                     data-testid="btn-lip-sync-apply-selected"
                   >
                     {selectedClipEdit?.lipSyncStatus === "processing"
-                      ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Processing — do not resubmit</>
+                      ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("lipSyncSection.processingSubmitBtn")}</>
                       : demoMode
-                        ? <><FlaskConical className="h-3.5 w-3.5" /> Simulate Scene {selectedScene.sceneNumber}</>
-                        : <><Mic2 className="h-3.5 w-3.5" /> Submit New Lip Sync Job</>}
+                        ? <><FlaskConical className="h-3.5 w-3.5" /> {t("lipSyncSection.simulateSceneBtn", { number: selectedScene.sceneNumber })}</>
+                        : <><Mic2 className="h-3.5 w-3.5" /> {t("lipSyncSection.submitNewJobBtn")}</>}
                   </button>
                 </div>
               )}
@@ -3137,7 +3135,7 @@ export function LipSyncSection({
                   data-testid="btn-lip-sync-apply-all"
                 >
                   <SkipForward className="h-3.5 w-3.5" />
-                  {demoMode ? "Simulate All" : "Apply to All"} {clipsWithFaces.length} Clips
+                  {demoMode ? t("lipSyncSection.simulateAllBtn", { count: clipsWithFaces.length }) : t("lipSyncSection.applyToAllBtn", { count: clipsWithFaces.length })}
                 </button>
               )}
 
@@ -3148,14 +3146,14 @@ export function LipSyncSection({
                 }`}>
                   <div className="flex items-center justify-between gap-2">
                     <span className={`text-[11px] font-bold ${demoMode ? "text-blue-400" : "text-primary"}`}>
-                      {demoMode ? "Simulating" : "Lip Sync"} {processState.current} of {processState.total}
+                      {demoMode ? t("lipSyncSection.progressSimulating", { current: processState.current, total: processState.total }) : t("lipSyncSection.progressRunning", { current: processState.current, total: processState.total })}
                     </span>
                     <button
                       type="button"
                       onClick={cancelAll}
                       className="flex items-center gap-1 text-[10px] text-white/40 hover:text-red-400 transition-colors"
                     >
-                      <X className="h-3 w-3" /> Cancel
+                      <X className="h-3 w-3" /> {t("lipSyncSection.cancelBtn")}
                     </button>
                   </div>
                   <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
@@ -3178,13 +3176,13 @@ export function LipSyncSection({
                       : "border-green-500/30 bg-green-500/[0.06] text-green-400"
                 }`}>
                   {processState.cancelled
-                    ? <><AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Cancelled at {processState.current} of {processState.total}</>
+                    ? <><AlertTriangle className="h-3.5 w-3.5 shrink-0" /> {t("lipSyncSection.cancelledBanner", { current: processState.current, total: processState.total })}</>
                     : demoMode
-                      ? <><FlaskConical className="h-3.5 w-3.5 shrink-0" /> Demo complete · {processState.total} clips simulated — no real API calls made</>
-                      : <><CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> Done · {processState.total} clips processed</>}
+                      ? <><FlaskConical className="h-3.5 w-3.5 shrink-0" /> {t("lipSyncSection.demoCompleteBanner", { total: processState.total })}</>
+                      : <><CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> {t("lipSyncSection.doneBanner", { total: processState.total })}</>}
                   <button
                     type="button"
-                    aria-label="Dismiss"
+                    aria-label={t("lipSyncSection.dismissAria")}
                     onClick={() => setProcessState(null)}
                     className="ml-auto text-white/50 hover:text-white/60"
                   >
@@ -3197,7 +3195,7 @@ export function LipSyncSection({
 
           {/* ── Result for selected clip ── */}
           {selectedScene && selectedClipEdit && (
-            <EditorCard title="Lip Sync Result" icon={<Save className="h-4 w-4" />}>
+            <EditorCard title={t("lipSyncSection.resultCardTitle")} icon={<Save className="h-4 w-4" />}>
               <div className="space-y-3">
 
                 {/* ── Lip Sync Save Status table ── */}
@@ -3222,8 +3220,7 @@ export function LipSyncSection({
                   <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] text-amber-400 text-[11px] font-semibold">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                     <span>
-                      Lip Sync timing mismatch — this result used incorrect audio timing.
-                      Adjust the Audio Segment Offset and submit a corrected job.
+                      {t("lipSyncSection.resultTimingMismatch")}
                     </span>
                   </div>
                 )}
@@ -3232,18 +3229,18 @@ export function LipSyncSection({
                 {selectedClipEdit.lipSyncUrl && (
                   <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02]">
                     <div className="space-y-0.5">
-                      <p className="text-[11px] font-semibold text-white/70">Use Lip Sync Result</p>
+                      <p className="text-[11px] font-semibold text-white/70">{t("lipSyncSection.useResultLabel")}</p>
                       <p className="text-[10px] text-white/35">
                         {selectedClipEdit.useLipSync
-                          ? "Master player is using the lip synced clip"
-                          : "Master player is using the original clip"}
+                          ? t("lipSyncSection.useResultOnNote")
+                          : t("lipSyncSection.useResultOffNote")}
                       </p>
                     </div>
                     <button
                       type="button"
                       role="switch"
                       aria-checked={selectedClipEdit.useLipSync}
-                      aria-label="Use Lip Sync Result"
+                      aria-label={t("lipSyncSection.useResultLabel")}
                       onClick={() => selectedClipEdit.useLipSync ? detachFromPlayer() : attachStoredResult()}
                       className={`relative shrink-0 w-10 h-5 rounded-full transition-colors ${selectedClipEdit.useLipSync ? "bg-green-500" : "bg-white/10"}`}
                     >
@@ -3257,9 +3254,9 @@ export function LipSyncSection({
                   <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-3 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="space-y-0.5">
-                        <p className="text-[11px] font-semibold text-white/70">Lip Sync Playback Offset</p>
+                        <p className="text-[11px] font-semibold text-white/70">{t("lipSyncSection.playbackOffsetTitle")}</p>
                         <p className="text-[10px] text-white/35">
-                          Nudge the video earlier or later without resubmitting
+                          {t("lipSyncSection.playbackOffsetSub")}
                         </p>
                       </div>
                       <span className={`text-[13px] font-black tabular-nums shrink-0 ${(selectedClipEdit.lipSyncOffsetSeconds ?? 0) !== 0 ? "text-primary" : "text-white/50"}`}>
@@ -3270,13 +3267,13 @@ export function LipSyncSection({
                     {/* Step buttons */}
                     <div className="grid grid-cols-2 gap-1.5">
                       {([
-                        { label: "Earlier −0.10s", delta: -0.10 },
-                        { label: "Later +0.10s",   delta: +0.10 },
-                        { label: "Earlier −0.05s", delta: -0.05 },
-                        { label: "Later +0.05s",   delta: +0.05 },
-                      ] as const).map(({ label, delta }) => (
+                        { labelKey: "lipSyncSection.stepEarlier010", delta: -0.10 },
+                        { labelKey: "lipSyncSection.stepLater010",   delta: +0.10 },
+                        { labelKey: "lipSyncSection.fineTuneEarlierLabel", delta: -0.05 },
+                        { labelKey: "lipSyncSection.fineTuneLaterLabel",   delta: +0.05 },
+                      ] as const).map(({ labelKey, delta }) => (
                         <button
-                          key={label}
+                          key={labelKey}
                           type="button"
                           onClick={() => {
                             const cur = selectedClipEdit.lipSyncOffsetSeconds ?? 0;
@@ -3285,7 +3282,7 @@ export function LipSyncSection({
                           }}
                           className="flex items-center justify-center gap-1.5 py-2 rounded-xl border border-white/10 bg-white/[0.03] text-white/60 text-[10px] font-semibold hover:bg-white/10 hover:text-white/80 transition-colors"
                         >
-                          {label}
+                          {t(labelKey)}
                         </button>
                       ))}
                     </div>
@@ -3295,12 +3292,10 @@ export function LipSyncSection({
                       disabled={(selectedClipEdit.lipSyncOffsetSeconds ?? 0) === 0}
                       className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-xl border border-white/10 bg-white/[0.02] text-white/35 text-[10px] font-semibold hover:bg-white/5 hover:text-white/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                     >
-                      Reset 0.00s
+                      {t("lipSyncSection.resetZeroBtn")}
                     </button>
                     <p className="text-[9px] text-white/45 leading-relaxed">
-                      Later = lip sync video starts later (use when mouth moves too early).
-                      Earlier = video starts sooner (use when mouth moves too late).
-                      No new lip sync job is needed.
+                      {t("lipSyncSection.playbackOffsetNote")}
                     </p>
                   </div>
                 )}
@@ -3316,9 +3311,9 @@ export function LipSyncSection({
                   /* Buttons are enabled when there is a scene + a lip sync result URL */
                   const canAdjust = !!selectedScene && !!selectedClipEdit.lipSyncUrl;
                   const disabledReason = !selectedScene
-                    ? "no selected scene"
+                    ? t("lipSyncSection.noSceneSelected")
                     : !selectedClipEdit.lipSyncUrl
-                    ? "no lip sync result URL"
+                    ? t("lipSyncSection.noResultUrlReason")
                     : null;
 
                   /** Apply a nudged offset: save to clip, update fixLog. */
@@ -3344,19 +3339,19 @@ export function LipSyncSection({
                         <div className="flex items-center gap-2">
                           <Sliders className="h-3.5 w-3.5 text-violet-400" />
                           <p className="text-[11px] font-black text-white/85 uppercase tracking-widest">
-                            Auto Lip Sync Timing
+                            {t("lipSyncSection.autoTimingHeading")}
                           </p>
                         </div>
                         {timingLocked && (
                           <span className="text-[9px] font-bold text-green-400 bg-green-500/10 border border-green-500/20 px-2 py-0.5 rounded-full">
-                            locked ✓
+                            {t("lipSyncSection.lockedBadge")}
                           </span>
                         )}
                       </div>
 
                       {/* ── Safety note ── */}
                       <p className={`text-[9px] ${isLight ? "text-violet-800" : "text-violet-300/60"} leading-relaxed rounded-lg bg-violet-500/[0.06] px-2.5 py-1.5`}>
-                        Fixes playback timing only · No new job — no Visual Bucs used
+                        {t("lipSyncSection.autoTimingSafetyNote")}
                       </p>
 
                       {/* ── Click feedback message ── */}
@@ -3397,10 +3392,10 @@ export function LipSyncSection({
                       {autoFixActive && (
                         <div className="rounded-lg bg-violet-500/[0.10] border border-violet-500/25 px-3 py-2 text-center">
                           <p className={`text-[10px] font-bold ${isLight ? "text-violet-800" : "text-violet-300"}`}>
-                            Auto Fix active — current offset {fmtOff(curOffset)}
+                            {t("lipSyncSection.autoFixActiveNote", { offset: fmtOff(curOffset) })}
                           </p>
                           <p className={`text-[9px] ${isLight ? "text-violet-800" : "text-violet-300/60"} mt-0.5`}>
-                            Play the master player, then click Mouth Early, Mouth Late, or Looks Correct
+                            {t("lipSyncSection.autoFixGuideNote")}
                           </p>
                         </div>
                       )}
@@ -3425,7 +3420,7 @@ export function LipSyncSection({
                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-violet-500/40 bg-violet-500/[0.08] text-violet-300 text-[11px] font-bold hover:bg-violet-500/[0.16] transition-colors"
                       >
                         <Sliders className="h-3.5 w-3.5" />
-                        {autoFixActive ? "Restart Auto Fix" : "Auto Fix Lip Sync Timing"}
+                        {autoFixActive ? t("lipSyncSection.restartAutoFixBtn") : t("lipSyncSection.autoFixBtn")}
                       </button>
 
                       {/* ── Buttons 2-4: Mouth Early / Mouth Late / Looks Correct ── */}
@@ -3435,53 +3430,53 @@ export function LipSyncSection({
                         <button
                           type="button"
                           disabled={!canAdjust}
-                          title={disabledReason ?? "Mouth moves before audio — nudge offset +0.05s later"}
+                          title={disabledReason ?? t("lipSyncSection.mouthEarlyTitle")}
                           onClick={() => applyOffset(
-                            `Mouth early detected — moving lip sync later to ${fmtOff(Math.round((curOffset + 0.05) * 100) / 100)}`,
+                            t("lipSyncSection.fixLogMouthEarly", { offset: fmtOff(Math.round((curOffset + 0.05) * 100) / 100) }),
                             curOffset + 0.05,
                           )}
                           className="flex items-center justify-center py-2 rounded-xl border border-amber-500/25 bg-amber-500/[0.05] text-amber-400 text-[10px] font-semibold hover:bg-amber-500/[0.12] hover:text-amber-300 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                         >
-                          Mouth Early
+                          {t("lipSyncSection.mouthEarlyBtn")}
                         </button>
 
                         {/* Mouth Late: mouth moves after audio → advance video by −0.05s */}
                         <button
                           type="button"
                           disabled={!canAdjust}
-                          title={disabledReason ?? "Mouth moves after audio — nudge offset −0.05s earlier"}
+                          title={disabledReason ?? t("lipSyncSection.mouthLateTitle")}
                           onClick={() => applyOffset(
-                            `Mouth late detected — moving lip sync earlier to ${fmtOff(Math.round((curOffset - 0.05) * 100) / 100)}`,
+                            t("lipSyncSection.fixLogMouthLate", { offset: fmtOff(Math.round((curOffset - 0.05) * 100) / 100) }),
                             curOffset - 0.05,
                           )}
                           className="flex items-center justify-center py-2 rounded-xl border border-amber-500/25 bg-amber-500/[0.05] text-amber-400 text-[10px] font-semibold hover:bg-amber-500/[0.12] hover:text-amber-300 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                         >
-                          Mouth Late
+                          {t("lipSyncSection.mouthLateBtn")}
                         </button>
 
                         {/* Looks Correct: mark as reviewed, lock timing */}
                         <button
                           type="button"
                           disabled={!canAdjust}
-                          title={disabledReason ?? "Timing looks correct — lock it"}
+                          title={disabledReason ?? t("lipSyncSection.looksCorrectTitle")}
                           onClick={() => {
                             setAutoFixActive(false);
                             setTimingLocked(true);
                             setFixLog((prev) => prev
-                              ? { ...prev, label: "Timing looks correct" }
-                              : { label: "Timing looks correct", prevOffset: curOffset, newOffset: curOffset, saved: true, masterUpdated: true }
+                              ? { ...prev, label: t("lipSyncSection.fixLogLooksCorrect") }
+                              : { label: t("lipSyncSection.fixLogLooksCorrect"), prevOffset: curOffset, newOffset: curOffset, saved: true, masterUpdated: true }
                             );
                           }}
                           className="flex items-center justify-center py-2 rounded-xl border border-green-500/30 bg-green-500/[0.05] text-green-400/80 text-[10px] font-semibold hover:bg-green-500/[0.12] hover:text-green-300 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                         >
-                          Looks Correct
+                          {t("lipSyncSection.looksCorrectBtn")}
                         </button>
                       </div>
 
                       {/* Disabled reason hint */}
                       {disabledReason && (
                         <p className="text-[9px] text-red-400/70 text-center">
-                          Buttons disabled: {disabledReason}
+                          {t("lipSyncSection.buttonsDisabledPrefix", { reason: disabledReason })}
                         </p>
                       )}
 
@@ -3490,18 +3485,18 @@ export function LipSyncSection({
                         <button
                           type="button"
                           disabled={!canAdjust || timingLocked}
-                          title={!canAdjust ? disabledReason ?? "" : timingLocked ? "Already locked" : "Save current offset permanently and enable lip sync in master player"}
+                          title={!canAdjust ? disabledReason ?? "" : timingLocked ? t("lipSyncSection.alreadyLockedTitle") : t("lipSyncSection.lockTimingTitle")}
                           onClick={() => {
                             if (!selectedScene) return;
                             /* Lock: save offset + activate useLipSync */
                             updateClipEdit(selectedScene.id, { useLipSync: true });
                             setAutoFixActive(false);
                             setTimingLocked(true);
-                            setFixLog({ label: "Lip sync timing locked", prevOffset: curOffset, newOffset: curOffset, saved: true, masterUpdated: true });
+                            setFixLog({ label: t("lipSyncSection.fixLogLocked"), prevOffset: curOffset, newOffset: curOffset, saved: true, masterUpdated: true });
                           }}
                           className="flex items-center justify-center gap-1.5 py-2 rounded-xl border border-green-500/35 bg-green-500/[0.06] text-green-400 text-[10px] font-bold hover:bg-green-500/[0.14] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                         >
-                          <ShieldCheck className="h-3 w-3" /> Lock This Timing
+                          <ShieldCheck className="h-3 w-3" /> {t("lipSyncSection.lockTimingBtn")}
                         </button>
                         <button
                           type="button"
@@ -3516,7 +3511,7 @@ export function LipSyncSection({
                           }}
                           className="flex items-center justify-center gap-1.5 py-2 rounded-xl border border-white/10 bg-white/[0.03] text-white/50 text-[10px] font-bold hover:bg-white/10 hover:text-white/70 transition-colors"
                         >
-                          <RefreshCw className="h-3 w-3" /> Reset Timing
+                          <RefreshCw className="h-3 w-3" /> {t("lipSyncSection.resetTimingBtn")}
                         </button>
                       </div>
 
@@ -3532,7 +3527,7 @@ export function LipSyncSection({
                       onClick={() => setPreviewModalUrl(selectedClipEdit.lipSyncUrl!)}
                       className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-green-500/35 bg-green-500/[0.07] text-green-300 text-[11px] font-bold hover:bg-green-500/[0.14] transition-colors"
                     >
-                      <Play className="h-3.5 w-3.5" /> Preview Lip Sync Result
+                      <Play className="h-3.5 w-3.5" /> {t("lipSyncSection.previewResultFullBtn")}
                     </button>
                     <button
                       type="button"
@@ -3541,7 +3536,7 @@ export function LipSyncSection({
                       className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-primary/40 bg-primary/[0.07] text-primary text-[11px] font-bold hover:bg-primary/[0.14] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      {selectedClipEdit.useLipSync ? "Master Player Using Lip Sync ✓" : "Use Result in Master Player"}
+                      {selectedClipEdit.useLipSync ? t("lipSyncSection.masterUsingBtn") : t("lipSyncSection.useInMasterBtn")}
                     </button>
                     <button
                       type="button"
@@ -3557,14 +3552,14 @@ export function LipSyncSection({
                       className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-white/15 bg-white/[0.04] text-white/60 text-[11px] font-semibold hover:bg-white/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Save className="h-3.5 w-3.5" />
-                      {selectedClipEdit.lipSyncStatus === "done" ? "Result Saved to Scene ✓" : "Save Result to Scene"}
+                      {selectedClipEdit.lipSyncStatus === "done" ? t("lipSyncSection.savedToSceneBtn") : t("lipSyncSection.saveToSceneFullBtn")}
                     </button>
                     <button
                       type="button"
                       onClick={() => clearLipSync(selectedScene.id)}
                       className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-red-500/20 bg-red-500/[0.04] text-red-400/70 text-[11px] font-semibold hover:bg-red-500/[0.08] transition-colors"
                     >
-                      <RefreshCw className="h-3 w-3" /> Clear Lip Sync Result
+                      <RefreshCw className="h-3 w-3" /> {t("lipSyncSection.clearResultBtn")}
                     </button>
                   </div>
                 )}
@@ -3574,7 +3569,7 @@ export function LipSyncSection({
                   <div className="space-y-2">
                     <div className="flex items-start gap-1.5 px-3 py-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.04] text-amber-400 text-[10px] font-semibold">
                       <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin mt-0.5" />
-                      <span>Job is processing — do not resubmit. Use Check Job Status above.</span>
+                      <span>{t("lipSyncSection.jobProcessingNote")}</span>
                     </div>
                     <div className="flex gap-2">
                       <button
@@ -3592,7 +3587,7 @@ export function LipSyncSection({
                         onClick={() => stopTrackingJob(selectedScene.id)}
                         className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-red-500/20 bg-red-500/[0.04] text-red-400/70 text-[11px] font-semibold hover:bg-red-500/[0.08] transition-colors"
                       >
-                        <X className="h-3.5 w-3.5" /> Stop Tracking
+                        <X className="h-3.5 w-3.5" /> {t("lipSyncSection.stopTrackingBtn")}
                       </button>
                     </div>
                   </div>
@@ -3602,8 +3597,8 @@ export function LipSyncSection({
                 {demoRunSet.has(selectedScene.id) && !selectedClipEdit.lipSyncUrl && (
                   <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border border-blue-500/30 bg-blue-500/[0.06] text-blue-400 text-[11px] font-semibold">
                     <FlaskConical className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                    <span>Demo simulation complete.<br />
-                      <span className="font-normal text-blue-400/70">No real API call was made. Connect a provider to run real lip sync.</span>
+                    <span>{t("lipSyncSection.demoCompleteNote")}<br />
+                      <span className="font-normal text-blue-400/70">{t("lipSyncSection.demoCompleteSub")}</span>
                     </span>
                   </div>
                 )}
@@ -3612,7 +3607,7 @@ export function LipSyncSection({
           )}
 
           {/* ── Smart Lip Sync Doctor ── */}
-          <EditorCard title="Smart Lip Sync Doctor" icon={<Sliders className="h-4 w-4 text-primary" />}>
+          <EditorCard title={t("lipSyncSection.doctorTitle")} icon={<Sliders className="h-4 w-4 text-primary" />}>
             {(() => {
               const ce         = selectedClipEdit;
               const hasResult  = !!ce?.lipSyncUrl;
@@ -3645,16 +3640,16 @@ export function LipSyncSection({
                       : "border-amber-500/25 bg-amber-500/[0.06] text-amber-400"
                     }`}>
                       {autoSyncStatus === "checking" && (
-                        <><span className="h-3 w-3 rounded-full border-2 border-white/20 border-t-white/60 animate-spin shrink-0" /> Auto-checking sync…</>
+                        <><span className="h-3 w-3 rounded-full border-2 border-white/20 border-t-white/60 animate-spin shrink-0" /> {t("lipSyncSection.autoCheckingBanner")}</>
                       )}
                       {autoSyncStatus === "synced" && (
-                        <><CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> Export matches master player ✓</>
+                        <><CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> {t("lipSyncSection.syncedBanner")}</>
                       )}
                       {autoSyncStatus === "auto-fixed" && (
-                        <><CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> Auto-synced — export now matches master player ✓</>
+                        <><CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> {t("lipSyncSection.autoFixedBanner")}</>
                       )}
                       {autoSyncStatus === "needs-manual" && (
-                        <>⚠ Export may not match player — review below or adjust manually.</>
+                        <>{t("lipSyncSection.needsManualBanner")}</>
                       )}
                     </div>
                   )}
@@ -3678,8 +3673,8 @@ export function LipSyncSection({
                       className="flex items-center justify-center gap-1.5 py-2 rounded-xl border border-primary/30 bg-primary/[0.06] text-primary text-[10px] font-bold hover:bg-primary/[0.14] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
                       {doctorAnalyzing && doctorResult?.mode === "timing"
-                        ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Analyzing…</>
-                        : <><ShieldCheck className="h-3.5 w-3.5" /> Analyze Timing</>}
+                        ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("lipSyncSection.analyzingBtn")}</>
+                        : <><ShieldCheck className="h-3.5 w-3.5" /> {t("lipSyncSection.analyzeTimingBtn")}</>}
                     </button>
                     <button
                       type="button"
@@ -3688,12 +3683,12 @@ export function LipSyncSection({
                       className="flex items-center justify-center gap-1.5 py-2 rounded-xl border border-primary/30 bg-primary/[0.06] text-primary text-[10px] font-bold hover:bg-primary/[0.14] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
                       {doctorAnalyzing && doctorResult?.mode === "export"
-                        ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Analyzing…</>
-                        : <><ScanSearch className="h-3.5 w-3.5" /> Analyze Export</>}
+                        ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("lipSyncSection.analyzingBtn")}</>
+                        : <><ScanSearch className="h-3.5 w-3.5" /> {t("lipSyncSection.analyzeExportBtn")}</>}
                     </button>
                   </div>
                   {!hasResult && (
-                    <p className="text-[10px] text-white/50 text-center">Run Auto Lip Sync first to enable analysis.</p>
+                    <p className="text-[10px] text-white/50 text-center">{t("lipSyncSection.runAutoFirstNote")}</p>
                   )}
 
                   {/* Detection result */}
@@ -3701,18 +3696,18 @@ export function LipSyncSection({
                     <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-[10px] font-bold text-white/45 uppercase tracking-widest">
-                          {doctorResult.mode === "timing" ? "Timing Analysis" : "Export Analysis"}
+                          {doctorResult.mode === "timing" ? t("lipSyncSection.timingAnalysisLabel") : t("lipSyncSection.exportAnalysisLabel")}
                           {" · "}{doctorResult.analyzedAt}
                         </p>
                         {autoFixApplied && (
-                          <span className="text-[9px] text-green-400 font-bold">Auto-fix applied ✓</span>
+                          <span className="text-[9px] text-green-400 font-bold">{t("lipSyncSection.autoFixAppliedBadge")}</span>
                         )}
                       </div>
 
                       {/* Issue label + confidence */}
                       <div className="flex items-center gap-2">
                         <span className={`text-[11px] font-black ${issueColor}`}>{doctorResult.label}</span>
-                        <span className="text-[9px] text-white/50 font-semibold ml-auto">{confBar}% confidence</span>
+                        <span className="text-[9px] text-white/50 font-semibold ml-auto">{t("lipSyncSection.confidenceLabel", { pct: confBar })}</span>
                       </div>
 
                       {/* Confidence bar */}
@@ -3769,19 +3764,19 @@ export function LipSyncSection({
                       className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-primary/40 bg-primary/[0.09] text-primary text-[11px] font-bold hover:bg-primary/[0.18] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Auto Fix Export Lip Sync ({fmtOff2(doctorResult.recommendedOffset)})
+                      {t("lipSyncSection.autoFixExportBtn", { offset: fmtOff2(doctorResult.recommendedOffset) })}
                     </button>
                   )}
                   {autoFixApplied && (
                     <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-green-500/25 bg-green-500/[0.05] text-green-400 text-[10px] font-bold">
                       <CheckCircle2 className="h-3 w-3 shrink-0" />
-                      Export offset updated — re-analyze to confirm.
+                      {t("lipSyncSection.offsetUpdatedNote")}
                     </div>
                   )}
 
                   {/* Manual controls */}
                   <div className="space-y-1.5">
-                    <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest">Manual Offset Controls</p>
+                    <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest">{t("lipSyncSection.manualControlsHeading")}</p>
                     <div className="grid grid-cols-2 gap-1.5">
                       <button
                         type="button"
@@ -3793,9 +3788,9 @@ export function LipSyncSection({
                           setAutoFixApplied(false);
                         }}
                         className="flex items-center justify-center gap-1 py-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.04] text-amber-400 text-[10px] font-semibold hover:bg-amber-500/[0.10] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                        title="Mouth moves before audio — delay export offset +0.10s"
+                        title={t("lipSyncSection.mouthTooEarlyTitle")}
                       >
-                        Mouth Too Early +0.10s
+                        {t("lipSyncSection.mouthTooEarlyBtn")}
                       </button>
                       <button
                         type="button"
@@ -3807,9 +3802,9 @@ export function LipSyncSection({
                           setAutoFixApplied(false);
                         }}
                         className="flex items-center justify-center gap-1 py-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.04] text-amber-400 text-[10px] font-semibold hover:bg-amber-500/[0.10] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                        title="Mouth moves after audio — advance export offset -0.10s"
+                        title={t("lipSyncSection.mouthTooLateTitle")}
                       >
-                        Mouth Too Late −0.10s
+                        {t("lipSyncSection.mouthTooLateBtn")}
                       </button>
                     </div>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -3823,7 +3818,7 @@ export function LipSyncSection({
                         }}
                         className="flex items-center justify-center gap-1 py-2 rounded-xl border border-white/10 bg-white/[0.02] text-white/50 text-[10px] font-semibold hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                       >
-                        <RefreshCw className="h-3 w-3" /> Reset
+                        <RefreshCw className="h-3 w-3" /> {t("lipSyncSection.resetBtn")}
                       </button>
                       <button
                         type="button"
@@ -3834,7 +3829,7 @@ export function LipSyncSection({
                         }}
                         className="flex items-center justify-center gap-1 py-2 rounded-xl border border-white/10 bg-white/[0.02] text-white/50 text-[10px] font-semibold hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                       >
-                        Save Offset
+                        {t("lipSyncSection.saveOffsetBtn")}
                       </button>
                       <button
                         type="button"
@@ -3847,14 +3842,14 @@ export function LipSyncSection({
                         }}
                         className="flex items-center justify-center gap-1 py-2 rounded-xl border border-green-500/25 bg-green-500/[0.04] text-green-400/80 text-[10px] font-semibold hover:bg-green-500/[0.10] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                       >
-                        <ShieldCheck className="h-3 w-3" /> Lock
+                        <ShieldCheck className="h-3 w-3" /> {t("lipSyncSection.lockBtn")}
                       </button>
                     </div>
                   </div>
 
                   {/* ── Scene Only Test ── */}
                   <div className="space-y-2">
-                    <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest">Scene Only Test</p>
+                    <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest">{t("lipSyncSection.sceneTestHeading")}</p>
 
                     {/* Launch button */}
                     <button
@@ -3865,7 +3860,7 @@ export function LipSyncSection({
                     >
                       {sceneTestRunning
                         ? <><Loader2 className="h-3 w-3 animate-spin" />{sceneTestStep ?? "running…"}</>
-                        : <><FlaskConical className="h-3 w-3" />Scene Only Test</>}
+                        : <><FlaskConical className="h-3 w-3" />{t("lipSyncSection.sceneTestHeading")}</>}
                     </button>
 
                     {/* Progress steps (while running) */}
@@ -3898,7 +3893,7 @@ export function LipSyncSection({
                     {/* Result: Play + Download buttons */}
                     {sceneTestResult && (
                       <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] px-3 py-2.5 space-y-2">
-                        <p className="text-[9px] font-bold text-emerald-400 uppercase tracking-widest">Scene Test Ready</p>
+                        <p className="text-[9px] font-bold text-emerald-400 uppercase tracking-widest">{t("lipSyncSection.sceneTestReady")}</p>
                         <div className="flex gap-1.5">
                           <a
                             href={sceneTestResult.resultUrl}
@@ -3906,14 +3901,14 @@ export function LipSyncSection({
                             rel="noopener noreferrer"
                             className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[9px] font-bold hover:bg-emerald-500/30 transition-colors"
                           >
-                            <Play className="h-2.5 w-2.5" /> Play Test
+                            <Play className="h-2.5 w-2.5" /> {t("lipSyncSection.playTestBtn")}
                           </a>
                           <a
                             href={sceneTestResult.resultUrl}
                             download="scene-test.mp4"
                             className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/50 text-[9px] font-bold hover:bg-white/10 transition-colors"
                           >
-                            Download
+                            {t("lipSyncSection.downloadBtn")}
                           </a>
                         </div>
                         <p className="text-[9px] text-white/50 font-mono break-all leading-relaxed">
@@ -3928,7 +3923,7 @@ export function LipSyncSection({
                     {/* Error */}
                     {sceneTestError && (
                       <div className="rounded-xl border border-red-500/20 bg-red-500/[0.05] px-3 py-2 space-y-1">
-                        <p className="text-[9px] font-bold text-red-400 uppercase tracking-widest">Scene Test Failed</p>
+                        <p className="text-[9px] font-bold text-red-400 uppercase tracking-widest">{t("lipSyncSection.sceneTestFailed")}</p>
                         <p className="text-[9px] text-red-300/80 font-mono break-all leading-relaxed">{sceneTestError}</p>
                       </div>
                     )}
@@ -3984,7 +3979,7 @@ export function LipSyncSection({
           )}
 
           {/* ── All clips summary ── */}
-          <Collapsible title="All Clips Lip Sync Status">
+          <Collapsible title={t("lipSyncSection.allClipsTitle")}>
             <div className="space-y-1">
               {scenes.map(scene => {
                 const ce     = getClipEdit(settings, scene.id);
@@ -3996,13 +3991,13 @@ export function LipSyncSection({
                       <span className="text-[10px] text-white/50 truncate">{scene.section || scene.lyricLine || `Scene ${scene.sceneNumber}`}</span>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
-                      {!hasClip && <span className="text-[9px] text-white/20">no clip</span>}
+                      {!hasClip && <span className="text-[9px] text-white/20">{t("lipSyncSection.stateNoClip")}</span>}
                       {hasClip && (
                         <>
-                          {ce.lipSyncStatus === "done"       && <><CheckCircle2 className="h-3 w-3 text-green-400" /><span className="text-[9px] text-green-400/80 font-bold">done</span></>}
-                          {ce.lipSyncStatus === "processing" && <><Loader2 className="h-3 w-3 text-primary animate-spin" /><span className="text-[9px] text-primary/70 font-bold">running</span></>}
-                          {ce.lipSyncStatus === "failed"     && <><XCircle className="h-3 w-3 text-red-400" /><span className="text-[9px] text-red-400/80 font-bold">failed</span></>}
-                          {!ce.lipSyncStatus                 && <span className="text-[9px] text-white/45">idle</span>}
+                          {ce.lipSyncStatus === "done"       && <><CheckCircle2 className="h-3 w-3 text-green-400" /><span className="text-[9px] text-green-400/80 font-bold">{t("lipSyncSection.stateDone")}</span></>}
+                          {ce.lipSyncStatus === "processing" && <><Loader2 className="h-3 w-3 text-primary animate-spin" /><span className="text-[9px] text-primary/70 font-bold">{t("lipSyncSection.stateRunning")}</span></>}
+                          {ce.lipSyncStatus === "failed"     && <><XCircle className="h-3 w-3 text-red-400" /><span className="text-[9px] text-red-400/80 font-bold">{t("lipSyncSection.stateFailed")}</span></>}
+                          {!ce.lipSyncStatus                 && <span className="text-[9px] text-white/45">{t("lipSyncSection.stateIdle")}</span>}
                         </>
                       )}
                       {ce.lipSyncStatus === "done" && (
@@ -4010,8 +4005,8 @@ export function LipSyncSection({
                           type="button"
                           onClick={() => clearLipSync(scene.id)}
                           className="text-white/20 hover:text-red-400 transition-colors ml-1"
-                          aria-label="Clear lip sync"
-                          title="Clear lip sync"
+                          aria-label={t("lipSyncSection.clearLipSyncAria")}
+                          title={t("lipSyncSection.clearLipSyncAria")}
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -4032,7 +4027,7 @@ export function LipSyncSection({
           ref={previewDialogRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Lip Sync Result Preview"
+          aria-label={t("lipSyncSection.previewModalTitle")}
           tabIndex={-1}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4"
           onClick={(e) => { if (e.target === e.currentTarget) setPreviewModalUrl(null); }}
@@ -4042,16 +4037,16 @@ export function LipSyncSection({
             <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.07]">
               <div className="flex items-center gap-2">
                 <Play className="h-4 w-4 text-green-400" />
-                <p className="text-sm font-black text-white">Lip Sync Result Preview</p>
+                <p className="text-sm font-black text-white">{t("lipSyncSection.previewModalTitle")}</p>
                 {selectedScene && (
-                  <span className="text-[10px] text-white/40 font-normal">Scene {selectedScene.sceneNumber}</span>
+                  <span className="text-[10px] text-white/40 font-normal">{t("lipSyncSection.sceneFallback", { number: selectedScene.sceneNumber })}</span>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewModalUrl(null)}
                 className="text-white/40 hover:text-white/80 transition-colors"
-                aria-label="Close preview"
+                aria-label={t("lipSyncSection.closePreviewAria")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -4081,7 +4076,7 @@ export function LipSyncSection({
                       className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-primary/40 bg-primary/[0.08] text-primary text-[11px] font-bold hover:bg-primary/[0.15] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      {isInPlayer ? "Master Player Using Lip Sync ✓" : "Use Result in Master Player"}
+                      {isInPlayer ? t("lipSyncSection.masterUsingBtn") : t("lipSyncSection.useInMasterBtn")}
                     </button>
                     <button
                       type="button"
@@ -4090,14 +4085,14 @@ export function LipSyncSection({
                       className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-white/15 bg-white/[0.04] text-white/60 text-[11px] font-semibold hover:bg-white/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Save className="h-3.5 w-3.5" />
-                      {isSaved ? "Result Saved to Scene ✓" : "Save Result to Scene"}
+                      {isSaved ? t("lipSyncSection.savedToSceneBtn") : t("lipSyncSection.saveToSceneFullBtn")}
                     </button>
                     <button
                       type="button"
                       onClick={() => setPreviewModalUrl(null)}
                       className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border border-white/10 bg-white/[0.02] text-white/40 text-[11px] font-semibold hover:bg-white/5 transition-colors"
                     >
-                      <X className="h-3.5 w-3.5" /> Close Preview
+                      <X className="h-3.5 w-3.5" /> {t("lipSyncSection.closePreviewBtn")}
                     </button>
                   </>
                 );

@@ -288,7 +288,7 @@ describe("B-1 round 2 — Radix sliders/switches and icon buttons carry names", 
     const s = read("./sections/LipSyncSection.tsx");
     expect(s).toContain('role="switch"');
     expect(s).toContain("aria-checked={value}");
-    expect(s).toContain('aria-label="Use Lip Sync Result"');
+    expect(s).toContain('aria-label={t("lipSyncSection.useResultLabel")}');
     expect(s).toContain("aria-checked={selectedClipEdit.useLipSync}");
   });
   it("the round-2 named sites stay named (spot pins)", () => {
@@ -309,7 +309,7 @@ describe("B-1 round 2 — Radix sliders/switches and icon buttons carry names", 
     expect(read("./sections/MotionTrackCard.tsx")).toContain("aria-label={`Remove anchor at ${a.t.toFixed(1)}s`}");
     expect(read("./sections/PreProductionSection.tsx")).toContain('aria-label="Remove"');
     expect(read("./sections/StudioEditorSection.tsx")).toContain('aria-label="Clear selection"');
-    expect(read("./sections/LipSyncSection.tsx")).toContain('aria-label="Dismiss"');
+    expect(read("./sections/LipSyncSection.tsx")).toContain('aria-label={t("lipSyncSection.dismissAria")}');
   });
 });
 

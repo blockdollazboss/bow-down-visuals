@@ -98,7 +98,11 @@ describe("LipSyncSection rendered copy — no provider brand names", () => {
   });
 
   it("A-09 honesty survives: the over-limit warning still says what to do", () => {
-    expect(source).toContain("limit for one job. Trim this scene or split it in two.");
+    // Wave 6 C6-04: the warning is keyed verbatim into
+    // lipSyncSection.overLimitWarning — wording pinned in the en catalog.
+    expect(source).toContain('t("lipSyncSection.overLimitWarning"');
+    const enCat = JSON.parse(readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8")) as { lipSyncSection: Record<string, string> };
+    expect(enCat.lipSyncSection.overLimitWarning).toContain("limit for one job. Trim this scene or split it in two.");
     expect(source).not.toContain("upgrade your");
   });
 });
