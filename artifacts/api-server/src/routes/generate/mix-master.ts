@@ -43,6 +43,8 @@ import {
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
 import { librarySongTitle, recordLibrarySong } from "../../lib/library-song";
+import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -239,7 +241,7 @@ async function measureMaster(
   const filter = `${buildMasterPreChain(genre, intensity)},loudnorm=print_format=json`;
   const stderr = await runFfmpegCapture(["-hide_banner", "-i", inputPath, "-af", filter, "-f", "null", "-"]);
   const m = parseLoudnormJson(stderr);
-  if (!m) throw new Error("Could not analyze the mix loudness — the file may be corrupt or silent.");
+  if (!m) throw new HouseJobError("Could not analyze the mix loudness — the file may be corrupt or silent.");
   return m;
 }
 
@@ -290,7 +292,7 @@ async function measureMix(
   const stderr = await runFfmpegCapture(args);
   const m = parseLoudnormJson(stderr);
   if (!m) {
-    throw new Error(
+    throw new HouseJobError(
       "Could not analyze the stem mix — one of the files may be corrupt, silent, or an unsupported format.",
     );
   }
@@ -343,7 +345,8 @@ async function resolveTargetFromReference(
 
 async function refundJob(job: MixMasterJob, err: unknown): Promise<void> {
   job.status = "failed";
-  job.error = err instanceof Error ? err.message : "Processing failed";
+  logger.error({ err, jobId: job.id }, "[mix-master] job failed");
+  job.error = memberJobError(err, "Processing failed");
   /* Durable (0335): claim the refund BEFORE it moves — a job whose
      refund already landed never refunds twice. */
   const claimed = await jobStore.claimRefund(job);

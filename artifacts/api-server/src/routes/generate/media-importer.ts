@@ -20,6 +20,7 @@ import {
   refreshSupabaseStorageUrl,
 } from "../../lib/objectStorage";
 import { logger } from "../../lib/logger";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
 
@@ -390,12 +391,12 @@ async function fetchDirectMedia(url: string, workDir: string, jobId: string, cap
     signal: AbortSignal.timeout(caps.timeoutMs),
   });
   if (!res.ok || !res.body) {
-    throw new Error(`Couldn't download that file (HTTP ${res.status}). Check the link and try again.`);
+    throw new HouseJobError(`Couldn't download that file (HTTP ${res.status}). Check the link and try again.`);
   }
   const contentType = res.headers.get("content-type");
   const lengthHeader = res.headers.get("content-length");
   if (lengthHeader && Number(lengthHeader) > caps.maxBytes) {
-    throw new Error(`That file is over the ${caps.maxLabel} import limit.`);
+    throw new HouseJobError(`That file is over the ${caps.maxLabel} import limit.`);
   }
   const ext = (new URL(url).pathname.split(".").pop() ?? "bin").toLowerCase().split("?")[0] || "bin";
   const outPath = join(workDir, `direct-${jobId}.${ext.replace(/[^a-z0-9]/g, "") || "bin"}`);
@@ -451,7 +452,7 @@ export async function runMediaImportJob(job: MediaImportJob): Promise<void> {
     if (job.source === "platform") {
       const ytdlp = await findYtDlp();
       if (!ytdlp) {
-        throw new Error("The media downloader isn't available on this server right now — try again later.");
+        throw new HouseJobError("The media downloader isn't available on this server right now — try again later.");
       }
       const outTemplate = join(workDir, `dl-${job.id}.%(ext)s`);
       const args = buildYtDlpArgs(job.sourceUrl, job.format, outTemplate, {
@@ -468,15 +469,15 @@ export async function runMediaImportJob(job: MediaImportJob): Promise<void> {
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         if (/max-filesize|File is too big/i.test(msg)) {
-          throw new Error(`That media is over the ${caps.maxLabel} import limit.`);
+          throw new HouseJobError(`That media is over the ${caps.maxLabel} import limit.`);
         }
         if (/private|login|sign in|age/i.test(msg)) {
-          throw new Error("That link needs a login or is age/private — import only content you can access publicly.");
+          throw new HouseJobError("That link needs a login or is age/private — import only content you can access publicly.");
         }
         if (/unsupported url|no video/i.test(msg)) {
-          throw new Error("Couldn't find playable media at that link. Check the URL and try again.");
+          throw new HouseJobError("Couldn't find playable media at that link. Check the URL and try again.");
         }
-        throw new Error("The download failed — the link may be private, removed, or region-locked.");
+        throw new HouseJobError("The download failed — the link may be private, removed, or region-locked.");
       }
       // yt-dlp --print emits the source metadata first: title, then the
       // uploader/channel, canonical URL, and duration the Auto-Clipper's
@@ -489,7 +490,7 @@ export async function runMediaImportJob(job: MediaImportJob): Promise<void> {
 
       const files = (await fs.readdir(workDir)).filter((f) => f.startsWith(`dl-${job.id}.`));
       if (files.length === 0) {
-        throw new Error("The download finished but produced no file — try a different link.");
+        throw new HouseJobError("The download finished but produced no file — try a different link.");
       }
       localPath = join(workDir, files[0]!);
       const stat = await fs.stat(localPath);
@@ -515,7 +516,7 @@ export async function runMediaImportJob(job: MediaImportJob): Promise<void> {
       }
     }
 
-    if (fileSize <= 0) throw new Error("The downloaded file was empty — try a different link.");
+    if (fileSize <= 0) throw new HouseJobError("The downloaded file was empty — try a different link.");
 
     const mediaType: "video" | "audio" = job.format === "audio" || job.mode === "audio" ? "audio" : "video";
     job.mediaType = mediaType;
@@ -533,7 +534,7 @@ export async function runMediaImportJob(job: MediaImportJob): Promise<void> {
     job.fileSize = fileSize;
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Import failed";
+    job.error = memberJobError(err, "Import failed");
     logger.warn({ err, jobId: job.id }, "[media-importer] job failed");
     /* Durable (0335): claim the refund BEFORE it moves — a job whose
        refund already landed never refunds twice. */
