@@ -29187,5 +29187,32 @@
     "chapterTitleLabel": "Chapter title",
     "deleteChapter": "Delete chapter",
     "footerNote": "Chapters save with your project. Copy for YouTube pastes timestamped chapters straight into your video description."
+  },
+  "autoClipSection": {
+    "title": "Auto-Clip",
+    "badge": "Cheat code",
+    "intro": "Turn this video into vertical promo clips for TikTok, Reels & Shorts — same captions, transitions & effects as your full export.",
+    "emptyNote": "Generate clips on your scenes first, then come back here.",
+    "countLabel": "Number of clips",
+    "lengthLabel": "Clip length",
+    "longerThanVideo": "Longer than your video",
+    "cuttingProgress": "Cutting… {{done}}/{{total}}",
+    "generateBtn": "Generate {{count}} vertical clips",
+    "queued": "Queued",
+    "cutting": "Cutting…",
+    "failed": "Failed",
+    "retry": "Retry",
+    "retryTitle": "Retry this clip",
+    "failureChargeNote": "Failed clips were not charged — any Visual Bucs hold for a failed clip was released in full. Hit Retry on a clip to run it again.",
+    "failureUnknownNote": "Some clips couldn't be confirmed — they may still finish on the server. Wait a few minutes before retrying, so you don't pay for two renders of the same clip.",
+    "confirmFeatureOne": "Auto Clip {{count}} Promo Clip",
+    "confirmFeatureOther": "Auto Clip {{count}} Promo Clips",
+    "confirmDetails": "Renders vertical promo clips through the full export pipeline.",
+    "clipLabel": "Clip {{n}} · {{start}}–{{end}}",
+    "assetDetail": "Auto Clip · vertical promo",
+    "errExportFailed": "Export failed — please try again.",
+    "errNoJobId": "Export did not return a job id",
+    "errNoUrl": "Export returned no download URL",
+    "errExportCancelled": "Export cancelled"
   }
 }

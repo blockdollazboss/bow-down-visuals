@@ -11,6 +11,7 @@ import {
 import { useConfirmedApi, type FetchImpl } from "@/hooks/use-confirmed-api";
 import { useCreditConfirm } from "@/contexts/CreditConfirmContext";
 import { useHubProject } from "@/lib/hub-project";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Scissors, Loader2, Download, RotateCcw, X } from "lucide-react";
 
@@ -116,6 +117,7 @@ export function AutoClipSection({
   audioUrl,
   getAccessToken,
 }: AutoClipSectionProps) {
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
   const { confirmSpend } = useCreditConfirm();
   const { addAsset } = useHubProject();
@@ -181,16 +183,16 @@ export function AutoClipSection({
       }),
       signal: AbortSignal.timeout(60 * 1000),
     });
-    if (!res) throw new Error("Export cancelled"); // user cancelled the credit confirmation
+    if (!res) throw new Error(t("autoClipSection.errExportCancelled")); // user cancelled the credit confirmation
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      throw new Error(apiErrorMessage(body, "Export failed — please try again."));
+      throw new Error(apiErrorMessage(body, t("autoClipSection.errExportFailed")));
     }
     // Exports render as background jobs (202 { jobId }); poll until done.
     const accepted = (await res.json()) as { jobId?: string; url?: string };
-    if (!accepted.url && !accepted.jobId) throw new Error("Export did not return a job id");
+    if (!accepted.url && !accepted.jobId) throw new Error(t("autoClipSection.errNoJobId"));
     const data = accepted.url ? accepted : await pollExportJob({ jobId: accepted.jobId!, getAccessToken });
-    if (!data.url) throw new Error("Export returned no download URL");
+    if (!data.url) throw new Error(t("autoClipSection.errNoUrl"));
     return data.url as string;
   }
 
@@ -201,8 +203,8 @@ export function AutoClipSection({
     // One confirmation for the whole batch (400 Visual Bucs per clip export)
     const okToSpend = await confirmSpend({
       cost: ranges.length * 400,
-      feature: `Auto Clip ${ranges.length} Promo Clip${ranges.length !== 1 ? "s" : ""}`,
-      details: "Renders vertical promo clips through the full export pipeline.",
+      feature: t(ranges.length === 1 ? "autoClipSection.confirmFeatureOne" : "autoClipSection.confirmFeatureOther", { count: ranges.length }),
+      details: t("autoClipSection.confirmDetails"),
     });
     if (!okToSpend) return;
     const skipConfirmFetch: FetchImpl = (url, init) =>
@@ -212,7 +214,7 @@ export function AutoClipSection({
       id: i,
       startSec: r.startSec,
       endSec: r.endSec,
-      label: `Clip ${i + 1} · ${formatTime(r.startSec)}–${formatTime(r.endSec)}`,
+      label: t("autoClipSection.clipLabel", { n: i + 1, start: formatTime(r.startSec), end: formatTime(r.endSec) }),
       status: "pending" as const,
     }));
     setJobs(initial);
@@ -229,7 +231,7 @@ export function AutoClipSection({
           kind: "clip",
           url,
           label: initial[i]!.label,
-          detail: "Auto Clip · vertical promo",
+          detail: t("autoClipSection.assetDetail"),
         });
       } catch (e) {
         setJobs((prev) =>
@@ -238,7 +240,7 @@ export function AutoClipSection({
               ? {
                   ...j,
                   status: "error",
-                  error: plainErrorText(e, "Failed"),
+                  error: plainErrorText(e, t("autoClipSection.failed")),
                   errorCode: (e as { code?: string }).code,
                 }
               : j
@@ -265,7 +267,7 @@ export function AutoClipSection({
             ? {
                 ...j,
                 status: "error",
-                error: plainErrorText(e, "Failed"),
+                error: plainErrorText(e, t("autoClipSection.failed")),
                 errorCode: (e as { code?: string }).code,
               }
             : j
@@ -296,22 +298,22 @@ export function AutoClipSection({
     <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
       <div className="flex items-center gap-2 mb-1">
         <Scissors className="w-4 h-4 text-[#C9A84C]" />
-        <h3 className="text-white font-bold text-sm">Auto-Clip</h3>
+        <h3 className="text-white font-bold text-sm">{t("autoClipSection.title")}</h3>
         <span className="text-[9px] font-black uppercase tracking-widest text-[#C9A84C] bg-[#C9A84C]/15 rounded px-1.5 py-0.5">
-          Cheat code
+          {t("autoClipSection.badge")}
         </span>
       </div>
       <p className="text-white/45 text-xs mb-3">
-        Turn this video into vertical promo clips for TikTok, Reels &amp; Shorts — same captions, transitions &amp; effects as your full export.
+        {t("autoClipSection.intro")}
       </p>
 
       {!hasContent ? (
-        <p className="text-white/40 text-xs">Generate clips on your scenes first, then come back here.</p>
+        <p className="text-white/40 text-xs">{t("autoClipSection.emptyNote")}</p>
       ) : (
         <>
           <div className="flex flex-wrap gap-3 mb-3">
             <div>
-              <span className="text-[11px] text-white/45 font-medium block mb-1.5">Number of clips</span>
+              <span className="text-[11px] text-white/45 font-medium block mb-1.5">{t("autoClipSection.countLabel")}</span>
               <div className="flex gap-1.5">
                 {[3, 5, 10].map((n) => (
                   <button aria-pressed={clipCount === n}
@@ -330,14 +332,14 @@ export function AutoClipSection({
               </div>
             </div>
             <div>
-              <span className="text-[11px] text-white/45 font-medium block mb-1.5">Clip length</span>
+              <span className="text-[11px] text-white/45 font-medium block mb-1.5">{t("autoClipSection.lengthLabel")}</span>
               <div className="flex gap-1.5">
                 {[15, 30, 60].map((n) => (
                   <button aria-pressed={clipLen === n}
                     key={n}
                     onClick={() => setClipLen(n)}
                     disabled={isRunning || n > projectDurationSec}
-                    title={n > projectDurationSec ? "Longer than your video" : undefined}
+                    title={n > projectDurationSec ? t("autoClipSection.longerThanVideo") : undefined}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-30 ${
                       clipLen === n
                         ? "bg-[#C9A84C]/20 text-[#C9A84C] border border-[#C9A84C]/40"
@@ -360,18 +362,18 @@ export function AutoClipSection({
               {isRunning ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
-                  Cutting… {doneCount}/{jobs.length || clipCount}
+                  {t("autoClipSection.cuttingProgress", { done: doneCount, total: jobs.length || clipCount })}
                 </>
               ) : (
                 <>
                   <Scissors className="w-3.5 h-3.5 mr-1.5" />
-                  Generate {clipCount} vertical clips
+                  {t("autoClipSection.generateBtn", { count: clipCount })}
                 </>
               )}
             </Button>
             {isRunning && (
               <Button onClick={cancelAll} variant="outline" size="sm" className="border-white/15 text-white/60 text-xs">
-                <X className="w-3.5 h-3.5 mr-1" /> Cancel
+                <X className="w-3.5 h-3.5 mr-1" /> {t("common.cancel")}
               </Button>
             )}
           </div>
@@ -384,10 +386,10 @@ export function AutoClipSection({
                   className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08]"
                 >
                   <span className="text-white/70 text-xs">{j.label}</span>
-                  {j.status === "pending" && <span className="text-white/40 text-[11px]">Queued</span>}
+                  {j.status === "pending" && <span className="text-white/40 text-[11px]">{t("autoClipSection.queued")}</span>}
                   {j.status === "rendering" && (
                     <span className="text-[#C9A84C] text-[11px] flex items-center gap-1">
-                      <Loader2 className="w-3 h-3 animate-spin" /> Cutting…
+                      <Loader2 className="w-3 h-3 animate-spin" /> {t("autoClipSection.cutting")}
                     </span>
                   )}
                   {j.status === "done" && j.url && (
@@ -398,19 +400,19 @@ export function AutoClipSection({
                       rel="noopener noreferrer"
                       className="text-[11px] font-bold text-black bg-[#C9A84C] hover:bg-[#b8963f] rounded-lg px-2.5 py-1 flex items-center gap-1"
                     >
-                      <Download className="w-3 h-3" /> Download
+                      <Download className="w-3 h-3" /> {t("common.download")}
                     </a>
                   )}
                   {j.status === "error" && (
                     <span className="flex items-center gap-1.5">
-                      <span className="text-red-300/80 text-[11px]" title={j.error}>Failed</span>
+                      <span className="text-red-300/80 text-[11px]" title={j.error}>{t("autoClipSection.failed")}</span>
                       {j.error !== "Cancelled" && (
                         <button
                           onClick={() => retryJob(j.id)}
                           className="text-[11px] text-white/50 hover:text-white/80 flex items-center gap-1"
-                          title="Retry this clip"
+                          title={t("autoClipSection.retryTitle")}
                         >
-                          <RotateCcw className="w-3 h-3" /> Retry
+                          <RotateCcw className="w-3 h-3" /> {t("autoClipSection.retry")}
                         </button>
                       )}
                     </span>
@@ -419,12 +421,12 @@ export function AutoClipSection({
               ))}
               {anyFailedClip && (
                 <p className="text-red-300/80 text-[11px] leading-relaxed px-1" data-testid="autoclip-failure-charge-note">
-                  Failed clips were not charged — any Visual Bucs hold for a failed clip was released in full. Hit Retry on a clip to run it again.
+                  {t("autoClipSection.failureChargeNote")}
                 </p>
               )}
               {anyUnknownClip && (
                 <p className="text-red-300/80 text-[11px] leading-relaxed px-1" data-testid="autoclip-failure-unknown-note">
-                  Some clips couldn&apos;t be confirmed — they may still finish on the server. Wait a few minutes before retrying, so you don&apos;t pay for two renders of the same clip.
+                  {t("autoClipSection.failureUnknownNote")}
                 </p>
               )}
             </div>
