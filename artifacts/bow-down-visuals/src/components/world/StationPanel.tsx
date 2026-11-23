@@ -189,6 +189,7 @@ const FanArtReviewDesk = lazy(() => import("@/components/artist/FanArtReviewDesk
 const UnlockGatesPanel = lazy(() => import("@/components/promote/UnlockGatesPanel").then((m) => ({ default: m.UnlockGatesPanel })));
 const ResultsWallPanel = lazy(() => import("@/components/promote/ResultsWallPanel").then((m) => ({ default: m.ResultsWallPanel })));
 const ViralSpikeKitPanel = lazy(() => import("@/components/promote/ViralSpikeKitPanel").then((m) => ({ default: m.ViralSpikeKitPanel })));
+const WidgetsDeskPanel = lazy(() => import("@/components/promote/WidgetsDeskPanel").then((m) => ({ default: m.WidgetsDeskPanel })));
 const GroupsDesk = lazy(() => import("@/components/world/native/GroupsDesk").then((m) => ({ default: m.GroupsDesk })));
 const EventsDesk = lazy(() => import("@/components/world/native/EventsDesk").then((m) => ({ default: m.EventsDesk })));
 const CollabsDesk = lazy(() => import("@/components/world/native/CollabsDesk").then((m) => ({ default: m.CollabsDesk })));
@@ -2214,6 +2215,16 @@ export default function StationPanel(props: StationPanelProps) {
                 <PanelBoundary isLight={isLight} resetKey={`${station.id}:viral-spike-kit`}><DeskDoor isLight={isLight}>
                   <div data-testid="world-promote-viral-spike-kit">
                     <ViralSpikeKitPanel />
+                  </div>
+                </DeskDoor></PanelBoundary>
+                {/* Widgets Desk (Stack 50 Wave 8, W8-B10): the
+                    embed-widgets desk — pick a widget/track/video/
+                    playlist, preview at phone/tablet/desktop widths,
+                    copy the iframe code — mounted whole on
+                    /api/embed/mine. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:widgets-desk`}><DeskDoor isLight={isLight}>
+                  <div data-testid="world-promote-widgets-desk">
+                    <WidgetsDeskPanel />
                   </div>
                 </DeskDoor></PanelBoundary>
               </div>
