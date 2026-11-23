@@ -54,7 +54,7 @@ describe("Scene Studio Gen4.5 price — displayed == registry == rail", () => {
 
   it("the displayed 'Generate costs …' line renders the same clipCost", () => {
     expect(studio).toContain(
-      'Generate costs {clipCost.toLocaleString("en-US")} Visual Bucs.',
+      't("sceneStudio.generateCosts", { cost: clipCost.toLocaleString("en-US") })',
     );
   });
 
