@@ -15,7 +15,7 @@ import {
   SCHEDULER_POST_CREDITS,
 } from "../../routes/scheduler";
 
-const { fireScheduledPost, publishDueScheduledPosts, normalizePost, fullCaption } = __testHooks;
+const { fireScheduledPost, publishDueScheduledPosts, normalizePost, fullCaption, memberPublishError, memberMediaError } = __testHooks;
 
 /* ── Fakes ─────────────────────────────────────────────────────────────── */
 
@@ -428,6 +428,83 @@ describe("Stack-30 C4 — platform × media-type incompatibility is permanent", 
     expect(tt.status).toBe("failed");
     expect(tt.permanent).toBeUndefined();
     expect(failing.refunds).toHaveLength(0);
+  });
+});
+
+describe("W7-A02 — stored scheduler errors are house copy, never raw err.message", () => {
+  const RAW = "graph.facebook.com/v19.0 500 ECONNRESET upstream token endpoint 10.0.0.5";
+
+  it("a non-typed publisher failure stores the house fallback in the result and last_error — raw text absent", async () => {
+    const failing = makeDeps({
+      publishers: {
+        instagram: async () => { throw new Error(RAW); },
+        tiktok: async () => { throw new Error(RAW); },
+      },
+    });
+    failing.setClaimed([makePost({ attempts: SCHEDULER_MAX_ATTEMPTS })]);
+    await publishDueScheduledPosts(failing.deps);
+    const terminal = failing.updates.find((u) => u.patch.status === "failed");
+    expect(terminal).toBeDefined();
+    for (const r of terminal!.patch.results!) {
+      expect(r.error).toBe("Couldn't publish to this platform.");
+    }
+    expect(terminal!.patch.last_error).toBe(
+      "instagram: Couldn't publish to this platform. | tiktok: Couldn't publish to this platform.",
+    );
+    expect(JSON.stringify(failing.updates)).not.toContain(RAW);
+    expect(JSON.stringify(failing.updates)).not.toContain("graph.facebook.com");
+  });
+
+  it("a non-Error thrower also stores the house fallback", async () => {
+    const failing = makeDeps({
+      publishers: {
+        instagram: async () => { throw "raw string failure from the platform SDK"; },
+      },
+    });
+    const post = makePost({ attempts: SCHEDULER_MAX_ATTEMPTS, platforms: ["instagram"] as SchedulerPlatform[], account_ids: { instagram: "acct-ig" } });
+    await fireScheduledPost(post, failing.deps);
+    const terminal = failing.updates.find((u) => u.patch.status === "failed");
+    expect(terminal!.patch.results![0]!.error).toBe("Couldn't publish to this platform.");
+    expect(JSON.stringify(failing.updates)).not.toContain("raw string failure");
+  });
+
+  it("this module's own house literals still pass through (missing IG user id)", async () => {
+    const { deps, updates } = makeDeps({
+      loadAccount: async (_userId, platform, _accountId) => ({
+        accessToken: "tok",
+        igUserId: null,
+        pageId: platform === "facebook" ? "page-1" : null,
+        username: null,
+      }),
+    });
+    const post = makePost({ attempts: SCHEDULER_MAX_ATTEMPTS, platforms: ["instagram"] as SchedulerPlatform[], account_ids: { instagram: "acct-ig" } });
+    await fireScheduledPost(post, deps);
+    const terminal = updates.find((u) => u.patch.status === "failed");
+    expect(terminal!.patch.results![0]!.error).toBe("The Instagram account is missing its IG user id.");
+  });
+
+  it("memberPublishError maps raw errors to the fallback and keeps house/typed copy", () => {
+    expect(memberPublishError(new Error(RAW))).toBe("Couldn't publish to this platform.");
+    expect(memberPublishError(new Error("The connected tiktok account is no longer available."))).toBe(
+      "The connected tiktok account is no longer available.",
+    );
+    expect(memberPublishError(undefined)).toBe("Couldn't publish to this platform.");
+  });
+
+  it("an unresolvable media URL stores resolveMediaUrl's own house literal as last_error", async () => {
+    const { deps, updates } = makeDeps();
+    await fireScheduledPost(makePost({ media_url: "not-a-url" }), deps);
+    const terminal = updates.find((u) => u.patch.status === "failed");
+    expect(terminal!.patch.last_error).toBe("Couldn't resolve a public https URL for the scheduled media.");
+  });
+
+  it("memberMediaError maps raw storage/network text to the house fallback — raw text absent", () => {
+    const rawStorage = "PostgrestException: JWT expired signing supabase.co/storage/v1 at 10.0.0.9";
+    expect(memberMediaError(new Error(rawStorage))).toBe("Couldn't load the scheduled media.");
+    expect(memberMediaError(new Error("Couldn't resolve a public https URL for the scheduled media."))).toBe(
+      "Couldn't resolve a public https URL for the scheduled media.",
+    );
+    expect(memberMediaError("boom")).toBe("Couldn't load the scheduled media.");
   });
 });
 

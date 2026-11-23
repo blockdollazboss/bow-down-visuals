@@ -241,13 +241,29 @@ function fullCaption(post: ScheduledPost): string {
   return [cap, tags].filter(Boolean).join("\n");
 }
 
+/* W7-A02: the one house literal resolveMediaUrl itself authors. Its
+   other thrower, refreshSupabaseStorageUrl, can surface raw storage /
+   network error text — the fire path maps anything that is not this
+   literal to the house fallback before it is stored as last_error. */
+const RESOLVE_MEDIA_HOUSE_ERROR = "Couldn't resolve a public https URL for the scheduled media.";
+
+/** W7-A02: stored last_error for a media-resolution failure — the
+    helper's own house literal passes through; anything else (raw
+    storage/network text from refreshSupabaseStorageUrl) maps to the
+    house fallback. */
+function memberMediaError(err: unknown): string {
+  return err instanceof Error && err.message === RESOLVE_MEDIA_HOUSE_ERROR
+    ? err.message
+    : "Couldn't load the scheduled media.";
+}
+
 async function resolveMediaUrl(mediaUrl: string): Promise<string> {
   let url = mediaUrl;
   if (isStorageRef(url)) {
     url = await refreshSupabaseStorageUrl(url);
   }
   if (!/^https:\/\//.test(url)) {
-    throw new Error("Couldn't resolve a public https URL for the scheduled media.");
+    throw new Error(RESOLVE_MEDIA_HOUSE_ERROR);
   }
   return url;
 }
@@ -342,6 +358,38 @@ function xMediaFor(mediaUrl: string, isImage: boolean): { mediaType: string; med
   if (path.endsWith(".png")) return { mediaType: "image/png", mediaCategory: "tweet_image" };
   if (path.endsWith(".webp")) return { mediaType: "image/webp", mediaCategory: "tweet_image" };
   return { mediaType: "image/jpeg", mediaCategory: "tweet_image" };
+}
+
+/* W7-A02: member-visible publish errors are house copy only. The
+   scheduler page renders the stored per-platform `error` and the post's
+   `last_error` verbatim, so a non-typed thrower's raw message (platform
+   API wording, network / storage infra text) must never be stored.
+   Typed platform errors keep their curated userMessage; this module's
+   own house literals pass through (the media-detector A6-07 pattern);
+   everything else maps to the file's fallback sentence and the raw
+   error goes to the logger only. */
+const PUBLISH_FALLBACK_ERROR = "Couldn't publish to this platform.";
+const HOUSE_PUBLISH_ERRORS: ReadonlyArray<string | RegExp> = [
+  "The Instagram account is missing its IG user id.",
+  "The Facebook connection is missing its Page id.",
+  "The TikTok connection expired. Reconnect it in Settings → Connected Accounts.",
+  "The X connection expired. Reconnect it in Settings → Connected Accounts.",
+  /^The connected (instagram|tiktok|facebook|x) account is no longer available\.$/,
+];
+
+function memberPublishError(err: unknown): string {
+  if (err instanceof MetaApiError || err instanceof TikTokApiError || err instanceof XApiError) {
+    return err.userMessage;
+  }
+  if (err instanceof PermanentPlatformError) return err.message;
+  if (err instanceof Error) {
+    for (const house of HOUSE_PUBLISH_ERRORS) {
+      if (typeof house === "string" ? err.message === house : house.test(err.message)) {
+        return err.message;
+      }
+    }
+  }
+  return PUBLISH_FALLBACK_ERROR;
 }
 
 /** Publish one platform for a claimed post. Returns the per-platform result. */
@@ -526,14 +574,12 @@ async function firePlatform(
     });
     return withDisclosure({ platform, status: "posted", mediaId: videoId, permalink });
   } catch (err) {
-    const message =
-      err instanceof MetaApiError || err instanceof TikTokApiError || err instanceof XApiError
-        ? err.userMessage
-        : err instanceof Error
-          ? err.message
-          : "Couldn't publish to this platform.";
+    /* W7-A02: only house copy is stored/rendered — typed userMessage,
+       this module's own house literals, or the fallback sentence. The
+       raw error goes to the logger only. */
+    const message = memberPublishError(err);
     await failAttempt(message);
-    logger.warn({ postId: post.id, platform, err: message }, "[scheduler] platform publish failed");
+    logger.warn({ postId: post.id, platform, err }, "[scheduler] platform publish failed");
     /* A permanent failure (platform × media-type incompatibility) is
        marked on the result so the settle logic can finalize the
        platform immediately instead of retrying it. */
@@ -556,7 +602,14 @@ export async function fireScheduledPost(
   try {
     mediaUrl = await resolveMediaUrl(post.media_url);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Couldn't load the scheduled media.";
+    /* W7-A02: resolveMediaUrl's own house literal passes through; any
+       other throw (refreshSupabaseStorageUrl's raw storage/network
+       text) maps to the house fallback — raw goes to the logger only,
+       never into the stored last_error the scheduler page renders. */
+    const message = memberMediaError(err);
+    if (message !== (err instanceof Error ? err.message : undefined)) {
+      logger.warn({ postId: post.id, err }, "[scheduler] media URL resolution failed");
+    }
     await r.updatePost(post.id, { status: "failed", last_error: message, results });
     await refundReservation(r, post);
     return { ...post, status: "failed", last_error: message, results };
@@ -675,4 +728,6 @@ export const __testHooks = {
   publishDueScheduledPosts,
   normalizePost,
   fullCaption,
+  memberPublishError,
+  memberMediaError,
 };
