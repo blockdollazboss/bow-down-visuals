@@ -18,17 +18,20 @@ import type { ShelfPlayInput } from "./shelf";
    Pack sizes + prices come from lib/sample-pack (PACK_SIZE_OPTIONS
    / creditsForSize), the same constants the website tab renders. */
 
-export type AudioDeskTabId = "benches" | "packs" | "library" | "stems";
+export type AudioDeskTabId = "benches" | "packs" | "library" | "stems" | "tag";
 
 export const AUDIO_DESK_TABS: ReadonlyArray<{ id: AudioDeskTabId; label: string }> = [
   { id: "benches", label: "Benches" },
   { id: "packs", label: "Sound packs" },
   { id: "library", label: "Library" },
   { id: "stems", label: "Stem splitter" },
+  /* W7-B01: the Producer Tag studio (AiAudio's docked
+     ProducerTagMaker, mounted whole) as the desk's fifth tab. */
+  { id: "tag", label: "Producer Tag" },
 ];
 
 export function isAudioDeskTabId(value: unknown): value is AudioDeskTabId {
-  return value === "benches" || value === "packs" || value === "library" || value === "stems";
+  return value === "benches" || value === "packs" || value === "library" || value === "stems" || value === "tag";
 }
 
 /* ─── The sample-pack catalog (GET /api/sample-pack/catalog) ────────

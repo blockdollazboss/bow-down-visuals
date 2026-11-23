@@ -69,6 +69,7 @@ import { probeMediaDurationSec } from "@/lib/credit-costs";
 import { uploadStemFile, readAudioDuration } from "@/lib/audio-stems";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import ArrangementStudio from "@/components/audio-studio/ArrangementStudio";
+import { ProducerTagMaker } from "@/components/producer-tag/ProducerTagMaker";
 import {
   humAnalysisOfResponse,
   humAnalyzeFields,
@@ -149,6 +150,9 @@ const TAB_LABEL_KEYS: Record<AudioDeskTabId, string> = {
   packs: "worldAudioDesk.tabPacks",
   library: "worldAudioDesk.tabLibrary",
   stems: "worldAudioDesk.tabStems",
+  /* The Producer Tag tab carries the 2D component's own tab
+     label key (producerTag.tabLabel), as AiAudio docks it. */
+  tag: "producerTag.tabLabel",
 };
 
 const BENCH_LABEL_KEYS: Record<AudioBenchId, string> = {
@@ -781,6 +785,22 @@ export function AudioDesk(props: CreateDeskProps) {
             setDeskTab("stems");
           }}
         />
+      )}
+
+      {/* W7-B01 — the Producer Tag studio, mounted whole exactly
+          as AiAudio docks it on /audio-studio: the maker's own
+          100 VB confirmedFetch generate rail, vault-voice read,
+          local tag library and the embedded YourOwnTag panel
+          (mine / draft / approve / settings rails) all ride
+          along inside the component — no forked copy. Its
+          surfaces are dark-ground, so the wrapper gives it that
+          ground in both themes (the arrangement bench's move). */}
+      {deskTab === "tag" && (
+        <div data-testid="world-audio-producer-tag">
+          <div className="rounded-2xl bg-[#0d0a04] p-3 text-white">
+            <ProducerTagMaker />
+          </div>
+        </div>
       )}
 
       {deskTab === "stems" && (
