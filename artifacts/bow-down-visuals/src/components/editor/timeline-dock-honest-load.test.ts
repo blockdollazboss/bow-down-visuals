@@ -62,16 +62,16 @@ describe("the beat grid — failure resolves to an honest no-grid", () => {
     const body = slice(src, "detectBeatGrid(audioUrl, audioDuration).then((grid) => {", "return () => { alive = false; };");
     expect(body).toContain("setBeatGrid(grid);");
     expect(body).toContain("setBeatLoading(false);");
-    expect(src).toContain('beatGrid ? `${beatGrid.bpm.toFixed(0)} BPM detected` : beatLoading ? "Detecting beat grid…" : "No beat grid"');
+    expect(src).toContain('beatGrid ? t("timelineDock.bpmDetectedTitle", { bpm: beatGrid.bpm.toFixed(0) }) : beatLoading ? t("timelineDock.detectingBeatLabel") : t("timelineDock.noBeatGridTitle")');
   });
 });
 
 describe("clip replace — success toast only after the upload resolves", () => {
   it("the replaced toast sits after uploadClipDirect; failures toast the error", () => {
     const body = slice(src, "const data = await uploadClipDirect(file, token);", "}, [replaceTargetId, onReplaceClipVideo, toast, timelineLocked, isAdmin]);");
-    expect(body).toContain('toast({ title: "Clip replaced", description: file.name });');
+    expect(body).toContain('toast({ title: t("timelineDock.clipReplacedTitle"), description: file.name });');
     expect(src.indexOf("const data = await uploadClipDirect(file, token);")).toBeLessThan(
-      src.indexOf('toast({ title: "Clip replaced", description: file.name });'),
+      src.indexOf('toast({ title: t("timelineDock.clipReplacedTitle"), description: file.name });'),
     );
   });
 });

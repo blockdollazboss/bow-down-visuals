@@ -58,17 +58,17 @@ import { Shuffle, ListOrdered } from "lucide-react";
 /** Audio/video sync mode options — migrated from the removed VideoTimeline component. */
 const SYNC_MODES: {
   id: AudioVideoSyncMode;
-  label: string;
-  short: string;
+  labelKey: string;
+  shortKey: string;
   icon: React.ReactNode;
-  desc: string;
+  descKey: string;
 }[] = [
-  { id: "keep-as-is",   label: "Keep As-Is",             short: "Keep",        icon: <RotateCcw className="h-3 w-3" />,   desc: "No changes. Audio and video each use their own real length. Nothing is stretched." },
-  { id: "trim-audio",   label: "Trim Audio to Video",    short: "Trim Audio",  icon: <Scissors className="h-3 w-3" />,    desc: "Audio is cut at the end of the last video clip. An optional fade-out is applied." },
-  { id: "extend-video", label: "Extend Video to Song",   short: "Extend Video",icon: <PlusSquare className="h-3 w-3" />,  desc: "Extra empty clip slots are shown for the remaining song length. Add clips to fill them." },
-  { id: "loop-clips",   label: "Loop Clips to Song",     short: "Loop Clips",  icon: <RefreshCw className="h-3 w-3" />,   desc: "Existing clips repeat from the beginning until they cover the full song duration." },
-  { id: "auto-fit",     label: "Auto-Fit Clips to Song", short: "Auto-Fit",    icon: <LayoutList className="h-3 w-3" />,  desc: "Clips are evenly distributed across the entire song duration. No gaps, no overlap." },
-  { id: "fade-audio",   label: "Fade Audio at Video End",short: "Fade Audio",  icon: <Waves className="h-3 w-3" />,       desc: "Clips play as-is. When the last clip ends, the audio fades out naturally." },
+  { id: "keep-as-is",   labelKey: "timelineDock.syncKeepLabel",    shortKey: "timelineDock.syncKeepShort",    icon: <RotateCcw className="h-3 w-3" />,   descKey: "timelineDock.syncKeepDesc" },
+  { id: "trim-audio",   labelKey: "timelineDock.syncTrimLabel",    shortKey: "timelineDock.syncTrimShort",    icon: <Scissors className="h-3 w-3" />,    descKey: "timelineDock.syncTrimDesc" },
+  { id: "extend-video", labelKey: "timelineDock.syncExtendLabel",  shortKey: "timelineDock.syncExtendShort",  icon: <PlusSquare className="h-3 w-3" />,  descKey: "timelineDock.syncExtendDesc" },
+  { id: "loop-clips",   labelKey: "timelineDock.syncLoopLabel",    shortKey: "timelineDock.syncLoopShort",    icon: <RefreshCw className="h-3 w-3" />,   descKey: "timelineDock.syncLoopDesc" },
+  { id: "auto-fit",     labelKey: "timelineDock.syncAutoFitLabel", shortKey: "timelineDock.syncAutoFitShort", icon: <LayoutList className="h-3 w-3" />,  descKey: "timelineDock.syncAutoFitDesc" },
+  { id: "fade-audio",   labelKey: "timelineDock.syncFadeLabel",    shortKey: "timelineDock.syncFadeShort",    icon: <Waves className="h-3 w-3" />,       descKey: "timelineDock.syncFadeDesc" },
 ];
 
 const CLIP_COLORS = [
@@ -628,7 +628,7 @@ export function TimelineDock({
      frame server-side; the floating result card offers "Use in editor". ── */
   const freezeClipAt = useCallback(async (idx: number) => {
     if (timelineLocked) {
-      toast({ title: "Timeline locked", description: timelineLockedMessage(), variant: "destructive" });
+      toast({ title: t("timelineDock.timelineLockedTitle"), description: timelineLockedMessage(), variant: "destructive" });
       return;
     }
     const scene = scenes[idx];
@@ -639,8 +639,8 @@ export function TimelineDock({
       currentTime > start + 0.2 && currentTime < start + dur - 0.2;
     if (!ok || !scene?.demoClipUrl) {
       toast({
-        title: "Can't freeze here",
-        description: "Move the playhead over a clip with video, then freeze.",
+        title: t("timelineDock.cantFreezeTitle"),
+        description: t("timelineDock.cantFreezeDesc"),
         variant: "destructive",
       });
       return;
@@ -772,7 +772,7 @@ export function TimelineDock({
       },
     });
     setSelectedIdx(idx + 1);
-    toast({ title: "Clip split", description: `Split at ${fmt(snap(currentTime))}` });
+    toast({ title: t("timelineDock.clipSplitTitle"), description: t("timelineDock.splitAtDesc", { time: fmt(snap(currentTime)) }) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setScenes, scenes, offsets, durs, currentTime, clipEdits, settings, setSettings, setSelectedIdx, toast, snapEnabled, beatGrid, timelineLocked]);
 
@@ -870,7 +870,7 @@ export function TimelineDock({
       setSettings({ ...settings, clips: { ...clipEdits, [newId]: { ...ce } } });
     }
     setSelectedIdx(idx + 1);
-    toast({ title: "Clip duplicated", description: `${scene.section || `Scene ${idx + 1}`} copied after itself.` });
+    toast({ title: t("timelineDock.clipDuplicatedTitle"), description: t("timelineDock.duplicatedDesc", { label: scene.section || t("timelineDock.sceneFallback", { n: idx + 1 }) }) });
   }, [setScenes, scenes, clipEdits, settings, setSettings, setSelectedIdx, toast, timelineLocked]);
 
   const deleteClip = useCallback((idx: number) => {
@@ -885,7 +885,7 @@ export function TimelineDock({
     }
     if (selectedIdx === idx) setSelectedIdx(null);
     else if (selectedIdx !== null && selectedIdx > idx) setSelectedIdx(selectedIdx - 1);
-    toast({ title: "Clip deleted", description: scene.section || `Scene ${idx + 1}` });
+    toast({ title: t("timelineDock.clipDeletedTitle"), description: scene.section || t("timelineDock.sceneFallback", { n: idx + 1 }) });
   }, [setScenes, scenes, clipEdits, settings, setSettings, selectedIdx, setSelectedIdx, toast, timelineLocked]);
 
   /* ── Batch delete / duplicate (stack1100 X2): the toolbar buttons and
@@ -903,7 +903,7 @@ export function TimelineDock({
     setSettings({ ...settings, clips: out.clips });
     setSelectedIdx(null);
     setMultiSelected(new Set());
-    toast({ title: `Deleted ${idxs.length} clip${idxs.length > 1 ? "s" : ""}` });
+    toast({ title: t(idxs.length > 1 ? "timelineDock.deletedBatchOther" : "timelineDock.deletedBatchOne", { count: idxs.length }) });
   }, [timelineLocked, setScenes, scenes, clipEdits, settings, setSettings, selectedIdx, multiSelected, setSelectedIdx, toast]);
 
   const doDuplicateBatch = useCallback(() => {
@@ -915,7 +915,7 @@ export function TimelineDock({
     setSettings({ ...settings, clips: out.clips });
     setSelectedIdx(out.firstCopyIdx);
     setMultiSelected(new Set());
-    toast({ title: `Duplicated ${idxs.length} clip${idxs.length > 1 ? "s" : ""}` });
+    toast({ title: t(idxs.length > 1 ? "timelineDock.duplicatedBatchOther" : "timelineDock.duplicatedBatchOne", { count: idxs.length }) });
   }, [timelineLocked, setScenes, scenes, clipEdits, settings, setSettings, selectedIdx, multiSelected, setSelectedIdx, toast]);
 
   /* ── Keyboard: Delete/Backspace deletes the selection, Ctrl/Cmd+D
@@ -947,7 +947,7 @@ export function TimelineDock({
     if (!scene) return;
     const edit = { ...defaultClipEdit(), ...(clipEdits[scene.id] ?? {}) };
     setSceneClipboard({ scene: JSON.parse(JSON.stringify(scene)) as SceneData, edit });
-    toast({ title: "Clip copied", description: scene.section || `Scene ${idx + 1}` });
+    toast({ title: t("timelineDock.clipCopiedTitle"), description: scene.section || t("timelineDock.sceneFallback", { n: idx + 1 }) });
   }, [scenes, clipEdits, toast]);
 
   const pasteClip = useCallback((afterIdx: number) => {
@@ -964,19 +964,19 @@ export function TimelineDock({
     setScenes(next);
     setSettings({ ...settings, clips: { ...clipEdits, [newId]: { ...sceneClipboard.edit } } });
     setSelectedIdx(afterIdx + 1);
-    toast({ title: "Clip pasted", description: sceneClipboard.scene.section || "Clip" });
+    toast({ title: t("timelineDock.clipPastedTitle"), description: sceneClipboard.scene.section || t("timelineDock.pastedFallbackLabel") });
   }, [sceneClipboard, setScenes, scenes, clipEdits, settings, setSettings, setSelectedIdx, toast, timelineLocked]);
 
   const renameClip = useCallback((idx: number) => {
     if (timelineLocked) return;
     const scene = scenes[idx];
     if (!scene || !setScenes) return;
-    const next = window.prompt("Rename clip", scene.section || `Scene ${idx + 1}`);
+    const next = window.prompt(t("timelineDock.renamePrompt"), scene.section || t("timelineDock.sceneFallback", { n: idx + 1 }));
     if (next === null) return;
     const label = next.trim();
     if (!label) return;
     setScenes(scenes.map((s, i) => (i === idx ? { ...s, section: label } : s)));
-    toast({ title: "Clip renamed", description: label });
+    toast({ title: t("timelineDock.clipRenamedTitle"), description: label });
   }, [scenes, setScenes, toast, timelineLocked]);
 
   /** Replace-clip file picker flow — uploads via the direct storage door (lib/clip-upload), then swaps the clip URL. */
@@ -988,23 +988,23 @@ export function TimelineDock({
     if (timelineLocked) return;
     if (!file || !sceneId || !onReplaceClipVideo) return;
     if (file.size > uploadLimitBytes(isAdmin, 80 * 1024 * 1024)) {
-      toast({ title: `That clip is over ${uploadLimitLabel(isAdmin, 80 * 1024 * 1024)} — trim it or pick a smaller file.`, variant: "destructive" });
+      toast({ title: t("timelineDock.clipTooBigTitle", { limit: uploadLimitLabel(isAdmin, 80 * 1024 * 1024) }), variant: "destructive" });
       return;
     }
     try {
-      toast({ title: "Uploading replacement clip…" });
+      toast({ title: t("timelineDock.uploadingReplacementTitle") });
       let token: string | null = null;
       try {
         token = (await supabase?.auth.getSession())?.data?.session?.access_token ?? null;
       } catch { token = null; }
-      if (!token) throw new Error("Not signed in. Please sign in and try again.");
+      if (!token) throw new Error(t("timelineDock.notSignedInError"));
       const data = await uploadClipDirect(file, token);
       onReplaceClipVideo(sceneId, data.url);
-      toast({ title: "Clip replaced", description: file.name });
+      toast({ title: t("timelineDock.clipReplacedTitle"), description: file.name });
     } catch (err) {
       toast({
-        title: "Replace failed",
-        description: plainErrorText(err, "Try again"),
+        title: t("timelineDock.replaceFailedTitle"),
+        description: plainErrorText(err, t("videoEditor.tryAgain")),
         variant: "destructive",
       });
     }
@@ -1026,7 +1026,7 @@ export function TimelineDock({
         loopEnabled: loop.enabled,
         loopHasRegion: loopValid,
       },
-      SYNC_MODES.map((m) => ({ id: m.id, label: m.label })),
+      SYNC_MODES.map((m) => ({ id: m.id, label: t(m.labelKey) })),
       {
         splitAtPlayhead: doSplit,
         setVolume: (volume) => patchVideoAudio({ volume }),
@@ -1054,7 +1054,7 @@ export function TimelineDock({
       currentTime > start + 0.2 && currentTime < start + dur - 0.2;
     const ce = { ...defaultClipEdit(), ...(clipEdits[scene.id] ?? {}) };
     const pt = ce.proTools;
-    const label = scene.section || `Scene ${idx + 1}`;
+    const label = scene.section || t("timelineDock.sceneFallback", { n: idx + 1 });
     const pasteAfter = selectedIdx ?? idx;
     /* Timeline lock: every mutating item is disabled with the reason shown;
        a disabled parent also never opens its submenu. Copy stays live (it
@@ -1065,87 +1065,87 @@ export function TimelineDock({
 
     return [
       {
-        key: "split", label: <span>Split at playhead <span className="ml-1 text-[10px] text-white/30 font-mono">S</span></span>,
+        key: "split", label: <span>{t("timelineDock.splitAtPlayheadLabel")} <span className="ml-1 text-[10px] text-white/30 font-mono">S</span></span>,
         icon: <Scissors className="h-3.5 w-3.5" />,
         disabled: timelineLocked || !idxCanSplit,
-        disabledTitle: timelineLocked ? timelineLockedMessage() : idxCanSplit ? undefined : "Move the playhead over this clip to split it",
+        disabledTitle: timelineLocked ? timelineLockedMessage() : idxCanSplit ? undefined : t("timelineDock.splitDisabledTitle"),
         onClick: () => splitClipAt(idx),
       },
       {
-        key: "duplicate", label: "Duplicate clip", ...lockOff,
+        key: "duplicate", label: t("timelineDock.duplicateClipLabel"), ...lockOff,
         icon: <Copy className="h-3.5 w-3.5" />,
         onClick: () => duplicateClip(idx),
       },
       {
-        key: "delete", label: "Delete clip", danger: true, ...lockOff,
+        key: "delete", label: t("timelineDock.deleteClipLabel"), danger: true, ...lockOff,
         icon: <Trash2 className="h-3.5 w-3.5" />,
         onClick: () => deleteClip(idx),
       },
       { key: "div-1", divider: true, label: "" },
       {
-        key: "copy", label: "Copy clip",
+        key: "copy", label: t("timelineDock.copyClipLabel"),
         icon: <Copy className="h-3.5 w-3.5" />,
         onClick: () => copyClip(idx),
       },
       {
-        key: "paste", label: "Paste clip",
+        key: "paste", label: t("timelineDock.pasteClipLabel"),
         icon: <ClipboardPaste className="h-3.5 w-3.5" />,
         disabled: timelineLocked || !sceneClipboard,
-        disabledTitle: timelineLocked ? timelineLockedMessage() : !sceneClipboard ? "Copy a clip first" : undefined,
+        disabledTitle: timelineLocked ? timelineLockedMessage() : !sceneClipboard ? t("timelineDock.copyFirstTitle") : undefined,
         onClick: () => pasteClip(pasteAfter),
       },
       { key: "div-2", divider: true, label: "" },
       {
-        key: "speed", label: "Speed", icon: <Gauge className="h-3.5 w-3.5" />, ...lockOff,
+        key: "speed", label: t("timelineDock.speedLabel"), icon: <Gauge className="h-3.5 w-3.5" />, ...lockOff,
         children: [0.25, 0.5, 1, 1.5, 2, 4].map((v) => ({
           key: `speed-${v}`, label: `${v}×`,
           checked: pt.speed === v && !pt.speedCurve,
           onClick: () => {
             patchProTools(scene.id, { speed: v, speedCurve: null });
-            toast({ title: "Clip speed", description: `${label}: ${v}×` });
+            toast({ title: t("timelineDock.clipSpeedTitle"), description: t("timelineDock.labelValueDesc", { label, value: `${v}×` }) });
           },
         })),
       },
       {
-        key: "reverse", label: "Reverse clip", icon: <Rewind className="h-3.5 w-3.5" />, ...lockOff,
+        key: "reverse", label: t("timelineDock.reverseClipLabel"), icon: <Rewind className="h-3.5 w-3.5" />, ...lockOff,
         checked: pt.reverse,
         onClick: () => {
           patchProTools(scene.id, { reverse: !pt.reverse });
-          toast({ title: pt.reverse ? "Reverse off" : "Reverse on", description: `${label} plays ${pt.reverse ? "forward" : "backward"} on export` });
+          toast({ title: pt.reverse ? t("timelineDock.reverseOffTitle") : t("timelineDock.reverseOnTitle"), description: pt.reverse ? t("timelineDock.reverseOffDesc", { label }) : t("timelineDock.reverseOnDesc", { label }) });
         },
       },
       {
-        key: "freeze", label: "Freeze frame",
+        key: "freeze", label: t("timelineDock.freezeFrameLabel"),
         icon: <Snowflake className="h-3.5 w-3.5" />,
         disabled: timelineLocked || !idxCanFreeze,
-        disabledTitle: timelineLocked ? timelineLockedMessage() : !idxCanFreeze ? "Move the playhead over a clip with video to freeze it" : undefined,
+        disabledTitle: timelineLocked ? timelineLockedMessage() : !idxCanFreeze ? t("timelineDock.freezeDisabledTitle") : undefined,
         onClick: () => { void freezeClipAt(idx); },
       },
       { key: "div-3", divider: true, label: "" },
       {
-        key: "transition", label: "Transition into clip", icon: <ArrowLeftRight className="h-3.5 w-3.5" />, ...lockOff,
+        key: "transition", label: t("timelineDock.transitionIntoLabel"), icon: <ArrowLeftRight className="h-3.5 w-3.5" />, ...lockOff,
         children: (idx === 0 ? ["Cut"] : [...TRANSITIONS]).map((tr) => ({
           key: `transition-${tr}`, label: TRANSITION_LABEL_KEYS[tr] ? t(TRANSITION_LABEL_KEYS[tr]) : tr,
           checked: ce.transition === tr,
           onClick: () => {
             patchClipEdit(scene.id, { transition: tr });
-            toast({ title: "Transition", description: `${label}: ${tr}` });
+            toast({ title: t("timelineDock.transitionTitle"), description: t("timelineDock.labelValueDesc", { label, value: TRANSITION_LABEL_KEYS[tr] ? t(TRANSITION_LABEL_KEYS[tr]) : tr }) });
           },
         })),
       },
       {
-        key: "effect", label: "Add effect", icon: <Sparkles className="h-3.5 w-3.5" />, ...lockOff,
+        key: "effect", label: t("timelineDock.addEffectLabel"), icon: <Sparkles className="h-3.5 w-3.5" />, ...lockOff,
         children: ["None", ...EFFECTS].map((fx) => ({
           key: `effect-${fx}`, label: fx === "None" ? t("captionsSection.none") : EFFECT_LABEL_KEYS[fx] ? t(EFFECT_LABEL_KEYS[fx]) : fx,
           checked: ce.effect === fx,
           onClick: () => {
             patchClipEdit(scene.id, { effect: fx });
-            toast({ title: "Clip effect", description: `${label}: ${fx}` });
+            toast({ title: t("timelineDock.clipEffectTitle"), description: t("timelineDock.labelValueDesc", { label, value: EFFECT_LABEL_KEYS[fx] ? t(EFFECT_LABEL_KEYS[fx]) : fx }) });
           },
         })),
       },
       {
-        key: "grade", label: "Adjust color", icon: <Palette className="h-3.5 w-3.5" />, ...lockOff,
+        key: "grade", label: t("timelineDock.adjustColorLabel"), icon: <Palette className="h-3.5 w-3.5" />, ...lockOff,
         children: [
           ...[...COLOR_GRADES].map((g) => ({
             key: `grade-${g}`, label: COLOR_GRADE_LABEL_KEYS[g] ? t(COLOR_GRADE_LABEL_KEYS[g]) : g,
@@ -1156,15 +1156,15 @@ export function TimelineDock({
                 colorGradePreset: g,
                 ...(preset ? { colorCorrection: { ...preset } } : {}),
               });
-              toast({ title: "Color grade", description: `${label}: ${g}` });
+              toast({ title: t("timelineDock.colorGradeTitle"), description: t("timelineDock.labelValueDesc", { label, value: COLOR_GRADE_LABEL_KEYS[g] ? t(COLOR_GRADE_LABEL_KEYS[g]) : g }) });
             },
           })),
           { key: "grade-clear", divider: true, label: "" },
           {
-            key: "grade-none", label: "Clear grade",
+            key: "grade-none", label: t("timelineDock.clearGradeLabel"),
             onClick: () => {
               patchProTools(scene.id, { colorGradePreset: null, colorCorrection: defaultColorCorrection() });
-              toast({ title: "Color grade cleared", description: label });
+              toast({ title: t("timelineDock.colorGradeClearedTitle"), description: label });
             },
           },
         ],
@@ -1174,7 +1174,7 @@ export function TimelineDock({
         custom: (
           <div onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-black uppercase tracking-widest text-[#C9A84C]/80">Volume</span>
+              <span className="text-[11px] font-black uppercase tracking-widest text-[#C9A84C]/80">{t("timelineDock.volumeLabel")}</span>
               <span className="text-[11px] font-mono text-white/60">{ce.volume}%</span>
             </div>
             <input
@@ -1183,27 +1183,27 @@ export function TimelineDock({
               onChange={(e) => patchClipEdit(scene.id, { volume: Number(e.target.value) })}
               onPointerDown={(e) => e.stopPropagation()}
               className="w-full accent-[#C9A84C] cursor-pointer"
-              aria-label="Clip volume"
+              aria-label={t("timelineDock.clipVolumeAria")}
             />
           </div>
         ),
         keepOpen: true,
       },
       {
-        key: "mute", label: ce.muted ? "Unmute clip" : "Mute clip", ...lockOff,
+        key: "mute", label: ce.muted ? t("timelineDock.unmuteClipLabel") : t("timelineDock.muteClipLabel"), ...lockOff,
         icon: ce.muted ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />,
         checked: ce.muted,
         onClick: () => {
           patchClipEdit(scene.id, { muted: !ce.muted });
-          toast({ title: ce.muted ? "Clip unmuted" : "Clip muted", description: label });
+          toast({ title: ce.muted ? t("timelineDock.clipUnmutedTitle") : t("timelineDock.clipMutedTitle"), description: label });
         },
       },
       { key: "div-4", divider: true, label: "" },
       {
-        key: "replace", label: "Replace clip…",
+        key: "replace", label: t("timelineDock.replaceClipLabel"),
         icon: <Upload className="h-3.5 w-3.5" />,
         disabled: timelineLocked || !onReplaceClipVideo,
-        disabledTitle: timelineLocked ? timelineLockedMessage() : !onReplaceClipVideo ? "Not available" : undefined,
+        disabledTitle: timelineLocked ? timelineLockedMessage() : !onReplaceClipVideo ? t("timelineDock.notAvailableTitle") : undefined,
         onClick: () => {
           setReplaceTargetId(scene.id);
           // Defer so the menu unmounts before the file dialog opens.
@@ -1211,7 +1211,7 @@ export function TimelineDock({
         },
       },
       {
-        key: "rename", label: "Rename clip", ...lockOff,
+        key: "rename", label: t("timelineDock.renameClipLabel"), ...lockOff,
         icon: <Pencil className="h-3.5 w-3.5" />,
         onClick: () => renameClip(idx),
       },
@@ -1238,10 +1238,10 @@ export function TimelineDock({
           type="button"
           onClick={() => setSettings({ ...settings, timelineDockHidden: false })}
           data-testid="timeline-dock-show"
-          title="Show Timeline Dock"
+          title={t("timelineDock.showTimelineDockTitle")}
           className="pointer-events-auto flex items-center gap-1.5 px-3 py-1 rounded-t-lg text-[10px] font-bold text-white/50 bg-black border border-b-0 border-white/10 hover:text-white hover:bg-white/5 transition-colors shadow-[0_-4px_12px_rgba(0,0,0,0.35)]"
         >
-          <ChevronUp className="h-3 w-3" /> Show Timeline
+          <ChevronUp className="h-3 w-3" /> {t("timelineDock.showTimelineLabel")}
         </button>
       </div>
     );
@@ -1267,8 +1267,8 @@ export function TimelineDock({
         onKeyDown={handleResizeKey}
         tabIndex={0}
         data-testid="timeline-dock-resize-handle"
-        title="Drag or use arrow keys to resize the timeline · double-click to reset"
-        aria-label="Resize timeline"
+        title={t("timelineDock.resizeTitle")}
+        aria-label={t("timelineDock.resizeAria")}
         role="slider"
         aria-orientation="vertical"
         aria-valuemin={TIMELINE_DOCK_MIN_HEIGHT}
@@ -1344,13 +1344,13 @@ export function TimelineDock({
       <div className="flex items-center gap-2 px-3 md:px-6 py-1.5 border-b border-white/10 bg-black">
         <button type="button" onClick={onRestart}
           className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors"
-          aria-label="Restart from 0:00"
-          title="Restart from 0:00">
+          aria-label={t("timelineDock.restartLabel")}
+          title={t("timelineDock.restartLabel")}>
           <SkipBack className="h-3.5 w-3.5" />
         </button>
         <button type="button" onClick={onTogglePlay} data-testid="timeline-dock-play"
-          aria-label={isPlaying ? "Pause" : "Play"}
-          title={isPlaying ? "Pause" : "Play"}
+          aria-label={isPlaying ? t("timelineDock.pauseLabel") : t("timelineDock.playLabel")}
+          title={isPlaying ? t("timelineDock.pauseLabel") : t("timelineDock.playLabel")}
           className="flex items-center justify-center h-7 w-7 rounded-full bg-primary/20 border border-primary/40 text-primary hover:bg-primary/30 transition-colors">
           {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 ml-0.5" />}
         </button>
@@ -1359,22 +1359,22 @@ export function TimelineDock({
         </span>
 
         <button type="button" onClick={doSplit} disabled={!canSplit}
-          data-testid="timeline-dock-split" title={timelineLocked ? timelineLockedMessage() : "Split the clip under the playhead (S)"}
+          data-testid="timeline-dock-split" title={timelineLocked ? timelineLockedMessage() : t("timelineDock.splitBtnTitle")}
           className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-muted-foreground border border-border hover:text-foreground hover:bg-foreground/5 disabled:opacity-25 disabled:pointer-events-none transition-colors ml-1">
-          <Scissors className="h-3 w-3" /> Split
+          <Scissors className="h-3 w-3" /> {t("timelineDock.splitBtnLabel")}
         </button>
 
         <button type="button" onClick={doDuplicateBatch} disabled={batchIdxs.length === 0 || !setScenes || timelineLocked}
-          data-testid="timeline-dock-duplicate" title={timelineLocked ? timelineLockedMessage() : "Duplicate selected clip(s) (Ctrl+D)"}
+          data-testid="timeline-dock-duplicate" title={timelineLocked ? timelineLockedMessage() : t("timelineDock.duplicateBtnTitle")}
           className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-muted-foreground border border-border hover:text-foreground hover:bg-foreground/5 disabled:opacity-25 disabled:pointer-events-none transition-colors">
-          <Copy className="h-3 w-3" /> Duplicate{batchIdxs.length > 1 ? ` (${batchIdxs.length})` : ""}
+          <Copy className="h-3 w-3" /> {t("timelineDock.duplicateBtnLabel")}{batchIdxs.length > 1 ? t("timelineDock.countSuffix", { count: batchIdxs.length }) : ""}
         </button>
 
         <button type="button" onClick={doDeleteBatch} disabled={batchIdxs.length === 0 || !setScenes || timelineLocked}
-          data-testid="timeline-dock-delete" title={timelineLocked ? timelineLockedMessage() : "Delete selected clip(s) (Delete)"}
+          data-testid="timeline-dock-delete" title={timelineLocked ? timelineLockedMessage() : t("timelineDock.deleteBtnTitle")}
           className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors disabled:opacity-25 disabled:pointer-events-none
             text-red-400/90 border-red-500/30 bg-red-500/10 hover:bg-red-500/20 hover:text-red-300">
-          <Trash2 className="h-3 w-3" /> Delete{batchIdxs.length > 1 ? ` (${batchIdxs.length})` : ""}
+          <Trash2 className="h-3 w-3" /> {t("timelineDock.deleteBtnLabel")}{batchIdxs.length > 1 ? t("timelineDock.countSuffix", { count: batchIdxs.length }) : ""}
         </button>
 
         <button type="button" onClick={doFreeze} disabled={!canFreeze}
@@ -1391,52 +1391,52 @@ export function TimelineDock({
           className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
             snapEnabled ? "text-primary border-primary/30 bg-primary/10" : "text-muted-foreground/70 border-border"
           }`}
-          title={beatGrid ? `${beatGrid.bpm.toFixed(0)} BPM detected` : beatLoading ? "Detecting beat grid…" : "No beat grid"}>
-          {beatLoading ? "Beat…" : beatGrid ? `${beatGrid.bpm.toFixed(0)} BPM` : "Beat snap"}
+          title={beatGrid ? t("timelineDock.bpmDetectedTitle", { bpm: beatGrid.bpm.toFixed(0) }) : beatLoading ? t("timelineDock.detectingBeatLabel") : t("timelineDock.noBeatGridTitle")}>
+          {beatLoading ? t("timelineDock.beatLoadingLabel") : beatGrid ? t("timelineDock.bpmLabel", { bpm: beatGrid.bpm.toFixed(0) }) : t("timelineDock.beatSnapLabel")}
         </button>
 
         <button type="button" onClick={toggleLoop}
           data-testid="timeline-dock-loop-toggle"
           title={loop.enabled
-            ? `Loop ON — ${fmt(loop.startSec)} to ${fmt(loop.endSec)}. Click to turn off. Shift+drag on the waveform to re-set the region.`
-            : "Loop playback: Shift+drag on the waveform to pick any region, then toggle this on. Playback wraps from the region end back to its start."}
+            ? t("timelineDock.loopOnTitle", { start: fmt(loop.startSec), end: fmt(loop.endSec) })
+            : t("timelineDock.loopOffTitle")}
           className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
             loop.enabled ? "text-violet-300 border-violet-400/40 bg-violet-400/15" : "text-muted-foreground/70 border-border hover:text-foreground"
           }`}>
           <Repeat className="h-3 w-3" />
-          Loop{loop.enabled && loopValid ? ` ${fmt(loop.startSec)}–${fmt(loop.endSec)}` : ""}
+          {t("timelineDock.loopBtnLabel")}{loop.enabled && loopValid ? t("timelineDock.loopRangeSuffix", { start: fmt(loop.startSec), end: fmt(loop.endSec) }) : ""}
         </button>
 
         <button type="button"
           onClick={() => setSettings({ ...settings, timelineLayout: isManual ? "auto" : "manual" })}
           data-testid="timeline-dock-layout-toggle"
-          title={isManual ? "Freeform: clips can be dragged anywhere, gaps/overlaps allowed. Click to snap back to auto layout." : "Auto: clips are back-to-back. Click to switch to freeform placement."}
+          title={isManual ? t("timelineDock.freeformTitle") : t("timelineDock.autoTitle")}
           className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
             isManual ? "text-violet-300 border-violet-400/30 bg-violet-400/10" : "text-muted-foreground/70 border-border"
           }`}>
           {isManual ? <Shuffle className="h-3 w-3" /> : <ListOrdered className="h-3 w-3" />}
-          {isManual ? "Freeform" : "Auto layout"}
+          {isManual ? t("timelineDock.freeformLabel") : t("timelineDock.autoLayoutLabel")}
         </button>
 
         <button type="button"
           onClick={toggleCropSong}
           disabled={!audioUrl}
           data-testid="timeline-dock-crop-toggle"
-          title="Crop the song to a shorter window — the timeline re-baselines to the cropped section."
+          title={t("timelineDock.cropSongTitle")}
           className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors disabled:opacity-25 disabled:pointer-events-none ${
             songCrop.enabled ? "text-cyan-300 border-cyan-400/30 bg-cyan-400/10" : "text-muted-foreground/70 border-border"
           }`}>
-          Crop song
+          {t("timelineDock.cropSongLabel")}
         </button>
 
         <button aria-pressed={showSync} type="button" onClick={() => setShowSync((s) => !s)}
           data-testid="timeline-dock-sync-toggle"
-          title="Audio/video sync status and sync mode"
+          title={t("timelineDock.syncBtnTitle")}
           className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
             showSync ? "text-primary border-primary/30 bg-primary/10" : "text-muted-foreground/70 border-border"
           }`}>
           {syncMismatch && <AlertTriangle className="h-3 w-3 text-amber-400" />}
-          Sync
+          {t("timelineDock.syncBtnLabel")}
         </button>
 
         <div className="flex-1" />
@@ -1445,18 +1445,18 @@ export function TimelineDock({
 
         <span className="text-[9px] text-muted-foreground/60 hidden md:inline">
           {timelineLocked
-            ? "Timeline locked — playback, selection, and export still work · unlock in the Studio tab to edit"
-            : <>{isManual ? "Drag clip anywhere · overlap for auto-transition · " : "Drag clip to reorder · "}
-              drag edges to trim · drag waveform to select export range · S to split · Del to delete · Ctrl+D to duplicate · Shift+click multi-select</>}
+            ? t("timelineDock.lockedHint")
+            : <>{isManual ? t("timelineDock.manualHintPrefix") : t("timelineDock.autoHintPrefix")}
+              {t("timelineDock.hintsSuffix")}</>}
         </span>
 
         <div className="flex items-center gap-1">
-          <button type="button" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1}
+          <button type="button" aria-label={t("timelineDock.zoomOutAria")} onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1}
             className="p-1 rounded text-muted-foreground/70 hover:text-foreground hover:bg-foreground/5 disabled:opacity-20 transition-colors">
             <ZoomOut className="h-3 w-3" />
           </button>
           <span className="text-[9px] font-mono text-muted-foreground w-7 text-center">{zoom}×</span>
-          <button type="button" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(8, z + 0.5))} disabled={zoom >= 8}
+          <button type="button" aria-label={t("timelineDock.zoomInAria")} onClick={() => setZoom((z) => Math.min(8, z + 0.5))} disabled={zoom >= 8}
             className="p-1 rounded text-muted-foreground/70 hover:text-foreground hover:bg-foreground/5 disabled:opacity-20 transition-colors">
             <ZoomIn className="h-3 w-3" />
           </button>
@@ -1464,8 +1464,8 @@ export function TimelineDock({
 
         <button type="button" onClick={() => setSettings({ ...settings, timelineDockHidden: true })}
           data-testid="timeline-dock-hide"
-          aria-label="Hide Timeline Dock"
-          title="Hide Timeline Dock"
+          aria-label={t("timelineDock.hideDockLabel")}
+          title={t("timelineDock.hideDockLabel")}
           className="flex items-center gap-1 p-1.5 rounded-lg text-muted-foreground/70 hover:text-foreground hover:bg-foreground/5 transition-colors">
           <ChevronDown className="h-3.5 w-3.5" />
         </button>
@@ -1477,25 +1477,25 @@ export function TimelineDock({
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-1.5 text-[9px] font-mono">
               <Music2 className="h-3 w-3 text-primary/60 shrink-0" />
-              <span className="text-muted-foreground">Audio</span>
+              <span className="text-muted-foreground">{t("timelineDock.syncAudioLabel")}</span>
               <span className="text-primary font-bold">{syncAudioTotal > 0 ? fmt(syncAudioTotal) : "—"}</span>
             </div>
             <div className="flex items-center gap-1.5 text-[9px] font-mono">
               <Film className="h-3 w-3 text-muted-foreground/60 shrink-0" />
-              <span className="text-muted-foreground">Video</span>
+              <span className="text-muted-foreground">{t("timelineDock.syncVideoLabel")}</span>
               <span className="text-foreground/80 font-bold">{syncClipsTotal > 0 ? fmt(syncClipsTotal) : "—"}</span>
             </div>
             {syncMismatch ? (
               <div className="flex items-center gap-1 text-[9px] font-mono">
                 <AlertTriangle className="h-2.5 w-2.5 text-amber-400 shrink-0" />
                 <span className="text-amber-400 font-bold">
-                  {syncAudioTotal > syncClipsTotal ? "+" : "-"}{fmt(syncDiffSec)} diff
+                  {t("timelineDock.diffLabel", { sign: syncAudioTotal > syncClipsTotal ? "+" : "-", time: fmt(syncDiffSec) })}
                 </span>
               </div>
             ) : syncAudioTotal > 0 && (
-              <span className="text-[9px] font-mono text-green-400/80">✓ lengths match</span>
+              <span className="text-[9px] font-mono text-green-400/80">{t("timelineDock.lengthsMatchLabel")}</span>
             )}
-            <span className="ml-auto text-[8px] font-black text-muted-foreground/60 uppercase tracking-widest">Sync Mode</span>
+            <span className="ml-auto text-[8px] font-black text-muted-foreground/60 uppercase tracking-widest">{t("timelineDock.syncModeHeading")}</span>
           </div>
 
           <div className="grid grid-cols-3 md:grid-cols-6 gap-1">
@@ -1512,20 +1512,20 @@ export function TimelineDock({
                       ? "border-primary/40 bg-primary/10 text-primary"
                       : "border-border bg-transparent text-muted-foreground/70 hover:border-border/80 hover:text-foreground hover:bg-foreground/5"
                   }`}
-                  title={mode.desc}
+                  title={t(mode.descKey)}
                 >
                   <span className={`shrink-0 ${isSelectedMode ? "text-primary" : "text-muted-foreground/50"}`}>
                     {mode.icon}
                   </span>
-                  <span className="text-[9px] font-bold leading-tight truncate">{mode.short}</span>
+                  <span className="text-[9px] font-bold leading-tight truncate">{t(mode.shortKey)}</span>
                 </button>
               );
             })}
           </div>
 
           <p className="text-[9px] text-muted-foreground/70 leading-relaxed">
-            <span className="text-primary/70 font-bold">{selectedSyncMode.label}:</span>{" "}
-            {selectedSyncMode.desc}
+            <span className="text-primary/70 font-bold">{t(selectedSyncMode.labelKey)}:</span>{" "}
+            {t(selectedSyncMode.descKey)}
           </p>
         </div>
       )}
@@ -1555,13 +1555,13 @@ export function TimelineDock({
           {/* Waveform + fade handles + export range overlay — grows/shrinks with the dock height */}
           <div ref={timelineRef} className="relative cursor-crosshair rounded bg-black overflow-hidden border border-white/5"
             style={{ flexGrow: 36, flexShrink: 1, flexBasis: 0, minHeight: 24 }}
-            onClick={handleTimelineClick} onPointerDown={startRangeCreate} onContextMenu={openAudioCtxMenu} title="Click to seek · drag to select export range · Shift+drag to set loop region · right-click for song options">
+            onClick={handleTimelineClick} onPointerDown={startRangeCreate} onContextMenu={openAudioCtxMenu} title={t("timelineDock.timelineSeekTitle")}>
             {audioUrl ? (
               <RealWaveform audioUrl={audioUrl} progress={totalDur > 0 ? currentTime / totalDur : 0} />
             ) : (
               <div className="w-full h-full flex items-center justify-center gap-2">
                 <Music2 className="h-3 w-3 text-amber-400" />
-                <span className="text-[10px] text-amber-400">Add a song to see the waveform</span>
+                <span className="text-[10px] text-amber-400">{t("timelineDock.waveformEmptyLabel")}</span>
               </div>
             )}
 
@@ -1574,19 +1574,19 @@ export function TimelineDock({
                 <>
                   <div className="absolute inset-y-0 bg-primary/10 pointer-events-none" style={{ left: `${startPct}%`, width: `${Math.max(0, endPct - startPct)}%` }} />
                   <div onPointerDown={(e) => startRangeDrag(e, "start")}
-                    role="slider" tabIndex={0} aria-label="Export range start"
+                    role="slider" tabIndex={0} aria-label={t("timelineDock.exportRangeStartLabel")}
                     aria-valuemin={0} aria-valuemax={Math.round(totalDur * 10) / 10}
                     aria-valuenow={Math.round(exportRange.customStartSec * 10) / 10} aria-valuetext={fmt(exportRange.customStartSec)}
                     onKeyDown={(e) => handleRangeKey(e, "start")} data-testid="dock-range-start"
                     className="absolute top-0 bottom-0 w-1.5 -translate-x-1/2 bg-green-400/70 cursor-ew-resize z-20 hover:bg-green-300"
-                    style={{ left: `${startPct}%` }} title="Export range start" />
+                    style={{ left: `${startPct}%` }} title={t("timelineDock.exportRangeStartLabel")} />
                   <div onPointerDown={(e) => startRangeDrag(e, "end")}
-                    role="slider" tabIndex={0} aria-label="Export range end"
+                    role="slider" tabIndex={0} aria-label={t("timelineDock.exportRangeEndLabel")}
                     aria-valuemin={0} aria-valuemax={Math.round(totalDur * 10) / 10}
                     aria-valuenow={Math.round(exportRange.customEndSec * 10) / 10} aria-valuetext={fmt(exportRange.customEndSec)}
                     onKeyDown={(e) => handleRangeKey(e, "end")} data-testid="dock-range-end"
                     className="absolute top-0 bottom-0 w-1.5 -translate-x-1/2 bg-red-400/70 cursor-ew-resize z-20 hover:bg-red-300"
-                    style={{ left: `${endPct}%` }} title="Export range end" />
+                    style={{ left: `${endPct}%` }} title={t("timelineDock.exportRangeEndLabel")} />
                 </>
               );
             })()}
@@ -1601,22 +1601,22 @@ export function TimelineDock({
                     style={{ left: `${startPct}%`, width: `${Math.max(0, endPct - startPct)}%` }} />
                   <div onPointerDown={(e) => startLoopDrag(e, "start")}
                     onDoubleClick={(e) => { e.stopPropagation(); clearLoopRegion(); }}
-                    role="slider" tabIndex={0} aria-label="Loop start"
+                    role="slider" tabIndex={0} aria-label={t("timelineDock.loopStartLabel")}
                     aria-valuemin={0} aria-valuemax={Math.round(totalDur * 10) / 10}
                     aria-valuenow={Math.round(loop.startSec * 10) / 10} aria-valuetext={fmt(loop.startSec)}
                     onKeyDown={(e) => handleLoopKey(e, "start")} data-testid="dock-loop-start"
                     className="absolute top-0 bottom-0 w-2 -translate-x-1/2 cursor-ew-resize z-20 flex items-center justify-center group"
-                    style={{ left: `${startPct}%` }} title={`Loop start: ${fmt(loop.startSec)} — drag to adjust, double-click to clear`}>
+                    style={{ left: `${startPct}%` }} title={t("timelineDock.loopStartTitle", { time: fmt(loop.startSec) })}>
                     <div className="w-1 h-full bg-violet-400/80 group-hover:bg-violet-300 rounded-full" />
                   </div>
                   <div onPointerDown={(e) => startLoopDrag(e, "end")}
                     onDoubleClick={(e) => { e.stopPropagation(); clearLoopRegion(); }}
-                    role="slider" tabIndex={0} aria-label="Loop end"
+                    role="slider" tabIndex={0} aria-label={t("timelineDock.loopEndLabel")}
                     aria-valuemin={0} aria-valuemax={Math.round(totalDur * 10) / 10}
                     aria-valuenow={Math.round(loop.endSec * 10) / 10} aria-valuetext={fmt(loop.endSec)}
                     onKeyDown={(e) => handleLoopKey(e, "end")} data-testid="dock-loop-end"
                     className="absolute top-0 bottom-0 w-2 -translate-x-1/2 cursor-ew-resize z-20 flex items-center justify-center group"
-                    style={{ left: `${endPct}%` }} title={`Loop end: ${fmt(loop.endSec)} — drag to adjust, double-click to clear`}>
+                    style={{ left: `${endPct}%` }} title={t("timelineDock.loopEndTitle", { time: fmt(loop.endSec) })}>
                     <div className="w-1 h-full bg-violet-400/80 group-hover:bg-violet-300 rounded-full" />
                   </div>
                 </>
@@ -1629,12 +1629,12 @@ export function TimelineDock({
             )}
             {totalDur > 0 && (
               <div onPointerDown={(e) => startFadeDrag(e, "in")}
-                role="slider" tabIndex={0} aria-label="Fade in"
+                role="slider" tabIndex={0} aria-label={t("timelineDock.fadeInLabel")}
                 aria-valuemin={0} aria-valuemax={Math.round(Math.min(15, totalDur / 2) * 10) / 10}
                 aria-valuenow={va.fadeIn} aria-valuetext={`${va.fadeIn.toFixed(1)} seconds`}
                 onKeyDown={(e) => handleFadeKey(e, "in")} data-testid="dock-fade-in"
                 className="absolute top-0 bottom-0 w-2 -translate-x-1/2 cursor-ew-resize z-20 flex items-center justify-center group"
-                style={{ left: `${(va.fadeIn / totalDur) * 100}%` }} title={`Fade in: ${va.fadeIn.toFixed(1)}s — drag to adjust`}>
+                style={{ left: `${(va.fadeIn / totalDur) * 100}%` }} title={t("timelineDock.fadeInTitle", { sec: va.fadeIn.toFixed(1) })}>
                 <div className="w-0.5 h-full bg-amber-400/70 group-hover:bg-amber-300" />
               </div>
             )}
@@ -1645,12 +1645,12 @@ export function TimelineDock({
             )}
             {totalDur > 0 && (
               <div onPointerDown={(e) => startFadeDrag(e, "out")}
-                role="slider" tabIndex={0} aria-label="Fade out"
+                role="slider" tabIndex={0} aria-label={t("timelineDock.fadeOutLabel")}
                 aria-valuemin={0} aria-valuemax={Math.round(Math.min(15, totalDur / 2) * 10) / 10}
                 aria-valuenow={va.fadeOut} aria-valuetext={`${va.fadeOut.toFixed(1)} seconds`}
                 onKeyDown={(e) => handleFadeKey(e, "out")} data-testid="dock-fade-out"
                 className="absolute top-0 bottom-0 w-2 -translate-x-1/2 cursor-ew-resize z-20 flex items-center justify-center group"
-                style={{ left: `${((totalDur - va.fadeOut) / totalDur) * 100}%` }} title={`Fade out: ${va.fadeOut.toFixed(1)}s — drag to adjust`}>
+                style={{ left: `${((totalDur - va.fadeOut) / totalDur) * 100}%` }} title={t("timelineDock.fadeOutTitle", { sec: va.fadeOut.toFixed(1) })}>
                 <div className="w-0.5 h-full bg-amber-400/70 group-hover:bg-amber-300" />
               </div>
             )}
@@ -1664,19 +1664,19 @@ export function TimelineDock({
                   {startPct > 0 && <div className="absolute inset-y-0 left-0 bg-black/80 pointer-events-none z-10" style={{ width: `${startPct}%` }} />}
                   {endPct < 100 && <div className="absolute inset-y-0 right-0 bg-black/80 pointer-events-none z-10" style={{ width: `${100 - endPct}%` }} />}
                   <div onPointerDown={(e) => startCropDrag(e, "start")}
-                    role="slider" tabIndex={0} aria-label="Song crop start"
+                    role="slider" tabIndex={0} aria-label={t("timelineDock.cropStartAria")}
                     aria-valuemin={0} aria-valuemax={Math.round(totalDur * 10) / 10}
                     aria-valuenow={Math.round(songCrop.startSec * 10) / 10} aria-valuetext={fmt(songCrop.startSec)}
                     onKeyDown={(e) => handleCropKey(e, "start")} data-testid="dock-crop-start"
                     className="absolute top-0 bottom-0 w-1.5 -translate-x-1/2 bg-cyan-400/80 cursor-ew-resize z-20 hover:bg-cyan-300"
-                    style={{ left: `${startPct}%` }} title={`Crop start: ${fmt(songCrop.startSec)}`} />
+                    style={{ left: `${startPct}%` }} title={t("timelineDock.cropStartTitle", { time: fmt(songCrop.startSec) })} />
                   <div onPointerDown={(e) => startCropDrag(e, "end")}
-                    role="slider" tabIndex={0} aria-label="Song crop end"
+                    role="slider" tabIndex={0} aria-label={t("timelineDock.cropEndAria")}
                     aria-valuemin={0} aria-valuemax={Math.round(totalDur * 10) / 10}
                     aria-valuenow={Math.round(cropEndResolved * 10) / 10} aria-valuetext={fmt(cropEndResolved)}
                     onKeyDown={(e) => handleCropKey(e, "end")} data-testid="dock-crop-end"
                     className="absolute top-0 bottom-0 w-1.5 -translate-x-1/2 bg-cyan-400/80 cursor-ew-resize z-20 hover:bg-cyan-300"
-                    style={{ left: `${endPct}%` }} title={`Crop end: ${fmt(cropEndResolved)}`} />
+                    style={{ left: `${endPct}%` }} title={t("timelineDock.cropEndTitle", { time: fmt(cropEndResolved) })} />
                 </>
               );
             })()}
@@ -1721,7 +1721,7 @@ export function TimelineDock({
                       style={{ left: `${leftPct}%`, width: `${widthPct}%`, zIndex: selected ? 15 : hasOverlap ? 10 : 5 }}
                     >
                       {hasGap && (
-                        <div className="absolute -left-2 top-0 bottom-0 flex items-center pointer-events-none" title={`Gap: ${timing.gapBeforeSec.toFixed(1)}s`}>
+                        <div className="absolute -left-2 top-0 bottom-0 flex items-center pointer-events-none" title={t("timelineDock.gapTitle", { sec: timing.gapBeforeSec.toFixed(1) })}>
                           <span className="text-[9px] text-white/70 font-mono -translate-x-full whitespace-nowrap bg-black/70 rounded px-1">{timing.gapBeforeSec.toFixed(1)}s gap</span>
                         </div>
                       )}
@@ -1752,12 +1752,12 @@ export function TimelineDock({
                         </div>
                         {!hasClip && <span className="text-[9px] text-amber-400 mr-1 shrink-0 pointer-events-none">⚠</span>}
                         {useLipSync && <span className="text-[8px] text-violet-300 mr-1 shrink-0 font-bold pointer-events-none">LS</span>}
-                        {hasOverlap && <span className="text-[8px] text-pink-300 mr-1 shrink-0 font-bold pointer-events-none" title={`Overlap: ${timing.overlapWithPrevSec.toFixed(1)}s → transition`}>⇄{timing.overlapWithPrevSec.toFixed(1)}s</span>}
+                        {hasOverlap && <span className="text-[8px] text-pink-300 mr-1 shrink-0 font-bold pointer-events-none" title={t("timelineDock.overlapTitle", { sec: timing.overlapWithPrevSec.toFixed(1) })}>⇄{timing.overlapWithPrevSec.toFixed(1)}s</span>}
                         {selected && !timelineLocked && (
                           <>
                             <div className="absolute left-0 top-0 bottom-0 w-3 cursor-ew-resize z-20 flex items-center justify-center hover:bg-white/10 rounded-l transition-colors"
-                              title="Trim clip content start — scene length is set in the Clips tab (Details → Timing)"
-                              role="slider" tabIndex={0} aria-label={`Trim clip ${i + 1} start`}
+                              title={t("timelineDock.trimStartTitle")}
+                              role="slider" tabIndex={0} aria-label={t("timelineDock.trimStartAria", { n: i + 1 })}
                               aria-valuemin={0} aria-valuemax={Math.round(clipDur * 0.45 * 10) / 10}
                               aria-valuenow={clipEdits[scene.id]?.trimStart ?? 0} aria-valuetext={`${(clipEdits[scene.id]?.trimStart ?? 0).toFixed(1)} seconds trimmed from the start`}
                               onKeyDown={(e) => handleTrimKey(e, "start", scene.id, clipDur, clipStart)}
@@ -1766,8 +1766,8 @@ export function TimelineDock({
                               <div className="w-1 h-3/4 bg-white/80 rounded-full" />
                             </div>
                             <div className="absolute right-0 top-0 bottom-0 w-3 cursor-ew-resize z-20 flex items-center justify-center hover:bg-white/10 rounded-r transition-colors"
-                              title="Trim clip content end — scene length is set in the Clips tab (Details → Timing)"
-                              role="slider" tabIndex={0} aria-label={`Trim clip ${i + 1} end`}
+                              title={t("timelineDock.trimEndTitle")}
+                              role="slider" tabIndex={0} aria-label={t("timelineDock.trimEndAria", { n: i + 1 })}
                               aria-valuemin={0} aria-valuemax={Math.round(clipDur * 0.45 * 10) / 10}
                               aria-valuenow={clipEdits[scene.id]?.trimEnd ?? 0} aria-valuetext={`${(clipEdits[scene.id]?.trimEnd ?? 0).toFixed(1)} seconds trimmed from the end`}
                               onKeyDown={(e) => handleTrimKey(e, "end", scene.id, clipDur, clipStart)}
@@ -1844,8 +1844,8 @@ export function TimelineDock({
                               {selected && !timelineLocked && (
                                 <>
                                   <div className="absolute left-0 top-0 bottom-0 w-3 cursor-ew-resize z-20 flex items-center justify-center hover:bg-white/10 rounded-l transition-colors"
-                                    title="Trim clip content start — scene length is set in the Clips tab (Details → Timing)"
-                                    role="slider" tabIndex={0} aria-label={`Trim clip ${i + 1} start`}
+                                    title={t("timelineDock.trimStartTitle")}
+                                    role="slider" tabIndex={0} aria-label={t("timelineDock.trimStartAria", { n: i + 1 })}
                                     aria-valuemin={0} aria-valuemax={Math.round(clipDur * 0.45 * 10) / 10}
                                     aria-valuenow={clipEdits[scene.id]?.trimStart ?? 0} aria-valuetext={`${(clipEdits[scene.id]?.trimStart ?? 0).toFixed(1)} seconds trimmed from the start`}
                                     onKeyDown={(e) => handleTrimKey(e, "start", scene.id, clipDur, clipStart)}
@@ -1854,8 +1854,8 @@ export function TimelineDock({
                                     <div className="w-1 h-3/4 bg-white/80 rounded-full" />
                                   </div>
                                   <div className="absolute right-0 top-0 bottom-0 w-3 cursor-ew-resize z-20 flex items-center justify-center hover:bg-white/10 rounded-r transition-colors"
-                                    title="Trim clip content end — scene length is set in the Clips tab (Details → Timing)"
-                                    role="slider" tabIndex={0} aria-label={`Trim clip ${i + 1} end`}
+                                    title={t("timelineDock.trimEndTitle")}
+                                    role="slider" tabIndex={0} aria-label={t("timelineDock.trimEndAria", { n: i + 1 })}
                                     aria-valuemin={0} aria-valuemax={Math.round(clipDur * 0.45 * 10) / 10}
                                     aria-valuenow={clipEdits[scene.id]?.trimEnd ?? 0} aria-valuetext={`${(clipEdits[scene.id]?.trimEnd ?? 0).toFixed(1)} seconds trimmed from the end`}
                                     onKeyDown={(e) => handleTrimKey(e, "end", scene.id, clipDur, clipStart)}
