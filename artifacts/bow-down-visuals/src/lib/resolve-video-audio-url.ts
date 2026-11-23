@@ -12,6 +12,16 @@ export const VIDEO_AUDIO_SOURCE_LABELS: Record<VideoAudioSource, string> = {
   none: "No Audio",
 };
 
+/** Display-only locale keys for the source labels (W7-C05): the stored
+ *  source ids never change; renders map id -> key -> t(). */
+export const VIDEO_AUDIO_SOURCE_LABEL_KEYS: Record<VideoAudioSource, string> = {
+  uploaded: "videoAudioSource.uploaded",
+  "full-mix": "videoAudioSource.fullMix",
+  instrumental: "videoAudioSource.instrumental",
+  acapella: "videoAudioSource.acapella",
+  none: "videoAudioSource.none",
+};
+
 interface VideoAudioResolution {
   /** The URL that both preview and export should use. */
   url: string | null;

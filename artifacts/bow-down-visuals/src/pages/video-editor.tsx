@@ -164,7 +164,7 @@ import {
 } from "@/lib/audio-export";
 import {
   resolveVideoAudio,
-  VIDEO_AUDIO_SOURCE_LABELS,
+  VIDEO_AUDIO_SOURCE_LABEL_KEYS,
 } from "@/lib/resolve-video-audio-url";
 
 type EditorTab = EditorSectionId;
@@ -4224,7 +4224,7 @@ export default function VideoEditor() {
                   : previewAudioResolution.fallbackSource === "first-stem"
                   ? t("videoEditor.fallbackFirstStem")
                   : t("videoEditor.fallbackNoAudio"),
-                label: VIDEO_AUDIO_SOURCE_LABELS[settings.musicStudio.videoAudio.source],
+                label: t(VIDEO_AUDIO_SOURCE_LABEL_KEYS[settings.musicStudio.videoAudio.source]),
               })}
             >
               <AlertTriangle className="h-3 w-3 text-amber-400 shrink-0" />

@@ -35,7 +35,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   hasRenderedVideoAudioExport,
   resolveVideoAudio,
-  VIDEO_AUDIO_SOURCE_LABELS,
+  VIDEO_AUDIO_SOURCE_LABEL_KEYS,
 } from "@/lib/resolve-video-audio-url";
 import type { DirectAudioExportStatus } from "@/lib/audio-export";
 
@@ -494,7 +494,7 @@ export function ExportSection({
                 <p className="text-xs text-amber-200/60 mt-0.5 leading-relaxed">
                    {selectedMixMissing
                      ? t("exportSection.mixMissingBody", {
-                         label: VIDEO_AUDIO_SOURCE_LABELS[va.source],
+                         label: t(VIDEO_AUDIO_SOURCE_LABEL_KEYS[va.source]),
                          fallback:
                            audioResolution.fallbackSource === "project-audio"
                              ? t("exportSection.fallbackUploadedSong")

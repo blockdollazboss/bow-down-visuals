@@ -28812,5 +28812,12 @@
   },
   "timelineLock": {
     "message": "Timeline is locked — unlock it in the Studio tab to edit clips."
+  },
+  "videoAudioSource": {
+    "uploaded": "Uploaded Original Song",
+    "fullMix": "Exported Full Mix",
+    "instrumental": "Exported Instrumental",
+    "acapella": "Exported Acapella",
+    "none": "No Audio"
   }
 }
