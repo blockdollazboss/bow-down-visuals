@@ -44,7 +44,12 @@ describe("the main load: the releases leg is the desk, the other two are additiv
 
   it("pricing and vault record conditionally on their own ok, inside the same load", () => {
     expect(load).toContain("setPricing(pRes.ok ? parseReleasePricing(await pRes.json().catch(() => null)) : null);");
-    expect(load).toContain("setVaulted(vRes.ok ? parseVaultedCount(await vRes.json().catch(() => null)) : 0);");
+    /* W8-B09: the same status payload now also seeds the
+       per-release vaulted-id set the Catalog Vault panel reads —
+       still one read, still conditional on the leg's own ok: a
+       miss leaves vaultData null, the count at 0 and no ids. */
+    expect(load).toContain("const vaultData: unknown = vRes.ok ? await vRes.json().catch(() => null) : null;");
+    expect(load).toContain("setVaulted(vaultData ? parseVaultedCount(vaultData) : 0);");
   });
 });
 
