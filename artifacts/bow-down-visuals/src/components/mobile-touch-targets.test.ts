@@ -139,7 +139,7 @@ describe("S27-10 — Shorts play/pause surface", () => {
     /* The labelled button wraps the video and keeps the tap handler. */
     const slice = shortsSource.slice(buttonOpen, idx + 200);
     expect(slice).toContain("onClick={handleTap}");
-    expect(shortsSource).toContain('aria-label={playing ? "Pause" : "Play"}');
+    expect(shortsSource).toContain('aria-label={playing ? t("shorts.pause") : t("shorts.play")}');
   });
 });
 
@@ -157,7 +157,7 @@ describe("S27-11 — aria-labels for placeholder-only inputs", () => {
   });
 
   it("shorts comment box is labelled in both auth states", () => {
-    expect(shortsSource).toContain('aria-label={isAuthed ? "Add a comment" : "Sign in to join the conversation"}');
+    expect(shortsSource).toContain('aria-label={isAuthed ? t("shorts.addComment") : t("shorts.signInToJoin")}');
   });
 });
 

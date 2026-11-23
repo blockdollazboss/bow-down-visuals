@@ -30,6 +30,7 @@ import {
   shortSoundEditorHref,
 } from "@/lib/short-publish";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 import { SectionBoundary } from "@/components/SectionBoundary";
 import { ReportButton } from "@/components/social/ReportButton";
 
@@ -98,7 +99,8 @@ async function apiGet(path: string) {
 }
 
 export default function ShortsFeed() {
-  usePageTitle("Shorts", "Watch creator shorts on Bow Down Visuals.");
+  const { t } = useTranslation();
+  usePageTitle(t("shorts.pageTitle"), t("shorts.pageDesc"));
   const search = useSearch();
   const { user, getAccessToken } = useAuth();
   const { toast } = useToast();
@@ -195,7 +197,7 @@ export default function ShortsFeed() {
       } catch {
         if (!cancelled) {
           setLoadError(true);
-          toast({ title: "The feed glitched", description: "Pull to try again, chief." });
+          toast({ title: t("shorts.feedGlitchedTitle"), description: t("shorts.feedGlitchedDesc") });
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -280,13 +282,13 @@ export default function ShortsFeed() {
     return (
       <div className="flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-5 bg-black px-6 text-center">
         <AlertTriangle className="h-12 w-12 text-primary" />
-        <h1 className="text-2xl font-bold text-white">Couldn't load the shorts feed.</h1>
+        <h1 className="text-2xl font-bold text-white">{t("shorts.loadErrorTitle")}</h1>
         <p className="max-w-md text-white/60">
-          Something went wrong on our end — that's a failed load, not an empty stage.
+          {t("shorts.loadErrorDesc")}
         </p>
         <button type="button" onClick={() => setRetryNonce((n) => n + 1)}
           className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3 font-bold text-black hover:brightness-110">
-          <RotateCcw className="h-4 w-4" /> Try again
+          <RotateCcw className="h-4 w-4" /> {t("shorts.tryAgain")}
         </button>
       </div>
     );
@@ -296,15 +298,13 @@ export default function ShortsFeed() {
     return (
       <div className="flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-5 bg-black px-6 text-center">
         <Sparkles className="h-12 w-12 text-primary" />
-        <h1 className="text-2xl font-bold text-white">No shorts yet — the stage is yours.</h1>
+        <h1 className="text-2xl font-bold text-white">{t("shorts.emptyTitle")}</h1>
         <p className="max-w-md text-white/60">
-          Post your first short and here's how shorts earn: fans tip you straight from the rail,
-          priced downloads sell while you sleep, your sound pays you every time someone uses it,
-          and challenges put your name on the leaderboard.
+          {t("shorts.emptyDesc")}
         </p>
         <Link href={postShortPublishHref()}
           className="rounded-full bg-primary px-8 py-3 font-bold text-black hover:brightness-110">
-          Post your first short
+          {t("shorts.postFirstShort")}
         </Link>
       </div>
     );
@@ -316,8 +316,8 @@ export default function ShortsFeed() {
       <SectionBoundary name="shorts-header">
         <div className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent px-4 pb-8 pt-3">
           <div>
-            <h1 className="text-xl font-black tracking-tight text-white">⚡ Shorts</h1>
-            <p className="text-xs text-white/50">your For You page, but you own it</p>
+            <h1 className="text-xl font-black tracking-tight text-white">{t("shorts.headerTitle")}</h1>
+            <p className="text-xs text-white/50">{t("shorts.headerTagline")}</p>
           </div>
           <div className="flex items-center gap-2">
             <KingDuetPanel isHouse={myIsOfficial} authHeaders={authHeaders} />
@@ -353,7 +353,7 @@ export default function ShortsFeed() {
       </div>
 
       {/* big record button — 1 star: pure feed + post. Never gated. */}
-      <Link href={postShortPublishHref()} title="Post a short"
+      <Link href={postShortPublishHref()} title={t("shorts.postShort")}
         className="absolute bottom-6 left-1/2 z-20 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-primary text-3xl font-black text-black shadow-[0_0_30px_rgba(212,175,55,0.5)] transition hover:scale-105">
         +
       </Link>
@@ -378,6 +378,7 @@ function ShortCard({
   isOwn: boolean;
   refCode: string;
 }) {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const [playing, setPlaying] = useState(true);
   const [liked, setLiked] = useState(item.viewer_liked);
@@ -419,7 +420,7 @@ function ShortCard({
   }
 
   function doLike() {
-    if (!isAuthed) { toast({ title: "Sign in to like", description: "The love's free — the account is too." }); return; }
+    if (!isAuthed) { toast({ title: t("shorts.signInToLikeTitle"), description: t("shorts.signInToLikeDesc") }); return; }
     const next = !liked;
     setLiked(next);
     setLikeCount((c) => c + (next ? 1 : -1));
@@ -446,7 +447,7 @@ function ShortCard({
   }
 
   async function toggleFollow() {
-    if (!isAuthed) { toast({ title: "Sign in to follow", description: "Your feed gets sharper when it knows your people." }); return; }
+    if (!isAuthed) { toast({ title: t("shorts.signInToFollowTitle"), description: t("shorts.signInToFollowDesc") }); return; }
     const next = !following;
     setFollowing(next);
     onUpdate({ viewer_following: next });
@@ -465,9 +466,9 @@ function ShortCard({
     }
     try {
       await navigator.clipboard.writeText(`${text}\n${url}`);
-      toast({ title: "Link copied", description: "Made with Bow Down Visuals 🦈 — your ref rides along." });
+      toast({ title: t("shorts.linkCopiedTitle"), description: t("shorts.linkCopiedDesc") });
     } catch {
-      toast({ title: "Copy this", description: url });
+      toast({ title: t("shorts.copyThisTitle"), description: url });
     }
   }
 
@@ -480,7 +481,7 @@ function ShortCard({
     const res = await authedFetch(`/api/videos/${item.id}/duet-settings`, "PATCH", { duets_enabled: next }).catch(() => null);
     if (!res || !res.ok) {
       onUpdate({ duets_enabled: !next });
-      toast({ title: "The switch didn't flip", description: "Try again." });
+      toast({ title: t("shorts.switchFailedTitle"), description: "Try again." });
     }
   }
 
@@ -492,7 +493,7 @@ function ShortCard({
       <button
         type="button"
         data-testid="shorts-play-toggle"
-        aria-label={playing ? "Pause" : "Play"}
+        aria-label={playing ? t("shorts.pause") : t("shorts.play")}
         onClick={handleTap}
         className="absolute inset-0 block h-full w-full cursor-pointer appearance-none border-0 bg-transparent p-0"
       >
@@ -518,7 +519,7 @@ function ShortCard({
       )}
 
       {/* mute */}
-      <button onClick={() => setMuted(!muted)} title={muted ? "Unmute" : "Mute"} aria-label={muted ? "Unmute" : "Mute"} aria-pressed={muted}
+      <button onClick={() => setMuted(!muted)} title={muted ? t("shorts.unmute") : t("shorts.mute")} aria-label={muted ? t("shorts.unmute") : t("shorts.mute")} aria-pressed={muted}
         className="absolute right-4 top-16 z-10 rounded-full bg-black/60 p-2.5 text-white">
         {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
       </button>
@@ -532,37 +533,37 @@ function ShortCard({
           whole column clear of the caption row; the phone layout keeps
           bottom-28 untouched. */}
       <div className="absolute bottom-28 right-3 z-10 flex flex-col items-center gap-4 sm:bottom-60">
-        <button onClick={doLike} className="flex flex-col items-center gap-1" title="Like">
+        <button onClick={doLike} className="flex flex-col items-center gap-1" title={t("shorts.like")}>
           <span className={cn("rounded-full bg-black/60 p-3 transition", liked && "bg-red-500/20")}>
             <Heart className={cn("h-6 w-6 text-white", liked && "text-red-500")} fill={liked ? "currentColor" : "none"} />
           </span>
           <span className="text-xs font-semibold text-white">{fmt(likeCount)}</span>
         </button>
-        <button onClick={() => setCommentsOpen(true)} className="flex flex-col items-center gap-1" title="Comments">
+        <button onClick={() => setCommentsOpen(true)} className="flex flex-col items-center gap-1" title={t("shorts.comments")}>
           <span className="rounded-full bg-black/60 p-3"><MessageCircle className="h-6 w-6 text-white" /></span>
           <span className="text-xs font-semibold text-white">{fmt(item.comment_count)}</span>
         </button>
         <button onClick={share} className="flex flex-col items-center gap-1" title="Share">
           <span className="rounded-full bg-black/60 p-3"><Share2 className="h-6 w-6 text-white" /></span>
-          <span className="text-xs font-semibold text-white">Share</span>
+          <span className="text-xs font-semibold text-white">{t("shorts.share")}</span>
         </button>
         {!isOwn && (
           <button onClick={toggleFollow} className="flex flex-col items-center gap-1" title={following ? "Following" : "Follow"}>
             <span className={cn("rounded-full p-3", following ? "bg-primary/30" : "bg-primary")}>
               {following ? <Check className="h-6 w-6 text-primary" /> : <Plus className="h-6 w-6 text-black" />}
             </span>
-            <span className="text-xs font-semibold text-white">{following ? "On" : "Follow"}</span>
+            <span className="text-xs font-semibold text-white">{following ? t("shorts.followOn") : t("shorts.follow")}</span>
           </button>
         )}
         {/* money rail: tip + buy — guide them to the money */}
         {tipHandle && (
-          <Link href={jarPath(tipHandle)} className="flex flex-col items-center gap-1" title="Tip the creator">
+          <Link href={jarPath(tipHandle)} className="flex flex-col items-center gap-1" title={t("shorts.tipCreator")}>
             <span className="rounded-full bg-primary/90 p-3"><HandCoins className="h-6 w-6 text-black" /></span>
-            <span className="text-xs font-semibold text-primary">Tip</span>
+            <span className="text-xs font-semibold text-primary">{t("shorts.tip")}</span>
           </Link>
         )}
         {item.download_price_cents > 0 && (
-          <Link href={`/store/buy/video/${item.id}`} className="flex flex-col items-center gap-1" title="Buy this short">
+          <Link href={`/store/buy/video/${item.id}`} className="flex flex-col items-center gap-1" title={t("shorts.buyShort")}>
             <span className="rounded-full bg-primary/90 p-3"><ShoppingBag className="h-6 w-6 text-black" /></span>
             <span className="text-xs font-semibold text-primary">${(item.download_price_cents / 100).toFixed(2)}</span>
           </Link>
@@ -573,33 +574,33 @@ function ShortCard({
             back door. Stitch is a separate kind and stays. */}
         <div data-min-stars="2" className="flex flex-col items-center gap-4">
           {item.duets_enabled && (
-            <Link href={duetEditorHref(item.id)} className="flex flex-col items-center gap-1" title="Duet this short">
+            <Link href={duetEditorHref(item.id)} className="flex flex-col items-center gap-1" title={t("shorts.duetThis")}>
               <span className="rounded-full bg-black/60 p-3"><Columns2 className="h-6 w-6 text-white" /></span>
-              <span className="text-xs font-semibold text-white">Duet</span>
+              <span className="text-xs font-semibold text-white">{t("shorts.duet")}</span>
             </Link>
           )}
-          <Link href={stitchEditorHref(item.id)} className="flex flex-col items-center gap-1" title="Stitch this short">
+          <Link href={stitchEditorHref(item.id)} className="flex flex-col items-center gap-1" title={t("shorts.stitchThis")}>
             <span className="rounded-full bg-black/60 p-3"><Scissors className="h-6 w-6 text-white" /></span>
-            <span className="text-xs font-semibold text-white">Stitch</span>
+            <span className="text-xs font-semibold text-white">{t("shorts.stitch")}</span>
           </Link>
         </div>
         {/* 4 stars: analytics */}
         <div data-min-stars="4">
-          <button onClick={() => setAnalyticsOpen((o) => !o)} aria-expanded={analyticsOpen} className="flex flex-col items-center gap-1" title="Why am I seeing this?">
+          <button onClick={() => setAnalyticsOpen((o) => !o)} aria-expanded={analyticsOpen} className="flex flex-col items-center gap-1" title={t("shorts.whySeeingTitle")}>
             <span className="rounded-full bg-black/60 p-3"><BarChart3 className="h-6 w-6 text-white" /></span>
-            <span className="text-xs font-semibold text-white">Stats</span>
+            <span className="text-xs font-semibold text-white">{t("shorts.stats")}</span>
           </button>
         </div>
       </div>
 
       {analyticsOpen && (
         <div className="absolute bottom-28 right-16 z-10 w-56 rounded-xl border border-primary/30 bg-black/90 p-3 text-xs text-white">
-          <p className="mb-2 font-bold text-primary">Why you're seeing this</p>
+          <p className="mb-2 font-bold text-primary">{t("shorts.whySeeingHeading")}</p>
           <div className="space-y-1 text-white/70">
-            <p>Feed score: <b className="text-white">{item.score.toFixed(2)}</b></p>
-            <p>Views {fmt(item.view_count)} · Likes {fmt(item.like_count)} · Comments {fmt(item.comment_count)}</p>
-            {item.viewer_following && <p className="text-primary">▲ 2.5× — you follow this creator</p>}
-            <p className="text-white/40">Fresh + moving fast climbs. Post yours.</p>
+            <p>{t("shorts.feedScore")} <b className="text-white">{item.score.toFixed(2)}</b></p>
+            <p>{t("shorts.statsLine", { views: fmt(item.view_count), likes: fmt(item.like_count), comments: fmt(item.comment_count) })}</p>
+            {item.viewer_following && <p className="text-primary">{t("shorts.followBoost")}</p>}
+            <p className="text-white/40">{t("shorts.freshClimbs")}</p>
           </div>
         </div>
       )}
@@ -620,13 +621,13 @@ function ShortCard({
             <Link href={`/artist/${item.creator.slug}`} className="block truncate font-bold text-white hover:text-primary">
               @{item.creator.display_name}
             </Link>
-            <p className="truncate text-xs text-white/50">{fmt(item.view_count)} views</p>
+            <p className="truncate text-xs text-white/50">{t("shorts.viewsLine", { count: fmt(item.view_count) })}</p>
           </div>
           {!isOwn && (
             <button onClick={toggleFollow}
               className={cn("rounded-full px-4 py-1.5 text-sm font-bold",
                 following ? "border border-primary/50 text-primary" : "bg-primary text-black")}>
-              {following ? "Following" : "Follow"}
+              {following ? t("shorts.following") : t("shorts.follow")}
             </button>
           )}
         </div>
@@ -642,7 +643,7 @@ function ShortCard({
           <div className="mb-2 flex flex-wrap gap-2 text-xs">
             <span className="flex items-center gap-1 rounded-full border border-primary/50 bg-primary/15 px-2.5 py-1 font-bold text-primary">
               <Crown className="h-3.5 w-3.5" />
-              King&apos;s pick — house pick by Thy Cheat Code · duet by @{item.creator.display_name}
+              {t("shorts.kingsPickBadge", { name: item.creator.display_name })}
             </span>
           </div>
         )}
@@ -650,15 +651,15 @@ function ShortCard({
         {/* #173: the owner's duet switch, on the video itself */}
         {isOwn && (
           <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-white/70">Duets on this video</span>
+            <span className="font-semibold text-white/70">{t("shorts.duetsOnThisVideo")}</span>
             <button type="button" onClick={toggleDuets} aria-pressed={item.duets_enabled}
               data-testid="duet-switch"
               className={cn("rounded-full px-3 py-1 font-bold",
                 item.duets_enabled ? "bg-primary text-black" : "border border-white/30 text-white/60")}>
-              {item.duets_enabled ? "On — anyone can duet" : "Off"}
+              {item.duets_enabled ? t("shorts.duetsOn") : t("shorts.duetsOff")}
             </button>
             {!item.duets_enabled && (
-              <span className="text-white/40">No duet door is offered, and duet posts are refused.</span>
+              <span className="text-white/40">{t("shorts.duetsOffNote")}</span>
             )}
           </div>
         )}
@@ -670,14 +671,14 @@ function ShortCard({
               <Link href={`/shorts?start=${item.duet_parent.id}`}
                 className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-white/80 hover:bg-white/20">
                 <Columns2 className="h-3.5 w-3.5 text-primary" />
-                Duet of “{item.duet_parent.title ?? "original"}”
+                {t("shorts.duetOf", { title: item.duet_parent.title ?? t("shorts.originalFallback") })}
               </Link>
             )}
             {item.stitch_parent && (
               <Link href={`/shorts?start=${item.stitch_parent.id}`}
                 className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-white/80 hover:bg-white/20">
                 <Scissors className="h-3.5 w-3.5 text-primary" />
-                Stitched from “{item.stitch_parent.title ?? "original"}”
+                {t("shorts.stitchedFrom", { title: item.stitch_parent.title ?? t("shorts.originalFallback") })}
               </Link>
             )}
           </div>
@@ -689,9 +690,9 @@ function ShortCard({
             <button onClick={() => setLinkageOpen(linkageOpen ? null : (item.duet_count >= item.stitch_count ? "duet" : "stitch"))}
               className="flex items-center gap-1 text-xs font-semibold text-primary">
               <ChevronDown className={cn("h-3.5 w-3.5 transition", linkageOpen && "rotate-180")} />
-              {item.duet_count > 0 && `${fmt(item.duet_count)} duet${item.duet_count > 1 ? "s" : ""}`}
+              {item.duet_count > 0 && t(item.duet_count > 1 ? "shorts.duetCountMany" : "shorts.duetCountOne", { count: fmt(item.duet_count) })}
               {item.duet_count > 0 && item.stitch_count > 0 && " · "}
-              {item.stitch_count > 0 && `${fmt(item.stitch_count)} stitche${item.stitch_count > 1 ? "s" : ""}`}
+              {item.stitch_count > 0 && t(item.stitch_count > 1 ? "shorts.stitchCountMany" : "shorts.stitchCountOne", { count: fmt(item.stitch_count) })}
             </button>
             {linkageOpen && <LinkageList videoId={item.id} kind={linkageOpen} />}
           </div>
@@ -716,13 +717,13 @@ function ShortCard({
               className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-white/10 py-1.5 pl-2 pr-3 hover:bg-white/20">
               <Music2 className="h-4 w-4 shrink-0 animate-[spin_4s_linear_infinite] text-primary" />
               <span className="truncate text-xs text-white/85">
-                {item.sound.title ?? "Original sound"} · {fmt(item.sound.use_count)} uses
+                {t("shorts.soundLine", { title: item.sound.title ?? t("shorts.originalSound"), uses: fmt(item.sound.use_count) })}
               </span>
             </Link>
             <div data-min-stars="3">
               <Link href={shortSoundEditorHref(item.sound.id)}
                 className="rounded-full border border-primary/50 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/10">
-                Use this sound
+                {t("shorts.useThisSound")}
               </Link>
             </div>
           </div>
@@ -741,6 +742,7 @@ function ShortCard({
 /* ─── LinkageList — duet/stitch children, each linking back into the feed ── */
 
 function LinkageList({ videoId, kind }: { videoId: string; kind: "duet" | "stitch" }) {
+  const { t } = useTranslation();
   const [kids, setKids] = useState<{ id: string; title: string; thumbnail_url: string | null; king_featured_at?: string | null; creator: { slug: string; display_name: string } | null }[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -758,8 +760,8 @@ function LinkageList({ videoId, kind }: { videoId: string; kind: "duet" | "stitc
     })();
     return () => { cancelled = true; };
   }, [videoId, kind]);
-  if (loading) return <p className="mt-1 text-xs text-white/40">Loading…</p>;
-  if (!kids.length) return <p className="mt-1 text-xs text-white/40">None yet — be the first.</p>;
+  if (loading) return <p className="mt-1 text-xs text-white/40">{t("shorts.loading")}</p>;
+  if (!kids.length) return <p className="mt-1 text-xs text-white/40">{t("shorts.noneYet")}</p>;
   return (
     <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
       {kids.map((k) => (
@@ -770,7 +772,7 @@ function LinkageList({ videoId, kind }: { videoId: string; kind: "duet" | "stitc
           <p className="mt-1 truncate text-[11px] text-white/70">{k.title}</p>
           {k.king_featured_at && (
             <p className="flex items-center gap-0.5 text-[10px] font-bold text-primary">
-              <Crown className="h-3 w-3" /> King&apos;s pick
+              <Crown className="h-3 w-3" /> {t("shorts.kingsPick")}
             </p>
           )}
         </Link>
@@ -790,6 +792,7 @@ function CommentsDrawer({ item, onClose, authHeaders, isAuthed, onCount }: {
   isAuthed: boolean;
   onCount: (n: number) => void;
 }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
   const [comments, setComments] = useState<CommentRow[]>([]);
@@ -812,7 +815,7 @@ function CommentsDrawer({ item, onClose, authHeaders, isAuthed, onCount }: {
   async function post() {
     const text = body.trim();
     if (!text || posting) return;
-    if (!isAuthed) { toast({ title: "Sign in to comment", description: "The floor is open — grab an account." }); return; }
+    if (!isAuthed) { toast({ title: t("shorts.signInToCommentTitle"), description: t("shorts.signInToCommentDesc") }); return; }
     setPosting(true);
     try {
       const res = await fetch(`/api/media/video/${item.id}/comments`, {
@@ -826,10 +829,10 @@ function CommentsDrawer({ item, onClose, authHeaders, isAuthed, onCount }: {
         setBody("");
         onCount(comments.length + 1);
       } else {
-        toast({ title: "Comment didn't land", description: data.error ?? "Try again." });
+        toast({ title: "Comment didn't land", description: data.error ?? t("shorts.tryAgainPeriod") });
       }
     } catch {
-      toast({ title: "Comment didn't land", description: "Try again." });
+      toast({ title: t("shorts.commentFailedTitle"), description: t("shorts.tryAgainPeriod") });
     } finally { setPosting(false); }
   }
 
@@ -837,13 +840,13 @@ function CommentsDrawer({ item, onClose, authHeaders, isAuthed, onCount }: {
     <div className="absolute inset-0 z-30 flex flex-col justify-end" onClick={onClose}>
       <div className="flex max-h-[70%] flex-col rounded-t-2xl border-t border-primary/30 bg-zinc-950 p-4" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
-          <p className="font-bold text-white">{comments.length} comment{comments.length === 1 ? "" : "s"}</p>
-          <button aria-label="Close" onClick={onClose} className="rounded-full bg-white/10 p-1.5 text-white"><X className="h-4 w-4" /></button>
+          <p className="font-bold text-white">{t(comments.length === 1 ? "shorts.commentCountOne" : "shorts.commentCountMany", { count: comments.length })}</p>
+          <button aria-label={t("shorts.close")} onClick={onClose} className="rounded-full bg-white/10 p-1.5 text-white"><X className="h-4 w-4" /></button>
         </div>
         <div className="mb-3 flex-1 space-y-3 overflow-y-auto">
           {loading && <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />}
           {!loading && !comments.length && (
-            <p className="py-6 text-center text-sm text-white/40">No comments yet. Say the thing everyone's thinking.</p>
+            <p className="py-6 text-center text-sm text-white/40">{t("shorts.noCommentsYet")}</p>
           )}
           {comments.map((c) => (
             <div key={c.id} className="rounded-xl bg-white/5 p-3">
@@ -865,10 +868,10 @@ function CommentsDrawer({ item, onClose, authHeaders, isAuthed, onCount }: {
         </div>
         <div className="flex gap-2">
           <input value={body} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => e.key === "Enter" && post()}
-            aria-label={isAuthed ? "Add a comment" : "Sign in to join the conversation"}
-            placeholder={isAuthed ? "Add a comment…" : "Sign in to join the conversation"}
+            aria-label={isAuthed ? t("shorts.addComment") : t("shorts.signInToJoin")}
+            placeholder={isAuthed ? t("shorts.addCommentPlaceholder") : t("shorts.signInToJoin")}
             className="flex-1 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/30" />
-          <button onClick={post} disabled={posting || !body.trim()} aria-label="Send comment"
+          <button onClick={post} disabled={posting || !body.trim()} aria-label={t("shorts.sendComment")}
             className="rounded-full bg-primary p-2.5 text-black disabled:opacity-40">
             {posting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
           </button>
@@ -898,6 +901,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
   isHouse: boolean;
   authHeaders: () => Promise<Record<string, string>>;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -971,7 +975,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
           id: videoId,
           message: data && typeof data.error === "string" && data.error
             ? data.error
-            : "The pick didn't land. Try again.",
+            : t("shorts.pickFailedFallback"),
         });
         return;
       }
@@ -986,7 +990,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
         setFeatured(rail.featured);
       } catch { /* the folded server stamp above already tells the truth */ }
     } catch {
-      setPickError({ id: videoId, message: "The pick didn't land. Try again." });
+      setPickError({ id: videoId, message: t("shorts.pickFailedFallback") });
     } finally {
       setPendingPickId(null);
     }
@@ -994,42 +998,39 @@ function KingDuetPanel({ isHouse, authHeaders }: {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} title="Duet the King"
+      <button onClick={() => setOpen(true)} title={t("shorts.duetTheKing")}
         data-testid="king-duet-open"
         className="flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-black text-black hover:brightness-110">
-        <Crown className="h-4 w-4" /> Duet the King
+        <Crown className="h-4 w-4" /> {t("shorts.duetTheKing")}
       </button>
       {open && (
         <div className="fixed inset-0 z-40 flex justify-end bg-black/70" onClick={() => setOpen(false)}>
           <div className="flex h-full w-96 max-w-[88vw] flex-col border-l border-primary/30 bg-zinc-950 p-4" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between">
               <p className="flex items-center gap-2 font-black text-white">
-                <Crown className="h-5 w-5 text-primary" /> Duet the King
+                <Crown className="h-5 w-5 text-primary" /> {t("shorts.duetTheKing")}
               </p>
-              <button aria-label="Close" onClick={() => setOpen(false)} className="rounded-full bg-white/10 p-1.5 text-white"><X className="h-4 w-4" /></button>
+              <button aria-label={t("shorts.close")} onClick={() => setOpen(false)} className="rounded-full bg-white/10 p-1.5 text-white"><X className="h-4 w-4" /></button>
             </div>
             <p className="mb-4 text-xs leading-relaxed text-white/50">
-              Thy Cheat Code posts a clip and opens it for duets — same rails as every duet here.
-              The featured duet below is the King&apos;s own <b className="text-primary">house pick</b>,
-              and the fan who made it is credited right on the pick.
+              {t("shorts.kingIntroA")}<b className="text-primary">{t("shorts.kingIntroB")}</b>{t("shorts.kingIntroC")}
             </p>
             {isHouse && (
               <p className="mb-4 rounded-xl border border-primary/40 bg-primary/10 p-3 text-xs leading-relaxed text-white/80" data-testid="king-pick-house-note">
-                You&apos;re on the King&apos;s house account — set or lift the pick right here.
-                Open a clip&apos;s duets below and crown one. The fan is told the moment it lands.
+                {t("shorts.kingHouseNoteA")}
               </p>
             )}
             <div className="flex-1 space-y-5 overflow-y-auto">
               {loading && <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />}
               {!loading && failed && (
                 <p className="py-8 text-center text-sm text-red-300" data-testid="king-duet-error">
-                  The King&apos;s rail couldn&apos;t load — close and reopen to retry.
+                  {t("shorts.kingRailError")}
                 </p>
               )}
               {!loading && !failed && (
                 <>
                   <div>
-                    <p className="mb-2 text-xs font-black uppercase tracking-wider text-primary">Open now — duet the King&apos;s clip</p>
+                    <p className="mb-2 text-xs font-black uppercase tracking-wider text-primary">{t("shorts.openNowHeading")}</p>
                     {clips.length ? clips.map((c) => (
                       <div key={c.id} className="mb-2 rounded-xl border border-white/10 bg-white/5 p-3">
                         <div className="flex gap-3">
@@ -1039,17 +1040,17 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-bold text-white">{c.title}</p>
                             <p className="text-xs text-white/50">
-                              by @{c.creator?.display_name ?? "Thy Cheat Code"} · {fmt(c.duet_count)} duet{c.duet_count === 1 ? "" : "s"} so far
+                              {t(c.duet_count === 1 ? "shorts.clipMetaOne" : "shorts.clipMetaMany", { name: c.creator?.display_name ?? t("shorts.defaultCreator"), count: fmt(c.duet_count) })}
                             </p>
                             <Link href={duetEditorHref(c.id)}
                               className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-[11px] font-black text-black hover:brightness-110">
-                              <Columns2 className="h-3.5 w-3.5" /> Duet this clip
+                              <Columns2 className="h-3.5 w-3.5" /> {t("shorts.duetThisClip")}
                             </Link>
                             {isHouse && (
                               <button type="button" onClick={() => togglePickList(c.id)} aria-expanded={pickClipId === c.id}
                                 data-testid="king-pick-open"
                                 className="ml-2 mt-2 inline-flex items-center gap-1 rounded-full border border-primary/50 px-3 py-1.5 text-[11px] font-bold text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                                <Crown className="h-3.5 w-3.5" /> {pickClipId === c.id ? "Hide duets" : "Pick the featured duet"}
+                                <Crown className="h-3.5 w-3.5" /> {pickClipId === c.id ? t("shorts.hideDuets") : t("shorts.pickFeaturedDuet")}
                               </button>
                             )}
                           </div>
@@ -1059,15 +1060,15 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                             {candidatesLoading && <Loader2 className="mx-auto h-5 w-5 animate-spin text-primary" />}
                             {!candidatesLoading && candidatesFailed && (
                               <p className="text-xs text-red-300" data-testid="king-pick-list-error">
-                                Those duets couldn&apos;t load.{" "}
+                                {t("shorts.pickListError")}{" "}
                                 <button type="button" onClick={() => void loadCandidates(c.id)}
                                   className="font-bold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                                  Retry
+                                  {t("shorts.retry")}
                                 </button>
                               </p>
                             )}
                             {!candidatesLoading && !candidatesFailed && candidates.length === 0 && (
-                              <p className="text-xs text-white/40">No duets of this clip yet — the pick waits for the first fan.</p>
+                              <p className="text-xs text-white/40">{t("shorts.noDuetsYet")}</p>
                             )}
                             {!candidatesLoading && !candidatesFailed && candidates.map((d) => (
                               <div key={d.id} className="flex items-center gap-2 rounded-lg bg-black/30 p-2">
@@ -1077,7 +1078,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate text-xs font-bold text-white">{d.title}</p>
                                   <p className="truncate text-[11px] text-white/50">
-                                    duet by @{d.creator?.display_name ?? "a fan"} · {fmt(d.view_count)} views
+                                    {t("shorts.candidateMeta", { name: d.creator?.display_name ?? t("shorts.fanFallback"), count: fmt(d.view_count) })}
                                   </p>
                                   {pickError?.id === d.id && (
                                     <p role="alert" data-testid="king-pick-error" className="text-[11px] text-red-300">{pickError.message}</p>
@@ -1086,19 +1087,19 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                                 {isKingFeatured(d) ? (
                                   <>
                                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-black text-black">
-                                      <Crown className="h-3 w-3" /> King&apos;s pick
+                                      <Crown className="h-3 w-3" /> {t("shorts.kingsPick")}
                                     </span>
                                     <button type="button" onClick={() => void setPick(d.id, false)} disabled={pendingPickId === d.id}
-                                      data-testid="king-pick-remove" aria-label={`Lift the King's pick from “${d.title}”`}
+                                      data-testid="king-pick-remove" aria-label={t("shorts.liftPickAria", { title: d.title })}
                                       className="shrink-0 rounded-full border border-white/25 px-3 py-1.5 text-[11px] font-bold text-white/80 hover:bg-white/10 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                                      {pendingPickId === d.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Lift pick"}
+                                      {pendingPickId === d.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("shorts.liftPick")}
                                     </button>
                                   </>
                                 ) : (
                                   <button type="button" onClick={() => void setPick(d.id, true)} disabled={pendingPickId === d.id}
-                                    data-testid="king-pick-feature" aria-label={`Feature “${d.title}” as the King's pick`}
+                                    data-testid="king-pick-feature" aria-label={t("shorts.featureAria", { title: d.title })}
                                     className="shrink-0 rounded-full bg-primary px-3 py-1.5 text-[11px] font-black text-black hover:brightness-110 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                                    {pendingPickId === d.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Feature"}
+                                    {pendingPickId === d.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("shorts.feature")}
                                   </button>
                                 )}
                               </div>
@@ -1107,11 +1108,11 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                         )}
                       </div>
                     )) : (
-                      <p className="py-4 text-sm text-white/40">The King hasn&apos;t opened a clip yet — watch this space.</p>
+                      <p className="py-4 text-sm text-white/40">{t("shorts.noClipOpened")}</p>
                     )}
                   </div>
                   <div>
-                    <p className="mb-2 text-xs font-black uppercase tracking-wider text-primary">The King&apos;s featured pick</p>
+                    <p className="mb-2 text-xs font-black uppercase tracking-wider text-primary">{t("shorts.featuredPickHeading")}</p>
                     {featured.length ? featured.map((f) => (
                       <div key={f.id} className="mb-2 rounded-xl border border-primary/40 bg-primary/10 p-3">
                         <div className="flex gap-3">
@@ -1121,18 +1122,18 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-bold text-white">{f.title}</p>
                             <p className="text-xs text-white/70">
-                              duet by <Link href={`/artist/${f.creator?.slug ?? ""}`} className="font-bold text-primary hover:underline">@{f.creator?.display_name ?? "a fan"}</Link>
-                              {f.duet_parent ? <> of the King&apos;s “{f.duet_parent.title ?? "clip"}”</> : null}
+                              {t("shorts.duetByPrefix")}<Link href={`/artist/${f.creator?.slug ?? ""}`} className="font-bold text-primary hover:underline">@{f.creator?.display_name ?? t("shorts.fanFallback")}</Link>
+                              {f.duet_parent ? <>{t("shorts.kingClipSuffix", { title: f.duet_parent.title ?? t("shorts.clipFallback") })}</> : null}
                             </p>
                             <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-black text-black">
-                              <Crown className="h-3 w-3" /> HOUSE PICK — THY CHEAT CODE
+                              <Crown className="h-3 w-3" /> {t("shorts.housePickBadge")}
                             </p>
                             {isHouse && (
                               <div className="mt-2">
                                 <button type="button" onClick={() => void setPick(f.id, false)} disabled={pendingPickId === f.id}
-                                  data-testid="king-pick-remove" aria-label={`Lift the King's pick from “${f.title}”`}
+                                  data-testid="king-pick-remove" aria-label={t("shorts.liftPickAria", { title: f.title })}
                                   className="rounded-full border border-white/25 px-3 py-1.5 text-[11px] font-bold text-white/80 hover:bg-white/10 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                                  {pendingPickId === f.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Lift pick"}
+                                  {pendingPickId === f.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("shorts.liftPick")}
                                 </button>
                                 {pickError?.id === f.id && (
                                   <p role="alert" data-testid="king-pick-error" className="mt-1 text-[11px] text-red-300">{pickError.message}</p>
@@ -1143,7 +1144,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                         </div>
                       </div>
                     )) : (
-                      <p className="py-4 text-sm text-white/40">No pick yet — the best duet of the King&apos;s clip takes this spot.</p>
+                      <p className="py-4 text-sm text-white/40">{t("shorts.noPickYet")}</p>
                     )}
                   </div>
                 </>
@@ -1159,6 +1160,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
 /* ─── ShortsMenu — trending challenges + sounds, all linking somewhere real ─ */
 
 function ShortsMenu() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"challenges" | "sounds">("challenges");
   const [challenges, setChallenges] = useState<{ slug: string; title: string; hashtag: string; entry_count: number; prize_text: string; prize_pool_credits?: number; effective_status?: string }[]>([]);
@@ -1187,7 +1189,7 @@ function ShortsMenu() {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} title="Trending"
+      <button onClick={() => setOpen(true)} title={t("shorts.trending")}
         className="flex items-center gap-1.5 rounded-full border border-primary/40 bg-black/50 px-3 py-1.5 text-xs font-bold text-primary">
         <Trophy className="h-4 w-4" /> Trending
       </button>
@@ -1198,14 +1200,14 @@ function ShortsMenu() {
               <div className="flex gap-2">
                 <button onClick={() => setTab("challenges")}
                   className={cn("rounded-full px-3 py-1.5 text-xs font-bold", tab === "challenges" ? "bg-primary text-black" : "bg-white/10 text-white/70")}>
-                  Challenges
+                  {t("shorts.challenges")}
                 </button>
                 <button onClick={() => setTab("sounds")}
                   className={cn("rounded-full px-3 py-1.5 text-xs font-bold", tab === "sounds" ? "bg-primary text-black" : "bg-white/10 text-white/70")}>
-                  Sounds
+                  {t("shorts.sounds")}
                 </button>
               </div>
-              <button aria-label="Close" onClick={() => setOpen(false)} className="rounded-full bg-white/10 p-1.5 text-white"><X className="h-4 w-4" /></button>
+              <button aria-label={t("shorts.close")} onClick={() => setOpen(false)} className="rounded-full bg-white/10 p-1.5 text-white"><X className="h-4 w-4" /></button>
             </div>
             <div className="flex-1 space-y-2 overflow-y-auto">
               {loading && <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />}
@@ -1217,22 +1219,22 @@ function ShortsMenu() {
                       className="rounded-xl border border-white/10 bg-white/5 p-3 hover:border-primary/40">
                       <Link href={`/challenge/${c.slug}`}>
                         <p className="font-bold text-white">{c.title}</p>
-                        <p className="text-xs text-primary">#{c.hashtag} · {fmt(c.entry_count)} entries</p>
+                        <p className="text-xs text-primary">{t("shorts.entriesLine", { hashtag: c.hashtag, count: fmt(c.entry_count) })}</p>
                         {(c.prize_pool_credits ?? 0) > 0 ? (
-                          <p className="mt-1 text-xs font-bold text-primary">🏆 {formatBucs(c.prize_pool_credits!)} prize pool</p>
+                          <p className="mt-1 text-xs font-bold text-primary">{t("shorts.prizePool", { amount: formatBucs(c.prize_pool_credits!) })}</p>
                         ) : c.prize_text ? (
-                          <p className="mt-1 text-xs text-white/60">🏆 {c.prize_text}</p>
+                          <p className="mt-1 text-xs text-white/60">{t("shorts.prizeText", { text: c.prize_text })}</p>
                         ) : null}
                       </Link>
                       {enterable && (
                         <Link href={`/publish?challenge=${encodeURIComponent(c.slug)}`}
                           className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-[11px] font-black text-black hover:brightness-110">
-                          <Plus className="h-3.5 w-3.5" /> Enter this challenge
+                          <Plus className="h-3.5 w-3.5" /> {t("shorts.enterChallenge")}
                         </Link>
                       )}
                     </div>
                   );
-                }) : challengesFailed ? <p className="py-8 text-center text-sm text-red-300" data-testid="shorts-menu-challenges-error">Trending challenges couldn&apos;t load — close and reopen to retry.</p> : <p className="py-8 text-center text-sm text-white/40">No challenges yet — start the first one and own the wave.</p>
+                }) : challengesFailed ? <p className="py-8 text-center text-sm text-red-300" data-testid="shorts-menu-challenges-error">{t("shorts.challengesError")}</p> : <p className="py-8 text-center text-sm text-white/40">{t("shorts.noChallengesYet")}</p>
               )}
               {!loading && tab === "sounds" && (
                 sounds.length ? sounds.map((s) => (
@@ -1240,16 +1242,16 @@ function ShortsMenu() {
                     className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 hover:border-primary/40">
                     <span className="rounded-full bg-primary/15 p-2"><Music2 className="h-4 w-4 text-primary" /></span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-bold text-white">{s.title ?? "Untitled sound"}</p>
-                      <p className="text-xs text-white/50">{fmt(s.use_count)} uses
-                        {s.is_earning && <span className="ml-1 font-bold text-primary">· 💰 earning</span>}</p>
+                      <p className="truncate font-bold text-white">{s.title ?? t("shorts.untitledSound")}</p>
+                      <p className="text-xs text-white/50">{t("shorts.usesLine", { count: fmt(s.use_count) })}
+                        {s.is_earning && <span className="ml-1 font-bold text-primary">{t("shorts.earningSuffix")}</span>}</p>
                     </div>
                   </Link>
-                )) : soundsFailed ? <p className="py-8 text-center text-sm text-red-300" data-testid="shorts-menu-sounds-error">Trending sounds couldn&apos;t load — close and reopen to retry.</p> : <p className="py-8 text-center text-sm text-white/40">No sounds trending yet.</p>
+                )) : soundsFailed ? <p className="py-8 text-center text-sm text-red-300" data-testid="shorts-menu-sounds-error">{t("shorts.soundsError")}</p> : <p className="py-8 text-center text-sm text-white/40">{t("shorts.noSoundsYet")}</p>
               )}
             </div>
             <div data-min-stars="3" className="mt-3 border-t border-white/10 pt-3">
-              <p className="text-xs text-white/40">3★+ unlocks sound tools and trending picks right here.</p>
+              <p className="text-xs text-white/40">{t("shorts.menuNote")}</p>
             </div>
           </div>
         </div>
