@@ -79,6 +79,8 @@ import {
 import { uploadStemFile, readAudioDuration } from "@/lib/audio-stems";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import ArrangementStudio from "@/components/audio-studio/ArrangementStudio";
+import { PodcastMultiplyPanel } from "@/components/audio-studio/PodcastMultiplyPanel";
+import { PodcastPublishPanel } from "@/components/audio-studio/PodcastPublishPanel";
 import { ProducerTagMaker } from "@/components/producer-tag/ProducerTagMaker";
 import {
   humAnalysisOfResponse,
@@ -1859,7 +1861,35 @@ function AudioFullBench(props: {
               stemKeys={result.urls.map((u) => stemKeyOfResultLabel(u.label, t("worldAudioDesk.stemLabel"))).filter((k): k is string => k !== null)}
             />
           ) : null}
+          {/* W8-B04 — Podcast Multiply, mounted whole against the
+              bench's finished-episode result, exactly as PodcastStudio
+              docks it under its result on 2D: the panel's own
+              confirmedFetch rides inside it, so the 300 VB publish-kit
+              charge (POST /api/podcast/multiply, registry-priced)
+              confirms through the same rail as 2D. The bench result
+              carries no chapters, so none are passed — the panel
+              defaults them to an empty list, as on 2D. */}
+          {benchId === "podcast" && result.urls.length > 0 ? (
+            <div data-testid="world-audio-podcast-multiply" className="rounded-2xl bg-[#0d0a04] p-3 text-white">
+              <PodcastMultiplyPanel
+                episodeAudioUrl={result.urls[0]!.url}
+                title={podTitle || "My podcast"}
+                transcript={script}
+              />
+            </div>
+          ) : null}
           <QuestProgressChip isLight={isLight} lines={quest.lines} />
+        </div>
+      ) : null}
+      {/* W8-B05 — Podcast Publish (hosted RSS feed), mounted whole
+          under the podcast bench, its 2D docking on /audio-studio:
+          the member's permanent feed URL + settings save ride
+          inside the panel (GET /api/podcast-feed/me, settings on
+          /api/podcast-feed/me/settings), free rails, exactly as
+          on 2D. */}
+      {benchId === "podcast" ? (
+        <div data-testid="world-audio-podcast-publish">
+          <PodcastPublishPanel />
         </div>
       ) : null}
     </div>

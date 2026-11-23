@@ -134,12 +134,17 @@ describe("ContentIdMonitor — detection update and delete failures reach the er
   const remove = between(src, "async function removeDetection(d: Detection)", "async function logRevenue");
 
   it("cycleDetectionStatus speaks through plainErrorText", () => {
-    expect(cycle).toMatch(/setDetError\(plainErrorText\(err, "Couldn't update the detection\."\)\)/);
+    /* Stack-50 Wave 8 B03 keyed the fallback into contentIdMonitor.*;
+       the sentence lives verbatim in the catalog as
+       updateDetectionFailed ("Couldn't update the detection."). */
+    expect(cycle).toMatch(/setDetError\(plainErrorText\(err, t\("contentIdMonitor\.updateDetectionFailed"\)\)\)/);
     expect(cycle).not.toMatch(/list stays as-is/);
   });
 
   it("removeDetection speaks through plainErrorText", () => {
-    expect(remove).toMatch(/setDetError\(plainErrorText\(err, "Couldn't delete the detection\."\)\)/);
+    /* Stack-50 Wave 8 B03: same keying — deleteDetectionFailed is
+       "Couldn't delete the detection." verbatim in the catalog. */
+    expect(remove).toMatch(/setDetError\(plainErrorText\(err, t\("contentIdMonitor\.deleteDetectionFailed"\)\)\)/);
     expect(remove).not.toMatch(/catch \{\s*\/\* non-fatal \*\//);
   });
 });

@@ -6,6 +6,10 @@ import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { apiErrorMessage } from "@/lib/api-error";
 import { NativeCard } from "./NativeCard";
 import FanDecoderSection from "@/components/analytics-hub/FanDecoderSection";
+import { AudienceRoomPanel } from "@/components/analytics-hub/AudienceRoomPanel";
+import MilestoneTracker from "@/components/analytics-hub/MilestoneTracker";
+import ContentIdMonitor from "@/components/analytics-hub/ContentIdMonitor";
+import { RetentionPanel } from "@/components/trust/TrustPanels";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "./NativeStates";
 import { deskInputCls, useDeskAuthHeaders } from "./CreateDeskLeaf";
 import {
@@ -337,6 +341,34 @@ export function AnalyticsDesk({ isLight }: { isLight: boolean }) {
           component, exactly as on 2D. */}
       <div data-testid="world-analytics-desk-fan-decoder">
         <FanDecoderSection />
+      </div>
+
+      {/* W8-B01 — the Audience Room, the /analytics-hub tab that
+          never crossed over, mounted whole: its own free read
+          (GET /api/audience-room) rides inside the component,
+          exactly as on 2D. */}
+      <div data-testid="world-analytics-desk-audience-room">
+        <AudienceRoomPanel />
+      </div>
+
+      {/* W8-B02 — the Milestone Tracker tab, mounted whole with
+          the per-video Retention strip that renders beside it on
+          2D: the tracker's free log/import rails and the
+          retention lookup ride inside the components. */}
+      <div data-testid="world-analytics-desk-milestones">
+        <MilestoneTracker />
+      </div>
+      <div data-testid="world-analytics-desk-retention">
+        <RetentionPanel />
+      </div>
+
+      {/* W8-B03 — the Content ID Monitor, the /analytics-hub tab
+          that never crossed over, mounted whole beside the Fan
+          Decoder block: opt-ins, detected-use logging and Content
+          ID income logging ride inside the component (free rails),
+          exactly as on 2D. */}
+      <div data-testid="world-analytics-desk-content-id">
+        <ContentIdMonitor />
       </div>
     </div>
   );
