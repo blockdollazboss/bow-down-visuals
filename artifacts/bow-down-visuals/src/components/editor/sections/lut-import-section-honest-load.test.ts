@@ -51,7 +51,9 @@ describe("load — any failed leg raises the failure banner, never an empty libr
     expect(src).toContain("{loadFailed && (");
     expect(src).toContain('data-testid="btn-retry-luts"');
     expect(src).toContain("onClick={() => void loadAll()}");
-    expect(src).toContain("Couldn't load the LUT library");
+    expect(src).toContain('t("lutImportSection.loadFailedText")');
+    const en = JSON.parse(read("../../../locales/en.json")) as { lutImportSection: Record<string, string> };
+    expect(en.lutImportSection.loadFailedText).toContain("Couldn't load the LUT library");
   });
 
   it("My LUTs renders only on a real non-empty read — no empty-library copy exists", () => {
@@ -62,7 +64,7 @@ describe("load — any failed leg raises the failure banner, never an empty libr
 
   it("the no-clips early return is a props state, not a load state", () => {
     expect(src).toContain("if (clips.length === 0) {");
-    expect(src).toContain("No clips on the timeline yet");
+    expect(src).toContain('t("lutImportSection.emptyTitle")');
   });
 });
 
@@ -76,8 +78,8 @@ describe("writes — checked before success", () => {
   it("save: non-ok → error line; the re-select read is the documented best-effort exception", () => {
     const body = slice(src, "async function handleSaveUpload() {", "async function handleDeleteSaved(");
     expect(body).toContain("if (!res!.ok) {");
-    expect(body).toContain('setError(apiErrorMessage(data, "Couldn\'t save that LUT."))');
-    expect(body.indexOf('toast({ title: "Saved to My LUTs"')).toBeGreaterThan(body.indexOf("if (!res!.ok) {"));
+    expect(body).toContain('setError(apiErrorMessage(data, t("lutImportSection.errSaveLut")))');
+    expect(body.indexOf('toast({ title: t("lutImportSection.toastSavedTitle")')).toBeGreaterThan(body.indexOf("if (!res!.ok) {"));
     expect(body).toContain("the save stands; the list above already refreshed");
   });
 
@@ -85,13 +87,13 @@ describe("writes — checked before success", () => {
     const body = slice(src, "async function handleDeleteSaved(", "/* ── Build the multipart payload");
     expect(body).toContain("if (res?.ok) {");
     expect(body).toContain("setMyLuts((prev) => prev.filter((l) => l.id !== id))");
-    expect(body).toContain('toast({ title: "Couldn\'t delete that LUT — try again.", variant: "destructive" })');
+    expect(body).toContain('toast({ title: t("lutImportSection.toastDeleteFailed"), variant: "destructive" })');
   });
 
   it("preview throws the server's message on non-ok before any preview url is minted", () => {
     const body = slice(src, "async function handlePreview() {", "/* ── Paid apply");
     expect(body).toContain("if (!res!.ok) {");
-    expect(body).toContain('setError(apiErrorMessage(data, "Preview failed."))');
+    expect(body).toContain('setError(apiErrorMessage(data, t("lutImportSection.errPreview")))');
     expect(body.indexOf("setPreviewUrl(")).toBeGreaterThan(body.indexOf("if (!res!.ok) {"));
   });
 
@@ -99,7 +101,7 @@ describe("writes — checked before success", () => {
     const body = slice(src, "async function handleApply() {", "/* ── Handoff: use the graded clip");
     expect(body).toContain("if (res === null) return; // user cancelled the credit confirm");
     expect(body).toContain("if (!res.ok || !data.url) {");
-    expect(body).toContain('"LUT apply failed — no Visual Bucs were spent."');
+    expect(body).toContain('t("lutImportSection.errApply")');
     expect(body.indexOf("setResult({ url: data.url!")).toBeGreaterThan(body.indexOf("if (!res.ok || !data.url)"));
     expect(body).toContain("overrideCost: APPLY_COST");
   });
