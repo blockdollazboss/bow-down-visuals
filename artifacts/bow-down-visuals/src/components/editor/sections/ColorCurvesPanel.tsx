@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Activity, RotateCcw } from "lucide-react";
 import {
   defaultColorCurves, colorCurvesActive,
@@ -17,14 +18,14 @@ import {
  * UI says so. Scopes are display-only analysis of the preview frame,
  * computed at 160px wide — labelled as a guide, not a broadcast measure. */
 
-const CHANNELS: { id: CurveChannelId; label: string; color: string }[] = [
+const CHANNELS: { id: CurveChannelId; label: string; labelKey?: string; color: string }[] = [
   { id: "all", label: "RGB", color: "#e5e5e5" },
   { id: "r", label: "R", color: "#f87171" },
   { id: "g", label: "G", color: "#4ade80" },
   { id: "b", label: "B", color: "#60a5fa" },
-  { id: "h", label: "Hue", color: "#e879f9" },
-  { id: "s", label: "Sat", color: "#fbbf24" },
-  { id: "l", label: "Light", color: "#a3a3a3" },
+  { id: "h", label: "Hue", labelKey: "colorCurvesPanel.channels.hue", color: "#e879f9" },
+  { id: "s", label: "Sat", labelKey: "colorCurvesPanel.channels.sat", color: "#fbbf24" },
+  { id: "l", label: "Light", labelKey: "colorCurvesPanel.channels.light", color: "#a3a3a3" },
 ];
 
 function ScopeCanvas({ draw, width = 150, height = 90 }: {
@@ -52,6 +53,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
   onChange: (curves: ColorCurves | null) => void;
   videoRef?: React.RefObject<HTMLVideoElement | null>;
 }) {
+  const { t } = useTranslation();
   const value = curves ?? defaultColorCurves();
   const [channel, setChannel] = useState<CurveChannelId>("all");
   const [selected, setSelected] = useState<number | null>(null);
@@ -101,7 +103,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
     setScopeError(null);
     const video = videoRef?.current;
     if (!video || video.readyState < 2 || video.videoWidth === 0) {
-      setScopeError("No preview frame available yet — play the preview, then analyse.");
+      setScopeError(t("colorCurvesPanel.errNoFrame"));
       return;
     }
     try {
@@ -115,18 +117,18 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
       const img = ctx.getImageData(0, 0, w, h);
       setScopes(computeScopes(img.data, w, h));
     } catch {
-      setScopeError("This frame can't be analysed (cross-origin clip) — scopes need a same-origin preview.");
+      setScopeError(t("colorCurvesPanel.errCrossOrigin"));
     }
   }
 
   return (
     <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-3" data-testid="color-curves-panel">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">Colour curves — after the sliders</p>
+        <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("colorCurvesPanel.heading")}</p>
         {active && (
           <button type="button" onClick={() => onChange(null)}
             className="inline-flex items-center gap-1 text-[11px] font-bold text-white/50 hover:text-white">
-            <RotateCcw className="h-3 w-3" /> Reset curves
+            <RotateCcw className="h-3 w-3" /> {t("colorCurvesPanel.reset")}
           </button>
         )}
       </div>
@@ -138,7 +140,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
               channel === c.id ? "text-black border-transparent" : "border-white/10 text-white/60 hover:text-white"
             }`}
             style={channel === c.id ? { backgroundColor: c.color } : undefined}>
-            {c.label}
+            {c.labelKey ? t(c.labelKey) : c.label}
           </button>
         ))}
       </div>
@@ -166,8 +168,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
         ))}
       </svg>
       <p className="text-[10px] text-white/35">
-        Click to add a point · drag to shape · double-click a point to remove it. RGB curves render exactly at export;
-        Hue/Sat curves are mid-tone approximations at export (Light is exact) — the export never swaps your curve for a preset.
+        {t("colorCurvesPanel.hint")}
       </p>
 
       {/* ── Scopes (#3) — display-only ── */}
@@ -175,15 +176,15 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
         <div className="flex items-center gap-2">
           <button type="button" onClick={analyseFrame}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold border border-white/15 text-white/70 hover:bg-white/5">
-            <Activity className="h-3.5 w-3.5" /> Analyse preview frame
+            <Activity className="h-3.5 w-3.5" /> {t("colorCurvesPanel.analyseBtn")}
           </button>
-          <span className="text-[10px] text-white/35">Scopes are a guide from the preview frame at 160px wide — display only, no export effect.</span>
+          <span className="text-[10px] text-white/35">{t("colorCurvesPanel.scopesNote")}</span>
         </div>
         {scopeError && <p className="text-[11px] text-red-300">{scopeError}</p>}
         {scopes && (
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <p className="text-[10px] font-bold text-white/40 mb-1">Histogram</p>
+              <p className="text-[10px] font-bold text-white/40 mb-1">{t("colorCurvesPanel.scopeHistogram")}</p>
               <ScopeCanvas draw={(ctx, w, h) => {
                 const drawHist = (arr: number[], color: string) => {
                   ctx.fillStyle = color;
@@ -199,7 +200,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
               }} />
             </div>
             <div>
-              <p className="text-[10px] font-bold text-white/40 mb-1">Waveform (luma)</p>
+              <p className="text-[10px] font-bold text-white/40 mb-1">{t("colorCurvesPanel.scopeWaveform")}</p>
               <ScopeCanvas draw={(ctx, w, h) => {
                 const img = ctx.createImageData(w, h);
                 scopes.waveform.forEach((col, xBin) => col.forEach((v, lBin) => {
@@ -214,7 +215,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
               }} />
             </div>
             <div>
-              <p className="text-[10px] font-bold text-white/40 mb-1">Vectorscope</p>
+              <p className="text-[10px] font-bold text-white/40 mb-1">{t("colorCurvesPanel.scopeVectorscope")}</p>
               <ScopeCanvas draw={(ctx, w, h) => {
                 const img = ctx.createImageData(w, h);
                 scopes.vectorscope.forEach((row, vBin) => row.forEach((val, uBin) => {
@@ -232,7 +233,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
         )}
         {scopes && (
           <p className="text-[10px] text-white/30">
-            Analysed {scopes.sampledPixels.toLocaleString()} pixels at {scopes.width}×{scopes.height}.
+            {t("colorCurvesPanel.analysedNote", { pixels: scopes.sampledPixels.toLocaleString(), width: scopes.width, height: scopes.height })}
           </p>
         )}
       </div>

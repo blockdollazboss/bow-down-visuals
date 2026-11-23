@@ -29189,5 +29189,23 @@
     "summaryOne": "{{clips}} clip · {{transitions}} transitions",
     "summaryOther": "{{clips}} clips · {{transitions}} transitions",
     "editAllEffects": "Edit all in Effects →"
+  },
+  "colorCurvesPanel": {
+    "heading": "Colour curves — after the sliders",
+    "reset": "Reset curves",
+    "channels": {
+      "hue": "Hue",
+      "sat": "Sat",
+      "light": "Light"
+    },
+    "hint": "Click to add a point · drag to shape · double-click a point to remove it. RGB curves render exactly at export; Hue/Sat curves are mid-tone approximations at export (Light is exact) — the export never swaps your curve for a preset.",
+    "analyseBtn": "Analyse preview frame",
+    "scopesNote": "Scopes are a guide from the preview frame at 160px wide — display only, no export effect.",
+    "errNoFrame": "No preview frame available yet — play the preview, then analyse.",
+    "errCrossOrigin": "This frame can't be analysed (cross-origin clip) — scopes need a same-origin preview.",
+    "scopeHistogram": "Histogram",
+    "scopeWaveform": "Waveform (luma)",
+    "scopeVectorscope": "Vectorscope",
+    "analysedNote": "Analysed {{pixels}} pixels at {{width}}×{{height}}."
   }
 }
