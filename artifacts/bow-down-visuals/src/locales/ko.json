@@ -19501,7 +19501,283 @@
     "tryAgain": "다시 시도"
   },
   "worldStationPanel": {
-    "transferButton": "Open on the website ↗"
+    "transferButton": "Open on the website ↗",
+      "stations": {
+        "kingdom-board": {
+          "name": "The Kingdom Board",
+          "tagline": "What's live, who's where, and the word around the palace."
+        },
+        "post-office": {
+          "name": "Post Office",
+          "tagline": "Your messages \u2014 write to anyone in the kingdom from here."
+        },
+        "jukebox": {
+          "name": "The Jukebox",
+          "tagline": "The room's queue \u2014 put a song on and it plays for everyone here."
+        },
+        "listening-booth": {
+          "name": "Listening Booth",
+          "tagline": "Your music library \u2014 every song you've made, in one booth."
+        },
+        "beats-desk": {
+          "name": "Beat Marketplace",
+          "tagline": "Beats to license \u2014 Basic, Premium, Exclusive and the producers' own custom licenses."
+        },
+        "charts-desk": {
+          "name": "The Charts",
+          "tagline": "What's climbing across the kingdom right now."
+        },
+        "arcade-cabinets": {
+          "name": "Arcade Cabinets",
+          "tagline": "The arcade \u2014 trivia, skeet, the runner and the rest, for real stakes."
+        },
+        "marble-table": {
+          "name": "The Marble Table",
+          "tagline": "Party games with real people \u2014 open a room or join one at the table."
+        },
+        "my-studio": {
+          "name": "My Studio",
+          "tagline": "Your studio door \u2014 projects, vault and everything that's yours."
+        },
+        "visual-vibes-editor": {
+          "name": "Visual Vibes Editor",
+          "tagline": "Step through into the full editor \u2014 the whole workbench, in-world."
+        },
+        "song-desk": {
+          "name": "Song Desk",
+          "tagline": "Make a song \u2014 words in, a finished track out."
+        },
+        "video-desk": {
+          "name": "Video Desk",
+          "tagline": "Make a video \u2014 the music-video desk."
+        },
+        "song-video-desk": {
+          "name": "Song + Video Desk",
+          "tagline": "Song and video together \u2014 one sitting, one finished piece."
+        },
+        "cover-art-desk": {
+          "name": "Cover Art Desk",
+          "tagline": "Cover art for the piece \u2014 the face it wears out in the world."
+        },
+        "audio-desk": {
+          "name": "Audio Studio Desk",
+          "tagline": "The audio studio \u2014 record, clean and shape sound."
+        },
+        "thumbnail-desk": {
+          "name": "Thumbnail Desk",
+          "tagline": "Thumbnails that get the click \u2014 the studio desk."
+        },
+        "hook-desk": {
+          "name": "Hook Desk",
+          "tagline": "Hooks, captions and CTAs that stop the scroll \u2014 Hook Studio, in-world."
+        },
+        "movies-desk": {
+          "name": "Movies Desk",
+          "tagline": "Movies and series, developed right here \u2014 concepts, episodes and the character bible."
+        },
+        "carousel-desk": {
+          "name": "Carousel Desk",
+          "tagline": "Swipeable carousels \u2014 build the slides, export the PNGs, schedule the post."
+        },
+        "detector-desk": {
+          "name": "Detector Desk",
+          "tagline": "Real or AI-made? Check a picture, a video, or a track before you post it."
+        },
+        "wallpapers-desk": {
+          "name": "Wallpapers Desk",
+          "tagline": "Wallpapers in your exact screen size \u2014 your brand on them, or clean."
+        },
+        "photo-desk": {
+          "name": "Photo Desk",
+          "tagline": "The Photo Studio in-world \u2014 cutouts, backdrops, headshots and product shots."
+        },
+        "daily-drop": {
+          "name": "The Daily Drop",
+          "tagline": "Today's drop \u2014 free Visual Bucs for showing up, claimed right here."
+        },
+        "shark-drops": {
+          "name": "Shark Drops",
+          "tagline": "The hourly crate and the King's shark drops \u2014 first come, first served."
+        },
+        "quest-board": {
+          "name": "The Quest Board",
+          "tagline": "Quests that pay \u2014 create, finish, collect. The board keeps the tally."
+        },
+        "packs-desk": {
+          "name": "Visual Buc Packs",
+          "tagline": "Top up your Visual Bucs right here \u2014 the real packs, the real checkout."
+        },
+        "front-row-gallery": {
+          "name": "The Front Row Gallery",
+          "tagline": "The King's Front Row \u2014 the honored creators, portrait by portrait."
+        },
+        "season-marks-wall": {
+          "name": "The Season Marks Wall",
+          "tagline": "Every court season's final standings, carved as marks \u2014 who placed, and when."
+        },
+        "crowns-desk": {
+          "name": "Crowns & Memberships",
+          "tagline": "Memberships and the Front Row's honors \u2014 yours to hold or to offer."
+        },
+        "winners-circle": {
+          "name": "The Winners' Circle",
+          "tagline": "The palace's contests \u2014 enter a work on a stage, and see who took the honors."
+        },
+        "branding-kit-desk": {
+          "name": "Branding Kit",
+          "tagline": "Your whole look in one kit \u2014 logo, colors, the works."
+        },
+        "branding-shop-desk": {
+          "name": "Branding Shop",
+          "tagline": "The shop \u2014 printed and shipped for you, your brand on real goods."
+        },
+        "press-kit-desk": {
+          "name": "Press Kit",
+          "tagline": "The press kit the world reads \u2014 bio, photos, your best work."
+        },
+        "jewelry-bench": {
+          "name": "Jewelry Bench",
+          "tagline": "Your logo, cast in gold \u2014 design it, price it, get it made."
+        },
+        "smart-cards-stand": {
+          "name": "Smart Cards",
+          "tagline": "Your profile on a card \u2014 tap it, and they land on you."
+        },
+        "merch-bench": {
+          "name": "Merch Bench",
+          "tagline": "Design it, shoot it, plan the drop \u2014 your merch, end to end."
+        },
+        "kingdom-board-plaza": {
+          "name": "The Kingdom Board",
+          "tagline": "The board out on the square \u2014 what's live, who's where, and the word around the palace."
+        },
+        "marketplace": {
+          "name": "The Marketplace",
+          "tagline": "Every creator's shopfront on the square \u2014 browse and buy in-world."
+        },
+        "community-hall": {
+          "name": "Community Hall",
+          "tagline": "Groups, events and the whole kingdom's conversation."
+        },
+        "promote-room": {
+          "name": "Promote Room",
+          "tagline": "Put your work in lights \u2014 promotion that reaches the whole site."
+        },
+        "get-paid-room": {
+          "name": "Get Paid Room",
+          "tagline": "Your earnings \u2014 every Visual Buc your work has made, counted."
+        },
+        "creator-rooms": {
+          "name": "Creator Rooms",
+          "tagline": "The creators' own rooms \u2014 pick a creator and walk into their place."
+        },
+        "stage-bill": {
+          "name": "The Stage Bill",
+          "tagline": "What's on at the palace \u2014 the live slate, read from the stage quarter."
+        },
+        "gardens-slate": {
+          "name": "The Gardens Slate",
+          "tagline": "What's on at the palace \u2014 the live slate, read from the quiet of the gardens."
+        },
+        "row-slate": {
+          "name": "The Row Slate",
+          "tagline": "What's on at the palace \u2014 the live slate, read from the makers' street."
+        },
+        "ateliers-slate": {
+          "name": "The Ateliers Slate",
+          "tagline": "What's on at the palace \u2014 the live slate, read from the fine-work lane."
+        },
+        "boardwalk-slate": {
+          "name": "The Boardwalk Slate",
+          "tagline": "What's on at the palace \u2014 the live slate, read from the waterfront deck."
+        },
+        "heights-slate": {
+          "name": "The Heights Slate",
+          "tagline": "What's on at the palace \u2014 the live slate, read from the residents' court."
+        },
+        "creator-front-row": {
+          "name": "Their Front Row",
+          "tagline": "The creators they keep closest \u2014 portrait by portrait."
+        },
+        "creator-music": {
+          "name": "Their Music",
+          "tagline": "Their published songs \u2014 press play and listen right here."
+        },
+        "creator-screen": {
+          "name": "Their Screen",
+          "tagline": "Their featured video \u2014 the piece they put on the wall."
+        },
+        "creator-store": {
+          "name": "Their Store",
+          "tagline": "Their shopfront \u2014 what's for sale, on the palace's shop rails."
+        },
+        "creator-gallery": {
+          "name": "Their Gallery",
+          "tagline": "Fan art their people made for them \u2014 approved piece by piece."
+        }
+      },
+      "panel": {
+        "guestPitchMembers": "This door is for members \u2014 it works with your own account, your own work, your own name on it.",
+        "guestSignIn": "Sign in to open it",
+        "guestSignInNote": "Signing in always happens on the site itself, never inside a palace panel \u2014 that's deliberate. You'll come back through the same door.",
+        "boardQuiet": "The board is quiet \u2014 the directory hasn't spoken yet.",
+        "boardLiveNowSuffix": ", live now",
+        "boardYoureHereSuffix": ", you're here",
+        "boardLiveBadge": "LIVE",
+        "boardYoureHereBadge": "You're here",
+        "boardMore": " +{{count}} more",
+        "boardFooterWalk": "The board follows the palace live \u2014 tap a room, or walk through a door, and your name moves with you. Shows play on the hall's big screen; the Front Row sits in the Royal Court Chamber, east front door.",
+        "boardFooterNoWalk": "The board follows the palace live \u2014 walk through a door and your name moves with you. Shows play on the hall's big screen; the Front Row sits in the Royal Court Chamber, east front door.",
+        "galleryLoadFailed": "The gallery wouldn't load \u2014 the portraits are fine, the frame slipped.",
+        "tryAgain": "Try again",
+        "galleryHanging": "Hanging the portraits\u2026",
+        "galleryEmpty": "The King's Front Row is unseated right now \u2014 the chairs are here, the portraits come with the court.",
+        "gallerySeat": "Seat #{{position}}",
+        "gallerySeeCard": "See their card \u2192",
+        "galleryFooter": "The King's Front Row \u2014 the honored creators, portrait by portrait. A portrait opens that creator's card, right here in the palace \u2014 their full profile waits on the card's own website link, only if you choose it.",
+        "dailyClaimedNote": "Claimed \u2014 {{amount}} Visual Bucs{{milestone}}. Day {{day}} of your streak.",
+        "dailyMilestoneSuffix": ", a streak milestone",
+        "dailyAlreadyClaimed": "Today's drop is already claimed \u2014 the chest refills at midnight UTC.",
+        "dailyClaimFailed": "The claim didn't land \u2014 the chest is untouched. Try again.",
+        "dailyLedgerFailed": "The vault ledger wouldn't open \u2014 your streak and drops are safe on the real rails.",
+        "dailyOpeningLedger": "Opening the vault ledger\u2026",
+        "dailyStreak": "{{count}}-day streak",
+        "dailyDropToday": "Today's drop: {{amount}} Visual Bucs",
+        "dailyMilestoneToday": " \u2014 and today is a milestone day ({{amount}})",
+        "dailyBonusBalance": "Bonus balance: {{amount}} VB",
+        "dailyClaimButton": "Claim today's drop",
+        "dailyClaimedBadge": "Claimed today \u2014 back tomorrow",
+        "crateClaimedNote": "The crate is yours \u2014 {{amount}} Visual Bucs{{jackpot}}.",
+        "crateJackpotSuffix": " \u2014 the JACKPOT",
+        "crateBeatenNote": "Someone in the kingdom beat you to this hour's crate \u2014 the next one drops at the top of the hour.",
+        "crateFailedNote": "The crate didn't open \u2014 nothing was claimed. Try again.",
+        "dropClaimedNote": "Shark drop claimed \u2014 {{amount}} Visual Bucs.",
+        "dropSlippedFallback": "The drop slipped away \u2014 it may have expired.",
+        "dropClaimFailedNote": "The claim didn't land. Try again.",
+        "crateTitle": "The hourly crate",
+        "crateChecking": "Checking the vault\u2026",
+        "crateUnclaimed": "Unclaimed \u2014 one per hour, for the whole kingdom. First hand takes it.",
+        "crateOpening": "Opening\u2026",
+        "crateClaimButton": "Claim the crate",
+        "crateClaimedThisHour": "Claimed this hour \u2014 the next crate lands in about {{mins}} min.",
+        "dropTitle": "Your shark drop",
+        "dropListening": "Listening for fins\u2026",
+        "dropRailFailed": "The drop rail wouldn't answer \u2014 your drops are safe; the King's dice roll on their own schedule.",
+        "dropWaiting": "{{amount}} Visual Bucs, dropped for you \u2014 it slips away if it expires unclaimed.",
+        "dropClaiming": "Claiming\u2026",
+        "dropClaimButton": "Claim it",
+        "dropNoneWaiting": "No drop waiting right now \u2014 shark drops land on their own tide, at most two a week.",
+        "stepthroughStepped": "\u2014 stepped through, still in the palace",
+        "returnToPalace": "Return to the palace",
+        "openingEditor": "Opening the editor\u2026",
+        "studioEditorName": "Visual Vibes Editor",
+        "studioSteppedFrom": "\u2014 stepped through from {{name}}, still in the palace",
+        "backToMyStudio": "Back to My Studio",
+        "creatorDoorNote": "This door belongs to a creator's room \u2014 step through the King's Plaza arch and pick whose place you're visiting.",
+        "doorNotHung": "This door isn't hung yet \u2014 the room is here, the feature is still on its way in.",
+        "backToRoom": "Back to the room",
+        "closeStation": "Close {{name}}"
+      }
   },
   "worldCommerceStands": {
     "checkoutTransfer": "Continue to checkout on the website",

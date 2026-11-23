@@ -15,12 +15,15 @@ import {
   Gift, Flame, LogIn, DoorOpen,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import type { PalaceStation } from "@/lib/world/stations";
 import type { PanelPayload } from "@/lib/world/panel-payload";
 import { parsePanelPayloadFor } from "@/lib/world/panel-payload";
 import {
   resolveStationPanel,
   editorStepthroughSearch,
+  stationName,
+  stationTagline,
 } from "@/lib/world/station-panel";
 import {
   NativeLoadingState,
@@ -394,22 +397,21 @@ function StepThroughEditor({
    palace (plan §3 — phishing hygiene), so the ask points at the
    site's own door. */
 function GuestPitch({ station, isLight }: { station: PalaceStation; isLight: boolean }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
       <LogIn className="h-7 w-7 text-[#d4af37]" />
       <p className={`max-w-md text-sm ${isLight ? "text-[#6B5B36]" : "text-white/60"}`}>
-        {station.tagline} This door is for members — it works with your own account, your own work,
-        your own name on it.
+        {stationTagline(t, station)} {t("worldStationPanel.panel.guestPitchMembers")}
       </p>
       <Link
         href={GUEST_SIGN_IN_HREF}
         className="inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-5 py-2 text-sm font-bold text-black transition hover:scale-105 bdv-touch-target"
       >
-        <LogIn className="h-4 w-4" /> Sign in to open it
+        <LogIn className="h-4 w-4" /> {t("worldStationPanel.panel.guestSignIn")}
       </Link>
       <p className={`max-w-sm text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-        Signing in always happens on the site itself, never inside a palace panel — that&rsquo;s
-        deliberate. You&rsquo;ll come back through the same door.
+        {t("worldStationPanel.panel.guestSignInNote")}
       </p>
     </div>
   );
@@ -436,11 +438,12 @@ function KingdomBoard({
   onEnterRoom?: (roomId: string) => void;
   onOpenStation?: (stationId: string) => void;
 }) {
+  const { t } = useTranslation();
   if (directory.length === 0) {
     return (
       <div>
         <p className={`px-1 py-3 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-          The board is quiet — the directory hasn&rsquo;t spoken yet.
+          {t("worldStationPanel.panel.boardQuiet")}
         </p>
         <DeskDoor isLight={isLight}><KingdomBoardBlocks directory={directory} isLight={isLight} isGuest={isGuest} kingLine={kingLine} onJoinPartyTable={onJoinPartyTable} currentRoomId={currentRoomId} onEnterRoom={onEnterRoom} onOpenStation={onOpenStation} /></DeskDoor>
       </div>
@@ -457,13 +460,13 @@ function KingdomBoard({
               ? "border-[#C9A84C]/40 bg-white/50"
               : "border-white/10 bg-white/5"
         }`;
-        const rowLabel = `${r.name}, ${presenceCountText(r.count, r.guestConnections)}${r.live ? ", live now" : ""}${here ? ", you're here" : ""}`;
+        const rowLabel = `${r.name}, ${presenceCountText(r.count, r.guestConnections)}${r.live ? t("worldStationPanel.panel.boardLiveNowSuffix") : ""}${here ? t("worldStationPanel.panel.boardYoureHereSuffix") : ""}`;
         const rowInner = (
           <>
             <span className={`text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{r.name}</span>
             {r.live && (
               <span className="inline-flex items-center gap-1 text-[11px] font-black text-red-400">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" /> LIVE
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" /> {t("worldStationPanel.panel.boardLiveBadge")}
               </span>
             )}
             <span className={`inline-flex items-center gap-1 text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
@@ -471,11 +474,11 @@ function KingdomBoard({
               {presenceCountText(r.count, r.guestConnections)}
             </span>
             {here ? (
-              <span className="text-[11px] font-black uppercase tracking-wide text-[#e8c86a]">You&rsquo;re here</span>
+              <span className="text-[11px] font-black uppercase tracking-wide text-[#e8c86a]">{t("worldStationPanel.panel.boardYoureHereBadge")}</span>
             ) : r.members.length > 0 ? (
               <span className={`max-w-[280px] truncate text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
                 {r.members.slice(0, 4).join(", ")}
-                {r.count > 4 ? ` +${r.count - 4} more` : ""}
+                {r.count > 4 ? t("worldStationPanel.panel.boardMore", { count: r.count - 4 }) : ""}
               </span>
             ) : null}
           </>
@@ -502,8 +505,7 @@ function KingdomBoard({
         );
       })}
       <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-        The board follows the palace live — {onEnterRoom ? "tap a room, or walk through a door, and your name moves with you" : "walk through a door and your name moves with you"}. Shows play on the
-        hall&rsquo;s big screen; the Front Row sits in the Royal Court Chamber, east front door.
+        {t(onEnterRoom ? "worldStationPanel.panel.boardFooterWalk" : "worldStationPanel.panel.boardFooterNoWalk")}
       </p>
       <DeskDoor isLight={isLight}><KingdomBoardBlocks directory={directory} isLight={isLight} isGuest={isGuest} kingLine={kingLine} onJoinPartyTable={onJoinPartyTable} currentRoomId={currentRoomId} onEnterRoom={onEnterRoom} onOpenStation={onOpenStation} /></DeskDoor>
     </div>
@@ -520,6 +522,7 @@ function FrontRowGallery({
   /** Portrait Card Play seam: the host's jukebox.add intent. */
   onPlayTrack: (trackId: string) => void;
 }) {
+  const { t } = useTranslation();
   const [members, setMembers] = useState<CourtMember[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [tick, setTick] = useState(0);
@@ -561,14 +564,14 @@ function FrontRowGallery({
     return (
       <div className="flex flex-col items-start gap-2 px-1 py-3">
         <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-          The gallery wouldn&rsquo;t load — the portraits are fine, the frame slipped.
+          {t("worldStationPanel.panel.galleryLoadFailed")}
         </p>
         <button
           type="button"
           onClick={() => setTick((n) => n + 1)}
           className="rounded-full bg-[#d4af37] px-4 py-1.5 text-xs font-bold text-black transition hover:scale-105 bdv-touch-target"
         >
-          Try again
+          {t("worldStationPanel.panel.tryAgain")}
         </button>
       </div>
     );
@@ -576,14 +579,14 @@ function FrontRowGallery({
   if (members === null) {
     return (
       <p className={`inline-flex items-center gap-2 px-1 py-3 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-        <Loader2 className="h-4 w-4 animate-spin text-[#d4af37]" /> Hanging the portraits…
+        <Loader2 className="h-4 w-4 animate-spin text-[#d4af37]" /> {t("worldStationPanel.panel.galleryHanging")}
       </p>
     );
   }
   if (members.length === 0) {
     return (
       <p className={`px-1 py-3 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-        The King&rsquo;s Front Row is unseated right now — the chairs are here, the portraits come with the court.
+        {t("worldStationPanel.panel.galleryEmpty")}
       </p>
     );
   }
@@ -617,18 +620,16 @@ function FrontRowGallery({
               {m.displayName}
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide text-[#e8c86a]">
-              <Crown className="h-3 w-3" /> Seat #{m.position}
+              <Crown className="h-3 w-3" /> {t("worldStationPanel.panel.gallerySeat", { position: m.position })}
             </span>
             <span className={`text-[11px] font-semibold ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]/80"}`}>
-              See their card →
+              {t("worldStationPanel.panel.gallerySeeCard")}
             </span>
           </button>
         ))}
       </div>
       <p className={`px-1 pt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-        The King&rsquo;s Front Row — the honored creators, portrait by portrait. A portrait opens that
-        creator&rsquo;s card, right here in the palace — their full profile waits on the card&rsquo;s
-        own website link, only if you choose it.
+        {t("worldStationPanel.panel.galleryFooter")}
       </p>
     </div>
   );
@@ -662,6 +663,7 @@ function TreasuryDaily({
   isLight: boolean;
   onOpenStation?: (stationId: string) => void;
 }) {
+  const { t } = useTranslation();
   const authHeaders = useAuthHeaders();
   const { refreshProfile } = useAuth();
   const [status, setStatus] = useState<BonusStatus | null>(null);
@@ -708,17 +710,20 @@ function TreasuryDaily({
       };
       if (data.claimed) {
         setNote(
-          `Claimed — ${data.bonusGranted?.toLocaleString("en-US") ?? ""} Visual Bucs` +
-            `${data.isStreakMilestone ? ", a streak milestone" : ""}. Day ${data.streak} of your streak.`,
+          t("worldStationPanel.panel.dailyClaimedNote", {
+            amount: data.bonusGranted?.toLocaleString("en-US") ?? "",
+            milestone: data.isStreakMilestone ? t("worldStationPanel.panel.dailyMilestoneSuffix") : "",
+            day: data.streak,
+          }),
         );
         refreshProfile();
         void load();
       } else {
-        setNote("Today's drop is already claimed — the chest refills at midnight UTC.");
+        setNote(t("worldStationPanel.panel.dailyAlreadyClaimed"));
         void load();
       }
     } catch {
-      setNote("The claim didn't land — the chest is untouched. Try again.");
+      setNote(t("worldStationPanel.panel.dailyClaimFailed"));
     } finally {
       setClaiming(false);
     }
@@ -731,27 +736,27 @@ function TreasuryDaily({
       >
         {failed ? (
           <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-            The vault ledger wouldn&rsquo;t open — your streak and drops are safe on the real rails.
+            {t("worldStationPanel.panel.dailyLedgerFailed")}
           </p>
         ) : status === null ? (
           <p className={`inline-flex items-center gap-2 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-            <Loader2 className="h-4 w-4 animate-spin text-[#d4af37]" /> Opening the vault ledger…
+            <Loader2 className="h-4 w-4 animate-spin text-[#d4af37]" /> {t("worldStationPanel.panel.dailyOpeningLedger")}
           </p>
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 text-sm font-black">
               <Flame className="h-4 w-4 text-[#d4af37]" />
-              {status.streak}-day streak
+              {t("worldStationPanel.panel.dailyStreak", { count: status.streak })}
             </span>
             <span className={`text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-              Today&rsquo;s drop: {status.dailyBonusBase.toLocaleString("en-US")} Visual Bucs
+              {t("worldStationPanel.panel.dailyDropToday", { amount: status.dailyBonusBase.toLocaleString("en-US") })}
               {(status.streak + 1) % 7 === 0 && status.canClaimDaily
-                ? ` — and today is a milestone day (${status.dailyBonusMilestone.toLocaleString("en-US")})`
+                ? t("worldStationPanel.panel.dailyMilestoneToday", { amount: status.dailyBonusMilestone.toLocaleString("en-US") })
                 : ""}
             </span>
             {status.bonusCredits > 0 && (
               <span className={`text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-                Bonus balance: {status.bonusCredits.toLocaleString("en-US")} VB
+                {t("worldStationPanel.panel.dailyBonusBalance", { amount: status.bonusCredits.toLocaleString("en-US") })}
               </span>
             )}
             {status.canClaimDaily ? (
@@ -763,11 +768,11 @@ function TreasuryDaily({
                 className="ml-auto inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-4 py-2 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-50 bdv-touch-target"
               >
                 {claiming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gift className="h-4 w-4" />}
-                Claim today&rsquo;s drop
+                {t("worldStationPanel.panel.dailyClaimButton")}
               </button>
             ) : (
               <span className="ml-auto inline-flex items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/10 px-4 py-2 text-sm font-bold text-[#e8c86a]">
-                <Gift className="h-4 w-4" /> Claimed today — back tomorrow
+                <Gift className="h-4 w-4" /> {t("worldStationPanel.panel.dailyClaimedBadge")}
               </span>
             )}
           </div>
@@ -799,6 +804,7 @@ interface SharkDropDto {
 }
 
 function TreasuryShark({ isLight }: { isLight: boolean }) {
+  const { t } = useTranslation();
   const authHeaders = useAuthHeaders();
   const { refreshProfile } = useAuth();
   const [crate, setCrate] = useState<{ available: boolean; nextHourIn: number } | null>(null);
@@ -848,15 +854,18 @@ function TreasuryShark({ isLight }: { isLight: boolean }) {
       };
       if (data.spun) {
         setNote(
-          `The crate is yours — ${data.prize?.toLocaleString("en-US") ?? ""} Visual Bucs${data.isJackpot ? " — the JACKPOT" : ""}.`,
+          t("worldStationPanel.panel.crateClaimedNote", {
+            amount: data.prize?.toLocaleString("en-US") ?? "",
+            jackpot: data.isJackpot ? t("worldStationPanel.panel.crateJackpotSuffix") : "",
+          }),
         );
         refreshProfile();
       } else {
-        setNote("Someone in the kingdom beat you to this hour's crate — the next one drops at the top of the hour.");
+        setNote(t("worldStationPanel.panel.crateBeatenNote"));
       }
       void load();
     } catch {
-      setNote("The crate didn't open — nothing was claimed. Try again.");
+      setNote(t("worldStationPanel.panel.crateFailedNote"));
     } finally {
       setBusy(null);
     }
@@ -874,15 +883,15 @@ function TreasuryShark({ isLight }: { isLight: boolean }) {
       });
       const data = (await res.json().catch(() => ({}))) as { claimed?: boolean; amount?: number; error?: string };
       if (res.ok && data.claimed) {
-        setNote(`Shark drop claimed — ${(data.amount ?? drop.amount).toLocaleString("en-US")} Visual Bucs.`);
+        setNote(t("worldStationPanel.panel.dropClaimedNote", { amount: (data.amount ?? drop.amount).toLocaleString("en-US") }));
         setDrop(null);
         refreshProfile();
       } else {
-        setNote(apiErrorMessage(data, "The drop slipped away — it may have expired."));
+        setNote(apiErrorMessage(data, t("worldStationPanel.panel.dropSlippedFallback")));
         void load();
       }
     } catch {
-      setNote("The claim didn't land. Try again.");
+      setNote(t("worldStationPanel.panel.dropClaimFailedNote"));
     } finally {
       setBusy(null);
     }
@@ -895,16 +904,16 @@ function TreasuryShark({ isLight }: { isLight: boolean }) {
         className={`flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
       >
         <span className="inline-flex items-center gap-2 text-sm font-black">
-          <Gift className="h-4 w-4 text-[#d4af37]" /> The hourly crate
+          <Gift className="h-4 w-4 text-[#d4af37]" /> {t("worldStationPanel.panel.crateTitle")}
         </span>
         {crate === null ? (
           <span className={`inline-flex items-center gap-2 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-            <Loader2 className="h-4 w-4 animate-spin text-[#d4af37]" /> Checking the vault…
+            <Loader2 className="h-4 w-4 animate-spin text-[#d4af37]" /> {t("worldStationPanel.panel.crateChecking")}
           </span>
         ) : crate.available ? (
           <>
             <span className={`text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-              Unclaimed — one per hour, for the whole kingdom. First hand takes it.
+              {t("worldStationPanel.panel.crateUnclaimed")}
             </span>
             <button
               type="button"
@@ -913,12 +922,12 @@ function TreasuryShark({ isLight }: { isLight: boolean }) {
               disabled={busy !== null}
               className="ml-auto rounded-full bg-[#d4af37] px-4 py-2 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-50 bdv-touch-target"
             >
-              {busy === "crate" ? "Opening…" : "Claim the crate"}
+              {busy === "crate" ? t("worldStationPanel.panel.crateOpening") : t("worldStationPanel.panel.crateClaimButton")}
             </button>
           </>
         ) : (
           <span className={`text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-            Claimed this hour — the next crate lands in about {mins} min.
+            {t("worldStationPanel.panel.crateClaimedThisHour", { mins })}
           </span>
         )}
       </div>
@@ -927,20 +936,20 @@ function TreasuryShark({ isLight }: { isLight: boolean }) {
         className={`flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
       >
         <span className="inline-flex items-center gap-2 text-sm font-black">
-          <Crown className="h-4 w-4 text-[#d4af37]" /> Your shark drop
+          <Crown className="h-4 w-4 text-[#d4af37]" /> {t("worldStationPanel.panel.dropTitle")}
         </span>
         {dropState === "loading" ? (
           <span className={`inline-flex items-center gap-2 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-            <Loader2 className="h-4 w-4 animate-spin text-[#d4af37]" /> Listening for fins…
+            <Loader2 className="h-4 w-4 animate-spin text-[#d4af37]" /> {t("worldStationPanel.panel.dropListening")}
           </span>
         ) : dropState === "failed" ? (
           <span className={`text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-            The drop rail wouldn&rsquo;t answer — your drops are safe; the King&rsquo;s dice roll on their own schedule.
+            {t("worldStationPanel.panel.dropRailFailed")}
           </span>
         ) : drop ? (
           <>
             <span className={`text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-              {drop.amount.toLocaleString("en-US")} Visual Bucs, dropped for you — it slips away if it expires unclaimed.
+              {t("worldStationPanel.panel.dropWaiting", { amount: drop.amount.toLocaleString("en-US") })}
             </span>
             <button
               type="button"
@@ -949,12 +958,12 @@ function TreasuryShark({ isLight }: { isLight: boolean }) {
               disabled={busy !== null}
               className="ml-auto rounded-full bg-[#d4af37] px-4 py-2 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-50 bdv-touch-target"
             >
-              {busy === "drop" ? "Claiming…" : "Claim it"}
+              {busy === "drop" ? t("worldStationPanel.panel.dropClaiming") : t("worldStationPanel.panel.dropClaimButton")}
             </button>
           </>
         ) : (
           <span className={`text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-            No drop waiting right now — shark drops land on their own tide, at most two a week.
+            {t("worldStationPanel.panel.dropNoneWaiting")}
           </span>
         )}
       </div>
@@ -994,6 +1003,7 @@ function TreasuryQuests({
 /* ─── The host ─────────────────────────────────────────────────────── */
 
 export default function StationPanel(props: StationPanelProps) {
+  const { t } = useTranslation();
   const { target, isLight, isGuest, onClose } = props;
 
   /* The Shelf player: one instance for the panel's whole life (or
@@ -1021,8 +1031,8 @@ export default function StationPanel(props: StationPanelProps) {
     setBoardProjectId(null);
   }, [target]);
 
-  const name = target.station.name;
-  const tagline = target.station.tagline;
+  const name = stationName(t, target.station);
+  const tagline = stationTagline(t, target.station);
 
   /* Registry v2: a station target resolves ONCE, here, and every
      render below follows the resolution. Its union has no page
@@ -1073,7 +1083,7 @@ export default function StationPanel(props: StationPanelProps) {
           <span className="inline-flex items-center gap-2 text-sm font-black">
             <DoorOpen className="h-4 w-4 text-[#d4af37]" /> {name}
             <span className={`hidden text-xs font-semibold sm:inline ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-              — stepped through, still in the palace
+              {t("worldStationPanel.panel.stepthroughStepped")}
             </span>
           </span>
           <button
@@ -1082,7 +1092,7 @@ export default function StationPanel(props: StationPanelProps) {
             onClick={onClose}
             className="bdv-touch-target ml-auto inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-4 py-2 text-sm font-bold text-black transition hover:scale-105"
           >
-            <X className="h-4 w-4" /> Return to the palace
+            <X className="h-4 w-4" /> {t("worldStationPanel.panel.returnToPalace")}
           </button>
         </div>
         <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -1091,7 +1101,7 @@ export default function StationPanel(props: StationPanelProps) {
               fallback={
                 <div className="flex h-full items-center justify-center gap-2 text-white/60">
                   <Loader2 className="h-5 w-5 animate-spin text-[#d4af37]" />
-                  <span className="text-sm font-semibold">Opening the editor…</span>
+                  <span className="text-sm font-semibold">{t("worldStationPanel.panel.openingEditor")}</span>
                 </div>
               }
             >
@@ -1115,9 +1125,9 @@ export default function StationPanel(props: StationPanelProps) {
           }`}
         >
           <span className="inline-flex items-center gap-2 text-sm font-black">
-            <DoorOpen className="h-4 w-4 text-[#d4af37]" /> Visual Vibes Editor
+            <DoorOpen className="h-4 w-4 text-[#d4af37]" /> {t("worldStationPanel.panel.studioEditorName")}
             <span className={`hidden text-xs font-semibold sm:inline ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-              — stepped through from {name}, still in the palace
+              {t("worldStationPanel.panel.studioSteppedFrom", { name })}
             </span>
           </span>
           <button
@@ -1126,7 +1136,7 @@ export default function StationPanel(props: StationPanelProps) {
             onClick={() => setBoardProjectId(null)}
             className="bdv-touch-target ml-auto inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-4 py-2 text-sm font-bold text-black transition hover:scale-105"
           >
-            <X className="h-4 w-4" /> Back to My Studio
+            <X className="h-4 w-4" /> {t("worldStationPanel.panel.backToMyStudio")}
           </button>
         </div>
         <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -1135,7 +1145,7 @@ export default function StationPanel(props: StationPanelProps) {
               fallback={
                 <div className="flex h-full items-center justify-center gap-2 text-white/60">
                   <Loader2 className="h-5 w-5 animate-spin text-[#d4af37]" />
-                  <span className="text-sm font-semibold">Opening the editor…</span>
+                  <span className="text-sm font-semibold">{t("worldStationPanel.panel.openingEditor")}</span>
                 </div>
               }
             >
@@ -2297,8 +2307,7 @@ export default function StationPanel(props: StationPanelProps) {
             if (!slug) {
               return (
                 <p className={`px-1 py-3 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-                  This door belongs to a creator&rsquo;s room — step through the King&rsquo;s Plaza
-                  arch and pick whose place you&rsquo;re visiting.
+                  {t("worldStationPanel.panel.creatorDoorNote")}
                 </p>
               );
             }
@@ -2321,7 +2330,7 @@ export default function StationPanel(props: StationPanelProps) {
           default:
             return (
               <p className={`px-1 py-3 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-                This door isn&rsquo;t hung yet — the room is here, the feature is still on its way in.
+                {t("worldStationPanel.panel.doorNotHung")}
               </p>
             );
         }
@@ -2391,14 +2400,14 @@ export default function StationPanel(props: StationPanelProps) {
           type="button"
           data-testid="world-station-close"
           onClick={onClose}
-          aria-label={`Close ${name}`}
+          aria-label={t("worldStationPanel.panel.closeStation", { name })}
           className={`bdv-touch-target ml-auto inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
             isLight
               ? "border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]"
               : "border-white/15 text-white/75 hover:text-white"
           }`}
         >
-          <X className="h-3.5 w-3.5" /> Back to the room
+          <X className="h-3.5 w-3.5" /> {t("worldStationPanel.panel.backToRoom")}
         </button>
       </div>
       {/* The Shelf's Now Playing card: rendered by the host for
@@ -2422,7 +2431,7 @@ export default function StationPanel(props: StationPanelProps) {
           customs keep the frames they have always had. */}
       {transferPath !== null && resolution && (
         <TransferFooter
-          context={resolution.station.tagline}
+          context={tagline}
           websitePath={transferPath}
           isLight={isLight}
         />

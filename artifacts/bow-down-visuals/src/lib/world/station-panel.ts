@@ -52,6 +52,34 @@ export function transferButtonLabel(
   return t ? t("worldStationPanel.transferButton", { defaultValue: fallback }) : fallback;
 }
 
+/* ─── Station name + tagline resolution (Stack 50 Wave 8, W8-C04) ──
+   The registry in lib/world/stations stays the canonical English
+   (its name/tagline fields are data the value pins hold); at render
+   the panel resolves the words through the locale catalogs by
+   station id (worldStationPanel.stations.<id>.name / .tagline)
+   with the registry's own words riding as the defaultValue, so a
+   locale the catalogs haven't reached yet still reads exactly the
+   registry's name. Display-only keying — the registry never
+   changes. */
+
+export function stationName(
+  t: StationPanelTranslate | undefined,
+  station: PalaceStation,
+): string {
+  return t
+    ? t(`worldStationPanel.stations.${station.id}.name`, { defaultValue: station.name })
+    : station.name;
+}
+
+export function stationTagline(
+  t: StationPanelTranslate | undefined,
+  station: PalaceStation,
+): string {
+  return t
+    ? t(`worldStationPanel.stations.${station.id}.tagline`, { defaultValue: station.tagline })
+    : station.tagline;
+}
+
 /* ─── The standing switch — the OTHER outbound door ─────────────────
    Owner addendum (Oct 17, 14:29 EDT): "vice versa, I should be in
    the VR world and have an option to switch [to] the actual
