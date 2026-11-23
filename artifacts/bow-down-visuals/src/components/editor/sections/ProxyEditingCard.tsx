@@ -4,9 +4,9 @@ import { Clapperboard, Loader2, Film, Zap } from "lucide-react";
 import type { SceneData } from "@/lib/scene-parser";
 import { EditorCard, Chip } from "@/components/editor/controls";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
+import { useTranslation } from "react-i18next";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import {
-  EXPORT_HONESTY_LINE,
   previewUrlFor,
   proxyStatusLabel,
   type ProxyRowLike,
@@ -30,6 +30,7 @@ interface ProxyApiRow extends ProxyRowLike {
 }
 
 export function ProxyEditingCard({ scenes, projectId }: { scenes: SceneData[]; projectId: string }) {
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
   const isLight = useIsLightTheme();
   const [enabled, setEnabled] = useState(true);
@@ -79,13 +80,13 @@ export function ProxyEditingCard({ scenes, projectId }: { scenes: SceneData[]; p
           duration_sec: meta.durationSec || null,
         }),
       });
-      if (!res) { setNote("Could not request a proxy. You are still editing from the original."); return; }
+      if (!res) { setNote(t("proxyEditingCard.noteRequestFailed")); return; }
       const data = (await res.json().catch(() => ({}))) as { outcome?: string; message?: string; error?: string };
-      if (data.outcome === "not_heavy") setNote(apiErrorMessage(data, "This clip is light enough to edit from the original — no proxy needed."));
-      else if (!res.ok) setNote(apiErrorMessage(data, "Proxy editing is off for this account."));
+      if (data.outcome === "not_heavy") setNote(apiErrorMessage(data, t("proxyEditingCard.noteNotHeavy")));
+      else if (!res.ok) setNote(apiErrorMessage(data, t("proxyEditingCard.noteOff")));
       await load();
     } catch {
-      setNote("Could not request a proxy. You are still editing from the original.");
+      setNote(t("proxyEditingCard.noteRequestFailed"));
     } finally {
       setBusyUrl(null);
     }
@@ -109,22 +110,22 @@ export function ProxyEditingCard({ scenes, projectId }: { scenes: SceneData[]; p
 
   return (
     <EditorCard
-      title="Proxy Editing — smooth preview for heavy clips"
-      subtitle="Low-res copies for editing only. Make a proxy per clip, only when a clip is heavy."
+      title={t("proxyEditingCard.title")}
+      subtitle={t("proxyEditingCard.subtitle")}
       icon={<Clapperboard className="h-4 w-4" />}
       right={
-        <Chip active={enabled} onClick={() => void toggle()} title="Turn proxy editing on or off for your account">
-          {enabled ? "Proxies: On" : "Proxies: Off"}
+        <Chip active={enabled} onClick={() => void toggle()} title={t("proxyEditingCard.toggleTitle")}>
+          {enabled ? t("proxyEditingCard.on") : t("proxyEditingCard.off")}
         </Chip>
       }
     >
-      <p className={`text-xs ${isLight ? "text-amber-900" : "text-amber-200"}`}>{EXPORT_HONESTY_LINE}</p>
+      <p className={`text-xs ${isLight ? "text-amber-900" : "text-amber-200"}`}>{t("proxyEditingCard.honestyLine")}</p>
       {note && <p className="mt-2 text-xs opacity-80">{note}</p>}
       {!enabled && (
-        <p className="mt-2 text-xs opacity-80">Proxy editing is off — every clip below is the original, full-res.</p>
+        <p className="mt-2 text-xs opacity-80">{t("proxyEditingCard.offNote")}</p>
       )}
       <div className="mt-3 space-y-2">
-        {clipUrls.length === 0 && <p className="text-xs opacity-70">Add a clip to the timeline and it will show up here.</p>}
+        {clipUrls.length === 0 && <p className="text-xs opacity-70">{t("proxyEditingCard.emptyNote")}</p>}
         {clipUrls.map((url, i) => {
           const row = rowFor(url);
           const preview = previewUrlFor(url, row, enabled);
@@ -133,9 +134,9 @@ export function ProxyEditingCard({ scenes, projectId }: { scenes: SceneData[]; p
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-xs font-medium">
                   {preview.isProxy ? <Zap className="h-3.5 w-3.5" /> : <Film className="h-3.5 w-3.5" />}
-                  Clip {i + 1} — {preview.badge}
+                  {t("proxyEditingCard.clipLabel", { n: i + 1, badge: preview.isProxy ? t("proxyEditingCard.badgeProxy") : t("proxyEditingCard.badgeOriginal") })}
                 </p>
-                <p className="truncate text-[11px] opacity-70">{proxyStatusLabel(row)}</p>
+                <p className="truncate text-[11px] opacity-70">{proxyStatusLabel(row, { none: t("proxyEditingCard.statusNone"), ready: t("proxyEditingCard.statusReady"), generating: t("proxyEditingCard.statusGenerating"), pending: t("proxyEditingCard.statusPending"), failed: t("proxyEditingCard.statusFailed") })}</p>
               </div>
               {enabled && row?.status !== "ready" && (
                 <button
@@ -144,7 +145,7 @@ export function ProxyEditingCard({ scenes, projectId }: { scenes: SceneData[]; p
                   onClick={() => void requestProxy(url)}
                   className="shrink-0 rounded-md border px-2 py-1 text-[11px] disabled:opacity-50"
                 >
-                  {busyUrl === url ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : row?.status === "failed" ? "Try again" : "Make proxy"}
+                  {busyUrl === url ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : row?.status === "failed" ? t("proxyEditingCard.tryAgain") : t("proxyEditingCard.makeProxy")}
                 </button>
               )}
             </div>

@@ -42,12 +42,23 @@ export function relinkForExport(clipUrls: string[], rows: ProxyRowLike[]): { url
 
 /** One-line status for a clip in the Proxy panel. Plain language, no
  *  invented state: unknown clips are simply "Original". */
-export function proxyStatusLabel(row: ProxyRowLike | null | undefined): string {
-  if (!row) return "Original — no proxy";
+export interface ProxyStatusLabels {
+  none: string;
+  ready: string;
+  generating: string;
+  pending: string;
+  failed: string;
+}
+
+/** Status copy in the caller's locale (W7-C01): the component passes a
+ *  t()-resolved bundle; with no bundle the English source is returned,
+ *  byte-identical to the pre-keying behaviour. */
+export function proxyStatusLabel(row: ProxyRowLike | null | undefined, labels?: ProxyStatusLabels): string {
+  if (!row) return labels?.none ?? "Original — no proxy";
   switch (row.status) {
-    case "ready": return "Proxy ready — preview uses the proxy, export uses the original";
-    case "generating": return "Making proxy… — preview still uses the original";
-    case "pending": return "Proxy queued — preview still uses the original";
-    case "failed": return "Proxy failed — preview uses the original. You can try again.";
+    case "ready": return labels?.ready ?? "Proxy ready — preview uses the proxy, export uses the original";
+    case "generating": return labels?.generating ?? "Making proxy… — preview still uses the original";
+    case "pending": return labels?.pending ?? "Proxy queued — preview still uses the original";
+    case "failed": return labels?.failed ?? "Proxy failed — preview uses the original. You can try again.";
   }
 }

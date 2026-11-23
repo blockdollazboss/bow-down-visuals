@@ -29055,5 +29055,28 @@
     "moveLater": "Move segment later",
     "deleteSegment": "Delete segment and its clip",
     "footerNote": "Moving a segment moves its clip and re-times its captions. Word-level edits aren't in v1 — trim inside a segment on the timeline lanes."
+  },
+  "proxyEditingCard": {
+    "title": "Proxy Editing — smooth preview for heavy clips",
+    "subtitle": "Low-res copies for editing only. Make a proxy per clip, only when a clip is heavy.",
+    "toggleTitle": "Turn proxy editing on or off for your account",
+    "on": "Proxies: On",
+    "off": "Proxies: Off",
+    "honestyLine": "Export always renders from the full-res originals — never from a proxy.",
+    "badgeProxy": "Viewing: Proxy — preview only",
+    "badgeOriginal": "Viewing: Original — full-res",
+    "statusNone": "Original — no proxy",
+    "statusReady": "Proxy ready — preview uses the proxy, export uses the original",
+    "statusGenerating": "Making proxy… — preview still uses the original",
+    "statusPending": "Proxy queued — preview still uses the original",
+    "statusFailed": "Proxy failed — preview uses the original. You can try again.",
+    "offNote": "Proxy editing is off — every clip below is the original, full-res.",
+    "emptyNote": "Add a clip to the timeline and it will show up here.",
+    "clipLabel": "Clip {{n}} — {{badge}}",
+    "tryAgain": "Try again",
+    "makeProxy": "Make proxy",
+    "noteRequestFailed": "Could not request a proxy. You are still editing from the original.",
+    "noteNotHeavy": "This clip is light enough to edit from the original — no proxy needed.",
+    "noteOff": "Proxy editing is off for this account."
   }
 }
