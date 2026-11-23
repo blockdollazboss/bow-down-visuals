@@ -1,5 +1,7 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 import {
   Sparkles, Loader2, CheckCircle2, AlertTriangle, Lightbulb, Wrench,
   Undo2, ChevronRight, Zap, Brain, X,
@@ -82,8 +84,8 @@ function runHeuristics(
       if (!edit.transition || edit.transition === "Cut") {
         out.push({
           id: nextId(),
-          title: `Jarring cut into scene ${scenes[i].sceneNumber}`,
-          reason: `Two sub-second clips back-to-back with a hard cut feels glitchy. A 12-frame dissolve smooths it.`,
+          title: i18n.t("aiCopilotPanel.hJarringTitle", { n: scenes[i].sceneNumber }),
+          reason: i18n.t("aiCopilotPanel.hJarringReason"),
           severity: "fix",
           action: { kind: "set-transition", sceneIndex: i, transition: "Crossfade" },
           source: "heuristic",
@@ -98,8 +100,8 @@ function runHeuristics(
     if (durations[i] >= 18) {
       out.push({
         id: nextId(),
-        title: `Scene ${scenes[i].sceneNumber} holds ${durations[i].toFixed(0)}s — dead spot risk`,
-        reason: `Viewers drop off on long static holds. Split it mid-way and punch in.`,
+        title: i18n.t("aiCopilotPanel.hDeadTitle", { n: scenes[i].sceneNumber, sec: durations[i].toFixed(0) }),
+        reason: i18n.t("aiCopilotPanel.hDeadReason"),
         severity: "polish",
         action: { kind: "split-scene", sceneIndex: i, atFraction: 0.5 },
         source: "heuristic",
@@ -116,8 +118,8 @@ function runHeuristics(
   if (missingIdx > 0) {
     out.push({
       id: nextId(),
-      title: `Scene ${scenes[missingIdx].sceneNumber} has no transition`,
-      reason: `Unset transitions default to hard cuts. A crossfade keeps the flow.`,
+      title: i18n.t("aiCopilotPanel.hMissingTitle", { n: scenes[missingIdx].sceneNumber }),
+      reason: i18n.t("aiCopilotPanel.hMissingReason"),
       severity: "polish",
       action: { kind: "set-transition", sceneIndex: missingIdx, transition: "Crossfade" },
       source: "heuristic",
@@ -128,10 +130,10 @@ function runHeuristics(
   if (captions.length === 0 && scenes.length > 0) {
     out.push({
       id: nextId(),
-      title: "No captions on this video",
-      reason: "85% of social video is watched muted. Auto-captions with viral styling lift retention.",
+      title: i18n.t("aiCopilotPanel.hNoCaptionsTitle"),
+      reason: i18n.t("aiCopilotPanel.hNoCaptionsReason"),
       severity: "fix",
-      action: { kind: "note", text: "Open the Captions tab → Auto-captions to generate them." },
+      action: { kind: "note", text: i18n.t("aiCopilotPanel.hNoCaptionsNote") },
       source: "heuristic",
     });
   }
@@ -139,25 +141,26 @@ function runHeuristics(
   return out;
 }
 
-const SEVERITY_META: Record<Severity, { icon: React.ReactNode; chip: string; label: string }> = {
+const SEVERITY_META: Record<Severity, { icon: React.ReactNode; chip: string; labelKey: string }> = {
   fix: {
     icon: <Wrench className="h-3.5 w-3.5" />,
     chip: "border-red-400/40 bg-red-400/10 text-red-300",
-    label: "Fix",
+    labelKey: "aiCopilotPanel.sevFix",
   },
   polish: {
     icon: <Sparkles className="h-3.5 w-3.5" />,
     chip: "border-[#C9A84C]/40 bg-[#C9A84C]/10 text-[#E8C96A]",
-    label: "Polish",
+    labelKey: "aiCopilotPanel.sevPolish",
   },
   idea: {
     icon: <Lightbulb className="h-3.5 w-3.5" />,
     chip: "border-sky-400/40 bg-sky-400/10 text-sky-300",
-    label: "Idea",
+    labelKey: "aiCopilotPanel.sevIdea",
   },
 };
 
 export function AICopilotPanel(props: Props) {
+  const { t } = useTranslation();
   const { scenes, settings, setSettings, setScenes, captions } = props;
   const isLight = useIsLightTheme();
   const { confirmedFetch } = useConfirmedApi();
@@ -189,7 +192,7 @@ export function AICopilotPanel(props: Props) {
       const a = s.action;
       if (a.kind === "set-transition") {
         const scene = scenes[a.sceneIndex];
-        if (!scene) throw new Error("Scene not found.");
+        if (!scene) throw new Error(t("aiCopilotPanel.errSceneNotFound"));
         setSettings((prev) => {
           const current = getClipEdit(prev, scene.id);
           return {
@@ -200,23 +203,23 @@ export function AICopilotPanel(props: Props) {
             },
           };
         });
-        toast({ title: "Applied", description: `${a.transition} added to scene ${scene.sceneNumber}. Undo anytime.` });
+        toast({ title: t("aiCopilotPanel.appliedLabel"), description: t("aiCopilotPanel.toastTransitionDesc", { transition: a.transition, n: scene.sceneNumber }) });
       } else if (a.kind === "set-grade") {
         // Grades burn in per-scene via /api/color-grade — Copilot surfaces the
         // recommendation; the user applies it in the Color section (one tap there).
         toast({
-          title: `Suggested grade: ${a.grade}`,
-          description: "Open the Color section to apply it to any scene with one tap. Undo anytime.",
+          title: t("aiCopilotPanel.toastGradeTitle", { grade: a.grade }),
+          description: t("aiCopilotPanel.toastGradeDesc"),
         });
       } else if (a.kind === "set-caption-style") {
         setSettings((prev) => ({
           ...prev,
           captions: { ...prev.captions, stylePreset: a.style as typeof prev.captions.stylePreset },
         }));
-        toast({ title: "Applied", description: `Caption style set. Undo anytime.` });
+        toast({ title: t("aiCopilotPanel.appliedLabel"), description: t("aiCopilotPanel.toastCaptionDesc") });
       } else if (a.kind === "split-scene") {
         const scene = scenes[a.sceneIndex];
-        if (!scene) throw new Error("Scene not found.");
+        if (!scene) throw new Error(t("aiCopilotPanel.errSceneNotFound"));
         // Split = duplicate scene with adjusted section label; timing engine re-flows.
         const copy: SceneData = {
           ...scene,
@@ -232,32 +235,32 @@ export function AICopilotPanel(props: Props) {
           next.splice(idx, 1, orig, copy);
           return next.map((x, i) => ({ ...x, sceneNumber: i + 1 }));
         });
-        toast({ title: "Applied", description: `Scene ${scene.sceneNumber} split in two. Undo anytime.` });
+        toast({ title: t("aiCopilotPanel.appliedLabel"), description: t("aiCopilotPanel.toastSplitDesc", { n: scene.sceneNumber }) });
       } else if (a.kind === "suggest-broll") {
         toast({
-          title: "B-roll idea",
+          title: t("aiCopilotPanel.toastBrollTitle"),
           description: a.prompt.slice(0, 120),
         });
       } else {
-        toast({ title: "Note", description: a.text });
+        toast({ title: t("aiCopilotPanel.toastNoteTitle"), description: a.text });
       }
       appliedRef.current.add(s.id);
       setAiSuggestions((prev) => prev.map((x) => (x.id === s.id ? { ...x, applied: true } : x)));
     } catch (e) {
       toast({
-        title: "Couldn't apply",
-        description: plainErrorText(e, "Unknown error."),
+        title: t("aiCopilotPanel.toastCantApply"),
+        description: plainErrorText(e, t("aiCopilotPanel.errUnknown")),
         variant: "destructive",
       });
     } finally {
       setApplyingId(null);
     }
-  }, [scenes, setScenes, setSettings, toast]);
+  }, [scenes, setScenes, setSettings, toast, t]);
 
   /* ── AI analysis (LLM brain, 50 VB) ───────────────────────────────────── */
   const analyzeWithAI = useCallback(async () => {
     if (scenes.length === 0) {
-      toast({ title: "Nothing to analyze", description: "Add scenes to the timeline first." });
+      toast({ title: t("aiCopilotPanel.toastNothingTitle"), description: t("aiCopilotPanel.toastNothingDesc") });
       return;
     }
     setAnalyzing(true);
@@ -293,13 +296,13 @@ export function AICopilotPanel(props: Props) {
           captionStyle: settings.captions?.stylePreset ?? "",
           currentGrade: "",
           flags: {
-            jarringCuts: heuristicSuggestions.filter((h) => h.title.startsWith("Jarring")).map((_, i) => i),
+            jarringCuts: heuristicSuggestions.filter((h) => h.title.startsWith(t("aiCopilotPanel.hJarringTitle", { n: "" }).trim())).map((_, i) => i),
             deadSpots: [],
             missingTransitions: [],
           },
         }),
         overrideCost: COPILOT_COST,
-        overrideFeature: "AI Copilot analysis",
+        overrideFeature: t("aiCopilotPanel.analyzeFeature"),
       });
       if (!res) return; // user cancelled the credit confirm
       const data = await res.json() as {
@@ -309,25 +312,25 @@ export function AICopilotPanel(props: Props) {
         }>;
         error?: string; message?: string;
       };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Analysis failed."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("aiCopilotPanel.errAnalysisFailed")));
       const incoming: Suggestion[] = (data.suggestions ?? []).map((s) => ({
         ...s, id: nextId(), source: "ai" as const,
       }));
       setAiSuggestions(incoming);
       toast({
-        title: "Copilot analysis complete",
-        description: `${incoming.length} suggestion${incoming.length === 1 ? "" : "s"} from the AI.`,
+        title: t("aiCopilotPanel.toastCompleteTitle"),
+        description: t("aiCopilotPanel.toastCompleteDesc", { count: incoming.length, unit: t(incoming.length === 1 ? "aiCopilotPanel.suggestionSingular" : "aiCopilotPanel.suggestionPlural") }),
       });
     } catch (e) {
       toast({
-        title: "Analysis failed",
-        description: plainErrorText(e, "Unknown error."),
+        title: t("aiCopilotPanel.toastAnalysisFailedTitle"),
+        description: plainErrorText(e, t("aiCopilotPanel.errUnknown")),
         variant: "destructive",
       });
     } finally {
       setAnalyzing(false);
     }
-  }, [scenes, settings, captions, props.songTitle, props.artistName, props.genre, confirmedFetch, toast, heuristicSuggestions]);
+  }, [scenes, settings, captions, props.songTitle, props.artistName, props.genre, confirmedFetch, toast, heuristicSuggestions, t]);
 
   const dismiss = (id: string) => setDismissed((prev) => new Set(prev).add(id));
 
@@ -335,12 +338,11 @@ export function AICopilotPanel(props: Props) {
     return (
       <EditorCard
         icon={<Brain className="h-4 w-4" />}
-        title="AI Copilot"
-        subtitle="Your expert editor, watching the timeline"
+        title={t("aiCopilotPanel.cardTitle")}
+        subtitle={t("aiCopilotPanel.cardSubtitleEmpty")}
       >
         <p className={`text-xs ${isLight ? "text-[#4A3B22]/70" : "text-white/50"}`}>
-          Add scenes to the timeline and Copilot will start watching — flagging jarring cuts,
-          dead spots, and missed opportunities.
+          {t("aiCopilotPanel.emptyText")}
         </p>
       </EditorCard>
     );
@@ -349,8 +351,8 @@ export function AICopilotPanel(props: Props) {
   return (
     <EditorCard
       icon={<Brain className="h-4 w-4" />}
-      title="AI Copilot"
-      subtitle={`${allSuggestions.length} suggestion${allSuggestions.length === 1 ? "" : "s"} · everything is undoable`}
+      title={t("aiCopilotPanel.cardTitle")}
+      subtitle={t("aiCopilotPanel.cardSubtitleCount", { count: allSuggestions.length, unit: t(allSuggestions.length === 1 ? "aiCopilotPanel.suggestionSingular" : "aiCopilotPanel.suggestionPlural") })}
       right={
         <Button
           size="sm"
@@ -359,7 +361,7 @@ export function AICopilotPanel(props: Props) {
           className="gap-1.5 bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#E8C96A] hover:bg-[#C9A84C]/25 text-[11px] h-7"
         >
           {analyzing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
-          {analyzing ? "Analyzing…" : `Analyze · ${COPILOT_COST} VB`}
+          {analyzing ? t("aiCopilotPanel.analyzing") : t("aiCopilotPanel.analyzeBtn", { cost: COPILOT_COST })}
         </Button>
       }
     >
@@ -368,7 +370,7 @@ export function AICopilotPanel(props: Props) {
           <div className={`flex items-center gap-2 rounded-xl border border-[#C9A84C]/25 bg-[#C9A84C]/5 px-3 py-2.5`}>
             <CheckCircle2 className="h-4 w-4 text-[#C9A84C] shrink-0" />
             <p className={`text-xs ${isLight ? "text-[#4A3B22]" : "text-white/70"}`}>
-              Timeline looks clean. Hit <span className="font-bold">Analyze</span> for AI taste-level notes.
+              {t("aiCopilotPanel.cleanTextPre")}<span className="font-bold">{t("aiCopilotPanel.cleanTextBold")}</span>{t("aiCopilotPanel.cleanTextPost")}
             </p>
           </div>
         )}
@@ -392,11 +394,11 @@ export function AICopilotPanel(props: Props) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className={`text-[13px] font-bold ${isLight ? "text-[#2A2118]" : "text-white/90"}`}>{s.title}</p>
                     <span className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${meta.chip}`}>
-                      {meta.label}
+                      {t(meta.labelKey)}
                     </span>
                     {s.source === "ai" && (
                       <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-violet-400/40 bg-violet-400/10 text-violet-300">
-                        AI
+                        {t("aiCopilotPanel.aiBadge")}
                       </span>
                     )}
                   </div>
@@ -420,13 +422,13 @@ export function AICopilotPanel(props: Props) {
                         ) : (
                           <Zap className="h-3 w-3" />
                         )}
-                        {applied ? "Applied" : applyingId === s.id ? "Applying…" : "Apply"}
+                        {applied ? t("aiCopilotPanel.appliedLabel") : applyingId === s.id ? t("aiCopilotPanel.applying") : t("aiCopilotPanel.applyBtn")}
                       </Button>
                     )}
                     {s.action.kind === "note" && (
                       <span className={`text-[11px] italic ${isLight ? "text-[#4A3B22]/60" : "text-white/40"}`}>
                         <AlertTriangle className="h-3 w-3 inline mr-1" />
-                        Manual step — see reason above
+                        {t("aiCopilotPanel.manualStep")}
                       </span>
                     )}
                     {s.atSec != null && props.onJumpTo && (
@@ -434,21 +436,21 @@ export function AICopilotPanel(props: Props) {
                         onClick={() => props.onJumpTo!(s.atSec!)}
                         className={`text-[11px] underline underline-offset-2 ${isLight ? "text-[#8a6d2f]" : "text-[#C9A84C]/80"} hover:opacity-80`}
                       >
-                        Jump to {s.atSec.toFixed(1)}s
+                        {t("aiCopilotPanel.jumpTo", { sec: s.atSec.toFixed(1) })}
                       </button>
                     )}
                     {!applied && (
                       <button
                         onClick={() => dismiss(s.id)}
                         className={`ml-auto p-1 rounded ${isLight ? "text-[#4A3B22]/40 hover:text-[#4A3B22]" : "text-white/30 hover:text-white/60"}`}
-                        aria-label="Dismiss suggestion"
+                        aria-label={t("aiCopilotPanel.dismissAria")}
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
                     )}
                     {applied && (
                       <span className={`ml-auto flex items-center gap-1 text-[11px] ${isLight ? "text-[#4A3B22]/50" : "text-white/40"}`}>
-                        <Undo2 className="h-3 w-3" /> Undo in toolbar
+                        <Undo2 className="h-3 w-3" /> {t("aiCopilotPanel.undoInToolbar")}
                       </span>
                     )}
                   </div>
@@ -461,7 +463,7 @@ export function AICopilotPanel(props: Props) {
           onClick={() => { setAiSuggestions([]); setDismissed(new Set()); appliedRef.current.clear(); }}
           className={`w-full flex items-center justify-center gap-1.5 py-1.5 text-[11px] ${isLight ? "text-[#4A3B22]/50 hover:text-[#4A3B22]" : "text-white/35 hover:text-white/60"}`}
         >
-          <ChevronRight className="h-3 w-3 rotate-90" /> Re-scan timeline
+          <ChevronRight className="h-3 w-3 rotate-90" /> {t("aiCopilotPanel.rescan")}
         </button>
       </div>
     </EditorCard>

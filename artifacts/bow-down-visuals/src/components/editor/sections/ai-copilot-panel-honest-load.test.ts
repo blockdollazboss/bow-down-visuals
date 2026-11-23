@@ -34,19 +34,19 @@ const src = read("./AICopilotPanel.tsx");
 
 describe("the analyze gates on the checked response", () => {
   it("non-ok throws the server's message before any suggestion is recorded", () => {
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Analysis failed."));');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("aiCopilotPanel.errAnalysisFailed")));');
     expect(src).toContain("if (!res) return; // user cancelled the credit confirm");
     expect(src).toContain("setAiSuggestions(incoming);");
     expect(src).toContain("setAnalyzing(false);");
   });
 
   it("the success toast narrates the proven count; AI suggestions are source-tagged", () => {
-    expect(src).toContain("`${incoming.length} suggestion${incoming.length === 1 ? \"\" : \"s\"} from the AI.`");
+    expect(src).toContain('t("aiCopilotPanel.toastCompleteDesc"');
     expect(src).toContain('source: "ai" as const,');
   });
 
   it("a failed apply claims nothing and leaves the suggestion unapplied", () => {
-    expect(src).toContain('title: "Couldn\'t apply",');
+    expect(src).toContain('title: t("aiCopilotPanel.toastCantApply"),');
     expect(src).toContain("setApplyingId(null);");
   });
 });
