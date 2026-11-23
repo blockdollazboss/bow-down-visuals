@@ -12,7 +12,6 @@ import { logger } from "./logger";
 import { effectiveFanMemberStatus } from "./fan-tier-gate";
 import {
   getDiscordRoleBot,
-  DiscordRoleBotError,
   type DiscordRoleBot,
 } from "./discord-role-bot";
 
@@ -166,13 +165,11 @@ export async function syncPairRoles(input: {
     }
     return { status: "synced", appliedRoleIds: [...applied], granted, revoked, error: null };
   } catch (err) {
-    const message =
-      err instanceof DiscordRoleBotError
-        ? `discord_${err.status}: ${err.message}`
-        : err instanceof Error
-          ? err.message
-          : String(err);
-    return { status: "failed", appliedRoleIds: [...applied], granted, revoked, error: message };
+    /* W7-D02: the result error is persisted (state table, queue row,
+       userDiscordLinks.last_sync_error) and returned to the member —
+       store the house code only; raw Discord API text goes to the log. */
+    logger.error({ err }, "[discord-role-sync] pair sync failed");
+    return { status: "failed", appliedRoleIds: [...applied], granted, revoked, error: "discord_sync_failed" };
   }
 }
 
@@ -347,7 +344,9 @@ export async function drainDiscordRoleSyncQueue(
         appliedRoleIds: [],
         granted: [],
         revoked: [],
-        error: err instanceof Error ? err.message : String(err),
+        /* W7-D02: house code only — raw DB/membership text stays in
+           the logger.error below. */
+        error: "discord_sync_failed",
       };
       logger.error({ err, fan, creator }, "[discord-role-sync] drain pair failed");
     }

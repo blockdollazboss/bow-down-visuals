@@ -27,6 +27,7 @@
 import { execFile } from "child_process";
 import { promisify } from "util";
 import { onsetEnvelope } from "./melody-analysis";
+import { HouseJobError } from "./job-error";
 
 export { onsetEnvelope };
 import { writeFile, readFile, unlink } from "fs/promises";
@@ -356,13 +357,15 @@ export function analyzePcm(samples: Float32Array, sampleRate: number): TrackAnal
 }
 
 /**
- * Analyze an audio file buffer (any format ffmpeg reads). Throws with a
- * plain-language message on undecodable/too-short audio — callers turn
- * that into an honest per-song failure, never a fake result.
+ * Analyze an audio file buffer (any format ffmpeg reads). Throws a
+ * HouseJobError with a plain-language message on undecodable/too-short
+ * audio — callers turn that into an honest per-song failure, never a
+ * fake result. Raw seam errors (ffmpeg exec text) stay plain Errors
+ * and are mapped to the house fallback by the caller (W7-D04).
  */
 export async function analyzeTrackAudio(audio: Buffer): Promise<TrackAnalysis> {
   if (audio.length > MAX_INPUT_BYTES) {
-    throw new Error("That file is too large to analyze.");
+    throw new HouseJobError("That file is too large to analyze.");
   }
   const id = randomUUID();
   const inPath = join(tmpdir(), `${id}-dj-in.bin`);
@@ -387,7 +390,7 @@ export async function analyzeTrackAudio(audio: Buffer): Promise<TrackAnalysis> {
     const samples = new Float32Array(Math.floor(bytes.length / 4));
     for (let i = 0; i < samples.length; i++) samples[i] = bytes.readFloatLE(i * 4);
     if (samples.length / TRACK_SAMPLE_RATE < 4) {
-      throw new Error("That track is too short to analyze — under four seconds gave us nothing to read.");
+      throw new HouseJobError("That track is too short to analyze — under four seconds gave us nothing to read.");
     }
     return analyzePcm(samples, TRACK_SAMPLE_RATE);
   } finally {

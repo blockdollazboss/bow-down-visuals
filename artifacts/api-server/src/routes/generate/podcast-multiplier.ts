@@ -414,7 +414,9 @@ router.post(
       logger.error({ err }, "podcast-multiplier: transcript resolution failed");
       await cleanup();
       res.status(422).json({
-        error: err instanceof Error ? err.message : "We couldn't read that episode — nothing was charged.",
+        /* W7-D04: house fallback for every failure — raw provider/fetch
+           text stays in the logger.error above. */
+        error: "We couldn't read that episode — nothing was charged.",
       });
       return;
     }

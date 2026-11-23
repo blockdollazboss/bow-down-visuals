@@ -160,12 +160,15 @@ export async function probeUrl(
       contentType: res.headers.get("content-type"),
       error: res.ok ? null : `HTTP ${res.status}`,
     };
-  } catch (err) {
+  } catch {
+    /* W7-D06: a thrown fetch (DNS/TLS/timeout) carries raw Node prose
+       that callers interpolate into member 400 bodies — return the
+       house token only, mirroring the `HTTP ${status}` shape above. */
     return {
       ok: false,
       status: 0,
       contentType: null,
-      error: err instanceof Error ? err.message : String(err),
+      error: "unreachable",
     };
   }
 }

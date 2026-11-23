@@ -279,7 +279,9 @@ describe("syncPairRoles honesty", () => {
       desiredRoleIds: [ROLE_A], appliedRoleIds: [],
     });
     expect(res.status).toBe("failed");
-    expect(res.error).toContain("403");
+    /* W7-D02: the stored/returned error is the house code — the raw
+       Discord status/message stays in the logger only. */
+    expect(res.error).toBe("discord_sync_failed");
     expect(res.appliedRoleIds).toEqual([]);
   });
   it("a partial failure keeps only the subset that actually landed", async () => {

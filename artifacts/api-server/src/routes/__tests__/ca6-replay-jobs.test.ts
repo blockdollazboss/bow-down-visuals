@@ -204,12 +204,21 @@ async function get(path: string) {
   return { status: r.status, json: (await r.json().catch(() => ({}))) as any };
 }
 
-async function waitFor(pred: () => boolean, ms = 5_000) {
-  const start = Date.now();
-  while (!pred()) {
-    if (Date.now() - start > ms) throw new Error("waitFor timed out");
+/* W7-D08: wait on the job's OWN terminal state via the status
+   endpoint the assertions below already use — never on mock
+   side-effect arrays raced against a wall clock (the old hand-rolled
+   waitFor flaked on throttled cells: the worker simply had not
+   drained within the fixed 5 s budget). The budget is a poll count,
+   not a time limit; each poll is a real HTTP round trip that yields
+   the event loop so the in-process runner can settle (refund + void
+   are awaited inside the runner before it goes quiet). */
+async function waitForTerminal(jobPath: string, maxPolls = 300) {
+  for (let poll = 0; poll < maxPolls; poll++) {
+    const s = await get(jobPath);
+    if (s.json.status === "done" || s.json.status === "failed") return;
     await new Promise((r) => setTimeout(r, 25));
   }
+  throw new Error(`job at ${jobPath} never reached a terminal state`);
 }
 
 describe("CA-6 upscale-generative (Pattern B, 1,500)", () => {
@@ -221,7 +230,7 @@ describe("CA-6 upscale-generative (Pattern B, 1,500)", () => {
     expect(first.json.replayed).toBeUndefined();
     expect(first.json.jobId).toBeTruthy();
 
-    await waitFor(() => h.stored.size === 1);
+    await waitForTerminal(`/ai-upscale/${first.json.jobId}`);
     expect(h.submitCalls).toBe(1);
     expect(h.charges).toHaveLength(1);
     expect(h.charges[0]!.amount).toBe(1500);
@@ -256,7 +265,7 @@ describe("CA-6 upscale-generative (Pattern B, 1,500)", () => {
     const first = await post("/ai-upscale", failBody);
     expect(first.status).toBe(202);
     expect(first.json.replayed).toBeUndefined();
-    await waitFor(() => h.voids.length === 1);
+    await waitForTerminal(`/ai-upscale/${first.json.jobId}`);
     expect(h.refunds).toHaveLength(1);
     expect(h.refunds[0]).toBe(1500);
 
@@ -291,7 +300,7 @@ describe("CA-6 vocal-polish (Pattern B, ffmpeg runner)", () => {
     h.fetchMode = "throw";
     const first = await post("/vocal-polish", { ...body, audioUrl: "https://cdn.test/other.wav" });
     expect(first.status).toBe(202);
-    await waitFor(() => h.voids.length === 1);
+    await waitForTerminal(`/vocal-polish/${first.json.jobId}`);
     expect(h.refunds).toHaveLength(1);
 
     const status = await get(`/vocal-polish/${first.json.jobId}`);

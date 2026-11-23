@@ -40,6 +40,7 @@ import {
   refreshSupabaseStorageUrl,
 } from "../lib/objectStorage";
 import { analyzeTrackAudio, tonalityFor, ANALYZER_VERSION } from "../lib/track-analysis";
+import { HouseJobError, memberJobError } from "../lib/job-error";
 import {
   proposeSetOrder,
   buildRekordboxXml,
@@ -135,7 +136,7 @@ async function downloadSongAudio(song: SongRow): Promise<Buffer> {
     }
   }
   const r = await fetch(song.audio_url);
-  if (!r.ok) throw new Error(`Could not download song audio (${r.status})`);
+  if (!r.ok) throw new HouseJobError(`Could not download song audio (${r.status})`);
   return Buffer.from(await r.arrayBuffer());
 }
 
@@ -326,7 +327,9 @@ router.post("/dj/analyze", requireAuth, async (req, res) => {
       results.push({
         songId,
         status: "failed",
-        error: err instanceof Error ? err.message : "Analysis failed.",
+        /* W7-D04: house throws keep their copy; raw seam errors
+           (DB/fetch) stay in the req.log line above. */
+        error: memberJobError(err, "Analysis failed."),
       });
     }
   }
