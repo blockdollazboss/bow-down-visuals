@@ -1,4 +1,5 @@
 import { Layers, Plus, Scissors, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { EditorSettings, OverlayItem } from "@/lib/editor-settings";
 import {
   resolveLanes, moveLaneItem, trimLaneItem, splitLaneItem, deleteLaneItem,
@@ -38,6 +39,12 @@ function commitLanes(settings: EditorSettings, lanes: TimelineLanes): EditorSett
   };
 }
 
+const ADJ_LABEL_KEYS: Record<string, string> = {
+  contrast: "lanesPanel.adj_contrast",
+  saturation: "lanesPanel.adj_saturation",
+  temperature: "lanesPanel.adj_temperature",
+};
+
 const num = "w-16 bg-black/50 border border-white/10 rounded px-1.5 py-1 text-[11px] text-white/80";
 const rowBtn = "inline-flex items-center gap-1 text-[10px] font-bold text-white/50 hover:text-white border border-white/10 rounded px-1.5 py-1";
 
@@ -45,13 +52,14 @@ function TimeFields({ start, end, onStart, onEnd }: {
   start: number; end: number;
   onStart: (v: number) => void; onEnd: (v: number) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <span className="inline-flex items-center gap-1">
-      <input aria-label="Start (seconds)" type="number" step={0.1} min={0} value={start} className={num}
-        onChange={(e) => onStart(Number(e.target.value))} title="Start (seconds) — moves the item" />
+      <input aria-label={t("lanesPanel.startAria")} type="number" step={0.1} min={0} value={start} className={num}
+        onChange={(e) => onStart(Number(e.target.value))} title={t("lanesPanel.startTitle")} />
       <span className="text-white/30 text-[10px]">→</span>
-      <input aria-label="End (seconds)" type="number" step={0.1} min={0} value={end} className={num}
-        onChange={(e) => onEnd(Number(e.target.value))} title="End (seconds) — trims the item" />
+      <input aria-label={t("lanesPanel.endAria")} type="number" step={0.1} min={0} value={end} className={num}
+        onChange={(e) => onEnd(Number(e.target.value))} title={t("lanesPanel.endTitle")} />
     </span>
   );
 }
@@ -60,6 +68,7 @@ export function LanesPanel({ settings, setSettings }: {
   settings: EditorSettings;
   setSettings: (s: EditorSettings) => void;
 }) {
+  const { t } = useTranslation();
   const lanes = ensureLanes(settings);
   const commit = (next: TimelineLanes) => setSettings(commitLanes(settings, next));
 
@@ -92,7 +101,7 @@ export function LanesPanel({ settings, setSettings }: {
   }
 
   return (
-    <EditorCard title="Timeline Lanes" subtitle="Overlay, caption & adjustment tracks — edits here are what export renders"
+    <EditorCard title={t("lanesPanel.cardTitle")} subtitle={t("lanesPanel.cardSubtitle")}
       icon={<Layers className="h-4 w-4" />} className="!bg-black !border-white/10">
       <div className="space-y-4">
         {lanes.overlayLanes.map((lane) => (
@@ -101,32 +110,32 @@ export function LanesPanel({ settings, setSettings }: {
               <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{lane.name}</p>
               <span className="flex gap-1.5">
                 <button type="button" className={rowBtn} onClick={() => addTextOverlay(lane.id)}>
-                  <Plus className="h-3 w-3" /> Text overlay
+                  <Plus className="h-3 w-3" /> {t("lanesPanel.textOverlay")}
                 </button>
                 {lane.id === lanes.overlayLanes[lanes.overlayLanes.length - 1]!.id && (
                   <button type="button" className={rowBtn} onClick={() => commit(addOverlayLane(lanes))}>
-                    <Plus className="h-3 w-3" /> Lane
+                    <Plus className="h-3 w-3" /> {t("lanesPanel.laneBtn")}
                   </button>
                 )}
               </span>
             </div>
-            {lane.items.length === 0 && <p className="text-[11px] text-white/30">No items on this lane yet.</p>}
+            {lane.items.length === 0 && <p className="text-[11px] text-white/30">{t("lanesPanel.emptyLane")}</p>}
             <div className="space-y-1.5">
               {lane.items.map((it) => (
                 <div key={it.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-2 py-1.5">
-                  <input value={it.overlay.content} aria-label="Overlay text"
+                  <input value={it.overlay.content} aria-label={t("lanesPanel.overlayTextAria")}
                     onChange={(e) => patchOverlayLane(lane.id, lane.items.map((x) => x.id === it.id
                       ? { ...x, overlay: { ...x.overlay, content: e.target.value } } : x))}
                     className="flex-1 min-w-24 bg-transparent text-[11px] text-white/80 focus:outline-none" />
                   <TimeFields start={it.startSec} end={it.endSec}
                     onStart={(v) => patchOverlayLane(lane.id, moveLaneItem(lane.items, it.id, v))}
                     onEnd={(v) => patchOverlayLane(lane.id, trimLaneItem(lane.items, it.id, "end", v))} />
-                  <button type="button" className={rowBtn} title="Split at midpoint"
+                  <button type="button" className={rowBtn} title={t("lanesPanel.splitTitle")}
                     onClick={() => patchOverlayLane(lane.id, splitLaneItem(lane.items, it.id, (it.startSec + it.endSec) / 2,
                       (left) => ({ ...left, id: newLaneItemId("ov"), overlay: { ...left.overlay, id: newLaneItemId("ov") } })))}>
-                    <Scissors className="h-3 w-3" /> Split
+                    <Scissors className="h-3 w-3" /> {t("lanesPanel.splitBtn")}
                   </button>
-                  <button type="button" className={rowBtn} aria-label="Delete item" title="Delete item"
+                  <button type="button" className={rowBtn} aria-label={t("lanesPanel.deleteItem")} title={t("lanesPanel.deleteItem")}
                     onClick={() => patchOverlayLane(lane.id, deleteLaneItem(lane.items, it.id))}>
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -138,26 +147,26 @@ export function LanesPanel({ settings, setSettings }: {
 
         {/* Caption lane */}
         <div>
-          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-1.5">Captions lane</p>
+          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-1.5">{t("lanesPanel.captionsLane")}</p>
           {lanes.captionLane.items.length === 0 && (
-            <p className="text-[11px] text-white/30">No caption blocks yet — generate or add captions in the Captions tab and they land here as track items.</p>
+            <p className="text-[11px] text-white/30">{t("lanesPanel.emptyCaptions")}</p>
           )}
           <div className="space-y-1.5">
             {lanes.captionLane.items.map((it) => (
               <div key={it.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-2 py-1.5">
-                <input value={it.line.text} aria-label="Caption text"
+                <input value={it.line.text} aria-label={t("lanesPanel.captionTextAria")}
                   onChange={(e) => patchCaptions(lanes.captionLane.items.map((x) => x.id === it.id
                     ? { ...x, line: { ...x.line, text: e.target.value, words: undefined } } : x))}
                   className="flex-1 min-w-24 bg-transparent text-[11px] text-white/80 focus:outline-none" />
                 <TimeFields start={it.startSec} end={it.endSec}
                   onStart={(v) => patchCaptions(moveLaneItem(lanes.captionLane.items, it.id, v))}
                   onEnd={(v) => patchCaptions(trimLaneItem(lanes.captionLane.items, it.id, "end", v))} />
-                <button type="button" className={rowBtn} title="Split at midpoint"
+                <button type="button" className={rowBtn} title={t("lanesPanel.splitTitle")}
                   onClick={() => patchCaptions(splitLaneItem(lanes.captionLane.items, it.id, (it.startSec + it.endSec) / 2,
                     (left) => ({ ...left, id: newLaneItemId("cap"), line: { ...left.line, id: newLaneItemId("cap") } })))}>
-                  <Scissors className="h-3 w-3" /> Split
+                  <Scissors className="h-3 w-3" /> {t("lanesPanel.splitBtn")}
                 </button>
-                <button type="button" className={rowBtn} aria-label="Delete caption block" title="Delete caption block"
+                <button type="button" className={rowBtn} aria-label={t("lanesPanel.deleteCaption")} title={t("lanesPanel.deleteCaption")}
                   onClick={() => patchCaptions(deleteLaneItem(lanes.captionLane.items, it.id))}>
                   <Trash2 className="h-3 w-3" />
                 </button>
@@ -168,35 +177,35 @@ export function LanesPanel({ settings, setSettings }: {
 
         {/* Music lane — ducking control (#5) */}
         <div>
-          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-1.5">Music lane — song under voice</p>
+          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-1.5">{t("lanesPanel.musicLane")}</p>
           <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-2 py-2 space-y-2">
             <label className="inline-flex items-center gap-2 text-[11px] font-bold text-white/70 cursor-pointer">
               <input type="checkbox" checked={settings.audioDucking.enabled}
                 onChange={(e) => setSettings({ ...settings, audioDucking: { ...settings.audioDucking, enabled: e.target.checked } })}
                 className="h-4 w-4" style={{ accentColor: "#C9A84C" }} />
-              Duck the music when the voice speaks
+              {t("lanesPanel.duckLabel")}
             </label>
             {settings.audioDucking.enabled && (
               <>
                 <div className="grid grid-cols-2 gap-3">
                   {(["amount", "sensitivity"] as const).map((key) => (
                     <label key={key} className="text-[10px] text-white/50">
-                      {key === "amount" ? "Duck amount" : "Voice sensitivity"} {settings.audioDucking[key]}
+                      {t(key === "amount" ? "lanesPanel.duckAmount" : "lanesPanel.voiceSensitivity")} {settings.audioDucking[key]}
                       <input type="range" min={0} max={100} value={settings.audioDucking[key]}
                         onChange={(e) => setSettings({ ...settings, audioDucking: { ...settings.audioDucking, [key]: Number(e.target.value) } })}
                         className="w-full h-1 cursor-pointer" style={{ accentColor: "#C9A84C" }} />
                     </label>
                   ))}
                 </div>
-                <input aria-label="Voice track URL — a vocal stem or uploaded voice recording"
+                <input aria-label={t("lanesPanel.voiceUrlLabel")}
                   value={settings.audioDucking.voiceUrl ?? ""}
                   onChange={(e) => setSettings({ ...settings, audioDucking: { ...settings.audioDucking, voiceUrl: e.target.value.trim() || null } })}
-                  placeholder="Voice track URL — a vocal stem or uploaded voice recording"
+                  placeholder={t("lanesPanel.voiceUrlLabel")}
                   className="w-full bg-black/50 border border-white/10 rounded px-2 py-1.5 text-[11px] text-white/80 placeholder:text-white/25 focus:outline-none focus:border-[#C9A84C]/50"
                 />
                 {!settings.audioDucking.voiceUrl && (
                   <p className="text-[11px] text-amber-200/80">
-                    No voice track set — ducking can't apply yet, and export will stop and tell you rather than ship unducked audio.
+                    {t("lanesPanel.noVoiceText")}
                   </p>
                 )}
               </>
@@ -207,13 +216,13 @@ export function LanesPanel({ settings, setSettings }: {
         {/* Adjustment lane (#6) */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">Adjustment lane</p>
+            <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("lanesPanel.adjustmentLane")}</p>
             <button type="button" className={rowBtn} onClick={addAdjustment}>
-              <Plus className="h-3 w-3" /> Adjustment clip
+              <Plus className="h-3 w-3" /> {t("lanesPanel.adjustmentClip")}
             </button>
           </div>
           <p className="text-[11px] text-white/35 mb-1.5">
-            An adjustment clip grades everything under it for its time window at export. Trim or move it like any lane item.
+            {t("lanesPanel.adjustmentNote")}
           </p>
           <div className="space-y-1.5">
             {lanes.adjustmentLane.items.map((it) => (
@@ -222,7 +231,7 @@ export function LanesPanel({ settings, setSettings }: {
                   <TimeFields start={it.startSec} end={it.endSec}
                     onStart={(v) => patchAdjustment(moveLaneItem(lanes.adjustmentLane.items, it.id, v))}
                     onEnd={(v) => patchAdjustment(trimLaneItem(lanes.adjustmentLane.items, it.id, "end", v))} />
-                  <button type="button" className={rowBtn} aria-label="Delete adjustment clip" title="Delete adjustment clip"
+                  <button type="button" className={rowBtn} aria-label={t("lanesPanel.deleteAdjustment")} title={t("lanesPanel.deleteAdjustment")}
                     onClick={() => patchAdjustment(deleteLaneItem(lanes.adjustmentLane.items, it.id))}>
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -230,7 +239,7 @@ export function LanesPanel({ settings, setSettings }: {
                 <div className="grid grid-cols-3 gap-2">
                   {(["contrast", "saturation", "temperature"] as const).map((key) => (
                     <label key={key} className="text-[10px] text-white/50">
-                      {key} {it.colorCorrection[key] > 0 ? "+" : ""}{it.colorCorrection[key]}
+                      {t(ADJ_LABEL_KEYS[key]!)} {it.colorCorrection[key] > 0 ? "+" : ""}{it.colorCorrection[key]}
                       <input type="range" min={-100} max={100} value={it.colorCorrection[key]}
                         onChange={(e) => patchAdjustment(lanes.adjustmentLane.items.map((x) => x.id === it.id
                           ? { ...x, colorCorrection: { ...x.colorCorrection, [key]: Number(e.target.value) } } : x))}

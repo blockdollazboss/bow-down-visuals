@@ -1,5 +1,6 @@
 import { apiErrorMessage } from "../../../lib/api-error";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Palette, Upload, Loader2, CheckCircle2, XCircle, Trash2, Play,
   Share2, Copy, Scissors, Film, Download, Sparkles,
@@ -65,6 +66,7 @@ export function LutImportSection({
   /** Handoff: jump to the Export tab with the graded clip queued for multi-ratio export. */
   onGoToExport?: (videoUrl?: string) => void;
 }) {
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -135,14 +137,14 @@ export function LutImportSection({
       });
       const data = (await res!.json()) as { valid: boolean; error?: string; title?: string; size?: number; format?: string };
       if (!res!.ok || !data.valid) {
-        setError(apiErrorMessage(data, "That file couldn't be read as a LUT."));
+        setError(apiErrorMessage(data, t("lutImportSection.errReadLut")));
         return;
       }
       setSource({ kind: "upload", file, validated: { title: data.title ?? file.name, size: data.size ?? 0, format: data.format ?? "cube" } });
       setPreviewUrl(null);
-      toast({ title: "LUT looks good", description: `"${data.title}" · ${data.size}³ lattice — preview it free.` });
+      toast({ title: t("lutImportSection.toastValidTitle"), description: t("lutImportSection.toastValidDesc", { title: data.title, size: data.size }) });
     } catch {
-      setError("Couldn't validate that file. Try another .cube or .3dl.");
+      setError(t("lutImportSection.errValidate"));
     } finally {
       setValidating(false);
     }
@@ -159,10 +161,10 @@ export function LutImportSection({
       const res = await confirmedFetch("/api/lut/upload", { method: "POST", body: form, skipConfirm: true });
       const data = (await res!.json()) as { id?: string; name?: string; error?: string };
       if (!res!.ok) {
-        setError(apiErrorMessage(data, "Couldn't save that LUT."));
+        setError(apiErrorMessage(data, t("lutImportSection.errSaveLut")));
         return;
       }
-      toast({ title: "Saved to My LUTs", description: `"${data.name}" is now reusable across projects.` });
+      toast({ title: t("lutImportSection.toastSavedTitle"), description: t("lutImportSection.toastSavedDesc", { name: data.name }) });
       await loadAll();
       /* Best-effort: re-select the saved LUT. A failed refresh here must
          NOT misreport the save that already landed — the catch below
@@ -176,7 +178,7 @@ export function LutImportSection({
         }
       } catch { /* the save stands; the list above already refreshed */ }
     } catch {
-      setError("Couldn't save that LUT.");
+      setError(t("lutImportSection.errSaveLut"));
     } finally {
       setSaving(false);
     }
@@ -188,12 +190,12 @@ export function LutImportSection({
       if (res?.ok) {
         setMyLuts((prev) => prev.filter((l) => l.id !== id));
         if (source?.kind === "mylut" && source.lut.id === id) setSource(null);
-        toast({ title: "LUT deleted" });
+        toast({ title: t("lutImportSection.toastDeletedTitle") });
       } else {
-        toast({ title: "Couldn't delete that LUT — try again.", variant: "destructive" });
+        toast({ title: t("lutImportSection.toastDeleteFailed"), variant: "destructive" });
       }
     } catch {
-      toast({ title: "Couldn't delete that LUT — try again.", variant: "destructive" });
+      toast({ title: t("lutImportSection.toastDeleteFailed"), variant: "destructive" });
     }
   }
 
@@ -218,7 +220,7 @@ export function LutImportSection({
       const res = await confirmedFetch("/api/lut/preview", { method: "POST", body: form, skipConfirm: true });
       if (!res!.ok) {
         const data = (await res!.json().catch(() => ({}))) as { error?: string };
-        setError(apiErrorMessage(data, "Preview failed."));
+        setError(apiErrorMessage(data, t("lutImportSection.errPreview")));
         return;
       }
       const blob = await res!.blob();
@@ -227,7 +229,7 @@ export function LutImportSection({
         return URL.createObjectURL(blob);
       });
     } catch {
-      setError("Preview failed — check the clip and try again.");
+      setError(t("lutImportSection.errPreviewRetry"));
     } finally {
       setPreviewing(false);
     }
@@ -244,18 +246,18 @@ export function LutImportSection({
         method: "POST",
         body: form,
         overrideCost: APPLY_COST,
-        overrideFeature: "LUT Apply",
+        overrideFeature: t("lutImportSection.applyFeature"),
       });
       if (res === null) return; // user cancelled the credit confirm
       const data = (await res.json().catch(() => ({}))) as Partial<ApplyResult> & { error?: string; message?: string };
       if (!res.ok || !data.url) {
-        setError(apiErrorMessage(data, "LUT apply failed — no Visual Bucs were spent."));
+        setError(apiErrorMessage(data, t("lutImportSection.errApply")));
         return;
       }
       setResult({ url: data.url!, storageRef: data.storageRef ?? "", lut: data.lut ?? "LUT", creditsRemaining: data.creditsRemaining ?? 0 });
-      toast({ title: "LUT burned in", description: `${data.lut} applied — ${APPLY_COST} Visual Bucs.` });
+      toast({ title: t("lutImportSection.toastAppliedTitle"), description: t("lutImportSection.toastAppliedDesc", { lut: data.lut, cost: APPLY_COST }) });
     } catch {
-      setError("LUT apply failed — no Visual Bucs were spent.");
+      setError(t("lutImportSection.errApply"));
     } finally {
       setApplying(false);
     }
@@ -267,7 +269,7 @@ export function LutImportSection({
     setUsing(true);
     try {
       onReplaceClipVideo(activeScene.id, result.url);
-      toast({ title: "In the timeline", description: `Scene ${activeScene.sceneNumber} now plays the "${result.lut}" grade.` });
+      toast({ title: t("lutImportSection.toastInTimelineTitle"), description: t("lutImportSection.toastInTimelineDesc", { n: activeScene.sceneNumber, lut: result.lut }) });
     } finally {
       setUsing(false);
     }
@@ -279,8 +281,8 @@ export function LutImportSection({
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "Graded with Bow Down Visuals",
-          text: `Color graded with the "${result.lut}" LUT on Bow Down Visuals`,
+          title: t("lutImportSection.shareTitle"),
+          text: t("lutImportSection.shareText", { lut: result.lut }),
           url: result.url,
         });
       } else {
@@ -294,7 +296,7 @@ export function LutImportSection({
   function socialShareHref(network: "x" | "facebook" | "whatsapp" | "telegram") {
     if (!result) return "#";
     const url = encodeURIComponent(result.url);
-    const text = encodeURIComponent(`Color graded with the "${result.lut}" LUT on Bow Down Visuals`);
+    const text = encodeURIComponent(t("lutImportSection.shareText", { lut: result.lut }));
     switch (network) {
       case "x": return `https://twitter.com/intent/tweet?text=${text}&url=${url}`;
       case "facebook": return `https://www.facebook.com/sharer/sharer.php?u=${url}`;
@@ -311,11 +313,11 @@ export function LutImportSection({
 
   if (clips.length === 0) {
     return (
-      <EditorCard title="LUT Import" subtitle=".cube / .3dl — pro-style color, zero upload needed" icon={<Palette className="h-4 w-4" />}>
+      <EditorCard title={t("lutImportSection.cardTitle")} subtitle={t("lutImportSection.cardSubtitle")} icon={<Palette className="h-4 w-4" />}>
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5 text-center">
           <Film className="h-6 w-6 mx-auto text-white/25 mb-2" />
-          <p className="text-sm font-semibold text-white/80">No clips on the timeline yet</p>
-          <p className="text-xs text-white/40 mt-1">Add a clip to a scene first, then grade it with a LUT.</p>
+          <p className="text-sm font-semibold text-white/80">{t("lutImportSection.emptyTitle")}</p>
+          <p className="text-xs text-white/40 mt-1">{t("lutImportSection.emptyText")}</p>
         </div>
       </EditorCard>
     );
@@ -323,19 +325,19 @@ export function LutImportSection({
 
   return (
     <EditorCard
-      title="LUT Import"
-      subtitle=".cube / .3dl — pro-style color, zero upload needed"
+      title={t("lutImportSection.cardTitle")}
+      subtitle={t("lutImportSection.cardSubtitle")}
       icon={<Palette className="h-4 w-4" />}
       right={
         <span className="text-[10px] font-black uppercase tracking-wider text-[#C9A84C] border border-[#C9A84C]/40 bg-[#C9A84C]/10 rounded-full px-2 py-0.5">
-          {APPLY_COST} VB / apply · preview free
+          {t("lutImportSection.costBadge", { cost: APPLY_COST })}
         </span>
       }
     >
       <div className="space-y-4">
         {/* ── Scene picker ── */}
         <div>
-          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">Clip to grade</p>
+          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">{t("lutImportSection.clipToGrade")}</p>
           <div className="flex flex-wrap gap-2">
             {clips.map((s) => (
               <button aria-pressed={s.id === activeScene?.id}
@@ -347,7 +349,7 @@ export function LutImportSection({
                     : "border-white/10 bg-white/5 text-white/70 hover:bg-white/10"
                 }`}
               >
-                Scene {s.sceneNumber}
+                {t("lutImportSection.sceneChip", { n: s.sceneNumber })}
               </button>
             ))}
           </div>
@@ -355,20 +357,20 @@ export function LutImportSection({
 
         {loadFailed && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2.5">
-            <p className="text-xs text-red-200">Couldn't load the LUT library — your saved LUTs are safe. Check your connection and try again.</p>
+            <p className="text-xs text-red-200">{t("lutImportSection.loadFailedText")}</p>
             <button
               onClick={() => void loadAll()}
               className="shrink-0 text-xs font-bold text-red-200 underline underline-offset-2 hover:text-white"
               data-testid="btn-retry-luts"
             >
-              Try again
+              {t("lutImportSection.tryAgainBtn")}
             </button>
           </div>
         )}
 
         {/* ── House presets ── */}
         <div>
-          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">House LUTs — no upload needed</p>
+          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">{t("lutImportSection.houseLutsLabel")}</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {presets.map((p) => {
               const active = source?.kind === "preset" && source.preset.id === p.id;
@@ -396,9 +398,9 @@ export function LutImportSection({
 
         {/* ── Upload your own ── */}
         <div>
-          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">Or import your own</p>
+          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">{t("lutImportSection.importOwnLabel")}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <input aria-label="Import your own LUT file"
+            <input aria-label={t("lutImportSection.importAria")}
               ref={fileInputRef}
               type="file"
               accept=".cube,.3dl"
@@ -411,7 +413,7 @@ export function LutImportSection({
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black text-black bg-[#C9A84C] hover:bg-[#d9b95c] disabled:opacity-50 transition-colors"
             >
               {validating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-              {validating ? "Validating…" : "Upload .cube / .3dl"}
+              {validating ? t("lutImportSection.validating") : t("lutImportSection.uploadBtn")}
             </button>
             {source?.kind === "upload" && (
               <button
@@ -420,12 +422,12 @@ export function LutImportSection({
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-[#C9A84C]/40 text-[#C9A84C] hover:bg-[#C9A84C]/10 disabled:opacity-50 transition-colors"
               >
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                {saving ? "Saving…" : "Save to My LUTs"}
+                {saving ? t("lutImportSection.saving") : t("lutImportSection.saveToMyLuts")}
               </button>
             )}
             {source?.kind === "upload" && (
               <span className="text-[11px] text-white/50">
-                "{source.validated.title}" · {source.validated.format.toUpperCase()} · {source.validated.size}³
+                {t("lutImportSection.uploadedChip", { title: source.validated.title, format: source.validated.format.toUpperCase(), size: source.validated.size })}
               </span>
             )}
           </div>
@@ -434,7 +436,7 @@ export function LutImportSection({
         {/* ── My LUTs ── */}
         {myLuts.length > 0 && (
           <div>
-            <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">My LUTs</p>
+            <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">{t("lutImportSection.myLutsLabel")}</p>
             <div className="flex flex-wrap gap-2">
               {myLuts.map((l) => {
                 const active = source?.kind === "mylut" && source.lut.id === l.id;
@@ -448,7 +450,7 @@ export function LutImportSection({
                     <button
                       onClick={() => { setSource({ kind: "mylut", lut: l }); setPreviewUrl(null); setResult(null); setError(null); }}
                       className="flex items-center gap-1.5"
-                      title={`${l.format.toUpperCase()} · ${l.size}³ lattice`}
+                      title={t("lutImportSection.savedLutTitle", { format: l.format.toUpperCase(), size: l.size })}
                     >
                       <Sparkles className="h-3 w-3 text-[#C9A84C]" />
                       {l.name}
@@ -456,8 +458,8 @@ export function LutImportSection({
                     <button
                       onClick={() => void handleDeleteSaved(l.id)}
                       className="p-1 rounded text-white/25 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"
-                      aria-label="Delete this LUT"
-                      title="Delete this LUT"
+                      aria-label={t("lutImportSection.deleteLut")}
+                      title={t("lutImportSection.deleteLut")}
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -485,7 +487,7 @@ export function LutImportSection({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black border border-white/15 text-white hover:bg-white/10 disabled:opacity-50 transition-colors"
               >
                 {previewing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
-                {previewing ? "Rendering…" : "Preview free"}
+                {previewing ? t("lutImportSection.rendering") : t("lutImportSection.previewFree")}
               </button>
               <button
                 onClick={() => void handleApply()}
@@ -493,13 +495,13 @@ export function LutImportSection({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-black bg-[#C9A84C] hover:bg-[#d9b95c] disabled:opacity-50 transition-colors"
               >
                 {applying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Palette className="h-3.5 w-3.5" />}
-                {applying ? "Burning LUT…" : `Apply "${sourceLabel}" · ${APPLY_COST} VB`}
+                {applying ? t("lutImportSection.burningLut") : t("lutImportSection.applyBtn", { label: sourceLabel, cost: APPLY_COST })}
               </button>
             </div>
             {previewUrl && (
               <div className="rounded-lg overflow-hidden border border-white/10">
-                <img src={previewUrl} alt={`LUT preview — ${sourceLabel}`} className="w-full max-h-56 object-contain bg-black" />
-                <p className="text-[10px] text-white/40 px-2 py-1.5 bg-black/60">Free preview — middle frame with "{sourceLabel}" applied</p>
+                <img src={previewUrl} alt={t("lutImportSection.previewAlt", { label: sourceLabel })} className="w-full max-h-56 object-contain bg-black" />
+                <p className="text-[10px] text-white/40 px-2 py-1.5 bg-black/60">{t("lutImportSection.previewCaption", { label: sourceLabel })}</p>
               </div>
             )}
           </div>
@@ -510,7 +512,7 @@ export function LutImportSection({
           <div className="rounded-xl border border-[#C9A84C]/40 bg-[#C9A84C]/[0.05] p-3 space-y-3">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-[#C9A84C]" />
-              <p className="text-sm font-black text-white">Graded with "{result.lut}"</p>
+              <p className="text-sm font-black text-white">{t("lutImportSection.gradedWith", { lut: result.lut })}</p>
             </div>
             <video src={result.url} controls playsInline className="w-full rounded-lg border border-white/10 max-h-64 bg-black" />
             <div className="flex flex-wrap gap-2">
@@ -521,7 +523,7 @@ export function LutImportSection({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-black bg-[#C9A84C] hover:bg-[#d9b95c] disabled:opacity-50 transition-colors"
               >
                 {using ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Scissors className="h-3.5 w-3.5" />}
-                {using ? "Attaching…" : "Use in editor"}
+                {using ? t("lutImportSection.attaching") : t("lutImportSection.useInEditor")}
               </button>
               )}
               {onGoToCaptions && (
@@ -529,7 +531,7 @@ export function LutImportSection({
                   onClick={onGoToCaptions}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-white/15 text-white hover:bg-white/10 transition-colors"
                 >
-                  Add captions
+                  {t("lutImportSection.addCaptions")}
                 </button>
               )}
               {onGoToExport && (
@@ -537,7 +539,7 @@ export function LutImportSection({
                   onClick={() => onGoToExport(result.url)}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-white/15 text-white hover:bg-white/10 transition-colors"
                 >
-                  Multi-ratio export
+                  {t("lutImportSection.multiRatioExport")}
                 </button>
               )}
               <a
@@ -546,26 +548,26 @@ export function LutImportSection({
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-white/15 text-white hover:bg-white/10 transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />
-                Download
+                {t("common.download")}
               </a>
             </div>
             {/* Virality: one-click share */}
             <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.06]">
               <span className="text-[11px] font-bold text-white/40 uppercase tracking-wider flex items-center gap-1">
-                <Share2 className="h-3 w-3" /> Share
+                <Share2 className="h-3 w-3" /> {t("common.share")}
               </span>
               <button
                 onClick={() => void handleNativeShare()}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 text-white hover:bg-white/10 transition-colors"
               >
                 {shared ? <CheckCircle2 className="h-3.5 w-3.5 text-green-400" /> : <Share2 className="h-3.5 w-3.5" />}
-                {shared ? "Link copied" : "Share"}
+                {shared ? t("lutImportSection.linkCopied") : t("common.share")}
               </button>
               <button
                 onClick={async () => { await navigator.clipboard.writeText(result.url); setShared(true); setTimeout(() => setShared(false), 2000); }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 text-white hover:bg-white/10 transition-colors"
               >
-                <Copy className="h-3.5 w-3.5" /> Copy link
+                <Copy className="h-3.5 w-3.5" /> {t("lutImportSection.copyLink")}
               </button>
               {(["x", "facebook", "whatsapp", "telegram"] as const).map((n) => (
                 <a

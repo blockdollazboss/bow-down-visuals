@@ -24,7 +24,7 @@ const src = read("./CinematicFxCard.tsx");
 
 describe("402 speaks first; the render requires the proven output url", () => {
   it("the taxonomy and the gate are pinned", () => {
-    expect(src).toContain('setError("Out of Visual Bucs — top up to burn cinematic FX.");');
-    expect(src).toContain('if (!res.ok || !body.url) throw new Error(apiErrorMessage(body, "Cinematic FX render failed."));');
+    expect(src).toContain('setError(t("cinematicFxCard.errOutOfBucs"));');
+    expect(src).toContain('if (!res.ok || !body.url) throw new Error(apiErrorMessage(body, t("cinematicFxCard.errRenderFailed")));');
   });
 });

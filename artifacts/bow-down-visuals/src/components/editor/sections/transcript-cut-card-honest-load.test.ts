@@ -42,14 +42,16 @@ describe("analyze — decline / 402 / jobId-less are separate endings before the
 describe("analyze poll — failure, honest-empty (no words) and loaded stay separate", () => {
   it("non-ok and failed return to idle with the refunded error; done-with-no-words is its own phase", () => {
     const body = slice(src, "/* Poll the analyze job. */", "async function startRender() {");
-    expect(body).toContain('setError(apiErrorMessage(data, "Transcription failed — the charge was refunded."));');
+    expect(body).toContain('setError(apiErrorMessage(data, t("transcriptCutCard.errTranscriptionRefunded")));');
     expect(body).toContain('if (data.status === "done") {');
     expect(body).toContain("if (list.length === 0) {");
     expect(body).toContain('setPhase("noWords");');
     expect(body).toContain('setPhase("review");');
     expect(body).toContain('} else if (data.status === "failed") {');
     expect(body).toContain("if (pollRef.current) window.clearInterval(pollRef.current);");
-    expect(src).toContain("word editing is off for this clip.");
+    expect(src).toContain('t("transcriptCutCard.noWordsText")');
+    const en = JSON.parse(read("../../../locales/en.json")) as { transcriptCutCard: Record<string, string> };
+    expect(en.transcriptCutCard.noWordsText).toContain("word editing is off for this clip.");
   });
 });
 

@@ -1,5 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import {
   Clapperboard, Loader2, Download, AlertCircle, Share2, Check,
@@ -23,13 +24,17 @@ interface CanvasStyle {
   key: string;
   label: string;
   blurb: string;
+  /* Display-only keys for the local fallback defs (server styles carry
+     their own label/blurb data and render raw). */
+  labelKey?: string;
+  blurbKey?: string;
 }
 
 const FALLBACK_STYLES: CanvasStyle[] = [
-  { key: "zoom", label: "Slow Zoom", blurb: "Cinematic push-in on your cover art, perfectly looping" },
-  { key: "pulse", label: "Beat Pulse", blurb: "Cover art breathes to your song's energy (audio optional)" },
-  { key: "particles", label: "Gold Dust", blurb: "Shimmering gold particles drift over your artwork" },
-  { key: "lyricFlicker", label: "Lyric Flicker", blurb: "Your lyric line flickers like a neon sign over the art" },
+  { key: "zoom", label: "Slow Zoom", blurb: "Cinematic push-in on your cover art, perfectly looping", labelKey: "canvasGeneratorSection.styleZoomLabel", blurbKey: "canvasGeneratorSection.styleZoomBlurb" },
+  { key: "pulse", label: "Beat Pulse", blurb: "Cover art breathes to your song's energy (audio optional)", labelKey: "canvasGeneratorSection.stylePulseLabel", blurbKey: "canvasGeneratorSection.stylePulseBlurb" },
+  { key: "particles", label: "Gold Dust", blurb: "Shimmering gold particles drift over your artwork", labelKey: "canvasGeneratorSection.styleParticlesLabel", blurbKey: "canvasGeneratorSection.styleParticlesBlurb" },
+  { key: "lyricFlicker", label: "Lyric Flicker", blurb: "Your lyric line flickers like a neon sign over the art", labelKey: "canvasGeneratorSection.styleLyricLabel", blurbKey: "canvasGeneratorSection.styleLyricBlurb" },
 ];
 
 /* Price single-sourced from the FE credit registry (src/lib/credit-costs.ts):
@@ -54,6 +59,7 @@ export function CanvasGeneratorSection({
   songTitle: propSongTitle,
   artistName: propArtistName,
 }: CanvasGeneratorSectionProps) {
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
   const { getAccessToken } = useAuth();
   const { addAsset } = useHubProject();
@@ -143,13 +149,13 @@ export function CanvasGeneratorSection({
         if (res.status === 402) {
           setOutOfCredits(true);
         } else {
-          setError(apiErrorMessage(data, "Canvas generation failed. Your Visual Bucs were refunded."));
+          setError(apiErrorMessage(data, t("canvasGeneratorSection.errGenerateRefunded")));
         }
         return;
       }
       setResultUrl(data.url as string);
     } catch (err) {
-      setError(plainErrorText(err, "Canvas generation failed."));
+      setError(plainErrorText(err, t("canvasGeneratorSection.errGenerate")));
     } finally {
       setGenerating(false);
     }
@@ -171,10 +177,10 @@ export function CanvasGeneratorSection({
   async function handleShare() {
     if (!resultUrl) return;
     const caption = [artistName.trim(), songTitle.trim()].filter(Boolean).join(" — ");
-    const text = `My new Spotify Canvas${caption ? ` for “${caption}”` : ""} — an 8-second loop that plays behind my track.${attribution ? " Made with Bow Down Visuals 🦈" : ""}`;
+    const text = `${t("canvasGeneratorSection.shareTextBase")}${caption ? t("canvasGeneratorSection.shareTextFor", { caption }) : ""}${t("canvasGeneratorSection.shareTextRest")}${attribution ? t("canvasGeneratorSection.shareAttribution") : ""}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "My Spotify Canvas", text, url: resultUrl });
+        await navigator.share({ title: t("canvasGeneratorSection.shareTitle"), text, url: resultUrl });
       } else {
         await navigator.clipboard.writeText(`${text}\n${resultUrl}`);
       }
@@ -187,12 +193,12 @@ export function CanvasGeneratorSection({
 
   return (
     <EditorCard
-      title="Spotify Canvas Generator"
-      subtitle="8-second seamless vertical loop (720×1280, silent) — the visual that plays behind your track on Spotify, rendered locally."
+      title={t("canvasGeneratorSection.cardTitle")}
+      subtitle={t("canvasGeneratorSection.cardSubtitle")}
       icon={<Clapperboard className="h-4 w-4" />}
       right={
         <span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[11px] font-black text-primary">
-          {CANVAS_COST} VB
+          {t("canvasGeneratorSection.costBadge", { cost: CANVAS_COST })}
         </span>
       }
     >
@@ -200,47 +206,47 @@ export function CanvasGeneratorSection({
         <div className="space-y-4">
           <div>
             <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
-              Cover art URL <span className="text-primary">*</span>
+              {t("canvasGeneratorSection.coverLabel")} <span className="text-primary">*</span>
             </label>
-            <input aria-label="Cover art URL"
+            <input aria-label={t("canvasGeneratorSection.coverLabel")}
               className={inputClass}
               value={coverUrl}
               onChange={(e) => setCoverUrl(e.target.value)}
-              placeholder="https://… your single/EP cover art"
+              placeholder={t("canvasGeneratorSection.coverPlaceholder")}
             />
           </div>
           <div>
             <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
-              Song audio URL <span className="font-normal normal-case text-white/30">(optional — drives the Beat Pulse energy)</span>
+              {t("canvasGeneratorSection.audioLabel")} <span className="font-normal normal-case text-white/30">{t("canvasGeneratorSection.audioLabelNote")}</span>
             </label>
-            <input aria-label="Song audio URL"
+            <input aria-label={t("canvasGeneratorSection.audioLabel")}
               className={inputClass}
               value={audioUrl}
               onChange={(e) => setAudioUrl(e.target.value)}
-              placeholder="https://… your song audio (kept silent in the Canvas per Spotify spec)"
+              placeholder={t("canvasGeneratorSection.audioPlaceholder")}
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">Song title</label>
-              <input aria-label="Song title" className={inputClass} value={songTitle} onChange={(e) => setSongTitle(e.target.value)} placeholder="Midnight Gold" />
+              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">{t("canvasGeneratorSection.songTitleLabel")}</label>
+              <input aria-label={t("canvasGeneratorSection.songTitleLabel")} className={inputClass} value={songTitle} onChange={(e) => setSongTitle(e.target.value)} placeholder={t("canvasGeneratorSection.songTitlePlaceholder")} />
             </div>
             <div>
-              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">Artist name</label>
-              <input aria-label="Artist name" className={inputClass} value={artistName} onChange={(e) => setArtistName(e.target.value)} placeholder="Your artist name" />
+              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">{t("canvasGeneratorSection.artistLabel")}</label>
+              <input aria-label={t("canvasGeneratorSection.artistLabel")} className={inputClass} value={artistName} onChange={(e) => setArtistName(e.target.value)} placeholder={t("canvasGeneratorSection.artistPlaceholder")} />
             </div>
           </div>
           {style === "lyricFlicker" && (
             <div>
               <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
-                Lyric line <span className="text-primary">*</span>
+                {t("canvasGeneratorSection.lyricLabel")} <span className="text-primary">*</span>
               </label>
-              <input aria-label="The one line that defines the song"
+              <input aria-label={t("canvasGeneratorSection.lyricPlaceholder")}
                 className={inputClass}
                 value={overlayText}
                 maxLength={60}
                 onChange={(e) => setOverlayText(e.target.value)}
-                placeholder="The one line that defines the song"
+                placeholder={t("canvasGeneratorSection.lyricPlaceholder")}
               />
             </div>
           )}
@@ -253,7 +259,7 @@ export function CanvasGeneratorSection({
             />
             <span className="text-sm text-white/70">
               <BadgeCheck className="mr-1.5 inline h-4 w-4 text-primary" />
-              Add “Made with Bow Down Visuals” credit — burned into the video + on share
+              {t("canvasGeneratorSection.attributionLabel")}
             </span>
           </label>
           {error && (
@@ -270,17 +276,17 @@ export function CanvasGeneratorSection({
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#f5d76e] px-6 py-3 text-sm font-black uppercase tracking-wider text-black shadow-[0_0_24px_rgba(212,175,55,0.35)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            {generating ? "Rendering your loop…" : `Generate Canvas — ${CANVAS_COST} VB`}
+            {generating ? t("canvasGeneratorSection.generatingBtn") : t("canvasGeneratorSection.generateBtn", { cost: CANVAS_COST })}
           </button>
           {generating && (
             <p className="text-xs text-white/40">
-              Compositing cover art → animating a seamless 8s loop → encoding 720×1280 MP4. Keep this tab open; it usually takes under a minute.
+              {t("canvasGeneratorSection.generatingNote")}
             </p>
           )}
         </div>
 
         <div className="space-y-3">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">Loop style</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("canvasGeneratorSection.loopStyleLabel")}</p>
           <div className="grid grid-cols-2 gap-2">
             {styles.map((s) => (
               <button aria-pressed={style === s.key}
@@ -293,8 +299,8 @@ export function CanvasGeneratorSection({
                     : "border-white/10 bg-white/[0.02] hover:border-white/25"
                 }`}
               >
-                <p className={`text-xs font-black ${style === s.key ? "text-primary" : "text-white/80"}`}>{s.label}</p>
-                <p className="mt-1 text-[11px] leading-snug text-white/40">{s.blurb}</p>
+                <p className={`text-xs font-black ${style === s.key ? "text-primary" : "text-white/80"}`}>{s.labelKey ? t(s.labelKey) : s.label}</p>
+                <p className="mt-1 text-[11px] leading-snug text-white/40">{s.blurbKey ? t(s.blurbKey) : s.blurb}</p>
               </button>
             ))}
           </div>
@@ -314,7 +320,7 @@ export function CanvasGeneratorSection({
                   download="spotify-canvas.mp4"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white transition hover:bg-white/20"
                 >
-                  <Download className="h-4 w-4" /> Download MP4
+                  <Download className="h-4 w-4" /> {t("canvasGeneratorSection.downloadMp4")}
                 </a>
                 <button
                   type="button"
@@ -323,14 +329,14 @@ export function CanvasGeneratorSection({
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/50 bg-primary/10 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-primary transition hover:bg-primary/20 disabled:opacity-60"
                 >
                   {addedToAssets ? <Check className="h-4 w-4" /> : <FolderInput className="h-4 w-4" />}
-                  {addedToAssets ? "Added to release assets" : "Add to release assets"}
+                  {addedToAssets ? t("canvasGeneratorSection.addedToAssets") : t("canvasGeneratorSection.addToAssets")}
                 </button>
                 {addedToAssets && (
                   <Link
                     href="/distribute"
                     className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white/70 transition hover:text-white"
                   >
-                    Continue to Distribute →
+                    {t("canvasGeneratorSection.continueDistribute")}
                   </Link>
                 )}
                 <button
@@ -339,7 +345,7 @@ export function CanvasGeneratorSection({
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white/70 transition hover:text-white"
                 >
                   {shared ? <Check className="h-4 w-4 text-emerald-400" /> : <Share2 className="h-4 w-4" />}
-                  {shared ? "Shared!" : "Share canvas"}
+                  {shared ? t("canvasGeneratorSection.sharedLabel") : t("canvasGeneratorSection.shareCanvas")}
                 </button>
               </div>
             </div>

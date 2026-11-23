@@ -43,14 +43,14 @@ describe("THE FIX — the preset load can fail, finish, and be empty, distinctly
 
   it("render order: failed + Retry → loading → proven-empty → grid", () => {
     const body = slice(src, "{presets.length === 0 && presetsFailed ? (", "{presets.map((p) => (");
-    expect(body).toContain("Presets couldn&rsquo;t load.");
+    expect(body).toContain('t("colorGradeSection.presetsLoadFailed")');
     expect(body).toContain("onClick={() => void loadPresets()}");
     expect(body).toContain(") : presets.length === 0 && presetsLoading ? (");
-    expect(body).toContain("Loading presets…");
+    expect(body).toContain('t("colorGradeSection.loadingPresets")');
     expect(body).toContain(") : presets.length === 0 ? (");
-    expect(body).toContain("No presets came back from the server.");
-    expect(body.indexOf("Presets couldn&rsquo;t load.")).toBeLessThan(body.indexOf("Loading presets…"));
-    expect(body.indexOf("Loading presets…")).toBeLessThan(body.indexOf("No presets came back from the server."));
+    expect(body).toContain('t("colorGradeSection.noPresets")');
+    expect(body.indexOf('t("colorGradeSection.presetsLoadFailed")')).toBeLessThan(body.indexOf('t("colorGradeSection.loadingPresets")'));
+    expect(body.indexOf('t("colorGradeSection.loadingPresets")')).toBeLessThan(body.indexOf('t("colorGradeSection.noPresets")'));
   });
 });
 
@@ -59,12 +59,12 @@ describe("the paid apply, pinned briefly", () => {
     const body = slice(src, "async function applyPreset(", "function handleBurnManual() {");
     expect(body).toContain("if (res === null) return; // user cancelled the credit confirm");
     expect(body).toContain("if (!res.ok || !data.url) {");
-    expect(body).toContain('setError(apiErrorMessage(data, "Color grade failed — no Visual Bucs were spent."));');
+    expect(body).toContain('setError(apiErrorMessage(data, t("colorGradeSection.errGrade")));');
     expect(body).toContain("setResult({");
     expect(body.indexOf("if (res === null) return;")).toBeLessThan(body.indexOf("if (!res.ok || !data.url) {"));
     expect(body.indexOf("if (!res.ok || !data.url) {")).toBeLessThan(body.indexOf("setResult({"));
     const catchPart = slice(body, "} catch {", "} finally {");
-    expect(catchPart).toContain('setError("Color grade failed — no Visual Bucs were spent.");');
+    expect(catchPart).toContain('setError(t("colorGradeSection.errGrade"));');
     expect(catchPart).not.toContain("setResult");
   });
 });

@@ -1,5 +1,6 @@
 import { apiErrorMessage } from "../../../lib/api-error";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Palette, SlidersHorizontal, Loader2, CheckCircle2, XCircle,
   Scissors, Download, Wand2, Film, RotateCcw, Share2, Copy,
@@ -136,6 +137,7 @@ export function ColorGradeSection({
   /** Handoff: jump to the Export tab with the graded clip queued for multi-ratio export. */
   onGoToExport?: (videoUrl?: string) => void;
 }) {
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
 
@@ -196,12 +198,12 @@ export function ColorGradeSection({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ videoUrl, preset: presetKey }),
         overrideCost: GRADE_COST,
-        overrideFeature: "Color Grade",
+        overrideFeature: t("colorGradeSection.gradeFeature"),
       });
       if (res === null) return; // user cancelled the credit confirm
       const data = (await res.json().catch(() => ({}))) as Partial<GradeResult> & { error?: string; message?: string };
       if (!res.ok || !data.url) {
-        setError(apiErrorMessage(data, "Color grade failed — no Visual Bucs were spent."));
+        setError(apiErrorMessage(data, t("colorGradeSection.errGrade")));
         return;
       }
       const presetLabel = presets.find((p) => p.key === presetKey)?.label ?? presetKey;
@@ -212,13 +214,13 @@ export function ColorGradeSection({
         creditsRemaining: data.creditsRemaining ?? 0,
       });
       toast({
-        title: opts?.auto ? "Auto-grade done" : "Grade burned in",
+        title: opts?.auto ? t("colorGradeSection.toastAutoDone") : t("colorGradeSection.toastBurnedIn"),
         description: opts?.manual
-          ? `Manual wheels → closest preset "${presetLabel}" — ${GRADE_COST} Visual Bucs.`
-          : `"${presetLabel}" applied — ${GRADE_COST} Visual Bucs.`,
+          ? t("colorGradeSection.toastManualDesc", { label: presetLabel, cost: GRADE_COST })
+          : t("colorGradeSection.toastPresetDesc", { label: presetLabel, cost: GRADE_COST }),
       });
     } catch {
-      setError("Color grade failed — no Visual Bucs were spent.");
+      setError(t("colorGradeSection.errGrade"));
     } finally {
       setGrading(null);
     }
@@ -250,8 +252,8 @@ export function ColorGradeSection({
       onReplaceClipVideo(activeScene.id, result.url);
       const presetLabel = presets.find((p) => p.key === result.preset)?.label ?? result.preset;
       toast({
-        title: "In the timeline",
-        description: `Scene ${activeScene.sceneNumber} now plays the "${presetLabel}" grade.`,
+        title: t("colorGradeSection.toastInTimelineTitle"),
+        description: t("colorGradeSection.toastInTimelineDesc", { n: activeScene.sceneNumber, label: presetLabel }),
       });
     } finally {
       setAttaching(false);
@@ -273,39 +275,39 @@ export function ColorGradeSection({
 
   if (clips.length === 0) {
     return (
-      <EditorCard title="Color Grading" subtitle="AI color grades — one tap, burned into the clip" icon={<Palette className="h-4 w-4" />}>
+      <EditorCard title={t("colorGradeSection.cardTitle")} subtitle={t("colorGradeSection.cardSubtitle")} icon={<Palette className="h-4 w-4" />}>
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5 text-center">
           <Film className="h-6 w-6 mx-auto text-white/25 mb-2" />
-          <p className="text-sm font-semibold text-white/80">No clips on the timeline yet</p>
-          <p className="text-xs text-white/40 mt-1">Add a clip to a scene first, then grade it.</p>
+          <p className="text-sm font-semibold text-white/80">{t("colorGradeSection.emptyTitle")}</p>
+          <p className="text-xs text-white/40 mt-1">{t("colorGradeSection.emptyText")}</p>
         </div>
       </EditorCard>
     );
   }
 
-  const wheelDefs: { key: keyof ManualGrade; label: string; hint: string }[] = [
-    { key: "temperature", label: "Temperature", hint: "Cool ↔ Warm" },
-    { key: "tint", label: "Tint", hint: "Green ↔ Magenta" },
-    { key: "exposure", label: "Exposure", hint: "Dark ↔ Bright" },
-    { key: "contrast", label: "Contrast", hint: "Flat ↔ Punchy" },
-    { key: "saturation", label: "Saturation", hint: "Muted ↔ Vivid" },
+  const wheelDefs: { key: keyof ManualGrade; labelKey: string; hintKey: string }[] = [
+    { key: "temperature", labelKey: "colorGradeSection.wheelTemperature", hintKey: "colorGradeSection.wheelTemperatureHint" },
+    { key: "tint", labelKey: "colorGradeSection.wheelTint", hintKey: "colorGradeSection.wheelTintHint" },
+    { key: "exposure", labelKey: "colorGradeSection.wheelExposure", hintKey: "colorGradeSection.wheelExposureHint" },
+    { key: "contrast", labelKey: "colorGradeSection.wheelContrast", hintKey: "colorGradeSection.wheelContrastHint" },
+    { key: "saturation", labelKey: "colorGradeSection.wheelSaturation", hintKey: "colorGradeSection.wheelSaturationHint" },
   ];
 
   return (
     <EditorCard
-      title="Color Grading"
-      subtitle="AI color grades — one tap, burned into the clip"
+      title={t("colorGradeSection.cardTitle")}
+      subtitle={t("colorGradeSection.cardSubtitle")}
       icon={<Palette className="h-4 w-4" />}
       right={
         <span className="text-[10px] font-black uppercase tracking-wider text-[#C9A84C] border border-[#C9A84C]/40 bg-[#C9A84C]/10 rounded-full px-2 py-0.5">
-          {GRADE_COST} VB / grade · preview free
+          {t("colorGradeSection.costBadge", { cost: GRADE_COST })}
         </span>
       }
     >
       <div className="space-y-4">
         {/* ── Scene picker ── */}
         <div>
-          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">Clip to grade</p>
+          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">{t("colorGradeSection.clipToGrade")}</p>
           <div className="flex flex-wrap gap-2">
             {clips.map((s) => (
               <button aria-pressed={s.id === activeScene?.id}
@@ -317,7 +319,7 @@ export function ColorGradeSection({
                     : "border-white/10 bg-white/5 text-white/70 hover:bg-white/10"
                 }`}
               >
-                Scene {s.sceneNumber}
+                {t("colorGradeSection.sceneChip", { n: s.sceneNumber })}
               </button>
             ))}
           </div>
@@ -327,14 +329,14 @@ export function ColorGradeSection({
         <div className="rounded-xl border border-white/10 bg-black/30 p-3">
           <div className="flex items-center justify-between mb-2">
             <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider flex items-center gap-1.5">
-              <SlidersHorizontal className="h-3.5 w-3.5" /> Manual wheels — live preview
+              <SlidersHorizontal className="h-3.5 w-3.5" /> {t("colorGradeSection.wheelsTitle")}
             </p>
             {manualActive && (
               <button
                 onClick={() => setWheels(DEFAULT_WHEELS)}
                 className="inline-flex items-center gap-1 text-[11px] font-bold text-white/50 hover:text-white transition-colors"
               >
-                <RotateCcw className="h-3 w-3" /> Reset
+                <RotateCcw className="h-3 w-3" /> {t("colorGradeSection.resetLabel")}
               </button>
             )}
           </div>
@@ -344,7 +346,7 @@ export function ColorGradeSection({
               {thumb ? (
                 <img
                   src={thumb}
-                  alt="Manual grade live preview"
+                  alt={t("colorGradeSection.previewAlt")}
                   className="w-full h-full object-cover"
                   style={{ filter: manualFilterCss(wheels) }}
                 />
@@ -361,20 +363,20 @@ export function ColorGradeSection({
                 <div className="absolute inset-0 pointer-events-none mix-blend-overlay" style={tintOverlay(wheels)!} />
               )}
               <p className="absolute bottom-1 left-2 text-[10px] font-bold text-white/60 bg-black/50 rounded px-1.5 py-0.5">
-                Free preview
+                {t("colorGradeSection.freePreview")}
               </p>
             </div>
             {/* Sliders */}
             <div className="space-y-2.5">
-              {wheelDefs.map(({ key, label, hint }) => (
+              {wheelDefs.map(({ key, labelKey, hintKey }) => (
                 <div key={key}>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs font-bold text-white/70">{label}</label>
+                    <label className="text-xs font-bold text-white/70">{t(labelKey)}</label>
                     <span className="text-[10px] text-white/40">
-                      {hint} · {wheels[key] > 0 ? "+" : ""}{wheels[key]}
+                      {t(hintKey)} · {wheels[key] > 0 ? "+" : ""}{wheels[key]}
                     </span>
                   </div>
-                  <input aria-label={label}
+                  <input aria-label={t(labelKey)}
                     type="range"
                     min={-100}
                     max={100}
@@ -393,11 +395,10 @@ export function ColorGradeSection({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-black bg-[#C9A84C] hover:bg-[#d9b95c] disabled:opacity-40 transition-colors"
             >
               {grading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Palette className="h-3.5 w-3.5" />}
-              {grading ? "Burning…" : `Burn in manual look · ${GRADE_COST} VB`}
+              {grading ? t("colorGradeSection.burning") : t("colorGradeSection.burnManualBtn", { cost: GRADE_COST })}
             </button>
             <p className="text-[11px] text-white/40">
-              Burns the closest AI preset ("{closestLabel}") — the server renders presets only, so exact
-              wheel values stay as preview.
+              {t("colorGradeSection.burnManualNote", { label: closestLabel })}
             </p>
           </div>
         </div>
@@ -410,14 +411,14 @@ export function ColorGradeSection({
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black border border-[#C9A84C]/50 text-[#C9A84C] hover:bg-[#C9A84C]/10 disabled:opacity-50 transition-colors"
           >
             {grading === "vibrant" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
-            {grading === "vibrant" ? "Grading…" : `Auto-grade · ${GRADE_COST} VB`}
+            {grading === "vibrant" ? t("colorGradeSection.grading") : t("colorGradeSection.autoGradeBtn", { cost: GRADE_COST })}
           </button>
-          <p className="text-[11px] text-white/40">Picks the best look for the feed — Vibrant pops on social.</p>
+          <p className="text-[11px] text-white/40">{t("colorGradeSection.autoGradeNote")}</p>
         </div>
 
         {/* ── One-tap preset grid ── */}
         <div>
-          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">One-tap grades — burned on tap</p>
+          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">{t("colorGradeSection.presetsLabel")}</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {presets.map((p) => {
               const isGrading = grading === p.key;
@@ -429,7 +430,7 @@ export function ColorGradeSection({
                   className={`rounded-xl border p-2.5 text-left transition-all disabled:opacity-60 ${
                     isGrading ? "border-[#C9A84C] bg-[#C9A84C]/10" : "border-white/10 bg-white/[0.02] hover:border-white/25"
                   }`}
-                  title={`${p.blurb} — ${GRADE_COST} Visual Bucs`}
+                  title={t("colorGradeSection.presetTitle", { blurb: p.blurb, cost: GRADE_COST })}
                 >
                   <div
                     className="h-12 rounded-md overflow-hidden mb-1.5 border border-black/40"
@@ -452,19 +453,19 @@ export function ColorGradeSection({
           </div>
           {presets.length === 0 && presetsFailed ? (
             <p className="text-xs text-red-300 py-2">
-              Presets couldn&rsquo;t load.{" "}
+              {t("colorGradeSection.presetsLoadFailed")} {" "}
               <button
                 type="button"
                 onClick={() => void loadPresets()}
                 className="font-bold underline underline-offset-2"
               >
-                Retry
+                {t("common.retry")}
               </button>
             </p>
           ) : presets.length === 0 && presetsLoading ? (
-            <p className="text-xs text-white/40 py-2">Loading presets…</p>
+            <p className="text-xs text-white/40 py-2">{t("colorGradeSection.loadingPresets")}</p>
           ) : presets.length === 0 ? (
-            <p className="text-xs text-white/40 py-2">No presets came back from the server.</p>
+            <p className="text-xs text-white/40 py-2">{t("colorGradeSection.noPresets")}</p>
           ) : null}
         </div>
 
@@ -481,7 +482,7 @@ export function ColorGradeSection({
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-[#C9A84C]" />
               <p className="text-sm font-black text-white">
-                Graded — "{presets.find((p) => p.key === result.preset)?.label ?? result.preset}"
+                {t("colorGradeSection.gradedLine", { label: presets.find((p) => p.key === result.preset)?.label ?? result.preset })}
               </p>
             </div>
             <video src={result.url} controls playsInline className="w-full rounded-lg border border-white/10 max-h-64 bg-black" />
@@ -492,7 +493,7 @@ export function ColorGradeSection({
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-black bg-[#C9A84C] hover:bg-[#d9b95c] transition-colors"
                 >
                   <Film className="h-3.5 w-3.5" />
-                  Use in export
+                  {t("colorGradeSection.useInExport")}
                 </button>
               )}
               {onReplaceClipVideo && activeScene && (
@@ -502,7 +503,7 @@ export function ColorGradeSection({
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black border border-white/15 text-white hover:bg-white/10 disabled:opacity-50 transition-colors"
                 >
                   {attaching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Scissors className="h-3.5 w-3.5" />}
-                  {attaching ? "Attaching…" : "Replace scene clip"}
+                  {attaching ? t("colorGradeSection.attaching") : t("colorGradeSection.replaceSceneClip")}
                 </button>
               )}
               <a
@@ -511,20 +512,20 @@ export function ColorGradeSection({
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-white/15 text-white hover:bg-white/10 transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />
-                Download
+                {t("common.download")}
               </a>
               <button
                 onClick={() => void handleCopyLink()}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-white/15 text-white hover:bg-white/10 transition-colors"
               >
                 {shared ? <CheckCircle2 className="h-3.5 w-3.5 text-green-400" /> : <Copy className="h-3.5 w-3.5" />}
-                {shared ? "Link copied" : "Copy link"}
+                {shared ? t("colorGradeSection.linkCopied") : t("colorGradeSection.copyLink")}
               </button>
             </div>
             <div className="flex items-center gap-1.5 pt-1 border-t border-white/[0.06]">
               <Share2 className="h-3 w-3 text-white/30" />
               <p className="text-[10px] text-white/30">
-                One-click sharing built to travel — Bow Down Visuals attribution rides along on every output.
+                {t("colorGradeSection.shareNote")}
               </p>
             </div>
           </div>
