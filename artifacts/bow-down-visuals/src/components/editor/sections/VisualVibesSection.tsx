@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Palette, RotateCcw, Sparkles } from "lucide-react";
-import type { CaptionStylePreset, EditorSettings } from "@/lib/editor-settings";
+import { EFFECT_LABEL_KEYS, OVERLAY_LABEL_KEYS, type CaptionStylePreset, type EditorSettings } from "@/lib/editor-settings";
+import i18n from "@/lib/i18n";
 
 /* ── Visual Vibes: one-click visual mood presets ──────────────────────────
  * Pure settings presets over EXISTING systems — FREE (no AI/compute, no
@@ -300,8 +301,12 @@ export function VisualVibesSection({ settings, setSettings, bare }: VisualVibesS
 
 /** Short human-readable summary of what a vibe applies (fallback when no i18n key). */
 function vibeDesc(vibe: Vibe): string {
+  /* Stored effect/overlay values stay English; only the render maps
+     through their display keys (W7-C03 maps, W8-C16 render sites). */
+  const fxLabel = (v: string) => (EFFECT_LABEL_KEYS[v] ? i18n.t(EFFECT_LABEL_KEYS[v]) : v);
+  const ovLabel = (v: string) => (OVERLAY_LABEL_KEYS[v] ? i18n.t(OVERLAY_LABEL_KEYS[v]) : v);
   const parts: string[] = [];
-  if (vibe.effects.length > 0) parts.push(vibe.effects.slice(0, 2).join(" · "));
-  if (vibe.overlays.length > 0) parts.push(vibe.overlays.join(" + "));
+  if (vibe.effects.length > 0) parts.push(vibe.effects.slice(0, 2).map(fxLabel).join(" · "));
+  if (vibe.overlays.length > 0) parts.push(vibe.overlays.map(ovLabel).join(" + "));
   return parts.join(" · ");
 }

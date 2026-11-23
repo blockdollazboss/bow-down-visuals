@@ -30117,5 +30117,9 @@
     "weakPromptTitle": "This scene's Video Prompt is short or generic — click to improve it",
     "wearingLead": "Wearing:",
     "yesLabel": "Yes"
+  },
+  "activeOverlayEffects": {
+    "soloBadge": "SOLO: {{name}}",
+    "testActiveBadge": "OVERLAY TEST ACTIVE"
   }
 }
