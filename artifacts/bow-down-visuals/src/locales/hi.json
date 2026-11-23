@@ -29135,5 +29135,32 @@
     "addSegmentTitle": "Split the last segment to add another",
     "segmentBtn": "Segment",
     "segmentsNote": "Segments win at export over the flat speed and preset curves for this clip. A 10-second clip with these segments renders at {{secs}}s. Clip audio isn't retimed — the song track plays as-is, same as preset curves."
+  },
+  "timelineSection": {
+    "title": "Scene Timeline",
+    "subtitleSyncedOne": "{{count}} clip in sequence · synced to master player",
+    "subtitleSyncedOther": "{{count}} clips in sequence · synced to master player",
+    "subtitleOne": "{{count}} clip in sequence",
+    "subtitleOther": "{{count}} clips in sequence",
+    "restartLabel": "Restart",
+    "restartTitle": "Restart (Home)",
+    "pauseTitle": "Pause (Space)",
+    "playTitle": "Play (Space)",
+    "emptyTitle": "No approved clips yet.",
+    "emptyNote": "Approve clips in the Clips tab to build your timeline.",
+    "goToClips": "Go to Clips",
+    "playing": "● Playing",
+    "paused": "Paused",
+    "seekLabel": "Seek the master player",
+    "seekTitle": "Click to seek the master player",
+    "seekValueText": "{{current}} of {{total}}",
+    "seekSceneTitle": "Seek master player to this scene",
+    "nowPlayingTitle": "Now playing in master player",
+    "transitionLabel": "Clip transition",
+    "durationLabel": "Transition duration",
+    "previewBtn": "Preview",
+    "summaryOne": "{{clips}} clip · {{transitions}} transitions",
+    "summaryOther": "{{clips}} clips · {{transitions}} transitions",
+    "editAllEffects": "Edit all in Effects →"
   }
 }

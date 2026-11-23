@@ -1,5 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { Play, Pause, CheckCircle2, Clapperboard, Film, SkipBack } from "lucide-react";
-import { TRANSITIONS, defaultClipEdit, type EditorSettings } from "@/lib/editor-settings";
+import { TRANSITIONS, TRANSITION_LABEL_KEYS, defaultClipEdit, type EditorSettings } from "@/lib/editor-settings";
 import type { SceneData } from "@/lib/scene-parser";
 import type { SharedPreviewState } from "@/components/TimelinePreviewPlayer";
 import { EditorCard } from "@/components/editor/controls";
@@ -67,6 +68,7 @@ export function TimelineSection({
   transcriptText = null,
   onTextEdit,
 }: TimelineSectionProps) {
+  const { t } = useTranslation();
   const approvedScenes = scenes.filter(s => s.approved && s.demoClipUrl);
 
   /* ── Master-player connection state ── */
@@ -107,11 +109,11 @@ export function TimelineSection({
       <FormatSection settings={settings} setSettings={setSettings} />
 
       <EditorCard
-        title="Scene Timeline"
+        title={t("timelineSection.title")}
         subtitle={
           engineState
-            ? `${approvedScenes.length} clip${approvedScenes.length === 1 ? "" : "s"} in sequence · synced to master player`
-            : `${approvedScenes.length} clip${approvedScenes.length === 1 ? "" : "s"} in sequence`
+            ? t(approvedScenes.length === 1 ? "timelineSection.subtitleSyncedOne" : "timelineSection.subtitleSyncedOther", { count: approvedScenes.length })
+            : t(approvedScenes.length === 1 ? "timelineSection.subtitleOne" : "timelineSection.subtitleOther", { count: approvedScenes.length })
         }
         icon={<Clapperboard className="h-4 w-4" />}
         className="!bg-black !border-white/10"
@@ -124,8 +126,8 @@ export function TimelineSection({
                   onClick={onRestart}
                   disabled={approvedScenes.length === 0}
                   className={transportButton}
-                  aria-label="Restart"
-                  title="Restart (Home)"
+                  aria-label={t("timelineSection.restartLabel")}
+                  title={t("timelineSection.restartTitle")}
                 >
                   <SkipBack className="h-3.5 w-3.5" />
                 </button>
@@ -135,7 +137,7 @@ export function TimelineSection({
                 onClick={onTogglePlay}
                 disabled={approvedScenes.length === 0}
                 className="flex items-center justify-center h-7 w-7 rounded-lg bg-primary/20 hover:bg-primary/30 border border-primary/30 transition-colors text-primary disabled:opacity-30 shrink-0"
-                title={isPlaying ? "Pause (Space)" : "Play (Space)"}
+                title={isPlaying ? t("timelineSection.pauseTitle") : t("timelineSection.playTitle")}
               >
                 {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
               </button>
@@ -148,15 +150,15 @@ export function TimelineSection({
             <div className="flex justify-center">
               <Film className="h-8 w-8 text-white/10" />
             </div>
-            <p className="text-sm text-white/40">No approved clips yet.</p>
-            <p className="text-[11px] text-white/25">Approve clips in the Clips tab to build your timeline.</p>
+            <p className="text-sm text-white/40">{t("timelineSection.emptyTitle")}</p>
+            <p className="text-[11px] text-white/25">{t("timelineSection.emptyNote")}</p>
             <button
               type="button"
               onClick={onGoToClips}
               className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-black bg-primary hover:bg-primary/80 transition-colors"
             >
               <Film className="h-3.5 w-3.5" />
-              Go to Clips
+              {t("timelineSection.goToClips")}
             </button>
           </div>
         ) : (
@@ -169,18 +171,18 @@ export function TimelineSection({
                     {fmtSecs(currentTime)} / {fmtSecs(totalDuration)}
                   </span>
                   <span className={`text-[10px] font-bold ${isPlaying ? "text-primary" : "text-white/30"}`}>
-                    {isPlaying ? "● Playing" : "Paused"}
+                    {isPlaying ? t("timelineSection.playing") : t("timelineSection.paused")}
                   </span>
                 </div>
                 <div
                   className="relative h-2 rounded-full bg-white/10 cursor-pointer group"
                   role="slider"
                   tabIndex={0}
-                  aria-label="Seek the master player"
+                  aria-label={t("timelineSection.seekLabel")}
                   aria-valuemin={0}
                   aria-valuemax={Math.round(totalDuration)}
                   aria-valuenow={Math.round(currentTime)}
-                  aria-valuetext={`${fmtSecs(currentTime)} of ${fmtSecs(totalDuration)}`}
+                  aria-valuetext={t("timelineSection.seekValueText", { current: fmtSecs(currentTime), total: fmtSecs(totalDuration) })}
                   onClick={(e) => {
                     if (!onSeek || totalDuration <= 0) return;
                     const rect = e.currentTarget.getBoundingClientRect();
@@ -195,7 +197,7 @@ export function TimelineSection({
                     else if (e.key === "Home") { e.preventDefault(); onSeek(0); }
                     else if (e.key === "End") { e.preventDefault(); onSeek(totalDuration); }
                   }}
-                  title="Click to seek the master player"
+                  title={t("timelineSection.seekTitle")}
                 >
                   <div
                     className="absolute inset-y-0 left-0 bg-primary/70 rounded-full pointer-events-none"
@@ -228,7 +230,7 @@ export function TimelineSection({
                     type="button"
                     onClick={() => originalIndex >= 0 && seekToScene(originalIndex)}
                     disabled={!onSeek}
-                    title={onSeek ? "Seek master player to this scene" : undefined}
+                    title={onSeek ? t("timelineSection.seekSceneTitle") : undefined}
                     className={`w-full flex items-center gap-3 py-2.5 px-3 rounded-xl border transition-colors text-left ${
                       isActive
                         ? "border-primary/40 bg-primary/[0.08]"
@@ -249,7 +251,7 @@ export function TimelineSection({
                       )}
                     </div>
                     {isActive && isPlaying ? (
-                      <span className="flex items-center gap-1 shrink-0" title="Now playing in master player">
+                      <span className="flex items-center gap-1 shrink-0" title={t("timelineSection.nowPlayingTitle")}>
                         <span className="relative flex h-2 w-2">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                           <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
@@ -270,25 +272,25 @@ export function TimelineSection({
                          * the transition, no tuning controls exposed. */
                         <div className="flex items-center gap-1.5 shrink-0">
                           <span className="text-[10px] text-white/40 font-mono px-1.5 py-1">
-                            {transition}
+                            {TRANSITION_LABEL_KEYS[transition] ? t(TRANSITION_LABEL_KEYS[transition]) : transition}
                             {transition !== "Cut" ? ` · ${transitionDuration}s` : ""}
                           </span>
                         </div>
                       ) : (
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <select aria-label="Clip transition"
+                          <select aria-label={t("timelineSection.transitionLabel")}
                             value={transition}
                             onChange={e => setClipTransition(scene.id, e.target.value)}
                             onClick={e => e.stopPropagation()}
                             className="text-[10px] text-white/60 bg-black/50 border border-white/10 rounded-md px-1.5 py-1 focus:outline-none focus:border-primary/40"
                           >
-                            {TRANSITION_OPTIONS.map(t => (
-                              <option key={t} value={t}>{t}</option>
+                            {TRANSITION_OPTIONS.map((tr) => (
+                              <option key={tr} value={tr}>{TRANSITION_LABEL_KEYS[tr] ? t(TRANSITION_LABEL_KEYS[tr]) : tr}</option>
                             ))}
                           </select>
 
                           {transition !== "Cut" && (
-                            <select aria-label="Transition duration"
+                            <select aria-label={t("timelineSection.durationLabel")}
                               value={String(transitionDuration)}
                               onChange={e => setClipTransitionDuration(scene.id, Number(e.target.value))}
                               onClick={e => e.stopPropagation()}
@@ -307,7 +309,7 @@ export function TimelineSection({
                               className="inline-flex items-center gap-1 text-[10px] font-bold text-primary/60 hover:text-primary px-2 py-1 rounded-md border border-primary/20 hover:border-primary/50 bg-primary/[0.03] hover:bg-primary/[0.08] transition-all"
                             >
                               <Play className="h-2.5 w-2.5" />
-                              Preview
+                              {t("timelineSection.previewBtn")}
                             </button>
                           )}
                         </div>
@@ -323,14 +325,14 @@ export function TimelineSection({
             {/* Summary footer */}
             <div className="mt-3 pt-3 border-t border-white/[0.06] flex items-center justify-between">
               <span className="text-[10px] text-white/30 font-mono">
-                {approvedScenes.length} clips · {approvedScenes.length - 1} transitions
+                {t(approvedScenes.length === 1 ? "timelineSection.summaryOne" : "timelineSection.summaryOther", { clips: approvedScenes.length, transitions: approvedScenes.length - 1 })}
               </span>
               <button
                 type="button"
                 onClick={onGoToEffects}
                 className="text-[10px] text-primary/60 hover:text-primary font-bold transition-colors"
               >
-                Edit all in Effects →
+                {t("timelineSection.editAllEffects")}
               </button>
             </div>
           </div>
