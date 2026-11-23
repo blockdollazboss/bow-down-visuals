@@ -23,7 +23,7 @@
  * NativeStates trio — loading, empty, and a failed state
  * with a retry.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle, Building2, CalendarDays, Check, CheckCircle2, Copy,
   Download, Flag, Flame, Loader2, MapPin, MessagesSquare, Mic2,
@@ -34,7 +34,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { apiErrorMessage, plainErrorText } from "@/lib/api-error";
-import { DeskTextField, deskInputCls } from "./CreateDeskLeaf";
+import { DeskSelectField, DeskTextField, deskInputCls } from "./CreateDeskLeaf";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "./NativeStates";
 import {
   GUEST_QUESTIONS_PATH,
@@ -53,6 +53,20 @@ import {
   guestQuestionsCost,
   guestQuestionsOf,
   guestQuestionsPlainText,
+  AUDIOGRAM_PATH,
+  PODCAST_INTRO_PATH,
+  PODCAST_INTRO_STYLES_PATH,
+  SHOW_NOTES_PATH,
+  audiogramCost,
+  buildAudiogramPayload,
+  buildPodcastIntroPayload,
+  buildShowNotesPayload,
+  chainMediaOf,
+  podcastIntroCost,
+  showNotesCost,
+  showNotesOf,
+  type ChainMediaResult,
+  type ShowNotesResult,
   showFinderCost,
   showFinderGenre,
   showFinderPitchCost,
@@ -534,6 +548,326 @@ export function ShowFinderBench({ isLight }: { isLight: boolean }) {
   );
 }
 
+/* ─── W7-B04 — the Guest Questions chain (GuestQuestions.tsx) ──
+   Under the finished question set, exactly as on 2D: generate the
+   podcast intro (guest baked into the tagline), then after the
+   interview write show notes and cut an audiogram. Every charge
+   rides confirmedFetch at the registry price (seam
+   lib/world/live-benches), a declined confirmation runs nothing,
+   and a 402 speaks the house out-of-Bucs line. */
+function GuestQuestionsChain({
+  isLight,
+  guestName,
+  topic,
+}: {
+  isLight: boolean;
+  guestName: string;
+  topic: string;
+}) {
+  const { t } = useTranslation();
+  const { getAccessToken, refreshProfile } = useAuth();
+  const { confirmedFetch } = useConfirmedApi();
+
+  const [podcastName, setPodcastName] = useState("");
+  const [hostName, setHostName] = useState("");
+  const [tagline, setTagline] = useState("");
+  const [introStyles, setIntroStyles] = useState<Array<{ id: string; label: string }>>([]);
+  const [musicStyle, setMusicStyle] = useState("upbeat");
+  const [introBusy, setIntroBusy] = useState(false);
+  const [introError, setIntroError] = useState<string | null>(null);
+  const [introResult, setIntroResult] = useState<ChainMediaResult | null>(null);
+
+  const [notesTitle, setNotesTitle] = useState(() => `Interview: ${guestName} on ${topic}`);
+  const [notesTranscript, setNotesTranscript] = useState("");
+  const [notesAudioUrl, setNotesAudioUrl] = useState("");
+  const [notesContext, setNotesContext] = useState(() => `Episode topic: ${topic}`);
+  const [notesBusy, setNotesBusy] = useState(false);
+  const [notesError, setNotesError] = useState<string | null>(null);
+  const [notesResult, setNotesResult] = useState<ShowNotesResult | null>(null);
+
+  const [agAudioUrl, setAgAudioUrl] = useState("");
+  const [agCoverUrl, setAgCoverUrl] = useState("");
+  const [agColor, setAgColor] = useState("gold");
+  const [agBusy, setAgBusy] = useState(false);
+  const [agError, setAgError] = useState<string | null>(null);
+  const [agResult, setAgResult] = useState<ChainMediaResult | null>(null);
+
+  const [outOfCredits, setOutOfCredits] = useState(false);
+
+  const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
+  const strong = isLight ? "text-[#2a1e07]" : "text-white";
+  const cardCls = isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5";
+  const chipCls = (active: boolean) =>
+    `rounded-full border px-3 py-1.5 text-xs font-bold transition bdv-touch-target ${
+      active
+        ? "border-[#d4af37] bg-[#d4af37] text-black"
+        : isLight
+          ? "border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]"
+          : "border-white/15 text-white/75 hover:text-white"
+    }`;
+  const runBtn =
+    "inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-4 py-2 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-50 bdv-touch-target";
+  const errCls = `text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`;
+
+  /* Intro music styles — the page's free read, loaded with the chain. */
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const token = await getAccessToken().catch(() => null);
+        const res = await fetch(PODCAST_INTRO_STYLES_PATH, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          styles?: Array<{ id: string; label: string }>;
+        };
+        if (!cancelled && Array.isArray(data.styles)) setIntroStyles(data.styles);
+      } catch {
+        /* styles fall back to the default list, as on the page */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const styleOptions =
+    introStyles.length > 0
+      ? introStyles
+      : [
+          { id: "upbeat", label: "Upbeat Pop" },
+          { id: "chill", label: "Chill Lo-Fi" },
+          { id: "epic", label: "Epic Cinematic" },
+          { id: "corporate", label: "Corporate Clean" },
+          { id: "jazz", label: "Smooth Jazz" },
+          { id: "electronic", label: "Electronic Drive" },
+        ];
+
+  async function generateIntro() {
+    if (introBusy) return;
+    if (!podcastName.trim() || !hostName.trim()) {
+      setIntroError(t("podcast.guestQuestions.errors.introNameRequired"));
+      return;
+    }
+    setIntroBusy(true);
+    setIntroError(null);
+    setIntroResult(null);
+    setOutOfCredits(false);
+    try {
+      const res = await confirmedFetch(PODCAST_INTRO_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          buildPodcastIntroPayload({ podcastName, hostName, tagline, guestName, musicStyle }),
+        ),
+        overrideCost: podcastIntroCost(),
+        overrideFeature: t("podcast.guestQuestions.chain.generateIntro"),
+      });
+      if (!res) return; // spend confirmation declined — nothing ran
+      const data: unknown = await res.json().catch(() => null);
+      if (res.status === 402 || (data as { error?: string } | null)?.error === "out_of_credits") {
+        setOutOfCredits(true);
+        refreshProfile();
+        return;
+      }
+      const parsed = chainMediaOf(data);
+      if (!res.ok || !parsed) {
+        throw new Error(apiErrorMessage(data, t("podcast.guestQuestions.errors.generationFailed")));
+      }
+      setIntroResult(parsed);
+      refreshProfile();
+    } catch (err) {
+      setIntroError(plainErrorText(err, t("podcast.guestQuestions.errors.generationFailed")));
+    } finally {
+      setIntroBusy(false);
+    }
+  }
+
+  async function writeShowNotes() {
+    if (notesBusy) return;
+    if (!notesTitle.trim() || (!notesTranscript.trim() && !notesAudioUrl.trim())) {
+      setNotesError(t("podcast.guestQuestions.errors.notesInputRequired"));
+      return;
+    }
+    setNotesBusy(true);
+    setNotesError(null);
+    setNotesResult(null);
+    setOutOfCredits(false);
+    try {
+      const res = await confirmedFetch(SHOW_NOTES_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          buildShowNotesPayload({
+            episodeTitle: notesTitle,
+            transcript: notesTranscript,
+            audioUrl: notesAudioUrl,
+            context: notesContext,
+          }),
+        ),
+        overrideCost: showNotesCost(),
+        overrideFeature: t("podcast.guestQuestions.chain.writeShowNotes"),
+      });
+      if (!res) return; // spend confirmation declined — nothing ran
+      const data: unknown = await res.json().catch(() => null);
+      if (res.status === 402 || (data as { error?: string } | null)?.error === "out_of_credits") {
+        setOutOfCredits(true);
+        refreshProfile();
+        return;
+      }
+      const parsed = showNotesOf(data);
+      if (!res.ok || !parsed) {
+        throw new Error(apiErrorMessage(data, t("podcast.guestQuestions.errors.generationFailed")));
+      }
+      setNotesResult(parsed);
+      refreshProfile();
+    } catch (err) {
+      setNotesError(plainErrorText(err, t("podcast.guestQuestions.errors.generationFailed")));
+    } finally {
+      setNotesBusy(false);
+    }
+  }
+
+  async function makeAudiogram() {
+    if (agBusy) return;
+    if (!agAudioUrl.trim() || !agCoverUrl.trim()) {
+      setAgError(t("podcast.guestQuestions.errors.audiogramInputRequired"));
+      return;
+    }
+    setAgBusy(true);
+    setAgError(null);
+    setAgResult(null);
+    setOutOfCredits(false);
+    try {
+      const res = await confirmedFetch(AUDIOGRAM_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          buildAudiogramPayload({ audioUrl: agAudioUrl, coverUrl: agCoverUrl, waveColor: agColor }),
+        ),
+        overrideCost: audiogramCost(),
+        overrideFeature: t("podcast.guestQuestions.chain.makeAudiogram"),
+      });
+      if (!res) return; // spend confirmation declined — nothing ran
+      const data: unknown = await res.json().catch(() => null);
+      if (res.status === 402 || (data as { error?: string } | null)?.error === "out_of_credits") {
+        setOutOfCredits(true);
+        refreshProfile();
+        return;
+      }
+      const parsed = chainMediaOf(data);
+      if (!res.ok || !parsed) {
+        throw new Error(apiErrorMessage(data, t("podcast.guestQuestions.errors.generationFailed")));
+      }
+      setAgResult(parsed);
+      refreshProfile();
+    } catch (err) {
+      setAgError(plainErrorText(err, t("podcast.guestQuestions.errors.generationFailed")));
+    } finally {
+      setAgBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3" data-testid="world-guest-questions-chain">
+      <div>
+        <p className={`text-sm font-black ${strong}`}>{t("podcast.guestQuestions.chain.title")}</p>
+        <p className={`text-xs ${muted}`}>{t("podcast.guestQuestions.chain.subtitle")}</p>
+      </div>
+      {outOfCredits && (
+        <p className={errCls}>{t("worldBenches300.outOfBucs", { feature: "Guest Questions" })}</p>
+      )}
+
+      <div className={`rounded-xl border p-3 space-y-3 ${cardCls}`}>
+        <p className={`text-xs font-black uppercase tracking-widest ${strong}`}>
+          {t("podcast.guestQuestions.chain.generateIntro")}
+        </p>
+        <p className={`text-xs ${muted}`}>{t("podcast.guestQuestions.chain.generateIntroBlurb")}</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <DeskTextField isLight={isLight} label={t("podcast.guestQuestions.chain.introPodcastName")} value={podcastName} onChange={setPodcastName} />
+          <DeskTextField isLight={isLight} label={t("podcast.guestQuestions.chain.introHostName")} value={hostName} onChange={setHostName} />
+        </div>
+        <DeskTextField isLight={isLight} label={t("podcast.guestQuestions.chain.introTaglinePh")} value={tagline} onChange={setTagline} />
+        <DeskSelectField
+          isLight={isLight}
+          label={t("podcast.guestQuestions.chain.introStyle")}
+          value={musicStyle}
+          onChange={setMusicStyle}
+          options={styleOptions.map((s) => ({ value: s.id, label: s.label }))}
+        />
+        {introError && <p className={errCls}>{introError}</p>}
+        <div className="flex">
+          <button type="button" data-testid="world-guest-chain-intro-run" onClick={() => void generateIntro()} disabled={introBusy} className={`${runBtn} ml-auto`}>
+            {introBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic2 className="h-4 w-4" />}
+            {t("podcast.guestQuestions.chain.introGenerate", { cost: podcastIntroCost() })}
+          </button>
+        </div>
+        {introResult && (
+          <div data-testid="world-guest-chain-intro-result">
+            <audio controls src={introResult.url} className="w-full" />
+          </div>
+        )}
+      </div>
+
+      <div className={`rounded-xl border p-3 space-y-3 ${cardCls}`}>
+        <p className={`text-xs font-black uppercase tracking-widest ${strong}`}>
+          {t("podcast.guestQuestions.chain.afterInterview")}
+        </p>
+        <p className={`text-xs ${muted}`}>{t("podcast.guestQuestions.chain.afterInterviewBlurb")}</p>
+        <DeskTextField isLight={isLight} label={t("podcast.guestQuestions.chain.showNotesTitle")} value={notesTitle} onChange={setNotesTitle} />
+        <label className="block">
+          <span className={`mb-1 block text-[11px] font-bold uppercase tracking-[0.12em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
+            {t("podcast.guestQuestions.chain.showNotesTranscript")}
+          </span>
+          <textarea value={notesTranscript} onChange={(e) => setNotesTranscript(e.target.value)} rows={3} className={`${deskInputCls(isLight)} resize-none`} />
+        </label>
+        <DeskTextField isLight={isLight} label={t("podcast.guestQuestions.chain.showNotesAudioUrl")} value={notesAudioUrl} onChange={setNotesAudioUrl} placeholder="https://…" />
+        <DeskTextField isLight={isLight} label={t("podcast.guestQuestions.chain.showNotesContext")} value={notesContext} onChange={setNotesContext} />
+        {notesError && <p className={errCls}>{notesError}</p>}
+        <div className="flex">
+          <button type="button" data-testid="world-guest-chain-notes-run" onClick={() => void writeShowNotes()} disabled={notesBusy} className={`${runBtn} ml-auto`}>
+            {notesBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {t("podcast.guestQuestions.chain.showNotesGenerate", { cost: showNotesCost() })}
+          </button>
+        </div>
+        {notesResult && (
+          <pre data-testid="world-guest-chain-notes-result" className={`max-h-[240px] overflow-y-auto whitespace-pre-wrap rounded-xl border p-3 text-xs leading-relaxed ${cardCls}`}>
+            {notesResult.notesText}
+          </pre>
+        )}
+      </div>
+
+      <div className={`rounded-xl border p-3 space-y-3 ${cardCls}`}>
+        <p className={`text-xs font-black uppercase tracking-widest ${strong}`}>
+          {t("podcast.guestQuestions.chain.makeAudiogram")}
+        </p>
+        <DeskTextField isLight={isLight} label={t("podcast.guestQuestions.chain.audiogramAudioUrl")} value={agAudioUrl} onChange={setAgAudioUrl} placeholder="https://…" />
+        <DeskTextField isLight={isLight} label={t("podcast.guestQuestions.chain.audiogramCoverUrl")} value={agCoverUrl} onChange={setAgCoverUrl} placeholder="https://…" />
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("podcast.guestQuestions.chain.audiogramWaveColor")}>
+          {["gold", "white", "cyan", "pink", "green"].map((c) => (
+            <button key={c} type="button" onClick={() => setAgColor(c)} aria-pressed={agColor === c} className={chipCls(agColor === c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+        {agError && <p className={errCls}>{agError}</p>}
+        <div className="flex">
+          <button type="button" data-testid="world-guest-chain-audiogram-run" onClick={() => void makeAudiogram()} disabled={agBusy} className={`${runBtn} ml-auto`}>
+            {agBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {t("podcast.guestQuestions.chain.audiogramGenerate", { cost: audiogramCost() })}
+          </button>
+        </div>
+        {agResult && (
+          <div data-testid="world-guest-chain-audiogram-result">
+            <video controls src={agResult.url} className="w-full rounded-lg" playsInline />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function GuestQuestionsBench({ isLight }: { isLight: boolean }) {
   const { t } = useTranslation();
   const { refreshProfile } = useAuth();
@@ -778,6 +1112,11 @@ export function GuestQuestionsBench({ isLight }: { isLight: boolean }) {
             );
           })}
         </div>
+      )}
+
+      {/* W7-B04: the interview chain under the finished set. */}
+      {result && !loading && (
+        <GuestQuestionsChain isLight={isLight} guestName={result.guestName} topic={result.topic} />
       )}
     </div>
   );

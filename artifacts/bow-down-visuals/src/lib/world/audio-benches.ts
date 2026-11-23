@@ -756,18 +756,69 @@ export function buildPodcastPayload(input: {
   description?: string;
   format: string;
   musicBed: boolean;
+  /** W7-B04: video mode's source media URL (the generate rail's
+   *  own field — absent for script/topic, as the studio sends). */
+  videoUrl?: string;
 }): Record<string, unknown> {
   return {
     mode: input.mode,
     script: (input.script ?? "").trim(),
     topic: (input.topic ?? "").trim(),
-    videoUrl: undefined,
+    videoUrl: input.videoUrl?.trim() || undefined,
     title: input.title.trim(),
     description: (input.description ?? "").trim(),
     hostVoiceId: undefined,
     format: input.format,
     coHostVoiceId: undefined,
     musicBed: input.musicBed,
+  };
+}
+
+/* ─── W7-B04 — Podcast dialogue mode (its own rail) ─────────────
+   PodcastStudio's dialogue mode never rode the generate rail: it
+   posts a multi-speaker body to /api/podcast/dialogue (registry
+   300 VB per 10 min, confirmed at the lib/podcast estimate) and
+   reads its gate from /api/podcast/dialogue/status. The speaker
+   parsing / estimation themselves live in lib/podcast (the 2D
+   studio's own seam) — this seam only carries the wire shapes. */
+
+export const PODCAST_DIALOGUE_PATH = "/api/podcast/dialogue";
+export const PODCAST_DIALOGUE_STATUS_PATH = "/api/podcast/dialogue/status";
+
+export function buildPodcastDialoguePayload(input: {
+  title: string;
+  description?: string;
+  script: string;
+  speakers: ReadonlyArray<{ name: string; voiceId: string }>;
+  musicBed: boolean;
+}): Record<string, unknown> {
+  return {
+    title: input.title.trim(),
+    description: (input.description ?? "").trim(),
+    script: input.script.trim(),
+    speakers: input.speakers.map((s) => ({ name: s.name, voiceId: s.voiceId })),
+    musicBed: input.musicBed,
+  };
+}
+
+export interface PodcastDialogueStatus {
+  enabled: boolean;
+  reason: string;
+  creditsPer10Min: number | null;
+}
+
+/** The status read's boundary normalizer: anything that isn't an
+ *  object carrying a boolean `enabled` is not a status (null) —
+ *  the bench then stays silent and the POST surfaces the real
+ *  error, exactly as the studio treats an unreachable status. */
+export function parsePodcastDialogueStatus(payload: unknown): PodcastDialogueStatus | null {
+  if (!payload || typeof payload !== "object") return null;
+  const r = payload as Record<string, unknown>;
+  if (typeof r["enabled"] !== "boolean") return null;
+  return {
+    enabled: r["enabled"],
+    reason: typeof r["reason"] === "string" ? r["reason"] : "key_missing",
+    creditsPer10Min: typeof r["creditsPer10Min"] === "number" ? r["creditsPer10Min"] : null,
   };
 }
 
