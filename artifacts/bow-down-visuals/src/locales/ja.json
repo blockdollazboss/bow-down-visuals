@@ -29010,5 +29010,9 @@
       "datamosh-lite": "Datamosh-lite",
       "tilt-shift": "Tilt-Shift"
     }
+  },
+  "editorSectionsShared": {
+    "planNote": "Trims, transitions, effects, captions and overlays are saved as an edit plan — they're applied when final rendering is enabled, not burned into clips yet.",
+    "emptyScenes": "No scenes in this project yet."
   }
 }
