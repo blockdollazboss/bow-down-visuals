@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -284,11 +285,24 @@ router.post("/sample-pack/zip", requireAuth, async (req, res) => {
   }
   const { urls, packName } = parsed.data;
   // SSRF guard: only our own Supabase storage hosts.
-  const supabaseHost = process.env["SUPABASE_URL"] ? new URL(process.env["SUPABASE_URL"]).host : "";
+  // W8-D03: fail CLOSED — an unset SUPABASE_URL used to disable the
+  // host pin entirely (any https:// URL's bytes were zipped and
+  // returned to the caller), and a malformed one threw out of the
+  // handler. With no verifiable storage host, the route refuses.
+  let supabaseHost = "";
+  try {
+    supabaseHost = process.env["SUPABASE_URL"] ? new URL(process.env["SUPABASE_URL"]).host : "";
+  } catch {
+    supabaseHost = "";
+  }
+  if (!supabaseHost) {
+    res.status(400).json({ error: "Only sample-pack URLs can be zipped.", code: "bad_request" });
+    return;
+  }
   for (const u of urls) {
     try {
       const host = new URL(u).host;
-      if (supabaseHost && host !== supabaseHost) {
+      if (host !== supabaseHost) {
         res.status(400).json({ error: "Only sample-pack URLs can be zipped.", code: "bad_request" });
         return;
       }
@@ -306,7 +320,10 @@ router.post("/sample-pack/zip", requireAuth, async (req, res) => {
     let idx = 0;
     for (const u of urls) {
       idx += 1;
-      const dl = await fetch(u, { signal: AbortSignal.timeout(60_000) });
+      // W8-D03: through the house guard as well as the host pin — a
+      // storage-host URL that redirects elsewhere is re-validated per
+      // hop instead of followed blindly.
+      const dl = await fetchPublicUrl(u, { signal: AbortSignal.timeout(60_000) });
       if (!dl.ok) throw new Error(`Download failed for sample ${idx} (${dl.status})`);
       const buf = Buffer.from(await dl.arrayBuffer());
       if (buf.length === 0) throw new Error(`Sample ${idx} downloaded empty`);
