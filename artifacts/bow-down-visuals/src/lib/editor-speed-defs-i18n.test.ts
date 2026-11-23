@@ -44,6 +44,6 @@ describe("W7-C02 speed def keys", () => {
     expect(pro).toContain("{t(c.labelKey)}");
     expect(pro).toContain("title={t(c.blurbKey)}");
     const seg = read("../components/editor/sections/SpeedSegmentsPanel.tsx");
-    expect(seg).toContain("{t(c.labelKey)}");
+    expect(seg).toContain('label: t(c.labelKey)');
   });
 });
