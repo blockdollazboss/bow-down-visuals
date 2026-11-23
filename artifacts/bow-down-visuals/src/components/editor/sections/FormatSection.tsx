@@ -10,6 +10,7 @@ import {
   VIDEO_FORMATS, FORMAT_PRESET_LABELS, formatDimensions,
   type EditorSettings, type VideoFormat, type FitMode,
 } from "@/lib/editor-settings";
+import { useTranslation } from "react-i18next";
 import { EditorCard } from "@/components/editor/controls";
 
 interface FormatSectionProps {
@@ -24,13 +25,20 @@ const FORMAT_ICONS: Record<VideoFormat, React.ReactNode> = {
   "4:5":   <InstagramIcon className="h-3.5 w-3.5" />,
 };
 
-const FIT_MODES: { id: FitMode; label: string; desc: string }[] = [
-  { id: "fill", label: "Fill / Crop",       desc: "Crops clip to fill canvas" },
-  { id: "fit",  label: "Fit / Letterbox",   desc: "Black bars, no crop" },
-  { id: "blur", label: "Blur Background",   desc: "Blurred fill behind clip" },
+const FIT_MODES: { id: FitMode; label: string; desc: string; labelKey: string; descKey: string }[] = [
+  { id: "fill", label: "Fill / Crop",       desc: "Crops clip to fill canvas",   labelKey: "formatSection.fitModes.fill.label", descKey: "formatSection.fitModes.fill.desc" },
+  { id: "fit",  label: "Fit / Letterbox",   desc: "Black bars, no crop",         labelKey: "formatSection.fitModes.fit.label",  descKey: "formatSection.fitModes.fit.desc" },
+  { id: "blur", label: "Blur Background",   desc: "Blurred fill behind clip",     labelKey: "formatSection.fitModes.blur.label", descKey: "formatSection.fitModes.blur.desc" },
 ];
 
+const FIT_MODE_LABEL_KEYS: Record<FitMode, string> = {
+  fill: "formatSection.fitModes.fill.label",
+  fit: "formatSection.fitModes.fit.label",
+  blur: "formatSection.fitModes.blur.label",
+};
+
 export function FormatSection({ settings, setSettings }: FormatSectionProps) {
+  const { t } = useTranslation();
   const fmt     = settings.export.format;
   const fitMode = settings.export.fitMode ?? "fill";
   const [w, h]  = formatDimensions(fmt);
@@ -47,8 +55,8 @@ export function FormatSection({ settings, setSettings }: FormatSectionProps) {
 
   return (
     <EditorCard
-      title="Project Format"
-      subtitle="Canvas shape — master player and export use the same format"
+      title={t("formatSection.title")}
+      subtitle={t("formatSection.subtitle")}
       icon={isVert ? <Smartphone className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
     >
       {/* Format preset chips */}
@@ -72,7 +80,7 @@ export function FormatSection({ settings, setSettings }: FormatSectionProps) {
               </span>
               <span className="min-w-0">
                 <span className={`block text-[11px] font-bold ${active ? "text-[#C9A84C]" : ""}`}>{vf.label}</span>
-                <span className="block text-[9px] text-white/35 leading-tight truncate">{vf.note}</span>
+                <span className="block text-[9px] text-white/35 leading-tight truncate">{t(vf.noteKey)}</span>
                 <span className="block text-[9px] text-white/25 font-mono">{fw}×{fh}</span>
               </span>
             </button>
@@ -83,10 +91,10 @@ export function FormatSection({ settings, setSettings }: FormatSectionProps) {
       {/* Fit Mode */}
       <div className="mt-2 pt-2 border-t border-white/[0.06]">
         <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">
-          Fit Mode — how clips fill the canvas
+          {t("formatSection.fitModeLabel")}
         </label>
         <div className="flex flex-col gap-1">
-          {FIT_MODES.map(({ id, label: lbl, desc }) => (
+          {FIT_MODES.map(({ id, labelKey, descKey }) => (
             <button aria-pressed={fitMode === id}
               key={id}
               type="button"
@@ -98,11 +106,11 @@ export function FormatSection({ settings, setSettings }: FormatSectionProps) {
               }`}
             >
               <span>
-                <span className={`text-[10px] font-bold block ${fitMode === id ? "text-[#C9A84C]" : ""}`}>{lbl}</span>
-                <span className="text-[9px] text-white/30">{desc}</span>
+                <span className={`text-[10px] font-bold block ${fitMode === id ? "text-[#C9A84C]" : ""}`}>{t(labelKey)}</span>
+                <span className="text-[9px] text-white/30">{t(descKey)}</span>
               </span>
               {fitMode === id && (
-                <span className="text-[9px] font-bold text-[#C9A84C] ml-2 shrink-0">Active</span>
+                <span className="text-[9px] font-bold text-[#C9A84C] ml-2 shrink-0">{t("formatSection.active")}</span>
               )}
             </button>
           ))}
@@ -111,19 +119,19 @@ export function FormatSection({ settings, setSettings }: FormatSectionProps) {
 
       {/* Status */}
       <div className="mt-3 pt-2 border-t border-white/[0.06]">
-        <p className="text-[9px] font-black text-white/25 uppercase tracking-widest mb-1.5">Project Format Status</p>
+        <p className="text-[9px] font-black text-white/25 uppercase tracking-widest mb-1.5">{t("formatSection.statusTitle")}</p>
         <div className="space-y-0.5">
           {([
-            ["format name",       label.name],
-            ["aspect ratio",      fmt],
-            ["export size",       `${w}×${h}px`],
-            ["fit mode",          fitMode === "fill" ? "Fill / Crop" : fitMode === "fit" ? "Fit / Letterbox" : "Blur Background"],
-            ["master player matches format", "yes"],
-            ["export matches format",         "yes"],
+            [t("formatSection.status.formatName"),    t(label.nameKey)],
+            [t("formatSection.status.aspectRatio"),   fmt],
+            [t("formatSection.status.exportSize"),    `${w}×${h}px`],
+            [t("formatSection.status.fitMode"),       t(FIT_MODE_LABEL_KEYS[fitMode])],
+            [t("formatSection.status.masterMatches"), t("formatSection.statusYes")],
+            [t("formatSection.status.exportMatches"), t("formatSection.statusYes")],
           ] as [string, string][]).map(([k, v]) => (
             <div key={k} className="flex items-center justify-between gap-2">
               <span className="text-[9px] font-mono text-white/30">{k}</span>
-              <span className={`text-[9px] font-mono font-bold ${v === "yes" ? "text-green-400" : "text-white/50"}`}>{v}</span>
+              <span className={`text-[9px] font-mono font-bold ${v === t("formatSection.statusYes") ? "text-green-400" : "text-white/50"}`}>{v}</span>
             </div>
           ))}
         </div>

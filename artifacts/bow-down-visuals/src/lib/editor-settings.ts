@@ -48,18 +48,22 @@ interface AutoEditPreset {
 }
 
 
-export const VIDEO_FORMATS: { id: VideoFormat; label: string; note: string }[] = [
-  { id: "9:16", label: "9:16",  note: "TikTok · Reels · Shorts" },
-  { id: "16:9", label: "16:9",  note: "YouTube · Landscape" },
-  { id: "1:1",  label: "1:1",   note: "Square social post" },
-  { id: "4:5",  label: "4:5",   note: "Instagram Portrait" },
+/* Display-only keying (W7-C06): `label`/`note`/`name` stay the English
+   data values; renders map through noteKey/nameKey under editorFormats.*,
+   keyed by format id. Ratio labels ("9:16" etc.) and dims are notation
+   data, never keyed. */
+export const VIDEO_FORMATS: { id: VideoFormat; label: string; note: string; noteKey: string }[] = [
+  { id: "9:16", label: "9:16",  note: "TikTok · Reels · Shorts", noteKey: "editorFormats.f916.note" },
+  { id: "16:9", label: "16:9",  note: "YouTube · Landscape",     noteKey: "editorFormats.f169.note" },
+  { id: "1:1",  label: "1:1",   note: "Square social post",      noteKey: "editorFormats.f11.note" },
+  { id: "4:5",  label: "4:5",   note: "Instagram Portrait",      noteKey: "editorFormats.f45.note" },
 ];
 
-export const FORMAT_PRESET_LABELS: Record<VideoFormat, { name: string; dims: string }> = {
-  "9:16": { name: "TikTok / Reels / Shorts",  dims: "1080×1920" },
-  "16:9": { name: "YouTube / Landscape",       dims: "1920×1080" },
-  "1:1":  { name: "Square",                    dims: "1080×1080" },
-  "4:5":  { name: "Instagram Portrait",        dims: "1080×1350" },
+export const FORMAT_PRESET_LABELS: Record<VideoFormat, { name: string; nameKey: string; dims: string }> = {
+  "9:16": { name: "TikTok / Reels / Shorts",  nameKey: "editorFormats.f916.name", dims: "1080×1920" },
+  "16:9": { name: "YouTube / Landscape",       nameKey: "editorFormats.f169.name", dims: "1920×1080" },
+  "1:1":  { name: "Square",                    nameKey: "editorFormats.f11.name",  dims: "1080×1080" },
+  "4:5":  { name: "Instagram Portrait",        nameKey: "editorFormats.f45.name", dims: "1080×1350" },
 };
 
 /** CSS aspect-ratio value for the player container. */

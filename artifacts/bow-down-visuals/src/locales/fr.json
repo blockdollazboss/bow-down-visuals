@@ -28848,5 +28848,53 @@
     "instrumental": "Exported Instrumental",
     "acapella": "Exported Acapella",
     "none": "No Audio"
+  },
+  "editorFormats": {
+    "f916": {
+      "note": "TikTok · Reels · Shorts",
+      "name": "TikTok / Reels / Shorts"
+    },
+    "f169": {
+      "note": "YouTube · Landscape",
+      "name": "YouTube / Landscape"
+    },
+    "f11": {
+      "note": "Square social post",
+      "name": "Square"
+    },
+    "f45": {
+      "note": "Instagram Portrait",
+      "name": "Instagram Portrait"
+    }
+  },
+  "formatSection": {
+    "title": "Project Format",
+    "subtitle": "Canvas shape — master player and export use the same format",
+    "fitModeLabel": "Fit Mode — how clips fill the canvas",
+    "active": "Active",
+    "statusTitle": "Project Format Status",
+    "statusYes": "yes",
+    "fitModes": {
+      "fill": {
+        "label": "Fill / Crop",
+        "desc": "Crops clip to fill canvas"
+      },
+      "fit": {
+        "label": "Fit / Letterbox",
+        "desc": "Black bars, no crop"
+      },
+      "blur": {
+        "label": "Blur Background",
+        "desc": "Blurred fill behind clip"
+      }
+    },
+    "status": {
+      "formatName": "format name",
+      "aspectRatio": "aspect ratio",
+      "exportSize": "export size",
+      "fitMode": "fit mode",
+      "masterMatches": "master player matches format",
+      "exportMatches": "export matches format"
+    }
   }
 }
