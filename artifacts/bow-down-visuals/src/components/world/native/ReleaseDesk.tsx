@@ -12,6 +12,10 @@ import {
   type RoyaltySplit,
 } from "@/lib/distribution";
 import { parseVaultedCount } from "@/lib/world/business-desks";
+import { CatalogVaultPanel } from "@/components/distribute/CatalogVaultPanel";
+import { DropDayKitPanel } from "@/components/distribute/DropDayKitPanel";
+import { GlobalDropPanel } from "@/components/distribute/GlobalDropPanel";
+import { SampleClearanceShipCheck } from "@/components/sample-clearance/SampleClearancePanel";
 import { apiErrorMessage } from "@/lib/api-error";
 import {
   SMARTLINK_LINK_PLATFORMS,
@@ -327,12 +331,30 @@ function ReleaseDeskBody({ isLight, prefill, prefillNonce }: { isLight: boolean;
   };
   const authHeaders = useReleaseAuthHeaders();
   const { confirmedFetch } = useConfirmedApi();
-  const { refreshProfile } = useAuth();
+  const { refreshProfile, getAccessToken } = useAuth();
+
+  /* W8-B09: the authFetch shape the 2D release-detail panels take
+     (same construction as /distribute's own). */
+  const deskAuthFetch = useCallback(
+    async (path: string, init?: RequestInit): Promise<Response> => {
+      const token = await getAccessToken();
+      return fetch(path, {
+        ...init,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(init?.headers ?? {}),
+        },
+      });
+    },
+    [getAccessToken],
+  );
 
   const [pricing, setPricing] = useState<ReleasePricing | null>(null);
   const [releases, setReleases] = useState<ReleaseDetail[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [vaulted, setVaulted] = useState(0);
+  const [vaultedIds, setVaultedIds] = useState<ReadonlySet<string>>(new Set());
   const [tick, setTick] = useState(0);
 
   const [selected, setSelected] = useState<ReleaseDetail | null>(null);
@@ -374,7 +396,19 @@ function ReleaseDeskBody({ isLight, prefill, prefillNonce }: { isLight: boolean;
       if (!rRes.ok) throw new Error("releases");
       setReleases(parseReleaseList(await rRes.json().catch(() => null)));
       setPricing(pRes.ok ? parseReleasePricing(await pRes.json().catch(() => null)) : null);
-      setVaulted(vRes.ok ? parseVaultedCount(await vRes.json().catch(() => null)) : 0);
+      const vaultData: unknown = vRes.ok ? await vRes.json().catch(() => null) : null;
+      setVaulted(vaultData ? parseVaultedCount(vaultData) : 0);
+      const vaultRows =
+        vaultData && typeof vaultData === "object" && Array.isArray((vaultData as { vaults?: unknown }).vaults)
+          ? ((vaultData as { vaults: unknown[] }).vaults as unknown[])
+          : [];
+      setVaultedIds(
+        new Set(
+          vaultRows
+            .map((v) => (v && typeof v === "object" ? (v as { releaseId?: unknown }).releaseId : null))
+            .filter((id): id is string => typeof id === "string"),
+        ),
+      );
       setLoadFailed(false);
     } catch {
       setLoadFailed(true);
@@ -1200,6 +1234,47 @@ function ReleaseDeskBody({ isLight, prefill, prefillNonce }: { isLight: boolean;
               </div>
             )}
             {slNote ? <p className={`mt-1 ${noteCls}`}>{slNote}</p> : null}
+          </div>
+
+          {/* W8-B09 — the release editor's docked panels, mounted
+              whole in the selected-release detail (their 2D docking):
+              Catalog Vault (the paid 200 VB purchase rides the
+              panel's own confirmedFetch), Drop Day Kit, Global Drop,
+              and the Sample Clearance ship-check. The kit/dub panels
+              are dark-ground surfaces, so the block gives them that
+              ground in both themes. */}
+          <div
+            className="space-y-3 rounded-2xl bg-[#0d0a04] p-3 text-white"
+            data-testid="world-release-docked-panels"
+          >
+            <div data-testid="world-release-catalog-vault">
+              <CatalogVaultPanel
+                releaseId={selected.id}
+                releaseTitle={selected.title}
+                vaulted={vaultedIds.has(selected.id)}
+                onVaulted={(releaseId) => {
+                  setVaultedIds((prev) => new Set(prev).add(releaseId));
+                  setTick((n) => n + 1);
+                }}
+                onOutOfCredits={() => setError(t("worldScheduleRelease.relSubmitOutOfBucs"))}
+                onError={setError}
+                refreshProfile={refreshProfile}
+              />
+            </div>
+            <div data-testid="world-release-drop-day-kit">
+              <DropDayKitPanel releaseId={selected.id} authFetch={deskAuthFetch} />
+            </div>
+            <div data-testid="world-release-global-drop">
+              <GlobalDropPanel releaseId={selected.id} authFetch={deskAuthFetch} />
+            </div>
+            <div data-testid="world-release-clearance-ship-check">
+              <SampleClearanceShipCheck
+                releaseId={selected.id}
+                songId={selected.songId}
+                authFetch={deskAuthFetch}
+                isLight={isLight}
+              />
+            </div>
           </div>
         </>
       ) : null}
