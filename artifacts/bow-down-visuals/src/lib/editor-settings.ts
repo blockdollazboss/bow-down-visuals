@@ -501,6 +501,106 @@ export const OVERLAYS = [
 
 export const CAPTION_FONT_SIZES = ["Small", "Medium", "Large", "XL"] as const;
 
+/* Display-only label keys for the stored setting-value catalogs above
+   (W7-C03): TRANSITIONS / EFFECTS / COLOR_GRADES / OVERLAYS values are
+   stored in projects and payloads in English forever; renders map
+   value -> key -> t() through these maps. COLOR_GRADE_LABEL_KEYS also
+   serves GRADE_PRESET_CORRECTIONS, whose keys are the same 9 strings. */
+export const TRANSITION_LABEL_KEYS: Record<string, string> = {
+  "Cut": "editorDisplayValues.transitions.cut",
+  "Crossfade": "editorDisplayValues.transitions.crossfade",
+  "Flash": "editorDisplayValues.transitions.flash",
+  "Glitch": "editorDisplayValues.transitions.glitch",
+  "Whip Pan": "editorDisplayValues.transitions.whip-pan",
+  "Zoom": "editorDisplayValues.transitions.zoom",
+  "Light Leak": "editorDisplayValues.transitions.light-leak",
+  "Fade to Black": "editorDisplayValues.transitions.fade-to-black",
+  "Slide": "editorDisplayValues.transitions.slide",
+  "Spin": "editorDisplayValues.transitions.spin",
+  "Blur Dissolve": "editorDisplayValues.transitions.blur-dissolve",
+  "Zoom Blur": "editorDisplayValues.transitions.zoom-blur",
+  "Film Burn": "editorDisplayValues.transitions.film-burn",
+  "RGB Split": "editorDisplayValues.transitions.rgb-split",
+  "Morph": "editorDisplayValues.transitions.morph",
+  "Page Peel": "editorDisplayValues.transitions.page-peel",
+  "Cube Rotate": "editorDisplayValues.transitions.cube-rotate",
+  "Ripple": "editorDisplayValues.transitions.ripple",
+  "Shatter": "editorDisplayValues.transitions.shatter",
+  "Iris In": "editorDisplayValues.transitions.iris-in",
+  "Iris Out": "editorDisplayValues.transitions.iris-out",
+  "Cross Zoom": "editorDisplayValues.transitions.cross-zoom",
+  "Slide Mosaic": "editorDisplayValues.transitions.slide-mosaic",
+  "Chromatic Aberration": "editorDisplayValues.transitions.chromatic-aberration",
+  "Lens Distortion": "editorDisplayValues.transitions.lens-distortion",
+  "Water Drop": "editorDisplayValues.transitions.water-drop",
+  "Paint Splash": "editorDisplayValues.transitions.paint-splash",
+  "Pixelize": "editorDisplayValues.transitions.pixelize",
+  "Circle Open": "editorDisplayValues.transitions.circle-open",
+  "Circle Close": "editorDisplayValues.transitions.circle-close",
+  "Radial Wipe": "editorDisplayValues.transitions.radial-wipe",
+};
+
+export const EFFECT_LABEL_KEYS: Record<string, string> = {
+  "Film Grain": "editorDisplayValues.effects.film-grain",
+  "Glow": "editorDisplayValues.effects.glow",
+  "Blur": "editorDisplayValues.effects.blur",
+  "Sharpen": "editorDisplayValues.effects.sharpen",
+  "Vignette": "editorDisplayValues.effects.vignette",
+  "Black & White": "editorDisplayValues.effects.black-white",
+  "Neon Glow": "editorDisplayValues.effects.neon-glow",
+  "VHS": "editorDisplayValues.effects.vhs",
+  "Cinematic Bars": "editorDisplayValues.effects.cinematic-bars",
+  "Camera Shake": "editorDisplayValues.effects.camera-shake",
+  "Slow Zoom": "editorDisplayValues.effects.slow-zoom",
+  "Speed Ramp": "editorDisplayValues.effects.speed-ramp",
+  "Duotone": "editorDisplayValues.effects.duotone",
+  "Sepia+": "editorDisplayValues.effects.sepia-plus",
+  "Infrared-look": "editorDisplayValues.effects.infrared-look",
+  "Night Vision": "editorDisplayValues.effects.night-vision",
+  "Comic / Halftone": "editorDisplayValues.effects.comic-halftone",
+  "Emboss": "editorDisplayValues.effects.emboss",
+  "Edge Detect Glow": "editorDisplayValues.effects.edge-detect-glow",
+  "Film Grain+": "editorDisplayValues.effects.film-grain-plus",
+  "Chromatic Aberration": "editorDisplayValues.effects.chromatic-aberration",
+};
+
+export const COLOR_GRADE_LABEL_KEYS: Record<string, string> = {
+  "Warm Grade": "editorDisplayValues.colorGrades.warm-grade",
+  "Cool Grade": "editorDisplayValues.colorGrades.cool-grade",
+  "Teal & Orange": "editorDisplayValues.colorGrades.teal-orange",
+  "Moody Desaturated": "editorDisplayValues.colorGrades.moody-desaturated",
+  "Vibrant Pop": "editorDisplayValues.colorGrades.vibrant-pop",
+  "Street Night": "editorDisplayValues.colorGrades.street-night",
+  "Luxury Gold": "editorDisplayValues.colorGrades.luxury-gold",
+  "Dark Drill": "editorDisplayValues.colorGrades.dark-drill",
+  "Cinematic Contrast": "editorDisplayValues.colorGrades.cinematic-contrast",
+};
+
+export const OVERLAY_LABEL_KEYS: Record<string, string> = {
+  "Smoke": "editorDisplayValues.overlays.smoke",
+  "Rain": "editorDisplayValues.overlays.rain",
+  "Sparks": "editorDisplayValues.overlays.sparks",
+  "Lens Flare": "editorDisplayValues.overlays.lens-flare",
+  "Dust": "editorDisplayValues.overlays.dust",
+  "Light Leaks": "editorDisplayValues.overlays.light-leaks",
+  "Animated Waveform": "editorDisplayValues.overlays.animated-waveform",
+  "Logo / Watermark": "editorDisplayValues.overlays.logo-watermark",
+  "Snow": "editorDisplayValues.overlays.snow",
+  "Confetti": "editorDisplayValues.overlays.confetti",
+  "Fireworks": "editorDisplayValues.overlays.fireworks",
+  "God Rays": "editorDisplayValues.overlays.god-rays",
+  "Anamorphic Flares": "editorDisplayValues.overlays.anamorphic-flares",
+  "Bokeh": "editorDisplayValues.overlays.bokeh",
+  "Scan Lines": "editorDisplayValues.overlays.scan-lines",
+  "Hologram": "editorDisplayValues.overlays.hologram",
+  "Kaleidoscope": "editorDisplayValues.overlays.kaleidoscope",
+  "Mirror": "editorDisplayValues.overlays.mirror",
+  "Neon Frame": "editorDisplayValues.overlays.neon-frame",
+  "VHS Tracking": "editorDisplayValues.overlays.vhs-tracking",
+  "Datamosh-lite": "editorDisplayValues.overlays.datamosh-lite",
+  "Tilt-Shift": "editorDisplayValues.overlays.tilt-shift",
+};
+
 export const INTENSITIES: Intensity[] = ["low", "medium", "high"];
 
 /* ─── Overlay + Transition structured types ──────────────────── */

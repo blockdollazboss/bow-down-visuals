@@ -44,6 +44,7 @@ import { computeSceneTimings, computeManualTimings } from "@/lib/scene-timing";
 import type { EditorSettings, ExportRangeMode, AudioVideoSyncMode, ClipEdit, ProToolsSettings, VideoAudioSync } from "@/lib/editor-settings";
 import {
   defaultClipEdit, defaultColorCorrection, TRANSITIONS, EFFECTS, COLOR_GRADES, GRADE_PRESET_CORRECTIONS,
+  TRANSITION_LABEL_KEYS, EFFECT_LABEL_KEYS, COLOR_GRADE_LABEL_KEYS,
   TIMELINE_DOCK_DEFAULT_HEIGHT, TIMELINE_DOCK_MIN_HEIGHT, TIMELINE_DOCK_MAX_HEIGHT,
 } from "@/lib/editor-settings";
 import { detectBeatGrid, snapToBeat, type BeatGrid } from "@/lib/beat-grid";
@@ -1124,7 +1125,7 @@ export function TimelineDock({
       {
         key: "transition", label: "Transition into clip", icon: <ArrowLeftRight className="h-3.5 w-3.5" />, ...lockOff,
         children: (idx === 0 ? ["Cut"] : [...TRANSITIONS]).map((tr) => ({
-          key: `transition-${tr}`, label: tr,
+          key: `transition-${tr}`, label: TRANSITION_LABEL_KEYS[tr] ? t(TRANSITION_LABEL_KEYS[tr]) : tr,
           checked: ce.transition === tr,
           onClick: () => {
             patchClipEdit(scene.id, { transition: tr });
@@ -1135,7 +1136,7 @@ export function TimelineDock({
       {
         key: "effect", label: "Add effect", icon: <Sparkles className="h-3.5 w-3.5" />, ...lockOff,
         children: ["None", ...EFFECTS].map((fx) => ({
-          key: `effect-${fx}`, label: fx,
+          key: `effect-${fx}`, label: fx === "None" ? t("captionsSection.none") : EFFECT_LABEL_KEYS[fx] ? t(EFFECT_LABEL_KEYS[fx]) : fx,
           checked: ce.effect === fx,
           onClick: () => {
             patchClipEdit(scene.id, { effect: fx });
@@ -1147,7 +1148,7 @@ export function TimelineDock({
         key: "grade", label: "Adjust color", icon: <Palette className="h-3.5 w-3.5" />, ...lockOff,
         children: [
           ...[...COLOR_GRADES].map((g) => ({
-            key: `grade-${g}`, label: g,
+            key: `grade-${g}`, label: COLOR_GRADE_LABEL_KEYS[g] ? t(COLOR_GRADE_LABEL_KEYS[g]) : g,
             checked: pt.colorGradePreset === g,
             onClick: () => {
               const preset = GRADE_PRESET_CORRECTIONS[g];

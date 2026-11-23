@@ -7,6 +7,7 @@ import { CostBadge } from "@/components/CostBadge";
 import type { SceneData } from "@/lib/scene-parser";
 import {
   TRANSITIONS, EFFECTS, COLOR_GRADES, OVERLAYS, OVERLAY_DEFAULT_INTENSITY,
+  TRANSITION_LABEL_KEYS, EFFECT_LABEL_KEYS, COLOR_GRADE_LABEL_KEYS, OVERLAY_LABEL_KEYS,
   getClipEdit,
   type EditorSettings, type ClipEdit,
 } from "@/lib/editor-settings";
@@ -211,7 +212,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                 e.dataTransfer.effectAllowed = "copy";
               }}
             >
-              {fx}
+              {EFFECT_LABEL_KEYS[fx] ? t(EFFECT_LABEL_KEYS[fx]) : fx}
             </Chip>
           ))}
         </div>
@@ -245,7 +246,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                   });
                 }}
               >
-                {grade}
+                {COLOR_GRADE_LABEL_KEYS[grade] ? t(COLOR_GRADE_LABEL_KEYS[grade]) : grade}
               </Chip>
             );
           })}
@@ -350,7 +351,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                 }}
                 title={previewOnly ? t("effectsSection.previewOnlyTitle") : undefined}
               >
-                {ov}
+                {OVERLAY_LABEL_KEYS[ov] ? t(OVERLAY_LABEL_KEYS[ov]) : ov}
                 {previewOnly && (
                   <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wide text-white/40 bg-white/5 rounded px-1 py-0.5">
                     {t("effectsSection.previewBadge")}
@@ -724,6 +725,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                     <Dropdown
                       value={edit.transition}
                       options={i === 0 ? ["Cut"] : TRANSITIONS}
+                      optionLabels={Object.fromEntries(TRANSITIONS.map((tr) => [tr, TRANSITION_LABEL_KEYS[tr] ? t(TRANSITION_LABEL_KEYS[tr]) : tr]))}
                       onChange={(v) => patchClip(scene.id, { transition: v })}
                       testId={`transition-${i}`}
                     />
@@ -787,7 +789,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                   <span className="h-6 w-6 rounded-md bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0 text-[10px] font-black text-white/40">{i + 1}</span>
                   <span className="flex-1 min-w-0 text-xs text-white/55 truncate">{scene.section || scene.lyricLine || t("effectsSection.sceneLabel", { n: i + 1 })}</span>
                   <div className="w-44 shrink-0">
-                    <Dropdown value={edit.effect} options={["None", ...EFFECTS]} onChange={(v) => patchClip(scene.id, { effect: v })} testId={`effect-${i}`} />
+                    <Dropdown value={edit.effect} options={["None", ...EFFECTS]} optionLabels={{ None: t("captionsSection.none"), ...Object.fromEntries(EFFECTS.map((fx) => [fx, EFFECT_LABEL_KEYS[fx] ? t(EFFECT_LABEL_KEYS[fx]) : fx])) }} onChange={(v) => patchClip(scene.id, { effect: v })} testId={`effect-${i}`} />
                   </div>
                 </div>
               );

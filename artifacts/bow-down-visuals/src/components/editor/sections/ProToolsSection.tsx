@@ -13,6 +13,7 @@ import {
   defaultProTools,
   proToolsActive,
   GRADE_PRESET_CORRECTIONS,
+  COLOR_GRADE_LABEL_KEYS,
   SPEED_PRESETS,
   SPEED_CURVE_PRESETS,
   speedAt,
@@ -376,7 +377,7 @@ export function ProToolsSection({
                     if (preset) patchProTools({ colorCorrection: { ...preset }, colorGradePreset: name });
                   }}
                 >
-                  {name}
+                  {COLOR_GRADE_LABEL_KEYS[name] ? t(COLOR_GRADE_LABEL_KEYS[name]) : name}
                 </Chip>
               ))}
               {pt.colorGradePreset && (
