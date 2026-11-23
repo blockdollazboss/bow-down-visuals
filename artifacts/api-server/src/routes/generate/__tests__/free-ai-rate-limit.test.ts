@@ -235,6 +235,17 @@ vi.mock("../../../lib/credits", () => {
   };
 });
 
+/* W8-D03: transcribe fetches through the house SSRF guard
+   (lib/safe-fetch). Delegate the guarded fetch to the global fetch —
+   the transcribe-url block stubs that with canned storage responses,
+   so its routing and assertions are unchanged. */
+vi.mock("../../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 import improvePromptRouter from "../improve-prompt";
 import improveStyleRouter from "../improve-style";
 import aiEditPlanRouter from "../ai-edit-plan";
@@ -507,8 +518,12 @@ describe("POST /transcribe-url charges the displayed 100 VB", () => {
   const realFetch = globalThis.fetch;
   const storageBase = process.env["SUPABASE_URL"] ?? "https://storage.example.test";
   const audioUrl = `${storageBase}/storage/v1/object/public/audio/song.mp3`;
+  const prevSupabaseUrl = process.env["SUPABASE_URL"];
 
   beforeAll(() => {
+    /* W8-D03: the route fails CLOSED when SUPABASE_URL is unset, so
+       configure it to the same base the test URL is built on. */
+    process.env["SUPABASE_URL"] = storageBase;
     /* The route downloads the audio itself via global fetch — serve
        canned storage responses for non-local URLs and delegate the
        test harness's own calls (127.0.0.1) to the real fetch. */
@@ -527,6 +542,8 @@ describe("POST /transcribe-url charges the displayed 100 VB", () => {
   });
 
   afterAll(() => {
+    if (prevSupabaseUrl === undefined) delete process.env["SUPABASE_URL"];
+    else process.env["SUPABASE_URL"] = prevSupabaseUrl;
     vi.unstubAllGlobals();
   });
 
