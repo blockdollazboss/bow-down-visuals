@@ -1069,7 +1069,7 @@ export function RoomView({
                 </div>
                 {client.self?.peerId === client.pickerPeerId ? (
                   <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                    {(Object.keys(CATEGORY_LABEL) as PartyCategory[]).map((cat) => {
+                    {(Object.keys(CATEGORY_LABEL_KEY) as PartyCategory[]).map((cat) => {
                       const Icon = CATEGORY_ICON[cat];
                       return (
                         <button

@@ -695,21 +695,21 @@ export default function VideoEditor() {
   }
   const [requestedAudioExport, setRequestedAudioExport] = useState<AudioExportType | null>(null);
   const [directAudioExportStatus, setDirectAudioExportStatus] = useState<DirectAudioExportStatus>({ status: "idle" });
-  function setTab(t: EditorTab) {
+  function setTab(tabId: EditorTab) {
     // Centralized enforcement: even internal "go to X" callbacks (captions,
     // effects, branding, lip-sync, studio) must never land a Simple-mode
     // user on an advanced tab. Redirect to a safe default instead — and
     // SAY SO (Lane 6 mode-gating): a silent redirect reads as a broken
     // button; the toast names the gate and the way through it.
-    const gated = modeGateForTab(isSimple, t, SIMPLE_VISIBLE_TABS) === "advanced";
+    const gated = modeGateForTab(isSimple, tabId, SIMPLE_VISIBLE_TABS) === "advanced";
     if (gated) {
-      const sectionName = t.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+      const sectionName = tabId.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
       toast({
         title: t("videoEditorPage.advancedGateTitle", { section: sectionName }),
         description: t("videoEditorPage.advancedGateDesc"),
       });
     }
-    const next = gated ? "clips" : t;
+    const next = gated ? "clips" : tabId;
     setRawTab(next);
     // Route to the correct side's independent tab state.
     if (RIGHT_TABS.has(next)) {

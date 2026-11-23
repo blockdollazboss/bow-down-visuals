@@ -61,8 +61,8 @@ export function LandingContentPanel({ releaseId }: { releaseId: string }) {
   async function save() {
     setErr(null); setMsg(null);
     try {
-      const t = await getAccessToken();
-      await api(t, "PUT", `/api/distribution/releases/${releaseId}/landing-content`, { videoUrl, storeUrl, socialLinks: socials });
+      const token = await getAccessToken();
+      await api(token, "PUT", `/api/distribution/releases/${releaseId}/landing-content`, { videoUrl, storeUrl, socialLinks: socials });
       setMsg(t("distributionLegacyPanels.landingSavedMsg"));
     } catch (e) { setErr(plainErrorText(e, t("distributionLegacyPanels.saveFailedFallback"))); }
   }
@@ -118,8 +118,8 @@ export function LyricsPackagePanel({ releaseId }: { releaseId: string }) {
       return { start: Number(s), end: Number(e), text: rest.join("|").trim() };
     }).filter((l) => l.text && Number.isFinite(l.start));
     try {
-      const t = await getAccessToken();
-      const d = await api(t, "PUT", `/api/distribution/releases/${releaseId}/lyrics-package`, { lyrics, timedLines });
+      const token = await getAccessToken();
+      const d = await api(token, "PUT", `/api/distribution/releases/${releaseId}/lyrics-package`, { lyrics, timedLines });
       setLrc(d.lyricsPackage.lrc ?? "");
       setComplete(Boolean(d.lyricsPackage.step?.complete));
       setMsg(t("distributionLegacyPanels.lyricsSavedMsg"));
@@ -225,7 +225,7 @@ export function ReleasePermanencePanel({ releaseId }: { releaseId: string }) {
   }, [getAccessToken, releaseId]);
   useEffect(() => { void load(); }, [load]);
   async function choose(e: string) {
-    try { const t = await getAccessToken(); await api(t, "PUT", `/api/distribution/releases/${releaseId}/permanence`, { election: e }); setElection(e); setMsg(t("distributionLegacyPanels.permanenceSavedMsg")); }
+    try { const token = await getAccessToken(); await api(token, "PUT", `/api/distribution/releases/${releaseId}/permanence`, { election: e }); setElection(e); setMsg(t("distributionLegacyPanels.permanenceSavedMsg")); }
     catch { setMsg(t("distributionLegacyPanels.permanenceSaveFailedMsg")); }
   }
   return (
@@ -322,7 +322,7 @@ export function RosterPanel() {
 
   async function invite() {
     setErr(null); setMsg(null);
-    try { const t = await getAccessToken(); await api(t, "POST", "/api/distribution/roster/invite", { artistName: name, artistEmail: email }); setName(""); setEmail(""); setMsg(t("distributionLegacyPanels.rosterInviteSavedMsg")); void load(); }
+    try { const token = await getAccessToken(); await api(token, "POST", "/api/distribution/roster/invite", { artistName: name, artistEmail: email }); setName(""); setEmail(""); setMsg(t("distributionLegacyPanels.rosterInviteSavedMsg")); void load(); }
     catch (e) { setErr(plainErrorText(e, t("distributionLegacyPanels.rosterAddFailedFallback"))); }
   }
   async function viewReleases(id: string) {
@@ -484,9 +484,9 @@ export function DeliverySubmissionsPanel() {
     setRowMsg((m) => ({ ...m, [releaseId]: "" }));
     setBusyId(releaseId);
     try {
-      const t = await getAccessToken();
+      const token = await getAccessToken();
       const isAi = Boolean(aiByRelease[releaseId]);
-      const d = await api(t, "POST", `/api/distribution/toolost/releases/${releaseId}/submit`, {
+      const d = await api(token, "POST", `/api/distribution/toolost/releases/${releaseId}/submit`, {
         aiDeclaration: isAi
           ? { isAiGenerated: true, aiDocumentation: { fileName: docName[releaseId] ?? "", fileUrl: docUrl[releaseId] ?? "" } }
           : { isAiGenerated: false },

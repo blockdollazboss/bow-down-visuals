@@ -138,6 +138,9 @@ function TimelinePreviewPlayer({
   audioOffsetSec = 0,
 }: TimelinePreviewPlayerProps, ref) {
   const { t } = useTranslation();
+  /* Pre-translated here: seekTo() declares its own local `t` (the target
+     time), which would shadow this translator inside that scope. */
+  const clipLabelPlain = t("timelinePreviewPlayer.clipErrorLabelPlain");
 
   /* ── Core state ── */
   const [currentTime,   setCurrentTime  ] = useState(0);
@@ -565,7 +568,7 @@ function TimelinePreviewPlayer({
       const scene = idx >= 0 ? scenes[idx] : undefined;
       if (scene?.demoClipUrl && videoRef.current) {
         const clipOffset = Math.max(0, t - (offsets[idx] ?? 0));
-        loadClipWithOffset(scene, videoRef.current, t("timelinePreviewPlayer.clipErrorLabelPlain"), clipOffset, isPlayingNow);
+        loadClipWithOffset(scene, videoRef.current, clipLabelPlain, clipOffset, isPlayingNow);
       } else if (videoRef.current) {
         videoRef.current.pause();
       }

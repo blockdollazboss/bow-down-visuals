@@ -118,9 +118,9 @@ describe("editor rails — gated sections render locked, never filtered away", (
     expect(page).toContain('t("videoEditorPage.railLockTitle"');
   });
   it("setTab still refuses gated tabs in Simple — but states the reason", () => {
-    expect(page).toContain('modeGateForTab(isSimple, t, SIMPLE_VISIBLE_TABS) === "advanced"');
+    expect(page).toContain('modeGateForTab(isSimple, tabId, SIMPLE_VISIBLE_TABS) === "advanced"');
     expect(page).toContain('t("videoEditorPage.advancedGateTitle"');
-    expect(page).toContain('const next = gated ? "clips" : t;');
+    expect(page).toContain('const next = gated ? "clips" : tabId;');
   });
 });
 
