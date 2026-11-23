@@ -337,7 +337,15 @@ const submitRunwayClipHandler = async (req: Request, res: Response) => {
         return;
       }
     } catch (err: any) {
-      res.status(err?.status ?? 500).json({ error: err?.message ?? "Failed to load the locked pack." });
+      /* W7-D04 (artist-voices cousin rule): getLockedPack's house
+         throws carry a numeric status and keep their message; a raw
+         DB/storage error has none → 500 + house fallback, raw to log. */
+      if (typeof err?.status === "number") {
+        res.status(err.status).json({ error: err?.message ?? "Failed to load the locked pack." });
+      } else {
+        req.log.error({ err }, "[runway-clip] locked pack load failed");
+        res.status(500).json({ error: "Failed to load the locked pack." });
+      }
       return;
     }
   }

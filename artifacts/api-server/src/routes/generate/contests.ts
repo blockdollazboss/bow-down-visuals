@@ -538,9 +538,13 @@ async function runContestAnnounce(args: {
         message: "Credit ledger write failed — no Visual Bucs were charged. Please try again.",
       };
     }
+    /* W7-D04: untyped fallthrough → house code/sentence; the raw
+       provider/ledger seam text goes to the log only. */
+    log?.error?.({ err }, "contests: announcement charge failed (untyped)");
     return {
       __status: 500,
-      error: err instanceof Error ? err.message : "Announcement generation failed",
+      error: "announcement_failed",
+      message: "Announcement generation failed",
     };
   }
   const refundCharge = async (action: string) => {

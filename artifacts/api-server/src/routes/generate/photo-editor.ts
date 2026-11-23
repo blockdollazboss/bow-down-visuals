@@ -12,6 +12,7 @@ import { db, photoPresetsTable } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
 import { requireAuth } from "../../middlewares/require-auth";
 import { uploadMediaToSupabaseStorage, refreshSupabaseStorageUrl } from "../../lib/objectStorage";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 import {
   clampDevelop, buildRenderArgs, buildDevelopFilter, normalizeOutputSpecs, runBatchLookSync,
   type PhotoOutputSpec,
@@ -55,9 +56,9 @@ function watermarkPath(): string | null {
 }
 
 async function downloadImage(imageUrl: string, dest: string): Promise<void> {
-  if (!/^https?:\/\//i.test(imageUrl)) throw new Error("Image URL must be http(s).");
+  if (!/^https?:\/\//i.test(imageUrl)) throw new HouseJobError("Image URL must be http(s).");
   const res = await fetch(imageUrl, { signal: AbortSignal.timeout(30_000) });
-  if (!res.ok) throw new Error(`Could not download the photo (${res.status}).`);
+  if (!res.ok) throw new HouseJobError(`Could not download the photo (${res.status}).`);
   await writeFile(dest, Buffer.from(await res.arrayBuffer()));
 }
 
@@ -72,7 +73,7 @@ async function renderAndUpload(
   try {
     await downloadImage(imageUrl, inputPath);
     const wm = spec.watermark ? watermarkPath() : null;
-    if (spec.watermark && !wm) throw new Error("Branding stamp asset is unavailable on this server.");
+    if (spec.watermark && !wm) throw new HouseJobError("Branding stamp asset is unavailable on this server.");
     await execFileAsync("ffmpeg", buildRenderArgs({
       inputPath, outputPath, recipe, spec, watermarkPath: wm,
     }), { timeout: 60_000 });
@@ -112,7 +113,10 @@ router.post("/photo-editor/render-multi", requireAuth, async (req, res) => {
       const url = await renderAndUpload(req.userId!, parsed.data.imageUrl, recipe, spec);
       outputs.push({ specId: spec.id, format: spec.format, width: spec.width, height: spec.height, watermark: spec.watermark, ok: true, url, error: null });
     } catch (err) {
-      outputs.push({ specId: spec.id, format: spec.format, width: spec.width, height: spec.height, watermark: spec.watermark, ok: false, url: null, error: err instanceof Error ? err.message : "Render failed." });
+      /* W7-D04: house throws keep their copy; raw seam errors
+         (ffmpeg exec text, storage) go to the log only. */
+      req.log.error({ err, specId: spec.id }, "photo-editor: render-multi item failed");
+      outputs.push({ specId: spec.id, format: spec.format, width: spec.width, height: spec.height, watermark: spec.watermark, ok: false, url: null, error: memberJobError(err, "Render failed.") });
     }
   }
   res.json({ outputs, succeeded: outputs.filter((o) => o.ok).length, failed: outputs.filter((o) => !o.ok).length });
