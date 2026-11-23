@@ -40,6 +40,7 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
   pt: ProToolsSettings;
   patchProTools: (patch: Partial<ProToolsSettings>) => void;
 }) {
+  const { t } = useTranslation();
   const normalizedCurve = pt.customSpeedCurve ? normalizeSpeedCurvePoints(pt.customSpeedCurve) : null;
   // An all-invalid stored curve normalizes to [] — treat it as no curve.
   const curve = normalizedCurve && normalizedCurve.length > 0 ? normalizedCurve : null;
@@ -225,7 +226,7 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
             {SPEED_CURVE_PRESETS.filter((c) => c.id !== "flat").slice(0, 4).map((c) => (
               <button key={c.id} type="button" onClick={() => startFromPreset(c.id)}
                 className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/10 text-white/60 hover:text-white hover:border-white/25">
-                From “{c.label}”
+                From “{t(c.labelKey)}”
               </button>
             ))}
           </div>

@@ -27720,7 +27720,57 @@
     "toastTopUpAutoGradeDesc": "Top up to use Auto-Grade.",
     "toastTryAgain": "Try again.",
     "toleranceLabel": "Tolerance",
-    "useInEditor": "Use in editor"
+    "useInEditor": "Use in editor",
+    "speedPresets": {
+      "v025": "0.25× Dreamy",
+      "v05": "0.5× Cinematic",
+      "v1": "1× Normal",
+      "v15": "1.5× Punchy",
+      "v2": "2× Hyper",
+      "v4": "4× Timelapse"
+    },
+    "speedCurves": {
+      "flat": {
+        "label": "Constant",
+        "blurb": "Steady speed throughout"
+      },
+      "ramp-up": {
+        "label": "Ramp Up",
+        "blurb": "Slow start, explosive finish"
+      },
+      "ramp-down": {
+        "label": "Ramp Down",
+        "blurb": "Fast start, dreamy landing"
+      },
+      "punch": {
+        "label": "Slow-mo Punch",
+        "blurb": "Normal, freeze moment, back to action"
+      },
+      "wave": {
+        "label": "Wave",
+        "blurb": "Breathe in, breathe out"
+      },
+      "bullet-time": {
+        "label": "Bullet Time",
+        "blurb": "Matrix-style slow-mo dive"
+      },
+      "hyper-lapse": {
+        "label": "Hyper Lapse",
+        "blurb": "Speed through the boring parts"
+      },
+      "heartbeat": {
+        "label": "Heartbeat",
+        "blurb": "Pulsing rhythm — lub-dub"
+      },
+      "crescendo": {
+        "label": "Crescendo",
+        "blurb": "Building intensity to climax"
+      },
+      "flashback": {
+        "label": "Flashback",
+        "blurb": "Dreamy memory sequence"
+      }
+    }
   },
   "effectsSection": {
     "bgRemovalBody": "Select a scene, and AI will remove the background (outputs with alpha channel for overlays).",

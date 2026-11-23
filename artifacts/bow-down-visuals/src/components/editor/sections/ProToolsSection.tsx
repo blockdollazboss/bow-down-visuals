@@ -504,7 +504,7 @@ export function ProToolsSection({
             {SPEED_PRESETS.map((p) => (
               <Chip key={p.value} active={pt.speed === p.value && !pt.speedCurve}
                 onClick={() => patchProTools({ speed: p.value, speedCurve: null, speedSegments: null, customSpeedCurve: null })}>
-                {p.label}
+                {t(p.labelKey)}
               </Chip>
             ))}
           </div>
@@ -523,8 +523,8 @@ export function ProToolsSection({
                       speedSegments: null,
                       customSpeedCurve: null,
                     })}
-                    title={c.blurb}>
-                    {c.label}
+                    title={t(c.blurbKey)}>
+                    {t(c.labelKey)}
                   </Chip>
                 );
               })}

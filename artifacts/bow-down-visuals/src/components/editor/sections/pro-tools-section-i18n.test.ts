@@ -76,8 +76,8 @@ describe("ProToolsSection is wired to the proToolsSection namespace", () => {
 });
 
 describe("proToolsSection catalog parity across all 10 catalogs", () => {
-  it("en carries the full namespace (106 keys, flattened)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(106);
+  it("en carries the full namespace (132 keys, flattened — 106 + W7-C02 speed defs)", () => {
+    expect(Object.keys(CATS.en!).length).toBe(132);
   });
 
   it("every catalog carries the same key set, non-empty, English-verbatim UNREVIEWED", () => {
