@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -167,7 +168,7 @@ router.post("/slideshow", requireAuth, async (req, res) => {
     // 1. Download all images
     const imagePaths: string[] = [];
     for (let i = 0; i < images.length; i++) {
-      const imgRes = await fetch(images[i]!, { signal: AbortSignal.timeout(120_000) });
+      const imgRes = await fetchPublicUrl(images[i]!, { signal: AbortSignal.timeout(120_000) });
       if (!imgRes.ok) {
         await fail(`Could not download image ${i + 1}. Check the URL and try again.`, 400);
         return;
@@ -244,7 +245,7 @@ router.post("/slideshow", requireAuth, async (req, res) => {
     let finalPath = joinedPath;
     if (musicUrl) {
       const musicPath = join(workDir, "music.bin");
-      const musicRes = await fetch(musicUrl, { signal: AbortSignal.timeout(120_000) });
+      const musicRes = await fetchPublicUrl(musicUrl, { signal: AbortSignal.timeout(120_000) });
       if (!musicRes.ok) {
         await fail("Could not download the music file. Check the URL and try again.", 400);
         return;

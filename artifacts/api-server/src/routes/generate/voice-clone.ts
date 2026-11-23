@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -185,7 +186,7 @@ router.post("/clone-voice", requireAuth, async (req, res) => {
   const workDir = await mkdtemp(join(tmpdir(), "voice-clone-"));
   const samplePath = join(workDir, "sample");
   try {
-    const dl = await fetch(parsed.data.sampleUrl, { signal: AbortSignal.timeout(120_000) });
+    const dl = await fetchPublicUrl(parsed.data.sampleUrl, { signal: AbortSignal.timeout(120_000) });
     if (!dl.ok) throw new Error("Could not download the sample audio.");
     await writeFile(samplePath, Buffer.from(await dl.arrayBuffer()));
 

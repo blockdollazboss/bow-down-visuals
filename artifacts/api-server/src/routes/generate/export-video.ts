@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -435,7 +436,7 @@ export function estimateExportQuality(input: QualityEstimateInput): QualityEstim
 /* ── helpers ─────────────────────────────────────────── */
 
 async function downloadToFile(url: string, dest: string): Promise<void> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(120_000) });
   if (!res.ok) throw new Error(`Download failed (HTTP ${res.status}): ${url.slice(0, 100)}`);
   const ws = createWriteStream(dest);
   await pipeline(res.body as Parameters<typeof pipeline>[0], ws);

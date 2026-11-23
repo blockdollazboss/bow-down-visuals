@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -281,7 +282,7 @@ router.post("/dub-video", requireAuth, async (req, res) => {
 
   try {
     // 1. Download the video.
-    const vidRes = await fetch(videoUrl, { signal: AbortSignal.timeout(300_000) });
+    const vidRes = await fetchPublicUrl(videoUrl, { signal: AbortSignal.timeout(300_000) });
     if (!vidRes.ok) throw new Error("Could not download video from the provided URL.");
     const vidBuf = Buffer.from(await vidRes.arrayBuffer());
     if (vidBuf.length > MAX_VIDEO_BYTES) throw new Error("Video is too large (200 MB max).");

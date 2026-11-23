@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { randomUUID, createHash } from "crypto";
 import { execFile } from "child_process";
 import { promises as fs } from "fs";
@@ -568,7 +569,7 @@ router.post("/vocal-tune", requireAuth, upload.single("audio"), async (req: Requ
     sourceName = req.file.originalname;
   } else if (audioUrl) {
     try {
-      const dl = await fetch(audioUrl);
+      const dl = await fetchPublicUrl(audioUrl);
       if (!dl.ok) throw new Error(`HTTP ${dl.status}`);
       const len = Number(dl.headers.get("content-length") ?? 0);
       if (len > VOCAL_TUNE_MAX_BYTES) throw new Error("exceeds the 50 MB limit");

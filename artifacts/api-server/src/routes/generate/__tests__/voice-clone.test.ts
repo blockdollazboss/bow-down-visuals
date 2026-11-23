@@ -140,6 +140,16 @@ vi.mock("child_process", () => {
   return { execFile };
 });
 
+/* W8-D01: voice-clone downloads the sample through the house SSRF
+   guard (lib/safe-fetch). Delegate the guarded fetch to the global
+   fetch — the stub below routes it, so its assertions are unchanged. */
+vi.mock("../../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 import voiceCloneRouter from "../voice-clone";
 import { createHash } from "node:crypto";
 import { __resetCa6ReplayCache } from "../ca6-replay-guard";

@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { randomUUID } from "crypto";
@@ -476,7 +477,7 @@ router.post("/generate-logo/svg-export", requireAuth, async (req, res) => {
     /* Stored-URL fallback (the house pattern): the ref missed both
        stores, so read the public URL the kit actually holds. */
     try {
-      const dl = await fetch(parsed.data.logoUrl, { signal: AbortSignal.timeout(60_000) });
+      const dl = await fetchPublicUrl(parsed.data.logoUrl, { signal: AbortSignal.timeout(60_000) });
       if (dl.ok) {
         const declared = Number(dl.headers.get("content-length") ?? 0);
         if (declared <= LOGO_SVG_MAX_BYTES) {

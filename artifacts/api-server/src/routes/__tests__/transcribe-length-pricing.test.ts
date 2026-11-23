@@ -119,6 +119,16 @@ vi.mock("../../lib/transcription-pricing", async (importOriginal) => {
   };
 });
 
+/* W8-D01/D02/D03: routes under test now fetch caller/storage URLs
+   through the house SSRF guard (lib/safe-fetch). Delegate the guarded
+   fetch to the global fetch — this suite stubs that, so its routing
+   and assertions are unchanged. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
 import transcribeRouter from "../transcribe";
 
 let baseUrl = "";
@@ -167,7 +177,11 @@ async function postTranscribe(): Promise<{ status: number; json: any }> {
    delegate calls to the test server to the real fetch and serve a
    fake audio file for every other URL. */
 const realFetch = globalThis.fetch;
+const prevSupabaseUrl = process.env["SUPABASE_URL"];
 function stubAudioFetch() {
+  /* W8-D03: the route fails closed when SUPABASE_URL is unset —
+     configure the storage host this suite's URL is built on. */
+  process.env["SUPABASE_URL"] = "https://storage.example.test";
   globalThis.fetch = (async (input: any, init?: any) => {
     const url = String(input);
     if (url.startsWith(baseUrl)) return realFetch(input, init);
@@ -193,6 +207,8 @@ function stubAudioFetch() {
 
 afterEach(() => {
   globalThis.fetch = realFetch;
+  if (prevSupabaseUrl === undefined) delete process.env["SUPABASE_URL"];
+  else process.env["SUPABASE_URL"] = prevSupabaseUrl;
 });
 
 async function postTranscribeUrl(): Promise<{ status: number; json: any }> {

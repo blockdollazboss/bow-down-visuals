@@ -251,6 +251,7 @@ const routeState = vi.hoisted(() => ({
   winnerHandle: "@sharkfan",
   imageB64: "aGVsbG8=" as string | null, // "hello"
   chargeImpl: null as null | (() => Promise<number>),
+  imageError: null as null | Error,
   failUpload: false,
   charged: [] as number[],
   refunded: [] as number[],
@@ -357,6 +358,7 @@ vi.mock("../../../lib/ai-clients", () => ({
     images: {
       generate: vi.fn(async () => {
         routeState.imageCalls++;
+        if (routeState.imageError) throw routeState.imageError;
         return {
           data: routeState.imageB64 ? [{ b64_json: routeState.imageB64 }] : [],
         };
@@ -461,6 +463,7 @@ beforeEach(() => {
   routeState.winnerHandle = "@sharkfan";
   routeState.imageB64 = "aGVsbG8=";
   routeState.chargeImpl = null;
+  routeState.imageError = null;
   routeState.failUpload = false;
   routeState.charged = [];
   routeState.refunded = [];
@@ -567,6 +570,41 @@ describe("POST /api/contests/:id/announce (money flow)", () => {
       expect(routeState.charged).toEqual([100]);
       expect(routeState.refunded).toEqual([100]);
       expect(vi.mocked(refundCredits)).toHaveBeenCalled();
+    } finally {
+      await stopServer();
+    }
+  });
+
+  it("maps an untyped charge failure to the announcement_failed house body (W7-D04 pin)", async () => {
+    await startServer();
+    try {
+      routeState.chargeImpl = async () => {
+        throw new Error("raw ledger seam prose: relation \"credits\" exploded");
+      };
+      const res = await fetch(`${baseUrl}/api/contests/contest-1/announce`, { method: "POST" });
+      expect(res.status).toBe(500);
+      const body = (await res.json()) as { error: string; message: string };
+      expect(body.error).toBe("announcement_failed");
+      expect(body.message).toBe("Announcement generation failed");
+      expect(JSON.stringify(body)).not.toContain("raw ledger seam prose");
+    } finally {
+      await stopServer();
+    }
+  });
+
+  it("maps an untyped generation failure to the announcement_failed house body (W8-D04)", async () => {
+    await startServer();
+    try {
+      routeState.imageError = new Error("provider prose: 429 rate_limit_exceeded for model dall-e-internal");
+      const res = await fetch(`${baseUrl}/api/contests/contest-1/announce`, { method: "POST" });
+      expect(res.status).toBe(500);
+      const body = (await res.json()) as { error: string; message: string };
+      expect(body.error).toBe("announcement_failed");
+      expect(body.message).toBe("Announcement generation failed");
+      expect(JSON.stringify(body)).not.toContain("provider prose");
+      /* The reserve is still refunded on the generation fallthrough. */
+      expect(routeState.charged).toEqual([100]);
+      expect(routeState.refunded).toEqual([100]);
     } finally {
       await stopServer();
     }

@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -421,7 +422,7 @@ router.post("/smart-clips/propose", requireAuth, async (req, res) => {
   const workDir = await mkdtemp(join(tmpdir(), "smart-clips-propose-"));
   const inputPath = join(workDir, "input.mp4");
   try {
-    const vidRes = await fetch(parsed.data.videoUrl, { signal: AbortSignal.timeout(120_000) });
+    const vidRes = await fetchPublicUrl(parsed.data.videoUrl, { signal: AbortSignal.timeout(120_000) });
     if (!vidRes.ok) throw new Error("Could not download the video.");
     await writeFile(inputPath, Buffer.from(await vidRes.arrayBuffer()));
 
@@ -489,7 +490,7 @@ router.post("/smart-clips", requireAuth, async (req, res) => {
   let currentKey: string | null = null;
 
   try {
-    const vidRes = await fetch(parsed.data.videoUrl, { signal: AbortSignal.timeout(120_000) });
+    const vidRes = await fetchPublicUrl(parsed.data.videoUrl, { signal: AbortSignal.timeout(120_000) });
     if (!vidRes.ok) throw new Error("Could not download the video.");
     await writeFile(inputPath, Buffer.from(await vidRes.arrayBuffer()));
 

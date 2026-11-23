@@ -29,6 +29,7 @@
  * charge → auto-refund on any failure after the charge. No paid provider
  * calls happen in tests — the AI path is only exercised with a real key.
  */
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../../middlewares/require-auth";
@@ -205,11 +206,11 @@ async function downloadSourceAudio(
         }
       }
     }
-    const r = await fetch(song.audio_url, { signal: AbortSignal.timeout(60_000) });
+    const r = await fetchPublicUrl(song.audio_url, { signal: AbortSignal.timeout(60_000) });
     if (!r.ok) throw new Error(`Could not download the song audio (${r.status}).`);
     return { buffer: Buffer.from(await r.arrayBuffer()), title: song.title };
   }
-  const r = await fetch(audioUrl!, { signal: AbortSignal.timeout(60_000) });
+  const r = await fetchPublicUrl(audioUrl!, { signal: AbortSignal.timeout(60_000) });
   if (!r.ok) throw new Error(`Could not download the source audio (${r.status}).`);
   return { buffer: Buffer.from(await r.arrayBuffer()), title: "Untitled song" };
 }

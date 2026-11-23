@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -105,8 +106,8 @@ router.post("/duck-audio", requireAuth, async (req, res) => {
 
   try {
     const [voiceRes, musicRes] = await Promise.all([
-      fetch(parsed.data.voiceUrl, { signal: AbortSignal.timeout(120_000) }),
-      fetch(parsed.data.musicUrl, { signal: AbortSignal.timeout(120_000) }),
+      fetchPublicUrl(parsed.data.voiceUrl, { signal: AbortSignal.timeout(120_000) }),
+      fetchPublicUrl(parsed.data.musicUrl, { signal: AbortSignal.timeout(120_000) }),
     ]);
     if (!voiceRes.ok) throw new Error("Could not download the narration audio.");
     if (!musicRes.ok) throw new Error("Could not download the background music.");

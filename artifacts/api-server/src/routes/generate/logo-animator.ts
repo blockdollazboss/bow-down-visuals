@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router, type Response } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -231,7 +232,7 @@ async function runLogoAnimation(
   const outputPath = join(workDir, "sting.mp4");
 
   try {
-    const logoRes = await fetch(data.logoUrl, { signal: AbortSignal.timeout(120_000) });
+    const logoRes = await fetchPublicUrl(data.logoUrl, { signal: AbortSignal.timeout(120_000) });
     if (!logoRes.ok) throw new Error("Could not download the logo.");
     await writeFile(inputPath, Buffer.from(await logoRes.arrayBuffer()));
 

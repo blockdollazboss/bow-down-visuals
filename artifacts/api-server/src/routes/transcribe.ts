@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../lib/safe-fetch";
 import { Router, type Request, type Response, type NextFunction } from "express";
 import { createHash } from "crypto";
 import { getOpenAI, getPlainTranscribeModel } from "../lib/ai-clients";
@@ -242,16 +243,19 @@ router.post("/transcribe-url", requireAuth, freeAiLimiter, async (req, res) => {
     return;
   }
 
-  if (supabaseUrl) {
-    try {
-      const allowed = new URL(supabaseUrl).hostname;
-      if (parsedUrl.hostname !== allowed) {
-        res.status(400).json({ error: "Audio URL must be from your project storage." });
-        return;
-      }
-    } catch {
-      req.log.warn("SUPABASE_URL is malformed — skipping SSRF host check");
-    }
+  /* W8-D03: fail CLOSED — an unset SUPABASE_URL used to skip the host
+     check entirely, and a malformed one logged a warning and skipped
+     it too. With no verifiable storage host, the request is refused
+     with the same house copy as a host mismatch. */
+  let allowedHost = "";
+  try {
+    allowedHost = supabaseUrl ? new URL(supabaseUrl).hostname : "";
+  } catch {
+    allowedHost = "";
+  }
+  if (!allowedHost || parsedUrl.hostname !== allowedHost) {
+    res.status(400).json({ error: "Audio URL must be from your project storage." });
+    return;
   }
 
   /* Tracks whether the charge landed, so the catch block refunds only
@@ -267,7 +271,10 @@ router.post("/transcribe-url", requireAuth, freeAiLimiter, async (req, res) => {
        transcription call below). The HEAD check only enforces the
        request ceiling above, so an absurd file is refused before
        its bytes are pulled into memory. */
-    const headRes = await fetch(audioUrl, {
+    // W8-D03: HEAD and download go through the house SSRF guard as
+    // well as the host pin above — every redirect hop is re-validated
+    // instead of followed blindly.
+    const headRes = await fetchPublicUrl(audioUrl, {
       method: "HEAD",
       signal: AbortSignal.timeout(15_000),
     });
@@ -282,7 +289,7 @@ router.post("/transcribe-url", requireAuth, freeAiLimiter, async (req, res) => {
     }
 
     /* ── Download ── */
-    const audioRes = await fetch(audioUrl, { signal: AbortSignal.timeout(90_000) });
+    const audioRes = await fetchPublicUrl(audioUrl, { signal: AbortSignal.timeout(90_000) });
     if (!audioRes.ok) {
       res.status(400).json({ error: `Could not fetch audio: HTTP ${audioRes.status}` });
       return;

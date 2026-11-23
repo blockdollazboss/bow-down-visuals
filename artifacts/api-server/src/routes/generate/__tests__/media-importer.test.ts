@@ -156,6 +156,45 @@ describe("validateImportUrl", () => {
       expect(r.ok).toBe(false);
     }
   });
+
+  it("blocks link-local / metadata and non-canonical IP forms (W8-D02)", () => {
+    for (const u of [
+      "http://169.254.169.254/latest/meta-data.mp4", // cloud metadata, link-local
+      "http://169.254.1.1/song.mp3",
+      "http://172.16.0.9/video.mp4",
+      "http://[::1]/song.mp3",
+      "http://2852039166/song.mp3", // decimal spelling of 169.254.169.254
+      "http://0xa9fea9fe/song.mp3", // hex spelling of 169.254.169.254
+      "http://2130706433/video.mp4", // decimal spelling of 127.0.0.1
+    ]) {
+      const r = validateImportUrl(u);
+      expect(r.ok, u).toBe(false);
+    }
+  });
+
+  it("still accepts ordinary public direct-media URLs (W8-D02)", () => {
+    for (const u of [
+      "https://8.8.8.8/song.mp3",
+      "https://172.32.0.1/video.mp4", // just outside 172.16/12
+      "https://cdn.example.com/video.MP4",
+    ]) {
+      expect(validateImportUrl(u).ok, u).toBe(true);
+    }
+  });
+});
+
+describe("media-importer fetch path (W8-D02)", () => {
+  it("fetchDirectMedia goes through the house guard — no blind redirect following", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { fileURLToPath } = await import("node:url");
+    const src = readFileSync(
+      fileURLToPath(new URL("../media-importer.ts", import.meta.url)),
+      "utf8",
+    );
+    expect(src).toContain("fetchPublicUrl(url, {");
+    expect(src).not.toContain('redirect: "follow"');
+    expect(src).toContain("isPublicIp(bareHost)");
+  });
 });
 
 describe("validateImportUrl — Twitch (Auto-Clipper Step 1)", () => {

@@ -655,10 +655,16 @@ async function runContestAnnounce(args: {
       };
     }
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Announcement generation failed";
+    /* W8-D04: untyped fallthrough → the same house code/sentence as
+       the W7-D04 charge fallthrough above; the raw provider/DB seam
+       text goes to the log only, never into the member's 500 body. */
     await refundCharge("Contest announcement — Refund (generation failed)");
-    log?.error?.({ err: msg }, "[contests] generation failed — reserve refunded");
-    return { __status: 500, error: msg };
+    log?.error?.({ err }, "[contests] generation failed — reserve refunded");
+    return {
+      __status: 500,
+      error: "announcement_failed",
+      message: "Announcement generation failed",
+    };
   }
 }
 

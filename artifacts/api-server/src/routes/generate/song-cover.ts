@@ -21,6 +21,7 @@
  * ElevenLabs ships an audio-conditioned cover/style-transfer endpoint, wire
  * it in here behind an ELEVENLABS_COVER_MODEL env var.
  */
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../../middlewares/require-auth";
@@ -144,12 +145,12 @@ async function downloadSourceAudio(
         }
       }
     }
-    const r = await fetch(song.audio_url, { signal: AbortSignal.timeout(60_000) });
+    const r = await fetchPublicUrl(song.audio_url, { signal: AbortSignal.timeout(60_000) });
     if (!r.ok) throw new Error(`Could not download the original audio (${r.status}).`);
     return { buffer: Buffer.from(await r.arrayBuffer()), title: song.title };
   }
   // Ad-hoc audio URL (not yet in the library).
-  const r = await fetch(audioUrl!, { signal: AbortSignal.timeout(60_000) });
+  const r = await fetchPublicUrl(audioUrl!, { signal: AbortSignal.timeout(60_000) });
   if (!r.ok) throw new Error(`Could not download the source audio (${r.status}).`);
   return { buffer: Buffer.from(await r.arrayBuffer()), title: "Untitled song" };
 }

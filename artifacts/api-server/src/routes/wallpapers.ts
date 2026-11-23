@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -463,7 +464,7 @@ async function downloadToFile(url: string, dest: string): Promise<void> {
     await writeFile(dest, local);
     return;
   }
-  const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(120_000) });
   if (!res.ok) throw new Error(`Could not download source (${res.status}).`);
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.length === 0) throw new Error("Downloaded source was empty.");
@@ -473,7 +474,7 @@ async function downloadToFile(url: string, dest: string): Promise<void> {
 async function downloadToBuffer(url: string): Promise<Buffer> {
   const local = siteAssetBytes(url);
   if (local) return local;
-  const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(120_000) });
   if (!res.ok) throw new Error(`Could not download ${url} (${res.status}).`);
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.length === 0) throw new Error(`Downloaded file was empty: ${url}`);

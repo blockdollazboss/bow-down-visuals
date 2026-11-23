@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -120,7 +121,7 @@ router.post("/auto-reframe", requireAuth, async (req, res) => {
   const outputPath = join(workDir, "output.mp4");
 
   try {
-    const vidRes = await fetch(parsed.data.videoUrl, { signal: AbortSignal.timeout(120_000) });
+    const vidRes = await fetchPublicUrl(parsed.data.videoUrl, { signal: AbortSignal.timeout(120_000) });
     if (!vidRes.ok) throw new Error("Could not download the video.");
     await writeFile(inputPath, Buffer.from(await vidRes.arrayBuffer()));
 

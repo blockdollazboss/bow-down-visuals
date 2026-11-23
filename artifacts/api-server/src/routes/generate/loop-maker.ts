@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router, type Response } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -195,7 +196,7 @@ async function runLoopVideo(
   const outputPath = join(workDir, "output.mp4");
 
   try {
-    const vidRes = await fetch(data.videoUrl, { signal: AbortSignal.timeout(120_000) });
+    const vidRes = await fetchPublicUrl(data.videoUrl, { signal: AbortSignal.timeout(120_000) });
     if (!vidRes.ok) throw new Error("Could not download the video.");
     await writeFile(inputPath, Buffer.from(await vidRes.arrayBuffer()));
 

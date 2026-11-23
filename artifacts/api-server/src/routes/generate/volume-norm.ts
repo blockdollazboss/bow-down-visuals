@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -97,7 +98,7 @@ router.post("/normalize-volume", requireAuth, async (req, res) => {
   const outputPath = join(workDir, `normalized.${format}`);
 
   try {
-    const videoRes = await fetch(videoUrl, { signal: AbortSignal.timeout(180_000) });
+    const videoRes = await fetchPublicUrl(videoUrl, { signal: AbortSignal.timeout(180_000) });
     if (!videoRes.ok) throw new Error("Could not download the video. Check the URL and try again.");
     await writeFile(inputPath, Buffer.from(await videoRes.arrayBuffer()));
 

@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -180,7 +181,7 @@ router.post("/replace-video-bg", requireAuth, async (req, res) => {
 
   try {
     // 1. Download the foreground video
-    const vidRes = await fetch(videoUrl, { signal: AbortSignal.timeout(120_000) });
+    const vidRes = await fetchPublicUrl(videoUrl, { signal: AbortSignal.timeout(120_000) });
     if (!vidRes.ok) throw new Error("Could not download the video.");
     const videoBuffer = Buffer.from(await vidRes.arrayBuffer());
     if (videoBuffer.length > MAX_VIDEO_BYTES) {
@@ -218,7 +219,7 @@ router.post("/replace-video-bg", requireAuth, async (req, res) => {
       bgSourceLabel = `#${hex}`;
     } else {
       // image background: download, loop, and cover-crop to the video frame
-      const imgRes = await fetch(backgroundImageUrl!, { signal: AbortSignal.timeout(60_000) });
+      const imgRes = await fetchPublicUrl(backgroundImageUrl!, { signal: AbortSignal.timeout(60_000) });
       if (!imgRes.ok) throw new Error("Could not download the background image.");
       const imgBuffer = Buffer.from(await imgRes.arrayBuffer());
       if (imgBuffer.length > MAX_IMAGE_BYTES) {

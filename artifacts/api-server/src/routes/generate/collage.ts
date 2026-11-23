@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -136,7 +137,7 @@ router.post("/collage", requireAuth, async (req, res) => {
     // Download all inputs
     for (let i = 0; i < parsed.data.videoUrls.length; i++) {
       const inputPath = join(workDir, `input-${i}.mp4`);
-      const vidRes = await fetch(parsed.data.videoUrls[i]!, { signal: AbortSignal.timeout(120_000) });
+      const vidRes = await fetchPublicUrl(parsed.data.videoUrls[i]!, { signal: AbortSignal.timeout(120_000) });
       if (!vidRes.ok) throw new Error(`Could not download video ${i + 1}.`);
       await writeFile(inputPath, Buffer.from(await vidRes.arrayBuffer()));
       inputPaths.push(inputPath);

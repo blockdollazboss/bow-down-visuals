@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -145,7 +146,7 @@ router.post("/remove-background", requireAuth, async (req, res) => {
 
   try {
     // 1. Download the image
-    const imgRes = await fetch(parsed.data.imageUrl, { signal: AbortSignal.timeout(30_000) });
+    const imgRes = await fetchPublicUrl(parsed.data.imageUrl, { signal: AbortSignal.timeout(30_000) });
     if (!imgRes.ok) throw new Error("Could not download the image.");
     await writeFile(inputPath, Buffer.from(await imgRes.arrayBuffer()));
 

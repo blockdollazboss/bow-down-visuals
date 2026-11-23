@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "./safe-fetch";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import { mkdtemp, writeFile, readFile, rm } from "fs/promises";
@@ -357,7 +358,7 @@ export async function trimAndUploadAudioSegment(
   const tmpDir = await mkdtemp(join(tmpdir(), "lipsync-"));
   try {
     /* 1. Download source audio — prefer direct fetch (works for signed HTTPS URLs) */
-    const dlRes = await fetch(audioUrl, {
+    const dlRes = await fetchPublicUrl(audioUrl, {
       signal: AbortSignal.timeout(120_000),
     });
     if (!dlRes.ok) {
@@ -449,7 +450,7 @@ export async function trimAndUploadVideoSegment(
 ): Promise<string> {
   const tmpDir = await mkdtemp(join(tmpdir(), "lipsync-vid-"));
   try {
-    const dlRes = await fetch(clipUrl, {
+    const dlRes = await fetchPublicUrl(clipUrl, {
       signal: AbortSignal.timeout(120_000),
     });
     if (!dlRes.ok) {

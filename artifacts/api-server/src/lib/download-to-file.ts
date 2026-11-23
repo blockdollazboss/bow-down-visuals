@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "./safe-fetch";
 import { createWriteStream } from "fs";
 import { unlink } from "fs/promises";
 import { Readable, Transform } from "stream";
@@ -20,7 +21,7 @@ export async function downloadToFileCapped(opts: {
   timeoutMs?: number;
 }): Promise<void> {
   const { url, destPath, capBytes, kindLabel, capLabel, timeoutMs } = opts;
-  const res = await fetch(url, timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : undefined);
+  const res = await fetchPublicUrl(url, timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : undefined);
   if (!res.ok || !res.body) {
     throw new Error(`Failed to download ${kindLabel} (HTTP ${res.status}).`);
   }

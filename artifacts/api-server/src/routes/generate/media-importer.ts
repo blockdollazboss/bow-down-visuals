@@ -21,6 +21,7 @@ import {
 } from "../../lib/objectStorage";
 import { logger } from "../../lib/logger";
 import { HouseJobError, memberJobError } from "../../lib/job-error";
+import { fetchPublicUrl, isPublicIp, UnsafeUrlError } from "../../lib/safe-fetch";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
 
@@ -132,13 +133,22 @@ export function validateImportUrl(raw: string): { ok: true; value: ValidatedUrl 
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
     return { ok: false, reason: "Only http(s) links can be imported." };
   }
-  // Block localhost / private-network targets — no SSRF through the importer.
+  // Block localhost / private-network targets — no SSRF through the
+  // importer. W8-D02: IP literals are judged by the house guard's
+  // isPublicIp (the full private / loopback / link-local / reserved
+  // classification — the old hand-rolled list missed 169.254.169.254,
+  // the cloud metadata address). WHATWG URL parsing canonicalizes
+  // decimal/hex IPv4 literals into dotted form in `hostname`, so
+  // non-canonical spellings land in the same check. Hostnames are
+  // judged at fetch time: fetchDirectMedia goes through fetchPublicUrl,
+  // which resolves the name and refuses any non-public answer, and
+  // re-validates every redirect hop.
   const host = parsed.hostname.toLowerCase();
+  const bareHost = host.startsWith("[") && host.endsWith("]") ? host.slice(1, -1) : host;
+  const isIpLiteral = /^[0-9.]+$/.test(bareHost) || bareHost.includes(":");
   if (
     host === "localhost" || host.endsWith(".localhost") ||
-    host === "127.0.0.1" || host === "0.0.0.0" ||
-    host.startsWith("10.") || host.startsWith("192.168.") ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(host) || host === "[::1]"
+    (isIpLiteral && !isPublicIp(bareHost))
   ) {
     return { ok: false, reason: "That address can't be imported." };
   }
@@ -385,11 +395,22 @@ export function __clearMediaImportJobs(): void {
 /* ─── Direct media fetch ──────────────────────────────────────────────── */
 
 async function fetchDirectMedia(url: string, workDir: string, jobId: string, caps: ImportCaps = STANDARD_CAPS): Promise<{ path: string; size: number; contentType: string | null }> {
-  const res = await fetch(url, {
-    redirect: "follow",
-    headers: { "User-Agent": "BowDownVisuals-MediaImporter/1.0" },
-    signal: AbortSignal.timeout(caps.timeoutMs),
-  });
+  // W8-D02: through the house SSRF guard — the host is DNS-resolved and
+  // every answer must be public, and each redirect hop is re-validated
+  // before it is fetched (the old redirect:"follow" let an allowed
+  // public URL bounce the fetch onto an internal address).
+  let res: Response;
+  try {
+    res = await fetchPublicUrl(url, {
+      headers: { "User-Agent": "BowDownVisuals-MediaImporter/1.0" },
+      signal: AbortSignal.timeout(caps.timeoutMs),
+    });
+  } catch (err) {
+    if (err instanceof UnsafeUrlError) {
+      throw new HouseJobError("That address can't be imported.");
+    }
+    throw err;
+  }
   if (!res.ok || !res.body) {
     throw new HouseJobError(`Couldn't download that file (HTTP ${res.status}). Check the link and try again.`);
   }

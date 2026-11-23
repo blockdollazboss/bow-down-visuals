@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -160,8 +161,8 @@ router.post("/apply-transition", requireAuth, async (req, res) => {
 
   try {
     const [res1, res2] = await Promise.all([
-      fetch(parsed.data.videoUrl1, { signal: AbortSignal.timeout(120_000) }),
-      fetch(parsed.data.videoUrl2, { signal: AbortSignal.timeout(120_000) }),
+      fetchPublicUrl(parsed.data.videoUrl1, { signal: AbortSignal.timeout(120_000) }),
+      fetchPublicUrl(parsed.data.videoUrl2, { signal: AbortSignal.timeout(120_000) }),
     ]);
     if (!res1.ok) throw new Error("Could not download the first video.");
     if (!res2.ok) throw new Error("Could not download the second video.");
