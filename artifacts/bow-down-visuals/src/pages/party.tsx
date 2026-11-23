@@ -1,5 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../lib/api-error";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { mediaUrl } from "@/lib/media-cdn";
 import {
@@ -46,23 +47,23 @@ import GameSoundToggle from "@/components/GameSoundToggle";
    synth in lib/game-sound.ts. The protocol did not change — only the
    theatre did. */
 
-const GAME_META: Record<PartyGame, { title: string; tagline: string; icon: typeof Sparkles }> = {
+const GAME_META: Record<PartyGame, { titleKey: string; taglineKey: string; icon: typeof Sparkles }> = {
   trivia: {
-    title: "Party Trivia",
-    tagline: "Up to 8 at the table. Timed questions, speed scores, one crown.",
+    titleKey: "partyPage.gameTriviaTitle",
+    taglineKey: "partyPage.gameTriviaTagline",
     icon: Sparkles,
   },
   duel: {
-    title: "Court Battle",
-    tagline: "A 1v1 duel. Trade category picks, fastest correct answer takes the round — first to 3 rounds.",
+    titleKey: "partyPage.gameDuelTitle",
+    taglineKey: "partyPage.gameDuelTagline",
     icon: Swords,
   },
 };
 
-const CATEGORY_LABEL: Record<PartyCategory, string> = {
-  music: "Music",
-  creator: "Creator Craft",
-  general: "General Knowledge",
+const CATEGORY_LABEL_KEY: Record<PartyCategory, string> = {
+  music: "partyPage.categoryMusic",
+  creator: "partyPage.categoryCreator",
+  general: "partyPage.categoryGeneral",
 };
 
 const CATEGORY_ICON: Record<PartyCategory, typeof Music2> = {
@@ -176,6 +177,7 @@ function PlayerAvatar({
 
 /** The King's medallion presiding over the stage. */
 function KingMedallion({ light, small = false }: { light: boolean; small?: boolean }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center" aria-hidden>
       <span
@@ -187,7 +189,7 @@ function KingMedallion({ light, small = false }: { light: boolean; small?: boole
       </span>
       {!small && (
         <span className="mt-1.5 text-[10px] font-black uppercase tracking-[0.25em] text-[#C9A84C]">
-          The King presides
+          {t("partyPage.kingPresides")}
         </span>
       )}
     </div>
@@ -259,6 +261,7 @@ function CountdownRing({ frac, urgent, light }: { frac: number; urgent: boolean;
 
 /** The brief full-stage card that introduces each question's category. */
 function CategoryIntro({ category, index }: { category: PartyCategory; index: number }) {
+  const { t } = useTranslation();
   const Icon = CATEGORY_ICON[category];
   return (
     <div
@@ -269,17 +272,18 @@ function CategoryIntro({ category, index }: { category: PartyCategory; index: nu
     >
       <Icon className="h-10 w-10 text-[#f0d878]" />
       <span className="text-[11px] font-black uppercase tracking-[0.3em] text-white/70">
-        Question {index}
+        {t("partyPage.questionLabel", { index })}
       </span>
-      <span className="text-2xl font-black text-[#f0d878]">{CATEGORY_LABEL[category]}</span>
+      <span className="text-2xl font-black text-[#f0d878]">{t(CATEGORY_LABEL_KEY[category])}</span>
     </div>
   );
 }
 
 /** Crown jewels for a duelist — one slot per round needed to win. */
 function CrownJewels({ won, light }: { won: number; light: boolean }) {
+  const { t } = useTranslation();
   return (
-    <span className="inline-flex items-center gap-1" aria-label={`${won} rounds won`}>
+    <span className="inline-flex items-center gap-1" aria-label={t("partyPage.roundsWonAria", { count: won })}>
       {Array.from({ length: DUEL_ROUNDS_TO_WIN }, (_, i) =>
         i < won ? (
           <Gem key={i} className="party-pop-in h-4 w-4 fill-[#f0d878] text-[#C9A84C]" />
@@ -355,6 +359,7 @@ export default function PartyPage() {
 /* ─── Lobby ─────────────────────────────────────────────────────────────── */
 
 function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
+  const { t } = useTranslation();
   const { light, panel, ink, muted, chip, goldBtn } = usePanel();
   const { getAccessToken } = useAuth();
   const [game, setGame] = useState<PartyGame>("trivia");
@@ -406,7 +411,7 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
         data.rooms.map((r) => ({
           code: r.code,
           game: r.game,
-          hostName: r.players.find((pl) => pl.isHost)?.displayName ?? "Creator",
+          hostName: r.players.find((pl) => pl.isHost)?.displayName ?? t("partyPage.hostFallback"),
           players: r.players.length,
           streamId: r.streamId,
           profileSlug: r.profileSlug,
@@ -446,11 +451,11 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { room?: { code: string }; error?: string };
-      if (!res.ok || !data.room) throw new Error(apiErrorMessage(data, "Could not open the room"));
+      if (!res.ok || !data.room) throw new Error(apiErrorMessage(data, t("partyPage.errOpenRoom")));
       window.history.replaceState(null, "", `/party?room=${data.room.code}`);
       onEnter(data.room.code);
     } catch (err) {
-      setCreateError(plainErrorText(err, "Could not open the room"));
+      setCreateError(plainErrorText(err, t("partyPage.errOpenRoom")));
     } finally {
       setCreating(false);
     }
@@ -459,7 +464,7 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
   const join = useCallback(() => {
     const code = normalizePartyCode(joinCode);
     if (!isPartyRoomCode(code)) {
-      setJoinError("Room codes are 6 letters and numbers — check the code and try again.");
+      setJoinError(t("partyPage.joinError"));
       return;
     }
     setJoinError(null);
@@ -478,23 +483,20 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
           <GameSoundToggle light={light} />
         </div>
         <h1 className={`inline-flex items-center gap-3 text-2xl font-black md:text-3xl ${ink}`}>
-          <Gamepad2 className="h-8 w-8 text-[#C9A84C]" /> Party Games
+          <Gamepad2 className="h-8 w-8 text-[#C9A84C]" /> {t("partyPage.pageTitle")}
         </h1>
         <p className={`mt-2 max-w-2xl text-sm ${muted}`}>
-          Live rooms, real rivals, one crown. Open a room, share the code,
-          and the palace runs the game — questions, timers and scoring all
-          happen on the server, so the crown is earned, never typed in.
-          Played for glory and your party record; no Visual Bucs ride on a room.
+          {t("partyPage.intro")}
         </p>
         {record && record.totalMatches > 0 && (
           <div className={`mt-4 flex flex-wrap gap-2 text-xs font-bold ${muted}`}>
             <span className={`rounded-full px-3 py-1.5 ${chip}`}>
-              Your record: {record.totalMatches} match{record.totalMatches === 1 ? "" : "es"} ·{" "}
-              <span className={ink}>{myWins} crown{myWins === 1 ? "" : "s"}</span>
+              {t("partyPage.yourRecordLead")} {t(record.totalMatches === 1 ? "partyPage.matchOne" : "partyPage.matchOther", { count: record.totalMatches })} ·{" "}
+              <span className={ink}>{t(myWins === 1 ? "partyPage.crownOne" : "partyPage.crownOther", { count: myWins })}</span>
             </span>
             {record.games.map((g) => (
               <span key={g.game} className={`rounded-full px-3 py-1.5 ${chip}`}>
-                {GAME_META[g.game].title}: best {g.bestScore.toLocaleString()}
+                {t("partyPage.gameBest", { title: t(GAME_META[g.game].titleKey), score: g.bestScore.toLocaleString() })}
               </span>
             ))}
           </div>
@@ -505,7 +507,7 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
         {/* Create */}
         <section className={`rounded-2xl border p-5 md:p-6 ${panel}`}>
           <h2 className={`inline-flex items-center gap-2 text-lg font-black ${ink}`}>
-            <DoorOpen className="h-5 w-5 text-[#C9A84C]" /> Open a room
+            <DoorOpen className="h-5 w-5 text-[#C9A84C]" /> {t("partyPage.openRoom")}
           </h2>
           <div className="mt-4 grid gap-3">
             {(Object.keys(GAME_META) as PartyGame[]).map((g) => {
@@ -526,9 +528,9 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
                   data-testid={`party-pick-${g}`}
                 >
                   <span className={`inline-flex items-center gap-2 font-black ${ink}`}>
-                    <Meta.icon className="h-5 w-5 text-[#C9A84C]" /> {Meta.title}
+                    <Meta.icon className="h-5 w-5 text-[#C9A84C]" /> {t(Meta.titleKey)}
                   </span>
-                  <span className={`mt-1 block text-sm ${muted}`}>{Meta.tagline}</span>
+                  <span className={`mt-1 block text-sm ${muted}`}>{t(Meta.taglineKey)}</span>
                 </button>
               );
             })}
@@ -537,10 +539,10 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
           <button type="button" onClick={() => void create()} disabled={creating} className={`mt-4 ${goldBtn}`}>
             {creating ? (
               <span className="inline-flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin" /> Opening…
+                <Loader2 className="h-4 w-4 animate-spin" /> {t("partyPage.opening")}
               </span>
             ) : (
-              "Create room & get the code"
+              t("partyPage.createRoomBtn")
             )}
           </button>
         </section>
@@ -548,10 +550,10 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
         {/* Join */}
         <section className={`rounded-2xl border p-5 md:p-6 ${panel}`}>
           <h2 className={`inline-flex items-center gap-2 text-lg font-black ${ink}`}>
-            <Hash className="h-5 w-5 text-[#C9A84C]" /> Join with a code
+            <Hash className="h-5 w-5 text-[#C9A84C]" /> {t("partyPage.joinTitle")}
           </h2>
           <p className={`mt-1 text-sm ${muted}`}>
-            Got a code from a stream chat or a profile? Take your seat.
+            {t("partyPage.joinSub")}
           </p>
           <div className="mt-4 flex gap-2">
             <input aria-label="ABC234"
@@ -568,23 +570,23 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
               data-testid="party-join-input"
             />
             <button type="button" onClick={join} className={goldBtn}>
-              Join
+              {t("partyPage.joinBtn")}
             </button>
           </div>
           {joinError && <p className="mt-3 text-sm font-semibold text-[#e0654f]">{joinError}</p>}
 
-          <h3 className={`mt-6 text-sm font-black uppercase tracking-wide ${muted}`}>Open lobbies</h3>
+          <h3 className={`mt-6 text-sm font-black uppercase tracking-wide ${muted}`}>{t("partyPage.openLobbies")}</h3>
           {openRooms === null && roomsFailed ? (
             <p className={`mt-2 text-sm ${muted}`} data-testid="party-rooms-error">
-              Open rooms couldn&apos;t load just now.{" "}
-              <button type="button" onClick={() => void loadLobby()} className="font-bold underline">Try again</button>
+              {t("partyPage.roomsError")}{" "}
+              <button type="button" onClick={() => void loadLobby()} className="font-bold underline">{t("partyPage.tryAgain")}</button>
             </p>
           ) : openRooms === null ? (
             <p className={`mt-2 inline-flex items-center gap-2 text-sm ${muted}`}>
-              <Loader2 className="h-4 w-4 animate-spin" /> Looking for open rooms…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("partyPage.lookingRooms")}
             </p>
           ) : openRooms.length === 0 ? (
-            <p className={`mt-2 text-sm ${muted}`}>No rooms are open right now — be the first host.</p>
+            <p className={`mt-2 text-sm ${muted}`}>{t("partyPage.noRooms")}</p>
           ) : (
             <ul className="mt-2 grid gap-2">
               {openRooms.map((r) => (
@@ -594,11 +596,11 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
                   data-testid={`party-open-${r.code}`}
                 >
                   <span className={`min-w-0 flex-1 truncate text-sm font-bold ${ink}`}>
-                    {GAME_META[r.game].title} · {r.hostName}
+                    {t(GAME_META[r.game].titleKey)} · {r.hostName}
                     {(r.streamId || r.profileSlug) && (
                       <span className={`ml-2 inline-flex items-center gap-1 text-xs font-semibold ${muted}`}>
                         {r.streamId ? <Radio className="h-3.5 w-3.5" /> : <CircleUserRound className="h-3.5 w-3.5" />}
-                        {r.profileSlug ? `@${r.profileSlug}` : "live stream room"}
+                        {r.profileSlug ? `@${r.profileSlug}` : t("partyPage.liveStreamRoom")}
                       </span>
                     )}
                   </span>
@@ -610,7 +612,7 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
                     onClick={() => onEnter(r.code)}
                     className="rounded-lg bg-gradient-to-r from-[#f0d878] to-[#C9A84C] px-3 py-1.5 text-xs font-black text-black transition hover:brightness-110"
                   >
-                    Take a seat
+                    {t("partyPage.takeSeat")}
                   </button>
                 </li>
               ))}
@@ -623,21 +625,21 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
           always kept, finally on a wall where players can see it. */}
       <section className={`mt-6 rounded-2xl border p-5 md:p-6 ${panel}`} data-testid="party-leaderboard">
         <h2 className={`inline-flex items-center gap-2 text-lg font-black ${ink}`}>
-          <Trophy className="h-5 w-5 text-[#C9A84C]" /> Palace leaderboard
+          <Trophy className="h-5 w-5 text-[#C9A84C]" /> {t("partyPage.boardTitle")}
         </h2>
         <p className={`mt-1 text-sm ${muted}`}>
-          Crowns and points across every finished party match in the palace.
+          {t("partyPage.boardSub")}
         </p>
         {board === null && !boardFailed && (
           <p className={`mt-3 inline-flex items-center gap-2 text-sm ${muted}`}>
-            <Loader2 className="h-4 w-4 animate-spin" /> Reading the board…
+            <Loader2 className="h-4 w-4 animate-spin" /> {t("partyPage.readingBoard")}
           </p>
         )}
         {boardFailed && (
-          <p className={`mt-3 text-sm ${muted}`}>The board wouldn't load just now — matches still count.</p>
+          <p className={`mt-3 text-sm ${muted}`}>{t("partyPage.boardFailed")}</p>
         )}
         {board && board.rows.length === 0 && (
-          <p className={`mt-3 text-sm ${muted}`}>No crowns claimed yet — the first finished match writes history.</p>
+          <p className={`mt-3 text-sm ${muted}`}>{t("partyPage.boardEmpty")}</p>
         )}
         {board && board.rows.length > 0 && (
           <ol className="mt-3 grid gap-1.5">
@@ -665,32 +667,32 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
                 </span>
                 <span className="min-w-0 flex-1 truncate font-bold">
                   {r.name}
-                  {r.isYou && <span className="ml-2 text-xs font-black text-[#C9A84C]">YOU</span>}
+                  {r.isYou && <span className="ml-2 text-xs font-black text-[#C9A84C]">{t("partyPage.youBadge")}</span>}
                 </span>
                 <span className={`hidden text-xs font-bold sm:inline ${muted}`}>
-                  {r.matches} match{r.matches === 1 ? "" : "es"}
+                  {t(r.matches === 1 ? "partyPage.matchOne" : "partyPage.matchOther", { count: r.matches })}
                 </span>
                 <span className="inline-flex items-center gap-1 font-black text-[#C9A84C]">
                   <Crown className="h-4 w-4" /> {r.wins}
                 </span>
-                <span className="font-black">{r.points.toLocaleString()} pts</span>
+                <span className="font-black">{t("partyPage.pointsLabel", { points: r.points.toLocaleString() })}</span>
               </li>
             ))}
           </ol>
         )}
         {board && board.viewerRank !== null && board.viewerRank > 10 && (
           <p className={`mt-3 text-sm font-bold ${muted}`}>
-            You stand at <span className={ink}>#{board.viewerRank}</span> — the top of the board is in sight.
+            {t("partyPage.rankLead")} <span className={ink}>#{board.viewerRank}</span> {t("partyPage.rankTail")}
           </p>
         )}
       </section>
 
       <p className={`mt-6 text-center text-sm ${muted}`}>
-        Warm up solo first in{" "}
+        {t("partyPage.footerLead")}{" "}
         <Link href="/arcade" className="font-bold text-[#C9A84C] hover:underline">
-          The Arcade
+          {t("partyPage.arcadeLink")}
         </Link>{" "}
-        — then bring the crown fight here.
+        {t("partyPage.footerTail")}
       </p>
     </div>
   );
@@ -720,6 +722,7 @@ export function RoomView({
      so page behavior is unchanged where the prop isn't passed. */
   inviteUrlFor?: (code: string) => string;
 }) {
+  const { t } = useTranslation();
   const { light, panel, ink, muted, chip, goldBtn } = usePanel();
   const { getAccessToken } = useAuth();
   const clientRef = useRef<PartyClient | null>(null);
@@ -857,11 +860,11 @@ export function RoomView({
         <div className="flex flex-wrap items-start gap-3">
           <div className="min-w-0 flex-1">
             <h1 className={`inline-flex items-center gap-2.5 text-xl font-black md:text-2xl ${ink}`}>
-              <Meta.icon className="h-6 w-6 text-[#C9A84C]" /> {Meta.title}
+              <Meta.icon className="h-6 w-6 text-[#C9A84C]" /> {t(Meta.titleKey)}
             </h1>
             <p className={`mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm ${muted}`}>
               <span className="inline-flex items-center gap-1.5">
-                Room <span className={`font-black tracking-[0.2em] ${ink}`}>{code}</span>
+                {t("partyPage.roomLabel")} <span className={`font-black tracking-[0.2em] ${ink}`}>{code}</span>
                 <button
                   type="button"
                   onClick={() => void copyLink()}
@@ -869,13 +872,13 @@ export function RoomView({
                   data-testid="party-copy-link"
                 >
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? "Copied" : "Copy invite link"}
+                  {copied ? t("partyPage.copiedLabel") : t("partyPage.copyInvite")}
                 </button>
               </span>
               {(client.streamId || client.profileSlug) && (
                 <span className="inline-flex items-center gap-1">
                   {client.streamId ? <Radio className="h-4 w-4" /> : <CircleUserRound className="h-4 w-4" />}
-                  {client.profileSlug ? `Playing at @${client.profileSlug}` : "Playing on a live stream"}
+                  {client.profileSlug ? t("partyPage.playingAt", { slug: client.profileSlug }) : t("partyPage.playingOnStream")}
                 </span>
               )}
             </p>
@@ -886,13 +889,13 @@ export function RoomView({
             onClick={onLeave}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold ${chip} ${ink}`}
           >
-            <LogOut className="h-4 w-4" /> Leave
+            <LogOut className="h-4 w-4" /> {t("partyPage.leaveBtn")}
           </button>
         </div>
 
         {/* The table — every seat a face, every face a score. */}
         <div className={`mt-5 rounded-2xl border px-4 py-3 ${light ? "border-[#7A5A12]/25 bg-[#7A5A12]/[.04]" : "border-white/[0.07] bg-black/25"}`}>
-          <p className={`text-[10px] font-black uppercase tracking-[0.25em] ${muted}`}>At the table</p>
+          <p className={`text-[10px] font-black uppercase tracking-[0.25em] ${muted}`}>{t("partyPage.atTheTable")}</p>
           <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-3" data-testid="party-players">
             {client.players.map((p) => {
               const result = client.phase === "reveal" ? resultsByPeer.get(p.peerId) : undefined;
@@ -935,8 +938,8 @@ export function RoomView({
                     </span>
                     <span className="block text-xs font-bold text-[#C9A84C]">
                       {client.game === "duel" && client.phase !== "lobby"
-                        ? `${p.roundsWon} round${p.roundsWon === 1 ? "" : "s"} · ${p.score.toLocaleString()}`
-                        : `${p.score.toLocaleString()} pts`}
+                        ? `${t(p.roundsWon === 1 ? "partyPage.roundOne" : "partyPage.roundOther", { count: p.roundsWon })} · ${p.score.toLocaleString()}`
+                        : t("partyPage.pointsLabel", { points: p.score.toLocaleString() })}
                     </span>
                   </span>
                 </li>
@@ -951,35 +954,35 @@ export function RoomView({
         <section className={`mt-6 rounded-2xl border p-6 text-center ${panel}`} data-testid={`party-overlay-${overlay}`}>
           {overlay === "connecting" && (
             <p className={`inline-flex items-center gap-2 font-bold ${ink}`}>
-              <Loader2 className="h-5 w-5 animate-spin" /> Taking your seat…
+              <Loader2 className="h-5 w-5 animate-spin" /> {t("partyPage.takingSeat")}
             </p>
           )}
           {overlay === "room-full" && (
             <>
-              <h2 className={`text-lg font-black ${ink}`}>This room is full</h2>
-              <p className={`mt-1 text-sm ${muted}`}>Every seat is taken. Open your own room from the lobby — the crown travels.</p>
+              <h2 className={`text-lg font-black ${ink}`}>{t("partyPage.roomFullTitle")}</h2>
+              <p className={`mt-1 text-sm ${muted}`}>{t("partyPage.roomFullSub")}</p>
             </>
           )}
           {overlay === "no-room" && (
             <>
-              <h2 className={`text-lg font-black ${ink}`}>That room isn't open</h2>
-              <p className={`mt-1 text-sm ${muted}`}>{client.lastError ?? "Check the code and try again — rooms close when the match ends and everyone leaves."}</p>
+              <h2 className={`text-lg font-black ${ink}`}>{t("partyPage.noRoomTitle")}</h2>
+              <p className={`mt-1 text-sm ${muted}`}>{client.lastError ?? t("partyPage.noRoomFallback")}</p>
             </>
           )}
           {overlay === "auth" && (
             <>
-              <h2 className={`text-lg font-black ${ink}`}>Sign in to take a seat</h2>
-              <p className={`mt-1 text-sm ${muted}`}>Party records belong to accounts — sign in and this link will seat you.</p>
+              <h2 className={`text-lg font-black ${ink}`}>{t("partyPage.authTitle")}</h2>
+              <p className={`mt-1 text-sm ${muted}`}>{t("partyPage.authSub")}</p>
             </>
           )}
           {overlay === "error" && (
             <>
-              <h2 className={`text-lg font-black ${ink}`}>The room connection dropped</h2>
-              <p className={`mt-1 text-sm ${muted}`}>Head back to the lobby and rejoin with the same code — your seat and score are kept while the match runs.</p>
+              <h2 className={`text-lg font-black ${ink}`}>{t("partyPage.errorTitle")}</h2>
+              <p className={`mt-1 text-sm ${muted}`}>{t("partyPage.errorSub")}</p>
             </>
           )}
           <button type="button" onClick={onLeave} className={`mt-4 ${goldBtn}`}>
-            Back to the lobby
+            {t("partyPage.backToLobby")}
           </button>
         </section>
       )}
@@ -992,20 +995,20 @@ export function RoomView({
           <h2 className={`mt-3 text-lg font-black ${ink}`}>
             {client.players.length < 2
               ? client.game === "duel"
-                ? "Waiting for your rival…"
-                : "Waiting for players…"
-              : "The table is set"}
+                ? t("partyPage.waitingRival")
+                : t("partyPage.waitingPlayers")
+              : t("partyPage.tableSet")}
           </h2>
           <p className={`mx-auto mt-1 max-w-md text-sm ${muted}`}>
             {client.game === "duel"
-              ? "A Court Battle seats exactly two. Share the code — first rival in takes the other chair."
-              : "Share the code or the invite link. Trivia seats up to 8 and needs at least 2 to start."}
+              ? t("partyPage.duelLobbySub")
+              : t("partyPage.triviaLobbySub")}
           </p>
           {client.isHost ? (
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               {client.game === "trivia" && (
                 <label className={`inline-flex items-center gap-2 text-sm font-bold ${muted}`}>
-                  Questions
+                  {t("partyPage.questionsLabel")}
                   <select
                     value={rounds}
                     onChange={(e) => setRounds(Number(e.target.value))}
@@ -1030,12 +1033,12 @@ export function RoomView({
                 data-testid="party-start"
               >
                 <span className="inline-flex items-center gap-2">
-                  <Play className="h-4 w-4" /> Start the {client.game === "duel" ? "battle" : "game"}
+                  <Play className="h-4 w-4" /> {client.game === "duel" ? t("partyPage.startBattle") : t("partyPage.startGame")}
                 </span>
               </button>
             </div>
           ) : (
-            <p className={`mt-4 text-sm font-bold ${muted}`}>Waiting for the host to start…</p>
+            <p className={`mt-4 text-sm font-bold ${muted}`}>{t("partyPage.waitingHostStart")}</p>
           )}
           {client.lastError && <p className="mt-3 text-sm font-semibold text-[#e0654f]">{client.lastError}</p>}
         </section>
@@ -1058,8 +1061,8 @@ export function RoomView({
               <section className={`relative overflow-hidden rounded-2xl border p-6 ${panel}`} data-testid="party-pick">
                 <h2 className={`text-center text-lg font-black ${ink}`}>
                   {client.self?.peerId === client.pickerPeerId
-                    ? "Your pick — choose a door"
-                    : `${client.players.find((p) => p.peerId === client.pickerPeerId)?.displayName ?? "Your rival"} is choosing a door…`}
+                    ? t("partyPage.yourPick")
+                    : t("partyPage.rivalPicking", { name: client.players.find((p) => p.peerId === client.pickerPeerId)?.displayName ?? t("partyPage.yourRival") })}
                 </h2>
                 <div className="mt-3 flex justify-center">
                   <CountdownRing frac={timeFrac} urgent={timeLeft <= 2_000} light={light} />
@@ -1085,7 +1088,7 @@ export function RoomView({
                         >
                           <span className="pointer-events-none absolute inset-x-3 top-3 h-px bg-gradient-to-r from-transparent via-[#C9A84C]/80 to-transparent" />
                           <Icon className="h-8 w-8 text-[#C9A84C] transition group-hover:scale-110" />
-                          <span className="text-sm font-black">{CATEGORY_LABEL[cat]}</span>
+                          <span className="text-sm font-black">{t(CATEGORY_LABEL_KEY[cat])}</span>
                           <span className="h-2 w-2 rounded-full bg-gradient-to-b from-[#f0d878] to-[#7A5A12] shadow" />
                         </button>
                       );
@@ -1093,7 +1096,7 @@ export function RoomView({
                   </div>
                 ) : (
                   <p className={`mt-4 text-center text-sm font-bold ${muted}`}>
-                    Three marble doors. Behind one of them: the next question.
+                    {t("partyPage.doorsNote")}
                   </p>
                 )}
               </section>
@@ -1103,12 +1106,12 @@ export function RoomView({
               <section className={`relative overflow-hidden rounded-2xl border p-6 ${panel}`} data-testid="party-question">
                 <CategoryIntro category={client.question.category} index={client.question.index} />
                 <div className={`flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-wide ${muted}`}>
-                  <span className={`rounded-full px-2.5 py-1 ${chip}`}>{CATEGORY_LABEL[client.question.category]}</span>
+                  <span className={`rounded-full px-2.5 py-1 ${chip}`}>{t(CATEGORY_LABEL_KEY[client.question.category])}</span>
                   <span>
-                    Question {client.question.index} of {client.question.total}
+                    {t("partyPage.questionOf", { index: client.question.index, total: client.question.total })}
                   </span>
                   <span className="ml-auto inline-flex items-center gap-2">
-                    {client.answeredCount} answered
+                    {t("partyPage.answeredCount", { count: client.answeredCount })}
                     <span className="relative inline-flex">
                       <CountdownRing frac={timeFrac} urgent={timeLeft <= 3_000} light={light} />
                       <span
@@ -1164,7 +1167,7 @@ export function RoomView({
                   })}
                 </div>
                 {client.myChoice !== null && (
-                  <p className={`mt-3 text-sm font-bold ${muted}`}>Locked in. Speed counts — the crown watches the clock.</p>
+                  <p className={`mt-3 text-sm font-bold ${muted}`}>{t("partyPage.lockedIn")}</p>
                 )}
               </section>
             )}
@@ -1175,9 +1178,9 @@ export function RoomView({
                 <h2 className={`text-lg font-black ${ink}`}>
                   {client.game === "duel"
                     ? client.reveal.roundWinnerPeerId
-                      ? `Round to ${client.players.find((p) => p.peerId === client.reveal!.roundWinnerPeerId)?.displayName ?? "—"}`
-                      : "Round drawn — nobody landed it"
-                    : "The reveal"}
+                      ? t("partyPage.roundTo", { name: client.players.find((p) => p.peerId === client.reveal!.roundWinnerPeerId)?.displayName ?? "—" })
+                      : t("partyPage.roundDrawn")
+                    : t("partyPage.theReveal")}
                 </h2>
                 {client.question && (
                   <>
@@ -1225,27 +1228,27 @@ export function RoomView({
                 {myReveal && (
                   <p className={`mt-3 text-sm font-bold ${myReveal.correct ? "text-[#C9A84C]" : "text-[#e0654f]"}`}>
                     {myReveal.correct
-                      ? `You landed it — +${myReveal.points.toLocaleString()} points`
+                      ? t("partyPage.youLanded", { points: myReveal.points.toLocaleString() })
                       : myReveal.choice === null
-                        ? "No answer locked in — the clock took that one."
-                        : "Not this one. The next question is a new crown chase."}
+                        ? t("partyPage.noAnswer")
+                        : t("partyPage.notThisOne")}
                   </p>
                 )}
                 {client.isHost ? (
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button type="button" onClick={() => client.next()} className={goldBtn} data-testid="party-next">
-                      Next
+                      {t("common.next")}
                     </button>
                     <button
                       type="button"
                       onClick={() => client.end()}
                       className={`rounded-xl px-4 py-2 text-sm font-bold ${chip} ${ink}`}
                     >
-                      End match
+                      {t("partyPage.endMatch")}
                     </button>
                   </div>
                 ) : (
-                  <p className={`mt-4 text-sm font-bold ${muted}`}>Waiting for the host…</p>
+                  <p className={`mt-4 text-sm font-bold ${muted}`}>{t("partyPage.waitingHost")}</p>
                 )}
               </section>
             )}
@@ -1253,7 +1256,7 @@ export function RoomView({
 
           {/* Live standings rail */}
           <aside className={`rounded-2xl border p-4 ${panel}`} data-testid="party-rail">
-            <h3 className={`text-xs font-black uppercase tracking-[0.2em] ${muted}`}>Standings — live</h3>
+            <h3 className={`text-xs font-black uppercase tracking-[0.2em] ${muted}`}>{t("partyPage.standingsLive")}</h3>
             <Standings rows={standingsWithPlacement} ink={ink} muted={muted} selfId={client.self?.peerId} compact />
           </aside>
         </div>
@@ -1277,17 +1280,17 @@ export function RoomView({
           })()}
           <h2 className={`mt-3 text-xl font-black ${ink}`}>
             {client.podium.draw
-              ? "A drawn battle — the crown stays unclaimed"
+              ? t("partyPage.drawTitle")
               : client.podium.winnerPeerIds.includes(client.self?.peerId ?? "")
-                ? "The crown is yours"
-                : `${client.players.find((p) => p.peerId === client.podium!.winnerPeerIds[0])?.displayName ?? "—"} takes the crown`}
+                ? t("partyPage.crownYours")
+                : t("partyPage.takesCrown", { name: client.players.find((p) => p.peerId === client.podium!.winnerPeerIds[0])?.displayName ?? "—" })}
           </h2>
-          <p className={`mt-1 text-sm ${muted}`}>The result is on your party record. No Visual Bucs ride on a room — this one's for glory.</p>
+          <p className={`mt-1 text-sm ${muted}`}>{t("partyPage.podiumSub")}</p>
           <div className="mx-auto mt-4 max-w-md text-left">
             <Standings rows={standingsWithPlacement} ink={ink} muted={muted} selfId={client.self?.peerId} />
           </div>
           <button type="button" onClick={onLeave} className={`mt-5 ${goldBtn}`}>
-            Back to the lobby
+            {t("partyPage.backToLobby")}
           </button>
         </section>
       )}
@@ -1308,6 +1311,7 @@ function DuelStage({
   ink: string;
   muted: string;
 }) {
+  const { t } = useTranslation();
   const [left, right] = client.players;
   const Podium = ({ p, side }: { p: PartyPlayer; side: "left" | "right" }) => (
     <div className={`flex flex-1 flex-col items-center gap-1.5 ${side === "right" ? "" : ""}`}>
@@ -1329,7 +1333,7 @@ function DuelStage({
         {p.isHost && <Crown className="ml-1 inline h-3.5 w-3.5 text-[#C9A84C]" />}
       </span>
       <CrownJewels won={p.roundsWon} light={light} />
-      <span className={`text-xs font-bold ${muted}`}>{p.score.toLocaleString()} pts</span>
+      <span className={`text-xs font-bold ${muted}`}>{t("partyPage.pointsLabel", { points: p.score.toLocaleString() })}</span>
     </div>
   );
   return (
@@ -1361,6 +1365,7 @@ function Standings({
   selfId?: string;
   compact?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <ol className={`${compact ? "mt-3" : "mt-4"} grid gap-1.5`} data-testid="party-standings">
       {rows.map(({ player: p, placement }) => (
@@ -1375,7 +1380,7 @@ function Standings({
           <span className="min-w-0 flex-1 truncate">
             {p.displayName}
             {p.isHost && <Crown className="ml-1.5 inline h-3.5 w-3.5 text-[#C9A84C]" />}
-            {!p.connected && <span className={`ml-2 text-xs ${muted}`}>(away)</span>}
+            {!p.connected && <span className={`ml-2 text-xs ${muted}`}>{t("partyPage.awayLabel")}</span>}
           </span>
           {p.roundsWon > 0 && (
             <span className={`inline-flex items-center gap-1 text-xs font-bold ${muted}`}>

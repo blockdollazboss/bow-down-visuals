@@ -45,14 +45,14 @@ describe("rooms — failure path: a failed rooms load never reads as no rooms", 
 
   it("failure renders the error copy with a retry wired to the real loader", () => {
     expect(page).toContain('data-testid="party-rooms-error"');
-    expect(page).toContain("Open rooms couldn&apos;t load just now.");
+    expect(page).toContain('t("partyPage.roomsError")');
     expect(page).toContain("onClick={() => void loadLobby()}");
   });
 
   it("the loading and empty copy render only in order after the error branch", () => {
     const errorAt = page.indexOf('data-testid="party-rooms-error"');
-    const loadingAt = page.indexOf("Looking for open rooms…");
-    const emptyAt = page.indexOf("No rooms are open right now — be the first host.");
+    const loadingAt = page.indexOf('t("partyPage.lookingRooms")');
+    const emptyAt = page.indexOf('t("partyPage.noRooms")');
     expect(errorAt).toBeGreaterThan(-1);
     expect(loadingAt).toBeGreaterThan(errorAt);
     expect(emptyAt).toBeGreaterThan(loadingAt);
@@ -73,9 +73,9 @@ describe("leaderboard — failure path: a failed board load never reads as an em
   });
 
   it("the loading, error and empty copy render in that order", () => {
-    const loadingAt = page.indexOf("Reading the board…");
-    const errorAt = page.indexOf("The board wouldn't load just now — matches still count.");
-    const emptyAt = page.indexOf("No crowns claimed yet — the first finished match writes history.");
+    const loadingAt = page.indexOf('t("partyPage.readingBoard")');
+    const errorAt = page.indexOf('t("partyPage.boardFailed")');
+    const emptyAt = page.indexOf('t("partyPage.boardEmpty")');
     expect(loadingAt).toBeGreaterThan(-1);
     expect(errorAt).toBeGreaterThan(loadingAt);
     expect(emptyAt).toBeGreaterThan(errorAt);
