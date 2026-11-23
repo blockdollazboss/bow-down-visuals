@@ -18,6 +18,8 @@ import { describe, expect, it } from "vitest";
  */
 const src = readFileSync(new URL("./LipSyncStudio.tsx", import.meta.url), "utf8");
 const helper = readFileSync(new URL("./still-to-lipsync.ts", import.meta.url), "utf8");
+/* W8-C13: the studio copy is keyed into lipSyncStudio.* — copy pins read the en catalog, where the verbatim copy now lives. */
+const en = JSON.parse(readFileSync(new URL("../../../locales/en.json", import.meta.url), "utf8")) as { lipSyncStudio: Record<string, string> };
 
 describe("LipSyncStudio single-source actions (Stack-28 #43, updated Stack-100 #3)", () => {
   it("the artist-image button is enabled and wired to the still→clip→lip-sync flow", () => {
@@ -54,11 +56,13 @@ describe("LipSyncStudio single-source actions (Stack-28 #43, updated Stack-100 #
     expect(src).not.toContain("Sync.so");
     expect(src).not.toContain("D-ID");
     expect(src).not.toContain("HeyGen");
-    expect(src).toContain("Lip Sync is connected");
+    expect(src).toContain('i18n.t("lipSyncStudio.connectedTitle")');
+    expect(en.lipSyncStudio.connectedTitle).toBe("Lip Sync is connected");
   });
 
   it("the run-all confirm states the real export charge (D-01)", () => {
-    expect(src).toContain("400 Visual Bucs");
+    expect(src).toContain('i18n.t("lipSyncStudio.confirmCost2C")');
+    expect(en.lipSyncStudio.confirmCost2C).toBe("400 Visual Bucs");
     expect(src).not.toContain("5 site Visual Bucs");
   });
 
@@ -73,11 +77,11 @@ describe("LipSyncStudio single-source actions (Stack-28 #43, updated Stack-100 #
     /* The box states our tiered price instead (stack1400 ruling):
        300 VB up to 50s, 600 VB for >50–60s, over 60s skipped and
        never charged on the run-all rail. */
-    expect(src).toContain("300 Visual Bucs per scene");
-    expect(src).toContain("up to 50 seconds");
-    expect(src).toContain("600 Visual Bucs per scene");
-    expect(src).toContain("longer than 50 seconds and up to 60 seconds");
-    expect(src).toContain("longer");
-    expect(src).toContain("than 60 seconds are skipped and never charged");
+    expect(src).toContain('i18n.t("lipSyncStudio.confirmCost1A")');
+    expect(en.lipSyncStudio.confirmCost1A).toBe("300 Visual Bucs per scene");
+    expect(en.lipSyncStudio.confirmCost1B).toContain("up to 50 seconds");
+    expect(en.lipSyncStudio.confirmCost1C).toBe("600 Visual Bucs per scene");
+    expect(en.lipSyncStudio.confirmCost1D).toContain("longer than 50 seconds and up to 60 seconds");
+    expect(en.lipSyncStudio.confirmCost1D).toContain("than 60 seconds are skipped and never charged");
   });
 });

@@ -1,6 +1,7 @@
 import { apiErrorMessage, plainErrorText } from "../../lib/api-error";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import {
   Album as AlbumIcon, ArrowDown, ArrowUp, Check, ChevronLeft, Disc3, ExternalLink,
@@ -61,6 +62,7 @@ export default function AlbumsSection({
   songs: SongLite[];
   authHeaders: () => Promise<HeadersInit>;
 }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { confirmedFetch } = useConfirmedApi();
   const [albums, setAlbums] = useState<Album[]>([]);
@@ -92,10 +94,10 @@ export default function AlbumsSection({
     try {
       const res = await fetch("/api/albums", { headers: await authHeaders() });
       const data = (await res.json()) as { albums?: Album[]; error?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not load albums."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("albumsSection.loadAlbumsFailed")));
       setAlbums(data.albums ?? []);
     } catch (e) {
-      setError(plainErrorText(e, "Could not load albums."));
+      setError(plainErrorText(e, t("albumsSection.loadAlbumsFailed")));
     } finally {
       setLoading(false);
     }
@@ -133,17 +135,17 @@ export default function AlbumsSection({
     try {
       const res = await fetch(`/api/albums/${id}`, { headers: await authHeaders() });
       const data = (await res.json()) as { album?: Album; error?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not load album."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("albumsSection.loadAlbumFailed")));
       return data.album ?? null;
     } catch (e) {
-      setError(plainErrorText(e, "Could not load album."));
+      setError(plainErrorText(e, t("albumsSection.loadAlbumFailed")));
       return null;
     }
   }
 
   async function handleSave() {
     if (!title.trim()) {
-      setError("Give your album a title first.");
+      setError(t("albumsSection.titleRequiredError"));
       return;
     }
     setSaving(true);
@@ -171,12 +173,12 @@ export default function AlbumsSection({
         });
       }
       const data = (await res.json()) as { album?: Album; error?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not save album."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("albumsSection.saveAlbumFailed")));
       setCreating(false);
       setEditing(null);
       await loadAlbums();
     } catch (e) {
-      setError(plainErrorText(e, "Could not save album."));
+      setError(plainErrorText(e, t("albumsSection.saveAlbumFailed")));
     } finally {
       setSaving(false);
     }
@@ -194,17 +196,17 @@ export default function AlbumsSection({
         setOutOfCredits(true);
         return;
       }
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not publish album."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("albumsSection.publishAlbumFailed")));
       await loadAlbums();
     } catch (e) {
-      setError(plainErrorText(e, "Could not publish album."));
+      setError(plainErrorText(e, t("albumsSection.publishAlbumFailed")));
     } finally {
       setPublishingId(null);
     }
   }
 
   async function handleDelete(id: string) {
-    if (!window.confirm("Delete this album? The songs stay in your library.")) return;
+    if (!window.confirm(t("albumsSection.deleteConfirm"))) return;
     setDeletingId(id);
     setError(null);
     try {
@@ -214,11 +216,11 @@ export default function AlbumsSection({
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(apiErrorMessage(data, "Could not delete album."));
+        throw new Error(apiErrorMessage(data, t("albumsSection.deleteAlbumFailed")));
       }
       await loadAlbums();
     } catch (e) {
-      setError(plainErrorText(e, "Could not delete album."));
+      setError(plainErrorText(e, t("albumsSection.deleteAlbumFailed")));
     } finally {
       setDeletingId(null);
     }
@@ -226,7 +228,7 @@ export default function AlbumsSection({
 
   async function handleGenerateCover() {
     if (!coverArtist.trim()) {
-      setError("Enter the artist name for the AI cover art.");
+      setError(t("albumsSection.coverArtistRequiredError"));
       return;
     }
     setGeneratingCover(true);
@@ -251,10 +253,10 @@ export default function AlbumsSection({
         setOutOfCredits(true);
         return;
       }
-      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, "Cover art generation failed."));
+      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, t("albumsSection.coverArtFailed")));
       setCoverArtUrl(data.url);
     } catch (e) {
-      setError(plainErrorText(e, "Cover art generation failed."));
+      setError(plainErrorText(e, t("albumsSection.coverArtFailed")));
     } finally {
       setGeneratingCover(false);
     }
@@ -305,88 +307,88 @@ export default function AlbumsSection({
           onClick={() => { setCreating(false); setEditing(null); }}
           className="flex items-center gap-1.5 text-sm text-white/40 hover:text-white mb-5 transition"
         >
-          <ChevronLeft className="h-4 w-4" /> Back to albums
+          <ChevronLeft className="h-4 w-4" /> {t("albumsSection.backToAlbums")}
         </button>
         <h2 className="text-lg font-bold mb-5">
-          {editing ? "Edit album" : "New album / EP"} <span className="text-xs font-normal text-white/40">— drafting is free</span>
+          {editing ? t("albumsSection.editAlbumTitle") : t("albumsSection.newAlbumTitle")} <span className="text-xs font-normal text-white/40">{t("albumsSection.draftingFreeNote")}</span>
         </h2>
 
         <div className="grid sm:grid-cols-2 gap-5">
           <div className="space-y-4">
             <div>
-              <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">Title</label>
-              <input aria-label="Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Midnight Gold" className={inputClass} />
+              <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">{t("albumsSection.titleLabel")}</label>
+              <input aria-label={t("albumsSection.titleLabel")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("albumsSection.titlePlaceholder")} className={inputClass} />
             </div>
             <div>
-              <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">Type</label>
+              <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">{t("albumsSection.typeLabel")}</label>
               <div className="flex gap-2">
-                {(["album", "ep"] as const).map((t) => (
+                {(["album", "ep"] as const).map((ty) => (
                   <button
-                    key={t}
-                    onClick={() => setAlbumType(t)}
+                    key={ty}
+                    onClick={() => setAlbumType(ty)}
                     className={`flex-1 rounded-xl border px-4 py-2.5 text-sm font-bold uppercase tracking-wider transition ${
-                      albumType === t
+                      albumType === ty
                         ? "border-[#c9a84c] bg-[#c9a84c]/10 text-[#e8c86a]"
                         : "border-white/10 text-white/50 hover:border-white/25"
                     }`}
                   >
-                    {t === "album" ? "Album" : "EP"}
+                    {ty === "album" ? t("albumsSection.typeAlbum") : t("albumsSection.typeEp")}
                   </button>
                 ))}
               </div>
             </div>
             <div>
-              <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">Release notes</label>
-              <textarea aria-label="Release notes"
+              <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">{t("albumsSection.releaseNotesLabel")}</label>
+              <textarea aria-label={t("albumsSection.releaseNotesLabel")}
                 value={releaseNotes}
                 onChange={(e) => setReleaseNotes(e.target.value)}
-                placeholder="The story behind this release…"
+                placeholder={t("albumsSection.releaseNotesPlaceholder")}
                 rows={4}
                 className={`${inputClass} resize-none`}
               />
             </div>
             <div>
-              <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">Cover art</label>
+              <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">{t("albumsSection.coverArtLabel")}</label>
               <div className="flex gap-2 mb-2">
-                <input aria-label="Cover art"
+                <input aria-label={t("albumsSection.coverArtLabel")}
                   value={coverArtUrl}
                   onChange={(e) => setCoverArtUrl(e.target.value)}
-                  placeholder="Paste an image URL…"
+                  placeholder={t("albumsSection.coverArtUrlPlaceholder")}
                   className={inputClass}
                 />
                 {coverArtUrl && (
-                  <button onClick={() => setCoverArtUrl("")} className="shrink-0 rounded-xl border border-white/10 px-3 text-white/50 hover:text-white" aria-label="Clear cover art">
+                  <button onClick={() => setCoverArtUrl("")} className="shrink-0 rounded-xl border border-white/10 px-3 text-white/50 hover:text-white" aria-label={t("albumsSection.clearCoverArtLabel")}>
                     <X className="h-4 w-4" />
                   </button>
                 )}
               </div>
               <div className="rounded-xl border border-white/[0.06] bg-black/30 p-3">
                 <p className="text-xs text-white/50 mb-2 flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-[#e8c86a]" /> or generate with AI (200 Visual Bucs)
+                  <Sparkles className="h-3.5 w-3.5 text-[#e8c86a]" /> {t("albumsSection.aiCoverNote")}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <input aria-label="Artist name" value={coverArtist} onChange={(e) => setCoverArtist(e.target.value)} placeholder="Artist name" className={`${inputClass} flex-1 min-w-[120px]`} />
-                  <input aria-label="Mood (optional)" value={coverMood} onChange={(e) => setCoverMood(e.target.value)} placeholder="Mood (optional)" className={`${inputClass} flex-1 min-w-[120px]`} />
+                  <input aria-label={t("albumsSection.coverArtistPlaceholder")} value={coverArtist} onChange={(e) => setCoverArtist(e.target.value)} placeholder={t("albumsSection.coverArtistPlaceholder")} className={`${inputClass} flex-1 min-w-[120px]`} />
+                  <input aria-label={t("albumsSection.coverMoodPlaceholder")} value={coverMood} onChange={(e) => setCoverMood(e.target.value)} placeholder={t("albumsSection.coverMoodPlaceholder")} className={`${inputClass} flex-1 min-w-[120px]`} />
                   <Button size="sm" onClick={() => void handleGenerateCover()} disabled={generatingCover} className="rounded-xl bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110">
                     {generatingCover ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4 mr-1" />}
-                    {generatingCover ? "Generating…" : "Generate"}
+                    {generatingCover ? t("albumsSection.generatingLabel") : t("albumsSection.generateBtn")}
                   </Button>
                 </div>
               </div>
               {coverArtUrl && (
-                <img src={coverArtUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="Album cover preview" className="mt-3 w-32 h-32 rounded-xl object-cover border border-[#c9a84c]/30" />
+                <img src={coverArtUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={t("albumsSection.coverPreviewAlt")} className="mt-3 w-32 h-32 rounded-xl object-cover border border-[#c9a84c]/30" />
               )}
             </div>
           </div>
 
           <div>
             <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">
-              Tracklist ({trackIds.length})
+              {t("albumsSection.tracklistLabel", { count: trackIds.length })}
             </label>
             {trackIds.length === 0 ? (
               <div className="rounded-xl border border-dashed border-white/15 p-6 text-center">
                 <Music2 className="h-8 w-8 text-white/20 mx-auto mb-2" />
-                <p className="text-sm text-white/40 mb-3">No tracks yet — add songs from your library.</p>
+                <p className="text-sm text-white/40 mb-3">{t("albumsSection.noTracksNote")}</p>
               </div>
             ) : (
               <div className="space-y-2 mb-3">
@@ -398,13 +400,13 @@ export default function AlbumsSection({
                       <span className="text-xs text-white/30 font-mono w-6 shrink-0">{String(i + 1).padStart(2, "0")}</span>
                       <p className="flex-1 min-w-0 text-sm font-semibold truncate">{s.title}</p>
                       <div className="flex items-center gap-1 shrink-0">
-                        <button onClick={() => moveTrack(i, -1)} disabled={i === 0} className="p-1.5 text-white/50 hover:text-white disabled:opacity-20" aria-label="Move up">
+                        <button onClick={() => moveTrack(i, -1)} disabled={i === 0} className="p-1.5 text-white/50 hover:text-white disabled:opacity-20" aria-label={t("albumsSection.moveUpLabel")}>
                           <ArrowUp className="h-3.5 w-3.5" />
                         </button>
-                        <button onClick={() => moveTrack(i, 1)} disabled={i === trackIds.length - 1} className="p-1.5 text-white/50 hover:text-white disabled:opacity-20" aria-label="Move down">
+                        <button onClick={() => moveTrack(i, 1)} disabled={i === trackIds.length - 1} className="p-1.5 text-white/50 hover:text-white disabled:opacity-20" aria-label={t("albumsSection.moveDownLabel")}>
                           <ArrowDown className="h-3.5 w-3.5" />
                         </button>
-                        <button onClick={() => removeTrack(i)} className="p-1.5 text-white/50 hover:text-red-400" aria-label="Remove track">
+                        <button onClick={() => removeTrack(i)} className="p-1.5 text-white/50 hover:text-red-400" aria-label={t("albumsSection.removeTrackLabel")}>
                           <X className="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -420,11 +422,11 @@ export default function AlbumsSection({
               aria-expanded={showPicker}
               className="rounded-xl border-white/15 text-white/80 w-full"
             >
-              <Plus className="h-4 w-4 mr-1" /> {showPicker ? "Hide song picker" : "Add songs from library"}
+              <Plus className="h-4 w-4 mr-1" /> {showPicker ? t("albumsSection.hidePickerLabel") : t("albumsSection.addSongsLabel")}
             </Button>
             {showPicker && (
               <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-white/[0.06] bg-black/40 p-2 space-y-1">
-                {songs.length === 0 && <p className="text-xs text-white/40 p-3">Your song library is empty.</p>}
+                {songs.length === 0 && <p className="text-xs text-white/40 p-3">{t("albumsSection.libraryEmptyNote")}</p>}
                 {songs.map((s) => {
                   const added = trackIds.includes(s.id);
                   return (
@@ -450,10 +452,10 @@ export default function AlbumsSection({
         <div className="flex flex-wrap gap-2 mt-6">
           <Button onClick={() => void handleSave()} disabled={saving} className="rounded-xl bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110">
             {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
-            {saving ? "Saving…" : editing ? "Save changes" : "Save draft (free)"}
+            {saving ? t("albumsSection.savingLabel") : editing ? t("albumsSection.saveChangesBtn") : t("albumsSection.saveDraftBtn")}
           </Button>
           <Button variant="ghost" onClick={() => { setCreating(false); setEditing(null); }} disabled={saving}>
-            Cancel
+            {t("common.cancel")}
           </Button>
         </div>
       </div>
@@ -467,11 +469,11 @@ export default function AlbumsSection({
 
       <div className="flex items-center justify-between mb-5">
         <p className="text-sm text-white/50">
-          Group your songs into albums &amp; EPs. Drafting is free — publishing costs{" "}
+          {t("albumsSection.introStart")}{" "}
           <span className="text-[#e8c86a] font-bold">{PUBLISH_COST} Visual Bucs</span>.
         </p>
         <Button onClick={openNew} className="rounded-xl bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110 shrink-0 ml-3">
-          <Plus className="h-4 w-4 mr-1" /> New album
+          <Plus className="h-4 w-4 mr-1" /> {t("albumsSection.newAlbumBtn")}
         </Button>
       </div>
 
@@ -484,10 +486,10 @@ export default function AlbumsSection({
       ) : albums.length === 0 ? (
         <div className={`rounded-xl border border-dashed p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/15 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
           <AlbumIcon className="h-10 w-10 text-white/20 mx-auto mb-3" />
-          <p className="text-sm text-white/50 mb-1 font-semibold">No albums yet</p>
-          <p className="text-xs text-white/35 mb-4">Bundle your songs into a release — your own release library.</p>
+          <p className="text-sm text-white/50 mb-1 font-semibold">{t("albumsSection.noAlbumsTitle")}</p>
+          <p className="text-xs text-white/35 mb-4">{t("albumsSection.noAlbumsDesc")}</p>
           <Button onClick={openNew} className="rounded-xl bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110">
-            <Plus className="h-4 w-4 mr-1" /> Create your first album
+            <Plus className="h-4 w-4 mr-1" /> {t("albumsSection.createFirstBtn")}
           </Button>
         </div>
       ) : (
@@ -499,7 +501,7 @@ export default function AlbumsSection({
               <div key={album.id} className={`rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <div className="flex gap-3 mb-3">
                   {album.cover_art_url ? (
-                    <img src={album.cover_art_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={`${album.title} cover`} className="w-16 h-16 rounded-lg object-cover border border-[#c9a84c]/30 shrink-0" />
+                    <img src={album.cover_art_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={t("albumsSection.albumCoverAlt", { title: album.title })} className="w-16 h-16 rounded-lg object-cover border border-[#c9a84c]/30 shrink-0" />
                   ) : (
                     <div className="w-16 h-16 rounded-lg border border-white/10 bg-white/[0.02] flex items-center justify-center shrink-0">
                       <Disc3 className="h-7 w-7 text-white/20" />
@@ -511,12 +513,12 @@ export default function AlbumsSection({
                       <span className={`text-[10px] uppercase tracking-wider rounded-full px-2 py-0.5 border shrink-0 ${
                         published ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-white/10 text-white/40"
                       }`}>
-                        {published ? "Published" : "Draft"}
+                        {published ? t("albumsSection.publishedBadge") : t("albumsSection.draftBadge")}
                       </span>
                     </div>
                     <p className="text-xs text-white/40">
-                      {album.album_type === "ep" ? "EP" : "Album"} · {album.track_count} track{album.track_count === 1 ? "" : "s"}
-                      {published && album.views > 0 && ` · ${album.views} views`}
+                      {t(album.track_count === 1 ? "albumsSection.metaLineOne" : "albumsSection.metaLineOther", { type: t(album.album_type === "ep" ? "albumsSection.typeEp" : "albumsSection.typeAlbum"), count: album.track_count })}
+                      {published && album.views > 0 && t("albumsSection.viewsSuffix", { views: album.views })}
                     </p>
                   </div>
                 </div>
@@ -531,9 +533,9 @@ export default function AlbumsSection({
                     })()}
                     className="rounded-xl border-white/15 text-white/80"
                     disabled={published}
-                    title={published ? "Published albums are locked" : "Edit album"}
+                    title={published ? t("albumsSection.editLockedTitle") : t("albumsSection.editAlbumTitle")}
                   >
-                    Edit
+                    {t("albumsSection.editBtn")}
                   </Button>
                   {!published ? (
                     <Button
@@ -541,10 +543,10 @@ export default function AlbumsSection({
                       onClick={() => void handlePublish(album.id)}
                       disabled={publishingId === album.id || album.track_count === 0}
                       className="rounded-xl bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110"
-                      title={album.track_count === 0 ? "Add at least one song first" : `Publish for ${PUBLISH_COST} Visual Bucs`}
+                      title={album.track_count === 0 ? t("albumsSection.publishNeedsSongTitle") : t("albumsSection.publishForTitle", { cost: PUBLISH_COST })}
                     >
                       {publishingId === album.id ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Send className="h-4 w-4 mr-1" />}
-                      {publishingId === album.id ? "Publishing…" : `Publish · ${PUBLISH_COST} VB`}
+                      {publishingId === album.id ? t("albumsSection.publishingLabel") : t("albumsSection.publishBtn", { cost: PUBLISH_COST })}
                     </Button>
                   ) : (
                     <>
@@ -555,11 +557,11 @@ export default function AlbumsSection({
                         className="rounded-xl border-white/15 text-white/80"
                       >
                         {copied === `album-${album.id}` ? <Check className="h-4 w-4 mr-1 text-emerald-400" /> : <Share2 className="h-4 w-4 mr-1" />}
-                        {copied === `album-${album.id}` ? "Copied!" : "Share"}
+                        {copied === `album-${album.id}` ? t("albumsSection.copiedLabel") : t("albumsSection.shareBtn")}
                       </Button>
                       <Link href={`/albums/${album.slug}`}>
                         <Button size="sm" variant="ghost" className="rounded-xl text-white/60 hover:text-white">
-                          View page <ExternalLink className="h-3.5 w-3.5 ml-1" />
+                          {t("albumsSection.viewPageBtn")} <ExternalLink className="h-3.5 w-3.5 ml-1" />
                         </Button>
                       </Link>
                     </>
@@ -570,7 +572,7 @@ export default function AlbumsSection({
                     onClick={() => void handleDelete(album.id)}
                     disabled={deletingId === album.id}
                     className="rounded-xl text-white/40 hover:text-red-400 ml-auto"
-                    aria-label={`Delete ${album.title}`}
+                    aria-label={t("albumsSection.deleteAlbumAria", { title: album.title })}
                   >
                     {deletingId === album.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                   </Button>
@@ -578,25 +580,25 @@ export default function AlbumsSection({
 
                 {/* Handoff chain */}
                 <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-white/[0.06]">
-                  <span className="text-[10px] uppercase tracking-wider text-white/30 font-semibold self-center mr-1">Next:</span>
+                  <span className="text-[10px] uppercase tracking-wider text-white/30 font-semibold self-center mr-1">{t("albumsSection.nextLabel")}</span>
                   <Link href="/playlist-pitch">
                     <button className="text-[11px] rounded-full border border-white/10 px-2.5 py-1 text-white/50 hover:text-[#e8c86a] hover:border-[#c9a84c]/40 transition flex items-center gap-1">
-                      <Link2 className="h-3 w-3" /> Pitch to playlist
+                      <Link2 className="h-3 w-3" /> {t("albumsSection.pitchToPlaylistBtn")}
                     </button>
                   </Link>
                   <Link href="/release-checklist">
                     <button className="text-[11px] rounded-full border border-white/10 px-2.5 py-1 text-white/50 hover:text-[#e8c86a] hover:border-[#c9a84c]/40 transition flex items-center gap-1">
-                      <Link2 className="h-3 w-3" /> Plan release
+                      <Link2 className="h-3 w-3" /> {t("albumsSection.planReleaseBtn")}
                     </button>
                   </Link>
                   <Link href="/distribute">
                     <button className="text-[11px] rounded-full border border-white/10 px-2.5 py-1 text-white/50 hover:text-[#e8c86a] hover:border-[#c9a84c]/40 transition flex items-center gap-1">
-                      <Link2 className="h-3 w-3" /> Distribute
+                      <Link2 className="h-3 w-3" /> {t("albumsSection.distributeBtn")}
                     </button>
                   </Link>
                   <Link href="/showcase">
                     <button className="text-[11px] rounded-full border border-white/10 px-2.5 py-1 text-white/50 hover:text-[#e8c86a] hover:border-[#c9a84c]/40 transition flex items-center gap-1">
-                      <Link2 className="h-3 w-3" /> Showcase
+                      <Link2 className="h-3 w-3" /> {t("albumsSection.showcaseBtn")}
                     </button>
                   </Link>
                 </div>

@@ -13,9 +13,19 @@
  * handles for the fades; the value itself is the new track-level
  * VideoAudioSync.volume/muted edit-plan fields).
  */
+import i18n from "i18next";
 import type { ContextMenuItem } from "../components/editor/ClipContextMenu";
 import type { AudioVideoSyncMode } from "./editor-settings";
 import { timelineLockedMessage } from "./timeline-lock";
+
+/* Menu labels keyed into timelineDock.* (W8-C15). The English text rides
+   as defaultValue so an uninitialised i18n (unit tests, SSR) renders the
+   English source, never a raw key — same contract as timeline-lock. */
+function td(key: string, en: string, opts?: Record<string, unknown>): string {
+  const v = i18n.t(key, opts ?? {}) as unknown as string;
+  if (typeof v === "string" && v && v !== key) return v;
+  return en.replace(/\{\{(\w+)\}\}/g, (_m, name: string) => String(opts?.[name] ?? ""));
+}
 
 /** Volume steps offered in the menu (the stored value itself is 0–100). */
 export const SONG_VOLUME_STEPS: readonly number[] = [0, 25, 50, 75, 100];
@@ -62,7 +72,7 @@ export interface SongAudioMenuActions {
 }
 
 function fadeLabel(sec: number): string {
-  return sec === 0 ? "Off" : `${sec}s`;
+  return sec === 0 ? td("timelineDock.fadeOffLabel", "Off") : `${sec}s`;
 }
 
 function fadeChecked(current: number, preset: number): boolean {
@@ -84,19 +94,19 @@ export function buildSongAudioContextItems(
   return [
     {
       key: "split",
-      label: "Split at playhead",
+      label: td("timelineDock.splitAtPlayheadLabel", "Split at playhead"),
       disabled: state.locked || !state.canSplit,
       disabledTitle: state.locked
         ? timelineLockedMessage()
         : state.canSplit
           ? undefined
-          : "Move the playhead over a clip to split it",
+          : td("timelineDock.songSplitDisabledTitle", "Move the playhead over a clip to split it"),
       onClick: () => actions.splitAtPlayhead(),
     },
     { key: "div-1", divider: true, label: "" },
     {
       key: "volume",
-      label: `Song volume — ${state.volume}%`,
+      label: td("timelineDock.songVolumeLabel", "Song volume — {{volume}}%", { volume: state.volume }),
       ...lockOff,
       children: SONG_VOLUME_STEPS.map((v) => ({
         key: `volume-${v}`,
@@ -107,14 +117,14 @@ export function buildSongAudioContextItems(
     },
     {
       key: "mute",
-      label: state.muted ? "Unmute song" : "Mute song",
+      label: state.muted ? td("timelineDock.unmuteSongLabel", "Unmute song") : td("timelineDock.muteSongLabel", "Mute song"),
       checked: state.muted,
       ...lockOff,
       onClick: () => actions.setMuted(!state.muted),
     },
     {
       key: "fade-in",
-      label: "Fade in",
+      label: td("timelineDock.fadeInLabel", "Fade in"),
       ...lockOff,
       children: SONG_FADE_PRESETS_SEC.map((sec) => ({
         key: `fade-in-${sec}`,
@@ -125,7 +135,7 @@ export function buildSongAudioContextItems(
     },
     {
       key: "fade-out",
-      label: "Fade out",
+      label: td("timelineDock.fadeOutLabel", "Fade out"),
       ...lockOff,
       children: SONG_FADE_PRESETS_SEC.map((sec) => ({
         key: `fade-out-${sec}`,
@@ -137,14 +147,14 @@ export function buildSongAudioContextItems(
     { key: "div-2", divider: true, label: "" },
     {
       key: "crop",
-      label: "Crop song",
+      label: td("timelineDock.cropSongLabel", "Crop song"),
       checked: state.cropEnabled,
       ...lockOff,
       onClick: () => actions.toggleCropSong(),
     },
     {
       key: "sync-mode",
-      label: "Sync mode",
+      label: td("timelineDock.syncModeLabel", "Sync mode"),
       ...lockOff,
       children: syncModes.map((mode) => ({
         key: `sync-${mode.id}`,
@@ -155,22 +165,22 @@ export function buildSongAudioContextItems(
     },
     {
       key: "loop",
-      label: "Loop region",
+      label: td("timelineDock.loopRegionLabel", "Loop region"),
       ...lockOff,
       children: [
         {
           key: "loop-toggle",
-          label: "Loop playback",
+          label: td("timelineDock.loopPlaybackLabel", "Loop playback"),
           checked: state.loopEnabled,
           onClick: () => actions.toggleLoop(),
         },
         {
           key: "loop-clear",
-          label: "Clear loop region",
+          label: td("timelineDock.clearLoopRegionLabel", "Clear loop region"),
           disabled: !state.loopHasRegion,
           disabledTitle: state.loopHasRegion
             ? undefined
-            : "Shift+drag on the waveform to set a loop region first",
+            : td("timelineDock.loopRegionFirstTitle", "Shift+drag on the waveform to set a loop region first"),
           onClick: () => actions.clearLoopRegion(),
         },
       ],

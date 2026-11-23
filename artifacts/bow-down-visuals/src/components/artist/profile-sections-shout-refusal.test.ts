@@ -28,7 +28,7 @@ describe("the Shout Wall surfaces a refused send", () => {
   it("the send catch lands the refusal in sendError via plainErrorText — never a silent catch", () => {
     expect(src).toContain("const [sendError, setSendError] = useState<string | null>(null);");
     expect(src).toContain(
-      'setSendError(plainErrorText(e, "Couldn\'t post that shout — your words are still here; try again."));',
+      'setSendError(plainErrorText(e, t("artistProfileSections.errShoutSend")));',
     );
     expect(src).not.toContain("catch { /* auth wall or error — leave the draft in place */ }");
   });

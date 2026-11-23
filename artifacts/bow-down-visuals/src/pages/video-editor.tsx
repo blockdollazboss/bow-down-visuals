@@ -665,17 +665,17 @@ export default function VideoEditor() {
     if (report) {
       const r: ReturnType<typeof executeVideoTemplate>["report"] = report;
       const parts: string[] = [];
-      if (r.clipsSequenced > 0) parts.push(`${r.clipsSequenced} clips sequenced`);
-      if (r.transitionsApplied > 0) parts.push(`${r.transitionsApplied} transitions`);
-      if (r.effectsApplied > 0) parts.push(`${r.effectsApplied} effects`);
-      if (r.overlaysPlaced > 0) parts.push("title placed");
-      if (r.hookApplied) parts.push("hook caption set");
-      if (r.overlaysSkipped > 0) parts.push(`${r.overlaysSkipped} step${r.overlaysSkipped > 1 ? "s" : ""} skipped — no title/hook text in the project yet`);
+      if (r.clipsSequenced > 0) parts.push(t("videoEditorPage.reportClipsSequenced", { count: r.clipsSequenced }));
+      if (r.transitionsApplied > 0) parts.push(t("videoEditorPage.reportTransitions", { count: r.transitionsApplied }));
+      if (r.effectsApplied > 0) parts.push(t("videoEditorPage.reportEffects", { count: r.effectsApplied }));
+      if (r.overlaysPlaced > 0) parts.push(t("videoEditorPage.reportTitlePlaced"));
+      if (r.hookApplied) parts.push(t("videoEditorPage.reportHookSet"));
+      if (r.overlaysSkipped > 0) parts.push(r.overlaysSkipped > 1 ? t("videoEditorPage.reportStepsSkippedOther", { count: r.overlaysSkipped }) : t("videoEditorPage.reportStepsSkippedOne", { count: r.overlaysSkipped }));
       toast({
         title: t("videoEditor.templateExecutedTitle", { defaultValue: `${tpl.name} — timeline built`, name: tpl.name }),
         description: parts.length > 0
-          ? `${parts.join(" · ")}. Review it on the timeline — everything stays editable.`
-          : "Format and caption style set. Everything stays editable.",
+          ? t("videoEditorPage.reportDescWithParts", { parts: parts.join(" · ") })
+          : t("videoEditorPage.reportDescPlain"),
       });
     }
   }
@@ -695,21 +695,21 @@ export default function VideoEditor() {
   }
   const [requestedAudioExport, setRequestedAudioExport] = useState<AudioExportType | null>(null);
   const [directAudioExportStatus, setDirectAudioExportStatus] = useState<DirectAudioExportStatus>({ status: "idle" });
-  function setTab(t: EditorTab) {
+  function setTab(tabId: EditorTab) {
     // Centralized enforcement: even internal "go to X" callbacks (captions,
     // effects, branding, lip-sync, studio) must never land a Simple-mode
     // user on an advanced tab. Redirect to a safe default instead — and
     // SAY SO (Lane 6 mode-gating): a silent redirect reads as a broken
     // button; the toast names the gate and the way through it.
-    const gated = modeGateForTab(isSimple, t, SIMPLE_VISIBLE_TABS) === "advanced";
+    const gated = modeGateForTab(isSimple, tabId, SIMPLE_VISIBLE_TABS) === "advanced";
     if (gated) {
-      const sectionName = t.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+      const sectionName = tabId.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
       toast({
-        title: `${sectionName} is an Advanced-mode section`,
-        description: "Switch the editor to Advanced in the top bar to use it — nothing about your project changes.",
+        title: t("videoEditorPage.advancedGateTitle", { section: sectionName }),
+        description: t("videoEditorPage.advancedGateDesc"),
       });
     }
-    const next = gated ? "clips" : t;
+    const next = gated ? "clips" : tabId;
     setRawTab(next);
     // Route to the correct side's independent tab state.
     if (RIGHT_TABS.has(next)) {
@@ -1502,7 +1502,7 @@ export default function VideoEditor() {
     const nowMs = Date.now();
     if (nowMs - lockToastAtRef.current < 2500) return;
     lockToastAtRef.current = nowMs;
-    toast({ title: "Timeline locked", description: timelineLockedMessage(), variant: "destructive" });
+    toast({ title: t("videoEditorPage.lockedTitle"), description: timelineLockedMessage(), variant: "destructive" });
   }, [toast]);
 
   const commitScenes = useCallback((next: SceneData[]) => {
@@ -1925,7 +1925,7 @@ export default function VideoEditor() {
 
       toast({ title: t("videoEditor.scenesRebuiltSaved", { count: parsed.length }), description: t("videoEditor.scenesReadyDesc") });
     } catch (err) {
-      const msg = plainErrorText(err, "Unknown error");
+      const msg = plainErrorText(err, t("videoEditorPage.unknownErrorFallback"));
       setRebuildStatus("error");
       setRebuildError(t("videoEditor.parseScenesError", { msg }));
       toast({ title: t("videoEditor.parseScenesTitle"), description: msg, variant: "destructive" });
@@ -1982,7 +1982,7 @@ export default function VideoEditor() {
         scenes?: SceneData[];
       };
       if (!res.ok) {
-        const errMsg = apiErrorMessage(json, "Sync failed — please try again.");
+        const errMsg = apiErrorMessage(json, t("videoEditorPage.syncFailedFallback"));
         setSyncState("error");
         setSyncMsg(errMsg);
         toast({ title: t("videoEditor.syncFailedTitle"), description: errMsg, variant: "destructive" });
@@ -2022,7 +2022,7 @@ export default function VideoEditor() {
         description: t("videoEditor.clipsSyncedDesc"),
       });
     } catch (err) {
-      const msg = plainErrorText(err, "Unknown error");
+      const msg = plainErrorText(err, t("videoEditorPage.unknownErrorFallback"));
       setSyncState("error");
       setSyncMsg(msg);
       toast({ title: t("videoEditor.syncFailedTitle"), description: msg, variant: "destructive" });
@@ -2679,7 +2679,7 @@ export default function VideoEditor() {
                           .filter((s) => s.demoClipUrl?.startsWith("http"))
                           .map((s) => ({
                             id: s.id,
-                            label: `Scene ${s.sceneNumber}${s.section ? ` — ${s.section}` : ""}`,
+                            label: s.section ? t("videoEditorPage.sceneLabelWithSection", { n: s.sceneNumber, section: s.section }) : t("videoEditorPage.sceneLabel", { n: s.sceneNumber }),
                             url: s.demoClipUrl as string,
                           }))}
                         onPushToTimeline={(newLines) => {
@@ -3371,8 +3371,8 @@ export default function VideoEditor() {
               <Link
                 href="/"
                 className="flex items-center gap-1.5 shrink-0 hover:opacity-80 transition-opacity"
-                title="Bow Down Visuals — home"
-                aria-label="Bow Down Visuals home"
+                title={t("videoEditorPage.homeTitle")}
+                aria-label={t("videoEditorPage.homeAria")}
               >
                 <Crown className="h-4 w-4 text-[#C9A84C] shrink-0" />
                 <span
@@ -3537,7 +3537,7 @@ export default function VideoEditor() {
             <div className="flex-1 flex min-h-0 relative" style={{ paddingBottom: dockHeight }}>
 
               {/* ── LEFT RAIL: icon nav ── */}
-              <nav className="w-[68px] shrink-0 vv-marble-rail border-r vv-border flex flex-col items-center py-3 gap-1 overflow-y-auto" aria-label="Editor sections">
+              <nav className="w-[68px] shrink-0 vv-marble-rail border-r vv-border flex flex-col items-center py-3 gap-1 overflow-y-auto" aria-label={t("videoEditorPage.editorSectionsAria")}>
                 {orderedRailTabs([
                     // ── 1. PLAN & SOURCE ──
                     { id: "pre-production", label: t("videoEditor.railPrePro"), icon: <BookOpen className="h-5 w-5" />, testId: "rail-pre-production" },
@@ -3587,14 +3587,14 @@ export default function VideoEditor() {
                         key={item.id}
                         type="button"
                         onClick={() => gated
-                          ? toast({ title: `${item.label} is an Advanced-mode section`, description: "Switch the editor to Advanced in the top bar to use it — nothing about your project changes." })
+                          ? toast({ title: t("videoEditorPage.advancedGateTitle", { section: item.label }), description: t("videoEditorPage.advancedGateDesc") })
                           : openSectionFromRail(item.id as EditorTab)}
                         data-testid={item.testId}
                         data-min-stars={TAB_MIN_STARS[item.id as EditorTab]}
                         data-mode-gate={gated ? "advanced" : undefined}
                         aria-disabled={gated || undefined}
                         aria-current={leftTab === item.id || rightTab === item.id ? "true" : undefined}
-                        title={gated ? `${item.label} — Advanced mode only. Switch the editor to Advanced in the top bar to use it.` : item.label}
+                        title={gated ? t("videoEditorPage.railLockTitle", { label: item.label }) : item.label}
                         className={`relative flex flex-col items-center gap-1 py-2.5 px-1 rounded-lg w-14 border transition-colors ${
                           gated ? "opacity-50 cursor-not-allowed" : ""
                         } ${
@@ -3625,13 +3625,13 @@ export default function VideoEditor() {
               <div
                 role="separator"
                 aria-orientation="vertical"
-                aria-label="Resize tool panel"
+                aria-label={t("videoEditorPage.resizeToolPanelAria")}
                 aria-valuemin={PANEL_SNAPS[0]}
                 aria-valuemax={PANEL_SNAPS[PANEL_SNAPS.length - 1]}
                 aria-valuenow={panelWidth}
                 aria-valuetext={`${panelWidth} pixels`}
                 tabIndex={0}
-                title="Drag to resize the panel · snaps to 5 positions · double-click to reset"
+                title={t("videoEditorPage.resizePanelTitle")}
                 onPointerDown={onPanelDividerDown}
                 onKeyDown={(e) => {
                   const nearest = snapPanelWidth(panelWidth);
@@ -3676,8 +3676,8 @@ export default function VideoEditor() {
                   type="button"
                   onClick={(e) => { e.stopPropagation(); setPanelCollapsed(true); }}
                   className="absolute top-2 -left-1 h-6 w-6 rounded-full bg-black/80 border vv-border flex items-center justify-center vv-ink-60 vv-hover-ink hover:border-primary/50 transition-colors"
-                  title="Collapse panel"
-                  aria-label="Collapse panel"
+                  title={t("videoEditorPage.collapsePanelLabel")}
+                  aria-label={t("videoEditorPage.collapsePanelLabel")}
                 >
                   <ChevronLeft className="h-3 w-3" />
                 </button>
@@ -3688,8 +3688,8 @@ export default function VideoEditor() {
                   type="button"
                   onClick={() => setPanelCollapsed(false)}
                   className="shrink-0 w-8 hidden md:flex items-center justify-center vv-marble-panel border-r vv-border vv-ink-60 vv-hover-ink vv-hover-wash-3 transition-colors"
-                  title="Expand panel"
-                  aria-label="Expand panel"
+                  title={t("videoEditorPage.expandPanelLabel")}
+                  aria-label={t("videoEditorPage.expandPanelLabel")}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -3772,8 +3772,8 @@ export default function VideoEditor() {
                   <span className="text-[11px] font-bold vv-ink-30 uppercase tracking-wider mr-1">Panels:</span>
                   <button
                     type="button"
-                    title="Collapse both panels (distraction-free)"
-                    aria-label="Collapse both panels (distraction-free)"
+                    title={t("videoEditorPage.collapseBothLabel")}
+                    aria-label={t("videoEditorPage.collapseBothLabel")}
                     aria-pressed={panelCollapsed && rightPanelCollapsed}
                     onClick={() => {
                       setPanelCollapsed(true);
@@ -3935,13 +3935,13 @@ export default function VideoEditor() {
               <div
                 role="separator"
                 aria-orientation="vertical"
-                aria-label="Resize right panel"
+                aria-label={t("videoEditorPage.resizeRightPanelAria")}
                 aria-valuemin={PANEL_SNAPS[0]}
                 aria-valuemax={PANEL_SNAPS[PANEL_SNAPS.length - 1]}
                 aria-valuenow={rightPanelWidth}
                 aria-valuetext={`${rightPanelWidth} pixels`}
                 tabIndex={0}
-                title="Drag to resize the panel · snaps to 5 positions · double-click to reset"
+                title={t("videoEditorPage.resizePanelTitle")}
                 onPointerDown={onRightPanelDividerDown}
                 onKeyDown={(e) => {
                   const nearest = snapPanelWidth(rightPanelWidth);
@@ -3986,8 +3986,8 @@ export default function VideoEditor() {
                   type="button"
                   onClick={(e) => { e.stopPropagation(); setRightPanelCollapsed(true); }}
                   className="absolute top-2 -right-1 h-6 w-6 rounded-full bg-black/80 border vv-border flex items-center justify-center vv-ink-60 vv-hover-ink hover:border-primary/50 transition-colors"
-                  title="Collapse panel"
-                  aria-label="Collapse panel"
+                  title={t("videoEditorPage.collapsePanelLabel")}
+                  aria-label={t("videoEditorPage.collapsePanelLabel")}
                 >
                   <ChevronRight className="h-3 w-3" />
                 </button>
@@ -3998,8 +3998,8 @@ export default function VideoEditor() {
                   type="button"
                   onClick={() => setRightPanelCollapsed(false)}
                   className="shrink-0 w-8 hidden md:flex items-center justify-center vv-marble-panel border-l vv-border vv-ink-60 vv-hover-ink vv-hover-wash-3 transition-colors"
-                  title="Expand panel"
-                  aria-label="Expand panel"
+                  title={t("videoEditorPage.expandPanelLabel")}
+                  aria-label={t("videoEditorPage.expandPanelLabel")}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -4018,7 +4018,7 @@ export default function VideoEditor() {
               </Suspense>
 
               {/* ── RIGHT RAIL: CREATE MORE + FINISH icon nav ── */}
-              <nav className="w-[68px] shrink-0 vv-marble-rail border-l vv-border flex flex-col items-center py-3 gap-1 overflow-y-auto" aria-label="Create more and finish">
+              <nav className="w-[68px] shrink-0 vv-marble-rail border-l vv-border flex flex-col items-center py-3 gap-1 overflow-y-auto" aria-label={t("videoEditorPage.createMoreAria")}>
                 {orderedRailTabs([
                     // ── 4. CREATE MORE ──
                     { id: "promo-clips", label: t("videoEditor.railPromoClips", { defaultValue: "Promo Clips" }), icon: <Film className="h-5 w-5" />, testId: "rail-promo-clips" },
@@ -4044,14 +4044,14 @@ export default function VideoEditor() {
                         key={item.id}
                         type="button"
                         onClick={() => gated
-                          ? toast({ title: `${item.label} is an Advanced-mode section`, description: "Switch the editor to Advanced in the top bar to use it — nothing about your project changes." })
+                          ? toast({ title: t("videoEditorPage.advancedGateTitle", { section: item.label }), description: t("videoEditorPage.advancedGateDesc") })
                           : openSectionFromRail(item.id as EditorTab)}
                         data-testid={item.testId}
                         data-min-stars={TAB_MIN_STARS[item.id as EditorTab]}
                         data-mode-gate={gated ? "advanced" : undefined}
                         aria-disabled={gated || undefined}
                         aria-current={leftTab === item.id || rightTab === item.id ? "true" : undefined}
-                        title={gated ? `${item.label} — Advanced mode only. Switch the editor to Advanced in the top bar to use it.` : item.label}
+                        title={gated ? t("videoEditorPage.railLockTitle", { label: item.label }) : item.label}
                         className={`relative flex flex-col items-center gap-1 py-2.5 px-1 rounded-lg w-14 border transition-colors ${
                           gated ? "opacity-50 cursor-not-allowed" : ""
                         } ${
@@ -4128,32 +4128,32 @@ export default function VideoEditor() {
                             };
                             return (
                               <div className="rounded-xl border vv-border vv-wash-2 p-3 space-y-2.5">
-                                <p className="text-[11px] font-black vv-ink-40 uppercase tracking-widest">Clip audio</p>
+                                <p className="text-[11px] font-black vv-ink-40 uppercase tracking-widest">{t("videoEditorPage.clipAudioHeading")}</p>
                                 <div className="flex items-center gap-2">
                                   <button type="button" onClick={() => patchClip({ muted: !ce.muted })}
                                     className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
                                       ce.muted ? "text-red-300 border-red-500/40 bg-red-500/10" : "vv-ink-70 vv-border vv-wash-5"
                                     }`}
-                                    title={ce.muted ? "Unmute clip audio" : "Mute clip audio"}>
+                                    title={ce.muted ? t("videoEditorPage.unmuteClipAudioTitle") : t("videoEditorPage.muteClipAudioTitle")}>
                                     {ce.muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-                                    {ce.muted ? "Muted" : "Mute"}
+                                    {ce.muted ? t("videoEditorPage.mutedLabel") : t("videoEditorPage.muteLabel")}
                                   </button>
                                   <span className="text-[11px] vv-ink-50 font-mono ml-auto">{ce.volume}%</span>
                                 </div>
                                 <input type="range" min={0} max={150} step={5} value={ce.volume}
                                   onChange={(e) => patchClip({ volume: Number(e.target.value) })}
-                                  className="w-full accent-[#C9A84C]" title="Clip volume" aria-label="Clip volume" />
+                                  className="w-full accent-[#C9A84C]" title={t("videoEditorPage.clipVolumeLabel")} aria-label={t("videoEditorPage.clipVolumeLabel")} />
                                 <div className="grid grid-cols-2 gap-2">
                                   <label className="text-[11px] vv-ink-50">Fade in
                                     <input type="range" min={0} max={5} step={0.1} value={ce.fadeIn}
                                       onChange={(e) => patchClip({ fadeIn: Number(e.target.value) })}
-                                      className="w-full accent-[#C9A84C]" aria-label="Fade in seconds" />
+                                      className="w-full accent-[#C9A84C]" aria-label={t("videoEditorPage.fadeInSecondsAria")} />
                                     <span className="font-mono">{ce.fadeIn.toFixed(1)}s</span>
                                   </label>
                                   <label className="text-[11px] vv-ink-50">Fade out
                                     <input type="range" min={0} max={5} step={0.1} value={ce.fadeOut}
                                       onChange={(e) => patchClip({ fadeOut: Number(e.target.value) })}
-                                      className="w-full accent-[#C9A84C]" aria-label="Fade out seconds" />
+                                      className="w-full accent-[#C9A84C]" aria-label={t("videoEditorPage.fadeOutSecondsAria")} />
                                     <span className="font-mono">{ce.fadeOut.toFixed(1)}s</span>
                                   </label>
                                 </div>
@@ -4747,7 +4747,7 @@ function MasterPreviewPlayer({
     const next = CYCLE_FORMATS[(idx + 1) % CYCLE_FORMATS.length]!;
     setSettings({ ...settings, export: { ...settings.export, format: next } });
     const vf = VIDEO_FORMATS.find((v) => v.id === next);
-    toast({ description: `Format: ${next} · ${vf?.label ?? next}`, duration: 2000 });
+    toast({ description: t("videoEditorPage.formatToastDesc", { format: next, label: vf?.label ?? next }), duration: 2000 });
   };
 
   const cycleFitMode = () => {
@@ -4769,7 +4769,7 @@ function MasterPreviewPlayer({
   const screenshotFrame = () => {
     const v = liveVideoRef.current;
     if (!v || !v.videoWidth || !v.videoHeight || !v.currentSrc) {
-      toast({ title: "No frame to capture", description: "The player has no video loaded.", variant: "destructive" });
+      toast({ title: t("videoEditorPage.noFrameTitle"), description: t("videoEditorPage.noFrameDesc"), variant: "destructive" });
       return;
     }
     try {
@@ -4781,7 +4781,7 @@ function MasterPreviewPlayer({
       g.drawImage(v, 0, 0, c.width, c.height);
       c.toBlob((blob) => {
         if (!blob) {
-          toast({ title: "Capture blocked", description: "This video source doesn't allow frame capture.", variant: "destructive" });
+          toast({ title: t("videoEditorPage.captureBlockedTitle"), description: t("videoEditorPage.captureBlockedDesc"), variant: "destructive" });
           return;
         }
         const url = URL.createObjectURL(blob);
@@ -4792,10 +4792,10 @@ function MasterPreviewPlayer({
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
-        toast({ title: "Frame saved", description: "PNG downloaded to your device." });
+        toast({ title: t("videoEditorPage.frameSavedTitle"), description: t("videoEditorPage.frameSavedDesc") });
       }, "image/png");
     } catch {
-      toast({ title: "Capture blocked", description: "This video source doesn't allow frame capture.", variant: "destructive" });
+      toast({ title: t("videoEditorPage.captureBlockedTitle"), description: t("videoEditorPage.captureBlockedDesc"), variant: "destructive" });
     }
   };
 
@@ -4806,61 +4806,61 @@ function MasterPreviewPlayer({
     const tc = `${fmtSecs(tSec)}.${String(ms).padStart(3, "0")}`;
     try {
       await navigator.clipboard.writeText(tc);
-      toast({ title: "Timestamp copied", description: tc });
+      toast({ title: t("videoEditorPage.timestampCopiedTitle"), description: tc });
     } catch {
-      toast({ title: "Copy failed", description: "Clipboard is unavailable.", variant: "destructive" });
+      toast({ title: t("videoEditorPage.copyFailedTitle"), description: t("videoEditorPage.copyFailedDesc"), variant: "destructive" });
     }
   };
 
   /** Zoom the player: "fit" = whole frame visible (letterboxed), "fill" = crop to fill. */
   const setFitZoom = (mode: "fit" | "fill") => {
     setSettings({ ...settings, export: { ...settings.export, fitMode: mode } });
-    toast({ description: mode === "fit" ? "Zoom: fit — whole frame visible" : "Zoom: fill — frame crops to fill", duration: 2000 });
+    toast({ description: mode === "fit" ? t("videoEditorPage.zoomFitDesc") : t("videoEditorPage.zoomFillDesc"), duration: 2000 });
   };
 
   const setPlayerSpeed = (r: number) => {
     setSpeed(r);
     onSetPlaybackRate(r);
-    toast({ description: `Playback speed ${r}×`, duration: 1500 });
+    toast({ description: t("videoEditorPage.playbackSpeedDesc", { rate: r }), duration: 1500 });
   };
 
   function buildPlayerCtxItems(): ContextMenuItem[] {
     const curFit = (settings.export.fitMode ?? "fill") as FitMode;
     return [
       {
-        key: "screenshot", label: "Screenshot frame",
+        key: "screenshot", label: t("videoEditorPage.screenshotFrameLabel"),
         icon: <Camera className="h-3.5 w-3.5" />,
         onClick: screenshotFrame,
       },
       {
-        key: "timestamp", label: "Copy timestamp",
+        key: "timestamp", label: t("videoEditorPage.copyTimestampLabel"),
         icon: <Clock3 className="h-3.5 w-3.5" />,
         onClick: () => { void copyTimestamp(); },
       },
       { key: "div-1", divider: true, label: "" },
       {
-        key: "guides", label: "Toggle safe guides",
+        key: "guides", label: t("videoEditorPage.toggleGuidesLabel"),
         icon: <Grid3x3 className="h-3.5 w-3.5" />,
         checked: safeGuides,
         onClick: () => {
           setSafeGuides((g) => !g);
-          toast({ description: safeGuides ? "Safe guides hidden" : "Safe guides shown", duration: 1500 });
+          toast({ description: safeGuides ? t("videoEditorPage.guidesHiddenDesc") : t("videoEditorPage.guidesShownDesc"), duration: 1500 });
         },
       },
       {
-        key: "zoom-fit", label: "Zoom to fit",
+        key: "zoom-fit", label: t("videoEditorPage.zoomToFitLabel"),
         icon: <Minimize2 className="h-3.5 w-3.5" />,
         checked: curFit === "fit",
         onClick: () => setFitZoom("fit"),
       },
       {
-        key: "zoom-fill", label: "Zoom to fill",
+        key: "zoom-fill", label: t("videoEditorPage.zoomToFillLabel"),
         icon: <Maximize2 className="h-3.5 w-3.5" />,
         checked: curFit === "fill",
         onClick: () => setFitZoom("fill"),
       },
       {
-        key: "speed", label: "Playback speed", icon: <Gauge className="h-3.5 w-3.5" />,
+        key: "speed", label: t("videoEditorPage.playbackSpeedLabel"), icon: <Gauge className="h-3.5 w-3.5" />,
         children: ([0.25, 0.5, 1, 1.5, 2] as const).map((r) => ({
           key: `speed-${r}`, label: `${r}×`,
           checked: speed === r,
@@ -5154,7 +5154,7 @@ function MasterPreviewPlayer({
   }
 
   async function enableAutoPiP() {
-    if (!pipSupported) { setPipError("Picture-in-Picture is not supported in this browser."); return; }
+    if (!pipSupported) { setPipError(t("videoEditorPage.pipUnsupportedError")); return; }
     setAutoPiP(true);
     autoPiPRef.current = true;
     setPipError(null);
@@ -5570,7 +5570,7 @@ function MasterPreviewPlayer({
         <div
           ref={chromeHeaderRef}
           className="flex items-center justify-between px-2 py-1 bg-black/80 border-b border-white/[0.1] select-none shrink-0"
-          title="Master Player"
+          title={t("videoEditorPage.masterPlayerTitle")}
         >
           <span className="flex items-center gap-1" />
           <span className="flex items-center gap-0.5">
@@ -5773,7 +5773,7 @@ function MasterPreviewPlayer({
         <OverlayLayer
           items={settings.overlayItems}
           currentTime={eng?.currentTime ?? 0}
-          testOverlay={testOverlayActive ? { content: "OVERLAY TEST", color: "#C9A84C", textColor: "#000000" } : null}
+          testOverlay={testOverlayActive ? { content: t("videoEditorPage.overlayTestLabel"), color: "#C9A84C", textColor: "#000000" } : null}
         />
 
         {/* ── Color overlay (test = red, future: tint grades) ── */}
@@ -5837,7 +5837,7 @@ function MasterPreviewPlayer({
               aria-valuemin={COMPARE_POS_MIN}
               aria-valuemax={COMPARE_POS_MAX}
               aria-valuenow={clampComparePos(comparePos)}
-              aria-valuetext={`${clampComparePos(comparePos)} percent after`}
+              aria-valuetext={t("videoEditorPage.compareValuetext", { percent: clampComparePos(comparePos) })}
               data-testid="master-player-compare-handle"
               onPointerDown={handleCompareDown}
               onPointerMove={handleCompareMove}
@@ -5851,10 +5851,10 @@ function MasterPreviewPlayer({
             </button>
             {/* Before / After tags */}
             <div className="absolute top-1/2 -translate-y-1/2 left-2 z-30 pointer-events-none px-2 py-0.5 rounded-md bg-black/70 border border-white/15 text-[11px] font-black uppercase tracking-widest text-white/80">
-              Before
+              {t("videoEditorPage.beforeLabel")}
             </div>
             <div className="absolute top-1/2 -translate-y-1/2 right-2 z-30 pointer-events-none px-2 py-0.5 rounded-md bg-[#C9A84C]/90 text-[11px] font-black uppercase tracking-widest text-black">
-              After
+              {t("videoEditorPage.afterLabel")}
             </div>
           </>
         )}

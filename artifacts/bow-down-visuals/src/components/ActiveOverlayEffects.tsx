@@ -14,6 +14,8 @@
 import type React from "react";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { getDefaultWatermarkUrl } from "@/lib/watermark";
+import i18n from "@/lib/i18n";
+import { OVERLAY_LABEL_KEYS } from "@/lib/editor-settings";
 
 /* ─── Watermark asset (theme-aware — use getDefaultWatermarkUrl(isLight)) ── */
 
@@ -1205,7 +1207,7 @@ export function ActiveOverlayEffects({
           borderRadius: "0.5rem", border: "1.5px solid #C9A84C", letterSpacing: "0.08em",
           whiteSpace: "nowrap", boxShadow: "0 0 22px rgba(201,168,76,0.45)", zIndex: 30,
         }}>
-          SOLO: {soloPreviewOverlay}
+          {i18n.t("activeOverlayEffects.soloBadge", { name: OVERLAY_LABEL_KEYS[soloPreviewOverlay] ? i18n.t(OVERLAY_LABEL_KEYS[soloPreviewOverlay]) : soloPreviewOverlay })}
         </div>
       )}
 
@@ -1217,7 +1219,7 @@ export function ActiveOverlayEffects({
           borderRadius: "0.5rem", border: "2px solid #C9A84C", letterSpacing: "0.1em",
           whiteSpace: "nowrap", boxShadow: "0 0 30px rgba(201,168,76,0.55)", zIndex: 30,
         }}>
-          OVERLAY TEST ACTIVE
+          {i18n.t("activeOverlayEffects.testActiveBadge")}
         </div>
       )}
     </div>

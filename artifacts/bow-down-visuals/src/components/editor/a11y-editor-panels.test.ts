@@ -292,8 +292,15 @@ describe("B-1 round 2 — Radix sliders/switches and icon buttons carry names", 
     expect(s).toContain("aria-checked={selectedClipEdit.useLipSync}");
   });
   it("the round-2 named sites stay named (spot pins)", () => {
-    expect(read("./TimelineDock.tsx")).toContain('aria-label="Zoom out"');
-    expect(read("./TimelineDock.tsx")).toContain('aria-label="Zoom in"');
+    /* W8-C15 keyed these aria-labels (were the literals "Zoom out" /
+       "Zoom in"). The pins now prove the names still resolve to the same
+       copy: the keyed calls in source AND the en catalog values. */
+    expect(read("./TimelineDock.tsx")).toContain('aria-label={t("timelineDock.zoomOutAria")}');
+    expect(read("./TimelineDock.tsx")).toContain('aria-label={t("timelineDock.zoomInAria")}');
+    const enDock = (JSON.parse(read("../../locales/en.json")) as Record<string, any>)
+      .timelineDock as Record<string, string>;
+    expect(enDock.zoomOutAria).toBe("Zoom out");
+    expect(enDock.zoomInAria).toBe("Zoom in");
     /* Stack-50 Wave 6 C6-05 keyed this aria-label (was the literal
        aria-label="Remove custom logo"). The pin now proves the name still
        resolves to the same copy: the keyed call in source AND the en

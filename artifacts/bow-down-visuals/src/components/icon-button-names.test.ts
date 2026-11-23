@@ -19,13 +19,13 @@ describe("icon-only buttons have accessible names (C-12)", () => {
   });
 
   it("both TimelinePreviewPlayer fullscreen toggles are named, state-aware", () => {
-    const matches = preview.match(/aria-label=\{isFullscreen \? "Exit fullscreen" : "Enter fullscreen"\}/g) ?? [];
+    const matches = preview.match(/aria-label=\{isFullscreen \? t\("timelinePreviewPlayer\.exitFullscreenLabel"\) : t\("timelinePreviewPlayer\.enterFullscreenLabel"\)\}/g) ?? [];
     expect(matches).toHaveLength(2);
   });
 
   it("TimelineDock play/pause matches its Restart neighbour (aria-label + title)", () => {
-    expect(dock).toContain('aria-label={isPlaying ? "Pause" : "Play"}');
-    expect(dock).toContain('title={isPlaying ? "Pause" : "Play"}');
-    expect(dock).toContain('aria-label="Restart from 0:00"');
+    expect(dock).toContain('aria-label={isPlaying ? t("timelineDock.pauseLabel") : t("timelineDock.playLabel")}');
+    expect(dock).toContain('title={isPlaying ? t("timelineDock.pauseLabel") : t("timelineDock.playLabel")}');
+    expect(dock).toContain('aria-label={t("timelineDock.restartLabel")}');
   });
 });

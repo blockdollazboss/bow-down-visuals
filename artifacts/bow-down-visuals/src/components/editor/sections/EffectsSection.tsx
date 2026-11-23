@@ -373,7 +373,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
               return (
                 <div key={ov}>
                   <IntensityRow
-                    label={ov}
+                    label={OVERLAY_LABEL_KEYS[ov] ? t(OVERLAY_LABEL_KEYS[ov]) : ov}
                     value={settings.overlayIntensity[ov] ?? OVERLAY_DEFAULT_INTENSITY[ov] ?? 20}
                     onChange={(v) => setIntensity(ov, v)}
                     onRemove={() => removeOverlay(ov)}

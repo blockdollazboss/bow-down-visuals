@@ -71,9 +71,9 @@ describe("the locations library — a failed load is never a cached empty librar
       studio.indexOf("function LocationPicker"),
       studio.indexOf("/* ─── Scene card"),
     );
-    const errIdx = picker.indexOf("Couldn&apos;t load your locations.");
+    const errIdx = picker.indexOf('t("sceneStudio.locationsLoadFailed")');
     const spinIdx = picker.indexOf('<Loader2 className="h-5 w-5 animate-spin text-white/40" />');
-    const emptyIdx = picker.indexOf("No locations saved yet.");
+    const emptyIdx = picker.indexOf('t("sceneStudio.noLocations")');
     expect(errIdx).toBeGreaterThan(-1);
     expect(spinIdx).toBeGreaterThan(errIdx);
     expect(emptyIdx).toBeGreaterThan(spinIdx);
@@ -107,12 +107,12 @@ describe("the scene enhancements are quiet-optional — absent on failure, never
 
 describe("clip auto-save tells the creator when the clip did not persist", () => {
   it("a non-ok save toasts destructively with the server's message", () => {
-    expect(studio).toContain('const creditMsg = body.creditMessage ?? "Clip generated but saving failed.";');
-    expect(studio).toContain('toast({ title: "Save failed", description: creditMsg, variant: "destructive" });');
+    expect(studio).toContain('const creditMsg = body.creditMessage ?? t("sceneStudio.saveFailedDesc");');
+    expect(studio).toContain('toast({ title: t("sceneStudio.saveFailedTitle"), description: creditMsg, variant: "destructive" });');
   });
 
   it("a network-thrown save toasts the same failure instead of swallowing it", () => {
-    expect(studio).toContain('toast({ title: "Save failed", description: "Clip generated but saving failed.", variant: "destructive" });');
+    expect(studio).toContain('toast({ title: t("sceneStudio.saveFailedTitle"), description: t("sceneStudio.saveFailedDesc"), variant: "destructive" });');
     expect(studio).not.toContain("/* best-effort — clip is already in the UI */");
   });
 });

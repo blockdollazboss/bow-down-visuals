@@ -1,5 +1,7 @@
 import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-error";
     import { useState, useCallback, useEffect, useRef } from "react";
+    import { useTranslation } from "react-i18next";
+    import i18n from "@/lib/i18n";
     import {
       Film,
       ArrowUp,
@@ -72,34 +74,34 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
     function statusBadge(scene: SceneData, isPolling: boolean) {
       if (isPolling) {
         return {
-          label: "Generating",
+          label: i18n.t("musicVideoTimeline.statusGenerating"),
           cls: "text-yellow-300 bg-yellow-500/10 border-yellow-500/25",
         };
       }
 
       if (scene.approved && scene.generationStatus === "completed") {
         return {
-          label: "Approved",
+          label: i18n.t("musicVideoTimeline.statusApproved"),
           cls: "text-primary bg-primary/15 border-primary/30",
         };
       }
 
       if (scene.generationStatus === "completed") {
         return {
-          label: "Completed",
+          label: i18n.t("musicVideoTimeline.statusCompleted"),
           cls: "text-green-300 bg-green-500/10 border-green-500/25",
         };
       }
 
       if (scene.generationStatus === "failed") {
         return {
-          label: "Failed",
+          label: i18n.t("musicVideoTimeline.statusFailed"),
           cls: "text-red-300 bg-red-500/10 border-red-500/25",
         };
       }
 
       return {
-        label: "Not Generated",
+        label: i18n.t("musicVideoTimeline.statusNotGenerated"),
         cls: "text-white/35 bg-white/5 border-white/10",
       };
     }
@@ -125,6 +127,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
       onGeneratingEnd,
       projectId,
     }: RunwayClipProps) {
+      const { t } = useTranslation();
       const { getAccessToken, refreshProfile } = useAuth();
       const { toast } = useToast();
       const { confirmedFetch } = useConfirmedApi();
@@ -192,8 +195,8 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
             };
 
             toast({
-              title: "Save failed",
-              description: body.creditMessage ?? "Clip generated but saving failed.",
+              title: t("musicVideoTimeline.saveFailedTitle"),
+              description: body.creditMessage ?? t("musicVideoTimeline.saveFailedDesc"),
               variant: "destructive",
             });
 
@@ -204,8 +207,8 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           // so, exactly like the non-ok branch above; silence here would
           // let the creator believe a clip was saved when it was not.
           toast({
-            title: "Save failed",
-            description: "Clip generated but saving failed.",
+            title: t("musicVideoTimeline.saveFailedTitle"),
+            description: t("musicVideoTimeline.saveFailedDesc"),
             variant: "destructive",
           });
 
@@ -256,7 +259,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
             } else if (data.status === "failed" || data.status === "cancelled") {
               stopPolling();
               setIsPolling(false);
-              setError(apiErrorMessage(data, "Scene clip generation returned a failure with no message"));
+              setError(apiErrorMessage(data, t("musicVideoTimeline.pollFailedFallback")));
               onUpdateRef.current({ generationStatus: "failed" });
               onGeneratingEndRef.current();
 
@@ -267,7 +270,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           } catch (e) {
             stopPolling();
             setIsPolling(false);
-            setError(plainErrorText(e, "Network error while polling the scene clip"));
+            setError(plainErrorText(e, t("musicVideoTimeline.pollNetworkError")));
             onUpdateRef.current({ generationStatus: "failed" });
             onGeneratingEndRef.current();
           }
@@ -328,7 +331,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           };
 
           if (!res.ok || !data.taskId) {
-            throw new Error(apiThrowMessage(data, "The scene clip could not be created — please try again."));
+            throw new Error(apiThrowMessage(data, t("musicVideoTimeline.createFailedFallback")));
           }
 
           if (IS_DEV) console.log("[Runway] task:", data.taskId);
@@ -337,7 +340,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           startPolling(data.taskId);
         } catch (e) {
           const msg =
-            plainErrorText(e, "Failed to start scene clip generation");
+            plainErrorText(e, t("musicVideoTimeline.startFailedFallback"));
 
           setIsPolling(false);
 
@@ -383,7 +386,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
         <div className="mt-4 space-y-3 border-t border-white/[0.04] pt-4">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[9px] font-black text-white/20 uppercase tracking-widest">
-              Scene Clip
+              {t("musicVideoTimeline.sceneClipHeading")}
             </span>
 
             <span
@@ -408,14 +411,14 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               )}
 
               {isPolling
-                ? "Generating"
+                ? t("musicVideoTimeline.statusGenerating")
                 : scene.approved && scene.generationStatus === "completed"
-                  ? "Approved"
+                  ? t("musicVideoTimeline.statusApproved")
                   : scene.generationStatus === "completed"
-                    ? "Completed"
+                    ? t("musicVideoTimeline.statusCompleted")
                     : scene.generationStatus === "failed"
-                      ? "Failed"
-                      : "Not Generated"}
+                      ? t("musicVideoTimeline.statusFailed")
+                      : t("musicVideoTimeline.statusNotGenerated")}
             </span>
 
             {scene.generatedAt && !isPolling && (
@@ -435,10 +438,10 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               <Loader2 className="h-4 w-4 text-primary animate-spin shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-semibold text-primary/80">
-                  Generating scene clip…
+                  {t("musicVideoTimeline.generatingClipText")}
                 </p>
                 <p className="text-[11px] text-white/30 mt-0.5">
-                  This takes 30–90 seconds
+                  {t("musicVideoTimeline.takesTimeNote")}
                 </p>
 
                 {progress !== null && (
@@ -475,10 +478,10 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                   <AlertCircle className="h-4 w-4 text-yellow-400 shrink-0" />
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-yellow-300">
-                      {!scene.demoClipUrl ? "No generated video yet" : "Clip link expired"}
+                      {!scene.demoClipUrl ? t("musicVideoTimeline.noVideoYetTitle") : t("musicVideoTimeline.clipExpiredTitle")}
                     </p>
                     <p className="text-[11px] text-yellow-300/60 mt-0.5">
-                      Click "Generate Clip" below to launch your rendering engine pipeline.
+                      {t("musicVideoTimeline.generateHint")}
                     </p>
                   </div>
                 </div>
@@ -515,17 +518,17 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                   disabled={isLocked}
                   title={
                     isLocked
-                      ? "Another clip is generating. Please wait."
+                      ? t("musicVideoTimeline.lockedNote")
                       : undefined
                   }
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-primary/30 bg-primary/10 text-primary text-xs font-bold hover:border-primary/50 hover:bg-primary/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                   data-testid="btn-generate-runway-clip"
                 >
                   <Zap className="h-3.5 w-3.5" />
-                  Generate Clip
+                  {t("musicVideoTimeline.generateClipBtn")}
                   {!hasPrompt && (
                     <span className="text-primary/50 font-normal">
-                      (using scene info)
+                      {t("musicVideoTimeline.usingSceneInfo")}
                     </span>
                   )}
                 </button>
@@ -537,13 +540,13 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                   disabled={isLocked}
                   title={
                     isLocked
-                      ? "Another clip is generating. Please wait."
+                      ? t("musicVideoTimeline.lockedNote")
                       : undefined
                   }
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.03] text-white/50 text-xs font-bold hover:border-primary/30 hover:text-primary hover:bg-primary/10 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                   data-testid="btn-regenerate-runway-clip"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" /> Regenerate
+                  <RefreshCw className="h-3.5 w-3.5" /> {t("musicVideoTimeline.regenerateBtn")}
                 </button>
               )}
 
@@ -558,7 +561,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                   data-testid="btn-approve-clip"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  {scene.approved ? "Approved ✓" : "Approve Clip"}
+                  {scene.approved ? t("musicVideoTimeline.approvedBtn") : t("musicVideoTimeline.approveClipBtn")}
                 </button>
               )}
 
@@ -568,7 +571,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.03] text-white/35 text-xs font-bold hover:border-red-500/30 hover:text-red-400 hover:bg-red-500/5 transition-all"
                   data-testid="btn-remove-clip"
                 >
-                  <X className="h-3.5 w-3.5" /> Remove Clip
+                  <X className="h-3.5 w-3.5" /> {t("musicVideoTimeline.removeClipBtn")}
                 </button>
               )}
             </div>
@@ -583,7 +586,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           {isLocked && !isPolling && !scene.demoClipUrl && (
             <p className="text-[11px] text-white/25 flex items-center gap-1.5 pl-0.5">
               <Loader2 className="h-3 w-3 animate-spin" />
-              Another clip is generating. Please wait.
+              {t("musicVideoTimeline.lockedNote")}
             </p>
           )}
 
@@ -641,6 +644,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
       platform,
       externalImproving,
     }: TimelineRowProps) {
+      const { t } = useTranslation();
       const { getAccessToken } = useAuth();
       const { toast } = useToast();
       const { confirmedFetch } = useConfirmedApi();
@@ -669,8 +673,8 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
         const seed = sceneSeedPrompt(scene);
         if (!seed) {
           toast({
-            title: "Nothing to improve",
-            description: "Add a prompt or scene details first.",
+            title: t("musicVideoTimeline.nothingToImproveTitle"),
+            description: t("musicVideoTimeline.nothingToImproveRowDesc"),
             variant: "destructive",
           });
           return;
@@ -685,9 +689,9 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           if (!improvedPrompt) return; // user cancelled
           onUpdate({ aiVideoPrompt: improvedPrompt });
           setEditedPrompt(improvedPrompt);
-          toast({ title: "Prompt improved!", description: "Your Video Prompt has been enhanced." });
+          toast({ title: t("musicVideoTimeline.promptImprovedTitle"), description: t("musicVideoTimeline.promptImprovedDesc") });
         } catch {
-          toast({ title: "Could not improve prompt", variant: "destructive" });
+          toast({ title: t("musicVideoTimeline.improveFailedTitle"), variant: "destructive" });
         } finally {
           setImproving(false);
         }
@@ -710,7 +714,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
             <button
               onClick={() => onUpdate({ approved: !scene.approved })}
               className="shrink-0 transition-transform hover:scale-110"
-              title={scene.approved ? "Remove approval" : "Approve scene"}
+              title={scene.approved ? t("musicVideoTimeline.removeApprovalTitle") : t("musicVideoTimeline.approveSceneTitle")}
               data-testid={`timeline-approve-toggle-${index}`}
             >
               {scene.approved ? (
@@ -757,38 +761,38 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               <button
                 onClick={handleImprovePrompt}
                 className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-colors inline-flex items-center gap-1 shrink-0"
-                title="This scene's Video Prompt is short or generic — click to improve it"
+                title={t("musicVideoTimeline.weakPromptTitle")}
                 data-testid={`badge-weak-prompt-${index}`}
               >
-                <AlertTriangle className="h-2.5 w-2.5" /> Weak Prompt
+                <AlertTriangle className="h-2.5 w-2.5" /> {t("musicVideoTimeline.weakPromptBadge")}
               </button>
             )}
 
             <div className="ml-auto flex items-center gap-1">
-              <button aria-label="Move Up"
+              <button aria-label={t("musicVideoTimeline.moveUpLabel")}
                 onClick={onMoveUp}
                 disabled={isFirst}
                 className="h-7 w-7 rounded-lg flex items-center justify-center text-white/20 hover:text-white/60 hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
-                title="Move Up"
+                title={t("musicVideoTimeline.moveUpLabel")}
                 data-testid={`timeline-move-up-${index}`}
               >
                 <ArrowUp className="h-3.5 w-3.5" />
               </button>
 
-              <button aria-label="Move Down"
+              <button aria-label={t("musicVideoTimeline.moveDownLabel")}
                 onClick={onMoveDown}
                 disabled={isLast}
                 className="h-7 w-7 rounded-lg flex items-center justify-center text-white/20 hover:text-white/60 hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
-                title="Move Down"
+                title={t("musicVideoTimeline.moveDownLabel")}
                 data-testid={`timeline-move-down-${index}`}
               >
                 <ArrowDown className="h-3.5 w-3.5" />
               </button>
 
-              <button aria-label="Remove Scene"
+              <button aria-label={t("musicVideoTimeline.removeSceneLabel")}
                 onClick={onRemove}
                 className="h-7 w-7 rounded-lg flex items-center justify-center text-white/20 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-                title="Remove Scene"
+                title={t("musicVideoTimeline.removeSceneLabel")}
                 data-testid={`timeline-remove-${index}`}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -811,7 +815,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                 {(scene.action || scene.location) && (
                   <div className="space-y-1">
                     <span className="text-[10px] font-black text-white/25 uppercase tracking-widest flex items-center gap-1.5">
-                      <Eye className="h-3 w-3" /> Visual Description
+                      <Eye className="h-3 w-3" /> {t("musicVideoTimeline.visualDescriptionLabel")}
                     </span>
                     <p className="text-xs text-white/50 leading-relaxed">
                       {[scene.action, scene.location].filter(Boolean).join(" · ")}
@@ -822,7 +826,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                 {scene.cameraMovement && (
                   <div className="space-y-1">
                     <span className="text-[10px] font-black text-white/25 uppercase tracking-widest flex items-center gap-1.5">
-                      <Film className="h-3 w-3" /> Camera Direction
+                      <Film className="h-3 w-3" /> {t("musicVideoTimeline.cameraDirectionLabel")}
                     </span>
                     <p className="text-xs text-white/50 leading-relaxed">
                       {scene.cameraMovement}
@@ -833,7 +837,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                 {scene.lighting && (
                   <div className="space-y-1">
                     <span className="text-[10px] font-black text-white/25 uppercase tracking-widest flex items-center gap-1.5">
-                      <Music2 className="h-3 w-3" /> Lighting
+                      <Music2 className="h-3 w-3" /> {t("musicVideoTimeline.lightingLabel")}
                     </span>
                     <p className="text-xs text-white/50 leading-relaxed">
                       {scene.lighting}
@@ -846,7 +850,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-black text-primary/50 uppercase tracking-widest">
-                  Video Prompt
+                  {t("musicVideoTimeline.videoPromptLabel")}
                 </span>
 
                 <div className="flex items-center gap-1">
@@ -858,11 +862,11 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                   >
                     {busyImproving ? (
                       <>
-                        <Loader2 className="h-3 w-3 animate-spin" /> Improving…
+                        <Loader2 className="h-3 w-3 animate-spin" /> {t("musicVideoTimeline.improvingLabel")}
                       </>
                     ) : (
                       <>
-                        <Sparkles className="h-3 w-3" /> Improve
+                        <Sparkles className="h-3 w-3" /> {t("musicVideoTimeline.improveLabel")}
                       </>
                     )}
                   </button>
@@ -874,7 +878,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                     {copied ? (
                       <Check className="h-3 w-3 text-green-400" />
                     ) : (
-                      <span>Copy</span>
+                      <span>{t("musicVideoTimeline.copyLabel")}</span>
                     )}
                   </button>
 
@@ -887,7 +891,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                       className="flex items-center gap-1 text-[11px] text-white/25 hover:text-primary transition-colors px-1.5 py-0.5 rounded hover:bg-primary/10"
                       data-testid={`timeline-edit-prompt-${index}`}
                     >
-                      <Pencil className="h-3 w-3" /> Edit
+                      <Pencil className="h-3 w-3" /> {t("musicVideoTimeline.editLabel")}
                     </button>
                   )}
                 </div>
@@ -895,12 +899,12 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
               {editing ? (
                 <div className="space-y-2">
-                  <textarea aria-label="Describe the AI video prompt for this scene..."
+                  <textarea aria-label={t("musicVideoTimeline.promptPlaceholder")}
                     value={editedPrompt}
                     onChange={(e) => setEditedPrompt(e.target.value)}
                     rows={4}
                     className="w-full bg-white/[0.04] border border-primary/30 rounded-lg px-3 py-2 text-sm text-white/80 leading-relaxed resize-none focus:outline-none focus:border-primary/60 transition-colors"
-                    placeholder="Describe the AI video prompt for this scene..."
+                    placeholder={t("musicVideoTimeline.promptPlaceholder")}
                     data-testid={`timeline-prompt-textarea-${index}`}
                   />
 
@@ -911,7 +915,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                       className="gold-glow h-7 text-xs"
                       data-testid={`timeline-save-prompt-${index}`}
                     >
-                      Save
+                      {t("common.save")}
                     </Button>
 
                     <Button
@@ -920,7 +924,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                       onClick={() => setEditing(false)}
                       className="border-white/10 bg-white/5 text-white/50 h-7 text-xs"
                     >
-                      Cancel
+                      {t("common.cancel")}
                     </Button>
                   </div>
                 </div>
@@ -928,7 +932,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                 <p className="text-sm text-white/55 leading-relaxed bg-white/[0.02] rounded-lg px-3 py-2.5 border border-white/[0.05] min-h-[60px]">
                   {scene.aiVideoPrompt || (
                     <span className="italic text-white/20">
-                      No prompt yet — click Edit to add one
+                      {t("musicVideoTimeline.noPromptYet")}
                     </span>
                   )}
                 </p>
@@ -938,7 +942,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
             {scene.negativePrompt && (
               <p className="text-[11px] text-white/25 leading-relaxed bg-white/[0.02] rounded-lg px-3 py-2 border border-white/[0.04]">
                 <span className="font-black text-white/20 uppercase tracking-wider text-[9px]">
-                  Negative:{" "}
+                  {t("musicVideoTimeline.negativeLabel")}
                 </span>
                 {scene.negativePrompt}
               </p>
@@ -991,6 +995,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
       videoStyle,
       platform,
     }: MusicVideoTimelineProps) {
+      const { t } = useTranslation();
       const { getAccessToken } = useAuth();
       const { toast } = useToast();
 
@@ -1065,8 +1070,8 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
         const targets = scenes.filter((s) => sceneSeedPrompt(s).length > 0);
         if (targets.length === 0) {
           toast({
-            title: "Nothing to improve",
-            description: "Add some scene details or prompts first.",
+            title: t("musicVideoTimeline.nothingToImproveTitle"),
+            description: t("musicVideoTimeline.nothingToImproveAllDesc"),
             variant: "destructive",
           });
           return;
@@ -1105,17 +1110,17 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           );
 
           toast({
-            title: fail === 0 ? "All prompts improved!" : `Improved ${ok} of ${targets.length} scenes`,
+            title: fail === 0 ? t("musicVideoTimeline.improveAllDoneTitle") : t("musicVideoTimeline.improveAllPartialTitle", { ok, total: targets.length }),
             description:
               fail === 0
-                ? `Enhanced ${ok} scene${ok !== 1 ? "s" : ""} .`
-                : `${fail} scene${fail !== 1 ? "s" : ""} could not be improved — retry those individually.`,
+                ? t(ok === 1 ? "musicVideoTimeline.enhancedCountOne" : "musicVideoTimeline.enhancedCountOther", { ok })
+                : t(fail === 1 ? "musicVideoTimeline.failedCountOne" : "musicVideoTimeline.failedCountOther", { fail }),
             variant: fail === 0 ? undefined : "destructive",
           });
         } catch {
           toast({
-            title: "Could not improve prompts",
-            description: "Something went wrong starting the batch. Please try again.",
+            title: t("musicVideoTimeline.improveAllFailedTitle"),
+            description: t("musicVideoTimeline.improveAllFailedDesc"),
             variant: "destructive",
           });
         } finally {
@@ -1154,14 +1159,14 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
               if ("demoClipUrl" in patch && patch.demoClipUrl) {
                 toast({
-                  title: "Clip saved!",
-                  description: "Your scene clip has been saved to this project.",
+                  title: t("musicVideoTimeline.clipSavedTitle"),
+                  description: t("musicVideoTimeline.clipSavedDesc"),
                 });
               }
             } catch {
               toast({
-                title: "Changes not saved",
-                description: "Click Save Timeline to persist.",
+                title: t("musicVideoTimeline.changesNotSavedTitle"),
+                description: t("musicVideoTimeline.changesNotSavedDesc"),
                 variant: "destructive",
               });
             }
@@ -1220,8 +1225,8 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
       async function handleSaveTimeline() {
         if (!projectId) {
           toast({
-            title: "No project selected",
-            description: "Open or create a project before saving the timeline.",
+            title: t("musicVideoTimeline.noProjectTitle"),
+            description: t("musicVideoTimeline.noProjectDesc"),
             variant: "destructive",
           });
           return;
@@ -1242,12 +1247,12 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           });
 
           if (!res.ok) {
-            throw new Error("Failed to save layout configuration.");
+            throw new Error(t("musicVideoTimeline.saveLayoutFailedError"));
           }
 
           toast({
-            title: "Timeline Saved",
-            description: "All structural changes are live.",
+            title: t("musicVideoTimeline.timelineSavedTitle"),
+            description: t("musicVideoTimeline.timelineSavedDesc"),
           });
 
           onSaveSuccess?.();
@@ -1255,11 +1260,11 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           console.error("Failed to save timeline:", error);
 
           toast({
-            title: "Save failed",
+            title: t("musicVideoTimeline.saveFailedTitle"),
             description:
               error instanceof Error
                 ? error.message
-                : "Could not save the timeline.",
+                : t("musicVideoTimeline.saveTimelineFailedDesc"),
             variant: "destructive",
           });
         } finally {
@@ -1274,26 +1279,26 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               <div className="flex items-center gap-2">
                 <Clapperboard className="h-5 w-5 text-primary" />
                 <h2 className="text-lg font-black text-white">
-                  Music Video Timeline
+                  {t("musicVideoTimeline.timelineTitle")}
                 </h2>
               </div>
 
               <p className="text-xs text-white/35 mt-1">
-                Arrange scenes, generate scene clips, approve shots, then save your timeline.
+                {t("musicVideoTimeline.timelineSubtitle")}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] px-3 py-1 rounded-full border border-white/10 bg-white/[0.03] text-white/45">
-                {scenes.length} Scenes
+                {t("musicVideoTimeline.scenesCount", { count: scenes.length })}
               </span>
 
               <span className="text-[11px] px-3 py-1 rounded-full border border-green-500/20 bg-green-500/5 text-green-300/70">
-                {clippedCount} Clips
+                {t("musicVideoTimeline.clipsCount", { count: clippedCount })}
               </span>
 
               <span className="text-[11px] px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary/80">
-                {approvedCount} Approved
+                {t("musicVideoTimeline.approvedCountLabel", { count: approvedCount })}
               </span>
             </div>
           </div>
@@ -1301,7 +1306,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           {audioUrl && (
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
               <p className="text-[10px] font-black text-white/25 uppercase tracking-widest mb-2">
-                Reference Audio
+                {t("musicVideoTimeline.referenceAudioLabel")}
               </p>
 
               <audio src={audioUrl} controls className="w-full" />
@@ -1321,7 +1326,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               ) : (
                 <Save className="h-4 w-4 mr-2" />
               )}
-              {saving ? "Saving..." : "Save Timeline"}
+              {saving ? t("musicVideoTimeline.savingLabel") : t("musicVideoTimeline.saveTimelineBtn")}
             </Button>
 
             <Button
@@ -1332,7 +1337,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               data-testid="btn-add-timeline-scene"
             >
               <Plus className="h-4 w-4 mr-2" />
-              Add Scene
+              {t("musicVideoTimeline.addSceneBtn")}
             </Button>
 
             {scenes.length > 0 && (
@@ -1347,12 +1352,12 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                 {improveAllActive ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Improving {improveAllTotal - improvingIds.size}/{improveAllTotal}…
+                    {t("musicVideoTimeline.improvingProgress", { done: improveAllTotal - improvingIds.size, total: improveAllTotal })}
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-4 w-4 mr-2" />
-                    Improve All Prompts
+                    {t("musicVideoTimeline.improveAllBtn")}
                   </>
                 )}
               </Button>
@@ -1362,9 +1367,9 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           {scenes.length === 0 ? (
             <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.02] p-8 text-center">
               <Film className="h-8 w-8 text-white/20 mx-auto mb-3" />
-              <p className="text-sm font-bold text-white/50">No scenes yet</p>
+              <p className="text-sm font-bold text-white/50">{t("musicVideoTimeline.noScenesTitle")}</p>
               <p className="text-xs text-white/25 mt-1">
-                Add a scene or generate a video plan to build your timeline.
+                {t("musicVideoTimeline.noScenesDesc")}
               </p>
             </div>
           ) : (

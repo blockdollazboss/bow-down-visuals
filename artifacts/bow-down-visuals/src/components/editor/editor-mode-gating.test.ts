@@ -115,12 +115,12 @@ describe("editor rails — gated sections render locked, never filtered away", (
     const occurrences = page.split('modeGateForTab(isSimple, item.id, SIMPLE_VISIBLE_TABS)').length - 1;
     expect(occurrences).toBe(2);
     expect(page).toContain('data-mode-gate={gated ? "advanced" : undefined}');
-    expect(page).toContain("Advanced mode only. Switch the editor to Advanced in the top bar to use it.");
+    expect(page).toContain('t("videoEditorPage.railLockTitle"');
   });
   it("setTab still refuses gated tabs in Simple — but states the reason", () => {
-    expect(page).toContain('modeGateForTab(isSimple, t, SIMPLE_VISIBLE_TABS) === "advanced"');
-    expect(page).toContain("is an Advanced-mode section");
-    expect(page).toContain('const next = gated ? "clips" : t;');
+    expect(page).toContain('modeGateForTab(isSimple, tabId, SIMPLE_VISIBLE_TABS) === "advanced"');
+    expect(page).toContain('t("videoEditorPage.advancedGateTitle"');
+    expect(page).toContain('const next = gated ? "clips" : tabId;');
   });
 });
 

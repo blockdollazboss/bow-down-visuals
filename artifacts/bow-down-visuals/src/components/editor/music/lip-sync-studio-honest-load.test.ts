@@ -50,7 +50,7 @@ describe("FIX: a failed scene read is a failure state, not an empty project", ()
     expect(loadingIdx).toBeGreaterThan(-1);
     expect(failedIdx).toBeGreaterThan(loadingIdx);
     expect(listIdx).toBeGreaterThan(failedIdx);
-    expect(studio).toContain("This project has no scene clips yet — generate scene clips in");
+    expect(studio).toContain('i18n.t("lipSyncStudio.clipNoScenes")');
   });
 });
 
@@ -59,11 +59,11 @@ describe("the scene-test poll never fakes a finish — unchanged", () => {
     expect(studio).toContain('if (data.status === "succeeded" && data.resultUrl) {');
     expect(studio).toContain('setClipPhase("done");');
     expect(studio).toContain('if (data.status === "failed") {');
-    expect(studio).toContain('setClipError(apiErrorMessage(data, "Lip sync failed."));');
+    expect(studio).toContain('setClipError(apiErrorMessage(data, i18n.t("lipSyncStudio.errLipSyncFailed")));');
   });
 
   it("the deadline lands failed with still-running copy, on a read or a throw alike", () => {
-    expect(studio).toContain('setClipError("This is taking longer than usual — the job may still be running. Check again in a bit before starting another.");');
-    expect(studio).toContain('setClipError("Could not check on the lip sync job.");');
+    expect(studio).toContain('setClipError(i18n.t("lipSyncStudio.errClipTimeout"));');
+    expect(studio).toContain('setClipError(i18n.t("lipSyncStudio.errClipCheck"));');
   });
 });

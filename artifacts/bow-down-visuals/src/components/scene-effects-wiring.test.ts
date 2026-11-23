@@ -61,6 +61,6 @@ describe("viral effects wiring — CREATE → PROMOTE handoff", () => {
   it("the clip-ready state offers the Promo Clips handoff", () => {
     expect(studio).toContain('data-testid="link-make-promo-clip"');
     expect(studio).toContain('href="/video-editor?tab=promo-clips"');
-    expect(studio).toContain("Make a Promo Clip");
+    expect(studio).toContain('t("sceneStudio.makePromoClip")');
   });
 });

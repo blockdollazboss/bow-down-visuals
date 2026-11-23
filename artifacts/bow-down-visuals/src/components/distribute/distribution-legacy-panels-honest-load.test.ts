@@ -29,9 +29,9 @@ const src = read("./DistributionLegacyPanels.tsx");
 
 describe("every leg errors on its own line; emptiness under failure is labeled", () => {
   it("the helper throw and the per-panel error copies are pinned", () => {
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(json, "Something went wrong."));');
-    expect(src).toContain('setErr("Couldn\'t load the landing content.");');
-    expect(src).toContain('setErr("Couldn\'t load requests."); setRequests([]);');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(json, i18n.t("distributionLegacyPanels.apiFailedFallback")));');
+    expect(src).toContain('setErr(t("distributionLegacyPanels.landingLoadFailed"));');
+    expect(src).toContain('setErr(t("distributionLegacyPanels.requestsLoadFailed")); setRequests([]);');
     expect(src).toContain("/* panel shows the policy copy only when it loads */");
   });
 });

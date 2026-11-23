@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRoute, Link } from "wouter";
 import { Loader2, Link2Off, Crown, BadgeCheck, AlertTriangle, RotateCcw, Play, Pause } from "lucide-react";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -33,6 +34,7 @@ import { EmbedButton } from "@/components/player/EmbedButton";
 /* ─── Recruiter badge (virality wave) — the creator's Kingpin referral rank,
    rendered on their public profile so visitors see proof of their pull. */
 function RecruiterBadge({ badge }: { badge: NonNullable<CreatorProfile["recruiter_badge"]> }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   return (
     <div className="flex justify-center px-4 pb-4">
@@ -43,11 +45,11 @@ function RecruiterBadge({ badge }: { badge: NonNullable<CreatorProfile["recruite
             ? "border-[#7A5A12]/45 bg-[#C9A84C]/15 text-[#7A5A12] hover:bg-[#C9A84C]/25"
             : "border-amber-400/40 bg-amber-400/10 text-amber-300 hover:bg-amber-400/20"
         }`}
-        title={`${badge.signups} creators recruited · ${badge.ratePct}% referral cut`}
+        title={t("artistPublic.recruiterTitle", { signups: badge.signups, ratePct: badge.ratePct })}
       >
         <Crown className="h-3.5 w-3.5" />
-        {badge.title} Recruiter · {"★".repeat(badge.stars)}
-        <span className={`${isLight ? "text-[#7A5A12]/70" : "text-amber-300/60"} font-semibold`}>{badge.signups} recruited</span>
+        {badge.title} {t("artistPublic.recruiterLabel")} · {"★".repeat(badge.stars)}
+        <span className={`${isLight ? "text-[#7A5A12]/70" : "text-amber-300/60"} font-semibold`}>{t("artistPublic.recruitedCount", { signups: badge.signups })}</span>
       </a>
     </div>
   );
@@ -67,6 +69,7 @@ interface WornCrown {
   expiresAt: string;
 }
 function CrownsBadge({ userId }: { userId: string }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [crowns, setCrowns] = useState<WornCrown[] | null>(null);
   useEffect(() => {
@@ -98,7 +101,7 @@ function CrownsBadge({ userId }: { userId: string }) {
                 ? "border-[#7A5A12]/45 bg-[#C9A84C]/15 text-[#7A5A12]"
                 : "border-amber-400/40 bg-amber-400/10 text-amber-300"
             }`}
-            title={`${c.metricValue.toLocaleString("en-US")} ${c.metricLabel} — The Crowns of ${winYear}, worn for the year`}
+            title={t("artistPublic.crownsTitle", { value: c.metricValue.toLocaleString("en-US"), metric: c.metricLabel, year: winYear })}
           >
             <Crown className="h-3.5 w-3.5" />
             {c.categoryTitle} · {winYear}
@@ -112,6 +115,7 @@ function CrownsBadge({ userId }: { userId: string }) {
 /* ─── Official badge — house/company accounts (migration 0125). Today this
    is Thy Cheat Code: the site's host and everybody's first friend. ── */
 function OfficialBadge() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   return (
     <div className="flex justify-center px-4 pb-4">
@@ -121,10 +125,10 @@ function OfficialBadge() {
             ? "border-[#7A5A12]/45 bg-[#C9A84C]/15 text-[#7A5A12]"
             : "border-[#d4af37]/50 bg-[#d4af37]/10 text-[#e8c86a]"
         }`}
-        title="The official Bow Down Visuals account — Thy Cheat Code is everybody's first friend 🦈"
+        title={t("artistPublic.officialTitle")}
       >
         <BadgeCheck className="h-3.5 w-3.5" />
-        Official · Bow Down Visuals
+        {t("artistPublic.officialLabel")}
       </span>
     </div>
   );
@@ -135,6 +139,7 @@ function OfficialBadge() {
    have no active listing: no listing = not buyable, stated by absence.
    The buy flow itself docks on the Collabs page's Feature Verse tab. */
 function FeatureVerseBadge({ userId }: { userId: string }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [listing, setListing] = useState<{ priceVb: number; title: string } | null>(null);
   useEffect(() => {
@@ -162,10 +167,10 @@ function FeatureVerseBadge({ userId }: { userId: string }) {
             ? "border-[#7A5A12]/45 bg-[#C9A84C]/15 text-[#7A5A12] hover:bg-[#C9A84C]/25"
             : "border-amber-400/40 bg-amber-400/10 text-amber-300 hover:bg-amber-400/20"
         }`}
-        title="Splits written and signed before anyone records — the fee is held in escrow and releases on delivery."
+        title={t("artistPublic.featureVerseTitle")}
         data-testid="profile-feature-verse-badge"
       >
-        Book a feature verse · {listing.priceVb.toLocaleString("en-US")} VB
+        {t("artistPublic.bookFeatureVerse", { price: listing.priceVb.toLocaleString("en-US") })}
       </Link>
     </div>
   );
@@ -176,6 +181,7 @@ function FeatureVerseBadge({ userId }: { userId: string }) {
    two-second sonic logo), tap again to stop. Renders nothing without an
    approved tag (the payload carries producer_tag_url only then). ── */
 function ProducerTagBadge({ url, kind, name }: { url: string; kind?: string | null; name: string }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -193,18 +199,18 @@ function ProducerTagBadge({ url, kind, name }: { url: string; kind?: string | nu
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? `Stop ${name}'s producer tag` : `Play ${name}'s producer tag`}
+        aria-label={playing ? t("artistPublic.stopTagAria", { name }) : t("artistPublic.playTagAria", { name })}
         className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold transition ${
           isLight
             ? "border-[#7A5A12]/45 bg-[#C9A84C]/15 text-[#7A5A12] hover:bg-[#C9A84C]/25"
             : "border-amber-400/40 bg-amber-400/10 text-amber-300 hover:bg-amber-400/20"
         }`}
-        title={kind === "sonic" ? "This creator's sonic logo" : "This creator's producer tag"}
+        title={kind === "sonic" ? t("artistPublic.sonicLogoTitle") : t("artistPublic.producerTagTitle")}
       >
         {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-        {playing ? "Playing the tag…" : "Hear my tag"}
+        {playing ? t("artistPublic.playingTagLabel") : t("artistPublic.hearTagLabel")}
         <span className={`${isLight ? "text-[#7A5A12]/70" : "text-amber-300/60"} font-semibold`}>
-          {kind === "sonic" ? "Sonic logo" : "Producer tag"}
+          {kind === "sonic" ? t("artistPublic.sonicLogoLabel") : t("artistPublic.producerTagLabel")}
         </span>
       </button>
       <audio
@@ -222,6 +228,7 @@ function ProducerTagBadge({ url, kind, name }: { url: string; kind?: string | nu
 /* ─── Live now badge — the creator is broadcasting natively on the site
    (GET /api/live-streams/profile/:slug). Links straight to the watch page. */
 function LiveNowBadge({ slug }: { slug: string }) {
+  const { t } = useTranslation();
   const [live, setLive] = useState<{ id: string; title: string; ticket?: { price_vb: number } | null } | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -252,7 +259,7 @@ function LiveNowBadge({ slug }: { slug: string }) {
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
         </span>
-        Live now — watch{live.ticket ? ` · ${live.ticket.price_vb.toLocaleString("en-US")} VB ticket` : ""}
+        {t("artistPublic.liveNowLabel")}{live.ticket ? t("artistPublic.liveTicketSuffix", { price: live.ticket.price_vb.toLocaleString("en-US") }) : ""}
       </Link>
     </div>
   );
@@ -276,6 +283,7 @@ const SOCIAL_ICONS: Record<string, string> = {
 };
 
 export default function ArtistPublic() {
+  const { t } = useTranslation();
   const [, params] = useRoute("/artist/:slug");
   const isLight = useIsLightTheme();
   const slug = params?.slug ?? "";
@@ -335,8 +343,8 @@ export default function ArtistPublic() {
   }, [profile, slug]);
 
   usePageTitle(
-    profile ? `${profile.display_name}` : "Creator Profile",
-    profile ? `${profile.display_name}. ${profile.bio?.split("\n")[0] ?? "Music, videos, merch, and more — all in one place."}` : "A creator profile on Bow Down Visuals."
+    profile ? `${profile.display_name}` : t("artistPublic.pageTitleFallback"),
+    profile ? `${profile.display_name}. ${profile.bio?.split("\n")[0] ?? t("artistPublic.pageDescBioFallback")}` : t("artistPublic.pageDescFallback")
   );
 
   if (loading) {
@@ -351,12 +359,12 @@ export default function ArtistPublic() {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-black px-4 text-center">
         <AlertTriangle className="h-10 w-10 text-amber-400" />
-        <h1 className="text-xl font-bold text-white">Couldn't load this profile.</h1>
+        <h1 className="text-xl font-bold text-white">{t("artistPublic.loadErrorTitle")}</h1>
         <p className="max-w-sm text-sm text-white/50">
-          Something went wrong on our end — this creator's page may well exist, it just couldn't load right now.
+          {t("artistPublic.loadErrorDesc")}
         </p>
         <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-2 inline-flex items-center gap-2 rounded-full bg-amber-400 px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105">
-          <RotateCcw className="h-4 w-4" /> Try again
+          <RotateCcw className="h-4 w-4" /> {t("artistPublic.retryBtn")}
         </button>
       </div>
     );
@@ -366,12 +374,12 @@ export default function ArtistPublic() {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-black px-4 text-center">
         <Link2Off className="h-10 w-10 text-white/30" />
-        <h1 className="text-xl font-bold text-white">This page doesn't exist — yet.</h1>
+        <h1 className="text-xl font-bold text-white">{t("artistPublic.notFoundTitle")}</h1>
         <p className="max-w-sm text-sm text-white/50">
-          The creator hasn't published their page, or the link is off. Build yours in minutes.
+          {t("artistPublic.notFoundDesc")}
         </p>
         <Link href="/artist-setup" className="mt-2 rounded-full bg-amber-400 px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105">
-          Build my page
+          {t("artistPublic.buildMyPageBtn")}
         </Link>
       </div>
     );

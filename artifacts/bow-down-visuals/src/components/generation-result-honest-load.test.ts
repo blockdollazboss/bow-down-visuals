@@ -33,10 +33,10 @@ const src = read("./GenerationResult.tsx");
 describe("the save claims success only on an ok response", () => {
   it("non-ok throws the server's message before any saved state is set", () => {
     expect(src).toContain("if (!res.ok) {");
-    expect(src).toContain('throw new Error(apiErrorMessage(err, "Save failed"));');
+    expect(src).toContain('throw new Error(apiErrorMessage(err, t("generationResult.saveFailed")));');
     expect(src).toContain("setSaved(true);");
-    expect(src).toContain('toast({ title: "Project saved!"');
-    expect(src).toContain('title: "Save failed"');
+    expect(src).toContain('toast({ title: t("generationResult.projectSavedTitle")');
+    expect(src).toContain('title: t("generationResult.saveFailed")');
   });
 });
 

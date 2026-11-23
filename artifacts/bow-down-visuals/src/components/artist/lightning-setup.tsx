@@ -1,6 +1,7 @@
 import { apiErrorMessage, plainErrorText } from "../../lib/api-error";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import {
   ArrowRight, ArrowLeft, Check, Copy, ExternalLink, Loader2, Share2,
@@ -29,7 +30,7 @@ import { suggestedBioForProfile } from "@/lib/suggest";
    One POST creates the profile PUBLIC — no draft limbo, no save-then-publish
    round trip. "Manual mode" escapes to the full editor anytime. */
 
-const STEP_LABELS = ["You", "Vibe", "LIVE"] as const;
+const STEP_LABEL_KEYS = ["lightningSetup.stepLabelYou", "lightningSetup.stepLabelVibe", "lightningSetup.stepLabelLive"] as const;
 
 function slugify(name: string): string {
   const s = name
@@ -63,6 +64,7 @@ export default function LightningSetup({
   /** Escape hatch to the full manual editor. */
   onManual: () => void;
 }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { profile: authProfile, user } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
@@ -145,7 +147,7 @@ export default function LightningSetup({
            of calling every unusable slug "Taken". */
         if (data.valid === false) {
           setSlugState("invalid");
-          setSlugError(typeof data.error === "string" ? data.error : "That link can't be used.");
+          setSlugError(typeof data.error === "string" ? data.error : t("lightningSetup.slugInvalidFallback"));
           return;
         }
         setSlugState(data.available ? "ok" : "taken");
@@ -211,7 +213,7 @@ export default function LightningSetup({
       setStep(2);
       onCreated(p);
     } catch (err) {
-      toast({ title: "Couldn't go live", description: plainErrorText(err, "Try again.") });
+      toast({ title: t("lightningSetup.goLiveFailedTitle"), description: plainErrorText(err, t("lightningSetup.tryAgainFallback")) });
     } finally {
       setBusy(false);
     }
@@ -236,7 +238,7 @@ export default function LightningSetup({
       });
       if (!res) { setGenerating(false); return; } /* credit confirmation dismissed */
       const data = await res.json();
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Design failed"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("lightningSetup.designFailedFallback")));
       setBusy(true);
       const p = await createProfile(
         createPayload({
@@ -255,7 +257,7 @@ export default function LightningSetup({
       setStep(2);
       onCreated(p);
     } catch (err) {
-      toast({ title: "The designer stumbled", description: plainErrorText(err, "Try again.") });
+      toast({ title: t("lightningSetup.designerStumbledTitle"), description: plainErrorText(err, t("lightningSetup.tryAgainFallback")) });
     } finally {
       setGenerating(false);
       setBusy(false);
@@ -272,7 +274,7 @@ export default function LightningSetup({
       const next = { ...prev, ...p };
       void saveMyProfile(next)
         .then((saved) => setLive(saved))
-        .catch(() => toast({ title: "Couldn't save that", description: "Try again in the editor." }));
+        .catch(() => toast({ title: t("lightningSetup.saveFailedTitle"), description: t("lightningSetup.saveFailedDesc") }));
       return next;
     });
   };
@@ -286,7 +288,7 @@ export default function LightningSetup({
       setCopied(which);
       setTimeout(() => setCopied(null), 2000);
     } catch {
-      toast({ title: "Copy didn't work", description: "Long-press the link to copy it manually." });
+      toast({ title: t("lightningSetup.copyFailedTitle"), description: t("lightningSetup.copyFailedDesc") });
     }
   };
 
@@ -306,9 +308,9 @@ export default function LightningSetup({
     <div className="mx-auto max-w-2xl px-4 pb-16 pt-8">
       {step < 2 && (
         <p className="mb-6 text-center text-xs text-white/40">
-          Prefer full manual control?{" "}
+          {t("lightningSetup.manualLead")}{" "}
           <button onClick={onManual} className="text-amber-300 underline">
-            Open the editor →
+            {t("lightningSetup.openEditorLink")}
           </button>
         </p>
       )}
@@ -317,10 +319,10 @@ export default function LightningSetup({
         <div className="mb-8">
           <div className="mb-2 flex items-center justify-between text-xs font-bold">
             <span className="text-white/50">
-              Step {step + 1} of 3 · {STEP_LABELS[step]}
+              {t("lightningSetup.stepOfLine", { current: step + 1, label: t(STEP_LABEL_KEYS[step]!) })}
             </span>
             <span className="text-amber-300">
-              {2 - step} {2 - step === 1 ? "step" : "steps"} left — your page is almost live
+              {2 - step === 1 ? t("lightningSetup.stepsLeftOne", { count: 2 - step }) : t("lightningSetup.stepsLeftOther", { count: 2 - step })}
             </span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-white/10">
@@ -335,25 +337,25 @@ export default function LightningSetup({
       {step === 0 && (
         <div>
           <h1 className="font-black text-3xl text-white sm:text-4xl" style={{ fontFamily: "'Cinzel', serif" }}>
-            Your page goes live in 60 seconds.
+            {t("lightningSetup.step0Heading")}
           </h1>
           <p className="mt-2 text-white/60">
-            We prefilled everything we could. Confirm it, pick your lane, hit continue.
+            {t("lightningSetup.step0Sub")}
           </p>
 
           <div className="mt-6 space-y-5">
             <div>
               <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">
-                Your name
+                {t("lightningSetup.nameLabel")}
               </label>
               <div className="flex items-center gap-3">
                 {avatarUrl && (
                   <img src={avatarUrl} alt="" className="h-12 w-12 rounded-full border border-amber-400/40 object-cover" />
                 )}
-                <input aria-label="Your name"
+                <input aria-label={t("lightningSetup.nameLabel")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Your stage name"
+                  placeholder={t("lightningSetup.namePlaceholder")}
                   maxLength={80}
                   autoFocus
                   className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-lg font-bold text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
@@ -361,14 +363,14 @@ export default function LightningSetup({
               </div>
               {avatarUrl && (
                 <p className="mt-1 text-xs text-white/40">
-                  Photo pulled from your account — swap it anytime in the editor.
+                  {t("lightningSetup.photoNote")}
                 </p>
               )}
             </div>
 
             <div>
               <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-white/50">
-                Your lane
+                {t("lightningSetup.laneLabel")}
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {VERTICALS.map((v) => (
@@ -390,17 +392,17 @@ export default function LightningSetup({
 
             <div>
               <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">
-                Your link
+                {t("lightningSetup.linkLabel")}
               </label>
               <div className="flex items-center gap-1">
                 <span className="shrink-0 text-sm text-white/40">/artist/</span>
-                <input aria-label="Your link"
+                <input aria-label={t("lightningSetup.linkLabel")}
                   value={slug}
                   onChange={(e) => {
                     setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""));
                     setSlugTouched(true);
                   }}
-                  placeholder="your-name"
+                  placeholder={t("lightningSetup.linkPlaceholder")}
                   maxLength={40}
                   className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
                 />
@@ -411,7 +413,7 @@ export default function LightningSetup({
               </div>
               {slugState === "taken" && slug && (
                 <button onClick={suggestSlug} className="mt-1 text-xs text-amber-300 underline">
-                  Taken — try {slugify(name)}-{Math.floor(10 + Math.random() * 89)}?
+                  {t("lightningSetup.takenSuggestion", { suggestion: `${slugify(name)}-${Math.floor(10 + Math.random() * 89)}` })}
                 </button>
               )}
               {slugState === "invalid" && slug && (
@@ -426,10 +428,10 @@ export default function LightningSetup({
               disabled={!canContinueStep0}
               className="flex items-center gap-2 rounded-full bg-amber-400 px-8 py-3 font-bold text-black transition hover:scale-105 disabled:opacity-40"
             >
-              Continue <ArrowRight className="h-4 w-4" />
+              {t("lightningSetup.continueBtn")} <ArrowRight className="h-4 w-4" />
             </button>
             {slugState === "checking" && (
-              <span className="text-xs text-white/40">Checking your link…</span>
+              <span className="text-xs text-white/40">{t("lightningSetup.checkingLinkLabel")}</span>
             )}
           </div>
         </div>
@@ -438,21 +440,20 @@ export default function LightningSetup({
       {step === 1 && (
         <div>
           <h1 className="font-black text-3xl text-white sm:text-4xl" style={{ fontFamily: "'Cinzel', serif" }}>
-            Describe your vibe.
+            {t("lightningSetup.step1Heading")}
           </h1>
           <p className="mt-2 text-white/60">
-            Two sentences. The AI reads it like a creative director and builds your whole{" "}
-            {laneMeta.label.toLowerCase()} page — theme, layout, sections. One step left after this.
+            {t("lightningSetup.step1Sub", { lane: laneMeta.label.toLowerCase() })}
           </p>
 
           <textarea aria-label={
               lane === "gaming"
-                ? "e.g. High-octane neon arcade energy — clutch plays, loud chat, zero chill…"
+                ? t("lightningSetup.vibeExampleGaming")
                 : lane === "influencer"
-                  ? "e.g. Polished but real — aspirational mornings, honest reviews, brands love me…"
+                  ? t("lightningSetup.vibeExampleInfluencer")
                   : lane === "podcast"
-                    ? "e.g. Late-night conversation energy — curious, warm, the show everyone quotes…"
-                    : "e.g. Dark luxury with gold accents — confident, cinematic, unforgettable…"
+                    ? t("lightningSetup.vibeExamplePodcast")
+                    : t("lightningSetup.vibeExampleDefault")
             }
             value={vibe}
             onChange={(e) => setVibe(e.target.value)}
@@ -461,12 +462,12 @@ export default function LightningSetup({
             autoFocus
             placeholder={
               lane === "gaming"
-                ? "e.g. High-octane neon arcade energy — clutch plays, loud chat, zero chill…"
+                ? t("lightningSetup.vibeExampleGaming")
                 : lane === "influencer"
-                  ? "e.g. Polished but real — aspirational mornings, honest reviews, brands love me…"
+                  ? t("lightningSetup.vibeExampleInfluencer")
                   : lane === "podcast"
-                    ? "e.g. Late-night conversation energy — curious, warm, the show everyone quotes…"
-                    : "e.g. Dark luxury with gold accents — confident, cinematic, unforgettable…"
+                    ? t("lightningSetup.vibeExamplePodcast")
+                    : t("lightningSetup.vibeExampleDefault")
             }
             className="mt-5 w-full rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
           />
@@ -476,7 +477,7 @@ export default function LightningSetup({
               onClick={() => setStep(0)}
               className="flex items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-white/70"
             >
-              <ArrowLeft className="h-4 w-4" /> Back
+              <ArrowLeft className="h-4 w-4" /> {t("lightningSetup.backBtn")}
             </button>
             {/* AI path — the DEFAULT. Paid, because it's the full creative-director treatment. */}
             <button
@@ -485,9 +486,9 @@ export default function LightningSetup({
               className="flex flex-1 items-center justify-center gap-2 rounded-full bg-amber-400 px-6 py-3 font-bold text-black transition hover:scale-105 disabled:opacity-40"
             >
               {generating ? (
-                <><Loader2 className="h-4 w-4 animate-spin" /> The designer is cooking…</>
+                <><Loader2 className="h-4 w-4 animate-spin" /> {t("lightningSetup.designingLabel")}</>
               ) : (
-                <><Wand2 className="h-4 w-4" /> Design my page — 400 Visual Bucs</>
+                <><Wand2 className="h-4 w-4" /> {t("lightningSetup.designBtn")}</>
               )}
             </button>
           </div>
@@ -497,13 +498,13 @@ export default function LightningSetup({
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white/70 transition hover:text-white disabled:opacity-40"
           >
             {busy ? (
-              <><Loader2 className="h-4 w-4 animate-spin" /> Going live…</>
+              <><Loader2 className="h-4 w-4 animate-spin" /> {t("lightningSetup.goingLiveLabel")}</>
             ) : (
-              <><Zap className="h-4 w-4 text-amber-400" /> Skip the wait — go live instantly with the {laneMeta.label} template (free)</>
+              <><Zap className="h-4 w-4 text-amber-400" /> {t("lightningSetup.instantBtn", { lane: laneMeta.label })}</>
             )}
           </button>
           <p className="mt-2 text-center text-xs text-white/40">
-            The AI designs theme, layout, and sections. The template is the same skeleton, styled in gold and black — upgrade with AI anytime after.
+            {t("lightningSetup.step1Note")}
           </p>
         </div>
       )}
@@ -514,11 +515,11 @@ export default function LightningSetup({
           <div className={`${isLight ? "rounded-3xl border border-amber-400/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-8 text-center shadow-[0_0_80px_rgba(212,175,55,0.25)]" : "rounded-3xl border border-amber-400/40 bg-gradient-to-b from-[#1a1408] to-[#0d0a04] p-8 text-center shadow-[0_0_80px_rgba(212,175,55,0.25)]"}`}>
             <Sparkles className="mx-auto h-12 w-12 text-amber-400" />
             <h1 className="mt-4 font-black text-4xl text-white" style={{ fontFamily: "'Cinzel', serif" }}>
-              Your profile is LIVE.
+              {t("lightningSetup.liveHeading")}
             </h1>
             <p className="mx-auto mt-3 max-w-md text-white/70">
-              {live.display_name}'s page is out in the world — profile, catalog, tip jar,{" "}
-              <strong className="text-amber-300">all in one place</strong>. That was the cheat code. 🦈
+              {t("lightningSetup.liveSubLead", { name: live.display_name })}{" "}
+              <strong className="text-amber-300">{t("lightningSetup.liveSubStrong")}</strong>{t("lightningSetup.liveSubTail")}
             </p>
 
             <div className="mx-auto mt-6 flex max-w-md items-center gap-2 rounded-xl border border-white/10 bg-black/40 p-2 pl-4">
@@ -528,7 +529,7 @@ export default function LightningSetup({
                 className="flex items-center gap-1.5 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-black"
               >
                 {copied === "link" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied === "link" ? "Copied" : "Copy"}
+                {copied === "link" ? t("lightningSetup.copiedLabel") : t("lightningSetup.copyLabel")}
               </button>
             </div>
 
@@ -538,27 +539,27 @@ export default function LightningSetup({
                 onClick={() => void nativeShare()}
                 className="flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold text-black transition hover:scale-105"
               >
-                <Share2 className="h-4 w-4" /> Share my page
+                <Share2 className="h-4 w-4" /> {t("lightningSetup.shareBtn")}
               </button>
               <button
                 onClick={() => void copyText(embedSnippet, "embed")}
                 className="flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-white/70 transition hover:text-white"
-                title="Copy an embed snippet for your site or blog"
+                title={t("lightningSetup.embedTitle")}
               >
                 {copied === "embed" ? <Check className="h-4 w-4 text-emerald-400" /> : <Code2 className="h-4 w-4" />}
-                {copied === "embed" ? "Embed copied" : "Embed code"}
+                {copied === "embed" ? t("lightningSetup.embedCopiedLabel") : t("lightningSetup.embedCodeLabel")}
               </button>
               <Link
                 href="/home"
                 className="flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-white/70 transition hover:text-white"
               >
-                <Megaphone className="h-4 w-4" /> Post your first update
+                <Megaphone className="h-4 w-4" /> {t("lightningSetup.postUpdateBtn")}
               </Link>
               <Link
                 href={`/artist/${live.slug}`}
                 className="flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-white/70 transition hover:text-white"
               >
-                <ExternalLink className="h-4 w-4" /> See it live
+                <ExternalLink className="h-4 w-4" /> {t("lightningSetup.seeLiveBtn")}
               </Link>
             </div>
           </div>
@@ -571,9 +572,9 @@ export default function LightningSetup({
               onGoTab={(t) => onOpenEditor(t)}
             />
             <p className="mt-3 text-center text-xs text-white/40">
-              Everything else — themes, sections, bio — lives in the full editor.{" "}
+              {t("lightningSetup.checklistNoteLead")}{" "}
               <button onClick={() => onOpenEditor("designer")} className="text-amber-300 underline">
-                Open it
+                {t("lightningSetup.openItLink")}
               </button>
               .
             </p>

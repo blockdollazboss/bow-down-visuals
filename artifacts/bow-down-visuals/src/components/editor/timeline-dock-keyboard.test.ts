@@ -55,8 +55,8 @@ describe("TimelineDock keyboard handles — pins", () => {
     }
   });
   it("trim handles in BOTH clip variants carry the slider wiring", () => {
-    expect(src.match(/aria-label=\{`Trim clip \$\{i \+ 1\} start`\}/g)?.length).toBe(2);
-    expect(src.match(/aria-label=\{`Trim clip \$\{i \+ 1\} end`\}/g)?.length).toBe(2);
+    expect(src.match(/aria-label=\{t\("timelineDock\.trimStartAria", \{ n: i \+ 1 \}\)\}/g)?.length).toBe(2);
+    expect(src.match(/aria-label=\{t\("timelineDock\.trimEndAria", \{ n: i \+ 1 \}\)\}/g)?.length).toBe(2);
   });
   it("sliders speak positions in human words (fmt m:ss / seconds text)", () => {
     expect(src).toContain("aria-valuetext={fmt(exportRange.customStartSec)}");

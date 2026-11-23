@@ -19,6 +19,7 @@ import {
   useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle,
   type CSSProperties, type RefObject,
 } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Play, Pause, SkipBack, Film, Volume2, ListVideo,
   ChevronDown, ChevronUp, Maximize, Minimize, Info, Eye, Tv2,
@@ -136,6 +137,10 @@ function TimelinePreviewPlayer({
   songCrop,
   audioOffsetSec = 0,
 }: TimelinePreviewPlayerProps, ref) {
+  const { t } = useTranslation();
+  /* Pre-translated here: seekTo() declares its own local `t` (the target
+     time), which would shadow this translator inside that scope. */
+  const clipLabelPlain = t("timelinePreviewPlayer.clipErrorLabelPlain");
 
   /* ── Core state ── */
   const [currentTime,   setCurrentTime  ] = useState(0);
@@ -283,7 +288,7 @@ function TimelinePreviewPlayer({
     } else {
       const scene = scenes[sceneIdx];
       if (scene?.demoClipUrl && videoRef.current) {
-        loadClipWithOffset(scene, videoRef.current, `Clip ${sceneIdx + 1}`);
+        loadClipWithOffset(scene, videoRef.current, t("timelinePreviewPlayer.clipErrorLabel", { n: sceneIdx + 1 }));
       }
     }
 
@@ -347,7 +352,7 @@ function TimelinePreviewPlayer({
 
   function onAudioError() {
     const err = audioRef.current?.error;
-    const msg = err ? `Audio load error (code ${err.code}): ${err.message}` : "Audio failed to load";
+    const msg = err ? t("timelinePreviewPlayer.audioLoadErrorWithCode", { code: err.code, message: err.message }) : t("timelinePreviewPlayer.audioLoadFailedFallback");
     setLastError(msg);
   }
 
@@ -365,9 +370,9 @@ function TimelinePreviewPlayer({
     }).catch((e: Error) => {
       if (e.name === "NotAllowedError") {
         setNeedsUserTap(true);
-        setLastError("Autoplay blocked by browser. Tap the button below to start.");
+        setLastError(t("timelinePreviewPlayer.autoplayBlockedError"));
       } else {
-        setLastError(`Audio playback failed: ${e.message}`);
+        setLastError(t("timelinePreviewPlayer.audioPlaybackFailed", { message: e.message }));
       }
     });
   }
@@ -434,7 +439,7 @@ function TimelinePreviewPlayer({
     const firstScene = startIdx >= 0 ? scenes[startIdx] : undefined;
     if (firstScene?.demoClipUrl && videoRef.current) {
       const clipOffset = Math.max(0, start - (offsets[startIdx] ?? 0));
-      loadClipWithOffset(firstScene, videoRef.current, "Clip 1", clipOffset);
+      loadClipWithOffset(firstScene, videoRef.current, t("timelinePreviewPlayer.clipErrorLabel", { n: 1 }), clipOffset);
     }
   }
 
@@ -460,7 +465,7 @@ function TimelinePreviewPlayer({
 
     const scene = scenes[idx];
     if (scene?.demoClipUrl && videoRef.current) {
-      loadClipWithOffset(scene, videoRef.current, "Clip");
+      loadClipWithOffset(scene, videoRef.current, t("timelinePreviewPlayer.clipErrorLabelPlain"));
     }
   }
 
@@ -520,7 +525,7 @@ function TimelinePreviewPlayer({
     const scene = startIdx >= 0 ? scenes[startIdx] : undefined;
     if (scene?.demoClipUrl && videoRef.current) {
       const clipOffset = Math.max(0, start - (offsets[startIdx] ?? 0));
-      loadClipWithOffset(scene, videoRef.current, "Clip", clipOffset);
+      loadClipWithOffset(scene, videoRef.current, t("timelinePreviewPlayer.clipErrorLabelPlain"), clipOffset);
     }
   }
 
@@ -563,7 +568,7 @@ function TimelinePreviewPlayer({
       const scene = idx >= 0 ? scenes[idx] : undefined;
       if (scene?.demoClipUrl && videoRef.current) {
         const clipOffset = Math.max(0, t - (offsets[idx] ?? 0));
-        loadClipWithOffset(scene, videoRef.current, "Clip", clipOffset, isPlayingNow);
+        loadClipWithOffset(scene, videoRef.current, clipLabelPlain, clipOffset, isPlayingNow);
       } else if (videoRef.current) {
         videoRef.current.pause();
       }
@@ -653,7 +658,7 @@ function TimelinePreviewPlayer({
             className="w-full h-full object-contain"
             onError={(e) => {
               const code = (e.currentTarget as HTMLVideoElement).error?.code ?? "?";
-              setLastError(`Video error scene ${sceneIdx + 1}: code ${code}`);
+              setLastError(t("timelinePreviewPlayer.videoError", { n: sceneIdx + 1, code }));
             }}
             data-testid="timeline-preview-video"
           />
@@ -663,7 +668,7 @@ function TimelinePreviewPlayer({
               <Film className="h-7 w-7 text-white/20" />
             </div>
             <p className="text-sm font-bold text-white/50">
-              Scene {sceneIdx + 1}: {currentScene?.section || "—"}
+              {t("timelinePreviewPlayer.scenePlaceholderLabel", { n: sceneIdx + 1, section: currentScene?.section || "—" })}
             </p>
             {currentScene?.lyricLine && (
               <p className="text-xs text-white/25 italic text-center px-6 max-w-xs">
@@ -675,7 +680,7 @@ function TimelinePreviewPlayer({
                 {fmt(currentTime - (offsets[sceneIdx] ?? 0))} / {fmt(durs[sceneIdx] ?? 5)}
               </p>
             )}
-            <p className="text-[10px] text-white/20">No clip — audio and captions still playing</p>
+            <p className="text-[10px] text-white/20">{t("timelinePreviewPlayer.noClipNote")}</p>
           </div>
         )}
 
@@ -698,8 +703,7 @@ function TimelinePreviewPlayer({
         <div className="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/70 border border-white/10 backdrop-blur-sm">
           <Film className="h-3 w-3 text-primary/60" />
           <span className="text-[10px] font-bold text-white/70">
-            Scene {sceneIdx + 1}/{scenes.length}
-            {currentScene?.section ? ` · ${currentScene.section}` : ""}
+            {currentScene?.section ? t("timelinePreviewPlayer.sceneBadgeWithSection", { current: sceneIdx + 1, total: scenes.length, section: currentScene.section }) : t("timelinePreviewPlayer.sceneBadge", { current: sceneIdx + 1, total: scenes.length })}
           </span>
         </div>
 
@@ -707,8 +711,8 @@ function TimelinePreviewPlayer({
         <button
           type="button"
           onClick={toggleFullscreen}
-          aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-          title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          aria-label={isFullscreen ? t("timelinePreviewPlayer.exitFullscreenLabel") : t("timelinePreviewPlayer.enterFullscreenLabel")}
+          title={isFullscreen ? t("timelinePreviewPlayer.exitFullscreenLabel") : t("timelinePreviewPlayer.enterFullscreenLabel")}
           className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 border border-white/10 text-white/50 hover:text-white/90 hover:bg-black/80 transition-colors backdrop-blur-sm"
         >
           {isFullscreen ? <Minimize className="h-3.5 w-3.5" /> : <Maximize className="h-3.5 w-3.5" />}
@@ -719,7 +723,7 @@ function TimelinePreviewPlayer({
           <div className="absolute bottom-2 right-2 flex items-center gap-1.5 px-2 py-1 rounded-md bg-primary/90 pointer-events-none">
             <div className="h-1.5 w-1.5 rounded-full bg-black animate-pulse" />
             <span className="text-[10px] font-black text-black uppercase tracking-wide">
-              {mode === "scene" ? "Scene Preview" : "Timeline Active"}
+              {mode === "scene" ? t("timelinePreviewPlayer.scenePreviewBadge") : t("timelinePreviewPlayer.timelineActiveBadge")}
             </span>
           </div>
         )}
@@ -730,7 +734,7 @@ function TimelinePreviewPlayer({
             type="button"
             onClick={currentTime > 0 ? resumeTimeline : startTimeline}
             className="absolute inset-0 flex items-center justify-center"
-            aria-label="Start preview"
+            aria-label={t("timelinePreviewPlayer.startPreviewAria")}
           >
             <div className="h-14 w-14 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center hover:bg-primary/30 transition-colors backdrop-blur-sm">
               <Play className="h-6 w-6 text-primary ml-0.5" />
@@ -749,9 +753,9 @@ function TimelinePreviewPlayer({
             <div className="h-16 w-16 rounded-full bg-primary/20 border-2 border-primary/60 flex items-center justify-center hover:bg-primary/30 transition-colors">
               <Volume2 className="h-7 w-7 text-primary" />
             </div>
-            <p className="text-sm font-black text-white">Tap to Start Timeline Preview</p>
+            <p className="text-sm font-black text-white">{t("timelinePreviewPlayer.tapToStartTitle")}</p>
             <p className="text-xs text-white/40 text-center max-w-xs px-4">
-              Browser blocked autoplay. Tap anywhere on this area to start audio.
+              {t("timelinePreviewPlayer.tapToStartSub")}
             </p>
           </button>
         )}
@@ -766,11 +770,10 @@ function TimelinePreviewPlayer({
           <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-white/[0.07] bg-white/[0.02] text-[10px] text-white/35 leading-relaxed">
             <Info className="h-3 w-3 shrink-0 mt-0.5 text-white/25" />
             <span>
-              Captions are <strong className="text-white/50">HTML overlays</strong> — visible in normal view and{" "}
+              {t("timelinePreviewPlayer.captionInfoLead")} <strong className="text-white/50">{t("timelinePreviewPlayer.captionInfoStrong")}</strong>{t("timelinePreviewPlayer.captionInfoMid")} {" "}
               <button type="button" onClick={toggleFullscreen} className="text-primary/60 underline hover:text-primary transition-colors">
-                Custom Fullscreen ↗
-              </button>.
-              Browser native fullscreen hides overlays. To embed them permanently, use the <strong className="text-white/50">Export</strong> tab.
+                {t("timelinePreviewPlayer.captionInfoLink")}
+              </button>{t("timelinePreviewPlayer.captionInfoTail")} <strong className="text-white/50">{t("timelinePreviewPlayer.captionInfoExport")}</strong>{t("timelinePreviewPlayer.captionInfoEnd")}
             </span>
           </div>
         )}
@@ -787,7 +790,7 @@ function TimelinePreviewPlayer({
                 : "border-white/10 bg-white/[0.04] text-white/60 hover:text-white/90 hover:border-white/20"
             }`}
           >
-            <ListVideo className="h-3.5 w-3.5" /> Preview Timeline
+            <ListVideo className="h-3.5 w-3.5" /> {t("timelinePreviewPlayer.previewTimelineBtn")}
           </button>
           <button
             type="button"
@@ -799,7 +802,7 @@ function TimelinePreviewPlayer({
                 : "border-white/10 bg-white/[0.04] text-white/60 hover:text-white/90 hover:border-white/20"
             }`}
           >
-            <Film className="h-3.5 w-3.5" /> Preview Scene
+            <Film className="h-3.5 w-3.5" /> {t("timelinePreviewPlayer.previewSceneBtn")}
           </button>
         </div>
 
@@ -811,7 +814,7 @@ function TimelinePreviewPlayer({
             onClick={startTimeline}
             className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold border border-white/10 bg-white/[0.03] text-white/50 hover:text-white/80 transition-colors"
           >
-            <SkipBack className="h-3.5 w-3.5" /> Restart
+            <SkipBack className="h-3.5 w-3.5" /> {t("timelinePreviewPlayer.restartBtn")}
           </button>
           <button
             type="button"
@@ -820,14 +823,14 @@ function TimelinePreviewPlayer({
             className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold border border-white/10 bg-white/[0.03] text-white/50 hover:text-white/80 transition-colors"
           >
             {playing
-              ? <><Pause className="h-3.5 w-3.5" /> Pause Timeline</>
-              : <><Play  className="h-3.5 w-3.5" /> Resume Timeline</>}
+              ? <><Pause className="h-3.5 w-3.5" /> {t("timelinePreviewPlayer.pauseTimelineBtn")}</>
+              : <><Play  className="h-3.5 w-3.5" /> {t("timelinePreviewPlayer.resumeTimelineBtn")}</>}
           </button>
           <button
             type="button"
             onClick={toggleFullscreen}
-            aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-            title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+            aria-label={isFullscreen ? t("timelinePreviewPlayer.exitFullscreenLabel") : t("timelinePreviewPlayer.enterFullscreenLabel")}
+            title={isFullscreen ? t("timelinePreviewPlayer.exitFullscreenLabel") : t("timelinePreviewPlayer.enterFullscreenLabel")}
             className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${
               isFullscreen
                 ? "border-primary/40 bg-primary/10 text-primary"
@@ -849,15 +852,14 @@ function TimelinePreviewPlayer({
           }`}
         >
           <Eye className="h-3.5 w-3.5" />
-          {burnPreview ? "Showing: Burned-In Caption Style" : "Preview Burned-In Caption Style"}
+          {burnPreview ? t("timelinePreviewPlayer.burnShowingLabel") : t("timelinePreviewPlayer.burnPreviewLabel")}
         </button>
 
         {/* PiP warning */}
         <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-white/[0.06] bg-white/[0.02] text-[10px] text-white/30 leading-relaxed">
           <Tv2 className="h-3 w-3 shrink-0 mt-0.5 text-white/20" />
           <span>
-            <strong className="text-white/40">Picture-in-Picture</strong> cannot show HTML captions (browser limitation).
-            Use Custom Fullscreen or burn captions into the export.
+            <strong className="text-white/40">{t("timelinePreviewPlayer.pipStrong")}</strong>{t("timelinePreviewPlayer.pipTail")}
           </span>
         </div>
 
@@ -884,18 +886,18 @@ function TimelinePreviewPlayer({
             <span className={`flex items-center gap-1.5 ${audioPlaying ? "text-blue-400/80" : "text-white/30"}`}>
               <Volume2 className="h-3 w-3 shrink-0 mt-0.5" />
               {audioPlaying
-                ? "Audio playing — continuous across all scenes"
+                ? t("timelinePreviewPlayer.audioPlayingStatus")
                 : audioReady
-                  ? "Audio ready — click Preview Timeline to start"
-                  : "Audio loading…"}
+                  ? t("timelinePreviewPlayer.audioReadyStatus")
+                  : t("timelinePreviewPlayer.audioLoadingStatus")}
             </span>
           ) : (
             <span className="text-amber-400/70 flex items-start gap-1.5">
               <Volume2 className="h-3 w-3 shrink-0 mt-0.5" />
               <span>
-                <strong className="text-amber-300/90">No song audio found.</strong>{" "}
-                Go to the <strong className="text-amber-300/90">Music</strong> tab, upload your song, then click{" "}
-                <strong className="text-amber-300/90">"Use Song In Final Video"</strong>. Captions are still playing via timer.
+                <strong className="text-amber-300/90">{t("timelinePreviewPlayer.noAudioStrong")}</strong>{" "}
+                {t("timelinePreviewPlayer.noAudioLead")} <strong className="text-amber-300/90">{t("timelinePreviewPlayer.noAudioMusic")}</strong>{t("timelinePreviewPlayer.noAudioMid")} {" "}
+                <strong className="text-amber-300/90">{t("timelinePreviewPlayer.noAudioUseSong")}</strong>{t("timelinePreviewPlayer.noAudioTail")}
               </span>
             </span>
           )}
@@ -916,7 +918,7 @@ function TimelinePreviewPlayer({
               type="button"
               onClick={() => jumpToScene(i)}
               data-testid={`timeline-scene-pill-${i}`}
-              title={`Jump to ${fmt(offsets[i] ?? 0)}`}
+              title={t("timelinePreviewPlayer.jumpToTitle", { time: fmt(offsets[i] ?? 0) })}
               className={`shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold transition-all ${
                 i === sceneIdx
                   ? "border-primary/50 bg-primary/15 text-primary"
@@ -925,7 +927,7 @@ function TimelinePreviewPlayer({
             >
               <span>{s.section || `#${i + 1}`}</span>
               <span className="text-white/20 text-[8px]">{fmt(offsets[i] ?? 0)}</span>
-              {!s.demoClipUrl && <span className="text-white/15 text-[8px]">no clip</span>}
+              {!s.demoClipUrl && <span className="text-white/15 text-[8px]">{t("timelinePreviewPlayer.noClipLabel")}</span>}
             </button>
           ))}
         </div>
@@ -937,7 +939,7 @@ function TimelinePreviewPlayer({
             onClick={() => setDebugOpen(o => !o)}
             className="w-full flex items-center justify-between px-3 py-2 text-[10px] font-black text-white/30 uppercase tracking-widest hover:text-white/50 transition-colors"
           >
-            <span>Timeline Debug</span>
+            <span>{t("timelinePreviewPlayer.debugTitle")}</span>
             {debugOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
           </button>
           {debugOpen && (

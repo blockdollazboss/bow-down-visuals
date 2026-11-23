@@ -84,8 +84,8 @@ describe("SiteMode's profile surface — store + tip entry points intact (audit 
       'import { merchShopHref } from "@/lib/profile-shop-link";',
     );
     expect(profileSectionsSource).toContain("const shopHref = merchShopHref(profile);");
-    expect(profileSectionsSource).toContain("Full shop");
-    expect(profileSectionsSource).toContain("Visit the shop");
+    expect(profileSectionsSource).toContain('t("artistProfileSections.fullShop")');
+    expect(profileSectionsSource).toContain('t("artistProfileSections.visitShopCta")');
   });
 
   it("tip entry point: ProfileActions carries the Tip Jar link to /tips/<slug>", () => {
@@ -95,6 +95,6 @@ describe("SiteMode's profile surface — store + tip entry points intact (audit 
        exactly `/tips/${encodeURIComponent(slug)}` (pinned by
        lib/one-tip-jar.test.ts), so the door is unchanged. */
     expect(profileSectionsSource).toContain("href={jarPath(profile.slug)}");
-    expect(profileSectionsSource).toContain("Tip Jar");
+    expect(profileSectionsSource).toContain('t("artistProfileSections.tipJar")');
   });
 });

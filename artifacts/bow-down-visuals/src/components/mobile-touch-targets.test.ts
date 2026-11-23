@@ -42,7 +42,7 @@ describe("S27-01 — BowDownAIGuide touch tab", () => {
 
   it("renders the hidden state's peek as a real button on touch", () => {
     expect(guideSource).toContain('data-testid="guide-touch-tab"');
-    expect(guideSource).toContain('aria-label="Show Bow Down Playlist"');
+    expect(guideSource).toContain('aria-label={t("bowDownAiGuide.showPlaylistAria")}');
     expect(guideSource).toContain("isHidden && coarsePointer");
     /* The slide transform must leave the wide peek visible, not 6px. */
     expect(guideSource).toContain("slideXform(currentSnap, peekPx)");
@@ -56,7 +56,7 @@ describe("S27-01 — BowDownAIGuide touch tab", () => {
 
 describe("S27-02 — Guide minimize hit area", () => {
   it("extends the 24px chip to a 40px hit area without resizing it", () => {
-    expect(guideSource).toContain('aria-label="Minimize playlist"');
+    expect(guideSource).toContain('aria-label={t("bowDownAiGuide.minimizePlaylistAria")}');
     expect(guideSource).toContain("h-6 w-6");
     expect(guideSource).toContain("after:-inset-2");
   });

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { mediaUrl } from "@/lib/media-cdn";
 import { PixelSprite } from "@/components/pixel-headline";
@@ -147,6 +148,7 @@ async function fetchStatus(): Promise<JackpotStatus> {
 }
 
 export function CheatCodeJackpot() {
+ const { t } = useTranslation();
  const { user, getAccessToken, refreshProfile } = useAuth();
  const [location] = useLocation();
  const isLight = useIsLightTheme();
@@ -255,13 +257,13 @@ export function CheatCodeJackpot() {
  const wait = data.retryAfterSeconds;
  const waitText =
  wait != null && wait > 0
- ? ` Try again in ${wait >= 3600 ? `~${Math.round(wait / 3600)}h` : `~${Math.ceil(wait / 60)}m`}.`
+ ? (wait >= 3600 ? t("cheatCodeJackpot.retryInHours", { n: Math.round(wait / 3600) }) : t("cheatCodeJackpot.retryInMinutes", { n: Math.ceil(wait / 60) }))
  : "";
  showToast(
- (data.error ?? "Too many attempts — take a breath.") + waitText,
+ (data.error ?? t("cheatCodeJackpot.tooManyAttemptsFallback")) + waitText,
  );
  } else if (data.correct && data.claimed) {
- const name = data.winnerDisplayName ?? "Champion";
+ const name = data.winnerDisplayName ?? t("cheatCodeJackpot.championFallback");
  setCelebration({ name, prize: data.prizeCredits ?? 0 });
  if (!reducedMotion) playFanfare();
  void refreshProfile();
@@ -278,7 +280,7 @@ export function CheatCodeJackpot() {
  } else if (data.claimed) {
  showToast(
  data.message ??
- `Already claimed by ${data.winnerDisplayName ?? "someone"} — better luck next month.`,
+ t("cheatCodeJackpot.alreadyClaimed", { name: data.winnerDisplayName ?? t("cheatCodeJackpot.someoneFallback") }),
  );
  void refreshStatus();
  } else if (data.error) {
@@ -290,13 +292,13 @@ export function CheatCodeJackpot() {
  if (data.triesLeft != null) {
  showToast(
  data.triesLeft > 0
- ? `Wrong code — ${data.triesLeft} ${data.triesLeft === 1 ? "try" : "tries"} left today.`
- : "Wrong code — that's your 3 tries for today.",
+ ? data.triesLeft === 1 ? t("cheatCodeJackpot.wrongCodeOne", { count: data.triesLeft }) : t("cheatCodeJackpot.wrongCodeOther", { count: data.triesLeft })
+ : t("cheatCodeJackpot.wrongCodeFinal"),
  );
  }
  }
  } catch {
- showToast("Could not check the code. Try again.");
+ showToast(t("cheatCodeJackpot.checkFailedToast"));
  } finally {
  submittingRef.current = false;
  setSubmitting(false);
@@ -375,35 +377,35 @@ export function CheatCodeJackpot() {
  switch (phase) {
  case "live":
  return {
- title: `CHEAT CODE JACKPOT — ${(status?.prizeCredits ?? 10000).toLocaleString("en-US")} Visual Bucs unclaimed`,
- sub: `One code for the whole site · ends ${formatJackpotDate(status?.endsAt)}`,
+ title: t("cheatCodeJackpot.bannerLiveTitle", { amount: (status?.prizeCredits ?? 10000).toLocaleString("en-US") }),
+ sub: t("cheatCodeJackpot.bannerLiveSub", { date: formatJackpotDate(status?.endsAt) }),
  accent: true,
  };
  case "claimed":
  return {
- title: `🏆 ${status?.winnerDisplayName ?? "a sharp player"} won the jackpot`,
- sub: `+${(status?.prizeCredits ?? 10000).toLocaleString("en-US")} Visual Bucs claimed — think you can beat them? A new code is coming`,
+ title: t("cheatCodeJackpot.bannerClaimedTitle", { name: status?.winnerDisplayName ?? t("cheatCodeJackpot.sharpPlayerFallback") }),
+ sub: t("cheatCodeJackpot.bannerClaimedSub", { amount: (status?.prizeCredits ?? 10000).toLocaleString("en-US") }),
  accent: true,
  };
  case "upcoming":
  return {
- title: "The next jackpot month is loading…",
- sub: `A new secret code goes live — one winner takes ${(status?.prizeCredits ?? 10000).toLocaleString("en-US")} Visual Bucs`,
+ title: t("cheatCodeJackpot.bannerUpcomingTitle"),
+ sub: t("cheatCodeJackpot.bannerUpcomingSub", { amount: (status?.prizeCredits ?? 10000).toLocaleString("en-US") }),
  accent: false,
  };
  case "ended":
  return {
  title: status?.winnerDisplayName
- ? `👑 ${status.winnerDisplayName} took the crown`
- : "Month over with no winner",
- sub: "A new secret code is on the way",
+ ? t("cheatCodeJackpot.bannerEndedTitleNamed", { name: status.winnerDisplayName })
+ : t("cheatCodeJackpot.bannerEndedTitle"),
+ sub: t("cheatCodeJackpot.bannerEndedSub"),
  accent: false,
  };
  case "none":
  default:
  return {
- title: "Cheat Code Jackpot — coming soon",
- sub: "One secret code for the whole site. One winner takes the Visual Bucs.",
+ title: t("cheatCodeJackpot.bannerNoneTitle"),
+ sub: t("cheatCodeJackpot.bannerNoneSub"),
  accent: false,
  };
  }
@@ -476,13 +478,13 @@ export function CheatCodeJackpot() {
  "transition-colors",
  )}
  >
- Enter code
+\1{t("cheatCodeJackpot.enterCodeBtn")}
  </button>
  )}
  <button
  type="button"
  onClick={dismissBanner}
- aria-label="Dismiss jackpot banner"
+ aria-label={t("cheatCodeJackpot.dismissBannerAria")}
  className={`shrink-0 px-2 text-lg leading-none ${isLight ? "text-[#7A5A12]/70 hover:text-[#7A5A12]" : "text-white/40 hover:text-white/80"}`}
  >
  ×
@@ -497,7 +499,7 @@ export function CheatCodeJackpot() {
  <button
  type="button"
  onClick={() => setPadOpen((v) => !v)}
- aria-label={padOpen ? "Close directional pad" : "Open directional pad"}
+ aria-label={padOpen ? t("cheatCodeJackpot.closePadAria") : t("cheatCodeJackpot.openPadAria")}
  aria-expanded={padOpen}
  className={cn(
  "flex h-14 w-14 items-center justify-center",
@@ -521,7 +523,7 @@ export function CheatCodeJackpot() {
  tabIndex={-1}
  role="dialog"
  aria-modal="true"
- aria-label="Enter the cheat code"
+ aria-label={t("cheatCodeJackpot.enterCodeDialogAria")}
  className="fixed inset-0 z-[9991] flex items-center justify-center bg-black/80 p-6 backdrop-blur-sm"
  onClick={() => setPadOpen(false)}
  >
@@ -534,11 +536,10 @@ export function CheatCodeJackpot() {
  onClick={(e) => e.stopPropagation()}
  >
  <p className="pixel-display text-xs sm:text-sm tracking-[0.18em] text-[#F5DE8E] uppercase">
- Enter the code
+\1{t("cheatCodeJackpot.enterCodeHeading")}
  </p>
  <p className="mt-2 text-xs text-white/50 leading-relaxed">
- The secret {codeLength}-move combo. Arrows on your keyboard work
- too — anywhere on the page.
+ {t("cheatCodeJackpot.padHint", { count: codeLength })}
  </p>
 
  {/* input progress */}
@@ -548,7 +549,7 @@ export function CheatCodeJackpot() {
  >
  {buffer.length === 0 ? (
  <span className="text-xs text-white/30">
- {codeLength} moves, one shot at glory…
+ {t("cheatCodeJackpot.padEmptyHint", { count: codeLength })}
  </span>
  ) : (
  buffer.map((d, i) => (
@@ -583,7 +584,7 @@ export function CheatCodeJackpot() {
  onClick={clearBuffer}
  className="text-xs text-white/40 underline-offset-2 hover:text-white/70 hover:underline"
  >
- Clear
+\1{t("cheatCodeJackpot.clearBtn")}
  </button>
  <button
  type="button"
@@ -594,11 +595,11 @@ export function CheatCodeJackpot() {
  "hover:bg-white/10 transition-colors",
  )}
  >
- Close
+\1{t("cheatCodeJackpot.closeBtn")}
  </button>
  </div>
  {submitting && (
- <p className="mt-3 text-xs text-[#F5DE8E]/80">Checking…</p>
+ <p className="mt-3 text-xs text-[#F5DE8E]/80">{t("cheatCodeJackpot.checkingLabel")}</p>
  )}
  </div>
  </div>
@@ -635,7 +636,7 @@ export function CheatCodeJackpot() {
  tabIndex={-1}
  role="dialog"
  aria-modal="true"
- aria-label="Sign in to enter the jackpot"
+ aria-label={t("cheatCodeJackpot.signInDialogAria")}
  className="fixed inset-0 z-[9992] flex items-center justify-center bg-black/80 p-6 backdrop-blur-sm"
  onClick={() => setSignInPrompt(false)}
  >
@@ -644,11 +645,10 @@ export function CheatCodeJackpot() {
  onClick={(e) => e.stopPropagation()}
  >
  <p className="pixel-display text-sm tracking-[0.18em] text-[#F5DE8E] uppercase">
- Hold up, player
+\1{t("cheatCodeJackpot.signInHeading")}
  </p>
  <p className="mt-3 text-sm text-white/60 leading-relaxed">
- You need an account to claim the jackpot — otherwise anyone could
- snatch your 10,000 Visual Bucs.
+ {t("cheatCodeJackpot.signInBody")}
  </p>
  <div className="mt-6 flex flex-col gap-3">
  <a
@@ -659,14 +659,14 @@ export function CheatCodeJackpot() {
  "hover:bg-[#C9A84C]/30 transition-colors text-center",
  )}
  >
- Sign in
+\1{t("cheatCodeJackpot.signInBtn")}
  </a>
  <button
  type="button"
  onClick={() => setSignInPrompt(false)}
  className="text-xs text-white/40 hover:text-white/70"
  >
- Keep looking for the code
+\1{t("cheatCodeJackpot.keepLookingBtn")}
  </button>
  </div>
  </div>
@@ -678,7 +678,7 @@ export function CheatCodeJackpot() {
  <div
  role="dialog"
  aria-modal="true"
- aria-label="Jackpot won"
+ aria-label={t("cheatCodeJackpot.wonDialogAria")}
  className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 p-6 backdrop-blur-sm"
  onClick={() => setCelebration(null)}
  >
@@ -693,7 +693,7 @@ export function CheatCodeJackpot() {
  <div className="mb-6 flex justify-center">
  <img
  src={mediaUrl("thy-cheat-code-8bit.webp")}
- alt="Thy Cheat Code"
+ alt={t("cheatCodeJackpot.mascotAlt")}
  width={120}
  height={120}
  draggable={false}
@@ -702,10 +702,10 @@ export function CheatCodeJackpot() {
  />
  </div>
  <p className="pixel-display pixel-gold-text text-2xl sm:text-4xl leading-[1.6]">
- Jackpot!
+\1{t("cheatCodeJackpot.jackpotExclaim")}
  </p>
  <p className="pixel-display mt-4 text-sm sm:text-base tracking-[0.2em] text-[#F5DE8E] uppercase">
- +{celebration.prize.toLocaleString("en-US")} Visual Bucs
+ {t("cheatCodeJackpot.prizeLine", { amount: celebration.prize.toLocaleString("en-US") })}
  </p>
  <div
  className="pixel-divider my-6 justify-center"
@@ -716,17 +716,16 @@ export function CheatCodeJackpot() {
  ))}
  </div>
  <p className="text-white/80 text-base sm:text-lg leading-relaxed">
- Thank you,{" "}
+ {t("cheatCodeJackpot.thankYouLead")}{" "}
  <span className="text-[#F5DE8E] font-semibold">
  {celebration.name}
  </span>
  .
  <br />
- You cracked the code — the King Shark bows to you.
+\1{t("cheatCodeJackpot.crackedLine")}
  </p>
  <p className="mt-4 text-white/40 text-xs leading-relaxed">
- One code, one winner, one month. Your Visual Bucs are already in
- your balance.
+ {t("cheatCodeJackpot.celebrationNote")}
  </p>
  <button
  type="button"
@@ -737,7 +736,7 @@ export function CheatCodeJackpot() {
  "hover:bg-[#C9A84C]/25 transition-colors",
  )}
  >
- Keep creating
+\1{t("cheatCodeJackpot.keepCreatingBtn")}
  </button>
  </div>
  </div>
@@ -765,10 +764,11 @@ function PadButton({
  onPress: (dir: Direction) => void;
  disabled: boolean;
 }) {
+ const { t } = useTranslation();
  return (
  <button
  type="button"
- aria-label={`Move ${dir}`}
+ aria-label={t("cheatCodeJackpot.moveAria", { dir })}
  disabled={disabled}
  onPointerDown={(e) => {
  e.preventDefault();

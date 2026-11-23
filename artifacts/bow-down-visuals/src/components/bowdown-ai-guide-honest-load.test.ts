@@ -51,7 +51,7 @@ describe("the playlist load: a failed first load is not an empty playlist (fixed
   it("render order: spinner, failed + retry, genuine empty, list", () => {
     const spinIdx = guide.indexOf("{!loaded ? (");
     const errIdx = guide.indexOf(") : tracks.length === 0 && loadError ? (");
-    const emptyIdx = guide.indexOf("No tracks yet — the owner can upload songs here.");
+    const emptyIdx = guide.indexOf('t("bowDownAiGuide.noTracksNote")');
     expect(spinIdx).toBeGreaterThan(-1);
     expect(errIdx).toBeGreaterThan(spinIdx);
     expect(emptyIdx).toBeGreaterThan(errIdx);
@@ -60,7 +60,7 @@ describe("the playlist load: a failed first load is not an empty playlist (fixed
   it("the retry re-runs the real loader", () => {
     expect(guide).toContain('data-testid="btn-retry-playlist"');
     expect(guide).toContain("onClick={() => void refresh()}");
-    expect(guide).toContain("Couldn&rsquo;t load the playlist.");
+    expect(guide).toContain('t("bowDownAiGuide.loadFailedLead")');
   });
 });
 
@@ -74,17 +74,17 @@ describe("the admin probe is fail-closed — unchanged", () => {
 describe("the playlist writes check their answers — unchanged", () => {
   it("the upload throws the server's message on non-ok before refreshing", () => {
     const upload = guide.slice(guide.indexOf("const handleFile = useCallback"), guide.indexOf("const handleDelete = useCallback"));
-    expect(upload).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Upload failed."));');
+    expect(upload).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("bowDownAiGuide.uploadFailedFallback")));');
     expect(upload.indexOf('throw new Error(apiErrorMessage(data, "Upload failed."))')).toBeLessThan(upload.indexOf("await refresh();"));
   });
 
   it("the delete throws on non-ok before stopping playback or refreshing", () => {
     const del = guide.slice(guide.indexOf("const handleDelete = useCallback"), guide.indexOf("return (\n    <div className=\"space-y-2\">"));
-    expect(del).toContain('if (!res.ok) throw new Error("Delete failed.");');
+    expect(del).toContain('if (!res.ok) throw new Error(t("bowDownAiGuide.deleteFailedFallback"));');
     expect(del.indexOf('throw new Error("Delete failed.")')).toBeLessThan(del.indexOf("await refresh();"));
   });
 
   it("a failed play sets its error line instead of showing playing", () => {
-    expect(guide).toContain('.catch(() => setError("Couldn\'t play that track."));');
+    expect(guide).toContain('.catch(() => setError(t("bowDownAiGuide.playFailedError")));');
   });
 });

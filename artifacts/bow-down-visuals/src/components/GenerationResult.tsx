@@ -1,5 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../lib/api-error";
 import { useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, Check, Save, Loader2, FileText, FileDown, ChevronDown, ChevronUp, Music, AlertCircle, AudioWaveform } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,6 +52,7 @@ function parseSections(raw: string): Section[] {
 }
 
 function CopyButton({ text }: { text: string }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   function handleCopy() {
     navigator.clipboard.writeText(text);
@@ -64,7 +66,7 @@ function CopyButton({ text }: { text: string }) {
       data-testid="btn-copy-section"
     >
       {copied ? <Check className="h-3.5 w-3.5 text-green-400" /> : <Copy className="h-3.5 w-3.5" />}
-      {copied ? "Copied!" : "Copy"}
+      {copied ? t("generationResult.copiedLabel") : t("generationResult.copyLabel")}
     </button>
   );
 }
@@ -122,6 +124,7 @@ interface GenerationResultProps {
 }
 
 export function GenerationResult({ result, onReset, saveMetadata, initialScenes, scenes: externalScenes, onScenesChange, artistVault, onSaved, showScenes = true, collapsibleSections = false }: GenerationResultProps) {
+  const { t } = useTranslation();
   const { addAsset } = useHubProject();
   const sections = parseSections(result);
   const musicPromptSection = sections.find((s) => /ai music prompt/i.test(s.title));
@@ -160,7 +163,7 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
 
   function handleCopyAll() {
     navigator.clipboard.writeText(result);
-    toast({ title: "Copied!", description: "All content copied to clipboard." });
+    toast({ title: t("generationResult.copiedAllTitle"), description: t("generationResult.copiedAllDesc") });
   }
 
   function handleDownloadTxt() {
@@ -191,7 +194,7 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
     setAudioError(null);
     try {
       const token = await getAccessToken();
-      if (!token) throw new Error("You need to be signed in to generate audio.");
+      if (!token) throw new Error(t("generationResult.signInForAudioError"));
       const resp = await generateMusicAudio(token, {
         prompt: musicPromptSection.content,
         artistName: saveMetadata.artistName,
@@ -207,9 +210,9 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
         detail: saveMetadata.projectType ? `${saveMetadata.projectType} · AI audio` : "AI audio",
       });
       refreshProfile();
-      toast({ title: "Audio generated!", description: "It will be attached to this project when you save." });
+      toast({ title: t("generationResult.audioGeneratedTitle"), description: t("generationResult.audioGeneratedDesc") });
     } catch (err) {
-      const msg = plainErrorText(err, "Could not generate audio.");
+      const msg = plainErrorText(err, t("generationResult.generateAudioFailedFallback"));
       if (msg === "out_of_credits") {
         setAudioOutOfCredits(true);
         refreshProfile();
@@ -223,7 +226,7 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
 
   async function handleSave() {
     if (!user) {
-      toast({ title: "Sign in required", description: "Sign in to save your projects.", variant: "destructive" });
+      toast({ title: t("generationResult.signInRequiredTitle"), description: t("generationResult.signInRequiredDesc"), variant: "destructive" });
       return;
     }
     setSaving(true);
@@ -256,18 +259,18 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
         }),
       });
       if (!res.ok) {
-        const err = (await res.json().catch(() => ({ error: "Save failed" }))) as { error?: string };
-        throw new Error(apiErrorMessage(err, "Save failed"));
+        const err = (await res.json().catch(() => ({ error: t("generationResult.saveFailed") }))) as { error?: string };
+        throw new Error(apiErrorMessage(err, t("generationResult.saveFailed")));
       }
       const saved_data = (await res.json()) as { id: string };
       setSaved(true);
       setSavedProjectId(saved_data.id ?? null);
       if (onSaved && saved_data.id) onSaved(saved_data.id);
-      toast({ title: "Project saved!", description: "Find it in My Projects." });
+      toast({ title: t("generationResult.projectSavedTitle"), description: t("generationResult.projectSavedDesc") });
     } catch (err: unknown) {
       toast({
-        title: "Save failed",
-        description: plainErrorText(err, "Could not save project."),
+        title: t("generationResult.saveFailed"),
+        description: plainErrorText(err, t("generationResult.saveFailedDescFallback")),
         variant: "destructive",
       });
     } finally {
@@ -281,7 +284,7 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
         <div>
           <div className="flex items-center gap-2 mb-1">
             <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs font-bold tracking-widest text-primary uppercase">Result Ready</span>
+            <span className="text-xs font-bold tracking-widest text-primary uppercase">{t("generationResult.resultReadyLabel")}</span>
           </div>
           <h2 className="text-2xl font-black text-white">{saveMetadata.projectType}</h2>
         </div>
@@ -289,12 +292,12 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
           <Button variant="outline" size="sm" onClick={handleCopyAll}
             className="border-white/10 bg-white/5 text-white hover:bg-white/10 gap-2"
             data-testid="btn-copy-all">
-            <Copy className="h-4 w-4" /> Copy All
+            <Copy className="h-4 w-4" /> {t("generationResult.copyAllBtn")}
           </Button>
           <Button variant="outline" size="sm" onClick={onReset}
             className="border-white/10 bg-white/5 text-white/50 hover:bg-white/10 hover:text-white gap-2"
             data-testid="btn-generate-again">
-            Generate Again
+            {t("generationResult.generateAgainBtn")}
           </Button>
           <Button variant="outline" size="sm" onClick={handleDownloadTxt}
             className="border-white/10 bg-white/5 text-white hover:bg-white/10 gap-2"
@@ -314,11 +317,11 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
         <div className="bg-primary/5 border border-primary/20 rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <Save className="h-5 w-5 text-primary shrink-0 mt-0.5 sm:mt-0" />
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-white text-sm mb-2">Save this project to your vault</p>
+            <p className="font-semibold text-white text-sm mb-2">{t("generationResult.savePanelHeading")}</p>
             <Input
               value={projectTitle}
               onChange={e => setProjectTitle(e.target.value)}
-              placeholder="Project title..."
+              placeholder={t("generationResult.projectTitlePlaceholder")}
               className="max-w-xs h-8 text-sm bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/25 focus:border-primary/50 rounded-lg"
               data-testid="input-project-title"
             />
@@ -330,14 +333,14 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
             size="sm"
             data-testid="btn-save-project"
           >
-            {saving ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> Saving...</> : "Save Project"}
+            {saving ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> {t("generationResult.savingLabel")}</> : t("generationResult.saveProjectBtn")}
           </Button>
         </div>
       ) : (
         <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Check className="h-5 w-5 text-green-400 shrink-0" />
-            <p className="text-green-400 font-medium text-sm">Saved! View it in <a href="/my-projects" className="underline underline-offset-2">My Projects</a>.</p>
+            <p className="text-green-400 font-medium text-sm">{t("generationResult.savedLead")} <a href="/my-projects" className="underline underline-offset-2">{t("generationResult.myProjectsLink")}</a>.</p>
           </div>
           {savedProjectId && scenes.length > 0 && (
             <OpenVideoEditorButton projectId={savedProjectId} size="sm" testId="btn-result-open-video-editor" />
@@ -351,9 +354,9 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
           <div className="flex items-start gap-3">
             <Music className="h-5 w-5 text-primary shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-white text-sm">Generate real audio from this prompt</p>
+              <p className="font-semibold text-white text-sm">{t("generationResult.audioPanelHeading")}</p>
               <p className="text-xs text-white/40 mt-0.5">
-                Turn the AI Music Prompt above into an actual playable track. It'll be attached to this project when you save.
+                {t("generationResult.audioPanelDesc")}
               </p>
             </div>
             <Button
@@ -363,7 +366,7 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
               className="gold-glow shrink-0"
               data-testid="btn-generate-audio"
             >
-              {generatingAudio ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> Generating...</> : "Generate Audio"}
+              {generatingAudio ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> {t("generationResult.generatingLabel")}</> : t("generationResult.generateAudioBtn")}
             </Button>
           </div>
 
@@ -380,7 +383,7 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
             <div className="space-y-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-3">
               <div className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-emerald-400 shrink-0" />
-                <p className="text-xs font-black text-emerald-300">Audio ready</p>
+                <p className="text-xs font-black text-emerald-300">{t("generationResult.audioReadyLabel")}</p>
               </div>
               <audio controls src={generatedAudioUrl} className="w-full" data-testid="audio-generated-preview" />
               <div className="flex flex-wrap gap-2 pt-1">
@@ -409,7 +412,7 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
                   data-testid="btn-result-open-audio-studio"
                 >
                   <AudioWaveform className="h-3.5 w-3.5 shrink-0" />
-                  Open in Audio Studio
+                  {t("generationResult.openInAudioStudio")}
                 </a>
               </div>
             </div>

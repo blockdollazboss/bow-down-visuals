@@ -43,7 +43,7 @@ describe("failure path — a failed profile load never reads as not-found", () =
   });
 
   it("failure renders the error panel with a retry wired to the real load", () => {
-    expect(page).toContain("Couldn't load this profile.");
+    expect(page).toContain('{t("artistPublic.loadErrorTitle")}');
     expect(page).toContain("onClick={() => setRetryNonce((n) => n + 1)}");
   });
 
@@ -63,6 +63,6 @@ describe("loading and not-found paths stay distinct from failure", () => {
   });
 
   it("the not-found panel carries its own distinct copy", () => {
-    expect(page).toContain("This page doesn't exist — yet.");
+    expect(page).toContain('{t("artistPublic.notFoundTitle")}');
   });
 });

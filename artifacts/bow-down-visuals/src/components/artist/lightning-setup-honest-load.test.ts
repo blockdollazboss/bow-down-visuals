@@ -35,7 +35,7 @@ describe("the slug check — unknown never reads as a verdict", () => {
     expect(body).toContain('if (!res.ok) { setSlugState("idle"); return; }');
     expect(body).toContain("if (data.valid === false) {");
     expect(body).toContain('setSlugState("invalid");');
-    expect(body).toContain('setSlugError(typeof data.error === "string" ? data.error : "That link can\'t be used.");');
+    expect(body).toContain('setSlugError(typeof data.error === "string" ? data.error : t("lightningSetup.slugInvalidFallback"));');
     expect(body).toContain('setSlugState(data.available ? "ok" : "taken");');
     const catchPart = slice(body, "} catch {", "}, 400);");
     expect(catchPart).toContain('setSlugState("idle");');
@@ -59,13 +59,13 @@ describe("going live — the LIVE step exists only after a resolved create", () 
     expect(body).toContain("onCreated(p);");
     expect(body.indexOf("const p = await createProfile(")).toBeLessThan(body.indexOf("setLive(p);"));
     const catchPart = slice(body, "} catch (err) {", "} finally {");
-    expect(catchPart).toContain('toast({ title: "Couldn\'t go live", description: plainErrorText(err, "Try again.") });');
+    expect(catchPart).toContain('toast({ title: t("lightningSetup.goLiveFailedTitle"), description: plainErrorText(err, t("lightningSetup.tryAgainFallback")) });');
     expect(catchPart).not.toContain("setStep");
   });
 
   it("AI path: a non-ok design response throws before createProfile can run", () => {
     const body = slice(src, "async function goLiveWithAi() {", "async function saveDesign()");
-    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Design failed"));');
+    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("lightningSetup.designFailedFallback")));');
     expect(body).toContain("const p = await createProfile(");
     expect(body.indexOf('if (!res.ok) throw new Error(apiErrorMessage(data, "Design failed"));')).toBeLessThan(
       body.indexOf("const p = await createProfile("),
