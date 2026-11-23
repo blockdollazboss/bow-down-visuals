@@ -165,13 +165,13 @@ export default function Publish() {
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      const t = params.get("type");
+      const typeParam = params.get("type");
       const cat = params.get("category") as PublishVertical | null;
       if (cat && (PUBLISH_VERTICALS as readonly string[]).includes(cat)) {
         setVertical(cat);
-        setContentType(t === "video" ? "video" : AUDIO_VERTICALS.includes(cat) ? "audio" : VIDEO_VERTICALS.includes(cat) ? "video" : "audio");
-      } else if (t === "video" || t === "audio") {
-        setContentType(t);
+        setContentType(typeParam === "video" ? "video" : AUDIO_VERTICALS.includes(cat) ? "audio" : VIDEO_VERTICALS.includes(cat) ? "video" : "audio");
+      } else if (typeParam === "video" || typeParam === "audio") {
+        setContentType(typeParam);
       }
       const aUrl = params.get("audioUrl");
       const vUrl = params.get("videoUrl");

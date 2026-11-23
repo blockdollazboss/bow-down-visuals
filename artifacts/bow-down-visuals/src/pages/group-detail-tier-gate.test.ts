@@ -25,7 +25,7 @@ describe("tier gate — docked in the forum tab, no standalone page", () => {
   it("the create-channel form carries the gate choice, fed by server gate_options", () => {
     expect(page).toContain("gate_options");
     expect(page).toContain("setGateOptions(d.gate_options ?? [])");
-    expect(page).toContain('t("groupDetail.membersOnlyOption", { name: t.name })');
+    expect(page).toContain('t("groupDetail.membersOnlyOption", { name: g.name })');
     expect(page).toContain("...(channelGateTier ? { min_fan_tier_id: channelGateTier } : {})");
   });
 

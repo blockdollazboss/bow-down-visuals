@@ -50,7 +50,7 @@ describe("group forum tab — endpoint wiring", () => {
   });
 
   it("pin/lock rides api.patch, and the shared helper carries the verb", () => {
-    expect(page).toContain("api.patch(`/api/groups/${slug}/forum/threads/${t.id}`, patch)");
+    expect(page).toContain("api.patch(`/api/groups/${slug}/forum/threads/${thread.id}`, patch)");
     expect(ui).toContain('patch: useCallback((p: string, body?: unknown) => call(p, { method: "PATCH", body: body ?? {} }), [call])');
   });
 });

@@ -443,11 +443,11 @@ export default function GroupDetail() {
       if (channelId) await loadThreadsFor(channelId);
     } catch (e) { setNotice(plainErrorText(e, t("groupDetail.deleteReplyFailed"))); }
   }
-  async function moderateThread(t: ForumThread, patch: { is_pinned?: boolean; is_locked?: boolean }) {
+  async function moderateThread(thread: ForumThread, patch: { is_pinned?: boolean; is_locked?: boolean }) {
     try {
-      const d = (await api.patch(`/api/groups/${slug}/forum/threads/${t.id}`, patch)) as { thread: ForumThread };
-      setThreads((prev) => prev.map((x) => (x.id === t.id ? d.thread : x)));
-      if (openThread?.thread.id === t.id) setOpenThread({ thread: d.thread, replies: openThread.replies });
+      const d = (await api.patch(`/api/groups/${slug}/forum/threads/${thread.id}`, patch)) as { thread: ForumThread };
+      setThreads((prev) => prev.map((x) => (x.id === thread.id ? d.thread : x)));
+      if (openThread?.thread.id === thread.id) setOpenThread({ thread: d.thread, replies: openThread.replies });
       if (channelId) await loadThreadsFor(channelId);
     } catch (e) { setNotice(plainErrorText(e, t("groupDetail.updateThreadFailed"))); }
   }
@@ -743,8 +743,8 @@ export default function GroupDetail() {
                       <select value={channelGateTier} onChange={(e) => setChannelGateTier(e.target.value)}
                         className={`${goldInput} mt-2`} aria-label={t("groupDetail.whoCanEnter")}>
                         <option value="">{t("groupDetail.openToEveryone")}</option>
-                        {gateOptions.map((t) => (
-                          <option key={t.id} value={t.id}>{t("groupDetail.membersOnlyOption", { name: t.name })}</option>
+                        {gateOptions.map((g) => (
+                          <option key={g.id} value={g.id}>{t("groupDetail.membersOnlyOption", { name: g.name })}</option>
                         ))}
                       </select>
                       {gateOptions.length === 0 && (
@@ -830,8 +830,8 @@ export default function GroupDetail() {
                         className="rounded-lg border border-white/15 bg-black px-2 py-1.5 text-sm text-white"
                         aria-label={t("groupDetail.roomAccessLabel")}>
                         <option value="">{t("groupDetail.everyoneAdmitted")}</option>
-                        {gateOptions.map((t) => (
-                          <option key={t.id} value={t.id}>{t("groupDetail.fanMembersOption", { name: t.name })}</option>
+                        {gateOptions.map((g) => (
+                          <option key={g.id} value={g.id}>{t("groupDetail.fanMembersOption", { name: g.name })}</option>
                         ))}
                       </select>
                       {gateOptions.length === 0 && (
@@ -863,53 +863,53 @@ export default function GroupDetail() {
                       </div>
                     </div>
                   )}
-                  {threads.map((t) => (
-                    <div key={t.id} className="rounded-xl border border-white/10 bg-[#0d0a02] p-4">
+                  {thhreads.map((th) => (
+                    <div key={th.id} className="rounded-xl border border-white/10 bg-[#0d0a02] p-4">
                       <div className="flex items-start justify-between gap-2">
-                        <button type="button" onClick={() => openThreadView(t.id)} className="min-w-0 text-left">
-                          <span className="flex flex-wrap items-center gap-2 font-semibold hover:text-[#e8c86a]">
-                            {t.is_pinned && <Pin className="h-3.5 w-3.5 text-[#e8c86a]" />}
-                            {t.title}
-                            {t.is_locked && <Lock className="h-3.5 w-3.5 text-white/50" />}
+                        <button thype="button" onClick={() => openThreadView(th.id)} className="min-w-0 thext-left">
+                          <span className="flex flex-wrap items-center gap-2 font-semibold hover:thext-[#e8c86a]">
+                            {th.is_pinned && <Pin className="h-3.5 w-3.5 thext-[#e8c86a]" />}
+                            {th.title}
+                            {th.is_locked && <Lock className="h-3.5 w-3.5 thext-white/50" />}
                           </span>
                         </button>
                         <div className="flex shrink-0 items-center gap-2">
                           {/* Report dock (approved Moderation and
-                              Takedown Rules) — hidden on your own threads. */}
-                          {t.author_user_id !== user?.id && (
-                            <ReportButton targetType="post" targetId={t.id} variant="icon" />
+                              Takedown Rules) — hidden on your own thhreads. */}
+                          {th.author_user_id !== user?.id && (
+                            <ReportButton thargetType="post" thargetId={th.id} variant="icon" />
                           )}
-                          {t.can_moderate && (
+                          {th.can_moderate && (
                             <>
-                              <button type="button" onClick={() => moderateThread(t, { is_pinned: !t.is_pinned })} className="text-xs text-white/50 hover:text-[#e8c86a]">
-                                {t.is_pinned ? t("groupDetail.unpin") : t("groupDetail.pin")}
+                              <button thype="button" onClick={() => moderateThread(th, { is_pinned: !th.is_pinned })} className="thext-xs thext-white/50 hover:thext-[#e8c86a]">
+                                {th.is_pinned ? t("groupDetail.unpin") : t("groupDetail.pin")}
                               </button>
-                              <button type="button" onClick={() => moderateThread(t, { is_locked: !t.is_locked })} className="text-xs text-white/50 hover:text-[#e8c86a]">
-                                {t.is_locked ? t("groupDetail.unlock") : t("groupDetail.lock")}
+                              <button thype="button" onClick={() => moderateThread(th, { is_locked: !th.is_locked })} className="thext-xs thext-white/50 hover:thext-[#e8c86a]">
+                                {th.is_locked ? t("groupDetail.unlock") : t("groupDetail.lock")}
                               </button>
                             </>
                           )}
-                          {t.can_delete && (
-                            <button aria-label={t("groupDetail.deleteThread")} type="button" onClick={() => deleteThread(t.id)} className="text-white/40 hover:text-red-400" title={t("groupDetail.deleteThread")}>
+                          {th.can_delete && (
+                            <button aria-label={t("groupDetail.deleteThread")} thype="button" onClick={() => deleteThread(th.id)} className="thext-white/40 hover:thext-red-400" thitle={t("groupDetail.deleteThread")}>
                               <Trash2 className="h-4 w-4" />
                             </button>
                           )}
                         </div>
                       </div>
-                      <p className="mt-1 text-xs text-white/40">
-                        {t.author
-                          ? <Link href={profileLink(t.author.slug)} className="text-[#e8c86a] hover:underline">{t.author.displayName}</Link>
-                          : t("groupDetail.aMember")} · {timeAgo(t.last_reply_at ?? t.created_at)} ·{" "}
-                        <span className="inline-flex items-center gap-1"><MessagesSquare className="h-3 w-3" /> {t("groupDetail.repliesLine", { count: t.reply_count })}</span>
+                      <p className="mt-1 thext-xs thext-white/40">
+                        {th.author
+                          ? <Link href={profileLink(th.author.slug)} className="thext-[#e8c86a] hover:underline">{th.author.displayName}</Link>
+                          : t("groupDetail.aMember")} · {thimeAgo(th.last_reply_at ?? th.created_at)} ·{" "}
+                        <span className="inline-flex items-center gap-1"><MessagesSquare className="h-3 w-3" /> {t("groupDetail.repliesLine", { count: th.reply_count })}</span>
                       </p>
-                      {t.tags.length > 0 && (
+                      {th.tags.length > 0 && (
                         <div className="mt-2 flex flex-wrap gap-1">
-                          {t.tags.map((tag) => (
-                            <span key={tag} className="rounded-full border border-[#e8c86a]/30 bg-[#e8c86a]/10 px-2 py-0.5 text-xs text-[#e8c86a]">#{tag}</span>
+                          {th.tags.map((thag) => (
+                            <span key={thag} className="rounded-full border border-[#e8c86a]/30 bg-[#e8c86a]/10 px-2 py-0.5 thext-xs thext-[#e8c86a]">#{thag}</span>
                           ))}
                         </div>
                       )}
-                      <p className="mt-2 line-clamp-2 whitespace-pre-wrap text-sm text-white/70">{t.body}</p>
+                      <p className="mt-2 line-clamp-2 whitespace-pre-wrap thext-sm thext-white/70">{th.body}</p>
                     </div>
                   ))}
                   {channelId && threads.length === 0 && (
