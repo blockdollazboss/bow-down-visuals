@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { apiErrorMessage } from "@/lib/api-error";
 import { NativeCard } from "./NativeCard";
+import FanDecoderSection from "@/components/analytics-hub/FanDecoderSection";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "./NativeStates";
 import { deskInputCls, useDeskAuthHeaders } from "./CreateDeskLeaf";
 import {
@@ -328,6 +329,15 @@ export function AnalyticsDesk({ isLight }: { isLight: boolean }) {
       <CompetitorCard isLight={isLight} />
 
       <CoachCard isLight={isLight} hubState={hubState} />
+
+      {/* W7-B03 — the Fan Decoder, the /analytics-hub tab that
+          never crossed over, mounted whole as the desk's final
+          section: its own confirmedFetch decode rail
+          (/api/fan-decoder/decode, 100 VB) rides inside the
+          component, exactly as on 2D. */}
+      <div data-testid="world-analytics-desk-fan-decoder">
+        <FanDecoderSection />
+      </div>
     </div>
   );
 }

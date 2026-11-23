@@ -358,6 +358,129 @@ export function guestQuestionsOf(data: unknown): GuestQuestionsResult | null {
   };
 }
 
+/* ─── W7-B04 — the Guest Questions chain (GuestQuestions.tsx) ──
+   The page's post-prep chain, on its own rails, verbatim:
+     POST /api/podcast-intro  { podcastName, hostName, tagline,
+       musicStyle } → { url } — 300 VB (the page's INTRO_COST,
+       the registry row agrees).
+     POST /api/show-notes     { episodeTitle, transcript?,
+       audioUrl?, context? } → { episodeTitle, notes } — 100 VB.
+     POST /api/audiogram      { audioUrl, coverUrl, waveColor }
+       → { url } — 250 VB (registry "/api/audiogram").
+   Every post rides confirmedFetch at the registry price in the
+   bench; payload shaping below is the page's own. */
+
+export const PODCAST_INTRO_PATH = "/api/podcast-intro";
+export const SHOW_NOTES_PATH = "/api/show-notes";
+export const AUDIOGRAM_PATH = "/api/audiogram";
+export const PODCAST_INTRO_STYLES_PATH = "/api/podcast-intro-styles";
+
+function chainCost(path: string): number {
+  const entry = getCreditCost(path);
+  if (!entry) throw new Error(`No registered credit cost for ${path}`);
+  return entry.cost;
+}
+
+/** POST /api/podcast-intro — registry 300 (INTRO_COST). */
+export function podcastIntroCost(): number {
+  return chainCost(PODCAST_INTRO_PATH);
+}
+
+/** POST /api/show-notes — registry 100 (SHOW_NOTES_COST). */
+export function showNotesCost(): number {
+  return chainCost(SHOW_NOTES_PATH);
+}
+
+/** POST /api/audiogram — registry 250 (AUDIOGRAM_COST). */
+export function audiogramCost(): number {
+  return chainCost(AUDIOGRAM_PATH);
+}
+
+/** The page's intro body: names trimmed, and an empty tagline
+ *  falls back to featuring the guest ("Featuring <guest>"). */
+export function buildPodcastIntroPayload(input: {
+  podcastName: string;
+  hostName: string;
+  tagline: string;
+  guestName: string;
+  musicStyle: string;
+}): { podcastName: string; hostName: string; tagline: string; musicStyle: string } {
+  return {
+    podcastName: input.podcastName.trim(),
+    hostName: input.hostName.trim(),
+    tagline: input.tagline.trim() || `Featuring ${input.guestName.trim() || "this week's guest"}`,
+    musicStyle: input.musicStyle,
+  };
+}
+
+/** The page's show-notes body: the title is required; transcript,
+ *  audio URL and context ride only when present (undefined keys
+ *  drop out of the JSON, as the page's own body does). */
+export function buildShowNotesPayload(input: {
+  episodeTitle: string;
+  transcript: string;
+  audioUrl: string;
+  context: string;
+}): { episodeTitle: string; transcript?: string; audioUrl?: string; context?: string } {
+  return {
+    episodeTitle: input.episodeTitle.trim(),
+    transcript: input.transcript.trim() || undefined,
+    audioUrl: input.audioUrl.trim() || undefined,
+    context: input.context.trim() || undefined,
+  };
+}
+
+/** The page's audiogram body — all three fields trimmed. */
+export function buildAudiogramPayload(input: {
+  audioUrl: string;
+  coverUrl: string;
+  waveColor: string;
+}): { audioUrl: string; coverUrl: string; waveColor: string } {
+  return {
+    audioUrl: input.audioUrl.trim(),
+    coverUrl: input.coverUrl.trim(),
+    waveColor: input.waveColor,
+  };
+}
+
+export interface ChainMediaResult {
+  url: string;
+  creditsRemaining: number | null;
+}
+
+/** Intro / audiogram answers gate on their media URL, as the
+ *  page does (`!data.url` is a failure there, never a result). */
+export function chainMediaOf(data: unknown): ChainMediaResult | null {
+  if (!data || typeof data !== "object") return null;
+  const d = data as Record<string, unknown>;
+  const url = stringOr(d.url);
+  if (!url) return null;
+  return {
+    url,
+    creditsRemaining: typeof d.creditsRemaining === "number" ? d.creditsRemaining : null,
+  };
+}
+
+export interface ShowNotesResult {
+  episodeTitle: string;
+  notesText: string;
+  creditsRemaining: number | null;
+}
+
+/** The show-notes answer: the page gates on `notes != null` and
+ *  renders a string verbatim or the object as pretty JSON — the
+ *  seam flattens that to the exact text the page would show. */
+export function showNotesOf(data: unknown): ShowNotesResult | null {
+  if (!data || typeof data !== "object") return null;
+  const d = data as Record<string, unknown>;
+  if (d.notes == null) return null;
+  return {
+    episodeTitle: stringOr(d.episodeTitle),
+    notesText: typeof d.notes === "string" ? d.notes : JSON.stringify(d.notes, null, 2),
+    creditsRemaining: typeof d.creditsRemaining === "number" ? d.creditsRemaining : null,
+  };
+}
+
 /** The set as plain text — the page's toPlainText layout
  *  (guest line, topic line, then each section headed and its
  *  questions numbered with their why), with the catalog

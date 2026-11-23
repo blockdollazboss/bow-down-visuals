@@ -1,7 +1,8 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, ListPlus, Loader2, Pause, Play, Scissors } from "lucide-react";
+import { Download, ListPlus, Loader2, Pause, Play, Scissors, Wand2 } from "lucide-react";
+import { SongReworkPanel } from "@/components/SongReworkPanel";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { recordPlay } from "@/lib/streaming";
@@ -438,6 +439,9 @@ export function LibraryTab({
 }) {
   const { t } = useTranslation();
   const [note, setNote] = useState<string | null>(null);
+  /* W7-B02: the row whose Song Rework panel is expanded (the
+     /songs per-card docking, as a per-row expansion here). */
+  const [reworkId, setReworkId] = useState<string | null>(null);
   const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
 
   /* The Booth's own play semantics, word for word: pressing Play on
@@ -498,8 +502,8 @@ export function LibraryTab({
           const input = playInputFromMyMusic(row);
           const isCurrent = !!input && !!shelfPlayer?.current && isSameShelfItem(shelfPlayer.current, input);
           return (
+            <div key={row.id} className="space-y-2">
             <NativeShelfRow
-              key={row.id}
               isLight={isLight}
               title={row.title}
               detail={[
@@ -532,6 +536,15 @@ export function LibraryTab({
                   <button type="button" data-testid="world-audio-library-split" onClick={() => onSplitStems(row)} className={chipBtnFor(isLight)}>
                     <Scissors className="h-3.5 w-3.5 text-[#d4af37]" /> {t("worldAudioDesk.splitStems")}
                   </button>
+                  <button
+                    type="button"
+                    data-testid="world-audio-library-rework"
+                    aria-expanded={reworkId === row.id}
+                    onClick={() => setReworkId((cur) => (cur === row.id ? null : row.id))}
+                    className={chipBtnFor(isLight)}
+                  >
+                    <Wand2 className="h-3.5 w-3.5 text-[#d4af37]" /> {t("songRework.panelTitle")}
+                  </button>
                   {!row.isPublished && (
                     <span className="inline-flex items-center rounded-full bg-[#d4af37]/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#e8c86a]">
                       {t("worldAudioDesk.notPublishedBadge")}
@@ -540,6 +553,27 @@ export function LibraryTab({
                 </>
               }
             />
+            {/* W7-B02 — Song Rework docked per row, mounted whole:
+                the panel's own confirmedFetch rails (remix 400 VB
+                on /api/song-remix, replace-section 300 VB on
+                /api/song-replace-section) ride along inside it.
+                Its surfaces are dark-ground; the wrapper gives it
+                that ground in both themes. */}
+            {reworkId === row.id ? (
+              <div data-testid="world-audio-library-rework-panel" className="rounded-2xl bg-[#0d0a04] p-3 text-white">
+                <SongReworkPanel
+                  compact
+                  source={{
+                    songId: row.id,
+                    audioUrl: row.audioUrl,
+                    title: row.title,
+                    artistName: row.artistName ?? undefined,
+                    genre: row.genre ?? undefined,
+                  }}
+                />
+              </div>
+            ) : null}
+            </div>
           );
         })}
       </NativeShelf>

@@ -72,7 +72,7 @@ describe("the singing gate fails closed — unchanged", () => {
 
 describe("FIX: the voice pickers can no longer claim to load forever", () => {
   it("the voiceover read checks res.ok and lands failures on its flag", () => {
-    const fx = desk.slice(desk.indexOf('if (benchId === "voiceover" && voices.length === 0)'), desk.indexOf('if (benchId === "singing-voice"'));
+    const fx = desk.slice(desk.indexOf('if ((benchId === "voiceover" || benchId === "podcast") && voices.length === 0)'), desk.indexOf('if (benchId === "singing-voice"'));
     expect(fx).toContain('if (!res.ok) throw new Error("voices");');
     expect(fx).toContain("setVoicesFailed(false);");
     expect(fx).toContain("catch { setVoicesFailed(true);");

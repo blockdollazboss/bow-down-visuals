@@ -31,8 +31,8 @@ const stations = read("./stations.ts");
 
 describe("the desk's tab registry", () => {
   it("is benches first (the desk as it was), then the three crossed-over tabs", () => {
-    expect(AUDIO_DESK_TABS.map((t) => t.id)).toEqual(["benches", "packs", "library", "stems"]);
-    expect(AUDIO_DESK_TABS.map((t) => t.label)).toEqual(["Benches", "Sound packs", "Library", "Stem splitter"]);
+    expect(AUDIO_DESK_TABS.map((t) => t.id)).toEqual(["benches", "packs", "library", "stems", "tag"]);
+    expect(AUDIO_DESK_TABS.map((t) => t.label)).toEqual(["Benches", "Sound packs", "Library", "Stem splitter", "Producer Tag"]);
     expect(isAudioDeskTabId("packs")).toBe(true);
     expect(isAudioDeskTabId("create")).toBe(false);
     expect(isAudioDeskTabId(null)).toBe(false);

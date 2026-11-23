@@ -27,6 +27,7 @@ import {
   buildCloneVoicePayload,
   buildFillerAnalyzePayload,
   buildHarmonyPayload,
+  buildPodcastDialoguePayload,
   buildPodcastPayload,
   buildSingingVoicePayload,
   buildSoundMatchPayload,
@@ -46,6 +47,10 @@ import {
   mixFields,
   MIX_STEMS_FIELD,
   parseHarmonyModesResponse,
+  parsePodcastDialogueStatus,
+  PODCAST_DIALOGUE_PATH,
+  PODCAST_DIALOGUE_STATUS_PATH,
+  type PodcastDialogueStatus,
   quickMasterFields,
   rateMyMixFields,
   RATE_MY_MIX_FILE_FIELD,
@@ -66,9 +71,15 @@ import {
   type SoundMatchResult,
 } from "@/lib/world/audio-benches";
 import { probeMediaDurationSec } from "@/lib/credit-costs";
+import {
+  estimateDialogueCost,
+  MAX_DIALOGUE_SPEAKERS,
+  parseDialogueSpeakers,
+} from "@/lib/podcast";
 import { uploadStemFile, readAudioDuration } from "@/lib/audio-stems";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import ArrangementStudio from "@/components/audio-studio/ArrangementStudio";
+import { ProducerTagMaker } from "@/components/producer-tag/ProducerTagMaker";
 import {
   humAnalysisOfResponse,
   humAnalyzeFields,
@@ -149,6 +160,9 @@ const TAB_LABEL_KEYS: Record<AudioDeskTabId, string> = {
   packs: "worldAudioDesk.tabPacks",
   library: "worldAudioDesk.tabLibrary",
   stems: "worldAudioDesk.tabStems",
+  /* The Producer Tag tab carries the 2D component's own tab
+     label key (producerTag.tabLabel), as AiAudio docks it. */
+  tag: "producerTag.tabLabel",
 };
 
 const BENCH_LABEL_KEYS: Record<AudioBenchId, string> = {
@@ -783,6 +797,22 @@ export function AudioDesk(props: CreateDeskProps) {
         />
       )}
 
+      {/* W7-B01 — the Producer Tag studio, mounted whole exactly
+          as AiAudio docks it on /audio-studio: the maker's own
+          100 VB confirmedFetch generate rail, vault-voice read,
+          local tag library and the embedded YourOwnTag panel
+          (mine / draft / approve / settings rails) all ride
+          along inside the component — no forked copy. Its
+          surfaces are dark-ground, so the wrapper gives it that
+          ground in both themes (the arrangement bench's move). */}
+      {deskTab === "tag" && (
+        <div data-testid="world-audio-producer-tag">
+          <div className="rounded-2xl bg-[#0d0a04] p-3 text-white">
+            <ProducerTagMaker />
+          </div>
+        </div>
+      )}
+
       {deskTab === "stems" && (
         <StemsTab
           isLight={isLight}
@@ -863,6 +893,11 @@ function AudioFullBench(props: {
   const [script, setScript] = useState("");
   const [podTitle, setPodTitle] = useState("");
   const [podMode, setPodMode] = useState("script");
+  /* W7-B04: video mode's source URL, dialogue mode's per-speaker
+     voice assignment + the dialogue gate's status read. */
+  const [podVideoUrl, setPodVideoUrl] = useState("");
+  const [dialogueVoices, setDialogueVoices] = useState<Record<string, string>>({});
+  const [dialogueStatus, setDialogueStatus] = useState<PodcastDialogueStatus | null>(null);
   const [voiceId, setVoiceId] = useState("");
   const [voices, setVoices] = useState<Array<{ voice_id: string; name: string }>>([]);
   const [voicesFailed, setVoicesFailed] = useState(false);
@@ -899,10 +934,69 @@ function AudioFullBench(props: {
   };
   useEffect(() => stopPolling, []);
 
+  /* W7-B04: the dialogue gate — the studio's own status read,
+     fetched when the podcast bench opens. An unreachable status
+     stays silent here; the POST surfaces the real error. */
+  useEffect(() => {
+    if (benchId !== "podcast" || dialogueStatus !== null) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch(PODCAST_DIALOGUE_STATUS_PATH, { headers: await authHeaders() });
+        const parsed = parsePodcastDialogueStatus(await res.json().catch(() => null));
+        if (!cancelled && parsed) setDialogueStatus(parsed);
+      } catch {
+        /* status unreachable — the POST will surface the real error */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [benchId]);
+
+  /* W7-B04: auto-assign a distinct voice to each newly detected
+     dialogue speaker — the studio's own assignment move. */
+  const dialogueSpeakers = benchId === "podcast" && podMode === "dialogue" ? parseDialogueSpeakers(script) : [];
+  useEffect(() => {
+    if (voices.length === 0 || dialogueSpeakers.length === 0) return;
+    setDialogueVoices((prev) => {
+      const next: Record<string, string> = { ...prev };
+      let changed = false;
+      const used = new Set(Object.values(next));
+      let vi = 0;
+      for (const name of dialogueSpeakers) {
+        if (!next[name]) {
+          let pick: string | undefined;
+          for (let tries = 0; tries < voices.length; tries++) {
+            const cand = voices[(vi + tries) % voices.length]!.voice_id;
+            if (!used.has(cand)) {
+              pick = cand;
+              break;
+            }
+          }
+          pick = pick ?? voices[vi % voices.length]!.voice_id;
+          next[name] = pick;
+          used.add(pick);
+          changed = true;
+        }
+        vi++;
+      }
+      for (const name of Object.keys(next)) {
+        if (!dialogueSpeakers.includes(name)) {
+          delete next[name];
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dialogueSpeakers.join("|"), voices]);
+
   /* Voice lists for the voiceover + singing benches (their pages'
      own rails: GET /api/voices, GET /api/singing-voice/voices). */
   useEffect(() => {
-    if (benchId === "voiceover" && voices.length === 0) {
+    if ((benchId === "voiceover" || benchId === "podcast") && voices.length === 0) {
       void (async () => {
         try {
           const res = await fetch("/api/voices", { headers: await authHeaders() });
@@ -1168,8 +1262,70 @@ function AudioFullBench(props: {
       }
       /* ── text benches ── */
       if (def.input === "text") {
-        if (!script.trim()) throw new Error(t("worldAudioDesk.scriptFirst"));
         const isPodcast = benchId === "podcast";
+        /* W7-B04 — dialogue mode is its own rail: the studio's
+           multi-speaker body on /api/podcast/dialogue, confirmed
+           at the lib/podcast estimate (300 VB per 10 min). */
+        if (isPodcast && podMode === "dialogue") {
+          if (!script.trim()) throw new Error(t("worldAudioDesk.scriptFirst"));
+          const speakers = parseDialogueSpeakers(script);
+          if (speakers.length < 2) throw new Error(t("podcast.dialogue.errors.twoSpeakers"));
+          if (speakers.length > MAX_DIALOGUE_SPEAKERS)
+            throw new Error(t("podcast.dialogue.errors.tooManySpeakers", { max: MAX_DIALOGUE_SPEAKERS }));
+          for (const s of speakers) {
+            if (!dialogueVoices[s]) throw new Error(t("podcast.dialogue.errors.voiceFor", { name: s }));
+          }
+          const ids = speakers.map((s) => dialogueVoices[s]!);
+          if (new Set(ids).size !== ids.length) throw new Error(t("podcast.errors.voicesDifferent"));
+          const estimate = estimateDialogueCost(script);
+          const res = await confirmedFetch(PODCAST_DIALOGUE_PATH, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(
+              buildPodcastDialoguePayload({
+                title: podTitle || "My podcast",
+                script,
+                speakers: speakers.map((name) => ({ name, voiceId: dialogueVoices[name]! })),
+                musicBed: false,
+              }),
+            ),
+            overrideCost: estimate.credits,
+            overrideFeature: t("podcast.dialogue.generateFeature"),
+          });
+          if (!res) {
+            setBusy(false); // the member cancelled the credit confirmation
+            return;
+          }
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; message?: string };
+          if (!res.ok) throw new Error(apiErrorMessage(data, t("worldAudioDesk.generationFailed")));
+          const read = interpretAudioBenchResponse(benchId, data, audioBenchResultStrings(t));
+          if (!read.done) throw new Error(t("worldAudioDesk.makeNoAudio"));
+          finishWith(read);
+          return;
+        }
+        /* W7-B04 — video mode generates from a media URL on the
+           same generate rail (no script needed). */
+        if (isPodcast && podMode === "video") {
+          if (!podVideoUrl.trim()) throw new Error(t("podcast.errors.videoRequired"));
+          const res = await confirmedFetch(def.endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(
+              buildPodcastPayload({ mode: "video", title: podTitle || "My podcast", format: "mp3", musicBed: false, videoUrl: podVideoUrl }),
+            ),
+          });
+          if (!res) {
+            setBusy(false); // the member cancelled the credit confirmation
+            return;
+          }
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; message?: string };
+          if (!res.ok) throw new Error(apiErrorMessage(data, t("worldAudioDesk.generationFailed")));
+          const read = interpretAudioBenchResponse(benchId, data, audioBenchResultStrings(t));
+          if (!read.done) throw new Error(t("worldAudioDesk.makeNoAudio"));
+          finishWith(read);
+          return;
+        }
+        if (!script.trim()) throw new Error(t("worldAudioDesk.scriptFirst"));
         const res = await confirmedFetch(def.endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1473,13 +1629,47 @@ function AudioFullBench(props: {
           {benchId === "podcast" ? (
             <div className="grid gap-3 sm:grid-cols-2">
               <DeskTextField isLight={isLight} label={t("worldAudioDesk.episodeTitleLabel")} value={podTitle} onChange={setPodTitle} />
-              <DeskSelectField isLight={isLight} label={t("worldAudioDesk.modeLabel")} value={podMode} onChange={setPodMode} options={[{ value: "script", label: t("worldAudioDesk.podcastModeScript") }, { value: "topic", label: t("worldAudioDesk.podcastModeTopic") }]} />
+              <DeskSelectField isLight={isLight} label={t("worldAudioDesk.modeLabel")} value={podMode} onChange={setPodMode} options={[{ value: "script", label: t("worldAudioDesk.podcastModeScript") }, { value: "topic", label: t("worldAudioDesk.podcastModeTopic") }, { value: "video", label: t("podcast.modes.videoLabel") }, { value: "dialogue", label: t("podcast.modes.dialogueLabel") }]} />
             </div>
           ) : null}
-          <label className="block">
-            <span className={`mb-1 block text-[11px] font-bold uppercase tracking-[0.12em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{benchId === "podcast" ? t("worldAudioDesk.scriptTopicLabel") : t("worldAudioDesk.voiceoverScriptLabel")}</span>
-            <textarea value={script} onChange={(e) => setScript(e.target.value)} rows={4} className={`w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-[#d4af37] bdv-touch-target ${isLight ? "border-[#C9A84C]/40 bg-white/60 text-[#2a1e07]" : "border-white/10 bg-white/5 text-white"}`} />
-          </label>
+          {benchId === "podcast" && podMode === "video" ? (
+            <div data-testid="world-audio-podcast-video">
+              <DeskTextField isLight={isLight} label={t("podcast.modes.videoLabel")} value={podVideoUrl} onChange={setPodVideoUrl} placeholder="https://…" />
+              <p className={`mt-1 text-xs ${muted}`}>{t("podcast.modes.videoBlurb")}</p>
+            </div>
+          ) : (
+            <label className="block">
+              <span className={`mb-1 block text-[11px] font-bold uppercase tracking-[0.12em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{benchId === "podcast" ? t("worldAudioDesk.scriptTopicLabel") : t("worldAudioDesk.voiceoverScriptLabel")}</span>
+              <textarea value={script} onChange={(e) => setScript(e.target.value)} rows={4} placeholder={benchId === "podcast" && podMode === "dialogue" ? t("podcast.dialogue.scriptPlaceholder") : undefined} className={`w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-[#d4af37] bdv-touch-target ${isLight ? "border-[#C9A84C]/40 bg-white/60 text-[#2a1e07]" : "border-white/10 bg-white/5 text-white"}`} />
+            </label>
+          )}
+          {benchId === "podcast" && podMode === "dialogue" ? (
+            <div className="space-y-3" data-testid="world-audio-podcast-dialogue">
+              <p className={`text-xs ${muted}`}>{t("podcast.dialogue.scriptHint")}</p>
+              {dialogueStatus && !dialogueStatus.enabled ? (
+                <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>
+                  {t("podcast.dialogue.disabledTitle")}{" "}
+                  {dialogueStatus.reason === "key_missing" ? t("podcast.dialogue.disabledKey") : t("podcast.dialogue.disabledPricing")}
+                </p>
+              ) : null}
+              {dialogueSpeakers.length === 0 ? (
+                <p className={`text-xs ${muted}`}>{t("podcast.dialogue.noSpeakersYet")}</p>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {dialogueSpeakers.map((name) => (
+                    <DeskSelectField
+                      key={name}
+                      isLight={isLight}
+                      label={name}
+                      value={dialogueVoices[name] ?? ""}
+                      onChange={(v) => setDialogueVoices((prev) => ({ ...prev, [name]: v }))}
+                      options={voices.length > 0 ? voices.map((v) => ({ value: v.voice_id, label: v.name })) : [{ value: "", label: voicesFailed ? t("worldAudioDesk.voicesFailed") : t("worldAudioDesk.voicesLoading") }]}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
           {benchId === "voiceover" ? (
             <div className="grid gap-3 sm:grid-cols-2">
               <DeskSelectField isLight={isLight} label={t("worldAudioDesk.voiceLabel")} value={voiceId} onChange={setVoiceId} options={voices.length > 0 ? voices.map((v) => ({ value: v.voice_id, label: v.name })) : [{ value: "", label: voicesFailed ? t("worldAudioDesk.voicesFailed") : t("worldAudioDesk.voicesLoading") }]} />
