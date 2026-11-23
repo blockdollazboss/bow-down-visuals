@@ -38,10 +38,10 @@ describe("load — server truth or the stated safe default", () => {
     expect(body.indexOf("setEnabled(data.enabled);")).toBeGreaterThan(body.indexOf("if (!res || !res.ok) return;"));
     expect(body).toContain("setRows(data.proxies ?? []);");
     expect(body).toContain("catch { /* panel stays on originals — the safe default */ }");
-    expect(src).toContain("{EXPORT_HONESTY_LINE}");
+    expect(src).toContain('{t("proxyEditingCard.honestyLine")}');
     expect(src).toContain("const preview = previewUrlFor(url, row, enabled);");
-    expect(src).toContain("{preview.badge}");
-    expect(src).toContain("proxyStatusLabel(row)");
+    expect(src).toContain('badge: preview.isProxy ? t("proxyEditingCard.badgeProxy") : t("proxyEditingCard.badgeOriginal")');
+    expect(src).toContain("proxyStatusLabel(row, {");
   });
 
   it("the poll runs only while a row is in flight and clears on cleanup", () => {
@@ -54,11 +54,11 @@ describe("load — server truth or the stated safe default", () => {
 describe("request + toggle — no claim without the server reload", () => {
   it("request: null / not_heavy / non-ok are notes; the status comes from the reload that follows", () => {
     const body = slice(src, "const requestProxy = async (url: string) => {", "const toggle = async () => {");
-    expect(body).toContain('if (!res) { setNote("Could not request a proxy. You are still editing from the original."); return; }');
-    expect(body).toContain('if (data.outcome === "not_heavy") setNote(apiErrorMessage(data, "This clip is light enough to edit from the original — no proxy needed."));');
-    expect(body).toContain('else if (!res.ok) setNote(apiErrorMessage(data, "Proxy editing is off for this account."));');
+    expect(body).toContain('if (!res) { setNote(t("proxyEditingCard.noteRequestFailed")); return; }');
+    expect(body).toContain('if (data.outcome === "not_heavy") setNote(apiErrorMessage(data, t("proxyEditingCard.noteNotHeavy")));');
+    expect(body).toContain('else if (!res.ok) setNote(apiErrorMessage(data, t("proxyEditingCard.noteOff")));');
     expect(body.indexOf("await load();")).toBeGreaterThan(body.indexOf("else if (!res.ok) setNote"));
-    expect(body).toContain('setNote("Could not request a proxy. You are still editing from the original.");');
+    expect(body).toContain('setNote(t("proxyEditingCard.noteRequestFailed"));');
   });
 
   it("toggle flips locally, writes, then reloads the server truth", () => {
@@ -70,6 +70,6 @@ describe("request + toggle — no claim without the server reload", () => {
   });
 
   it("the empty state is the local no-clips line, not a load result", () => {
-    expect(src).toContain("clipUrls.length === 0 && <p className=\"text-xs opacity-70\">Add a clip to the timeline and it will show up here.</p>");
+    expect(src).toContain("clipUrls.length === 0 && <p className=\"text-xs opacity-70\">{t(\"proxyEditingCard.emptyNote\")}</p>");
   });
 });

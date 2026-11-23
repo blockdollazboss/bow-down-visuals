@@ -6,7 +6,7 @@
  * An editor card with no mount load: the generate call
  * branches on non-ok BEFORE touching the timeline — it
  * parses the error body for the server's own message (with
- * the "Chapter generation failed" fallback) and routes it
+ * the 't("autoChaptersCard.errFailed")' fallback) and routes it
  * to the error surface, so a failed generation never writes
  * chapters the analysis didn't return.
  *
@@ -24,6 +24,6 @@ const src = read("./AutoChaptersCard.tsx");
 describe("chapters apply only from an ok response", () => {
   it("the non-ok branch reads the server's message before failing", () => {
     expect(src).toContain("if (!res.ok) {");
-    expect(src).toContain('await res.json().catch(() => ({ error: "Chapter generation failed" }))');
+    expect(src).toContain('await res.json().catch(() => ({ error: t("autoChaptersCard.errFailed") }))');
   });
 });

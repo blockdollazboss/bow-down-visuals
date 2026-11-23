@@ -33,7 +33,7 @@ import type { SceneData } from "@/lib/scene-parser";
 import { computeSceneTimings } from "@/lib/scene-timing";
 import type { EditorSettings } from "@/lib/editor-settings";
 import { defaultClipEdit } from "@/lib/editor-settings";
-import { isTimelineLocked, TIMELINE_LOCKED_MESSAGE } from "@/lib/timeline-lock";
+import { isTimelineLocked } from "@/lib/timeline-lock";
 import { MovieStageTruthCard } from "@/components/editor/MovieStageTruthCard";
 import { Button } from "@/components/ui/button";
 
@@ -286,7 +286,7 @@ function ClipRepairPanel({
         {t("studioEditorSection.repairIntro")}
       </p>
       {timelineLocked && (
-        <p className="text-[9px] text-amber-300/80">{TIMELINE_LOCKED_MESSAGE}</p>
+        <p className="text-[9px] text-amber-300/80">{t("timelineLock.message")}</p>
       )}
 
       {/* Info grid */}

@@ -13,6 +13,7 @@ import {
   defaultProTools,
   proToolsActive,
   GRADE_PRESET_CORRECTIONS,
+  COLOR_GRADE_LABEL_KEYS,
   SPEED_PRESETS,
   SPEED_CURVE_PRESETS,
   speedAt,
@@ -376,7 +377,7 @@ export function ProToolsSection({
                     if (preset) patchProTools({ colorCorrection: { ...preset }, colorGradePreset: name });
                   }}
                 >
-                  {name}
+                  {COLOR_GRADE_LABEL_KEYS[name] ? t(COLOR_GRADE_LABEL_KEYS[name]) : name}
                 </Chip>
               ))}
               {pt.colorGradePreset && (
@@ -504,7 +505,7 @@ export function ProToolsSection({
             {SPEED_PRESETS.map((p) => (
               <Chip key={p.value} active={pt.speed === p.value && !pt.speedCurve}
                 onClick={() => patchProTools({ speed: p.value, speedCurve: null, speedSegments: null, customSpeedCurve: null })}>
-                {p.label}
+                {t(p.labelKey)}
               </Chip>
             ))}
           </div>
@@ -523,8 +524,8 @@ export function ProToolsSection({
                       speedSegments: null,
                       customSpeedCurve: null,
                     })}
-                    title={c.blurb}>
-                    {c.label}
+                    title={t(c.blurbKey)}>
+                    {t(c.labelKey)}
                   </Chip>
                 );
               })}

@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, FileText, Trash2 } from "lucide-react";
 import type { SceneData } from "@/lib/scene-parser";
 import type { CaptionLine, EditorSettings } from "@/lib/editor-settings";
 import { buildTextSegments, applyTextReorder, applyTextDelete } from "@/lib/text-edit";
+import { useTranslation } from "react-i18next";
 import { EditorCard } from "@/components/editor/controls";
 
 /* ── Text-based editing v1 (Stack 5 #7) ───────────────────────────────────
@@ -18,6 +19,7 @@ export function TranscriptEditPanel({ scenes, settings, totalDuration, onTextEdi
   /** Apply a text edit: new scene order + re-timed caption lines. */
   onTextEdit?: (nextScenes: SceneData[], nextCaptionLines: CaptionLine[]) => void;
 }) {
+  const { t } = useTranslation();
   const approved = scenes.filter((s) => s.approved && s.demoClipUrl);
   const each = approved.length > 0 && totalDuration > 0 ? totalDuration / approved.length : 5;
   const durations: Record<string, number> = Object.fromEntries(approved.map((s) => [s.id, each]));
@@ -44,18 +46,18 @@ export function TranscriptEditPanel({ scenes, settings, totalDuration, onTextEdi
   }
 
   return (
-    <EditorCard title="Edit by Transcript" subtitle="Reorder or cut the video by moving text — segment level in v1"
+    <EditorCard title={t("transcriptEditPanel.title")} subtitle={t("transcriptEditPanel.subtitle")}
       icon={<FileText className="h-4 w-4" />} className="!bg-black !border-white/10">
       {!hasTranscript && (
         <p className="text-[11px] text-amber-200/80 mb-2">
-          No timed transcript yet — segments below use each scene's lyric text. Generate captions in the Captions tab to edit against the real transcript.
+          {t("transcriptEditPanel.noTranscript")}
         </p>
       )}
       {!onTextEdit && (
-        <p className="text-[11px] text-white/35 mb-2">Connect this panel to the scene list to apply edits.</p>
+        <p className="text-[11px] text-white/35 mb-2">{t("transcriptEditPanel.connectNote")}</p>
       )}
       {segments.length === 0 ? (
-        <p className="text-[11px] text-white/30">No approved clips yet — nothing to edit by text.</p>
+        <p className="text-[11px] text-white/30">{t("transcriptEditPanel.empty")}</p>
       ) : (
         <div className="space-y-1.5">
           {segments.map((seg, i) => (
@@ -64,18 +66,18 @@ export function TranscriptEditPanel({ scenes, settings, totalDuration, onTextEdi
                 {seg.startSec.toFixed(1)}–{seg.endSec.toFixed(1)}s
               </span>
               <p className="flex-1 min-w-0 text-[11px] text-white/80 truncate" title={seg.text}>
-                {seg.text || <span className="text-white/30">(no text for this segment)</span>}
+                {seg.text || <span className="text-white/30">{t("transcriptEditPanel.noText")}</span>}
               </p>
               <button type="button" disabled={!onTextEdit || i === 0} onClick={() => move(i, -1)}
-                className="inline-flex items-center text-[10px] font-bold text-white/50 hover:text-white border border-white/10 rounded px-1.5 py-1 disabled:opacity-30" aria-label="Move segment earlier" title="Move segment earlier">
+                className="inline-flex items-center text-[10px] font-bold text-white/50 hover:text-white border border-white/10 rounded px-1.5 py-1 disabled:opacity-30" aria-label={t("transcriptEditPanel.moveEarlier")} title={t("transcriptEditPanel.moveEarlier")}>
                 <ArrowUp className="h-3 w-3" />
               </button>
               <button type="button" disabled={!onTextEdit || i === segments.length - 1} onClick={() => move(i, 1)}
-                className="inline-flex items-center text-[10px] font-bold text-white/50 hover:text-white border border-white/10 rounded px-1.5 py-1 disabled:opacity-30" aria-label="Move segment later" title="Move segment later">
+                className="inline-flex items-center text-[10px] font-bold text-white/50 hover:text-white border border-white/10 rounded px-1.5 py-1 disabled:opacity-30" aria-label={t("transcriptEditPanel.moveLater")} title={t("transcriptEditPanel.moveLater")}>
                 <ArrowDown className="h-3 w-3" />
               </button>
               <button type="button" disabled={!onTextEdit} onClick={() => remove(seg.sceneId)}
-                className="inline-flex items-center text-[10px] font-bold text-white/50 hover:text-red-300 border border-white/10 rounded px-1.5 py-1 disabled:opacity-30" aria-label="Delete segment and its clip" title="Delete segment and its clip">
+                className="inline-flex items-center text-[10px] font-bold text-white/50 hover:text-red-300 border border-white/10 rounded px-1.5 py-1 disabled:opacity-30" aria-label={t("transcriptEditPanel.deleteSegment")} title={t("transcriptEditPanel.deleteSegment")}>
                 <Trash2 className="h-3 w-3" />
               </button>
             </div>
@@ -83,7 +85,7 @@ export function TranscriptEditPanel({ scenes, settings, totalDuration, onTextEdi
         </div>
       )}
       <p className="text-[10px] text-white/30 mt-2">
-        Moving a segment moves its clip and re-times its captions. Word-level edits aren't in v1 — trim inside a segment on the timeline lanes.
+        {t("transcriptEditPanel.footerNote")}
       </p>
     </EditorCard>
   );

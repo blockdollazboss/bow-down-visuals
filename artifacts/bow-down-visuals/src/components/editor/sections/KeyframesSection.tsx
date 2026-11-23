@@ -10,6 +10,7 @@ import {
 } from "@/lib/editor-settings";
 import { keyframeAtEased, EASING_PRESETS } from "@/lib/motion-pro";
 import { parseRawSceneDuration } from "@/lib/scene-timing";
+import { useTranslation } from "react-i18next";
 import { EditorCard } from "@/components/editor/controls";
 import { useToast } from "@/hooks/use-toast";
 
@@ -24,6 +25,7 @@ function newKeyframeId(): string {
 }
 
 export function KeyframesSection({ scenes, settings, setSettings }: Props) {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const [sceneId, setSceneId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -66,12 +68,12 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
   }
 
   function addKeyframe() {
-    const t = Math.min(clipDuration, Math.max(0, currentTime));
+    const tSec = Math.min(clipDuration, Math.max(0, currentTime));
     // Start from the current interpolated values so the new keyframe doesn't cause a jump.
-    const base = keyframeAt(keyframes, t);
+    const base = keyframeAt(keyframes, tSec);
     const kf: Keyframe = {
       id: newKeyframeId(),
-      time: Math.round(t * 100) / 100,
+      time: Math.round(tSec * 100) / 100,
       x: base.x,
       y: base.y,
       scale: base.scale,
@@ -80,7 +82,7 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
     };
     patchKeyframes([...keyframes, kf]);
     setSelectedId(kf.id);
-    toast({ title: "Keyframe added", description: `At ${kf.time.toFixed(2)}s` });
+    toast({ title: t("keyframesSection.toastTitle"), description: t("keyframesSection.toastDesc", { time: kf.time.toFixed(2) }) });
   }
 
   function deleteKeyframe(id: string) {
@@ -96,19 +98,19 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
   if (!activeScene || !clip) {
     return (
       <EditorCard
-        title="Keyframes"
-        subtitle="Animate position, scale, rotation & opacity over time"
+        title={t("keyframesSection.title")}
+        subtitle={t("keyframesSection.subtitle")}
         icon={<Diamond className="h-4 w-4" />}
       >
-        <p className="text-xs text-white/40">Add a clip to start animating.</p>
+        <p className="text-xs text-white/40">{t("keyframesSection.emptyNote")}</p>
       </EditorCard>
     );
   }
 
   return (
     <EditorCard
-      title="Keyframes"
-      subtitle="Animate position, scale, rotation & opacity over time"
+      title={t("keyframesSection.title")}
+      subtitle={t("keyframesSection.subtitle")}
       icon={<Diamond className="h-4 w-4" />}
       data-testid="keyframes-card"
     >
@@ -126,7 +128,7 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
                   : "border-white/15 text-white/50 hover:border-white/30"
               }`}
             >
-              Clip {i + 1}
+              {t("keyframesSection.clipBtn", { n: i + 1 })}
             </button>
           ))}
         </div>
@@ -136,21 +138,21 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <p className="text-[11px] font-bold text-white/60">
-              {keyframes.length} keyframe{keyframes.length === 1 ? "" : "s"}
+              {t(keyframes.length === 1 ? "keyframesSection.countOne" : "keyframesSection.countOther", { count: keyframes.length })}
             </p>
             <button
               type="button"
               onClick={addKeyframe}
               className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
             >
-              <Plus className="h-3.5 w-3.5" /> Add at start ({currentTime.toFixed(1)}s)
+              <Plus className="h-3.5 w-3.5" /> {t("keyframesSection.addAtStart", { secs: currentTime.toFixed(1) })}
             </button>
           </div>
           <div
             className="relative h-10 rounded bg-white/5 border border-white/10 cursor-pointer"
             role="button"
             tabIndex={0}
-            aria-label="Keyframe track — activate to add a keyframe at the playhead time"
+            aria-label={t("keyframesSection.trackLabel")}
               onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const f = (e.clientX - rect.left) / rect.width;
@@ -199,18 +201,18 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
                     : "bg-black/60 border-white/50 hover:border-primary"
                 }`}
                 style={{ left: `${(k.time / (clipDuration || 1)) * 100}%` }}
-                aria-label={`${k.time.toFixed(2)}s keyframe — double-click to delete`}
-                title={`${k.time.toFixed(2)}s — double-click to delete`}
+                aria-label={t("keyframesSection.kfAria", { time: k.time.toFixed(2) })}
+                title={t("keyframesSection.kfTitle", { time: k.time.toFixed(2) })}
               />
             ))}
             {keyframes.length === 0 && (
               <p className="absolute inset-0 flex items-center justify-center text-[11px] text-white/30 pointer-events-none">
-                Click to add your first keyframe
+                {t("keyframesSection.firstKf")}
               </p>
             )}
           </div>
           <p className="text-[10px] text-white/30 mt-1">
-            Click the track to add • Click a diamond to edit • Double-click to delete
+            {t("keyframesSection.trackHint")}
           </p>
         </div>
 
@@ -219,19 +221,19 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
           <div className="space-y-3 rounded border border-primary/30 bg-primary/5 p-3">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold text-white/80">
-                Keyframe at {selected.time.toFixed(2)}s
+                {t("keyframesSection.selectedTitle", { time: selected.time.toFixed(2) })}
               </p>
               <button
                 type="button"
                 onClick={() => deleteKeyframe(selected.id)}
                 className="inline-flex items-center gap-1 text-[11px] font-bold text-red-400 hover:underline"
               >
-                <Trash2 className="h-3 w-3" /> Delete
+                <Trash2 className="h-3 w-3" /> {t("common.delete")}
               </button>
             </div>
 
             <label className="block">
-              <span className="text-[11px] text-white/60">Time: {selected.time.toFixed(2)}s</span>
+              <span className="text-[11px] text-white/60">{t("keyframesSection.timeLabel", { time: selected.time.toFixed(2) })}</span>
               <input
                 type="range" min={0} max={clipDuration} step={0.05} value={selected.time}
                 onChange={(e) => updateSelected({ time: Number(e.target.value) })}
@@ -241,25 +243,25 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
 
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
-                <span className="text-[11px] text-white/60">X: {(selected.x * 100).toFixed(0)}%</span>
+                <span className="text-[11px] text-white/60">{t("keyframesSection.xLabel", { pct: (selected.x * 100).toFixed(0) })}</span>
                 <input type="range" min={0} max={1} step={0.01} value={selected.x}
                   onChange={(e) => updateSelected({ x: Number(e.target.value) })}
                   className="w-full h-1 cursor-pointer" style={{ accentColor: "#C9A84C" }} />
               </label>
               <label className="block">
-                <span className="text-[11px] text-white/60">Y: {(selected.y * 100).toFixed(0)}%</span>
+                <span className="text-[11px] text-white/60">{t("keyframesSection.yLabel", { pct: (selected.y * 100).toFixed(0) })}</span>
                 <input type="range" min={0} max={1} step={0.01} value={selected.y}
                   onChange={(e) => updateSelected({ y: Number(e.target.value) })}
                   className="w-full h-1 cursor-pointer" style={{ accentColor: "#C9A84C" }} />
               </label>
               <label className="block">
-                <span className="text-[11px] text-white/60">Scale: {selected.scale.toFixed(2)}×</span>
+                <span className="text-[11px] text-white/60">{t("keyframesSection.scaleLabel", { value: selected.scale.toFixed(2) })}</span>
                 <input type="range" min={0.1} max={3} step={0.05} value={selected.scale}
                   onChange={(e) => updateSelected({ scale: Number(e.target.value) })}
                   className="w-full h-1 cursor-pointer" style={{ accentColor: "#C9A84C" }} />
               </label>
               <label className="block">
-                <span className="text-[11px] text-white/60">Rotation: {selected.rotation.toFixed(0)}°</span>
+                <span className="text-[11px] text-white/60">{t("keyframesSection.rotationLabel", { value: selected.rotation.toFixed(0) })}</span>
                 <input type="range" min={-180} max={180} step={1} value={selected.rotation}
                   onChange={(e) => updateSelected({ rotation: Number(e.target.value) })}
                   className="w-full h-1 cursor-pointer" style={{ accentColor: "#C9A84C" }} />
@@ -267,7 +269,7 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
             </div>
 
             <label className="block">
-              <span className="text-[11px] text-white/60">Opacity: {(selected.opacity * 100).toFixed(0)}%</span>
+              <span className="text-[11px] text-white/60">{t("keyframesSection.opacityLabel", { pct: (selected.opacity * 100).toFixed(0) })}</span>
               <input type="range" min={0} max={1} step={0.01} value={selected.opacity}
                 onChange={(e) => updateSelected({ opacity: Number(e.target.value) })}
                 className="w-full h-1 cursor-pointer" style={{ accentColor: "#C9A84C" }} />
@@ -279,13 +281,13 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
         {keyframes.length > 0 && (
           <div className="rounded border border-white/10 bg-black/30 p-3 space-y-2" data-testid="keyframe-graph">
             <div className="flex flex-wrap items-center gap-1.5">
-              <p className="text-[11px] font-bold text-white/60 mr-1">Graph</p>
+              <p className="text-[11px] font-bold text-white/60 mr-1">{t("keyframesSection.graphTitle")}</p>
               {(["scale", "x", "y", "rotation", "opacity"] as const).map((prop) => (
                 <button aria-pressed={graphProp === prop} key={prop} type="button" onClick={() => setGraphProp(prop)}
                   className={`text-[10px] font-bold px-2 py-1 rounded-full border ${
                     graphProp === prop ? "bg-primary/20 border-primary text-primary" : "border-white/15 text-white/50"
                   }`}>
-                  {prop}
+                  {t(`keyframesSection.graphProps.${prop}`)}
                 </button>
               ))}
             </div>
@@ -305,12 +307,12 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
               ))}
             </svg>
             <p className="text-[10px] text-white/30">
-              Export renders this curve through segment approximation, sampled denser where it bends — not a per-frame expression.
+              {t("keyframesSection.graphNote")}
             </p>
             {selected && (
               <div className="space-y-2 border-t border-white/[0.06] pt-2">
                 <p className="text-[11px] font-bold text-white/60">
-                  Easing for the segment starting at {selected.time.toFixed(2)}s
+                  {t("keyframesSection.easingTitle", { time: selected.time.toFixed(2) })}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {EASING_PRESETS.map((preset) => (
@@ -325,13 +327,13 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
                         }));
                       }}
                       className="text-[10px] font-bold px-2 py-1 rounded-full border border-white/15 text-white/60 hover:border-primary hover:text-primary">
-                      {preset.label}
+                      {t(preset.labelKey)}
                     </button>
                   ))}
                   <button type="button"
                     onClick={() => updateSelected({ easeOutCp: undefined, easeInCp: undefined })}
                     className="text-[10px] font-bold px-2 py-1 rounded-full border border-white/15 text-white/40 hover:text-white">
-                    Legacy smooth
+                    {t("keyframesSection.legacySmooth")}
                   </button>
                 </div>
                 {(["easeOutCp", "easeInCp"] as const).map((which) => {
@@ -343,7 +345,7 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
                       {(["x", "y"] as const).map((axis) => (
                         <label key={axis} className="block">
                           <span className="text-[11px] text-white/60">
-                            {which === "easeOutCp" ? "Out" : "In"} handle {axis.toUpperCase()}: {cp[axis].toFixed(2)}
+                            {t(which === "easeOutCp" ? "keyframesSection.handleOut" : "keyframesSection.handleIn", { axis: axis.toUpperCase(), value: cp[axis].toFixed(2) })}
                           </span>
                           <input type="range" min={0} max={1} step={0.01} value={cp[axis]}
                             onChange={(e) => updateSelected({ [which]: { ...cp, [axis]: Number(e.target.value) } })}
@@ -354,7 +356,7 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
                   );
                 })}
                 <p className="text-[10px] text-white/30">
-                  Drag the handles to shape the curve between this keyframe and the next. No handles = the original smooth easing.
+                  {t("keyframesSection.handlesNote")}
                 </p>
               </div>
             )}
@@ -364,9 +366,7 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
         {/* Live readout */}
         {keyframes.length > 0 && (
           <p className="text-[11px] text-white/40">
-            At start (0s): x {(live.x * 100).toFixed(0)}% · y {(live.y * 100).toFixed(0)}% ·
-            scale {live.scale.toFixed(2)}× · rot {live.rotation.toFixed(0)}° ·
-            opacity {(live.opacity * 100).toFixed(0)}%
+            {t("keyframesSection.readout", { x: (live.x * 100).toFixed(0), y: (live.y * 100).toFixed(0), scale: live.scale.toFixed(2), rot: live.rotation.toFixed(0), opacity: (live.opacity * 100).toFixed(0) })}
           </p>
         )}
       </div>

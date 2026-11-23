@@ -48,18 +48,22 @@ interface AutoEditPreset {
 }
 
 
-export const VIDEO_FORMATS: { id: VideoFormat; label: string; note: string }[] = [
-  { id: "9:16", label: "9:16",  note: "TikTok · Reels · Shorts" },
-  { id: "16:9", label: "16:9",  note: "YouTube · Landscape" },
-  { id: "1:1",  label: "1:1",   note: "Square social post" },
-  { id: "4:5",  label: "4:5",   note: "Instagram Portrait" },
+/* Display-only keying (W7-C06): `label`/`note`/`name` stay the English
+   data values; renders map through noteKey/nameKey under editorFormats.*,
+   keyed by format id. Ratio labels ("9:16" etc.) and dims are notation
+   data, never keyed. */
+export const VIDEO_FORMATS: { id: VideoFormat; label: string; note: string; noteKey: string }[] = [
+  { id: "9:16", label: "9:16",  note: "TikTok · Reels · Shorts", noteKey: "editorFormats.f916.note" },
+  { id: "16:9", label: "16:9",  note: "YouTube · Landscape",     noteKey: "editorFormats.f169.note" },
+  { id: "1:1",  label: "1:1",   note: "Square social post",      noteKey: "editorFormats.f11.note" },
+  { id: "4:5",  label: "4:5",   note: "Instagram Portrait",      noteKey: "editorFormats.f45.note" },
 ];
 
-export const FORMAT_PRESET_LABELS: Record<VideoFormat, { name: string; dims: string }> = {
-  "9:16": { name: "TikTok / Reels / Shorts",  dims: "1080×1920" },
-  "16:9": { name: "YouTube / Landscape",       dims: "1920×1080" },
-  "1:1":  { name: "Square",                    dims: "1080×1080" },
-  "4:5":  { name: "Instagram Portrait",        dims: "1080×1350" },
+export const FORMAT_PRESET_LABELS: Record<VideoFormat, { name: string; nameKey: string; dims: string }> = {
+  "9:16": { name: "TikTok / Reels / Shorts",  nameKey: "editorFormats.f916.name", dims: "1080×1920" },
+  "16:9": { name: "YouTube / Landscape",       nameKey: "editorFormats.f169.name", dims: "1920×1080" },
+  "1:1":  { name: "Square",                    nameKey: "editorFormats.f11.name",  dims: "1080×1080" },
+  "4:5":  { name: "Instagram Portrait",        nameKey: "editorFormats.f45.name", dims: "1080×1350" },
 };
 
 /** CSS aspect-ratio value for the player container. */
@@ -497,6 +501,106 @@ export const OVERLAYS = [
 
 export const CAPTION_FONT_SIZES = ["Small", "Medium", "Large", "XL"] as const;
 
+/* Display-only label keys for the stored setting-value catalogs above
+   (W7-C03): TRANSITIONS / EFFECTS / COLOR_GRADES / OVERLAYS values are
+   stored in projects and payloads in English forever; renders map
+   value -> key -> t() through these maps. COLOR_GRADE_LABEL_KEYS also
+   serves GRADE_PRESET_CORRECTIONS, whose keys are the same 9 strings. */
+export const TRANSITION_LABEL_KEYS: Record<string, string> = {
+  "Cut": "editorDisplayValues.transitions.cut",
+  "Crossfade": "editorDisplayValues.transitions.crossfade",
+  "Flash": "editorDisplayValues.transitions.flash",
+  "Glitch": "editorDisplayValues.transitions.glitch",
+  "Whip Pan": "editorDisplayValues.transitions.whip-pan",
+  "Zoom": "editorDisplayValues.transitions.zoom",
+  "Light Leak": "editorDisplayValues.transitions.light-leak",
+  "Fade to Black": "editorDisplayValues.transitions.fade-to-black",
+  "Slide": "editorDisplayValues.transitions.slide",
+  "Spin": "editorDisplayValues.transitions.spin",
+  "Blur Dissolve": "editorDisplayValues.transitions.blur-dissolve",
+  "Zoom Blur": "editorDisplayValues.transitions.zoom-blur",
+  "Film Burn": "editorDisplayValues.transitions.film-burn",
+  "RGB Split": "editorDisplayValues.transitions.rgb-split",
+  "Morph": "editorDisplayValues.transitions.morph",
+  "Page Peel": "editorDisplayValues.transitions.page-peel",
+  "Cube Rotate": "editorDisplayValues.transitions.cube-rotate",
+  "Ripple": "editorDisplayValues.transitions.ripple",
+  "Shatter": "editorDisplayValues.transitions.shatter",
+  "Iris In": "editorDisplayValues.transitions.iris-in",
+  "Iris Out": "editorDisplayValues.transitions.iris-out",
+  "Cross Zoom": "editorDisplayValues.transitions.cross-zoom",
+  "Slide Mosaic": "editorDisplayValues.transitions.slide-mosaic",
+  "Chromatic Aberration": "editorDisplayValues.transitions.chromatic-aberration",
+  "Lens Distortion": "editorDisplayValues.transitions.lens-distortion",
+  "Water Drop": "editorDisplayValues.transitions.water-drop",
+  "Paint Splash": "editorDisplayValues.transitions.paint-splash",
+  "Pixelize": "editorDisplayValues.transitions.pixelize",
+  "Circle Open": "editorDisplayValues.transitions.circle-open",
+  "Circle Close": "editorDisplayValues.transitions.circle-close",
+  "Radial Wipe": "editorDisplayValues.transitions.radial-wipe",
+};
+
+export const EFFECT_LABEL_KEYS: Record<string, string> = {
+  "Film Grain": "editorDisplayValues.effects.film-grain",
+  "Glow": "editorDisplayValues.effects.glow",
+  "Blur": "editorDisplayValues.effects.blur",
+  "Sharpen": "editorDisplayValues.effects.sharpen",
+  "Vignette": "editorDisplayValues.effects.vignette",
+  "Black & White": "editorDisplayValues.effects.black-white",
+  "Neon Glow": "editorDisplayValues.effects.neon-glow",
+  "VHS": "editorDisplayValues.effects.vhs",
+  "Cinematic Bars": "editorDisplayValues.effects.cinematic-bars",
+  "Camera Shake": "editorDisplayValues.effects.camera-shake",
+  "Slow Zoom": "editorDisplayValues.effects.slow-zoom",
+  "Speed Ramp": "editorDisplayValues.effects.speed-ramp",
+  "Duotone": "editorDisplayValues.effects.duotone",
+  "Sepia+": "editorDisplayValues.effects.sepia-plus",
+  "Infrared-look": "editorDisplayValues.effects.infrared-look",
+  "Night Vision": "editorDisplayValues.effects.night-vision",
+  "Comic / Halftone": "editorDisplayValues.effects.comic-halftone",
+  "Emboss": "editorDisplayValues.effects.emboss",
+  "Edge Detect Glow": "editorDisplayValues.effects.edge-detect-glow",
+  "Film Grain+": "editorDisplayValues.effects.film-grain-plus",
+  "Chromatic Aberration": "editorDisplayValues.effects.chromatic-aberration",
+};
+
+export const COLOR_GRADE_LABEL_KEYS: Record<string, string> = {
+  "Warm Grade": "editorDisplayValues.colorGrades.warm-grade",
+  "Cool Grade": "editorDisplayValues.colorGrades.cool-grade",
+  "Teal & Orange": "editorDisplayValues.colorGrades.teal-orange",
+  "Moody Desaturated": "editorDisplayValues.colorGrades.moody-desaturated",
+  "Vibrant Pop": "editorDisplayValues.colorGrades.vibrant-pop",
+  "Street Night": "editorDisplayValues.colorGrades.street-night",
+  "Luxury Gold": "editorDisplayValues.colorGrades.luxury-gold",
+  "Dark Drill": "editorDisplayValues.colorGrades.dark-drill",
+  "Cinematic Contrast": "editorDisplayValues.colorGrades.cinematic-contrast",
+};
+
+export const OVERLAY_LABEL_KEYS: Record<string, string> = {
+  "Smoke": "editorDisplayValues.overlays.smoke",
+  "Rain": "editorDisplayValues.overlays.rain",
+  "Sparks": "editorDisplayValues.overlays.sparks",
+  "Lens Flare": "editorDisplayValues.overlays.lens-flare",
+  "Dust": "editorDisplayValues.overlays.dust",
+  "Light Leaks": "editorDisplayValues.overlays.light-leaks",
+  "Animated Waveform": "editorDisplayValues.overlays.animated-waveform",
+  "Logo / Watermark": "editorDisplayValues.overlays.logo-watermark",
+  "Snow": "editorDisplayValues.overlays.snow",
+  "Confetti": "editorDisplayValues.overlays.confetti",
+  "Fireworks": "editorDisplayValues.overlays.fireworks",
+  "God Rays": "editorDisplayValues.overlays.god-rays",
+  "Anamorphic Flares": "editorDisplayValues.overlays.anamorphic-flares",
+  "Bokeh": "editorDisplayValues.overlays.bokeh",
+  "Scan Lines": "editorDisplayValues.overlays.scan-lines",
+  "Hologram": "editorDisplayValues.overlays.hologram",
+  "Kaleidoscope": "editorDisplayValues.overlays.kaleidoscope",
+  "Mirror": "editorDisplayValues.overlays.mirror",
+  "Neon Frame": "editorDisplayValues.overlays.neon-frame",
+  "VHS Tracking": "editorDisplayValues.overlays.vhs-tracking",
+  "Datamosh-lite": "editorDisplayValues.overlays.datamosh-lite",
+  "Tilt-Shift": "editorDisplayValues.overlays.tilt-shift",
+};
+
 export const INTENSITIES: Intensity[] = ["low", "medium", "high"];
 
 /* ─── Overlay + Transition structured types ──────────────────── */
@@ -821,12 +925,12 @@ export interface ProToolsSettings {
 
 /** Speed presets shown as one-tap chips (the "auto" surface for speed). */
 export const SPEED_PRESETS = [
-  { label: "0.25× Dreamy", value: 0.25 },
-  { label: "0.5× Cinematic", value: 0.5 },
-  { label: "1× Normal", value: 1 },
-  { label: "1.5× Punchy", value: 1.5 },
-  { label: "2× Hyper", value: 2 },
-  { label: "4× Timelapse", value: 4 },
+  { label: "0.25× Dreamy", labelKey: "proToolsSection.speedPresets.v025", value: 0.25 },
+  { label: "0.5× Cinematic", labelKey: "proToolsSection.speedPresets.v05", value: 0.5 },
+  { label: "1× Normal", labelKey: "proToolsSection.speedPresets.v1", value: 1 },
+  { label: "1.5× Punchy", labelKey: "proToolsSection.speedPresets.v15", value: 1.5 },
+  { label: "2× Hyper", labelKey: "proToolsSection.speedPresets.v2", value: 2 },
+  { label: "4× Timelapse", labelKey: "proToolsSection.speedPresets.v4", value: 4 },
 ] as const;
 
 /** One custom speed-ramp segment (Stack 5 #4): a slice of the clip played
@@ -851,65 +955,85 @@ export interface SpeedCurvePoint {
 }
 
 /** Preset speed curves (CapCut-style). Points are normalized 0-1. */
-export const SPEED_CURVE_PRESETS: { id: string; label: string; blurb: string; points: SpeedCurvePoint[] }[] = [
+export const SPEED_CURVE_PRESETS: { id: string; label: string; labelKey: string; blurb: string; blurbKey: string; points: SpeedCurvePoint[] }[] = [
   {
     id: "flat",
     label: "Constant",
+    labelKey: "proToolsSection.speedCurves.flat.label",
     blurb: "Steady speed throughout",
+    blurbKey: "proToolsSection.speedCurves.flat.blurb",
     points: [{ t: 0, speed: 1 }, { t: 1, speed: 1 }],
   },
   {
     id: "ramp-up",
     label: "Ramp Up",
+    labelKey: "proToolsSection.speedCurves.ramp-up.label",
     blurb: "Slow start, explosive finish",
+    blurbKey: "proToolsSection.speedCurves.ramp-up.blurb",
     points: [{ t: 0, speed: 0.5 }, { t: 0.5, speed: 1 }, { t: 1, speed: 2 }],
   },
   {
     id: "ramp-down",
     label: "Ramp Down",
+    labelKey: "proToolsSection.speedCurves.ramp-down.label",
     blurb: "Fast start, dreamy landing",
+    blurbKey: "proToolsSection.speedCurves.ramp-down.blurb",
     points: [{ t: 0, speed: 2 }, { t: 0.5, speed: 1 }, { t: 1, speed: 0.5 }],
   },
   {
     id: "punch",
     label: "Slow-mo Punch",
+    labelKey: "proToolsSection.speedCurves.punch.label",
     blurb: "Normal, freeze moment, back to action",
+    blurbKey: "proToolsSection.speedCurves.punch.blurb",
     points: [{ t: 0, speed: 1 }, { t: 0.35, speed: 1 }, { t: 0.5, speed: 0.25 }, { t: 0.65, speed: 1 }, { t: 1, speed: 1 }],
   },
   {
     id: "wave",
     label: "Wave",
+    labelKey: "proToolsSection.speedCurves.wave.label",
     blurb: "Breathe in, breathe out",
+    blurbKey: "proToolsSection.speedCurves.wave.blurb",
     points: [{ t: 0, speed: 1 }, { t: 0.25, speed: 1.5 }, { t: 0.5, speed: 0.75 }, { t: 0.75, speed: 1.5 }, { t: 1, speed: 1 }],
   },
   {
     id: "bullet-time",
     label: "Bullet Time",
+    labelKey: "proToolsSection.speedCurves.bullet-time.label",
     blurb: "Matrix-style slow-mo dive",
+    blurbKey: "proToolsSection.speedCurves.bullet-time.blurb",
     points: [{ t: 0, speed: 1 }, { t: 0.3, speed: 0.3 }, { t: 0.7, speed: 0.3 }, { t: 1, speed: 1.5 }],
   },
   {
     id: "hyper-lapse",
     label: "Hyper Lapse",
+    labelKey: "proToolsSection.speedCurves.hyper-lapse.label",
     blurb: "Speed through the boring parts",
+    blurbKey: "proToolsSection.speedCurves.hyper-lapse.blurb",
     points: [{ t: 0, speed: 1 }, { t: 0.2, speed: 3 }, { t: 0.8, speed: 3 }, { t: 1, speed: 1 }],
   },
   {
     id: "heartbeat",
     label: "Heartbeat",
+    labelKey: "proToolsSection.speedCurves.heartbeat.label",
     blurb: "Pulsing rhythm — lub-dub",
+    blurbKey: "proToolsSection.speedCurves.heartbeat.blurb",
     points: [{ t: 0, speed: 1 }, { t: 0.15, speed: 0.5 }, { t: 0.3, speed: 1 }, { t: 0.45, speed: 0.5 }, { t: 0.6, speed: 1 }, { t: 0.75, speed: 0.5 }, { t: 0.9, speed: 1 }, { t: 1, speed: 1 }],
   },
   {
     id: "crescendo",
     label: "Crescendo",
+    labelKey: "proToolsSection.speedCurves.crescendo.label",
     blurb: "Building intensity to climax",
+    blurbKey: "proToolsSection.speedCurves.crescendo.blurb",
     points: [{ t: 0, speed: 0.75 }, { t: 0.25, speed: 1 }, { t: 0.5, speed: 1.25 }, { t: 0.75, speed: 1.75 }, { t: 1, speed: 2.5 }],
   },
   {
     id: "flashback",
     label: "Flashback",
+    labelKey: "proToolsSection.speedCurves.flashback.label",
     blurb: "Dreamy memory sequence",
+    blurbKey: "proToolsSection.speedCurves.flashback.blurb",
     points: [{ t: 0, speed: 0.5 }, { t: 0.5, speed: 0.5 }, { t: 0.6, speed: 1.5 }, { t: 1, speed: 0.5 }],
   },
 ];

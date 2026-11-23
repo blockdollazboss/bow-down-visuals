@@ -13,7 +13,7 @@ import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import type { SceneData } from "@/lib/scene-parser";
 import {
   AI_EDIT_STYLE_DEFS,
-  TRANSITIONS,
+  TRANSITIONS, TRANSITION_LABEL_KEYS,
   getClipEdit,
   applyAiTransitionsToClips,
   normalizeTransitionName,
@@ -386,7 +386,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
                           data-testid={`ai-transition-select-${tp.sceneIndex}`}
                         >
                           {(tp.sceneIndex === 0 ? ["Cut"] : TRANSITIONS).map((opt) => (
-                            <option key={opt} value={opt}>{opt}</option>
+                            <option key={opt} value={opt}>{TRANSITION_LABEL_KEYS[opt] ? t(TRANSITION_LABEL_KEYS[opt]) : opt}</option>
                           ))}
                         </select>
                         {rowApplied ? (

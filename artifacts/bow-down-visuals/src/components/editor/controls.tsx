@@ -209,12 +209,15 @@ export function Dropdown({
   options,
   onChange,
   testId,
+  optionLabels,
   "aria-label": ariaLabel,
 }: {
   value: string;
   options: readonly string[];
   onChange: (v: string) => void;
   testId?: string;
+  /** Display-only labels by option value (values themselves never change). */
+  optionLabels?: Record<string, string>;
   "aria-label"?: string;
 }) {
   const isLight = useIsLightTheme();
@@ -229,7 +232,7 @@ export function Dropdown({
     >
       {options.map((o) => (
         <option key={o} value={o} className="bg-[#0d0d0d]">
-          {o}
+          {optionLabels?.[o] ?? o}
         </option>
       ))}
     </select>

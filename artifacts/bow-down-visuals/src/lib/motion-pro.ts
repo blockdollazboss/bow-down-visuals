@@ -227,12 +227,12 @@ const SMOOTHSTEP_HANDLES: { out: BezierHandles; in: BezierHandles } = {
   out: { x: 0.33, y: 0 }, in: { x: 0.67, y: 1 },
 };
 
-export const EASING_PRESETS: { id: string; label: string; out: BezierHandles; in: BezierHandles }[] = [
-  { id: "smooth", label: "Smooth", out: { x: 0.33, y: 0 }, in: { x: 0.67, y: 1 } },
-  { id: "linear", label: "Linear", out: { x: 0, y: 0 }, in: { x: 1, y: 1 } },
-  { id: "ease-in", label: "Ease In", out: { x: 0.55, y: 0 }, in: { x: 0.85, y: 0.4 } },
-  { id: "ease-out", label: "Ease Out", out: { x: 0.15, y: 0.6 }, in: { x: 0.45, y: 1 } },
-  { id: "snap", label: "Snap", out: { x: 0.1, y: 0.9 }, in: { x: 0.3, y: 1 } },
+export const EASING_PRESETS: { id: string; label: string; labelKey: string; out: BezierHandles; in: BezierHandles }[] = [
+  { id: "smooth", label: "Smooth", labelKey: "keyframesSection.easing.smooth", out: { x: 0.33, y: 0 }, in: { x: 0.67, y: 1 } },
+  { id: "linear", label: "Linear", labelKey: "keyframesSection.easing.linear", out: { x: 0, y: 0 }, in: { x: 1, y: 1 } },
+  { id: "ease-in", label: "Ease In", labelKey: "keyframesSection.easing.ease-in", out: { x: 0.55, y: 0 }, in: { x: 0.85, y: 0.4 } },
+  { id: "ease-out", label: "Ease Out", labelKey: "keyframesSection.easing.ease-out", out: { x: 0.15, y: 0.6 }, in: { x: 0.45, y: 1 } },
+  { id: "snap", label: "Snap", labelKey: "keyframesSection.easing.snap", out: { x: 0.1, y: 0.9 }, in: { x: 0.3, y: 1 } },
 ];
 
 /** Eased interpolation fraction for the segment a→b at fraction f. */

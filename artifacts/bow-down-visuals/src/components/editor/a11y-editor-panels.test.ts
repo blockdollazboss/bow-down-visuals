@@ -129,7 +129,7 @@ describe("B-1 — pointer-only surfaces gained keyboard paths", () => {
   it("TimelineSection playhead strip is a keyboard slider", () => {
     const s = read("./sections/TimelineSection.tsx");
     expect(s).toContain('role="slider"');
-    expect(s).toContain('aria-label="Seek the master player"');
+    expect(s).toContain('aria-label={t("timelineSection.seekLabel")}');
     expect(s).toContain('e.key === "ArrowRight"');
     expect(s).toContain('e.key === "Home"');
   });
@@ -314,7 +314,7 @@ describe("B-1 round 2 — Radix sliders/switches and icon buttons carry names", 
     expect(read("./sections/AiCaptionSuite.tsx")).toContain('aria-label={t("captionSuite.endCardLabel")}');
     expect(read("./music/AiAutoMix.tsx")).toContain('aria-label="Clean radio mode"');
     expect(read("./sections/BeatSyncSection.tsx")).toContain("aria-label={t(`${ns}.markerSeek`");
-    expect(read("./sections/KeyframesSection.tsx")).toContain("aria-label={`${k.time.toFixed(2)}s keyframe");
+    expect(read("./sections/KeyframesSection.tsx")).toContain("aria-label={t(\"keyframesSection.kfAria\"");
     expect(read("./sections/MotionGraphicsSection.tsx")).toContain("aria-label={c}");
     expect(read("./sections/ProToolsSection.tsx")).toContain("aria-label={c}");
     expect(read("./sections/MotionTrackCard.tsx")).toContain("aria-label={`Remove anchor at ${a.t.toFixed(1)}s`}");

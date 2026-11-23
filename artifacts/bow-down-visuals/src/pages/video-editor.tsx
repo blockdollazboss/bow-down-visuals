@@ -61,7 +61,7 @@ import {
   type VideoFormat,
   type FitMode,
 } from "@/lib/editor-settings";
-import { isTimelineLocked, timelineLockBlocksScenesChange, timelineLockBlocksSettingsChange, TIMELINE_LOCKED_MESSAGE } from "@/lib/timeline-lock";
+import { isTimelineLocked, timelineLockBlocksScenesChange, timelineLockBlocksSettingsChange, timelineLockedMessage } from "@/lib/timeline-lock";
 import { computeMasterPlayerFit } from "@/lib/master-player-size";
 import { fetchTrack, resolveMedia } from "@/lib/streaming";
 import { TransitionCompositor, type TransitionState } from "@/components/TransitionCompositor";
@@ -164,7 +164,7 @@ import {
 } from "@/lib/audio-export";
 import {
   resolveVideoAudio,
-  VIDEO_AUDIO_SOURCE_LABELS,
+  VIDEO_AUDIO_SOURCE_LABEL_KEYS,
 } from "@/lib/resolve-video-audio-url";
 
 type EditorTab = EditorSectionId;
@@ -1502,7 +1502,7 @@ export default function VideoEditor() {
     const nowMs = Date.now();
     if (nowMs - lockToastAtRef.current < 2500) return;
     lockToastAtRef.current = nowMs;
-    toast({ title: "Timeline locked", description: TIMELINE_LOCKED_MESSAGE, variant: "destructive" });
+    toast({ title: "Timeline locked", description: timelineLockedMessage(), variant: "destructive" });
   }, [toast]);
 
   const commitScenes = useCallback((next: SceneData[]) => {
@@ -4224,7 +4224,7 @@ export default function VideoEditor() {
                   : previewAudioResolution.fallbackSource === "first-stem"
                   ? t("videoEditor.fallbackFirstStem")
                   : t("videoEditor.fallbackNoAudio"),
-                label: VIDEO_AUDIO_SOURCE_LABELS[settings.musicStudio.videoAudio.source],
+                label: t(VIDEO_AUDIO_SOURCE_LABEL_KEYS[settings.musicStudio.videoAudio.source]),
               })}
             >
               <AlertTriangle className="h-3 w-3 text-amber-400 shrink-0" />

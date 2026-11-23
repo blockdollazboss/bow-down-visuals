@@ -2072,7 +2072,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               {(() => {
                 const fmt        = (settings.export.format ?? "9:16") as VideoFormat;
                 const [cw, ch]   = formatDimensions(fmt);
-                const fmtLabel   = FORMAT_PRESET_LABELS[fmt]?.name ?? fmt;
+                const fmtLabel   = FORMAT_PRESET_LABELS[fmt] ? t(FORMAT_PRESET_LABELS[fmt].nameKey) : fmt;
                 const wmPos      = settings.watermarkPosition ?? "bottom-right";
                 const wfPos      = settings.waveformPosition  ?? "bottom-safe";
                 const posLower   = c.position === "Bottom" || c.position === "Lower Third";

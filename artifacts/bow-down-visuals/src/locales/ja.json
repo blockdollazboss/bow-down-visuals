@@ -27610,7 +27610,57 @@
     "toastTopUpAutoGradeDesc": "Top up to use Auto-Grade.",
     "toastTryAgain": "Try again.",
     "toleranceLabel": "Tolerance",
-    "useInEditor": "Use in editor"
+    "useInEditor": "Use in editor",
+    "speedPresets": {
+      "v025": "0.25× Dreamy",
+      "v05": "0.5× Cinematic",
+      "v1": "1× Normal",
+      "v15": "1.5× Punchy",
+      "v2": "2× Hyper",
+      "v4": "4× Timelapse"
+    },
+    "speedCurves": {
+      "flat": {
+        "label": "Constant",
+        "blurb": "Steady speed throughout"
+      },
+      "ramp-up": {
+        "label": "Ramp Up",
+        "blurb": "Slow start, explosive finish"
+      },
+      "ramp-down": {
+        "label": "Ramp Down",
+        "blurb": "Fast start, dreamy landing"
+      },
+      "punch": {
+        "label": "Slow-mo Punch",
+        "blurb": "Normal, freeze moment, back to action"
+      },
+      "wave": {
+        "label": "Wave",
+        "blurb": "Breathe in, breathe out"
+      },
+      "bullet-time": {
+        "label": "Bullet Time",
+        "blurb": "Matrix-style slow-mo dive"
+      },
+      "hyper-lapse": {
+        "label": "Hyper Lapse",
+        "blurb": "Speed through the boring parts"
+      },
+      "heartbeat": {
+        "label": "Heartbeat",
+        "blurb": "Pulsing rhythm — lub-dub"
+      },
+      "crescendo": {
+        "label": "Crescendo",
+        "blurb": "Building intensity to climax"
+      },
+      "flashback": {
+        "label": "Flashback",
+        "blurb": "Dreamy memory sequence"
+      }
+    }
   },
   "effectsSection": {
     "bgRemovalBody": "Select a scene, and AI will remove the background (outputs with alpha channel for overlays).",
@@ -29177,5 +29227,369 @@
     "attaching": "Attaching…",
     "useInEditor": "Use in editor",
     "useInExport": "Use in export"
+  },
+  "timelineLock": {
+    "message": "Timeline is locked — unlock it in the Studio tab to edit clips."
+  },
+  "videoAudioSource": {
+    "uploaded": "Uploaded Original Song",
+    "fullMix": "Exported Full Mix",
+    "instrumental": "Exported Instrumental",
+    "acapella": "Exported Acapella",
+    "none": "No Audio"
+  },
+  "editorFormats": {
+    "f916": {
+      "note": "TikTok · Reels · Shorts",
+      "name": "TikTok / Reels / Shorts"
+    },
+    "f169": {
+      "note": "YouTube · Landscape",
+      "name": "YouTube / Landscape"
+    },
+    "f11": {
+      "note": "Square social post",
+      "name": "Square"
+    },
+    "f45": {
+      "note": "Instagram Portrait",
+      "name": "Instagram Portrait"
+    }
+  },
+  "formatSection": {
+    "title": "Project Format",
+    "subtitle": "Canvas shape — master player and export use the same format",
+    "fitModeLabel": "Fit Mode — how clips fill the canvas",
+    "active": "Active",
+    "statusTitle": "Project Format Status",
+    "statusYes": "yes",
+    "fitModes": {
+      "fill": {
+        "label": "Fill / Crop",
+        "desc": "Crops clip to fill canvas"
+      },
+      "fit": {
+        "label": "Fit / Letterbox",
+        "desc": "Black bars, no crop"
+      },
+      "blur": {
+        "label": "Blur Background",
+        "desc": "Blurred fill behind clip"
+      }
+    },
+    "status": {
+      "formatName": "format name",
+      "aspectRatio": "aspect ratio",
+      "exportSize": "export size",
+      "fitMode": "fit mode",
+      "masterMatches": "master player matches format",
+      "exportMatches": "export matches format"
+    }
+  },
+  "editorDisplayValues": {
+    "transitions": {
+      "cut": "Cut",
+      "crossfade": "Crossfade",
+      "flash": "Flash",
+      "glitch": "Glitch",
+      "whip-pan": "Whip Pan",
+      "zoom": "Zoom",
+      "light-leak": "Light Leak",
+      "fade-to-black": "Fade to Black",
+      "slide": "Slide",
+      "spin": "Spin",
+      "blur-dissolve": "Blur Dissolve",
+      "zoom-blur": "Zoom Blur",
+      "film-burn": "Film Burn",
+      "rgb-split": "RGB Split",
+      "morph": "Morph",
+      "page-peel": "Page Peel",
+      "cube-rotate": "Cube Rotate",
+      "ripple": "Ripple",
+      "shatter": "Shatter",
+      "iris-in": "Iris In",
+      "iris-out": "Iris Out",
+      "cross-zoom": "Cross Zoom",
+      "slide-mosaic": "Slide Mosaic",
+      "chromatic-aberration": "Chromatic Aberration",
+      "lens-distortion": "Lens Distortion",
+      "water-drop": "Water Drop",
+      "paint-splash": "Paint Splash",
+      "pixelize": "Pixelize",
+      "circle-open": "Circle Open",
+      "circle-close": "Circle Close",
+      "radial-wipe": "Radial Wipe"
+    },
+    "effects": {
+      "film-grain": "Film Grain",
+      "glow": "Glow",
+      "blur": "Blur",
+      "sharpen": "Sharpen",
+      "vignette": "Vignette",
+      "black-white": "Black & White",
+      "neon-glow": "Neon Glow",
+      "vhs": "VHS",
+      "cinematic-bars": "Cinematic Bars",
+      "camera-shake": "Camera Shake",
+      "slow-zoom": "Slow Zoom",
+      "speed-ramp": "Speed Ramp",
+      "duotone": "Duotone",
+      "sepia-plus": "Sepia+",
+      "infrared-look": "Infrared-look",
+      "night-vision": "Night Vision",
+      "comic-halftone": "Comic / Halftone",
+      "emboss": "Emboss",
+      "edge-detect-glow": "Edge Detect Glow",
+      "film-grain-plus": "Film Grain+",
+      "chromatic-aberration": "Chromatic Aberration"
+    },
+    "colorGrades": {
+      "warm-grade": "Warm Grade",
+      "cool-grade": "Cool Grade",
+      "teal-orange": "Teal & Orange",
+      "moody-desaturated": "Moody Desaturated",
+      "vibrant-pop": "Vibrant Pop",
+      "street-night": "Street Night",
+      "luxury-gold": "Luxury Gold",
+      "dark-drill": "Dark Drill",
+      "cinematic-contrast": "Cinematic Contrast"
+    },
+    "overlays": {
+      "smoke": "Smoke",
+      "rain": "Rain",
+      "sparks": "Sparks",
+      "lens-flare": "Lens Flare",
+      "dust": "Dust",
+      "light-leaks": "Light Leaks",
+      "animated-waveform": "Animated Waveform",
+      "logo-watermark": "Logo / Watermark",
+      "snow": "Snow",
+      "confetti": "Confetti",
+      "fireworks": "Fireworks",
+      "god-rays": "God Rays",
+      "anamorphic-flares": "Anamorphic Flares",
+      "bokeh": "Bokeh",
+      "scan-lines": "Scan Lines",
+      "hologram": "Hologram",
+      "kaleidoscope": "Kaleidoscope",
+      "mirror": "Mirror",
+      "neon-frame": "Neon Frame",
+      "vhs-tracking": "VHS Tracking",
+      "datamosh-lite": "Datamosh-lite",
+      "tilt-shift": "Tilt-Shift"
+    }
+  },
+  "editorSectionsShared": {
+    "planNote": "Trims, transitions, effects, captions and overlays are saved as an edit plan — they're applied when final rendering is enabled, not burned into clips yet.",
+    "emptyScenes": "No scenes in this project yet."
+  },
+  "transcriptEditPanel": {
+    "title": "Edit by Transcript",
+    "subtitle": "Reorder or cut the video by moving text — segment level in v1",
+    "noTranscript": "No timed transcript yet — segments below use each scene's lyric text. Generate captions in the Captions tab to edit against the real transcript.",
+    "connectNote": "Connect this panel to the scene list to apply edits.",
+    "empty": "No approved clips yet — nothing to edit by text.",
+    "noText": "(no text for this segment)",
+    "moveEarlier": "Move segment earlier",
+    "moveLater": "Move segment later",
+    "deleteSegment": "Delete segment and its clip",
+    "footerNote": "Moving a segment moves its clip and re-times its captions. Word-level edits aren't in v1 — trim inside a segment on the timeline lanes."
+  },
+  "proxyEditingCard": {
+    "title": "Proxy Editing — smooth preview for heavy clips",
+    "subtitle": "Low-res copies for editing only. Make a proxy per clip, only when a clip is heavy.",
+    "toggleTitle": "Turn proxy editing on or off for your account",
+    "on": "Proxies: On",
+    "off": "Proxies: Off",
+    "honestyLine": "Export always renders from the full-res originals — never from a proxy.",
+    "badgeProxy": "Viewing: Proxy — preview only",
+    "badgeOriginal": "Viewing: Original — full-res",
+    "statusNone": "Original — no proxy",
+    "statusReady": "Proxy ready — preview uses the proxy, export uses the original",
+    "statusGenerating": "Making proxy… — preview still uses the original",
+    "statusPending": "Proxy queued — preview still uses the original",
+    "statusFailed": "Proxy failed — preview uses the original. You can try again.",
+    "offNote": "Proxy editing is off — every clip below is the original, full-res.",
+    "emptyNote": "Add a clip to the timeline and it will show up here.",
+    "clipLabel": "Clip {{n}} — {{badge}}",
+    "tryAgain": "Try again",
+    "makeProxy": "Make proxy",
+    "noteRequestFailed": "Could not request a proxy. You are still editing from the original.",
+    "noteNotHeavy": "This clip is light enough to edit from the original — no proxy needed.",
+    "noteOff": "Proxy editing is off for this account."
+  },
+  "autoChaptersCard": {
+    "title": "Auto Chapters",
+    "subtitle": "AI detects topic shifts in your transcript and drops timestamped chapter markers. {{cost}} Visual Bucs per run.",
+    "modeAudio": "From project audio",
+    "modeTranscript": "Paste transcript",
+    "transcriptPlaceholder": "Paste your transcript here. Add [M:SS] timestamps per line for exact chapter times, or leave plain text and we'll scale from the video duration.",
+    "audioReady": "Uses your project's audio — transcribed with timestamps first, then the AI finds topic shifts.",
+    "audioMissing": "No project audio found. Switch to “Paste transcript” instead.",
+    "maxChapters": "Max chapters",
+    "generating": "Detecting topics…",
+    "generateBtn": "Auto-generate · {{cost}} Bucs",
+    "errNoAudio": "No project audio found — paste a transcript instead.",
+    "errShortTranscript": "Paste at least a few sentences of transcript first.",
+    "errNoDuration": "Video duration isn't known yet — paste a transcript with [M:SS] timestamps or use the audio flow.",
+    "errFailed": "Chapter generation failed",
+    "errFailedSentence": "Chapter generation failed.",
+    "errNoChapters": "No chapters were generated — try a longer transcript.",
+    "generatedOne": "{{count}} chapter generated — review, edit, then copy for YouTube.",
+    "generatedOther": "{{count}} chapters generated — review, edit, then copy for YouTube.",
+    "errClipboard": "Clipboard blocked — select the list and copy manually.",
+    "chaptersCount": "Chapters ({{count}})",
+    "add": "Add",
+    "copyForYouTube": "Copy for YouTube",
+    "startTimeLabel": "Chapter start time (M:SS)",
+    "chapterTitleLabel": "Chapter title",
+    "deleteChapter": "Delete chapter",
+    "footerNote": "Chapters save with your project. Copy for YouTube pastes timestamped chapters straight into your video description."
+  },
+  "autoClipSection": {
+    "title": "Auto-Clip",
+    "badge": "Cheat code",
+    "intro": "Turn this video into vertical promo clips for TikTok, Reels & Shorts — same captions, transitions & effects as your full export.",
+    "emptyNote": "Generate clips on your scenes first, then come back here.",
+    "countLabel": "Number of clips",
+    "lengthLabel": "Clip length",
+    "longerThanVideo": "Longer than your video",
+    "cuttingProgress": "Cutting… {{done}}/{{total}}",
+    "generateBtn": "Generate {{count}} vertical clips",
+    "queued": "Queued",
+    "cutting": "Cutting…",
+    "failed": "Failed",
+    "retry": "Retry",
+    "retryTitle": "Retry this clip",
+    "failureChargeNote": "Failed clips were not charged — any Visual Bucs hold for a failed clip was released in full. Hit Retry on a clip to run it again.",
+    "failureUnknownNote": "Some clips couldn't be confirmed — they may still finish on the server. Wait a few minutes before retrying, so you don't pay for two renders of the same clip.",
+    "confirmFeatureOne": "Auto Clip {{count}} Promo Clip",
+    "confirmFeatureOther": "Auto Clip {{count}} Promo Clips",
+    "confirmDetails": "Renders vertical promo clips through the full export pipeline.",
+    "clipLabel": "Clip {{n}} · {{start}}–{{end}}",
+    "assetDetail": "Auto Clip · vertical promo",
+    "errExportFailed": "Export failed — please try again.",
+    "errNoJobId": "Export did not return a job id",
+    "errNoUrl": "Export returned no download URL",
+    "errExportCancelled": "Export cancelled"
+  },
+  "speedSegmentsPanel": {
+    "headingCurve": "Custom speed ramp — your curve",
+    "headingSegments": "Custom speed ramp — your segments",
+    "clearCurve": "Clear curve",
+    "clearSegments": "Clear segments",
+    "intro": "Shape your own ramp: draw a curve point by point, split the clip into segments and set a speed for each, or start from a preset and tweak it.",
+    "drawCurve": "Draw your own curve",
+    "startFlat": "Start flat (1×)",
+    "fromPreset": "From “{{label}}”",
+    "noticeMinPoint": "A curve needs at least one point — use Clear curve to remove the whole curve.",
+    "noticeMaxPoints": "Up to {{max}} points per curve — drag or remove one to reshape it.",
+    "segmentTitle": "{{start}}%–{{end}}% at {{speed}}×",
+    "graphHint": "Drag points to shape the ramp — click the graph to add a point (up to {{max}}). Points stay inside the clip and the 0.25×–4× range.",
+    "pointLabel": "{{pct}}% · pt {{n}}/{{total}}",
+    "pointSpeedLabel": "Selected point speed",
+    "removePointTitle": "Remove this point",
+    "pointBtn": "Point",
+    "exportsAsOne": "Exports as {{count}} constant-speed segment — your curve is sampled into segments (the same conversion the preset curves use), each rendering at the speed at its middle. A 10-second clip with this curve renders at {{secs}}s. Clip audio isn't retimed — the song track plays as-is, same as preset curves.",
+    "exportsAsOther": "Exports as {{count}} constant-speed segments — your curve is sampled into segments (the same conversion the preset curves use), each rendering at the speed at its middle. A 10-second clip with this curve renders at {{secs}}s. Clip audio isn't retimed — the song track plays as-is, same as preset curves.",
+    "fineTune": "Fine-tune as segments",
+    "segmentSpeedLabel": "Segment speed",
+    "splitTitle": "Split at midpoint",
+    "splitBtn": "Split",
+    "removeSegmentLabel": "Remove segment",
+    "removeSegmentTitle": "Remove segment (neighbours stretch to fill)",
+    "addSegmentTitle": "Split the last segment to add another",
+    "segmentBtn": "Segment",
+    "segmentsNote": "Segments win at export over the flat speed and preset curves for this clip. A 10-second clip with these segments renders at {{secs}}s. Clip audio isn't retimed — the song track plays as-is, same as preset curves."
+  },
+  "timelineSection": {
+    "title": "Scene Timeline",
+    "subtitleSyncedOne": "{{count}} clip in sequence · synced to master player",
+    "subtitleSyncedOther": "{{count}} clips in sequence · synced to master player",
+    "subtitleOne": "{{count}} clip in sequence",
+    "subtitleOther": "{{count}} clips in sequence",
+    "restartLabel": "Restart",
+    "restartTitle": "Restart (Home)",
+    "pauseTitle": "Pause (Space)",
+    "playTitle": "Play (Space)",
+    "emptyTitle": "No approved clips yet.",
+    "emptyNote": "Approve clips in the Clips tab to build your timeline.",
+    "goToClips": "Go to Clips",
+    "playing": "● Playing",
+    "paused": "Paused",
+    "seekLabel": "Seek the master player",
+    "seekTitle": "Click to seek the master player",
+    "seekValueText": "{{current}} of {{total}}",
+    "seekSceneTitle": "Seek master player to this scene",
+    "nowPlayingTitle": "Now playing in master player",
+    "transitionLabel": "Clip transition",
+    "durationLabel": "Transition duration",
+    "previewBtn": "Preview",
+    "summaryOne": "{{clips}} clip · {{transitions}} transitions",
+    "summaryOther": "{{clips}} clips · {{transitions}} transitions",
+    "editAllEffects": "Edit all in Effects →"
+  },
+  "colorCurvesPanel": {
+    "heading": "Colour curves — after the sliders",
+    "reset": "Reset curves",
+    "channels": {
+      "hue": "Hue",
+      "sat": "Sat",
+      "light": "Light"
+    },
+    "hint": "Click to add a point · drag to shape · double-click a point to remove it. RGB curves render exactly at export; Hue/Sat curves are mid-tone approximations at export (Light is exact) — the export never swaps your curve for a preset.",
+    "analyseBtn": "Analyse preview frame",
+    "scopesNote": "Scopes are a guide from the preview frame at 160px wide — display only, no export effect.",
+    "errNoFrame": "No preview frame available yet — play the preview, then analyse.",
+    "errCrossOrigin": "This frame can't be analysed (cross-origin clip) — scopes need a same-origin preview.",
+    "scopeHistogram": "Histogram",
+    "scopeWaveform": "Waveform (luma)",
+    "scopeVectorscope": "Vectorscope",
+    "analysedNote": "Analysed {{pixels}} pixels at {{width}}×{{height}}."
+  },
+  "keyframesSection": {
+    "title": "Keyframes",
+    "subtitle": "Animate position, scale, rotation & opacity over time",
+    "emptyNote": "Add a clip to start animating.",
+    "clipBtn": "Clip {{n}}",
+    "countOne": "{{count}} keyframe",
+    "countOther": "{{count}} keyframes",
+    "addAtStart": "Add at start ({{secs}}s)",
+    "trackLabel": "Keyframe track — activate to add a keyframe at the playhead time",
+    "kfAria": "{{time}}s keyframe — double-click to delete",
+    "kfTitle": "{{time}}s — double-click to delete",
+    "firstKf": "Click to add your first keyframe",
+    "trackHint": "Click the track to add • Click a diamond to edit • Double-click to delete",
+    "selectedTitle": "Keyframe at {{time}}s",
+    "toastTitle": "Keyframe added",
+    "toastDesc": "At {{time}}s",
+    "timeLabel": "Time: {{time}}s",
+    "xLabel": "X: {{pct}}%",
+    "yLabel": "Y: {{pct}}%",
+    "scaleLabel": "Scale: {{value}}×",
+    "rotationLabel": "Rotation: {{value}}°",
+    "opacityLabel": "Opacity: {{pct}}%",
+    "graphTitle": "Graph",
+    "graphProps": {
+      "scale": "Scale",
+      "x": "X",
+      "y": "Y",
+      "rotation": "Rotation",
+      "opacity": "Opacity"
+    },
+    "graphNote": "Export renders this curve through segment approximation, sampled denser where it bends — not a per-frame expression.",
+    "easingTitle": "Easing for the segment starting at {{time}}s",
+    "easing": {
+      "smooth": "Smooth",
+      "linear": "Linear",
+      "ease-in": "Ease In",
+      "ease-out": "Ease Out",
+      "snap": "Snap"
+    },
+    "legacySmooth": "Legacy smooth",
+    "handleOut": "Out handle {{axis}}: {{value}}",
+    "handleIn": "In handle {{axis}}: {{value}}",
+    "handlesNote": "Drag the handles to shape the curve between this keyframe and the next. No handles = the original smooth easing.",
+    "readout": "At start (0s): x {{x}}% · y {{y}}% · scale {{scale}}× · rot {{rot}}° · opacity {{opacity}}%"
   }
 }
