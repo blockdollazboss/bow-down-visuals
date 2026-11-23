@@ -1,5 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Clapperboard, Sparkles, Loader2, Share2, Link2, Check,
   ArrowRight, CalendarClock, Download, Film,
@@ -26,38 +27,53 @@ import { getCreditCost } from "@/lib/credit-costs";
    price-registry-single-source.test.ts (Stack 400 A-07). */
 const CINEMATIC_FX_PRICE = getCreditCost("/api/cinematic-fx")?.cost ?? 150;
 
+/* The `name` values are stored/API data (the burn payload sends them
+   verbatim) and stay English forever; nameKey/descKey/noteKey are the
+   display-only keys (C6-02 class). chipKey is the "True "-stripped
+   display name the chips and notes render. */
 const FX_OPTIONS: {
   name: string;
-  desc: string;
-  /** Honest WYSIWYG note — true preview is impossible in CSS for some FX. */
-  note: string;
+  nameKey: string;
+  chipKey: string;
+  descKey: string;
+  noteKey: string;
   noteExact: boolean;
 }[] = [
   {
     name: "True Camera Shake",
-    desc: "Real crop-wobble motion, burned in — not a brightness tweak.",
-    note: "Preview approximates — export is the real thing",
+    nameKey: "cinematicFxCard.fxShakeName",
+    chipKey: "cinematicFxCard.fxShakeChip",
+    descKey: "cinematicFxCard.fxShakeDesc",
+    noteKey: "cinematicFxCard.noteApprox",
     noteExact: false,
   },
   {
     name: "True Letterbox Cinematic Bars",
-    desc: "Real black bars burned into the frame (2.35:1 feel).",
-    note: "Preview matches exactly",
+    nameKey: "cinematicFxCard.fxLetterboxName",
+    chipKey: "cinematicFxCard.fxLetterboxChip",
+    descKey: "cinematicFxCard.fxLetterboxDesc",
+    noteKey: "cinematicFxCard.noteExactMatch",
     noteExact: true,
   },
   {
     name: "True VHS",
-    desc: "Tape noise + scanlines + tracking-line wobble + chromatic aberration.",
-    note: "Preview approximates — export is the real thing",
+    nameKey: "cinematicFxCard.fxVhsName",
+    chipKey: "cinematicFxCard.fxVhsChip",
+    descKey: "cinematicFxCard.fxVhsDesc",
+    noteKey: "cinematicFxCard.noteApprox",
     noteExact: false,
   },
   {
     name: "Film Grain",
-    desc: "Animated grain overlay, burned in.",
-    note: "Preview is close to the burn",
+    nameKey: "cinematicFxCard.fxGrainName",
+    chipKey: "cinematicFxCard.fxGrainChip",
+    descKey: "cinematicFxCard.fxGrainDesc",
+    noteKey: "cinematicFxCard.noteClose",
     noteExact: true,
   },
 ];
+
+const FX_NAME_KEYS: Record<string, string> = Object.fromEntries(FX_OPTIONS.map((o) => [o.name, o.nameKey]));
 
 function toggleListItem(list: string[], item: string): string[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
@@ -77,6 +93,7 @@ export function CinematicFxCard({
   /** Handoff: jump to the Export tab (multi-ratio). */
   onGoToExport?: () => void;
 }) {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const { confirmedFetch } = useConfirmedApi();
   const isLight = useIsLightTheme();
@@ -94,11 +111,11 @@ export function CinematicFxCard({
 
   async function handleBurn() {
     if (!activeScene?.demoClipUrl) {
-      toast({ title: "No clip", description: "Add a video clip to a scene first.", variant: "destructive" });
+      toast({ title: t("cinematicFxCard.toastNoClipTitle"), description: t("cinematicFxCard.toastNoClipDesc"), variant: "destructive" });
       return;
     }
     if (selected.length === 0) {
-      toast({ title: "Pick an effect", description: "Choose at least one true FX to burn.", variant: "destructive" });
+      toast({ title: t("cinematicFxCard.toastPickTitle"), description: t("cinematicFxCard.toastPickDesc"), variant: "destructive" });
       return;
     }
     setBusy(true);
@@ -118,17 +135,17 @@ export function CinematicFxCard({
       if (!res) return; // user cancelled the credit confirmation
       const body = await res.json().catch(() => ({}));
       if (res.status === 402) {
-        setError("Out of Visual Bucs — top up to burn cinematic FX.");
+        setError(t("cinematicFxCard.errOutOfBucs"));
         return;
       }
-      if (!res.ok || !body.url) throw new Error(apiErrorMessage(body, "Cinematic FX render failed."));
+      if (!res.ok || !body.url) throw new Error(apiErrorMessage(body, t("cinematicFxCard.errRenderFailed")));
       setResultUrl(body.url as string);
       toast({
-        title: "✨ Cinematic FX burned",
-        description: `${selected.join(" + ")} rendered server-side — real pixels, not a preview filter.`,
+        title: t("cinematicFxCard.toastBurnedTitle"),
+        description: t("cinematicFxCard.toastBurnedDesc", { list: selected.map((n) => t(FX_NAME_KEYS[n] ?? n)).join(" + ") }),
       });
     } catch (err) {
-      setError(plainErrorText(err, "Render failed. Your Visual Bucs were refunded."));
+      setError(plainErrorText(err, t("cinematicFxCard.errRefunded")));
     } finally {
       setBusy(false);
     }
@@ -140,8 +157,8 @@ export function CinematicFxCard({
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "Made with Bow Down Visuals",
-          text: "Cinematic FX burned with Bow Down Visuals 🎬",
+          title: t("cinematicFxCard.shareTitle"),
+          text: t("cinematicFxCard.shareText"),
           url: resultUrl,
         });
       } else {
@@ -164,7 +181,7 @@ export function CinematicFxCard({
   function socialShareHref(network: "x" | "facebook" | "whatsapp" | "telegram") {
     if (!resultUrl) return "#";
     const url = encodeURIComponent(resultUrl);
-    const text = encodeURIComponent("Cinematic FX burned with Bow Down Visuals 🎬");
+    const text = encodeURIComponent(t("cinematicFxCard.shareText"));
     switch (network) {
       case "x": return `https://twitter.com/intent/tweet?text=${text}&url=${url}`;
       case "facebook": return `https://www.facebook.com/sharer/sharer.php?u=${url}`;
@@ -177,21 +194,20 @@ export function CinematicFxCard({
 
   return (
     <EditorCard
-      title="True Cinematic FX"
-      subtitle="Real burned-in effects — not preview filters"
+      title={t("cinematicFxCard.cardTitle")}
+      subtitle={t("cinematicFxCard.cardSubtitle")}
       icon={<Clapperboard className="h-4 w-4" />}
     >
       <p className="text-[11px] text-white/40 mb-3">
-        The old VHS / Cinematic Bars / Camera Shake chips were{" "}
-        <span className="text-white/60 font-semibold">CSS-preview approximations</span>. This burns the{" "}
-        <span className="text-[#C9A84C] font-semibold">real thing</span> into your clip with ffmpeg —{" "}
-        {CINEMATIC_FX_PRICE} Visual Bucs per render.
+        {t("cinematicFxCard.introPre")}{" "}
+        <span className="text-white/60 font-semibold">{t("cinematicFxCard.introMid1")}</span>{t("cinematicFxCard.introMid2")}{" "}
+        <span className="text-[#C9A84C] font-semibold">{t("cinematicFxCard.introGold")}</span>{t("cinematicFxCard.introPost", { price: CINEMATIC_FX_PRICE })}
       </p>
 
       {/* Scene picker */}
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-[11px] font-semibold text-white/50 shrink-0">Clip</span>
-        <select aria-label="Clip"
+        <span className="text-[11px] font-semibold text-white/50 shrink-0">{t("cinematicFxCard.clipLabel")}</span>
+        <select aria-label={t("cinematicFxCard.clipLabel")}
           value={activeScene?.id ?? ""}
           onChange={(e) => setSceneId(e.target.value)}
           data-testid="cinematic-fx-scene-picker"
@@ -200,7 +216,7 @@ export function CinematicFxCard({
         >
           {clips.map((s, i) => (
             <option key={s.id} value={s.id}>
-              Scene {i + 1}{s.section ? ` — ${s.section}` : ""}
+              {s.section ? t("cinematicFxCard.sceneOptionSection", { n: i + 1, section: s.section }) : t("cinematicFxCard.sceneOption", { n: i + 1 })}
             </option>
           ))}
         </select>
@@ -214,7 +230,7 @@ export function CinematicFxCard({
             active={selected.includes(fx.name)}
             onClick={() => setSelected(toggleListItem(selected, fx.name))}
           >
-            {fx.name.replace("True ", "")}
+            {t(fx.chipKey)}
           </Chip>
         ))}
       </div>
@@ -225,23 +241,23 @@ export function CinematicFxCard({
           if (!fx) return null;
           return (
             <p key={name} className="text-[10px] leading-snug text-white/35">
-              <span className="font-bold text-white/55">{fx.name.replace("True ", "")}:</span>{" "}
-              {fx.desc}{" "}
+              <span className="font-bold text-white/55">{t(fx.chipKey)}:</span>{" "}
+              {t(fx.descKey)}{" "}
               <span className={fx.noteExact ? "text-green-400/80 font-semibold" : "text-amber-400 font-semibold"}>
-                {fx.noteExact ? "✓ " : "⚠ "}{fx.note}.
+                {fx.noteExact ? "✓ " : "⚠ "}{t(fx.noteKey)}.
               </span>
             </p>
           );
         })}
         {selected.length === 0 && (
-          <p className="text-[10px] text-white/30">Pick at least one effect above.</p>
+          <p className="text-[10px] text-white/30">{t("cinematicFxCard.pickAtLeast")}</p>
         )}
       </div>
 
       {/* Intensity */}
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-[11px] font-semibold text-white/60 w-24 shrink-0">Intensity</span>
-        <input aria-label="Intensity"
+        <span className="text-[11px] font-semibold text-white/60 w-24 shrink-0">{t("cinematicFxCard.intensity")}</span>
+        <input aria-label={t("cinematicFxCard.intensity")}
           type="range" min={10} max={100} value={intensity}
           onChange={(e) => setIntensity(Number(e.target.value))}
           className="flex-1 h-1 min-w-0 cursor-pointer" style={{ accentColor: "#C9A84C" }}
@@ -263,16 +279,16 @@ export function CinematicFxCard({
       >
         <span className="text-left">
           <span className="block text-[11px] font-bold text-white/75">
-            “Made with Bow Down Visuals” tag
+            {t("cinematicFxCard.tagTitle")}
           </span>
           <span className="block text-[10px] text-white/35">
-            Burned into the corner — free, spreads the word
+            {t("cinematicFxCard.tagDesc")}
           </span>
         </span>
         <span className={`shrink-0 px-2 py-0.5 rounded text-[9px] font-black uppercase ${
           attribution ? "bg-[#C9A84C]/25 text-[#C9A84C]" : "bg-white/5 text-white/30"
         }`}>
-          {attribution ? "On" : "Off"}
+          {attribution ? t("common.on") : t("common.off")}
         </span>
       </button>
 
@@ -286,7 +302,7 @@ export function CinematicFxCard({
           disabled:opacity-50 disabled:cursor-wait"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-        {busy ? "Burning FX…" : `Burn True FX — ${CINEMATIC_FX_PRICE} Visual Bucs`}
+        {busy ? t("cinematicFxCard.burningFx") : t("cinematicFxCard.burnBtn", { price: CINEMATIC_FX_PRICE })}
       </button>
       {error && (
         <p className="text-[11px] text-red-400 mt-2" data-testid="cinematic-fx-error">{error}</p>
@@ -303,13 +319,13 @@ export function CinematicFxCard({
                 type="button"
                 onClick={() => {
                   onReplaceClipVideo(activeScene.id, resultUrl);
-                  toast({ title: "Added to editor", description: "The burned clip replaced the scene's video." });
+                  toast({ title: t("cinematicFxCard.toastAddedTitle"), description: t("cinematicFxCard.toastAddedDesc") });
                 }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black
                   bg-gradient-to-r from-[#C9A84C] to-[#8a6f2e] text-black hover:from-[#e0bc58] hover:to-[#a5853a]"
                 data-testid="cinematic-fx-use-in-editor"
               >
-                <Film className="h-3.5 w-3.5" /> Use in editor
+                <Film className="h-3.5 w-3.5" /> {t("cinematicFxCard.useInEditor")}
               </button>
             )}
             <a
@@ -318,7 +334,7 @@ export function CinematicFxCard({
                 border border-white/15 text-white/70 hover:text-white hover:border-white/30"
               data-testid="cinematic-fx-download"
             >
-              <Download className="h-3.5 w-3.5" /> Download
+              <Download className="h-3.5 w-3.5" /> {t("common.download")}
             </a>
             <button
               type="button" onClick={handleNativeShare}
@@ -327,7 +343,7 @@ export function CinematicFxCard({
               data-testid="cinematic-fx-share"
             >
               {shared ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
-              {shared ? "Copied!" : "Share"}
+              {shared ? t("common.copied") : t("common.share")}
             </button>
             <button
               type="button" onClick={handleCopyLink}
@@ -335,7 +351,7 @@ export function CinematicFxCard({
                 border border-white/15 text-white/70 hover:text-white hover:border-white/30"
               data-testid="cinematic-fx-copy-link"
             >
-              <Link2 className="h-3.5 w-3.5" /> Copy link
+              <Link2 className="h-3.5 w-3.5" /> {t("cinematicFxCard.copyLink")}
             </button>
           </div>
           {/* Social intents */}
@@ -352,7 +368,7 @@ export function CinematicFxCard({
           </div>
           {/* Handoff chain: captions → multi-ratio export → scheduler */}
           <div className="flex flex-wrap items-center gap-1.5 mt-3 pt-2.5 border-t border-white/[0.06]">
-            <span className="text-[10px] font-black uppercase tracking-wide text-white/30 mr-1">Next</span>
+            <span className="text-[10px] font-black uppercase tracking-wide text-white/30 mr-1">{t("cinematicFxCard.nextLabel")}</span>
             {onGoToCaptions && (
               <button
                 type="button" onClick={onGoToCaptions}
@@ -360,7 +376,7 @@ export function CinematicFxCard({
                   border border-[#C9A84C]/30 text-[#C9A84C] hover:bg-[#C9A84C]/10 transition-colors"
                 data-testid="cinematic-fx-goto-captions"
               >
-                Captions <ArrowRight className="h-3 w-3" />
+                {t("cinematicFxCard.captionsBtn")} <ArrowRight className="h-3 w-3" />
               </button>
             )}
             {onGoToExport && (
@@ -370,7 +386,7 @@ export function CinematicFxCard({
                   border border-[#C9A84C]/30 text-[#C9A84C] hover:bg-[#C9A84C]/10 transition-colors"
                 data-testid="cinematic-fx-goto-export"
               >
-                Multi-ratio export <ArrowRight className="h-3 w-3" />
+                {t("cinematicFxCard.multiRatioExport")} <ArrowRight className="h-3 w-3" />
               </button>
             )}
             <a
@@ -379,7 +395,7 @@ export function CinematicFxCard({
                 border border-[#C9A84C]/30 text-[#C9A84C] hover:bg-[#C9A84C]/10 transition-colors"
               data-testid="cinematic-fx-goto-scheduler"
             >
-              <CalendarClock className="h-3 w-3" /> Scheduler <ArrowRight className="h-3 w-3" />
+              <CalendarClock className="h-3 w-3" /> {t("cinematicFxCard.schedulerBtn")} <ArrowRight className="h-3 w-3" />
             </a>
           </div>
         </div>
