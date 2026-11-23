@@ -10,6 +10,8 @@ import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useStripeMode } from "@/hooks/use-stripe-mode";
 import { shouldShowTestModeNote } from "@/lib/stripe-mode";
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
+import LoopExchangePanel from "@/components/loop-exchange/LoopExchangePanel";
+import SoundFitPanel from "@/components/sound-fit/SoundFitPanel";
 import {
   NativeCard, NativeEmptyState, NativeErrorState, NativeLoadingState,
 } from "@/components/world/native";
@@ -681,6 +683,24 @@ export function BeatsDesk({ isLight, isGuest }: { isLight: boolean; isGuest: boo
               </div>
             </NativeCard>
           )}
+
+          {/* W8-B11 — the Beats page's docked panels, mounted whole
+              in the browse tab (their 2D docking): the Loop Exchange
+              marketplace on its /api/loop-exchange rails (test-mode
+              VB only, per the panel's own header) and Sound Fit's
+              key+tempo+tag catalog ranking on /api/sound-fit. */}
+          <div
+            className={`border-t border-dashed pt-3 ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}
+            data-testid="world-beats-loop-exchange"
+          >
+            <LoopExchangePanel />
+          </div>
+          <div
+            className={`border-t border-dashed pt-3 ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}
+            data-testid="world-beats-sound-fit"
+          >
+            <SoundFitPanel />
+          </div>
         </>
       )}
 

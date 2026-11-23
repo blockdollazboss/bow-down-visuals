@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Download, ListPlus, Loader2, Pause, Play, Scissors, Wand2 } from "lucide-react";
 import { SongReworkPanel } from "@/components/SongReworkPanel";
 import OpenVerseDesk from "@/components/songs/OpenVerseDesk";
+import LoopExchangePanel from "@/components/loop-exchange/LoopExchangePanel";
+import SoundFitPanel from "@/components/sound-fit/SoundFitPanel";
 import { RemixChain } from "@/components/songs/RemixChain";
 import { SampleClearancePanel } from "@/components/sample-clearance/SampleClearancePanel";
 import { useAuth } from "@/contexts/AuthContext";
@@ -418,6 +420,23 @@ export function SoundPacksTab({
           </NativeShelf>
         </div>
       ) : null}
+      {/* W8-B11 — the sounds surfaces' docked panels, mounted whole
+          in the Audio desk's sounds area (their 2D docking mirrors
+          the Beats browse tab): Sound Fit's key+tempo+tag catalog
+          ranking on /api/sound-fit and the Loop Exchange
+          marketplace on its /api/loop-exchange rails. */}
+      <div
+        className={`border-t border-dashed pt-3 ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}
+        data-testid="world-audio-sounds-sound-fit"
+      >
+        <SoundFitPanel />
+      </div>
+      <div
+        className={`border-t border-dashed pt-3 ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}
+        data-testid="world-audio-sounds-loop-exchange"
+      >
+        <LoopExchangePanel />
+      </div>
       <QuestProgressChip isLight={isLight} lines={quest.lines} />
     </div>
   );
