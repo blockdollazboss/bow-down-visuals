@@ -13,6 +13,11 @@
  * A6-07: media-detector forwarded a rejected fetch()'s raw network
  * message in the `message` field. Rejections now map to a house
  * sentence; the helper's own house literals still pass through.
+ * W7-A01: the Discord webhook save (member route, routes/discord.ts)
+ * answered its 503 with the SOCIAL_TOKEN_KEY env name in the payload,
+ * and the FE renders that sentence verbatim as a toast. The
+ * parenthetical is gone; the house sentence beside it is what members
+ * see.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -26,6 +31,7 @@ const deverb = read("deverb.ts");
 const ideaValidator = read("idea-validator.ts");
 const lyricsGenerator = read("lyrics-generator.ts");
 const mediaDetector = read("media-detector.ts");
+const discordRoute = readFileSync(join(__dirname, "..", "..", "discord.ts"), "utf8");
 
 describe("A6-01 producer-tag 503 payloads name no env keys", () => {
   it("drops the ELEVENLABS_API_KEY detail", () => {
@@ -89,6 +95,16 @@ describe("A6-02 lyrics-generator catch returns house copy, not the raw SDK error
   });
   it("still logs the raw error server-side", () => {
     expect(lyricsGenerator).toContain('log.error({ err: message }, "[generate-lyrics] failed")');
+  });
+});
+
+describe("W7-A01 discord webhook 503 payload names no env key", () => {
+  it("drops the SOCIAL_TOKEN_KEY parenthetical", () => {
+    expect(discordRoute).not.toContain("(SOCIAL_TOKEN_KEY)");
+    expect(discordRoute).not.toContain("SOCIAL_TOKEN_KEY).");
+  });
+  it("keeps the house error sentence", () => {
+    expect(discordRoute).toContain("Secure storage isn't configured on the server yet.");
   });
 });
 
