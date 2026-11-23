@@ -43,20 +43,20 @@ describe("failure path — a failed drafts load never reads as an empty content 
   });
 
   it("failure with nothing loaded renders the error panel with a retry wired to the real loader", () => {
-    expect(page).toContain("We couldn&apos;t load your content — your drafts are safe, this just couldn&apos;t reach them.");
+    expect(page).toContain('t("publish.draftsErrorText")');
     expect(page).toContain('data-testid="btn-retry-drafts"');
     expect(page).toContain("onClick={() => void loadDrafts()}");
   });
 
   it("a partial failure with drafts on screen shows an honest note instead of failing silently", () => {
-    expect(page).toContain("Some of your content couldn&apos;t load");
+    expect(page).toContain('t("publish.draftsPartialErrorText")');
     expect(page.split('data-testid="btn-retry-drafts"').length - 1).toBe(2);
   });
 });
 
 describe("loading and genuine-empty paths stay distinct from failure", () => {
   it("the first load renders the pending state, not the empty panel", () => {
-    expect(page).toContain("Loading…");
+    expect(page).toContain('t("publish.loadingLabel")');
   });
 
   it("the empty panel renders only after the loading and error branches", () => {
@@ -66,6 +66,6 @@ describe("loading and genuine-empty paths stay distinct from failure", () => {
     expect(loadingAt).toBeGreaterThan(-1);
     expect(errorAt).toBeGreaterThan(loadingAt);
     expect(emptyAt).toBeGreaterThan(errorAt);
-    expect(page).toContain("Nothing here yet — drop your first file above and go live.");
+    expect(page).toContain('t("publish.emptyContentText")');
   });
 });
