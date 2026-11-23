@@ -1,6 +1,7 @@
 import { apiErrorMessage, plainErrorText } from "../../lib/api-error";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import {
   Loader2, Sparkles, Crosshair, Users, Trophy, Flame, Layers,
@@ -23,18 +24,18 @@ import { getCreditCost } from "@/lib/credit-costs";
 type Platform = "tiktok" | "instagram" | "youtube" | "x" | "all";
 type ExperienceLevel = "beginner" | "intermediate" | "advanced";
 
-const PLATFORM_OPTS: { id: Platform; label: string }[] = [
-  { id: "all", label: "All platforms" },
-  { id: "tiktok", label: "TikTok" },
-  { id: "instagram", label: "Instagram" },
-  { id: "youtube", label: "YouTube" },
-  { id: "x", label: "X / Twitter" },
+const PLATFORM_OPTS: { id: Platform; labelKey: string }[] = [
+  { id: "all", labelKey: "nicheAnalyzerPanel.platformAll" },
+  { id: "tiktok", labelKey: "nicheAnalyzerPanel.platformTiktok" },
+  { id: "instagram", labelKey: "nicheAnalyzerPanel.platformInstagram" },
+  { id: "youtube", labelKey: "nicheAnalyzerPanel.platformYoutube" },
+  { id: "x", labelKey: "nicheAnalyzerPanel.platformX" },
 ];
 
-const EXPERIENCE_OPTS: { id: ExperienceLevel; label: string }[] = [
-  { id: "beginner", label: "Beginner (0–10k)" },
-  { id: "intermediate", label: "Intermediate (10k–100k)" },
-  { id: "advanced", label: "Advanced (100k+)" },
+const EXPERIENCE_OPTS: { id: ExperienceLevel; labelKey: string }[] = [
+  { id: "beginner", labelKey: "nicheAnalyzerPanel.expBeginner" },
+  { id: "intermediate", labelKey: "nicheAnalyzerPanel.expIntermediate" },
+  { id: "advanced", labelKey: "nicheAnalyzerPanel.expAdvanced" },
 ];
 
 /* Price single-sourced from the FE credit registry (src/lib/credit-costs.ts):
@@ -115,6 +116,7 @@ const sectionTitle =
   "mb-4 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-primary/80";
 
 export default function NicheAnalyzerPanel() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { user, refreshProfile } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
@@ -152,15 +154,15 @@ export default function NicheAnalyzerPanel() {
       });
       if (!res) return;
       const data = (await res.json().catch(() => ({}))) as { items?: unknown[]; error?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't save the roadmap steps."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("nicheAnalyzerPanel.roadmapSaveFailedFallback")));
       const saved = Array.isArray(data.items) ? data.items.length : 0;
       setRoadmapMsg(
         saved > 0
-          ? "Saved to your Action Tracker on the coach page — check each week off as you ship it."
-          : "Those weeks are already in your Action Tracker.",
+          ? t("nicheAnalyzerPanel.roadmapSavedMsg")
+          : t("nicheAnalyzerPanel.roadmapAlreadyMsg"),
       );
     } catch (err) {
-      setRoadmapMsg(plainErrorText(err, "Couldn't save the roadmap steps."));
+      setRoadmapMsg(plainErrorText(err, t("nicheAnalyzerPanel.roadmapSaveFailedFallback")));
     } finally {
       setSavingRoadmap(false);
     }
@@ -177,11 +179,11 @@ export default function NicheAnalyzerPanel() {
     if (loading || !user) return;
     const finalNiche = niche.trim().slice(0, 120);
     if (!useMyData && finalNiche.length < 2) {
-      setError("Enter a niche first — e.g. fitness, indie music production, skincare.");
+      setError(t("nicheAnalyzerPanel.nicheRequiredError"));
       return;
     }
     if (useMyData && finalNiche.length === 1) {
-      setError("That niche is too short — type at least 2 characters, or clear it and let your catalog speak.");
+      setError(t("nicheAnalyzerPanel.nicheTooShortError"));
       return;
     }
     setLoading(true);
@@ -209,7 +211,7 @@ export default function NicheAnalyzerPanel() {
         return;
       }
       if (!res.ok || !data.analysis || !data.analysis.contentPillars?.length) {
-        throw new Error(apiErrorMessage(data, "Niche analysis failed. Try again."));
+        throw new Error(apiErrorMessage(data, t("nicheAnalyzerPanel.analysisFailedFallback")));
       }
       setAnalysis(data.analysis);
       setGroundedIn(data.groundedIn ?? null);
@@ -218,7 +220,7 @@ export default function NicheAnalyzerPanel() {
         document.getElementById("niche-results")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, 100);
     } catch (err) {
-      setError(plainErrorText(err, "Niche analysis failed. Try again."));
+      setError(plainErrorText(err, t("nicheAnalyzerPanel.analysisFailedFallback")));
     } finally {
       setLoading(false);
     }
@@ -228,7 +230,7 @@ export default function NicheAnalyzerPanel() {
     if (validating || !user || !analysis) return;
     const finalIdea = idea.trim().slice(0, 500);
     if (finalIdea.length < 5) {
-      setValidateError("Describe the idea in at least 5 characters.");
+      setValidateError(t("nicheAnalyzerPanel.ideaTooShortError"));
       return;
     }
     setValidating(true);
@@ -254,12 +256,12 @@ export default function NicheAnalyzerPanel() {
         return;
       }
       if (!res.ok || !data.verdict) {
-        throw new Error(apiErrorMessage(data, "Idea validation failed. Try again."));
+        throw new Error(apiErrorMessage(data, t("nicheAnalyzerPanel.validationFailedFallback")));
       }
       setVerdict(data.verdict);
       refreshProfile();
     } catch (err) {
-      setValidateError(plainErrorText(err, "Idea validation failed. Try again."));
+      setValidateError(plainErrorText(err, t("nicheAnalyzerPanel.validationFailedFallback")));
     } finally {
       setValidating(false);
     }
@@ -269,13 +271,13 @@ export default function NicheAnalyzerPanel() {
     <div className={`${isLight ? "relative mt-10 overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 md:p-10" : "relative mt-10 overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-10"}`}>
       {/* inputs */}
       <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
-        The niche to dissect
+        {t("nicheAnalyzerPanel.nicheHeading")}
       </p>
-      <input aria-label={useMyData ? "Optional — leave blank and we'll read it from your work" : "e.g. fitness, indie music production, skincare, true crime…"}
+      <input aria-label={useMyData ? t("nicheAnalyzerPanel.nicheOptionalPlaceholder") : t("nicheAnalyzerPanel.nichePlaceholder")}
         value={niche}
         onChange={(e) => setNiche(e.target.value)}
         maxLength={120}
-        placeholder={useMyData ? "Optional — leave blank and we'll read it from your work" : "e.g. fitness, indie music production, skincare, true crime…"}
+        placeholder={useMyData ? t("nicheAnalyzerPanel.nicheOptionalPlaceholder") : t("nicheAnalyzerPanel.nichePlaceholder")}
         className={inputClass}
       />
       {/* Ground it in my real work — profile lane, media-kit niches, and
@@ -295,38 +297,38 @@ export default function NicheAnalyzerPanel() {
           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
         </span>
         <span>
-          <span className="block text-sm font-bold text-white">Analyze my real niche</span>
+          <span className="block text-sm font-bold text-white">{t("nicheAnalyzerPanel.realNicheTitle")}</span>
           <span className="block text-[11px] text-white/40">
-            Reads your profile lane, media-kit niches, and your catalog's genres and songs — the read is sharper than a typed guess.
+            {t("nicheAnalyzerPanel.realNicheDesc")}
           </span>
         </span>
       </button>
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
-            Target platform
+            {t("nicheAnalyzerPanel.targetPlatformLabel")}
           </p>
-          <select aria-label="Target platform"
+          <select aria-label={t("nicheAnalyzerPanel.targetPlatformLabel")}
             value={platform}
             onChange={(e) => setPlatform(e.target.value as Platform)}
             className={`${inputClass} appearance-none`}
           >
             {PLATFORM_OPTS.map((o) => (
-              <option key={o.id} value={o.id} className="bg-black">{o.label}</option>
+              <option key={o.id} value={o.id} className="bg-black">{t(o.labelKey)}</option>
             ))}
           </select>
         </div>
         <div>
           <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
-            Experience level
+            {t("nicheAnalyzerPanel.experienceLevelLabel")}
           </p>
-          <select aria-label="Experience level"
+          <select aria-label={t("nicheAnalyzerPanel.experienceLevelLabel")}
             value={experience}
             onChange={(e) => setExperience(e.target.value as ExperienceLevel)}
             className={`${inputClass} appearance-none`}
           >
             {EXPERIENCE_OPTS.map((o) => (
-              <option key={o.id} value={o.id} className="bg-black">{o.label}</option>
+              <option key={o.id} value={o.id} className="bg-black">{t(o.labelKey)}</option>
             ))}
           </select>
         </div>
@@ -344,7 +346,7 @@ export default function NicheAnalyzerPanel() {
             ) : (
               <Crosshair className="h-6 w-6" aria-hidden="true" />
             )}
-            {loading ? "Dissecting your niche…" : "Analyze My Niche"}
+            {loading ? t("nicheAnalyzerPanel.analyzingLabel") : t("nicheAnalyzerPanel.analyzeBtn")}
           </button>
         ) : (
           <Link
@@ -352,11 +354,11 @@ export default function NicheAnalyzerPanel() {
             className="inline-flex items-center gap-2 rounded-2xl border border-primary/50 bg-primary/10 px-8 py-4 text-lg font-bold text-primary transition hover:bg-primary hover:text-black"
           >
             <Crosshair className="h-6 w-6" aria-hidden="true" />
-            Sign in to analyze
+            {t("nicheAnalyzerPanel.signInToAnalyze")}
             <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </Link>
         )}
-        <p className="mt-2.5 text-xs text-white/35">150 Visual Bucs per analysis</p>
+        <p className="mt-2.5 text-xs text-white/35">{t("nicheAnalyzerPanel.priceNote")}</p>
         {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
         {error && !outOfCredits && (
           <p className="mx-auto mt-4 max-w-md rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
@@ -376,8 +378,7 @@ export default function NicheAnalyzerPanel() {
           </p>
           {groundedIn && (
             <p className="mx-auto mt-3 w-fit max-w-2xl rounded-full border border-primary/30 bg-primary/[0.08] px-4 py-1.5 text-center text-xs font-semibold text-primary">
-              Built from your catalog: {groundedIn.songs} song{groundedIn.songs === 1 ? "" : "s"} · {groundedIn.releases} release{groundedIn.releases === 1 ? "" : "s"}
-              {groundedIn.topGenres.length > 0 ? ` · top genre${groundedIn.topGenres.length > 1 ? "s" : ""}: ${groundedIn.topGenres.join(", ")}` : ""}
+              {t("nicheAnalyzerPanel.builtFromLead")} {groundedIn.songs === 1 ? t("nicheAnalyzerPanel.songCountOne", { count: groundedIn.songs }) : t("nicheAnalyzerPanel.songCountOther", { count: groundedIn.songs })} · {groundedIn.releases === 1 ? t("nicheAnalyzerPanel.releaseCountOne", { count: groundedIn.releases }) : t("nicheAnalyzerPanel.releaseCountOther", { count: groundedIn.releases })}{groundedIn.topGenres.length > 0 ? (groundedIn.topGenres.length > 1 ? t("nicheAnalyzerPanel.topGenreOther", { genres: groundedIn.topGenres.join(", ") }) : t("nicheAnalyzerPanel.topGenreOne", { genres: groundedIn.topGenres.join(", ") })) : ""}
             </p>
           )}
 
@@ -385,7 +386,7 @@ export default function NicheAnalyzerPanel() {
           <div className="mt-8 grid gap-3 md:grid-cols-2">
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
               <p className={`${sectionTitle} !mb-2`}>
-                <Users className="h-3.5 w-3.5" aria-hidden="true" /> Audience profile
+                <Users className="h-3.5 w-3.5" aria-hidden="true" /> {t("nicheAnalyzerPanel.audienceProfileTitle")}
               </p>
               <p className="text-[15px] leading-relaxed text-white/85">{analysis.audienceProfile.demographics}</p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -401,7 +402,7 @@ export default function NicheAnalyzerPanel() {
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
               <p className={`${sectionTitle} !mb-2`}>
-                <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> Competition level
+                <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> {t("nicheAnalyzerPanel.competitionTitle")}
               </p>
               <div className="mt-4 flex items-center gap-3">
                 <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
@@ -416,25 +417,25 @@ export default function NicheAnalyzerPanel() {
               </div>
               <p className="mt-2 text-sm font-bold text-white/70">
                 {analysis.competitionLevel.label}
-                <span className="ml-2 font-normal text-white/40">— lower = more room to win</span>
+                <span className="ml-2 font-normal text-white/40">{t("nicheAnalyzerPanel.lowerRoomNote")}</span>
               </p>
             </div>
           </div>
 
           {/* content gaps */}
           <p className={`${sectionTitle} mt-8`}>
-            <Flame className="h-3.5 w-3.5" aria-hidden="true" /> Content gaps — underserved angles
+            <Flame className="h-3.5 w-3.5" aria-hidden="true" /> {t("nicheAnalyzerPanel.contentGapsTitle")}
           </p>
           <div className="grid gap-3">
             {analysis.contentGaps.map((gap, i) => (
               <div key={`gap-${i}`} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
                 <p className="text-[15px] font-black text-white">{gap.angle}</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-white/55">
-                  <span className="font-semibold text-white/70">Why it&apos;s underserved: </span>
+                  <span className="font-semibold text-white/70">{t("nicheAnalyzerPanel.whyUnderservedLabel")}</span>
                   {gap.whyUnderserved}
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-white/55">
-                  <span className="font-semibold text-primary/90">Your opening: </span>
+                  <span className="font-semibold text-primary/90">{t("nicheAnalyzerPanel.yourOpeningLabel")}</span>
                   {gap.opportunity}
                 </p>
               </div>
@@ -443,7 +444,7 @@ export default function NicheAnalyzerPanel() {
 
           {/* monetization paths */}
           <p className={`${sectionTitle} mt-8`}>
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Monetization paths — ranked by fit
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> {t("nicheAnalyzerPanel.monetizationTitle")}
           </p>
           <div className="grid gap-3">
             {analysis.monetizationPaths.map((path, i) => (
@@ -460,7 +461,7 @@ export default function NicheAnalyzerPanel() {
                   </div>
                   <p className="mt-1 text-sm leading-relaxed text-white/55">{path.why}</p>
                   <p className="mt-1.5 text-sm leading-relaxed text-white/70">
-                    <span className="font-semibold text-primary/90">First step: </span>
+                    <span className="font-semibold text-primary/90">{t("nicheAnalyzerPanel.firstStepLabel")}</span>
                     {path.firstStep}
                   </p>
                 </div>
@@ -470,7 +471,7 @@ export default function NicheAnalyzerPanel() {
 
           {/* content pillars */}
           <p className={`${sectionTitle} mt-8`}>
-            <Layers className="h-3.5 w-3.5" aria-hidden="true" /> 5 starter content pillars
+            <Layers className="h-3.5 w-3.5" aria-hidden="true" /> {t("nicheAnalyzerPanel.pillarsTitle")}
           </p>
           <div className="grid gap-3 md:grid-cols-2">
             {analysis.contentPillars.map((pillar, i) => (
@@ -496,13 +497,13 @@ export default function NicheAnalyzerPanel() {
 
           {/* 30-day roadmap */}
           <p className={`${sectionTitle} mt-8`}>
-            <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" /> 30-day angle roadmap
+            <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" /> {t("nicheAnalyzerPanel.roadmapTitle")}
           </p>
           <div className="grid gap-3 md:grid-cols-2">
             {analysis.roadmap30Day.map((week) => (
               <div key={`week-${week.week}`} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
                 <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
-                  Week {week.week}
+                  {t("nicheAnalyzerPanel.weekLabel", { week: week.week })}
                 </p>
                 <p className="mt-1 text-[15px] font-black text-white">{week.focus}</p>
                 <ul className="mt-2 space-y-1.5">
@@ -528,30 +529,30 @@ export default function NicheAnalyzerPanel() {
               ) : (
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               )}
-              Save the roadmap weeks to my tracker
+              {t("nicheAnalyzerPanel.saveRoadmapBtn")}
             </button>
             {roadmapMsg && <p className="mt-2.5 text-xs font-semibold text-white/60">{roadmapMsg}</p>}
           </div>
 
           {/* handoffs — coach workflow only, no new pages */}
           <p className={`${sectionTitle} mt-10`}>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /> Next moves
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /> {t("nicheAnalyzerPanel.nextMovesTitle")}
           </p>
           <div className="grid gap-3 md:grid-cols-2">
             {/* idea validator handoff */}
             <div className="rounded-2xl border border-primary/25 bg-primary/[0.06] p-5">
               <p className="flex items-center gap-1.5 text-[15px] font-black text-white">
                 <Lightbulb className="h-4 w-4 text-primary" aria-hidden="true" />
-                Validate an idea in this niche
+                {t("nicheAnalyzerPanel.validateHeading")}
               </p>
               <p className="mt-1 text-xs text-white/45">
-                Niche locked to “{analysis.niche}” — 75 Visual Bucs per check
+                {t("nicheAnalyzerPanel.validateSub", { niche: analysis.niche })}
               </p>
-              <input aria-label="Your raw idea — e.g. ranking my beats from worst to best"
+              <input aria-label={t("nicheAnalyzerPanel.ideaAria")}
                 value={idea}
                 onChange={(e) => setIdea(e.target.value)}
                 maxLength={500}
-                placeholder="Your raw idea — e.g. ranking my beats from worst to best"
+                placeholder={t("nicheAnalyzerPanel.ideaAria")}
                 className={`${inputClass} mt-3`}
               />
               <div className="mt-3 flex items-center gap-2">
@@ -559,12 +560,12 @@ export default function NicheAnalyzerPanel() {
                   value={ideaPlatform}
                   onChange={(e) => setIdeaPlatform(e.target.value as typeof ideaPlatform)}
                   className="rounded-xl border border-white/10 bg-black/60 px-3 py-2.5 text-sm text-white outline-none focus:border-primary/60"
-                  aria-label="Platform for idea validation"
+                  aria-label={t("nicheAnalyzerPanel.ideaPlatformAria")}
                 >
-                  <option value="tiktok" className="bg-black">TikTok</option>
-                  <option value="instagram" className="bg-black">Instagram</option>
-                  <option value="youtube" className="bg-black">YouTube</option>
-                  <option value="x" className="bg-black">X / Twitter</option>
+                  <option value="tiktok" className="bg-black">{t("nicheAnalyzerPanel.platformTiktok")}</option>
+                  <option value="instagram" className="bg-black">{t("nicheAnalyzerPanel.platformInstagram")}</option>
+                  <option value="youtube" className="bg-black">{t("nicheAnalyzerPanel.platformYoutube")}</option>
+                  <option value="x" className="bg-black">{t("nicheAnalyzerPanel.platformX")}</option>
                 </select>
                 <button
                   onClick={validateIdea}
@@ -576,7 +577,7 @@ export default function NicheAnalyzerPanel() {
                   ) : (
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   )}
-                  {validating ? "Validating…" : "Validate idea"}
+                  {validating ? t("nicheAnalyzerPanel.validatingLabel") : t("nicheAnalyzerPanel.validateBtn")}
                 </button>
               </div>
               {validateError && (
@@ -601,19 +602,17 @@ export default function NicheAnalyzerPanel() {
             <div className="flex flex-col rounded-2xl border border-primary/25 bg-primary/[0.06] p-5">
               <p className="flex items-center gap-1.5 text-[15px] font-black text-white">
                 <CalendarDays className="h-4 w-4 text-primary" aria-hidden="true" />
-                Build a content calendar
+                {t("nicheAnalyzerPanel.calendarHeading")}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-white/55">
-                Turn the pillars and the 30-day roadmap above into a day-by-day posting
-                calendar with concepts, hooks, and best posting times — the niche
-                carries over automatically.
+                {t("nicheAnalyzerPanel.calendarDesc")}
               </p>
               <div className="mt-auto pt-4">
                 <Link
                   href={`/scheduler?tab=calendar&niche=${encodeURIComponent(analysis.niche)}`}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-3 text-sm font-black text-black transition hover:brightness-110"
                 >
-                  Build my calendar
+                  {t("nicheAnalyzerPanel.buildCalendarBtn")}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -622,7 +621,7 @@ export default function NicheAnalyzerPanel() {
 
           <p className="mt-4 flex items-start justify-center gap-1.5 text-center text-xs italic text-white/30">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            AI-generated market read — directional, not a guarantee. Test angles with real posts before investing heavy production.
+            {t("nicheAnalyzerPanel.disclaimer")}
           </p>
         </div>
       )}

@@ -34,7 +34,7 @@ describe("analyze — a thin answer is never a real analysis", () => {
     expect(body.indexOf("setAnalysis(data.analysis);")).toBeGreaterThan(
       body.indexOf("if (!res.ok || !data.analysis || !data.analysis.contentPillars?.length) {"),
     );
-    expect(body).toContain('setError(plainErrorText(err, "Niche analysis failed. Try again."));');
+    expect(body).toContain('setError(plainErrorText(err, t("nicheAnalyzerPanel.analysisFailedFallback")));');
   });
 });
 
@@ -44,8 +44,8 @@ describe("validate + roadmap — verdicts and saved counts come from the answer"
     expect(val).toContain("if (!res.ok || !data.verdict) {");
     expect(val.indexOf("setVerdict(data.verdict);")).toBeGreaterThan(val.indexOf("if (!res.ok || !data.verdict) {"));
     const save = slice(src, "async function saveRoadmap() {", "// inline idea-validator handoff");
-    expect(save).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn\'t save the roadmap steps."));');
+    expect(save).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("nicheAnalyzerPanel.roadmapSaveFailedFallback")));');
     expect(save).toContain("const saved = Array.isArray(data.items) ? data.items.length : 0;");
-    expect(save).toContain('"Those weeks are already in your Action Tracker."');
+    expect(save).toContain('t("nicheAnalyzerPanel.roadmapAlreadyMsg")');
   });
 });
