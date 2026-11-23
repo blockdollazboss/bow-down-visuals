@@ -30,19 +30,20 @@ describe("the desk rides the family's rails end to end", () => {
     expect(desk).toContain("parseNewsletterDraft");
   });
 
-  it("lists + subscribers + segments ride their free rails", () => {
+  it("lists + subscribers ride their free rails; fan segments are the mounted 2D panel (W8-B07)", () => {
     for (const needle of [
       "EMAIL_LISTS_PATH",
       "emailListSubscribersPath(listId)",
       "emailListUnsubscribePath(activeListId)",
-      "emailListSegmentsPath(listId)",
       "buildListPayload",
       "parseEmailLists",
       "parseSubscribers",
       "openRateLabel",
       'data-testid="world-email-list-create"',
       'data-testid="world-email-list-subscribers"',
-      'data-testid="world-email-list-segments"',
+      'import FanSegmentsPanel from "@/components/FanSegmentsPanel";',
+      "<FanSegmentsPanel />",
+      'data-testid="world-email-list-fan-segments"',
     ]) {
       expect(desk, needle).toContain(needle);
     }
