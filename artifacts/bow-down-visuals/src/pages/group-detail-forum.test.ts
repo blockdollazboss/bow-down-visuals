@@ -70,20 +70,20 @@ describe("group forum tab — permissions come from the server caps", () => {
 
   it("a locked thread swaps the composer for the locked note (moderators keep theirs)", () => {
     expect(page).toContain("openThread.thread.is_locked && !forumCaps.can_moderate");
-    expect(page).toContain("This thread is locked by the crew's moderators");
+    expect(page).toContain('t("groupDetail.threadLockedNote")');
   });
 });
 
 describe("group forum tab — honest empty states at every node", () => {
   it("no channels, no threads, and no replies each say so", () => {
-    expect(page).toContain("No channels yet — this crew hasn't opened its forum boards.");
-    expect(page).toContain("No threads in this channel yet.");
-    expect(page).toContain("No replies yet — be the first to answer.");
+    expect(page).toContain('t("groupDetail.noChannelsYet")');
+    expect(page).toContain('t("groupDetail.noThreadsYet")');
+    expect(page).toContain('t("groupDetail.noRepliesYet")');
   });
 
   it("readers who cannot post are told why, guests and members apart", () => {
-    expect(page).toContain("You're reading the forum — join the crew to start threads and reply.");
-    expect(page).toContain("You're reading as a guest — sign in and join the crew to post.");
-    expect(page).toContain("Join the crew to reply in this thread.");
+    expect(page).toContain('t("groupDetail.readingForumNote")');
+    expect(page).toContain('t("groupDetail.readingGuestNote")');
+    expect(page).toContain('t("groupDetail.joinToReply")');
   });
 });
