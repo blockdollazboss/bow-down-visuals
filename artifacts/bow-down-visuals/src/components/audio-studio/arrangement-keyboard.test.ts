@@ -19,7 +19,7 @@ describe("ArrangementStudio keyboard editing — pins", () => {
   });
   it("clips are focusable and labelled with their position and the key help", () => {
     expect(src).toContain("tabIndex: 0,");
-    expect(src).toContain("Arrow keys move it, bracket keys trim it.");
+    expect(src).toContain('t("arrangementStudio.clipAriaLabel", { name: seg.name, start: seg.startTime.toFixed(1), len: len.toFixed(1) })');
     expect(src).toContain("onFocus: () => setSelectedTrackId(track.id),");
     expect(src).toContain("onKeyDown: (e: React.KeyboardEvent) => handleClipKeyDown(e, track,");
   });
@@ -35,12 +35,12 @@ describe("ArrangementStudio keyboard editing — pins", () => {
   });
   it("clip moves announce on a polite live region", () => {
     expect(src).toContain('aria-live="polite"');
-    expect(src).toContain("starts at ${next.startTime.toFixed(2)} seconds");
+    expect(src).toContain('t("arrangementStudio.clipAnnounce", { name: clip.name, start: next.startTime.toFixed(2), len: clipPlayLength(next).toFixed(2) })');
   });
   it("automation points move and delete through the drag's own calls", () => {
     expect(src).toContain("setLane(upsertPoint(others, time, value));");
     expect(src).toContain("setLane(removePointNear(track.automation[kind], p.time, 0.001));");
-    expect(src).toContain("Keyboard: focus a point, arrow keys move it, Delete removes it.");
+    expect(src).toContain('t("arrangementStudio.laneHint")');
   });
   it("comp regions select on click too, so the keyboard reaches Delete-selected-region", () => {
     expect(src).toContain("onClick={() => setSelectedRegionId(r.id)}");

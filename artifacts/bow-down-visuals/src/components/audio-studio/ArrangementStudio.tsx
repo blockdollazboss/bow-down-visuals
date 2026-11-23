@@ -32,6 +32,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { EditorCard, Field, Segmented, Chip } from "@/components/editor/controls";
@@ -191,11 +192,12 @@ function ClipWaveform({ clip, height }: { clip: ArrangementClip; height: number 
 
 /* ── FX chain editor ──────────────────────────────────────────────────── */
 
-const FX_STEP_LABELS: Record<FxStepType, string> = {
-  eq: "EQ", compressor: "Compressor", saturation: "Saturation", reverb: "Reverb", delay: "Delay",
+const FX_STEP_LABEL_KEYS: Record<FxStepType, string> = {
+  eq: "arrangementStudio.fx_eq", compressor: "arrangementStudio.fx_compressor", saturation: "arrangementStudio.fx_saturation", reverb: "arrangementStudio.fx_reverb", delay: "arrangementStudio.fx_delay",
 };
 
 function FxChainEditor({ track, onChange }: { track: ArrangementTrack; onChange: (t: ArrangementTrack) => void }) {
+  const { t } = useTranslation();
   const chain = track.fxChain;
   function patchStep(id: string, patch: Partial<ArrangementTrack["fxChain"][number]>) {
     onChange({ ...track, fxChain: chain.map((s) => (s.id === id ? { ...s, ...patch } : s)) });
@@ -211,8 +213,8 @@ function FxChainEditor({ track, onChange }: { track: ArrangementTrack; onChange:
   return (
     <div className="space-y-3" data-testid="fx-chain-editor">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] font-bold text-white/50 mr-1">Add:</span>
-        {(Object.keys(FX_STEP_LABELS) as FxStepType[]).map((type) => (
+        <span className="text-[11px] font-bold text-white/50 mr-1">{t("arrangementStudio.addLabel")}</span>
+        {(Object.keys(FX_STEP_LABEL_KEYS) as FxStepType[]).map((type) => (
           <button
             key={type}
             type="button"
@@ -220,65 +222,65 @@ function FxChainEditor({ track, onChange }: { track: ArrangementTrack; onChange:
             className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white/[0.04] text-white/65 hover:text-white transition-colors"
             data-testid={`fx-add-${type}`}
           >
-            + {FX_STEP_LABELS[type]}
+            + {t(FX_STEP_LABEL_KEYS[type]!)}
           </button>
         ))}
         {chain.length === 0 && (
-          <span className="text-[11px] text-white/35">No effects yet — the track plays dry. Steps run top to bottom, in the order you set.</span>
+          <span className="text-[11px] text-white/35">{t("arrangementStudio.noEffectsYet")}</span>
         )}
       </div>
       {chain.map((step, idx) => (
         <div key={step.id} className={`rounded-xl border p-3 space-y-3 ${step.enabled ? "border-white/[0.09] bg-white/[0.02]" : "border-white/[0.05] bg-white/[0.01] opacity-60"}`} data-testid={`fx-step-${step.id}`}>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black text-white/85">{idx + 1}. {FX_STEP_LABELS[step.type]}</span>
+            <span className="text-xs font-black text-white/85">{idx + 1}. {t(FX_STEP_LABEL_KEYS[step.type]!)}</span>
             <div className="ml-auto flex items-center gap-1">
-              <button aria-label="Move earlier in the chain" type="button" title="Move earlier in the chain" onClick={() => onChange({ ...track, fxChain: moveFxStep(chain, step.id, idx - 1) })} className="px-2 py-1 rounded-md text-[11px] font-bold bg-white/[0.04] text-white/60 hover:text-white">↑</button>
-              <button aria-label="Move later in the chain" type="button" title="Move later in the chain" onClick={() => onChange({ ...track, fxChain: moveFxStep(chain, step.id, idx + 1) })} className="px-2 py-1 rounded-md text-[11px] font-bold bg-white/[0.04] text-white/60 hover:text-white">↓</button>
-              <Chip active={step.enabled} onClick={() => patchStep(step.id, { enabled: !step.enabled })}>{step.enabled ? "On" : "Off"}</Chip>
-              <button aria-label="Remove step" type="button" title="Remove step" onClick={() => onChange({ ...track, fxChain: chain.filter((s) => s.id !== step.id) })} className="px-2 py-1 rounded-md text-[11px] font-bold bg-white/[0.04] text-red-300 hover:text-red-200"><Trash2 className="h-3 w-3" /></button>
+              <button aria-label={t("arrangementStudio.moveEarlier")} type="button" title={t("arrangementStudio.moveEarlier")} onClick={() => onChange({ ...track, fxChain: moveFxStep(chain, step.id, idx - 1) })} className="px-2 py-1 rounded-md text-[11px] font-bold bg-white/[0.04] text-white/60 hover:text-white">↑</button>
+              <button aria-label={t("arrangementStudio.moveLater")} type="button" title={t("arrangementStudio.moveLater")} onClick={() => onChange({ ...track, fxChain: moveFxStep(chain, step.id, idx + 1) })} className="px-2 py-1 rounded-md text-[11px] font-bold bg-white/[0.04] text-white/60 hover:text-white">↓</button>
+              <Chip active={step.enabled} onClick={() => patchStep(step.id, { enabled: !step.enabled })}>{step.enabled ? t("common.on") : t("common.off")}</Chip>
+              <button aria-label={t("arrangementStudio.removeStep")} type="button" title={t("arrangementStudio.removeStep")} onClick={() => onChange({ ...track, fxChain: chain.filter((s) => s.id !== step.id) })} className="px-2 py-1 rounded-md text-[11px] font-bold bg-white/[0.04] text-red-300 hover:text-red-200"><Trash2 className="h-3 w-3" /></button>
             </div>
           </div>
           {step.type === "eq" && (
             <div className="space-y-2">
               {(step.bands ?? []).map((band, bi) => (
                 <div key={bi} className="grid grid-cols-[52px_1fr_1fr_1fr_auto] items-center gap-2">
-                  <span className="text-[10px] font-bold text-white/45">Band {bi + 1}</span>
-                  <Field label="Freq Hz" hint={String(Math.round(band.freq))}>
+                  <span className="text-[10px] font-bold text-white/45">{t("arrangementStudio.bandLabel", { n: bi + 1 })}</span>
+                  <Field label={t("arrangementStudio.freqHz")} hint={String(Math.round(band.freq))}>
                     <Slider value={[Math.log10(band.freq)]} min={Math.log10(20)} max={Math.log10(20000)} step={0.01} onValueChange={([v]) => patchBand(step.id, bi, { freq: Math.round(Math.pow(10, v ?? 3)) })} />
                   </Field>
-                  <Field label="Gain dB" hint={`${band.gain.toFixed(1)}`}>
+                  <Field label={t("arrangementStudio.gainDb")} hint={`${band.gain.toFixed(1)}`}>
                     <Slider value={[band.gain]} min={-24} max={24} step={0.5} onValueChange={([v]) => patchBand(step.id, bi, { gain: v ?? 0 })} />
                   </Field>
-                  <Field label="Q" hint={band.q.toFixed(1)}>
+                  <Field label={t("arrangementStudio.qLabel")} hint={band.q.toFixed(1)}>
                     <Slider value={[band.q]} min={0.3} max={12} step={0.1} onValueChange={([v]) => patchBand(step.id, bi, { q: v ?? 1 })} />
                   </Field>
-                  <button type="button" aria-label="Remove band" onClick={() => patchStep(step.id, { bands: (step.bands ?? []).filter((_, i) => i !== bi) })} className="text-red-300/70 hover:text-red-200 text-xs font-bold px-1">✕</button>
+                  <button type="button" aria-label={t("arrangementStudio.removeBand")} onClick={() => patchStep(step.id, { bands: (step.bands ?? []).filter((_, i) => i !== bi) })} className="text-red-300/70 hover:text-red-200 text-xs font-bold px-1">✕</button>
                 </div>
               ))}
               {(step.bands ?? []).length < 5 && (
-                <button type="button" onClick={() => patchStep(step.id, { bands: [...(step.bands ?? []), { freq: 1000, gain: 0, q: 1 }] })} className="text-[11px] font-bold text-amber-300/90 hover:text-amber-200">+ Add band</button>
+                <button type="button" onClick={() => patchStep(step.id, { bands: [...(step.bands ?? []), { freq: 1000, gain: 0, q: 1 }] })} className="text-[11px] font-bold text-amber-300/90 hover:text-amber-200">{t("arrangementStudio.addBand")}</button>
               )}
             </div>
           )}
           {step.type === "compressor" && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <Field label="Threshold dB" hint={`${step.thresholdDb ?? -18}`}><Slider value={[step.thresholdDb ?? -18]} min={-60} max={0} step={1} onValueChange={([v]) => patchStep(step.id, { thresholdDb: v ?? -18 })} /></Field>
-              <Field label="Ratio" hint={`${(step.ratio ?? 3).toFixed(1)}:1`}><Slider value={[step.ratio ?? 3]} min={1} max={20} step={0.5} onValueChange={([v]) => patchStep(step.id, { ratio: v ?? 3 })} /></Field>
-              <Field label="Attack ms" hint={`${step.attackMs ?? 10}`}><Slider value={[step.attackMs ?? 10]} min={0.1} max={500} step={0.1} onValueChange={([v]) => patchStep(step.id, { attackMs: v ?? 10 })} /></Field>
-              <Field label="Release ms" hint={`${step.releaseMs ?? 150}`}><Slider value={[step.releaseMs ?? 150]} min={10} max={1000} step={5} onValueChange={([v]) => patchStep(step.id, { releaseMs: v ?? 150 })} /></Field>
+              <Field label={t("arrangementStudio.thresholdDb")} hint={`${step.thresholdDb ?? -18}`}><Slider value={[step.thresholdDb ?? -18]} min={-60} max={0} step={1} onValueChange={([v]) => patchStep(step.id, { thresholdDb: v ?? -18 })} /></Field>
+              <Field label={t("arrangementStudio.ratio")} hint={`${(step.ratio ?? 3).toFixed(1)}:1`}><Slider value={[step.ratio ?? 3]} min={1} max={20} step={0.5} onValueChange={([v]) => patchStep(step.id, { ratio: v ?? 3 })} /></Field>
+              <Field label={t("arrangementStudio.attackMs")} hint={`${step.attackMs ?? 10}`}><Slider value={[step.attackMs ?? 10]} min={0.1} max={500} step={0.1} onValueChange={([v]) => patchStep(step.id, { attackMs: v ?? 10 })} /></Field>
+              <Field label={t("arrangementStudio.releaseMs")} hint={`${step.releaseMs ?? 150}`}><Slider value={[step.releaseMs ?? 150]} min={10} max={1000} step={5} onValueChange={([v]) => patchStep(step.id, { releaseMs: v ?? 150 })} /></Field>
             </div>
           )}
           {step.type === "saturation" && (
-            <Field label="Drive" hint={(step.drive ?? 1.5).toFixed(1)}><Slider value={[step.drive ?? 1.5]} min={1} max={3} step={0.1} onValueChange={([v]) => patchStep(step.id, { drive: v ?? 1.5 })} /></Field>
+            <Field label={t("arrangementStudio.drive")} hint={(step.drive ?? 1.5).toFixed(1)}><Slider value={[step.drive ?? 1.5]} min={1} max={3} step={0.1} onValueChange={([v]) => patchStep(step.id, { drive: v ?? 1.5 })} /></Field>
           )}
           {step.type === "reverb" && (
-            <Field label="Mix %" hint={`${step.mix ?? 25}`}><Slider value={[step.mix ?? 25]} min={0} max={100} step={1} onValueChange={([v]) => patchStep(step.id, { mix: v ?? 25 })} /></Field>
+            <Field label={t("arrangementStudio.mixPct")} hint={`${step.mix ?? 25}`}><Slider value={[step.mix ?? 25]} min={0} max={100} step={1} onValueChange={([v]) => patchStep(step.id, { mix: v ?? 25 })} /></Field>
           )}
           {step.type === "delay" && (
             <div className="grid grid-cols-3 gap-3">
-              <Field label="Time ms" hint={`${step.timeMs ?? 250}`}><Slider value={[step.timeMs ?? 250]} min={10} max={1000} step={5} onValueChange={([v]) => patchStep(step.id, { timeMs: v ?? 250 })} /></Field>
-              <Field label="Feedback %" hint={`${step.feedback ?? 30}`}><Slider value={[step.feedback ?? 30]} min={0} max={80} step={1} onValueChange={([v]) => patchStep(step.id, { feedback: v ?? 30 })} /></Field>
-              <Field label="Mix %" hint={`${step.mix ?? 20}`}><Slider value={[step.mix ?? 20]} min={0} max={100} step={1} onValueChange={([v]) => patchStep(step.id, { mix: v ?? 20 })} /></Field>
+              <Field label={t("arrangementStudio.timeMs")} hint={`${step.timeMs ?? 250}`}><Slider value={[step.timeMs ?? 250]} min={10} max={1000} step={5} onValueChange={([v]) => patchStep(step.id, { timeMs: v ?? 250 })} /></Field>
+              <Field label={t("arrangementStudio.feedbackPct")} hint={`${step.feedback ?? 30}`}><Slider value={[step.feedback ?? 30]} min={0} max={80} step={1} onValueChange={([v]) => patchStep(step.id, { feedback: v ?? 30 })} /></Field>
+              <Field label={t("arrangementStudio.mixPct")} hint={`${step.mix ?? 20}`}><Slider value={[step.mix ?? 20]} min={0} max={100} step={1} onValueChange={([v]) => patchStep(step.id, { mix: v ?? 20 })} /></Field>
             </div>
           )}
         </div>
@@ -290,10 +292,10 @@ function FxChainEditor({ track, onChange }: { track: ArrangementTrack; onChange:
 /* ── Automation lane editor ───────────────────────────────────────────── */
 
 type LaneKind = keyof TrackAutomation;
-const LANE_META: Record<LaneKind, { label: string; min: number; max: number; fallback: number; unit: string }> = {
-  volume: { label: "Volume", min: 0, max: 150, fallback: 100, unit: "%" },
-  pan: { label: "Pan", min: -100, max: 100, fallback: 0, unit: "" },
-  reverbMix: { label: "Reverb mix", min: 0, max: 100, fallback: 25, unit: "%" },
+const LANE_META: Record<LaneKind, { labelKey: string; min: number; max: number; fallback: number; unit: string }> = {
+  volume: { labelKey: "arrangementStudio.lane_volume", min: 0, max: 150, fallback: 100, unit: "%" },
+  pan: { labelKey: "arrangementStudio.lane_pan", min: -100, max: 100, fallback: 0, unit: "" },
+  reverbMix: { labelKey: "arrangementStudio.lane_reverbMix", min: 0, max: 100, fallback: 25, unit: "%" },
 };
 
 function AutomationLaneEditor({
@@ -305,6 +307,7 @@ function AutomationLaneEditor({
   durationSec: number;
   onChange: (t: ArrangementTrack) => void;
 }) {
+  const { t } = useTranslation();
   const [kind, setKind] = useState<LaneKind>("volume");
   const meta = LANE_META[kind];
   const points = (track.automation[kind] ?? []).slice().sort((a, b) => a.time - b.time);
@@ -349,12 +352,12 @@ function AutomationLaneEditor({
             className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${kind === k ? "bg-primary text-black" : "bg-white/[0.04] text-white/55 hover:text-white"}`}
             data-testid={`lane-tab-${k}`}
           >
-            {LANE_META[k].label}
+            {t(LANE_META[k].labelKey)}
           </button>
         ))}
-        <span className="text-[11px] text-white/35 ml-1">Click to add a point · drag to move · right-click a point to remove it. Keyboard: focus a point, arrow keys move it, Delete removes it. The line is exactly what the export renders.</span>
+        <span className="text-[11px] text-white/35 ml-1">{t("arrangementStudio.laneHint")}</span>
         {points.length > 0 && (
-          <button type="button" onClick={() => setLane([])} className="ml-auto text-[11px] font-bold text-red-300/80 hover:text-red-200">Clear lane</button>
+          <button type="button" onClick={() => setLane([])} className="ml-auto text-[11px] font-bold text-red-300/80 hover:text-red-200">{t("arrangementStudio.clearLane")}</button>
         )}
       </div>
       <div
@@ -376,12 +379,12 @@ function AutomationLaneEditor({
         {points.map((p, i) => {
           const { x, y } = toXY(p.time, p.value);
           return (
-            <button aria-label={`${meta.label}: ${p.value}${meta.unit} @ ${p.time.toFixed(2)}s`}
+            <button aria-label={t("arrangementStudio.pointLabel", { label: t(meta.labelKey), value: p.value, unit: meta.unit, time: p.time.toFixed(2) })}
               key={`${p.time}-${i}`}
               type="button"
               className="absolute h-3.5 w-3.5 -ml-[7px] -mt-[7px] rounded-full bg-amber-300 border border-amber-100 cursor-grab active:cursor-grabbing z-10"
               style={{ left: x, top: y }}
-              title={`${meta.label}: ${p.value}${meta.unit} @ ${p.time.toFixed(2)}s`}
+              title={t("arrangementStudio.pointLabel", { label: t(meta.labelKey), value: p.value, unit: meta.unit, time: p.time.toFixed(2) })}
               onPointerDown={(e) => {
                 e.stopPropagation();
                 if (e.button === 2) return;
@@ -446,6 +449,7 @@ function CompEditor({
   onUploadTake: (track: ArrangementTrack, file: File) => void;
   uploading: boolean;
 }) {
+  const { t } = useTranslation();
   const takes = track.takes ?? [];
   const comp = track.comp ?? [];
   const [activeTakeId, setActiveTakeId] = useState<string>(takes[0]?.id ?? "");
@@ -489,7 +493,7 @@ function CompEditor({
   return (
     <div className="space-y-3" data-testid="comp-editor">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-bold text-white/50">Takes:</span>
+        <span className="text-[11px] font-bold text-white/50">{t("arrangementStudio.takesLabel")}</span>
         {takes.map((take, i) => (
           <button
             key={take.id}
@@ -509,7 +513,7 @@ function CompEditor({
           className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white/[0.04] text-white/70 hover:text-white inline-flex items-center gap-1.5"
           data-testid="btn-upload-take"
         >
-          {uploading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />} Add a take
+          {uploading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />} {t("arrangementStudio.addTake")}
         </button>
         <input ref={fileRef} type="file" accept=".wav,.mp3,.m4a,.flac,audio/*" className="hidden" onChange={(e) => {
           const f = e.target.files?.[0];
@@ -517,13 +521,12 @@ function CompEditor({
           e.target.value = "";
         }} />
         {comp.length > 0 && (
-          <button type="button" onClick={() => onChange({ ...track, comp: [] })} className="ml-auto text-[11px] font-bold text-red-300/80 hover:text-red-200">Clear comp (back to clips)</button>
+          <button type="button" onClick={() => onChange({ ...track, comp: [] })} className="ml-auto text-[11px] font-bold text-red-300/80 hover:text-red-200">{t("arrangementStudio.clearComp")}</button>
         )}
       </div>
       <p className="text-[11px] text-white/40 leading-relaxed">
-        Pick the active take, then drag on the comp lane to choose which take sings each section. Takes are alternate recordings of the same part, lined up at zero.
-        Only the chosen regions play — everything else is muted. Joins get a short 15&nbsp;ms fade in the export render; the preview plays regions back-to-back without the fade.
-        {comp.length > 0 ? " While a comp exists, it replaces this track's clips in playback and export." : ""}
+        {t("arrangementStudio.compIntro")}
+        {comp.length > 0 ? t("arrangementStudio.compExistsNote") : ""}
       </p>
       {/* Comp strip */}
       <div
@@ -549,14 +552,14 @@ function CompEditor({
           const takeIdx = takes.findIndex((t) => t.id === r.takeId);
           const len = r.srcEnd - r.srcStart;
           return (
-            <button aria-label={`${takes[takeIdx]?.name ?? "Take"} · ${r.startTime.toFixed(1)}s – ${(r.startTime + len).toFixed(1)}s`}
+            <button aria-label={t("arrangementStudio.compRegionLabel", { name: takes[takeIdx]?.name ?? t("arrangementStudio.defaultTake"), start: r.startTime.toFixed(1), end: (r.startTime + len).toFixed(1) })}
               key={r.id}
               type="button"
               className={`absolute top-1 bottom-1 rounded-md ${takeColor(takeIdx)} ${selectedRegionId === r.id ? "ring-2 ring-white/80" : ""}`}
               style={{ left: r.startTime * pxPerSec, width: Math.max(4, len * pxPerSec) }}
               onPointerDown={(e) => { e.stopPropagation(); setSelectedRegionId(r.id); }}
               onClick={() => setSelectedRegionId(r.id)}
-              title={`${takes[takeIdx]?.name ?? "Take"} · ${r.startTime.toFixed(1)}s – ${(r.startTime + len).toFixed(1)}s`}
+              title={t("arrangementStudio.compRegionLabel", { name: takes[takeIdx]?.name ?? t("arrangementStudio.defaultTake"), start: r.startTime.toFixed(1), end: (r.startTime + len).toFixed(1) })}
               data-testid={`comp-region-${r.id}`}
             />
           );
@@ -565,7 +568,7 @@ function CompEditor({
           <div className="absolute top-1 bottom-1 rounded-md bg-white/25 border border-white/50" style={{ left: Math.min(draft.start, draft.end) * pxPerSec, width: Math.abs(draft.end - draft.start) * pxPerSec }} />
         )}
         {takes.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center text-[11px] text-white/35">Add at least one take to start comping.</div>
+          <div className="absolute inset-0 flex items-center justify-center text-[11px] text-white/35">{t("arrangementStudio.addTakeToStart")}</div>
         )}
       </div>
       {selectedRegionId && comp.some((r) => r.id === selectedRegionId) && (
@@ -575,7 +578,7 @@ function CompEditor({
           className="text-[11px] font-bold text-red-300/80 hover:text-red-200"
           data-testid="btn-delete-comp-region"
         >
-          Delete selected region
+          {t("arrangementStudio.deleteSelectedRegion")}
         </button>
       )}
     </div>
@@ -587,6 +590,7 @@ function CompEditor({
 type PanelKind = "fx" | "auto" | "comp" | "duck" | "roll";
 
 export default function ArrangementStudio() {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const { user, getAccessToken } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
@@ -678,7 +682,7 @@ export default function ArrangementStudio() {
 
   async function uploadAudioFile(file: File): Promise<{ url: string; durationSec?: number } | null> {
     if (!user) {
-      toast({ title: "Sign in required", description: "Sign in to add audio to your arrangement.", variant: "destructive" });
+      toast({ title: t("arrangementStudio.signInRequiredTitle"), description: t("arrangementStudio.signInAddAudioDesc"), variant: "destructive" });
       return null;
     }
     const up = await uploadStemFile(user.id, file);
@@ -707,10 +711,10 @@ export default function ArrangementStudio() {
       if (added.length > 0) {
         setArrangement((a) => ({ ...a, tracks: [...a.tracks, ...added] }));
         setSelectedTrackId(added[0]!.id);
-        toast({ title: "Tracks added", description: `${added.length} track${added.length > 1 ? "s" : ""} on the timeline.` });
+        toast({ title: t("arrangementStudio.tracksAddedTitle"), description: t(added.length > 1 ? "arrangementStudio.tracksAddedDescMany" : "arrangementStudio.tracksAddedDescOne", { count: added.length }) });
       }
     } catch (err) {
-      toast({ title: "Upload failed", description: plainErrorText(err, "Could not upload."), variant: "destructive" });
+      toast({ title: t("arrangementStudio.uploadFailedTitle"), description: plainErrorText(err, t("arrangementStudio.uploadFailedFallback")), variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -728,7 +732,7 @@ export default function ArrangementStudio() {
       };
       updateTrack({ ...track, clips: [...track.clips, clip] });
     } catch (err) {
-      toast({ title: "Upload failed", description: plainErrorText(err, "Could not upload."), variant: "destructive" });
+      toast({ title: t("arrangementStudio.uploadFailedTitle"), description: plainErrorText(err, t("arrangementStudio.uploadFailedFallback")), variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -745,7 +749,7 @@ export default function ArrangementStudio() {
       ];
       updateTrack({ ...track, takes });
     } catch (err) {
-      toast({ title: "Upload failed", description: plainErrorText(err, "Could not upload."), variant: "destructive" });
+      toast({ title: t("arrangementStudio.uploadFailedTitle"), description: plainErrorText(err, t("arrangementStudio.uploadFailedFallback")), variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -756,7 +760,7 @@ export default function ArrangementStudio() {
     setExportError(null);
     setExportUrl(null);
     if (!user) {
-      setExportError("Sign in to export your arrangement.");
+      setExportError(t("arrangementStudio.signInExportError"));
       return;
     }
     setExporting(btn.id);
@@ -774,11 +778,11 @@ export default function ArrangementStudio() {
       }
       const stems = expandArrangementToExportStems(arrangement, bounceUrls);
       if (stems.length === 0) {
-        setExportError("Add at least one clip or some MIDI notes before exporting.");
+        setExportError(t("arrangementStudio.exportEmptyError"));
         return;
       }
       const token = await getAccessToken();
-      if (!token) throw new Error("You need to be signed in to export audio.");
+      if (!token) throw new Error(t("arrangementStudio.signInExportThrow"));
       const m = arrangement.master;
       const resp = await requestAudioExport(token, {
         exportType: btn.id,
@@ -793,12 +797,12 @@ export default function ArrangementStudio() {
       if (!resp) return; /* user cancelled the credit confirmation */
       setExportUrl(resp.url);
       if (resp.warnings && resp.warnings.length > 0) {
-        toast({ title: "Export complete (with a note)", description: resp.warnings[0] });
+        toast({ title: t("arrangementStudio.exportCompleteNoteTitle"), description: resp.warnings[0] });
       } else {
-        toast({ title: "Export complete", description: `${btn.label} is ready to download.` });
+        toast({ title: t("arrangementStudio.exportCompleteTitle"), description: t("arrangementStudio.exportReadyDesc", { label: btn.label }) });
       }
     } catch (err) {
-      setExportError(plainErrorText(err, "Export failed. Please try again."));
+      setExportError(plainErrorText(err, t("arrangementStudio.exportFailedFallback")));
     } finally {
       setExporting(null);
     }
@@ -860,7 +864,7 @@ export default function ArrangementStudio() {
       ),
     }));
     setSelectedTrackId(track.id);
-    setAnnounce(`${clip.name}: starts at ${next.startTime.toFixed(2)} seconds, plays ${clipPlayLength(next).toFixed(2)} seconds`);
+    setAnnounce(t("arrangementStudio.clipAnnounce", { name: clip.name, start: next.startTime.toFixed(2), len: clipPlayLength(next).toFixed(2) }));
   }
 
   const panelTrack = openPanel ? arrangement.tracks.find((t) => t.id === openPanel.trackId) ?? null : null;
@@ -886,7 +890,7 @@ export default function ArrangementStudio() {
           value={arrangement.title}
           onChange={(e) => setArrangement((a) => ({ ...a, title: e.target.value }))}
           className="h-9 rounded-lg bg-white/[0.03] border border-white/10 px-3 text-sm font-bold text-white/85 min-w-[180px]"
-          aria-label="Arrangement title"
+          aria-label={t("arrangementStudio.arrangementTitle")}
           data-testid="arr-title"
         />
         <label className="flex items-center gap-2 text-[11px] font-bold text-white/45">
@@ -900,17 +904,17 @@ export default function ArrangementStudio() {
         </label>
         <label className="flex items-center gap-2 text-[11px] font-bold text-white/45 ml-auto">
           Zoom
-          <div className="w-24"><Slider aria-label="Zoom" value={[pxPerSec]} min={10} max={110} step={2} onValueChange={([v]) => setPxPerSec(v ?? 36)} /></div>
+          <div className="w-24"><Slider aria-label={t("arrangementStudio.zoom")} value={[pxPerSec]} min={10} max={110} step={2} onValueChange={([v]) => setPxPerSec(v ?? 36)} /></div>
         </label>
         <span className="text-[10px] text-white/30 inline-flex items-center gap-1">
-          <Save className="h-3 w-3" /> {savedAt ? `Saved ${savedAt}` : "Auto-saves as you work"}
+          <Save className="h-3 w-3" /> {savedAt ? t("arrangementStudio.savedAt", { time: savedAt }) : t("arrangementStudio.autoSaves")}
         </span>
       </div>
 
       {/* Add tracks */}
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={() => addFilesRef.current?.click()} disabled={uploading} className="h-10 text-sm font-black bg-primary text-black hover:bg-primary/90" data-testid="btn-add-audio-track">
-          {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />} Add audio tracks
+          {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />} {t("arrangementStudio.addAudioTracks")}
         </Button>
         <input ref={addFilesRef} type="file" accept=".wav,.mp3,.m4a,.flac,audio/*" multiple className="hidden" onChange={(e) => { if (e.target.files?.length) void addTracksFromFiles(e.target.files); e.target.value = ""; }} />
         <Button
@@ -919,16 +923,16 @@ export default function ArrangementStudio() {
           className="h-10 text-sm font-bold border-white/12 bg-white/[0.03] text-white/80"
           data-testid="btn-add-midi-track"
         >
-          <Music4 className="h-4 w-4 mr-2" /> Add MIDI track
+          <Music4 className="h-4 w-4 mr-2" /> {t("arrangementStudio.addMidiTrack")}
         </Button>
         {arrangement.tracks.length > 0 && (
           <Button
             type="button" variant="outline"
-            onClick={() => { if (window.confirm("Start a new arrangement? This one stays in your saved draft history on this device until you save over it.")) { setArrangement(emptyArrangement()); setSelectedTrackId(null); setOpenPanel(null); setExportUrl(null); } }}
+            onClick={() => { if (window.confirm(t("arrangementStudio.newArrangementConfirm"))) { setArrangement(emptyArrangement()); setSelectedTrackId(null); setOpenPanel(null); setExportUrl(null); } }}
             className="h-10 text-sm font-bold border-white/12 bg-white/[0.03] text-white/50 ml-auto"
             data-testid="btn-new-arrangement"
           >
-            <Plus className="h-4 w-4 mr-2" /> New
+            <Plus className="h-4 w-4 mr-2" /> {t("common.new")}
           </Button>
         )}
       </div>
@@ -936,9 +940,9 @@ export default function ArrangementStudio() {
       {arrangement.tracks.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/12 bg-white/[0.02] px-5 py-10 text-center" data-testid="arr-empty">
           <AudioWaveform className="h-8 w-8 text-amber-400/70 mx-auto mb-3" />
-          <p className="text-sm font-bold text-white/75">Your arrangement is empty</p>
+          <p className="text-sm font-bold text-white/75">{t("arrangementStudio.emptyTitle")}</p>
           <p className="text-xs text-white/40 mt-1 max-w-md mx-auto leading-relaxed">
-            Add audio tracks (a beat, a vocal, stems from the Stems tab) or a MIDI track, then arrange, effect, automate and comp them into a finished song — free to edit, rendered for real when you export.
+            {t("arrangementStudio.emptyDesc")}
           </p>
         </div>
       ) : (
@@ -947,7 +951,7 @@ export default function ArrangementStudio() {
             {/* Ruler */}
             <div className="flex border-b border-white/[0.08]">
               <div className="sticky left-0 z-20 shrink-0 bg-[#171208] border-r border-white/[0.08] px-3 py-1.5 text-[10px] font-bold text-white/35" style={{ width: HEADER_W }}>
-                Click the ruler to move the playhead
+                {t("arrangementStudio.rulerHint")}
               </div>
               <div
                 className="relative shrink-0 h-7 cursor-pointer"
@@ -984,16 +988,16 @@ export default function ArrangementStudio() {
                         value={track.name}
                         onChange={(e) => updateTrack({ ...track, name: e.target.value })}
                         className="h-7 min-w-0 flex-1 rounded-md bg-white/[0.04] border border-white/10 px-2 text-xs font-bold text-white/90"
-                        aria-label="Track name"
+                        aria-label={t("arrangementStudio.trackName")}
                       />
-                      <button aria-label="Delete track" type="button" title="Delete track" onClick={(e) => { e.stopPropagation(); setArrangement((a) => ({ ...a, tracks: a.tracks.filter((t) => t.id !== track.id) })); }} className="text-white/30 hover:text-red-300 shrink-0"><Trash2 className="h-3.5 w-3.5" /></button>
+                      <button aria-label={t("arrangementStudio.deleteTrack")} type="button" title={t("arrangementStudio.deleteTrack")} onClick={(e) => { e.stopPropagation(); setArrangement((a) => ({ ...a, tracks: a.tracks.filter((t) => t.id !== track.id) })); }} className="text-white/30 hover:text-red-300 shrink-0"><Trash2 className="h-3.5 w-3.5" /></button>
                     </div>
                     {track.kind === "audio" ? (
                       <select
                         value={track.type}
                         onChange={(e) => updateTrack({ ...track, type: e.target.value })}
                         className="h-7 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 text-[11px] font-bold text-white/70"
-                        aria-label="Track type"
+                        aria-label={t("arrangementStudio.trackType")}
                       >
                         {STEM_TYPES.map((st) => <option key={st} value={st} className="bg-[#171208]">{st}</option>)}
                       </select>
@@ -1002,30 +1006,30 @@ export default function ArrangementStudio() {
                     )}
                     <div className="flex items-center gap-2">
                       <Volume2 className="h-3 w-3 text-white/35 shrink-0" />
-                      <div className="flex-1"><Slider aria-label="Track volume" value={[track.volume]} min={0} max={100} step={1} onValueChange={([v]) => updateTrack({ ...track, volume: v ?? 90 })} /></div>
+                      <div className="flex-1"><Slider aria-label={t("arrangementStudio.trackVolume")} value={[track.volume]} min={0} max={100} step={1} onValueChange={([v]) => updateTrack({ ...track, volume: v ?? 90 })} /></div>
                       <span className="text-[10px] font-mono text-white/40 w-7 text-right">{track.volume}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-[9px] font-black text-white/35 w-3">L</span>
-                      <div className="flex-1"><Slider aria-label="Track pan" value={[track.pan]} min={-100} max={100} step={1} onValueChange={([v]) => updateTrack({ ...track, pan: v ?? 0 })} /></div>
+                      <div className="flex-1"><Slider aria-label={t("arrangementStudio.trackPan")} value={[track.pan]} min={-100} max={100} step={1} onValueChange={([v]) => updateTrack({ ...track, pan: v ?? 0 })} /></div>
                       <span className="text-[9px] font-black text-white/35">R</span>
                     </div>
                     <div className="flex flex-wrap gap-1">
-                      <Chip active={track.muted} onClick={() => updateTrack({ ...track, muted: !track.muted })}>Mute</Chip>
-                      <Chip active={track.solo} onClick={() => updateTrack({ ...track, solo: !track.solo })}>Solo</Chip>
-                      <Chip active={openPanel?.trackId === track.id && openPanel.kind === "fx"} onClick={() => togglePanel(track.id, "fx")}>FX</Chip>
-                      <Chip active={openPanel?.trackId === track.id && openPanel.kind === "auto"} onClick={() => togglePanel(track.id, "auto")}>Auto</Chip>
-                      {track.kind === "audio" && <Chip active={openPanel?.trackId === track.id && openPanel.kind === "comp"} onClick={() => togglePanel(track.id, "comp")}>Takes</Chip>}
-                      {track.kind === "audio" && <Chip active={openPanel?.trackId === track.id && openPanel.kind === "duck"} onClick={() => togglePanel(track.id, "duck")}>Duck</Chip>}
-                      {track.kind === "midi" && <Chip active={openPanel?.trackId === track.id && openPanel.kind === "roll"} onClick={() => togglePanel(track.id, "roll")}>Piano roll</Chip>}
+                      <Chip active={track.muted} onClick={() => updateTrack({ ...track, muted: !track.muted })}>{t("arrangementStudio.mute")}</Chip>
+                      <Chip active={track.solo} onClick={() => updateTrack({ ...track, solo: !track.solo })}>{t("arrangementStudio.solo")}</Chip>
+                      <Chip active={openPanel?.trackId === track.id && openPanel.kind === "fx"} onClick={() => togglePanel(track.id, "fx")}>{t("arrangementStudio.fxChip")}</Chip>
+                      <Chip active={openPanel?.trackId === track.id && openPanel.kind === "auto"} onClick={() => togglePanel(track.id, "auto")}>{t("arrangementStudio.autoChip")}</Chip>
+                      {track.kind === "audio" && <Chip active={openPanel?.trackId === track.id && openPanel.kind === "comp"} onClick={() => togglePanel(track.id, "comp")}>{t("arrangementStudio.takesChip")}</Chip>}
+                      {track.kind === "audio" && <Chip active={openPanel?.trackId === track.id && openPanel.kind === "duck"} onClick={() => togglePanel(track.id, "duck")}>{t("arrangementStudio.duckChip")}</Chip>}
+                      {track.kind === "midi" && <Chip active={openPanel?.trackId === track.id && openPanel.kind === "roll"} onClick={() => togglePanel(track.id, "roll")}>{t("arrangementStudio.pianoRollChip")}</Chip>}
                       {track.kind === "audio" && (
                         <button
                           type="button"
-                          title="Add a clip to this track"
+                          title={t("arrangementStudio.addClipTitle")}
                           onClick={() => { addClipTrackRef.current = track.id; addClipRef.current?.click(); }}
                           className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/[0.04] text-white/55 hover:text-white"
                         >
-                          + Clip
+                          {t("arrangementStudio.clipChip")}
                         </button>
                       )}
                     </div>
@@ -1038,7 +1042,7 @@ export default function ArrangementStudio() {
                           {(track.notes ?? []).map((n) => (
                             <span key={n.id} className="absolute h-1.5 rounded-full bg-primary/80" style={{ left: n.start * pxPerSec, width: Math.max(4, n.duration * pxPerSec), top: `${8 + (1 - (n.pitch - 36) / 48) * 36}px` }} />
                           ))}
-                          {(track.notes ?? []).length === 0 && <span className="absolute inset-0 flex items-center justify-center text-[11px] text-white/30">Open the piano roll to write notes</span>}
+                          {(track.notes ?? []).length === 0 && <span className="absolute inset-0 flex items-center justify-center text-[11px] text-white/30">{t("arrangementStudio.openPianoRoll")}</span>}
                         </button>
                       ) : (
                         segs.map((seg) => {
@@ -1055,11 +1059,11 @@ export default function ArrangementStudio() {
                               {...(isCompSeg ? {} : {
                                 tabIndex: 0,
                                 role: "button",
-                                "aria-label": `${seg.name} clip, starts at ${seg.startTime.toFixed(1)} seconds, ${len.toFixed(1)} seconds long. Arrow keys move it, bracket keys trim it.`,
+                                "aria-label": t("arrangementStudio.clipAriaLabel", { name: seg.name, start: seg.startTime.toFixed(1), len: len.toFixed(1) }),
                                 onFocus: () => setSelectedTrackId(track.id),
                                 onKeyDown: (e: React.KeyboardEvent) => handleClipKeyDown(e, track, track.clips.find((c) => c.id === seg.id) ?? seg),
                               })}
-                              title={isCompSeg ? `${seg.name} — edit regions in Takes` : `${seg.name} — drag to move, edges to trim`}
+                              title={isCompSeg ? t("arrangementStudio.compSegTitle", { name: seg.name }) : t("arrangementStudio.clipTitle", { name: seg.name })}
                               data-testid={`clip-${seg.id}`}
                             >
                               <ClipWaveform clip={seg} height={64} />
@@ -1070,7 +1074,7 @@ export default function ArrangementStudio() {
                         })
                       )}
                       {track.kind === "audio" && segs.length === 0 && (
-                        <span className="absolute inset-0 flex items-center justify-center text-[11px] text-white/25">No clips — use + Clip in the track header</span>
+                        <span className="absolute inset-0 flex items-center justify-center text-[11px] text-white/25">{t("arrangementStudio.noClips")}</span>
                       )}
                     </div>
                     {openPanel?.trackId === track.id && openPanel.kind === "auto" && (
@@ -1104,14 +1108,14 @@ export default function ArrangementStudio() {
 
       {/* Selected-track panels that don't need lane alignment */}
       {panelTrack && openPanel?.kind === "fx" && (
-        <EditorCard title={`${panelTrack.name} — Effects`} subtitle="Steps run in your order, in the preview and the render alike" icon={<SlidersHorizontal className="h-4 w-4" />}>
+        <EditorCard title={t("arrangementStudio.effectsCardTitle", { name: panelTrack.name })} subtitle={t("arrangementStudio.effectsCardSubtitle")} icon={<SlidersHorizontal className="h-4 w-4" />}>
           <FxChainEditor track={panelTrack} onChange={updateTrack} />
         </EditorCard>
       )}
       {panelTrack && openPanel?.kind === "duck" && panelTrack.kind === "audio" && (
-        <EditorCard title={`${panelTrack.name} — Ducking`} subtitle="This track dips under the vocal, sidechain-style" icon={<Volume2 className="h-4 w-4" />}>
+        <EditorCard title={t("arrangementStudio.duckingCardTitle", { name: panelTrack.name })} subtitle={t("arrangementStudio.duckingCardSubtitle")} icon={<Volume2 className="h-4 w-4" />}>
           <div className="space-y-4">
-            <Field label="Duck against">
+            <Field label={t("arrangementStudio.duckAgainst")}>
               <select
                 value={panelTrack.ducking?.againstTrackId ?? ""}
                 onChange={(e) => {
@@ -1121,7 +1125,7 @@ export default function ArrangementStudio() {
                 className="h-9 w-full rounded-lg bg-white/[0.04] border border-white/10 px-2 text-sm font-bold text-white/80"
                 data-testid="duck-against"
               >
-                <option value="" className="bg-[#171208]">Off</option>
+                <option value="" className="bg-[#171208]">{t("arrangementStudio.offOption")}</option>
                 {arrangement.tracks.filter((t) => t.id !== panelTrack.id).map((t) => (
                   <option key={t.id} value={t.id} className="bg-[#171208]">{t.name}</option>
                 ))}
@@ -1129,18 +1133,18 @@ export default function ArrangementStudio() {
             </Field>
             {panelTrack.ducking && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Duck amount" hint={`${panelTrack.ducking.amount}`}><Slider value={[panelTrack.ducking.amount]} min={0} max={100} step={1} onValueChange={([v]) => updateTrack({ ...panelTrack, ducking: { ...panelTrack.ducking!, amount: v ?? 60 } })} /></Field>
-                <Field label="Voice sensitivity" hint={`${panelTrack.ducking.sensitivity}`}><Slider value={[panelTrack.ducking.sensitivity]} min={0} max={100} step={1} onValueChange={([v]) => updateTrack({ ...panelTrack, ducking: { ...panelTrack.ducking!, sensitivity: v ?? 50 } })} /></Field>
+                <Field label={t("arrangementStudio.duckAmount")} hint={`${panelTrack.ducking.amount}`}><Slider value={[panelTrack.ducking.amount]} min={0} max={100} step={1} onValueChange={([v]) => updateTrack({ ...panelTrack, ducking: { ...panelTrack.ducking!, amount: v ?? 60 } })} /></Field>
+                <Field label={t("arrangementStudio.voiceSensitivity")} hint={`${panelTrack.ducking.sensitivity}`}><Slider value={[panelTrack.ducking.sensitivity]} min={0} max={100} step={1} onValueChange={([v]) => updateTrack({ ...panelTrack, ducking: { ...panelTrack.ducking!, sensitivity: v ?? 50 } })} /></Field>
               </div>
             )}
             <p className="text-[11px] text-white/40 leading-relaxed">
-              Ducking is applied by the export render (the same sidechain the Duck Audio tool uses). The browser preview plays this track unducked — export the arrangement to hear the ducked result.
+              {t("arrangementStudio.duckingNote")}
             </p>
           </div>
         </EditorCard>
       )}
       {panelTrack && openPanel?.kind === "roll" && panelTrack.kind === "midi" && (
-        <EditorCard title={`${panelTrack.name} — Piano Roll`} subtitle="Bundled synth voices — no samples, nothing to license" icon={<Music4 className="h-4 w-4" />}>
+        <EditorCard title={t("arrangementStudio.pianoRollCardTitle", { name: panelTrack.name })} subtitle={t("arrangementStudio.pianoRollCardSubtitle")} icon={<Music4 className="h-4 w-4" />}>
           <PianoRoll track={panelTrack} bpm={arrangement.bpm} pxPerSec={pxPerSec} durationSec={Math.max(duration, 16)} onChange={updateTrack} />
         </EditorCard>
       )}
@@ -1148,23 +1152,23 @@ export default function ArrangementStudio() {
       {/* Master + export */}
       {arrangement.tracks.length > 0 && (
         <>
-          <EditorCard title="Master Bus" subtitle="Final polish on the whole arrangement" icon={<SlidersHorizontal className="h-4 w-4" />}>
+          <EditorCard title={t("arrangementStudio.masterBusTitle")} subtitle={t("arrangementStudio.masterBusSubtitle")} icon={<SlidersHorizontal className="h-4 w-4" />}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <Field label="Master volume" hint={`${ms.volume}%`}><Slider value={[ms.volume]} min={0} max={100} step={1} onValueChange={([v]) => patchMaster({ volume: v ?? 100 })} /></Field>
-              <Field label="Bus compression" hint={`${ms.compression}%`}><Slider value={[ms.compression]} min={0} max={100} step={1} onValueChange={([v]) => patchMaster({ compression: v ?? 0 })} /></Field>
-              <Field label="Stereo width" hint={`${ms.stereoWidth}%`}><Slider value={[ms.stereoWidth]} min={0} max={100} step={1} onValueChange={([v]) => patchMaster({ stereoWidth: v ?? 50 })} /></Field>
-              <Field label="Bass boost" hint={`${ms.bassBoost}%`}><Slider value={[ms.bassBoost]} min={0} max={100} step={1} onValueChange={([v]) => patchMaster({ bassBoost: v ?? 0 })} /></Field>
-              <Field label="EQ tone"><Segmented value={ms.eqTone} options={EQ_TONES.map((t) => ({ value: t, label: t }))} onChange={(v) => patchMaster({ eqTone: v })} /></Field>
-              <Field label="Loudness target"><Segmented value={ms.loudnessTarget} options={LOUDNESS_TARGETS.map((t) => ({ value: t.id, label: t.label }))} onChange={(v) => patchMaster({ loudnessTarget: v })} /></Field>
+              <Field label={t("arrangementStudio.masterVolume")} hint={`${ms.volume}%`}><Slider value={[ms.volume]} min={0} max={100} step={1} onValueChange={([v]) => patchMaster({ volume: v ?? 100 })} /></Field>
+              <Field label={t("arrangementStudio.busCompression")} hint={`${ms.compression}%`}><Slider value={[ms.compression]} min={0} max={100} step={1} onValueChange={([v]) => patchMaster({ compression: v ?? 0 })} /></Field>
+              <Field label={t("arrangementStudio.stereoWidth")} hint={`${ms.stereoWidth}%`}><Slider value={[ms.stereoWidth]} min={0} max={100} step={1} onValueChange={([v]) => patchMaster({ stereoWidth: v ?? 50 })} /></Field>
+              <Field label={t("arrangementStudio.bassBoost")} hint={`${ms.bassBoost}%`}><Slider value={[ms.bassBoost]} min={0} max={100} step={1} onValueChange={([v]) => patchMaster({ bassBoost: v ?? 0 })} /></Field>
+              <Field label={t("arrangementStudio.eqTone")}><Segmented value={ms.eqTone} options={EQ_TONES.map((t) => ({ value: t, label: t }))} onChange={(v) => patchMaster({ eqTone: v })} /></Field>
+              <Field label={t("arrangementStudio.loudnessTarget")}><Segmented value={ms.loudnessTarget} options={LOUDNESS_TARGETS.map((t) => ({ value: t.id, label: t.label }))} onChange={(v) => patchMaster({ loudnessTarget: v })} /></Field>
             </div>
             <div className="flex flex-wrap gap-2 mt-4">
-              <Chip active={ms.limiter} onClick={() => patchMaster({ limiter: !ms.limiter })}>Limiter</Chip>
-              <Chip active={ms.fadeIn} onClick={() => patchMaster({ fadeIn: !ms.fadeIn })}>Fade in</Chip>
-              <Chip active={ms.fadeOut} onClick={() => patchMaster({ fadeOut: !ms.fadeOut })}>Fade out</Chip>
+              <Chip active={ms.limiter} onClick={() => patchMaster({ limiter: !ms.limiter })}>{t("arrangementStudio.limiter")}</Chip>
+              <Chip active={ms.fadeIn} onClick={() => patchMaster({ fadeIn: !ms.fadeIn })}>{t("arrangementStudio.fadeIn")}</Chip>
+              <Chip active={ms.fadeOut} onClick={() => patchMaster({ fadeOut: !ms.fadeOut })}>{t("arrangementStudio.fadeOut")}</Chip>
             </div>
           </EditorCard>
 
-          <EditorCard title="Export Arrangement" subtitle="Renders exactly what you arranged — placement, FX order, automation, comp and ducking included" icon={<Download className="h-4 w-4" />}>
+          <EditorCard title={t("arrangementStudio.exportCardTitle")} subtitle={t("arrangementStudio.exportCardSubtitle")} icon={<Download className="h-4 w-4" />}>
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {AUDIO_EXPORT_BUTTONS.filter((b) => b.kind === "full").map((b) => (
@@ -1176,15 +1180,15 @@ export default function ArrangementStudio() {
               {exportError && <p className="text-[11px] text-red-300/90 leading-relaxed" data-testid="arr-export-error">{exportError}</p>}
               {exportUrl && (
                 <div className="space-y-3 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-3" data-testid="arr-export-complete">
-                  <p className="text-xs font-black text-emerald-300">Export complete</p>
+                  <p className="text-xs font-black text-emerald-300">{t("arrangementStudio.exportComplete")}</p>
                   <audio controls src={exportUrl} className="w-full" />
                   <a href={exportUrl} download target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 h-10 w-full rounded-lg bg-primary text-black text-sm font-black hover:bg-primary/90 transition-colors">
-                    <Download className="h-4 w-4" /> Download audio
+                    <Download className="h-4 w-4" /> {t("arrangementStudio.downloadAudio")}
                   </a>
                 </div>
               )}
               <p className="text-[11px] text-white/40 leading-relaxed">
-                The preview is a close approximation of the render. Two things only the render adds: ducking (the preview plays unducked) and the 15&nbsp;ms fades at comp joins. MIDI tracks are bounced through the same synth voices you hear in the preview, then mixed in like any other track.
+                {t("arrangementStudio.exportNote")}
               </p>
             </div>
           </EditorCard>

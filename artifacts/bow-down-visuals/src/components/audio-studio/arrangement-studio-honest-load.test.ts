@@ -42,6 +42,6 @@ describe("local-first: the server can only fill an empty local state", () => {
 
   it("the auto-save writes local first; uploads fail out loud", () => {
     expect(src).toContain("saveLocalArrangement(arrangement);");
-    expect(src).toContain('toast({ title: "Upload failed", description: plainErrorText(err, "Could not upload."), variant: "destructive" });');
+    expect(src).toContain('toast({ title: t("arrangementStudio.uploadFailedTitle"), description: plainErrorText(err, t("arrangementStudio.uploadFailedFallback")), variant: "destructive" });');
   });
 });
