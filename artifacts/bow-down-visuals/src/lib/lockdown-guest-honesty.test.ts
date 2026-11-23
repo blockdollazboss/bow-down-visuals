@@ -56,7 +56,7 @@ describe("profile Follow — guest gets “Sign in to follow”, members keep th
   it("the guest branch renders the sign-in variant with this profile's slug in ?next=", () => {
     expect(actions).toContain("!user ? (");
     expect(actions).toContain('data-testid="profile-follow-signin"');
-    expect(actions).toContain("Sign in to follow");
+    expect(actions).toContain('t("artistProfileSections.signInToFollow"');
     expect(actions).toContain(
       "href={`/login?next=/artist/${encodeURIComponent(profile.slug)}`}",
     );
@@ -74,7 +74,7 @@ describe("profile Follow — guest gets “Sign in to follow”, members keep th
     expect(actions).toContain("followProfile(profile.slug)");
     expect(actions).toContain("/* stay quiet — no dead button, just no-op on auth failure */");
     expect(actions).toContain('onClick={() => void toggleFollow()}');
-    expect(actions).toContain('{following ? "Following" : "Follow"} · {count.toLocaleString()}');
+    expect(actions).toContain('{t(following ? "artistProfileSections.followingCount" : "artistProfileSections.followCount", { count: count.toLocaleString() })}');
   });
 });
 
@@ -88,7 +88,7 @@ describe("Shout Wall composer — guests get a pitch, members keep the composer"
   it("the guest pitch renders in the composer's place, linking back to this profile", () => {
     expect(shoutWall).toContain("!preview && !user && (");
     expect(shoutWall).toContain('data-testid="shout-wall-signin"');
-    expect(shoutWall).toContain("Sign in to shout");
+    expect(shoutWall).toContain('t("artistProfileSections.signInToShout"');
     expect(shoutWall).toContain(
       "href={`/login?next=/artist/${encodeURIComponent(slug)}`}",
     );
@@ -96,12 +96,12 @@ describe("Shout Wall composer — guests get a pitch, members keep the composer"
 
   it("the member composer is unchanged and now gated on a session", () => {
     expect(shoutWall).toContain("!preview && user && (");
-    expect(shoutWall).toContain('placeholder="Leave some love on the wall…"');
+    expect(shoutWall).toContain('placeholder={t("artistProfileSections.wallPlaceholder")}');
     expect(shoutWall).toContain("const c = await postComment(slug, body);");
     /* The guest pitch comes first in source order, so a guest never
        reaches the composer branch. */
     expect(shoutWall.indexOf('data-testid="shout-wall-signin"')).toBeLessThan(
-      shoutWall.indexOf('placeholder="Leave some love on the wall…"'),
+      shoutWall.indexOf('placeholder={t("artistProfileSections.wallPlaceholder")}'),
     );
   });
 });

@@ -202,9 +202,9 @@ describe("artist profile — the contextual Reverse Door", () => {
     expect(actions).toContain("{VISIT_WORLD_LABEL}");
     expect(PROFILE_VISIT_WORLD_TEST_ID).toBe("profile-visit-world");
     /* It sits in the same row as the Follow button, after it. */
-    expect(actions).toContain('"Following" : "Follow"');
+    expect(actions).toContain('t(following ? "artistProfileSections.followingCount" : "artistProfileSections.followCount"');
     expect(actions.indexOf("PROFILE_VISIT_WORLD_TEST_ID")).toBeGreaterThan(
-      actions.indexOf('"Following" : "Follow"'),
+      actions.indexOf('t(following ? "artistProfileSections.followingCount" : "artistProfileSections.followCount"'),
     );
     /* Styled with the profile's own tokens, like Tip Jar beside it —
        so it follows the profile in both site themes. */

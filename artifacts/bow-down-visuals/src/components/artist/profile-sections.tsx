@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { mediaUrl } from "@/lib/media-cdn";
 import {
@@ -38,6 +39,7 @@ type MediaItem = ProfileMediaItem;
 
 /* ─── Stories section (Worker 8 mount — 24h stories + highlights) ─────────── */
 function StoriesSection({ profileId }: { profileId: string }) {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [stories, setStories] = useState<Story[]>([]);
   const [highlights, setHighlights] = useState<StoryHighlight[]>([]);
@@ -52,7 +54,7 @@ function StoriesSection({ profileId }: { profileId: string }) {
 
   if (stories.length === 0 && highlights.length === 0) return null;
   return (
-    <section aria-label="Stories">
+    <section aria-label={t("artistProfileSections.storiesAria")}>
       {stories.length > 0 && (
         <div className="flex gap-3 overflow-x-auto py-2">
           {stories.map((s, i) => (
@@ -60,7 +62,7 @@ function StoriesSection({ profileId }: { profileId: string }) {
               <span className="rounded-full bg-gradient-to-tr from-[#d4af37] via-[#f5e08c] to-[#b8860b] p-[3px]">
                 <img src={s.media_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-[62px] w-[62px] rounded-full object-cover" />
               </span>
-              <span className="w-full truncate text-center text-[11px] text-neutral-300">Story</span>
+              <span className="w-full truncate text-center text-[11px] text-neutral-300">{t("artistProfileSections.storyCaption")}</span>
             </button>
           ))}
         </div>
@@ -125,16 +127,17 @@ function EmptyHint({ text }: { text: string }) {
 
 /* ─── Featured media hero — CLICK-TO-PLAY, never autoplay with sound ─── */
 export function HeroSection({ profile }: { profile: CreatorProfile }) {
+  const { t } = useTranslation();
   const fm: FeaturedMedia | null = profile.featured_media;
   const [playing, setPlaying] = useState(false);
   const mediaRef = useRef<HTMLAudioElement | HTMLVideoElement | null>(null);
   const isVideo = fm?.kind === "video";
   const verticalLabel =
-    profile.vertical === "gaming" ? "Stream" :
-    profile.vertical === "podcast" ? "Featured Episode" :
-    profile.vertical === "film" || profile.vertical === "tv" ? "Featured Trailer" :
-    profile.vertical === "education" ? "Featured Lesson" :
-    profile.vertical === "music" ? "Featured Track" : "Featured";
+    profile.vertical === "gaming" ? t("artistProfileSections.verticalStream") :
+    profile.vertical === "podcast" ? t("artistProfileSections.verticalEpisode") :
+    profile.vertical === "film" || profile.vertical === "tv" ? t("artistProfileSections.verticalTrailer") :
+    profile.vertical === "education" ? t("artistProfileSections.verticalLesson") :
+    profile.vertical === "music" ? t("artistProfileSections.verticalTrack") : t("artistProfileSections.verticalFeatured");
 
   useEffect(() => () => { mediaRef.current?.pause(); }, []);
 
@@ -224,10 +227,10 @@ export function HeroSection({ profile }: { profile: CreatorProfile }) {
               )}
               <div className="min-w-0 flex-1">
                 <div className="truncate font-semibold" style={{ color: "var(--ap-text)" }}>
-                  {fm.title || "Featured drop"}
+                  {fm.title || t("artistProfileSections.featuredDropFallback")}
                 </div>
                 <div className="text-xs" style={{ color: "var(--ap-muted)" }}>
-                  {playing ? "Now playing" : "Tap to play my featured " + (isVideo ? "video" : fm.kind === "episode" ? "episode" : "track")}
+                  {playing ? t("artistProfileSections.nowPlaying") : t(isVideo ? "artistProfileSections.tapPlayVideo" : fm.kind === "episode" ? "artistProfileSections.tapPlayEpisode" : "artistProfileSections.tapPlayTrack")}
                 </div>
                 {fm.pageUrl && (
                   <SmartLink
@@ -235,13 +238,13 @@ export function HeroSection({ profile }: { profile: CreatorProfile }) {
                     className="mt-1 inline-flex items-center gap-1 text-xs font-semibold underline"
                     style={{ color: "var(--ap-primary)" } as React.CSSProperties}
                   >
-                    Open the {isVideo ? "video" : fm.kind === "episode" ? "episode" : "track"} page <ExternalLink className="h-3 w-3" />
+                    {isVideo ? t("artistProfileSections.openVideoPage") : fm.kind === "episode" ? t("artistProfileSections.openEpisodePage") : t("artistProfileSections.openTrackPage")} <ExternalLink className="h-3 w-3" />
                   </SmartLink>
                 )}
               </div>
               <button
                 onClick={toggle}
-                aria-label={playing ? "Pause" : "Play featured media"}
+                aria-label={playing ? t("artistProfileSections.pauseAria") : t("artistProfileSections.playFeaturedAria")}
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-bold transition hover:scale-105"
                 style={{ backgroundColor: "var(--ap-primary)", color: "#000" }}
               >
@@ -250,7 +253,7 @@ export function HeroSection({ profile }: { profile: CreatorProfile }) {
             </div>
           ) : (
             <div className="text-sm" style={{ color: "var(--ap-muted)" }}>
-              Nothing featured yet — the good stuff lands here.
+              {t("artistProfileSections.heroEmpty")}
             </div>
           )}
         </div>
@@ -261,6 +264,7 @@ export function HeroSection({ profile }: { profile: CreatorProfile }) {
 
 /* ─── Media rows (tracks / videos) ─── */
 export function MediaRowSection({ title, items, kind }: { title: string; items: MediaItem[]; kind: "track" | "video" }) {
+  const { t } = useTranslation();
   const [activeId, setActiveId] = useState<string | null>(null);
   if (!items.length) return null;
   return (
@@ -295,7 +299,7 @@ export function MediaRowSection({ title, items, kind }: { title: string; items: 
                     className="mb-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
                     style={{ backgroundColor: "var(--ap-primary)", color: "#14100a" }}
                   >
-                    <Pin className="h-3 w-3" /> Pinned
+                    <Pin className="h-3 w-3" /> {t("artistProfileSections.pinned")}
                   </span>
                 )}
                 {it.href ? (
@@ -306,12 +310,12 @@ export function MediaRowSection({ title, items, kind }: { title: string; items: 
                   <span className="block truncate text-sm font-semibold" style={{ color: "var(--ap-text)" }}>{it.title}</span>
                 )}
                 <span className="text-xs" style={{ color: "var(--ap-muted)" }}>
-                  {[it.duration, typeof it.plays === "number" ? `${it.plays.toLocaleString()} plays` : null].filter(Boolean).join(" · ")}
+                  {[it.duration, typeof it.plays === "number" ? t("artistProfileSections.playsCount", { count: it.plays.toLocaleString() }) : null].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <button aria-expanded={activeId === it.id}
                 onClick={() => setActiveId(activeId === it.id ? null : it.id)}
-                aria-label={activeId === it.id ? "Hide player" : "Preview"}
+                aria-label={activeId === it.id ? t("artistProfileSections.hidePlayerAria") : t("artistProfileSections.previewAria")}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
                 style={{ backgroundColor: "var(--ap-surface)", color: "var(--ap-primary)" }}
               >
@@ -332,6 +336,7 @@ export function MediaRowSection({ title, items, kind }: { title: string; items: 
 
 /* ─── Series / seasons / episodes grouping ─── */
 function SeriesSection({ title, series }: { title: string; series: SeriesEntry[] }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState<string | null>(series[0]?.id ?? null);
   if (!series.length) return null;
   return (
@@ -359,7 +364,7 @@ function SeriesSection({ title, series }: { title: string; series: SeriesEntry[]
                 {s.seasons.map((season) => (
                   <div key={String(season.season)} className="py-2">
                     <div className="mb-1 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--ap-primary)" }}>
-                      Season {season.season}{season.title ? ` — ${season.title}` : ""}
+                      {season.title ? t("artistProfileSections.seasonWithTitle", { season: season.season, title: season.title }) : t("artistProfileSections.seasonLabel", { season: season.season })}
                     </div>
                     {season.episodes.map((ep) => (
                       <div key={ep.id} className="flex items-center gap-3 py-1.5">
@@ -381,6 +386,7 @@ function SeriesSection({ title, series }: { title: string; series: SeriesEntry[]
 
 /* ─── Stream schedule + live-now ─── */
 function ScheduleSection({ title, profile }: { title: string; profile: CreatorProfile }) {
+  const { t } = useTranslation();
   const info = profile.stream_schedule;
   if (!info) return null;
   const slots = info.schedule ?? [];
@@ -397,15 +403,15 @@ function ScheduleSection({ title, profile }: { title: string; profile: CreatorPr
             <span className="relative inline-flex h-3 w-3 rounded-full bg-red-500" />
           </span>
           <span className="flex-1">
-            <span className="block font-bold" style={{ color: "var(--ap-text)" }}>LIVE NOW{info.platform ? ` on ${info.platform}` : ""}</span>
-            <span className="text-sm" style={{ color: "var(--ap-muted)" }}>Tap in — the chat is already going.</span>
+            <span className="block font-bold" style={{ color: "var(--ap-text)" }}>{info.platform ? t("artistProfileSections.liveNowOn", { platform: info.platform }) : t("artistProfileSections.liveNow")}</span>
+            <span className="text-sm" style={{ color: "var(--ap-muted)" }}>{t("artistProfileSections.liveNowSub")}</span>
           </span>
           <Radio className="h-5 w-5" style={{ color: "var(--ap-primary)" }} />
         </a>
       ) : info.nextStream ? (
         <div className="mb-3 rounded-lg border p-3 text-sm" style={{ borderColor: "var(--ap-border)", color: "var(--ap-muted)" }}>
           <Calendar className="mr-2 inline h-4 w-4" style={{ color: "var(--ap-primary)" }} />
-          Next stream: <strong style={{ color: "var(--ap-text)" }}>{info.nextStream}</strong>
+          {t("artistProfileSections.nextStreamLabel")}<strong style={{ color: "var(--ap-text)" }}>{info.nextStream}</strong>
         </div>
       ) : null}
       {slots.length > 0 && (
@@ -428,12 +434,13 @@ function ScheduleSection({ title, profile }: { title: string; profile: CreatorPr
 
 /* ─── Media kit — stats, rates, collab CTA ─── */
 function MediaKitSection({ title, profile }: { title: string; profile: CreatorProfile }) {
+  const { t } = useTranslation();
   const kit = profile.media_kit;
   if (!kit) return null;
   const stats = [
-    kit.followers && { label: "Followers", value: kit.followers },
-    kit.avgViews && { label: "Avg. views", value: kit.avgViews },
-    kit.engagement && { label: "Engagement", value: kit.engagement },
+    kit.followers && { label: t("artistProfileSections.statFollowers"), value: kit.followers },
+    kit.avgViews && { label: t("artistProfileSections.statAvgViews"), value: kit.avgViews },
+    kit.engagement && { label: t("artistProfileSections.statEngagement"), value: kit.engagement },
   ].filter(Boolean) as { label: string; value: string }[];
   return (
     <Shell
@@ -444,7 +451,7 @@ function MediaKitSection({ title, profile }: { title: string; profile: CreatorPr
           className="flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition hover:scale-105"
           style={{ backgroundColor: "var(--ap-primary)", color: "#000" }}
         >
-          <Megaphone className="h-4 w-4" /> Work with me
+          <Megaphone className="h-4 w-4" /> {t("artistProfileSections.workWithMe")}
         </Link>
       }
     >
@@ -499,6 +506,7 @@ function MediaKitSection({ title, profile }: { title: string; profile: CreatorPr
 
 /* ─── Merch shelf — products link out; shelf links to their shop ─── */
 export function MerchSection({ title, profile }: { title: string; profile: CreatorProfile }) {
+  const { t } = useTranslation();
   const items = profile.merch_items ?? [];
   /* Public viewers go to the public shop page — never the owner's shop
      manager (/my-shop). Resolution lives in lib/profile-shop-link. */
@@ -512,7 +520,7 @@ export function MerchSection({ title, profile }: { title: string; profile: Creat
           className="flex items-center gap-1.5 text-sm font-semibold underline"
           style={{ color: "var(--ap-primary)" }}
         >
-          <ShoppingBag className="h-4 w-4" /> Full shop
+          <ShoppingBag className="h-4 w-4" /> {t("artistProfileSections.fullShop")}
         </SmartLink>
       }
     >
@@ -535,8 +543,8 @@ export function MerchSection({ title, profile }: { title: string; profile: Creat
         </div>
       ) : (
         <LinkCardSection
-          cta="Visit the shop"
-          blurb="Official merch, made for the community."
+          cta={t("artistProfileSections.visitShopCta")}
+          blurb={t("artistProfileSections.merchBlurb")}
           href={shopHref}
           icon={<ShoppingBag className="h-6 w-6" />}
         />
@@ -547,8 +555,9 @@ export function MerchSection({ title, profile }: { title: string; profile: Creat
 
 /* ─── Events — tour dates link to their event pages; section links to /tour ─── */
 function EventsSection({ title, profile }: { title: string; profile: CreatorProfile }) {
+  const { t } = useTranslation();
   const events = profile.events ?? [];
-  const verticalWord = profile.vertical === "music" ? "tour dates" : "dates";
+  const isMusic = profile.vertical === "music";
   return (
     <Shell
       title={title}
@@ -558,7 +567,7 @@ function EventsSection({ title, profile }: { title: string; profile: CreatorProf
           className="flex items-center gap-1.5 text-sm font-semibold underline"
           style={{ color: "var(--ap-primary)" }}
         >
-          <Calendar className="h-4 w-4" /> All {verticalWord}
+          <Calendar className="h-4 w-4" /> {isMusic ? t("artistProfileSections.allTourDates") : t("artistProfileSections.allDates")}
         </SmartLink>
       }
     >
@@ -594,8 +603,8 @@ function EventsSection({ title, profile }: { title: string; profile: CreatorProf
         </div>
       ) : (
         <LinkCardSection
-          cta={`See ${verticalWord}`}
-          blurb="Catch it live — don't just watch it happen."
+          cta={isMusic ? t("artistProfileSections.seeTourDates") : t("artistProfileSections.seeDates")}
+          blurb={t("artistProfileSections.eventsBlurb")}
           href="/tour"
           icon={<Calendar className="h-6 w-6" />}
         />
@@ -673,6 +682,7 @@ function LinkCardSection({
 
 /* ─── Shout wall ─── */
 export function ShoutWallSection({ title, slug, preview }: { title: string; slug: string; preview?: boolean }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [comments, setComments] = useState<ProfileComment[]>([]);
   const [draft, setDraft] = useState("");
@@ -737,7 +747,7 @@ export function ShoutWallSection({ title, slug, preview }: { title: string; slug
     } catch (e) {
       /* The draft stays (nothing the member wrote is lost) — and now
          the refusal says why, in the server's own words. */
-      setSendError(plainErrorText(e, "Couldn't post that shout — your words are still here; try again."));
+      setSendError(plainErrorText(e, t("artistProfileSections.errShoutSend")));
     }
     finally { setSending(false); }
   };
@@ -756,24 +766,24 @@ export function ShoutWallSection({ title, slug, preview }: { title: string; slug
           data-testid="shout-wall-signin"
         >
           <p className="min-w-0 flex-1 text-sm" style={{ color: "var(--ap-muted)" }}>
-            Guests can read the wall — signing in is how you leave a shout.
+            {t("artistProfileSections.wallGuestPitch")}
           </p>
           <Link
             href={`/login?next=/artist/${encodeURIComponent(slug)}`}
             className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition hover:scale-[1.02]"
             style={{ backgroundColor: "var(--ap-primary)", color: "#000" }}
           >
-            <MessageSquare className="h-4 w-4" /> Sign in to shout
+            <MessageSquare className="h-4 w-4" /> {t("artistProfileSections.signInToShout")}
           </Link>
         </div>
       )}
       {!preview && user && (
         <div className="mb-3 flex gap-2">
-          <input aria-label="Leave some love on the wall…"
+          <input aria-label={t("artistProfileSections.wallPlaceholder")}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") void send(); }}
-            placeholder="Leave some love on the wall…"
+            placeholder={t("artistProfileSections.wallPlaceholder")}
             maxLength={280}
             className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none"
             style={{ backgroundColor: "var(--ap-surface)", borderColor: "var(--ap-border)", color: "var(--ap-text)" }}
@@ -784,7 +794,7 @@ export function ShoutWallSection({ title, slug, preview }: { title: string; slug
             className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-40"
             style={{ backgroundColor: "var(--ap-primary)", color: "#000" }}
           >
-            <MessageSquare className="h-4 w-4" /> Shout
+            <MessageSquare className="h-4 w-4" /> {t("artistProfileSections.shoutSubmit")}
           </button>
         </div>
       )}
@@ -796,16 +806,16 @@ export function ShoutWallSection({ title, slug, preview }: { title: string; slug
       {loadError && comments.length === 0 ? (
         <div className="rounded-lg border p-4 text-center" style={{ backgroundColor: "var(--ap-card)", borderColor: "var(--ap-border)" }}>
           <AlertTriangle className="mx-auto h-6 w-6" style={{ color: "var(--ap-primary)" }} />
-          <p className="mt-2 text-sm font-semibold" style={{ color: "var(--ap-text)" }}>Couldn't load the Shout Wall.</p>
-          <p className="mt-1 text-xs" style={{ color: "var(--ap-muted)" }}>Something went wrong on our end — that's not the same as no shouts yet.</p>
+          <p className="mt-2 text-sm font-semibold" style={{ color: "var(--ap-text)" }}>{t("artistProfileSections.wallLoadErrorTitle")}</p>
+          <p className="mt-1 text-xs" style={{ color: "var(--ap-muted)" }}>{t("artistProfileSections.wallLoadErrorSub")}</p>
           <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-3 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold" style={{ backgroundColor: "var(--ap-primary)", color: "#000" }}>
-            <RotateCcw className="h-3.5 w-3.5" /> Try again
+            <RotateCcw className="h-3.5 w-3.5" /> {t("artistProfileSections.tryAgainLabel")}
           </button>
         </div>
       ) : comments.length === 0 ? (
-        preview ? <EmptyHint text="The Shout Wall lives here — social proof sells. Every shout is a review." /> : (
+        preview ? <EmptyHint text={t("artistProfileSections.wallPreviewHint")} /> : (
           <p className="text-sm" style={{ color: "var(--ap-muted)" }}>
-            Be the first to leave some love. <Sparkles className="inline h-4 w-4" style={{ color: "var(--ap-primary)" }} />
+            {t("artistProfileSections.wallEmpty")} <Sparkles className="inline h-4 w-4" style={{ color: "var(--ap-primary)" }} />
           </p>
         )
       ) : (
@@ -827,17 +837,17 @@ export function ShoutWallSection({ title, slug, preview }: { title: string; slug
                 )}
                 {(c.pinned || c.is_pinned) && (
                   <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: "var(--ap-primary)", color: "#000" }}>
-                    <Pin className="h-3 w-3" /> Pinned by creator
+                    <Pin className="h-3 w-3" /> {t("artistProfileSections.pinnedByCreator")}
                   </span>
                 )}
                 {c.status === "held" && (
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: "var(--ap-surface)", color: "var(--ap-text)" }}>
-                    Held for review
+                    {t("artistProfileSections.heldForReview")}
                   </span>
                 )}
                 {c.status === "hidden" && (
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: "var(--ap-surface)", color: "var(--ap-muted)" }}>
-                    Hidden
+                    {t("artistProfileSections.hiddenBadge")}
                   </span>
                 )}
                 {c.author_user_id !== user?.id && (
@@ -870,7 +880,7 @@ export function ShoutWallSection({ title, slug, preview }: { title: string; slug
                       className="rounded-full border px-2.5 py-1 text-[11px] font-bold disabled:opacity-40"
                       style={{ borderColor: "var(--ap-border)", color: "var(--ap-text)" }}
                     >
-                      {a === "pin" ? "Pin" : a === "unpin" ? "Unpin" : a === "hide" ? "Hide" : a === "unhide" ? "Unhide" : a === "approve" ? "Approve" : "Reject"}
+                      {a === "pin" ? t("artistProfileSections.actionPin") : a === "unpin" ? t("artistProfileSections.actionUnpin") : a === "hide" ? t("artistProfileSections.actionHide") : a === "unhide" ? t("artistProfileSections.actionUnhide") : a === "approve" ? t("artistProfileSections.actionApprove") : t("artistProfileSections.actionReject")}
                     </button>
                   ))}
                 </div>
@@ -881,7 +891,7 @@ export function ShoutWallSection({ title, slug, preview }: { title: string; slug
       )}
       {heldNotice && (
         <p className="mt-3 rounded-lg border px-3 py-2 text-sm" style={{ borderColor: "var(--ap-border)", color: "var(--ap-text)" }}>
-          Your shout was posted — and it's being held: {heldNotice}
+          {t("artistProfileSections.heldNoticeLead")}{heldNotice}
         </p>
       )}
       {!preview && viewerIsOwner && <CommentControlsPanel />}
@@ -945,6 +955,7 @@ function TopCreatorsSection({ title, slugs }: { title: string; slugs: string[] }
 
 /* ─── Profile chrome: follow / tip / share / badge ─── */
 export function ProfileActions({ profile }: { profile: CreatorProfile }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [following, setFollowing] = useState(false);
   const [count, setCount] = useState(profile.follower_count);
@@ -989,7 +1000,7 @@ export function ProfileActions({ profile }: { profile: CreatorProfile }) {
           style={{ backgroundColor: "var(--ap-primary)", color: "#000" }}
         >
           <Heart className="h-4 w-4" />
-          Sign in to follow · {count.toLocaleString()}
+          {t("artistProfileSections.signInToFollow", { count: count.toLocaleString() })}
         </Link>
       ) : (
         <button
@@ -1000,7 +1011,7 @@ export function ProfileActions({ profile }: { profile: CreatorProfile }) {
             : { backgroundColor: "var(--ap-primary)", color: "#000" }}
         >
           <Heart className={`h-4 w-4 ${following ? "fill-current" : ""}`} />
-          {following ? "Following" : "Follow"} · {count.toLocaleString()}
+          {t(following ? "artistProfileSections.followingCount" : "artistProfileSections.followCount", { count: count.toLocaleString() })}
         </button>
       )}
       {profile.tip_jar_enabled && (
@@ -1009,7 +1020,7 @@ export function ProfileActions({ profile }: { profile: CreatorProfile }) {
           className="flex items-center gap-1.5 rounded-full border px-5 py-2 text-sm font-bold transition hover:scale-105"
           style={{ borderColor: "var(--ap-border)", color: "var(--ap-text)" }}
         >
-          <Gift className="h-4 w-4" style={{ color: "var(--ap-primary)" }} /> Tip Jar
+          <Gift className="h-4 w-4" style={{ color: "var(--ap-primary)" }} /> {t("artistProfileSections.tipJar")}
         </Link>
       )}
       {/* The Reverse Door, contextual (owner, 2026-10-17): profiles carry
@@ -1026,7 +1037,7 @@ export function ProfileActions({ profile }: { profile: CreatorProfile }) {
       </Link>
       <button
         onClick={() => void share()}
-        aria-label="Share this profile"
+        aria-label={t("artistProfileSections.shareProfileAria")}
         className="flex h-9 w-9 items-center justify-center rounded-full border transition hover:scale-105"
         style={{ borderColor: "var(--ap-border)", color: "var(--ap-muted)" }}
       >
@@ -1051,6 +1062,7 @@ export function ProfileActions({ profile }: { profile: CreatorProfile }) {
 }
 
 export function MadeWithBadge({ referralCode }: { referralCode?: string | null }) {
+  const { t } = useTranslation();
   const href = referralCode ? `/?ref=${encodeURIComponent(referralCode)}` : "/";
   return (
     <div className="flex justify-center px-4 pb-10">
@@ -1060,7 +1072,7 @@ export function MadeWithBadge({ referralCode }: { referralCode?: string | null }
         style={{ borderColor: "var(--ap-border)", color: "var(--ap-muted)" }}
       >
         <BadgeCheck className="h-4 w-4" style={{ color: "var(--ap-primary)" }} />
-        Powered by Bow Down Visuals
+        {t("artistProfileSections.poweredBy")}
       </Link>
     </div>
   );
@@ -1074,6 +1086,7 @@ export function MadeWithBadge({ referralCode }: { referralCode?: string | null }
 export function ProfileSectionByType({
   profile, section, mode = "public",
 }: { profile: CreatorProfile; section: ProfileSection; mode?: "public" | "preview" }) {
+  const { t } = useTranslation();
   const preview = mode === "preview";
   const s = section;
   /* The published catalog arrives normalized on the profile itself
@@ -1087,15 +1100,15 @@ export function ProfileSectionByType({
     case "tracks":
       return mediaItems?.tracks?.length
         ? <MediaRowSection title={s.title} items={mediaItems.tracks} kind="track" />
-        : preview ? <Shell title={s.title}><EmptyHint text="No drops yet — add your first drop. Every play is a future fan, and fans pay." /></Shell> : null;
+        : preview ? <Shell title={s.title}><EmptyHint text={t("artistProfileSections.emptyTracks")} /></Shell> : null;
     case "videos":
       return mediaItems?.videos?.length
         ? <MediaRowSection title={s.title} items={mediaItems.videos} kind="video" />
-        : preview ? <Shell title={s.title}><EmptyHint text="No videos yet — add your first drop. Views turn into follows, follows turn into money." /></Shell> : null;
+        : preview ? <Shell title={s.title}><EmptyHint text={t("artistProfileSections.emptyVideos")} /></Shell> : null;
     case "series":
       return profile.series?.length
         ? <SeriesSection title={s.title} series={profile.series} />
-        : preview ? <Shell title={s.title}><EmptyHint text="No series yet — group your content into bingeable seasons. Binges build superfans." /></Shell> : null;
+        : preview ? <Shell title={s.title}><EmptyHint text={t("artistProfileSections.emptySeries")} /></Shell> : null;
     case "merch":
       return <MerchSection title={s.title} profile={profile} />;
     case "events":
@@ -1103,21 +1116,21 @@ export function ProfileSectionByType({
     case "posts":
       return profile.social_posts?.length
         ? <PostsSection title={s.title} posts={profile.social_posts} />
-        : preview ? <Shell title={s.title}><EmptyHint text="No posts yet — your feed keeps fans coming back between drops." /></Shell> : null;
+        : preview ? <Shell title={s.title}><EmptyHint text={t("artistProfileSections.emptyPosts")} /></Shell> : null;
     case "schedule":
       return profile.stream_schedule
         ? <ScheduleSection title={s.title} profile={profile} />
-        : preview ? <Shell title={s.title}><EmptyHint text="No schedule yet — tell fans when you're live. Live viewers tip the most." /></Shell> : null;
+        : preview ? <Shell title={s.title}><EmptyHint text={t("artistProfileSections.emptySchedule")} /></Shell> : null;
     case "mediakit":
       return profile.media_kit
         ? <MediaKitSection title={s.title} profile={profile} />
-        : preview ? <Shell title={s.title}><EmptyHint text="No media kit yet — brands can't pay you if they can't see your numbers." /></Shell> : null;
+        : preview ? <Shell title={s.title}><EmptyHint text={t("artistProfileSections.emptyMediakit")} /></Shell> : null;
     case "bio":
       return profile.bio ? (
         <Shell title={s.title}>
           <RichText source={profile.bio} className="ap-bio max-w-3xl text-sm leading-relaxed sm:text-base" />
         </Shell>
-      ) : preview ? <Shell title={s.title}><EmptyHint text="No story yet — fans buy from creators they feel. The bio writer drafts it in one click." /></Shell> : null;
+      ) : preview ? <Shell title={s.title}><EmptyHint text={t("artistProfileSections.emptyBio")} /></Shell> : null;
     case "shoutwall":
       return <ShoutWallSection title={s.title} slug={profile.slug} preview={preview} />;
     case "stories":
