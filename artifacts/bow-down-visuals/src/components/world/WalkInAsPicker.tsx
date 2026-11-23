@@ -31,6 +31,7 @@ import { plainErrorText } from "../../lib/api-error";
  * the strip says so rather than faking them.
  */
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { Sparkles, Check, Pencil, X, Trash2, Plus, Palette } from "lucide-react";
 import { characterMonogram, type VaultCharacter, type VaultAppearance } from "@/lib/world/characters";
@@ -69,19 +70,19 @@ interface WalkInAsPickerProps {
 /* The appearance fields the restyle/create strips edit — the
    character's look, in the vault form's own groupings. themeId is a
    select over CHARACTER_THEMES and renders separately. */
-const APPEARANCE_TEXT_FIELDS: { key: keyof VaultAppearance; label: string; placeholder: string }[] = [
-  { key: "referenceImageUrl", label: "Portrait image URL", placeholder: "https://… — the face the hall stands in" },
-  { key: "artistType", label: "Type", placeholder: "Singer, rapper, producer…" },
-  { key: "genre", label: "Genre", placeholder: "Hip-hop, R&B, soul…" },
-  { key: "visualStyle", label: "Visual style", placeholder: "Luxury street royalty…" },
-  { key: "hair", label: "Hair", placeholder: "Style, color, length…" },
-  { key: "clothingStyle", label: "Clothing style", placeholder: "Signature outfits…" },
-  { key: "jewelry", label: "Jewelry", placeholder: "Chains, crowns, pieces…" },
-  { key: "tattoos", label: "Tattoos", placeholder: "Visible ink…" },
-  { key: "brandColors", label: "Brand colors", placeholder: "Gold and black…" },
-  { key: "voiceStyle", label: "Voice style", placeholder: "Deep, smooth, commanding…" },
-  { key: "personality", label: "Personality", placeholder: "How they carry themselves…" },
-  { key: "artistDescription", label: "Description", placeholder: "Who this character is…" },
+const APPEARANCE_TEXT_FIELDS: { key: keyof VaultAppearance; labelKey: string; placeholderKey: string }[] = [
+  { key: "referenceImageUrl", labelKey: "walkInAsPicker.fieldPortraitUrlLabel", placeholderKey: "walkInAsPicker.fieldPortraitUrlPlaceholder" },
+  { key: "artistType", labelKey: "walkInAsPicker.fieldTypeLabel", placeholderKey: "walkInAsPicker.fieldTypePlaceholder" },
+  { key: "genre", labelKey: "walkInAsPicker.fieldGenreLabel", placeholderKey: "walkInAsPicker.fieldGenrePlaceholder" },
+  { key: "visualStyle", labelKey: "walkInAsPicker.fieldVisualStyleLabel", placeholderKey: "walkInAsPicker.fieldVisualStylePlaceholder" },
+  { key: "hair", labelKey: "walkInAsPicker.fieldHairLabel", placeholderKey: "walkInAsPicker.fieldHairPlaceholder" },
+  { key: "clothingStyle", labelKey: "walkInAsPicker.fieldClothingLabel", placeholderKey: "walkInAsPicker.fieldClothingPlaceholder" },
+  { key: "jewelry", labelKey: "walkInAsPicker.fieldJewelryLabel", placeholderKey: "walkInAsPicker.fieldJewelryPlaceholder" },
+  { key: "tattoos", labelKey: "walkInAsPicker.fieldTattoosLabel", placeholderKey: "walkInAsPicker.fieldTattoosPlaceholder" },
+  { key: "brandColors", labelKey: "walkInAsPicker.fieldBrandColorsLabel", placeholderKey: "walkInAsPicker.fieldBrandColorsPlaceholder" },
+  { key: "voiceStyle", labelKey: "walkInAsPicker.fieldVoiceLabel", placeholderKey: "walkInAsPicker.fieldVoicePlaceholder" },
+  { key: "personality", labelKey: "walkInAsPicker.fieldPersonalityLabel", placeholderKey: "walkInAsPicker.fieldPersonalityPlaceholder" },
+  { key: "artistDescription", labelKey: "walkInAsPicker.fieldDescriptionLabel", placeholderKey: "walkInAsPicker.fieldDescriptionPlaceholder" },
 ];
 
 type AppearanceDraft = Record<keyof VaultAppearance, string>;
@@ -112,6 +113,7 @@ function AppearanceFields({
   isLight: boolean;
   testidPrefix: string;
 }) {
+  const { t } = useTranslation();
   const inputCls = `w-full rounded-xl border px-3 py-2 text-sm font-semibold outline-none bdv-touch-target ${
     isLight
       ? "border-[#C9A84C]/50 bg-white text-[#2a1e07] focus:border-[#7A5A12]"
@@ -122,25 +124,25 @@ function AppearanceFields({
     <div className="grid gap-2 sm:grid-cols-2">
       {APPEARANCE_TEXT_FIELDS.map((f) => (
         <label key={f.key} className={f.key === "referenceImageUrl" || f.key === "artistDescription" ? "sm:col-span-2" : ""}>
-          <span className={labelCls}>{f.label}</span>
+          <span className={labelCls}>{t(f.labelKey)}</span>
           <input
             value={draft[f.key]}
             onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
-            placeholder={f.placeholder}
+            placeholder={t(f.placeholderKey)}
             className={`${inputCls} mt-1`}
             data-testid={`${testidPrefix}-${f.key}`}
-            aria-label={f.label}
+            aria-label={t(f.labelKey)}
           />
         </label>
       ))}
       <label>
-        <span className={labelCls}>Theme</span>
+        <span className={labelCls}>{t("walkInAsPicker.themeLabel")}</span>
         <select
           value={draft.themeId}
           onChange={(e) => setDraft({ ...draft, themeId: e.target.value })}
           className={`${inputCls} mt-1`}
           data-testid={`${testidPrefix}-themeId`}
-          aria-label="Theme"
+          aria-label={t("walkInAsPicker.themeLabel")}
         >
           {CHARACTER_THEMES.map((t) => (
             <option key={t.id} value={t.id}>{t.name}</option>
@@ -152,6 +154,7 @@ function AppearanceFields({
 }
 
 export default function WalkInAsPicker({ characters, loadFailed, selectedId, onSelect, isLight, onRename, onRemove, onCreate, onLoadAppearance, onSaveAppearance }: WalkInAsPickerProps) {
+  const { t } = useTranslation();
   const canManage = Boolean(onRename || onRemove);
   const [manageId, setManageId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
@@ -199,7 +202,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
       setRestyleDraft(appearanceDraftFrom(appearance));
       setRestyleOpen(true);
     } catch (err) {
-      setManageError(plainErrorText(err, "Couldn't read the character's look. Please try again."));
+      setManageError(plainErrorText(err, t("walkInAsPicker.errReadLook")));
     } finally {
       setRestyleLoading(false);
     }
@@ -213,7 +216,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
       await onSaveAppearance(manageChar.id, { ...restyleDraft });
       closeManage();
     } catch (err) {
-      setManageError(plainErrorText(err, "Couldn't save the new look. Please try again."));
+      setManageError(plainErrorText(err, t("walkInAsPicker.errSaveLook")));
     } finally {
       setManageBusy(false);
     }
@@ -229,7 +232,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
       setCreateName("");
       setCreateDraft(emptyAppearanceDraft());
     } catch (err) {
-      setCreateError(plainErrorText(err, "Couldn't create the character. Please try again."));
+      setCreateError(plainErrorText(err, t("walkInAsPicker.errCreate")));
     } finally {
       setCreateBusy(false);
     }
@@ -243,7 +246,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
       await onRename(manageChar.id, draftName);
       closeManage();
     } catch (err) {
-      setManageError(plainErrorText(err, "Couldn't rename the character. Please try again."));
+      setManageError(plainErrorText(err, t("walkInAsPicker.errRename")));
     } finally {
       setManageBusy(false);
     }
@@ -257,7 +260,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
       await onRemove(manageChar.id);
       closeManage();
     } catch (err) {
-      setManageError(plainErrorText(err, "Couldn't remove the character. Please try again."));
+      setManageError(plainErrorText(err, t("walkInAsPicker.errRemove")));
     } finally {
       setManageBusy(false);
     }
@@ -282,11 +285,11 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
           when it was a quiet utility strip, so it speaks up now:
           who you pick is who everyone inside sees. */}
       <p className={`mb-2 text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-        Pick who you stand in the hall as — <span className={isLight ? "text-[#2a1e07]" : "text-white/85"}>everyone inside sees this.</span>
+        {t("walkInAsPicker.promptLead")}<span className={isLight ? "text-[#2a1e07]" : "text-white/85"}>{t("walkInAsPicker.promptEmphasis")}</span>
       </p>
       <div className="flex items-center gap-3">
         <span className={`shrink-0 text-[11px] font-black uppercase tracking-[0.14em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
-          Walk in as
+          {t("walkInAsPicker.heading")}
         </span>
         <div className="flex flex-1 items-center gap-2 overflow-x-auto pb-0.5">
           {/* The house guards — who you are with no vault pick. The
@@ -296,8 +299,8 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
               that guard yours. */}
           {(
             [
-              { id: HOUSE_GUARD_ID, variant: "male" as GuardVariant, name: "Palace Guard", testid: "walk-in-house" },
-              { id: HOUSE_GUARD_FEMALE_ID, variant: "female" as GuardVariant, name: "Palace Guard — Female", testid: "walk-in-house-female" },
+              { id: HOUSE_GUARD_ID, variant: "male" as GuardVariant, nameKey: "walkInAsPicker.guardName", testid: "walk-in-house" },
+              { id: HOUSE_GUARD_FEMALE_ID, variant: "female" as GuardVariant, nameKey: "walkInAsPicker.guardFemaleName", testid: "walk-in-house-female" },
             ]
           ).map((guard) => {
             const selected =
@@ -319,22 +322,22 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                 />
                 <span className="min-w-0">
                   <span className={`flex items-center gap-1 text-sm font-bold ${nameCls}`}>
-                    {guard.name}
+                    {t(guard.nameKey)}
                     {selected ? <Check className="h-4 w-4 shrink-0 text-[#d4af37]" /> : null}
                   </span>
-                  <span className={`block truncate text-[11px] ${subCls}`}>The house default</span>
+                  <span className={`block truncate text-[11px] ${subCls}`}>{t("walkInAsPicker.houseDefault")}</span>
                 </span>
               </button>
             );
           })}
 
           {characters === null && !loadFailed ? (
-            <span className={`px-2 text-xs ${subCls}`}>Loading your characters…</span>
+            <span className={`px-2 text-xs ${subCls}`}>{t("walkInAsPicker.loadingCharacters")}</span>
           ) : null}
 
           {loadFailed ? (
             <span className={`px-2 text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>
-              Your characters couldn't load — the palace guard has you covered.
+              {t("walkInAsPicker.loadFailed")}
             </span>
           ) : null}
 
@@ -355,7 +358,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                       : "border-[#d4af37]/60 bg-[#171106] text-[#e8c86a] hover:bg-[#2a1e07]"
                   }`}
                   data-testid={`walk-in-manage-${c.id}`}
-                  aria-label={`Manage ${c.name}`}
+                  aria-label={t("walkInAsPicker.manageAria", { name: c.name })}
                   aria-expanded={manageId === c.id}
                 >
                   <Pencil className="h-3 w-3" />
@@ -368,7 +371,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                 <div
                   className={`${tileBase} cursor-not-allowed opacity-60 ${tileIdle}`}
                   data-testid={`walk-in-character-${c.id}`}
-                  title="This character has no portrait, living loop, or 3D body yet"
+                  title={t("walkInAsPicker.noArtTitle")}
                 >
                   {/* Nothing to stand as yet: a house placeholder —
                       the character's monogram on a gold disc — never
@@ -385,7 +388,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                   </span>
                   <span className="min-w-0">
                     <span className={`block truncate text-xs font-bold ${nameCls}`}>{c.name}</span>
-                    <span className={`block truncate text-[11px] ${subCls}`}>No portrait yet</span>
+                    <span className={`block truncate text-[11px] ${subCls}`}>{t("walkInAsPicker.noPortraitYet")}</span>
                   </span>
                 </div>
                 </div>
@@ -442,7 +445,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                     {selectedId === c.id ? <Check className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" /> : null}
                   </span>
                   <span className={`block truncate text-[11px] ${subCls}`}>
-                    {c.portraitUrl ? "Creative Vault" : c.loopUrl ? "Creative Vault · Living portrait" : "Creative Vault · 3D body"}
+                    {c.portraitUrl ? t("walkInAsPicker.sourceVault") : c.loopUrl ? t("walkInAsPicker.sourceVaultLiving") : t("walkInAsPicker.sourceVault3d")}
                   </span>
                 </span>
               </button>
@@ -462,8 +465,8 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                   <Sparkles className="h-5 w-5 text-[#d4af37]" />
                 </span>
                 <span className="min-w-0">
-                  <span className={`block text-xs font-bold ${nameCls}`}>Create a character</span>
-                  <span className={`block truncate text-[11px] ${subCls}`}>Right here — name it, style it</span>
+                  <span className={`block text-xs font-bold ${nameCls}`}>{t("walkInAsPicker.createCharacter")}</span>
+                  <span className={`block truncate text-[11px] ${subCls}`}>{t("walkInAsPicker.createHereSub")}</span>
                 </span>
               </button>
             ) : (
@@ -476,8 +479,8 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                   <Sparkles className="h-5 w-5 text-[#d4af37]" />
                 </span>
                 <span className="min-w-0">
-                  <span className={`block text-xs font-bold ${nameCls}`}>Create a character</span>
-                  <span className={`block truncate text-[11px] ${subCls}`}>In the Creative Vault</span>
+                  <span className={`block text-xs font-bold ${nameCls}`}>{t("walkInAsPicker.createCharacter")}</span>
+                  <span className={`block truncate text-[11px] ${subCls}`}>{t("walkInAsPicker.createVaultSub")}</span>
                 </span>
               </Link>
             )
@@ -495,8 +498,8 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                 <Plus className="h-5 w-5 text-[#d4af37]" />
               </span>
               <span className="min-w-0">
-                <span className={`block text-xs font-bold ${nameCls}`}>New character</span>
-                <span className={`block truncate text-[11px] ${subCls}`}>Make one, right here</span>
+                <span className={`block text-xs font-bold ${nameCls}`}>{t("walkInAsPicker.newCharacter")}</span>
+                <span className={`block truncate text-[11px] ${subCls}`}>{t("walkInAsPicker.newCharacterSub")}</span>
               </span>
             </button>
           ) : null}
@@ -513,28 +516,28 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
         >
           <div className="flex items-center gap-2">
             <span className={`flex-1 text-[11px] font-black uppercase tracking-[0.14em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
-              New character
+              {t("walkInAsPicker.newCharacter")}
             </span>
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
               className={`flex h-6 w-6 items-center justify-center rounded-full bdv-touch-box ${isLight ? "text-[#6B5B36] hover:bg-[#C9A84C]/20" : "text-white/60 hover:bg-white/10"}`}
               data-testid="walk-in-create-close"
-              aria-label="Close character creator"
+              aria-label={t("walkInAsPicker.closeCreatorAria")}
             >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
           <label className="mt-2 block">
-            <span className={`block text-[11px] font-black uppercase tracking-[0.12em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>Name</span>
+            <span className={`block text-[11px] font-black uppercase tracking-[0.12em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{t("walkInAsPicker.nameLabel")}</span>
             <input
               value={createName}
               onChange={(e) => setCreateName(e.target.value)}
               maxLength={80}
-              placeholder="Who are they?"
+              placeholder={t("walkInAsPicker.namePlaceholder")}
               className={`mt-1 w-full rounded-xl border px-3 py-2 text-sm font-semibold outline-none bdv-touch-target ${isLight ? "border-[#C9A84C]/50 bg-white text-[#2a1e07] focus:border-[#7A5A12]" : "border-white/15 bg-black/40 text-white focus:border-[#d4af37]/60"}`}
               data-testid="walk-in-create-name"
-              aria-label="New character name"
+              aria-label={t("walkInAsPicker.nameAria")}
             />
           </label>
           <div className="mt-2">
@@ -547,15 +550,13 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
             className="mt-3 rounded-xl bg-[#C9A84C] px-3 py-2 text-sm font-bold text-[#2a1e07] transition hover:bg-[#d4af37] disabled:cursor-not-allowed disabled:opacity-50 bdv-touch-target"
             data-testid="walk-in-create-save"
           >
-            {createBusy ? "Creating…" : "Create character"}
+            {createBusy ? t("walkInAsPicker.creating") : t("walkInAsPicker.createSave")}
           </button>
           {createError ? (
             <p role="alert" className={`mt-2 text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{createError}</p>
           ) : null}
           <p className={`mt-2 text-[11px] ${subCls}`}>
-            Born in your Creative Vault the moment you save. Generating a portrait or a living
-            loop still happens in the Vault&rsquo;s studios — give it a portrait URL above and it
-            can stand in the hall right away.
+            {t("walkInAsPicker.createNote")}
           </p>
         </div>
       ) : null}
@@ -571,14 +572,14 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
         >
           <div className="flex items-center gap-2">
             <span className={`flex-1 truncate text-[11px] font-black uppercase tracking-[0.14em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
-              Manage {manageChar.name}
+              {t("walkInAsPicker.manageTitle", { name: manageChar.name })}
             </span>
             <button
               type="button"
               onClick={closeManage}
               className={`flex h-6 w-6 items-center justify-center rounded-full bdv-touch-box ${isLight ? "text-[#6B5B36] hover:bg-[#C9A84C]/20" : "text-white/60 hover:bg-white/10"}`}
               data-testid="walk-in-manage-close"
-              aria-label="Close character manager"
+              aria-label={t("walkInAsPicker.closeManagerAria")}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -602,7 +603,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                     : "border-white/15 bg-black/40 text-white focus:border-[#d4af37]/60"
                 }`}
                 data-testid="walk-in-rename-input"
-                aria-label="Character name"
+                aria-label={t("walkInAsPicker.nameInputAria")}
               />
               <button
                 type="submit"
@@ -610,7 +611,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                 className="rounded-xl bg-[#C9A84C] px-3 py-2 text-sm font-bold text-[#2a1e07] transition hover:bg-[#d4af37] disabled:cursor-not-allowed disabled:opacity-50 bdv-touch-target"
                 data-testid="walk-in-rename-save"
               >
-                {manageBusy ? "Saving…" : "Save name"}
+                {manageBusy ? t("walkInAsPicker.saving") : t("walkInAsPicker.saveName")}
               </button>
             </form>
           ) : null}
@@ -619,7 +620,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
             confirmingRemove ? (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>
-                  Remove {manageChar.name}? It's hidden everywhere — this can't be undone here.
+                  {t("walkInAsPicker.removeConfirm", { name: manageChar.name })}
                 </span>
                 <button
                   type="button"
@@ -628,7 +629,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                   className="rounded-xl border border-red-400/60 bg-red-500/15 px-3 py-1.5 text-xs font-bold text-red-500 transition hover:bg-red-500/25 disabled:opacity-50 dark:text-red-300 bdv-touch-target"
                   data-testid="walk-in-remove-confirm"
                 >
-                  {manageBusy ? "Removing…" : "Yes, remove"}
+                  {manageBusy ? t("walkInAsPicker.removing") : t("walkInAsPicker.removeYes")}
                 </button>
                 <button
                   type="button"
@@ -637,7 +638,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                   className={`rounded-xl border px-3 py-1.5 text-xs font-bold bdv-touch-target ${isLight ? "border-[#C9A84C]/50 text-[#6B5B36]" : "border-white/15 text-white/70"}`}
                   data-testid="walk-in-remove-keep"
                 >
-                  Keep
+                  {t("walkInAsPicker.keep")}
                 </button>
               </div>
             ) : (
@@ -654,7 +655,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                 }`}
                 data-testid={`walk-in-remove-${manageChar.id}`}
               >
-                <Trash2 className="h-3.5 w-3.5" /> Remove character
+                <Trash2 className="h-3.5 w-3.5" /> {t("walkInAsPicker.removeCharacter")}
               </button>
             )
           ) : null}
@@ -675,7 +676,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                     className="rounded-xl bg-[#C9A84C] px-3 py-2 text-sm font-bold text-[#2a1e07] transition hover:bg-[#d4af37] disabled:cursor-not-allowed disabled:opacity-50 bdv-touch-target"
                     data-testid="walk-in-restyle-save"
                   >
-                    {manageBusy ? "Saving…" : "Save the look"}
+                    {manageBusy ? t("walkInAsPicker.saving") : t("walkInAsPicker.saveLook")}
                   </button>
                   <button
                     type="button"
@@ -684,7 +685,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                     className={`rounded-xl border px-3 py-2 text-xs font-bold bdv-touch-target ${isLight ? "border-[#C9A84C]/50 text-[#6B5B36]" : "border-white/15 text-white/70"}`}
                     data-testid="walk-in-restyle-cancel"
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </button>
                 </div>
               </div>
@@ -696,7 +697,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                 className={`mt-3 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition bdv-touch-target ${isLight ? "border-[#7A5A12]/40 text-[#7A5A12] hover:bg-[#C9A84C]/15" : "border-[#d4af37]/40 text-[#e8c86a] hover:bg-[#d4af37]/10"}`}
                 data-testid="walk-in-restyle-open"
               >
-                <Palette className="h-3.5 w-3.5" /> {restyleLoading ? "Reading the look…" : "Restyle — portrait, look, theme"}
+                <Palette className="h-3.5 w-3.5" /> {restyleLoading ? t("walkInAsPicker.readingLook") : t("walkInAsPicker.restyleOpen")}
               </button>
             )
           ) : null}
@@ -709,8 +710,8 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
 
           <p className={`mt-2 text-[11px] ${subCls}`}>
             {onSaveAppearance
-              ? "Generating portraits and living loops still happens in the Creative Vault's studios — everything about the look itself saves right here."
-              : "Portrait, look and voice are edited in the Creative Vault — this only renames or removes."}
+              ? t("walkInAsPicker.manageNoteFull")
+              : t("walkInAsPicker.manageNoteBasic")}
           </p>
         </div>
       ) : null}
