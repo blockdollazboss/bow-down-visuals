@@ -1,5 +1,6 @@
 import { apiErrorMessage } from "../../../lib/api-error";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Film, Loader2, CheckCircle2, XCircle, Scissors, Download, Video, Gauge, Waves,
 } from "lucide-react";
@@ -39,6 +40,7 @@ export function StabilizeSection({
   /** Handoff: jump to the Export tab with the stabilized clip queued. */
   onGoToExport?: (videoUrl?: string) => void;
 }) {
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
 
@@ -78,18 +80,18 @@ export function StabilizeSection({
           smoothing,
         }),
         overrideCost: STABILIZE_COST,
-        overrideFeature: "Video Stabilization",
+        overrideFeature: t("stabilizeSection.stabilizeFeature"),
       });
       if (res === null) return; // user cancelled the credit confirm
       const data = (await res.json().catch(() => ({}))) as Partial<StabilizeResult> & { error?: string; message?: string };
       if (!res.ok || !data.url) {
-        setError(apiErrorMessage(data, "Stabilization failed — no Visual Bucs were spent."));
+        setError(apiErrorMessage(data, t("stabilizeSection.errStabilize")));
         return;
       }
       setResult({ url: data.url!, storageRef: data.storageRef ?? "", creditsRemaining: data.creditsRemaining ?? 0 });
-      toast({ title: "Clip stabilized", description: `Shake smoothed out — ${STABILIZE_COST} Visual Bucs.` });
+      toast({ title: t("stabilizeSection.toastStabilizedTitle"), description: t("stabilizeSection.toastStabilizedDesc", { cost: STABILIZE_COST }) });
     } catch {
-      setError("Stabilization failed — no Visual Bucs were spent.");
+      setError(t("stabilizeSection.errStabilize"));
     } finally {
       setStabilizing(false);
     }
@@ -100,7 +102,7 @@ export function StabilizeSection({
     setUsing(true);
     try {
       onReplaceClipVideo(activeScene.id, result.url);
-      toast({ title: "In the timeline", description: `Scene ${activeScene.sceneNumber} now plays the stabilized clip.` });
+      toast({ title: t("stabilizeSection.toastInTimelineTitle"), description: t("stabilizeSection.toastInTimelineDesc", { n: activeScene.sceneNumber }) });
     } finally {
       setUsing(false);
     }
@@ -108,11 +110,11 @@ export function StabilizeSection({
 
   if (clips.length === 0) {
     return (
-      <EditorCard title="Stabilize" subtitle="Smooth shaky footage — vidstab two-pass, one tap" icon={<Video className="h-4 w-4" />}>
+      <EditorCard title={t("stabilizeSection.cardTitle")} subtitle={t("stabilizeSection.cardSubtitle")} icon={<Video className="h-4 w-4" />}>
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5 text-center">
           <Film className="h-6 w-6 mx-auto text-white/25 mb-2" />
-          <p className="text-sm font-semibold text-white/80">No clips on the timeline yet</p>
-          <p className="text-xs text-white/40 mt-1">Add a clip to a scene first, then smooth out the shake.</p>
+          <p className="text-sm font-semibold text-white/80">{t("stabilizeSection.emptyTitle")}</p>
+          <p className="text-xs text-white/40 mt-1">{t("stabilizeSection.emptyText")}</p>
         </div>
       </EditorCard>
     );
@@ -122,19 +124,19 @@ export function StabilizeSection({
 
   return (
     <EditorCard
-      title="Stabilize"
-      subtitle="Smooth shaky footage — vidstab two-pass, one tap"
+      title={t("stabilizeSection.cardTitle")}
+      subtitle={t("stabilizeSection.cardSubtitle")}
       icon={<Video className="h-4 w-4" />}
       right={
         <span className="text-[10px] font-black uppercase tracking-wider text-[#C9A84C] border border-[#C9A84C]/40 bg-[#C9A84C]/10 rounded-full px-2 py-0.5">
-          {STABILIZE_COST} VB / stabilize
+          {t("stabilizeSection.costBadge", { cost: STABILIZE_COST })}
         </span>
       }
     >
       <div className="space-y-4">
         {/* ── Scene picker ── */}
         <div>
-          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">Clip to stabilize</p>
+          <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-2">{t("stabilizeSection.clipToStabilize")}</p>
           <div className="flex flex-wrap gap-2">
             {clips.map((s) => (
               <button aria-pressed={s.id === activeScene?.id}
@@ -146,7 +148,7 @@ export function StabilizeSection({
                     : "border-white/10 bg-white/5 text-white/70 hover:bg-white/10"
                 }`}
               >
-                Scene {s.sceneNumber}
+                {t("stabilizeSection.sceneChip", { n: s.sceneNumber })}
               </button>
             ))}
           </div>
@@ -155,13 +157,13 @@ export function StabilizeSection({
         {/* ── Manual controls ── */}
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5 space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">Fine-tune (optional)</p>
+            <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("stabilizeSection.fineTune")}</p>
             {!isDefaults && (
               <button
                 onClick={handleResetDefaults}
                 className="text-[11px] font-bold text-[#C9A84C] hover:underline"
               >
-                Reset defaults
+                {t("stabilizeSection.resetDefaults")}
               </button>
             )}
           </div>
@@ -170,7 +172,7 @@ export function StabilizeSection({
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-white flex items-center gap-1.5">
                 <Gauge className="h-3.5 w-3.5 text-[#C9A84C]" />
-                Shake handling
+                {t("stabilizeSection.shakeLabel")}
               </label>
               <span className="text-xs font-black text-[#C9A84C] tabular-nums">{shakiness}/10</span>
             </div>
@@ -182,10 +184,10 @@ export function StabilizeSection({
               value={shakiness}
               onChange={(e) => setShakiness(Number(e.target.value))}
               className="w-full accent-[#C9A84C]"
-              aria-label="Shake handling"
+              aria-label={t("stabilizeSection.shakeLabel")}
             />
             <p className="text-[11px] text-white/40 mt-1">
-              Higher handles more shake. {shakiness >= 8 ? "Maximum shake detection." : shakiness >= 4 ? "Balanced — mild to moderate shake." : "Light touch — barely shaky footage."}
+              {t("stabilizeSection.shakeHintPre")}{shakiness >= 8 ? t("stabilizeSection.shakeMax") : shakiness >= 4 ? t("stabilizeSection.shakeBalanced") : t("stabilizeSection.shakeLight")}
             </p>
           </div>
 
@@ -193,7 +195,7 @@ export function StabilizeSection({
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-white flex items-center gap-1.5">
                 <Waves className="h-3.5 w-3.5 text-[#C9A84C]" />
-                Smoothness
+                {t("stabilizeSection.smoothLabel")}
               </label>
               <span className="text-xs font-black text-[#C9A84C] tabular-nums">{smoothing}/100</span>
             </div>
@@ -205,10 +207,10 @@ export function StabilizeSection({
               value={smoothing}
               onChange={(e) => setSmoothing(Number(e.target.value))}
               className="w-full accent-[#C9A84C]"
-              aria-label="Smoothness"
+              aria-label={t("stabilizeSection.smoothLabel")}
             />
             <p className="text-[11px] text-white/40 mt-1">
-              Smoother but more crop. {smoothing >= 50 ? "Very smooth — expect noticeable edge crop." : smoothing >= 20 ? "Natural steady-cam feel." : "Subtle — keeps almost the full frame."}
+              {t("stabilizeSection.smoothHintPre")}{smoothing >= 50 ? t("stabilizeSection.smoothVery") : smoothing >= 20 ? t("stabilizeSection.smoothNatural") : t("stabilizeSection.smoothSubtle")}
             </p>
           </div>
         </div>
@@ -227,10 +229,10 @@ export function StabilizeSection({
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black text-black bg-[#C9A84C] hover:bg-[#d9b95c] disabled:opacity-50 transition-colors"
         >
           {stabilizing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Video className="h-4 w-4" />}
-          {stabilizing ? "Stabilizing…" : `Stabilize · ${STABILIZE_COST} VB`}
+          {stabilizing ? t("stabilizeSection.stabilizingBtn") : t("stabilizeSection.stabilizeBtn", { cost: STABILIZE_COST })}
         </button>
         {stabilizing && (
-          <p className="text-[11px] text-white/40 -mt-2">Two-pass stabilization can take a minute on longer clips.</p>
+          <p className="text-[11px] text-white/40 -mt-2">{t("stabilizeSection.stabilizingNote")}</p>
         )}
 
         {/* ── Result + handoffs ── */}
@@ -238,7 +240,7 @@ export function StabilizeSection({
           <div className="rounded-xl border border-[#C9A84C]/40 bg-[#C9A84C]/[0.05] p-3 space-y-3">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-[#C9A84C]" />
-              <p className="text-sm font-black text-white">Stabilized</p>
+              <p className="text-sm font-black text-white">{t("stabilizeSection.stabilizedLabel")}</p>
             </div>
             <video src={result.url} controls playsInline className="w-full rounded-lg border border-white/10 max-h-64 bg-black" />
             <div className="flex flex-wrap gap-2">
@@ -249,7 +251,7 @@ export function StabilizeSection({
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-black bg-[#C9A84C] hover:bg-[#d9b95c] disabled:opacity-50 transition-colors"
                 >
                   {using ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Scissors className="h-3.5 w-3.5" />}
-                  {using ? "Attaching…" : "Use in editor"}
+                  {using ? t("stabilizeSection.attaching") : t("stabilizeSection.useInEditor")}
                 </button>
               )}
               {onGoToExport && (
@@ -257,7 +259,7 @@ export function StabilizeSection({
                   onClick={() => onGoToExport(result.url)}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-white/15 text-white hover:bg-white/10 transition-colors"
                 >
-                  Use in export
+                  {t("stabilizeSection.useInExport")}
                 </button>
               )}
               <a
@@ -266,7 +268,7 @@ export function StabilizeSection({
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-white/15 text-white hover:bg-white/10 transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />
-                Download
+                {t("common.download")}
               </a>
             </div>
           </div>

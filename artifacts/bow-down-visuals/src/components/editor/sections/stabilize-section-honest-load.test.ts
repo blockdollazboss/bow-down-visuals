@@ -28,7 +28,7 @@ const src = read("./StabilizeSection.tsx");
 describe("the result requires the proven url; failures state the no-spend truth", () => {
   it("the gate and both failure lines are pinned", () => {
     expect(src).toContain("if (!res.ok || !data.url) {");
-    expect(src).toContain('setError(apiErrorMessage(data, "Stabilization failed — no Visual Bucs were spent."));');
-    expect(src).toContain('setError("Stabilization failed — no Visual Bucs were spent.");');
+    expect(src).toContain('setError(apiErrorMessage(data, t("stabilizeSection.errStabilize")));');
+    expect(src).toContain('setError(t("stabilizeSection.errStabilize"));');
   });
 });
