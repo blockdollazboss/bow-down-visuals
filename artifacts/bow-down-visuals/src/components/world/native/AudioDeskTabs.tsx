@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Download, ListPlus, Loader2, Pause, Play, Scissors, Wand2 } from "lucide-react";
 import { SongReworkPanel } from "@/components/SongReworkPanel";
+import OpenVerseDesk from "@/components/songs/OpenVerseDesk";
+import { RemixChain } from "@/components/songs/RemixChain";
+import { SampleClearancePanel } from "@/components/sample-clearance/SampleClearancePanel";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { recordPlay } from "@/lib/streaming";
@@ -438,6 +441,7 @@ export function LibraryTab({
   onSplitStems: (row: MyMusicTrack) => void;
 }) {
   const { t } = useTranslation();
+  const { getAccessToken } = useAuth();
   const [note, setNote] = useState<string | null>(null);
   /* W7-B02: the row whose Song Rework panel is expanded (the
      /songs per-card docking, as a per-row expansion here). */
@@ -573,10 +577,32 @@ export function LibraryTab({
                 />
               </div>
             ) : null}
+            {/* W8-B08 — the /songs per-card panels, mounted whole:
+                Remix Chain (the song's version chain, free rails on
+                /api/wave9a/versions; its surface is dark-ground, so
+                the wrapper gives it that ground in both themes) and
+                the per-song Sample Clearance panel (free declaring
+                on /api/sample-clearance). Both self-collapse behind
+                their own headers, exactly as on the song cards. */}
+            <div data-testid="world-audio-library-chain" className="rounded-2xl bg-[#0d0a04] p-3 text-white">
+              <RemixChain songId={row.id} songTitle={row.title} songAudioUrl={row.audioUrl} />
+            </div>
+            <div data-testid="world-audio-library-clearance">
+              <SampleClearancePanel songId={row.id} getAccessToken={getAccessToken} isLight={isLight} />
+            </div>
             </div>
           );
         })}
       </NativeShelf>
+      {/* W8-B08 — Open Verse, mounted whole under the library: the
+          /songs desk's browse/post/submit surface on its own free
+          /api/open-verse rails. */}
+      <div
+        className={`border-t border-dashed pt-3 ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}
+        data-testid="world-audio-library-open-verse"
+      >
+        <OpenVerseDesk />
+      </div>
       {note ? <p className={`text-xs font-semibold ${muted}`}>{note}</p> : null}
     </div>
   );
