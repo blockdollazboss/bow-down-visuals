@@ -29207,5 +29207,50 @@
     "scopeWaveform": "Waveform (luma)",
     "scopeVectorscope": "Vectorscope",
     "analysedNote": "Analysed {{pixels}} pixels at {{width}}×{{height}}."
+  },
+  "keyframesSection": {
+    "title": "Keyframes",
+    "subtitle": "Animate position, scale, rotation & opacity over time",
+    "emptyNote": "Add a clip to start animating.",
+    "clipBtn": "Clip {{n}}",
+    "countOne": "{{count}} keyframe",
+    "countOther": "{{count}} keyframes",
+    "addAtStart": "Add at start ({{secs}}s)",
+    "trackLabel": "Keyframe track — activate to add a keyframe at the playhead time",
+    "kfAria": "{{time}}s keyframe — double-click to delete",
+    "kfTitle": "{{time}}s — double-click to delete",
+    "firstKf": "Click to add your first keyframe",
+    "trackHint": "Click the track to add • Click a diamond to edit • Double-click to delete",
+    "selectedTitle": "Keyframe at {{time}}s",
+    "toastTitle": "Keyframe added",
+    "toastDesc": "At {{time}}s",
+    "timeLabel": "Time: {{time}}s",
+    "xLabel": "X: {{pct}}%",
+    "yLabel": "Y: {{pct}}%",
+    "scaleLabel": "Scale: {{value}}×",
+    "rotationLabel": "Rotation: {{value}}°",
+    "opacityLabel": "Opacity: {{pct}}%",
+    "graphTitle": "Graph",
+    "graphProps": {
+      "scale": "Scale",
+      "x": "X",
+      "y": "Y",
+      "rotation": "Rotation",
+      "opacity": "Opacity"
+    },
+    "graphNote": "Export renders this curve through segment approximation, sampled denser where it bends — not a per-frame expression.",
+    "easingTitle": "Easing for the segment starting at {{time}}s",
+    "easing": {
+      "smooth": "Smooth",
+      "linear": "Linear",
+      "ease-in": "Ease In",
+      "ease-out": "Ease Out",
+      "snap": "Snap"
+    },
+    "legacySmooth": "Legacy smooth",
+    "handleOut": "Out handle {{axis}}: {{value}}",
+    "handleIn": "In handle {{axis}}: {{value}}",
+    "handlesNote": "Drag the handles to shape the curve between this keyframe and the next. No handles = the original smooth easing.",
+    "readout": "At start (0s): x {{x}}% · y {{y}}% · scale {{scale}}× · rot {{rot}}° · opacity {{opacity}}%"
   }
 }
