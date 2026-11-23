@@ -1,6 +1,7 @@
 import { apiErrorMessage, plainErrorText } from "../../lib/api-error";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -58,8 +59,6 @@ interface Detection {
   created_at: string;
 }
 
-const PARTNER_NOTE =
-  "Monitoring setup ready — actual Content ID claims activate when our distribution partner integration goes live.";
 
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
@@ -69,12 +68,12 @@ const goldBtn =
 const ghostBtn =
   "inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-white/70 transition hover:border-white/30 hover:text-white disabled:opacity-50";
 
-const DETECTION_STATUS_LABEL: Record<Detection["status"], string> = {
-  detected: "Detected",
-  claim_pending: "Claim pending",
-  claimed: "Claimed",
-  disputed: "Disputed",
-  released: "Released",
+const DETECTION_STATUS_KEY: Record<Detection["status"], string> = {
+  detected: "contentIdMonitor.statusDetected",
+  claim_pending: "contentIdMonitor.statusClaimPending",
+  claimed: "contentIdMonitor.statusClaimed",
+  disputed: "contentIdMonitor.statusDisputed",
+  released: "contentIdMonitor.statusReleased",
 };
 
 function todayYmd(): string {
@@ -87,6 +86,7 @@ function todayYmd(): string {
 export default function ContentIdMonitor() {
   const isLight = useIsLightTheme();
   const { user, getAccessToken } = useAuth();
+  const { t } = useTranslation();
 
   const [optins, setOptins] = useState<Optin[]>([]);
   const [detections, setDetections] = useState<Detection[]>([]);
@@ -152,21 +152,21 @@ export default function ContentIdMonitor() {
     const loadOptins = async (): Promise<Optin[]> => {
       const res = await authed("/api/content-id/optins");
       const data = (await res.json().catch(() => ({}))) as { optins?: Optin[]; error?: string; message?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't load your opt-ins."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("contentIdMonitor.loadOptinsFailed")));
       return Array.isArray(data.optins) ? data.optins : [];
     };
     const loadDetections = async (): Promise<Detection[]> => {
       const res = await authed("/api/content-id/detections");
       const data = (await res.json().catch(() => ({}))) as { detections?: Detection[]; error?: string; message?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't load your detections."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("contentIdMonitor.loadDetectionsFailed")));
       return Array.isArray(data.detections) ? data.detections : [];
     };
     try {
       const [oSettled, dSettled] = await Promise.allSettled([loadOptins(), loadDetections()]);
       if (oSettled.status === "fulfilled") setOptins(oSettled.value);
-      else setOptinsError(plainErrorText(oSettled.reason, "Couldn't load your opt-ins."));
+      else setOptinsError(plainErrorText(oSettled.reason, t("contentIdMonitor.loadOptinsFailed")));
       if (dSettled.status === "fulfilled") setDetections(dSettled.value);
-      else setDetectionsError(plainErrorText(dSettled.reason, "Couldn't load your detections."));
+      else setDetectionsError(plainErrorText(dSettled.reason, t("contentIdMonitor.loadDetectionsFailed")));
     } finally {
       setLoading(false);
     }
@@ -196,7 +196,7 @@ export default function ContentIdMonitor() {
     e.preventDefault();
     if (!user || optinSaving) return;
     if (title.trim().length < 1) {
-      setOptinError("Give the track a title first.");
+      setOptinError(t("contentIdMonitor.titleRequired"));
       return;
     }
     setOptinSaving(true);
@@ -212,14 +212,14 @@ export default function ContentIdMonitor() {
       });
       const data = (await res.json().catch(() => ({}))) as { optin?: Optin; error?: string; message?: string };
       if (!res.ok || !data.optin) {
-        throw new Error(apiErrorMessage(data, "Couldn't opt the track in."));
+        throw new Error(apiErrorMessage(data, t("contentIdMonitor.optInFailed")));
       }
       setOptins((prev) => [data.optin!, ...prev]);
       setTitle("");
       setArtist("");
       setReleaseId("");
     } catch (err) {
-      setOptinError(plainErrorText(err, "Couldn't opt the track in."));
+      setOptinError(plainErrorText(err, t("contentIdMonitor.optInFailed")));
     } finally {
       setOptinSaving(false);
     }
@@ -233,25 +233,25 @@ export default function ContentIdMonitor() {
         body: JSON.stringify({ opted_in: optedIn }),
       });
       const data = (await res.json().catch(() => ({}))) as { optin?: Optin; error?: string; message?: string };
-      if (!res.ok || !data.optin) throw new Error(apiErrorMessage(data, "Couldn't update the opt-in."));
+      if (!res.ok || !data.optin) throw new Error(apiErrorMessage(data, t("contentIdMonitor.updateOptinFailed")));
       setOptins((prev) => prev.map((x) => (x.id === o.id ? data.optin! : x)));
     } catch (err) {
-      setClaimError(plainErrorText(err, "Couldn't update the opt-in."));
+      setClaimError(plainErrorText(err, t("contentIdMonitor.updateOptinFailed")));
     }
   }
 
   async function removeOptin(o: Optin) {
     if (!user) return;
-    if (!window.confirm(`Remove "${o.track_title}" from the Content ID monitor?`)) return;
+    if (!window.confirm(t("contentIdMonitor.removeOptinConfirm", { title: o.track_title }))) return;
     try {
       const res = await authed(`/api/content-id/optins/${o.id}`, { method: "DELETE" });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-        throw new Error(apiErrorMessage(data, "Couldn't remove the opt-in."));
+        throw new Error(apiErrorMessage(data, t("contentIdMonitor.removeOptinFailed")));
       }
       setOptins((prev) => prev.filter((x) => x.id !== o.id));
     } catch (err) {
-      setClaimError(plainErrorText(err, "Couldn't remove the opt-in."));
+      setClaimError(plainErrorText(err, t("contentIdMonitor.removeOptinFailed")));
     }
   }
 
@@ -264,9 +264,9 @@ export default function ContentIdMonitor() {
       const res = await authed(`/api/content-id/claim/${o.id}`, { method: "POST" });
       const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
       // 409 is the EXPECTED honest outcome — surface it, never pretend success.
-      setClaimError(apiErrorMessage(data, "Claims can't be filed yet."));
+      setClaimError(apiErrorMessage(data, t("contentIdMonitor.claimFallback")));
     } catch (err) {
-      setClaimError(plainErrorText(err, "Couldn't reach the claim endpoint."));
+      setClaimError(plainErrorText(err, t("contentIdMonitor.claimUnreachable")));
     } finally {
       setClaimBusyId(null);
     }
@@ -276,7 +276,7 @@ export default function ContentIdMonitor() {
     e.preventDefault();
     if (!user || detSaving) return;
     if (detChannel.trim().length < 1) {
-      setDetError("Name the channel that used your music.");
+      setDetError(t("contentIdMonitor.channelRequired"));
       return;
     }
     setDetSaving(true);
@@ -294,7 +294,7 @@ export default function ContentIdMonitor() {
       });
       const data = (await res.json().catch(() => ({}))) as { detection?: Detection; error?: string; message?: string };
       if (!res.ok || !data.detection) {
-        throw new Error(apiErrorMessage(data, "Couldn't log the detected use."));
+        throw new Error(apiErrorMessage(data, t("contentIdMonitor.logDetectionFailed")));
       }
       setDetections((prev) => [data.detection!, ...prev]);
       setDetChannel("");
@@ -304,7 +304,7 @@ export default function ContentIdMonitor() {
       setDetOptinId("");
       setShowDetForm(false);
     } catch (err) {
-      setDetError(plainErrorText(err, "Couldn't log the detected use."));
+      setDetError(plainErrorText(err, t("contentIdMonitor.logDetectionFailed")));
     } finally {
       setDetSaving(false);
     }
@@ -319,22 +319,22 @@ export default function ContentIdMonitor() {
         body: JSON.stringify({ status: next }),
       });
       const data = (await res.json().catch(() => ({}))) as { detection?: Detection; error?: string; message?: string };
-      if (!res.ok || !data.detection) throw new Error(apiErrorMessage(data, "Couldn't update the detection."));
+      if (!res.ok || !data.detection) throw new Error(apiErrorMessage(data, t("contentIdMonitor.updateDetectionFailed")));
       setDetections((prev) => prev.map((x) => (x.id === d.id ? data.detection! : x)));
     } catch (err) {
-      setDetError(plainErrorText(err, "Couldn't update the detection."));
+      setDetError(plainErrorText(err, t("contentIdMonitor.updateDetectionFailed")));
     }
   }
 
   async function removeDetection(d: Detection) {
     if (!user) return;
-    if (!window.confirm(`Delete the logged use on "${d.channel_name}"?`)) return;
+    if (!window.confirm(t("contentIdMonitor.deleteDetectionConfirm", { channel: d.channel_name }))) return;
     try {
       const res = await authed(`/api/content-id/detections/${d.id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Couldn't delete the detection.");
+      if (!res.ok) throw new Error(t("contentIdMonitor.deleteDetectionFailed"));
       setDetections((prev) => prev.filter((x) => x.id !== d.id));
     } catch (err) {
-      setDetError(plainErrorText(err, "Couldn't delete the detection."));
+      setDetError(plainErrorText(err, t("contentIdMonitor.deleteDetectionFailed")));
     }
   }
 
@@ -344,7 +344,7 @@ export default function ContentIdMonitor() {
     if (!user || revSaving) return;
     const cents = Math.round(Number(revAmount) * 100);
     if (!Number.isFinite(cents) || cents < 1) {
-      setRevError("Enter an amount greater than $0.");
+      setRevError(t("contentIdMonitor.amountInvalid"));
       return;
     }
     setRevSaving(true);
@@ -364,14 +364,14 @@ export default function ContentIdMonitor() {
       });
       const data = (await res.json().catch(() => ({}))) as { entry?: unknown; error?: string; message?: string };
       if (!res.ok || !data.entry) {
-        throw new Error(apiErrorMessage(data, "Couldn't log the income."));
+        throw new Error(apiErrorMessage(data, t("contentIdMonitor.logIncomeFailed")));
       }
       setRevAmount("");
       setRevNote("");
       setRevOk(true);
       setShowRevForm(false);
     } catch (err) {
-      setRevError(plainErrorText(err, "Couldn't log the income."));
+      setRevError(plainErrorText(err, t("contentIdMonitor.logIncomeFailed")));
     } finally {
       setRevSaving(false);
     }
@@ -387,15 +387,15 @@ export default function ContentIdMonitor() {
     return (
       <div className={`${isLight ? "relative mt-6 overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-10 text-center" : "relative mt-6 overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-10 text-center"}`}>
         <ShieldCheck className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
-        <h2 className="mt-4 font-display text-2xl font-black">Content ID Monitor</h2>
+        <h2 className="mt-4 font-display text-2xl font-black">{t("contentIdMonitor.title")}</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-white/55">
-          Opt your tracks into YouTube Content ID monitoring, log detected uses, and attribute the revenue.
+          {t("contentIdMonitor.signedOutBlurb")}
         </p>
         <Link
           href="/login"
           className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-br from-[#f5d67b] via-primary to-[#8a6d1f] px-6 py-3 text-sm font-black text-black shadow-[0_4px_28px_rgba(212,175,55,0.4)] transition hover:scale-[1.03] active:scale-95"
         >
-          Sign in to manage Content ID
+          {t("contentIdMonitor.signInCta")}
         </Link>
       </div>
     );
@@ -410,13 +410,12 @@ export default function ContentIdMonitor() {
           <div>
             <h2 className="flex items-center gap-2 text-lg font-bold text-amber-200">
               <YouTubeGlyph />
-              Content ID Monitor
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">FREE</span>
+              {t("contentIdMonitor.title")}
+              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">{t("contentIdMonitor.freeBadge")}</span>
             </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-white/65">{PARTNER_NOTE}</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-white/65">{t("contentIdMonitor.partnerNote")}</p>
             <p className="mt-1 text-xs text-white/40">
-              Your opt-ins are saved and queued — the moment our distribution partner integration goes live,
-              opted-in tracks activate automatically. Nothing is ever submitted to YouTube without that partnership.
+              {t("contentIdMonitor.bannerQueuedNote")}
             </p>
           </div>
         </div>
@@ -431,27 +430,24 @@ export default function ContentIdMonitor() {
         >
           <span className="flex items-center gap-2.5 font-bold">
             <Info className="h-5 w-5 text-primary" aria-hidden="true" />
-            What is YouTube Content ID?
+            {t("contentIdMonitor.eduTitle")}
           </span>
           <ChevronDown className={`h-5 w-5 text-white/50 transition-transform ${showEdu ? "rotate-180" : ""}`} aria-hidden="true" />
         </button>
         {showEdu && (
           <div className="space-y-3 px-6 pb-6 text-sm leading-relaxed text-white/65">
             <p>
-              <strong className="text-white">Content ID</strong> is YouTube's system for finding re-uploads of your
-              music across the platform. When someone uses your song in their video, Content ID can{" "}
-              <strong className="text-white">claim the video</strong> on your behalf — you choose to monetize it
-              (earn ad revenue), track its stats, or take it down.
+              <strong className="text-white">{t("contentIdMonitor.eduIntroName")}</strong> {t("contentIdMonitor.eduIntroA")}{" "}
+              <strong className="text-white">{t("contentIdMonitor.eduIntroClaim")}</strong> {t("contentIdMonitor.eduIntroB")}
             </p>
             <ul className="list-disc space-y-1.5 pl-5">
-              <li><strong className="text-white">Monetize:</strong> ads run on videos using your music and the revenue comes to you.</li>
-              <li><strong className="text-white">Track:</strong> watch where your music spreads without touching the videos.</li>
-              <li><strong className="text-white">Block:</strong> take down uploads you don't want out there.</li>
+              <li><strong className="text-white">{t("contentIdMonitor.eduMonetizeLabel")}</strong> {t("contentIdMonitor.eduMonetizeText")}</li>
+              <li><strong className="text-white">{t("contentIdMonitor.eduTrackLabel")}</strong> {t("contentIdMonitor.eduTrackText")}</li>
+              <li><strong className="text-white">{t("contentIdMonitor.eduBlockLabel")}</strong> {t("contentIdMonitor.eduBlockText")}</li>
             </ul>
             <p>
-              Opting in here registers your <em>intent</em> — your tracks are queued with the status{" "}
-              <strong className="text-amber-300">"Pending partner"</strong>. Real claims start flowing the moment
-              Bow Down Visuals' distribution partner integration goes live, with zero extra setup from you.
+              {t("contentIdMonitor.eduQueuedA")} <em>{t("contentIdMonitor.eduQueuedIntent")}</em> {t("contentIdMonitor.eduQueuedB")}{" "}
+              <strong className="text-amber-300">{t("contentIdMonitor.eduQueuedStatus")}</strong>{t("contentIdMonitor.eduQueuedC")}
             </p>
           </div>
         )}
@@ -460,14 +456,14 @@ export default function ContentIdMonitor() {
       {loading ? (
         <div className={`${isLight ? "flex items-center justify-center rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-16" : "flex items-center justify-center rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-16"}`}>
           <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
-          <span className="sr-only">Loading Content ID monitor…</span>
+          <span className="sr-only">{t("contentIdMonitor.loading")}</span>
         </div>
       ) : optinsError && detectionsError ? (
         <div className="rounded-3xl border border-red-500/30 bg-red-500/[0.06] p-8 text-center">
           <AlertTriangle className="mx-auto h-8 w-8 text-red-400" aria-hidden="true" />
           <p className="mt-3 text-sm text-red-300">{optinsError}</p>
           <button onClick={() => void load()} className={`${ghostBtn} mt-4`}>
-            Try again
+            {t("contentIdMonitor.tryAgain")}
           </button>
         </div>
       ) : (
@@ -476,19 +472,19 @@ export default function ContentIdMonitor() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className={`${isLight ? "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-5"}`}>
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
-                <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> Tracks opted in
+                <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {t("contentIdMonitor.statOptedIn")}
               </p>
               <p className="mt-2 font-display text-4xl font-black text-white">{optinsError ? "—" : optedInCount}</p>
             </div>
             <div className={`${isLight ? "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-5"}`}>
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
-                <Clock3 className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> Pending partner
+                <Clock3 className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {t("contentIdMonitor.statPendingPartner")}
               </p>
               <p className="mt-2 font-display text-4xl font-black text-amber-300">{optinsError ? "—" : pendingCount}</p>
             </div>
             <div className={`${isLight ? "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-5"}`}>
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
-                <BadgeCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> Detected uses
+                <BadgeCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {t("contentIdMonitor.statDetectedUses")}
               </p>
               <p className="mt-2 font-display text-4xl font-black text-white">{detectionsError ? "—" : detections.length}</p>
             </div>
@@ -499,21 +495,21 @@ export default function ContentIdMonitor() {
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-xl font-bold">
                 <ShieldPlus className="h-5 w-5 text-primary" aria-hidden="true" />
-                Your tracks
+                {t("contentIdMonitor.yourTracks")}
               </h2>
               <Link
                 href="/distribute"
                 className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
               >
-                Protect a release <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("contentIdMonitor.protectRelease")} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
             {/* opt-in form */}
             <form onSubmit={optInTrack} className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto]">
               <div>
-                <label className={labelClass}>Track title</label>
-                <input aria-label="Track title"
+                <label className={labelClass}>{t("contentIdMonitor.trackTitleLabel")}</label>
+                <input aria-label={t("contentIdMonitor.trackTitleLabel")}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Midnight in Gold"
@@ -522,8 +518,8 @@ export default function ContentIdMonitor() {
                 />
               </div>
               <div>
-                <label className={labelClass}>Artist name <span className="font-normal normal-case text-white/30">(optional)</span></label>
-                <input aria-label="Artist name (optional)"
+                <label className={labelClass}>{t("contentIdMonitor.artistNameLabel")} <span className="font-normal normal-case text-white/30">{t("contentIdMonitor.optionalSuffix")}</span></label>
+                <input aria-label={t("contentIdMonitor.artistNameAria")}
                   value={artist}
                   onChange={(e) => setArtist(e.target.value)}
                   placeholder="Your artist name"
@@ -534,7 +530,7 @@ export default function ContentIdMonitor() {
               <div className="flex items-end">
                 <button type="submit" disabled={optinSaving} className={goldBtn}>
                   {optinSaving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
-                  Opt in · free
+                  {t("contentIdMonitor.optInFree")}
                 </button>
               </div>
             </form>
@@ -548,12 +544,12 @@ export default function ContentIdMonitor() {
                 <div className="rounded-2xl border border-red-500/30 bg-red-500/[0.06] px-4 py-8 text-center">
                   <p className="text-sm text-red-300">{optinsError}</p>
                   <button onClick={() => void load()} className={`${ghostBtn} mt-4`}>
-                    Try again
+                    {t("contentIdMonitor.tryAgain")}
                   </button>
                 </div>
               ) : optins.length === 0 ? (
                 <p className="rounded-2xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-white/40">
-                  No tracks opted in yet — add your first one above. It costs nothing.
+                  {t("contentIdMonitor.noTracksEmpty")}
                 </p>
               ) : (
                 optins.map((o) => (
@@ -572,11 +568,11 @@ export default function ContentIdMonitor() {
                         {o.artist_name && <span>{o.artist_name} ·</span>}
                         {o.opted_in ? (
                           <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-bold text-amber-300">
-                            <Clock3 className="h-3 w-3" aria-hidden="true" /> Pending partner
+                            <Clock3 className="h-3 w-3" aria-hidden="true" /> {t("contentIdMonitor.pendingPartnerBadge")}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-2 py-0.5 font-bold text-white/50">
-                            Opted out
+                            {t("contentIdMonitor.optedOutBadge")}
                           </span>
                         )}
                       </p>
@@ -586,23 +582,23 @@ export default function ContentIdMonitor() {
                         <button
                           onClick={() => void fileClaim(o)}
                           disabled={claimBusyId === o.id}
-                          title="File a Content ID claim (requires the distribution partnership)"
+                          title={t("contentIdMonitor.fileClaimTitle")}
                           className="inline-flex items-center gap-1 rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary hover:text-black disabled:opacity-50"
                         >
                           {claimBusyId === o.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />}
-                          File claim
+                          {t("contentIdMonitor.fileClaim")}
                         </button>
                       )}
                       <button
                         onClick={() => void setOpted(o, !o.opted_in)}
-                        title={o.opted_in ? "Opt out" : "Opt back in"}
+                        title={o.opted_in ? t("contentIdMonitor.optOut") : t("contentIdMonitor.optInTitle")}
                         className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 transition hover:border-white/30 hover:text-white"
                       >
-                        {o.opted_in ? "Opt out" : "Opt in"}
+                        {o.opted_in ? t("contentIdMonitor.optOut") : t("contentIdMonitor.optIn")}
                       </button>
-                      <button aria-label="Remove"
+                      <button aria-label={t("contentIdMonitor.remove")}
                         onClick={() => void removeOptin(o)}
-                        title="Remove"
+                        title={t("contentIdMonitor.remove")}
                         className="rounded-lg border border-white/10 p-1.5 text-white/40 transition hover:border-red-500/40 hover:text-red-400"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -625,45 +621,44 @@ export default function ContentIdMonitor() {
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-xl font-bold">
                 <YouTubeGlyph />
-                Detected uses
+                {t("contentIdMonitor.detectedUsesTitle")}
               </h2>
               <button aria-expanded={showDetForm} onClick={() => { setShowDetForm((v) => !v); setDetError(null); }} className={ghostBtn}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                Log a use
+                {t("contentIdMonitor.logUse")}
               </button>
             </div>
             <p className="mt-1.5 text-sm text-white/45">
-              Spotted your music in someone's video? Log it here and track what happens next. Automated
-              detection arrives with the distribution partnership.
+              {t("contentIdMonitor.detectedIntro")}
             </p>
 
             {showDetForm && (
               <form onSubmit={logDetection} className="mt-5 rounded-2xl border border-primary/20 bg-black/50 p-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className={labelClass}>Channel name</label>
-                    <input aria-label="Channel name" value={detChannel} onChange={(e) => setDetChannel(e.target.value)} placeholder="Channel that used your music" maxLength={200} className={inputClass} />
+                    <label className={labelClass}>{t("contentIdMonitor.channelNameLabel")}</label>
+                    <input aria-label={t("contentIdMonitor.channelNameLabel")} value={detChannel} onChange={(e) => setDetChannel(e.target.value)} placeholder="Channel that used your music" maxLength={200} className={inputClass} />
                   </div>
                   <div>
-                    <label className={labelClass}>Video URL <span className="font-normal normal-case text-white/30">(optional)</span></label>
-                    <input aria-label="Video URL (optional)" value={detUrl} onChange={(e) => setDetUrl(e.target.value)} placeholder="https://youtube.com/watch?v=…" maxLength={500} className={inputClass} />
+                    <label className={labelClass}>{t("contentIdMonitor.videoUrlLabel")} <span className="font-normal normal-case text-white/30">{t("contentIdMonitor.optionalSuffix")}</span></label>
+                    <input aria-label={t("contentIdMonitor.videoUrlAria")} value={detUrl} onChange={(e) => setDetUrl(e.target.value)} placeholder="https://youtube.com/watch?v=…" maxLength={500} className={inputClass} />
                   </div>
                   <div>
-                    <label className={labelClass}>Your track</label>
-                    <select aria-label="Your track" value={detOptinId} onChange={(e) => setDetOptinId(e.target.value)} className={`${inputClass} appearance-none`}>
-                      <option value="">— pick a track —</option>
+                    <label className={labelClass}>{t("contentIdMonitor.yourTrackLabel")}</label>
+                    <select aria-label={t("contentIdMonitor.yourTrackLabel")} value={detOptinId} onChange={(e) => setDetOptinId(e.target.value)} className={`${inputClass} appearance-none`}>
+                      <option value="">{t("contentIdMonitor.pickTrackOption")}</option>
                       {optins.filter((o) => o.opted_in).map((o) => (
                         <option key={o.id} value={o.id}>{o.track_title}</option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className={labelClass}>Date spotted</label>
-                    <input aria-label="Date spotted" type="date" value={detDate} onChange={(e) => setDetDate(e.target.value)} className={`${inputClass} [color-scheme:dark]`} />
+                    <label className={labelClass}>{t("contentIdMonitor.dateSpottedLabel")}</label>
+                    <input aria-label={t("contentIdMonitor.dateSpottedLabel")} type="date" value={detDate} onChange={(e) => setDetDate(e.target.value)} className={`${inputClass} [color-scheme:dark]`} />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className={labelClass}>Notes <span className="font-normal normal-case text-white/30">(optional)</span></label>
-                    <textarea aria-label="Notes (optional)" value={detNotes} onChange={(e) => setDetNotes(e.target.value)} placeholder="Timestamp, how much of the song, contact attempts…" rows={2} maxLength={1000} className={inputClass} />
+                    <label className={labelClass}>{t("contentIdMonitor.notesLabel")} <span className="font-normal normal-case text-white/30">{t("contentIdMonitor.optionalSuffix")}</span></label>
+                    <textarea aria-label={t("contentIdMonitor.noteAria")} value={detNotes} onChange={(e) => setDetNotes(e.target.value)} placeholder="Timestamp, how much of the song, contact attempts…" rows={2} maxLength={1000} className={inputClass} />
                   </div>
                 </div>
                 {detError && (
@@ -672,9 +667,9 @@ export default function ContentIdMonitor() {
                 <div className="mt-4 flex gap-2">
                   <button type="submit" disabled={detSaving} className={goldBtn}>
                     {detSaving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
-                    Log detected use
+                    {t("contentIdMonitor.logDetectedUse")}
                   </button>
-                  <button type="button" onClick={() => setShowDetForm(false)} className={ghostBtn}>Cancel</button>
+                  <button type="button" onClick={() => setShowDetForm(false)} className={ghostBtn}>{t("common.cancel")}</button>
                 </div>
               </form>
             )}
@@ -684,12 +679,12 @@ export default function ContentIdMonitor() {
                 <div className="rounded-2xl border border-red-500/30 bg-red-500/[0.06] px-4 py-8 text-center">
                   <p className="text-sm text-red-300">{detectionsError}</p>
                   <button onClick={() => void load()} className={`${ghostBtn} mt-4`}>
-                    Try again
+                    {t("contentIdMonitor.tryAgain")}
                   </button>
                 </div>
               ) : detections.length === 0 && !showDetForm ? (
                 <p className="rounded-2xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-white/40">
-                  Nothing logged yet. When you find your music in the wild, log it here.
+                  {t("contentIdMonitor.detectionsEmpty")}
                 </p>
               ) : (
                 detections.map((d) => {
@@ -703,7 +698,7 @@ export default function ContentIdMonitor() {
                           {d.detected_at && <span>{d.detected_at}</span>}
                           {d.video_url && (
                             <a href={d.video_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
-                              Watch <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                              {t("contentIdMonitor.watch")} <ExternalLink className="h-3 w-3" aria-hidden="true" />
                             </a>
                           )}
                         </p>
@@ -711,14 +706,14 @@ export default function ContentIdMonitor() {
                       </div>
                       <button
                         onClick={() => void cycleDetectionStatus(d)}
-                        title="Tap to advance status"
+                        title={t("contentIdMonitor.advanceStatusTitle")}
                         className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-bold text-white/75 transition hover:border-primary/40 hover:text-white"
                       >
-                        {DETECTION_STATUS_LABEL[d.status]}
+                        {t(DETECTION_STATUS_KEY[d.status])}
                       </button>
-                      <button aria-label="Delete"
+                      <button aria-label={t("contentIdMonitor.deleteLabel")}
                         onClick={() => void removeDetection(d)}
-                        title="Delete"
+                        title={t("contentIdMonitor.deleteLabel")}
                         className="rounded-lg border border-white/10 p-1.5 text-white/40 transition hover:border-red-500/40 hover:text-red-400"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -735,42 +730,41 @@ export default function ContentIdMonitor() {
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-xl font-bold">
                 <CircleDollarSign className="h-5 w-5 text-primary" aria-hidden="true" />
-                Content ID revenue
+                {t("contentIdMonitor.revenueTitle")}
               </h2>
               <div className="flex items-center gap-2">
                 <button aria-expanded={showRevForm} onClick={() => { setShowRevForm((v) => !v); setRevError(null); }} className={ghostBtn}>
                   <Plus className="h-4 w-4" aria-hidden="true" />
-                  Log income
+                  {t("contentIdMonitor.logIncome")}
                 </button>
                 <Link href="/coach" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline">
-                  Money Tracker <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("contentIdMonitor.moneyTracker")} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>
             <p className="mt-1.5 text-sm text-white/45">
-              Earned from Content ID claims elsewhere? Log it here — it posts straight into your Money Tracker
-              as <span className="font-semibold text-white/75">content_id_income</span> so your P&amp;L stays honest.
+              {t("contentIdMonitor.revenueIntroA")} <span className="font-semibold text-white/75">content_id_income</span> {t("contentIdMonitor.revenueIntroB")}
             </p>
             {revOk && (
               <p className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Logged to your Money Tracker — check the /coach tab.
+                {t("contentIdMonitor.revenueOk")}
               </p>
             )}
             {showRevForm && (
               <form onSubmit={logRevenue} className="mt-5 rounded-2xl border border-primary/20 bg-black/50 p-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_2fr]">
                   <div>
-                    <label className={labelClass}>Amount (USD)</label>
-                    <input aria-label="Amount (USD)"
+                    <label className={labelClass}>{t("contentIdMonitor.amountLabel")}</label>
+                    <input aria-label={t("contentIdMonitor.amountLabel")}
                       type="number" min={0} step="0.01"
                       value={revAmount} onChange={(e) => setRevAmount(e.target.value)}
                       placeholder="25.00" className={inputClass}
                     />
                   </div>
                   <div>
-                    <label className={labelClass}>Note <span className="font-normal normal-case text-white/30">(optional)</span></label>
-                    <input aria-label="Note (optional)"
+                    <label className={labelClass}>{t("contentIdMonitor.noteLabel")} <span className="font-normal normal-case text-white/30">{t("contentIdMonitor.optionalSuffix")}</span></label>
+                    <input aria-label={t("contentIdMonitor.noteAria")}
                       value={revNote} onChange={(e) => setRevNote(e.target.value)}
                       placeholder="YouTube claim payout — March" maxLength={280} className={inputClass}
                     />
@@ -782,9 +776,9 @@ export default function ContentIdMonitor() {
                 <div className="mt-4 flex gap-2">
                   <button type="submit" disabled={revSaving} className={goldBtn}>
                     {revSaving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CircleDollarSign className="h-4 w-4" aria-hidden="true" />}
-                    Log to Money Tracker
+                    {t("contentIdMonitor.logToMoneyTracker")}
                   </button>
-                  <button type="button" onClick={() => setShowRevForm(false)} className={ghostBtn}>Cancel</button>
+                  <button type="button" onClick={() => setShowRevForm(false)} className={ghostBtn}>{t("common.cancel")}</button>
                 </div>
               </form>
             )}
@@ -794,9 +788,8 @@ export default function ContentIdMonitor() {
           <div className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4 text-xs leading-relaxed text-white/40">
             <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-white/30" aria-hidden="true" />
             <p>
-              Partnership status: <strong className="text-white/65">no YouTube CMS partner yet.</strong>{" "}
-              Opt-ins are stored, detections are yours to track manually, and claims are blocked until the
-              distribution partner integration goes live — at which point opted-in tracks activate automatically.
+              {t("contentIdMonitor.footerA")} <strong className="text-white/65">{t("contentIdMonitor.footerStrong")}</strong>{" "}
+              {t("contentIdMonitor.footerB")}
             </p>
           </div>
         </>

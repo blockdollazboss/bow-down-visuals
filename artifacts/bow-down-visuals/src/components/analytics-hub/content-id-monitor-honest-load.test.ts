@@ -26,8 +26,11 @@ const src = read("./ContentIdMonitor.tsx");
 describe("each leg settles into its own data or its own error", () => {
   it("the settled-split and both error states are pinned", () => {
     expect(src).toContain('if (oSettled.status === "fulfilled") setOptins(oSettled.value);');
-    expect(src).toContain('else setOptinsError(plainErrorText(oSettled.reason, "Couldn\'t load your opt-ins."));');
-    expect(src).toContain('else setDetectionsError(plainErrorText(dSettled.reason, "Couldn\'t load your detections."));');
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn\'t load your detections."));');
+    /* Stack-50 Wave 8 B03 keyed the fallbacks into contentIdMonitor.*;
+       pin both halves (keyed usage + catalog sentence) per the W7 cert
+       pattern — the catalog values are the sentences verbatim. */
+    expect(src).toContain('else setOptinsError(plainErrorText(oSettled.reason, t("contentIdMonitor.loadOptinsFailed")));');
+    expect(src).toContain('else setDetectionsError(plainErrorText(dSettled.reason, t("contentIdMonitor.loadDetectionsFailed")));');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("contentIdMonitor.loadDetectionsFailed")));');
   });
 });
