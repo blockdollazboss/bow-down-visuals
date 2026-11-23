@@ -955,7 +955,7 @@ export interface SpeedCurvePoint {
 }
 
 /** Preset speed curves (CapCut-style). Points are normalized 0-1. */
-export const SPEED_CURVE_PRESETS: { id: string; label: string; blurb: string; points: SpeedCurvePoint[] }[] = [
+export const SPEED_CURVE_PRESETS: { id: string; label: string; labelKey: string; blurb: string; blurbKey: string; points: SpeedCurvePoint[] }[] = [
   {
     id: "flat",
     label: "Constant",

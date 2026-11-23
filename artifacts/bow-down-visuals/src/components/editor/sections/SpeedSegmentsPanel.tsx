@@ -133,7 +133,7 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
 
   function onGraphPointerDown(e: React.PointerEvent) {
     if (!curve) return;
-    const { fx, fy, t, speed } = eventPoint(e);
+    const { fx, fy, t: tVal, speed } = eventPoint(e);
     const hit = curve.findIndex(
       (p) => Math.abs(xForT(p.t) - fx) <= 10 && Math.abs(yForSpeed(p.speed) - fy) <= 10,
     );
@@ -148,7 +148,7 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
       setNotice(t("speedSegmentsPanel.noticeMaxPoints", { max: MAX_CUSTOM_CURVE_POINTS }));
       return;
     }
-    const inserted = { t, speed };
+    const inserted = { t: tVal, speed };
     const sorted = [...curve, inserted].sort((a, b) => a.t - b.t);
     patchCurve(sorted);
     setSelected(sorted.indexOf(inserted));

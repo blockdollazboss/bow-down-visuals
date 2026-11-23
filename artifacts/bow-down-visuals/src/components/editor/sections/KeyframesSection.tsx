@@ -68,12 +68,12 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
   }
 
   function addKeyframe() {
-    const t = Math.min(clipDuration, Math.max(0, currentTime));
+    const tSec = Math.min(clipDuration, Math.max(0, currentTime));
     // Start from the current interpolated values so the new keyframe doesn't cause a jump.
-    const base = keyframeAt(keyframes, t);
+    const base = keyframeAt(keyframes, tSec);
     const kf: Keyframe = {
       id: newKeyframeId(),
-      time: Math.round(t * 100) / 100,
+      time: Math.round(tSec * 100) / 100,
       x: base.x,
       y: base.y,
       scale: base.scale,
