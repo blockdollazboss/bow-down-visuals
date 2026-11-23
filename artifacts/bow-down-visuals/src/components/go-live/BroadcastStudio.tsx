@@ -16,6 +16,7 @@ import {
   Circle, Download, Keyboard, Save, ImagePlus,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import { useToast } from "@/hooks/use-toast";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { Button } from "@/components/ui/button";
@@ -160,6 +161,7 @@ function formatDuration(totalSec: number): string {
 /* Voice level meter — fed by the isolator's analyser, so what you see is
    the cleaned signal the audience hears. */
 function VoiceMeter({ getAnalyser }: { getAnalyser: () => AnalyserNode | null }) {
+  const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dbRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -199,7 +201,7 @@ function VoiceMeter({ getAnalyser }: { getAnalyser: () => AnalyserNode | null })
   }, [getAnalyser]);
   return (
     <div className="flex items-center gap-3">
-      <canvas ref={canvasRef} width={600} height={14} className="h-3.5 flex-1 rounded-md border border-[#C9A84C]/30 bg-black/50" aria-label="Voice level meter" />
+      <canvas ref={canvasRef} width={600} height={14} className="h-3.5 flex-1 rounded-md border border-[#C9A84C]/30 bg-black/50" aria-label={t("broadcastStudio.voiceMeterLabel")} />
       <span ref={dbRef} className="min-w-[64px] text-right text-xs tabular-nums opacity-60">— dB</span>
     </div>
   );
@@ -212,8 +214,8 @@ function VoiceMeter({ getAnalyser }: { getAnalyser: () => AnalyserNode | null })
    only in Blur mode, backdrop dim only behind a photo). */
 const FINE_TUNE_SLIDERS: Array<{
   key: keyof GreenScreenFineTune;
-  label: string;
-  hint: string;
+  labelKey: string;
+  hintKey: string;
   min: number;
   max: number;
   step: number;
@@ -222,8 +224,8 @@ const FINE_TUNE_SLIDERS: Array<{
 }> = [
   {
     key: "sensitivity",
-    label: "Cut sensitivity",
-    hint: "Up: faint edges stop counting as you. Down: wispy hair and soft edges survive.",
+    labelKey: "broadcastStudio.fineTuneSensitivityLabel",
+    hintKey: "broadcastStudio.fineTuneSensitivityHint",
     min: -50,
     max: 50,
     step: 1,
@@ -232,8 +234,8 @@ const FINE_TUNE_SLIDERS: Array<{
   },
   {
     key: "edgeShift",
-    label: "Edge size",
-    hint: "Shrink pulls the cut in — it kills the colour halo. Grow pushes it out — it fills gaps.",
+    labelKey: "broadcastStudio.fineTuneEdgeSizeLabel",
+    hintKey: "broadcastStudio.fineTuneEdgeSizeHint",
     min: -3,
     max: 3,
     step: 1,
@@ -242,8 +244,8 @@ const FINE_TUNE_SLIDERS: Array<{
   },
   {
     key: "softness",
-    label: "Edge softness",
-    hint: "More softens the rim between you and the background; less makes it crisper.",
+    labelKey: "broadcastStudio.fineTuneSoftnessLabel",
+    hintKey: "broadcastStudio.fineTuneSoftnessHint",
     min: -2,
     max: 3,
     step: 1,
@@ -252,8 +254,8 @@ const FINE_TUNE_SLIDERS: Array<{
   },
   {
     key: "smoothing",
-    label: "Motion smoothing",
-    hint: "Up calms edge flicker while you sit still. Down follows fast moves tighter.",
+    labelKey: "broadcastStudio.fineTuneSmoothingLabel",
+    hintKey: "broadcastStudio.fineTuneSmoothingHint",
     min: 0,
     max: 100,
     step: 1,
@@ -262,8 +264,8 @@ const FINE_TUNE_SLIDERS: Array<{
   },
   {
     key: "spill",
-    label: "Green spill cleanup",
-    hint: "Pulls the green fringe off your edges — from the green screen or the room light.",
+    labelKey: "broadcastStudio.fineTuneSpillLabel",
+    hintKey: "broadcastStudio.fineTuneSpillHint",
     min: 0,
     max: 100,
     step: 1,
@@ -272,8 +274,8 @@ const FINE_TUNE_SLIDERS: Array<{
   },
   {
     key: "blur",
-    label: "Background blur",
-    hint: "How soft the room behind you melts.",
+    labelKey: "broadcastStudio.fineTuneBlurLabel",
+    hintKey: "broadcastStudio.fineTuneBlurHint",
     min: 0,
     max: 40,
     step: 1,
@@ -282,8 +284,8 @@ const FINE_TUNE_SLIDERS: Array<{
   },
   {
     key: "dim",
-    label: "Backdrop dim",
-    hint: "Darkens the photo behind you so you stand out against it.",
+    labelKey: "broadcastStudio.fineTuneDimLabel",
+    hintKey: "broadcastStudio.fineTuneDimHint",
     min: 0,
     max: 85,
     step: 1,
@@ -293,6 +295,7 @@ const FINE_TUNE_SLIDERS: Array<{
 ];
 
 export default function BroadcastStudio() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { user, profile, getAccessToken } = useAuth();
   const { toast } = useToast();
@@ -381,8 +384,8 @@ export default function BroadcastStudio() {
   const [nc, setNc] = useState<NoiseCancellationLevel>("on");
   const [fx, setFx] = useState("none");
   const [mirror, setMirror] = useState(false);
-  const [statusMsg, setStatusMsg] = useState("Camera is off. Start it to check your picture and sound before you go live.");
-  const [ncMsg, setNcMsg] = useState("Noise cancellation starts with the camera.");
+  const [statusMsg, setStatusMsg] = useState(t("broadcastStudio.statusCameraOffInitial"));
+  const [ncMsg, setNcMsg] = useState(t("broadcastStudio.ncStartsWithCamera"));
   const [configured, setConfigured] = useState<boolean | null>(null);
   const [transportKind, setTransportKind] = useState<"own" | "cloudflare">("own");
   const [leftover, setLeftover] = useState<LiveStreamOwnerDto | null>(null);
@@ -449,7 +452,7 @@ export default function BroadcastStudio() {
   }
   const controllerBuildRef = useRef<() => ControllerState>(() => ({
     stageId: controllerStageIdRef.current,
-    label: "Your studio",
+    label: t("broadcastStudio.controllerYourStudio"),
     live: false,
     title: "",
     scenes: [],
@@ -770,7 +773,7 @@ export default function BroadcastStudio() {
   const describeError = (err: unknown): string => {
     if (err instanceof BackgroundChangerError) return err.message;
     if (err instanceof Error) return err.message;
-    return "Something went wrong. Try again.";
+    return t("broadcastStudio.errorFallback");
   };
 
   /* Apply the held background choice to a changer. Resolves the ONE
@@ -801,14 +804,14 @@ export default function BroadcastStudio() {
       setMode("image");
       const changer = changerRef.current;
       if (!changer) {
-        setStatusMsg("Start the camera, then your backdrop applies.");
+        setStatusMsg(t("broadcastStudio.backdropStartCamera"));
         return;
       }
       changer.setMode("image");
       const applied = await applyBackdropSelection(changer);
       if (!applied) {
         chooseBackdrop(previous);
-        setStatusMsg("That backdrop image could not be loaded.");
+        setStatusMsg(t("broadcastStudio.backdropLoadFailed"));
       }
     },
     [applyBackdropSelection, chooseBackdrop],
@@ -840,7 +843,7 @@ export default function BroadcastStudio() {
       holdCustomBackdrop({ source: file, thumb: URL.createObjectURL(file), name: file.name });
       chooseBackdrop(selectionAfterUpload(backdropSelRef.current, { ok: true, name: file.name }));
       setMode("image");
-      if (!changer) setStatusMsg("Got it — your photo goes behind you when the camera starts.");
+      if (!changer) setStatusMsg(t("broadcastStudio.photoHeld"));
     },
     [chooseBackdrop, holdCustomBackdrop],
   );
@@ -858,10 +861,10 @@ export default function BroadcastStudio() {
           return;
         }
       }
-      holdCustomBackdrop({ source: url, thumb: url, name: "Pasted image link" });
-      chooseBackdrop(selectionAfterUpload(backdropSelRef.current, { ok: true, name: "Pasted image link" }));
+      holdCustomBackdrop({ source: url, thumb: url, name: t("broadcastStudio.pastedImageLink") });
+      chooseBackdrop(selectionAfterUpload(backdropSelRef.current, { ok: true, name: t("broadcastStudio.pastedImageLink") }));
       setMode("image");
-      if (!changer) setStatusMsg("Got it — that image goes behind you when the camera starts.");
+      if (!changer) setStatusMsg(t("broadcastStudio.imageHeld"));
     },
     [chooseBackdrop, holdCustomBackdrop],
   );
@@ -892,7 +895,7 @@ export default function BroadcastStudio() {
 
   async function startCamera() {
     setPhase("starting");
-    setStatusMsg("Starting the camera and loading the effects engine…");
+    setStatusMsg(t("broadcastStudio.startingCamera"));
     try {
       if (!changerRef.current) {
         changerRef.current = new BackgroundChanger({
@@ -943,7 +946,7 @@ export default function BroadcastStudio() {
         if (!applied) {
           chooseBackdrop(DEFAULT_BACKDROP_SELECTION);
           await changer.setImage(backdropSelectionSource(DEFAULT_BACKDROP_SELECTION, null)).catch(() => undefined);
-          setStatusMsg("That background couldn't be loaded — the Gold Stage is behind you instead. Your pick is still saved in the panel.");
+          setStatusMsg(t("broadcastStudio.backgroundLoadFailedGold"));
         }
       }
       if (!mixerRef.current) {
@@ -960,8 +963,8 @@ export default function BroadcastStudio() {
       setPhase("preview");
       setStatusMsg(
         !backdropWanted || !changer.engineError
-          ? "That's your feed in the Camera source — frame it in a scene, pick a title, and go live when you're ready."
-          : "Background effects couldn't load — your camera is running plain. Scenes, sound, recording and the green-screen key all still work.",
+          ? t("broadcastStudio.feedReady")
+          : t("broadcastStudio.effectsLoadFailed"),
       );
       bump();
       await refreshDevices();
@@ -972,7 +975,7 @@ export default function BroadcastStudio() {
          failure used to show twice: inline AND as a red toast.) */
       const isEngineError = err instanceof BackgroundChangerError && err.code === "CDN_LOAD_FAILED";
       if (!isEngineError) {
-        toast({ title: "Camera didn't start", description: describeError(err), variant: "destructive" });
+        toast({ title: t("broadcastStudio.cameraDidntStart"), description: describeError(err), variant: "destructive" });
       }
     }
   }
@@ -984,7 +987,7 @@ export default function BroadcastStudio() {
     mixerRef.current?.setInputStream("mic", null);
     setEngineDown(false);
     setPhase("off");
-    setStatusMsg("Camera is off.");
+    setStatusMsg(t("broadcastStudio.cameraOff"));
     bump();
   }
 
@@ -1004,10 +1007,10 @@ export default function BroadcastStudio() {
         mixerRef.current?.setInputStream("screen", null);
         bump();
       });
-      setStatusMsg("Screen share is on — it's live in any scene with a Screen source.");
+      setStatusMsg(t("broadcastStudio.screenShareOn"));
       bump();
     } catch {
-      setStatusMsg("Screen share was cancelled — nothing is sharing.");
+      setStatusMsg(t("broadcastStudio.screenShareCancelled"));
     }
   }, [bump]);
 
@@ -1039,14 +1042,14 @@ export default function BroadcastStudio() {
     const cameraRunning = !!changer?.running;
     if (!cameraRunning && !screenSharing) {
       toast({
-        title: "Nothing to broadcast yet",
-        description: "Start your camera or share a screen — that's the feed your scenes are built from.",
+        title: t("broadcastStudio.nothingToBroadcastTitle"),
+        description: t("broadcastStudio.nothingToBroadcastDesc"),
         variant: "destructive",
       });
       return;
     }
     if (!title.trim()) {
-      toast({ title: "Give your stream a title", description: "Viewers find you by it in the Live rail.", variant: "destructive" });
+      toast({ title: t("broadcastStudio.titleNeededTitle"), description: t("broadcastStudio.titleNeededDesc"), variant: "destructive" });
       return;
     }
     /* The ticket door, validated here so a bad price never starts a
@@ -1056,15 +1059,15 @@ export default function BroadcastStudio() {
       const price = Number(ticketPrice);
       if (!Number.isInteger(price) || price < 100) {
         toast({
-          title: "Set a ticket price of 100 VB or more",
-          description: "Tickets start at 100 Visual Bucs. You keep 95% of every ticket — the house takes 5%.",
+          title: t("broadcastStudio.ticketPriceTitle"),
+          description: t("broadcastStudio.ticketPriceDesc"),
           variant: "destructive",
         });
         return;
       }
       const cap = ticketCapacity.trim() === "" ? null : Number(ticketCapacity);
       if (cap !== null && (!Number.isInteger(cap) || cap < 1)) {
-        toast({ title: "Seat limit needs a whole number", description: "Leave it blank for no limit.", variant: "destructive" });
+        toast({ title: t("broadcastStudio.seatLimitTitle"), description: t("broadcastStudio.seatLimitDesc"), variant: "destructive" });
         return;
       }
       ticket = { priceVb: price, capacity: cap, ...(isClass ? { isClass: true } : {}) };
@@ -1111,7 +1114,7 @@ export default function BroadcastStudio() {
       healthPrevRef.current = null;
       setHealth(null);
       setPhase("live");
-      setStatusMsg("You're live — the Program feed is on your profile and in the Live rail on Explore.");
+      setStatusMsg(t("broadcastStudio.youreLive"));
       // Record the same Program feed for the VOD — unless the transport
       // keeps the recording itself (the site's own stage: the published
       // feed IS the replay master). A recorder failure never touches
@@ -1133,10 +1136,10 @@ export default function BroadcastStudio() {
       setPhase("preview");
       const msg =
         err instanceof TransportError && (err.code === "NOT_CONFIGURED" || err.code === "STREAM_NOT_CONFIGURED")
-          ? "Live streaming isn't switched on yet on this site. Your studio works — broadcasting turns on the moment the owner enables it."
+          ? t("broadcastStudio.notConfigured")
           : describeError(err);
       setStatusMsg(msg);
-      toast({ title: "Couldn't go live", description: msg, variant: "destructive" });
+      toast({ title: t("broadcastStudio.couldntGoLive"), description: msg, variant: "destructive" });
     }
   }
 
@@ -1160,7 +1163,7 @@ export default function BroadcastStudio() {
     setLiveId(null);
     setLiveSince(null);
     setHealth(null);
-    setStatusMsg("You're off air. That was the show — post the replay to Discord from the Announce tab if you want the crowd to catch it.");
+    setStatusMsg(t("broadcastStudio.offAir"));
 
     if (serverRecording && streamId) {
       // The stage kept this recording: the replay registers on the
@@ -1245,9 +1248,9 @@ export default function BroadcastStudio() {
       const res = await fetch(`/api/live-streams/${leftover.id}/end`, { method: "POST", headers });
       if (!res.ok) throw new Error("end leftover failed");
       setLeftover(null);
-      toast({ title: "Stream ended", description: "That leftover live stream is closed out." });
+      toast({ title: t("broadcastStudio.streamEndedTitle"), description: t("broadcastStudio.streamEndedDesc") });
     } catch {
-      toast({ title: "Couldn't end it", description: "Try again in a moment.", variant: "destructive" });
+      toast({ title: t("broadcastStudio.couldntEndTitle"), description: t("broadcastStudio.couldntEndDesc"), variant: "destructive" });
     }
   }
 
@@ -1267,12 +1270,12 @@ export default function BroadcastStudio() {
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Announce failed"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("broadcastStudio.announceFailed")));
       if (kind === "live") setAnnouncedLive(true);
       else setAnnouncedEnd(true);
-      toast({ title: "Posted to Discord", description: kind === "live" ? "Your server knows you're live." : "The wrap-up is posted." });
+      toast({ title: t("broadcastStudio.postedToDiscordTitle"), description: kind === "live" ? t("broadcastStudio.postedLiveDesc") : t("broadcastStudio.postedEndedDesc") });
     } catch (e) {
-      toast({ title: "Couldn't announce", description: plainErrorText(e, "Try again."), variant: "destructive" });
+      toast({ title: t("broadcastStudio.couldntAnnounceTitle"), description: plainErrorText(e, t("broadcastStudio.tryAgain")), variant: "destructive" });
     } finally {
       setAnnouncing(false);
     }
@@ -1319,7 +1322,7 @@ export default function BroadcastStudio() {
         setRecSavedLib(false);
       } else {
         setRecPhase("failed");
-        setRecError("The recording didn't save — the studio is fine, but that take is gone.");
+        setRecError(t("broadcastStudio.recordingDidntSave"));
       }
       return;
     }
@@ -1335,7 +1338,7 @@ export default function BroadcastStudio() {
       setRecPhase("recording");
     } catch {
       setRecPhase("failed");
-      setRecError("Recording couldn't start in this browser.");
+      setRecError(t("broadcastStudio.recordingCouldntStart"));
     }
   }, [recPhase, assembleStream]);
 
@@ -1376,7 +1379,7 @@ export default function BroadcastStudio() {
       if (!reg.ok) throw new Error("register failed");
       setRecSavedLib(true);
     } catch {
-      setRecError("Saving to your clips didn't go through — you can still download the recording below.");
+      setRecError(t("broadcastStudio.savingToClipsFailed"));
     } finally {
       setRecSavingLib(false);
     }
@@ -1511,7 +1514,7 @@ export default function BroadcastStudio() {
     stage.updateSource(stage.previewScene().id, source.id, patch);
     const next = { ...orig, ...patch };
     setSourceAnnounce(
-      `${source.name}: position ${Math.round(next.x * 100)}%, ${Math.round(next.y * 100)}%; size ${Math.round(next.w * 100)}% by ${Math.round(next.h * 100)}%`,
+      t("broadcastStudio.sourceAnnounce", { name: source.name, x: Math.round(next.x * 100), y: Math.round(next.y * 100), w: Math.round(next.w * 100), h: Math.round(next.h * 100) }),
     );
   };
 
@@ -1538,7 +1541,7 @@ export default function BroadcastStudio() {
   const renamePreviewSource = (source: SceneSource) => {
     const st = stageRef.current;
     if (!st) return;
-    const next = window.prompt("Rename source", source.name);
+    const next = window.prompt(t("broadcastStudio.renameSourcePrompt"), source.name);
     if (next && next.trim()) {
       st.updateSource(st.previewScene().id, source.id, { name: next.trim().slice(0, 80) });
     }
@@ -1567,7 +1570,7 @@ export default function BroadcastStudio() {
   const micInput = phase !== "off" ? (mixerRef.current?.getInputState("mic") ?? null) : null;
   const controllerState: ControllerState = {
     stageId: controllerStageIdRef.current,
-    label: isLivePhase ? title.trim() || "Your stream" : "Your studio",
+    label: isLivePhase ? title.trim() || t("broadcastStudio.controllerYourStream") : t("broadcastStudio.controllerYourStudio"),
     live: isLivePhase,
     title,
     scenes: (stageRef.current?.scenes ?? []).map((s) => ({ id: s.id, name: s.name })),
@@ -1682,12 +1685,11 @@ export default function BroadcastStudio() {
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 md:px-8">
       <div className="mb-6">
         <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#d4a017]/40 bg-[#d4a017]/10 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-[#fbbf24]">
-          <Radio className="h-3 w-3" aria-hidden="true" /> Broadcast studio
+          <Radio className="h-3 w-3" aria-hidden="true" /> {t("broadcastStudio.eyebrowBroadcast")}
         </p>
-        <h2 className="text-2xl font-black tracking-tight md:text-3xl">Your whole studio — no downloads.</h2>
+        <h2 className="text-2xl font-black tracking-tight md:text-3xl">{t("broadcastStudio.heading")}</h2>
         <p className={`mt-2 max-w-2xl text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-          Scenes, sources, a mixer-clean voice and your camera kit, broadcast straight from this page to your profile.
-          Build the show in Preview, send it to Program when it's ready — free to stream.
+          {t("broadcastStudio.subheading")}
         </p>
       </div>
 
@@ -1695,10 +1697,9 @@ export default function BroadcastStudio() {
         <div className={`mb-6 flex items-start gap-3 rounded-xl border p-4 ${panel}`}>
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
           <div className="text-sm">
-            <p className="font-bold">Live streaming isn't switched on yet.</p>
+            <p className="font-bold">{t("broadcastStudio.notSwitchedOnTitle")}</p>
             <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>
-              The studio below fully works — scenes, camera, backdrops, effects, clean voice. Broadcasting turns on
-              the moment the site owner enables it; until then, Go Live will tell you the same thing instead of faking it.
+              {t("broadcastStudio.notSwitchedOnBody")}
             </p>
           </div>
         </div>
@@ -1709,12 +1710,12 @@ export default function BroadcastStudio() {
           <div className="text-sm">
             <p className="font-bold text-red-400">
               <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-red-500" />
-              A stream is still marked live: “{leftover.title}”
+              {t("broadcastStudio.leftoverTitle", { title: leftover.title })}
             </p>
-            <p className="text-white/50">It was left open (the tab probably closed mid-stream). End it before starting a new one.</p>
+            <p className="text-white/50">{t("broadcastStudio.leftoverBody")}</p>
           </div>
           <Button onClick={endLeftover} variant="outline" className="gap-2 border-red-400/40 text-red-300" data-testid="btn-end-leftover">
-            <Square className="h-4 w-4" /> End it
+            <Square className="h-4 w-4" /> {t("broadcastStudio.endIt")}
           </Button>
         </div>
       )}
@@ -1725,10 +1726,10 @@ export default function BroadcastStudio() {
           <div>
             <div className="mb-1.5 flex flex-wrap items-center gap-2">
               <span className={`text-[11px] font-black uppercase tracking-widest ${isLight ? "text-[#7A5A12]" : "text-[#fbbf24]"}`}>
-                Program
+                {t("broadcastStudio.programLabel")}
               </span>
               <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-                what goes out — {stage ? stage.programScene().name : "…"}
+                {t("broadcastStudio.programCaption", { name: stage ? stage.programScene().name : "…" })}
               </span>
             </div>
             <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
@@ -1736,7 +1737,7 @@ export default function BroadcastStudio() {
               {isLivePhase && (
                 <div className="absolute left-3 top-3 flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-xs font-black uppercase tracking-wider text-white">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-white" /> Live
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-white" /> {t("broadcastStudio.liveBadge")}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs font-bold text-white">
                     <Clock className="h-3.5 w-3.5" /> {formatDuration(elapsed)}
@@ -1749,7 +1750,7 @@ export default function BroadcastStudio() {
               {phase === "off" && (
                 <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
                   <p className="rounded-full bg-black/70 px-3 py-1 text-[11px] font-bold text-white/80">
-                    Start the camera and your scenes come alive here.
+                    {t("broadcastStudio.programOffHint")}
                   </p>
                 </div>
               )}
@@ -1760,10 +1761,10 @@ export default function BroadcastStudio() {
           <div>
             <div className="mb-1.5 flex flex-wrap items-center gap-2">
               <span className={`text-[11px] font-black uppercase tracking-widest ${isLight ? "text-[#7A5A12]" : "text-emerald-400"}`}>
-                Preview
+                {t("broadcastStudio.previewLabel")}
               </span>
               <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-                frame the next scene — {stage ? stage.previewScene().name : "…"}
+                {t("broadcastStudio.previewCaption", { name: stage ? stage.previewScene().name : "…" })}
               </span>
             </div>
             <div
@@ -1784,8 +1785,8 @@ export default function BroadcastStudio() {
                   }}
                   tabIndex={0}
                   role="group"
-                  aria-roledescription="Source frame"
-                  aria-label={`${selectedSource.name} frame, at ${Math.round(selectedSource.x * 100)}%, ${Math.round(selectedSource.y * 100)}%, size ${Math.round(selectedSource.w * 100)}% by ${Math.round(selectedSource.h * 100)}%. Arrow keys move it, Shift plus arrow keys resize it.`}
+                  aria-roledescription={t("broadcastStudio.sourceFrameRole")}
+                  aria-label={t("broadcastStudio.sourceFrameLabel", { name: selectedSource.name, x: Math.round(selectedSource.x * 100), y: Math.round(selectedSource.y * 100), w: Math.round(selectedSource.w * 100), h: Math.round(selectedSource.h * 100) })}
                   onPointerDown={(e) => beginDrag(e, "move")}
                   onKeyDown={(e) => handleSourceKeyDown(e, selectedSource)}
                   data-testid="broadcast-source-frame"
@@ -1808,7 +1809,7 @@ export default function BroadcastStudio() {
                 onClick={() => stage?.transition("cut")}
                 data-testid="btn-transition-cut"
               >
-                <MonitorPlay className="h-4 w-4" /> Cut
+                <MonitorPlay className="h-4 w-4" /> {t("broadcastStudio.cut")}
               </Button>
               <Button
                 className="flex-1 gap-2 bg-gradient-to-r from-[#fbbf24] to-[#d4a017] font-bold text-black hover:brightness-110"
@@ -1816,13 +1817,11 @@ export default function BroadcastStudio() {
                 onClick={() => stage?.transition("fade")}
                 data-testid="btn-transition-fade"
               >
-                <Wand2 className="h-4 w-4" /> Transition
+                <Wand2 className="h-4 w-4" /> {t("broadcastStudio.transition")}
               </Button>
             </div>
             <p className={`mt-2 text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-              Drag a source on Preview to move it; drag its gold corner to resize. Program only changes when you
-              Cut or Transition. Keyboard: select a source, focus its gold frame, then arrow keys move it and
-              Shift+arrow keys resize it.
+              {t("broadcastStudio.previewHelp")}
             </p>
             <div aria-live="polite" className="sr-only">{sourceAnnounce}</div>
             {previewMenu && stage && previewScene && (() => {
@@ -1847,14 +1846,14 @@ export default function BroadcastStudio() {
 
         {isLivePhase && (
           <p className={`mt-3 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`} data-testid="stream-health">
-            Stream health:{" "}
+            {t("broadcastStudio.healthLabel")}{" "}
             {health
               ? [
-                  health.bitrateKbps != null ? `${health.bitrateKbps.toLocaleString()} kbps` : "bitrate unavailable",
-                  health.fps != null ? `${Math.round(health.fps)} fps` : "fps unavailable",
-                  health.droppedFrames != null ? `${health.droppedFrames} dropped frames` : "dropped frames unavailable",
+                  health.bitrateKbps != null ? t("broadcastStudio.healthBitrate", { value: health.bitrateKbps.toLocaleString() }) : t("broadcastStudio.healthBitrateUnavailable"),
+                  health.fps != null ? t("broadcastStudio.healthFps", { value: Math.round(health.fps) }) : t("broadcastStudio.healthFpsUnavailable"),
+                  health.droppedFrames != null ? t("broadcastStudio.healthDropped", { count: health.droppedFrames }) : t("broadcastStudio.healthDroppedUnavailable"),
                 ].join(" · ")
-              : "reading…"}
+              : t("broadcastStudio.healthReading")}
           </p>
         )}
 
@@ -1863,11 +1862,11 @@ export default function BroadcastStudio() {
           {phase === "off" || phase === "starting" ? (
             <Button onClick={startCamera} disabled={phase === "starting"} className="gold-glow gap-2 bg-gradient-to-r from-[#fbbf24] to-[#d4a017] font-bold text-black hover:brightness-110" data-testid="btn-start-camera">
               {phase === "starting" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Video className="h-4 w-4" />}
-              Start camera
+              {t("broadcastStudio.startCamera")}
             </Button>
           ) : (
             <Button onClick={stopCamera} disabled={isLivePhase} variant="outline" className="gap-2 border-white/15" data-testid="btn-stop-camera">
-              <Square className="h-4 w-4" /> Stop camera
+              <Square className="h-4 w-4" /> {t("broadcastStudio.stopCamera")}
             </Button>
           )}
           <label className="flex min-w-[180px] flex-1 items-center gap-2 text-xs">
@@ -1885,10 +1884,10 @@ export default function BroadcastStudio() {
                 }
               }}
               className={`${inputCls} !w-auto flex-1`}
-              aria-label="Camera"
+              aria-label={t("broadcastStudio.cameraLabel")}
               data-testid="select-camera"
             >
-              <option value="">Default camera</option>
+              <option value="">{t("broadcastStudio.defaultCamera")}</option>
               {cameras.map((c) => (
                 <option key={c.deviceId} value={c.deviceId}>{c.label}</option>
               ))}
@@ -1910,10 +1909,10 @@ export default function BroadcastStudio() {
                 }
               }}
               className={`${inputCls} !w-auto flex-1`}
-              aria-label="Microphone"
+              aria-label={t("broadcastStudio.microphoneLabel")}
               data-testid="select-mic"
             >
-              <option value="">Default microphone</option>
+              <option value="">{t("broadcastStudio.defaultMicrophone")}</option>
               {mics.map((m) => (
                 <option key={m.deviceId} value={m.deviceId}>{m.label}</option>
               ))}
@@ -1924,7 +1923,7 @@ export default function BroadcastStudio() {
               type="button"
               role="switch"
               aria-checked={mirror}
-              aria-label="Mirror my view"
+              aria-label={t("broadcastStudio.mirrorView")}
               onClick={() => {
                 const next = !mirror;
                 setMirror(next);
@@ -1934,7 +1933,7 @@ export default function BroadcastStudio() {
             >
               <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-black transition-all ${mirror ? "left-[18px]" : "left-0.5"}`} />
             </button>
-            Mirror my view
+            {t("broadcastStudio.mirrorView")}
           </label>
         </div>
         <p className={`mt-3 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`} role="status">{statusMsg}</p>
@@ -1942,7 +1941,7 @@ export default function BroadcastStudio() {
 
       {/* ── Scenes & sources ── */}
       <section className={`mb-6 rounded-2xl border p-5 md:p-6 ${panel}`}>
-        <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">Scenes &amp; sources</h3>
+        <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">{t("broadcastStudio.scenesSourcesHeading")}</h3>
         {stage ? (
           <div className="mt-4 grid gap-6 md:grid-cols-2">
             <ScenesPanel
@@ -1953,8 +1952,8 @@ export default function BroadcastStudio() {
                 setSelectedSourceId(null);
                 setStatusMsg(
                   scenePresetHasSourceType(preset, "screen") && !screenSharing
-                    ? `“${preset.name}” is framed in Preview — start the share from its Screen source, then take it to Program.`
-                    : `“${preset.name}” is framed in Preview — take it to Program when you're ready.`,
+                    ? t("broadcastStudio.presetFramedScreen", { name: preset.name })
+                    : t("broadcastStudio.presetFramed", { name: preset.name }),
                 );
               }}
             />
@@ -1971,7 +1970,7 @@ export default function BroadcastStudio() {
           </div>
         ) : (
           <p className={`mt-3 flex items-center gap-2 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-            <Loader2 className="h-4 w-4 animate-spin" /> Setting up the stage…
+            <Loader2 className="h-4 w-4 animate-spin" /> {t("broadcastStudio.settingUpStage")}
           </p>
         )}
       </section>
@@ -1979,15 +1978,15 @@ export default function BroadcastStudio() {
       {/* ── Go live ── */}
       <section className={`mb-6 rounded-2xl border p-5 md:p-6 ${panel}`}>
         <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-[#fbbf24]">
-          <Radio className="h-3.5 w-3.5" /> Your stream
+          <Radio className="h-3.5 w-3.5" /> {t("broadcastStudio.yourStreamHeading")}
         </p>
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <label className="min-w-[240px] flex-1">
-            <span className="text-xs font-bold uppercase tracking-wider opacity-60">Stream title</span>
+            <span className="text-xs font-bold uppercase tracking-wider opacity-60">{t("broadcastStudio.streamTitleLabel")}</span>
             <input
               value={title}
               onChange={(e) => { setupTouchedRef.current = true; setTitle(e.target.value); }}
-              placeholder="Friday Night Live — making the new record"
+              placeholder={t("broadcastStudio.streamTitlePlaceholder")}
               disabled={isLivePhase}
               className={`${inputCls} mt-1.5`}
               data-testid="input-broadcast-title"
@@ -2001,23 +2000,23 @@ export default function BroadcastStudio() {
               data-testid="btn-go-live"
             >
               {phase === "connecting" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Radio className="h-4 w-4" />}
-              Go Live
+              {t("broadcastStudio.goLiveButton")}
             </Button>
           ) : (
             <Button onClick={endStream} disabled={phase === "ending"} variant="outline" className="gap-2 border-red-400/40 text-red-300" data-testid="btn-end-broadcast">
               {phase === "ending" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Square className="h-4 w-4" />}
-              End Stream
+              {t("broadcastStudio.endStreamButton")}
             </Button>
           )}
         </div>
         {phase !== "live" && phase !== "ending" && phase !== "preview" && !screenSharing && (
           <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-            Go Live needs a feed — start the camera or share a screen, and what you see in Program is exactly what goes out.
+            {t("broadcastStudio.goLiveNeedsFeed")}
           </p>
         )}
         {isLivePhase && watchPath && (
           <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-            Watching: <Link href={watchPath} className="font-bold text-amber-400 underline underline-offset-2">{watchPath}</Link> — share it anywhere; viewers watch right here on the site.
+            {t("broadcastStudio.watchingLabel")} <Link href={watchPath} className="font-bold text-amber-400 underline underline-offset-2">{watchPath}</Link> {t("broadcastStudio.watchingSuffix")}
           </p>
         )}
 
@@ -2027,11 +2026,11 @@ export default function BroadcastStudio() {
         <div className={`mt-4 rounded-xl border p-3.5 ${isLight ? "border-[#C9A84C]/30 bg-white/40" : "border-white/10 bg-white/[0.03]"}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider opacity-60">Tickets</p>
+              <p className="text-xs font-bold uppercase tracking-wider opacity-60">{t("broadcastStudio.ticketsLabel")}</p>
               <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                 {ticketed
-                  ? "Viewers buy a ticket in Visual Bucs to enter this show — chat, tips, and the replay included. You keep 95% of every ticket."
-                  : "This show is free for everyone. Turn on tickets to sell entry instead."}
+                  ? t("broadcastStudio.ticketsOnDesc")
+                  : t("broadcastStudio.ticketsOffDesc")}
               </p>
             </div>
             <label className="flex cursor-pointer items-center gap-2 text-sm">
@@ -2039,7 +2038,7 @@ export default function BroadcastStudio() {
                 type="button"
                 role="switch"
                 aria-checked={ticketed}
-                aria-label="Sell tickets"
+                aria-label={t("broadcastStudio.sellTickets")}
                 disabled={isLivePhase}
                 onClick={() => { setupTouchedRef.current = true; setTicketed(!ticketed); }}
                 className={`relative h-6 w-10 rounded-full transition-colors bdv-touch-switch ${ticketed ? "bg-amber-400" : "bg-white/15"} ${isLivePhase ? "opacity-50" : ""}`}
@@ -2047,13 +2046,13 @@ export default function BroadcastStudio() {
               >
                 <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-black transition-all ${ticketed ? "left-[18px]" : "left-0.5"}`} />
               </button>
-              Sell tickets
+              {t("broadcastStudio.sellTickets")}
             </label>
           </div>
           {ticketed && (
             <div className="mt-3 flex flex-wrap gap-3">
               <label className="min-w-[160px] flex-1">
-                <span className="text-xs font-bold uppercase tracking-wider opacity-60">Ticket price (Visual Bucs)</span>
+                <span className="text-xs font-bold uppercase tracking-wider opacity-60">{t("broadcastStudio.ticketPriceLabel")}</span>
                 <input
                   value={ticketPrice}
                   onChange={(e) => { setupTouchedRef.current = true; setTicketPrice(e.target.value.replace(/[^0-9]/g, "")); }}
@@ -2065,11 +2064,11 @@ export default function BroadcastStudio() {
                 />
               </label>
               <label className="min-w-[160px] flex-1">
-                <span className="text-xs font-bold uppercase tracking-wider opacity-60">Seat limit (optional)</span>
+                <span className="text-xs font-bold uppercase tracking-wider opacity-60">{t("broadcastStudio.seatLimitLabel")}</span>
                 <input
                   value={ticketCapacity}
                   onChange={(e) => setTicketCapacity(e.target.value.replace(/[^0-9]/g, ""))}
-                  placeholder="No limit"
+                  placeholder={t("broadcastStudio.noLimitPlaceholder")}
                   inputMode="numeric"
                   disabled={isLivePhase}
                   className={`${inputCls} mt-1.5`}
@@ -2081,16 +2080,14 @@ export default function BroadcastStudio() {
           {ticketed && (
             <div className="mt-3 flex items-start justify-between gap-3">
               <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-                Run this show as a class: every ticket holder is an enrolled student,
-                and when the session ends the replay is listed as a course (as a draft —
-                you set the price and publish it).
+                {t("broadcastStudio.classBlurb")}
               </p>
               <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm">
                 <button
                   type="button"
                   role="switch"
                   aria-checked={isClass}
-                  aria-label="Run as a class"
+                  aria-label={t("broadcastStudio.runAsClass")}
                   disabled={isLivePhase}
                   onClick={() => { setupTouchedRef.current = true; setIsClass(!isClass); }}
                   className={`relative h-6 w-10 rounded-full transition-colors bdv-touch-switch ${isClass ? "bg-amber-400" : "bg-white/15"} ${isLivePhase ? "opacity-50" : ""}`}
@@ -2098,15 +2095,15 @@ export default function BroadcastStudio() {
                 >
                   <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-black transition-all ${isClass ? "left-[18px]" : "left-0.5"}`} />
                 </button>
-                Run as a class
+                {t("broadcastStudio.runAsClass")}
               </label>
             </div>
           )}
           {ticketed && isLivePhase && (
             <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-              The door is set for this show — price and seats can't change while you're live.{" "}
+              {t("broadcastStudio.doorSetNote")}{" "}
               <span className="font-bold text-amber-400" data-testid="text-tickets-sold">
-                {liveTicketsSold} ticket{liveTicketsSold === 1 ? "" : "s"} sold
+                {t(liveTicketsSold === 1 ? "broadcastStudio.ticketsSoldOne" : "broadcastStudio.ticketsSoldOther", { count: liveTicketsSold })}
               </span>
             </p>
           )}
@@ -2120,17 +2117,17 @@ export default function BroadcastStudio() {
             no key saved says exactly that — never "coming soon" for
             something that already works, and never a fake live. */}
         <div className={`mt-4 rounded-xl border p-3.5 ${isLight ? "border-[#C9A84C]/30 bg-white/40" : "border-white/10 bg-white/[0.03]"}`}>
-          <p className="text-xs font-bold uppercase tracking-wider opacity-60">Broadcasting to</p>
+          <p className="text-xs font-bold uppercase tracking-wider opacity-60">{t("broadcastStudio.broadcastingToLabel")}</p>
           <div className="mt-2 flex items-center gap-2 text-sm">
             <span className={`inline-block h-2 w-2 rounded-full ${isLivePhase ? "animate-pulse bg-red-500" : "bg-emerald-500"}`} />
-            <span className="font-bold">Your profile</span>
+            <span className="font-bold">{t("broadcastStudio.yourProfile")}</span>
             <span className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-              {isLivePhase ? "live now" : "ready"} · replay saves to your clips
+              {isLivePhase ? t("broadcastStudio.profileLiveLine") : t("broadcastStudio.profileReadyLine")}
             </span>
           </div>
           {transportKind === "own" && (
             <p className={`mt-1.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-              This site carries your stream itself — viewers see it a few seconds behind real time.
+              {t("broadcastStudio.ownTransportNote")}
             </p>
           )}
           <div className="mt-3 space-y-1.5 border-t border-dashed border-[#C9A84C]/25 pt-3">
@@ -2141,23 +2138,23 @@ export default function BroadcastStudio() {
                 .map((platform) => ({
                   platform,
                   label: platform.charAt(0).toUpperCase() + platform.slice(1),
-                  recordingNote: "Whether this destination keeps a recording is up to that platform's own settings.",
+                  recordingNote: t("broadcastStudio.destRecordingNoteFallback"),
                 })),
             ].map((p) => {
               const liveDest = liveDestinations.find((d) => d.platform === p.platform);
               const hasKey = savedDestinations.includes(p.platform);
               const badge =
                 liveDest?.status === "live"
-                  ? "Live now"
+                  ? t("broadcastStudio.badgeLiveNow")
                   : liveDest?.status === "error"
-                    ? "Couldn't relay"
+                    ? t("broadcastStudio.badgeCouldntRelay")
                     : liveDest?.status === "ended"
-                      ? "Ended"
+                      ? t("broadcastStudio.badgeEnded")
                       : liveDest && isLivePhase
-                        ? "Starting relay…"
+                        ? t("broadcastStudio.badgeStartingRelay")
                         : hasKey
-                          ? "Key saved — relays when you go live"
-                          : "No key saved";
+                          ? t("broadcastStudio.badgeKeySaved")
+                          : t("broadcastStudio.badgeNoKey");
               return (
                 <div key={p.platform} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm opacity-70">
                   <span className="font-semibold">{p.label}</span>
@@ -2173,15 +2170,11 @@ export default function BroadcastStudio() {
             })}
           </div>
           <p className={`mt-2.5 text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-            Multistreaming is on: save a destination's stream key in Multistream destinations below and your
-            broadcast relays there while you're live here. The relay copies your feed as-is — a destination that
-            can't take it (a browser feed in WebM, for example) shows the reason on its row instead of pretending
-            to be live. Each platform saves the stream its own way — the notes above are how they really work.
+            {t("broadcastStudio.multistreamNote")}
           </p>
           {transportKind !== "own" && (
             <p className={`mt-1.5 text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-              Right now this site sends broadcasts through the hosted transport, whose feed never passes through
-              this server — relays can't start from it, and a saved destination will show that reason while you're live.
+              {t("broadcastStudio.hostedTransportNote")}
             </p>
           )}
         </div>
@@ -2189,33 +2182,33 @@ export default function BroadcastStudio() {
         {/* Standalone recording — the Program feed, no broadcast needed */}
         <div className={`mt-4 rounded-xl border p-3.5 ${isLight ? "border-[#C9A84C]/30 bg-white/40" : "border-white/10 bg-white/[0.03]"}`}>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-bold uppercase tracking-wider opacity-60">Record</p>
+            <p className="text-xs font-bold uppercase tracking-wider opacity-60">{t("broadcastStudio.recordLabel")}</p>
             <Button
               variant="outline"
               className="gap-2"
               disabled={isLivePhase || recPhase === "saving"}
               onClick={() => void toggleRecord()}
-              title={isLivePhase ? "Your broadcast is already recording its replay" : "Record the Program feed without going live"}
+              title={isLivePhase ? t("broadcastStudio.recordTitleLive") : t("broadcastStudio.recordTitleIdle")}
               data-testid="btn-record"
             >
               {recPhase === "recording" ? (
                 <>
-                  <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" /> Stop · {formatDuration(recSecs)}
+                  <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" /> {t("broadcastStudio.recordStop")} · {formatDuration(recSecs)}
                 </>
               ) : recPhase === "saving" ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Saving…
+                  <Loader2 className="h-4 w-4 animate-spin" /> {t("broadcastStudio.recordSaving")}
                 </>
               ) : (
                 <>
-                  <Circle className="h-4 w-4 text-red-500" /> Record
+                  <Circle className="h-4 w-4 text-red-500" /> {t("broadcastStudio.recordLabel")}
                 </>
               )}
             </Button>
             <span className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
               {isLivePhase
-                ? "While you're live, the broadcast records its own replay automatically."
-                : "Record the Program feed any time — for clips, promos, or a rehearsal."}
+                ? t("broadcastStudio.recordLiveNote")
+                : t("broadcastStudio.recordIdleNote")}
             </span>
           </div>
           {recPhase === "failed" && recError && (
@@ -2224,12 +2217,10 @@ export default function BroadcastStudio() {
           {recPhase === "saved" && recResult && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
               <span className={isLight ? "text-[#2A1E07]" : "text-white/70"}>
-                Recording saved ({(recResult.blob.size / 1024 / 1024).toFixed(1)} MB
-                {recResult.storage === "memory" ? " — kept in memory, so download it before closing this tab" : ""}).
-                {recSavedLib ? " It's in your clips too." : ""}
+                {t("broadcastStudio.recordingSaved", { size: (recResult.blob.size / 1024 / 1024).toFixed(1), memoryNote: recResult.storage === "memory" ? t("broadcastStudio.recordingMemoryNote") : "" })}{recSavedLib ? t("broadcastStudio.recordingInClips") : ""}
               </span>
               <Button variant="outline" className="gap-2" onClick={downloadRecording} data-testid="btn-download-recording">
-                <Download className="h-4 w-4" /> Download
+                <Download className="h-4 w-4" /> {t("broadcastStudio.download")}
               </Button>
               {!recSavedLib && (
                 <Button
@@ -2240,7 +2231,7 @@ export default function BroadcastStudio() {
                   data-testid="btn-save-recording"
                 >
                   {recSavingLib ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                  Save to my clips
+                  {t("broadcastStudio.saveToMyClips")}
                 </Button>
               )}
             </div>
@@ -2249,17 +2240,17 @@ export default function BroadcastStudio() {
 
         {recordNote === "saved" && (
           <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-500">
-            <CheckCircle2 className="h-4 w-4" /> Recording saved — it's in your clips, and on the watch page as the replay.
+            <CheckCircle2 className="h-4 w-4" /> {t("broadcastStudio.recordNoteSaved")}
           </p>
         )}
         {recordNote === "failed" && (
           <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-red-400">
-            <AlertTriangle className="h-4 w-4" /> The stream ended fine, but the recording didn't save.
+            <AlertTriangle className="h-4 w-4" /> {t("broadcastStudio.recordNoteFailed")}
           </p>
         )}
         {recordNote === "saving" && (
           <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-amber-500" data-testid="record-note-saving">
-            <Loader2 className="h-4 w-4 animate-spin" /> Still saving on the server — the replay lands in your clips when it's ready. You don't need to keep this page open.
+            <Loader2 className="h-4 w-4 animate-spin" /> {t("broadcastStudio.recordNoteSaving")}
           </p>
         )}
         {recordWarning && <p className="mt-2 text-xs text-amber-500">{recordWarning}</p>}
@@ -2268,13 +2259,13 @@ export default function BroadcastStudio() {
             {phase === "live" && !announcedLive && (
               <Button onClick={() => announce("live")} disabled={announcing} variant="outline" className="gap-2 border-amber-400/30 text-amber-300" data-testid="btn-announce-live">
                 {announcing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Megaphone className="h-4 w-4" />}
-                Announce to Discord
+                {t("broadcastStudio.announceLive")}
               </Button>
             )}
             {phase !== "live" && (recordNote === "saved" || recordNote === "failed") && !announcedEnd && (
               <Button onClick={() => announce("ended")} disabled={announcing} variant="outline" className="gap-2 border-amber-400/30 text-amber-300" data-testid="btn-announce-ended">
                 {announcing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Megaphone className="h-4 w-4" />}
-                Post the wrap-up to Discord
+                {t("broadcastStudio.announceEnded")}
               </Button>
             )}
           </div>
@@ -2296,10 +2287,9 @@ export default function BroadcastStudio() {
           <LiveChatPanel streamId={liveId} className="h-[420px]" />
         ) : (
           <div className={`rounded-2xl border p-5 md:p-6 ${panel}`}>
-            <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">Stream chat</h3>
+            <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">{t("broadcastStudio.streamChatHeading")}</h3>
             <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-              Chat opens with your stream — go live and the conversation lands here, where you can read it, post, and
-              moderate while you broadcast.
+              {t("broadcastStudio.streamChatBody")}
             </p>
           </div>
         )}
@@ -2308,22 +2298,22 @@ export default function BroadcastStudio() {
       {/* ── Stream Controller ── */}
       <section className={`mb-6 rounded-2xl border p-5 md:p-6 ${panel}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">Stream Controller</h3>
+          <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">{t("broadcastStudio.controllerHeading")}</h3>
           <span className={`flex items-center gap-1.5 text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/40"}`} role="status">
             <span className={`inline-block h-2 w-2 rounded-full ${controllerLinkUp ? "bg-emerald-500" : controllerLinkDown ? "bg-red-400" : "bg-white/30"}`} />
             {controllerLinkUp
-              ? "Phone remote link: ready"
+              ? t("broadcastStudio.phoneLinkReady")
               : controllerLinkDown
-                ? "Phone remote link: unavailable — the controls on this screen still run your show"
-                : "Phone remote link: connecting…"}
+                ? t("broadcastStudio.phoneLinkUnavailable")
+                : t("broadcastStudio.phoneLinkConnecting")}
           </span>
         </div>
         <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-          Big buttons for running the show — here, or from your phone: open the{" "}
+          {t("broadcastStudio.controllerBodyStart")}{" "}
           <Link href="/go-live/controller" className="font-bold text-amber-500 underline underline-offset-2">
-            Stream Controller
+            {t("broadcastStudio.controllerLinkText")}
           </Link>{" "}
-          on your phone and it pairs with this studio automatically, because it's signed in as you.
+          {t("broadcastStudio.controllerBodyEnd")}
         </p>
         <div className="mt-4 rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-3.5" data-dark-lock>
           <StreamDeck
@@ -2338,18 +2328,17 @@ export default function BroadcastStudio() {
 
       {/* ── Behind me ── */}
       <section className={`mb-6 rounded-2xl border p-5 md:p-6 ${panel}`}>
-        <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">Behind me</h3>
+        <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">{t("broadcastStudio.behindMeHeading")}</h3>
         <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-          Your background lives here — turn on the green screen or a backdrop, then pick what sits behind you in
-          this same panel: a built-in scene, or your own photo.
+          {t("broadcastStudio.behindMeBody")}
         </p>
-        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Background mode">
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("broadcastStudio.backgroundModeLabel")}>
           {(
             [
-              ["green", "Green Screen"],
-              ["blur", "Blur"],
-              ["image", "Backdrop"],
-              ["none", "Original"],
+              ["green", t("broadcastStudio.modeGreen")],
+              ["blur", t("broadcastStudio.modeBlur")],
+              ["image", t("broadcastStudio.modeBackdrop")],
+              ["none", t("broadcastStudio.modeOriginal")],
             ] as Array<[BackgroundMode, string]>
           ).map(([m, label]) => (
             <button aria-pressed={mode === m}
@@ -2374,16 +2363,16 @@ export default function BroadcastStudio() {
         </div>
         {engineDown && (
           <p className={`mt-2 text-xs font-semibold ${isLight ? "text-[#8a6d1f]" : "text-amber-200/80"}`} data-testid="engine-down-note">
-            Background effects couldn&rsquo;t load — camera is running plain.
+            {t("broadcastStudio.engineDownNote")}
           </p>
         )}
-        <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Background quality">
-          <span className={`text-xs font-bold uppercase tracking-wider ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>Quality</span>
+        <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label={t("broadcastStudio.backgroundQualityLabel")}>
+          <span className={`text-xs font-bold uppercase tracking-wider ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("broadcastStudio.qualityLabel")}</span>
           {(
             [
-              ["auto", "Auto"],
-              ["pro", "Pro"],
-              ["tasks", "MediaPipe"],
+              ["auto", t("broadcastStudio.qualityAuto")],
+              ["pro", t("broadcastStudio.qualityPro")],
+              ["tasks", t("broadcastStudio.qualityMediaPipe")],
             ] as Array<[BackgroundQuality, string]>
           ).map(([q, label]) => (
             <button
@@ -2403,39 +2392,36 @@ export default function BroadcastStudio() {
           ))}
         </div>
         <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-          Auto runs the Pro cutout and steps its quality down on its own if your device can&rsquo;t hold it — it never
-          swaps engines behind your back. Pro holds the sharpest cutout. MediaPipe is the lighter per-frame cutout:
-          easier on slower devices, less steady when you move. The engine only changes when you change it here.
+          {t("broadcastStudio.qualityBody")}
         </p>
         {phase !== "off" && (
           <p className={`mt-2 text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`} data-testid="engine-status">
-            Background engine: {engineKind === "pro" ? "Pro" : engineKind === "tasks" ? "MediaPipe Tasks" : "Off"}
+            {t("broadcastStudio.engineStatusLabel")} {engineKind === "pro" ? t("broadcastStudio.enginePro") : engineKind === "tasks" ? t("broadcastStudio.engineTasks") : t("broadcastStudio.engineOff")}
           </p>
         )}
         {phase !== "off" && engineDetail?.fellBack && (
           <p className={`mt-1 text-xs font-semibold ${isLight ? "text-[#8a6d1f]" : "text-amber-200/80"}`} data-testid="engine-fallback-note">
             {engineDetail.reason === "pro-stopped"
-              ? "Pro engine stopped on this device — camera is running plain. Try MediaPipe, or reopen the studio."
+              ? t("broadcastStudio.engineFallbackProStopped")
               : engineDetail.reason === "tasks-stopped"
-                ? "MediaPipe engine stopped on this device — camera is running plain. Try Pro, or reopen the studio."
+                ? t("broadcastStudio.engineFallbackTasksStopped")
                 : engineDetail.reason === "tasks-init-failed"
-                  ? "MediaPipe engine couldn't start on this device — camera is running plain."
-                  : "Pro engine couldn't start on this device — camera is running plain."}
+                  ? t("broadcastStudio.engineFallbackTasksInit")
+                  : t("broadcastStudio.engineFallbackProInit")}
           </p>
         )}
         {greenScreenCueVisible(mode) && (
           <p className={`mt-4 text-xs font-semibold ${isLight ? "text-[#8a6d1f]" : "text-amber-200/80"}`} data-testid="gs-bg-cue">
-            Green screen is on — pick any background below, or upload your own photo, and it goes right behind
-            you. It&rsquo;s all one step, right here.
+            {t("broadcastStudio.greenScreenCue")}
           </p>
         )}
         <p className={`mt-4 text-xs font-bold uppercase tracking-wider ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-          Your background
+          {t("broadcastStudio.yourBackground")}
         </p>
         <div
           className="mt-2 grid max-h-56 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-6"
           role="group"
-          aria-label="Your background"
+          aria-label={t("broadcastStudio.yourBackground")}
         >
           {BACKDROPS.map((b) => {
             const active = isSelectionActive(backdropSel, { kind: "builtin", id: b.id }) && mode === "image";
@@ -2489,10 +2475,10 @@ export default function BroadcastStudio() {
           >
             <span className={`flex aspect-video w-full flex-col items-center justify-center gap-1 rounded ${isLight ? "text-[#6B5B36]" : "text-white/60"}`}>
               <ImagePlus className="h-5 w-5" />
-              <span className="text-[11px] font-bold leading-tight">Upload your photo</span>
+              <span className="text-[11px] font-bold leading-tight">{t("broadcastStudio.uploadPhoto")}</span>
             </span>
             <span className={`mt-1 block text-[11px] leading-tight ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-              JPG, PNG or WebP
+              {t("broadcastStudio.uploadFormats")}
             </span>
             <input
               type="file"
@@ -2509,8 +2495,8 @@ export default function BroadcastStudio() {
           <input
             id="backdrop-url"
             type="text"
-            aria-label="Backdrop image URL"
-            placeholder="…or paste your own backdrop image URL"
+            aria-label={t("broadcastStudio.backdropUrlLabel")}
+            placeholder={t("broadcastStudio.backdropUrlPlaceholder")}
             className={`${inputCls} min-w-[220px] flex-1`}
             onKeyDown={(e) => {
               if (e.key !== "Enter") return;
@@ -2524,7 +2510,7 @@ export default function BroadcastStudio() {
           <div className="mt-5 border-t border-dashed border-[#C9A84C]/25 pt-4" data-testid="greenscreen-finetune">
             <div className="flex items-center justify-between gap-2">
               <p className={`text-xs font-bold uppercase tracking-wider ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-                Fine-tune your cutout
+                {t("broadcastStudio.fineTuneHeading")}
               </p>
               <button
                 type="button"
@@ -2532,18 +2518,17 @@ export default function BroadcastStudio() {
                 className={`text-xs font-bold underline underline-offset-2 ${isLight ? "text-[#8a6d1f]" : "text-amber-200/80"}`}
                 data-testid="btn-finetune-reset"
               >
-                Reset to standard
+                {t("broadcastStudio.resetToStandard")}
               </button>
             </div>
             <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-              Every slider applies live and stays saved on this device. Standard is the picture you already
-              know — nothing changes until you move one.
+              {t("broadcastStudio.fineTuneBody")}
             </p>
             <div className="mt-3 grid gap-x-5 gap-y-3 sm:grid-cols-2">
               {FINE_TUNE_SLIDERS.filter((s) => s.modes.includes(mode)).map((s) => (
                 <label key={s.key} className="block">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className={`text-xs font-bold ${isLight ? "text-[#6B5B36]" : "text-white/60"}`}>{s.label}</span>
+                    <span className={`text-xs font-bold ${isLight ? "text-[#6B5B36]" : "text-white/60"}`}>{t(s.labelKey)}</span>
                     <span className={`text-xs font-black tabular-nums ${isLight ? "text-[#7A5A12]" : "text-[#fbbf24]"}`}>
                       {s.format(fineTune[s.key])}
                     </span>
@@ -2554,13 +2539,13 @@ export default function BroadcastStudio() {
                     max={s.max}
                     step={s.step}
                     value={fineTune[s.key]}
-                    aria-label={s.label}
+                    aria-label={t(s.labelKey)}
                     onChange={(e) => applyFineTune({ [s.key]: Number(e.target.value) })}
                     className="mt-1 w-full accent-[#C9A84C]"
                     data-testid={`slider-finetune-${s.key}`}
                   />
                   <span className={`mt-0.5 block text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-                    {s.hint}
+                    {t(s.hintKey)}
                   </span>
                 </label>
               ))}
@@ -2571,8 +2556,8 @@ export default function BroadcastStudio() {
 
       {/* ── Camera effects ── */}
       <section className={`mb-6 rounded-2xl border p-5 md:p-6 ${panel}`}>
-        <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">Camera effects</h3>
-        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Camera effect presets">
+        <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">{t("broadcastStudio.cameraEffectsHeading")}</h3>
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("broadcastStudio.cameraEffectPresetsLabel")}>
           {CAMERA_EFFECTS.map((e) => (
             <button
               key={e.id}
@@ -2592,14 +2577,14 @@ export default function BroadcastStudio() {
 
       {/* ── Voice ── */}
       <section className={`rounded-2xl border p-5 md:p-6 ${panel}`}>
-        <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">Voice</h3>
-        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Noise cancellation level">
-          <span className="text-xs font-bold uppercase tracking-wider opacity-60">Noise Cancellation</span>
+        <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">{t("broadcastStudio.voiceHeading")}</h3>
+        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={t("broadcastStudio.noiseCancellationLevelLabel")}>
+          <span className="text-xs font-bold uppercase tracking-wider opacity-60">{t("broadcastStudio.noiseCancellationLabel")}</span>
           {(
             [
-              ["off", "Off"],
-              ["on", "On"],
-              ["max", "Max"],
+              ["off", t("broadcastStudio.ncOff")],
+              ["on", t("broadcastStudio.ncOn")],
+              ["max", t("broadcastStudio.ncMax")],
             ] as Array<[NoiseCancellationLevel, string]>
           ).map(([lvl, label]) => (
             <button
@@ -2610,7 +2595,7 @@ export default function BroadcastStudio() {
               onClick={async () => {
                 setNc(lvl);
                 if (!changerRef.current) {
-                  setNcMsg(lvl === "off" ? "Noise cancellation is off — your mic will pass through unchanged." : "Noise cancellation will start with the camera.");
+                  setNcMsg(lvl === "off" ? t("broadcastStudio.ncOffMsg") : t("broadcastStudio.ncWillStartMsg"));
                   return;
                 }
                 await changerRef.current.setNoiseCancellation(lvl).catch((err) => setNcMsg(describeError(err)));
@@ -2625,8 +2610,8 @@ export default function BroadcastStudio() {
         <div className="mt-3">
           <VoiceMeter getAnalyser={getAnalyser} />
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Voice effect presets">
-          <span className="text-xs font-bold uppercase tracking-wider opacity-60">Voice Effects</span>
+        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={t("broadcastStudio.voiceEffectPresetsLabel")}>
+          <span className="text-xs font-bold uppercase tracking-wider opacity-60">{t("broadcastStudio.voiceEffectsLabel")}</span>
           {VOICE_EFFECTS.map((e) => (
             <button
               key={e.id}
@@ -2636,7 +2621,7 @@ export default function BroadcastStudio() {
               onClick={async () => {
                 setFx(e.id);
                 if (!changerRef.current) {
-                  setNcMsg(e.id === "none" ? "Voice effects are off." : `${e.label} will be on your voice when you start the camera.`);
+                  setNcMsg(e.id === "none" ? t("broadcastStudio.voiceEffectsOffMsg") : t("broadcastStudio.voiceEffectWillApply", { label: e.label }));
                   return;
                 }
                 await changerRef.current.setVoiceEffect(e.id).catch((err) => setNcMsg(describeError(err)));
@@ -2663,13 +2648,13 @@ export default function BroadcastStudio() {
         <div className="mt-5 border-t border-dashed border-[#C9A84C]/25 pt-4">
           <div className="mb-1.5 flex items-center justify-between">
             <p className={`flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide ${isLight ? "text-[#6B5B36]" : "text-zinc-400"}`}>
-              <Keyboard className="h-3.5 w-3.5" /> Hotkeys
+              <Keyboard className="h-3.5 w-3.5" /> {t("broadcastStudio.hotkeysLabel")}
             </p>
             <button
               type="button"
               role="switch"
               aria-checked={hotkeysOn}
-              aria-label="Hotkeys"
+              aria-label={t("broadcastStudio.hotkeysLabel")}
               onClick={() => setHotkeysOn((v) => !v)}
               className={`relative h-5 w-9 rounded-full transition ${hotkeysOn ? "bg-[#C9A84C]" : "bg-zinc-500"}`}
               data-testid="switch-hotkeys"
@@ -2678,21 +2663,21 @@ export default function BroadcastStudio() {
             </button>
           </div>
           <ul className={`grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] sm:grid-cols-3 ${isLight ? "text-[#6B5B36]" : "text-zinc-400"}`}>
-            <li><strong>1–9</strong> take scene to Program</li>
-            <li><strong>T</strong> transition (fade)</li>
-            <li><strong>C</strong> cut to Preview scene</li>
-            <li><strong>M</strong> mute / unmute mic</li>
-            <li><strong>R</strong> start / stop recording</li>
+            <li><strong>1–9</strong> {t("broadcastStudio.hotkeyTakeScene")}</li>
+            <li><strong>T</strong> {t("broadcastStudio.hotkeyTransition")}</li>
+            <li><strong>C</strong> {t("broadcastStudio.hotkeyCut")}</li>
+            <li><strong>M</strong> {t("broadcastStudio.hotkeyMute")}</li>
+            <li><strong>R</strong> {t("broadcastStudio.hotkeyRecord")}</li>
           </ul>
           <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-zinc-500"}`}>
-            Hotkeys pause while you're typing in a field, and R stays out of the way while you're live (the broadcast records itself).
+            {t("broadcastStudio.hotkeysNote")}
           </p>
         </div>
       </section>
 
       <p className={`mt-6 flex items-center gap-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/35"}`}>
         <RotateCcw className="h-3.5 w-3.5 shrink-0" />
-        Everything applies live — switch scenes, backdrops, effects, and voices mid-stream and the audience sees it instantly.
+        {t("broadcastStudio.footerNote")}
       </p>
     </div>
   );

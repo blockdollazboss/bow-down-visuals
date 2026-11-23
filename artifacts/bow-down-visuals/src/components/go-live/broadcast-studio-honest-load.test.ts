@@ -69,12 +69,12 @@ describe("pre-flight: probes record only on ok, so failure paints nothing", () =
   it("the not-switched-on banner is gated on a proven false, never on a null probe", () => {
     expect(studio).toContain("const [configured, setConfigured] = useState<boolean | null>(null);");
     expect(studio).toContain("{configured === false && (");
-    expect(studio).toContain("Live streaming isn't switched on yet.");
+    expect(studio).toContain('t("broadcastStudio.notSwitchedOnTitle")');
   });
 
   it("the leftover banner renders only from the proven live_stream payload", () => {
     expect(studio).toContain("{leftover && (");
-    expect(studio).toContain("A stream is still marked live:");
+    expect(studio).toContain('t("broadcastStudio.leftoverTitle", { title: leftover.title })');
   });
 
   it("discord readiness records only on ok and merely gates the announce action", () => {
@@ -162,16 +162,16 @@ describe("end leftover: success is announced only on an ok response (fixed in th
   });
 
   it("the success toast rides the same ok path; failure lands in the honest catch", () => {
-    expect(endLeftover.indexOf("setLeftover(null);")).toBeLessThan(endLeftover.indexOf('title: "Stream ended"'));
-    expect(endLeftover).toContain('toast({ title: "Couldn\'t end it", description: "Try again in a moment.", variant: "destructive" });');
+    expect(endLeftover.indexOf("setLeftover(null);")).toBeLessThan(endLeftover.indexOf('title: t("broadcastStudio.streamEndedTitle")'));
+    expect(endLeftover).toContain('toast({ title: t("broadcastStudio.couldntEndTitle"), description: t("broadcastStudio.couldntEndDesc"), variant: "destructive" });');
   });
 });
 
 describe("the discord announce already checked its write — unchanged", () => {
   it("announce throws the server's message on a non-ok response before marking announced", () => {
     const announce = studio.slice(studio.indexOf("async function announce("), studio.indexOf("/* Stream health while live"));
-    expect(announce).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Announce failed"));');
-    expect(announce.indexOf('throw new Error(apiErrorMessage(data, "Announce failed"))')).toBeLessThan(
+    expect(announce).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("broadcastStudio.announceFailed")));');
+    expect(announce.indexOf('throw new Error(apiErrorMessage(data, t("broadcastStudio.announceFailed")))')).toBeLessThan(
       announce.indexOf("setAnnouncedLive(true);"),
     );
   });

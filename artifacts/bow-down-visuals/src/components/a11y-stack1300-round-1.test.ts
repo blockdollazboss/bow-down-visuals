@@ -128,7 +128,7 @@ describe("World frame contracts (acquitted in round 1 — pinned so they hold)",
   it("the station sheet is an honestly modeless dialog: labelled, named close, Escape closes", () => {
     expect(panel).toContain('role="dialog"');
     expect(panel).toContain("aria-label={name}");
-    expect(panel).toContain("aria-label={`Close ${name}`}");
+    expect(panel).toContain('aria-label={t("worldStationPanel.panel.closeStation", { name })}');
     expect(panel).toContain('e.key === "Escape"');
     /* Modeless by design (the room stays live behind the sheet): it
        must never CLAIM modal semantics it does not implement. */

@@ -51,11 +51,11 @@ describe("B5-04 — seam rails are the shared editor's own rails", () => {
   it("the editor's defining surfaces are present in the shared component", () => {
     for (const marker of [
       "data-testid=\"builtin-looks\"",
-      "Multi-format export (server)",
-      "Batch look-sync",
-      "Preset packs",
-      "Download layer set (.zip)",
-      "Remove background — Pro matting (free, on-device)",
+      't("photoCanvasEditor.exportTitle")',
+      't("photoCanvasEditor.batchTitle")',
+      't("photoCanvasEditor.presetPacksTitle")',
+      't("photoCanvasEditor.downloadLayerSet")',
+      't("photoCanvasEditor.removeBg")',
     ]) {
       expect(editor, `shared editor lost: ${marker}`).toContain(marker);
     }

@@ -1,6 +1,7 @@
 import { plainErrorText } from "../lib/api-error";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useRoute } from "wouter";
 import { Users, Crown, Trash2, Send, Megaphone, ShieldAlert, Hash, MessagesSquare, Pin, Lock, ArrowLeft, Plus, Ban, Settings2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -19,7 +20,7 @@ import { ReportButton } from "@/components/social/ReportButton";
    Money path: owners get the paid-tier nudge -> /memberships.
    Group settings (stack1400 ruling #10): name / description / cover /
    public-private, edited by owner+admin from the About tab; ownership
-   transfer (owner only) rides the Members tab's "Make owner" button.
+   transfer (owner only) rides the Members tab's t("groupDetail.makeOwner") button.
    Group deletion stays admin-assisted — no delete control here. */
 
 interface ProfileCard { slug: string; displayName: string; avatarUrl: string | null }
@@ -87,14 +88,19 @@ interface ForumReply {
 }
 interface ForumCaps { can_post: boolean; can_moderate: boolean; can_manage_channels: boolean }
 
+const TAB_LABEL_KEYS = {
+  about: "groupDetail.tab_about", feed: "groupDetail.tab_feed", forum: "groupDetail.tab_forum", members: "groupDetail.tab_members",
+} as const;
+
 export default function GroupDetail() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [, params] = useRoute("/groups/:slug");
   const slug = params?.slug ?? "";
   const api = useCommunityApi();
   const { user } = useAuth();
   const [group, setGroup] = useState<GroupDetail | null>(null);
-  usePageTitle(group?.name ?? "Group", "A creator community on Bow Down Visuals.");
+  usePageTitle(group?.name ?? t("groupDetail.groupFallback"), t("groupDetail.pageDesc"));
   const [ownerProfile, setOwnerProfile] = useState<{ slug: string; displayName: string } | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   /* Bans (stack1400 #11): the viewer's own ban power comes from the
@@ -187,59 +193,59 @@ export default function GroupDetail() {
 
   async function join() {
     setBusy(true);
-    try { await api.post(`/api/groups/${slug}/join`); setNotice("You're in. Make some noise. 🦈"); await load(); }
-    catch (e) { setNotice(plainErrorText(e, "Couldn't join.")); }
+    try { await api.post(`/api/groups/${slug}/join`); setNotice(t("groupDetail.joinedNotice")); await load(); }
+    catch (e) { setNotice(plainErrorText(e, t("groupDetail.joinFailed"))); }
     finally { setBusy(false); }
   }
   async function leave() {
     setBusy(true);
-    try { await api.post(`/api/groups/${slug}/leave`); setNotice("You left the crew."); await load(); }
-    catch (e) { setNotice(plainErrorText(e, "Couldn't leave.")); }
+    try { await api.post(`/api/groups/${slug}/leave`); setNotice(t("groupDetail.leftNotice")); await load(); }
+    catch (e) { setNotice(plainErrorText(e, t("groupDetail.leaveFailed"))); }
     finally { setBusy(false); }
   }
   async function post() {
     if (!draft.trim()) return;
     setBusy(true);
     try { await api.post(`/api/groups/${slug}/posts`, { body: draft.trim() }); setDraft(""); await load(); }
-    catch (e) { setNotice(plainErrorText(e, "Couldn't post.")); }
+    catch (e) { setNotice(plainErrorText(e, t("groupDetail.postFailed"))); }
     finally { setBusy(false); }
   }
   async function deletePost(id: string) {
-    if (!window.confirm("Delete this post?")) return;
+    if (!window.confirm(t("groupDetail.deletePostConfirm"))) return;
     try { await api.del(`/api/groups/${slug}/posts/${id}`); await load(); }
-    catch (e) { setNotice(plainErrorText(e, "Couldn't delete.")); }
+    catch (e) { setNotice(plainErrorText(e, t("groupDetail.deleteFailed"))); }
   }
   async function removeMember(userId: string) {
-    if (!window.confirm("Remove this member from the group?")) return;
-    try { await api.del(`/api/groups/${slug}/members/${userId}`); setNotice("Member removed."); await load(); }
-    catch (e) { setNotice(plainErrorText(e, "Couldn't remove them.")); }
+    if (!window.confirm(t("groupDetail.removeMemberConfirm"))) return;
+    try { await api.del(`/api/groups/${slug}/members/${userId}`); setNotice(t("groupDetail.memberRemovedNotice")); await load(); }
+    catch (e) { setNotice(plainErrorText(e, t("groupDetail.removeFailed"))); }
   }
   /* Remove-and-ban (stack1400 #11): the member goes and a durable ban
      keeps them out — they can't rejoin or be re-admitted until an
      admin unbans them. Rides the member-removal door with ?ban=1. */
   async function banMember(userId: string) {
-    if (!window.confirm("Remove and ban this member? They won't be able to rejoin until an admin unbans them.")) return;
+    if (!window.confirm(t("groupDetail.banConfirm"))) return;
     try {
       await api.del(`/api/groups/${slug}/members/${userId}?ban=1`);
-      setNotice("Member removed and banned.");
+      setNotice(t("groupDetail.bannedNotice"));
       setBansLoaded(false);
       await load();
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't ban them.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.banFailed"))); }
   }
   async function loadBans() {
     try {
       const d = (await api.get(`/api/groups/${slug}/bans`)) as { bans: GroupBan[] };
       setBans(d.bans); setBansLoaded(true);
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't load the banned list.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.bannedListFailed"))); }
   }
   useEffect(() => {
     if (tab === "members" && canBan && !bansLoaded) { void loadBans(); }
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [tab, canBan, bansLoaded]);
   async function unban(userId: string) {
-    if (!window.confirm("Unban this person? They'll be able to join the group again.")) return;
-    try { await api.del(`/api/groups/${slug}/bans/${userId}`); setNotice("Unbanned — they can join again."); await loadBans(); }
-    catch (e) { setNotice(plainErrorText(e, "Couldn't unban them.")); }
+    if (!window.confirm(t("groupDetail.unbanConfirm"))) return;
+    try { await api.del(`/api/groups/${slug}/bans/${userId}`); setNotice(t("groupDetail.unbannedNotice")); await loadBans(); }
+    catch (e) { setNotice(plainErrorText(e, t("groupDetail.unbanFailed"))); }
   }
   /* ── Group settings + ownership (stack1400 ruling #10) ─────────────── */
   function openSettings() {
@@ -259,25 +265,25 @@ export default function GroupDetail() {
     if (cover && cover !== group.cover_url) patch.cover_url = cover;
     if (!cover && group.cover_url) patch.cover_url = null;
     if (settingsPublic !== group.is_public) patch.is_public = settingsPublic;
-    if (Object.keys(patch).length === 0) { setNotice("Nothing changed."); setShowSettings(false); return; }
+    if (Object.keys(patch).length === 0) { setNotice(t("groupDetail.nothingChangedNotice")); setShowSettings(false); return; }
     setBusy(true);
     try {
       await api.patch(`/api/groups/${slug}`, patch);
-      setNotice("Group settings saved.");
+      setNotice(t("groupDetail.settingsSavedNotice"));
       setShowSettings(false);
       await load();
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't save settings.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.settingsSaveFailed"))); }
     finally { setBusy(false); }
   }
   async function transferOwnership(m: Member) {
-    const name = m.profile?.displayName ?? "this member";
-    if (!window.confirm(`Hand ownership of "${group?.name}" to ${name}? They become the owner and you step into the role they hold now. Only the new owner can hand it back.`)) return;
+    const name = m.profile?.displayName ?? t("groupDetail.thisMember");
+    if (!window.confirm(t("groupDetail.transferConfirm", { group: group?.name, name }))) return;
     setBusy(true);
     try {
       await api.post(`/api/groups/${slug}/transfer`, { user_id: m.user_id });
-      setNotice(`👑 ${name} owns the crew now.`);
+      setNotice(t("groupDetail.transferNotice", { name }));
       await load();
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't transfer ownership.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.transferFailed"))); }
     finally { setBusy(false); }
   }
   async function sendBroadcast() {
@@ -285,9 +291,9 @@ export default function GroupDetail() {
     setBusy(true);
     try {
       const d = (await api.post(`/api/groups/${slug}/broadcast`, { body: broadcast.trim() })) as { sent: number };
-      setNotice(`Broadcast sent to ${d.sent} members. 📣`);
+      setNotice(t("groupDetail.broadcastSentNotice", { count: d.sent }));
       setBroadcast(""); setShowBroadcast(false);
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't broadcast.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.broadcastFailed"))); }
     finally { setBusy(false); }
   }
 
@@ -320,7 +326,7 @@ export default function GroupDetail() {
     }
     setKnock(null);
     try { await loadThreadsFor(c.id); }
-    catch (e) { setNotice(plainErrorText(e, "Couldn't load threads.")); }
+    catch (e) { setNotice(plainErrorText(e, t("groupDetail.loadThreadsFailed"))); }
   }
   async function loadForum(openFirst = true) {
     try {
@@ -337,7 +343,7 @@ export default function GroupDetail() {
       const targetChannel = d.channels.find((c) => c.id === target) ?? null;
       if (targetChannel && openFirst) await openChannelDoor(targetChannel);
       if (!target) setThreads([]);
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't load the forum.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.loadForumFailed"))); }
   }
   useEffect(() => {
     if (tab === "forum" && !forumLoaded) { void loadForum(); }
@@ -348,7 +354,7 @@ export default function GroupDetail() {
     if (c) { await openChannelDoor(c); return; }
     setChannelId(id); setOpenThread(null); setShowThreadForm(false);
     try { await loadThreadsFor(id); }
-    catch (e) { setNotice(plainErrorText(e, "Couldn't load threads.")); }
+    catch (e) { setNotice(plainErrorText(e, t("groupDetail.loadThreadsFailed"))); }
   }
   async function createChannel() {
     if (!channelName.trim()) return;
@@ -360,7 +366,7 @@ export default function GroupDetail() {
       });
       setChannelName(""); setChannelDesc(""); setChannelGateTier(""); setShowChannelForm(false);
       setForumLoaded(false); await loadForum();
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't open the channel.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.openChannelFailed"))); }
     finally { setBusy(false); }
   }
   /** Channel settings: set or clear the open channel's tier gate.
@@ -373,18 +379,18 @@ export default function GroupDetail() {
       await api.patch(`/api/groups/${slug}/forum/channels/${channelId}`, {
         min_fan_tier_id: tierId === "" ? null : tierId,
       });
-      setNotice(tierId === "" ? "Room reopened to the whole crew." : "Room gated — fan members at that tier and up can enter.");
+      setNotice(tierId === "" ? t("groupDetail.roomReopenedNotice") : t("groupDetail.roomGatedNotice"));
       setForumLoaded(false); await loadForum();
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't change the room's gate.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.gateChangeFailed"))); }
     finally { setBusy(false); }
   }
   async function closeChannel(id: string) {
-    if (!window.confirm("Close this channel? Its threads and replies go with it.")) return;
+    if (!window.confirm(t("groupDetail.closeChannelConfirm"))) return;
     try {
       await api.del(`/api/groups/${slug}/forum/channels/${id}`);
       if (channelId === id) { setChannelId(null); setThreads([]); setOpenThread(null); }
       setForumLoaded(false); await loadForum(false);
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't close the channel.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.closeChannelFailed"))); }
   }
   async function createThread() {
     if (!channelId || !threadTitle.trim() || !threadBody.trim()) return;
@@ -397,7 +403,7 @@ export default function GroupDetail() {
       setThreadTitle(""); setThreadBody(""); setThreadTags(""); setShowThreadForm(false);
       await loadThreadsFor(channelId);
       setForumLoaded(false); await loadForum(false);
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't start the thread.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.startThreadFailed"))); }
     finally { setBusy(false); }
   }
   async function openThreadView(id: string) {
@@ -407,7 +413,7 @@ export default function GroupDetail() {
     } catch (e) {
       const k = knockFromError(e);
       if (k) { setKnock(k); setOpenThread(null); return; }
-      setNotice(plainErrorText(e, "Couldn't load the thread."));
+      setNotice(plainErrorText(e, t("groupDetail.loadThreadFailed")));
     }
   }
   async function postReply() {
@@ -418,37 +424,37 @@ export default function GroupDetail() {
       setReplyDraft("");
       await openThreadView(openThread.thread.id);
       if (channelId) await loadThreadsFor(channelId);
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't post your reply.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.postReplyFailed"))); }
     finally { setBusy(false); }
   }
   async function deleteThread(id: string) {
-    if (!window.confirm("Delete this thread and its replies?")) return;
+    if (!window.confirm(t("groupDetail.deleteThreadConfirm"))) return;
     try {
       await api.del(`/api/groups/${slug}/forum/threads/${id}`);
       if (openThread?.thread.id === id) setOpenThread(null);
       if (channelId) await loadThreadsFor(channelId);
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't delete the thread.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.deleteThreadFailed"))); }
   }
   async function deleteReply(threadId: string, replyId: string) {
-    if (!window.confirm("Delete this reply?")) return;
+    if (!window.confirm(t("groupDetail.deleteReplyConfirm"))) return;
     try {
       await api.del(`/api/groups/${slug}/forum/threads/${threadId}/replies/${replyId}`);
       await openThreadView(threadId);
       if (channelId) await loadThreadsFor(channelId);
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't delete the reply.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.deleteReplyFailed"))); }
   }
-  async function moderateThread(t: ForumThread, patch: { is_pinned?: boolean; is_locked?: boolean }) {
+  async function moderateThread(thread: ForumThread, patch: { is_pinned?: boolean; is_locked?: boolean }) {
     try {
-      const d = (await api.patch(`/api/groups/${slug}/forum/threads/${t.id}`, patch)) as { thread: ForumThread };
-      setThreads((prev) => prev.map((x) => (x.id === t.id ? d.thread : x)));
-      if (openThread?.thread.id === t.id) setOpenThread({ thread: d.thread, replies: openThread.replies });
+      const d = (await api.patch(`/api/groups/${slug}/forum/threads/${thread.id}`, patch)) as { thread: ForumThread };
+      setThreads((prev) => prev.map((x) => (x.id === thread.id ? d.thread : x)));
+      if (openThread?.thread.id === thread.id) setOpenThread({ thread: d.thread, replies: openThread.replies });
       if (channelId) await loadThreadsFor(channelId);
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't update the thread.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("groupDetail.updateThreadFailed"))); }
   }
 
-  if (loading) return <div className="min-h-screen bg-black text-white"><Loading label="Loading the crew" /></div>;
+  if (loading) return <div className="min-h-screen bg-black text-white"><Loading label={t("groupDetail.loadingCrew")} /></div>;
   if (error || !group) return (
-    <div className="min-h-screen bg-black px-6 py-16 text-white"><ErrorBox message={error ?? "Group not found."} onRetry={load} /></div>
+    <div className="min-h-screen bg-black px-6 py-16 text-white"><ErrorBox message={error ?? t("groupDetail.groupNotFound")} onRetry={load} /></div>
   );
 
   const isOwner = viewerRole === "owner";
@@ -465,9 +471,9 @@ export default function GroupDetail() {
           <div>
             <h1 className="text-4xl font-bold">{group.name}</h1>
             <p className="mt-2 flex items-center gap-2 text-sm text-white/60">
-              <Users className="h-4 w-4" /> {group.member_count.toLocaleString()} members
+              <Users className="h-4 w-4" /> {t("groupDetail.membersLine", { count: group.member_count.toLocaleString() })}
               {ownerProfile && (
-                <span>· run by <Link href={profileLink(ownerProfile.slug)} className="text-[#e8c86a] hover:underline">{ownerProfile.displayName}</Link></span>
+                <span>{t("groupDetail.runBy")} <Link href={profileLink(ownerProfile.slug)} className="text-[#e8c86a] hover:underline">{ownerProfile.displayName}</Link></span>
               )}
             </p>
           </div>
@@ -475,11 +481,11 @@ export default function GroupDetail() {
             <ShareButton path={`/groups/${group.slug}`} />
             {user && !isMember && (
               <button type="button" onClick={join} disabled={busy} className={goldButton}>
-                {busy ? "Joining…" : "Join the crew"}
+                {busy ? t("groupDetail.joining") : t("groupDetail.joinCrew")}
               </button>
             )}
             {user && isMember && !isOwner && (
-              <button type="button" onClick={leave} disabled={busy} className={ghostButton}>Leave</button>
+              <button type="button" onClick={leave} disabled={busy} className={ghostButton}>{t("groupDetail.leave")}</button>
             )}
           </div>
         </div>
@@ -492,9 +498,9 @@ export default function GroupDetail() {
 
         {isOwner && (
           <div className="mt-4 rounded-xl border border-[#e8c86a]/25 bg-[#0d0a02] p-4 text-sm">
-            <p className="font-semibold text-[#e8c86a]">💰 Owner move: monetize this crew</p>
-            <p className="mt-1 text-white/60">Free members build the movement — paid tiers pay for it. Add a VIP tier, exclusive drops, early access.</p>
-            <Link href="/memberships" className="mt-2 inline-block text-[#e8c86a] hover:underline">Set up paid tiers →</Link>
+            <p className="font-semibold text-[#e8c86a]">{t("groupDetail.ownerMoveTitle")}</p>
+            <p className="mt-1 text-white/60">{t("groupDetail.ownerMoveDesc")}</p>
+            <Link href="/memberships" className="mt-2 inline-block text-[#e8c86a] hover:underline">{t("groupDetail.setupPaidTiers")}</Link>
           </div>
         )}
 
@@ -503,20 +509,20 @@ export default function GroupDetail() {
         </div>
 
         <div className="mt-6 flex gap-2 border-b border-white/10">
-          {(["about", "feed", "forum", "members"] as const).map((t) => (
-            <button key={t} type="button" onClick={() => setTab(t)}
-              className={`px-4 py-2 text-sm font-semibold capitalize transition ${tab === t ? "border-b-2 border-[#e8c86a] text-[#e8c86a]" : "text-white/60 hover:text-white"}`}>
-              {t}
+          {(["about", "feed", "forum", "members"] as const).map((tabId) => (
+            <button key={tabId} type="button" onClick={() => setTab(tabId)}
+              className={`px-4 py-2 text-sm font-semibold capitalize transition ${tab === tabId ? "border-b-2 border-[#e8c86a] text-[#e8c86a]" : "text-white/60 hover:text-white"}`}>
+              {t(TAB_LABEL_KEYS[tabId])}
             </button>
           ))}
         </div>
 
         {tab === "about" && (
           <div className={`mt-6 space-y-4 rounded-3xl border p-5 sm:p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-            <p className="whitespace-pre-wrap text-white/80">{group.description || "No description yet — the vibe speaks for itself."}</p>
+            <p className="whitespace-pre-wrap text-white/80">{group.description || t("groupDetail.noDescription")}</p>
             <div className="flex flex-wrap gap-3 text-sm">
-              <Link href="/events" className="text-[#e8c86a]/80 hover:text-[#e8c86a]">→ Upcoming events</Link>
-              <Link href="/explore" className="text-[#e8c86a]/80 hover:text-[#e8c86a]">→ Explore everything</Link>
+              <Link href="/events" className="text-[#e8c86a]/80 hover:text-[#e8c86a]">{t("groupDetail.upcomingEvents")}</Link>
+              <Link href="/explore" className="text-[#e8c86a]/80 hover:text-[#e8c86a]">{t("groupDetail.exploreEverything")}</Link>
             </div>
           </div>
         )}
@@ -525,28 +531,28 @@ export default function GroupDetail() {
           <div className={`mt-4 rounded-3xl border p-5 sm:p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <div className="flex items-center justify-between">
               <p className="flex items-center gap-2 font-semibold text-[#e8c86a]">
-                <Settings2 className="h-4 w-4" /> Group settings
-                <span className="text-xs font-normal text-white/40">(owner &amp; admins)</span>
+                <Settings2 className="h-4 w-4" /> {t("groupDetail.groupSettings")}
+                <span className="text-xs font-normal text-white/40">{t("groupDetail.ownerAdminsNote")}</span>
               </p>
               <button aria-expanded={showSettings} type="button" onClick={() => (showSettings ? setShowSettings(false) : openSettings())} className={ghostButton}>
-                {showSettings ? "Hide" : "Edit"}
+                {showSettings ? t("groupDetail.hide") : t("groupDetail.edit")}
               </button>
             </div>
             {showSettings && (
               <div className="mt-4 space-y-3">
-                <input aria-label="Group name" value={settingsName} onChange={(e) => setSettingsName(e.target.value)} maxLength={80}
-                  placeholder="Group name" className={goldInput} />
-                <textarea aria-label="Group description" value={settingsDesc} onChange={(e) => setSettingsDesc(e.target.value)} rows={3} maxLength={2000}
-                  placeholder="What is this crew about?" className={goldInput} />
-                <input aria-label="Cover image URL (leave blank to clear the cover)" value={settingsCover} onChange={(e) => setSettingsCover(e.target.value)} maxLength={500}
-                  placeholder="Cover image URL (leave blank to clear the cover)" className={goldInput} />
+                <input aria-label={t("groupDetail.groupName")} value={settingsName} onChange={(e) => setSettingsName(e.target.value)} maxLength={80}
+                  placeholder={t("groupDetail.groupName")} className={goldInput} />
+                <textarea aria-label={t("groupDetail.groupDescription")} value={settingsDesc} onChange={(e) => setSettingsDesc(e.target.value)} rows={3} maxLength={2000}
+                  placeholder={t("groupDetail.aboutPlaceholder")} className={goldInput} />
+                <input aria-label={t("groupDetail.coverLabel")} value={settingsCover} onChange={(e) => setSettingsCover(e.target.value)} maxLength={500}
+                  placeholder={t("groupDetail.coverLabel")} className={goldInput} />
                 <label className="flex items-center gap-2 text-sm text-white/80">
                   <input type="checkbox" checked={settingsPublic} onChange={(e) => setSettingsPublic(e.target.checked)} className="h-4 w-4 accent-[#e8c86a]" />
-                  Public group — anyone can find it and see inside. Uncheck for private: members only.
+                  {t("groupDetail.publicGroupLabel")}
                 </label>
                 <div className="flex justify-end">
                   <button type="button" onClick={saveSettings} disabled={busy || !settingsName.trim()} className={goldButton}>
-                    {busy ? "Saving…" : "Save settings"}
+                    {busy ? t("groupDetail.saving") : t("groupDetail.saveSettings")}
                   </button>
                 </div>
               </div>
@@ -558,11 +564,11 @@ export default function GroupDetail() {
           <div className="mt-6 space-y-4">
             {user && isMember && (
               <div className="rounded-xl border border-white/10 bg-[#0d0a02] p-4">
-                <textarea aria-label="Say something to the crew…" value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={2000}
-                  placeholder="Say something to the crew…" className={goldInput} />
+                <textarea aria-label={t("groupDetail.saySomething")} value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={2000}
+                  placeholder={t("groupDetail.saySomething")} className={goldInput} />
                 <div className="mt-2 flex justify-end">
                   <button type="button" onClick={post} disabled={busy || !draft.trim()} className={goldButton}>
-                    <span className="inline-flex items-center gap-2"><Send className="h-4 w-4" /> Post</span>
+                    <span className="inline-flex items-center gap-2"><Send className="h-4 w-4" /> {t("groupDetail.post")}</span>
                   </button>
                 </div>
               </div>
@@ -578,7 +584,7 @@ export default function GroupDetail() {
                     <div>
                       {p.author
                         ? <Link href={profileLink(p.author.slug)} className="text-sm font-semibold text-[#e8c86a] hover:underline">{p.author.displayName}</Link>
-                        : <span className="text-sm font-semibold text-white/70">A member</span>}
+                        : <span className="text-sm font-semibold text-white/70">{t("groupDetail.aMember")}</span>}
                       <p className="text-xs text-white/40">{timeAgo(p.created_at)}</p>
                     </div>
                   </div>
@@ -590,8 +596,8 @@ export default function GroupDetail() {
                       <ReportButton targetType="post" targetId={p.id} variant="icon" />
                     )}
                     {p.can_delete && (
-                      <button aria-label="Delete post" type="button" onClick={() => deletePost(p.id)} data-min-stars={isMod && p.author_user_id !== user?.id ? "4" : "1"}
-                        className="text-white/40 hover:text-red-400" title="Delete post">
+                      <button aria-label={t("groupDetail.deletePost")} type="button" onClick={() => deletePost(p.id)} data-min-stars={isMod && p.author_user_id !== user?.id ? "4" : "1"}
+                        className="text-white/40 hover:text-red-400" title={t("groupDetail.deletePost")}>
                         <Trash2 className="h-4 w-4" />
                       </button>
                     )}
@@ -600,7 +606,7 @@ export default function GroupDetail() {
                 <p className="mt-2 whitespace-pre-wrap text-white/85">{p.body}</p>
               </div>
             ))}
-            {posts.length === 0 && <p className="py-8 text-center text-white/40">Quiet in here… break the ice. 🧊</p>}
+            {posts.length === 0 && <p className="py-8 text-center text-white/40">{t("groupDetail.feedEmpty")}</p>}
             </>)}
           </div>
         )}
@@ -608,12 +614,12 @@ export default function GroupDetail() {
         {tab === "forum" && (
           <div className="mt-6">
             {!forumLoaded ? (
-              <Loading label="Loading the forum" />
+              <Loading label={t("groupDetail.loadingForum")} />
             ) : openThread ? (
               /* ── One thread, with its replies ─────────────────────── */
               <div>
                 <button type="button" onClick={() => setOpenThread(null)} className="inline-flex items-center gap-1 text-sm text-[#e8c86a] hover:underline">
-                  <ArrowLeft className="h-4 w-4" /> Back to threads
+                  <ArrowLeft className="h-4 w-4" /> {t("groupDetail.backToThreads")}
                 </button>
                 <div className="mt-4 rounded-xl border border-white/10 bg-[#0d0a02] p-4">
                   <div className="flex items-start justify-between gap-2">
@@ -632,16 +638,16 @@ export default function GroupDetail() {
                         <>
                           <button type="button" onClick={() => moderateThread(openThread.thread, { is_pinned: !openThread.thread.is_pinned })}
                             className="text-xs text-white/50 hover:text-[#e8c86a]">
-                            {openThread.thread.is_pinned ? "Unpin" : "Pin"}
+                            {openThread.thread.is_pinned ? t("groupDetail.unpin") : t("groupDetail.pin")}
                           </button>
                           <button type="button" onClick={() => moderateThread(openThread.thread, { is_locked: !openThread.thread.is_locked })}
                             className="text-xs text-white/50 hover:text-[#e8c86a]">
-                            {openThread.thread.is_locked ? "Unlock" : "Lock"}
+                            {openThread.thread.is_locked ? t("groupDetail.unlock") : t("groupDetail.lock")}
                           </button>
                         </>
                       )}
                       {openThread.thread.can_delete && (
-                        <button aria-label="Delete thread" type="button" onClick={() => deleteThread(openThread.thread.id)} className="text-white/40 hover:text-red-400" title="Delete thread">
+                        <button aria-label={t("groupDetail.deleteThread")} type="button" onClick={() => deleteThread(openThread.thread.id)} className="text-white/40 hover:text-red-400" title={t("groupDetail.deleteThread")}>
                           <Trash2 className="h-4 w-4" />
                         </button>
                       )}
@@ -650,7 +656,7 @@ export default function GroupDetail() {
                   <p className="mt-1 text-xs text-white/40">
                     {openThread.thread.author
                       ? <Link href={profileLink(openThread.thread.author.slug)} className="text-[#e8c86a] hover:underline">{openThread.thread.author.displayName}</Link>
-                      : "A member"} · {timeAgo(openThread.thread.created_at)}
+                      : t("groupDetail.aMember")} · {timeAgo(openThread.thread.created_at)}
                   </p>
                   {openThread.thread.tags.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1">
@@ -671,7 +677,7 @@ export default function GroupDetail() {
                           <div>
                             {r.author
                               ? <Link href={profileLink(r.author.slug)} className="text-sm font-semibold text-[#e8c86a] hover:underline">{r.author.displayName}</Link>
-                              : <span className="text-sm font-semibold text-white/70">A member</span>}
+                              : <span className="text-sm font-semibold text-white/70">{t("groupDetail.aMember")}</span>}
                             <p className="text-xs text-white/40">{timeAgo(r.created_at)}</p>
                           </div>
                         </div>
@@ -682,7 +688,7 @@ export default function GroupDetail() {
                             <ReportButton targetType="comment" targetId={r.id} variant="icon" />
                           )}
                           {r.can_delete && (
-                            <button aria-label="Delete reply" type="button" onClick={() => deleteReply(openThread.thread.id, r.id)} className="text-white/40 hover:text-red-400" title="Delete reply">
+                            <button aria-label={t("groupDetail.deleteReply")} type="button" onClick={() => deleteReply(openThread.thread.id, r.id)} className="text-white/40 hover:text-red-400" title={t("groupDetail.deleteReply")}>
                               <Trash2 className="h-4 w-4" />
                             </button>
                           )}
@@ -692,27 +698,27 @@ export default function GroupDetail() {
                     </div>
                   ))}
                   {openThread.replies.length === 0 && (
-                    <p className="py-6 text-center text-white/40">No replies yet — be the first to answer.</p>
+                    <p className="py-6 text-center text-white/40">{t("groupDetail.noRepliesYet")}</p>
                   )}
                 </div>
 
                 {openThread.thread.is_locked && !forumCaps.can_moderate ? (
                   <p className="mt-4 flex items-center gap-2 rounded-xl border border-white/10 bg-[#0d0a02] p-4 text-sm text-white/50">
-                    <Lock className="h-4 w-4" /> This thread is locked by the crew's moderators — no new replies.
+                    <Lock className="h-4 w-4" /> {t("groupDetail.threadLockedNote")}
                   </p>
                 ) : forumCaps.can_post ? (
                   <div className="mt-4 rounded-xl border border-white/10 bg-[#0d0a02] p-4">
-                    <textarea aria-label="Write your reply…" value={replyDraft} onChange={(e) => setReplyDraft(e.target.value)} rows={3} maxLength={5000}
-                      placeholder="Write your reply…" className={goldInput} />
+                    <textarea aria-label={t("groupDetail.writeReply")} value={replyDraft} onChange={(e) => setReplyDraft(e.target.value)} rows={3} maxLength={5000}
+                      placeholder={t("groupDetail.writeReply")} className={goldInput} />
                     <div className="mt-2 flex justify-end">
                       <button type="button" onClick={postReply} disabled={busy || !replyDraft.trim()} className={goldButton}>
-                        <span className="inline-flex items-center gap-2"><Send className="h-4 w-4" /> Reply</span>
+                        <span className="inline-flex items-center gap-2"><Send className="h-4 w-4" /> {t("groupDetail.reply")}</span>
                       </button>
                     </div>
                   </div>
                 ) : (
                   <p className="mt-4 rounded-xl border border-white/10 bg-[#0d0a02] p-4 text-sm text-white/50">
-                    {user ? "Join the crew to reply in this thread." : "Sign in and join the crew to reply in this thread."}
+                    {user ? t("groupDetail.joinToReply") : t("groupDetail.signInToReply")}
                   </p>
                 )}
               </div>
@@ -721,44 +727,44 @@ export default function GroupDetail() {
               <div className="flex flex-col gap-4 md:flex-row">
                 <div className="shrink-0 space-y-2 md:w-64">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-white/70">Channels</p>
+                    <p className="text-sm font-semibold text-white/70">{t("groupDetail.channels")}</p>
                     {forumCaps.can_manage_channels && (
                       <button aria-expanded={showChannelForm} type="button" onClick={() => setShowChannelForm(!showChannelForm)} className={ghostButton}>
-                        <span className="inline-flex items-center gap-1"><Plus className="h-3.5 w-3.5" /> New</span>
+                        <span className="inline-flex items-center gap-1"><Plus className="h-3.5 w-3.5" /> {t("groupDetail.newChannel")}</span>
                       </button>
                     )}
                   </div>
                   {showChannelForm && forumCaps.can_manage_channels && (
                     <div className="rounded-xl border border-[#e8c86a]/25 bg-[#0d0a02] p-3">
-                      <input aria-label="Channel name" value={channelName} onChange={(e) => setChannelName(e.target.value)} maxLength={60}
-                        placeholder="Channel name" className={goldInput} />
-                      <input aria-label="What's it for? (optional)" value={channelDesc} onChange={(e) => setChannelDesc(e.target.value)} maxLength={500}
-                        placeholder="What's it for? (optional)" className={`${goldInput} mt-2`} />
+                      <input aria-label={t("groupDetail.channelName")} value={channelName} onChange={(e) => setChannelName(e.target.value)} maxLength={60}
+                        placeholder={t("groupDetail.channelName")} className={goldInput} />
+                      <input aria-label={t("groupDetail.channelDescPlaceholder")} value={channelDesc} onChange={(e) => setChannelDesc(e.target.value)} maxLength={500}
+                        placeholder={t("groupDetail.channelDescPlaceholder")} className={`${goldInput} mt-2`} />
                       <select value={channelGateTier} onChange={(e) => setChannelGateTier(e.target.value)}
-                        className={`${goldInput} mt-2`} aria-label="Who can enter this channel">
-                        <option value="">Open to everyone the group admits</option>
-                        {gateOptions.map((t) => (
-                          <option key={t.id} value={t.id}>Members only: {t.name} &amp; up</option>
+                        className={`${goldInput} mt-2`} aria-label={t("groupDetail.whoCanEnter")}>
+                        <option value="">{t("groupDetail.openToEveryone")}</option>
+                        {gateOptions.map((g) => (
+                          <option key={g.id} value={g.id}>{t("groupDetail.membersOnlyOption", { name: g.name })}</option>
                         ))}
                       </select>
                       {gateOptions.length === 0 && (
                         <p className="mt-2 text-xs text-white/40">
-                          Set up fan tiers on the <Link href="/memberships" className="text-[#e8c86a] hover:underline">Memberships page</Link> to make a channel members-only.
+                          {t("groupDetail.gateSetupNoteA")}<Link href="/memberships" className="text-[#e8c86a] hover:underline">{t("groupDetail.membershipsPage")}</Link>{t("groupDetail.gateSetupNoteB")}
                         </p>
                       )}
                       <div className="mt-2 flex justify-end">
                         <button type="button" onClick={createChannel} disabled={busy || !channelName.trim()} className={goldButton}>
-                          Open channel
+                          {t("groupDetail.openChannel")}
                         </button>
                       </div>
                     </div>
                   )}
                   {channels.length === 0 && (
                     <p className="rounded-xl border border-white/10 bg-[#0d0a02] p-4 text-sm text-white/40">
-                      No channels yet — this crew hasn't opened its forum boards.
+                      {t("groupDetail.noChannelsYet")}
                       {forumCaps.can_manage_channels
-                        ? " Open the first channel above to get the conversation organized."
-                        : " Check back once the crew's admins set them up."}
+                        ? t("groupDetail.openFirstChannelNote")
+                        : t("groupDetail.checkBackNote")}
                     </p>
                   )}
                   {channels.map((c) => (
@@ -771,15 +777,15 @@ export default function GroupDetail() {
                           {c.description && <span className="block truncate text-xs text-white/40">{c.description}</span>}
                           {c.gate && (
                             <span className="mt-0.5 flex items-center gap-1 text-xs text-[#e8c86a]">
-                              <Lock className="h-3 w-3" /> {c.gate.tier_name ? `${c.gate.tier_name} & up` : "Members only"}
-                              {!c.gate.viewer_has_access && <span className="text-white/40">· locked for you</span>}
+                              <Lock className="h-3 w-3" /> {c.gate.tier_name ? t("groupDetail.tierAndUp", { tier: c.gate.tier_name }) : t("groupDetail.membersOnly")}
+                              {!c.gate.viewer_has_access && <span className="text-white/40">{t("groupDetail.lockedForYou")}</span>}
                             </span>
                           )}
                         </span>
-                        <span className="ml-auto shrink-0 text-xs text-white/40">{c.thread_count} threads</span>
+                        <span className="ml-auto shrink-0 text-xs text-white/40">{t("groupDetail.threadsLine", { count: c.thread_count })}</span>
                       </button>
                       {forumCaps.can_manage_channels && (
-                        <button aria-label="Close channel" type="button" onClick={() => closeChannel(c.id)} className="shrink-0 text-white/30 hover:text-red-400" title="Close channel">
+                        <button aria-label={t("groupDetail.closeChannel")} type="button" onClick={() => closeChannel(c.id)} className="shrink-0 text-white/30 hover:text-red-400" title={t("groupDetail.closeChannel")}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       )}
@@ -800,37 +806,37 @@ export default function GroupDetail() {
                       <p className="mx-auto mt-2 max-w-md text-xs text-white/40">{knock.history_note}</p>
                       {knock.join_url ? (
                         <Link href={knock.join_url} className={`${goldButton} mt-4 inline-block`}>
-                          {knock.viewer_status === "paused" ? "Resume your membership" : knock.viewer_status === "lapsed" ? "Rejoin the fan club" : knock.viewer_status === "below_tier" ? "Upgrade your membership" : "Join the fan club"}
+                          {knock.viewer_status === "paused" ? t("groupDetail.resumeMembership") : knock.viewer_status === "lapsed" ? t("groupDetail.rejoinFanClub") : knock.viewer_status === "below_tier" ? t("groupDetail.upgradeMembership") : t("groupDetail.joinFanClub")}
                         </Link>
                       ) : (
-                        <p className="mt-4 text-sm text-white/50">Ask the group owner how to join their fan club.</p>
+                        <p className="mt-4 text-sm text-white/50">{t("groupDetail.askOwnerToJoin")}</p>
                       )}
                     </div>
                   ) : (<>
                   {!forumCaps.can_post && channels.length > 0 && (
                     <p className="rounded-xl border border-white/10 bg-[#0d0a02] p-3 text-sm text-white/50">
-                      {user ? "You're reading the forum — join the crew to start threads and reply." : "You're reading as a guest — sign in and join the crew to post."}
+                      {user ? t("groupDetail.readingForumNote") : t("groupDetail.readingGuestNote")}
                     </p>
                   )}
                   {forumCaps.can_manage_channels && channelId && (
                     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#0d0a02] p-3 text-sm">
                       <span className="inline-flex items-center gap-1 font-semibold text-white/70">
-                        <Lock className="h-3.5 w-3.5 text-[#e8c86a]" /> Room access
+                        <Lock className="h-3.5 w-3.5 text-[#e8c86a]" /> {t("groupDetail.roomAccess")}
                       </span>
                       <select
                         value={channels.find((c) => c.id === channelId)?.min_fan_tier_id ?? ""}
                         onChange={(e) => void setChannelGate(e.target.value)}
                         disabled={busy}
                         className="rounded-lg border border-white/15 bg-black px-2 py-1.5 text-sm text-white"
-                        aria-label="Room access — fan tier gate">
-                        <option value="">Everyone the group admits</option>
-                        {gateOptions.map((t) => (
-                          <option key={t.id} value={t.id}>Fan members: {t.name} &amp; up</option>
+                        aria-label={t("groupDetail.roomAccessLabel")}>
+                        <option value="">{t("groupDetail.everyoneAdmitted")}</option>
+                        {gateOptions.map((g) => (
+                          <option key={g.id} value={g.id}>{t("groupDetail.fanMembersOption", { name: g.name })}</option>
                         ))}
                       </select>
                       {gateOptions.length === 0 && (
                         <span className="text-xs text-white/40">
-                          Add fan tiers on the <Link href="/memberships" className="text-[#e8c86a] hover:underline">Memberships page</Link> to gate this room.
+                          {t("groupDetail.gateRoomNoteA")}<Link href="/memberships" className="text-[#e8c86a] hover:underline">{t("groupDetail.membershipsPage")}</Link>{t("groupDetail.gateRoomNoteB")}
                         </span>
                       )}
                     </div>
@@ -838,81 +844,81 @@ export default function GroupDetail() {
                   {forumCaps.can_post && channelId && (
                     <div className="flex justify-end">
                       <button aria-expanded={showThreadForm} type="button" onClick={() => setShowThreadForm(!showThreadForm)} className={goldButton}>
-                        <span className="inline-flex items-center gap-2"><Plus className="h-4 w-4" /> Start a thread</span>
+                        <span className="inline-flex items-center gap-2"><Plus className="h-4 w-4" /> {t("groupDetail.startThread")}</span>
                       </button>
                     </div>
                   )}
                   {showThreadForm && forumCaps.can_post && channelId && (
                     <div className="rounded-xl border border-[#e8c86a]/25 bg-[#0d0a02] p-4">
-                      <input aria-label="Thread title" value={threadTitle} onChange={(e) => setThreadTitle(e.target.value)} maxLength={120}
-                        placeholder="Thread title" className={goldInput} />
-                      <textarea aria-label="Start the conversation…" value={threadBody} onChange={(e) => setThreadBody(e.target.value)} rows={4} maxLength={5000}
-                        placeholder="Start the conversation…" className={`${goldInput} mt-2`} />
-                      <input aria-label="Tags (optional, comma-separated — e.g. releases, feedback)" value={threadTags} onChange={(e) => setThreadTags(e.target.value)}
-                        placeholder="Tags (optional, comma-separated — e.g. releases, feedback)" className={`${goldInput} mt-2`} />
+                      <input aria-label={t("groupDetail.threadTitle")} value={threadTitle} onChange={(e) => setThreadTitle(e.target.value)} maxLength={120}
+                        placeholder={t("groupDetail.threadTitle")} className={goldInput} />
+                      <textarea aria-label={t("groupDetail.startConversation")} value={threadBody} onChange={(e) => setThreadBody(e.target.value)} rows={4} maxLength={5000}
+                        placeholder={t("groupDetail.startConversation")} className={`${goldInput} mt-2`} />
+                      <input aria-label={t("groupDetail.tagsPlaceholder")} value={threadTags} onChange={(e) => setThreadTags(e.target.value)}
+                        placeholder={t("groupDetail.tagsPlaceholder")} className={`${goldInput} mt-2`} />
                       <div className="mt-2 flex justify-end">
                         <button type="button" onClick={createThread} disabled={busy || !threadTitle.trim() || !threadBody.trim()} className={goldButton}>
-                          Post thread
+                          {t("groupDetail.postThread")}
                         </button>
                       </div>
                     </div>
                   )}
-                  {threads.map((t) => (
-                    <div key={t.id} className="rounded-xl border border-white/10 bg-[#0d0a02] p-4">
+                  {thhreads.map((th) => (
+                    <div key={th.id} className="rounded-xl border border-white/10 bg-[#0d0a02] p-4">
                       <div className="flex items-start justify-between gap-2">
-                        <button type="button" onClick={() => openThreadView(t.id)} className="min-w-0 text-left">
-                          <span className="flex flex-wrap items-center gap-2 font-semibold hover:text-[#e8c86a]">
-                            {t.is_pinned && <Pin className="h-3.5 w-3.5 text-[#e8c86a]" />}
-                            {t.title}
-                            {t.is_locked && <Lock className="h-3.5 w-3.5 text-white/50" />}
+                        <button thype="button" onClick={() => openThreadView(th.id)} className="min-w-0 thext-left">
+                          <span className="flex flex-wrap items-center gap-2 font-semibold hover:thext-[#e8c86a]">
+                            {th.is_pinned && <Pin className="h-3.5 w-3.5 thext-[#e8c86a]" />}
+                            {th.title}
+                            {th.is_locked && <Lock className="h-3.5 w-3.5 thext-white/50" />}
                           </span>
                         </button>
                         <div className="flex shrink-0 items-center gap-2">
                           {/* Report dock (approved Moderation and
-                              Takedown Rules) — hidden on your own threads. */}
-                          {t.author_user_id !== user?.id && (
-                            <ReportButton targetType="post" targetId={t.id} variant="icon" />
+                              Takedown Rules) — hidden on your own thhreads. */}
+                          {th.author_user_id !== user?.id && (
+                            <ReportButton thargetType="post" thargetId={th.id} variant="icon" />
                           )}
-                          {t.can_moderate && (
+                          {th.can_moderate && (
                             <>
-                              <button type="button" onClick={() => moderateThread(t, { is_pinned: !t.is_pinned })} className="text-xs text-white/50 hover:text-[#e8c86a]">
-                                {t.is_pinned ? "Unpin" : "Pin"}
+                              <button thype="button" onClick={() => moderateThread(th, { is_pinned: !th.is_pinned })} className="thext-xs thext-white/50 hover:thext-[#e8c86a]">
+                                {th.is_pinned ? t("groupDetail.unpin") : t("groupDetail.pin")}
                               </button>
-                              <button type="button" onClick={() => moderateThread(t, { is_locked: !t.is_locked })} className="text-xs text-white/50 hover:text-[#e8c86a]">
-                                {t.is_locked ? "Unlock" : "Lock"}
+                              <button thype="button" onClick={() => moderateThread(th, { is_locked: !th.is_locked })} className="thext-xs thext-white/50 hover:thext-[#e8c86a]">
+                                {th.is_locked ? t("groupDetail.unlock") : t("groupDetail.lock")}
                               </button>
                             </>
                           )}
-                          {t.can_delete && (
-                            <button aria-label="Delete thread" type="button" onClick={() => deleteThread(t.id)} className="text-white/40 hover:text-red-400" title="Delete thread">
+                          {th.can_delete && (
+                            <button aria-label={t("groupDetail.deleteThread")} thype="button" onClick={() => deleteThread(th.id)} className="thext-white/40 hover:thext-red-400" thitle={t("groupDetail.deleteThread")}>
                               <Trash2 className="h-4 w-4" />
                             </button>
                           )}
                         </div>
                       </div>
-                      <p className="mt-1 text-xs text-white/40">
-                        {t.author
-                          ? <Link href={profileLink(t.author.slug)} className="text-[#e8c86a] hover:underline">{t.author.displayName}</Link>
-                          : "A member"} · {timeAgo(t.last_reply_at ?? t.created_at)} ·{" "}
-                        <span className="inline-flex items-center gap-1"><MessagesSquare className="h-3 w-3" /> {t.reply_count} replies</span>
+                      <p className="mt-1 thext-xs thext-white/40">
+                        {th.author
+                          ? <Link href={profileLink(th.author.slug)} className="thext-[#e8c86a] hover:underline">{th.author.displayName}</Link>
+                          : t("groupDetail.aMember")} · {thimeAgo(th.last_reply_at ?? th.created_at)} ·{" "}
+                        <span className="inline-flex items-center gap-1"><MessagesSquare className="h-3 w-3" /> {t("groupDetail.repliesLine", { count: th.reply_count })}</span>
                       </p>
-                      {t.tags.length > 0 && (
+                      {th.tags.length > 0 && (
                         <div className="mt-2 flex flex-wrap gap-1">
-                          {t.tags.map((tag) => (
-                            <span key={tag} className="rounded-full border border-[#e8c86a]/30 bg-[#e8c86a]/10 px-2 py-0.5 text-xs text-[#e8c86a]">#{tag}</span>
+                          {th.tags.map((thag) => (
+                            <span key={thag} className="rounded-full border border-[#e8c86a]/30 bg-[#e8c86a]/10 px-2 py-0.5 thext-xs thext-[#e8c86a]">#{thag}</span>
                           ))}
                         </div>
                       )}
-                      <p className="mt-2 line-clamp-2 whitespace-pre-wrap text-sm text-white/70">{t.body}</p>
+                      <p className="mt-2 line-clamp-2 whitespace-pre-wrap thext-sm thext-white/70">{th.body}</p>
                     </div>
                   ))}
                   {channelId && threads.length === 0 && (
                     <p className="py-8 text-center text-white/40">
-                      No threads in this channel yet.{forumCaps.can_post ? " Start the first one above." : ""}
+                      {t("groupDetail.noThreadsYet")}{forumCaps.can_post ? t("groupDetail.startFirstThreadNote") : ""}
                     </p>
                   )}
                   {!channelId && channels.length > 0 && (
-                    <p className="py-8 text-center text-white/40">Pick a channel to see its threads.</p>
+                    <p className="py-8 text-center text-white/40">{t("groupDetail.pickChannel")}</p>
                   )}
                   </>)}
                 </div>
@@ -931,7 +937,7 @@ export default function GroupDetail() {
                     <div>
                       {m.profile
                         ? <Link href={profileLink(m.profile.slug)} className="font-semibold hover:text-[#e8c86a]">{m.profile.displayName}</Link>
-                        : <span className="font-semibold text-white/70">Member</span>}
+                        : <span className="font-semibold text-white/70">{t("groupDetail.memberFallback")}</span>}
                       <p className="flex items-center gap-1 text-xs text-white/40">
                         {m.role === "owner" && <Crown className="h-3 w-3 text-[#e8c86a]" />}
                         {m.role}
@@ -941,20 +947,20 @@ export default function GroupDetail() {
                   <div className="flex shrink-0 items-center gap-3">
                     {isOwner && m.role !== "owner" && (
                       <button type="button" onClick={() => transferOwnership(m)} disabled={busy}
-                        className="inline-flex items-center gap-1 text-xs text-[#e8c86a]/80 hover:text-[#e8c86a]" title="Hand ownership of this group to this member">
+                        className="inline-flex items-center gap-1 text-xs text-[#e8c86a]/80 hover:text-[#e8c86a]" title={t("groupDetail.handOwnershipTitle")}>
                         <Crown className="h-3 w-3" /> Make owner
                       </button>
                     )}
                     {m.can_remove && (
                       <button type="button" onClick={() => removeMember(m.user_id)} data-min-stars="4"
-                        className="text-xs text-white/40 hover:text-red-400" title="Remove member">
-                        Remove
+                        className="text-xs text-white/40 hover:text-red-400" title={t("groupDetail.removeMember")}>
+                        {t("groupDetail.remove")}
                       </button>
                     )}
                     {m.can_ban && (
                       <button type="button" onClick={() => banMember(m.user_id)} data-min-stars="4"
-                        className="inline-flex items-center gap-1 text-xs text-white/40 hover:text-red-400" title="Remove and ban — they can't rejoin until unbanned">
-                        <Ban className="h-3 w-3" /> Ban
+                        className="inline-flex items-center gap-1 text-xs text-white/40 hover:text-red-400" title={t("groupDetail.banTitle")}>
+                        <Ban className="h-3 w-3" /> {t("groupDetail.ban")}
                       </button>
                     )}
                   </div>
@@ -965,15 +971,15 @@ export default function GroupDetail() {
             {canBan && (
               <div className="mt-6 rounded-xl border border-white/10 bg-[#0d0a02] p-4" data-min-stars="4">
                 <p className="flex items-center gap-2 font-semibold text-white/80">
-                  <Ban className="h-4 w-4 text-red-400" /> Banned from this group
+                  <Ban className="h-4 w-4 text-red-400" /> {t("groupDetail.bannedHeading")}
                 </p>
                 <p className="mt-1 text-xs text-white/40">
-                  Banned people can't rejoin or be let back in until an admin unbans them. Removing a member without a ban still lets them return.
+                  {t("groupDetail.bannedExplainer")}
                 </p>
                 {!bansLoaded ? (
-                  <p className="mt-3 text-sm text-white/40">Loading the banned list…</p>
+                  <p className="mt-3 text-sm text-white/40">{t("groupDetail.loadingBannedList")}</p>
                 ) : bans.length === 0 ? (
-                  <p className="mt-3 text-sm text-white/40">Nobody is banned right now.</p>
+                  <p className="mt-3 text-sm text-white/40">{t("groupDetail.nobodyBanned")}</p>
                 ) : (
                   <div className="mt-3 space-y-2">
                     {bans.map((b) => (
@@ -983,17 +989,17 @@ export default function GroupDetail() {
                           <div className="min-w-0">
                             {b.profile
                               ? <Link href={profileLink(b.profile.slug)} className="font-semibold hover:text-[#e8c86a]">{b.profile.displayName}</Link>
-                              : <span className="font-semibold text-white/70">A former member</span>}
+                              : <span className="font-semibold text-white/70">{t("groupDetail.formerMember")}</span>}
                             <p className="truncate text-xs text-white/40">
-                              Banned {timeAgo(b.created_at)}
-                              {b.banned_by_profile ? <> by {b.banned_by_profile.displayName}</> : null}
-                              {b.reason ? <> · “{b.reason}”</> : null}
+                              {t("groupDetail.bannedLine", { when: timeAgo(b.created_at) })}
+                              {b.banned_by_profile ? <>{t("groupDetail.bannedBySuffix", { name: b.banned_by_profile.displayName })}</> : null}
+                              {b.reason ? <>{t("groupDetail.bannedReasonSuffix", { reason: b.reason })}</> : null}
                             </p>
                           </div>
                         </div>
                         <button type="button" onClick={() => unban(b.user_id)} data-min-stars="4"
-                          className="shrink-0 text-xs text-white/40 hover:text-[#e8c86a]" title="Unban — they can join again">
-                          Unban
+                          className="shrink-0 text-xs text-white/40 hover:text-[#e8c86a]" title={t("groupDetail.unbanTitle")}>
+                          {t("groupDetail.unban")}
                         </button>
                       </div>
                     ))}
@@ -1006,19 +1012,19 @@ export default function GroupDetail() {
               <div className="mt-6 rounded-xl border border-[#e8c86a]/25 bg-[#0d0a02] p-4" data-min-stars="5">
                 <div className="flex items-center justify-between">
                   <p className="flex items-center gap-2 font-semibold text-[#e8c86a]">
-                    <Megaphone className="h-4 w-4" /> Broadcast DM <span className="text-xs font-normal text-white/40">(5★ power tool)</span>
+                    <Megaphone className="h-4 w-4" /> {t("groupDetail.broadcastDm")} <span className="text-xs font-normal text-white/40">{t("groupDetail.powerToolNote")}</span>
                   </p>
                   <button aria-expanded={showBroadcast} type="button" onClick={() => setShowBroadcast(!showBroadcast)} className={ghostButton}>
-                    {showBroadcast ? "Hide" : "Compose"}
+                    {showBroadcast ? t("groupDetail.hide") : t("groupDetail.compose")}
                   </button>
                 </div>
                 {showBroadcast && (
                   <div className="mt-3">
-                    <textarea aria-label="One message to every member's DMs…" value={broadcast} onChange={(e) => setBroadcast(e.target.value)} rows={3} maxLength={2000}
-                      placeholder="One message to every member's DMs…" className={goldInput} />
+                    <textarea aria-label={t("groupDetail.broadcastPlaceholder")} value={broadcast} onChange={(e) => setBroadcast(e.target.value)} rows={3} maxLength={2000}
+                      placeholder={t("groupDetail.broadcastPlaceholder")} className={goldInput} />
                     <div className="mt-2 flex justify-end">
                       <button type="button" onClick={sendBroadcast} disabled={busy || !broadcast.trim()} className={goldButton}>
-                        {busy ? "Sending…" : "Broadcast"}
+                        {busy ? t("groupDetail.sending") : t("groupDetail.broadcast")}
                       </button>
                     </div>
                   </div>
@@ -1028,7 +1034,7 @@ export default function GroupDetail() {
 
             {isMod && (
               <p className="mt-4 flex items-center gap-2 text-xs text-white/40" data-min-stars="4">
-                <ShieldAlert className="h-3.5 w-3.5" /> Moderation tools unlock at 4 stars — remove members, delete posts.
+                <ShieldAlert className="h-3.5 w-3.5" /> {t("groupDetail.moderationNote")}
               </p>
             )}
           </div>

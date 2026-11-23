@@ -272,7 +272,7 @@ describe("shorts.tsx — the house control is wired to the rail, house-only", ()
   it("failure is honest: the error state is set from the rail's own words and no stamp folds before res.ok", () => {
     const setPickBody = shortsSource.slice(shortsSource.indexOf("async function setPick"));
     expect(setPickBody).toContain("setPickError");
-    expect(setPickBody).toContain("The pick didn't land. Try again.");
+    expect(setPickBody).toContain('t("shorts.pickFailedFallback")');
     /* the failure return sits ahead of any state fold */
     expect(setPickBody.indexOf("if (!res.ok)")).toBeLessThan(setPickBody.indexOf("withKingFeaturedAt"));
     expect(shortsSource).toContain('data-testid="king-pick-error"');

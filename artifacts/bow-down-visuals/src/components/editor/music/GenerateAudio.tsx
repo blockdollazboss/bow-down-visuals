@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import { useToast } from "@/hooks/use-toast";
 import { EditorCard, Field, Segmented, TextInput } from "@/components/editor/controls";
 import { OutOfCredits } from "@/components/OutOfCredits";
@@ -43,14 +44,14 @@ const LENGTH_OPTIONS = [
 ];
 
 const VOCAL_OPTIONS = [
-  { value: "auto", label: "Auto" },
-  { value: "male", label: "Male" },
-  { value: "female", label: "Female" },
+  { value: "auto", labelKey: "generateAudio.vocalAuto" },
+  { value: "male", labelKey: "generateAudio.vocalMale" },
+  { value: "female", labelKey: "generateAudio.vocalFemale" },
 ];
 
 const VARIANT_OPTIONS = [
-  { value: "1", label: "1 take" },
-  { value: "2", label: "2 takes (2×)" },
+  { value: "1", labelKey: "generateAudio.variantOne" },
+  { value: "2", labelKey: "generateAudio.variantTwo" },
 ];
 
 /* One-tap style starters for the prompt box. */
@@ -141,20 +142,21 @@ function ExtendStartField({
   onChange: (v: number | null) => void;
   testId: string;
 }) {
+  const { t } = useTranslation();
   const end = Math.max(6, Math.floor(durationSec));
   const current = value == null ? end : Math.min(value, end);
   const atEnd = current >= end;
   return (
     <Field
-      label="Extend from"
+      label={t("generateAudio.extendFrom")}
       hint={
         atEnd
-          ? "End of track — the new section is appended, like always"
-          : `At ${formatTime(current)} — everything after this point is replaced by the new section`
+          ? t("generateAudio.extendFromEndHint")
+          : t("generateAudio.extendFromAtHint", { time: formatTime(current) })
       }
     >
       <div className="flex items-center gap-3">
-        <input aria-label="Extend from"
+        <input aria-label={t("generateAudio.extendFrom")}
           type="range"
           min={5}
           max={end}
@@ -168,7 +170,7 @@ function ExtendStartField({
           data-testid={testId}
         />
         <span className="w-16 shrink-0 text-right text-xs font-bold tabular-nums text-white/70">
-          {atEnd ? `End · ${formatTime(end)}` : formatTime(current)}
+          {atEnd ? t("generateAudio.extendEndLabel", { time: formatTime(end) }) : formatTime(current)}
         </span>
       </div>
       {!atEnd && (
@@ -177,7 +179,7 @@ function ExtendStartField({
           onClick={() => onChange(null)}
           className="mt-1 text-[11px] font-bold text-primary hover:underline"
         >
-          Reset to the end
+          {t("generateAudio.resetToEnd")}
         </button>
       )}
     </Field>
@@ -189,6 +191,7 @@ type RemasterPhase = "idle" | "loading" | "mastering" | "done" | "failed";
 type ActionPanel = "extend" | "replace" | null;
 
 export function GenerateAudio({ settings, onChange, artistName, songTitle, artistVaultId, onGoToCaptions, projectId }: GenerateAudioProps) {
+  const { t } = useTranslation();
   const { user, getAccessToken, refreshProfile } = useAuth();
   const { toast } = useToast();
   const { confirmedFetch } = useConfirmedApi();
@@ -503,13 +506,13 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
   async function handleCloneVoice() {
     if (cloning) return;
     if (!user) {
-      toast({ title: "Sign in first", description: "You need to be signed in to clone a voice.", variant: "destructive" });
+      toast({ title: t("generateAudio.signInFirstTitle"), description: t("generateAudio.signInCloneDesc"), variant: "destructive" });
       return;
     }
     const name = cloneName.trim();
-    if (!name) { setCloneError("Give the voice a name first."); return; }
-    if (!cloneFile) { setCloneError("Pick a voice recording to clone from."); return; }
-    if (!cloneConsent) { setCloneError("Confirm the voice is yours (or you have permission) before cloning."); return; }
+    if (!name) { setCloneError(t("generateAudio.cloneNameFirst")); return; }
+    if (!cloneFile) { setCloneError(t("generateAudio.clonePickFirst")); return; }
+    if (!cloneConsent) { setCloneError(t("generateAudio.cloneConsentFirst")); return; }
     setCloning(true);
     setCloneError(null);
     try {
@@ -517,7 +520,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
          the paid call — the route re-validates (10s minimum) and refunds. */
       const durationSec = await readAudioDuration(cloneFile);
       if (durationSec !== undefined && durationSec < 10) {
-        setCloneError(`That recording is about ${Math.max(1, Math.round(durationSec))}s — a clone needs at least 10 seconds of clear voice.`);
+        setCloneError(t("generateAudio.cloneTooShort", { seconds: Math.max(1, Math.round(durationSec)) }));
         return;
       }
       const up = await uploadStemFile(user.id, cloneFile);
@@ -537,7 +540,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
           setOutOfCredits(true);
           return;
         }
-        throw new Error(apiThrowMessage(data, "Voice cloning failed. Please try again."));
+        throw new Error(apiThrowMessage(data, t("generateAudio.cloneFailedFallback")));
       }
       const list = await reloadVoices();
       setCloneOpen(false);
@@ -551,7 +554,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         const match = list.find((v) => v.voice_id === libraryVoiceId);
         setVoiceId(libraryVoiceId);
         setVoiceName(match?.name ?? data.voice?.name ?? name);
-        toast({ title: "Voice cloned", description: `“${name}” is now your singing voice — bind it to a persona with “Save as Persona”.` });
+        toast({ title: t("generateAudio.voiceClonedTitle"), description: t("generateAudio.voiceClonedDesc", { name }) });
       } else if (data.voice?.source === "elevenlabs") {
         /* Older response without the id: match the server-set library name
            `bdv-<userId8>-<name>` in the fresh list. */
@@ -562,18 +565,18 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         if (match) {
           setVoiceId(match.voice_id);
           setVoiceName(match.name);
-          toast({ title: "Voice cloned", description: `“${name}” is now your singing voice — bind it to a persona with “Save as Persona”.` });
+          toast({ title: t("generateAudio.voiceClonedTitle"), description: t("generateAudio.voiceClonedDesc", { name }) });
         } else {
-          toast({ title: "Voice cloned", description: `“${name}” was added to your voice library — pick it in the Singing voice list.` });
+          toast({ title: t("generateAudio.voiceClonedTitle"), description: t("generateAudio.voiceClonedLibraryDesc", { name }) });
         }
       } else {
         toast({
-          title: "Voice profile saved",
-          description: `“${name}” was saved, but it couldn't be added to the singing-voice library, so it can't be picked here.`,
+          title: t("generateAudio.voiceProfileSavedTitle"),
+          description: t("generateAudio.voiceProfileSavedDesc", { name }),
         });
       }
     } catch (err) {
-      setCloneError(plainErrorText(err, "Voice cloning failed. Please try again."));
+      setCloneError(plainErrorText(err, t("generateAudio.cloneFailedFallback")));
     } finally {
       setCloning(false);
     }
@@ -595,16 +598,16 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
     setVoiceName(s.voiceId ? (s.voiceName ?? null) : null);
     setActivePersonaId(p.id);
     toast({
-      title: `Persona applied — ${p.name}`,
+      title: t("generateAudio.personaAppliedTitle", { name: p.name }),
       description: s.voiceId
-        ? `Style loaded — this song will be sung in ${s.voiceName ?? "the persona's voice"}.`
-        : "Its style and voice settings are loaded into the form.",
+        ? t("generateAudio.personaAppliedVoiceDesc", { name: s.voiceName ?? t("generateAudio.personaVoiceFallback") })
+        : t("generateAudio.personaAppliedDesc"),
     });
   }
 
   async function handleSavePersona() {
     if (!formPrompt) {
-      toast({ title: "Nothing to save yet", description: "Add a prompt or style first — a persona saves the sound you've dialed in.", variant: "destructive" });
+      toast({ title: t("generateAudio.nothingToSaveTitle"), description: t("generateAudio.nothingToSaveDesc"), variant: "destructive" });
       return;
     }
     const name = personaName.trim() || effectiveTitle?.trim() || "My Persona";
@@ -627,9 +630,9 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       setActivePersonaId(persona.id);
       setShowPersonaSave(false);
       setPersonaName("");
-      toast({ title: "Persona saved", description: `"${persona.name}" is ready in the persona picker.` });
+      toast({ title: t("generateAudio.personaSavedTitle"), description: t("generateAudio.personaSavedDesc", { name: persona.name }) });
     } catch (err) {
-      toast({ title: "Could not save persona", description: plainErrorText(err, "Try again in a moment."), variant: "destructive" });
+      toast({ title: t("generateAudio.couldNotSavePersonaTitle"), description: plainErrorText(err, t("generateAudio.tryAgainMoment")), variant: "destructive" });
     } finally {
       setSavingPersona(false);
     }
@@ -643,9 +646,9 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       await deleteLanePersona(token, p.id);
       setPersonas((prev) => prev.filter((x) => x.id !== p.id));
       setActivePersonaId(null);
-      toast({ title: "Persona deleted", description: `"${p.name}" was removed.` });
+      toast({ title: t("generateAudio.personaDeletedTitle"), description: t("generateAudio.personaDeletedDesc", { name: p.name }) });
     } catch (err) {
-      toast({ title: "Could not delete persona", description: plainErrorText(err, "Templates can't be deleted."), variant: "destructive" });
+      toast({ title: t("generateAudio.couldNotDeletePersonaTitle"), description: plainErrorText(err, t("generateAudio.templatesCantDelete")), variant: "destructive" });
     }
   }
 
@@ -699,10 +702,10 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
   async function handleGenerate() {
     if (!formPrompt) {
       toast({
-        title: createMode === "custom" ? "Describe the style" : "Add a prompt",
+        title: createMode === "custom" ? t("generateAudio.describeStyleTitle") : t("generateAudio.addPromptTitle"),
         description: createMode === "custom"
-          ? "Add a style (genre, mood, instrumentation) so the AI knows the sound."
-          : "Describe the sound you want first.",
+          ? t("generateAudio.describeStyleDesc")
+          : t("generateAudio.addPromptDesc"),
         variant: "destructive",
       });
       return;
@@ -711,7 +714,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
     setError(null);
     try {
       const token = await getAccessToken();
-      if (!token) throw new Error("You need to be signed in to generate audio.");
+      if (!token) throw new Error(t("generateAudio.signInGenerateError"));
       // Mirror the server's tiered pricing so the confirm dialog shows the real cost.
       const lenMs = Number(lengthSeconds) * 1000;
       const baseCost = lenMs <= 60_000 ? 400 : lenMs <= 180_000 ? 800 : 1200;
@@ -753,13 +756,13 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       setCaptionsDone(false);
       refreshProfile();
       toast({
-        title: "Audio generated!",
+        title: t("generateAudio.audioGeneratedTitle"),
         description: resp.voiceSwapped && voiceId
-          ? `Sung in ${voiceName ?? "your picked voice"} — added to your stems.`
-          : "Added to your stems — it'll play in Timeline Preview.",
+          ? t("generateAudio.generatedSungDesc", { name: voiceName ?? t("generateAudio.yourPickedVoice") })
+          : t("generateAudio.generatedDesc"),
       });
     } catch (err) {
-      handleApiError(err, "Could not generate audio.");
+      handleApiError(err, t("generateAudio.couldNotGenerate"));
     } finally {
       setGenerating(false);
     }
@@ -774,7 +777,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
     setPickedLabel(v.label);
     setExtendStart(null);
     setCaptionsDone(false);
-    toast({ title: `Version ${v.label} picked`, description: "It's now your working song — extend it, cover it, split it." });
+    toast({ title: t("generateAudio.versionPickedTitle", { label: v.label }), description: t("generateAudio.versionPickedDesc") });
   }
 
   /* ── Style Enhance (Custom mode) ──
@@ -785,14 +788,14 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
   async function handleEnhanceStyle() {
     const rough = style.trim();
     if (!rough) {
-      toast({ title: "Write a rough style first", description: "A few words — genre, mood, a sound you love — and Enhance will polish it.", variant: "destructive" });
+      toast({ title: t("generateAudio.writeStyleFirstTitle"), description: t("generateAudio.writeStyleFirstDesc"), variant: "destructive" });
       return;
     }
     if (styleEnhancing) return;
     setStyleEnhancing(true);
     try {
       const token = await getAccessToken();
-      if (!token) throw new Error("You need to be signed in to enhance a style.");
+      if (!token) throw new Error(t("generateAudio.signInEnhanceError"));
       const res = await confirmedFetch("/api/improve-style", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -800,19 +803,19 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       });
       if (!res) return; // user cancelled (no confirm exists for a free call — defensive)
       const data = (await res.json().catch(() => ({}))) as { improvedStyle?: string; error?: string };
-      if (!res.ok) throw new Error(apiThrowMessage(data, "Style Enhance failed."));
+      if (!res.ok) throw new Error(apiThrowMessage(data, t("generateAudio.styleEnhanceFailedFallback")));
       const improved = (data.improvedStyle ?? "").trim();
       if (!improved || improved === rough) {
-        toast({ title: "Already polished", description: "Your style reads well as-is — nothing to sharpen." });
+        toast({ title: t("generateAudio.alreadyPolishedTitle"), description: t("generateAudio.alreadyPolishedDesc") });
         return;
       }
       setEnhanceUndo({ prev: style, enhanced: improved });
       setStyle(improved);
-      toast({ title: "Style enhanced", description: "Your rough style was replaced with the polished version — Undo sits beside the Enhance button." });
+      toast({ title: t("generateAudio.styleEnhancedTitle"), description: t("generateAudio.styleEnhancedDesc") });
     } catch (err) {
       toast({
-        title: "Could not enhance style",
-        description: plainErrorText(err, "Style Enhance failed. Please try again."),
+        title: t("generateAudio.couldNotEnhanceTitle"),
+        description: plainErrorText(err, t("generateAudio.styleEnhanceFailedRetry")),
         variant: "destructive",
       });
     } finally {
@@ -833,7 +836,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
     startSeconds?: number,
   ): Promise<AudioStem | null> {
     const token = await getAccessToken();
-    if (!token) throw new Error("You need to be signed in to extend audio.");
+    if (!token) throw new Error(t("generateAudio.signInExtendError"));
     const lenMs = Number(seconds) * 1000;
     const cost = lenMs <= 60_000 ? 400 : lenMs <= 180_000 ? 800 : 1200;
     /* Only a real mid-track point is sent: 0/end/out-of-range all collapse
@@ -863,7 +866,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
     });
     if (!res) return null; // user cancelled
     const data = await res.json();
-    if (!res.ok) throw new Error(apiThrowMessage(data, "Extension failed."));
+    if (!res.ok) throw new Error(apiThrowMessage(data, t("generateAudio.extensionFailedFallback")));
     return {
       ...target,
       id: `stem-${Date.now()}-${Math.random().toString(36).slice(2)}`,
@@ -878,7 +881,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
 
   async function handleExtend() {
     if (!lastGenerated || !extendPrompt.trim()) {
-      toast({ title: "Describe the extension", description: "Tell the AI what to add (e.g. epic outro, second verse).", variant: "destructive" });
+      toast({ title: t("generateAudio.describeExtensionTitle"), description: t("generateAudio.describeExtensionDesc"), variant: "destructive" });
       return;
     }
     setExtending(true);
@@ -896,13 +899,13 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       setExtendStart(null);
       refreshProfile();
       toast({
-        title: "Song extended!",
+        title: t("generateAudio.songExtendedTitle"),
         description: fromSec != null
-          ? `The new section was crossfaded in at ${formatTime(fromSec)}, replacing what followed.`
-          : "The new section was crossfaded onto your track.",
+          ? t("generateAudio.extendedAtDesc", { time: formatTime(fromSec) })
+          : t("generateAudio.extendedEndDesc"),
       });
     } catch (err) {
-      handleApiError(err, "Could not extend audio.");
+      handleApiError(err, t("generateAudio.couldNotExtend"));
     } finally {
       setExtending(false);
     }
@@ -912,7 +915,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
   async function handleUploadPick(file: File | undefined) {
     if (!file) return;
     if (!user) {
-      toast({ title: "Sign in first", description: "You need to be signed in to upload a track.", variant: "destructive" });
+      toast({ title: t("generateAudio.signInFirstTitle"), description: t("generateAudio.signInUploadDesc"), variant: "destructive" });
       return;
     }
     setUploading(true);
@@ -925,9 +928,9 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       setUploadTrack({ stem, file });
       setUploadExtendOpen(false);
       setUploadExtendStart(null);
-      toast({ title: "Track uploaded", description: "Finish it, extend it, or cover it — your call." });
+      toast({ title: t("generateAudio.trackUploadedTitle"), description: t("generateAudio.trackUploadedDesc") });
     } catch (err) {
-      setUploadError(plainErrorText(err, "Upload failed. Please try again."));
+      setUploadError(plainErrorText(err, t("generateAudio.uploadFailedFallback")));
     } finally {
       setUploading(false);
     }
@@ -966,7 +969,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         return;
       }
       if (!res.ok || !data.songUrl) {
-        throw new Error(apiThrowMessage(data, "Could not finish your song."));
+        throw new Error(apiThrowMessage(data, t("generateAudio.couldNotFinish")));
       }
       const stem = buildStem(data.songUrl, "", `${uploadTrack.stem.name} (Finished)`);
       onChange({ ...settings, musicStudio: { ...ms, stems: [stem, ...ms.stems] } });
@@ -980,11 +983,11 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       }
       refreshProfile();
       toast({
-        title: "Song finished!",
-        description: data.influenceNote || "The completed song is your working song now — extend it, split it, caption it.",
+        title: t("generateAudio.songFinishedTitle"),
+        description: data.influenceNote || t("generateAudio.songFinishedDesc"),
       });
     } catch (err) {
-      const msg = plainErrorText(err, "Could not finish your song.");
+      const msg = plainErrorText(err, t("generateAudio.couldNotFinish"));
       if (msg === "out_of_credits") {
         setOutOfCredits(true);
         refreshProfile();
@@ -998,7 +1001,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
 
   async function handleUploadExtend() {
     if (!uploadTrack || !uploadExtendPrompt.trim()) {
-      toast({ title: "Describe the extension", description: "Tell the AI what to add (e.g. epic outro, second verse).", variant: "destructive" });
+      toast({ title: t("generateAudio.describeExtensionTitle"), description: t("generateAudio.describeExtensionDesc"), variant: "destructive" });
       return;
     }
     setUploadExtending(true);
@@ -1017,13 +1020,13 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       setUploadExtendOpen(false);
       refreshProfile();
       toast({
-        title: "Track extended!",
+        title: t("generateAudio.trackExtendedTitle"),
         description: fromSec != null
-          ? `The new section was crossfaded in at ${formatTime(fromSec)}, replacing what followed.`
-          : "The new section was crossfaded onto your track.",
+          ? t("generateAudio.extendedAtDesc", { time: formatTime(fromSec) })
+          : t("generateAudio.extendedEndDesc"),
       });
     } catch (err) {
-      const msg = plainErrorText(err, "Could not extend audio.");
+      const msg = plainErrorText(err, t("generateAudio.couldNotExtend"));
       if (msg === "out_of_credits") {
         setOutOfCredits(true);
         refreshProfile();
@@ -1040,7 +1043,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
     const stem = buildStem(cover.audio_url, "", cover.title);
     onChange({ ...settings, musicStudio: { ...ms, stems: [stem, ...ms.stems] } });
     refreshProfile();
-    toast({ title: "Cover added to your tracks", description: `"${cover.title}" is at the top of your stems.` });
+    toast({ title: t("generateAudio.coverAddedTitle"), description: t("generateAudio.coverAddedDesc", { title: cover.title }) });
   }
 
   /* ── Replace Section ── */
@@ -1083,7 +1086,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         return;
       }
       if (!res.ok || !data.song) {
-        throw new Error(apiThrowMessage(data, "Could not replace that section."));
+        throw new Error(apiThrowMessage(data, t("generateAudio.couldNotReplace")));
       }
       const stem = buildStem(data.song.audio_url, "", `${lastGenerated.name} (Section Replaced)`, lastGenerated.durationSec);
       swapWorkingStem(stem);
@@ -1091,9 +1094,9 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       setOpenPanel(null);
       setCaptionsDone(false);
       refreshProfile();
-      toast({ title: "Section replaced", description: `The ${section.name} was regenerated and spliced back in.` });
+      toast({ title: t("generateAudio.sectionReplacedTitle"), description: t("generateAudio.sectionReplacedDesc", { name: section.name }) });
     } catch (err) {
-      handleApiError(err, "Could not replace that section.");
+      handleApiError(err, t("generateAudio.couldNotReplace"));
     } finally {
       setReplacing(false);
     }
@@ -1104,11 +1107,11 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
     if (!lastGenerated || stemsPhase === "loading" || stemsPhase === "splitting") return;
     stemsCancelRef.current = false;
     setStemsPhase("loading");
-    setStemsNote("Loading your song…");
+    setStemsNote(t("generateAudio.loadingSongNote"));
     setError(null);
     try {
       const songRes = await fetch(lastGenerated.url);
-      if (!songRes.ok) throw new Error("Could not load the song audio for splitting.");
+      if (!songRes.ok) throw new Error(t("generateAudio.couldNotLoadSplit"));
       const blob = await songRes.blob();
       const fileName = `${(effectiveTitle || "song").replace(/[^\w-]+/g, "-")}.mp3`;
       const form = new FormData();
@@ -1126,13 +1129,13 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         return;
       }
       if (!res.ok || !start.jobId) {
-        throw new Error(apiThrowMessage(start, "Could not start the stem split."));
+        throw new Error(apiThrowMessage(start, t("generateAudio.couldNotStartSplit")));
       }
 
       setStemsPhase("splitting");
       setStemsNote(stemsPro
-        ? "Splitting into vocals, drums, bass, other, guitar and piano — this can take a few minutes…"
-        : "Splitting into vocals, drums, bass and other — this can take a few minutes…");
+        ? t("generateAudio.splittingProNote")
+        : t("generateAudio.splittingNote"));
       const jobId = start.jobId;
       const deadline = Date.now() + 10 * 60 * 1000;
       let doneData: { stems?: Record<string, string | null> | null; durationSeconds?: number } | null = null;
@@ -1143,7 +1146,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         try {
           const pr = await fetch(`/api/stems/${jobId}`);
           data = (await pr.json().catch(() => null)) as { status?: string; stems?: Record<string, string | null> | null; durationSeconds?: number; error?: string } | null;
-          if (!pr.ok) throw new Error(apiThrowMessage(data, "Stem split failed."));
+          if (!pr.ok) throw new Error(apiThrowMessage(data, t("generateAudio.stemSplitFailedFallback")));
         } catch (pollErr) {
           // Job-level failures stop the loop; transient network errors keep polling.
           if (pollErr instanceof Error && /failed|not found/i.test(pollErr.message)) throw pollErr;
@@ -1151,9 +1154,9 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         }
         if (!data) continue;
         if (data.status === "done") { doneData = data; break; }
-        if (data.status === "failed") throw new Error(apiThrowMessage(data, "Stem split failed — your Visual Bucs were refunded."));
+        if (data.status === "failed") throw new Error(apiThrowMessage(data, t("generateAudio.stemSplitRefunded")));
       }
-      if (!doneData) throw new Error("The stem split is taking longer than usual — it keeps running on the server, try again in a bit.");
+      if (!doneData) throw new Error(t("generateAudio.splitSlowError"));
 
       const order: Array<{ key: string; label: string; type: string }> = [
         { key: "vocals", label: "Vocals", type: "Lead Vocals" },
@@ -1174,18 +1177,18 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         stem.type = part.type;
         newStems.push(stem);
       }
-      if (newStems.length === 0) throw new Error("The split finished but returned no stems.");
+      if (newStems.length === 0) throw new Error(t("generateAudio.splitNoStemsError"));
       onChange({ ...settings, musicStudio: { ...ms, stems: [...newStems, ...ms.stems] } });
       setStemsPhase("done");
-      setStemsNote(`${newStems.length} stems added to your tracks — mix them in the Library.`);
+      setStemsNote(t("generateAudio.stemsAddedNote", { count: newStems.length }));
       refreshProfile();
-      toast({ title: "Stems ready", description: stemsPro
-        ? "Vocals, drums, bass, other, guitar and piano are now separate tracks."
-        : "Vocals, drums, bass and other are now separate tracks." });
+      toast({ title: t("generateAudio.stemsReadyTitle"), description: stemsPro
+        ? t("generateAudio.stemsReadyProDesc")
+        : t("generateAudio.stemsReadyDesc") });
     } catch (err) {
       setStemsPhase("failed");
       setStemsNote(null);
-      handleApiError(err, "Could not split stems.");
+      handleApiError(err, t("generateAudio.couldNotSplit"));
     }
   }
 
@@ -1202,11 +1205,11 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
     if (!lastGenerated || remasterPhase === "loading" || remasterPhase === "mastering") return;
     remasterCancelRef.current = false;
     setRemasterPhase("loading");
-    setRemasterNote("Loading your song…");
+    setRemasterNote(t("generateAudio.loadingSongNote"));
     setError(null);
     try {
       const songRes = await fetch(lastGenerated.url);
-      if (!songRes.ok) throw new Error("Could not load the song audio for mastering.");
+      if (!songRes.ok) throw new Error(t("generateAudio.couldNotLoadMaster"));
       const blob = await songRes.blob();
       const fileName = `${(effectiveTitle || "song").replace(/[^\w-]+/g, "-")}.mp3`;
       const form = new FormData();
@@ -1224,11 +1227,11 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         return;
       }
       if (!res.ok || !start.jobId) {
-        throw new Error(apiThrowMessage(start, "Could not start mastering."));
+        throw new Error(apiThrowMessage(start, t("generateAudio.couldNotStartMastering")));
       }
 
       setRemasterPhase("mastering");
-      setRemasterNote("Mastering — cleanup, glue, loudness and limiting. This can take a few minutes…");
+      setRemasterNote(t("generateAudio.masteringNote"));
       const jobId = start.jobId;
       const deadline = Date.now() + 10 * 60 * 1000;
       let doneData: { wavUrl?: string | null; mp3Url?: string | null } | null = null;
@@ -1239,7 +1242,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         try {
           const pr = await fetch(`/api/mastering/${jobId}`);
           data = (await pr.json().catch(() => null)) as { status?: string; wavUrl?: string | null; mp3Url?: string | null; error?: string } | null;
-          if (!pr.ok) throw new Error(apiThrowMessage(data, "Mastering failed."));
+          if (!pr.ok) throw new Error(apiThrowMessage(data, t("generateAudio.masteringFailedFallback")));
         } catch (pollErr) {
           // Job-level failures stop the loop; transient network errors keep polling.
           if (pollErr instanceof Error && /failed|not found/i.test(pollErr.message)) throw pollErr;
@@ -1247,23 +1250,23 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         }
         if (!data) continue;
         if (data.status === "done") { doneData = data; break; }
-        if (data.status === "failed") throw new Error(apiThrowMessage(data, "Mastering failed — your Visual Bucs were refunded."));
+        if (data.status === "failed") throw new Error(apiThrowMessage(data, t("generateAudio.masteringRefunded")));
       }
-      if (!doneData) throw new Error("Mastering is taking longer than usual — it keeps running on the server, try again in a bit.");
+      if (!doneData) throw new Error(t("generateAudio.masteringSlowError"));
 
       const masteredUrl = doneData.mp3Url || doneData.wavUrl;
-      if (!masteredUrl) throw new Error("Mastering finished but returned no audio.");
+      if (!masteredUrl) throw new Error(t("generateAudio.masteringNoAudioError"));
       const stem = buildStem(masteredUrl, "", `${lastGenerated.name} (Remastered)`, lastGenerated.durationSec);
       swapWorkingStem(stem);
       setLastVariants([]);
       setRemasterPhase("done");
-      setRemasterNote("Remastered — the polished version is now your working song.");
+      setRemasterNote(t("generateAudio.remasteredNote"));
       refreshProfile();
-      toast({ title: "Remastered", description: "Streaming-ready master swapped in as your working song." });
+      toast({ title: t("generateAudio.remasteredTitle"), description: t("generateAudio.remasteredDesc") });
     } catch (err) {
       setRemasterPhase("failed");
       setRemasterNote(null);
-      handleApiError(err, "Could not remaster this song.");
+      handleApiError(err, t("generateAudio.couldNotRemaster"));
     }
   }
 
@@ -1274,8 +1277,8 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
     if (!text) {
       setShowLyrics(true);
       toast({
-        title: "Add your lyrics first",
-        description: "Open “Add custom lyrics”, paste the words, then send them to captions.",
+        title: t("generateAudio.addLyricsFirstTitle"),
+        description: t("generateAudio.addLyricsFirstDesc"),
         variant: "destructive",
       });
       return;
@@ -1305,7 +1308,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         return;
       }
       if (!res.ok || !Array.isArray(data.lines) || data.lines.length === 0) {
-        throw new Error(apiThrowMessage(data, "Could not time those lyrics."));
+        throw new Error(apiThrowMessage(data, t("generateAudio.couldNotTime")));
       }
       const newLines = data.lines.map((l, i) => ({
         id: `wave9a-${Date.now()}-${i}`,
@@ -1323,10 +1326,10 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       });
       setCaptionsDone(true);
       refreshProfile();
-      toast({ title: "Lyrics on the caption track", description: `${newLines.length} timed lines added — style them in the Captions tab.` });
+      toast({ title: t("generateAudio.lyricsOnTrackTitle"), description: t("generateAudio.lyricsOnTrackDesc", { count: newLines.length }) });
       onGoToCaptions?.();
     } catch (err) {
-      handleApiError(err, "Could not time those lyrics.");
+      handleApiError(err, t("generateAudio.couldNotTime"));
     } finally {
       setCaptionsBusy(false);
     }
@@ -1384,18 +1387,18 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
 
   return (
     <div className="space-y-4">
-    <EditorCard title="Generate Real Audio" subtitle="Describe a sound and get an actual AI-generated track" icon={<Music className="h-4 w-4" />}>
+    <EditorCard title={t("generateAudio.cardTitle")} subtitle={t("generateAudio.cardSubtitle")} icon={<Music className="h-4 w-4" />}>
       <div className="space-y-4">
         {/* ── Simple ⇄ Custom ── */}
         <Field
-          label="Mode"
-          hint={createMode === "custom" ? "Your lyrics, your style, your title" : "Describe it — the AI writes the song"}
+          label={t("generateAudio.modeLabel")}
+          hint={createMode === "custom" ? t("generateAudio.modeHintCustom") : t("generateAudio.modeHintSimple")}
         >
           <Segmented
             value={createMode}
             options={[
-              { value: "simple", label: "Turbo" },
-              { value: "custom", label: "Advanced" },
+              { value: "simple", label: t("generateAudio.modeTurbo") },
+              { value: "custom", label: t("generateAudio.modeAdvanced") },
             ]}
             onChange={(v) => setCreateMode(v === "custom" ? "custom" : "simple")}
           />
@@ -1403,9 +1406,9 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
 
         {/* ── Persona picker ── */}
         {personas.length > 0 && (
-          <Field label="Persona" hint="A saved style + voice — applying one loads its sound into the form">
+          <Field label={t("generateAudio.personaLabel")} hint={t("generateAudio.personaHint")}>
             <div className="flex items-center gap-1.5">
-              <select aria-label="Persona"
+              <select aria-label={t("generateAudio.personaAria")}
                 value={activePersonaId ?? ""}
                 onChange={(e) => {
                   const id = e.target.value;
@@ -1420,10 +1423,10 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 style={{ colorScheme: "dark" }}
                 data-testid="select-persona"
               >
-                <option value="">No persona</option>
+                <option value="">{t("generateAudio.noPersona")}</option>
                 {personas.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name}{p.isPublic && p.userId !== user?.id ? " · Template" : ""}{p.settings?.voiceName ? ` · Voice: ${p.settings.voiceName}` : ""}
+                    {p.name}{p.isPublic && p.userId !== user?.id ? t("generateAudio.templateSuffix") : ""}{p.settings?.voiceName ? t("generateAudio.voiceSuffix", { name: p.settings.voiceName }) : ""}
                   </option>
                 ))}
               </select>
@@ -1432,8 +1435,8 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                   type="button"
                   onClick={() => void handleDeletePersona()}
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/50 transition-colors hover:border-red-500/40 hover:text-red-300"
-                  aria-label="Delete this persona"
-                  title="Delete this persona"
+                  aria-label={t("generateAudio.deletePersona")}
+                  title={t("generateAudio.deletePersona")}
                   data-testid="btn-delete-persona"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -1445,14 +1448,14 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
 
         {/* ── Singing voice picker ── */}
         <Field
-          label="Singing voice"
+          label={t("generateAudio.singingVoiceLabel")}
           hint={instrumental
-            ? "Instrumentals have no vocals — turn off Instrumental to use a voice"
-            : "The generated vocals are converted to this voice — melody and timing stay, the voice becomes theirs"}
+            ? t("generateAudio.singingVoiceHintInstrumental")
+            : t("generateAudio.singingVoiceHint")}
         >
           <div className="flex items-center gap-1.5">
             <Mic className="h-4 w-4 shrink-0 text-primary/70" />
-            <select aria-label="Singing voice"
+            <select aria-label={t("generateAudio.singingVoiceLabel")}
               value={voiceId ?? ""}
               onChange={(e) => {
                 const id = e.target.value;
@@ -1469,43 +1472,42 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
               style={{ colorScheme: "dark" }}
               data-testid="select-persona-voice"
             >
-              <option value="">AI voice (no conversion)</option>
+              <option value="">{t("generateAudio.aiVoiceOption")}</option>
               {laneVoices.map((v) => (
                 <option key={v.voice_id} value={v.voice_id}>
-                  {v.name}{v.category === "cloned" ? " · Your clone" : ""}
+                  {v.name}{v.category === "cloned" ? t("generateAudio.cloneSuffix") : ""}
                 </option>
               ))}
               {voiceId && !laneVoices.some((v) => v.voice_id === voiceId) && (
-                <option value={voiceId}>{voiceName ?? "Persona voice"}</option>
+                <option value={voiceId}>{voiceName ?? t("generateAudio.personaVoiceFallback")}</option>
               )}
             </select>
             <button aria-expanded={cloneOpen}
               type="button"
               onClick={() => { setCloneOpen((v) => !v); setCloneError(null); }}
               className="flex h-10 shrink-0 items-center gap-1 rounded-xl border border-primary/30 bg-primary/[0.08] px-3 text-xs font-black text-primary transition hover:bg-primary/[0.16]"
-              title="Clone a new voice from a recording — 500 Visual Bucs"
+              title={t("generateAudio.cloneTitle")}
               data-testid="btn-clone-voice-open"
             >
               <Plus className="h-3.5 w-3.5" />
-              Clone
+              {t("generateAudio.cloneButton")}
             </button>
           </div>
           {voiceId && !instrumental && (
             <p className="mt-1.5 text-[11px] leading-relaxed text-white/45">
-              This song will be sung in {voiceName ?? "the picked voice"} — same price, the conversion is part of the song.
-              Save it inside a persona with “Save as Persona” and every song can wear it.
+              {t("generateAudio.voicePickedNote", { name: voiceName ?? t("generateAudio.pickedVoiceFallback") })}
             </p>
           )}
           {cloneOpen && (
             <div className="mt-3 space-y-3 rounded-xl border border-white/10 bg-black/30 p-3">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-white/50">Clone a new voice</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-white/50">{t("generateAudio.cloneHeading")}</p>
               <TextInput
                 value={cloneName}
                 onChange={setCloneName}
-                placeholder="Voice name — e.g. My Stage Voice"
+                placeholder={t("generateAudio.cloneNamePlaceholder")}
                 testId="input-clone-voice-name"
               />
-              <input aria-label="Clone voice sample file"
+              <input aria-label={t("generateAudio.cloneSampleAria")}
                 ref={cloneInputRef}
                 type="file"
                 accept="audio/*"
@@ -1524,11 +1526,10 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 data-testid="btn-clone-voice-pick"
               >
                 <Upload className="h-4 w-4 shrink-0 text-primary/80" />
-                <span className="min-w-0 truncate">{cloneFile ? cloneFile.name : "Choose a voice recording"}</span>
+                <span className="min-w-0 truncate">{cloneFile ? cloneFile.name : t("generateAudio.chooseVoiceRecording")}</span>
               </button>
               <p className="text-[11px] leading-relaxed text-white/45">
-                At least 10 seconds of clear voice — singing or speaking, one voice only, no music or
-                background noise behind it. Longer and cleaner clones better. Up to 50 MB.
+                {t("generateAudio.cloneGuidance")}
               </p>
               <label className="flex cursor-pointer items-start gap-2 text-[11px] leading-relaxed text-white/60">
                 <input
@@ -1538,7 +1539,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                   className="mt-px h-3.5 w-3.5 shrink-0 accent-primary"
                   data-testid="check-clone-voice-consent"
                 />
-                <span>This is my own voice, or I have the voice owner&rsquo;s permission to clone it.</span>
+                <span>{t("generateAudio.cloneConsent")}</span>
               </label>
               {cloneError && (
                 <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-red-300">
@@ -1554,11 +1555,10 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 data-testid="btn-clone-voice-submit"
               >
                 {cloning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mic className="h-3.5 w-3.5" />}
-                {cloning ? "Cloning…" : "Clone voice — 500 Visual Bucs"}
+                {cloning ? t("generateAudio.cloningLabel") : t("generateAudio.cloneSubmit")}
               </button>
               <p className="text-[11px] leading-relaxed text-white/40">
-                The clone is saved to your voice library. Bind it to a persona with “Save as Persona”
-                and every song can sing in it.
+                {t("generateAudio.cloneSavedNote")}
               </p>
             </div>
           )}
@@ -1566,11 +1566,11 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
 
         {createMode === "simple" ? (
           <>
-            <Field label="Music prompt" hint="Genre, mood, instrumentation, tempo...">
+            <Field label={t("generateAudio.musicPromptLabel")} hint={t("generateAudio.musicPromptHint")}>
               <TextInput
                 value={prompt}
                 onChange={setPrompt}
-                placeholder="e.g. dark trap beat, 140 BPM, heavy 808s, moody piano melody"
+                placeholder={t("generateAudio.musicPromptPlaceholder")}
                 testId="input-generate-audio-prompt"
               />
             </Field>
@@ -1578,21 +1578,21 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
           </>
         ) : (
           <>
-            <Field label="Song title">
+            <Field label={t("generateAudio.songTitleLabel")}>
               <TextInput
                 value={laneTitle}
                 onChange={setLaneTitle}
-                placeholder="e.g. Midnight Crown"
+                placeholder={t("generateAudio.songTitlePlaceholder")}
                 testId="input-lane-title"
               />
             </Field>
-            <Field label="Style" hint="Genre, mood, instrumentation, tempo — drives the whole sound">
+            <Field label={t("generateAudio.styleLabel")} hint={t("generateAudio.styleHint")}>
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <TextInput
                     value={style}
                     onChange={setStyle}
-                    placeholder="e.g. dark trap, 140 BPM, heavy 808s, moody piano melody"
+                    placeholder={t("generateAudio.stylePlaceholder")}
                     testId="input-lane-style"
                   />
                 </div>
@@ -1601,13 +1601,13 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                   onClick={() => void handleEnhanceStyle()}
                   disabled={styleEnhancing || !style.trim()}
                   className="flex h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/[0.08] px-3 text-xs font-black text-primary transition hover:bg-primary/[0.16] disabled:cursor-not-allowed disabled:opacity-40"
-                  title="Polish this style with AI — free"
+                  title={t("generateAudio.enhanceTitle")}
                   data-testid="btn-enhance-style"
                 >
                   {styleEnhancing
                     ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     : <Wand2 className="h-3.5 w-3.5" />}
-                  {styleEnhancing ? "Polishing…" : "Style Enhance"}
+                  {styleEnhancing ? t("generateAudio.polishing") : t("generateAudio.styleEnhance")}
                 </button>
               </div>
               {enhanceUndo && style === enhanceUndo.enhanced && (
@@ -1620,7 +1620,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                   className="mt-1.5 text-[11px] font-bold text-primary hover:underline"
                   data-testid="btn-enhance-style-undo"
                 >
-                  Undo — restore my original style
+                  {t("generateAudio.enhanceUndoLabel")}
                 </button>
               )}
             </Field>
@@ -1629,19 +1629,19 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         )}
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Length">
+          <Field label={t("generateAudio.lengthLabel")}>
             <Segmented value={lengthSeconds} options={LENGTH_OPTIONS} onChange={setLengthSeconds} />
           </Field>
-          <Field label="Vocals" hint={instrumental ? "Off — instrumental" : undefined}>
-            <Segmented value={vocalGender} options={VOCAL_OPTIONS} onChange={setVocalGender} />
+          <Field label={t("generateAudio.vocalsLabel")} hint={instrumental ? t("generateAudio.vocalsOffHint") : undefined}>
+            <Segmented value={vocalGender} options={VOCAL_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))} onChange={setVocalGender} />
           </Field>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Takes" hint="2 takes costs 2× Visual Bucs">
-            <Segmented value={variantCount} options={VARIANT_OPTIONS} onChange={setVariantCount} />
+          <Field label={t("generateAudio.takesLabel")} hint={t("generateAudio.takesHint")}>
+            <Segmented value={variantCount} options={VARIANT_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))} onChange={setVariantCount} />
           </Field>
-          <Field label="Instrumental">
+          <Field label={t("generateAudio.instrumentalLabel")}>
             <button
               type="button"
               role="switch"
@@ -1656,7 +1656,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
 
         {/* Lyrics — full editor in Custom mode; collapsible in Simple */}
         {createMode === "custom" ? (
-          <Field label="Your lyrics" hint="Sung verbatim. Tap a tag to mark a section.">
+          <Field label={t("generateAudio.yourLyricsLabel")} hint={t("generateAudio.lyricsHintCustom")}>
             <div className="mb-2 flex flex-wrap gap-1.5">
               {SECTION_TAGS.map((tag) => (
                 <button
@@ -1670,11 +1670,11 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 </button>
               ))}
             </div>
-            <textarea aria-label="Your lyrics"
+            <textarea aria-label={t("generateAudio.yourLyricsLabel")}
               ref={lyricsRef}
               value={lyrics}
               onChange={(e) => setLyrics(e.target.value)}
-              placeholder={"[Verse]\nWalking through the midnight rain...\n\n[Chorus]\nWe rise, we rise..."}
+              placeholder={t("generateAudio.lyricsPlaceholder")}
               rows={8}
               className="w-full rounded-xl bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/25 text-sm p-3 focus:border-primary/50 focus:outline-none resize-y"
               data-testid="input-generate-audio-lyrics"
@@ -1687,16 +1687,16 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
               onClick={() => setShowLyrics(!showLyrics)}
               className="text-xs font-bold text-primary hover:underline"
             >
-              {showLyrics ? "− Hide custom lyrics" : "+ Add custom lyrics"}
+              {showLyrics ? t("generateAudio.hideLyrics") : t("generateAudio.addLyrics")}
             </button>
             {showLyrics && (
               <div className="mt-2">
-                <Field label="Your lyrics" hint="Sung verbatim. Use [Verse], [Chorus] etc. for structure.">
-                  <textarea aria-label="Your lyrics"
+                <Field label={t("generateAudio.yourLyricsLabel")} hint={t("generateAudio.lyricsHintSimple")}>
+                  <textarea aria-label={t("generateAudio.yourLyricsLabel")}
                     ref={lyricsRef}
                     value={lyrics}
                     onChange={(e) => setLyrics(e.target.value)}
-                    placeholder={"[Verse]\nWalking through the midnight rain...\n\n[Chorus]\nWe rise, we rise..."}
+                    placeholder={t("generateAudio.lyricsPlaceholder")}
                     rows={6}
                     className="w-full rounded-xl bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/25 text-sm p-3 focus:border-primary/50 focus:outline-none resize-y"
                     data-testid="input-generate-audio-lyrics"
@@ -1722,7 +1722,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
           className="w-full h-11 text-sm font-black bg-primary text-black hover:bg-primary/90"
           data-testid="btn-generate-real-audio"
         >
-          {generating ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Generating audio…</> : <><Sparkles className="h-4 w-4 mr-2" /> Generate Audio</>}
+          {generating ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("generateAudio.generatingAudio")}</> : <><Sparkles className="h-4 w-4 mr-2" /> {t("generateAudio.generateAudioButton")}</>}
         </Button>
 
         {lastGenerated && !generating && (
@@ -1747,14 +1747,14 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                         <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black ${picked ? "bg-primary text-black" : "bg-primary/20 text-primary"}`}>
                           {v.label}
                         </span>
-                        <p className="text-xs font-black text-white">Version {v.label}</p>
+                        <p className="text-xs font-black text-white">{t("generateAudio.versionLabel", { label: v.label })}</p>
                         <span className="ml-auto text-[10px] font-mono text-white/35 tabular-nums">{formatTime(lastGenerated.durationSec)}</span>
                       </div>
                       <VersionWaveform seedKey={v.label + v.url} active={picked} />
                       <audio controls src={v.url} className="w-full h-8" data-testid={`version-player-${v.label}`} />
                       {picked ? (
                         <p className="flex items-center gap-1.5 text-[11px] font-bold text-primary">
-                          <Check className="h-3.5 w-3.5" /> Working song — in your stems
+                          <Check className="h-3.5 w-3.5" /> {t("generateAudio.workingSongNote")}
                         </p>
                       ) : (
                         <button
@@ -1763,7 +1763,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                           className="w-full h-8 rounded-lg bg-primary text-black text-[11px] font-black hover:bg-primary/90 transition-colors"
                           data-testid={`btn-pick-version-${v.label}`}
                         >
-                          Pick this one
+                          {t("generateAudio.pickThisOne")}
                         </button>
                       )}
                     </div>
@@ -1782,7 +1782,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 className={actionBtn(openPanel === "extend")}
                 data-testid="btn-action-extend"
               >
-                <ChevronsRight className="h-3.5 w-3.5" /> Extend
+                <ChevronsRight className="h-3.5 w-3.5" /> {t("generateAudio.actionExtend")}
               </button>
               <button
                 type="button"
@@ -1794,7 +1794,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 className={actionBtn(false)}
                 data-testid="btn-action-cover"
               >
-                <Disc3 className="h-3.5 w-3.5" /> Cover
+                <Disc3 className="h-3.5 w-3.5" /> {t("generateAudio.actionCover")}
               </button>
               <button aria-expanded={openPanel === "replace"}
                 type="button"
@@ -1802,7 +1802,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 className={actionBtn(openPanel === "replace")}
                 data-testid="btn-action-replace"
               >
-                <Scissors className="h-3.5 w-3.5" /> Replace Section
+                <Scissors className="h-3.5 w-3.5" /> {t("generateAudio.actionReplace")}
               </button>
               <button
                 type="button"
@@ -1811,7 +1811,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 className={actionBtn(stemsPhase === "done")}
                 data-testid="btn-action-stems"
               >
-                {stemsBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Layers className="h-3.5 w-3.5" />} Stems
+                {stemsBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Layers className="h-3.5 w-3.5" />} {t("generateAudio.actionStems")}
               </button>
               <button aria-pressed={stemsPro}
                 type="button"
@@ -1819,9 +1819,9 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 disabled={stemsBusy}
                 className={actionBtn(stemsPro)}
                 data-testid="btn-toggle-pro-stems"
-                title="Pro Stems: the split returns 6 tracks — adds Guitar and Piano — for the same 400 Visual Bucs"
+                title={t("generateAudio.proStemsTitle")}
               >
-                <Sparkles className="h-3.5 w-3.5" /> Pro Stems
+                <Sparkles className="h-3.5 w-3.5" /> {t("generateAudio.actionProStems")}
               </button>
               <button
                 type="button"
@@ -1830,7 +1830,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 className={actionBtn(remasterPhase === "done")}
                 data-testid="btn-action-remaster"
               >
-                {remasterBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />} Remaster
+                {remasterBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />} {t("generateAudio.actionRemaster")}
               </button>
               <button
                 type="button"
@@ -1839,7 +1839,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 className={actionBtn(captionsDone)}
                 data-testid="btn-action-captions"
               >
-                {captionsBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5" />} Lyrics to Captions
+                {captionsBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5" />} {t("generateAudio.actionCaptions")}
               </button>
               <button aria-expanded={showPersonaSave}
                 type="button"
@@ -1847,18 +1847,18 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 className={actionBtn(showPersonaSave)}
                 data-testid="btn-action-persona"
               >
-                <Save className="h-3.5 w-3.5" /> Save as Persona
+                <Save className="h-3.5 w-3.5" /> {t("generateAudio.actionPersona")}
               </button>
             </div>
 
             {/* ── Save as Persona form ── */}
             {showPersonaSave && (
               <div className="space-y-2 rounded-xl border border-white/[0.07] bg-black/30 p-3">
-                <Field label="Persona name" hint="Saves this sound — style + voice settings — so any new song can wear it">
+                <Field label={t("generateAudio.personaNameLabel")} hint={t("generateAudio.personaNameHint")}>
                   <TextInput
                     value={personaName}
                     onChange={setPersonaName}
-                    placeholder={effectiveTitle ? `${effectiveTitle} sound` : "e.g. Midnight Crooner"}
+                    placeholder={effectiveTitle ? t("generateAudio.personaNamePlaceholderNamed", { title: effectiveTitle }) : t("generateAudio.personaNamePlaceholder")}
                     testId="input-persona-name"
                   />
                 </Field>
@@ -1868,7 +1868,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                   className="w-full h-9 text-xs font-black bg-primary text-black hover:bg-primary/90"
                   data-testid="btn-save-persona"
                 >
-                  {savingPersona ? <><Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" /> Saving…</> : <><Save className="h-3.5 w-3.5 mr-2" /> Save persona</>}
+                  {savingPersona ? <><Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" /> {t("generateAudio.savingLabel")}</> : <><Save className="h-3.5 w-3.5 mr-2" /> {t("generateAudio.savePersonaButton")}</>}
                 </Button>
               </div>
             )}
@@ -1880,7 +1880,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
             )}
             {stemsPro && !stemsNote && (
               <p className="text-[11px] leading-relaxed text-white/45">
-                Pro Stems is on — the split returns 6 tracks, adding Guitar and Piano. Same 400 Visual Bucs.
+                {t("generateAudio.proStemsNote")}
               </p>
             )}
             {remasterNote && (
@@ -1889,21 +1889,21 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
               </p>
             )}
             {captionsDone && (
-              <p className="text-[11px] text-emerald-300">Lyrics are timed on the caption track — style them in the Captions tab.</p>
+              <p className="text-[11px] text-emerald-300">{t("generateAudio.captionsDoneNote")}</p>
             )}
 
             {/* ── Extend panel ── */}
             {openPanel === "extend" && (
               <div className="space-y-3 rounded-xl border border-white/[0.07] bg-black/30 p-3">
-                <Field label="What to add" hint="e.g. epic outro, second verse, bridge">
+                <Field label={t("generateAudio.whatToAddLabel")} hint={t("generateAudio.whatToAddHint")}>
                   <TextInput
                     value={extendPrompt}
                     onChange={setExtendPrompt}
-                    placeholder="epic orchestral outro with choir"
+                    placeholder={t("generateAudio.extendPromptPlaceholder")}
                     testId="input-extend-prompt"
                   />
                 </Field>
-                <Field label="Extension length">
+                <Field label={t("generateAudio.extensionLengthLabel")}>
                   <Segmented
                     value={extendSeconds}
                     options={[
@@ -1927,12 +1927,12 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                   disabled={extending}
                   className="w-full h-10 text-sm font-black bg-primary text-black hover:bg-primary/90"
                 >
-                  {extending ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Extending…</> : "Extend song"}
+                  {extending ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("generateAudio.extendingLabel")}</> : t("generateAudio.extendSongButton")}
                 </Button>
                 <p className="text-[11px] text-white/35">
                   {extendStart != null && lastGenerated.durationSec != null && extendStart < lastGenerated.durationSec
-                    ? `Generates a continuation and crossfades it in at ${formatTime(extendStart)} — the rest of the track is replaced. Charged for the new section only.`
-                    : "Generates a continuation and crossfades it onto the end of your track. Charged for the new section only."}
+                    ? t("generateAudio.extendNoteAt", { time: formatTime(extendStart) })
+                    : t("generateAudio.extendNoteEnd")}
                 </p>
               </div>
             )}
@@ -1940,8 +1940,8 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
             {/* ── Replace Section panel ── */}
             {openPanel === "replace" && (
               <div className="space-y-3 rounded-xl border border-white/[0.07] bg-black/30 p-3">
-                <Field label="Section to redo">
-                  <select aria-label="Section to redo"
+                <Field label={t("generateAudio.sectionToRedoLabel")}>
+                  <select aria-label={t("generateAudio.sectionToRedoLabel")}
                     value={Math.min(sectionIdx, sections.length - 1)}
                     onChange={(e) => {
                       const idx = Number(e.target.value);
@@ -1992,7 +1992,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                       })}
                     </div>
                     <p className="text-[11px] text-white/35">
-                      Section times are estimated from your lyrics — picking one fills the timing below; adjust it if the cut feels off.
+                      {t("generateAudio.sectionTimesNote")}
                     </p>
                   </div>
                 )}
@@ -2002,14 +2002,14 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                   </p>
                 ) : (
                   <p className="text-[11px] text-white/35">
-                    Sections are placed by position in the song. Add tagged lyrics above ([Verse], [Chorus]…) to redo a section by its exact words.
+                    {t("generateAudio.sectionsByPositionNote")}
                   </p>
                 )}
-                <Field label="New direction" hint="Optional — how the new section should feel">
+                <Field label={t("generateAudio.newDirectionLabel")} hint={t("generateAudio.newDirectionHint")}>
                   <TextInput
                     value={replaceDirection}
                     onChange={setReplaceDirection}
-                    placeholder="bigger drums, key change up, gospel choir lift"
+                    placeholder={t("generateAudio.replaceDirectionPlaceholder")}
                     testId="input-replace-direction"
                   />
                 </Field>
@@ -2019,14 +2019,14 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                   className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/45 hover:text-white transition-colors"
                 >
                   <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showTiming ? "rotate-180" : ""}`} />
-                  Fine-tune timing
+                  {t("generateAudio.fineTuneTiming")}
                 </button>
                 {showTiming && (
                   <div className="grid grid-cols-2 gap-3">
-                    <Field label="Start (sec)">
+                    <Field label={t("generateAudio.startSecLabel")}>
                       <TextInput value={startSec} onChange={setStartSec} placeholder="0" testId="input-replace-start" />
                     </Field>
-                    <Field label="End (sec)">
+                    <Field label={t("generateAudio.endSecLabel")}>
                       <TextInput value={endSec} onChange={setEndSec} placeholder="30" testId="input-replace-end" />
                     </Field>
                   </div>
@@ -2037,10 +2037,10 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                   className="w-full h-10 text-sm font-black bg-primary text-black hover:bg-primary/90"
                   data-testid="btn-replace-section"
                 >
-                  {replacing ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Replacing…</> : <><Scissors className="h-4 w-4 mr-2" /> Replace section · 300 Visual Bucs</>}
+                  {replacing ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("generateAudio.replacingLabel")}</> : <><Scissors className="h-4 w-4 mr-2" /> {t("generateAudio.replaceSectionButton")}</>}
                 </Button>
                 <p className="text-[11px] text-white/35">
-                  Only the picked section is regenerated — it's crossfade-spliced back into your song and becomes the working version.
+                  {t("generateAudio.replaceNote")}
                 </p>
               </div>
             )}
@@ -2054,7 +2054,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
               href="/video-editor?tab=lyric-video"
               className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline"
             >
-              → Make a lyric video with timestamped lyrics
+              {t("generateAudio.lyricVideoLink")}
             </a>
           </div>
         )}
@@ -2072,9 +2072,9 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
     </EditorCard>
 
     {/* ── Upload-your-audio: Finish / Extend / Cover your own track ── */}
-    <EditorCard title="Start From Your Track" subtitle="Upload a song or rough demo — finish it, extend it, or cover it" icon={<Upload className="h-4 w-4" />}>
+    <EditorCard title={t("generateAudio.uploadCardTitle")} subtitle={t("generateAudio.uploadCardSubtitle")} icon={<Upload className="h-4 w-4" />}>
       <div className="space-y-4">
-        <input aria-label="Upload your audio track"
+        <input aria-label={t("generateAudio.uploadTrackAria")}
           ref={uploadInputRef}
           type="file"
           accept="audio/*,.mp3,.wav,.m4a,.ogg,.oga,.flac,.aac,.opus,.webm"
@@ -2105,13 +2105,13 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
               {uploading
                 ? <Loader2 className="h-6 w-6 animate-spin text-primary" />
                 : <Upload className="h-6 w-6 text-primary" />}
-              <span className="text-sm font-black text-white">{uploading ? "Uploading…" : "Upload your audio"}</span>
+              <span className="text-sm font-black text-white">{uploading ? t("generateAudio.uploadingLabel") : t("generateAudio.uploadYourAudio")}</span>
               <span className="text-[11px] leading-relaxed text-white/40">
-                A finished track, a voice memo, a rough demo — MP3, WAV, M4A and more, up to 50 MB.
+                {t("generateAudio.uploadFormatsNote")}
               </span>
             </button>
             <p className="mt-2 text-[11px] text-white/35">
-              Uploading is free. The AI work — Finish, Extend, Cover — charges Visual Bucs only when you run it.
+              {t("generateAudio.uploadFreeNote")}
             </p>
           </div>
         ) : (
@@ -2124,7 +2124,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 type="button"
                 onClick={handleRemoveUpload}
                 className="shrink-0 text-white/35 transition-colors hover:text-white"
-                aria-label="Remove uploaded track"
+                aria-label={t("generateAudio.removeUploadAria")}
                 data-testid="btn-upload-remove"
               >
                 <X className="h-4 w-4" />
@@ -2133,11 +2133,11 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
 
             <audio controls src={uploadTrack.stem.url} className="w-full" data-testid="audio-upload-preview" />
 
-            <Field label="What's missing?" hint="Optional — what the finished song still needs">
+            <Field label={t("generateAudio.whatsMissingLabel")} hint={t("generateAudio.whatsMissingHint")}>
               <TextInput
                 value={finishNotes}
                 onChange={setFinishNotes}
-                placeholder="needs a chorus and a bridge, bigger drums"
+                placeholder={t("generateAudio.finishNotesPlaceholder")}
                 testId="input-finish-notes"
               />
             </Field>
@@ -2150,8 +2150,8 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 data-testid="btn-finish-my-song"
               >
                 {finishing
-                  ? <><Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> Finishing…</>
-                  : <><Wand2 className="h-3.5 w-3.5 mr-1.5" /> Finish My Song · 400 Visual Bucs</>}
+                  ? <><Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> {t("generateAudio.finishingLabel")}</>
+                  : <><Wand2 className="h-3.5 w-3.5 mr-1.5" /> {t("generateAudio.finishMySongButton")}</>}
               </Button>
               <button aria-expanded={uploadExtendOpen}
                 type="button"
@@ -2159,7 +2159,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 className={actionBtn(uploadExtendOpen)}
                 data-testid="btn-upload-extend"
               >
-                <ChevronsRight className="h-3.5 w-3.5" /> Extend
+                <ChevronsRight className="h-3.5 w-3.5" /> {t("generateAudio.actionExtend")}
               </button>
               <button
                 type="button"
@@ -2171,21 +2171,21 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 className={actionBtn(false)}
                 data-testid="btn-upload-cover"
               >
-                <Disc3 className="h-3.5 w-3.5" /> Cover
+                <Disc3 className="h-3.5 w-3.5" /> {t("generateAudio.actionCover")}
               </button>
             </div>
 
             {uploadExtendOpen && (
               <div className="space-y-3 rounded-xl border border-white/[0.07] bg-black/30 p-3">
-                <Field label="What to add" hint="e.g. epic outro, second verse, bridge">
+                <Field label={t("generateAudio.whatToAddLabel")} hint={t("generateAudio.whatToAddHint")}>
                   <TextInput
                     value={uploadExtendPrompt}
                     onChange={setUploadExtendPrompt}
-                    placeholder="epic orchestral outro with choir"
+                    placeholder={t("generateAudio.extendPromptPlaceholder")}
                     testId="input-upload-extend-prompt"
                   />
                 </Field>
-                <Field label="Extension length">
+                <Field label={t("generateAudio.extensionLengthLabel")}>
                   <Segmented
                     value={uploadExtendSeconds}
                     options={[
@@ -2210,19 +2210,18 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                   className="w-full h-10 text-sm font-black bg-primary text-black hover:bg-primary/90"
                   data-testid="btn-upload-extend-run"
                 >
-                  {uploadExtending ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Extending…</> : "Extend track"}
+                  {uploadExtending ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("generateAudio.extendingLabel")}</> : t("generateAudio.extendTrackButton")}
                 </Button>
                 <p className="text-[11px] text-white/35">
                   {uploadExtendStart != null && uploadTrack.stem.durationSec != null && uploadExtendStart < uploadTrack.stem.durationSec
-                    ? `Generates a continuation and crossfades it in at ${formatTime(uploadExtendStart)} — the rest of the track is replaced. Charged for the new section only.`
-                    : "Generates a continuation and crossfades it onto the end of your track. Charged for the new section only."}
+                    ? t("generateAudio.extendNoteAt", { time: formatTime(uploadExtendStart) })
+                    : t("generateAudio.extendNoteEnd")}
                 </p>
               </div>
             )}
 
             <p className="text-[11px] leading-relaxed text-white/35">
-              Finish My Song writes the missing parts and produces the completed song — it becomes your
-              working song above, ready to extend, split into stems, and turn into captions.
+              {t("generateAudio.finishNote")}
             </p>
           </div>
         )}

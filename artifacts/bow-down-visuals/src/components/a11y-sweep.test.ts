@@ -84,7 +84,7 @@ describe("go-live", () => {
     expect(goLive.split("focus-visible:ring-2 focus-visible:ring-amber-400/60").length - 1).toBeGreaterThanOrEqual(6);
   });
   it("broadcast backdrop URL input is labelled", () => {
-    expect(broadcast).toContain('aria-label="Backdrop image URL"');
+    expect(broadcast).toContain('aria-label={t("broadcastStudio.backdropUrlLabel")}');
   });
 });
 

@@ -9,6 +9,7 @@ import {
   ChevronRight, AlertTriangle, CheckCircle2, User, Share2, Trophy, Zap,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -27,16 +28,16 @@ import {
 } from "@/lib/short-publish";
 
 /* ─── Vertical config (all nine creator verticals) ───────────────────────── */
-const VERTICAL_META: Record<PublishVertical, { label: string; icon: typeof Music2; hint: string }> = {
-  music:      { label: "Music",      icon: Music2,        hint: "Tracks, singles, beats" },
-  video:      { label: "Video",      icon: Clapperboard,  hint: "Shorts, vlogs, edits" },
-  gaming:     { label: "Gaming",     icon: Gamepad2,      hint: "Gameplay, montages" },
-  podcast:    { label: "Podcast",    icon: Mic2,          hint: "Episodes & shows" },
-  film:       { label: "Film",       icon: Film,          hint: "Short films, features" },
-  tv:         { label: "TV",         icon: Tv,            hint: "Series & episodes" },
-  influencer: { label: "Influencer", icon: Sparkles,      hint: "Reels, lifestyle, hauls" },
-  education:  { label: "Education",  icon: GraduationCap, hint: "Lessons, tutorials" },
-  other:      { label: "Other",      icon: MoreHorizontal,hint: "Anything else" },
+const VERTICAL_META: Record<PublishVertical, { labelKey: string; hintKey: string; icon: typeof Music2 }> = {
+  music:      { labelKey: "publish.verticalMusicLabel",      icon: Music2,        hintKey: "publish.verticalMusicHint" },
+  video:      { labelKey: "publish.verticalVideoLabel",      icon: Clapperboard,  hintKey: "publish.verticalVideoHint" },
+  gaming:     { labelKey: "publish.verticalGamingLabel",     icon: Gamepad2,      hintKey: "publish.verticalGamingHint" },
+  podcast:    { labelKey: "publish.verticalPodcastLabel",    icon: Mic2,          hintKey: "publish.verticalPodcastHint" },
+  film:       { labelKey: "publish.verticalFilmLabel",       icon: Film,          hintKey: "publish.verticalFilmHint" },
+  tv:         { labelKey: "publish.verticalTvLabel",         icon: Tv,            hintKey: "publish.verticalTvHint" },
+  influencer: { labelKey: "publish.verticalInfluencerLabel", icon: Sparkles,      hintKey: "publish.verticalInfluencerHint" },
+  education:  { labelKey: "publish.verticalEducationLabel",  icon: GraduationCap, hintKey: "publish.verticalEducationHint" },
+  other:      { labelKey: "publish.verticalOtherLabel",      icon: MoreHorizontal,hintKey: "publish.verticalOtherHint" },
 };
 
 const AUDIO_VERTICALS: PublishVertical[] = ["music", "podcast", "education"];
@@ -44,6 +45,16 @@ const VIDEO_VERTICALS: PublishVertical[] = ["video", "gaming", "film", "tv", "in
 
 const GENRES = ["Hip-Hop", "R&B", "Pop", "Afrobeats", "Trap", "Drill", "EDM", "House",
   "Rock", "Country", "Jazz", "Gospel", "Lo-Fi", "Ambient", "Latin", "K-Pop", "Other"];
+
+/* Display-only keying for the genre picker: stored values stay English. */
+const GENRE_LABEL_KEYS: Record<string, string> = {
+  "Hip-Hop": "publish.genreHipHop", "R&B": "publish.genreRnB", "Pop": "publish.genrePop",
+  "Afrobeats": "publish.genreAfrobeats", "Trap": "publish.genreTrap", "Drill": "publish.genreDrill",
+  "EDM": "publish.genreEdm", "House": "publish.genreHouse", "Rock": "publish.genreRock",
+  "Country": "publish.genreCountry", "Jazz": "publish.genreJazz", "Gospel": "publish.genreGospel",
+  "Lo-Fi": "publish.genreLoFi", "Ambient": "publish.genreAmbient", "Latin": "publish.genreLatin",
+  "K-Pop": "publish.genreKPop", "Other": "publish.genreOther",
+};
 
 const ACCEPT_AUDIO = "audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/ogg,audio/flac,audio/*";
 const ACCEPT_VIDEO = "video/mp4,video/quicktime,video/webm,video/*";
@@ -66,8 +77,9 @@ function slugify(s: string): string {
 }
 
 export default function Publish() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
-  usePageTitle("Publish", "Publish your content to your connected platforms from Bow Down Visuals.");
+  usePageTitle(t("publish.pageTitle"), t("publish.pageDesc"));
   const [, navigate] = useLocation();
   const { getAccessToken, user } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
@@ -153,20 +165,20 @@ export default function Publish() {
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      const t = params.get("type");
+      const typeParam = params.get("type");
       const cat = params.get("category") as PublishVertical | null;
       if (cat && (PUBLISH_VERTICALS as readonly string[]).includes(cat)) {
         setVertical(cat);
-        setContentType(t === "video" ? "video" : AUDIO_VERTICALS.includes(cat) ? "audio" : VIDEO_VERTICALS.includes(cat) ? "video" : "audio");
-      } else if (t === "video" || t === "audio") {
-        setContentType(t);
+        setContentType(typeParam === "video" ? "video" : AUDIO_VERTICALS.includes(cat) ? "audio" : VIDEO_VERTICALS.includes(cat) ? "video" : "audio");
+      } else if (typeParam === "video" || typeParam === "audio") {
+        setContentType(typeParam);
       }
       const aUrl = params.get("audioUrl");
       const vUrl = params.get("videoUrl");
       if (aUrl || vUrl) {
         setPrefillUrl(aUrl ?? vUrl);
         setContentType(vUrl ? "video" : "audio");
-        setPrefillLabel("Linked from your creation — ready to publish");
+        setPrefillLabel(t("publish.prefillLinked"));
       }
       const pTitle = params.get("title");
       if (pTitle) setTitle(pTitle);
@@ -186,7 +198,7 @@ export default function Publish() {
       if (pEpisode) setEpisode(pEpisode);
       const pFrom = params.get("from");
       if (pFrom && pFrom.startsWith("/") && !pFrom.startsWith("//")) {
-        setFromTool({ path: pFrom, label: params.get("fromLabel") || "creation tool" });
+        setFromTool({ path: pFrom, label: params.get("fromLabel") || t("publish.fromToolFallback") });
       }
       const pChallenge = params.get("challenge");
       if (pChallenge) {
@@ -282,6 +294,7 @@ export default function Publish() {
   }
 
   async function loadDrafts() {
+    const untitled = t("publish.untitled");
     setDraftsLoading(true);
     try {
       const headers = await authHeaders();
@@ -293,7 +306,7 @@ export default function Publish() {
         if (!tr.ok) throw new Error();
         const j = await tr.json() as { tracks?: Record<string, unknown>[] };
         return (j.tracks ?? []).map((t) => ({
-          id: String(t.id), kind: "audio" as const, title: String(t.title ?? "Untitled"),
+          id: String(t.id), kind: "audio" as const, title: String(t.title ?? untitled),
           is_published: t.is_published === true, media_url: String(t.audio_url ?? ""),
           artwork_url: (t.artwork_url as string) ?? null, genre: (t.genre as string) ?? null,
           tags: (t.tags as string[]) ?? null, isrc: (t.isrc as string) ?? null,
@@ -307,7 +320,7 @@ export default function Publish() {
         if (!vr.ok) throw new Error();
         const j = await vr.json() as { videos?: Record<string, unknown>[] };
         return (j.videos ?? []).map((v) => ({
-          id: String(v.id), kind: "video" as const, title: String(v.title ?? "Untitled"),
+          id: String(v.id), kind: "video" as const, title: String(v.title ?? untitled),
           is_published: v.is_published === true, media_url: String(v.video_url ?? ""),
           artwork_url: (v.thumbnail_url as string) ?? null,
           thumbnail_alt_text: (v.thumbnail_alt_text as string) ?? null,
@@ -343,10 +356,10 @@ export default function Publish() {
   function validateMedia(f: File): string | null {
     const isAudio = f.type.startsWith("audio/");
     const isVideo = f.type.startsWith("video/");
-    if (contentType === "audio" && !isAudio) return "Drop an audio file (MP3, WAV, M4A…) for audio content.";
-    if (contentType === "video" && !isVideo) return "Drop a video file (MP4, MOV, WebM) for video content.";
-    if (!isAudio && !isVideo) return "That file type isn't supported — use audio or video.";
-    if (f.size > MAX_MEDIA_BYTES) return "That file is over the 80 MB upload limit.";
+    if (contentType === "audio" && !isAudio) return t("publish.validateAudioFile");
+    if (contentType === "video" && !isVideo) return t("publish.validateVideoFile");
+    if (!isAudio && !isVideo) return t("publish.validateUnsupported");
+    if (f.size > MAX_MEDIA_BYTES) return t("publish.validateTooBig");
     return null;
   }
 
@@ -394,12 +407,12 @@ export default function Publish() {
         try {
           const j = JSON.parse(xhr.responseText) as { url?: string; ref?: string; error?: string; message?: string };
           if (xhr.status >= 200 && xhr.status < 300 && j.url) resolve({ url: j.url, ref: j.ref ?? null });
-          else reject(new Error(j.message ?? j.error ?? `Upload failed (${xhr.status})`));
+          else reject(new Error(j.message ?? j.error ?? t("publish.uploadFailedStatus", { status: xhr.status })));
         } catch {
-          reject(new Error(`Upload failed (${xhr.status})`));
+          reject(new Error(t("publish.uploadFailedStatus", { status: xhr.status })));
         }
       };
-      xhr.onerror = () => { setUploadPct(null); reject(new Error("Upload failed — check your connection.")); };
+      xhr.onerror = () => { setUploadPct(null); reject(new Error(t("publish.uploadFailedConnection"))); };
       const token = await getAccessToken();
       xhr.open("POST", "/api/publish/upload");
       xhr.setRequestHeader("Authorization", `Bearer ${token ?? ""}`);
@@ -409,11 +422,11 @@ export default function Publish() {
 
   async function uploadArtwork(f: File): Promise<void> {
     if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
-      toast({ title: "Artwork must be JPG, PNG, or WebP", variant: "destructive" });
+      toast({ title: t("publish.artworkTypeError"), variant: "destructive" });
       return;
     }
     if (f.size > MAX_ART_BYTES) {
-      toast({ title: "Artwork must be 10 MB or smaller", variant: "destructive" });
+      toast({ title: t("publish.artworkSizeError"), variant: "destructive" });
       return;
     }
     setArtUploading(true);
@@ -422,7 +435,7 @@ export default function Publish() {
       setArtworkUrl(up.url);
       setArtworkRef(up.ref);
     } catch (e) {
-      toast({ title: "Artwork upload failed", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
+      toast({ title: t("publish.artworkUploadFailed"), description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     } finally {
       setArtUploading(false);
     }
@@ -431,7 +444,7 @@ export default function Publish() {
   /* ── AI artwork (paid per credit registry — publishing itself is free) ── */
   async function generateArtwork() {
     if (!title.trim()) {
-      toast({ title: "Add a title first", description: "The AI needs a title to design around.", variant: "destructive" });
+      toast({ title: t("publish.addTitleFirst"), description: t("publish.addTitleFirstDesc"), variant: "destructive" });
       return;
     }
     setArtGenerating(true);
@@ -451,12 +464,12 @@ export default function Publish() {
       });
       if (!res) return; // user cancelled the credit confirmation
       const j = await res.json() as { url?: string; error?: string; message?: string };
-      if (!res.ok || !j.url) throw new Error(apiErrorMessage(j, `Generation failed (${res.status})`));
+      if (!res.ok || !j.url) throw new Error(apiErrorMessage(j, t("publish.generationFailedStatus", { status: res.status })));
       setArtworkUrl(j.url);
       setArtworkRef(null);
-      toast({ title: "Artwork generated", description: "200 Visual Bucs — looking sharp." });
+      toast({ title: t("publish.artworkGenerated"), description: t("publish.artworkGeneratedDesc") });
     } catch (e) {
-      toast({ title: "Artwork generation failed", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
+      toast({ title: t("publish.artworkGenerationFailed"), description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     } finally {
       setArtGenerating(false);
     }
@@ -466,7 +479,7 @@ export default function Publish() {
   async function createProfile() {
     const slug = slugify(newSlug);
     if (!slug) {
-      toast({ title: "Pick a profile URL", description: "e.g. my-stage-name", variant: "destructive" });
+      toast({ title: t("publish.pickProfileUrl"), description: t("publish.pickProfileUrlDesc"), variant: "destructive" });
       return;
     }
     setCreatingProfile(true);
@@ -478,12 +491,12 @@ export default function Publish() {
       });
       const j = await res.json() as { profile?: { id?: string; slug?: string; display_name?: string }; error?: string; message?: string };
       const p = j.profile;
-      if (!res.ok || !p?.id) throw new Error(apiErrorMessage(j, `Couldn't create profile (${res.status})`));
+      if (!res.ok || !p?.id) throw new Error(apiErrorMessage(j, t("publish.createProfileFailedStatus", { status: res.status })));
       setProfile({ id: p.id, slug: p.slug ?? slug, display_name: p.display_name });
       setShowCreateProfile(false);
-      toast({ title: "Profile created", description: `You're live at /artist/${p.slug ?? slug}` });
+      toast({ title: t("publish.profileCreated"), description: t("publish.profileCreatedDesc", { slug: p.slug ?? slug }) });
     } catch (e) {
-      toast({ title: "Couldn't create profile", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
+      toast({ title: t("publish.couldntCreateProfile"), description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     } finally {
       setCreatingProfile(false);
     }
@@ -493,18 +506,18 @@ export default function Publish() {
   async function handleSave(publish: boolean) {
     setFormError(null);
     if (profilesUnavailable) {
-      setFormError("Creator profiles are still being set up — try again in a moment.");
+      setFormError(t("publish.profilesSetupError"));
       return;
     }
     if (!profile) {
       setShowCreateProfile(true);
-      setFormError("Create your profile first — one click, then you're publishing.");
+      setFormError(t("publish.createProfileFirstError"));
       topRef.current?.scrollIntoView({ behavior: "smooth" });
       return;
     }
-    if (!title.trim()) { setFormError("Give your content a title."); return; }
+    if (!title.trim()) { setFormError(t("publish.titleError")); return; }
     const mediaUrl = prefillUrl;
-    if (!mediaUrl && !file && !editingId) { setFormError("Drop your file first — or link one from any creation tool."); return; }
+    if (!mediaUrl && !file && !editingId) { setFormError(t("publish.mediaError")); return; }
 
     setSaving(true);
     try {
@@ -530,7 +543,7 @@ export default function Publish() {
       const isShortCreate = shortIntent && !isEdit && contentType === "video";
       if (isShortCreate && durationSec != null && durationSec > SHORT_MAX_DURATION_SEC) {
         throw new Error(
-          `Shorts cap at ${SHORT_MAX_DURATION_SEC / 60} minutes and this one runs longer — trim it, or tap "Regular video" above and post it full-length.`,
+          t("publish.shortsTooLong", { minutes: SHORT_MAX_DURATION_SEC / 60 }),
         );
       }
       const rawMediaUrl = finalMediaUrl ?? (existing ? existing.media_url : null);
@@ -582,7 +595,7 @@ export default function Publish() {
         track?: { id?: string | number }; video?: { id?: string | number };
         short?: { id?: string | number };
       };
-      if (!res.ok) throw new Error(apiErrorMessage(j, `Save failed (${res.status})`));
+      if (!res.ok) throw new Error(apiErrorMessage(j, t("publish.saveFailedStatus", { status: res.status })));
 
       if (publish) {
         const itemId = String(j.track?.id ?? j.video?.id ?? j.short?.id ?? "");
@@ -602,17 +615,17 @@ export default function Publish() {
                 body: JSON.stringify({ video_id: itemId }),
               });
               const ej = await er.json().catch(() => ({}));
-              if (!er.ok) throw new Error(apiErrorMessage(ej, `enter failed (${er.status})`));
+              if (!er.ok) throw new Error(apiErrorMessage(ej, t("publish.enterFailedStatus", { status: er.status })));
               setEnteredState("done");
               toast({
-                title: "Entered the challenge 🏆",
-                description: `"${title.trim()}" is in${challengeTitle ? ` "${challengeTitle}"` : ""} — rally votes and take the crown.`,
+                title: t("publish.enteredChallengeTitle"),
+                description: challengeTitle ? t("publish.enteredDescNamed", { title: title.trim(), challenge: challengeTitle }) : t("publish.enteredDesc", { title: title.trim() }),
               });
             } catch (e) {
               setEnteredState("failed");
               toast({
-                title: "Published, but the challenge entry missed",
-                description: plainErrorText(e, "Enter it manually from the challenge page."),
+                title: t("publish.challengeEntryMissedTitle"),
+                description: plainErrorText(e, t("publish.challengeEntryMissedDesc")),
               });
             } finally {
               setEntering(false);
@@ -620,36 +633,36 @@ export default function Publish() {
           })();
         }
         toast({
-          title: "You're live! 🚀",
+          title: t("publish.youreLiveTitle"),
           description: isShortCreate ? (
             <span>
-              Your short is live in the Shorts feed.{" "}
+              {t("publish.shortLiveDesc")}{" "}
               <button
                 className="underline font-bold text-amber-300"
                 onClick={() => navigate(`/shorts?start=${itemId}`)}
               >
-                Watch it now →
+                {t("publish.watchItNow")}
               </button>
             </span>
           ) : (
             <span>
-              Your {contentType === "audio" ? "audio" : "video"} is on your profile and ready to sell.{" "}
+              {t("publish.itemLiveDesc", { kind: contentType === "audio" ? t("publish.audioWord") : t("publish.videoWord") })}{" "}
               <button
                 className="underline font-bold text-amber-300"
                 onClick={() => navigate(`/artist/${profile.slug}`)}
               >
-                View it now →
+                {t("publish.viewItNow")}
               </button>
             </span>
           ),
         });
       } else {
-        toast({ title: "Draft saved", description: "Pick it up anytime from your list below." });
+        toast({ title: t("publish.draftSavedTitle"), description: t("publish.draftSavedDesc") });
       }
       resetForm();
       loadDrafts();
     } catch (e) {
-      setFormError(plainErrorText(e, "Save failed"));
+      setFormError(plainErrorText(e, t("publish.saveFailedFallback")));
     } finally {
       setSaving(false);
       setUploadPct(null);
@@ -683,7 +696,7 @@ export default function Publish() {
     setDurationSec(d.duration_sec ?? null);
     setFile(null);
     setPrefillUrl(d.media_url);
-    setPrefillLabel(d.is_published ? "Currently live — editing keeps it live until you save" : "Draft — saved, not live yet");
+    setPrefillLabel(d.is_published ? t("publish.prefillLiveLabel") : t("publish.prefillDraftLabel"));
     const tag0 = (d.tags ?? [])[0];
     if (tag0 && (PUBLISH_VERTICALS as readonly string[]).includes(tag0)) setVertical(tag0 as PublishVertical);
     setFormError(null);
@@ -691,16 +704,16 @@ export default function Publish() {
   }
 
   async function handleDelete(d: DraftItem) {
-    if (!window.confirm(`Delete "${d.title}"${d.is_published ? " — it's live on your profile" : ""}? This can't be undone.`)) return;
+    if (!window.confirm(d.is_published ? t("publish.deleteConfirmLive", { title: d.title }) : t("publish.deleteConfirm", { title: d.title }))) return;
     try {
       const res = await fetch(`/api/publish/${d.kind === "audio" ? "track" : "video"}/${d.id}`, {
         method: "DELETE", headers: await authHeaders(),
       });
-      if (!res.ok) throw new Error(`Delete failed (${res.status})`);
-      toast({ title: "Deleted" });
+      if (!res.ok) throw new Error(t("publish.deleteFailedStatus", { status: res.status }));
+      toast({ title: t("publish.deletedTitle") });
       loadDrafts();
     } catch (e) {
-      toast({ title: "Delete failed", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
+      toast({ title: t("publish.deleteFailedTitle"), description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     }
   }
 
@@ -732,7 +745,7 @@ export default function Publish() {
       } else {
         await navigator.clipboard.writeText(url);
         setShareState("copied");
-        toast({ title: "Link copied", description: "Share it anywhere." });
+        toast({ title: t("publish.linkCopiedTitle"), description: t("publish.linkCopiedDesc") });
       }
     } catch {
       /* user dismissed the share sheet — fine */
@@ -773,18 +786,18 @@ export default function Publish() {
         body: JSON.stringify({ video_id: publishedItem.itemId }),
       });
       const ej = await er.json().catch(() => ({}));
-      if (!er.ok) throw new Error(apiErrorMessage(ej, `enter failed (${er.status})`));
+      if (!er.ok) throw new Error(apiErrorMessage(ej, t("publish.enterFailedStatus", { status: er.status })));
       setEnteredState("done");
       setChallengeSlug(targetSlug);
       const picked = liveChallenges.find((c) => c.slug === targetSlug);
       if (picked) setChallengeTitle(picked.title);
       toast({
-        title: "Entered the challenge 🏆",
-        description: ej.already_entered ? "Already in — rally votes and take the crown." : "Rally votes and take the crown.",
+        title: t("publish.enteredChallengeTitle"),
+        description: ej.already_entered ? t("publish.alreadyInDesc") : t("publish.rallyDesc"),
       });
     } catch (e) {
       setEnteredState("failed");
-      toast({ title: "Entry didn't land", description: plainErrorText(e, "Try again.") });
+      toast({ title: t("publish.entryDidntLandTitle"), description: plainErrorText(e, t("publish.tryAgain")) });
     } finally {
       setEntering(false);
     }
@@ -798,16 +811,16 @@ export default function Publish() {
         <SectionBoundary name="publish-header">
         <div className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/[0.07] px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-amber-300">
-            <Rocket className="h-3.5 w-3.5" /> The unfair advantage
+            <Rocket className="h-3.5 w-3.5" /> {t("publish.eyebrow")}
           </div>
           <h1 className="mt-4 text-3xl sm:text-4xl font-black bg-gradient-to-b from-amber-100 via-amber-300 to-amber-600 bg-clip-text text-transparent">
-            Publish to Your Profile
+            {t("publish.heading")}
           </h1>
           <p className="mt-2 text-sm text-white/55 max-w-md mx-auto">
-            One click from creation → live on your profile → selling. It should feel illegal.
+            {t("publish.subheading")}
           </p>
           <div className="mt-5 flex items-center justify-center gap-1 sm:gap-2 text-[10px] sm:text-[11px] font-bold">
-            {["Create", "Publish", "Live", "Selling"].map((s, i) => (
+            {[t("publish.chainCreate"), t("publish.chainPublish"), t("publish.chainLive"), t("publish.chainSelling")].map((s, i) => (
               <span key={s} className="flex items-center gap-1 sm:gap-2">
                 <span className={cn(
                   "rounded-lg border px-2.5 py-1.5",
@@ -827,7 +840,7 @@ export default function Publish() {
               onClick={() => navigate(fromTool.path)}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-white/45 hover:text-amber-300"
             >
-              ← Back to {fromTool.label}
+              {t("publish.backTo", { label: fromTool.label })}
             </button>
           </div>
         )}
@@ -840,18 +853,18 @@ export default function Publish() {
             <div className="flex items-start gap-2.5">
               <Zap className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
               <div>
-                <p className="text-sm font-bold text-amber-200">Posting as a Short</p>
+                <p className="text-sm font-bold text-amber-200">{t("publish.postingAsShort")}</p>
                 <p className="mt-0.5 text-xs text-white/50">
-                  This lands in the Shorts feed — up to {SHORT_MAX_DURATION_SEC / 60} minutes long.
+                  {t("publish.shortBannerBody", { minutes: SHORT_MAX_DURATION_SEC / 60 })}
                 </p>
               </div>
             </div>
             <button
               onClick={() => setShortIntent(false)}
               className="shrink-0 rounded-lg border border-white/10 px-2.5 py-1.5 text-[11px] font-bold text-white/60 hover:text-white"
-              title="Post as a regular video instead"
+              title={t("publish.regularVideoTitle")}
             >
-              Regular video
+              {t("publish.regularVideo")}
             </button>
           </div>
           </SectionBoundary>
@@ -862,12 +875,12 @@ export default function Publish() {
         <div className={`mt-8 rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
           {profileLoading ? (
             <div className="flex items-center gap-2 text-sm text-white/50">
-              <Loader2 className="h-4 w-4 animate-spin" /> Checking your creator profile…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("publish.checkingProfile")}
             </div>
           ) : profilesUnavailable ? (
             <div className="flex items-start gap-2 text-sm text-amber-200/80">
               <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
-              Creator profiles are still being set up — your content will publish the moment they're ready.
+              {t("publish.profilesUnavailableBanner")}
             </div>
           ) : profile ? (
             <div className="flex items-center justify-between gap-3">
@@ -887,21 +900,21 @@ export default function Publish() {
                 onClick={() => navigate(`/artist/${profile.slug}`)}
                 className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-white/10 px-3 py-2 text-xs font-bold text-white/70 hover:text-white hover:border-amber-400/40"
               >
-                <ExternalLink className="h-3.5 w-3.5" /> View
+                <ExternalLink className="h-3.5 w-3.5" /> {t("publish.viewButton")}
               </button>
             </div>
           ) : (
             <div>
-              <p className="text-sm font-bold">You don't have a creator profile yet.</p>
-              <p className="mt-1 text-xs text-white/50">Create it now — 10 seconds, then everything you publish goes live on it.</p>
+              <p className="text-sm font-bold">{t("publish.noProfileTitle")}</p>
+              <p className="mt-1 text-xs text-white/50">{t("publish.noProfileBody")}</p>
               {showCreateProfile || true ? (
                 <div className="mt-3 flex flex-col sm:flex-row gap-2">
                   <div className={`flex flex-1 items-center rounded-xl border px-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/80" : "border-white/10 bg-black/40"}`}>
                     <span className="text-xs text-white/35">bowdownvisuals.com/artist/</span>
-                    <input aria-label="your-name"
+                    <input aria-label={t("publish.slugPlaceholder")}
                       value={newSlug}
                       onChange={(e) => setNewSlug(slugify(e.target.value))}
-                      placeholder="your-name"
+                      placeholder={t("publish.slugPlaceholder")}
                       className="w-full bg-transparent px-1 py-2.5 text-sm font-bold text-amber-200 outline-none placeholder:text-white/25"
                     />
                   </div>
@@ -910,7 +923,7 @@ export default function Publish() {
                     disabled={creatingProfile}
                     className="rounded-xl bg-gradient-to-b from-amber-300 to-amber-600 px-5 py-2.5 text-sm font-black text-black hover:brightness-110 disabled:opacity-50"
                   >
-                    {creatingProfile ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create my profile"}
+                    {creatingProfile ? <Loader2 className="h-4 w-4 animate-spin" /> : t("publish.createMyProfile")}
                   </button>
                 </div>
               ) : null}
@@ -922,7 +935,7 @@ export default function Publish() {
         {/* Vertical picker — all nine */}
         <SectionBoundary name="publish-vertical-picker">
         <div className="mt-8">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-white/40">What kind of creator are you?</h2>
+          <h2 className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.verticalPickerHeading")}</h2>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {PUBLISH_VERTICALS.map((v) => {
               const m = VERTICAL_META[v];
@@ -940,8 +953,8 @@ export default function Publish() {
                   )}
                 >
                   <m.icon className="h-5 w-5" />
-                  <span className="text-xs font-bold">{m.label}</span>
-                  <span className="hidden sm:block text-[10px] opacity-60">{m.hint}</span>
+                  <span className="text-xs font-bold">{t(m.labelKey)}</span>
+                  <span className="hidden sm:block text-[10px] opacity-60">{t(m.hintKey)}</span>
                 </button>
               );
             })}
@@ -953,8 +966,8 @@ export default function Publish() {
         <SectionBoundary name="publish-media-toggle">
         <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-white/[0.02] p-1.5">
           {([
-            { v: "audio" as ContentType, label: "Audio content", icon: AudioLines, hint: "Episodes, tracks, lessons" },
-            { v: "video" as ContentType, label: "Video content", icon: Video, hint: "Films, clips, series" },
+            { v: "audio" as ContentType, label: t("publish.audioContentLabel"), icon: AudioLines, hint: t("publish.audioContentHint") },
+            { v: "video" as ContentType, label: t("publish.videoContentLabel"), icon: Video, hint: t("publish.videoContentHint") },
           ]).map((o) => (
             <button
               key={o.v}
@@ -984,16 +997,16 @@ export default function Publish() {
                 <div className="flex items-start gap-2.5 min-w-0">
                   <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-emerald-200">{prefillLabel ?? "Content linked"}</p>
+                    <p className="text-sm font-bold text-emerald-200">{prefillLabel ?? t("publish.contentLinkedFallback")}</p>
                     <p className="mt-0.5 truncate text-xs text-white/40">{prefillUrl}</p>
-                    {durationSec ? <p className="mt-1 text-xs text-white/50">{Math.floor(durationSec / 60)}:{String(durationSec % 60).padStart(2, "0")} long</p> : null}
+                    {durationSec ? <p className="mt-1 text-xs text-white/50">{t("publish.durationLong", { duration: `${Math.floor(durationSec / 60)}:${String(durationSec % 60).padStart(2, "0")}` })}</p> : null}
                   </div>
                 </div>
                 {!editingId && (
-                  <button aria-label="Use a different file"
+                  <button aria-label={t("publish.useDifferentFile")}
                     onClick={() => { setPrefillUrl(null); setPrefillLabel(null); }}
                     className="rounded-lg border border-white/10 p-1.5 text-white/40 hover:text-white"
-                    title="Use a different file"
+                    title={t("publish.useDifferentFile")}
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -1023,7 +1036,7 @@ export default function Publish() {
               {uploadPct !== null ? (
                 <div className="mx-auto max-w-xs">
                   <Loader2 className="mx-auto h-8 w-8 animate-spin text-amber-400" />
-                  <p className="mt-3 text-sm font-bold text-amber-200">Uploading… {uploadPct}%</p>
+                  <p className="mt-3 text-sm font-bold text-amber-200">{t("publish.uploadingPct", { pct: uploadPct })}</p>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
                     <div className="h-full rounded-full bg-gradient-to-r from-amber-300 to-amber-600 transition-all" style={{ width: `${uploadPct}%` }} />
                   </div>
@@ -1033,18 +1046,17 @@ export default function Publish() {
                   <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
                   <p className="mt-3 text-sm font-bold truncate">{file.name}</p>
                   <p className="mt-1 text-xs text-white/40">
-                    {(file.size / 1024 / 1024).toFixed(1)} MB{durationSec ? ` · ${Math.floor(durationSec / 60)}:${String(durationSec % 60).padStart(2, "0")}` : ""}
-                    {" "}— tap to replace
+                    {durationSec ? t("publish.fileLine", { size: (file.size / 1024 / 1024).toFixed(1), duration: `${Math.floor(durationSec / 60)}:${String(durationSec % 60).padStart(2, "0")}` }) : t("publish.fileLineNoDuration", { size: (file.size / 1024 / 1024).toFixed(1) })}
                   </p>
                 </div>
               ) : (
                 <div>
                   <UploadCloud className="mx-auto h-10 w-10 text-amber-400/70" />
                   <p className="mt-3 text-base font-black">
-                    Drop your latest {contentType === "audio" ? "audio" : "video"}
+                    {t("publish.dropYourLatest", { kind: contentType === "audio" ? t("publish.audioWord") : t("publish.videoWord") })}
                   </p>
                   <p className="mt-1 text-xs text-white/45">
-                    {contentType === "audio" ? "MP3, WAV, M4A, OGG, FLAC" : "MP4, MOV, WebM"} · up to 80 MB · or tap to browse
+                    {contentType === "audio" ? t("publish.formatsAudio") : t("publish.formatsVideo")}
                   </p>
                 </div>
               )}
@@ -1062,21 +1074,21 @@ export default function Publish() {
         <SectionBoundary name="publish-metadata">
         <div className={`mt-6 space-y-4 rounded-2xl border p-4 sm:p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
           <div>
-            <label className="text-xs font-bold uppercase tracking-widest text-white/40">Title</label>
-            <input aria-label="Title"
+            <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.titleLabel")}</label>
+            <input aria-label={t("publish.titleLabel")}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder={vertical === "podcast" ? "Episode 12: …" : vertical === "film" ? "My short film" : "Untitled"}
+              placeholder={vertical === "podcast" ? t("publish.titlePlaceholderPodcast") : vertical === "film" ? t("publish.titlePlaceholderFilm") : t("publish.untitled")}
               maxLength={160}
               className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm font-bold outline-none placeholder:text-white/25 focus:border-amber-400/60"
             />
           </div>
           <div>
-            <label className="text-xs font-bold uppercase tracking-widest text-white/40">Description</label>
-            <textarea aria-label="Description"
+            <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.descriptionLabel")}</label>
+            <textarea aria-label={t("publish.descriptionLabel")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What's this about? Sell it."
+              placeholder={t("publish.descriptionPlaceholder")}
               rows={3}
               maxLength={2000}
               className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/25 focus:border-amber-400/60"
@@ -1085,23 +1097,23 @@ export default function Publish() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {showGenre && (
               <div>
-                <label className="text-xs font-bold uppercase tracking-widest text-white/40">Genre</label>
-                <select aria-label="Genre"
+                <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.genreLabel")}</label>
+                <select aria-label={t("publish.genreLabel")}
                   value={genre}
                   onChange={(e) => setGenre(e.target.value)}
                   className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm font-bold outline-none focus:border-amber-400/60 [&>option]:bg-black"
                 >
-                  <option value="">Pick a genre…</option>
-                  {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
+                  <option value="">{t("publish.pickGenre")}</option>
+                  {GENRES.map((g) => <option key={g} value={g}>{t(GENRE_LABEL_KEYS[g] ?? g)}</option>)}
                 </select>
               </div>
             )}
             <div className={showGenre ? "" : "sm:col-span-2"}>
-              <label className="text-xs font-bold uppercase tracking-widest text-white/40">Tags <span className="text-white/25 normal-case">(comma separated)</span></label>
-              <input aria-label="Tags (comma separated)"
+              <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.tagsLabel")} <span className="text-white/25 normal-case">{t("publish.commaSeparated")}</span></label>
+              <input aria-label={t("publish.tagsAria")}
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
-                placeholder="viral, behind-the-scenes, 2026"
+                placeholder={t("publish.tagsPlaceholder")}
                 className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/25 focus:border-amber-400/60"
               />
             </div>
@@ -1109,8 +1121,8 @@ export default function Publish() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {showIsrc && (
               <div>
-                <label className="text-xs font-bold uppercase tracking-widest text-white/40">ISRC <span className="text-white/25 normal-case">(optional)</span></label>
-                <input aria-label="ISRC (optional)"
+                <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.isrcLabel")} <span className="text-white/25 normal-case">{t("publish.optionalSuffix")}</span></label>
+                <input aria-label={t("publish.isrcAria")}
                   value={isrc}
                   onChange={(e) => setIsrc(e.target.value)}
                   placeholder="US-XXX-26-00001"
@@ -1122,8 +1134,8 @@ export default function Publish() {
             {isFilmTv && (
               <>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-widest text-white/40">Season <span className="text-white/25 normal-case">(optional)</span></label>
-                  <input aria-label="Season (optional)"
+                  <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.seasonLabel")} <span className="text-white/25 normal-case">{t("publish.optionalSuffix")}</span></label>
+                  <input aria-label={t("publish.seasonAria")}
                     value={season}
                     onChange={(e) => setSeason(e.target.value.replace(/[^0-9]/g, ""))}
                     placeholder="1" inputMode="numeric" maxLength={4}
@@ -1131,8 +1143,8 @@ export default function Publish() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-widest text-white/40">Episode <span className="text-white/25 normal-case">(optional)</span></label>
-                  <input aria-label="Episode (optional)"
+                  <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.episodeLabel")} <span className="text-white/25 normal-case">{t("publish.optionalSuffix")}</span></label>
+                  <input aria-label={t("publish.episodeAria")}
                     value={episode}
                     onChange={(e) => setEpisode(e.target.value.replace(/[^0-9]/g, ""))}
                     placeholder="3" inputMode="numeric" maxLength={4}
@@ -1146,16 +1158,16 @@ export default function Publish() {
           {/* Artwork / thumbnail */}
           <div>
             <label className="text-xs font-bold uppercase tracking-widest text-white/40">
-              {contentType === "audio" ? "Cover art" : "Thumbnail"}
+              {contentType === "audio" ? t("publish.coverArtLabel") : t("publish.thumbnailLabel")}
             </label>
             <div className="mt-1.5 flex items-start gap-3">
               {artworkUrl ? (
                 <div className="relative shrink-0">
-                  <img src={artworkUrl} alt="artwork" className="h-24 w-24 rounded-xl object-cover border border-white/10" />
-                  <button aria-label="Remove"
+                  <img src={artworkUrl} alt={t("publish.artworkAlt")} className="h-24 w-24 rounded-xl object-cover border border-white/10" />
+                  <button aria-label={t("publish.removeLabel")}
                     onClick={() => { setArtworkUrl(null); setArtworkRef(null); }}
                     className="absolute -top-2 -right-2 rounded-full bg-black/80 border border-white/15 p-1 text-white/60 hover:text-white"
-                    title="Remove"
+                    title={t("publish.removeLabel")}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1166,7 +1178,7 @@ export default function Publish() {
                   className="flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-white/15 text-white/40 hover:border-amber-400/50 hover:text-amber-300"
                 >
                   {artUploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
-                  <span className="text-[10px] font-bold">Upload</span>
+                  <span className="text-[10px] font-bold">{t("publish.uploadLabel")}</span>
                 </button>
               )}
               <input
@@ -1183,9 +1195,9 @@ export default function Publish() {
                   className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/30 bg-amber-400/[0.07] px-3.5 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-400/[0.14] disabled:opacity-50"
                 >
                   {artGenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
-                  {artGenerating ? "Designing…" : "Generate AI artwork"}
+                  {artGenerating ? t("publish.designingLabel") : t("publish.generateArtworkButton")}
                 </button>
-                <p className="mt-1.5 text-[11px] text-white/40">200 Visual Bucs · luxury gold style · uploading is free</p>
+                <p className="mt-1.5 text-[11px] text-white/40">{t("publish.artworkCostNote")}</p>
               </div>
             </div>
           </div>
@@ -1196,7 +1208,7 @@ export default function Publish() {
               imageUrl={artworkUrl}
               value={thumbnailAltText}
               onChange={setThumbnailAltText}
-              label="Describe the thumbnail for screen readers"
+              label={t("publish.altTextLabel")}
               context={title || undefined}
             />
           )}
@@ -1204,12 +1216,12 @@ export default function Publish() {
           {/* Pricing — streams are always free; downloads can sell */}
           {showPricing && (
             <div>
-              <label className="text-xs font-bold uppercase tracking-widest text-white/40">Downloads</label>
-              <p className="mt-1 text-[11px] text-white/40">Streaming on your profile is always free. Charge for the download, or give it away.</p>
+              <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.downloadsLabel")}</label>
+              <p className="mt-1 text-[11px] text-white/40">{t("publish.pricingNote")}</p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {([
-                  { v: "free" as const, label: "Free download" },
-                  { v: "paid" as const, label: "Paid download" },
+                  { v: "free" as const, label: t("publish.freeDownload") },
+                  { v: "paid" as const, label: t("publish.paidDownload") },
                 ]).map((o) => (
                   <button
                     key={o.v}
@@ -1229,7 +1241,7 @@ export default function Publish() {
               {priceMode === "paid" && (
                 <div className={`mt-2 flex items-center rounded-xl border px-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/80 focus-within:border-[#C9A84C]" : "border-white/10 bg-black/40 focus-within:border-amber-400/60"}`}>
                   <DollarSign className="h-4 w-4 text-white/35" />
-                  <input aria-label="Downloads"
+                  <input aria-label={t("publish.downloadsLabel")}
                     value={priceDollars}
                     onChange={(e) => setPriceDollars(e.target.value.replace(/[^0-9.]/g, ""))}
                     placeholder="1.99" inputMode="decimal"
@@ -1257,7 +1269,7 @@ export default function Publish() {
             disabled={saving || !canSave}
             className="rounded-2xl border border-white/15 bg-white/[0.03] px-4 py-4 text-sm font-black hover:border-white/30 disabled:opacity-40"
           >
-            {saving ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : editingId ? "Save changes" : "Save draft"}
+            {saving ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : editingId ? t("publish.saveChanges") : t("publish.saveDraft")}
           </button>
           <button
             onClick={() => handleSave(true)}
@@ -1265,14 +1277,14 @@ export default function Publish() {
             className="rounded-2xl bg-gradient-to-b from-amber-300 to-amber-600 px-4 py-4 text-sm font-black text-black hover:brightness-110 disabled:opacity-40 shadow-[0_0_32px_rgba(251,191,36,0.25)]"
           >
             {saving ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : (
-              <span className="inline-flex items-center gap-1.5"><Rocket className="h-4 w-4" /> {editingId ? "Publish now" : shortMode ? "Publish Short — go live" : "Publish — go live"}</span>
+              <span className="inline-flex items-center gap-1.5"><Rocket className="h-4 w-4" /> {editingId ? t("publish.publishNow") : shortMode ? t("publish.publishShortGoLive") : t("publish.publishGoLive")}</span>
             )}
           </button>
         </div>
         </SectionBoundary>
         {editingId && (
           <button onClick={resetForm} className="mt-2 w-full text-xs font-bold text-white/40 hover:text-white">
-            Cancel editing — start fresh
+            {t("publish.cancelEditing")}
           </button>
         )}
         {/* Success state: profile + live item + share — never a dead "done" */}
@@ -1282,7 +1294,7 @@ export default function Publish() {
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-emerald-300" />
               <p className="text-sm font-black text-emerald-200">
-                "{publishedItem.title}" is live — the chain is complete.
+                {t("publish.successLine", { title: publishedItem.title })}
               </p>
             </div>
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1292,21 +1304,21 @@ export default function Publish() {
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-600 px-3 py-2.5 text-xs font-black text-black hover:brightness-110"
                 >
                   {publishedItem.kind === "audio" ? <AudioLines className="h-3.5 w-3.5" /> : <Video className="h-3.5 w-3.5" />}
-                  {publishedItem.kind === "audio" ? "Hear it live" : "Watch it live"}
+                  {publishedItem.kind === "audio" ? t("publish.hearItLive") : t("publish.watchItLive")}
                 </button>
               )}
               <button
                 onClick={() => navigate(`/artist/${publishedItem.slug}`)}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 px-3 py-2.5 text-xs font-bold text-white/80 hover:border-amber-400/50 hover:text-white"
               >
-                <ExternalLink className="h-3.5 w-3.5" /> Full profile
+                <ExternalLink className="h-3.5 w-3.5" /> {t("publish.fullProfile")}
               </button>
               <button
                 onClick={sharePublished}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 px-3 py-2.5 text-xs font-bold text-white/80 hover:border-amber-400/50 hover:text-white"
               >
                 <Share2 className="h-3.5 w-3.5" />
-                {shareState === "copied" ? "Link copied!" : shareState === "shared" ? "Shared!" : "Share it"}
+                {shareState === "copied" ? t("publish.linkCopiedState") : shareState === "shared" ? t("publish.sharedState") : t("publish.shareIt")}
               </button>
             </div>
             {/* Challenge engine 2.0: enter this video into a live challenge */}
@@ -1315,28 +1327,28 @@ export default function Publish() {
                 {enteredState === "done" ? (
                   <p className="flex items-center gap-2 text-xs font-bold text-amber-200">
                     <Trophy className="h-4 w-4 text-amber-300" />
-                    Entered{challengeTitle ? ` "${challengeTitle}"` : " the challenge"} — rally votes and take the crown.
+                    {challengeTitle ? t("publish.enteredLineNamed", { challenge: challengeTitle }) : t("publish.enteredLine")}
                     <button
                       onClick={() => challengeSlug && navigate(`/challenge/${challengeSlug}`)}
                       className="underline hover:text-amber-100"
-                    >View challenge →</button>
+                    >{t("publish.viewChallenge")}</button>
                   </p>
                 ) : (
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <p className="flex items-center gap-2 text-xs font-bold text-amber-200">
                       <Trophy className="h-4 w-4 shrink-0 text-amber-300" />
-                      Enter a challenge — winners get paid in Visual Bucs
+                      {t("publish.enterChallengePitch")}
                     </p>
                     <div className="flex flex-1 gap-2">
-                      <select aria-label="Challenge"
+                      <select aria-label={t("publish.challengeAria")}
                         value={enterSlug}
                         onChange={(e) => { setEnterSlug(e.target.value); setEnteredState("idle"); }}
                         className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/60 px-2 py-2 text-xs text-white"
                       >
-                        <option value="">Pick a live challenge…</option>
+                        <option value="">{t("publish.pickChallenge")}</option>
                         {liveChallenges.map((c) => (
                           <option key={c.slug} value={c.slug}>
-                            {c.title}{c.prize_pool_credits > 0 ? ` — ${c.prize_pool_credits.toLocaleString("en-US")} VB pool` : ""}
+                            {c.title}{c.prize_pool_credits > 0 ? t("publish.challengePoolSuffix", { amount: c.prize_pool_credits.toLocaleString("en-US") }) : ""}
                           </option>
                         ))}
                       </select>
@@ -1345,13 +1357,13 @@ export default function Publish() {
                         disabled={!enterSlug || entering}
                         className="shrink-0 rounded-lg bg-gradient-to-b from-amber-300 to-amber-600 px-4 py-2 text-xs font-black text-black hover:brightness-110 disabled:opacity-40"
                       >
-                        {entering ? "Entering…" : "Enter"}
+                        {entering ? t("publish.enteringLabel") : t("publish.enterButton")}
                       </button>
                     </div>
                   </div>
                 )}
                 {enteredState === "failed" && (
-                  <p className="mt-1 text-[11px] text-red-300">Entry didn't land — pick the challenge and try again.</p>
+                  <p className="mt-1 text-[11px] text-red-300">{t("publish.entryFailedNote")}</p>
                 )}
               </div>
             )}
@@ -1375,37 +1387,37 @@ export default function Publish() {
         {/* My content — drafts + published */}
         <SectionBoundary name="publish-my-content">
         <div className="mt-10">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-white/40">My content</h2>
+          <h2 className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.myContentHeading")}</h2>
           {draftsLoading ? (
-            <div className="mt-3 flex items-center gap-2 text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>
+            <div className="mt-3 flex items-center gap-2 text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin" /> {t("publish.loadingLabel")}</div>
           ) : draftsError && drafts.length === 0 ? (
             <div className={`mt-3 rounded-2xl border p-4 text-sm flex flex-wrap items-center gap-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/50"}`}>
-              <span className="flex-1">We couldn&apos;t load your content — your drafts are safe, this just couldn&apos;t reach them.</span>
+              <span className="flex-1">{t("publish.draftsErrorText")}</span>
               <button
                 type="button"
                 onClick={() => void loadDrafts()}
                 className="font-semibold text-primary hover:underline shrink-0"
                 data-testid="btn-retry-drafts"
               >
-                Try again
+                {t("publish.tryAgainButton")}
               </button>
             </div>
           ) : drafts.length === 0 ? (
             <p className="mt-3 rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center text-sm text-white/40">
-              Nothing here yet — drop your first file above and go live.
+              {t("publish.emptyContentText")}
             </p>
           ) : (
             <>
               {draftsError && (
                 <div className={`mt-3 rounded-2xl border p-4 text-sm flex flex-wrap items-center gap-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/50"}`}>
-                  <span className="flex-1">Some of your content couldn&apos;t load — what&apos;s shown below is safe, and retrying can bring the rest back.</span>
+                  <span className="flex-1">{t("publish.draftsPartialErrorText")}</span>
                   <button
                     type="button"
                     onClick={() => void loadDrafts()}
                     className="font-semibold text-primary hover:underline shrink-0"
                     data-testid="btn-retry-drafts"
                   >
-                    Try again
+                    {t("publish.tryAgainButton")}
                   </button>
                 </div>
               )}
@@ -1425,24 +1437,24 @@ export default function Publish() {
                         "rounded-full px-2 py-0.5 font-bold",
                         d.is_published ? "bg-emerald-400/15 text-emerald-300" : "bg-white/10 text-white/50",
                       )}>
-                        {d.is_published ? "Live" : "Draft"}
+                        {d.is_published ? t("publish.liveBadge") : t("publish.draftBadge")}
                       </span>
-                      {d.kind === "audio" ? "Audio" : "Video"}
-                      {(d.season || d.episode) ? ` · S${d.season ?? "?"} E${d.episode ?? "?"}` : ""}
-                      {(d.download_price_cents ?? 0) > 0 ? ` · $${((d.download_price_cents ?? 0) / 100).toFixed(2)} download` : ""}
+                      {d.kind === "audio" ? t("publish.kindAudio") : t("publish.kindVideo")}
+                      {(d.season || d.episode) ? t("publish.seasonEpisode", { season: d.season ?? "?", episode: d.episode ?? "?" }) : ""}
+                      {(d.download_price_cents ?? 0) > 0 ? t("publish.downloadPriceSuffix", { price: ((d.download_price_cents ?? 0) / 100).toFixed(2) }) : ""}
                     </p>
                   </div>
-                  <button aria-label="Edit"
+                  <button aria-label={t("publish.editLabel")}
                     onClick={() => startEdit(d)}
                     className="rounded-xl border border-white/10 p-2 text-white/50 hover:text-white hover:border-amber-400/40"
-                    title="Edit"
+                    title={t("publish.editLabel")}
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
-                  <button aria-label="Delete"
+                  <button aria-label={t("publish.deleteLabel")}
                     onClick={() => handleDelete(d)}
                     className="rounded-xl border border-white/10 p-2 text-white/50 hover:text-red-400 hover:border-red-500/30"
-                    title="Delete"
+                    title={t("publish.deleteLabel")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -1456,7 +1468,7 @@ export default function Publish() {
         </SectionBoundary>
 
         <p className="mt-8 text-center text-[11px] text-white/50">
-          Uploading and publishing are free — it's your content. Only AI extras like generated artwork cost Visual Bucs.
+          {t("publish.footerNote")}
         </p>
       </div>
     </div>

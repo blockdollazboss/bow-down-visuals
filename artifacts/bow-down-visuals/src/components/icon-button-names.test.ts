@@ -15,7 +15,7 @@ const dock = read("./editor/TimelineDock.tsx");
 
 describe("icon-only buttons have accessible names (C-12)", () => {
   it("Shorts comment Send button is named", () => {
-    expect(shorts).toContain('aria-label="Send comment"');
+    expect(shorts).toContain('aria-label={t("shorts.sendComment")}');
   });
 
   it("both TimelinePreviewPlayer fullscreen toggles are named, state-aware", () => {

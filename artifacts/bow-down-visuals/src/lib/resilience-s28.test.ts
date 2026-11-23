@@ -353,7 +353,7 @@ describe("#34 silent-empty batch B — ShortsMenu, TrophyShelf, team spending, R
     expect(page).toContain('data-testid="shorts-menu-challenges-error"');
     expect(page).toContain('data-testid="shorts-menu-sounds-error"');
     /* failure branch is gated before the genuine-empty copy */
-    expect(page.indexOf('data-testid="shorts-menu-challenges-error"')).toBeLessThan(page.indexOf("No challenges yet"));
+    expect(page.indexOf('data-testid="shorts-menu-challenges-error"')).toBeLessThan(page.indexOf('t("shorts.noChallengesYet")'));
   });
   it("F14 TrophyShelf: per-source failed flags; empty-because-failed renders error+retry, genuine empty still hides", () => {
     const page = src("../components/artist/TrophyShelf.tsx");

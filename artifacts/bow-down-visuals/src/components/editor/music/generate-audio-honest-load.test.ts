@@ -42,7 +42,7 @@ const stems = panel.slice(panel.indexOf("async function handleStems()"), panel.i
 describe("the stems flow never starts from an unloaded song", () => {
   it("the song blob read throws on non-ok before the split posts", () => {
     expect(stems).toContain("const songRes = await fetch(lastGenerated.url);");
-    expect(stems).toContain('if (!songRes.ok) throw new Error("Could not load the song audio for splitting.");');
+    expect(stems).toContain('if (!songRes.ok) throw new Error(t("generateAudio.couldNotLoadSplit"));');
     expect(stems.indexOf("if (!songRes.ok) throw")).toBeLessThan(stems.indexOf('confirmedFetch("/api/stems"'));
   });
 
@@ -64,12 +64,12 @@ describe("the stems poll separates job truth from transport noise", () => {
   });
 
   it("a failed status throws with the refund told; the deadline never fakes a finish", () => {
-    expect(stems).toContain('if (data.status === "failed") throw new Error(apiThrowMessage(data, "Stem split failed — your Visual Bucs were refunded."));');
+    expect(stems).toContain('if (data.status === "failed") throw new Error(apiThrowMessage(data, t("generateAudio.stemSplitRefunded")));');
     expect(stems).toContain('if (!doneData) throw new Error("The stem split is taking longer than usual — it keeps running on the server, try again in a bit.");');
   });
 
   it("done with no stems throws — the done phase paints only over real stems", () => {
-    expect(stems).toContain('if (newStems.length === 0) throw new Error("The split finished but returned no stems.");');
+    expect(stems).toContain('if (newStems.length === 0) throw new Error(t("generateAudio.splitNoStemsError"));');
     expect(stems).toContain('setStemsPhase("done");');
     expect(stems.indexOf("newStems.length === 0")).toBeLessThan(stems.indexOf('setStemsPhase("done");'));
   });

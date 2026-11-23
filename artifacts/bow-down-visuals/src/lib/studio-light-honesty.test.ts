@@ -98,9 +98,9 @@ describe("phone remote link honesty wiring", () => {
   });
 
   it("the label has three honest states, in our words", () => {
-    expect(studio).toContain('"Phone remote link: ready"');
-    expect(studio).toContain('"Phone remote link: connecting…"');
-    expect(studio).toContain("Phone remote link: unavailable — the controls on this screen still run your show");
+    expect(studio).toContain('t("broadcastStudio.phoneLinkReady")');
+    expect(studio).toContain('t("broadcastStudio.phoneLinkConnecting")');
+    expect(studio).toContain('t("broadcastStudio.phoneLinkUnavailable")');
   });
 });
 
