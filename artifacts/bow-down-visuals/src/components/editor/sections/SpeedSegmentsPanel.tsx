@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { PencilLine, Plus, Scissors, Trash2 } from "lucide-react";
 import { SPEED_CURVE_PRESETS, type ProToolsSettings, type SpeedCurvePoint } from "@/lib/editor-settings";
 import {
@@ -111,7 +112,7 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
   function removeSelectedPoint() {
     if (!curve || selIdx === null) return;
     if (curve.length <= 1) {
-      setNotice("A curve needs at least one point — use Clear curve to remove the whole curve.");
+      setNotice(t("speedSegmentsPanel.noticeMinPoint"));
       return;
     }
     patchCurve(curve.filter((_, i) => i !== selIdx));
@@ -144,7 +145,7 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
       return;
     }
     if (curve.length >= MAX_CUSTOM_CURVE_POINTS) {
-      setNotice(`Up to ${MAX_CUSTOM_CURVE_POINTS} points per curve — drag or remove one to reshape it.`);
+      setNotice(t("speedSegmentsPanel.noticeMaxPoints", { max: MAX_CUSTOM_CURVE_POINTS }));
       return;
     }
     const inserted = { t, speed };
@@ -181,7 +182,7 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
             width: `${(s.endT - s.startT) * 100}%`,
             backgroundColor: s.speed < 1 ? "rgba(96,165,250,0.35)" : s.speed > 1 ? "rgba(248,113,113,0.35)" : "rgba(255,255,255,0.08)",
           }}
-          title={`${Math.round(s.startT * 100)}%–${Math.round(s.endT * 100)}% at ${s.speed}×`}>
+          title={t("speedSegmentsPanel.segmentTitle", { start: Math.round(s.startT * 100), end: Math.round(s.endT * 100), speed: s.speed })}>
           <span className="absolute inset-0 flex items-center justify-center text-[10px] font-black text-white/85">
             {s.speed}×
           </span>
@@ -194,39 +195,38 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
     <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-3" data-testid="speed-segments-panel">
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">
-          {curve ? "Custom speed ramp — your curve" : "Custom speed ramp — your segments"}
+          {curve ? t("speedSegmentsPanel.headingCurve") : t("speedSegmentsPanel.headingSegments")}
         </p>
         {curve ? (
           <button type="button" onClick={clearCurve}
             className="text-[11px] font-bold text-white/50 hover:text-white">
-            Clear curve
+            {t("speedSegmentsPanel.clearCurve")}
           </button>
         ) : segments && (
           <button type="button" onClick={() => patchProTools({ speedSegments: null, customSpeedCurve: null })}
             className="text-[11px] font-bold text-white/50 hover:text-white">
-            Clear segments
+            {t("speedSegmentsPanel.clearSegments")}
           </button>
         )}
       </div>
       {!segments && !curve ? (
         <>
           <p className="text-[11px] text-white/40">
-            Shape your own ramp: draw a curve point by point, split the clip into segments
-            and set a speed for each, or start from a preset and tweak it.
+            {t("speedSegmentsPanel.intro")}
           </p>
           <div className="flex flex-wrap gap-1.5">
             <button type="button" onClick={startCurve}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-[#C9A84C]/40 text-[#C9A84C] hover:bg-[#C9A84C]/10">
-              <PencilLine className="h-3 w-3" /> Draw your own curve
+              <PencilLine className="h-3 w-3" /> {t("speedSegmentsPanel.drawCurve")}
             </button>
             <button type="button" onClick={() => patchSegments([{ id: newSegmentId(), startT: 0, endT: 1, speed: 1 }])}
               className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-[#C9A84C]/40 text-[#C9A84C] hover:bg-[#C9A84C]/10">
-              Start flat (1×)
+              {t("speedSegmentsPanel.startFlat")}
             </button>
             {SPEED_CURVE_PRESETS.filter((c) => c.id !== "flat").slice(0, 4).map((c) => (
               <button key={c.id} type="button" onClick={() => startFromPreset(c.id)}
                 className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/10 text-white/60 hover:text-white hover:border-white/25">
-                From “{t(c.labelKey)}”
+                {t("speedSegmentsPanel.fromPreset", { label: t(c.labelKey) })}
               </button>
             ))}
           </div>
@@ -265,21 +265,20 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
             ))}
           </svg>
           <p className="text-[11px] text-white/40">
-            Drag points to shape the ramp — click the graph to add a point (up to {MAX_CUSTOM_CURVE_POINTS}).
-            Points stay inside the clip and the 0.25×–4× range.
+            {t("speedSegmentsPanel.graphHint", { max: MAX_CUSTOM_CURVE_POINTS })}
           </p>
           {selPoint && selIdx !== null && (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-mono text-white/40 w-24 shrink-0">
-                {Math.round(selPoint.t * 100)}% · pt {selIdx + 1}/{curve.length}
+                {t("speedSegmentsPanel.pointLabel", { pct: Math.round(selPoint.t * 100), n: selIdx + 1, total: curve.length })}
               </span>
-              <input aria-label="Selected point speed" type="range" min={SPEED_CURVE_MIN} max={SPEED_CURVE_MAX} step={0.05} value={selPoint.speed}
+              <input aria-label={t("speedSegmentsPanel.pointSpeedLabel")} type="range" min={SPEED_CURVE_MIN} max={SPEED_CURVE_MAX} step={0.05} value={selPoint.speed}
                 onChange={(e) => patchCurve(curve.map((p, i) => (i === selIdx ? { ...p, speed: Number(e.target.value) } : p)))}
                 className="flex-1 h-1 min-w-24 cursor-pointer" style={{ accentColor: "#C9A84C" }} />
               <span className="text-[10px] font-mono text-white/40 w-10">{selPoint.speed.toFixed(2)}×</span>
-              <button type="button" title="Remove this point" onClick={removeSelectedPoint}
+              <button type="button" title={t("speedSegmentsPanel.removePointTitle")} onClick={removeSelectedPoint}
                 className="inline-flex items-center gap-1 text-[10px] font-bold text-white/50 hover:text-red-300 border border-white/10 rounded px-1.5 py-1">
-                <Trash2 className="h-3 w-3" /> Point
+                <Trash2 className="h-3 w-3" /> {t("speedSegmentsPanel.pointBtn")}
               </button>
             </div>
           )}
@@ -287,15 +286,12 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
           {/* The segments this curve exports as — shown, not hidden. */}
           {strip(curveSegments)}
           <p className="text-[10px] text-white/35">
-            Exports as {curveSegments.length} constant-speed segment{curveSegments.length === 1 ? "" : "s"} — your curve is
-            sampled into segments (the same conversion the preset curves use), each rendering at the speed at its middle.
-            A 10-second clip with this curve renders at {outputDurationForSegments(curveSegments, 10).toFixed(1)}s.
-            Clip audio isn&apos;t retimed — the song track plays as-is, same as preset curves.
+            {t(curveSegments.length === 1 ? "speedSegmentsPanel.exportsAsOne" : "speedSegmentsPanel.exportsAsOther", { count: curveSegments.length, secs: outputDurationForSegments(curveSegments, 10).toFixed(1) })}
           </p>
           <div className="flex flex-wrap gap-1.5">
             <button type="button" onClick={fineTuneAsSegments}
               className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/10 text-white/60 hover:text-white hover:border-white/25">
-              Fine-tune as segments
+              {t("speedSegmentsPanel.fineTune")}
             </button>
           </div>
         </>
@@ -309,36 +305,34 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
                 <span className="text-[11px] font-mono text-white/40 w-24 shrink-0">
                   {Math.round(s.startT * 100)}%–{Math.round(s.endT * 100)}%
                 </span>
-                <input aria-label="Segment speed" type="range" min={0.25} max={4} step={0.05} value={s.speed}
+                <input aria-label={t("speedSegmentsPanel.segmentSpeedLabel")} type="range" min={0.25} max={4} step={0.05} value={s.speed}
                   onChange={(e) => patchSegments(segments.map((x) => x.id === s.id ? { ...x, speed: Number(e.target.value) } : x))}
                   className="flex-1 h-1 min-w-24 cursor-pointer" style={{ accentColor: "#C9A84C" }} />
                 <span className="text-[10px] font-mono text-white/40 w-10">{s.speed.toFixed(2)}×</span>
-                <button type="button" title="Split at midpoint"
+                <button type="button" title={t("speedSegmentsPanel.splitTitle")}
                   onClick={() => patchSegments(splitSpeedSegment(segments, s.id, (s.startT + s.endT) / 2))}
                   className="inline-flex items-center gap-1 text-[10px] font-bold text-white/50 hover:text-white border border-white/10 rounded px-1.5 py-1">
-                  <Scissors className="h-3 w-3" /> Split
+                  <Scissors className="h-3 w-3" /> {t("speedSegmentsPanel.splitBtn")}
                 </button>
                 {segments.length > 1 && (
-                  <button type="button" aria-label="Remove segment" title="Remove segment (neighbours stretch to fill)"
+                  <button type="button" aria-label={t("speedSegmentsPanel.removeSegmentLabel")} title={t("speedSegmentsPanel.removeSegmentTitle")}
                     onClick={() => patchSegments(normalizeSpeedSegments(segments.filter((x) => x.id !== s.id)))}
                     className="inline-flex items-center gap-1 text-[10px] font-bold text-white/50 hover:text-red-300 border border-white/10 rounded px-1.5 py-1">
                     <Trash2 className="h-3 w-3" />
                   </button>
                 )}
                 {i === segments.length - 1 && (
-                  <button type="button" title="Split the last segment to add another"
+                  <button type="button" title={t("speedSegmentsPanel.addSegmentTitle")}
                     onClick={() => patchSegments(splitSpeedSegment(segments, s.id, (s.startT + s.endT) / 2))}
                     className="inline-flex items-center gap-1 text-[10px] font-bold text-white/50 hover:text-white border border-white/10 rounded px-1.5 py-1">
-                    <Plus className="h-3 w-3" /> Segment
+                    <Plus className="h-3 w-3" /> {t("speedSegmentsPanel.segmentBtn")}
                   </button>
                 )}
               </div>
             ))}
           </div>
           <p className="text-[10px] text-white/35">
-            Segments win at export over the flat speed and preset curves for this clip.
-            A 10-second clip with these segments renders at {outputDurationForSegments(segments, 10).toFixed(1)}s.
-            Clip audio isn&apos;t retimed — the song track plays as-is, same as preset curves.
+            {t("speedSegmentsPanel.segmentsNote", { secs: outputDurationForSegments(segments, 10).toFixed(1) })}
           </p>
         </>
       ) : null}
