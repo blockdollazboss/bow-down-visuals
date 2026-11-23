@@ -128,7 +128,7 @@ interface ProbeResult {
   error: string | null;
 }
 
-async function probeClip(filePath: string): Promise<ProbeResult> {
+async function probeClip(filePath: string, onError?: (e: unknown) => void): Promise<ProbeResult> {
   try {
     const { stdout } = await execFileAsync(
       "ffprobe",
@@ -157,7 +157,11 @@ async function probeClip(filePath: string): Promise<ProbeResult> {
     }
     return { valid: true, duration: dur, width: vs.width ?? 0, height: vs.height ?? 0, fps, codec: vs.codec_name ?? "", error: null };
   } catch (e) {
-    return { valid: false, duration: 0, width: 0, height: 0, fps: 0, codec: "", error: e instanceof Error ? e.message.slice(0, 120) : "ffprobe failed" };
+    /* W7-D05: the exec error text carries the ffprobe command line +
+       internal temp path and flows into the member response — return
+       the house probe string; the raw error goes to the caller's log. */
+    onError?.(e);
+    return { valid: false, duration: 0, width: 0, height: 0, fps: 0, codec: "", error: "could not read the clip" };
   }
 }
 
@@ -168,7 +172,7 @@ interface AudioProbeResult {
   error: string | null;
 }
 
-async function probeAudio(filePath: string): Promise<AudioProbeResult> {
+async function probeAudio(filePath: string, onError?: (e: unknown) => void): Promise<AudioProbeResult> {
   try {
     const { stdout } = await execFileAsync(
       "ffprobe",
@@ -185,7 +189,9 @@ async function probeAudio(filePath: string): Promise<AudioProbeResult> {
     if (isNaN(dur) || dur <= 0) return { valid: false, duration: 0, codec: as_.codec_name ?? "", error: "zero or invalid audio duration" };
     return { valid: true, duration: dur, codec: as_.codec_name ?? "", error: null };
   } catch (e) {
-    return { valid: false, duration: 0, codec: "", error: e instanceof Error ? e.message.slice(0, 120) : "ffprobe failed" };
+    /* W7-D05: house probe string only (see probeClip); raw to log. */
+    onError?.(e);
+    return { valid: false, duration: 0, codec: "", error: "could not read the audio" };
   }
 }
 
@@ -278,7 +284,11 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
 
   try {
   const prepareId = randomUUID();
-  const exportDir = path.join(os.tmpdir(), `export-${projectId}-${Date.now()}`);
+  /* W7-D07: the directory is named from the server-generated prepareId
+     UUID only — the caller-supplied projectId is data (registry +
+     response), never a path segment: a traversal-shaped projectId
+     ("a/../../evil") previously steered this mkdir outside tmpdir. */
+  const exportDir = path.join(os.tmpdir(), `export-${prepareId}`);
   mkdirSync(exportDir, { recursive: true });
 
   req.log.info({
@@ -432,7 +442,7 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
       }
 
       // ── ffprobe ───────────────────────────────────────
-      const probe = await probeClip(localPath);
+      const probe = await probeClip(localPath, (e) => req.log.error({ err: e, scene: clip.sceneNumber }, "[prepare] ffprobe clip probe failed"));
       entry.ffprobeValid = probe.valid;
       entry.duration = probe.duration;
       entry.width = probe.width;
@@ -513,7 +523,7 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
       a.fileSize = statSync(audioPath).size;
       if (a.fileSize < 1024) throw new Error(`Audio download incomplete — only ${a.fileSize} bytes.`);
 
-      const probe = await probeAudio(audioPath);
+      const probe = await probeAudio(audioPath, (e) => req.log.error({ err: e }, "[prepare] ffprobe audio probe failed"));
       a.ffprobeValid = probe.valid;
       a.duration = probe.duration;
       if (!probe.valid) throw new Error(`Audio ffprobe invalid: ${probe.error}`);
