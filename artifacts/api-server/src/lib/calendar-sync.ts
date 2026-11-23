@@ -374,9 +374,16 @@ async function fetchFullConnection(run: SqlRunner, userId: string): Promise<Full
   };
 }
 
-async function markConnectionError(run: SqlRunner, userId: string, message: string): Promise<void> {
+/* Member-visible sync failure copy (W7-D01): raw provider/DB seam
+   text must never be stored in last_error — it is returned verbatim
+   by GET /calendar-sync/status. The raw error stays in the logger
+   lines beside each catch; the stored field carries this house
+   sentence only. */
+const MEMBER_SYNC_ERROR = "Calendar sync hit a problem — reconnect Google Calendar to try again.";
+
+async function markConnectionError(run: SqlRunner, userId: string): Promise<void> {
   await run.execute(sql`
-    UPDATE calendar_connections SET status = 'error', last_error = ${message.slice(0, 500)}, updated_at = now()
+    UPDATE calendar_connections SET status = 'error', last_error = ${MEMBER_SYNC_ERROR}, updated_at = now()
     WHERE user_id = ${userId} AND provider = 'google'
   `).catch(() => undefined);
 }
@@ -464,11 +471,14 @@ async function upsertLink(
   run: SqlRunner,
   args: { orderId: string; connectionId: string | null; profileId: string; productId: string | null; eventId: string | null; syncStatus: string; error: string | null },
 ): Promise<void> {
+  /* W7-D01: a non-null error is stored as the house sentence, never
+     the caller's raw seam text (the link's last_error is member-read). */
+  const storedError = args.error ? MEMBER_SYNC_ERROR : null;
   await run.execute(sql`
     INSERT INTO calendar_event_links
       (order_id, connection_id, profile_id, product_id, google_event_id, sync_status, last_synced_at, last_error)
     VALUES (${args.orderId}, ${args.connectionId}, ${args.profileId}, ${args.productId}, ${args.eventId},
-            ${args.syncStatus}, ${args.syncStatus === "synced" || args.syncStatus === "deleted" ? new Date().toISOString() : null}, ${args.error})
+            ${args.syncStatus}, ${args.syncStatus === "synced" || args.syncStatus === "deleted" ? new Date().toISOString() : null}, ${storedError})
     ON CONFLICT (order_id) DO UPDATE
       SET connection_id = EXCLUDED.connection_id, google_event_id = EXCLUDED.google_event_id,
           sync_status = EXCLUDED.sync_status, last_synced_at = EXCLUDED.last_synced_at,
@@ -519,7 +529,7 @@ export async function syncBookingToCalendar(run: SqlRunner, orderId: string): Pr
         orderId, connectionId: conn.id, profileId: booking.profile_id,
         productId: booking.product_id, eventId: existingEventId ?? null, syncStatus: "failed", error: message.slice(0, 500),
       });
-      await markConnectionError(run, booking.seller_user_id, message);
+      await markConnectionError(run, booking.seller_user_id);
       logger.error({ err, orderId }, "[calendar-sync] booking → event sync failed (recorded on the link)");
       return { status: "failed", error: message };
     }
@@ -689,7 +699,8 @@ export async function reconcileCalendarSync(
       });
     } catch (err) {
       result.failures += 1;
-      await markConnectionError(run, userId, err instanceof Error ? err.message : String(err));
+      logger.error({ err, userId }, "[calendar-sync] reconcile busy pull failed (recorded on the connection)");
+      await markConnectionError(run, userId);
     }
     /* v2: register/renew the watch channel on the same cadence —
        this doubles as the renewal sweep and as the registration
@@ -1124,7 +1135,7 @@ export async function handleCalendarNotification(
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    await markConnectionError(run, ch.user_id, message);
+    await markConnectionError(run, ch.user_id);
     logger.error({ err, userId: ch.user_id }, "[calendar-sync] doorbell-triggered sync failed (recorded on the connection)");
     return { status: "failed", userId: ch.user_id, error: message };
   }

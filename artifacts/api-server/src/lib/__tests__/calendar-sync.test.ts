@@ -258,7 +258,10 @@ describe("booking → Google event", () => {
     expect(out.status).toBe("failed");
     const state = await getBookingSyncState(t.db, orderId);
     expect(state?.syncStatus).toBe("failed");
-    expect(state?.lastError).toContain("bad day");
+    /* W7-D01: the stored last_error is the house sentence — the raw
+       provider text ("bad day") stays in the logger only. */
+    expect(state?.lastError).toBe("Calendar sync hit a problem — reconnect Google Calendar to try again.");
+    expect(state?.lastError).not.toContain("bad day");
     expect((await getConnectStatus(t.db, CREATOR)).state).toBe("error");
   });
 
