@@ -29159,5 +29159,33 @@
     "noteRequestFailed": "Could not request a proxy. You are still editing from the original.",
     "noteNotHeavy": "This clip is light enough to edit from the original — no proxy needed.",
     "noteOff": "Proxy editing is off for this account."
+  },
+  "autoChaptersCard": {
+    "title": "Auto Chapters",
+    "subtitle": "AI detects topic shifts in your transcript and drops timestamped chapter markers. {{cost}} Visual Bucs per run.",
+    "modeAudio": "From project audio",
+    "modeTranscript": "Paste transcript",
+    "transcriptPlaceholder": "Paste your transcript here. Add [M:SS] timestamps per line for exact chapter times, or leave plain text and we'll scale from the video duration.",
+    "audioReady": "Uses your project's audio — transcribed with timestamps first, then the AI finds topic shifts.",
+    "audioMissing": "No project audio found. Switch to “Paste transcript” instead.",
+    "maxChapters": "Max chapters",
+    "generating": "Detecting topics…",
+    "generateBtn": "Auto-generate · {{cost}} Bucs",
+    "errNoAudio": "No project audio found — paste a transcript instead.",
+    "errShortTranscript": "Paste at least a few sentences of transcript first.",
+    "errNoDuration": "Video duration isn't known yet — paste a transcript with [M:SS] timestamps or use the audio flow.",
+    "errFailed": "Chapter generation failed",
+    "errFailedSentence": "Chapter generation failed.",
+    "errNoChapters": "No chapters were generated — try a longer transcript.",
+    "generatedOne": "{{count}} chapter generated — review, edit, then copy for YouTube.",
+    "generatedOther": "{{count}} chapters generated — review, edit, then copy for YouTube.",
+    "errClipboard": "Clipboard blocked — select the list and copy manually.",
+    "chaptersCount": "Chapters ({{count}})",
+    "add": "Add",
+    "copyForYouTube": "Copy for YouTube",
+    "startTimeLabel": "Chapter start time (M:SS)",
+    "chapterTitleLabel": "Chapter title",
+    "deleteChapter": "Delete chapter",
+    "footerNote": "Chapters save with your project. Copy for YouTube pastes timestamped chapters straight into your video description."
   }
 }

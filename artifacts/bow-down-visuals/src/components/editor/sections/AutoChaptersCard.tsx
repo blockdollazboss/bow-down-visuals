@@ -1,6 +1,7 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useState } from "react";
 import { ListVideo, Sparkles, Copy, Check, Plus, Trash2, Loader2, AlertCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { EditorCard } from "@/components/editor/controls";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import type { VideoChapter } from "@/lib/editor-settings";
@@ -53,6 +54,7 @@ export function AutoChaptersCard({
   transcriptText,
   durationSec,
 }: AutoChaptersCardProps) {
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
   const [mode, setMode] = useState<"audio" | "transcript">(audioUrl ? "audio" : "transcript");
   const [transcript, setTranscript] = useState(transcriptText ?? "");
@@ -69,16 +71,16 @@ export function AutoChaptersCard({
     setStatus(null);
     if (mode === "audio") {
       if (!audioUrl) {
-        setStatus({ type: "error", message: "No project audio found — paste a transcript instead." });
+        setStatus({ type: "error", message: t("autoChaptersCard.errNoAudio") });
         return;
       }
     } else if (transcript.trim().length < 20) {
-      setStatus({ type: "error", message: "Paste at least a few sentences of transcript first." });
+      setStatus({ type: "error", message: t("autoChaptersCard.errShortTranscript") });
       return;
     } else if (!durationSec || durationSec <= 0) {
       const hasTimestamps = /^\s*\[?\d{1,2}:\d{2}/m.test(transcript);
       if (!hasTimestamps) {
-        setStatus({ type: "error", message: "Video duration isn't known yet — paste a transcript with [M:SS] timestamps or use the audio flow." });
+        setStatus({ type: "error", message: t("autoChaptersCard.errNoDuration") });
         return;
       }
     }
@@ -100,19 +102,19 @@ export function AutoChaptersCard({
       });
       if (!res) return; // user cancelled the credit confirmation
       if (!res.ok) {
-        const err = (await res.json().catch(() => ({ error: "Chapter generation failed" }))) as {
+        const err = (await res.json().catch(() => ({ error: t("autoChaptersCard.errFailed") }))) as {
           error?: string;
           message?: string;
         };
-        throw new Error(apiErrorMessage(err, "Chapter generation failed."));
+        throw new Error(apiErrorMessage(err, t("autoChaptersCard.errFailedSentence")));
       }
       const data = (await res.json()) as { chapters?: VideoChapter[] };
       const next = sortChapters(data.chapters ?? []);
-      if (next.length === 0) throw new Error("No chapters were generated — try a longer transcript.");
+      if (next.length === 0) throw new Error(t("autoChaptersCard.errNoChapters"));
       onChaptersChange(next);
-      setStatus({ type: "success", message: `${next.length} chapters generated — review, edit, then copy for YouTube.` });
+      setStatus({ type: "success", message: t(next.length === 1 ? "autoChaptersCard.generatedOne" : "autoChaptersCard.generatedOther", { count: next.length }) });
     } catch (err) {
-      setStatus({ type: "error", message: plainErrorText(err, "Chapter generation failed.") });
+      setStatus({ type: "error", message: plainErrorText(err, t("autoChaptersCard.errFailedSentence")) });
     } finally {
       setGenerating(false);
     }
@@ -142,14 +144,14 @@ export function AutoChaptersCard({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setStatus({ type: "error", message: "Clipboard blocked — select the list and copy manually." });
+      setStatus({ type: "error", message: t("autoChaptersCard.errClipboard") });
     }
   }
 
   return (
     <EditorCard
-      title="Auto Chapters"
-      subtitle={`AI detects topic shifts in your transcript and drops timestamped chapter markers. ${AUTO_CHAPTERS_COST} Visual Bucs per run.`}
+      title={t("autoChaptersCard.title")}
+      subtitle={t("autoChaptersCard.subtitle", { cost: AUTO_CHAPTERS_COST })}
       icon={<ListVideo className="h-4 w-4" />}
     >
       <div className="space-y-4">
@@ -166,33 +168,33 @@ export function AutoChaptersCard({
                   : "border-white/10 bg-black/40 text-white/50 hover:text-white"
               }`}
             >
-              {m === "audio" ? "From project audio" : "Paste transcript"}
+              {m === "audio" ? t("autoChaptersCard.modeAudio") : t("autoChaptersCard.modeTranscript")}
             </button>
           ))}
         </div>
 
         {mode === "transcript" && (
-          <textarea aria-label="Paste your transcript here. Add [M:SS] timestamps per line for exact chapter times, or leave plain text and we'll scale from the video duration."
+          <textarea aria-label={t("autoChaptersCard.transcriptPlaceholder")}
             value={transcript}
             onChange={(e) => setTranscript(e.target.value)}
             rows={5}
-            placeholder="Paste your transcript here. Add [M:SS] timestamps per line for exact chapter times, or leave plain text and we'll scale from the video duration."
+            placeholder={t("autoChaptersCard.transcriptPlaceholder")}
             className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-[12px] text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 resize-y"
           />
         )}
         {mode === "audio" && (
           <p className="text-[11px] text-white/40 leading-relaxed">
             {audioUrl
-              ? "Uses your project's audio — transcribed with timestamps first, then the AI finds topic shifts."
-              : "No project audio found. Switch to “Paste transcript” instead."}
+              ? t("autoChaptersCard.audioReady")
+              : t("autoChaptersCard.audioMissing")}
           </p>
         )}
 
         <div className="flex items-center gap-3">
           <label className="text-[11px] font-bold text-white/50 uppercase tracking-wider">
-            Max chapters
+            {t("autoChaptersCard.maxChapters")}
           </label>
-          <input aria-label="Max chapters"
+          <input aria-label={t("autoChaptersCard.maxChapters")}
             type="number"
             min={2}
             max={20}
@@ -207,7 +209,7 @@ export function AutoChaptersCard({
             className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-[12px] font-black text-black uppercase tracking-wider hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            {generating ? "Detecting topics…" : `Auto-generate · ${AUTO_CHAPTERS_COST} Bucs`}
+            {generating ? t("autoChaptersCard.generating") : t("autoChaptersCard.generateBtn", { cost: AUTO_CHAPTERS_COST })}
           </button>
         </div>
 
@@ -232,7 +234,7 @@ export function AutoChaptersCard({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black text-white/50 uppercase tracking-widest">
-                Chapters ({chapters.length})
+                {t("autoChaptersCard.chaptersCount", { count: chapters.length })}
               </span>
               <div className="flex gap-2">
                 <button
@@ -240,7 +242,7 @@ export function AutoChaptersCard({
                   onClick={addChapter}
                   className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-[10px] font-bold text-white/60 hover:text-white hover:border-white/25 transition-colors"
                 >
-                  <Plus className="h-3 w-3" /> Add
+                  <Plus className="h-3 w-3" /> {t("autoChaptersCard.add")}
                 </button>
                 <button
                   type="button"
@@ -248,7 +250,7 @@ export function AutoChaptersCard({
                   className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/[0.08] px-2 py-1 text-[10px] font-bold text-primary hover:bg-primary/[0.15] transition-colors"
                 >
                   {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                  {copied ? "Copied!" : "Copy for YouTube"}
+                  {copied ? t("common.copied") : t("autoChaptersCard.copyForYouTube")}
                 </button>
               </div>
             </div>
@@ -256,7 +258,7 @@ export function AutoChaptersCard({
             <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
               {chapters.map((c, i) => (
                 <div key={i} className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-black/30 px-2 py-1.5">
-                  <input aria-label="Chapter start time (M:SS)"
+                  <input aria-label={t("autoChaptersCard.startTimeLabel")}
                     value={formatChapterTime(c.startSec)}
                     onChange={(e) => {
                       const v = parseChapterTime(e.target.value);
@@ -268,21 +270,21 @@ export function AutoChaptersCard({
                       }
                     }}
                     className="w-16 shrink-0 rounded-md border border-white/10 bg-black/50 px-1.5 py-1 text-[11px] font-mono text-primary focus:outline-none focus:border-primary/50"
-                    title="Chapter start time (M:SS)"
+                    title={t("autoChaptersCard.startTimeLabel")}
                   />
-                  <input aria-label="Chapter title"
+                  <input aria-label={t("autoChaptersCard.chapterTitleLabel")}
                     value={c.title}
                     onChange={(e) => updateChapter(i, { title: e.target.value })}
                     maxLength={80}
                     className="flex-1 min-w-0 rounded-md border border-transparent bg-transparent px-1.5 py-1 text-[12px] text-white hover:border-white/10 focus:outline-none focus:border-primary/50"
-                    title="Chapter title"
+                    title={t("autoChaptersCard.chapterTitleLabel")}
                   />
                   <button
                     type="button"
                     onClick={() => deleteChapter(i)}
                     className="shrink-0 rounded-md p-1 text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-                    aria-label="Delete chapter"
-                    title="Delete chapter"
+                    aria-label={t("autoChaptersCard.deleteChapter")}
+                    title={t("autoChaptersCard.deleteChapter")}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -290,7 +292,7 @@ export function AutoChaptersCard({
               ))}
             </div>
             <p className="text-[10px] text-white/30 leading-relaxed">
-              Chapters save with your project. Copy for YouTube pastes timestamped chapters straight into your video description.
+              {t("autoChaptersCard.footerNote")}
             </p>
           </div>
         )}
