@@ -19,6 +19,7 @@
  * Pricing: 200 Visual Bucs per alignment (transcription spend on every run),
  * 500 per render (CPU encode + storage). Both env-overridable.
  */
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router, type Request, type Response, type NextFunction } from "express";
 import { createHash, randomUUID } from "crypto";
 import { promises as fs } from "fs";
@@ -1162,7 +1163,7 @@ async function downloadAudioFromUrl(audioUrl: string): Promise<Buffer> {
     if (buf) return buf;
   }
   // Fall back to a plain fetch for signed URLs.
-  const r = await fetch(audioUrl);
+  const r = await fetchPublicUrl(audioUrl);
   if (!r.ok) throw new Error(`Could not download audio (${r.status})`);
   return Buffer.from(await r.arrayBuffer());
 }

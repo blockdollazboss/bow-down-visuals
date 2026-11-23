@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -141,7 +142,7 @@ router.post("/remove-video-background", requireAuth, async (req, res) => {
 
   try {
     // 1. Download the video
-    const vidRes = await fetch(parsed.data.videoUrl, { signal: AbortSignal.timeout(120_000) });
+    const vidRes = await fetchPublicUrl(parsed.data.videoUrl, { signal: AbortSignal.timeout(120_000) });
     if (!vidRes.ok) throw new Error("Could not download the video.");
     const videoBuffer = Buffer.from(await vidRes.arrayBuffer());
     if (videoBuffer.length > MAX_VIDEO_BYTES) {

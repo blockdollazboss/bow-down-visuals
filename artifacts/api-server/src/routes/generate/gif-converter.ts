@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -93,7 +94,7 @@ router.post("/video-to-gif", requireAuth, async (req, res) => {
 
   try {
     // Download the source video
-    const vidRes = await fetch(videoUrl, { signal: AbortSignal.timeout(120_000) });
+    const vidRes = await fetchPublicUrl(videoUrl, { signal: AbortSignal.timeout(120_000) });
     if (!vidRes.ok) throw new Error("Could not download the video.");
     await writeFile(inputPath, Buffer.from(await vidRes.arrayBuffer()));
 

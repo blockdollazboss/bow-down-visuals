@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -196,14 +197,14 @@ router.post("/testimonial-video", requireAuth, async (req, res) => {
     const D = durationSec;
 
     // Download photo
-    const photoRes = await fetch(photoUrl, { signal: AbortSignal.timeout(60_000) });
+    const photoRes = await fetchPublicUrl(photoUrl, { signal: AbortSignal.timeout(60_000) });
     if (!photoRes.ok) throw new Error("Could not download the photo.");
     await writeFile(photoPath, Buffer.from(await photoRes.arrayBuffer()));
 
     // Optional music bed
     let hasMusic = false;
     if (musicUrl) {
-      const musicRes = await fetch(musicUrl, { signal: AbortSignal.timeout(60_000) });
+      const musicRes = await fetchPublicUrl(musicUrl, { signal: AbortSignal.timeout(60_000) });
       if (!musicRes.ok) throw new Error("Could not download the music bed.");
       await writeFile(musicPath, Buffer.from(await musicRes.arrayBuffer()));
       hasMusic = true;

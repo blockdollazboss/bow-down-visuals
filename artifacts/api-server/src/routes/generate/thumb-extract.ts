@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -101,7 +102,7 @@ router.post("/extract-thumbnails", requireAuth, async (req, res) => {
 
   try {
     // Download the video
-    const vidRes = await fetch(videoUrl, { signal: AbortSignal.timeout(180_000) });
+    const vidRes = await fetchPublicUrl(videoUrl, { signal: AbortSignal.timeout(180_000) });
     if (!vidRes.ok) throw new Error("Could not download video from the provided URL.");
     await writeFile(inputPath, Buffer.from(await vidRes.arrayBuffer()));
 

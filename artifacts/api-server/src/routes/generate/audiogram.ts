@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -206,8 +207,8 @@ router.post("/audiogram", requireAuth, async (req, res) => {
 
   try {
     const [audioRes, coverRes] = await Promise.all([
-      fetch(parsed.data.audioUrl, { signal: AbortSignal.timeout(120_000) }),
-      fetch(parsed.data.coverUrl, { signal: AbortSignal.timeout(120_000) }),
+      fetchPublicUrl(parsed.data.audioUrl, { signal: AbortSignal.timeout(120_000) }),
+      fetchPublicUrl(parsed.data.coverUrl, { signal: AbortSignal.timeout(120_000) }),
     ]);
     if (!audioRes.ok) throw new Error("Could not download the audio.");
     if (!coverRes.ok) throw new Error("Could not download the cover image.");

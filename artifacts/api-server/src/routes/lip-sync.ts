@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import express from "express";
@@ -747,7 +748,7 @@ async function processSceneTestJob(
   try {
     /* ── 1: Download lip sync clip ──────────────────────────────────────── */
     update({ status: "running", step: "downloading lip sync video" });
-    const clipRes = await fetch(params.clipUrl, {
+    const clipRes = await fetchPublicUrl(params.clipUrl, {
       signal: AbortSignal.timeout(120_000),
     });
     if (!clipRes.ok)
@@ -757,7 +758,7 @@ async function processSceneTestJob(
 
     /* ── 2: Download project audio ──────────────────────────────────────── */
     update({ step: "downloading audio" });
-    const audioRes = await fetch(params.audioUrl, {
+    const audioRes = await fetchPublicUrl(params.audioUrl, {
       signal: AbortSignal.timeout(120_000),
     });
     if (!audioRes.ok)

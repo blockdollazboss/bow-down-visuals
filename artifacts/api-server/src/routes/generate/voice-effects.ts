@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -153,7 +154,7 @@ router.post("/voice-effect", requireAuth, async (req, res) => {
   const outputPath = join(workDir, "output.mp3");
 
   try {
-    const audioRes = await fetch(parsed.data.audioUrl, { signal: AbortSignal.timeout(60_000) });
+    const audioRes = await fetchPublicUrl(parsed.data.audioUrl, { signal: AbortSignal.timeout(60_000) });
     if (!audioRes.ok) throw new Error("Could not download the audio.");
     await writeFile(inputPath, Buffer.from(await audioRes.arrayBuffer()));
 

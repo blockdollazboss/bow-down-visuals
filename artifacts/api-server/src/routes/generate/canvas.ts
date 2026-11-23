@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -290,14 +291,14 @@ router.post("/canvas/generate", requireAuth, async (req, res) => {
   const outputPath = join(workDir, "canvas.mp4");
 
   try {
-    const coverRes = await fetch(coverUrl, { signal: AbortSignal.timeout(120_000) });
+    const coverRes = await fetchPublicUrl(coverUrl, { signal: AbortSignal.timeout(120_000) });
     if (!coverRes.ok) throw new Error("Could not download the cover art.");
     await writeFile(coverPath, Buffer.from(await coverRes.arrayBuffer()));
 
     let audioDownloaded = false;
     if (audioUrl) {
       try {
-        const audioRes = await fetch(audioUrl, { signal: AbortSignal.timeout(120_000) });
+        const audioRes = await fetchPublicUrl(audioUrl, { signal: AbortSignal.timeout(120_000) });
         if (audioRes.ok) {
           await writeFile(audioPath, Buffer.from(await audioRes.arrayBuffer()));
           audioDownloaded = true;

@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { execFile } from "child_process";
@@ -90,7 +91,7 @@ router.post("/remove-silence", requireAuth, async (req, res) => {
   const outputPath = join(workDir, "output.mp4");
 
   try {
-    const mediaRes = await fetch(parsed.data.mediaUrl, { signal: AbortSignal.timeout(120_000) });
+    const mediaRes = await fetchPublicUrl(parsed.data.mediaUrl, { signal: AbortSignal.timeout(120_000) });
     if (!mediaRes.ok) throw new Error("Could not download the media.");
     await writeFile(inputPath, Buffer.from(await mediaRes.arrayBuffer()));
 

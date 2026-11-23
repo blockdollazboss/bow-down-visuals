@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 import { Router } from "express";
 import { z } from "zod";
 import { writeFile, unlink, mkdtemp } from "fs/promises";
@@ -64,7 +65,7 @@ export async function transcribeAudioUrl(audioUrl: string): Promise<TimedLine[]>
   const workDir = await mkdtemp(join(tmpdir(), "auto-chapters-"));
   const audioPath = join(workDir, "audio.mp3");
   try {
-    const res = await fetch(audioUrl, { signal: AbortSignal.timeout(120_000) });
+    const res = await fetchPublicUrl(audioUrl, { signal: AbortSignal.timeout(120_000) });
     if (!res.ok) throw new Error("Could not download the audio.");
     await writeFile(audioPath, Buffer.from(await res.arrayBuffer()));
 

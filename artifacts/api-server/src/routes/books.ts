@@ -1,3 +1,4 @@
+import { fetchPublicUrl } from "../lib/safe-fetch";
 import { Router, json } from "express";
 import { requireAuth } from "../middlewares/require-auth";
 import { db, booksTable, bookChaptersTable, bookPrintOrdersTable } from "@workspace/db";
@@ -687,7 +688,7 @@ async function buildPrintFiles(
   let coverArt: Buffer | null = null;
   if (data.cover_url) {
     try {
-      const artRes = await fetch(data.cover_url);
+      const artRes = await fetchPublicUrl(data.cover_url);
       if (artRes.ok) coverArt = Buffer.from(await artRes.arrayBuffer());
     } catch {
       coverArt = null;
