@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { AlertTriangle, Loader2, Mail, MessageSquare, Network, Plus, Send, Sparkles, Trash2, Users, Zap } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
+import FanSegmentsPanel from "@/components/FanSegmentsPanel";
 import { NativeCard } from "./NativeCard";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "./NativeStates";
 import { useDeskAuthHeaders, deskInputCls } from "./CreateDeskLeaf";
@@ -13,16 +14,16 @@ import {
   buildAutomationCopyPatch, buildAutomationToggle, buildCampaignPayload, buildListPayload,
   buildNewsletterPayload, campaignReady, campaignSendable, emailListAutomationItemPath,
   emailListAutomationsPath, emailListCampaignSendPath, emailListCampaignsPath,
-  emailListSegmentsPath, emailListSubscribersPath, emailListUnsubscribePath, fanBadges,
+  emailListSubscribersPath, emailListUnsubscribePath, fanBadges,
   fanGraphPath, fanSpentLabel, listReady, newsletterReady, openRateLabel, parseAutomations,
-  parseCampaigns, parseEmailLists, parseFanGraph, parseNewsletterDraft, parseSegments,
+  parseCampaigns, parseEmailLists, parseFanGraph, parseNewsletterDraft,
   parseSubscribers,
   SMS_BODY_MAX, SMS_STATUS_PATH, buildSmsCampaignPayload, buildSmsSubscriberPayload,
   parseSmsCampaigns, parseSmsStatus, parseSmsSubscribers, smsCampaignReady,
   smsCampaignSendable, smsCampaignSendPath, smsCampaignsPath, smsCounts,
   smsSubscriberOptOutPath, smsSubscriberReady, smsSubscribersPath,
   type AutomationRow, type CampaignRow, type EmailListRow, type FanGraphSummary,
-  type FanRecordRow, type ListStats, type NewsletterDraft, type SegmentRow, type SubscriberRow,
+  type FanRecordRow, type ListStats, type NewsletterDraft, type SubscriberRow,
   type SmsCampaignRow, type SmsSubscriberRow,
 } from "@/lib/world/email-list-desk";
 
@@ -108,7 +109,6 @@ export function EmailListDesk({ isLight, isGuest }: { isLight: boolean; isGuest:
   const [subscribers, setSubscribers] = useState<SubscriberRow[]>([]);
   const [stats, setStats] = useState<ListStats | null>(null);
   const [subsState, setSubsState] = useState<LoadState>("loading");
-  const [segments, setSegments] = useState<SegmentRow[]>([]);
   const [unsubArmed, setUnsubArmed] = useState<string | null>(null);
   const [subNote, setSubNote] = useState<string | null>(null);
 
@@ -210,10 +210,6 @@ export function EmailListDesk({ isLight, isGuest }: { isLight: boolean; isGuest:
       setStats(parsed.stats);
       setSubsState("ready");
     } catch { setSubsState("failed"); }
-    try {
-      const res = await fetch(emailListSegmentsPath(listId), { headers: await authHeaders() });
-      if (res.ok) setSegments(parseSegments(await res.json()));
-    } catch { /* segments are a readout — the desk stands without them */ }
     try {
       const res = await fetch(emailListCampaignsPath(listId), { headers: await authHeaders() });
       if (res.ok) setCampaigns(parseCampaigns(await res.json()));
@@ -544,13 +540,18 @@ export function EmailListDesk({ isLight, isGuest }: { isLight: boolean; isGuest:
                   </div>
                 ) : null}
                 {subNote ? <p className={`text-xs ${muted}`}>{subNote}</p> : null}
-                {segments.length > 0 ? (
-                  <p className={`text-xs ${muted}`} data-testid="world-email-list-segments">
-                    {t("worldScheduleRelease.emailSegmentsLine", { list: segments.map((s) => `${s.name} (${s.size})`).join(" · ") })}
-                  </p>
-                ) : null}
               </>
             ) : null}
+            {/* W8-B07 — Fan Segments, mounted whole: segment CRUD,
+                preview and the segment campaign send ride the 2D
+                panel's own /api/email-list/fan-segments rails. This
+                supersedes the desk's old read-only segment readout. */}
+            <div
+              className={`border-t border-dashed pt-3 ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}
+              data-testid="world-email-list-fan-segments"
+            >
+              <FanSegmentsPanel />
+            </div>
           </div>
         ) : null}
       </NativeCard>

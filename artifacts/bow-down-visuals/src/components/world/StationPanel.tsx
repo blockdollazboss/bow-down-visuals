@@ -187,6 +187,10 @@ const FanArtReviewDesk = lazy(() => import("@/components/artist/FanArtReviewDesk
    creator panel itself, mounted whole — self-contained, on the
    free /api/promote/unlock-gates rails. */
 const UnlockGatesPanel = lazy(() => import("@/components/promote/UnlockGatesPanel").then((m) => ({ default: m.UnlockGatesPanel })));
+const ResultsWallPanel = lazy(() => import("@/components/promote/ResultsWallPanel").then((m) => ({ default: m.ResultsWallPanel })));
+const ViralSpikeKitPanel = lazy(() => import("@/components/promote/ViralSpikeKitPanel").then((m) => ({ default: m.ViralSpikeKitPanel })));
+const WidgetsDeskPanel = lazy(() => import("@/components/promote/WidgetsDeskPanel").then((m) => ({ default: m.WidgetsDeskPanel })));
+const StreamOverlaysPanel = lazy(() => import("@/components/promote/StreamOverlaysPanel").then((m) => ({ default: m.StreamOverlaysPanel })));
 const GroupsDesk = lazy(() => import("@/components/world/native/GroupsDesk").then((m) => ({ default: m.GroupsDesk })));
 const EventsDesk = lazy(() => import("@/components/world/native/EventsDesk").then((m) => ({ default: m.EventsDesk })));
 const CollabsDesk = lazy(() => import("@/components/world/native/CollabsDesk").then((m) => ({ default: m.CollabsDesk })));
@@ -2195,6 +2199,44 @@ export default function StationPanel(props: StationPanelProps) {
                     a fake-empty gate list. */}
                 <PanelBoundary isLight={isLight} resetKey={`${station.id}:unlock-gates`}><DeskDoor isLight={isLight}>
                   <UnlockGatesPanel />
+                </DeskDoor></PanelBoundary>
+                {/* Results Wall (Stack 50 Wave 8, W8-B10): the
+                    Promote page's public results wall + the creator's
+                    own opt-in / per-kind hide switches, mounted whole
+                    on its own /api/results-wall rails. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:results-wall`}><DeskDoor isLight={isLight}>
+                  <div data-testid="world-promote-results-wall">
+                    <ResultsWallPanel />
+                  </div>
+                </DeskDoor></PanelBoundary>
+                {/* Viral Spike Kit (Stack 50 Wave 8, W8-B10): the
+                    spike-response kit on the free
+                    /api/viral-spike-kits rail — server-measured
+                    velocity + the response steps, mounted whole. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:viral-spike-kit`}><DeskDoor isLight={isLight}>
+                  <div data-testid="world-promote-viral-spike-kit">
+                    <ViralSpikeKitPanel />
+                  </div>
+                </DeskDoor></PanelBoundary>
+                {/* Widgets Desk (Stack 50 Wave 8, W8-B10): the
+                    embed-widgets desk — pick a widget/track/video/
+                    playlist, preview at phone/tablet/desktop widths,
+                    copy the iframe code — mounted whole on
+                    /api/embed/mine. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:widgets-desk`}><DeskDoor isLight={isLight}>
+                  <div data-testid="world-promote-widgets-desk">
+                    <WidgetsDeskPanel />
+                  </div>
+                </DeskDoor></PanelBoundary>
+                {/* Stream Overlays (Stack 50 Wave 8, W8-B10): the
+                    overlay desk — alert + tip-goal browser-source
+                    links keyed by the member's overlay token, test
+                    alert + token reset — mounted whole on the
+                    /api/overlay rails. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:stream-overlays`}><DeskDoor isLight={isLight}>
+                  <div data-testid="world-promote-stream-overlays">
+                    <StreamOverlaysPanel />
+                  </div>
                 </DeskDoor></PanelBoundary>
               </div>
             ) : (
