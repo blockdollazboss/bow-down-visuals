@@ -244,7 +244,15 @@ describe("stack50 wave6 A6-06 — Social Composer Post Assist confirms; a boost-
   });
 
   it("the boost-funded case rides skipConfirm (server funding order: boost first, charge only past the allowance)", () => {
-    expect(assist).toContain("const boostFunded = boostsLeft !== null && boostsLeft > 0;");
+    /* W7-A03: the standing that decides skipConfirm is a FRESH re-read
+       taken immediately before the assist call — the box-open standing
+       could go stale-exhausted and produce an unconfirmed charge. The
+       A6-06 guarantee is unchanged: a boost-funded (fresh > 0) assist
+       still rides skipConfirm and is never dialog-blocked. */
+    expect(assist).toContain("const freshBoostsLeft = await readBoostsLeft();");
+    expect(assist).toContain("const boostFunded = freshBoostsLeft !== null && freshBoostsLeft > 0;");
+    expect(assist).not.toContain("boostsLeft !== null && boostsLeft > 0");
+    expect(assist.indexOf("await readBoostsLeft()")).toBeLessThan(assist.indexOf('confirmedFetch("/api/posts/assist"'));
     expect(assist).toContain("...(boostFunded ? { skipConfirm: true } : {})");
     /* The response's boost report still updates the standing, and a
        replay still reads as a replay — the funding never double-fires. */

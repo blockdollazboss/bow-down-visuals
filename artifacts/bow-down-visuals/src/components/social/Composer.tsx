@@ -76,20 +76,30 @@ export function Composer({
      the real past-allowance price. */
   const [boostsLeft, setBoostsLeft] = useState<number | null>(null);
 
+  /* One standing read, shared by the box-open effect (price copy) and
+     assist() (the skipConfirm decision). Null = the read failed or the
+     payload carried no number: standing unknown. */
+  async function readBoostsLeft(): Promise<number | null> {
+    try {
+      const me = await apiJson<{ aiBoostsRemaining?: number | null }>(getAccessToken, "/api/creator-tiers/me");
+      return typeof me.aiBoostsRemaining === "number" ? me.aiBoostsRemaining : null;
+    } catch {
+      return null;
+    }
+  }
+
   useEffect(() => {
     if (!showAssist) return;
     let cancelled = false;
     (async () => {
-      try {
-        const me = await apiJson<{ aiBoostsRemaining?: number | null }>(getAccessToken, "/api/creator-tiers/me");
-        if (!cancelled && typeof me.aiBoostsRemaining === "number") setBoostsLeft(me.aiBoostsRemaining);
-      } catch {
-        /* Standing unknown — the 100-Bucs copy stays. */
-      }
+      const fresh = await readBoostsLeft();
+      if (!cancelled && fresh !== null) setBoostsLeft(fresh);
+      /* Standing unknown — the 100-Bucs copy stays. */
     })();
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showAssist, getAccessToken]);
 
   const assistCostLabel =
@@ -199,14 +209,26 @@ export function Composer({
          allowance does the 100 VB charge land — the two never both
          fire. So the spend rides confirmedFetch exactly like the
          World composer's PostAssistBlock (Stack 50 Wave 6 A6-06),
-         with one composer-specific truth: this surface already read
-         the member's boost standing when the assist box opened, and
-         its price copy already said "Free with a plan boost" — with
-         boosts known left, the call rides skipConfirm so no 100 VB
-         dialog blocks (or mislabels) a boost-funded draft. Standing
-         unknown or exhausted → the registry-priced CreditConfirm
-         shows first, and a cancel sends nothing and charges nothing. */
-      const boostFunded = boostsLeft !== null && boostsLeft > 0;
+         with one composer-specific truth: this surface's price copy
+         already said "Free with a plan boost" — with boosts known
+         left, the call rides skipConfirm so no 100 VB dialog blocks
+         (or mislabels) a boost-funded draft. Standing unknown or
+         exhausted → the registry-priced CreditConfirm shows first,
+         and a cancel sends nothing and charges nothing.
+         W7-A03: the skip decision rides a FRESH re-read taken right
+         here, immediately before the assist call — never the
+         box-open standing in `boostsLeft` state. That standing can go
+         stale-exhausted inside one assist-box session (last boost
+         spent on another surface/tab, month rollover, or a
+         server-side boost-ledger failure degrading the rail to the
+         100 VB charge path), and a stale `> 0` would have sent
+         skipConfirm on a call the server then charged — an
+         unconfirmed charge under "Free with a plan boost" copy. A
+         fresh `> 0` still skips the dialog exactly as before; a fresh
+         0, or a failed fresh read, falls back to CreditConfirm. */
+      const freshBoostsLeft = await readBoostsLeft();
+      if (freshBoostsLeft !== null) setBoostsLeft(freshBoostsLeft);
+      const boostFunded = freshBoostsLeft !== null && freshBoostsLeft > 0;
       const res = await confirmedFetch("/api/posts/assist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

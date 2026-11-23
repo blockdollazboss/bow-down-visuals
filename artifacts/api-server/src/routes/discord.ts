@@ -171,7 +171,7 @@ router.post("/discord/webhook", requireAuth, async (req: Request, res: Response)
   }
   if (!isSocialTokenKeyConfigured()) {
     res.status(503).json({
-      error: "Secure storage isn't configured on the server yet (SOCIAL_TOKEN_KEY).",
+      error: "Secure storage isn't configured on the server yet.",
     });
     return;
   }
