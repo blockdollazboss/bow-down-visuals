@@ -27,10 +27,10 @@ const slice = (s: string, startMarker: string, endMarker: string) => {
 describe("analyze — ready requires the whole response", () => {
   it("!ok throws; a missing humRef OR analysis throws incomplete; the catch leaves ready unclaimed", () => {
     const body = slice(src, 'setPhase("analyzing");', "async function generate() {");
-    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Could not analyze that audio."));');
-    expect(body).toContain('if (!data.humRef || !data.analysis) throw new Error("Analysis came back incomplete — try again.");');
+    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("humToSong.analyzeFailed")));');
+    expect(body).toContain('if (!data.humRef || !data.analysis) throw new Error(t("humToSong.analysisIncomplete"));');
     expect(body).toContain('setPhase("ready");');
-    expect(body.indexOf('if (!data.humRef || !data.analysis) throw new Error("Analysis came back incomplete — try again.");')).toBeLessThan(
+    expect(body.indexOf('if (!data.humRef || !data.analysis) throw new Error(t("humToSong.analysisIncomplete"));')).toBeLessThan(
       body.lastIndexOf('setPhase("ready");'),
     );
   });
@@ -48,20 +48,20 @@ describe("generate — done is the last gate, not the default", () => {
     expect(body).toContain('setPhase("ready"); // user cancelled the credit confirmation');
     expect(body).toContain('if (data.error === "out_of_credits") {');
     expect(body).toContain("setOutOfCredits(true);");
-    expect(body).toContain('throw new Error(apiErrorMessage(data, "Song generation failed."));');
+    expect(body).toContain('throw new Error(apiErrorMessage(data, t("humToSong.generationFailed")));');
     expect(body).toContain('setPhase("done");');
-    expect(body).toContain('toast({ title: "Your song is ready"');
-    expect(body.indexOf('throw new Error(apiErrorMessage(data, "Song generation failed."));')).toBeLessThan(
+    expect(body).toContain('toast({ title: t("humToSong.songReadyTitle")');
+    expect(body.indexOf('throw new Error(apiErrorMessage(data, t("humToSong.generationFailed")));')).toBeLessThan(
       body.indexOf('setPhase("done");'),
     );
   });
 
   it("extend: !ok throws and an empty url throws — no phantom extension", () => {
     const body = slice(src, "const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string; message?: string };", "} catch (err) {");
-    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Extension failed."));');
-    expect(body).toContain('if (!data.url) throw new Error("Extension came back empty.");');
-    expect(body.indexOf('if (!res.ok) throw new Error(apiErrorMessage(data, "Extension failed."));')).toBeLessThan(
-      body.indexOf('if (!data.url) throw new Error("Extension came back empty.");'),
+    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("humToSong.extensionFailed")));');
+    expect(body).toContain('if (!data.url) throw new Error(t("humToSong.extensionEmpty"));');
+    expect(body.indexOf('if (!res.ok) throw new Error(apiErrorMessage(data, t("humToSong.extensionFailed")));')).toBeLessThan(
+      body.indexOf('if (!data.url) throw new Error(t("humToSong.extensionEmpty"));'),
     );
   });
 });

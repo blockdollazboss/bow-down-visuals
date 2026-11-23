@@ -1,6 +1,7 @@
 import { apiErrorMessage, plainErrorText } from "../lib/api-error";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { Mic, Upload, Loader2, Square, Music2, Share2, Wand2, Image as ImageIcon, Scissors, Check, RefreshCw, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -59,11 +60,12 @@ function FieldLabel({ children, htmlFor }: { children: React.ReactNode; htmlFor?
 }
 
 function AnalysisBadges({ analysis }: { analysis: MelodyAnalysis }) {
+  const { t } = useTranslation();
   const items: Array<{ label: string; value: string }> = [
-    { label: "Length", value: `${analysis.durationSec.toFixed(0)}s` },
-    { label: "Tempo", value: analysis.tempoBpm ? `~${analysis.tempoBpm} BPM` : "n/a" },
-    { label: "Key", value: analysis.keyEstimate ?? "n/a" },
-    { label: "Notes", value: String(analysis.noteCount) },
+    { label: t("humToSong.lengthLabel"), value: `${analysis.durationSec.toFixed(0)}s` },
+    { label: t("humToSong.tempoLabel"), value: analysis.tempoBpm ? t("humToSong.tempoValue", { bpm: analysis.tempoBpm }) : t("humToSong.notAvailable") },
+    { label: t("humToSong.keyLabel"), value: analysis.keyEstimate ?? t("humToSong.notAvailable") },
+    { label: t("humToSong.notesLabel"), value: String(analysis.noteCount) },
   ];
   return (
     <div className="flex flex-wrap gap-2">
@@ -77,13 +79,14 @@ function AnalysisBadges({ analysis }: { analysis: MelodyAnalysis }) {
         </div>
       ))}
       <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs self-center">
-        <span className="text-white/35">Detection: {analysis.confidence} — tempo &amp; key are estimates</span>
+        <span className="text-white/35">{t("humToSong.detectionLine", { confidence: analysis.confidence })}</span>
       </div>
     </div>
   );
 }
 
 export function HumToSong() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
@@ -169,7 +172,7 @@ export function HumToSong() {
         stream.getTracks().forEach((t) => t.stop());
         const blob = new Blob(chunksRef.current, { type: rec.mimeType || "audio/webm" });
         if (blob.size === 0) {
-          fail("The recording came back empty — try again.");
+          fail(t("humToSong.recordingEmpty"));
           return;
         }
         const ext = (rec.mimeType || "").includes("mp4") ? "m4a" : "webm";
@@ -189,7 +192,7 @@ export function HumToSong() {
         });
       }, 1000);
     } catch {
-      setError("Microphone access was blocked — allow it in your browser, or upload a voice memo instead.");
+      setError(t("humToSong.micBlocked"));
     }
   }
 
@@ -206,7 +209,7 @@ export function HumToSong() {
 
   function acceptFile(file: File) {
     if (file.size > 25 * 1024 * 1024) {
-      setError("That recording is over 25 MB — keep it short and try again.");
+      setError(t("humToSong.fileTooBig"));
       return;
     }
     setError(null);
@@ -229,7 +232,7 @@ export function HumToSong() {
         URL.revokeObjectURL(url);
         setHumFile(null);
         setHumObjectUrl(null);
-        setError(`That recording is ${Math.round(d)}s — keep your hum around 60 seconds or less.`);
+        setError(t("humToSong.recordingTooLong", { seconds: Math.round(d) }));
         setPhase("capture");
       } else {
         analyze(file);
@@ -262,8 +265,8 @@ export function HumToSong() {
         error?: string;
         message?: string;
       };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not analyze that audio."));
-      if (!data.humRef || !data.analysis) throw new Error("Analysis came back incomplete — try again.");
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("humToSong.analyzeFailed")));
+      if (!data.humRef || !data.analysis) throw new Error(t("humToSong.analysisIncomplete"));
       setHumRef(data.humRef);
       setHumUrl(data.humUrl ?? null);
       setAnalysis(data.analysis);
@@ -280,7 +283,7 @@ export function HumToSong() {
       });
       setPhase("ready");
     } catch (err) {
-      fail(plainErrorText(err, "Could not analyze that audio."));
+      fail(plainErrorText(err, t("humToSong.analyzeFailed")));
     }
   }
 
@@ -319,7 +322,7 @@ export function HumToSong() {
           setPhase("ready");
           return;
         }
-        throw new Error(apiErrorMessage(data, "Song generation failed."));
+        throw new Error(apiErrorMessage(data, t("humToSong.generationFailed")));
       }
       const title = songTitle.trim() || "Hum Song";
       const asset = addAsset({
@@ -342,7 +345,7 @@ export function HumToSong() {
       setProjectType("song");
       if (data.creditsRemaining !== undefined) refreshProfile();
       setPhase("done");
-      toast({ title: "Your song is ready", description: "Built around your hum — take it to video, cover art, or extend it." });
+      toast({ title: t("humToSong.songReadyTitle"), description: t("humToSong.songReadyDesc") });
       /* Feedback Pop-Ups (UPGRADES 180): a creation that just succeeded
          is a qualifying moment — the host's gates (toggle, 7-day cap,
          suppression, roll) decide whether anything follows. */
@@ -351,7 +354,7 @@ export function HumToSong() {
         document.getElementById("hum-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 100);
     } catch (err) {
-      fail(plainErrorText(err, "Song generation failed."));
+      fail(plainErrorText(err, t("humToSong.generationFailed")));
     }
   }
 
@@ -380,8 +383,8 @@ export function HumToSong() {
         return;
       }
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string; message?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Extension failed."));
-      if (!data.url) throw new Error("Extension came back empty.");
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("humToSong.extensionFailed")));
+      if (!data.url) throw new Error(t("humToSong.extensionEmpty"));
       setExtendedUrl(data.url);
       addAsset({
         kind: "song",
@@ -391,11 +394,11 @@ export function HumToSong() {
         meta: { sourceAsset: songAsset?.id ?? "", handoff: "extend" },
       });
       refreshProfile();
-      toast({ title: "Extended", description: "Your 30-second extension is joined onto the song." });
+      toast({ title: t("humToSong.extendedTitle"), description: t("humToSong.extendedDesc") });
     } catch (err) {
       toast({
-        title: "Extension failed",
-        description: plainErrorText(err, "Could not extend the song."),
+        title: t("humToSong.extensionFailedTitle"),
+        description: plainErrorText(err, t("humToSong.extendFailedDesc")),
         variant: "destructive",
       });
     } finally {
@@ -411,7 +414,7 @@ export function HumToSong() {
         await navigator.share({ title: "My hum became a song", text, url: link });
       } else {
         await navigator.clipboard.writeText(link);
-        toast({ title: "Share link copied", description: "Your referral code is baked in — every signup earns you credits." });
+        toast({ title: t("humToSong.shareCopiedTitle"), description: t("humToSong.shareCopiedDesc") });
       }
       setShared(true);
     } catch {
@@ -442,11 +445,10 @@ export function HumToSong() {
       <div className={`rounded-2xl border p-5 md:p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
         <div className="flex items-center gap-2 mb-1">
           <Mic className="h-4 w-4 text-primary" />
-          <h3 className="font-bold text-white">1. Hum your melody</h3>
+          <h3 className="font-bold text-white">{t("humToSong.step1Title")}</h3>
         </div>
         <p className="text-sm text-white/40 mb-4">
-          Record up to 60 seconds right here, or upload a voice memo. We pull the tempo, key and
-          phrasing out of it and build a full arrangement around your melody.
+          {t("humToSong.step1Desc")}
         </p>
 
         {phase === "capture" && !humFile && (
@@ -457,7 +459,7 @@ export function HumToSong() {
                 onClick={startRecording}
                 className="gold-glow font-bold gap-2 flex-1 h-12"
               >
-                <Mic className="h-4 w-4" /> Record my hum
+                <Mic className="h-4 w-4" /> {t("humToSong.recordBtn")}
               </Button>
             ) : (
               <Button
@@ -467,7 +469,7 @@ export function HumToSong() {
                 className="font-bold gap-2 flex-1 h-12"
               >
                 <Square className="h-4 w-4" />
-                Stop — {recSecs}s / 60s
+                {t("humToSong.stopBtn", { seconds: recSecs })}
                 <span className="relative flex h-2.5 w-2.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white" />
@@ -480,7 +482,7 @@ export function HumToSong() {
               onClick={() => fileInputRef.current?.click()}
               className="gap-2 flex-1 h-12 border-white/15 text-white/70 hover:text-white"
             >
-              <Upload className="h-4 w-4" /> Upload voice memo
+              <Upload className="h-4 w-4" /> {t("humToSong.uploadBtn")}
             </Button>
             <input
               ref={fileInputRef}
@@ -499,7 +501,7 @@ export function HumToSong() {
         {phase === "analyzing" && (
           <div className="flex items-center gap-3 py-4">
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
-            <p className="text-sm text-white/60">Listening to your hum — extracting tempo, key and melody…</p>
+            <p className="text-sm text-white/60">{t("humToSong.analyzingText")}</p>
           </div>
         )}
 
@@ -508,7 +510,7 @@ export function HumToSong() {
             <div className="rounded-xl border border-white/10 bg-black/40 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
               <div className="flex items-center gap-2 text-xs text-white/40 shrink-0">
                 <Music2 className="h-4 w-4 text-primary" />
-                <span className="max-w-[180px] truncate">{humFile?.name ?? "Your hum"}</span>
+                <span className="max-w-[180px] truncate">{humFile?.name ?? t("humToSong.yourHumFallback")}</span>
               </div>
               <audio src={humObjectUrl} controls className="h-9 flex-1 min-w-0 w-full" />
               {phase === "ready" && (
@@ -517,7 +519,7 @@ export function HumToSong() {
                   onClick={resetAll}
                   className="text-xs text-white/40 hover:text-white underline underline-offset-2 shrink-0"
                 >
-                  Re-record
+                  {t("humToSong.reRecordBtn")}
                 </button>
               )}
             </div>
@@ -530,17 +532,17 @@ export function HumToSong() {
                   onClick={() => downloadMidi(analysis.notes!, analysis.tempoBpm, songTitle.trim() || undefined)}
                   className="gap-2 border-white/15 text-white/70 hover:text-white"
                 >
-                  <Download className="h-4 w-4" /> Export MIDI
+                  <Download className="h-4 w-4" /> {t("humToSong.exportMidiBtn")}
                 </Button>
                 <p className="text-xs text-white/30">
-                  Your hum's melody as a MIDI file — drop it into any music app. Free, yours to keep.
+                  {t("humToSong.midiNote")}
                 </p>
               </div>
             )}
             {humUrl && (
               <p className="text-xs text-white/30">
                 <Check className="h-3 w-3 inline mr-1 text-emerald-400" />
-                Hum saved to your project — you can re-reference it anytime.
+                {t("humToSong.humSavedNote")}
               </p>
             )}
           </div>
@@ -552,7 +554,7 @@ export function HumToSong() {
         <div className={`rounded-2xl border p-5 md:p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
           <div className="flex items-center gap-2 mb-4">
             <Wand2 className="h-4 w-4 text-primary" />
-            <h3 className="font-bold text-white">2. Make it a song</h3>
+            <h3 className="font-bold text-white">{t("humToSong.step2Title")}</h3>
           </div>
 
           <div className="flex gap-2 mb-5">
@@ -566,38 +568,38 @@ export function HumToSong() {
                   mode === m ? "bg-primary text-black" : "bg-white/5 text-white/60 hover:bg-white/10"
                 }`}
               >
-                {m === "simple" ? "Turbo" : "Advanced"}
+                {m === "simple" ? t("humToSong.modeTurbo") : t("humToSong.modeAdvanced")}
               </button>
             ))}
           </div>
 
           {mode === "simple" ? (
             <p className="text-sm text-white/45 mb-5">
-              One click — AI picks the style and builds a full 60-second arrangement around your hum.
+              {t("humToSong.simpleDesc")}
             </p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
               <div className="space-y-2">
-                <FieldLabel htmlFor="hum-song-title">Song title</FieldLabel>
-                <Input id="hum-song-title" value={songTitle} onChange={(e) => setSongTitle(e.target.value)} placeholder="Midnight Gold" className={inputClass} disabled={busy} />
+                <FieldLabel htmlFor="hum-song-title">{t("humToSong.songTitleLabel")}</FieldLabel>
+                <Input id="hum-song-title" value={songTitle} onChange={(e) => setSongTitle(e.target.value)} placeholder={t("humToSong.songTitlePlaceholder")} className={inputClass} disabled={busy} />
               </div>
               <div className="space-y-2">
-                <FieldLabel htmlFor="hum-artist-name">Artist name</FieldLabel>
-                <Input id="hum-artist-name" value={artistName} onChange={(e) => setArtistName(e.target.value)} placeholder="Your artist name" className={inputClass} disabled={busy} />
+                <FieldLabel htmlFor="hum-artist-name">{t("humToSong.artistNameLabel")}</FieldLabel>
+                <Input id="hum-artist-name" value={artistName} onChange={(e) => setArtistName(e.target.value)} placeholder={t("humToSong.artistNamePlaceholder")} className={inputClass} disabled={busy} />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <FieldLabel htmlFor="hum-style-direction">Style direction</FieldLabel>
+                <FieldLabel htmlFor="hum-style-direction">{t("humToSong.styleDirectionLabel")}</FieldLabel>
                 <Input
                   id="hum-style-direction"
                   value={stylePrompt}
                   onChange={(e) => setStylePrompt(e.target.value)}
-                  placeholder="Dark R&B with 808s, silky pads, late-night energy"
+                  placeholder={t("humToSong.styleDirectionPlaceholder")}
                   className={inputClass}
                   disabled={busy}
                 />
               </div>
               <div className="space-y-2">
-                <FieldLabel>Vocal gender</FieldLabel>
+                <FieldLabel>{t("humToSong.vocalGenderLabel")}</FieldLabel>
                 <div className="flex gap-2">
                   {["", "male", "female"].map((g) => (
                     <button
@@ -609,13 +611,13 @@ export function HumToSong() {
                         vocalGender === g ? "bg-primary text-black" : "bg-white/5 text-white/60 hover:bg-white/10"
                       }`}
                     >
-                      {g || "Auto"}
+                      {g === "male" ? t("humToSong.genderMale") : g === "female" ? t("humToSong.genderFemale") : t("humToSong.genderAuto")}
                     </button>
                   ))}
                 </div>
               </div>
               <div className="space-y-2">
-                <FieldLabel>Arrangement</FieldLabel>
+                <FieldLabel>{t("humToSong.arrangementLabel")}</FieldLabel>
                 <button aria-pressed={instrumental}
                   type="button"
                   onClick={() => setInstrumental((v) => !v)}
@@ -624,16 +626,16 @@ export function HumToSong() {
                     instrumental ? "bg-primary text-black" : "bg-white/5 text-white/60 hover:bg-white/10"
                   }`}
                 >
-                  {instrumental ? "Instrumental — no vocals" : "With vocals"}
+                  {instrumental ? t("humToSong.instrumentalLabel") : t("humToSong.withVocalsLabel")}
                 </button>
               </div>
               {!instrumental && (
                 <div className="space-y-2 sm:col-span-2">
-                  <FieldLabel htmlFor="hum-lyrics">Lyrics (optional — unlocks the lyric-video handoff)</FieldLabel>
-                  <textarea id="hum-lyrics" aria-label="Paste or write the lyrics for the vocal line…"
+                  <FieldLabel htmlFor="hum-lyrics">{t("humToSong.lyricsLabel")}</FieldLabel>
+                  <textarea id="hum-lyrics" aria-label={t("humToSong.lyricsPlaceholder")}
                     value={lyrics}
                     onChange={(e) => setLyrics(e.target.value)}
-                    placeholder="Paste or write the lyrics for the vocal line…"
+                    placeholder={t("humToSong.lyricsPlaceholder")}
                     rows={3}
                     disabled={busy}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-none text-sm"
@@ -652,16 +654,16 @@ export function HumToSong() {
           >
             {phase === "generating" ? (
               <>
-                <Loader2 className="h-5 w-5 animate-spin" /> Building your arrangement…
+                <Loader2 className="h-5 w-5 animate-spin" /> {t("humToSong.generatingBtn")}
               </>
             ) : (
               <>
-                <Wand2 className="h-5 w-5" /> Turn my hum into a song — {HUM_PRICE} Visual Bucs
+                <Wand2 className="h-5 w-5" /> {t("humToSong.generateBtn", { price: HUM_PRICE })}
               </>
             )}
           </Button>
           <p className="text-white/25 text-xs mt-3">
-            60-second full arrangement. If generation fails, your {HUM_PRICE} Visual Bucs are refunded automatically.
+            {t("humToSong.refundNote", { price: HUM_PRICE })}
           </p>
         </div>
       )}
@@ -679,21 +681,21 @@ export function HumToSong() {
         <div id="hum-result" className="rounded-2xl border border-primary/25 bg-primary/[0.04] p-5 md:p-6 space-y-5">
           <div className="flex items-center gap-2">
             <Check className="h-5 w-5 text-emerald-400" />
-            <h3 className="font-bold text-white text-lg">Your song is ready</h3>
+            <h3 className="font-bold text-white text-lg">{t("humToSong.songReadyTitle")}</h3>
           </div>
 
           <audio src={result.url} controls className="w-full h-10" />
 
           <div className="rounded-xl border border-white/10 bg-black/30 p-4">
             <p className="text-xs text-white/50 leading-relaxed">
-              <span className="text-white/70 font-semibold">How your hum was used: </span>
+              <span className="text-white/70 font-semibold">{t("humToSong.howUsedLabel")}</span>
               {result.influenceNote}
             </p>
           </div>
 
           {/* Handoff chain */}
           <div>
-            <p className="text-xs uppercase tracking-wider text-white/40 font-semibold mb-3">Take it further</p>
+            <p className="text-xs uppercase tracking-wider text-white/40 font-semibold mb-3">{t("humToSong.takeItFurther")}</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Button
                 type="button"
@@ -701,14 +703,14 @@ export function HumToSong() {
                 className="h-auto py-3.5 border-white/15 text-white/80 hover:text-white hover:border-primary/40 flex-col gap-1.5"
                 onClick={() => {
                   if (!songTitle.trim() && mode === "custom") {
-                    toast({ title: "Name it first", description: "Add a song title in Advanced mode so the cover art brief is complete." });
+                    toast({ title: t("humToSong.nameItFirstTitle"), description: t("humToSong.nameItFirstDesc") });
                   }
                   setProjectName(songTitle.trim() || "Hum Song");
                   setLocation("/cover-art");
                 }}
               >
                 <ImageIcon className="h-5 w-5 text-primary" />
-                <span className="text-sm font-bold">Design cover art</span>
+                <span className="text-sm font-bold">{t("humToSong.designCoverArtBtn")}</span>
               </Button>
               <Button
                 type="button"
@@ -718,7 +720,7 @@ export function HumToSong() {
                 className="h-auto py-3.5 border-white/15 text-white/80 hover:text-white hover:border-primary/40 flex-col gap-1.5"
               >
                 <Scissors className="h-5 w-5 text-primary" />
-                <span className="text-sm font-bold">Extend +30s</span>
+                <span className="text-sm font-bold">{t("humToSong.extendPlusBtn")}</span>
               </Button>
               <Button
                 type="button"
@@ -727,7 +729,7 @@ export function HumToSong() {
                 className="h-auto py-3.5 border-white/15 text-white/80 hover:text-white hover:border-primary/40 flex-col gap-1.5"
               >
                 <Share2 className="h-5 w-5 text-primary" />
-                <span className="text-sm font-bold">{shared ? "Link ready to share" : "Share it"}</span>
+                <span className="text-sm font-bold">{shared ? t("humToSong.shareReadyLabel") : t("humToSong.shareItLabel")}</span>
               </Button>
               <Button
                 type="button"
@@ -739,22 +741,22 @@ export function HumToSong() {
                 }}
               >
                 <Music2 className="h-5 w-5 text-primary" />
-                <span className="text-sm font-bold">Make it a song →</span>
+                <span className="text-sm font-bold">{t("humToSong.makeItSongBtn")}</span>
               </Button>
             </div>
             <p className="text-xs text-white/30 mt-2">
-              Shared links carry your referral code — every friend who joins earns you 25% of their credit buys.
+              {t("humToSong.referralNote")}
             </p>
           </div>
 
           {extendOpen && (
             <div className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-3">
-              <p className="text-sm font-semibold text-white">Extend the arrangement</p>
+              <p className="text-sm font-semibold text-white">{t("humToSong.extendPanelTitle")}</p>
               <Input
-                aria-label="Extend the arrangement"
+                aria-label={t("humToSong.extendPanelTitle")}
                 value={extendPrompt}
                 onChange={(e) => setExtendPrompt(e.target.value)}
-                placeholder="Bigger drop, choir stacks, strip it back…"
+                placeholder={t("humToSong.extendPlaceholder")}
                 className={inputClass}
                 disabled={extending}
               />
@@ -765,11 +767,11 @@ export function HumToSong() {
                 className="gold-glow font-bold gap-2"
               >
                 {extending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Scissors className="h-4 w-4" />}
-                {extending ? "Extending…" : "Extend 30s — 400 Visual Bucs"}
+                {extending ? t("humToSong.extendingBtn") : t("humToSong.extendCostBtn")}
               </Button>
               {extendedUrl && (
                 <div className="pt-2">
-                  <p className="text-xs text-white/40 mb-2">Extended version (crossfaded onto the original):</p>
+                  <p className="text-xs text-white/40 mb-2">{t("humToSong.extendedVersionNote")}</p>
                   <audio src={extendedUrl} controls className="w-full h-9" />
                 </div>
               )}
@@ -792,7 +794,7 @@ export function HumToSong() {
             onClick={resetAll}
             className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white underline underline-offset-2"
           >
-            <RefreshCw className="h-3 w-3" /> Start over with a new hum
+            <RefreshCw className="h-3 w-3" /> {t("humToSong.startOverBtn")}
           </button>
         </div>
       )}

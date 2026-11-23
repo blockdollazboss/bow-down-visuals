@@ -24,6 +24,6 @@ describe("HumToSong — FieldLabel actually labels (C-10)", () => {
   });
 
   it("the Extend input is labelled by its heading text, not placeholder only", () => {
-    expect(src).toContain('aria-label="Extend the arrangement"');
+    expect(src).toContain('aria-label={t("humToSong.extendPanelTitle")}');
   });
 });
