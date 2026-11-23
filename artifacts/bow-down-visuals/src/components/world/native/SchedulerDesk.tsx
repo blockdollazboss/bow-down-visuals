@@ -8,6 +8,8 @@ import { prettyDateTime, countdownLabel } from "@/lib/scheduler";
 import { NativeCard } from "./NativeCard";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "./NativeStates";
 import { SchedulerPublishBench } from "./SchedulerPublishBench";
+import EvergreenPanel from "@/components/scheduler/EvergreenPanel";
+import VaultDripSection from "@/components/scheduler/VaultDripSection";
 import {
   SCHEDULER_BEST_TIME_COST_VISUAL_BUCS,
   SCHEDULER_PLATFORMS,
@@ -983,6 +985,20 @@ export function SchedulerDeskSection({
               setInitialDraft(emptySchedulerCompose());
             }}
           />
+        </div>
+        {/* W8-B06 — the 2D scheduler's Evergreen + Vault Drip tabs,
+            mounted whole (their own free rails ride inside). */}
+        <div
+          className={`border-t border-dashed pt-3 ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}
+          data-testid="world-scheduler-evergreen"
+        >
+          <EvergreenPanel />
+        </div>
+        <div
+          className={`border-t border-dashed pt-3 ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}
+          data-testid="world-scheduler-vault-drip"
+        >
+          <VaultDripSection />
         </div>
       </div>
     </NativeCard>
