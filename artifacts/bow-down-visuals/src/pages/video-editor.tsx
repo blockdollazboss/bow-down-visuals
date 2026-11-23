@@ -61,7 +61,7 @@ import {
   type VideoFormat,
   type FitMode,
 } from "@/lib/editor-settings";
-import { isTimelineLocked, timelineLockBlocksScenesChange, timelineLockBlocksSettingsChange, TIMELINE_LOCKED_MESSAGE } from "@/lib/timeline-lock";
+import { isTimelineLocked, timelineLockBlocksScenesChange, timelineLockBlocksSettingsChange, timelineLockedMessage } from "@/lib/timeline-lock";
 import { computeMasterPlayerFit } from "@/lib/master-player-size";
 import { fetchTrack, resolveMedia } from "@/lib/streaming";
 import { TransitionCompositor, type TransitionState } from "@/components/TransitionCompositor";
@@ -1502,7 +1502,7 @@ export default function VideoEditor() {
     const nowMs = Date.now();
     if (nowMs - lockToastAtRef.current < 2500) return;
     lockToastAtRef.current = nowMs;
-    toast({ title: "Timeline locked", description: TIMELINE_LOCKED_MESSAGE, variant: "destructive" });
+    toast({ title: "Timeline locked", description: timelineLockedMessage(), variant: "destructive" });
   }, [toast]);
 
   const commitScenes = useCallback((next: SceneData[]) => {

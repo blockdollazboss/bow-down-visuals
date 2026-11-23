@@ -28811,5 +28811,8 @@
     "whyOffStep1": "There is no key for you to add — the connection lives on the site's server.",
     "whyOffStep2": "When the site connects the service, this panel flips to Connected on its own.",
     "whyOffStep3": "Hit Refresh to check again, or use Demo Mode to keep working."
+  },
+  "timelineLock": {
+    "message": "Timeline is locked — unlock it in the Studio tab to edit clips."
   }
 }

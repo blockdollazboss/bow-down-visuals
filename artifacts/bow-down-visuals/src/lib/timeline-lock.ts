@@ -21,12 +21,26 @@
  * The predicates here are pure so the exact rules the wrappers enforce
  * are unit-testable (lib/timeline-lock.test.ts).
  */
+import i18n from "i18next";
 import type { EditorSettings } from "./editor-settings";
 import type { SceneData } from "./scene-parser";
 
-/** User-facing explanation shown when an edit is refused because of the lock. */
+/** User-facing explanation shown when an edit is refused because of the lock.
+ *  English source of the `timelineLock.message` catalog key (W7-C04); renders
+ *  go through timelineLockedMessage() so the member's locale is used. */
 export const TIMELINE_LOCKED_MESSAGE =
   "Timeline is locked — unlock it in the Studio tab to edit clips.";
+
+/** The lock explanation in the member's current locale (W7-C04).
+ *  Reads the shared i18next singleton directly (lib/i18n inits it at app
+ *  start); falls back to the English const when i18n is not initialised
+ *  (unit tests, SSR) so the reason is never a raw key. */
+export function timelineLockedMessage(): string {
+  const translated = i18n.t("timelineLock.message");
+  return translated && translated !== "timelineLock.message"
+    ? translated
+    : TIMELINE_LOCKED_MESSAGE;
+}
 
 /** True when the timeline lock is engaged for these settings. */
 export function isTimelineLocked(

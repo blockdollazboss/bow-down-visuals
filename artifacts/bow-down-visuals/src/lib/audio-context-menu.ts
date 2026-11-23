@@ -15,7 +15,7 @@
  */
 import type { ContextMenuItem } from "../components/editor/ClipContextMenu";
 import type { AudioVideoSyncMode } from "./editor-settings";
-import { TIMELINE_LOCKED_MESSAGE } from "./timeline-lock";
+import { timelineLockedMessage } from "./timeline-lock";
 
 /** Volume steps offered in the menu (the stored value itself is 0–100). */
 export const SONG_VOLUME_STEPS: readonly number[] = [0, 25, 50, 75, 100];
@@ -78,7 +78,7 @@ export function buildSongAudioContextItems(
      a disabled parent also never opens its submenu (same rule as the
      clip menu). The handlers stay gated in the dock as backstop. */
   const lockOff = state.locked
-    ? { disabled: true, disabledTitle: TIMELINE_LOCKED_MESSAGE }
+    ? { disabled: true, disabledTitle: timelineLockedMessage() }
     : {};
 
   return [
@@ -87,7 +87,7 @@ export function buildSongAudioContextItems(
       label: "Split at playhead",
       disabled: state.locked || !state.canSplit,
       disabledTitle: state.locked
-        ? TIMELINE_LOCKED_MESSAGE
+        ? timelineLockedMessage()
         : state.canSplit
           ? undefined
           : "Move the playhead over a clip to split it",

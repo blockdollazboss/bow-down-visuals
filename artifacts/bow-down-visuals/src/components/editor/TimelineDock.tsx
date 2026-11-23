@@ -48,7 +48,7 @@ import {
 } from "@/lib/editor-settings";
 import { detectBeatGrid, snapToBeat, type BeatGrid } from "@/lib/beat-grid";
 import { cropDragNext, dockHeightNext, fadeDragValue, loopDragNext, rangeDragNext, trimDragValue } from "@/lib/dock-drag";
-import { isTimelineLocked, TIMELINE_LOCKED_MESSAGE } from "@/lib/timeline-lock";
+import { isTimelineLocked, timelineLockedMessage } from "@/lib/timeline-lock";
 import { batchIndices, clickSelection, deleteBatch, duplicateBatch } from "@/lib/timeline-batch";
 import { buildSongAudioContextItems } from "@/lib/audio-context-menu";
 import { getAudioPeaks, type AudioPeaks } from "@/lib/audio-peaks";
@@ -627,7 +627,7 @@ export function TimelineDock({
      frame server-side; the floating result card offers "Use in editor". ── */
   const freezeClipAt = useCallback(async (idx: number) => {
     if (timelineLocked) {
-      toast({ title: "Timeline locked", description: TIMELINE_LOCKED_MESSAGE, variant: "destructive" });
+      toast({ title: "Timeline locked", description: timelineLockedMessage(), variant: "destructive" });
       return;
     }
     const scene = scenes[idx];
@@ -1059,7 +1059,7 @@ export function TimelineDock({
        a disabled parent also never opens its submenu. Copy stays live (it
        doesn't change the timeline). The handlers are gated too, as backstop. */
     const lockOff = timelineLocked
-      ? { disabled: true, disabledTitle: TIMELINE_LOCKED_MESSAGE }
+      ? { disabled: true, disabledTitle: timelineLockedMessage() }
       : {};
 
     return [
@@ -1067,7 +1067,7 @@ export function TimelineDock({
         key: "split", label: <span>Split at playhead <span className="ml-1 text-[10px] text-white/30 font-mono">S</span></span>,
         icon: <Scissors className="h-3.5 w-3.5" />,
         disabled: timelineLocked || !idxCanSplit,
-        disabledTitle: timelineLocked ? TIMELINE_LOCKED_MESSAGE : idxCanSplit ? undefined : "Move the playhead over this clip to split it",
+        disabledTitle: timelineLocked ? timelineLockedMessage() : idxCanSplit ? undefined : "Move the playhead over this clip to split it",
         onClick: () => splitClipAt(idx),
       },
       {
@@ -1090,7 +1090,7 @@ export function TimelineDock({
         key: "paste", label: "Paste clip",
         icon: <ClipboardPaste className="h-3.5 w-3.5" />,
         disabled: timelineLocked || !sceneClipboard,
-        disabledTitle: timelineLocked ? TIMELINE_LOCKED_MESSAGE : !sceneClipboard ? "Copy a clip first" : undefined,
+        disabledTitle: timelineLocked ? timelineLockedMessage() : !sceneClipboard ? "Copy a clip first" : undefined,
         onClick: () => pasteClip(pasteAfter),
       },
       { key: "div-2", divider: true, label: "" },
@@ -1117,7 +1117,7 @@ export function TimelineDock({
         key: "freeze", label: "Freeze frame",
         icon: <Snowflake className="h-3.5 w-3.5" />,
         disabled: timelineLocked || !idxCanFreeze,
-        disabledTitle: timelineLocked ? TIMELINE_LOCKED_MESSAGE : !idxCanFreeze ? "Move the playhead over a clip with video to freeze it" : undefined,
+        disabledTitle: timelineLocked ? timelineLockedMessage() : !idxCanFreeze ? "Move the playhead over a clip with video to freeze it" : undefined,
         onClick: () => { void freezeClipAt(idx); },
       },
       { key: "div-3", divider: true, label: "" },
@@ -1202,7 +1202,7 @@ export function TimelineDock({
         key: "replace", label: "Replace clip…",
         icon: <Upload className="h-3.5 w-3.5" />,
         disabled: timelineLocked || !onReplaceClipVideo,
-        disabledTitle: timelineLocked ? TIMELINE_LOCKED_MESSAGE : !onReplaceClipVideo ? "Not available" : undefined,
+        disabledTitle: timelineLocked ? timelineLockedMessage() : !onReplaceClipVideo ? "Not available" : undefined,
         onClick: () => {
           setReplaceTargetId(scene.id);
           // Defer so the menu unmounts before the file dialog opens.
@@ -1358,19 +1358,19 @@ export function TimelineDock({
         </span>
 
         <button type="button" onClick={doSplit} disabled={!canSplit}
-          data-testid="timeline-dock-split" title={timelineLocked ? TIMELINE_LOCKED_MESSAGE : "Split the clip under the playhead (S)"}
+          data-testid="timeline-dock-split" title={timelineLocked ? timelineLockedMessage() : "Split the clip under the playhead (S)"}
           className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-muted-foreground border border-border hover:text-foreground hover:bg-foreground/5 disabled:opacity-25 disabled:pointer-events-none transition-colors ml-1">
           <Scissors className="h-3 w-3" /> Split
         </button>
 
         <button type="button" onClick={doDuplicateBatch} disabled={batchIdxs.length === 0 || !setScenes || timelineLocked}
-          data-testid="timeline-dock-duplicate" title={timelineLocked ? TIMELINE_LOCKED_MESSAGE : "Duplicate selected clip(s) (Ctrl+D)"}
+          data-testid="timeline-dock-duplicate" title={timelineLocked ? timelineLockedMessage() : "Duplicate selected clip(s) (Ctrl+D)"}
           className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-muted-foreground border border-border hover:text-foreground hover:bg-foreground/5 disabled:opacity-25 disabled:pointer-events-none transition-colors">
           <Copy className="h-3 w-3" /> Duplicate{batchIdxs.length > 1 ? ` (${batchIdxs.length})` : ""}
         </button>
 
         <button type="button" onClick={doDeleteBatch} disabled={batchIdxs.length === 0 || !setScenes || timelineLocked}
-          data-testid="timeline-dock-delete" title={timelineLocked ? TIMELINE_LOCKED_MESSAGE : "Delete selected clip(s) (Delete)"}
+          data-testid="timeline-dock-delete" title={timelineLocked ? timelineLockedMessage() : "Delete selected clip(s) (Delete)"}
           className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors disabled:opacity-25 disabled:pointer-events-none
             text-red-400/90 border-red-500/30 bg-red-500/10 hover:bg-red-500/20 hover:text-red-300">
           <Trash2 className="h-3 w-3" /> Delete{batchIdxs.length > 1 ? ` (${batchIdxs.length})` : ""}

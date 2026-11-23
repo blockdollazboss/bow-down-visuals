@@ -196,12 +196,12 @@ describe("timeline lock — TimelineDock gates", () => {
   it("split is gated on every entry: button state, S key (via canSplit), and the context-menu split", () => {
     expect(dockSource).toContain("const canSplit = !timelineLocked && !!splitScene");
     expect(dockSource).toContain("const splitClipAt = useCallback((idx: number) => {\n    if (timelineLocked) return;");
-    expect(dockSource).toContain("title={timelineLocked ? TIMELINE_LOCKED_MESSAGE :");
+    expect(dockSource).toContain("title={timelineLocked ? timelineLockedMessage() :");
   });
 
   it("context-menu mutations are disabled with the lock reason; copy is not", () => {
     expect(dockSource).toContain("const lockOff = timelineLocked");
-    expect(dockSource).toContain("disabledTitle: TIMELINE_LOCKED_MESSAGE");
+    expect(dockSource).toContain("disabledTitle: timelineLockedMessage()");
     // duplicate / delete / rename / parents carry lockOff
     expect(dockSource).toContain('key: "duplicate", label: "Duplicate clip", ...lockOff,');
     expect(dockSource).toContain('key: "delete", label: "Delete clip", danger: true, ...lockOff,');
