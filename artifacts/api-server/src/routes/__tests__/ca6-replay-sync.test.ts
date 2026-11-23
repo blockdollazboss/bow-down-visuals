@@ -198,6 +198,16 @@ vi.mock("child_process", async (importOriginal) => {
   };
 });
 
+/* W8-D01/D02/D03: routes under test now fetch caller/storage URLs
+   through the house SSRF guard (lib/safe-fetch). Delegate the guarded
+   fetch to the global fetch — this suite stubs that, so its routing
+   and assertions are unchanged. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
 import titleStudioRouter from "../generate/title-studio";
 import translateCaptionsRouter from "../generate/translate-captions";
 import videoTrimRouter from "../generate/video-trim";
