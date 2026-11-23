@@ -51,9 +51,9 @@ describe("BowDownAIGuide — widget open drives recovery", () => {
   });
 
   it("row renders a tap-to-retry affordance when unavailable", () => {
-    expect(guide).toContain('aria-label="Retry theme song"');
+    expect(guide).toContain('aria-label={t("bowDownAiGuide.retryThemeAria")}');
     expect(guide).toContain("onClick={reprobe}");
-    expect(guide).toContain("Tap to retry");
+    expect(guide).toContain('t("bowDownAiGuide.tapToRetryLabel")');
   });
 
   it("row no longer hides all controls behind the unavailable flag", () => {
@@ -64,7 +64,7 @@ describe("BowDownAIGuide — widget open drives recovery", () => {
   });
 
   it("retry affordance shows its in-flight state while checking", () => {
-    expect(guide).toContain("Checking again…");
+    expect(guide).toContain('t("bowDownAiGuide.checkingAgainLabel")');
   });
 });
 
@@ -108,9 +108,9 @@ describe("play() failures surface instead of being swallowed", () => {
   });
 
   it("the row names the failure and points at the retry", () => {
-    expect(guide).toContain("— couldn't play");
+    expect(guide).toContain('t("bowDownAiGuide.couldntPlaySuffix")');
     expect(guide).toContain(
-      "Couldn't start the theme song — tap play to try again.",
+      't("bowDownAiGuide.playHelpText")',
     );
   });
 });

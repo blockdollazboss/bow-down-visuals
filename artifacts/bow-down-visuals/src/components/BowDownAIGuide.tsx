@@ -1,5 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../lib/api-error";
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ListMusic, Play, Pause, Volume2, VolumeX,
   Minimize2, ChevronUp, GripHorizontal,
@@ -158,6 +159,7 @@ function displayName(name: string): string {
  * observer ignores it; starting a track pauses the theme song so the two
  * never overlap. */
 function PlaylistTracks() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const { playing: themePlaying, togglePlay: toggleThemePlay } = useThemePlayer();
   const [tracks, setTracks] = useState<PlaylistTrack[]>([]);
@@ -246,7 +248,7 @@ function PlaylistTracks() {
         .catch(() => {
           playingRef.current = false;
           setPlaying(false);
-          setError("Couldn't play that track.");
+          setError(t("bowDownAiGuide.playFailedError"));
         });
     };
 
@@ -307,7 +309,7 @@ function PlaylistTracks() {
           playingRef.current = true;
           setPlaying(true);
         })
-        .catch(() => setError("Couldn't play that track."));
+        .catch(() => setError(t("bowDownAiGuide.playFailedError")));
     },
     [themePlaying, toggleThemePlay],
   );
@@ -315,7 +317,7 @@ function PlaylistTracks() {
   const handleFile = useCallback(
     async (file: File) => {
       if (file.size > 25 * 1024 * 1024) {
-        setError("That track is over 25 MB — pick a smaller file.");
+        setError(t("bowDownAiGuide.tooLargeError"));
         return;
       }
       setUploading(true);
@@ -331,10 +333,10 @@ function PlaylistTracks() {
         const data = (await res.json().catch(() => ({}))) as {
           error?: string;
         };
-        if (!res.ok) throw new Error(apiErrorMessage(data, "Upload failed."));
+        if (!res.ok) throw new Error(apiErrorMessage(data, t("bowDownAiGuide.uploadFailedFallback")));
         await refresh();
       } catch (e) {
-        setError(plainErrorText(e, "Upload failed."));
+        setError(plainErrorText(e, t("bowDownAiGuide.uploadFailedFallback")));
       } finally {
         setUploading(false);
         if (fileInputRef.current) fileInputRef.current.value = "";
@@ -351,7 +353,7 @@ function PlaylistTracks() {
           method: "DELETE",
           headers: await authHeaders(),
         });
-        if (!res.ok) throw new Error("Delete failed.");
+        if (!res.ok) throw new Error(t("bowDownAiGuide.deleteFailedFallback"));
         if (currentRef.current === name) {
           audioRef.current?.pause();
           currentRef.current = null;
@@ -361,7 +363,7 @@ function PlaylistTracks() {
         }
         await refresh();
       } catch (e) {
-        setError(plainErrorText(e, "Delete failed."));
+        setError(plainErrorText(e, t("bowDownAiGuide.deleteFailedFallback")));
       }
     },
     [authHeaders, refresh],
@@ -370,7 +372,7 @@ function PlaylistTracks() {
   return (
     <div className="space-y-2">
       <p className="text-[10px] font-black text-white/60 uppercase tracking-widest">
-        Playlist
+        {t("bowDownAiGuide.playlistHeading")}
         {loaded && tracks.length > 0 && (
           <span className="text-yellow-400/60"> · {tracks.length}</span>
         )}
@@ -382,19 +384,19 @@ function PlaylistTracks() {
         </div>
       ) : tracks.length === 0 && loadError ? (
         <p className="text-[11px] leading-relaxed text-white/40 py-1">
-          Couldn&rsquo;t load the playlist.{" "}
+          {t("bowDownAiGuide.loadFailedLead")}{" "}
           <button
             type="button"
             onClick={() => void refresh()}
             className="font-semibold text-yellow-400/80 hover:underline"
             data-testid="btn-retry-playlist"
           >
-            Try again
+            {t("bowDownAiGuide.tryAgainBtn")}
           </button>
         </p>
       ) : tracks.length === 0 ? (
         <p className="text-[11px] leading-relaxed text-white/40 py-1">
-          No tracks yet — the owner can upload songs here.
+          {t("bowDownAiGuide.noTracksNote")}
         </p>
       ) : (
         <div className="space-y-1.5">
@@ -418,7 +420,7 @@ function PlaylistTracks() {
               >
                 <button
                   onClick={() => playTrack(track)}
-                  aria-label={isPlaying ? `Stop ${track.name}` : `Play ${track.name}`}
+                  aria-label={isPlaying ? t("bowDownAiGuide.stopTrackAria", { name: track.name }) : t("bowDownAiGuide.playTrackAria", { name: track.name })}
                   className="h-7 w-7 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 active:scale-95"
                   style={
                     isCurrent
@@ -474,8 +476,8 @@ function PlaylistTracks() {
                 {isAdmin && (
                   <button
                     onClick={() => void handleDelete(track.name)}
-                    aria-label={`Delete ${track.name}`}
-                    title="Delete track"
+                    aria-label={t("bowDownAiGuide.deleteTrackAria", { name: track.name })}
+                    title={t("bowDownAiGuide.deleteTrackTitle")}
                     className="h-6 w-6 flex items-center justify-center rounded-lg text-white/25 hover:text-red-400/90 transition-colors shrink-0"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -494,7 +496,7 @@ function PlaylistTracks() {
             type="file"
             accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac"
             className="hidden"
-            aria-label="Upload a song"
+            aria-label={t("bowDownAiGuide.uploadSongAria")}
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) void handleFile(f);
@@ -515,7 +517,7 @@ function PlaylistTracks() {
             ) : (
               <Upload className="h-3.5 w-3.5" />
             )}
-            {uploading ? "Uploading…" : "Upload song"}
+            {uploading ? t("bowDownAiGuide.uploadingLabel") : t("bowDownAiGuide.uploadSongBtn")}
           </button>
         </>
       )}
@@ -540,6 +542,7 @@ function saveOpen(v: boolean) {
 
 /* ─── Theme player row ─── */
 function ThemePlayerRow() {
+  const { t } = useTranslation();
   const { status, checking, playFailed, playing, muted, volume, togglePlay, toggleMute, setVolume, reprobe } = useThemePlayer();
   const loaded      = status === "ready";
   const missing     = status === "missing";
@@ -555,7 +558,7 @@ function ThemePlayerRow() {
     <div className="space-y-2">
       <p className="text-[10px] font-black text-white/60 uppercase tracking-widest flex items-center gap-1.5">
         <span className={`inline-block w-1.5 h-1.5 rounded-full ${loaded ? "bg-green-400" : failed ? "bg-red-400/60" : missing ? "bg-[#C9A84C]/70" : "bg-yellow-400/60"}`} />
-        Theme Song
+        {t("bowDownAiGuide.themeSongHeading")}
         {/* At most ONE suffix, the one themeRowView chose: an element
             error names itself ("couldn't load"); a rejected manual
             play() is a real, named state ("couldn't play" — Lane T:
@@ -565,8 +568,8 @@ function ThemePlayerRow() {
             is the whole state; the old "— coming soon" claim for the
             same status contradicted that card (stack700). Red stays
             reserved for real errors (f9ad41643). */}
-        {view.suffix === "couldnt-load" && <span className="text-red-400/60 font-normal normal-case tracking-normal ml-1">— couldn't load</span>}
-        {view.suffix === "couldnt-play" && <span className="text-red-400/80 font-normal normal-case tracking-normal ml-1">— couldn't play</span>}
+        {view.suffix === "couldnt-load" && <span className="text-red-400/60 font-normal normal-case tracking-normal ml-1">{t("bowDownAiGuide.couldntLoadSuffix")}</span>}
+        {view.suffix === "couldnt-play" && <span className="text-red-400/80 font-normal normal-case tracking-normal ml-1">{t("bowDownAiGuide.couldntPlaySuffix")}</span>}
       </p>
       {/* Lane T: unavailable is no longer a dead end. The probe failure
           that produced missing/error may have been one transient moment
@@ -578,7 +581,7 @@ function ThemePlayerRow() {
       {view.card === "retry" ? (
         <button
           onClick={reprobe}
-          aria-label="Retry theme song"
+          aria-label={t("bowDownAiGuide.retryThemeAria")}
           className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-white/[0.08] bg-white/[0.03] text-left transition-colors hover:border-white/20"
         >
           <span
@@ -591,9 +594,9 @@ function ThemePlayerRow() {
             }
           </span>
           <span className="flex-1 min-w-0">
-            <span className="block text-[9px] font-black uppercase tracking-[0.12em] text-yellow-400/70 leading-none">Bow Down Visuals</span>
+            <span className="block text-[9px] font-black uppercase tracking-[0.12em] text-yellow-400/70 leading-none">{t("bowDownAiGuide.brandLine")}</span>
             <span className="block text-[10px] text-white/50 mt-1 leading-none">
-              {checking ? "Checking again…" : "Tap to retry"}
+              {checking ? t("bowDownAiGuide.checkingAgainLabel") : t("bowDownAiGuide.tapToRetryLabel")}
             </span>
           </span>
         </button>
@@ -601,7 +604,7 @@ function ThemePlayerRow() {
         <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-white/[0.08] bg-white/[0.03]">
           <button
             onClick={togglePlay}
-            aria-label={playing ? "Pause theme" : "Play theme"}
+            aria-label={playing ? t("bowDownAiGuide.pauseThemeAria") : t("bowDownAiGuide.playThemeAria")}
             className="h-7 w-7 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 active:scale-95"
             style={{ background: "linear-gradient(135deg,#9B7515,#DAA520)", boxShadow: "0 0 8px rgba(218,165,32,0.50)" }}
           >
@@ -611,7 +614,7 @@ function ThemePlayerRow() {
             }
           </button>
           <div className="flex-1 min-w-0">
-            <p className="text-[9px] font-black uppercase tracking-[0.12em] text-yellow-400/70 leading-none">Bow Down Visuals</p>
+            <p className="text-[9px] font-black uppercase tracking-[0.12em] text-yellow-400/70 leading-none">{t("bowDownAiGuide.brandLine")}</p>
             {playing && (
               <div className="flex items-end gap-[2px] mt-1" style={{ height: 7 }}>
                 {["0s","0.12s","0.22s","0.08s"].map((delay, i) => (
@@ -630,11 +633,11 @@ function ThemePlayerRow() {
             value={muted ? 0 : volume}
             onChange={(e) => setVolume(parseFloat(e.target.value))}
             className="w-16 h-1 accent-yellow-500 cursor-pointer"
-            aria-label="Theme volume"
+            aria-label={t("bowDownAiGuide.themeVolumeAria")}
           />
           <button
             onClick={toggleMute}
-            aria-label={muted ? "Unmute theme" : "Mute theme"}
+            aria-label={muted ? t("bowDownAiGuide.unmuteThemeAria") : t("bowDownAiGuide.muteThemeAria")}
             className="h-6 w-6 flex items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/50 hover:text-white hover:border-white/20 transition-colors shrink-0"
           >
             {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
@@ -644,7 +647,7 @@ function ThemePlayerRow() {
       {/* Recoverable play failure: the play button above is the retry. */}
       {view.playHelp && (
         <p className="text-[10px] text-red-400/80 leading-snug">
-          Couldn't start the theme song — tap play to try again.
+          {t("bowDownAiGuide.playHelpText")}
         </p>
       )}
     </div>
@@ -693,6 +696,7 @@ function SnapDots({ current }: { current: SnapPt }) {
 /* ─── Main component ─────────────────────────────────────────── */
 
 export function BowDownAIGuide() {
+  const { t } = useTranslation();
   const elRef      = useRef<HTMLDivElement>(null);
   const dragging   = useRef(false);
   const startPtr   = useRef({ px: 0, py: 0, ex: 0, ey: 0 });
@@ -924,7 +928,7 @@ export function BowDownAIGuide() {
           <button
             type="button"
             data-testid="guide-touch-tab"
-            aria-label="Show Bow Down Playlist"
+            aria-label={t("bowDownAiGuide.showPlaylistAria")}
             onClick={revealFromPeek}
             style={{
               ...peekStyle(currentSnap, peekPx),
@@ -959,7 +963,7 @@ export function BowDownAIGuide() {
             opacity:        isHidden ? 0 : 1,
             transition:     "opacity 0.15s ease",
           }}
-          title="Drag to move — snaps to 8 positions"
+          title={t("bowDownAiGuide.dragTitle")}
         >
           <GripHorizontal size={13} style={{ color: "rgba(218,165,32,0.40)" }} />
         </div>
@@ -995,9 +999,9 @@ export function BowDownAIGuide() {
                   <ListMusic className="h-3.5 w-3.5 text-yellow-400" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-black text-white leading-none">Bow Down Playlist</p>
+                  <p className="text-[11px] font-black text-white leading-none">{t("bowDownAiGuide.playlistTitle")}</p>
                   <p className="text-[9px] text-yellow-400/50 leading-none mt-0.5">
-                    {SNAP_LABELS[currentSnap]} · active ✓
+                    {SNAP_LABELS[currentSnap]}{t("bowDownAiGuide.snapActiveSuffix")}
                   </p>
                 </div>
               </div>
@@ -1006,7 +1010,7 @@ export function BowDownAIGuide() {
               <button
                 onClick={toggleOpen}
                 className="relative flex items-center justify-center h-6 w-6 rounded-lg border border-white/10 bg-white/[0.04] text-white/40 hover:text-white hover:border-white/20 transition-colors after:absolute after:-inset-2 after:content-['']"
-                aria-label="Minimize playlist"
+                aria-label={t("bowDownAiGuide.minimizePlaylistAria")}
               >
                 <Minimize2 className="h-3 w-3" />
               </button>
@@ -1048,7 +1052,7 @@ export function BowDownAIGuide() {
                 boxShadow:      "0 0 20px rgba(218,165,32,0.12), 0 4px 24px rgba(0,0,0,0.60)",
                 cursor:         isDragging ? "grabbing" : "pointer",
               }}
-              aria-label="Open Bow Down Playlist"
+              aria-label={t("bowDownAiGuide.openPlaylistAria")}
             >
               <div
                 className="h-6 w-6 rounded-lg flex items-center justify-center shrink-0"
