@@ -280,7 +280,7 @@ describe("wrong blame — a server failure is never the member's connection", ()
   it("LipSyncStudio poll timeout says the job may still be running, not 'check your connection'", () => {
     const src = read("components/editor/music/LipSyncStudio.tsx");
     expect(src).not.toMatch(/Timed out\. Check your connection/);
-    expect(src).toMatch(/may still be running/);
+    expect(src).toContain('i18n.t("lipSyncStudio.errClipTimeout")'); /* keyed W8-C13; the catalog value keeps the still-running copy */
   });
 });
 

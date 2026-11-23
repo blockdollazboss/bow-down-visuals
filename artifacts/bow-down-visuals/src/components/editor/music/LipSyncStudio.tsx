@@ -59,6 +59,22 @@ interface RunAllStatus {
   error: string | null;
 }
 
+const SCENE_STATE_LABEL_KEY: Record<RunAllSceneState, string> = {
+  queued: "lipSyncStudio.sceneStateQueued",
+  syncing: "lipSyncStudio.sceneStateSyncing",
+  done: "lipSyncStudio.sceneStateDone",
+  skipped: "lipSyncStudio.sceneStateSkipped",
+  failed: "lipSyncStudio.sceneStateFailed",
+};
+
+const EXPORT_STATE_LABEL_KEY: Record<RunAllStatus["exportState"], string> = {
+  pending: "lipSyncStudio.exportQueued",
+  running: "lipSyncStudio.exportStateRunning",
+  done: "lipSyncStudio.exportStateDone",
+  failed: "lipSyncStudio.exportStateFailed",
+  skipped: "lipSyncStudio.exportStateSkipped",
+};
+
 const SCENE_STATE_STYLE: Record<RunAllSceneState, string> = {
   queued: "bg-white/15 text-white/40",
   syncing: "bg-blue-500/20 text-blue-300",
@@ -188,7 +204,7 @@ export function LipSyncStudio({
         setStillError(e.message);
         if (e.clipUrl) setStillKeptClipUrl(e.clipUrl);
       } else {
-        setStillError(plainErrorText(e, "Still-to-lip-sync failed."));
+        setStillError(plainErrorText(e, i18n.t("lipSyncStudio.errStillFailed")));
       }
     } finally {
       setStillBusy(false);
@@ -233,19 +249,19 @@ export function LipSyncStudio({
         if (!res.ok) {
           if (res.status === 404) {
             if (!cancelled) {
-              setError("This run expired or was not found.");
+              setError(i18n.t("lipSyncStudio.errRunExpired"));
               setRunId(null);
               setStatus(null);
             }
             if (timer) clearInterval(timer);
             return;
           }
-          throw new Error("Status check failed");
+          throw new Error(i18n.t("lipSyncStudio.errStatusCheck"));
         }
         const st = (await res.json()) as RunAllStatus;
         if (cancelled) return;
         setStatus(st);
-        setError(st.state === "failed" ? plainErrorText(st.error, "The run failed.") : null);
+        setError(st.state === "failed" ? plainErrorText(st.error, i18n.t("lipSyncStudio.errRunFailed")) : null);
         if (st.state === "done" || st.state === "failed") {
           if (timer) clearInterval(timer);
           try {
@@ -256,7 +272,7 @@ export function LipSyncStudio({
         }
       } catch (e) {
         if (!cancelled)
-          setError(plainErrorText(e, "Status check failed"));
+          setError(plainErrorText(e, i18n.t("lipSyncStudio.errStatusCheck")));
       }
     };
     void poll();
@@ -290,7 +306,7 @@ export function LipSyncStudio({
         message?: string;
       };
       if (!res.ok || !body.runId) {
-        throw new Error(apiErrorMessage(body, "Lip sync could not start — please try again."));
+        throw new Error(apiErrorMessage(body, i18n.t("lipSyncStudio.errCouldNotStart")));
       }
       setRunId(body.runId);
       setStatus(null);
@@ -301,7 +317,7 @@ export function LipSyncStudio({
         /* ignore */
       }
     } catch (e) {
-      setError(plainErrorText(e, "Failed to start the run"));
+      setError(plainErrorText(e, i18n.t("lipSyncStudio.errStartRun")));
     } finally {
       setStarting(false);
     }
@@ -443,20 +459,20 @@ export function LipSyncStudio({
         }
         if (data.status === "failed") {
           setClipPhase("failed");
-          setClipError(apiErrorMessage(data, "Lip sync failed."));
+          setClipError(apiErrorMessage(data, i18n.t("lipSyncStudio.errLipSyncFailed")));
           setClipJobId(null);
           return;
         }
-        setClipStep(data.step ?? "Working…");
+        setClipStep(data.step ?? i18n.t("lipSyncStudio.workingStep"));
         if (ticks >= 120) {
           setClipPhase("failed");
-          setClipError("This is taking longer than usual — the job may still be running. Check again in a bit before starting another.");
+          setClipError(i18n.t("lipSyncStudio.errClipTimeout"));
           setClipJobId(null);
         }
       } catch {
         if (!cancelled && ticks >= 120) {
           setClipPhase("failed");
-          setClipError("Could not check on the lip sync job.");
+          setClipError(i18n.t("lipSyncStudio.errClipCheck"));
           setClipJobId(null);
         }
       }
@@ -505,13 +521,13 @@ export function LipSyncStudio({
         message?: string;
       };
       if (!res.ok || !data.jobId) {
-        throw new Error(apiErrorMessage(data, "Lip sync could not start — please try again."));
+        throw new Error(apiErrorMessage(data, i18n.t("lipSyncStudio.errCouldNotStart")));
       }
       setClipPhase("running");
       setClipJobId(data.jobId);
     } catch (e) {
       setClipPhase("failed");
-      setClipError(plainErrorText(e, "Could not start lip sync."));
+      setClipError(plainErrorText(e, i18n.t("lipSyncStudio.errStartClip")));
     }
   };
 
@@ -525,9 +541,9 @@ export function LipSyncStudio({
       <span
         className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wide ${SCENE_STATE_STYLE[s.state]}`}
       >
-        {s.state}
+        {i18n.t(SCENE_STATE_LABEL_KEY[s.state])}
       </span>
-      <p className="text-xs text-white/70 flex-1">Scene {s.index + 1}</p>
+      <p className="text-xs text-white/70 flex-1">{i18n.t("lipSyncStudio.sceneLabel", { n: s.index + 1 })}</p>
       {s.state === "syncing" && (
         <Loader2 className="h-3.5 w-3.5 text-blue-300 animate-spin shrink-0" />
       )}
@@ -544,51 +560,50 @@ export function LipSyncStudio({
     <div className="space-y-4">
       {/* Concept glossary */}
       <div className="flex flex-wrap gap-2">
-        <ConceptPill label="Scene Clips" desc="Silent visual scenes, generated for you" />
-        <ConceptPill label="Song Audio" desc="Your uploaded music track" />
-        <ConceptPill label="Lip Sync" desc="Artist mouth synced to song" highlight />
-        <ConceptPill label="Captions" desc="Lyric text overlaid on screen" />
+        <ConceptPill label={i18n.t("lipSyncStudio.pillScenesLabel")} desc={i18n.t("lipSyncStudio.pillScenesDesc")} />
+        <ConceptPill label={i18n.t("lipSyncStudio.pillSongLabel")} desc={i18n.t("lipSyncStudio.pillSongDesc")} />
+        <ConceptPill label={i18n.t("lipSyncStudio.pillLipSyncLabel")} desc={i18n.t("lipSyncStudio.pillLipSyncDesc")} highlight />
+        <ConceptPill label={i18n.t("lipSyncStudio.pillCaptionsLabel")} desc={i18n.t("lipSyncStudio.pillCaptionsDesc")} />
       </div>
 
       {/* Explanation */}
       <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 space-y-2">
-        <p className="text-xs font-black text-white/90">What is Lip Sync?</p>
+        <p className="text-xs font-black text-white/90">{i18n.t("lipSyncStudio.explainTitle")}</p>
         <p className="text-[11px] text-white/55 leading-relaxed">
-          Normal scene clips are{" "}
-          <span className="text-white/75 font-semibold">silent visual clips</span> — the artist
-          looks great but doesn't perform the song. Lip Sync is a separate step that uses your
-          uploaded song audio to{" "}
+          {i18n.t("lipSyncStudio.explainLead")}{" "}
+          <span className="text-white/75 font-semibold">{i18n.t("lipSyncStudio.explainSilent")}</span>{" "}
+          {i18n.t("lipSyncStudio.explainMid")}{" "}
           <span className="text-white/75 font-semibold">
-            animate the artist's mouth in sync with the lyrics
+            {i18n.t("lipSyncStudio.explainAnimate")}
           </span>
-          , creating a performance clip where the artist appears to sing the song.
+          {i18n.t("lipSyncStudio.explainTail")}
         </p>
       </div>
 
       {/* Readiness checklist */}
       <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 space-y-3">
         <p className="text-[10px] font-black text-white/40 uppercase tracking-wide">
-          Lip Sync Readiness
+          {i18n.t("lipSyncStudio.readinessHeading")}
         </p>
         <div className="space-y-2.5">
           <ReadyRow
             icon={<ImageIcon className="h-3 w-3" />}
-            label="Artist image"
+            label={i18n.t("lipSyncStudio.readyArtistLabel")}
             ready={artistReady}
             value={artistReady ? activeArtist!.artist_name : undefined}
-            hint="Set an Active Artist with a reference photo"
+            hint={i18n.t("lipSyncStudio.readyArtistHint")}
           />
           <ReadyRow
             icon={<Music4 className="h-3 w-3" />}
-            label="Song audio"
+            label={i18n.t("lipSyncStudio.readySongLabel")}
             ready={songReady}
-            hint="Upload a song — it appears in Music Mixer"
+            hint={i18n.t("lipSyncStudio.readySongHint")}
           />
           <ReadyRow
             icon={<Captions className="h-3 w-3" />}
-            label="Song lyrics"
+            label={i18n.t("lipSyncStudio.readyLyricsLabel")}
             ready={lyricsReady}
-            hint='Click "Get Lyrics From Song" in the Song Ready card above'
+            hint={i18n.t("lipSyncStudio.readyLyricsHint")}
           />
         </div>
       </div>
@@ -615,7 +630,7 @@ export function LipSyncStudio({
               </p>
             )}
             <p className="text-[10px] text-green-400/80 mt-0.5">
-              Will be used as the performing artist
+              {i18n.t("lipSyncStudio.willBeUsed")}
             </p>
           </div>
         </div>
@@ -625,9 +640,9 @@ export function LipSyncStudio({
             <User className="h-4 w-4 text-white/25" />
           </div>
           <div>
-            <p className="text-xs font-bold text-white/40">No active artist</p>
+            <p className="text-xs font-bold text-white/40">{i18n.t("lipSyncStudio.noArtistTitle")}</p>
             <p className="text-[10px] text-white/25">
-              Select an artist from the Creator Vault to enable lip sync
+              {i18n.t("lipSyncStudio.noArtistSub")}
             </p>
           </div>
         </div>
@@ -637,7 +652,7 @@ export function LipSyncStudio({
       <div className="rounded-xl border border-primary/20 bg-primary/[0.04] p-4 space-y-3">
         <div className="flex items-center gap-2">
           <Mic2 className="h-4 w-4 text-primary" />
-          <p className="text-sm font-black text-white/90">Create Lip Sync Clip</p>
+          <p className="text-sm font-black text-white/90">{i18n.t("lipSyncStudio.createTitle")}</p>
         </div>
 
         {/* ── One-click: sync all scenes & export ── */}
@@ -645,14 +660,11 @@ export function LipSyncStudio({
           <div className="flex items-center gap-2">
             <Film className="h-4 w-4 text-primary" />
             <p className="text-sm font-black text-white/90">
-              One-Click: Sync All Scenes & Export
+              {i18n.t("lipSyncStudio.runAllTitle")}
             </p>
           </div>
           <p className="text-[11px] text-white/55 leading-relaxed">
-            Lip-syncs every scene to its exact song window, saves the clips
-            into your project, then runs the final export with captions and
-            watermark. The run continues on the server even if you leave this
-            tab — come back anytime to watch it finish.
+            {i18n.t("lipSyncStudio.runAllDesc")}
           </p>
 
           {!runId && !confirming && (
@@ -664,42 +676,39 @@ export function LipSyncStudio({
               className="h-11 w-full flex items-center justify-center gap-2 px-4 rounded-lg bg-primary text-black text-sm font-black hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Play className="h-4 w-4 shrink-0" />
-              Sync all scenes & export
+              {i18n.t("lipSyncStudio.runAllBtn")}
             </button>
           )}
           {!canRun && !runId && (
             <p className="text-[10px] text-white/30">
-              Open this from a saved project to enable the one-click run.
+              {i18n.t("lipSyncStudio.runAllHint")}
             </p>
           )}
 
           {confirming && !runId && (
             <div className="rounded-lg border border-amber-500/30 bg-amber-500/[0.07] p-3 space-y-2.5">
               <p className="text-xs font-black text-amber-200">
-                Confirm — this will cost money
+                {i18n.t("lipSyncStudio.confirmTitle")}
               </p>
               <ul className="text-[11px] text-amber-100/75 leading-relaxed list-disc pl-4 space-y-1">
                 <li>
                   <span className="font-bold text-amber-100">
-                    300 Visual Bucs per scene
+                    {i18n.t("lipSyncStudio.confirmCost1A")}
                   </span>{" "}
-                  for lip sync on scenes up to 50 seconds —{" "}
+                  {i18n.t("lipSyncStudio.confirmCost1B")}{" "}
                   <span className="font-bold text-amber-100">
-                    600 Visual Bucs per scene
+                    {i18n.t("lipSyncStudio.confirmCost1C")}
                   </span>{" "}
-                  for scenes longer than 50 seconds and up to 60 seconds.
-                  Charged for each scene before it runs. Scenes longer
-                  than 60 seconds are skipped and never charged.
+                  {i18n.t("lipSyncStudio.confirmCost1D")}
                 </li>
                 <li>
-                  The final export is{" "}
-                  <span className="font-bold text-amber-100">free</span>{" "}
-                  when it carries the watermark. A clean export costs{" "}
+                  {i18n.t("lipSyncStudio.confirmCost2A")}{" "}
+                  <span className="font-bold text-amber-100">{i18n.t("lipSyncStudio.confirmFree")}</span>{" "}
+                  {i18n.t("lipSyncStudio.confirmCost2B")}{" "}
                   <span className="font-bold text-amber-100">
-                    400 Visual Bucs
+                    {i18n.t("lipSyncStudio.confirmCost2C")}
                   </span>
-                  , reserved when the export starts and charged only when
-                  it succeeds.
+                  {i18n.t("lipSyncStudio.confirmCost2D")}
                 </li>
               </ul>
               <div className="flex gap-2 pt-1">
@@ -715,7 +724,7 @@ export function LipSyncStudio({
                   ) : (
                     <Play className="h-4 w-4" />
                   )}
-                  {starting ? "Starting…" : "Start the run"}
+                  {starting ? i18n.t("lipSyncStudio.starting") : i18n.t("lipSyncStudio.startRun")}
                 </button>
                 <button
                   type="button"
@@ -723,7 +732,7 @@ export function LipSyncStudio({
                   disabled={starting}
                   className="h-10 px-4 rounded-lg border border-white/15 text-sm font-bold text-white/60 hover:bg-white/5 disabled:opacity-50"
                 >
-                  Cancel
+                  {i18n.t("common.cancel")}
                 </button>
               </div>
             </div>
@@ -740,7 +749,7 @@ export function LipSyncStudio({
             <div className="rounded-lg border border-white/[0.08] bg-black/30 p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <p className="text-[10px] font-black text-white/40 uppercase tracking-wide">
-                  Run progress
+                  {i18n.t("lipSyncStudio.runProgress")}
                 </p>
                 {(status?.state === "done" || status?.state === "failed") && (
                   <button
@@ -748,7 +757,7 @@ export function LipSyncStudio({
                     onClick={resetRun}
                     className="text-[10px] font-bold text-white/40 hover:text-white/70 underline"
                   >
-                    Start a new run
+                    {i18n.t("lipSyncStudio.startNewRun")}
                   </button>
                 )}
               </div>
@@ -771,10 +780,10 @@ export function LipSyncStudio({
                       }`}
                     >
                       {status.exportState === "pending"
-                        ? "export queued"
-                        : `export ${status.exportState}`}
+                        ? i18n.t("lipSyncStudio.exportQueued")
+                        : i18n.t("lipSyncStudio.exportLabel", { state: i18n.t(EXPORT_STATE_LABEL_KEY[status.exportState]) })}
                     </span>
-                    <p className="text-xs text-white/70 flex-1">Final export</p>
+                    <p className="text-xs text-white/70 flex-1">{i18n.t("lipSyncStudio.finalExport")}</p>
                     {status.exportState === "running" && (
                       <Loader2 className="h-3.5 w-3.5 text-blue-300 animate-spin shrink-0" />
                     )}
@@ -788,7 +797,7 @@ export function LipSyncStudio({
                       <div className="flex items-center gap-2">
                         <CheckCircle2 className="h-4 w-4 text-green-400 shrink-0" />
                         <p className="text-xs font-black text-green-200">
-                          Your lip-synced video is ready
+                          {i18n.t("lipSyncStudio.videoReady")}
                         </p>
                       </div>
                       <a
@@ -806,7 +815,7 @@ export function LipSyncStudio({
                         className="h-10 w-full flex items-center justify-center gap-2 rounded-lg bg-primary text-black text-sm font-black hover:brightness-110"
                       >
                         <Download className="h-4 w-4" />
-                        Download video
+                        {i18n.t("lipSyncStudio.downloadVideo")}
                       </a>
                     </div>
                   )}
@@ -814,7 +823,7 @@ export function LipSyncStudio({
               ) : (
                 <div className="flex items-center gap-2 py-2">
                   <Loader2 className="h-4 w-4 text-primary animate-spin" />
-                  <p className="text-xs text-white/50">Connecting to run…</p>
+                  <p className="text-xs text-white/50">{i18n.t("lipSyncStudio.connectingRun")}</p>
                 </div>
               )}
             </div>
@@ -836,17 +845,16 @@ export function LipSyncStudio({
           >
             <p className="text-[11px] font-black text-white/70 flex items-center gap-1.5">
               <Film className="h-3.5 w-3.5 text-primary" />
-              Sync one scene clip
+              {i18n.t("lipSyncStudio.clipTitle")}
             </p>
             {clipScenesLoading ? (
               <p className="text-[11px] text-white/40 flex items-center gap-2">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Loading this project's scene clips…
+                {i18n.t("lipSyncStudio.clipLoading")}
               </p>
             ) : clipScenesFailed ? (
               <p className="text-[11px] text-red-300 leading-relaxed">
-                This project&rsquo;s scene clips couldn&rsquo;t load — reopen
-                the studio to try again.
+                {i18n.t("lipSyncStudio.clipLoadFailed")}
               </p>
             ) : clipScenes && clipScenes.length > 0 ? (
               <>
@@ -861,12 +869,11 @@ export function LipSyncStudio({
                   disabled={clipPhase === "running" || clipPhase === "starting"}
                   className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-xs text-white/85"
                   data-testid="lipsync-clip-scene-select"
-                  aria-label="Scene clip to lip sync"
+                  aria-label={i18n.t("lipSyncStudio.clipSceneAria")}
                 >
                   {clipScenes.map((s, i) => (
                     <option key={s.index} value={i}>
-                      Scene {s.index + 1} · {mmss(s.startSec)}–{mmss(s.endSec)}{" "}
-                      of the song
+                      {i18n.t("lipSyncStudio.clipOption", { n: s.index + 1, start: mmss(s.startSec), end: mmss(s.endSec) })}
                     </option>
                   ))}
                 </select>
@@ -882,11 +889,11 @@ export function LipSyncStudio({
                   ) : (
                     <Play className="h-4 w-4" />
                   )}
-                  Lip Sync Selected Video Clip
+                  {i18n.t("lipSyncStudio.clipBtn")}
                 </button>
                 {clipPhase === "running" && (
                   <p className="text-[11px] text-blue-300">
-                    {clipStep || "Syncing the clip to the song…"}
+                    {clipStep || i18n.t("lipSyncStudio.clipSyncing")}
                   </p>
                 )}
                 {clipPhase === "failed" && clipError && (
@@ -907,15 +914,14 @@ export function LipSyncStudio({
                       className="h-10 w-full flex items-center justify-center gap-2 rounded-lg border border-primary/40 bg-primary/10 text-primary text-sm font-black hover:bg-primary/20"
                     >
                       <Download className="h-4 w-4" />
-                      Download synced clip
+                      {i18n.t("lipSyncStudio.clipDownload")}
                     </a>
                   </div>
                 )}
               </>
             ) : (
               <p className="text-[11px] text-white/40 leading-relaxed">
-                This project has no scene clips yet — generate scene clips in
-                the editor first, then sync a single clip here.
+                {i18n.t("lipSyncStudio.clipNoScenes")}
               </p>
             )}
           </div>
@@ -939,10 +945,10 @@ export function LipSyncStudio({
             disabled={!canStill || stillBusy}
             title={
               canStill
-                ? `Animate the artist photo into a clip (${stillClipCost} Visual Bucs, charged only if the clip succeeds), then lip-sync it to your song (${stillLipSyncCost} Visual Bucs).`
+                ? i18n.t("lipSyncStudio.stillTitleReady", { clipCost: stillClipCost, lipSyncCost: stillLipSyncCost })
                 : !stillImageUsable
-                  ? "Needs an active artist with a hosted reference photo."
-                  : "Upload a song first — the animated clip is lip-synced to it."
+                  ? i18n.t("lipSyncStudio.stillTitleNoPhoto")
+                  : i18n.t("lipSyncStudio.stillTitleNoSong")
             }
             data-testid="btn-lipsync-from-image"
             className="h-11 flex items-center justify-start gap-2 px-4 rounded-lg bg-primary text-black text-sm font-black hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed"
@@ -954,17 +960,17 @@ export function LipSyncStudio({
             )}
             {stillBusy
               ? stillPhase === "syncing" || stillPhase === "clip-ready"
-                ? "Lip-syncing your clip…"
-                : "Animating your photo…"
-              : "Create Lip Sync From Artist Image"}
+                ? i18n.t("lipSyncStudio.stillBtnSyncing")
+                : i18n.t("lipSyncStudio.stillBtnAnimating")
+              : i18n.t("lipSyncStudio.stillBtnCreate")}
           </button>
         </div>
 
         {!canStill && !stillBusy && (
           <p className="text-[10px] text-white/30">
             {!stillImageUsable
-              ? "Set an Active Artist with a hosted reference photo and upload a song to enable this."
-              : "Upload a song first — the animated clip is lip-synced to it."}
+              ? i18n.t("lipSyncStudio.stillHintNoPhoto")
+              : i18n.t("lipSyncStudio.stillTitleNoSong")}
           </p>
         )}
 
@@ -979,8 +985,8 @@ export function LipSyncStudio({
                 <Loader2 className="h-4 w-4 text-primary animate-spin shrink-0" />
                 <p className="text-xs text-white/60">
                   {stillPhase === "syncing" || stillPhase === "clip-ready"
-                    ? "Clip made — lip-syncing it to your song…"
-                    : "Animating the artist photo into a clip…"}
+                    ? i18n.t("lipSyncStudio.stillProgressSyncing")
+                    : i18n.t("lipSyncStudio.stillProgressAnimating")}
                 </p>
               </div>
             )}
@@ -994,7 +1000,7 @@ export function LipSyncStudio({
             )}
             {stillKeptClipUrl && (
               <p className="text-[11px] text-white/50 leading-relaxed">
-                Your animated clip:{" "}
+                {i18n.t("lipSyncStudio.keptClipLead")}{" "}
                 <a
                   href={stillKeptClipUrl}
                   target="_blank"
@@ -1011,12 +1017,12 @@ export function LipSyncStudio({
                   <CheckCircle2 className="h-4 w-4 text-green-400 shrink-0" />
                   <p className="text-xs font-black text-green-200">
                     {stillResult.lipSyncUrl
-                      ? "Your lip-synced clip is ready"
-                      : "Lip sync is still processing on the server"}
+                      ? i18n.t("lipSyncStudio.stillReady")
+                      : i18n.t("lipSyncStudio.stillProcessing")}
                   </p>
                 </div>
                 <p className="text-[11px] text-white/50 leading-relaxed">
-                  Animated clip:{" "}
+                  {i18n.t("lipSyncStudio.animatedClipLead")}{" "}
                   <a
                     href={stillResult.clipUrl}
                     target="_blank"
@@ -1034,12 +1040,11 @@ export function LipSyncStudio({
                     className="h-10 w-full flex items-center justify-center gap-2 rounded-lg bg-primary text-black text-sm font-black hover:brightness-110"
                   >
                     <Download className="h-4 w-4" />
-                    Download lip-synced clip
+                    {i18n.t("lipSyncStudio.stillDownload")}
                   </a>
                 ) : (
                   <p className="text-[11px] text-white/40 leading-relaxed">
-                    The lip-sync job keeps running even if you leave — the
-                    animated clip above is already yours.
+                    {i18n.t("lipSyncStudio.stillProcessingNote")}
                   </p>
                 )}
               </div>
@@ -1054,11 +1059,11 @@ export function LipSyncStudio({
         <div className="flex items-start gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
           <Info className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
           <div className="space-y-0.5">
-            <p className="text-xs font-black text-white/80">Lip Sync is connected</p>
+            <p className="text-xs font-black text-white/80">{i18n.t("lipSyncStudio.connectedTitle")}</p>
             <p className="text-[11px] text-white/45 leading-relaxed">
               {songReady && lyricsReady
-                ? "Your song and lyrics are ready. Sync every scene with the run-all above, or sync a single scene clip on its own. Turning a still artist image into a lip-synced clip is still on the way."
-                : "Add your song and lyrics above to unlock lip sync — every scene at once, or a single scene clip."}
+                ? i18n.t("lipSyncStudio.connectedReady")
+                : i18n.t("lipSyncStudio.connectedNotReady")}
             </p>
           </div>
         </div>
