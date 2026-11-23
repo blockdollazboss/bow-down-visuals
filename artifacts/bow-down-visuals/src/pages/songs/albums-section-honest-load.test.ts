@@ -21,8 +21,8 @@ const loader = page.slice(loadAt, page.indexOf("}, [authHeaders]);", loadAt));
 
 describe("failure path — a failed albums load is never silent", () => {
   it("the loader throws on a non-ok answer and records the error text in its catch", () => {
-    expect(loader).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Could not load albums."));');
-    expect(loader).toContain('setError(plainErrorText(e, "Could not load albums."));');
+    expect(loader).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("albumsSection.loadAlbumsFailed")));');
+    expect(loader).toContain('setError(plainErrorText(e, t("albumsSection.loadAlbumsFailed")));');
     expect(loader).toContain("setAlbums(data.albums ?? []);");
     expect(loader).toContain("setLoading(false);");
   });
@@ -34,6 +34,6 @@ describe("failure path — a failed albums load is never silent", () => {
     expect(errorAt).toBeGreaterThan(-1);
     expect(loadingAt).toBeGreaterThan(errorAt);
     expect(emptyAt).toBeGreaterThan(loadingAt);
-    expect(page).toContain("No albums yet");
+    expect(page).toContain('{t("albumsSection.noAlbumsTitle")}');
   });
 });
