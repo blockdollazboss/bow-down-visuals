@@ -28,17 +28,17 @@ describe("BroadcastStudio keyboard frame — pins", () => {
   });
   it("the selection frame is focusable, named, and still drags by pointer", () => {
     expect(src).toContain('data-testid="broadcast-source-frame"');
-    expect(src).toContain('aria-roledescription="Source frame"');
-    expect(src).toContain("Arrow keys move it, Shift plus arrow keys resize it.");
+    expect(src).toContain('aria-roledescription={t("broadcastStudio.sourceFrameRole")}');
+    expect(src).toContain('t("broadcastStudio.sourceFrameLabel"');
     expect(src).toContain('onPointerDown={(e) => beginDrag(e, "move")}');
     expect(src).toContain("onKeyDown={(e) => handleSourceKeyDown(e, selectedSource)}");
   });
   it("nudges announce position and size on a polite live region", () => {
     expect(src).toContain('aria-live="polite"');
-    expect(src).toContain("position ${Math.round(next.x * 100)}%, ${Math.round(next.y * 100)}%");
+    expect(src).toContain('t("broadcastStudio.sourceAnnounce", { name: source.name, x: Math.round(next.x * 100)');
   });
   it("the hint teaches the keys, and selection stays reachable via the panel rows", () => {
-    expect(src).toContain("Keyboard: select a source, focus its gold frame, then arrow keys move it and");
+    expect(src).toContain('t("broadcastStudio.previewHelp")');
     expect(panel).toContain("onClick={() => onSelect(source.id)}");
   });
 });

@@ -49,13 +49,23 @@ describe("#92 the mode + quality menus are BroadcastStudio's own", () => {
   it("pins the mode pills in the page's order with the page's labels", () => {
     expect(BACKGROUND_MODE_OPTIONS.map((o) => o.mode)).toEqual(["green", "blur", "image", "none"]);
     expect(BACKGROUND_MODE_OPTIONS.map((o) => o.label)).toEqual(["Green Screen", "Blur", "Backdrop", "Original"]);
-    for (const { label } of BACKGROUND_MODE_OPTIONS) expect(studioSrc).toContain(`"${label}"`);
+    const enCat = (JSON.parse(read("../../locales/en.json")) as { broadcastStudio: Record<string, string> }).broadcastStudio;
+    const modeKeys: Record<string, string> = { green: "modeGreen", blur: "modeBlur", image: "modeBackdrop", none: "modeOriginal" };
+    for (const { mode, label } of BACKGROUND_MODE_OPTIONS) {
+      expect(studioSrc).toContain(`["${mode}", t("broadcastStudio.${modeKeys[mode]}")]`);
+      expect(enCat[modeKeys[mode]!]).toBe(label);
+    }
   });
 
   it("pins the quality pills in the page's order with the page's labels", () => {
     expect(BACKGROUND_QUALITY_OPTIONS.map((o) => o.quality)).toEqual(["auto", "pro", "tasks"]);
     expect(BACKGROUND_QUALITY_OPTIONS.map((o) => o.label)).toEqual(["Auto", "Pro", "MediaPipe"]);
-    for (const { label } of BACKGROUND_QUALITY_OPTIONS) expect(studioSrc).toContain(`"${label}"`);
+    const enCat = (JSON.parse(read("../../locales/en.json")) as { broadcastStudio: Record<string, string> }).broadcastStudio;
+    const qualityKeys: Record<string, string> = { auto: "qualityAuto", pro: "qualityPro", tasks: "qualityMediaPipe" };
+    for (const { quality, label } of BACKGROUND_QUALITY_OPTIONS) {
+      expect(studioSrc).toContain(`["${quality}", t("broadcastStudio.${qualityKeys[quality]}")]`);
+      expect(enCat[qualityKeys[quality]!]).toBe(label);
+    }
   });
 });
 
@@ -64,10 +74,17 @@ describe("#92 fine-tune — the kit's sliders, the kit's ranges", () => {
     expect(GREENSCREEN_FINE_TUNE_SLIDERS.map((s) => s.key)).toEqual([
       "sensitivity", "edgeShift", "softness", "smoothing", "spill", "blur", "dim",
     ]);
+    const enCat = (JSON.parse(read("../../locales/en.json")) as { broadcastStudio: Record<string, string> }).broadcastStudio;
+    const sliderKeys: Record<string, string> = {
+      sensitivity: "fineTuneSensitivity", edgeShift: "fineTuneEdgeSize", softness: "fineTuneSoftness",
+      smoothing: "fineTuneSmoothing", spill: "fineTuneSpill", blur: "fineTuneBlur", dim: "fineTuneDim",
+    };
     for (const s of GREENSCREEN_FINE_TUNE_SLIDERS) {
       expect(studioSrc).toContain(`key: "${s.key}"`);
-      expect(studioSrc).toContain(`label: "${s.label}"`);
-      expect(studioSrc).toContain(s.hint);
+      expect(studioSrc).toContain(`labelKey: "broadcastStudio.${sliderKeys[s.key]}Label"`);
+      expect(studioSrc).toContain(`hintKey: "broadcastStudio.${sliderKeys[s.key]}Hint"`);
+      expect(enCat[`${sliderKeys[s.key]}Label`]).toBe(s.label);
+      expect(enCat[`${sliderKeys[s.key]}Hint`]).toBe(s.hint);
     }
   });
 
@@ -139,7 +156,10 @@ describe("#92 engine truth is spoken the page's way", () => {
     expect(engineKindLabel("pro")).toBe("Pro");
     expect(engineKindLabel("tasks")).toBe("MediaPipe Tasks");
     expect(engineKindLabel("off")).toBe("Off");
-    expect(studioSrc).toContain("Background engine:");
+    expect(studioSrc).toContain('t("broadcastStudio.engineStatusLabel")');
+    const enCat = (JSON.parse(read("../../locales/en.json")) as { broadcastStudio: Record<string, string> }).broadcastStudio;
+    expect(enCat.engineStatusLabel).toBe("Background engine:");
+    expect([enCat.enginePro, enCat.engineTasks, enCat.engineOff]).toEqual(["Pro", "MediaPipe Tasks", "Off"]);
   });
 
   it("speaks every fallback reason verbatim, and stays silent otherwise", () => {

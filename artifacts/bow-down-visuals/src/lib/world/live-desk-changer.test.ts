@@ -69,9 +69,11 @@ describe("#93 the menus are the kit's own libraries", () => {
   it("noise pills are BroadcastStudio's, in the page's order, with the page's default", () => {
     expect(NOISE_CANCELLATION_OPTIONS.map((o) => o.level)).toEqual(["off", "on", "max"]);
     expect(NOISE_CANCELLATION_OPTIONS.map((o) => o.label)).toEqual(["Off", "On", "Max"]);
-    for (const [lvl, label] of [["off", "Off"], ["on", "On"], ["max", "Max"]] as const) {
-      expect(studioSrc).toContain(`["${lvl}", "${label}"]`);
+    for (const [lvl, key] of [["off", "ncOff"], ["on", "ncOn"], ["max", "ncMax"]] as const) {
+      expect(studioSrc).toContain(`["${lvl}", t("broadcastStudio.${key}")]`);
     }
+    const enCat = (JSON.parse(read("../../locales/en.json")) as { broadcastStudio: Record<string, string> }).broadcastStudio;
+    expect([enCat.ncOff, enCat.ncOn, enCat.ncMax]).toEqual(["Off", "On", "Max"]);
     expect(NOISE_CANCELLATION_DEFAULT).toBe("on");
     expect(studioSrc).toContain('useState<NoiseCancellationLevel>("on")');
   });
@@ -155,7 +157,8 @@ describe("#93 every pick is one the REAL kit accepts", () => {
 describe("#93 the spoken notes are BroadcastStudio's own words", () => {
   it("the opening line is the page's initial voice note, verbatim", () => {
     expect(CAMERA_VOICE_OPENING_NOTE).toBe("Noise cancellation starts with the camera.");
-    expect(studioSrc).toContain('"Noise cancellation starts with the camera."');
+    expect(studioSrc).toContain('useState(t("broadcastStudio.ncStartsWithCamera"))');
+    expect((JSON.parse(read("../../locales/en.json")) as { broadcastStudio: Record<string, string> }).broadcastStudio.ncStartsWithCamera).toBe(CAMERA_VOICE_OPENING_NOTE);
     expect(deskSrc).toContain("useState<string>(() => t(\"worldDeskRemainder.liveCvOpeningNote\"))");
   });
 
@@ -163,8 +166,11 @@ describe("#93 the spoken notes are BroadcastStudio's own words", () => {
     expect(noiseHeldNote("off")).toBe("Noise cancellation is off — your mic will pass through unchanged.");
     expect(noiseHeldNote("on")).toBe("Noise cancellation will start with the camera.");
     expect(noiseHeldNote("max")).toBe("Noise cancellation will start with the camera.");
-    expect(studioSrc).toContain("Noise cancellation is off — your mic will pass through unchanged.");
-    expect(studioSrc).toContain("Noise cancellation will start with the camera.");
+    expect(studioSrc).toContain('t("broadcastStudio.ncOffMsg")');
+    expect(studioSrc).toContain('t("broadcastStudio.ncWillStartMsg")');
+    const enCat2 = (JSON.parse(read("../../locales/en.json")) as { broadcastStudio: Record<string, string> }).broadcastStudio;
+    expect(enCat2.ncOffMsg).toBe("Noise cancellation is off — your mic will pass through unchanged.");
+    expect(enCat2.ncWillStartMsg).toBe("Noise cancellation will start with the camera.");
   });
 
   it("held voice-effect picks speak the page's sentences — and never invent a label", () => {
@@ -172,8 +178,11 @@ describe("#93 the spoken notes are BroadcastStudio's own words", () => {
     expect(voiceEffectHeldNote("echo")).toBe("Echo will be on your voice when you start the camera.");
     expect(voiceEffectHeldNote("megaphone")).toBe("Megaphone will be on your voice when you start the camera.");
     expect(voiceEffectHeldNote("not-a-kit-effect")).toBe("Voice effects are off.");
-    expect(studioSrc).toContain('"Voice effects are off."');
-    expect(studioSrc).toContain("will be on your voice when you start the camera.");
+    expect(studioSrc).toContain('t("broadcastStudio.voiceEffectsOffMsg")');
+    expect(studioSrc).toContain('t("broadcastStudio.voiceEffectWillApply", { label: e.label })');
+    const enCat3 = (JSON.parse(read("../../locales/en.json")) as { broadcastStudio: Record<string, string> }).broadcastStudio;
+    expect(enCat3.voiceEffectsOffMsg).toBe("Voice effects are off.");
+    expect(enCat3.voiceEffectWillApply).toContain("will be on your voice when you start the camera.");
   });
 
   it("the live noise truth is the isolator's own message, or silence", () => {
