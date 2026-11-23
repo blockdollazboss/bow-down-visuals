@@ -34,7 +34,7 @@ describe("the generate separates cancel, credits, failure, success", () => {
     expect(src).toContain("/* User cancelled the credit confirmation. */");
     expect(src).toContain("if (res.status === 402) {");
     expect(src).toContain("setOutOfCredits(true);");
-    expect(src).toContain('setError(apiErrorMessage(data, "Canvas generation failed. Your Visual Bucs were refunded."));');
+    expect(src).toContain('setError(apiErrorMessage(data, t("canvasGeneratorSection.errGenerateRefunded")));');
     expect(src).toContain("setResultUrl(data.url as string);");
     expect(src).toContain("setGenerating(false);");
   });
