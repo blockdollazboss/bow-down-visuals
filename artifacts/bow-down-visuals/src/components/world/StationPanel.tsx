@@ -187,6 +187,7 @@ const FanArtReviewDesk = lazy(() => import("@/components/artist/FanArtReviewDesk
    creator panel itself, mounted whole — self-contained, on the
    free /api/promote/unlock-gates rails. */
 const UnlockGatesPanel = lazy(() => import("@/components/promote/UnlockGatesPanel").then((m) => ({ default: m.UnlockGatesPanel })));
+const ResultsWallPanel = lazy(() => import("@/components/promote/ResultsWallPanel").then((m) => ({ default: m.ResultsWallPanel })));
 const GroupsDesk = lazy(() => import("@/components/world/native/GroupsDesk").then((m) => ({ default: m.GroupsDesk })));
 const EventsDesk = lazy(() => import("@/components/world/native/EventsDesk").then((m) => ({ default: m.EventsDesk })));
 const CollabsDesk = lazy(() => import("@/components/world/native/CollabsDesk").then((m) => ({ default: m.CollabsDesk })));
@@ -2195,6 +2196,15 @@ export default function StationPanel(props: StationPanelProps) {
                     a fake-empty gate list. */}
                 <PanelBoundary isLight={isLight} resetKey={`${station.id}:unlock-gates`}><DeskDoor isLight={isLight}>
                   <UnlockGatesPanel />
+                </DeskDoor></PanelBoundary>
+                {/* Results Wall (Stack 50 Wave 8, W8-B10): the
+                    Promote page's public results wall + the creator's
+                    own opt-in / per-kind hide switches, mounted whole
+                    on its own /api/results-wall rails. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:results-wall`}><DeskDoor isLight={isLight}>
+                  <div data-testid="world-promote-results-wall">
+                    <ResultsWallPanel />
+                  </div>
                 </DeskDoor></PanelBoundary>
               </div>
             ) : (
