@@ -29016,5 +29016,17 @@
   "editorSectionsShared": {
     "planNote": "Trims, transitions, effects, captions and overlays are saved as an edit plan — they're applied when final rendering is enabled, not burned into clips yet.",
     "emptyScenes": "No scenes in this project yet."
+  },
+  "transcriptEditPanel": {
+    "title": "Edit by Transcript",
+    "subtitle": "Reorder or cut the video by moving text — segment level in v1",
+    "noTranscript": "No timed transcript yet — segments below use each scene's lyric text. Generate captions in the Captions tab to edit against the real transcript.",
+    "connectNote": "Connect this panel to the scene list to apply edits.",
+    "empty": "No approved clips yet — nothing to edit by text.",
+    "noText": "(no text for this segment)",
+    "moveEarlier": "Move segment earlier",
+    "moveLater": "Move segment later",
+    "deleteSegment": "Delete segment and its clip",
+    "footerNote": "Moving a segment moves its clip and re-times its captions. Word-level edits aren't in v1 — trim inside a segment on the timeline lanes."
   }
 }
