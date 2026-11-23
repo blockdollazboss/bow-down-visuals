@@ -1,5 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   FileText, Loader2, Sparkles, CheckCircle2, AlertTriangle,
   Download, Scissors, Clock3, Check, X,
@@ -59,18 +60,18 @@ const DEFAULT_FILLER_WORDS = [
 ];
 
 const ANALYZE_STAGE_LABELS: Record<string, string> = {
-  queued: "Queued…",
-  downloading: "Downloading the clip…",
-  "extracting-audio": "Extracting the audio…",
-  transcribing: "Transcribing word by word…",
-  detecting: "Marking fillers and pauses…",
+  queued: "transcriptCutCard.stageQueued",
+  downloading: "transcriptCutCard.stageDownloading",
+  "extracting-audio": "transcriptCutCard.stageExtractingAudio",
+  transcribing: "transcriptCutCard.stageTranscribing",
+  detecting: "transcriptCutCard.stageDetecting",
 };
 
 const RENDER_STAGE_LABELS: Record<string, string> = {
-  queued: "Queued…",
-  downloading: "Downloading the clip…",
-  cutting: "Cutting the marked spans…",
-  uploading: "Uploading the cleaned video…",
+  queued: "transcriptCutCard.stageQueued",
+  downloading: "transcriptCutCard.stageDownloading",
+  cutting: "transcriptCutCard.stageCutting",
+  uploading: "transcriptCutCard.stageUploading",
 };
 
 function fmtTime(sec: number): string {
@@ -89,6 +90,7 @@ export function TranscriptCutCard({
   scene: SceneData | null;
   onReplaceClipVideo?: (sceneId: string, url: string) => void;
 }) {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const { confirmedFetch } = useConfirmedApi();
   const { addAsset } = useHubProject();
@@ -200,13 +202,13 @@ export function TranscriptCutCard({
         return;
       }
       if (!res.ok || !data.jobId) {
-        throw new Error(apiErrorMessage(data, "Could not start the transcription."));
+        throw new Error(apiErrorMessage(data, t("transcriptCutCard.errStartTranscription")));
       }
       setAnalyzeJobId(data.jobId as string);
       setAnalyzeStage("queued");
       setPhase("analyzing");
     } catch (err) {
-      setError(plainErrorText(err, "Could not start the transcription."));
+      setError(plainErrorText(err, t("transcriptCutCard.errStartTranscription")));
     }
   }
 
@@ -219,7 +221,7 @@ export function TranscriptCutCard({
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           setPhase("idle");
-          setError(apiErrorMessage(data, "Transcription failed — the charge was refunded."));
+          setError(apiErrorMessage(data, t("transcriptCutCard.errTranscriptionRefunded")));
           return;
         }
         setAnalyzeStage(typeof data.status === "string" ? data.status : "processing");
@@ -243,7 +245,7 @@ export function TranscriptCutCard({
           }
         } else if (data.status === "failed") {
           setPhase("idle");
-          setError(apiErrorMessage(data, "Transcription failed — the charge was refunded."));
+          setError(apiErrorMessage(data, t("transcriptCutCard.errTranscriptionRefunded")));
         }
       } catch {
         /* keep polling on transient network errors */
@@ -268,13 +270,13 @@ export function TranscriptCutCard({
       if (!res) return;
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.jobId) {
-        throw new Error(apiErrorMessage(data, "Could not start the render."));
+        throw new Error(apiErrorMessage(data, t("transcriptCutCard.errStartRender")));
       }
       setRenderJobId(data.jobId as string);
       setRenderStage("queued");
       setPhase("rendering");
     } catch (err) {
-      setError(plainErrorText(err, "Could not start the render."));
+      setError(plainErrorText(err, t("transcriptCutCard.errStartRender")));
     }
   }
 
@@ -287,7 +289,7 @@ export function TranscriptCutCard({
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           setPhase("review");
-          setError(apiErrorMessage(data, "Render failed."));
+          setError(apiErrorMessage(data, t("transcriptCutCard.errRenderFailed")));
           return;
         }
         setRenderStage(typeof data.status === "string" ? data.status : "processing");
@@ -304,12 +306,12 @@ export function TranscriptCutCard({
             detail: `${typeof data.cutsApplied === "number" ? data.cutsApplied : 0} cuts · saved ${fmtTime(typeof data.timeSavedSec === "number" ? data.timeSavedSec : 0)}`,
           });
           toast({
-            title: "Cleaned video rendered",
-            description: "Your word cuts are in — use it in the editor or download it.",
+            title: t("transcriptCutCard.toastRenderedTitle"),
+            description: t("transcriptCutCard.toastRenderedDesc"),
           });
         } else if (data.status === "failed") {
           setPhase("review");
-          setError(apiErrorMessage(data, "Render failed."));
+          setError(apiErrorMessage(data, t("transcriptCutCard.errRenderFailed")));
         }
       } catch {
         /* keep polling on transient network errors */
@@ -380,20 +382,20 @@ export function TranscriptCutCard({
   if (!scene || !mediaUrl) {
     return (
       <EditorCard
-        title="Transcript Word Editor"
-        subtitle={`Cut the clip by deleting words — ${CREDIT_COST} Visual Bucs to transcribe`}
+        title={t("transcriptCutCard.cardTitle")}
+        subtitle={t("transcriptCutCard.cardSubtitleIdle", { cost: CREDIT_COST })}
         icon={<FileText className="h-4 w-4" />}
         data-testid="pro-card-transcript"
       >
-        <p className="text-white/40 text-sm">Select a clip with video to edit it by its words.</p>
+        <p className="text-white/40 text-sm">{t("transcriptCutCard.emptyText")}</p>
       </EditorCard>
     );
   }
 
   return (
     <EditorCard
-      title="Transcript Word Editor"
-      subtitle={`Cut the clip by deleting words — ${CREDIT_COST} Visual Bucs to transcribe, rendering is free`}
+      title={t("transcriptCutCard.cardTitle")}
+      subtitle={t("transcriptCutCard.cardSubtitleActive", { cost: CREDIT_COST })}
       icon={<FileText className="h-4 w-4" />}
       data-testid="pro-card-transcript"
     >
@@ -410,10 +412,7 @@ export function TranscriptCutCard({
         {phase === "idle" && (
           <div className="space-y-3">
             <p className="text-sm text-white/55 leading-relaxed">
-              Read the clip as text and cut it like text: click any word to cut it,
-              Shift-click to cut a whole run, and toggle the pause chips to drop dead air.
-              The AI also pre-marks likely cuts — fillers, pauses, repeated takes — as
-              suggestions you accept or ignore. Nothing is ever cut that you didn't mark or accept.
+              {t("transcriptCutCard.idleIntro")}
             </p>
             <button
               type="button"
@@ -424,7 +423,7 @@ export function TranscriptCutCard({
               data-testid="transcript-analyze"
             >
               <Sparkles className="h-4 w-4" />
-              Transcribe clip ({CREDIT_COST} Visual Bucs)
+              {t("transcriptCutCard.transcribeBtn", { cost: CREDIT_COST })}
             </button>
           </div>
         )}
@@ -432,8 +431,8 @@ export function TranscriptCutCard({
         {phase === "analyzing" && (
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-6 py-10 text-center">
             <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto mb-4" />
-            <p className="font-bold text-white">{ANALYZE_STAGE_LABELS[analyzeStage] ?? "Working…"}</p>
-            <p className="text-sm text-white/40 mt-1">This runs on the server — safe to switch tabs while it works.</p>
+            <p className="font-bold text-white">{t(ANALYZE_STAGE_LABELS[analyzeStage] ?? "transcriptCutCard.stageWorking")}</p>
+            <p className="text-sm text-white/40 mt-1">{t("transcriptCutCard.serverNote")}</p>
           </div>
         )}
 
@@ -442,10 +441,7 @@ export function TranscriptCutCard({
             <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3">
               <AlertTriangle className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" />
               <p className="text-sm text-amber-100/80 leading-relaxed">
-                This clip's transcription came back without word-level timings, so there's
-                nothing honest to align the words to — word editing is off for this clip.
-                The Filler-Word Remover above still cuts its fillers and pauses, and the
-                Timeline tab still trims and reorders segments.
+                {t("transcriptCutCard.noWordsText")}
               </p>
             </div>
             <button
@@ -454,7 +450,7 @@ export function TranscriptCutCard({
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-white/10 bg-white/[0.03] text-white/60 hover:text-white hover:border-white/25 transition-colors"
               data-testid="transcript-nowords-reset"
             >
-              Start over
+              {t("transcriptCutCard.startOver")}
             </button>
           </div>
         )}
@@ -463,7 +459,7 @@ export function TranscriptCutCard({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-bold text-white/55">
-                {effectiveDeleted.size} word{effectiveDeleted.size === 1 ? "" : "s"} + {effectiveSilences.size} pause{effectiveSilences.size === 1 ? "" : "s"} marked · saves ~{fmtTime(timeSaved)}
+                {t("transcriptCutCard.markedLine", { wordCount: effectiveDeleted.size, wordUnit: t(effectiveDeleted.size === 1 ? "transcriptCutCard.wordSingular" : "transcriptCutCard.wordPlural"), pauseCount: effectiveSilences.size, pauseUnit: t(effectiveSilences.size === 1 ? "transcriptCutCard.pauseSingular" : "transcriptCutCard.pausePlural"), time: fmtTime(timeSaved) })}
               </span>
               <div className="ml-auto flex gap-2">
                 <button
@@ -472,7 +468,7 @@ export function TranscriptCutCard({
                   className="text-[11px] font-bold text-white/45 hover:text-white/75"
                   data-testid="transcript-clear-marks"
                 >
-                  Clear marks
+                  {t("transcriptCutCard.clearMarks")}
                 </button>
                 <button
                   type="button"
@@ -480,7 +476,7 @@ export function TranscriptCutCard({
                   className="text-[11px] font-bold text-white/45 hover:text-white/75"
                   data-testid="transcript-start-over"
                 >
-                  Start over
+                  {t("transcriptCutCard.startOver")}
                 </button>
               </div>
             </div>
@@ -489,7 +485,7 @@ export function TranscriptCutCard({
               <div className="rounded-xl border border-[#C9A84C]/25 bg-[#C9A84C]/[0.04] px-3.5 py-3 space-y-2" data-testid="transcript-suggestions">
                 <div className="flex items-center gap-2">
                   <p className="flex items-center gap-1.5 text-[11px] font-black text-[#e8c96a] uppercase tracking-wider">
-                    <Sparkles className="h-3.5 w-3.5" /> AI suggestions — never cut until you accept
+                    <Sparkles className="h-3.5 w-3.5" /> {t("transcriptCutCard.suggestionsTitle")}
                   </p>
                   <button
                     type="button"
@@ -497,7 +493,7 @@ export function TranscriptCutCard({
                     className="ml-auto text-[11px] font-bold text-[#e8c96a] hover:text-white transition-colors"
                     data-testid="sug-accept-all"
                   >
-                    Accept all
+                    {t("transcriptCutCard.acceptAll")}
                   </button>
                 </div>
                 <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
@@ -512,7 +508,7 @@ export function TranscriptCutCard({
                               : "bg-violet-500/10 text-violet-300 border border-violet-500/25"
                         }`}
                       >
-                        {s.kind === "filler" ? "Filler" : s.kind === "silence" ? "Pause" : "Retake"}
+                        {t(s.kind === "filler" ? "transcriptCutCard.kindFiller" : s.kind === "silence" ? "transcriptCutCard.kindPause" : "transcriptCutCard.kindRetake")}
                       </span>
                       <span className="flex-1 min-w-0 truncate text-xs font-semibold text-white/80" title={s.label}>
                         “{s.label}”
@@ -524,7 +520,7 @@ export function TranscriptCutCard({
                         className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-black bg-[#C9A84C]/20 text-[#e8c96a] hover:bg-[#C9A84C]/35 transition-colors shrink-0"
                         data-testid={`sug-accept-${s.id}`}
                       >
-                        <Check className="h-3 w-3" /> Cut it
+                        <Check className="h-3 w-3" /> {t("transcriptCutCard.cutIt")}
                       </button>
                       <button
                         type="button"
@@ -532,7 +528,7 @@ export function TranscriptCutCard({
                         className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold border border-white/10 text-white/50 hover:text-white/80 transition-colors shrink-0"
                         data-testid={`sug-dismiss-${s.id}`}
                       >
-                        <X className="h-3 w-3" /> Keep
+                        <X className="h-3 w-3" /> {t("transcriptCutCard.keep")}
                       </button>
                     </div>
                   ))}
@@ -557,7 +553,7 @@ export function TranscriptCutCard({
                             ? "bg-sky-500/10 text-sky-200 border border-dashed border-sky-400/50 hover:text-white"
                             : "bg-white/[0.06] text-white/45 hover:text-white/75"
                       }`}
-                      title={on ? "This pause will be cut — click to keep it" : suggested ? "Suggested pause cut — click to cut it, or accept the suggestion above" : "Pause — click to cut it"}
+                      title={on ? t("transcriptCutCard.pauseTitleCut") : suggested ? t("transcriptCutCard.pauseTitleSuggested") : t("transcriptCutCard.pauseTitleDefault")}
                       data-testid={`tsilence-${item.cut.id}`}
                     >
                       ⏸ {Math.max(0.1, item.cut.end - item.cut.start).toFixed(1)}s
@@ -578,7 +574,7 @@ export function TranscriptCutCard({
                           ? "text-amber-200/90 bg-[#C9A84C]/[0.07] underline decoration-dashed decoration-[#C9A84C]/60 underline-offset-4 hover:bg-white/[0.06]"
                           : "text-white/85 hover:bg-white/[0.06]"
                     }`}
-                    title={isCut ? "Will be cut — click to keep" : isSuggested ? "Suggested cut — click to cut it, or accept the suggestion above" : "Click to cut · Shift-click cuts a range"}
+                    title={isCut ? t("transcriptCutCard.wordTitleCut") : isSuggested ? t("transcriptCutCard.wordTitleSuggested") : t("transcriptCutCard.wordTitleDefault")}
                     data-testid={`tword-${item.index}`}
                   >
                     {item.word.word}
@@ -587,7 +583,7 @@ export function TranscriptCutCard({
               })}
             </div>
             <p className="text-[10px] text-white/30">
-              Click a word to cut it · Shift-click cuts from the last clicked word to here · struck-through text is removed by the render, exactly as marked.
+              {t("transcriptCutCard.flowHint")}
             </p>
 
             {phase === "review" && (
@@ -603,10 +599,10 @@ export function TranscriptCutCard({
                   data-testid="transcript-render"
                 >
                   <Scissors className="h-4 w-4" />
-                  Render cleaned video ({renderCuts.length} cut{renderCuts.length === 1 ? "" : "s"}, free)
+                  {t("transcriptCutCard.renderBtn", { count: renderCuts.length, cutUnit: t(renderCuts.length === 1 ? "transcriptCutCard.cutSingular" : "transcriptCutCard.cutPlural") })}
                 </button>
                 <span className="inline-flex items-center gap-1.5 text-xs text-white/45">
-                  <Clock3 className="h-3.5 w-3.5 text-[#C9A84C]" /> saves ~{fmtTime(timeSaved)}
+                  <Clock3 className="h-3.5 w-3.5 text-[#C9A84C]" /> {t("transcriptCutCard.savesOnly", { time: fmtTime(timeSaved) })}
                 </span>
               </div>
             )}
@@ -616,8 +612,8 @@ export function TranscriptCutCard({
         {phase === "rendering" && (
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-6 py-10 text-center">
             <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto mb-4" />
-            <p className="font-bold text-white">{RENDER_STAGE_LABELS[renderStage] ?? "Working…"}</p>
-            <p className="text-sm text-white/40 mt-1">This runs on the server — safe to switch tabs while it works.</p>
+            <p className="font-bold text-white">{t(RENDER_STAGE_LABELS[renderStage] ?? "transcriptCutCard.stageWorking")}</p>
+            <p className="text-sm text-white/40 mt-1">{t("transcriptCutCard.serverNote")}</p>
           </div>
         )}
 
@@ -626,7 +622,7 @@ export function TranscriptCutCard({
             <div className="flex items-center gap-2.5 rounded-xl border border-green-500/25 bg-green-500/5 px-4 py-3">
               <CheckCircle2 className="h-5 w-5 text-green-400 shrink-0" />
               <p className="text-sm font-semibold text-white/80">
-                Cleaned video rendered — {renderedCuts} cut{renderedCuts === 1 ? "" : "s"}, {fmtTime(renderedSaved)} removed.
+                {t("transcriptCutCard.doneLine", { count: renderedCuts, cutUnit: t(renderedCuts === 1 ? "transcriptCutCard.cutSingular" : "transcriptCutCard.cutPlural"), time: fmtTime(renderedSaved) })}
               </p>
             </div>
             <video
@@ -643,8 +639,8 @@ export function TranscriptCutCard({
                   onClick={() => {
                     onReplaceClipVideo(scene.id, outputUrl);
                     toast({
-                      title: "Clip replaced",
-                      description: "The scene now uses the transcript-cleaned video.",
+                      title: t("transcriptCutCard.toastReplacedTitle"),
+                      description: t("transcriptCutCard.toastReplacedDesc"),
                     });
                   }}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-black text-sm
@@ -652,7 +648,7 @@ export function TranscriptCutCard({
                     hover:from-[#e0bc58] hover:to-[#a5853a] transition-all"
                   data-testid="transcript-use-in-editor"
                 >
-                  <Sparkles className="h-4 w-4" /> Use in editor
+                  <Sparkles className="h-4 w-4" /> {t("transcriptCutCard.useInEditor")}
                 </button>
               )}
               <a
@@ -662,7 +658,7 @@ export function TranscriptCutCard({
                   border border-white/15 text-white/70 hover:text-white hover:border-white/30 transition-colors"
                 data-testid="transcript-download"
               >
-                <Download className="h-4 w-4" /> Download
+                <Download className="h-4 w-4" /> {t("common.download")}
               </a>
               <button
                 type="button"
@@ -671,7 +667,7 @@ export function TranscriptCutCard({
                   border border-white/10 text-white/50 hover:text-white/80 transition-colors"
                 data-testid="transcript-new"
               >
-                New run
+                {t("transcriptCutCard.newRun")}
               </button>
             </div>
           </div>
