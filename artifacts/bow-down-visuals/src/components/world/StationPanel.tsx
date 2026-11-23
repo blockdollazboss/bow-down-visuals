@@ -190,6 +190,7 @@ const UnlockGatesPanel = lazy(() => import("@/components/promote/UnlockGatesPane
 const ResultsWallPanel = lazy(() => import("@/components/promote/ResultsWallPanel").then((m) => ({ default: m.ResultsWallPanel })));
 const ViralSpikeKitPanel = lazy(() => import("@/components/promote/ViralSpikeKitPanel").then((m) => ({ default: m.ViralSpikeKitPanel })));
 const WidgetsDeskPanel = lazy(() => import("@/components/promote/WidgetsDeskPanel").then((m) => ({ default: m.WidgetsDeskPanel })));
+const StreamOverlaysPanel = lazy(() => import("@/components/promote/StreamOverlaysPanel").then((m) => ({ default: m.StreamOverlaysPanel })));
 const GroupsDesk = lazy(() => import("@/components/world/native/GroupsDesk").then((m) => ({ default: m.GroupsDesk })));
 const EventsDesk = lazy(() => import("@/components/world/native/EventsDesk").then((m) => ({ default: m.EventsDesk })));
 const CollabsDesk = lazy(() => import("@/components/world/native/CollabsDesk").then((m) => ({ default: m.CollabsDesk })));
@@ -2225,6 +2226,16 @@ export default function StationPanel(props: StationPanelProps) {
                 <PanelBoundary isLight={isLight} resetKey={`${station.id}:widgets-desk`}><DeskDoor isLight={isLight}>
                   <div data-testid="world-promote-widgets-desk">
                     <WidgetsDeskPanel />
+                  </div>
+                </DeskDoor></PanelBoundary>
+                {/* Stream Overlays (Stack 50 Wave 8, W8-B10): the
+                    overlay desk — alert + tip-goal browser-source
+                    links keyed by the member's overlay token, test
+                    alert + token reset — mounted whole on the
+                    /api/overlay rails. */}
+                <PanelBoundary isLight={isLight} resetKey={`${station.id}:stream-overlays`}><DeskDoor isLight={isLight}>
+                  <div data-testid="world-promote-stream-overlays">
+                    <StreamOverlaysPanel />
                   </div>
                 </DeskDoor></PanelBoundary>
               </div>
