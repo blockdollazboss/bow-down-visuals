@@ -149,15 +149,18 @@ describe("LutImportSection — a refused LUT delete tells the member", () => {
   const del = between(src, "async function handleDeleteSaved(id: string)", "async function handlePreview()");
 
   it("toasts the failure on both the not-ok and the thrown paths", () => {
-    const toasts = del.match(/Couldn't delete that LUT — try again\./g) ?? [];
+    /* Stack-50 Wave 7 C01 keyed both toasts into lutImportSection.*; the
+       failure sentence lives verbatim in the catalog as toastDeleteFailed
+       ("Couldn't delete that LUT — try again."), pinned by the C01 lane. */
+    const toasts = del.match(/toast\(\{ title: t\("lutImportSection\.toastDeleteFailed"\), variant: "destructive" \}\)/g) ?? [];
     expect(toasts.length).toBe(2);
     expect(del).toMatch(/variant: "destructive"/);
     expect(del).not.toMatch(/catch \{ \/\* non-fatal \*\/ \}/);
   });
 
   it("only removes the LUT locally on the ok path", () => {
-    expect(del.indexOf('toast({ title: "LUT deleted" })')).toBeGreaterThan(-1);
-    expect(del.indexOf("setMyLuts(")).toBeLessThan(del.indexOf('toast({ title: "LUT deleted" })'));
+    expect(del.indexOf('toast({ title: t("lutImportSection.toastDeletedTitle") })')).toBeGreaterThan(-1);
+    expect(del.indexOf("setMyLuts(")).toBeLessThan(del.indexOf('toast({ title: t("lutImportSection.toastDeletedTitle") })'));
   });
 });
 

@@ -62,9 +62,13 @@ describe("AutoClipSection — clip failure UX", () => {
     expect(autoclip).toContain("errorCode: (e as { code?: string }).code");
     expect(autoclip).toContain("isUnknownOutcomeCode");
     expect(autoclip).toContain('data-testid="autoclip-failure-charge-note"');
-    expect(autoclip).toContain("Failed clips were not charged");
+    /* Stack-50 Wave 7 C01 keyed both notes into autoClipSection.*; pin both
+       halves (keyed usage + catalog sentence) like the FVE pins above. */
+    expect(autoclip).toContain('t("autoClipSection.failureChargeNote")');
+    expect(en).toContain("Failed clips were not charged");
     expect(autoclip).toContain('data-testid="autoclip-failure-unknown-note"');
-    expect(autoclip).toContain("couldn&apos;t be confirmed");
+    expect(autoclip).toContain('t("autoClipSection.failureUnknownNote")');
+    expect(en).toContain("couldn't be confirmed");
   });
 });
 

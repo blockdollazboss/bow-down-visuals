@@ -67,7 +67,10 @@ describe("editor honesty fixes (N-series)", () => {
     expect(keyframes).not.toContain("const clipDuration = 10;");
     expect(keyframes).toContain("parseRawSceneDuration(activeScene.timestamp)");
     expect(keyframes).not.toContain("Add at playhead");
-    expect(keyframes).toContain("Add at start");
+    /* Stack-50 Wave 7 C01 keyed the label into keyframesSection.*; pin both
+       halves (keyed usage + catalog sentence) per the N-01/N-02 pattern. */
+    expect(keyframes).toContain('t("keyframesSection.addAtStart"');
+    expect((enCatalog.keyframesSection as Record<string, string>).addAtStart).toContain("Add at start");
   });
 
   it("N-08: 3-Second Lab never overrides its price — the registry (rail-pinned 200 VB) speaks", () => {
