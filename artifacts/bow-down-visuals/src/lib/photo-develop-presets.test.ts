@@ -200,8 +200,8 @@ describe("photo develop presets — the editor shelf wiring", () => {
 
   it("built-ins come first; the member's own section keeps its machinery", () => {
     const shelfAt = editor.indexOf('data-testid="builtin-looks"');
-    const ownAt = editor.indexOf("Your saved presets");
-    const emptyAt = editor.indexOf("No presets saved yet.");
+    const ownAt = editor.indexOf('t("photoCanvasEditor.savedPresetsTitle")');
+    const emptyAt = editor.indexOf('t("photoCanvasEditor.noPresetsSavedYet")');
     expect(shelfAt).toBeGreaterThan(-1);
     expect(ownAt).toBeGreaterThan(shelfAt);
     expect(emptyAt).toBeGreaterThan(ownAt);

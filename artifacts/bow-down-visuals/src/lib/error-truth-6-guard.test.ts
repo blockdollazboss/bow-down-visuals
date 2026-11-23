@@ -157,7 +157,7 @@ describe("PhotoCanvasEditor — a failed preset load is not 'No presets saved ye
   it("the failure branch renders before the empty line, with a working Retry", () => {
     expect(src).toContain("{presetsFailed ? (");
     expect(src).toContain('data-testid="btn-retry-presets"');
-    expect(src.indexOf("{presetsFailed ? (")).toBeLessThan(src.indexOf("No presets saved yet."));
+    expect(src.indexOf("{presetsFailed ? (")).toBeLessThan(src.indexOf('t("photoCanvasEditor.noPresetsSavedYet")'));
   });
 });
 
