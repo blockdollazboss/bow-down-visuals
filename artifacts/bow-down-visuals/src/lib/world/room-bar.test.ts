@@ -38,6 +38,7 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
 const page = read("../../pages/world.tsx");
 const client = read("./world-client.ts");
 const panel = read("../../components/world/StationPanel.tsx");
+const enCatalog = JSON.parse(read("../../locales/en.json")) as { worldStationPanel: { panel: Record<string, string> } };
 
 /** The directory bar block: from its testid to the party summons. */
 const bar = page.slice(
@@ -112,8 +113,13 @@ describe("the Kingdom Board's directory rows", () => {
 
   it("keep the look-only row when no host wires the walk, and the copy follows", () => {
     expect(panel).toContain('<div key={r.id} data-testid="world-board-room"');
-    expect(panel).toContain('"tap a room, or walk through a door, and your name moves with you"');
-    expect(panel).toContain('"walk through a door and your name moves with you"');
+    /* Stack-50 Wave 8 C04 keyed the board footer into
+       worldStationPanel.panel.boardFooterWalk / boardFooterNoWalk,
+       picked by the same onEnterRoom ternary; pin both halves (keyed
+       usage + catalog sentences) per the Wave 7 C01 pattern. */
+    expect(panel).toContain('t(onEnterRoom ? "worldStationPanel.panel.boardFooterWalk" : "worldStationPanel.panel.boardFooterNoWalk")');
+    expect(enCatalog.worldStationPanel.panel.boardFooterWalk).toContain("tap a room, or walk through a door, and your name moves with you");
+    expect(enCatalog.worldStationPanel.panel.boardFooterNoWalk).toContain("walk through a door and your name moves with you");
   });
 
   it("labels each row with the room name and the count it displays", () => {

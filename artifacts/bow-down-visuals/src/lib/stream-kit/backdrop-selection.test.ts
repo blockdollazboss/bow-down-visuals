@@ -32,6 +32,9 @@ const studio = readFileSync(
   new URL("../../components/go-live/BroadcastStudio.tsx", import.meta.url),
   "utf8",
 );
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+) as { broadcastStudio: Record<string, string> };
 const changer = readFileSync(new URL("./background-changer.ts", import.meta.url), "utf8");
 
 /** The "Behind me" section of the studio, sliced out of the source. */
@@ -125,12 +128,21 @@ describe("the unified panel — source contract on BroadcastStudio", () => {
   it("the picker and the upload tile live INSIDE the Behind-me panel", () => {
     expect(behindMe).toContain("data-testid={`btn-backdrop-${b.id}`}");
     expect(behindMe).toContain('data-testid="btn-backdrop-upload"');
-    expect(behindMe).toContain("Upload your photo");
-    expect(behindMe).toContain('aria-label="Your background"');
+    /* Stack-50 Wave 8 C01 keyed the tile label into
+       broadcastStudio.uploadPhoto; pin both halves (keyed usage +
+       catalog sentence) per the Wave 7 C01 pattern. */
+    expect(behindMe).toContain('t("broadcastStudio.uploadPhoto")');
+    expect(enCatalog.broadcastStudio.uploadPhoto).toBe("Upload your photo");
+    /* W8 C01 keyed the aria labels too (broadcastStudio.yourBackground
+       / backgroundModeLabel); the ordering pin below compares the
+       keyed forms — same intent: mode pills above the picker. */
+    expect(behindMe).toContain('aria-label={t("broadcastStudio.yourBackground")}');
+    expect(enCatalog.broadcastStudio.yourBackground).toBe("Your background");
+    expect(enCatalog.broadcastStudio.backgroundModeLabel).toBe("Background mode");
     /* the mode pills (the green-screen toggle family) are in the
        same panel, above the picker — one control, not two surfaces */
-    expect(behindMe.indexOf('aria-label="Background mode"')).toBeLessThan(
-      behindMe.indexOf('aria-label="Your background"'),
+    expect(behindMe.indexOf('aria-label={t("broadcastStudio.backgroundModeLabel")}')).toBeLessThan(
+      behindMe.indexOf('aria-label={t("broadcastStudio.yourBackground")}'),
     );
   });
 
@@ -139,7 +151,9 @@ describe("the unified panel — source contract on BroadcastStudio", () => {
     expect(greenScreenCueVisible("image")).toBe(false);
     expect(greenScreenCueVisible("none")).toBe(false);
     expect(behindMe).toContain('data-testid="gs-bg-cue"');
-    expect(behindMe).toContain("Green screen is on");
+    /* W8 C01 keyed the cue into broadcastStudio.greenScreenCue. */
+    expect(behindMe).toContain('t("broadcastStudio.greenScreenCue")');
+    expect(enCatalog.broadcastStudio.greenScreenCue).toContain("Green screen is on");
   });
 
   it("the upload input carries the app image rules, not a bare image/*", () => {

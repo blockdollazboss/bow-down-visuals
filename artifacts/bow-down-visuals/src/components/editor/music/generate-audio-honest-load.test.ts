@@ -35,6 +35,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
+const enCatalog = JSON.parse(read("../../../locales/en.json")) as { generateAudio: Record<string, string> };
 const panel = read("./GenerateAudio.tsx");
 
 const stems = panel.slice(panel.indexOf("async function handleStems()"), panel.indexOf("/* ── Mastering"));
@@ -65,7 +66,11 @@ describe("the stems poll separates job truth from transport noise", () => {
 
   it("a failed status throws with the refund told; the deadline never fakes a finish", () => {
     expect(stems).toContain('if (data.status === "failed") throw new Error(apiThrowMessage(data, t("generateAudio.stemSplitRefunded")));');
-    expect(stems).toContain('if (!doneData) throw new Error("The stem split is taking longer than usual — it keeps running on the server, try again in a bit.");');
+    /* Stack-50 Wave 8 C02 keyed the deadline error into
+       generateAudio.splitSlowError; pin both halves (keyed usage +
+       catalog sentence) per the Wave 7 C01 pattern. */
+    expect(stems).toContain('if (!doneData) throw new Error(t("generateAudio.splitSlowError"));');
+    expect(enCatalog.generateAudio.splitSlowError).toBe("The stem split is taking longer than usual — it keeps running on the server, try again in a bit.");
   });
 
   it("done with no stems throws — the done phase paints only over real stems", () => {

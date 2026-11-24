@@ -1272,16 +1272,29 @@ describe("honest engine status (Stack-100 #3 Lane C — the exit is VISIBLE)", (
       new URL("../../components/go-live/BroadcastStudio.tsx", import.meta.url),
       "utf8",
     );
-    /* The live engine is NAMED — never a dressed-up "On". */
-    expect(studio).toContain('engineKind === "pro" ? "Pro" : engineKind === "tasks" ? "MediaPipe Tasks" : "Off"');
+    /* The live engine is NAMED — never a dressed-up "On".
+       Stack-50 Wave 8 C01 keyed the names + exit notes into
+       broadcastStudio.*; pin both halves (keyed usage + catalog
+       sentences) per the Wave 7 C01 pattern. */
+    const enCatalog = JSON.parse(
+      readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+    ) as { broadcastStudio: Record<string, string> };
+    expect(studio).toContain('engineKind === "pro" ? t("broadcastStudio.enginePro") : engineKind === "tasks" ? t("broadcastStudio.engineTasks") : t("broadcastStudio.engineOff")');
+    expect(enCatalog.broadcastStudio.enginePro).toBe("Pro");
+    expect(enCatalog.broadcastStudio.engineTasks).toBe("MediaPipe Tasks");
+    expect(enCatalog.broadcastStudio.engineOff).toBe("Off");
     expect(studio).not.toContain('engineKind === "off" ? "Off" : "On"');
     /* An engine exit is VISIBLE, with its reason, worded for the
        creator — and the camera honestly reads as running plain. */
     expect(studio).toContain('data-testid="engine-fallback-note"');
-    expect(studio).toContain("Pro engine couldn't start on this device — camera is running plain.");
-    expect(studio).toContain("Pro engine stopped on this device — camera is running plain. Try MediaPipe, or reopen the studio.");
-    expect(studio).toContain("MediaPipe engine couldn't start on this device — camera is running plain.");
-    expect(studio).toContain("MediaPipe engine stopped on this device — camera is running plain. Try Pro, or reopen the studio.");
+    expect(studio).toContain('t("broadcastStudio.engineFallbackProInit")');
+    expect(enCatalog.broadcastStudio.engineFallbackProInit).toBe("Pro engine couldn't start on this device — camera is running plain.");
+    expect(studio).toContain('t("broadcastStudio.engineFallbackProStopped")');
+    expect(enCatalog.broadcastStudio.engineFallbackProStopped).toBe("Pro engine stopped on this device — camera is running plain. Try MediaPipe, or reopen the studio.");
+    expect(studio).toContain('t("broadcastStudio.engineFallbackTasksInit")');
+    expect(enCatalog.broadcastStudio.engineFallbackTasksInit).toBe("MediaPipe engine couldn't start on this device — camera is running plain.");
+    expect(studio).toContain('t("broadcastStudio.engineFallbackTasksStopped")');
+    expect(enCatalog.broadcastStudio.engineFallbackTasksStopped).toBe("MediaPipe engine stopped on this device — camera is running plain. Try Pro, or reopen the studio.");
     /* And it is fed by the kit's probe-based detail channel. */
     expect(studio).toContain("onEngineStatusDetail");
     expect(studio).toContain("getEngineStatusDetail()");

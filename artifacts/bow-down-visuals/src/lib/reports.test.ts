@@ -198,11 +198,14 @@ describe("the docks — Report action lives in the existing surfaces", () => {
        stores under those same two types. */
     expect(groupDetail).toContain('targetType="post" targetId={p.id}');
     expect(groupDetail).toContain('targetType="post" targetId={openThread.thread.id}');
-    expect(groupDetail).toContain('targetType="post" targetId={t.id}');
+    /* Stack-50 Wave 8 C16 renamed the thread-row variable t -> th in
+       group-detail.tsx (t is the i18n function there now); the docks
+       and the own-content guards are unchanged in shape. */
+    expect(groupDetail).toContain('targetType="post" targetId={th.id}');
     expect(groupDetail).toContain('targetType="comment" targetId={r.id}');
     expect(groupDetail).toContain("p.author_user_id !== user?.id");
     expect(groupDetail).toContain("openThread.thread.author_user_id !== user?.id");
-    expect(groupDetail).toContain("t.author_user_id !== user?.id");
+    expect(groupDetail).toContain("th.author_user_id !== user?.id");
     expect(groupDetail).toContain("r.author_user_id !== user?.id");
   });
 

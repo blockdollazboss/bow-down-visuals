@@ -21,6 +21,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const page = read("./shorts.tsx");
+const enCatalog = JSON.parse(read("../locales/en.json")) as { shorts: Record<string, string> };
 
 describe("failure path — a failed feed load never reads as an empty stage", () => {
   it("the feed getter throws on a non-ok response", () => {
@@ -39,8 +40,12 @@ describe("failure path — a failed feed load never reads as an empty stage", ()
   });
 
   it("failure renders the error panel with its copy and a retry wired to the real load", () => {
-    expect(page).toContain("Couldn't load the shorts feed.");
-    expect(page).toContain("Something went wrong on our end — that's a failed load, not an empty stage.");
+    /* Stack-50 Wave 8 C06 keyed the error copy into shorts.*; pin both
+       halves (keyed usage + catalog sentence) per the Wave 7 C01 pattern. */
+    expect(page).toContain('t("shorts.loadErrorTitle")');
+    expect(enCatalog.shorts.loadErrorTitle).toBe("Couldn't load the shorts feed.");
+    expect(page).toContain('t("shorts.loadErrorDesc")');
+    expect(enCatalog.shorts.loadErrorDesc).toBe("Something went wrong on our end — that's a failed load, not an empty stage.");
     expect(page).toContain("onClick={() => setRetryNonce((n) => n + 1)}");
   });
 });
@@ -53,6 +58,8 @@ describe("loading and genuine-empty paths stay distinct from failure", () => {
     expect(loadingAt).toBeGreaterThan(-1);
     expect(errorAt).toBeGreaterThan(loadingAt);
     expect(emptyAt).toBeGreaterThan(errorAt);
-    expect(page).toContain("No shorts yet — the stage is yours.");
+    /* W8 C06 keyed the empty title into shorts.emptyTitle. */
+    expect(page).toContain('t("shorts.emptyTitle")');
+    expect(enCatalog.shorts.emptyTitle).toBe("No shorts yet — the stage is yours.");
   });
 });

@@ -152,7 +152,10 @@ describe("Schedule/Release-family extraction (unit 45)", () => {
     // 471 through Stack-50 Wave 4's build; −2 at Wave-4 certification
     // (relSubmitConfirm + relYourPlatforms retired — A4-15's
     // CreditConfirm conversion orphaned them in every catalog).
-    expect(enKeys.length).toBe(469);
+    // −1 at Wave-8 certification (emailSegmentsLine retired — W8-B07's
+    // EmailListDesk rewrite removed its only readout, orphaning the
+    // key in every catalog; removed from all 10 in cert).
+    expect(enKeys.length).toBe(468);
   });
 
   it("every catalog key is referenced by a component (no orphans, no remainder)", () => {

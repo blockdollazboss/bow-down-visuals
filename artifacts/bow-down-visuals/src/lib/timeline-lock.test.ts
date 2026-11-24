@@ -32,6 +32,9 @@ const dockSource = readFileSync(
   new URL("../components/editor/TimelineDock.tsx", import.meta.url),
   "utf8",
 );
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as { timelineDock: Record<string, string> };
 const studioSource = readFileSync(
   new URL("../components/editor/sections/StudioEditorSection.tsx", import.meta.url),
   "utf8",
@@ -203,11 +206,17 @@ describe("timeline lock — TimelineDock gates", () => {
     expect(dockSource).toContain("const lockOff = timelineLocked");
     expect(dockSource).toContain("disabledTitle: timelineLockedMessage()");
     // duplicate / delete / rename / parents carry lockOff
-    expect(dockSource).toContain('key: "duplicate", label: "Duplicate clip", ...lockOff,');
-    expect(dockSource).toContain('key: "delete", label: "Delete clip", danger: true, ...lockOff,');
-    expect(dockSource).toContain('key: "rename", label: "Rename clip", ...lockOff,');
+    /* Stack-50 Wave 8 C15 keyed the menu labels into timelineDock.*; pin both
+       halves (keyed usage + catalog sentence) per the Wave 7 C01 pattern. */
+    expect(dockSource).toContain('key: "duplicate", label: t("timelineDock.duplicateClipLabel"), ...lockOff,');
+    expect(dockSource).toContain('key: "delete", label: t("timelineDock.deleteClipLabel"), danger: true, ...lockOff,');
+    expect(dockSource).toContain('key: "rename", label: t("timelineDock.renameClipLabel"), ...lockOff,');
+    expect(enCatalog.timelineDock.duplicateClipLabel).toBe("Duplicate clip");
+    expect(enCatalog.timelineDock.deleteClipLabel).toBe("Delete clip");
+    expect(enCatalog.timelineDock.renameClipLabel).toBe("Rename clip");
     // copy stays usable while locked (it does not change the timeline)
-    expect(dockSource).not.toContain('key: "copy", label: "Copy clip", ...lockOff');
+    expect(dockSource).not.toContain('key: "copy", label: t("timelineDock.copyClipLabel"), ...lockOff');
+    expect(enCatalog.timelineDock.copyClipLabel).toBe("Copy clip");
   });
 
   it("clip-edit handlers are gated as backstop (duplicate/delete/paste/rename/replace/patch/freeze)", () => {
@@ -216,11 +225,15 @@ describe("timeline lock — TimelineDock gates", () => {
     }
     expect(dockSource).toContain("const pasteClip = useCallback((afterIdx: number) => {\n    if (timelineLocked) return;");
     expect(dockSource).toContain("const patchClipEdit = useCallback((sceneId: string, patch: Partial<ClipEdit>) => {\n    if (timelineLocked) return;");
-    expect(dockSource).toContain("if (timelineLocked) {\n      toast({ title: \"Timeline locked\"");
+    /* W8 C15 keyed the toast title into timelineDock.timelineLockedTitle. */
+    expect(dockSource).toContain("if (timelineLocked) {\n      toast({ title: t(\"timelineDock.timelineLockedTitle\")");
+    expect(enCatalog.timelineDock.timelineLockedTitle).toBe("Timeline locked");
   });
 
   it("the transport hint line announces the locked state", () => {
-    expect(dockSource).toContain("Timeline locked — playback, selection, and export still work");
+    /* W8 C15 keyed the hint into timelineDock.lockedHint. */
+    expect(dockSource).toContain('t("timelineDock.lockedHint")');
+    expect(enCatalog.timelineDock.lockedHint).toContain("Timeline locked — playback, selection, and export still work");
   });
 });
 

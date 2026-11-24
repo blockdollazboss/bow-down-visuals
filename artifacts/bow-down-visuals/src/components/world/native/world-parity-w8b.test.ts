@@ -19,7 +19,6 @@ function read(rel: string): string {
 
 const analyticsDesk = read("components/world/native/AnalyticsDesk.tsx");
 const audioDesk = read("components/world/native/AudioDesk.tsx");
-const FE = join(__dirname, "..", "..", "..");
 const schedulerDesk = read("components/world/native/SchedulerDesk.tsx");
 const emailListDesk = read("components/world/native/EmailListDesk.tsx");
 const audioTabs = read("components/world/native/AudioDeskTabs.tsx");

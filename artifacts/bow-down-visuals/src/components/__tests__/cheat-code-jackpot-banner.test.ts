@@ -15,6 +15,9 @@ const banner = readFileSync(
   new URL("../cheat-code-jackpot.tsx", import.meta.url),
   "utf8",
 );
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+) as { cheatCodeJackpot: Record<string, string> };
 
 describe("jackpot banner readability treatment", () => {
   it("banner is theme-aware, never dark-locked", () => {
@@ -65,8 +68,14 @@ describe("jackpot banner readability treatment", () => {
     expect(banner).toContain("images/shark-king-final-banner-light-v1.webp");
     expect(banner).toContain("images/shark-king-final-banner-dark-v1.webp");
     expect(banner).toContain("object-cover opacity-40");
-    expect(banner).toContain("CHEAT CODE JACKPOT");
-    expect(banner).toContain("One code for the whole site");
-    expect(banner).toContain("Enter code");
+    /* Stack-50 Wave 8 C14 keyed the banner copy into cheatCodeJackpot.*;
+       pin both halves (keyed usage + catalog sentence) per the Wave 7
+       C01 pattern — the copy itself is unchanged. */
+    expect(banner).toContain('t("cheatCodeJackpot.bannerLiveTitle"');
+    expect(enCatalog.cheatCodeJackpot.bannerLiveTitle).toContain("CHEAT CODE JACKPOT");
+    expect(banner).toContain('t("cheatCodeJackpot.bannerLiveSub"');
+    expect(enCatalog.cheatCodeJackpot.bannerLiveSub).toContain("One code for the whole site");
+    expect(banner).toContain('t("cheatCodeJackpot.enterCodeBtn")');
+    expect(enCatalog.cheatCodeJackpot.enterCodeBtn).toBe("Enter code");
   });
 });

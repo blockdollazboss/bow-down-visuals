@@ -1454,7 +1454,12 @@ describe("the ShopStands checkout reachability (stack600 audit)", () => {
     expect(panelSrc.split("{boundedBody}").length - 1).toBe(1);
     const bodyAt = panelSrc.indexOf("{boundedBody}");
     expect(bodyAt).toBeGreaterThan(panelAt);
-    const footerAt = panelSrc.indexOf("context={resolution.station.tagline}");
+    /* Stack-50 Wave 8 C04 keyed the station tagline: the footer now
+       takes context={tagline} from stationTagline(t, target.station).
+       The structure pinned here (footer after the body, inside the
+       sheet) is unchanged. */
+    expect(panelSrc).toContain("const tagline = stationTagline(t, target.station);");
+    const footerAt = panelSrc.indexOf("context={tagline}");
     expect(footerAt).toBeGreaterThan(bodyAt);
   });
 
