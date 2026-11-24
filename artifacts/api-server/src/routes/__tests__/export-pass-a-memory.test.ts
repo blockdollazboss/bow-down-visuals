@@ -125,6 +125,18 @@ vi.mock("../../lib/proxy-editing", () => ({
   resolveExportSources: vi.fn(async () => ({ relinked: 0, urls: [] })),
 }));
 
+/* W8 cert repair: the export download chain now fetches through the
+   house SSRF guard (lib/safe-fetch, W8-D01). This suite serves its
+   media from a loopback test server, which the guard rejects by
+   design. Delegate the guarded fetch to the global fetch — the
+   suite's routing and assertions are unchanged (the Lane D
+   delegating-mock precedent). */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
 import { runExportJobInBackground } from "../generate/export-video";
 
 const logStub = {
