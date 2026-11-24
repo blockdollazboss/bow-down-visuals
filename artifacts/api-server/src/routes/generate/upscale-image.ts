@@ -17,6 +17,7 @@ import {
   voidChargeIdempotencyKey,
 } from "../../lib/credits";
 import { withReplayProtection, ReplayShortCircuit } from "./ca6-replay-guard";
+import { logger } from "../../lib/logger";
 import {
   uploadMediaToSupabaseStorage,
   refreshSupabaseStorageUrl,
@@ -185,9 +186,13 @@ router.post("/upscale/image", requireAuth, upload.single("image"), async (req, r
     if (refundedFlag) {
       await voidChargeIdempotencyKey(idempotencyKey).catch(() => false);
     }
-    /* Preserve the original failure body ({error, refunded}) verbatim. */
+    /* W8-A04: the failure body keeps its {error, refunded} shape, but
+       the error is the house sentence — the raw seam error (ffmpeg
+       command line + temp paths, fs/storage prose) goes to the log
+       only, never the member response. */
+    logger.error({ err }, "[upscale-image] generation failed");
     throw new ReplayShortCircuit(500, {
-      error: err instanceof Error ? err.message : "Image upscale failed",
+      error: "Image upscale failed",
       refunded: charged,
     });
   } finally {

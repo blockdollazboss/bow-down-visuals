@@ -49,6 +49,7 @@ import { getSupabaseAdmin } from "../lib/supabase-admin";
 import { recordLipSyncHistory } from "../lib/payment-record";
 import { mirrorExternalMediaUrl } from "../lib/mirrorMedia";
 import { logger } from "../lib/logger";
+import { HouseJobError, memberJobError } from "../lib/job-error";
 import {
   createExportJob,
   getExportJob,
@@ -1345,7 +1346,7 @@ async function waitForLipSyncSubJob(subJobId: string): Promise<string> {
   for (;;) {
     await new Promise((r) => setTimeout(r, 8000));
     const job = await getLipSyncJob(subJobId);
-    if (!job) throw new Error("Lip-sync sub-job disappeared.");
+    if (!job) throw new HouseJobError("Lip-sync sub-job disappeared.");
     if (job.state === "done" && job.resultUrl) return job.resultUrl;
     if (job.state === "failed") {
       /* The scene error is a member-facing tell, so it carries the
@@ -1360,7 +1361,10 @@ async function waitForLipSyncSubJob(subJobId: string): Promise<string> {
         await new Promise((r) => setTimeout(r, 2000));
         verdict = (await getLipSyncJob(subJobId).catch(() => null)) ?? job;
       }
-      throw new Error(
+      // HouseJobError (W8-A03): the verdict message is built from the
+      // job record's D6-01-mapped error + house copy, so the run-all
+      // scene catch may keep it verbatim via memberJobError.
+      throw new HouseJobError(
         (verdict.error?.message ?? "Lip-sync provider failed.") +
           (verdict.chargeRefunded
             ? ` Your ${lipSyncChargeForJob(verdict)} Visual Bucs were refunded.`
@@ -1419,8 +1423,17 @@ async function waitForLipSyncSubJob(subJobId: string): Promise<string> {
           });
           return storedUrl;
         }
-        if (st === "failed")
-          throw new Error(`${failPrefix}: ${providerError ?? "unknown error"}`);
+        if (st === "failed") {
+          /* W8-A03: the provider's raw error text goes to the log only —
+             the thrown error is the house prefix alone, so the stored
+             per-scene error in the durable run record never carries
+             provider prose (mirrors the A5-05 poller fix in this rail). */
+          logger.warn(
+            { providerJobId, providerError },
+            "[lip-sync] provider-direct recovery: provider job failed",
+          );
+          throw new HouseJobError(failPrefix);
+        }
       } catch (e) {
         if (e instanceof Error && e.message.startsWith(failPrefix))
           throw e;
@@ -1428,7 +1441,7 @@ async function waitForLipSyncSubJob(subJobId: string): Promise<string> {
       }
     }
   }
-  throw new Error("Lip-sync timed out for this scene — keeping the original clip.");
+  throw new HouseJobError("Lip-sync timed out for this scene — keeping the original clip.");
 }
 
 /** Poll the durable export job until it resolves. Returns the video URL. */
@@ -1615,7 +1628,10 @@ async function processRunAll(runId: string, ctx: RunAllContext): Promise<void> {
         }).catch(() => {});
         patchScene(i, {
           state: "failed",
-          error: enqueueErr instanceof Error ? enqueueErr.message : "Lip-sync enqueue failed",
+          // W8-A03: a failed enqueue is a DB insert — its raw error is
+          // pg prose. The stored scene error is the house sentence; the
+          // raw error is in the log line below.
+          error: memberJobError(enqueueErr, "Lip-sync enqueue failed"),
         });
         ctx.log.warn(
           { runId, scene: i + 1, err: enqueueErr instanceof Error ? enqueueErr.message : enqueueErr },
@@ -1637,7 +1653,11 @@ async function processRunAll(runId: string, ctx: RunAllContext): Promise<void> {
       } catch (err) {
         patchScene(i, {
           state: "failed",
-          error: err instanceof Error ? err.message : "Lip-sync failed",
+          // W8-A03: waitForLipSyncSubJob throws HouseJobError house copy
+          // (timeout / refund verdict / house failure prefix) — kept
+          // verbatim; anything else maps to the house fallback and the
+          // raw error stays in the log line below.
+          error: memberJobError(err, "Lip-sync failed"),
         });
         ctx.log.warn(
           { runId, scene: i + 1, err: err instanceof Error ? err.message : err },

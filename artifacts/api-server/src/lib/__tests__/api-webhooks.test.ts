@@ -19,6 +19,7 @@ import {
   generateWebhookSecret,
   hashWebhookSecret,
   isPublicIp,
+  memberDeliveryError,
   normalizeEventTypes,
   parseEventTypes,
   signPayload,
@@ -306,7 +307,23 @@ describe("deliverWithRetries", () => {
     });
     const env = buildEnvelope("new-sale", { orderId: "o4" }, "evt_net", 1700000000000);
     await expect(deliverWithRetries(ep, env, deps)).resolves.toBe("exhausted");
-    expect(store.attempts[0]).toMatchObject({ status: "failed", responseStatus: null, error: "ECONNREFUSED" });
+    // W8-A01: the stored error is the house code — raw fetch prose
+    // ("ECONNREFUSED") goes to the server log only, never the member's
+    // delivery history.
+    expect(store.attempts[0]).toMatchObject({ status: "failed", responseStatus: null, error: "network_error" });
+  });
+
+  it("memberDeliveryError passes house codes through and maps legacy raw rows (W8-A01)", () => {
+    expect(memberDeliveryError(null)).toBeNull();
+    expect(memberDeliveryError("network_error")).toBe("network_error");
+    expect(memberDeliveryError("http_503")).toBe("http_503");
+    expect(memberDeliveryError("url_rejected:host does not resolve")).toBe(
+      "url_rejected:host does not resolve",
+    );
+    // Rows stored before the house-code discipline held raw fetch prose.
+    expect(memberDeliveryError("fetch failed")).toBe("network_error");
+    expect(memberDeliveryError("ECONNREFUSED 93.184.216.34:443")).toBe("network_error");
+    expect(memberDeliveryError("getaddrinfo ENOTFOUND hooks.example.com")).toBe("network_error");
   });
 
   it("auto-disables after the consecutive-failure threshold, and a success resets the counter", async () => {

@@ -9,6 +9,7 @@ import path from "path";
 import os from "os";
 import { requireAuth } from "../../middlewares/require-auth";
 import { registerPreparedExport, PREPARE_TTL_MS, type PreparedClipEntry, type PreparedAudioEntry } from "../../lib/prepared-exports";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 import { refreshSupabaseStorageUrl } from "../../lib/objectStorage";
 import { fetchPublicUrl } from "../../lib/safe-fetch";
 
@@ -93,7 +94,9 @@ async function downloadToFile(url: string, dest: string): Promise<DownloadResult
   const status = res.status;
 
   if (!res.ok) {
-    throw new Error(
+    // W8-A02: house-authored — thrown as HouseJobError so the per-item
+    // catch keeps this copy while mapping raw seam errors to a fallback.
+    throw new HouseJobError(
       "Download failed. The clip URL may be expired or invalid. Re-generate this clip.",
     );
   }
@@ -105,7 +108,7 @@ async function downloadToFile(url: string, dest: string): Promise<DownloadResult
     ctLower.startsWith("application/json") ||
     ctLower.startsWith("application/xml");
   if (isBadContent) {
-    throw new Error(
+    throw new HouseJobError(
       "URL returned something that is not video data. " +
       "The clip URL may be expired or invalid. Re-generate this clip.",
     );
@@ -203,13 +206,14 @@ async function downloadAudioToFile(url: string, dest: string): Promise<DownloadR
   const contentType = res.headers.get("content-type") ?? "";
   const status = res.status;
   if (!res.ok) {
-    throw new Error(
+    // W8-A02: house-authored (HouseJobError) — see downloadToFile.
+    throw new HouseJobError(
       "Audio download failed. The audio URL may be expired or invalid.",
     );
   }
   const ctLower = contentType.toLowerCase();
   if (ctLower.startsWith("text/") || ctLower.startsWith("application/json") || ctLower.startsWith("application/xml")) {
-    throw new Error(
+    throw new HouseJobError(
       "Audio URL returned something that is not audio data. " +
       "The audio URL may be expired or invalid.",
     );
@@ -341,7 +345,7 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
 
       if (!found) {
         const scannedFields = Object.keys(clip.urlFields).join(", ") || "(none)";
-        throw new Error(
+        throw new HouseJobError(
           `Scene ${clip.sceneNumber}: no downloadable URL found. ` +
           `Scanned fields: ${scannedFields}. ` +
           `All values were empty or did not start with http. ` +
@@ -404,8 +408,13 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
         entry.contentType = dlResult.contentType;
       } catch (dlErr) {
         entry.fileWritten = false;
-        throw new Error(
-          `Scene ${clip.sceneNumber} clip download failed: ${dlErr instanceof Error ? dlErr.message : String(dlErr)}`,
+        // W8-A02: the download seam can throw raw fetch / stream prose —
+        // it goes to the log only. The member copy keeps downloadToFile's
+        // own house sentence when that is what failed, else the house
+        // download-failure sentence.
+        req.log.warn({ err: dlErr, scene: clip.sceneNumber }, "[prepare] clip download failed");
+        throw new HouseJobError(
+          `Scene ${clip.sceneNumber} clip download failed: ${memberJobError(dlErr, "Download failed. The clip URL may be expired or invalid. Re-generate this clip.")}`,
         );
       }
 
@@ -423,7 +432,7 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
       }, `Scene ${clip.sceneNumber} download status: ${dlResult.status} content-type: ${dlResult.contentType || "(none)"} local path: ${localPath} bytes written: ${dlResult.bytesWritten}`);
 
       if (!fileExists) {
-        throw new Error(`Scene ${clip.sceneNumber} local export file was not created after write.`);
+        throw new HouseJobError(`Scene ${clip.sceneNumber} local export file was not created after write.`);
       }
 
       const fileSize = statSync(localPath).size;
@@ -436,7 +445,7 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
       }, `Scene ${clip.sceneNumber} file exists: true  file size: ${fileSize} bytes`);
 
       if (fileSize < 2048) {
-        throw new Error(
+        throw new HouseJobError(
           `Scene ${clip.sceneNumber} clip download appears incomplete — file is only ${fileSize} bytes.`,
         );
       }
@@ -459,7 +468,8 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
       }, `Scene ${clip.sceneNumber} ffprobe valid: ${probe.valid}${probe.error ? ` error: ${probe.error}` : ""}`);
 
       if (!probe.valid) {
-        throw new Error(`Scene ${clip.sceneNumber} ffprobe invalid: ${probe.error}`);
+        // probe.error is house text only (W7-D05) — safe to carry.
+        throw new HouseJobError(`Scene ${clip.sceneNumber} ffprobe invalid: ${probe.error}`);
       }
 
       entry.readyForFFmpeg = true;
@@ -471,9 +481,12 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
       }, `Scene ${clip.sceneNumber} ready for FFmpeg: YES ✓`);
 
     } catch (e) {
-      entry.error = e instanceof Error ? e.message : String(e);
+      // W8-A02: only house-authored errors (HouseJobError) reach the
+      // member response verbatim; anything else maps to the house
+      // fallback and the raw error stays in this log line.
+      entry.error = memberJobError(e, `Scene ${clip.sceneNumber} clip could not be prepared. Please try again.`);
       entry.readyForFFmpeg = false;
-      req.log.warn({ scene: clip.sceneNumber, error: entry.error }, `Scene ${clip.sceneNumber} FAILED: ${entry.error}`);
+      req.log.warn({ scene: clip.sceneNumber, err: e, error: entry.error }, `Scene ${clip.sceneNumber} FAILED: ${entry.error}`);
     }
 
     results.push(entry);
@@ -517,16 +530,16 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
 
       const exists = existsSync(audioPath);
       a.fileExistsAfterWrite = exists;
-      if (!exists) throw new Error("Audio file was not created after write.");
+      if (!exists) throw new HouseJobError("Audio file was not created after write.");
 
       a.localPath = audioPath;
       a.fileSize = statSync(audioPath).size;
-      if (a.fileSize < 1024) throw new Error(`Audio download incomplete — only ${a.fileSize} bytes.`);
+      if (a.fileSize < 1024) throw new HouseJobError(`Audio download incomplete — only ${a.fileSize} bytes.`);
 
       const probe = await probeAudio(audioPath, (e) => req.log.error({ err: e }, "[prepare] ffprobe audio probe failed"));
       a.ffprobeValid = probe.valid;
       a.duration = probe.duration;
-      if (!probe.valid) throw new Error(`Audio ffprobe invalid: ${probe.error}`);
+      if (!probe.valid) throw new HouseJobError(`Audio ffprobe invalid: ${probe.error}`);
 
       a.ready = true;
       req.log.info({
@@ -536,9 +549,10 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
         duration: probe.duration.toFixed(2),
       }, `EXPORT DEBUG AUDIO ready: YES ✓ status: ${dl.status} size: ${a.fileSize} bytes duration: ${probe.duration.toFixed(2)}`);
     } catch (e) {
-      a.error = e instanceof Error ? e.message : String(e);
+      // W8-A02: house-only member copy (see the clip catch); raw to log.
+      a.error = memberJobError(e, "Audio download failed. The audio URL may be expired or invalid.");
       a.ready = false;
-      req.log.warn({ error: a.error }, `EXPORT DEBUG AUDIO FAILED: ${a.error}`);
+      req.log.warn({ err: e, error: a.error }, `EXPORT DEBUG AUDIO FAILED: ${a.error}`);
     }
     audio = a;
   } else {
@@ -572,14 +586,21 @@ router.post("/prepare-export-files", requireAuth, async (req, res) => {
     createdAt,
   });
 
+  /* W8-A02: server filesystem paths are internal detail — the response
+     omits exportDir and each entry's localPath. The registry record
+     above keeps them server-side for the export step; the FE
+     diagnostics grid renders "—" for a missing localPath. */
+  const memberClips = results.map(({ localPath: _serverPath, ...rest }) => rest);
+  const memberAudio = audio
+    ? (({ localPath: _serverPath, ...rest }) => rest)(audio)
+    : null;
   res.json({
     prepareId,
-    exportDir,
     allReady,
     totalClips: results.length,
     readyClips: readyCount,
-    clips: results,
-    audio,
+    clips: memberClips,
+    audio: memberAudio,
     audioRequested,
     audioReady,
     createdAt,
