@@ -863,7 +863,7 @@ export default function GroupDetail() {
                       </div>
                     </div>
                   )}
-                  {thhreads.map((th) => (
+                  {threads.map((th) => (
                     <div key={th.id} className="rounded-xl border border-white/10 bg-[#0d0a02] p-4">
                       <div className="flex items-start justify-between gap-2">
                         <button type="button" onClick={() => openThreadView(th.id)} className="min-w-0 text-left">
@@ -899,7 +899,7 @@ export default function GroupDetail() {
                       <p className="mt-1 text-xs text-white/40">
                         {th.author
                           ? <Link href={profileLink(th.author.slug)} className="text-[#e8c86a] hover:underline">{th.author.displayName}</Link>
-                          : t("groupDetail.aMember")} · {thimeAgo(th.last_reply_at ?? th.created_at)} ·{" "}
+                          : t("groupDetail.aMember")} · {timeAgo(th.last_reply_at ?? th.created_at)} ·{" "}
                         <span className="inline-flex items-center gap-1"><MessagesSquare className="h-3 w-3" /> {t("groupDetail.repliesLine", { count: th.reply_count })}</span>
                       </p>
                       {th.tags.length > 0 && (
