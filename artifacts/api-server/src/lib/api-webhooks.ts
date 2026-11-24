@@ -305,6 +305,20 @@ function rowToEndpoint(row: ApiWebhook): WebhookEndpointRow {
   };
 }
 
+/* ─── W8-A01: the member-readable delivery error ────────────────────────
+   Delivery errors are written as house codes only (http_<status>,
+   url_rejected:<house reason>, network_error). Rows stored before that
+   discipline may hold raw fetch prose; the read seam maps anything that
+   is not one of those shapes to the house network code, so a member's
+   delivery history (2D + World settings) never renders server internals. */
+export function memberDeliveryError(error: string | null): string | null {
+  if (error === null) return null;
+  if (error === "network_error" || /^http_\d{3}$/.test(error) || error.startsWith("url_rejected:")) {
+    return error;
+  }
+  return "network_error";
+}
+
 export const drizzleWebhookStore: WebhookStore = {
   async insertEndpoint(v) {
     const [row] = await db.insert(apiWebhooksTable).values(v).returning();
@@ -374,7 +388,7 @@ export const drizzleWebhookStore: WebhookStore = {
       attempt: r.attempt,
       status: r.status,
       responseStatus: r.responseStatus,
-      error: r.error,
+      error: memberDeliveryError(r.error),
       payload: r.payload,
       createdAt: r.createdAt,
     }));
@@ -484,7 +498,12 @@ export async function deliverWithRetries(
       status = res.status;
       if (res.status < 200 || res.status >= 300) error = `http_${res.status}`;
     } catch (err) {
-      error = err instanceof Error ? err.message.slice(0, 300) : "network_error";
+      // W8-A01: raw fetch prose (DNS / TLS / timeout cause detail) goes to
+      // the log only — the stored delivery error is the house code, like
+      // the http_<status> and url_rejected:<reason> shapes in this file.
+      // Members read this field back in their settings (2D + World).
+      logger.warn({ err }, "[api-webhooks] delivery attempt failed");
+      error = "network_error";
     }
     const delivered = error === null;
     await deps.store
