@@ -22683,7 +22683,6 @@
     "emailUnsubscribeArmed": "다시 탭하여 구독 취소",
     "emailUnsubDone": "{{email}} 구독이 취소되었습니다 — 이 목록에서 캠페인 또는 환영 이메일을 더 이상 받지 않습니다.",
     "emailUnsubFailed": "해당 팬의 구독을 취소할 수 없습니다. 다시 시도하세요.",
-    "emailSegmentsLine": "저장된 오디언스: {{list}}",
     "emailNewsletterTitle": "뉴스레터 + 캠페인",
     "emailTopicAria": "뉴스레터 주제",
     "emailTopicPlaceholder": "뉴스레터는 무엇에 관한 것인가요?",

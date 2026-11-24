@@ -22681,7 +22681,6 @@
     "emailUnsubscribeArmed": "もう一度タップして登録解除",
     "emailUnsubDone": "{{email}}の登録を解除しました — このリストからのキャンペーンやウェルカムメールはもう届きません。",
     "emailUnsubFailed": "そのファンの登録を解除できませんでした。もう一度お試しください。",
-    "emailSegmentsLine": "保存済みオーディエンス：{{list}}",
     "emailNewsletterTitle": "ニュースレター + キャンペーン",
     "emailTopicAria": "ニュースレターのトピック",
     "emailTopicPlaceholder": "ニュースレターは何についてですか？",

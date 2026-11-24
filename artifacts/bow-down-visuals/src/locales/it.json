@@ -22710,7 +22710,6 @@
     "emailUnsubscribeArmed": "Tocca di nuovo per disiscriverti",
     "emailUnsubDone": "{{email}} è disiscritto — non riceverà più email di campagne o di benvenuto da questa lista.",
     "emailUnsubFailed": "Impossibile disiscrivere quel fan. Riprova.",
-    "emailSegmentsLine": "Pubblici salvati: {{list}}",
     "emailNewsletterTitle": "Newsletter + campagne",
     "emailTopicAria": "Argomento della newsletter",
     "emailTopicPlaceholder": "Di cosa parla la newsletter?",

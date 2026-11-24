@@ -22791,7 +22791,6 @@
     "emailUnsubscribeArmed": "اضغط مجددًا لإلغاء الاشتراك",
     "emailUnsubDone": "تم إلغاء اشتراك {{email}} — لن يتلقى رسائل الحملات أو الترحيب من هذه القائمة بعد الآن.",
     "emailUnsubFailed": "تعذر إلغاء اشتراك هذا المعجب. حاول مجددًا.",
-    "emailSegmentsLine": "الجماهير المحفوظة: {{list}}",
     "emailNewsletterTitle": "النشرة + الحملات",
     "emailTopicAria": "موضوع النشرة",
     "emailTopicPlaceholder": "ما موضوع النشرة؟",

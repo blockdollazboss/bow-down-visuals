@@ -22710,7 +22710,6 @@
     "emailUnsubscribeArmed": "Touchez à nouveau pour vous désabonner",
     "emailUnsubDone": "{{email}} est désabonné — il ne recevra plus d'e-mails de campagne ou de bienvenue de cette liste.",
     "emailUnsubFailed": "Impossible de désabonner ce fan. Réessayez.",
-    "emailSegmentsLine": "Audiences enregistrées : {{list}}",
     "emailNewsletterTitle": "Newsletter + campagnes",
     "emailTopicAria": "Sujet de la newsletter",
     "emailTopicPlaceholder": "De quoi parle la newsletter ?",

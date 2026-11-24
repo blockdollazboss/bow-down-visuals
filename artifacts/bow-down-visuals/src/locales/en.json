@@ -22683,7 +22683,6 @@
     "emailUnsubscribeArmed": "Tap again to unsubscribe",
     "emailUnsubDone": "{{email}} is unsubscribed — they won't get campaign or welcome emails from this list anymore.",
     "emailUnsubFailed": "Couldn't unsubscribe that fan. Try again.",
-    "emailSegmentsLine": "Saved audiences: {{list}}",
     "emailNewsletterTitle": "Newsletter + campaigns",
     "emailTopicAria": "Newsletter topic",
     "emailTopicPlaceholder": "What's the newsletter about?",

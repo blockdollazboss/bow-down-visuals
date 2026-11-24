@@ -22683,7 +22683,6 @@
     "emailUnsubscribeArmed": "सदस्यता छोड़ने के लिए फिर टैप करें",
     "emailUnsubDone": "{{email}} ने सदस्यता छोड़ दी है — उन्हें अब इस सूची से अभियान या स्वागत ईमेल नहीं मिलेंगे।",
     "emailUnsubFailed": "उस प्रशंसक की सदस्यता नहीं छुड़ाई जा सकी। फिर कोशिश करें।",
-    "emailSegmentsLine": "सहेजे गए दर्शक: {{list}}",
     "emailNewsletterTitle": "न्यूज़लेटर + अभियान",
     "emailTopicAria": "न्यूज़लेटर का विषय",
     "emailTopicPlaceholder": "न्यूज़लेटर किस बारे में है?",

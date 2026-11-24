@@ -22710,7 +22710,6 @@
     "emailUnsubscribeArmed": "Toca de nuevo para cancelar la suscripción",
     "emailUnsubDone": "{{email}} ha cancelado su suscripción — ya no recibirá correos de campaña ni de bienvenida de esta lista.",
     "emailUnsubFailed": "No se pudo cancelar la suscripción de ese fan. Inténtalo de nuevo.",
-    "emailSegmentsLine": "Audiencias guardadas: {{list}}",
     "emailNewsletterTitle": "Boletín + campañas",
     "emailTopicAria": "Tema del boletín",
     "emailTopicPlaceholder": "¿De qué trata el boletín?",

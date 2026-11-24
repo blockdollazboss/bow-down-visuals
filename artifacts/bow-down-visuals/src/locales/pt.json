@@ -22710,7 +22710,6 @@
     "emailUnsubscribeArmed": "Toque novamente para cancelar a assinatura",
     "emailUnsubDone": "{{email}} cancelou a assinatura — não receberá mais e-mails de campanha ou de boas-vindas desta lista.",
     "emailUnsubFailed": "Não foi possível cancelar a assinatura desse fã. Tente novamente.",
-    "emailSegmentsLine": "Públicos salvos: {{list}}",
     "emailNewsletterTitle": "Newsletter + campanhas",
     "emailTopicAria": "Tema da newsletter",
     "emailTopicPlaceholder": "Sobre o que é a newsletter?",

@@ -22683,7 +22683,6 @@
     "emailUnsubscribeArmed": "Erneut tippen zum Abmelden",
     "emailUnsubDone": "{{email}} ist abgemeldet — sie erhalten keine Kampagnen- oder Willkommens-E-Mails mehr von dieser Liste.",
     "emailUnsubFailed": "Dieser Fan konnte nicht abgemeldet werden. Versuche es erneut.",
-    "emailSegmentsLine": "Gespeicherte Zielgruppen: {{list}}",
     "emailNewsletterTitle": "Newsletter + Kampagnen",
     "emailTopicAria": "Newsletter-Thema",
     "emailTopicPlaceholder": "Worum geht es im Newsletter?",
