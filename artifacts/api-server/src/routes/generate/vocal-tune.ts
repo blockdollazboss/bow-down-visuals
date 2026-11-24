@@ -577,9 +577,11 @@ router.post("/vocal-tune", requireAuth, upload.single("audio"), async (req: Requ
       sourceBuffer = buf;
       sourceName = "audio-url";
     } catch (err) {
-      res.status(400).json({
-        error: `Could not download the source audio (${err instanceof Error ? err.message : "fetch failed"}).`,
-      });
+      // W8-A04: the try wraps a plain fetch — its raw prose (and the
+      // seam's own status/size fragments) stays server-side; the member
+      // copy is the house sentence alone, no interpolated err.message.
+      logger.warn({ err }, "[vocal-tune] source audio download failed");
+      res.status(400).json({ error: "Could not download the source audio." });
       return;
     }
   } else {

@@ -25,6 +25,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../../middlewares/require-auth";
 import { recordGenerationHistory, markGenerationHistoryCharged } from "../../lib/payment-record";
+import { HouseJobError, memberJobError } from "../../lib/job-error";
 import {
   chargeCredits,
   refundCredits,
@@ -120,7 +121,7 @@ async function downloadSourceAudio(
       .from(songsTable)
       .where(and(eq(songsTable.id, songId), eq(songsTable.user_id, userId)))
       .limit(1);
-    if (!song) throw new Error("Song not found in your library.");
+    if (!song) throw new HouseJobError("Song not found in your library.");
     // Prefer the stable storage ref; fall back to the stored URL.
     if (song.audio_path) {
       // Try R2 first (new storage), then legacy Supabase ref.
@@ -145,12 +146,12 @@ async function downloadSourceAudio(
       }
     }
     const r = await fetch(song.audio_url, { signal: AbortSignal.timeout(60_000) });
-    if (!r.ok) throw new Error(`Could not download the original audio (${r.status}).`);
+    if (!r.ok) throw new HouseJobError(`Could not download the original audio (${r.status}).`);
     return { buffer: Buffer.from(await r.arrayBuffer()), title: song.title };
   }
   // Ad-hoc audio URL (not yet in the library).
   const r = await fetch(audioUrl!, { signal: AbortSignal.timeout(60_000) });
-  if (!r.ok) throw new Error(`Could not download the source audio (${r.status}).`);
+  if (!r.ok) throw new HouseJobError(`Could not download the source audio (${r.status}).`);
   return { buffer: Buffer.from(await r.arrayBuffer()), title: "Untitled song" };
 }
 
@@ -250,7 +251,11 @@ router.post("/song-cover", requireAuth, async (req, res) => {
     sourceBuffer = dl.buffer;
     sourceTitle = dl.title;
   } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : "Could not load the source song." });
+    // W8-A04: the helper's house throws (HouseJobError) keep their copy;
+    // raw fetch prose from its plain fetch calls maps to the house
+    // fallback and stays in this log line.
+    req.log.warn({ err }, "song-cover: source download failed");
+    res.status(400).json({ error: memberJobError(err, "Could not load the source song.") });
     return;
   }
 
