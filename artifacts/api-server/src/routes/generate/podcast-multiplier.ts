@@ -61,6 +61,7 @@ import {
 } from "../../lib/objectStorage";
 import { transcribeAudioTimed, type TimedSegment } from "../../lib/transcription";
 import { probeDurationSeconds, formatTimestamp, type Chapter } from "./podcast";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -302,7 +303,7 @@ async function renderAudiogram(
 }
 
 async function downloadToFile(url: string, outPath: string): Promise<number> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(180_000) });
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(180_000) });
   if (!res.ok) throw new Error(`Could not download the episode audio (${res.status})`);
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.length === 0) throw new Error("The episode audio came back empty");

@@ -6,6 +6,7 @@ import { generationLimiter } from "../../lib/rate-limit";
 import { chargeCredits as chargeCreditsAtomic, LedgerWriteError } from "../../lib/credits";
 import { saveGeneration, asVaultId } from "../../lib/save-generation";
 import { r2Upload } from "../../lib/r2-client";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 
@@ -37,7 +38,7 @@ const NANO_ASPECT = {
 
 /** Fetches an https image URL and returns it as base64 + mime type. */
 async function fetchImageAsBase64(url: string): Promise<{ data: string; mimeType: string }> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(60_000) });
   if (!res.ok) throw new Error(`Source photo download failed (${res.status})`);
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.length === 0 || buf.length > 12 * 1024 * 1024) {

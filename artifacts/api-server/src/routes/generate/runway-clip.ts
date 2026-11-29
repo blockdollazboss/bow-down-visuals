@@ -61,6 +61,7 @@ import {
 } from "./clip-references";
 import type { ClipModel } from "./clip-pricing";
 import type { PackIngredients } from "@workspace/db";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 /* Site credits charged per second of Seedance 2.5 video, per resolution tier.
@@ -151,7 +152,7 @@ async function recordDurableClipCharge(
 }
 
 async function downloadToFile(url: string, dest: string): Promise<void> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(120_000) });
   if (!res.ok) throw new Error(`Download failed (${res.status}): ${url.slice(0, 80)}`);
   const ws = createWriteStream(dest);
   await pipeline(res.body as Parameters<typeof pipeline>[0], ws);
@@ -760,7 +761,7 @@ const submitRunwayClipHandler = async (req: Request, res: Response) => {
       let imageMimeType: string | undefined;
       if (refPlan.singleUrl) {
         try {
-          const imgRes = await fetch(refPlan.singleUrl, { signal: AbortSignal.timeout(60_000) });
+          const imgRes = await fetchPublicUrl(refPlan.singleUrl, { signal: AbortSignal.timeout(60_000) });
           if (imgRes.ok) {
             const buf = Buffer.from(await imgRes.arrayBuffer());
             if (buf.length > 0 && buf.length <= 8 * 1024 * 1024) {
@@ -779,7 +780,7 @@ const submitRunwayClipHandler = async (req: Request, res: Response) => {
       let lastFrameMimeType: string | undefined;
       if (endFrameUrl && imageBase64) {
         try {
-          const efRes = await fetch(endFrameUrl, { signal: AbortSignal.timeout(60_000) });
+          const efRes = await fetchPublicUrl(endFrameUrl, { signal: AbortSignal.timeout(60_000) });
           if (efRes.ok) {
             const buf = Buffer.from(await efRes.arrayBuffer());
             if (buf.length > 0 && buf.length <= 8 * 1024 * 1024) {

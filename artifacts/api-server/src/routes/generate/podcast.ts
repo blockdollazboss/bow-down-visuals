@@ -61,6 +61,7 @@ import {
   attributionOptIn,
   ATTRIBUTION_TEXT,
 } from "../../lib/attribution";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -394,7 +395,7 @@ export async function probeDurationSeconds(mediaPath: string): Promise<number> {
 
 /** Download a remote file to a local path. */
 async function downloadToFile(url: string, outPath: string): Promise<void> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(180_000) });
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(180_000) });
   if (!res.ok) throw new Error(`Download failed (${res.status})`);
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.length === 0) throw new Error("Downloaded file is empty");

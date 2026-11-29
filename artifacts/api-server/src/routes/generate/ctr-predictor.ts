@@ -10,6 +10,7 @@ import { requireAuth } from "../../middlewares/require-auth";
 import { chargeCredits, refundCredits,
   refundCreditsGuaranteed, OutOfCreditsError, buildChargeIdempotencyKey, voidChargeIdempotencyKey } from "../../lib/credits";
 import { findStoredGenerationResult, storeGenerationResult } from "../../lib/generation-stored-results";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -72,7 +73,7 @@ async function thumbnailToDataUrl(imageUrl: string): Promise<string> {
   const rawPath = join(workDir, "raw");
   const smallPath = join(workDir, "small.jpg");
   try {
-    const res = await fetch(imageUrl, { signal: AbortSignal.timeout(60_000) });
+    const res = await fetchPublicUrl(imageUrl, { signal: AbortSignal.timeout(60_000) });
     if (!res.ok) throw new Error("Could not download the thumbnail image.");
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length > 15 * 1024 * 1024) throw new Error("Thumbnail image is too large (max 15 MB).");

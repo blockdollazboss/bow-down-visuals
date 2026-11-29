@@ -59,6 +59,7 @@ import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
 import { tmpUploadStorage, createAdminAwareUpload } from "../../lib/upload-storage";
 import { uploadFileStreamToSupabaseStorage, SUPABASE_CLIPS_BUCKET } from "../../lib/objectStorage";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -225,7 +226,7 @@ interface TranscriptSegment {
 /** 2026-10-12 OOM fix: stream a remote video to a temp file instead of
  *  buffering it in RAM. Caller owns the file and must unlink it. */
 async function downloadUrlToTempFile(url: string, prefix: string): Promise<string> {
-  const resp = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+  const resp = await fetchPublicUrl(url, { signal: AbortSignal.timeout(120_000) });
   if (!resp.ok) throw new Error(`fetch failed: ${resp.status}`);
   if (!resp.body) throw new Error("fetch returned no body");
   const dest = join(tmpdir(), `${prefix}-${randomUUID()}.mp4`);

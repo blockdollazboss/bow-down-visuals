@@ -56,6 +56,7 @@ import {
   parseSupabaseStorageRefBucketed,
   downloadStorageObjectBuffer,
 } from "../lib/objectStorage";
+import { fetchPublicUrl } from "../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -139,7 +140,7 @@ async function downloadAudio(song: typeof songsTable.$inferSelect | null, audioU
   }
   const url = song?.audio_url || audioUrl;
   if (!url) throw new Error("No audio to work from — pass songId or audioUrl.");
-  const r = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  const r = await fetchPublicUrl(url, { signal: AbortSignal.timeout(60_000) });
   if (!r.ok) throw new Error(`Could not download song audio (${r.status})`);
   return Buffer.from(await r.arrayBuffer());
 }

@@ -30,6 +30,7 @@ import {
   attributionOptIn,
   resolveAttributionFont,
 } from "../../lib/attribution";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -288,7 +289,7 @@ router.post("/meme", requireAuth, async (req, res) => {
     const imageUrl = parsed.data.customImageUrl ?? template!.imageUrl;
     const boxes = template ? template.boxes : CUSTOM_IMAGE_BOXES;
 
-    const imgRes = await fetch(imageUrl, { signal: AbortSignal.timeout(120_000) });
+    const imgRes = await fetchPublicUrl(imageUrl, { signal: AbortSignal.timeout(120_000) });
     if (!imgRes.ok) throw new Error("Could not download the meme image.");
     await writeFile(inputPath, Buffer.from(await imgRes.arrayBuffer()));
 

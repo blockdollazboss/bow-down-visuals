@@ -17,6 +17,7 @@ import {
   clampDevelop, buildRenderArgs, buildDevelopFilter, normalizeOutputSpecs, runBatchLookSync,
   type PhotoOutputSpec,
 } from "../../lib/photo-render";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 /**
  * Photo desk editor endpoints (Stack 7). Editing is FREE (editor-free
@@ -57,7 +58,7 @@ function watermarkPath(): string | null {
 
 async function downloadImage(imageUrl: string, dest: string): Promise<void> {
   if (!/^https?:\/\//i.test(imageUrl)) throw new HouseJobError("Image URL must be http(s).");
-  const res = await fetch(imageUrl, { signal: AbortSignal.timeout(30_000) });
+  const res = await fetchPublicUrl(imageUrl, { signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new HouseJobError(`Could not download the photo (${res.status}).`);
   await writeFile(dest, Buffer.from(await res.arrayBuffer()));
 }

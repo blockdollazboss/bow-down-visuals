@@ -29,6 +29,7 @@ import {
   uploadMediaToSupabaseStorage,
   refreshSupabaseStorageUrl,
 } from "../../lib/objectStorage";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 
@@ -454,7 +455,7 @@ async function fitToSize(inputPath: string, outputPath: string, width: number, h
  *  false on any failure — a missing image is never fatal to a pack. */
 async function fetchImageToFile(url: string, outputPath: string): Promise<boolean> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+    const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(60_000) });
     if (!res.ok) return false;
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length < 1024 || buf.length > 25 * 1024 * 1024) return false;

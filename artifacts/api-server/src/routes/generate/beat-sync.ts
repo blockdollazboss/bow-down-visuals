@@ -27,6 +27,7 @@ import {
   uploadMediaToSupabaseStorage,
   refreshSupabaseStorageUrl,
 } from "../../lib/objectStorage";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -236,7 +237,7 @@ router.post("/beat-sync", requireAuth, async (req, res) => {
       [videoUrl, videoPath],
       [audioUrl, audioPath],
     ] as const) {
-      const r = await fetch(url, { signal: AbortSignal.timeout(180_000) });
+      const r = await fetchPublicUrl(url, { signal: AbortSignal.timeout(180_000) });
       if (!r.ok) throw new Error(`Could not download ${dest === videoPath ? "video" : "audio"}.`);
       const buf = Buffer.from(await r.arrayBuffer());
       if (buf.length > 200 * 1024 * 1024) {

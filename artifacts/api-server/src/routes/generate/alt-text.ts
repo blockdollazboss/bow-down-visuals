@@ -13,6 +13,7 @@ import {
   buildAltTextUserPrompt,
   parseAltTextResponse,
 } from "../../lib/alt-text";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -62,7 +63,7 @@ async function imageToDataUrl(source: { url?: string; dataUrl?: string }): Promi
     if (source.dataUrl) {
       buf = Buffer.from(source.dataUrl.split(",", 2)[1] ?? "", "base64");
     } else {
-      const res = await fetch(source.url!, { signal: AbortSignal.timeout(30_000) });
+      const res = await fetchPublicUrl(source.url!, { signal: AbortSignal.timeout(30_000) });
       if (!res.ok) throw new Error("Could not download that image.");
       buf = Buffer.from(await res.arrayBuffer());
     }

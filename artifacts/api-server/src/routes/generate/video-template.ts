@@ -35,6 +35,7 @@ import {
 import { logger } from "../../lib/logger";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -179,7 +180,7 @@ async function probeMedia(path: string): Promise<{ duration: number | null; hasV
 }
 
 async function downloadTo(path: string, url: string, slotLabel: string): Promise<void> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(180_000) });
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(180_000) });
   if (!res.ok) {
     throw new Error(`Could not download media for slot "${slotLabel}" (HTTP ${res.status}).`);
   }

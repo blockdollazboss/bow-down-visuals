@@ -12,6 +12,7 @@ import {
   uploadMediaToSupabaseStorage,
   refreshSupabaseStorageUrl,
 } from "../lib/objectStorage";
+import { fetchPublicUrl } from "../lib/safe-fetch";
 
 const router = Router();
 
@@ -47,7 +48,7 @@ interface VariantSpec {
 
 /** Download the generated source thumbnail so it can ride along as the edit reference. */
 async function fetchSourceFile(sourceImageUrl: string) {
-  const resp = await fetch(sourceImageUrl, { redirect: "follow" });
+  const resp = await fetchPublicUrl(sourceImageUrl);
   if (!resp.ok) {
     throw new Error(`Could not fetch source thumbnail (HTTP ${resp.status}).`);
   }
