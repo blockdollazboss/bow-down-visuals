@@ -71,6 +71,7 @@ import { normalizeContests } from "@/lib/world/contests";
 import { normalizeLeaderboard, type Leaderboard } from "@/lib/world/treasury-quests";
 import { CreatorProfileCreateCard } from "@/components/world/native/CreatorProfileCreate";
 import ContestHubWidget from "@/components/challenges/ContestHubWidget";
+import { First100FansCard } from "@/components/First100FansCard";
 import { PageDesignerBench } from "@/components/world/native/PageDesignerBench";
 import { AlbumsDesk } from "@/components/world/native/AlbumsDesk";
 import { SponsorDepthDesk } from "@/components/world/native/SponsorDepthDesk";
@@ -1049,6 +1050,14 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
             </div>
           </NativeCard>
         ) : null}
+
+        {/* W9-B24 — the First 100 Fans milestone card, mounted whole
+            in the widget grid: the load (GET /api/first100) plus the
+            celebrate + dismiss verbs ride inside the component,
+            exactly as on the dashboard. */}
+        <div data-testid="world-studio-first-100-fans">
+          <First100FansCard />
+        </div>
 
         {/* Albums & EPs (stack1100 parity): album building — draft,
             tracklist, publish — on the /api/albums rails, in the
