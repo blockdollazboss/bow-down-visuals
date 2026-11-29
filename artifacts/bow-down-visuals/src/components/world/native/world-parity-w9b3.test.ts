@@ -162,10 +162,12 @@ describe("W9-B20 — Course Builder authoring docked in the Academy desk", () =>
 describe("W9-B21 — Sponsor Pipeline full panel docked in StudioBoard", () => {
   it("mounts the 2D panel whole after SponsorDepthDesk", () => {
     expect(studioBoard).toContain(
-      'import SponsorPipeline from "@/components/wave8/SponsorPipeline";',
+      'import SponsorPipelinePanel from "@/components/wave8/SponsorPipeline";',
     );
     expect(studioBoard).toContain('data-testid="world-studio-sponsor-pipeline"');
-    expect(studioBoard).toContain("<SponsorPipeline />");
+    expect(studioBoard).toContain("<SponsorPipelinePanel />");
+    // The component is aliased: `SponsorPipeline` is already the
+    // sponsors-summary type from @/lib/world/studio-board.
   });
 
   it("deal CRUD + the 50 VB follow-up draft ride inside the panel", () => {

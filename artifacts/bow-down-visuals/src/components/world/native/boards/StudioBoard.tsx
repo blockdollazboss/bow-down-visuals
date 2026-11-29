@@ -72,7 +72,7 @@ import { normalizeLeaderboard, type Leaderboard } from "@/lib/world/treasury-que
 import { CreatorProfileCreateCard } from "@/components/world/native/CreatorProfileCreate";
 import ContestHubWidget from "@/components/challenges/ContestHubWidget";
 import { First100FansCard } from "@/components/First100FansCard";
-import SponsorPipeline from "@/components/wave8/SponsorPipeline";
+import SponsorPipelinePanel from "@/components/wave8/SponsorPipeline";
 import { PageDesignerBench } from "@/components/world/native/PageDesignerBench";
 import { AlbumsDesk } from "@/components/world/native/AlbumsDesk";
 import { SponsorDepthDesk } from "@/components/world/native/SponsorDepthDesk";
@@ -1079,7 +1079,7 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
           ride inside the component. The sponsors card above stays
           the summary; this is the working panel. */}
       <div data-testid="world-studio-sponsor-pipeline">
-        <SponsorPipeline />
+        <SponsorPipelinePanel />
       </div>
 
       {/* Thy Books (stack1400 parity wave 2): the whole books line —
