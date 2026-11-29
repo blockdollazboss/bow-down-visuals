@@ -12257,6 +12257,30 @@
       "usedConfirm": "दृश्य में लोड हुआ.",
       "usedTitle": "कैमरा मूव लागू",
       "usedDetail": "समृद्ध प्रॉम्प्ट दृश्य {{scene}} में लोड हुआ."
+    },
+    "streamAlertOverlay": {
+      "newFollowerLabel": "New follower",
+      "previewLabel": "Preview",
+      "testAlertButton": "Test alert",
+      "testAlertTitle": "Preview how alerts pop up on your Program feed — only you see this",
+      "tipLabel": "Tip"
+    },
+    "overlayAlertCard": {
+      "followEyebrow": "New follower",
+      "memberEyebrow": "New member",
+      "testBadge": "Test",
+      "testEyebrow": "Test alert",
+      "tipEyebrow": "New tip"
+    },
+    "overlayGoalBar": {
+      "goalProgress": "{{raised}} / {{goal}} Visual Bucs",
+      "latestFollower": "Latest follower — {{name}}",
+      "tipGoalLabel": "Tip goal",
+      "tipGoalProgressLabel": "Tip goal progress"
+    },
+    "nowPlayingCard": {
+      "nowPlayingLabel": "Now playing",
+      "trackProgressLabel": "Track progress"
     }
   },
   "library": {

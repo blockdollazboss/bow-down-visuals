@@ -13663,6 +13663,30 @@
       "usedConfirm": "Chargé dans la scène.",
       "usedTitle": "Mouvement de caméra appliqué",
       "usedDetail": "Prompt enrichi chargé dans la scène {{scene}}."
+    },
+    "streamAlertOverlay": {
+      "newFollowerLabel": "New follower",
+      "previewLabel": "Preview",
+      "testAlertButton": "Test alert",
+      "testAlertTitle": "Preview how alerts pop up on your Program feed — only you see this",
+      "tipLabel": "Tip"
+    },
+    "overlayAlertCard": {
+      "followEyebrow": "New follower",
+      "memberEyebrow": "New member",
+      "testBadge": "Test",
+      "testEyebrow": "Test alert",
+      "tipEyebrow": "New tip"
+    },
+    "overlayGoalBar": {
+      "goalProgress": "{{raised}} / {{goal}} Visual Bucs",
+      "latestFollower": "Latest follower — {{name}}",
+      "tipGoalLabel": "Tip goal",
+      "tipGoalProgressLabel": "Tip goal progress"
+    },
+    "nowPlayingCard": {
+      "nowPlayingLabel": "Now playing",
+      "trackProgressLabel": "Track progress"
     }
   },
   "cartoonStudio": {

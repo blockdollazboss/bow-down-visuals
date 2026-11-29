@@ -1,5 +1,6 @@
 import { Target } from "lucide-react";
 import { formatVb, goalPercent, type OverlayStateData } from "@/lib/stream-overlay-client";
+import { useTranslation } from "react-i18next";
 
 /* ─── Overlay tip-goal bar (stack900 lane C2) ─────────────────────────────
    The goal bar a creator's OBS / Streamlabs overlay shows. Same
@@ -16,6 +17,7 @@ export function OverlayGoalBar({
   state: OverlayStateData | null;
   style: "dark" | "light";
 }) {
+  const { t } = useTranslation();
   if (!state) return null;
   const percent = goalPercent(state.goal);
   if (percent === null || state.goal.goalVb === null) return null;
@@ -40,7 +42,7 @@ export function OverlayGoalBar({
           className="text-[11px] font-black uppercase tracking-[0.18em]"
           style={{ color: light ? "#7A5A12" : "#E8C86A" }}
         >
-          Tip goal
+          {t("wave9.overlayGoalBar.tipGoalLabel")}
         </span>
         <span data-testid="overlay-goal-percent" className="ml-auto text-sm font-black">
           {percent}%
@@ -53,7 +55,7 @@ export function OverlayGoalBar({
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label="Tip goal progress"
+        aria-label={t("wave9.overlayGoalBar.tipGoalProgressLabel")}
       >
         <div
           data-testid="overlay-goal-fill"
@@ -65,7 +67,7 @@ export function OverlayGoalBar({
         />
       </div>
       <p className="mt-2 text-sm font-bold">
-        {formatVb(state.goal.totalVb)} / {formatVb(state.goal.goalVb)} Visual Bucs
+        {t("wave9.overlayGoalBar.goalProgress", { raised: formatVb(state.goal.totalVb), goal: formatVb(state.goal.goalVb) })}
       </p>
       {state.latestFollower && (
         <p
@@ -73,7 +75,7 @@ export function OverlayGoalBar({
           className="mt-1 text-xs font-semibold"
           style={{ color: light ? "#6B5B36" : "#CFC4A5" }}
         >
-          Latest follower — {state.latestFollower.displayName}
+          {t("wave9.overlayGoalBar.latestFollower", { name: state.latestFollower.displayName })}
         </p>
       )}
     </div>

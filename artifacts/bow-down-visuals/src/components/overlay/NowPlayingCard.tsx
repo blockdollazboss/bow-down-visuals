@@ -1,5 +1,6 @@
 import { Music } from "lucide-react";
 import {
+import { useTranslation } from "react-i18next";
   formatClock,
   nowPlayingElapsedSec,
   nowPlayingProgress,
@@ -29,6 +30,7 @@ export function NowPlayingCard({
   style: "dark" | "light";
   nowMs: number;
 }) {
+  const { t } = useTranslation();
   if (!nowPlaying) return null;
   const light = style === "light";
   const percent = nowPlayingProgress(nowPlaying, nowMs);
@@ -53,7 +55,7 @@ export function NowPlayingCard({
           className="text-[11px] font-black uppercase tracking-[0.18em]"
           style={{ color: light ? "#7A5A12" : "#E8C86A" }}
         >
-          Now playing
+          {t("wave9.nowPlayingCard.nowPlayingLabel")}
         </span>
         {percent !== null && (
           <span data-testid="overlay-now-playing-percent" className="ml-auto text-sm font-black">
@@ -77,7 +79,7 @@ export function NowPlayingCard({
             aria-valuenow={percent}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Track progress"
+            aria-label={t("wave9.nowPlayingCard.trackProgressLabel")}
           >
             <div
               data-testid="overlay-now-playing-fill"
