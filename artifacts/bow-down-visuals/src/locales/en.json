@@ -14068,6 +14068,11 @@
       "learningPathFeature": "Academy Learning Path",
       "lessonFeature": "Academy Lesson"
     },
+    "shopStands": {
+      "aiImagePremiumFeature": "Product Image — Premium",
+      "altTextLabel": "Describe the product photo for screen readers",
+      "perkSuggesterFeature": "Membership perk suggester"
+    },
     "directEdit": {
       "appliedNote": "Edits applied to your timeline.",
       "appliedSkipped": "Skipped {{count}}",
