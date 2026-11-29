@@ -1179,6 +1179,14 @@ export function LiveStudioDesk({ isLight, onStreamChange }: { isLight: boolean; 
           <div data-testid="world-live-battles-creator">
             <LiveBattlesPanel showMine />
           </div>
+
+          {/* Stack 50 Wave 9 B11 — Mod Console: the automod rules +
+              flag/mute/deletion log for your live chat, beside the
+              stream controls. Owner-only rules; the log is the audit
+              trail for every flag, mute, and deletion. */}
+          <div data-testid="world-live-mod-console">
+            <ModConsolePanel />
+          </div>
         </>
       )}
     </div>
