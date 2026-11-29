@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Ban, Check, Copy, EyeOff, KeyRound, RefreshCw } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiJson } from "@/lib/social-api";
+import { useTranslation } from "react-i18next";
 
 /* ── RTMP ingest key (migration 0194) ───────────────────────────────────
    The mirror of DestinationKeysPanel: destinations are keys OUT, this
@@ -37,6 +38,7 @@ interface IngestKeyResponse extends IngestStatusResponse {
 }
 
 export default function IngestKeyPanel() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [ingest, setIngest] = useState<IngestKeyDto | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -57,7 +59,7 @@ export default function IngestKeyPanel() {
       setTitle(res.ingest.stream_title ?? "");
       setLoadError(null);
     } catch {
-      setLoadError("Your stream key status couldn't load. Try again in a moment.");
+      setLoadError(t("wave9.ingestKeyPanel.loadFailed"));
     }
   }, [getAccessToken]);
 
@@ -72,7 +74,7 @@ export default function IngestKeyPanel() {
       try {
         await fn();
       } catch (err) {
-        setNote(plainErrorText(err, "Something went wrong. Try again."));
+        setNote(plainErrorText(err, t("wave9.ingestKeyPanel.genericFailed")));
       } finally {
         setBusy(null);
       }
@@ -104,7 +106,7 @@ export default function IngestKeyPanel() {
       setRevealedKey(res.stream_key);
       setKeyNotReshown(false);
       setConfirmingRegen(false);
-      setNote("New key created — copy it now, because it can't be shown again. The old key stopped working the moment this one was made, so update your program before you go live.");
+      setNote(t("wave9.ingestKeyPanel.newKeyNote"));
     });
 
   const revoke = () =>
@@ -116,7 +118,7 @@ export default function IngestKeyPanel() {
       setRevealedKey(null);
       setKeyNotReshown(false);
       setConfirmingRegen(false);
-      setNote("Key revoked. Nothing can stream with it now — create a fresh key whenever you're ready.");
+      setNote(t("wave9.ingestKeyPanel.revokedNote"));
     });
 
   const saveTitle = () =>
@@ -126,7 +128,7 @@ export default function IngestKeyPanel() {
         body: JSON.stringify({ stream_title: title.trim() ? title.trim() : null }),
       });
       setIngest(res.ingest);
-      setNote("Saved. Streams your program starts will use this title.");
+      setNote(t("wave9.ingestKeyPanel.savedNote"));
     });
 
   const copy = async (label: string, value: string) => {
@@ -135,7 +137,7 @@ export default function IngestKeyPanel() {
       setCopied(label);
       setTimeout(() => setCopied((c) => (c === label ? null : c)), 2000);
     } catch {
-      setNote("Copy didn't work here — select the text and copy it manually.");
+      setNote(t("wave9.ingestKeyPanel.copyFailed"));
     }
   };
 
@@ -143,20 +145,15 @@ export default function IngestKeyPanel() {
     <section className="mx-auto w-full max-w-5xl px-4 pb-10" data-testid="ingest-key-panel">
       <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 text-white">
         <h2 className="flex items-center gap-2 text-lg font-black">
-          <KeyRound className="h-5 w-5 text-[#e8c86a]" /> Stream from your own software
+          <KeyRound className="h-5 w-5 text-[#e8c86a]" /> {t("wave9.ingestKeyPanel.title")}
         </h2>
         {(!ingest || ingest.enabled) && (
           <>
             <p className="mt-1 text-sm text-white/50">
-              Prefer OBS, VirtualDJ, Serato or djay? Point your program at the server below with your personal
-              stream key and it becomes your Go Live source — same stage, same chat, same replay. Your key is
-              yours alone: anyone holding it can stream as you, so treat it like a password.
+              {t("wave9.ingestKeyPanel.blurb1")}
             </p>
             <p className="mt-2 text-sm text-white/50">
-              One honest limit: your program's feed goes out exactly as it arrives. This stage passes it through —
-              it doesn't re-encode or build a quality ladder — so the picture your viewers get is the one rendition
-              you send. Set your encoder's bitrate with your viewers' connections in mind, and only one program
-              can stream on your key at a time.
+              {t("wave9.ingestKeyPanel.blurb2")}
             </p>
           </>
         )}
@@ -166,14 +163,14 @@ export default function IngestKeyPanel() {
 
         {ingest && !ingest.enabled && (
           <p className="mt-4 rounded-xl border border-white/10 px-3 py-2 text-sm text-white/60">
-            Streaming from other software isn't open yet — it arrives with the launch setup. Your built-in studio works today.
+            {t("wave9.ingestKeyPanel.notOpenNote")}
           </p>
         )}
 
         {ingest && ingest.enabled && (
           <div className="mt-4 space-y-4">
             <div>
-              <label className="text-xs font-bold uppercase tracking-wide text-white/40">Server URL</label>
+              <label className="text-xs font-bold uppercase tracking-wide text-white/40">{t("wave9.ingestKeyPanel.serverUrlLabel")}</label>
               {ingest.ingest_url ? (
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   <code className="min-w-0 flex-1 truncate rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm">{ingest.ingest_url}</code>
@@ -182,18 +179,18 @@ export default function IngestKeyPanel() {
                     onClick={() => void copy("url", ingest.ingest_url!)}
                     className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-3 py-2 text-sm font-semibold transition hover:border-[#e8c86a]/60"
                   >
-                    {copied === "url" ? <Check className="h-4 w-4 text-emerald-300" /> : <Copy className="h-4 w-4" />} Copy
+                    {copied === "url" ? <Check className="h-4 w-4 text-emerald-300" /> : <Copy className="h-4 w-4" />} {t("wave9.ingestKeyPanel.copy")}
                   </button>
                 </div>
               ) : (
                 <p className="mt-1 text-sm text-white/50">
-                  The server address isn't published yet — check back here before showtime.
+                  {t("wave9.ingestKeyPanel.serverNotPublished")}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="text-xs font-bold uppercase tracking-wide text-white/40">Your stream key</label>
+              <label className="text-xs font-bold uppercase tracking-wide text-white/40">{t("wave9.ingestKeyPanel.streamKeyLabel")}</label>
               {revealedKey ? (
                 <>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -203,28 +200,28 @@ export default function IngestKeyPanel() {
                       onClick={() => void copy("key", revealedKey)}
                       className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-3 py-2 text-sm font-semibold transition hover:border-[#e8c86a]/60"
                     >
-                      {copied === "key" ? <Check className="h-4 w-4 text-emerald-300" /> : <Copy className="h-4 w-4" />} Copy
+                      {copied === "key" ? <Check className="h-4 w-4 text-emerald-300" /> : <Copy className="h-4 w-4" />} {t("wave9.ingestKeyPanel.copy")}
                     </button>
                     <button
                       type="button"
                       onClick={() => setRevealedKey(null)}
                       className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-3 py-2 text-sm font-semibold transition hover:border-white/40"
                     >
-                      <EyeOff className="h-4 w-4" /> Hide
+                      <EyeOff className="h-4 w-4" /> {t("wave9.ingestKeyPanel.hide")}
                     </button>
                   </div>
                   <p className="mt-1 text-xs font-semibold text-[#e8c86a]">
-                    Copy it now — for your protection this key is shown only once and can't be displayed again. If you lose it, generate a new one below.
+                    {t("wave9.ingestKeyPanel.copyOnceNote")}
                   </p>
                 </>
               ) : (
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   <span className="flex-1 rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white/50">
                     {ingest.has_key
-                      ? `Key ending in •••${ingest.key_hint ?? ""} — shown only when it's created`
+                      ? t("wave9.ingestKeyPanel.keyHintLabel", { hint: ingest.key_hint ?? "" })
                       : ingest.revoked
-                        ? "Your last key was revoked — create a fresh one"
-                        : "No key yet — create yours"}
+                        ? t("wave9.ingestKeyPanel.lastKeyRevoked")
+                        : t("wave9.ingestKeyPanel.noKeyYet")}
                   </span>
                   <button
                     type="button"
@@ -232,13 +229,13 @@ export default function IngestKeyPanel() {
                     onClick={() => void reveal()}
                     className="rounded-xl bg-[#e8c86a] px-4 py-2 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-40"
                   >
-                    {busy === "reveal" ? "Working…" : ingest.has_key ? "Show my key" : "Create my key"}
+                    {busy === "reveal" ? t("wave9.ingestKeyPanel.working") : ingest.has_key ? t("wave9.ingestKeyPanel.showMyKey") : t("wave9.ingestKeyPanel.createMyKey")}
                   </button>
                 </div>
               )}
               {keyNotReshown && !revealedKey && (
                 <p className="mt-1 text-xs text-white/50">
-                  That key can't be shown again — it's stored only as a scrambled fingerprint, never as readable text. If you no longer have it, use Regenerate key below to make a new one; the old one stops working the moment the new one is created.
+                  {t("wave9.ingestKeyPanel.keyNotReshown")}
                 </p>
               )}
             </div>
@@ -247,7 +244,7 @@ export default function IngestKeyPanel() {
               {confirmingRegen ? (
                 <>
                   <span className="text-sm text-red-200">
-                    The old key dies immediately — including a program live right now. Sure?
+                    {t("wave9.ingestKeyPanel.oldKeyDies")}
                   </span>
                   <button
                     type="button"
@@ -255,14 +252,14 @@ export default function IngestKeyPanel() {
                     onClick={() => void regenerate()}
                     className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-40"
                   >
-                    {busy === "regenerate" ? "Working…" : "Yes, new key"}
+                    {busy === "regenerate" ? t("wave9.ingestKeyPanel.working") : t("wave9.ingestKeyPanel.yesNewKey")}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmingRegen(false)}
                     className="rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold transition hover:border-white/40"
                   >
-                    Keep my key
+                    {t("wave9.ingestKeyPanel.keepMyKey")}
                   </button>
                 </>
               ) : (
@@ -272,7 +269,7 @@ export default function IngestKeyPanel() {
                   onClick={() => setConfirmingRegen(true)}
                   className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold transition hover:border-[#e8c86a]/60 disabled:opacity-40"
                 >
-                  <RefreshCw className="h-4 w-4" /> Regenerate key
+                  <RefreshCw className="h-4 w-4" /> {t("wave9.ingestKeyPanel.regenerateKey")}
                 </button>
               )}
               <button
@@ -281,20 +278,20 @@ export default function IngestKeyPanel() {
                 onClick={() => void revoke()}
                 className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-red-200 transition hover:border-red-400/60 disabled:opacity-40"
               >
-                <Ban className="h-4 w-4" /> Revoke key
+                <Ban className="h-4 w-4" /> {t("wave9.ingestKeyPanel.revokeKey")}
               </button>
             </div>
 
             <div>
               <label className="text-xs font-bold uppercase tracking-wide text-white/40">
-                Title for program-started streams
+                {t("wave9.ingestKeyPanel.titleLabel")}
               </label>
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                <input aria-label="Title for program-started streams"
+                <input aria-label={t("wave9.ingestKeyPanel.titleLabel")}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   maxLength={120}
-                  placeholder="e.g. Friday Night Set — your program can't type one, so it uses this"
+                  placeholder={t("wave9.ingestKeyPanel.titlePlaceholder")}
                   className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-[#e8c86a]/60 focus:outline-none"
                 />
                 <button
@@ -303,11 +300,11 @@ export default function IngestKeyPanel() {
                   onClick={() => void saveTitle()}
                   className="rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold transition hover:border-[#e8c86a]/60 disabled:opacity-40"
                 >
-                  {busy === "title" ? "Saving…" : "Save title"}
+                  {busy === "title" ? t("wave9.ingestKeyPanel.saving") : t("wave9.ingestKeyPanel.saveTitle")}
                 </button>
               </div>
               <p className="mt-1 text-xs text-white/40">
-                Leave it empty and a program-started stream is titled “your name live”, like the studio's default.
+                {t("wave9.ingestKeyPanel.emptyTitleNote")}
               </p>
             </div>
           </div>
