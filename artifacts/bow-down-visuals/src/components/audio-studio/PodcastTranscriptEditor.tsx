@@ -18,6 +18,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { uploadStemFile } from "@/lib/audio-stems";
 import {
+import { useTranslation } from "react-i18next";
   buildTranscriptFlow,
   buildTranscriptRenderCuts,
   editedTimeSaved,
@@ -42,6 +43,7 @@ type Phase = "idle" | "analyzing" | "review" | "rendering" | "done";
 
 export function PodcastTranscriptEditor() {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
   const [mediaUrl, setMediaUrl] = useState("");
@@ -70,16 +72,16 @@ export function PodcastTranscriptEditor() {
 
   async function handleUpload(file: File) {
     if (!user) {
-      toast({ title: "Sign in required", description: "Sign in to import an episode.", variant: "destructive" });
+      toast({ title: t("wave9.podcastTranscriptEditor.signInRequired"), description: t("wave9.podcastTranscriptEditor.signInToImport"), variant: "destructive" });
       return;
     }
     setUploading(true);
     try {
       const up = await uploadStemFile(user.id, file);
       setMediaUrl(up.url);
-      toast({ title: "Episode imported", description: "Ready to transcribe." });
+      toast({ title: t("wave9.podcastTranscriptEditor.episodeImported"), description: t("wave9.podcastTranscriptEditor.readyToTranscribe") });
     } catch (err) {
-      toast({ title: "Upload failed", description: plainErrorText(err, "Could not upload."), variant: "destructive" });
+      toast({ title: t("wave9.podcastTranscriptEditor.uploadFailed"), description: plainErrorText(err, t("wave9.podcastTranscriptEditor.uploadFailedDesc")), variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -105,12 +107,12 @@ export function PodcastTranscriptEditor() {
       });
       if (!res) return; /* credit confirmation cancelled */
       const data = (await res.json().catch(() => null)) as { jobId?: string; error?: string } | null;
-      if (!res.ok || !data?.jobId) throw new Error(apiErrorMessage(data, "Could not start the transcription."));
+      if (!res.ok || !data?.jobId) throw new Error(apiErrorMessage(data, t("wave9.podcastTranscriptEditor.analyzeStartFailed")));
       setAnalyzeJobId(data.jobId);
       setPhase("analyzing");
       setStage("queued");
     } catch (err) {
-      setError(plainErrorText(err, "Transcription failed to start."));
+      setError(plainErrorText(err, t("wave9.podcastTranscriptEditor.analyzeFailed")));
     }
   }
 
@@ -139,7 +141,7 @@ export function PodcastTranscriptEditor() {
           setPhase("review");
           setAnalyzeJobId(null);
         } else if (data.status === "failed") {
-          setError(apiErrorMessage(data, "Transcription failed — the charge was refunded."));
+          setError(apiErrorMessage(data, t("wave9.podcastTranscriptEditor.analyzeFailedRefund")));
           setPhase("idle");
           setAnalyzeJobId(null);
         }
@@ -158,7 +160,7 @@ export function PodcastTranscriptEditor() {
   async function startRender() {
     if (phase !== "review" && phase !== "done") return;
     if (renderCuts.length === 0) {
-      setError("Nothing is marked for deletion yet — click words or enable silences first.");
+      setError(t("wave9.podcastTranscriptEditor.nothingMarked"));
       return;
     }
     setError(null);
@@ -166,7 +168,7 @@ export function PodcastTranscriptEditor() {
       /* The render endpoint keys off the completed analyze job. */
       const jobId = lastAnalyzeJobId.current;
       if (!jobId) {
-        setError("The transcription session expired — run the transcription again.");
+        setError(t("wave9.podcastTranscriptEditor.sessionExpired"));
         return;
       }
       const res = await confirmedFetch("/api/remove-fillers/render", {
@@ -176,11 +178,11 @@ export function PodcastTranscriptEditor() {
       });
       if (!res) return;
       const data = (await res.json().catch(() => null)) as { jobId?: string; error?: string } | null;
-      if (!res.ok || !data?.jobId) throw new Error(apiErrorMessage(data, "Could not start the render."));
+      if (!res.ok || !data?.jobId) throw new Error(apiErrorMessage(data, t("wave9.podcastTranscriptEditor.renderStartFailed")));
       setRenderJobId(data.jobId);
       setPhase("rendering");
     } catch (err) {
-      setError(plainErrorText(err, "Render failed to start."));
+      setError(plainErrorText(err, t("wave9.podcastTranscriptEditor.renderFailed")));
     }
   }
 
@@ -201,7 +203,7 @@ export function PodcastTranscriptEditor() {
           setPhase("done");
           setRenderJobId(null);
         } else if (data.status === "failed") {
-          setError(apiErrorMessage(data, "Render failed."));
+          setError(apiErrorMessage(data, t("wave9.podcastTranscriptEditor.renderFailed2")));
           setPhase("review");
           setRenderJobId(null);
         }
@@ -234,27 +236,26 @@ export function PodcastTranscriptEditor() {
   return (
     <div className="space-y-4" data-testid="podcast-transcript-editor">
       <div>
-        <h3 className="text-base font-black text-white">Transcript Editor</h3>
+        <h3 className="text-base font-black text-white">{t("wave9.podcastTranscriptEditor.title")}</h3>
         <p className="text-xs text-white/45 leading-relaxed mt-1">
-          For recorded or imported episodes: transcribe once (200 Visual Bucs — the same charge as the Filler-Word Remover),
-          then delete words and pauses by editing the text. Rendering the cleaned episode is free.
+          {t("wave9.podcastTranscriptEditor.blurb")}
         </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <input aria-label="Episode audio URL (MP3, WAV, M4A…)"
+        <input aria-label={t("wave9.podcastTranscriptEditor.mediaUrlLabel")}
           value={mediaUrl}
           onChange={(e) => setMediaUrl(e.target.value)}
-          placeholder="Episode audio URL (MP3, WAV, M4A…)"
+          placeholder={t("wave9.podcastTranscriptEditor.mediaUrlLabel")}
           className="h-10 flex-1 min-w-[220px] rounded-lg bg-white/[0.03] border border-white/10 px-3 text-sm text-white/85"
           data-testid="podcast-media-url"
         />
         <Button type="button" variant="outline" disabled={uploading} onClick={() => fileRef.current?.click()} className="h-10 text-sm font-bold border-white/12 bg-white/[0.03] text-white/80" data-testid="btn-podcast-upload">
-          {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />} Import file
+          {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />} {t("wave9.podcastTranscriptEditor.importFile")}
         </Button>
         <input ref={fileRef} type="file" accept=".wav,.mp3,.m4a,.flac,audio/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleUpload(f); e.target.value = ""; }} />
         <Button type="button" onClick={() => void startAnalyze()} disabled={!mediaUrl.trim() || phase === "analyzing"} className="h-10 text-sm font-black bg-primary text-black hover:bg-primary/90" data-testid="btn-podcast-analyze">
-          {phase === "analyzing" ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Transcribing… ({stage})</> : <><Scissors className="h-4 w-4 mr-2" /> Transcribe episode</>}
+          {phase === "analyzing" ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("wave9.podcastTranscriptEditor.transcribing", { stage })}</> : <><Scissors className="h-4 w-4 mr-2" /> {t("wave9.podcastTranscriptEditor.transcribeEpisode")}</>}
         </Button>
       </div>
 
@@ -264,12 +265,12 @@ export function PodcastTranscriptEditor() {
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-bold text-white/55">
-              {deleted.size} word{deleted.size === 1 ? "" : "s"} marked · {silencesOn.size} pause{silencesOn.size === 1 ? "" : "s"} cut · saves ~{timeSaved.toFixed(1)}s
+              {t("wave9.podcastTranscriptEditor.statsLine", { words: deleted.size, wordForm: deleted.size === 1 ? t("wave9.podcastTranscriptEditor.wordSingular") : t("wave9.podcastTranscriptEditor.wordPlural"), pauses: silencesOn.size, pauseForm: silencesOn.size === 1 ? t("wave9.podcastTranscriptEditor.pauseSingular") : t("wave9.podcastTranscriptEditor.pausePlural"), saved: timeSaved.toFixed(1) })}
             </span>
             <div className="ml-auto flex gap-2">
-              <button type="button" onClick={() => setDeleted(new Set(fillerIdx))} className="text-[11px] font-bold text-amber-300/90 hover:text-amber-200">Cut all fillers</button>
-              <button type="button" onClick={() => setSilencesOn(new Set(silenceCuts.map((c) => c.id)))} className="text-[11px] font-bold text-amber-300/90 hover:text-amber-200">Cut all pauses</button>
-              <button type="button" onClick={() => { setDeleted(new Set()); setSilencesOn(new Set()); }} className="text-[11px] font-bold text-white/45 hover:text-white/75">Reset</button>
+              <button type="button" onClick={() => setDeleted(new Set(fillerIdx))} className="text-[11px] font-bold text-amber-300/90 hover:text-amber-200">{t("wave9.podcastTranscriptEditor.cutAllFillers")}</button>
+              <button type="button" onClick={() => setSilencesOn(new Set(silenceCuts.map((c) => c.id)))} className="text-[11px] font-bold text-amber-300/90 hover:text-amber-200">{t("wave9.podcastTranscriptEditor.cutAllPauses")}</button>
+              <button type="button" onClick={() => { setDeleted(new Set()); setSilencesOn(new Set()); }} className="text-[11px] font-bold text-white/45 hover:text-white/75">{t("wave9.podcastTranscriptEditor.reset")}</button>
             </div>
           </div>
           <div className="rounded-xl border border-white/[0.08] bg-black/25 p-4 leading-[2.1] text-[15px]" data-testid="transcript-flow">
@@ -282,10 +283,10 @@ export function PodcastTranscriptEditor() {
                     type="button"
                     onClick={() => toggleSilence(item.cut.id)}
                     className={`mx-1 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold align-middle transition-colors ${on ? "bg-red-500/25 text-red-200 line-through" : "bg-white/[0.06] text-white/45 hover:text-white/75"}`}
-                    title={on ? "This pause will be cut — click to keep it" : "Pause — click to cut it"}
+                    title={on ? t("wave9.podcastTranscriptEditor.silenceCutTitle") : t("wave9.podcastTranscriptEditor.silenceKeepTitle")}
                     data-testid={`silence-chip-${item.cut.id}`}
                   >
-                    ⏸ {Math.max(0.1, item.cut.end - item.cut.start).toFixed(1)}s
+                    {t("wave9.podcastTranscriptEditor.silenceChip", { sec: Math.max(0.1, item.cut.end - item.cut.start).toFixed(1) })}
                   </button>
                 );
               }
@@ -297,7 +298,7 @@ export function PodcastTranscriptEditor() {
                   type="button"
                   onClick={() => toggleWord(item.index)}
                   className={`rounded px-0.5 transition-colors ${isDel ? "text-red-300 line-through decoration-red-400/70" : isFiller ? "text-amber-200/90 hover:bg-white/[0.06]" : "text-white/85 hover:bg-white/[0.06]"}`}
-                  title={isDel ? "Will be cut — click to keep" : "Click to cut this word"}
+                  title={isDel ? t("wave9.podcastTranscriptEditor.wordCutTitle") : t("wave9.podcastTranscriptEditor.wordKeepTitle")}
                   data-testid={`word-${item.index}`}
                 >
                   {item.word.word}
@@ -307,13 +308,13 @@ export function PodcastTranscriptEditor() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" onClick={() => void startRender()} disabled={phase === "rendering" || renderCuts.length === 0} className="h-10 text-sm font-black bg-primary text-black hover:bg-primary/90" data-testid="btn-podcast-render">
-              {phase === "rendering" ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Cutting…</> : <><Scissors className="h-4 w-4 mr-2" /> Render cleaned episode (free)</>}
+              {phase === "rendering" ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("wave9.podcastTranscriptEditor.cutting")}</> : <><Scissors className="h-4 w-4 mr-2" /> {t("wave9.podcastTranscriptEditor.renderCleaned")}</>}
             </Button>
             {phase === "done" && outputUrl && (
               <div className="flex-1 min-w-[240px] space-y-2" data-testid="podcast-render-done">
                 <audio controls src={outputUrl} className="w-full" />
                 <a href={outputUrl} download target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-300 hover:text-amber-200">
-                  <Download className="h-3.5 w-3.5" /> Download cleaned episode
+                  <Download className="h-3.5 w-3.5" /> {t("wave9.podcastTranscriptEditor.downloadCleaned")}
                 </a>
               </div>
             )}

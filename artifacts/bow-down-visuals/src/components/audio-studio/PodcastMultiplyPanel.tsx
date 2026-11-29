@@ -6,6 +6,7 @@ import {
 import { VisualBucsIcon } from "@/components/VisualBucsIcon";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
+import { useTranslation } from "react-i18next";
 
 /* ─── Podcast Multiplier (#163 delta) ───────────────────────────────────
    One tap turns the finished episode in the Podcast Studio into a
@@ -53,6 +54,7 @@ export function PodcastMultiplyPanel(props: {
   chapters?: Array<{ title: string; startSeconds: number }>;
 }) {
   const { refreshProfile } = useAuth();
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
   const [building, setBuilding] = useState(false);
   const [kit, setKit] = useState<MultiplyResponse | null>(null);
@@ -85,13 +87,13 @@ export function PodcastMultiplyPanel(props: {
         return;
       }
       if (!res.ok || !data.kitId) {
-        setError(apiErrorMessage(data, "The publish kit couldn't be built — nothing was charged for a kit you didn't get."));
+        setError(apiErrorMessage(data, t("wave9.podcastMultiplyPanel.kitBuildFailed")));
         return;
       }
       setKit(data);
       refreshProfile();
     } catch {
-      setError("Network hiccup — the kit wasn't built.");
+      setError(t("wave9.podcastMultiplyPanel.networkHiccup"));
     } finally {
       setBuilding(false);
     }
@@ -112,11 +114,10 @@ export function PodcastMultiplyPanel(props: {
     <div className="rounded-xl border border-primary/30 bg-primary/[0.05] p-3 space-y-3">
       <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/60">
         <Clapperboard className="h-3.5 w-3.5 text-primary" />
-        Podcast Multiplier — publish kit
+        {t("wave9.podcastMultiplyPanel.title")}
       </h3>
       <p className="text-xs leading-relaxed text-white/45">
-        One tap turns this episode into shorts, audiogram videos, show notes and cover
-        art — all cut from the episode itself.
+        {t("wave9.podcastMultiplyPanel.blurb")}
       </p>
 
       {!kit && (
@@ -127,16 +128,16 @@ export function PodcastMultiplyPanel(props: {
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2.5 text-sm font-bold text-black transition hover:bg-primary/90 disabled:opacity-50"
         >
           {building ? (
-            <><Loader2 className="h-4 w-4 animate-spin" /> Building your kit…</>
+            <><Loader2 className="h-4 w-4 animate-spin" /> {t("wave9.podcastMultiplyPanel.building")}</>
           ) : (
-            <><Sparkles className="h-4 w-4" /> Build the publish kit — {PODCAST_MULTIPLIER_COST} <VisualBucsIcon className="h-4 w-4" /></>
+            <><Sparkles className="h-4 w-4" /> {t("wave9.podcastMultiplyPanel.buildKit", { cost: PODCAST_MULTIPLIER_COST })} <VisualBucsIcon className="h-4 w-4" /></>
           )}
         </button>
       )}
 
       {outOfCredits && (
         <p className="text-xs text-amber-300">
-          Not enough Visual Bucs for the kit ({PODCAST_MULTIPLIER_COST} needed). Top up and it builds in one tap.
+          {t("wave9.podcastMultiplyPanel.outOfCredits", { cost: PODCAST_MULTIPLIER_COST })}
         </p>
       )}
       {error && (
@@ -150,7 +151,7 @@ export function PodcastMultiplyPanel(props: {
           {kit.coverArtUrl && (
             <img
               src={kit.coverArtUrl}
-              alt="Episode cover art from the publish kit"
+              alt={t("wave9.podcastMultiplyPanel.coverAlt")}
               className="w-full rounded-lg border border-white/10"
             />
           )}
@@ -180,14 +181,14 @@ export function PodcastMultiplyPanel(props: {
                   download
                   className="flex-1 rounded-md border border-white/15 px-2 py-1.5 text-center text-[11px] font-medium transition hover:border-primary/50 hover:text-primary"
                 >
-                  Short MP3
+                  {t("wave9.podcastMultiplyPanel.shortMp3")}
                 </a>
                 <a
                   href={short.audiogramUrl}
                   download
                   className="flex-1 rounded-md border border-white/15 px-2 py-1.5 text-center text-[11px] font-medium transition hover:border-primary/50 hover:text-primary"
                 >
-                  Audiogram MP4
+                  {t("wave9.podcastMultiplyPanel.audiogramMp4")}
                 </a>
               </div>
             </div>
@@ -196,14 +197,14 @@ export function PodcastMultiplyPanel(props: {
           {kit.showNotes && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-white/50">Show notes</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-white/50">{t("wave9.podcastMultiplyPanel.showNotes")}</p>
                 <button
                   type="button"
                   onClick={() => void copyNotes()}
                   className="flex items-center gap-1 rounded-md border border-white/15 px-2 py-1 text-[11px] font-medium transition hover:border-primary/50 hover:text-primary"
                 >
                   {notesCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                  {notesCopied ? "Copied" : "Copy notes"}
+                  {notesCopied ? t("wave9.podcastMultiplyPanel.copied") : t("wave9.podcastMultiplyPanel.copyNotes")}
                 </button>
               </div>
               <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border border-white/10 bg-black/40 p-3 text-[11px] leading-relaxed text-white/60">
@@ -211,7 +212,7 @@ export function PodcastMultiplyPanel(props: {
               </pre>
               {!kit.summaryIncluded && (
                 <p className="text-[11px] text-white/35">
-                  Notes ship without an AI summary this time — chapters and moments are all there.
+                  {t("wave9.podcastMultiplyPanel.noSummary")}
                 </p>
               )}
             </div>
@@ -219,9 +220,9 @@ export function PodcastMultiplyPanel(props: {
 
           <p className="text-[11px] text-white/35">
             {kit.timingsEstimated
-              ? "Short timings come from your script's word rate — close, not frame-exact. "
+              ? {t("wave9.podcastMultiplyPanel.timingsNote")}{" "}
               : ""}
-            Kit built for {kit.creditsUsed ?? PODCAST_MULTIPLIER_COST} Visual Bucs.
+            {t("wave9.podcastMultiplyPanel.kitBuilt", { credits: kit.creditsUsed ?? PODCAST_MULTIPLIER_COST })}
           </p>
         </div>
       )}
