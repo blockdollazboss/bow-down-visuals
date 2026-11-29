@@ -1911,6 +1911,16 @@ export function LiveBackstageDesk({ isLight }: { isLight: boolean }) {
               </div>
             )}
           </div>
+
+          {/* Stack 50 Wave 9 B02 (host half) — Fan Call-Ins queue:
+              the Go Live console queue, beside Guests & backstage as
+              on 2D. Fan-initiated — a different rail from the
+              creator-invited guest backstage above: signed-in fans
+              watching live ask to join; the host holds accept,
+              decline, mute/unmute, remove. */}
+          <div data-testid="world-live-callin-queue">
+            <CallInQueuePanel />
+          </div>
           {note && <p className={`text-sm ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{note}</p>}
         </>
       )}
