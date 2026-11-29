@@ -13629,6 +13629,43 @@
       "viewShowcase": "View on the showcase",
       "viewsLabel": "Views before a winner can be called",
       "winnerBadge": "👑 Winner"
+    },
+    "connectPayoutCard": {
+      "actionNeededBlurb": "Your payout setup is paused until the items below are in — finish them to unlock payouts.",
+      "actionNeededTitle": "Payout setup needs a little more from you",
+      "cashOutButton": "Cash out {{amount}}",
+      "cashOutSent": "Cash out sent: {{amount}}{{noteSuffix}}",
+      "checkAgain": "Check again",
+      "continueSetup": "Continue setup →",
+      "eyebrow": "Payout setup",
+      "loadFailed": "Couldn't load — try again",
+      "loading": "Loading your payout setup…",
+      "manageSetup": "Manage payout setup",
+      "noProfileBlurb": "Payouts go to the bank on your creator profile. Set up your profile first — then you can connect a bank here and cash out what you earn.",
+      "notStartedBlurb": "Your sales pile up as the pending balance above. Connect a bank once — setup runs on secure pages, because your bank and ID details never touch this site — and cash out whenever you want. (That's payout setup, not a checkout: buyers always pay right here on Bow Down Visuals.)",
+      "notStartedTitle": "Connect your bank to get paid",
+      "onItsWay": "On its way",
+      "openingSetup": "Opening setup…",
+      "payoutFailed": "Payout failed.",
+      "pendingBlurb": "You've submitted everything — it's being verified now. This page updates itself the moment you're flipped to ready; if anything else is needed, the exact reason shows here. Still mid-form? Continue your setup instead.",
+      "pendingTitle": "Your payout details are being checked",
+      "readyToCashOut": "Ready to cash out {{amount}}",
+      "sending": "Sending…",
+      "setupProfileCta": "Set up your creator profile →",
+      "startFailed": "Couldn't start payout setup.",
+      "startSetup": "Start payout setup →",
+      "testMode": "Test mode",
+      "tryAgain": "Try again",
+      "underMinimum": "Your pending balance is under the {{minimum}} minimum — it keeps building until it reaches it.",
+      "verifiedBlurb": "Bank connected and verified. Minimum cash-out is {{minimum}}. Payouts are sent when you ask — nothing moves on its own.",
+      "historyTitle": "Payout history"
+    },
+    "businessBenches": {
+      "calendarAutofillFeature": "Content Calendar Auto-Fill",
+      "mediaKitBuilderFeature": "Media Kit Builder",
+      "mediaKitFallback": "Media kit",
+      "mediaKitLabel": "Media kit — {{name}}",
+      "notSetUpYet": "That isn't set up yet — try again later."
     }
   },
   "library": {

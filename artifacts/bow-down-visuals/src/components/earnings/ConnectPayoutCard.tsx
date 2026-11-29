@@ -1,6 +1,7 @@
 import { apiErrorMessage, plainErrorText } from "../../lib/api-error";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
+import { useTranslation } from "react-i18next";
 
 /**
  * Payout setup — the Connect door on the Earnings page (stack400 lane 5).
@@ -59,6 +60,7 @@ const usd = (cents: number) =>
   `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function ConnectPayoutCard({ getToken }: { getToken: () => Promise<string | null> }) {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<ConnectStatusRead | null>(null);
   const [history, setHistory] = useState<PayoutHistoryRow[]>([]);
   const [noProfile, setNoProfile] = useState(false);
@@ -99,10 +101,10 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string; message?: string };
-      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, "Couldn't start payout setup."));
+      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, t("wave9.connectPayoutCard.startFailed")));
       window.location.href = data.url;
     } catch (e) {
-      setErr(plainErrorText(e, "Couldn't start payout setup."));
+      setErr(plainErrorText(e, t("wave9.connectPayoutCard.startFailed")));
       setBusy(null);
     }
   };
@@ -123,12 +125,12 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
         /* A NOT_ONBOARDED refusal carries Stripe's own reasons — show
            the first instead of a bare "isn't verified yet". */
         const reason = data.actionNeeded?.[0];
-        throw new Error(apiErrorMessage(data, "Payout failed.") + (reason ? ` ${reason}` : ""));
+        throw new Error(apiErrorMessage(data, t("wave9.connectPayoutCard.payoutFailed")) + (reason ? ` ${reason}` : ""));
       }
-      setNote(`Cash out sent: ${usd(data.payout?.amountCents ?? 0)}${data.note ? ` — ${data.note}` : ""}`);
+      setNote(t("wave9.connectPayoutCard.cashOutSent", { amount: usd(data.payout?.amountCents ?? 0), noteSuffix: data.note ? ` — ${data.note}` : "" }));
       await load();
     } catch (e) {
-      setErr(plainErrorText(e, "Payout failed."));
+      setErr(plainErrorText(e, t("wave9.connectPayoutCard.payoutFailed")));
     } finally {
       setBusy(null);
     }
@@ -137,16 +139,15 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
   if (noProfile) {
     return (
       <div className="mt-4 rounded-xl border border-border bg-card p-5" data-testid="connect-payout-noprofile">
-        <div className="text-sm text-muted-foreground">Payout setup</div>
+        <div className="text-sm text-muted-foreground">{t("wave9.connectPayoutCard.eyebrow")}</div>
         <p className="mt-2 text-sm text-muted-foreground">
-          Payouts go to the bank on your creator profile. Set up your profile first — then you can
-          connect a bank here and cash out what you earn.
+          {t("wave9.connectPayoutCard.noProfileBlurb")}
         </p>
         <Link
           href="/choose-artist"
           className="mt-3 inline-block rounded-full bg-amber-400 px-5 py-2 text-sm font-bold text-black transition hover:scale-105"
         >
-          Set up your creator profile →
+          {t("wave9.connectPayoutCard.setupProfileCta")}
         </Link>
       </div>
     );
@@ -155,14 +156,14 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
   if (failed) {
     return (
       <div className="mt-4 rounded-xl border border-border bg-card p-5" data-testid="connect-payout-failed">
-        <div className="text-sm text-muted-foreground">Payout setup</div>
-        <div className="mt-2 text-lg font-semibold text-destructive">Couldn&apos;t load — try again</div>
+        <div className="text-sm text-muted-foreground">{t("wave9.connectPayoutCard.eyebrow")}</div>
+        <div className="mt-2 text-lg font-semibold text-destructive">{t("wave9.connectPayoutCard.loadFailed")}</div>
         <button
           type="button"
           className="mt-3 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium"
           onClick={() => { setFailed(false); load().catch(() => setFailed(true)); }}
         >
-          Try again
+          {t("wave9.connectPayoutCard.tryAgain")}
         </button>
       </div>
     );
@@ -171,8 +172,8 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
   if (!status) {
     return (
       <div className="mt-4 rounded-xl border border-border bg-card p-5" data-testid="connect-payout-loading">
-        <div className="text-sm text-muted-foreground">Payout setup</div>
-        <div className="mt-2 text-sm text-muted-foreground">Loading your payout setup…</div>
+        <div className="text-sm text-muted-foreground">{t("wave9.connectPayoutCard.eyebrow")}</div>
+        <div className="mt-2 text-sm text-muted-foreground">{t("wave9.connectPayoutCard.loading")}</div>
       </div>
     );
   }
@@ -182,22 +183,19 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
   return (
     <div className="mt-4 rounded-xl border border-border bg-card p-5" data-testid="connect-payout-card">
       <div className="flex items-center gap-2">
-        <div className="text-sm text-muted-foreground">Payout setup</div>
+        <div className="text-sm text-muted-foreground">{t("wave9.connectPayoutCard.eyebrow")}</div>
         {status.testMode && (
           <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Test mode
+            {t("wave9.connectPayoutCard.testMode")}
           </span>
         )}
       </div>
 
       {status.state === "not_started" && (
         <>
-          <div className="mt-2 text-2xl font-bold">Connect your bank to get paid</div>
+          <div className="mt-2 text-2xl font-bold">{t("wave9.connectPayoutCard.notStartedTitle")}</div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your sales pile up as the pending balance above. Connect a bank once — setup runs on
-            secure pages, because your bank and ID details never touch this site — and
-            cash out whenever you want. (That&apos;s payout setup, not a checkout: buyers always pay
-            right here on Bow Down Visuals.)
+            {t("wave9.connectPayoutCard.notStartedBlurb")}
           </p>
           <button
             type="button"
@@ -205,16 +203,16 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
             disabled={busy === "connect"}
             className="mt-4 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-60"
           >
-            {busy === "connect" ? "Opening setup…" : "Start payout setup →"}
+            {busy === "connect" ? t("wave9.connectPayoutCard.openingSetup") : t("wave9.connectPayoutCard.startSetup")}
           </button>
         </>
       )}
 
       {status.state === "action_needed" && (
         <>
-          <div className="mt-2 text-2xl font-bold">Payout setup needs a little more from you</div>
+          <div className="mt-2 text-2xl font-bold">{t("wave9.connectPayoutCard.actionNeededTitle")}</div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your payout setup is paused until the items below are in — finish them to unlock payouts.
+            {t("wave9.connectPayoutCard.actionNeededBlurb")}
           </p>
           {status.actionNeeded.length > 0 && (
             <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-amber-600 dark:text-amber-300">
@@ -229,18 +227,16 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
             disabled={busy === "connect"}
             className="mt-4 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-60"
           >
-            {busy === "connect" ? "Opening setup…" : "Continue setup →"}
+            {busy === "connect" ? t("wave9.connectPayoutCard.openingSetup") : t("wave9.connectPayoutCard.continueSetup")}
           </button>
         </>
       )}
 
       {status.state === "pending" && (
         <>
-          <div className="mt-2 text-2xl font-bold">Your payout details are being checked</div>
+          <div className="mt-2 text-2xl font-bold">{t("wave9.connectPayoutCard.pendingTitle")}</div>
           <p className="mt-1 text-sm text-muted-foreground">
-            You&apos;ve submitted everything — it&apos;s being verified now. This page updates itself the
-            moment you&apos;re flipped to ready; if anything else is needed, the exact reason shows here.
-            Still mid-form? Continue your setup instead.
+            {t("wave9.connectPayoutCard.pendingBlurb")}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button
@@ -249,14 +245,14 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
               disabled={busy === "connect"}
               className="rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-60"
             >
-              {busy === "connect" ? "Opening setup…" : "Continue setup →"}
+              {busy === "connect" ? t("wave9.connectPayoutCard.openingSetup") : t("wave9.connectPayoutCard.continueSetup")}
             </button>
             <button
               type="button"
               onClick={() => { setErr(""); load().catch(() => setFailed(true)); }}
               className="text-sm font-medium text-muted-foreground underline-offset-2 hover:underline"
             >
-              Check again
+              {t("wave9.connectPayoutCard.checkAgain")}
             </button>
           </div>
         </>
@@ -264,10 +260,9 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
 
       {status.state === "verified" && (
         <>
-          <div className="mt-2 text-2xl font-bold">Ready to cash out {usd(status.pendingCents)}</div>
+          <div className="mt-2 text-2xl font-bold">{t("wave9.connectPayoutCard.readyToCashOut", { amount: usd(status.pendingCents) })}</div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Bank connected and verified. Minimum cash-out is {usd(status.minPayoutCents)}.
-            Payouts are sent when you ask — nothing moves on its own.
+            {t("wave9.connectPayoutCard.verifiedBlurb", { minimum: usd(status.minPayoutCents) })}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button
@@ -276,7 +271,7 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
               disabled={!canCashOut || busy === "payout"}
               className="rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-40"
             >
-              {busy === "payout" ? "Sending…" : `Cash out ${usd(status.pendingCents)}`}
+              {busy === "payout" ? t("wave9.connectPayoutCard.sending") : t("wave9.connectPayoutCard.cashOutButton", { amount: usd(status.pendingCents) })}
             </button>
             <button
               type="button"
@@ -284,13 +279,12 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
               disabled={busy === "connect"}
               className="text-sm font-medium text-muted-foreground underline-offset-2 hover:underline"
             >
-              Manage payout setup
+              {t("wave9.connectPayoutCard.manageSetup")}
             </button>
           </div>
           {!canCashOut && status.pendingCents < status.minPayoutCents && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Your pending balance is under the {usd(status.minPayoutCents)} minimum — it keeps
-              building until it reaches it.
+              {t("wave9.connectPayoutCard.underMinimum", { minimum: usd(status.minPayoutCents) })}
             </p>
           )}
         </>
@@ -298,7 +292,7 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
 
       {history.length > 0 && (
         <div className="mt-5 border-t border-border pt-4">
-          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Payout history</div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("wave9.connectPayoutCard.historyTitle")}</div>
           <ul className="mt-2 space-y-1.5">
             {history.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 text-xs">
@@ -307,7 +301,7 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
                   {new Date(p.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
                 </span>
                 <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-                  {p.status === "pending" ? "On its way" : p.status}
+                  {p.status === "pending" ? t("wave9.connectPayoutCard.onItsWay") : p.status}
                 </span>
               </li>
             ))}
@@ -324,7 +318,7 @@ export default function ConnectPayoutCard({ getToken }: { getToken: () => Promis
             onClick={() => { setErr(""); load().catch(() => setFailed(true)); }}
             className="mt-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium"
           >
-            Try again
+            {t("wave9.connectPayoutCard.tryAgain")}
           </button>
         </div>
       )}

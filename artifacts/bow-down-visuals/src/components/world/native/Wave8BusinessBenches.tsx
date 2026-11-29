@@ -99,7 +99,7 @@ export function MediaKitBench({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         overrideCost: cost,
-        overrideFeature: "Media Kit Builder",
+        overrideFeature: t("wave9.businessBenches.mediaKitBuilderFeature"),
         body: JSON.stringify(buildWave8MediaKitPayload(vaultId || null)),
       });
       if (!res) { setPhase("idle"); return; } // spend confirmation declined — nothing ran
@@ -111,7 +111,7 @@ export function MediaKitBench({ isLight }: { isLight: boolean }) {
       }
       if (res.status === 503) {
         setPhase("idle");
-        setError(apiErrorMessage(data, "That isn't set up yet — try again later."));
+        setError(apiErrorMessage(data, t("wave9.businessBenches.notSetUpYet")));
         return;
       }
       const parsed = wave8MediaKitOf(data);
@@ -126,7 +126,7 @@ export function MediaKitBench({ isLight }: { isLight: boolean }) {
         addAsset({
           kind: "script",
           url: "",
-          label: parsed.artistName ? `Media kit — ${parsed.artistName}` : "Media kit",
+          label: parsed.artistName ? t("wave9.businessBenches.mediaKitLabel", { name: parsed.artistName }) : t("wave9.businessBenches.mediaKitFallback"),
           detail: parsed.bio,
         });
       } catch { /* non-fatal — the hub tray is a bonus, not the result */ }
@@ -165,7 +165,7 @@ export function MediaKitBench({ isLight }: { isLight: boolean }) {
         label={kit ? t("wave8.mediaKit.rebuild") : t("wave8.mediaKit.buildButton", { cost })}
         onClick={build}
       />
-      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature="Media Kit Builder" error={error} />
+      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature={t("wave9.businessBenches.mediaKitBuilderFeature")} error={error} />
       {busy && <NativeLoadingState isLight={isLight} message={t("wave8.mediaKit.building")} />}
       {!busy && !kit && !error && (
         <NativeEmptyState isLight={isLight} message={t("worldWave8Bench.mediaKitEmpty")} />
@@ -281,7 +281,7 @@ export function CalendarAutofillBench({ isLight }: { isLight: boolean }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         overrideCost: cost,
-        overrideFeature: "Content Calendar Auto-Fill",
+        overrideFeature: t("wave9.businessBenches.calendarAutofillFeature"),
         body: JSON.stringify(buildCalendarAutofillPayload({ weekStart, pillarsText, voice })),
       });
       if (!res) { setGenerating(false); return; } // spend confirmation declined — nothing ran
@@ -353,7 +353,7 @@ export function CalendarAutofillBench({ isLight }: { isLight: boolean }) {
         disabled={!pillarsReady}
         onClick={autofill}
       />
-      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature="Content Calendar Auto-Fill" error={error} />
+      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature={t("wave9.businessBenches.calendarAutofillFeature")} error={error} />
       {generating && <NativeLoadingState isLight={isLight} message={t("wave8.calendar.autofilling")} />}
       {loadPhase === "loading" && !generating && <NativeLoadingState isLight={isLight} />}
       {loadPhase === "error" && (
