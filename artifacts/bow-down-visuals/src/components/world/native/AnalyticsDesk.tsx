@@ -9,6 +9,7 @@ import FanDecoderSection from "@/components/analytics-hub/FanDecoderSection";
 import { AudienceRoomPanel } from "@/components/analytics-hub/AudienceRoomPanel";
 import MilestoneTracker from "@/components/analytics-hub/MilestoneTracker";
 import ContentIdMonitor from "@/components/analytics-hub/ContentIdMonitor";
+import { MonthWrappedCard } from "@/components/MonthWrappedCard";
 import { RetentionPanel } from "@/components/trust/TrustPanels";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "./NativeStates";
 import { deskInputCls, useDeskAuthHeaders } from "./CreateDeskLeaf";
@@ -321,6 +322,15 @@ export function AnalyticsDesk({ isLight }: { isLight: boolean }) {
         error={overviewError}
         onRetry={() => setReloadTick((t) => t + 1)}
       />
+
+      {/* W9-B25 — the Month Wrapped card, mounted whole on the
+          dashboard tab, as on the Analytics Hub: the monthly wrapped
+          summary on GET /api/month-wrapped rides inside the
+          component (free rail). The prefs off-switch already lived
+          in the Account Settings desk; this is the card it switches. */}
+      <div data-testid="world-analytics-desk-month-wrapped">
+        <MonthWrappedCard />
+      </div>
 
       <ConnectedAiCard isLight={isLight} overview={overview} phase={overviewPhase} />
 
