@@ -70,6 +70,7 @@ import { parseWeeklyContest, type WeeklyContest } from "@/lib/world/games-lobby"
 import { normalizeContests } from "@/lib/world/contests";
 import { normalizeLeaderboard, type Leaderboard } from "@/lib/world/treasury-quests";
 import { CreatorProfileCreateCard } from "@/components/world/native/CreatorProfileCreate";
+import ContestHubWidget from "@/components/challenges/ContestHubWidget";
 import { PageDesignerBench } from "@/components/world/native/PageDesignerBench";
 import { AlbumsDesk } from "@/components/world/native/AlbumsDesk";
 import { SponsorDepthDesk } from "@/components/world/native/SponsorDepthDesk";
@@ -901,6 +902,17 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
                     }${tr("worldBoards.sbContestsLiveTail")}`
                   : tr("worldBoards.sbContestsNone")}
               </p>
+              {/* W9-B15 — the Contest Hub card's action half, mounted
+                  whole below the board's own summary (the summary
+                  stays: it carries the live member-contest counts
+                  the widget doesn't): the ticking countdown, the
+                  big Enter CTA, and the winners/confetti moment
+                  ride inside the widget on its own
+                  /api/challenges/weekly read, exactly as on the
+                  dashboard. */}
+              <div data-testid="world-studio-widget-contest-hub">
+                <ContestHubWidget />
+              </div>
             </div>
           </NativeCard>
         ) : null}
