@@ -4,6 +4,8 @@ import { Gift, Loader2, CheckCircle2, CalendarClock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 
 /* ─── Gift-This-Product (Wave-4 #45) ───────────────────────────────────
    The "Send as a gift" panel on the storefront product page. It docks
@@ -25,6 +27,7 @@ interface GiftThisProductPanelProps {
 }
 
 export default function GiftThisProductPanel({ productId, productKind, priceCents, quantity }: GiftThisProductPanelProps) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { user } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
@@ -73,10 +76,10 @@ export default function GiftThisProductPanel({ productId, productKind, priceCent
       });
       if (!res) return;
       const body = (await res.json().catch(() => ({}))) as { note?: string; message?: string; error?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(body, "Could not send this gift."));
-      setSent(body.note ?? "Gift sent — it's held for your recipient until they claim it.");
+      if (!res.ok) throw new Error(apiErrorMessage(body, i18n.t("giftThisProductPanel.couldNotSendThisGift")));
+      setSent(body.note ?? i18n.t("giftThisProductPanel.giftSentItSHeld"));
     } catch (err) {
-      setError(plainErrorText(err, "Could not send this gift."));
+      setError(plainErrorText(err, i18n.t("giftThisProductPanel.couldNotSendThisGift")));
     } finally {
       setSending(false);
     }
@@ -90,9 +93,7 @@ export default function GiftThisProductPanel({ productId, productKind, priceCent
         className="flex w-full items-center gap-2 text-left font-bold"
         aria-expanded={open}
       >
-        <Gift className="h-5 w-5 text-amber-500" />
-        Send this as a gift
-        <span className={`ml-auto text-xs font-normal ${subtle}`}>{open ? "Hide" : "For someone else"}</span>
+        <Gift className="h-5 w-5 text-amber-500" /> {t("giftThisProductPanel.sendThisAsGift")} <span className={`ml-auto text-xs font-normal ${subtle}`}>{open ? t("giftThisProductPanel.hide") : t("giftThisProductPanel.forSomeoneElse")}</span>
       </button>
 
       {open && (
@@ -104,21 +105,18 @@ export default function GiftThisProductPanel({ productId, productKind, priceCent
           ) : (
             <>
               <div>
-                <label className={`mb-1 block text-xs font-semibold uppercase tracking-wide ${subtle}`} htmlFor="gift-recipient-email">
-                  Recipient&apos;s email
-                </label>
+                <label className={`mb-1 block text-xs font-semibold uppercase tracking-wide ${subtle}`} htmlFor="gift-recipient-email"> {t("giftThisProductPanel.recipientSEmail")} </label>
                 <input
                   id="gift-recipient-email"
                   type="email"
                   value={recipientEmail}
                   onChange={(e) => setRecipientEmail(e.target.value)}
-                  placeholder="them@example.com"
+                  placeholder={t("giftThisProductPanel.themExampleCom")}
                   className={inputCls}
                 />
               </div>
               <div>
-                <label className={`mb-1 block text-xs font-semibold uppercase tracking-wide ${subtle}`} htmlFor="gift-message">
-                  Gift message <span className="normal-case">(optional)</span>
+                <label className={`mb-1 block text-xs font-semibold uppercase tracking-wide ${subtle}`} htmlFor="gift-message"> {t("giftThisProductPanel.giftMessage")} <span className="normal-case">{t("giftThisProductPanel.optional")}</span>
                 </label>
                 <textarea
                   id="gift-message"
@@ -126,13 +124,13 @@ export default function GiftThisProductPanel({ productId, productKind, priceCent
                   onChange={(e) => setGiftMessage(e.target.value)}
                   maxLength={500}
                   rows={2}
-                  placeholder="Saw this and thought of you."
+                  placeholder={t("giftThisProductPanel.sawThisAndThoughtOf")}
                   className={inputCls}
                 />
               </div>
               <div>
                 <label className={`mb-1 flex items-center gap-1 text-xs font-semibold uppercase tracking-wide ${subtle}`} htmlFor="gift-delivery-date">
-                  <CalendarClock className="h-3.5 w-3.5" /> Delivery date <span className="normal-case">(optional — blank sends now)</span>
+                  <CalendarClock className="h-3.5 w-3.5" /> {t("giftThisProductPanel.deliveryDate")} <span className="normal-case">{t("giftThisProductPanel.optionalBlankSendsNow")}</span>
                 </label>
                 <input
                   id="gift-delivery-date"
@@ -142,12 +140,7 @@ export default function GiftThisProductPanel({ productId, productKind, priceCent
                   className={inputCls}
                 />
               </div>
-              <p className={`text-xs ${subtle}`}>
-                You pay <strong>{totalCredits.toLocaleString()} Visual Bucs</strong> — this product&apos;s real listed price
-                (${(priceCents / 100).toFixed(2)}{quantity > 1 ? ` × ${quantity}` : ""}). No markup, no extra gift fee.
-                Your recipient claims it free in their Library; if they never claim, the value stays held as their
-                claimable credit — it&apos;s never kept by the store.
-              </p>
+              <p className={`text-xs ${subtle}`}> {t("giftThisProductPanel.youPay")} <strong>{totalCredits.toLocaleString()} {t("giftThisProductPanel.visualBucs")}</strong> {t("giftThisProductPanel.thisProductSRealListed")}{(priceCents / 100).toFixed(2)}{quantity > 1 ? ` × ${quantity}` : ""}{t("giftThisProductPanel.noMarkupNoExtraGift")} </p>
               {error && <p className="text-sm text-red-500">{error}</p>}
               <button
                 type="button"
@@ -156,7 +149,7 @@ export default function GiftThisProductPanel({ productId, productKind, priceCent
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber-500 px-5 py-2.5 text-sm font-bold text-black transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gift className="h-4 w-4" />}
-                {user ? `Send gift — ${totalCredits.toLocaleString()} Visual Bucs` : "Sign in to send a gift"}
+                {user ? t("giftThisProductPanel.sendGiftToLocaleStringVisualBucs", { toLocaleString: totalCredits.toLocaleString() }) : t("giftThisProductPanel.signInToSendGift")}
               </button>
             </>
           )}

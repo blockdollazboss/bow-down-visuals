@@ -23,6 +23,7 @@ import {
 import { fetchAssetLibrary, libraryAssetsOfKind, type LibraryAsset } from "@/lib/asset-library";
 import { CreatorFontPicker } from "@/components/CreatorFontPicker";
 import { buildBrandSheetSvg } from "@/lib/design-vector-export";
+import i18n from "@/lib/i18n";
 
 /* ─── Brand Kit panel — the creator's ONE brand record ─────────────────────
    Docked as the first tab of the Branding hub. Generation (200 Visual
@@ -294,7 +295,7 @@ export function BrandKitPanel() {
           />
           <button
             type="button"
-            aria-label="Remove line"
+            aria-label={t("brandKitPanel.removeLine")}
             className="shrink-0 rounded-lg border border-white/10 p-2 text-white/40 transition hover:border-white/30 hover:text-white"
             onClick={() => setLines(lines.filter((_, j) => j !== i))}
           >
@@ -330,7 +331,7 @@ export function BrandKitPanel() {
   const addColor = () => {
     const unused = BRAND_KIT_COLOR_ROLES.find((r) => !colors.some((c) => c.role === r));
     if (!unused) return;
-    setColors([...colors, { hex: "#C9A84C", name: "New color", role: unused }]);
+    setColors([...colors, { hex: "#C9A84C", name: i18n.t("brandKitPanel.newColor"), role: unused }]);
   };
   const setFontAt = (i: number, patch: Partial<BrandKitFont>) =>
     setFonts(fonts.map((f, j) => (j === i ? { ...f, ...patch } : f)));
@@ -405,15 +406,15 @@ export function BrandKitPanel() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelCls}>{t("brandingKit.brand.brandName", { defaultValue: "Brand name" })}</label>
-            <input aria-label={t("brandingKit.brand.brandName", { defaultValue: "Brand name" })} className={inputCls} value={brandName} maxLength={80} onChange={(e) => setBrandName(e.target.value)} placeholder="Bow Down Visuals" />
+            <input aria-label={t("brandingKit.brand.brandName", { defaultValue: "Brand name" })} className={inputCls} value={brandName} maxLength={80} onChange={(e) => setBrandName(e.target.value)} placeholder={t("brandKitPanel.bowDownVisuals")} />
           </div>
           <div>
             <label className={labelCls}>{t("brandingKit.brand.industry", { defaultValue: "Industry (optional)" })}</label>
-            <input aria-label={t("brandingKit.brand.industry", { defaultValue: "Industry (optional)" })} className={inputCls} value={industry} maxLength={80} onChange={(e) => setIndustry(e.target.value)} placeholder="Music, gaming, fitness…" />
+            <input aria-label={t("brandingKit.brand.industry", { defaultValue: "Industry (optional)" })} className={inputCls} value={industry} maxLength={80} onChange={(e) => setIndustry(e.target.value)} placeholder={t("brandKitPanel.musicGamingFitness")} />
           </div>
           <div className="sm:col-span-2">
             <label className={labelCls}>{t("brandingKit.brand.vibe", { defaultValue: "The vibe" })}</label>
-            <textarea aria-label={t("brandingKit.brand.vibe", { defaultValue: "The vibe" })} className={inputCls} value={vibe} maxLength={500} rows={2} onChange={(e) => setVibe(e.target.value)} placeholder="Royal, bold, gold-on-black luxury with a street edge" />
+            <textarea aria-label={t("brandingKit.brand.vibe", { defaultValue: "The vibe" })} className={inputCls} value={vibe} maxLength={500} rows={2} onChange={(e) => setVibe(e.target.value)} placeholder={t("brandKitPanel.royalBoldGoldOnBlack")} />
           </div>
         </div>
         <button
@@ -450,7 +451,7 @@ export function BrandKitPanel() {
               <div key={i} className="flex flex-wrap items-center gap-2">
                 <input
                   type="color"
-                  aria-label="Pick a color"
+                  aria-label={t("brandKitPanel.pickColor")}
                   className="h-9 w-11 shrink-0 cursor-pointer rounded-lg border border-white/15 bg-transparent p-0.5"
                   value={/^#[0-9a-fA-F]{6}$/.test(c.hex) ? c.hex : "#000000"}
                   onChange={(e) => setColorAt(i, { hex: e.target.value })}
@@ -460,21 +461,21 @@ export function BrandKitPanel() {
                   value={c.hex}
                   maxLength={7}
                   placeholder="#C9A84C"
-                  aria-label="Hex"
+                  aria-label={t("brandKitPanel.hex")}
                   onChange={(e) => setColorAt(i, { hex: e.target.value })}
                 />
                 <input
                   className={`${inputCls} min-w-[120px] flex-1`}
                   value={c.name}
                   maxLength={80}
-                  placeholder="Color name"
-                  aria-label="Color name"
+                  placeholder={t("brandKitPanel.colorName")}
+                  aria-label={t("brandKitPanel.colorName")}
                   onChange={(e) => setColorAt(i, { name: e.target.value })}
                 />
                 <select
                   className={`${inputCls} w-36 shrink-0 capitalize`}
                   value={c.role}
-                  aria-label="Color role"
+                  aria-label={t("brandKitPanel.colorRole")}
                   onChange={(e) => setRoleAt(i, e.target.value)}
                 >
                   {BRAND_KIT_COLOR_ROLES.map((r) => (
@@ -483,7 +484,7 @@ export function BrandKitPanel() {
                 </select>
                 <button
                   type="button"
-                  aria-label="Remove color"
+                  aria-label={t("brandKitPanel.removeColor")}
                   disabled={colors.length <= 1}
                   className="shrink-0 rounded-lg border border-white/10 p-2 text-white/40 transition hover:border-white/30 hover:text-white disabled:opacity-30"
                   onClick={() => setColors(colors.filter((_, j) => j !== i))}
@@ -511,8 +512,8 @@ export function BrandKitPanel() {
                   className={`${inputCls} min-w-[130px] flex-1`}
                   value={f.heading}
                   maxLength={120}
-                  placeholder="Heading font"
-                  aria-label="Heading font"
+                  placeholder={t("brandKitPanel.headingFont")}
+                  aria-label={t("brandKitPanel.headingFont")}
                   style={{ fontFamily: f.heading || undefined }}
                   onChange={(e) => setFontAt(i, { heading: e.target.value })}
                 />
@@ -520,8 +521,8 @@ export function BrandKitPanel() {
                   className={`${inputCls} min-w-[130px] flex-1`}
                   value={f.body}
                   maxLength={120}
-                  placeholder="Body font"
-                  aria-label="Body font"
+                  placeholder={t("brandKitPanel.bodyFont")}
+                  aria-label={t("brandKitPanel.bodyFont")}
                   style={{ fontFamily: f.body || undefined }}
                   onChange={(e) => setFontAt(i, { body: e.target.value })}
                 />
@@ -529,13 +530,13 @@ export function BrandKitPanel() {
                   className={`${inputCls} min-w-[140px] flex-1`}
                   value={f.usage}
                   maxLength={240}
-                  placeholder="When to use it"
-                  aria-label="Font usage"
+                  placeholder={t("brandKitPanel.whenToUseIt")}
+                  aria-label={t("brandKitPanel.fontUsage")}
                   onChange={(e) => setFontAt(i, { usage: e.target.value })}
                 />
                 <button
                   type="button"
-                  aria-label="Remove font pairing"
+                  aria-label={t("brandKitPanel.removeFontPairing")}
                   disabled={fonts.length <= 1}
                   className="shrink-0 rounded-lg border border-white/10 p-2 text-white/40 transition hover:border-white/30 hover:text-white disabled:opacity-30"
                   onClick={() => setFonts(fonts.filter((_, j) => j !== i))}
@@ -663,7 +664,7 @@ export function BrandKitPanel() {
           <div className="mt-3 rounded-2xl border border-white/10 p-3">
             {pickerError && <p className="text-xs text-red-300">{pickerError}</p>}
             {!pickerError && libraryImages === null && (
-              <p className="flex items-center gap-2 text-xs text-white/40"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading your library…</p>
+              <p className="flex items-center gap-2 text-xs text-white/40"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("brandKitPanel.loadingYourLibrary")}</p>
             )}
             {libraryImages !== null && libraryImages.length === 0 && (
               <p className="text-xs text-white/40">{t("brandingKit.brand.libraryEmpty", { defaultValue: "No images in your library yet — make one in Logo Studio, or paste a URL above." })}</p>
@@ -688,11 +689,11 @@ export function BrandKitPanel() {
 
         <div className="mt-5">
           <label className={labelCls}>{t("brandingKit.brand.bioLines", { defaultValue: "Bio lines — the short version of you" })}</label>
-          {lineEditors(bioLines, setBioLines, "e.g. Gold-standard creator studio.", t("brandingKit.brand.addBioLine", { defaultValue: "Add a bio line" }), 8)}
+          {lineEditors(bioLines, setBioLines, t("brandKitPanel.eGGoldStandardCreator"), t("brandingKit.brand.addBioLine", { defaultValue: "Add a bio line" }), 8)}
         </div>
         <div className="mt-5">
           <label className={labelCls}>{t("brandingKit.brand.pressFacts", { defaultValue: "Press facts — achievements the press kit can quote" })}</label>
-          {lineEditors(pressFacts, setPressFacts, "e.g. 100k streams in year one", t("brandingKit.brand.addPressFact", { defaultValue: "Add a press fact" }), 16)}
+          {lineEditors(pressFacts, setPressFacts, t("brandKitPanel.eG100kStreamsIn"), t("brandingKit.brand.addPressFact", { defaultValue: "Add a press fact" }), 16)}
         </div>
 
         <div className="mt-6 flex flex-wrap gap-2">
@@ -707,7 +708,7 @@ export function BrandKitPanel() {
           <button
             onClick={() => void handleApply()}
             disabled={applying || !kit || kit.colors.length === 0}
-            title={!kit || kit.colors.length === 0 ? "Generate a kit first" : undefined}
+            title={!kit || kit.colors.length === 0 ? t("brandKitPanel.generateKitFirst") : undefined}
             className="inline-flex items-center gap-2 rounded-xl border border-primary/40 px-5 py-2.5 text-sm font-black text-primary transition hover:bg-primary/10 disabled:opacity-40"
           >
             {applying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
@@ -716,7 +717,7 @@ export function BrandKitPanel() {
           <button
             onClick={downloadBrandSheet}
             disabled={!kit}
-            title={!kit ? "Generate a kit first" : "True-vector brand sheet — your words, colors and fonts as real SVG text and shapes"}
+            title={!kit ? t("brandKitPanel.generateKitFirst") : t("brandKitPanel.trueVectorBrandSheetYour")}
             className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-5 py-2.5 text-sm font-black text-white/70 transition hover:border-primary/50 hover:text-primary disabled:opacity-40"
           >
             <Download className="h-4 w-4" />

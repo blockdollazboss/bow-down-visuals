@@ -31,6 +31,7 @@ import {
   EmbeddedSessionCheckout,
   hasStripePublishableKey,
 } from "@/components/checkout/EmbeddedCheckout";
+import i18n from "@/lib/i18n";
 
 /* ─── Fan Memberships ───────────────────────────────────────────────────
    /memberships — creators launch fan clubs with paid tiers. Tier setup +
@@ -101,6 +102,7 @@ function FanClubJoin({
   getAccessToken: () => Promise<string | null>;
   signedIn: boolean;
 }) {
+  const { t } = useTranslation();
   const [tiers, setTiers] = useState<Tier[]>([]);
   /* A4-12: the "Test mode" badge rides the mode the server reports
      in this very payload (testMode on /api/memberships/public/:id).
@@ -153,8 +155,8 @@ function FanClubJoin({
           method: "POST", headers, body: JSON.stringify({ tierId: tier.id }),
         });
         const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
-        if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't start the trial."));
-        setMsg("Your 7-day free trial is on — no charge today. Join with a paid plan before it ends to keep your seat.");
+        if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("memberships.couldnTStartTrial")));
+        setMsg(i18n.t("memberships.your7DayFreeTrial"));
         return;
       }
       const recipient = giftFor.trim();
@@ -174,21 +176,21 @@ function FanClubJoin({
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; clientSecret?: string | null; free?: boolean; error?: string; message?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't start checkout."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("memberships.couldnTStartCheckout")));
       if (data.free) {
-        setMsg(recipient ? "Gift sent — they're a member now." : "You're in — your membership is active.");
+        setMsg(recipient ? i18n.t("memberships.giftSentTheyReMember") : i18n.t("memberships.youReInYourMembership"));
         return;
       }
       if (data.clientSecret && hasStripePublishableKey()) {
         setEmbeddedSecret(data.clientSecret);
-        setMsg("Finish paying right here — your membership activates the moment the payment lands.");
+        setMsg(i18n.t("memberships.finishPayingRightHereYour"));
         return;
       }
       /* Fallback rail only: the embedded form can't mount here. */
       if (data.url) { window.location.href = data.url; return; }
-      throw new Error("Couldn't start checkout.");
+      throw new Error(i18n.t("memberships.couldnTStartCheckout"));
     } catch (e) {
-      setMsg(plainErrorText(e, "Something went wrong. Try again."));
+      setMsg(plainErrorText(e, i18n.t("memberships.somethingWentWrongTryAgain")));
     } finally {
       setBusy(null);
     }
@@ -196,9 +198,7 @@ function FanClubJoin({
 
   if (loadErr) {
     return (
-      <div className="mb-10 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-        Couldn't load this fan club. Check the link and try again.
-      </div>
+      <div className="mb-10 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300"> {t("memberships.couldnTLoadThisFan")} </div>
     );
   }
   if (tiers.length === 0) return null;
@@ -206,9 +206,8 @@ function FanClubJoin({
   return (
     <section className="mb-10">
       <h2 className="text-2xl font-black mb-4 flex items-center gap-2">
-        <Crown className="h-6 w-6 text-primary" /> Join this fan club
-        {testMode !== false && (
-          <span className="text-[10px] font-bold uppercase tracking-wider rounded-full border border-white/20 px-2 py-0.5 text-white/50">Test mode</span>
+        <Crown className="h-6 w-6 text-primary" /> {t("memberships.joinThisFanClub")} {testMode !== false && (
+          <span className="text-[10px] font-bold uppercase tracking-wider rounded-full border border-white/20 px-2 py-0.5 text-white/50">{t("memberships.testMode")}</span>
         )}
       </h2>
       <div className="mb-4 flex items-center gap-2">
@@ -223,9 +222,9 @@ function FanClubJoin({
             {p}
           </button>
         ))}
-        <input aria-label="Gift it: recipient's user ID (optional)"
+        <input aria-label={t("memberships.giftItRecipientSUser")}
           className="ml-auto w-64 rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-xs text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
-          placeholder="Gift it: recipient's user ID (optional)"
+          placeholder={t("memberships.giftItRecipientSUser")}
           value={giftFor}
           onChange={(e) => setGiftFor(e.target.value)}
         />
@@ -240,11 +239,11 @@ function FanClubJoin({
             <div key={tier.id} className="rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-5">
               <div className="font-black text-lg">{tier.name}</div>
               <div className="text-primary font-bold">
-                {tier.priceCents === 0 ? "Free" : `${fmt$(price)}`}
+                {tier.priceCents === 0 ? t("memberships.free") : `${fmt$(price)}`}
                 {tier.priceCents > 0 && <span className="text-white/40 text-sm font-normal">/{period === "annual" ? "yr" : "mo"}</span>}
               </div>
               {period === "annual" && tier.annualDiscountPct > 0 && (
-                <div className="text-xs text-emerald-300/80">Save {tier.annualDiscountPct}% vs monthly</div>
+                <div className="text-xs text-emerald-300/80">{t("memberships.save")} {tier.annualDiscountPct}{t("memberships.vsMonthly")}</div>
               )}
               {tier.description && <p className="text-sm text-white/50 mt-2">{tier.description}</p>}
               <ul className="mt-3 space-y-1.5">
@@ -260,16 +259,14 @@ function FanClubJoin({
                   disabled={busy === tier.id + "checkout"}
                   className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-black text-black hover:brightness-110 disabled:opacity-50"
                 >
-                  {busy === tier.id + "checkout" ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : giftFor.trim() ? "Gift this tier" : "Join now"}
+                  {busy === tier.id + "checkout" ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : giftFor.trim() ? t("memberships.giftThisTier") : t("memberships.joinNow")}
                 </button>
                 {tier.trialEnabled && !giftFor.trim() && (
                   <button
                     onClick={() => void join(tier, "trial")}
                     disabled={busy === tier.id + "trial"}
                     className="w-full rounded-xl border border-primary/40 px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/10 disabled:opacity-50"
-                  >
-                    Start 7-day free trial
-                  </button>
+                  > {t("memberships.start7DayFreeTrial")} </button>
                 )}
               </div>
             </div>
@@ -292,9 +289,9 @@ export default function Memberships() {
      server-reported LIVE mode hides it; test mode — and any
      unknown/unreachable answer — keeps it (fail-safe). */
   const showTestModeNote = shouldShowTestModeNote(useStripeMode());
-  usePageTitle("Memberships", "Launch your fan club with paid membership tiers, member perks, and tracking.");
-  const isLight = useIsLightTheme();
   const { t } = useTranslation();
+  usePageTitle(t("memberships.titleAccent"), t("memberships.launchYourFanClubWith"));
+  const isLight = useIsLightTheme();
   const { user, getAccessToken, refreshProfile } = useAuth();
   const [tiers, setTiers] = useState<Tier[]>([]);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
@@ -473,10 +470,10 @@ export default function Memberships() {
           ...(hasStripePublishableKey() ? { uiMode: "embedded" } : {}),
         }),
       });
-      if (!res.ok) throw new Error(apiErrorMessage(data, "update failed"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("memberships.updateFailed")));
       if (typeof data.clientSecret === "string" && data.clientSecret && hasStripePublishableKey()) {
         setFixEmbeddedSecret(data.clientSecret);
-        setFanMsg("Enter your new card below — your seat comes back the moment the payment lands.");
+        setFanMsg(i18n.t("memberships.enterYourNewCardBelow"));
         return;
       }
       /* Fallback rail only: the embedded form can't mount here. */
@@ -484,11 +481,11 @@ export default function Memberships() {
         window.location.href = String(data.url);
         return;
       }
-      setFanMsg("Membership reactivated — you're back in.");
+      setFanMsg(i18n.t("memberships.membershipReactivatedYouReBack"));
       await loadMine();
       await loadRecovery();
     } catch {
-      setFanMsg("Couldn't start the payment update — try again in a moment.");
+      setFanMsg(i18n.t("memberships.couldnTStartPaymentUpdate"));
     } finally {
       setFixingId(null);
     }
@@ -512,12 +509,12 @@ export default function Memberships() {
           if (alive) {
             setFanMsg(
               res.ok && data.success
-                ? "Payment confirmed — your membership is active."
-                : apiErrorMessage(data, "We couldn't confirm that payment. If you were charged, contact support."),
+                ? t("memberships.paymentConfirmedYourMembershipIs")
+                : apiErrorMessage(data, t("memberships.weCouldnTConfirmThat")),
             );
           }
         } catch {
-          if (alive) setFanMsg("We couldn't confirm that payment. If you were charged, contact support.");
+          if (alive) setFanMsg(t("memberships.weCouldnTConfirmThat"));
         }
       }
       if (alive) await loadMine();
@@ -530,16 +527,16 @@ export default function Memberships() {
      never auto-charge — one paid period at a time — so canceling ends
      the membership now; the confirm says exactly that. */
   async function cancelMembership(m: MyMembership) {
-    if (!confirm(`Cancel your ${m.tierName ?? "membership"} membership? It ends right away. Memberships never auto-charge, so there's nothing scheduled to stop — this just ends your seat now.`)) return;
+    if (!confirm(i18n.t("memberships.cancelYourMembershipMembershipIt", { membership: m.tierName ?? "membership" }))) return;
     setCancelingId(m.id);
     try {
       const token = await getAccessToken();
       const { res, data } = await api(`/memberships/mine/${m.id}/cancel`, token, { method: "POST" });
-      if (!res.ok) throw new Error(apiErrorMessage(data, "cancel failed"));
-      setFanMsg(`Membership canceled — you're out of ${m.tierName ?? "the fan club"}.`);
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("memberships.cancelFailed")));
+      setFanMsg(i18n.t("memberships.membershipCanceledYouReOut", { club: m.tierName ?? i18n.t("memberships.fanClub") }));
       await loadMine();
     } catch {
-      setFanMsg("Couldn't cancel that membership — try again in a moment.");
+      setFanMsg(i18n.t("memberships.couldnTCancelThatMembership"));
     } finally {
       setCancelingId(null);
     }
@@ -554,7 +551,7 @@ export default function Memberships() {
     const months = pauseMonths;
     const resumes = addMonthsClamped(new Date(), months);
     const when = resumes.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
-    if (!confirm(`Pause your ${m.tierName ?? "membership"} membership for ${months} ${months === 1 ? "month" : "months"}?\n\nYour access sleeps right away — members-only posts, rooms and perks included — and comes back on ${when}, or sooner if you resume. Nothing charges while you're paused, and your paid time doesn't burn: your period end moves by the time you rest.`)) return;
+    if (!confirm(i18n.t("memberships.pauseYourMembershipMembershipFor", { membership: m.tierName ?? "membership", months: months, months2: months === 1 ? "month" : "months", when: when }))) return;
     setPausingMemberId(m.id);
     try {
       const token = await getAccessToken();
@@ -562,13 +559,13 @@ export default function Memberships() {
         method: "POST",
         body: JSON.stringify({ months }),
       });
-      if (!res.ok) throw new Error(String((data as { message?: string }).message ?? data.error ?? "pause failed"));
+      if (!res.ok) throw new Error(String((data as { message?: string }).message ?? data.error ?? i18n.t("memberships.pauseFailed")));
       const back = data.resumesAt ? new Date(String(data.resumesAt)).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }) : when;
-      setFanMsg(`Membership paused — rest easy. Your access comes back on ${back}, or the moment you resume.`);
+      setFanMsg(i18n.t("memberships.membershipPausedRestEasyYour", { back: back }));
       setPausePickId(null);
       await loadMine();
     } catch (e) {
-      setFanMsg(plainErrorText(e, "Couldn't pause that membership — try again in a moment."));
+      setFanMsg(plainErrorText(e, i18n.t("memberships.couldnTPauseThatMembership")));
     } finally {
       setPausingMemberId(null);
     }
@@ -582,11 +579,11 @@ export default function Memberships() {
     try {
       const token = await getAccessToken();
       const { res, data } = await api(`/memberships/mine/${m.id}/resume`, token, { method: "POST" });
-      if (!res.ok) throw new Error(String((data as { message?: string }).message ?? data.error ?? "resume failed"));
-      setFanMsg(`Welcome back — your ${m.tierName ?? "membership"} membership is active again.`);
+      if (!res.ok) throw new Error(String((data as { message?: string }).message ?? data.error ?? i18n.t("memberships.resumeFailed")));
+      setFanMsg(i18n.t("memberships.welcomeBackYourMembershipMembership", { membership: m.tierName ?? "membership" }));
       await loadMine();
     } catch (e) {
-      setFanMsg(plainErrorText(e, "Couldn't resume that membership — try again in a moment."));
+      setFanMsg(plainErrorText(e, i18n.t("memberships.couldnTResumeThatMembership")));
     } finally {
       setResumingId(null);
     }
@@ -849,13 +846,10 @@ export default function Memberships() {
             {(mineError || mine) && (
               <section>
                 <h2 className="text-2xl font-black mb-4 flex items-center gap-2">
-                  <Crown className="h-6 w-6 text-primary" /> Your memberships
-                </h2>
+                  <Crown className="h-6 w-6 text-primary" /> {t("memberships.yourMemberships")} </h2>
                 {mineError ? (
                   <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300 flex items-center gap-3">
-                    <AlertTriangle className="h-4 w-4 shrink-0" />
-                    Couldn't load your memberships — try again.
-                    <button
+                    <AlertTriangle className="h-4 w-4 shrink-0" /> {t("memberships.couldnTLoadYourMemberships")} <button
                       onClick={() => void loadMine()}
                       className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-red-300/30 px-3 py-1.5 text-xs font-bold text-red-200 hover:bg-red-500/10"
                     >
@@ -864,11 +858,7 @@ export default function Memberships() {
                   </div>
                 ) : mine && mine.memberships.length === 0 && mine.giftsSent.length === 0 && mine.giftsReceived.length === 0 ? (
                   <div className={CARD}>
-                    <p className="text-sm text-white/60">
-                      You're not a member of any fan club yet. When you join a membership from a
-                      creator's profile, it shows up here — with your tier, your start date, and a
-                      cancel button that's always yours to press.
-                    </p>
+                    <p className="text-sm text-white/60"> {t("memberships.youReNotMemberOf")} </p>
                     {/* The copy names creator profiles as the filler but
                         offered no way to reach one — a dead end. The door
                         goes to Explore, where creators are found. */}
@@ -877,8 +867,7 @@ export default function Memberships() {
                       data-testid="memberships-find-creators"
                       className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-black text-black hover:brightness-110"
                     >
-                      <Compass className="h-4 w-4" /> Find creators to join
-                    </Link>
+                      <Compass className="h-4 w-4" /> {t("memberships.findCreatorsToJoin")} </Link>
                   </div>
                 ) : mine ? (
                   <div className={CARD + " space-y-3"}>
@@ -886,13 +875,13 @@ export default function Memberships() {
                       <div key={m.id} className="py-1">
                         <div className="flex items-center justify-between gap-3">
                           <div>
-                            <div className="font-bold text-sm">{m.tierName ?? "Membership"}{m.isGift && <span className="ml-2 text-xs text-primary">gifted to you</span>}</div>
+                            <div className="font-bold text-sm">{m.tierName ?? t("memberships.membership")}{m.isGift && <span className="ml-2 text-xs text-primary">{t("memberships.giftedToYou")}</span>}</div>
                             <div className="text-xs text-white/40">
-                              {fmt$(m.priceDollars)} · {m.billingPeriod} · member since {new Date(m.joinedAt).toLocaleDateString()}
-                              {m.status === "trialing" && m.trialEndsAt && <> · trial ends {new Date(m.trialEndsAt).toLocaleDateString()}</>}
+                              {fmt$(m.priceDollars)} · {m.billingPeriod} {t("memberships.memberSince")} {new Date(m.joinedAt).toLocaleDateString()}
+                              {m.status === "trialing" && m.trialEndsAt && <> {t("memberships.trialEnds")} {new Date(m.trialEndsAt).toLocaleDateString()}</>}
                               {m.status !== "trialing" && m.status !== "past_due" && m.status !== "paused" && m.currentPeriodEnd && <> · {m.status === "expired" ? "ended" : "renews"} {new Date(m.currentPeriodEnd).toLocaleDateString()}</>}
-                              {m.status === "paused" && m.pauseResumesAt && <> · resumes {new Date(m.pauseResumesAt).toLocaleDateString()}</>}
-                              {m.status === "past_due" && m.pastDueSince && <> · payment failed {new Date(m.pastDueSince).toLocaleDateString()}</>}
+                              {m.status === "paused" && m.pauseResumesAt && <> {t("memberships.resumes")} {new Date(m.pauseResumesAt).toLocaleDateString()}</>}
+                              {m.status === "past_due" && m.pastDueSince && <> {t("memberships.paymentFailed")} {new Date(m.pastDueSince).toLocaleDateString()}</>}
                             </div>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
@@ -907,9 +896,7 @@ export default function Memberships() {
                               <button aria-expanded={pausePickId === m.id}
                                 onClick={() => { setPauseMonths(1); setPausePickId(pausePickId === m.id ? null : m.id); }}
                                 className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/60 hover:border-sky-400/40 hover:text-sky-300"
-                              >
-                                Pause
-                              </button>
+                              > {t("memberships.pause")} </button>
                             )}
                             {m.status === "paused" && (
                               <button
@@ -917,7 +904,7 @@ export default function Memberships() {
                                 disabled={resumingId === m.id}
                                 className="rounded-lg bg-sky-400/90 px-3 py-1.5 text-xs font-black text-black hover:bg-sky-300 disabled:opacity-50"
                               >
-                                {resumingId === m.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Resume"}
+                                {resumingId === m.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("memberships.resume")}
                               </button>
                             )}
                             {(m.status === "active" || m.status === "trialing" || m.status === "past_due" || m.status === "paused") && (
@@ -926,7 +913,7 @@ export default function Memberships() {
                                 disabled={cancelingId === m.id}
                                 className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/60 hover:border-red-400/40 hover:text-red-300 disabled:opacity-50"
                               >
-                                {cancelingId === m.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Cancel"}
+                                {cancelingId === m.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("memberships.cancel")}
                               </button>
                             )}
                           </div>
@@ -939,18 +926,16 @@ export default function Memberships() {
                         {m.status === "past_due" && (
                           <div className="mt-2 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200 flex flex-wrap items-center gap-3">
                             <AlertTriangle className="h-4 w-4 shrink-0" />
-                            <span className="flex-1 min-w-[220px]">
-                              Your last payment didn't go through.
-                              {m.accessEndsAt
-                                ? <> Your access pauses on <strong>{new Date(m.accessEndsAt).toLocaleDateString()}</strong>{m.pastDueDaysLeft != null && <> — {m.pastDueDaysLeft} {m.pastDueDaysLeft === 1 ? "day" : "days"} left</>} — unless a payment succeeds before then.</>
-                                : <> Update your card to keep your membership.</>}
+                            <span className="flex-1 min-w-[220px]"> {t("memberships.yourLastPaymentDidnT")} {m.accessEndsAt
+                                ? <> {t("memberships.yourAccessPausesOn")} <strong>{new Date(m.accessEndsAt).toLocaleDateString()}</strong>{m.pastDueDaysLeft != null && <> — {m.pastDueDaysLeft} {m.pastDueDaysLeft === 1 ? "day" : "days"} {t("memberships.left")}</>} {t("memberships.unlessPaymentSucceedsBeforeThen")}</>
+                                : <> {t("memberships.updateYourCardToKeep")}</>}
                             </span>
                             <button
                               onClick={() => void fixPayment(m)}
                               disabled={fixingId === m.id}
                               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-red-400/90 px-3 py-1.5 text-xs font-black text-black hover:bg-red-300 disabled:opacity-50"
                             >
-                              {fixingId === m.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Update card & renew"}
+                              {fixingId === m.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("memberships.updateCardRenew")}
                             </button>
                           </div>
                         )}
@@ -961,18 +946,15 @@ export default function Memberships() {
                         {m.status === "paused" && (
                           <div className="mt-2 rounded-xl border border-sky-500/40 bg-sky-500/10 px-4 py-3 text-sm text-sky-200 flex flex-wrap items-center gap-3">
                             <Pause className="h-4 w-4 shrink-0" />
-                            <span className="flex-1 min-w-[220px]">
-                              Paused — your access is asleep and nothing is charging.
-                              {m.pauseResumesAt && <> It comes back on <strong>{new Date(m.pauseResumesAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}</strong></>}
-                              {m.pauseNewPeriodEnd && <>, and your paid period will then run to <strong>{new Date(m.pauseNewPeriodEnd).toLocaleDateString()}</strong></>}
-                              {" "}— or resume right now and pick up exactly where you left off.
-                            </span>
+                            <span className="flex-1 min-w-[220px]"> {t("memberships.pausedYourAccessIsAsleep")} {m.pauseResumesAt && <> {t("memberships.itComesBackOn")} <strong>{new Date(m.pauseResumesAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}</strong></>}
+                              {m.pauseNewPeriodEnd && <>{t("memberships.andYourPaidPeriodWill")} <strong>{new Date(m.pauseNewPeriodEnd).toLocaleDateString()}</strong></>}
+                              {" "}{t("memberships.orResumeRightNowAnd")} </span>
                             <button
                               onClick={() => void resumeMembership(m)}
                               disabled={resumingId === m.id}
                               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-sky-400/90 px-3 py-1.5 text-xs font-black text-black hover:bg-sky-300 disabled:opacity-50"
                             >
-                              {resumingId === m.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Resume now"}
+                              {resumingId === m.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("memberships.resumeNow")}
                             </button>
                           </div>
                         )}
@@ -981,7 +963,7 @@ export default function Memberships() {
                             confirms (the confirm repeats it). */}
                         {m.status === "active" && pausePickId === m.id && (
                           <div className="mt-2 rounded-xl border border-white/15 bg-white/[0.03] px-4 py-3 text-sm flex flex-wrap items-center gap-3">
-                            <span className="text-white/70">Rest for:</span>
+                            <span className="text-white/70">{t("memberships.restFor")}</span>
                             {[1, 2, 3].map((n) => (
                               <button
                                 key={n}
@@ -991,17 +973,15 @@ export default function Memberships() {
                                 {n} {n === 1 ? "month" : "months"}
                               </button>
                             ))}
-                            <span className="text-white/60">
-                              Access sleeps now and comes back on{" "}
+                            <span className="text-white/60"> {t("memberships.accessSleepsNowAndComes")}{" "}
                               <strong className="text-white">{addMonthsClamped(new Date(), pauseMonths).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}</strong>
-                              {" "}— nothing charges while you rest.
-                            </span>
+                              {" "}{t("memberships.nothingChargesWhileYouRest")} </span>
                             <button
                               onClick={() => void pauseMembership(m)}
                               disabled={pausingMemberId === m.id}
                               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-sky-400/90 px-3 py-1.5 text-xs font-black text-black hover:bg-sky-300 disabled:opacity-50"
                             >
-                              {pausingMemberId === m.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Confirm pause"}
+                              {pausingMemberId === m.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("memberships.confirmPause")}
                             </button>
                           </div>
                         )}
@@ -1009,22 +989,20 @@ export default function Memberships() {
                     ))}
                     {mine.giftsSent.map((g) => (
                       <div key={g.id} className="flex items-center justify-between gap-3 py-1 border-t border-white/5 pt-3">
-                        <div className="text-sm text-white/60">Gift sent · {fmt$(g.amountDollars)} · {g.billingPeriod}</div>
+                        <div className="text-sm text-white/60">{t("memberships.giftSent")} {fmt$(g.amountDollars)} · {g.billingPeriod}</div>
                         <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-white/10 text-white/60 capitalize">{g.status.replace("_", " ")}</span>
                       </div>
                     ))}
                     {mine.giftsReceived.map((g) => (
                       <div key={g.id} className="flex items-center justify-between gap-3 py-1 border-t border-white/5 pt-3">
-                        <div className="text-sm text-white/60">Gift received · {fmt$(g.amountDollars)} · {g.billingPeriod}</div>
+                        <div className="text-sm text-white/60">{t("memberships.giftReceived")} {fmt$(g.amountDollars)} · {g.billingPeriod}</div>
                         <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-white/10 text-white/60 capitalize">{g.status.replace("_", " ")}</span>
                       </div>
                     ))}
                   </div>
                 ) : null}
                 {user && mine && (
-                  <p className="mt-3 text-xs text-white/40">
-                    Fans join your club at <span className="text-primary/80">/memberships?creator={user.id}</span> — share that link anywhere.
-                  </p>
+                  <p className="mt-3 text-xs text-white/40"> {t("memberships.fansJoinYourClubAt")} <span className="text-primary/80">/memberships?creator={user.id}</span> {t("memberships.shareThatLinkAnywhere")} </p>
                 )}
               </section>
             )}
@@ -1090,13 +1068,10 @@ export default function Memberships() {
             {(recoveryError || recovery) && (
               <section>
                 <h2 className="text-2xl font-black mb-4 flex items-center gap-2">
-                  <AlertTriangle className="h-6 w-6 text-red-400" /> Payment recovery
-                </h2>
+                  <AlertTriangle className="h-6 w-6 text-red-400" /> {t("memberships.paymentRecovery")} </h2>
                 {recoveryError ? (
                   <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300 flex items-center gap-3">
-                    <AlertTriangle className="h-4 w-4 shrink-0" />
-                    Couldn't load the recovery list — try again.
-                    <button
+                    <AlertTriangle className="h-4 w-4 shrink-0" /> {t("memberships.couldnTLoadRecoveryList")} <button
                       onClick={() => void loadRecovery()}
                       className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-red-300/30 px-3 py-1.5 text-xs font-bold text-red-200 hover:bg-red-500/10"
                     >
@@ -1105,31 +1080,22 @@ export default function Memberships() {
                   </div>
                 ) : recovery && recovery.members.length === 0 ? (
                   <div className={CARD}>
-                    <p className="text-sm text-white/60">
-                      Nobody is past due right now. When a member's payment fails, they show up
-                      here with the chase status — and the recovery emails start, if you've
-                      switched that automation on in your email list.
-                    </p>
+                    <p className="text-sm text-white/60"> {t("memberships.nobodyIsPastDueRight")} </p>
                   </div>
                 ) : recovery ? (
                   <div className={CARD + " space-y-3"}>
                     {!recovery.automationEnabled && (
-                      <p className="text-xs text-amber-300/90">
-                        Heads up: the payment-recovery emails are not switched on
-                        {recovery.automationProvisioned ? "" : " yet"} — these members are past due,
-                        but no chase is running. Turn on "Membership payment recovery" in your
-                        email list's automations to work this list automatically.
-                      </p>
+                      <p className="text-xs text-amber-300/90"> {t("memberships.headsUpPaymentRecoveryEmails")} {recovery.automationProvisioned ? "" : t("memberships.yet")} {t("memberships.theseMembersArePastDue")} </p>
                     )}
                     {recovery.members.map(({ member: m, recovery: r }) => (
                       <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-1 border-b border-white/5 last:border-0">
                         <div>
-                          <div className="font-bold text-sm">{m.fanLabel} <span className="text-white/40 font-normal">· {m.tierName ?? "Unknown tier"}</span></div>
+                          <div className="font-bold text-sm">{m.fanLabel} <span className="text-white/40 font-normal">· {m.tierName ?? t("memberships.unknownTier")}</span></div>
                           <div className="text-xs text-white/40">
-                            {r.pastDueSince && <>payment failed {new Date(r.pastDueSince).toLocaleDateString()}</>}
-                            {r.state === "in_grace" && r.graceEndsAt && <> · access pauses {new Date(r.graceEndsAt).toLocaleDateString()}{r.daysLeft != null && <> ({r.daysLeft} {r.daysLeft === 1 ? "day" : "days"} left)</>}</>}
-                            {" "}· recovery emails sent: {r.stepsSent} of {r.stepCount}
-                            {r.lastStepKey && <> · last: {r.lastStepKey.replace(/_/g, " ")}</>}
+                            {r.pastDueSince && <>{t("memberships.paymentFailed2")} {new Date(r.pastDueSince).toLocaleDateString()}</>}
+                            {r.state === "in_grace" && r.graceEndsAt && <> {t("memberships.accessPauses")} {new Date(r.graceEndsAt).toLocaleDateString()}{r.daysLeft != null && <> ({r.daysLeft} {r.daysLeft === 1 ? "day" : "days"} {t("memberships.left2")}</>}</>}
+                            {" "}{t("memberships.recoveryEmailsSent")} {r.stepsSent} {t("memberships.of")} {r.stepCount}
+                            {r.lastStepKey && <> {t("memberships.last")} {r.lastStepKey.replace(/_/g, " ")}</>}
                           </div>
                         </div>
                         <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${
@@ -1137,9 +1103,9 @@ export default function Memberships() {
                           : r.state === "recovered" ? "bg-emerald-500/15 text-emerald-300"
                           : "bg-white/10 text-white/50"
                         }`}>
-                          {r.state === "in_grace" ? "past due — in grace"
+                          {r.state === "in_grace" ? t("memberships.pastDueInGrace")
                             : r.state === "recovered" ? "recovered"
-                            : r.state === "access_ended" ? "access ended unpaid"
+                            : r.state === "access_ended" ? t("memberships.accessEndedUnpaid")
                             : "ended"}
                         </span>
                       </div>
@@ -1167,7 +1133,7 @@ export default function Memberships() {
                     {/* The rail caps a tier at $999.99/mo and this form
                         clamps to it silently — state the cap where the
                         number is typed instead of rewriting it quietly. */}
-                    <p className="mt-1 text-[11px] text-white/35">Up to $999.99 a month — 0 makes a free tier.</p>
+                    <p className="mt-1 text-[11px] text-white/35">{t("memberships.upTo99999Month")}</p>
                   </div>
                 </div>
                 <textarea aria-label={t("memberships.descriptionPlaceholder")} className={INPUT} placeholder={t("memberships.descriptionPlaceholder")} value={description} onChange={(e) => setDescription(e.target.value)} rows={2} maxLength={500} />
@@ -1178,9 +1144,7 @@ export default function Memberships() {
                       checked={trialEnabled}
                       onChange={(e) => setTrialEnabled(e.target.checked)}
                       className="h-4 w-4 accent-[#C9A84C]"
-                    />
-                    Offer a 7-day free trial
-                    <span className="text-xs text-white/40">No charge during the trial</span>
+                    /> {t("memberships.offer7DayFreeTrial")} <span className="text-xs text-white/40">{t("memberships.noChargeDuringTrial")}</span>
                   </label>
                   <label className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/70 cursor-pointer">
                     <input
@@ -1188,22 +1152,20 @@ export default function Memberships() {
                       checked={pauseOfferEnabled}
                       onChange={(e) => setPauseOfferEnabled(e.target.checked)}
                       className="h-4 w-4 accent-[#C9A84C]"
-                    />
-                    Let members pause (1–3 months)
-                    <span className="text-xs text-white/40">Rest instead of cancelling — access sleeps, billing skips</span>
+                    /> {t("memberships.letMembersPause13")} <span className="text-xs text-white/40">{t("memberships.restInsteadOfCancellingAccess")}</span>
                   </label>
                   <div>
                     <div className="relative">
                       <BadgePercent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30" />
-                      <input aria-label="Annual discount % (fans pay yearly)"
+                      <input aria-label={t("memberships.annualDiscountFansPayYearly")}
                         className={INPUT + " pl-9"}
-                        placeholder="Annual discount % (fans pay yearly)"
+                        placeholder={t("memberships.annualDiscountFansPayYearly")}
                         value={annualDiscount}
                         onChange={(e) => setAnnualDiscount(e.target.value)}
                         inputMode="numeric"
                       />
                     </div>
-                    <p className="mt-1 text-[11px] text-white/35">0–90% — the rail's cap, stated here instead of applied silently.</p>
+                    <p className="mt-1 text-[11px] text-white/35">{t("memberships.n090RailSCap")}</p>
                   </div>
                 </div>
                 <div>
@@ -1230,9 +1192,7 @@ export default function Memberships() {
                           setPerkInput("");
                         }
                       }}
-                    >
-                      Add
-                    </button>
+                    > {t("memberships.addPerk")} </button>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {perks.map((p, i) => (
@@ -1275,12 +1235,12 @@ export default function Memberships() {
                           </div>
                           <div className="text-primary font-bold">{fmt$(tier.priceDollars)}<span className="text-white/40 text-sm font-normal">{t("memberships.perMonth")}</span></div>
                           {tier.annualDiscountPct > 0 && (
-                            <div className="text-xs text-white/50">{fmt$(tier.annualPriceDollars)}/yr — save {tier.annualDiscountPct}%</div>
+                            <div className="text-xs text-white/50">{fmt$(tier.annualPriceDollars)}{t("memberships.yrSave")} {tier.annualDiscountPct}%</div>
                           )}
                           {tier.trialEnabled && (
-                            <div className="text-xs text-emerald-300/80">7-day free trial</div>
+                            <div className="text-xs text-emerald-300/80">{t("memberships.n7DayFreeTrial")}</div>
                           )}
-                          <div className="text-xs text-white/50">{tier.pauseEnabled === false ? "Member pause off" : "Members can pause 1–3 months"}</div>
+                          <div className="text-xs text-white/50">{tier.pauseEnabled === false ? t("memberships.memberPauseOff") : t("memberships.membersCanPause13")}</div>
                         </div>
                         <div className="flex gap-1">
                           <button
@@ -1361,7 +1321,7 @@ export default function Memberships() {
                     {suggestions.map((s, i) => (
                       <div key={i} className={`rounded-2xl border border-primary/20 p-5 ${isLight ? "bg-[#F7ECD2]/70" : "bg-black/40"}`}>
                         <div className="font-black">{s.name}</div>
-                        <div className="text-primary font-bold">{fmt$(s.priceDollars)}<span className="text-white/40 text-sm font-normal">/mo</span></div>
+                        <div className="text-primary font-bold">{fmt$(s.priceDollars)}<span className="text-white/40 text-sm font-normal">{t("memberships.perMonth")}</span></div>
                         <ul className="mt-2 space-y-1">
                           {s.perks.map((p, j) => (
                             <li key={j} className="text-xs text-white/60 flex gap-1.5">
@@ -1395,7 +1355,7 @@ export default function Memberships() {
                 </p>
                 {membersError && sectionLoadError}
                 <div className="flex flex-col md:flex-row gap-3">
-                  <select aria-label="Member tier filter"
+                  <select aria-label={t("memberships.memberTierFilter")}
                     className={INPUT + " md:w-56"}
                     value={memberTier}
                     onChange={(e) => setMemberTier(e.target.value)}
@@ -1428,31 +1388,31 @@ export default function Memberships() {
                           <div className="font-bold text-sm">{m.fanLabel}</div>
                           <div className="text-xs text-white/40">
                             {t("memberships.memberMeta", { tier: m.tierName, price: fmt$(m.priceDollars), date: new Date(m.joinedAt).toLocaleDateString() })}
-                            {m.isGift && <span className="ml-1 text-primary/80">· gifted</span>}
+                            {m.isGift && <span className="ml-1 text-primary/80">{t("memberships.gifted")}</span>}
                             {m.status === "trialing" && m.trialEndsAt && (
-                              <span className="ml-1 text-emerald-300/80">· trial ends {new Date(m.trialEndsAt).toLocaleDateString()}</span>
+                              <span className="ml-1 text-emerald-300/80">{t("memberships.trialEnds")} {new Date(m.trialEndsAt).toLocaleDateString()}</span>
                             )}
                             {(m.status === "active" || m.status === "expired") && m.currentPeriodEnd && (
                               <span className="ml-1">· {m.status === "expired" ? "ended" : "renews"} {new Date(m.currentPeriodEnd).toLocaleDateString()}</span>
                             )}
                             {m.status === "paused" && (
-                              <span className="ml-1 text-sky-300/80">· paused — resting, not churned</span>
+                              <span className="ml-1 text-sky-300/80">{t("memberships.pausedRestingNotChurned")}</span>
                             )}
-                            {m.billingPeriod === "annual" && <span className="ml-1">· annual</span>}
+                            {m.billingPeriod === "annual" && <span className="ml-1">{t("memberships.annual")}</span>}
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <select aria-label="Member status"
+                          <select aria-label={t("memberships.memberStatus")}
                             className="rounded-lg border border-white/10 bg-black/60 px-2 py-1.5 text-xs text-white"
                             value={m.status}
                             onChange={(e) => setMemberStatus(m.id, e.target.value as Member["status"])}
                           >
                             <option value="active">{t("memberships.statusActive")}</option>
-                            {m.status === "paused" && <option value="paused" disabled>Paused (fan is resting)</option>}
-                            <option value="trialing">Trialing</option>
+                            {m.status === "paused" && <option value="paused" disabled>{t("memberships.pausedFanIsResting")}</option>}
+                            <option value="trialing">{t("memberships.trialing")}</option>
                             <option value="past_due">{t("memberships.statusPastDue")}</option>
                             <option value="canceled">{t("memberships.statusCanceled")}</option>
-                            <option value="expired">Expired</option>
+                            <option value="expired">{t("memberships.expired")}</option>
                           </select>
                           <button onClick={() => removeMember(m.id)} aria-label={t("memberships.removeMemberAria")} className="p-1.5 rounded-lg hover:bg-white/10">
                             <Trash2 className="h-4 w-4 text-red-400/70" />

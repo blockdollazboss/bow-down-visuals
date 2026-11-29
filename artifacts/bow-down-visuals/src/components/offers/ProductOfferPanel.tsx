@@ -16,6 +16,8 @@ import {
   type ProductOffer,
   type ProductOfferItemKind,
 } from "@/lib/product-offers";
+import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 
 /* ─── Make-an-offer — buyer panel (Wave 4 #43) ─────────────────────────
    Docked on the product surfaces (storefront product page + shop
@@ -42,6 +44,7 @@ export default function ProductOfferPanel({
   onCheckoutOffer: (offer: ProductOffer) => Promise<void>;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [, navigate] = useLocation();
   const [offer, setOffer] = useState<ProductOffer | null | undefined>(undefined);
@@ -73,7 +76,7 @@ export default function ProductOfferPanel({
       if (next) setOffer(next);
       else await reload();
     } catch (e) {
-      setError(plainErrorText(e, "That didn't go through — try again."));
+      setError(plainErrorText(e, i18n.t("productOfferPanel.thatDidnTGoThrough")));
     } finally {
       setBusy(false);
     }
@@ -101,13 +104,12 @@ export default function ProductOfferPanel({
   return (
     <div className={`rounded-xl border border-amber-500/25 bg-amber-500/[0.04] p-4 ${className}`}>
       <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-400/80">
-        <Tag className="h-3.5 w-3.5" /> Make an offer
-      </div>
+        <Tag className="h-3.5 w-3.5" /> {t("productOfferPanel.makeOffer")} </div>
 
       {!user ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-amber-100/70">Name your price below {offerMoney(listPriceCents)} — the seller can accept, decline, or counter.</p>
-          <button type="button" className={goldBtn} onClick={() => navigate("/login")}>Sign in to offer</button>
+          <p className="text-sm text-amber-100/70">{t("productOfferPanel.nameYourPriceBelow")} {offerMoney(listPriceCents)} {t("productOfferPanel.sellerCanAcceptDeclineOr")}</p>
+          <button type="button" className={goldBtn} onClick={() => navigate("/login")}>{t("productOfferPanel.signInToOffer")}</button>
         </div>
       ) : !offer ? (
         <div className="mt-3">
@@ -117,70 +119,58 @@ export default function ProductOfferPanel({
               className={inputCls}
               inputMode="decimal"
               placeholder={(listPriceCents / 100).toFixed(2)}
-              aria-label="Your offer, in dollars"
+              aria-label={t("productOfferPanel.yourOfferInDollars")}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
             />
             <button type="button" className={goldBtn} disabled={busy} onClick={submitOffer}>
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Make offer
-            </button>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("productOfferPanel.makeOffer2")} </button>
           </div>
-          <p className="mt-2 text-xs text-amber-100/50">
-            Below the {offerMoney(listPriceCents)} list price. If the seller accepts, that&apos;s the price you pay at checkout — the platform fee still comes out of the seller&apos;s cut, never on top.
-          </p>
+          <p className="mt-2 text-xs text-amber-100/50"> {t("productOfferPanel.below")} {offerMoney(listPriceCents)} {t("productOfferPanel.listPriceIfSellerAccepts")} </p>
         </div>
       ) : offer.status === "pending" ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-amber-100/80">
-            Your offer: <span className="font-bold text-amber-200">{offerMoney(offer.offer_amount_cents)}</span>
+          <p className="text-sm text-amber-100/80"> {t("productOfferPanel.yourOffer")} <span className="font-bold text-amber-200">{offerMoney(offer.offer_amount_cents)}</span>
             <span className="text-amber-100/50"> · {offerStatusLabel(offer.status, "buyer")}</span>
           </p>
-          <button type="button" className={ghostBtn} disabled={busy} onClick={() => void run(async () => actOnOffer(getAccessToken, offer.id, "withdraw"))}>
-            Withdraw offer
-          </button>
+          <button type="button" className={ghostBtn} disabled={busy} onClick={() => void run(async () => actOnOffer(getAccessToken, offer.id, "withdraw"))}> {t("productOfferPanel.withdrawOffer")} </button>
         </div>
       ) : offer.status === "countered" ? (
         <div className="mt-3">
-          <p className="text-sm text-amber-100/80">
-            The seller countered at <span className="font-bold text-amber-200">{offerMoney(currentOfferPriceCents(offer))}</span>
-            <span className="text-amber-100/50"> (you offered {offerMoney(offer.offer_amount_cents)}, list is {offerMoney(offer.list_price_cents)})</span>
+          <p className="text-sm text-amber-100/80"> {t("productOfferPanel.sellerCounteredAt")} <span className="font-bold text-amber-200">{offerMoney(currentOfferPriceCents(offer))}</span>
+            <span className="text-amber-100/50"> {t("productOfferPanel.youOffered")} {offerMoney(offer.offer_amount_cents)}{t("productOfferPanel.listIs")} {offerMoney(offer.list_price_cents)})</span>
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" className={goldBtn} disabled={busy} onClick={() => void run(async () => actOnOffer(getAccessToken, offer.id, "accept"))}>
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Accept {offerMoney(currentOfferPriceCents(offer))}
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("productOfferPanel.accept")} {offerMoney(currentOfferPriceCents(offer))}
             </button>
             <span className="text-lg font-bold text-amber-200">$</span>
             <input
               className={inputCls}
               inputMode="decimal"
               placeholder={(currentOfferPriceCents(offer) / 100).toFixed(2)}
-              aria-label="Your counter-offer, in dollars"
+              aria-label={t("productOfferPanel.yourCounterOfferInDollars")}
               value={counter}
               onChange={(e) => setCounter(e.target.value)}
             />
-            <button type="button" className={ghostBtn} disabled={busy} onClick={submitCounter}>Counter</button>
-            <button type="button" className={ghostBtn} disabled={busy} onClick={() => void run(async () => actOnOffer(getAccessToken, offer.id, "decline"))}>
-              Decline
-            </button>
+            <button type="button" className={ghostBtn} disabled={busy} onClick={submitCounter}>{t("productOfferPanel.counter")}</button>
+            <button type="button" className={ghostBtn} disabled={busy} onClick={() => void run(async () => actOnOffer(getAccessToken, offer.id, "decline"))}> {t("productOfferPanel.decline")} </button>
           </div>
         </div>
       ) : offer.status === "accepted" ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-amber-100/80">
-            Deal — <span className="font-bold text-amber-200">{offerMoney(currentOfferPriceCents(offer))}</span>
-            <span className="text-amber-100/50"> is your price. Check out before the offer expires and it&apos;s yours at that price.</span>
+          <p className="text-sm text-amber-100/80"> {t("productOfferPanel.deal")} <span className="font-bold text-amber-200">{offerMoney(currentOfferPriceCents(offer))}</span>
+            <span className="text-amber-100/50"> {t("productOfferPanel.isYourPriceCheckOut")}</span>
           </p>
           <div className="flex items-center gap-2">
-            <button type="button" className={ghostBtn} disabled={busy} onClick={() => void run(async () => actOnOffer(getAccessToken, offer.id, "withdraw"))}>
-              Withdraw
-            </button>
+            <button type="button" className={ghostBtn} disabled={busy} onClick={() => void run(async () => actOnOffer(getAccessToken, offer.id, "withdraw"))}> {t("productOfferPanel.withdraw")} </button>
             <button
               type="button"
               className={goldBtn}
               disabled={busy}
-              onClick={() => { setBusy(true); setError(null); onCheckoutOffer(offer).catch((e) => { setError(plainErrorText(e, "Checkout failed.")); }).finally(() => setBusy(false)); }}
+              onClick={() => { setBusy(true); setError(null); onCheckoutOffer(offer).catch((e) => { setError(plainErrorText(e, t("productOfferPanel.checkoutFailed"))); }).finally(() => setBusy(false)); }}
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Buy at {offerMoney(currentOfferPriceCents(offer))}
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("productOfferPanel.buyAt")} {offerMoney(currentOfferPriceCents(offer))}
             </button>
           </div>
         </div>

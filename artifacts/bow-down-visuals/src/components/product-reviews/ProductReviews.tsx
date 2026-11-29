@@ -6,6 +6,8 @@ import {
   averageLabel, distributionPct, starsFor,
   type ProductReview, type ProductReviewProductType, type ProductReviewSummary, EMPTY_SUMMARY,
 } from "@/lib/product-reviews";
+import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 
 /* ─── Product reviews & ratings (Stack-100 #3, #14) ──────────────────────
    The public review surface for ONE product, docked into the product's
@@ -16,8 +18,9 @@ import {
    the rating quietly prettier. */
 
 export function Stars({ value, size = 16 }: { value: number | null; size?: number }) {
+  const { t } = useTranslation();
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={value == null ? "No rating yet" : `${value} out of 5 stars`}>
+    <span className="inline-flex items-center gap-0.5" aria-label={value == null ? t("productReviews.noRatingYet") : t("productReviews.valueOutOf5Stars", { value: value })}>
       {starsFor(value).map((slot, i) => (
         <Star
           key={i}
@@ -49,6 +52,7 @@ export default function ProductReviews({
   productType: ProductReviewProductType;
   productId: string;
 }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [summary, setSummary] = useState<ProductReviewSummary>(EMPTY_SUMMARY);
   const [reviews, setReviews] = useState<ProductReview[]>([]);
@@ -134,12 +138,12 @@ export default function ProductReviews({
             }),
           });
       const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Your review couldn't be saved."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("productReviews.yourReviewCouldnTBe")));
       setSavedTick(true);
       setTimeout(() => setSavedTick(false), 3000);
       await Promise.all([loadReviews(), loadEligibility()]);
     } catch (err) {
-      setFormError(plainErrorText(err, "Your review couldn't be saved."));
+      setFormError(plainErrorText(err, i18n.t("productReviews.yourReviewCouldnTBe")));
     } finally {
       setSaving(false);
     }
@@ -147,9 +151,7 @@ export default function ProductReviews({
 
   return (
     <section data-testid="product-reviews" className="mt-8">
-      <h2 className="flex items-center gap-2 text-xl font-black">
-        Reviews
-        {summary.count > 0 && (
+      <h2 className="flex items-center gap-2 text-xl font-black"> {t("productReviews.reviews")} {summary.count > 0 && (
           <span className="text-base font-bold text-amber-300" data-testid="product-reviews-average">
             {averageLabel(summary)} ★
           </span>
@@ -159,27 +161,22 @@ export default function ProductReviews({
       {loading ? (
         <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-amber-400" /></div>
       ) : loadError ? (
-        <p className="mt-3 text-sm text-white/50">
-          Reviews couldn't load just now.{" "}
-          <button className="font-bold text-amber-300 underline" onClick={() => { setLoading(true); void loadReviews(); }}>
-            Try again
-          </button>
+        <p className="mt-3 text-sm text-white/50"> {t("productReviews.reviewsCouldnTLoadJust")}{" "}
+          <button className="font-bold text-amber-300 underline" onClick={() => { setLoading(true); void loadReviews(); }}> {t("productReviews.tryAgain")} </button>
         </p>
       ) : (
         <>
           {/* ── Summary ── */}
           <div className="mt-4 rounded-2xl border border-white/10 bg-black/30 p-5" data-testid="product-reviews-summary">
             {summary.count === 0 ? (
-              <p className="text-sm text-white/60">
-                No reviews yet — every review here comes from a verified buyer, so this fills in as buyers share their take.
-              </p>
+              <p className="text-sm text-white/60"> {t("productReviews.noReviewsYetEveryReview")} </p>
             ) : (
               <div className="flex flex-wrap items-start gap-6">
                 <div>
                   <div className="text-4xl font-black">{averageLabel(summary)}</div>
                   <div className="mt-1"><Stars value={summary.average} /></div>
                   <div className="mt-1 text-xs text-white/50">
-                    {summary.count} verified {summary.count === 1 ? "review" : "reviews"}
+                    {summary.count} {t("productReviews.verified")} {summary.count === 1 ? "review" : "reviews"}
                   </div>
                 </div>
                 <div className="min-w-48 flex-1 space-y-1">
@@ -197,9 +194,7 @@ export default function ProductReviews({
             )}
             {summary.hiddenPendingCount > 0 && (
               <p className="mt-3 border-t border-white/10 pt-3 text-xs text-white/45" data-testid="product-reviews-hidden-note">
-                {summary.hiddenPendingCount} {summary.hiddenPendingCount === 1 ? "review is" : "reviews are"} hidden
-                pending platform moderation review — hidden reviews are counted here, never silently removed.
-              </p>
+                {summary.hiddenPendingCount} {summary.hiddenPendingCount === 1 ? t("productReviews.reviewIs") : t("productReviews.reviewsAre")} {t("productReviews.hiddenPendingPlatformModerationReview")} </p>
             )}
           </div>
 
@@ -211,11 +206,10 @@ export default function ProductReviews({
           )}
           {canWrite && (
             <div className="mt-4 rounded-2xl border border-amber-500/25 bg-black/30 p-5" data-testid="product-review-form">
-              <div className="text-sm font-black">{editing ? "Your review" : "Review this product"}</div>
+              <div className="text-sm font-black">{editing ? t("productReviews.yourReview") : t("productReviews.reviewThisProduct")}</div>
               <p className="mt-0.5 flex items-center gap-1 text-xs text-emerald-300/90">
-                <BadgeCheck className="h-3.5 w-3.5" /> Verified purchase — you bought this product.
-              </p>
-              <div className="mt-3 flex items-center gap-1" role="radiogroup" aria-label="Your rating">
+                <BadgeCheck className="h-3.5 w-3.5" /> {t("productReviews.verifiedPurchaseYouBoughtThis")} </p>
+              <div className="mt-3 flex items-center gap-1" role="radiogroup" aria-label={t("productReviews.yourRating")}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     key={n}
@@ -234,8 +228,8 @@ export default function ProductReviews({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={120}
-                placeholder="Headline (optional)"
-                aria-label="Review headline"
+                placeholder={t("productReviews.headlineOptional")}
+                aria-label={t("productReviews.reviewHeadline")}
                 className="mt-3 w-full rounded-xl border border-white/10 bg-black/50 px-4 py-2.5 text-sm outline-none placeholder:text-white/30 focus:border-amber-400/60"
               />
               <textarea
@@ -243,8 +237,8 @@ export default function ProductReviews({
                 onChange={(e) => setBody(e.target.value)}
                 maxLength={2000}
                 rows={3}
-                placeholder="What did you think? Quality, delivery, the whole experience…"
-                aria-label="Your review"
+                placeholder={t("productReviews.whatDidYouThinkQuality")}
+                aria-label={t("productReviews.yourReview")}
                 className="mt-2 w-full rounded-xl border border-white/10 bg-black/50 px-4 py-2.5 text-sm outline-none placeholder:text-white/30 focus:border-amber-400/60"
               />
               {formError && <p className="mt-2 text-sm font-bold text-red-300">{formError}</p>}
@@ -254,12 +248,12 @@ export default function ProductReviews({
                 className="mt-3 inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-5 py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                {savedTick ? "Saved ✓" : editing ? "Update your review" : "Post your review"}
+                {savedTick ? t("productReviews.saved") : editing ? t("productReviews.updateYourReview") : t("productReviews.postYourReview")}
               </button>
             </div>
           )}
           {!user && (
-            <p className="mt-4 text-sm text-white/45">Bought this product? Sign in to leave a verified review.</p>
+            <p className="mt-4 text-sm text-white/45">{t("productReviews.boughtThisProductSignIn")}</p>
           )}
 
           {/* ── The reviews ── */}
@@ -270,8 +264,7 @@ export default function ProductReviews({
                   <Stars value={r.rating} size={14} />
                   <span className="text-sm font-bold">{r.buyer.displayName}</span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/10 px-2 py-0.5 text-[11px] font-bold text-emerald-300">
-                    <BadgeCheck className="h-3 w-3" /> Verified purchase
-                  </span>
+                    <BadgeCheck className="h-3 w-3" /> {t("productReviews.verifiedPurchase")} </span>
                   <span className="ml-auto text-xs text-white/35">
                     {new Date(r.createdAt).toLocaleDateString()}
                   </span>
@@ -280,14 +273,14 @@ export default function ProductReviews({
                 <p className="mt-1 whitespace-pre-line text-sm text-white/70">{r.body}</p>
                 {r.sellerResponse && (
                   <div className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-4 py-3">
-                    <div className="text-xs font-black uppercase tracking-wider text-amber-300/80">Seller response</div>
+                    <div className="text-xs font-black uppercase tracking-wider text-amber-300/80">{t("productReviews.sellerResponse")}</div>
                     <p className="mt-1 whitespace-pre-line text-sm text-white/75">{r.sellerResponse}</p>
                   </div>
                 )}
               </article>
             ))}
             {reviews.length === 0 && summary.count > 0 && (
-              <p className="text-sm text-white/50">The reviews for this product couldn't be shown.</p>
+              <p className="text-sm text-white/50">{t("productReviews.reviewsForThisProductCouldn")}</p>
             )}
           </div>
         </>

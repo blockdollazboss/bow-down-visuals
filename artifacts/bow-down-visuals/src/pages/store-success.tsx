@@ -13,6 +13,8 @@ import {
   type UpsellOfferDTO,
   type UpsellOrderDTO,
 } from "@/lib/storefront-api";
+import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 
 /* ─── /store/success — the "you just got paid" moment (buyer edition) ─────
    Verifies the Stripe session server-side, records the sale idempotently,
@@ -84,6 +86,7 @@ function UpsellCard({
   offer: UpsellOfferDTO;
   getAccessToken: () => Promise<string | null>;
 }) {
+  const { t } = useTranslation();
   const [busy, setBusy] = useState<"accept" | "decline" | null>(null);
   const [accepted, setAccepted] = useState<{
     order: UpsellOrderDTO;
@@ -97,18 +100,15 @@ function UpsellCard({
   if (accepted) {
     return (
       <div className="mt-6 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-left">
-        <p className="font-bold text-emerald-200">Added — “{accepted.order.productTitle}” is yours. 👑</p>
-        <p className="mt-1 text-sm text-amber-100/70">
-          Charged {accepted.order.amount} to the card you paid with. The creator keeps{" "}
-          {accepted.order.creatorAmount} after the {accepted.order.platformFeePct}% platform fee.
-        </p>
+        <p className="font-bold text-emerald-200">{t("storeSuccess.added")}{accepted.order.productTitle}{t("storeSuccess.isYours")}</p>
+        <p className="mt-1 text-sm text-amber-100/70"> {t("storeSuccess.charged")} {accepted.order.amount} {t("storeSuccess.toCardYouPaidWith")}{" "}
+          {accepted.order.creatorAmount} {t("storeSuccess.after")} {accepted.order.platformFeePct}{t("storeSuccess.platformFee")} </p>
         {accepted.delivery && (
           <a
             href={accepted.delivery.url}
             className="mt-3 inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-5 py-2.5 font-bold text-black hover:brightness-110"
           >
-            <Download className="h-4 w-4" /> Download the add-on
-          </a>
+            <Download className="h-4 w-4" /> {t("storeSuccess.downloadAddOn")} </a>
         )}
         {accepted.order.fulfillmentNote && (
           <p className="mt-2 text-xs text-amber-100/50">{accepted.order.fulfillmentNote}</p>
@@ -122,12 +122,12 @@ function UpsellCard({
     setError(null);
     try {
       const token = await getAccessToken();
-      if (!token) throw new Error("Sign in again to add this — no charge was made.");
+      if (!token) throw new Error(i18n.t("storeSuccess.signInAgainToAdd"));
       const r = await acceptUpsell(token, offer.orderId);
-      if (!r.order) throw new Error("The add-on couldn't be completed — no charge was made.");
+      if (!r.order) throw new Error(i18n.t("storeSuccess.addOnCouldnTBe"));
       setAccepted({ order: r.order, delivery: r.delivery });
     } catch (err) {
-      setError(plainErrorText(err, "The add-on couldn't be completed — no charge was made."));
+      setError(plainErrorText(err, i18n.t("storeSuccess.addOnCouldnTBe")));
     } finally {
       setBusy(null);
     }
@@ -149,21 +149,16 @@ function UpsellCard({
 
   return (
     <div className="mt-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-left">
-      <p className="text-xs font-bold uppercase tracking-wider text-amber-300">One more thing — before you go</p>
-      <p className="mt-1 text-lg font-bold text-amber-100">
-        Add “{offer.title}” for {offer.price}
+      <p className="text-xs font-bold uppercase tracking-wider text-amber-300">{t("storeSuccess.oneMoreThingBeforeYou")}</p>
+      <p className="mt-1 text-lg font-bold text-amber-100"> {t("storeSuccess.add")}{offer.title}{t("storeSuccess.for")} {offer.price}
         {offer.percentOff > 0 && (
           <span className="ml-2 text-sm font-normal text-amber-100/60">
-            <s>{offer.listPrice}</s> · {offer.percentOff}% off
-          </span>
+            <s>{offer.listPrice}</s> · {offer.percentOff}{t("storeSuccess.off")} </span>
         )}
       </p>
-      <p className="mt-1 text-sm text-amber-100/70">
-        The creator keeps {offer.creatorAmount} after the {offer.platformFeePct}% platform fee — you pay
-        exactly {offer.price}, nothing extra.
-        {offer.paymentMethod?.last4
-          ? ` One click charges your ${offer.paymentMethod.brand ?? "card"} •••• ${offer.paymentMethod.last4} — the card you just paid with.`
-          : " One click charges the card you just paid with."}
+      <p className="mt-1 text-sm text-amber-100/70"> {t("storeSuccess.creatorKeeps")} {offer.creatorAmount} {t("storeSuccess.after")} {offer.platformFeePct}{t("storeSuccess.platformFeeYouPayExactly")} {offer.price}{t("storeSuccess.nothingExtra")} {offer.paymentMethod?.last4
+          ? t("storeSuccess.oneClickChargesYourCard", { card: offer.paymentMethod.brand ?? "card", last4: offer.paymentMethod.last4 })
+          : t("storeSuccess.oneClickChargesCardYou")}
       </p>
       {error && <p className="mt-2 text-sm text-red-300">{error}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
@@ -172,24 +167,21 @@ function UpsellCard({
           disabled={busy !== null}
           className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-5 py-2.5 font-bold text-black hover:brightness-110 disabled:opacity-60"
         >
-          {busy === "accept" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          Add it — one click
-        </button>
+          {busy === "accept" ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("storeSuccess.addItOneClick")} </button>
         <button
           onClick={onDecline}
           disabled={busy !== null}
           className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 px-5 py-2.5 text-amber-200 hover:bg-amber-500/10 disabled:opacity-60"
-        >
-          No thanks
-        </button>
+        > {t("storeSuccess.noThanks")} </button>
       </div>
     </div>
   );
 }
 
 export default function StoreSuccess() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
-  usePageTitle("Order Confirmed", "Order confirmed — your purchase details and next steps on Bow Down Visuals.");
+  usePageTitle(t("storeSuccess.orderConfirmed"), t("storeSuccess.orderConfirmedYourPurchaseDetails"));
   const { getAccessToken } = useAuth();
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
   const [result, setResult] = useState<VerifyResult | null>(null);
@@ -202,10 +194,10 @@ export default function StoreSuccess() {
     setShareMsg(null);
     const outcome = await shareDrop({
       title: result.item.title,
-      text: `I just copped “${result.item.title}” by ${result.item.artistName} on Bow Down Visuals 👑`,
+      text: i18n.t("storeSuccess.iJustCoppedTitleBy", { title: result.item.title, artistName: result.item.artistName }),
       url: result.item.buyUrl,
     });
-    setShareMsg(outcome === "shared" ? "Shared. 👑" : outcome === "copied" ? "Link copied — spread the word." : null);
+    setShareMsg(outcome === "shared" ? i18n.t("storeSuccess.shared") : outcome === "copied" ? i18n.t("storeSuccess.linkCopiedSpreadWord") : null);
   }
 
   useEffect(() => {
@@ -215,7 +207,7 @@ export default function StoreSuccess() {
       if (!sessionId) {
         if (alive) {
           setState("error");
-          setError("No checkout session found. If you paid, your download is in My Music.");
+          setError(t("storeSuccess.noCheckoutSessionFoundIf"));
         }
         return;
       }
@@ -248,7 +240,7 @@ export default function StoreSuccess() {
         const sfBody = (await sfRes.json().catch(() => ({}))) as SfVerifyResult & { error?: string };
         if (!alive) return;
         if (!sfRes.ok || !sfBody.success) {
-          throw new Error(apiErrorMessage(sfBody, apiErrorMessage(body, "Verification failed.")));
+          throw new Error(apiErrorMessage(sfBody, apiErrorMessage(body, t("storeSuccess.verificationFailed"))));
         }
         /* Commerce pixels (wave-4 #41): Purchase fires ONLY here —
            payment verified by the server — on the seller's own IDs. */
@@ -261,7 +253,7 @@ export default function StoreSuccess() {
       } catch (err) {
         if (alive) {
           setState("error");
-          setError(plainErrorText(err, "Verification failed."));
+          setError(plainErrorText(err, t("storeSuccess.verificationFailed")));
         }
       }
     })();
@@ -277,49 +269,39 @@ export default function StoreSuccess() {
           {state === "loading" && (
             <>
               <Loader2 className="mx-auto h-10 w-10 animate-spin text-amber-400" />
-              <h1 className="mt-4 text-2xl font-bold text-amber-200">Locking in your purchase…</h1>
-              <p className="mt-2 text-amber-100/60">Confirming your payment.</p>
+              <h1 className="mt-4 text-2xl font-bold text-amber-200">{t("storeSuccess.lockingInYourPurchase")}</h1>
+              <p className="mt-2 text-amber-100/60">{t("storeSuccess.confirmingYourPayment")}</p>
             </>
           )}
           {state === "error" && (
             <>
               <div className="text-5xl">😬</div>
-              <h1 className="mt-4 text-2xl font-bold text-amber-200">Hmm, that didn't confirm</h1>
+              <h1 className="mt-4 text-2xl font-bold text-amber-200">{t("storeSuccess.hmmThatDidnTConfirm")}</h1>
               <p className="mt-2 text-amber-100/60">{error}</p>
               <Link
                 href="/my-music"
                 className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-6 py-3 font-bold text-black hover:brightness-110"
               >
-                <Music2 className="h-5 w-5" /> Check My Music
-              </Link>
+                <Music2 className="h-5 w-5" /> {t("storeSuccess.checkMyMusic")} </Link>
             </>
           )}
           {state === "ok" && result && (
             <>
               <PartyPopper className="mx-auto h-12 w-12 text-amber-300" />
-              <h1 className="mt-4 text-3xl font-bold text-amber-200">It's yours. 👑</h1>
+              <h1 className="mt-4 text-3xl font-bold text-amber-200">{t("storeSuccess.itSYours")}</h1>
               {result.access?.unlocked ? (
                 <>
-                  <p className="mt-2 text-amber-100/70">
-                    Payment confirmed{result.sale.amount ? ` (${result.sale.amount})` : ""} — the full series
-                    is unlocked on your account right now. Every episode, anytime. That's the cheat code.
-                  </p>
+                  <p className="mt-2 text-amber-100/70"> {t("storeSuccess.paymentConfirmed")}{result.sale.amount ? ` (${result.sale.amount})` : ""} {t("storeSuccess.fullSeriesIsUnlockedOn")} </p>
                   <Link
                     href={result.access.watchUrl}
                     className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-6 py-4 text-lg font-bold text-black hover:brightness-110"
                   >
-                    <PartyPopper className="h-5 w-5" /> Watch the series
-                  </Link>
-                  <p className="mt-3 text-xs text-amber-100/50">
-                    Your unlock lives on the series page and in My Music — no link to lose, no expiry to beat.
-                  </p>
+                    <PartyPopper className="h-5 w-5" /> {t("storeSuccess.watchSeries")} </Link>
+                  <p className="mt-3 text-xs text-amber-100/50"> {t("storeSuccess.yourUnlockLivesOnSeries")} </p>
                 </>
               ) : result.bundle ? (
                 <>
-                  <p className="mt-2 text-amber-100/70">
-                    Payment confirmed{result.sale.amount ? ` (${result.sale.amount})` : ""} — the whole
-                    bundle is in your library right now. Every item, one purchase. That's the cheat code.
-                  </p>
+                  <p className="mt-2 text-amber-100/70"> {t("storeSuccess.paymentConfirmed")}{result.sale.amount ? ` (${result.sale.amount})` : ""} {t("storeSuccess.wholeBundleIsInYour")} </p>
                   <div className="mt-6 space-y-2 text-left">
                     {result.bundle.downloads.map((d) => (
                       <a
@@ -329,8 +311,7 @@ export default function StoreSuccess() {
                       >
                         <span className="font-semibold">{d.title}</span>
                         <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-amber-300">
-                          <Download className="h-4 w-4" /> Download
-                        </span>
+                          <Download className="h-4 w-4" /> {t("storeSuccess.download")} </span>
                       </a>
                     ))}
                     {result.bundle.unlockedSeries.map((s) => (
@@ -341,31 +322,22 @@ export default function StoreSuccess() {
                       >
                         <span className="font-semibold">{s.title}</span>
                         <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-amber-300">
-                          <PartyPopper className="h-4 w-4" /> Watch the series
-                        </span>
+                          <PartyPopper className="h-4 w-4" /> {t("storeSuccess.watchSeries")} </span>
                       </Link>
                     ))}
                   </div>
-                  <p className="mt-3 text-xs text-amber-100/50">
-                    Download links work 5 times · 48 hours at a time · everything re-downloads anytime from My Music
-                  </p>
+                  <p className="mt-3 text-xs text-amber-100/50"> {t("storeSuccess.downloadLinksWork5Times")} </p>
                 </>
               ) : result.download ? (
                 <>
-                  <p className="mt-2 text-amber-100/70">
-                    Payment confirmed{result.sale.amount ? ` (${result.sale.amount})` : ""} — your download
-                    is ready right now. No waiting rooms. That's the cheat code.
-                  </p>
+                  <p className="mt-2 text-amber-100/70"> {t("storeSuccess.paymentConfirmed")}{result.sale.amount ? ` (${result.sale.amount})` : ""} {t("storeSuccess.yourDownloadIsReadyRight")} </p>
                   <a
                     href={result.download.url}
                     className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-6 py-4 text-lg font-bold text-black hover:brightness-110"
                   >
-                    <Download className="h-5 w-5" /> Download now
-                  </a>
-                  <p className="mt-3 text-xs text-amber-100/50">
-                    Link works {result.download.maxUses} times · expires{" "}
-                    {new Date(result.download.expiresAt).toLocaleString()} · re-download anytime from My Music
-                  </p>
+                    <Download className="h-5 w-5" /> {t("storeSuccess.downloadNow")} </a>
+                  <p className="mt-3 text-xs text-amber-100/50"> {t("storeSuccess.linkWorks")} {result.download.maxUses} {t("storeSuccess.timesExpires")}{" "}
+                    {new Date(result.download.expiresAt).toLocaleString()} {t("storeSuccess.reDownloadAnytimeFromMy")} </p>
                 </>
               ) : null}
               {/* Link graph: library · creator profile · drop page · share */}
@@ -374,42 +346,36 @@ export default function StoreSuccess() {
                   href="/my-music"
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/30 px-3 py-2.5 text-amber-200 hover:bg-amber-500/10"
                 >
-                  <Music2 className="h-4 w-4" /> My Music
-                </Link>
+                  <Music2 className="h-4 w-4" /> {t("storeSuccess.myMusic")} </Link>
                 {result.item.artistUrl && (
                   <Link
                     href={result.item.artistUrl}
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/30 px-3 py-2.5 text-amber-200 hover:bg-amber-500/10"
                   >
-                    <User className="h-4 w-4" /> More from {result.item.artistName}
+                    <User className="h-4 w-4" /> {t("storeSuccess.moreFrom")} {result.item.artistName}
                   </Link>
                 )}
                 <Link
                   href={result.item.buyUrl}
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/30 px-3 py-2.5 text-amber-200 hover:bg-amber-500/10"
                 >
-                  <ExternalLink className="h-4 w-4" /> The drop page
-                </Link>
+                  <ExternalLink className="h-4 w-4" /> {t("storeSuccess.dropPage")} </Link>
                 <button
                   onClick={onShare}
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/30 px-3 py-2.5 text-amber-200 hover:bg-amber-500/10"
                 >
-                  <Share2 className="h-4 w-4" /> Share this drop
-                </button>
+                  <Share2 className="h-4 w-4" /> {t("storeSuccess.shareThisDrop")} </button>
               </div>
               {shareMsg && <p className="mt-2 text-xs text-amber-300">{shareMsg}</p>}
               <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-amber-100/40">
-                <ReceiptText className="h-4 w-4" /> Receipt emailed by Bow Down Visuals
-              </div>
+                <ReceiptText className="h-4 w-4" /> {t("storeSuccess.receiptEmailedByBowDown")} </div>
             </>
           )}
           {state === "ok" && sfResult && (
             <>
               <PartyPopper className="mx-auto h-12 w-12 text-amber-300" />
-              <h1 className="mt-4 text-3xl font-bold text-amber-200">It's yours. 👑</h1>
-              <p className="mt-2 text-amber-100/70">
-                Payment confirmed ({sfResult.order.amount}) — your order is recorded.
-                {sfResult.order.fulfillmentNote ? ` ${sfResult.order.fulfillmentNote}` : ""}
+              <h1 className="mt-4 text-3xl font-bold text-amber-200">{t("storeSuccess.itSYours")}</h1>
+              <p className="mt-2 text-amber-100/70"> {t("storeSuccess.paymentConfirmed2")}{sfResult.order.amount}{t("storeSuccess.yourOrderIsRecorded")} {sfResult.order.fulfillmentNote ? ` ${sfResult.order.fulfillmentNote}` : ""}
               </p>
               {sfResult.delivery && (
                 <>
@@ -417,10 +383,8 @@ export default function StoreSuccess() {
                     href={sfResult.delivery.url}
                     className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-6 py-4 text-lg font-bold text-black hover:brightness-110"
                   >
-                    <Download className="h-5 w-5" /> Download now
-                  </a>
-                  <p className="mt-3 text-xs text-amber-100/50">
-                    Link works {sfResult.delivery.maxUses} times · expires{" "}
+                    <Download className="h-5 w-5" /> {t("storeSuccess.downloadNow")} </a>
+                  <p className="mt-3 text-xs text-amber-100/50"> {t("storeSuccess.linkWorks")} {sfResult.delivery.maxUses} {t("storeSuccess.timesExpires")}{" "}
                     {new Date(sfResult.delivery.expiresAt).toLocaleString()}
                   </p>
                 </>
@@ -430,8 +394,7 @@ export default function StoreSuccess() {
                   href={sfResult.bumpDelivery.url}
                   className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-amber-500/40 px-6 py-3 font-bold text-amber-200 hover:bg-amber-500/10"
                 >
-                  <Download className="h-5 w-5" /> Download your add-on
-                </a>
+                  <Download className="h-5 w-5" /> {t("storeSuccess.downloadYourAddOn")} </a>
               )}
               {/* The one-click post-purchase offer — shown once, only
                   while it's pending with a reusable saved card. */}
@@ -444,21 +407,18 @@ export default function StoreSuccess() {
                     href={sfResult.links.productUrl}
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/30 px-3 py-2.5 text-amber-200 hover:bg-amber-500/10"
                   >
-                    <ExternalLink className="h-4 w-4" /> Back to the product
-                  </Link>
+                    <ExternalLink className="h-4 w-4" /> {t("storeSuccess.backToProduct")} </Link>
                 )}
                 {sfResult.links.creatorUrl && (
                   <Link
                     href={sfResult.links.creatorUrl}
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/30 px-3 py-2.5 text-amber-200 hover:bg-amber-500/10"
                   >
-                    <User className="h-4 w-4" /> More from this creator
-                  </Link>
+                    <User className="h-4 w-4" /> {t("storeSuccess.moreFromThisCreator")} </Link>
                 )}
               </div>
               <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-amber-100/40">
-                <ReceiptText className="h-4 w-4" /> Receipt emailed by Bow Down Visuals
-              </div>
+                <ReceiptText className="h-4 w-4" /> {t("storeSuccess.receiptEmailedByBowDown")} </div>
             </>
           )}
         </div>

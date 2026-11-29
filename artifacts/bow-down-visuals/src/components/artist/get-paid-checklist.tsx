@@ -6,6 +6,8 @@ import type { CreatorProfile } from "@/lib/artist-profiles";
 import { profileUrl } from "@/lib/artist-profiles";
 import { useAuth } from "@/contexts/AuthContext";
 import { withRefCode } from "@/lib/referral-link";
+import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 
 /* ─── Get Paid finale ─────────────────────────────────────────────────────
    Standing: every flow guides the creator toward monetization and ends in a
@@ -33,6 +35,7 @@ export function GetPaidChecklist({
   patch: (p: Partial<CreatorProfile>) => void;
   onGoTab: (tab: "content" | "publish" | "basics") => void;
 }) {
+  const { t } = useTranslation();
   const [shared, setShared] = useState(
     () => typeof window !== "undefined" && localStorage.getItem(`ap-shared-${profile.slug}`) === "1"
   );
@@ -78,7 +81,7 @@ export function GetPaidChecklist({
   const shareNative = async () => {
     const url = shareUrl();
     try {
-      if (navigator.share) { await navigator.share({ title: `${profile.display_name} — Bow Down Visuals`, url }); markShared(); }
+      if (navigator.share) { await navigator.share({ title: i18n.t("getPaidChecklist.displayNameBowDownVisuals", { display_name: profile.display_name }), url }); markShared(); }
       else await copyLink();
     } catch { /* user cancelled */ }
   };
@@ -87,46 +90,46 @@ export function GetPaidChecklist({
     {
       id: "tipjar",
       icon: <Gift className="h-5 w-5" />,
-      title: "Open the tip jar",
-      blurb: "Fans tip creators they love. It takes one tap and it never closes.",
+      title: t("getPaidChecklist.openTipJar"),
+      blurb: t("getPaidChecklist.fansTipCreatorsTheyLove"),
       done: profile.tip_jar_enabled,
-      cta: profile.tip_jar_enabled ? "Open ✓" : "Open it",
+      cta: profile.tip_jar_enabled ? t("getPaidChecklist.open") : t("getPaidChecklist.openIt"),
       action: () => patch({ tip_jar_enabled: true }),
     },
     {
       id: "drop",
       icon: <Disc3 className="h-5 w-5" />,
-      title: "Add your first drop",
-      blurb: "Nothing earns on an empty page. Feature the thing people will pay for — here's how it earns: plays → fans → tips, merch, collabs.",
+      title: t("getPaidChecklist.addYourFirstDrop"),
+      blurb: t("getPaidChecklist.nothingEarnsOnEmptyPage"),
       done: !!profile.featured_media?.url,
-      cta: "Add my drop",
+      cta: t("getPaidChecklist.addMyDrop"),
       action: () => onGoTab("content"),
     },
     {
       id: "merch",
       icon: <ShoppingBag className="h-5 w-5" />,
-      title: "Price your merch",
-      blurb: "Your shelf is a store. Put a price on it — every profile visitor is a customer who hasn't bought yet.",
+      title: t("getPaidChecklist.priceYourMerch"),
+      blurb: t("getPaidChecklist.yourShelfIsStorePut"),
       done: (profile.merch_items?.length ?? 0) > 0,
-      cta: "Price it",
+      cta: t("getPaidChecklist.priceIt"),
       action: () => onGoTab("content"),
     },
     {
       id: "collab",
       icon: <Megaphone className="h-5 w-5" />,
-      title: "Get collab-ready",
-      blurb: "Brands pay creators with media kits. Add your stats and rates once — the collab CTA does the rest.",
+      title: t("getPaidChecklist.getCollabReady"),
+      blurb: t("getPaidChecklist.brandsPayCreatorsWithMedia"),
       done: !!((profile.media_kit?.rates?.length ?? 0) > 0 || profile.media_kit?.contactEmail),
-      cta: "Build my kit",
+      cta: t("getPaidChecklist.buildMyKit"),
       action: () => onGoTab("content"),
     },
     {
       id: "share",
       icon: <Share2 className="h-5 w-5" />,
-      title: "Share your page",
-      blurb: "Nobody can pay you if nobody sees you. Shares carry your ?ref= code — new fans earn you referral credit.",
+      title: t("getPaidChecklist.shareYourPage"),
+      blurb: t("getPaidChecklist.nobodyCanPayYouIf"),
       done: shared,
-      cta: "Share it",
+      cta: t("getPaidChecklist.shareIt"),
       action: () => void shareNative(),
     },
   ];
@@ -138,18 +141,14 @@ export function GetPaidChecklist({
     <div className="rounded-2xl border border-amber-400/30 bg-gradient-to-b from-amber-400/10 to-transparent p-5 sm:p-6">
       <div className="mb-1 flex items-center gap-2">
         <PartyPopper className="h-5 w-5 text-amber-400" />
-        <h3 className="text-lg font-black text-white" style={{ fontFamily: "'Cinzel', serif" }}>
-          The Get Paid Finale
-        </h3>
+        <h3 className="text-lg font-black text-white" style={{ fontFamily: "'Cinzel', serif" }}> {t("getPaidChecklist.getPaidFinale")} </h3>
       </div>
-      <p className="mb-4 text-sm text-white/60">
-        Beautiful page? Done. Now make it pay. Five moves — this is the guide to the money.
-      </p>
+      <p className="mb-4 text-sm text-white/60"> {t("getPaidChecklist.beautifulPageDoneNowMake")} </p>
 
       {/* Progress bar */}
       <div className="mb-4">
         <div className="mb-1 flex justify-between text-xs font-bold">
-          <span className="text-white/60">{doneCount} of {items.length} money moves</span>
+          <span className="text-white/60">{doneCount} {t("getPaidChecklist.of")} {items.length} {t("getPaidChecklist.moneyMoves")}</span>
           <span className="text-amber-300">{pct}%</span>
         </div>
         <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
@@ -191,9 +190,7 @@ export function GetPaidChecklist({
       </div>
 
       {pct === 100 && (
-        <p className="mt-4 text-center text-sm font-bold text-amber-300">
-          All five. Your page isn't a brochure — it's a business. 🦈
-        </p>
+        <p className="mt-4 text-center text-sm font-bold text-amber-300"> {t("getPaidChecklist.allFiveYourPageIsn")} </p>
       )}
 
       <div className="mt-3 flex justify-center gap-2">
@@ -202,14 +199,12 @@ export function GetPaidChecklist({
           className="flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white/70 transition hover:text-white"
         >
           {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? "Link copied" : "Copy my link"}
+          {copied ? t("getPaidChecklist.linkCopied") : t("getPaidChecklist.copyMyLink")}
         </button>
         <button
           onClick={() => onGoTab("publish")}
           className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white/70 transition hover:text-white"
-        >
-          Go to Publish →
-        </button>
+        > {t("getPaidChecklist.goToPublish")} </button>
       </div>
     </div>
   );

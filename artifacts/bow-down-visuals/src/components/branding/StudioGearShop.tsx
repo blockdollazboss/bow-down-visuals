@@ -19,6 +19,7 @@ import {
   type GearProductId,
   type GearVariant,
 } from "@/lib/studio-gear";
+import i18n from "@/lib/i18n";
 
 /* ─── Studio Gear — Branding Shop studio-gear department ────────────────
    Docked inside the Branding Shop (shop tab → "Studio Gear" department),
@@ -79,21 +80,21 @@ interface Selection {
 }
 
 const PROOF_LABELS: Record<string, string> = {
-  not_required: "House design — no proof needed",
-  pending: "Proof being prepared",
-  sent: "Proof ready — your call",
-  approved: "Proof approved",
-  revision_requested: "Revision requested",
+  not_required: i18n.t("studioGearShop.houseDesignNoProofNeeded"),
+  pending: i18n.t("studioGearShop.proofBeingPrepared"),
+  sent: i18n.t("studioGearShop.proofReadyYourCall"),
+  approved: i18n.t("studioGearShop.proofApproved"),
+  revision_requested: i18n.t("studioGearShop.revisionRequested"),
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  received: "Received",
-  proof_pending: "Waiting on proof",
-  proof_sent: "Proof sent",
-  in_production: "In production",
-  shipped: "Shipped",
-  delivered: "Delivered",
-  canceled: "Canceled",
+  received: i18n.t("studioGearShop.received"),
+  proof_pending: i18n.t("studioGearShop.waitingOnProof"),
+  proof_sent: i18n.t("studioGearShop.proofSent"),
+  in_production: i18n.t("studioGearShop.inProduction"),
+  shipped: i18n.t("studioGearShop.shipped"),
+  delivered: i18n.t("studioGearShop.delivered"),
+  canceled: i18n.t("studioGearShop.canceled"),
 };
 
 export default function StudioGearShop() {
@@ -180,11 +181,11 @@ export default function StudioGearShop() {
 
   async function handleArtworkUpload(id: GearProductId, file: File) {
     if (!file.type.startsWith("image/")) {
-      setError("Please upload an image file (PNG, JPG) for your artwork.");
+      setError(i18n.t("studioGearShop.pleaseUploadImageFilePNG"));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      setError("Artwork must be under 10MB.");
+      setError(i18n.t("studioGearShop.artworkMustBeUnder10MB"));
       return;
     }
     setUploading(id);
@@ -199,10 +200,10 @@ export default function StudioGearShop() {
         body: formData,
       });
       const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, "Upload failed"));
+      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, i18n.t("studioGearShop.uploadFailed")));
       patchSel(id, { artworkUrl: data.url, artworkName: file.name });
     } catch (err) {
-      setError(plainErrorText(err, "Upload failed"));
+      setError(plainErrorText(err, i18n.t("studioGearShop.uploadFailed")));
     } finally {
       setUploading(null);
     }
@@ -217,7 +218,7 @@ export default function StudioGearShop() {
       !s.artworkUrl
     ) {
       setError(
-        "For your custom design, add your text, notes, or artwork first — your design proof is built from it.",
+        i18n.t("studioGearShop.forYourCustomDesignAdd"),
       );
       return;
     }
@@ -238,7 +239,7 @@ export default function StudioGearShop() {
           : {}),
       },
     ]);
-    setSuccess("Added to your gear cart.");
+    setSuccess(i18n.t("studioGearShop.addedToYourGearCart"));
   }
 
   /* The mode's ONE source is the server: the public catalog reports
@@ -260,7 +261,7 @@ export default function StudioGearShop() {
     setOrdersLoading(true);
     try {
       const res = await authed("/api/studio-gear/orders");
-      if (!res.ok) throw new Error("gear orders load failed");
+      if (!res.ok) throw new Error(i18n.t("studioGearShop.gearOrdersLoadFailed"));
       const data = (await res.json().catch(() => ({}))) as { orders?: GearOrder[]; testMode?: boolean };
       if (typeof data.testMode === "boolean") setServerTestMode(data.testMode);
       setOrders(Array.isArray(data.orders) ? data.orders : []);
@@ -307,11 +308,11 @@ export default function StudioGearShop() {
           body: JSON.stringify({ sessionId }),
         });
         const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
-        if (!res.ok) throw new Error(apiErrorMessage(data, "Payment couldn't be confirmed yet."));
-        setSuccess(apiErrorMessage(data, "Payment confirmed — your gear order is paid."));
+        if (!res.ok) throw new Error(apiErrorMessage(data, t("studioGearShop.paymentCouldnTBeConfirmed")));
+        setSuccess(apiErrorMessage(data, t("studioGearShop.paymentConfirmedYourGearOrder")));
         await loadOrders();
       } catch (err) {
-        setError(plainErrorText(err, "Payment couldn't be confirmed yet."));
+        setError(plainErrorText(err, t("studioGearShop.paymentCouldnTBeConfirmed")));
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -333,22 +334,22 @@ export default function StudioGearShop() {
       error?: string;
     };
     if (typeof data.testMode === "boolean") setServerTestMode(data.testMode);
-    if (!res.ok) throw new Error(apiErrorMessage(data, "Checkout failed — your order is saved."));
+    if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("studioGearShop.checkoutFailedYourOrderIs")));
     if (data.clientSecret) {
       setPaySecret(data.clientSecret);
       setPayOrderId(orderId);
       setSuccess(
         data.testMode
-          ? "Order placed — complete the test payment below. No real money moves in test mode."
-          : "Order placed — complete the payment below to finish your order.",
+          ? i18n.t("studioGearShop.orderPlacedCompleteTestPayment")
+          : i18n.t("studioGearShop.orderPlacedCompletePaymentBelow"),
       );
       return "embedded";
     }
     if (data.mock) {
-      setSuccess(apiErrorMessage(data, "Order placed (test mode — no real charge)."));
+      setSuccess(apiErrorMessage(data, i18n.t("studioGearShop.orderPlacedTestModeNo")));
       return "simulated";
     }
-    throw new Error(apiErrorMessage(data, "Checkout failed — your order is saved."));
+    throw new Error(apiErrorMessage(data, i18n.t("studioGearShop.checkoutFailedYourOrderIs")));
   }
 
   /** Pay for an existing unpaid order (from My gear orders) — this is
@@ -367,7 +368,7 @@ export default function StudioGearShop() {
       const outcome = await handleCheckoutAnswer(orderId, res);
       if (outcome === "simulated") await loadOrders();
     } catch (err) {
-      setError(plainErrorText(err, "Checkout failed — your order is saved."));
+      setError(plainErrorText(err, i18n.t("studioGearShop.checkoutFailedYourOrderIs")));
     } finally {
       setPaying(null);
     }
@@ -376,7 +377,7 @@ export default function StudioGearShop() {
   async function placeOrder() {
     if (placing || !user || cart.length === 0) return;
     if (!name.trim() || !email.trim() || !address.trim() || !city.trim() || !state_.trim() || !zip.trim()) {
-      setError("Add your shipping details so the partner can ship direct to you.");
+      setError(i18n.t("studioGearShop.addYourShippingDetailsSo"));
       return;
     }
     setPlacing(true);
@@ -399,7 +400,7 @@ export default function StudioGearShop() {
         error?: string;
         message?: string;
       };
-      if (!res.ok || !data.order?.id) throw new Error(apiErrorMessage(data, "Order failed."));
+      if (!res.ok || !data.order?.id) throw new Error(apiErrorMessage(data, i18n.t("studioGearShop.orderFailed")));
       if (typeof data.order.testMode === "boolean") setServerTestMode(data.order.testMode);
       const coRes = await authed("/api/studio-gear/checkout", {
         method: "POST",
@@ -411,7 +412,7 @@ export default function StudioGearShop() {
       if (coRes.status === 409) {
         const coData = (await coRes.json().catch(() => ({}))) as { code?: string };
         if (coData.code === "proof_not_approved") {
-          setSuccess("Order placed — your design proof comes first. Once you approve it, checkout opens on the order below.");
+          setSuccess(i18n.t("studioGearShop.orderPlacedYourDesignProof"));
           setCart([]);
           await loadOrders();
           return;
@@ -421,7 +422,7 @@ export default function StudioGearShop() {
       setCart([]);
       if (outcome === "simulated") await loadOrders();
     } catch (err) {
-      setError(plainErrorText(err, "Order failed."));
+      setError(plainErrorText(err, i18n.t("studioGearShop.orderFailed")));
     } finally {
       setPlacing(false);
     }
@@ -430,7 +431,7 @@ export default function StudioGearShop() {
   async function proofAction(orderId: string, action: "approve" | "request-revision") {
     if (proofBusy) return;
     if (action === "request-revision" && !revisionNotes[orderId]?.trim()) {
-      setError("Tell us what to change on the proof first.");
+      setError(i18n.t("studioGearShop.tellUsWhatToChange"));
       return;
     }
     setProofBusy(orderId);
@@ -443,11 +444,11 @@ export default function StudioGearShop() {
         ),
       });
       const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Proof update failed."));
-      setSuccess(apiErrorMessage(data, "Proof updated."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("studioGearShop.proofUpdateFailed")));
+      setSuccess(apiErrorMessage(data, i18n.t("studioGearShop.proofUpdated")));
       await loadOrders();
     } catch (err) {
-      setError(plainErrorText(err, "Proof update failed."));
+      setError(plainErrorText(err, i18n.t("studioGearShop.proofUpdateFailed")));
     } finally {
       setProofBusy(null);
     }
@@ -459,12 +460,9 @@ export default function StudioGearShop() {
       <div className={`mb-6 rounded-2xl border p-5 ${cardCls}`}>
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            <Truck className="h-3.5 w-3.5" /> Studio Gear
-          </span>
+            <Truck className="h-3.5 w-3.5" /> {t("studioGearShop.studioGear")} </span>
           {serverTestMode === true && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">
-              Test mode — no real charges
-            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300"> {t("studioGearShop.testModeNoRealCharges")} </span>
           )}
         </div>
         <p className="mt-3 text-sm text-white/60">{STUDIO_GEAR_FULFILLMENT.model}</p>
@@ -487,7 +485,7 @@ export default function StudioGearShop() {
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
           <p className="flex-1 text-sm text-emerald-200">{success}</p>
-          <button onClick={() => setSuccess(null)} className="p-0.5 text-white/40 hover:text-white" aria-label="Dismiss">
+          <button onClick={() => setSuccess(null)} className="p-0.5 text-white/40 hover:text-white" aria-label={t("studioGearShop.dismiss")}>
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -515,9 +513,7 @@ export default function StudioGearShop() {
                   <span className="text-lg font-black text-primary">{formatGearMoney(price)}</span>
                 </div>
                 {p.id === "studio-set" && (
-                  <p className="mt-2 text-xs font-semibold text-emerald-300">
-                    Bundle saves {formatGearMoney(STUDIO_SET_SAVING_CENTS)} vs buying the pieces separately.
-                  </p>
+                  <p className="mt-2 text-xs font-semibold text-emerald-300"> {t("studioGearShop.bundleSaves")} {formatGearMoney(STUDIO_SET_SAVING_CENTS)} {t("studioGearShop.vsBuyingPiecesSeparately")} </p>
                 )}
                 {p.includes && (
                   <ul className="mt-2 space-y-0.5 text-xs text-white/50">
@@ -531,16 +527,15 @@ export default function StudioGearShop() {
                 </p>
                 {p.electronicsWarranty && (
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-white/45">
-                    <ShieldCheck className="h-3.5 w-3.5" /> 12-month electronics warranty, partner-backed
-                  </p>
+                    <ShieldCheck className="h-3.5 w-3.5" /> {t("studioGearShop.n12MonthElectronicsWarrantyPartner")} </p>
                 )}
 
                 {/* Variant: house vs creator-custom */}
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   {(
                     [
-                      { key: "house", label: "Bow Down house" },
-                      { key: "custom", label: "My design" },
+                      { key: "house", label: t("studioGearShop.bowDownHouse") },
+                      { key: "custom", label: t("studioGearShop.myDesign") },
                     ] as Array<{ key: GearVariant; label: string }>
                   ).map((v) => (
                     <button
@@ -562,9 +557,7 @@ export default function StudioGearShop() {
                   ))}
                 </div>
                 {gearProofRequired(s.variant) && (
-                  <p className="mt-2 text-[11px] text-white/40">
-                    Custom pieces get a design proof — you approve it before production starts.
-                  </p>
+                  <p className="mt-2 text-[11px] text-white/40"> {t("studioGearShop.customPiecesGetDesignProof")} </p>
                 )}
 
                 {/* Options */}
@@ -589,36 +582,34 @@ export default function StudioGearShop() {
                 {/* Custom spec fields */}
                 {s.variant === "custom" && (
                   <div className="mt-4 space-y-2">
-                    <input aria-label="Text for your design (name, channel, slogan…)"
+                    <input aria-label={t("studioGearShop.textForYourDesignName")}
                       value={s.customText}
                       onChange={(e) => patchSel(p.id, { customText: e.target.value })}
-                      placeholder="Text for your design (name, channel, slogan…)"
+                      placeholder={t("studioGearShop.textForYourDesignName")}
                       maxLength={200}
                       className={inputCls}
                     />
-                    <textarea aria-label="Design notes — colors, placement, anything the proof should show"
+                    <textarea aria-label={t("studioGearShop.designNotesColorsPlacementAnything")}
                       value={s.specNotes}
                       onChange={(e) => patchSel(p.id, { specNotes: e.target.value })}
-                      placeholder="Design notes — colors, placement, anything the proof should show"
+                      placeholder={t("studioGearShop.designNotesColorsPlacementAnything")}
                       maxLength={1000}
                       rows={2}
                       className={inputCls}
                     />
                     {s.artworkUrl ? (
                       <div className="flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
-                        <img src={s.artworkUrl} alt="Your artwork" className="h-10 w-10 rounded object-contain bg-white/10" />
+                        <img src={s.artworkUrl} alt={t("studioGearShop.yourArtwork")} className="h-10 w-10 rounded object-contain bg-white/10" />
                         <p className="min-w-0 flex-1 truncate text-xs font-bold text-primary">{s.artworkName}</p>
                         <button
                           onClick={() => patchSel(p.id, { artworkUrl: "", artworkName: "" })}
                           className="text-xs text-white/40 hover:text-white"
-                        >
-                          Change
-                        </button>
+                        > {t("studioGearShop.change")} </button>
                       </div>
                     ) : (
                       <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary/30 bg-primary/5 px-4 py-2.5 text-xs font-bold text-primary transition hover:border-primary/60 hover:bg-primary/10">
                         <Upload className="h-4 w-4" />
-                        {uploading === p.id ? "Uploading…" : "Upload your artwork"}
+                        {uploading === p.id ? t("studioGearShop.uploading") : t("studioGearShop.uploadYourArtwork")}
                         <input
                           type="file"
                           accept="image/*"
@@ -639,7 +630,7 @@ export default function StudioGearShop() {
                     <button
                       onClick={() => patchSel(p.id, { qty: Math.max(1, s.qty - 1) })}
                       className="p-1 text-white/60 hover:text-white"
-                      aria-label="Decrease quantity"
+                      aria-label={t("studioGearShop.decreaseQuantity")}
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
@@ -647,14 +638,13 @@ export default function StudioGearShop() {
                     <button
                       onClick={() => patchSel(p.id, { qty: Math.min(99, s.qty + 1) })}
                       className="p-1 text-white/60 hover:text-white"
-                      aria-label="Increase quantity"
+                      aria-label={t("studioGearShop.increaseQuantity")}
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
                   </div>
                   <button onClick={() => addToCart(p.id)} className={`${goldBtn} flex-1 !px-4 !py-2.5`}>
-                    <ShoppingCart className="h-4 w-4" /> Add to cart
-                  </button>
+                    <ShoppingCart className="h-4 w-4" /> {t("studioGearShop.addToCart")} </button>
                 </div>
               </div>
             </div>
@@ -666,8 +656,7 @@ export default function StudioGearShop() {
       {cart.length > 0 && (
         <div className={`mt-8 rounded-2xl border p-6 ${cardCls}`}>
           <h3 className="flex items-center gap-2 font-bold">
-            <ShoppingCart className="h-5 w-5 text-primary" /> Your gear cart
-          </h3>
+            <ShoppingCart className="h-5 w-5 text-primary" /> {t("studioGearShop.yourGearCart")} </h3>
           <div className="mt-4 space-y-2">
             {cart.map((item, i) => {
               const product = STUDIO_GEAR_PRODUCTS.find((x) => x.id === item.product)!;
@@ -676,7 +665,7 @@ export default function StudioGearShop() {
                 <div key={i} className="flex items-center justify-between gap-3 text-sm">
                   <span className="text-white/65">
                     {item.qty}× {product.label} · {option.label} ·{" "}
-                    {item.variant === "custom" ? "My design (proof first)" : "Bow Down house"}
+                    {item.variant === "custom" ? t("studioGearShop.myDesignProofFirst") : t("studioGearShop.bowDownHouse")}
                   </span>
                   <span className="flex items-center gap-3">
                     <span className="font-semibold">
@@ -685,7 +674,7 @@ export default function StudioGearShop() {
                     <button
                       onClick={() => setCart((prev) => prev.filter((_, j) => j !== i))}
                       className="text-white/35 hover:text-white"
-                      aria-label="Remove item"
+                      aria-label={t("studioGearShop.removeItem")}
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -695,39 +684,36 @@ export default function StudioGearShop() {
             })}
           </div>
           <div className="mt-4 flex justify-between border-t border-white/10 pt-3 text-sm font-bold">
-            <span>Total</span>
+            <span>{t("studioGearShop.total")}</span>
             <span className="text-primary">{formatGearMoney(cartTotal)}</span>
           </div>
           {!user ? (
             <p className="mt-4 text-sm text-white/50">
-              <a href="/login" className="text-primary underline">Sign in</a> to place your gear order.
-            </p>
+              <a href="/login" className="text-primary underline">{t("studioGearShop.signIn")}</a> {t("studioGearShop.toPlaceYourGearOrder")} </p>
           ) : (
             <>
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                <input aria-label="Full name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" maxLength={120} className={inputCls} />
-                <input aria-label="Email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" maxLength={200} className={inputCls} />
-                <input aria-label="Street address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street address" maxLength={300} className={`${inputCls} sm:col-span-2`} />
-                <input aria-label="City" value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" maxLength={120} className={inputCls} />
+                <input aria-label={t("studioGearShop.fullName")} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("studioGearShop.fullName")} maxLength={120} className={inputCls} />
+                <input aria-label={t("studioGearShop.email")} value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("studioGearShop.email")} maxLength={200} className={inputCls} />
+                <input aria-label={t("studioGearShop.streetAddress")} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("studioGearShop.streetAddress")} maxLength={300} className={`${inputCls} sm:col-span-2`} />
+                <input aria-label={t("studioGearShop.city")} value={city} onChange={(e) => setCity(e.target.value)} placeholder={t("studioGearShop.city")} maxLength={120} className={inputCls} />
                 <div className="grid grid-cols-2 gap-3">
-                  <input aria-label="State" value={state_} onChange={(e) => setState_(e.target.value)} placeholder="State" maxLength={120} className={inputCls} />
+                  <input aria-label={t("studioGearShop.state")} value={state_} onChange={(e) => setState_(e.target.value)} placeholder={t("studioGearShop.state")} maxLength={120} className={inputCls} />
                   <input aria-label="ZIP" value={zip} onChange={(e) => setZip(e.target.value)} placeholder="ZIP" maxLength={30} className={inputCls} />
                 </div>
               </div>
               <button onClick={placeOrder} disabled={placing} className={`${goldBtn} mt-5 w-full`}>
                 {placing ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" /> Placing order…
-                  </>
+                    <Loader2 className="h-4 w-4 animate-spin" /> {t("studioGearShop.placingOrder")} </>
                 ) : serverTestMode === false ? (
-                  <>Place order — checkout ({formatGearMoney(cartTotal)})</>
+                  <>{t("studioGearShop.placeOrderCheckout")}{formatGearMoney(cartTotal)})</>
                 ) : (
-                  <>Place order — test checkout ({formatGearMoney(cartTotal)})</>
+                  <>{t("studioGearShop.placeOrderTestCheckout")}{formatGearMoney(cartTotal)})</>
                 )}
               </button>
               <p className="mt-2 text-center text-xs text-white/35">
-                {serverTestMode === true ? `${STUDIO_GEAR_FULFILLMENT.testModeNote} ` : ""}Custom pieces wait for your proof approval before production.
-              </p>
+                {serverTestMode === true ? `${STUDIO_GEAR_FULFILLMENT.testModeNote} ` : ""}{t("studioGearShop.customPiecesWaitForYour")} </p>
             </>
           )}
         </div>
@@ -740,28 +726,23 @@ export default function StudioGearShop() {
       {paySecret && payOrderId && (
         <div className={`mt-8 rounded-2xl border p-6 ${cardCls}`} data-testid="studio-gear-pay-panel">
           <h3 className="flex items-center gap-2 font-bold">
-            <CreditCard className="h-5 w-5 text-primary" /> Complete your payment
-          </h3>
+            <CreditCard className="h-5 w-5 text-primary" /> {t("studioGearShop.completeYourPayment")} </h3>
           <p className="mt-1 text-sm text-white/50">
             {serverTestMode === true
-              ? "Test mode — use a test card; no real money moves."
-              : "Pay securely below — your order is confirmed once the payment lands."}
+              ? t("studioGearShop.testModeUseTestCard")
+              : t("studioGearShop.paySecurelyBelowYourOrder")}
           </p>
           <div className="mt-4">
             {hasStripePublishableKey() ? (
               <EmbeddedSessionCheckout clientSecret={paySecret} />
             ) : (
-              <p className="text-sm text-amber-300">
-                Secure payment isn't available in this browser right now — your order is saved below and you can pay from My gear orders.
-              </p>
+              <p className="text-sm text-amber-300"> {t("studioGearShop.securePaymentIsnTAvailable")} </p>
             )}
           </div>
           <button
             onClick={() => { setPaySecret(null); setPayOrderId(null); }}
             className="mt-4 text-xs text-white/40 hover:text-white"
-          >
-            Pay later — my order is saved below
-          </button>
+          > {t("studioGearShop.payLaterMyOrderIs")} </button>
         </div>
       )}
 
@@ -769,8 +750,7 @@ export default function StudioGearShop() {
       {user && (
         <div className="mt-10">
           <h3 className="mb-4 flex items-center gap-2 text-lg font-bold">
-            <Package className="h-5 w-5 text-primary" /> My gear orders
-          </h3>
+            <Package className="h-5 w-5 text-primary" /> {t("studioGearShop.myGearOrders")} </h3>
           {ordersFailed && (!orders || orders.length === 0) ? (
             <div className="rounded-2xl border border-red-500/30 bg-red-500/[0.04] p-5" data-testid="studio-gear-orders-load-error">
               <p className="text-sm text-red-300">{t("studioGearOrders.loadError")}</p>
@@ -781,10 +761,9 @@ export default function StudioGearShop() {
             </div>
           ) : !orders || ordersLoading ? (
             <div className="flex items-center gap-2 text-sm text-white/50">
-              <Loader2 className="h-4 w-4 animate-spin" /> Loading your gear orders…
-            </div>
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("studioGearShop.loadingYourGearOrders")} </div>
           ) : orders.length === 0 ? (
-            <p className="text-sm text-white/40">No gear orders yet — your made-to-order pieces will show up here.</p>
+            <p className="text-sm text-white/40">{t("studioGearShop.noGearOrdersYetYour")}</p>
           ) : (
             <div className="space-y-4">
               {ordersFailed && (
@@ -809,7 +788,7 @@ export default function StudioGearShop() {
                       </span>
                       {o.paid && (
                         <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                          {o.testMode ? "Paid (test)" : "Paid"}
+                          {o.testMode ? t("studioGearShop.paidTest") : t("studioGearShop.paid")}
                         </span>
                       )}
                     </span>
@@ -822,7 +801,7 @@ export default function StudioGearShop() {
                         <div key={i} className="flex justify-between text-sm">
                           <span className="text-white/60">
                             {it.qty}× {product?.label ?? it.product} · {option?.label ?? it.option} ·{" "}
-                            {it.variant === "custom" ? "My design" : "Bow Down house"}
+                            {it.variant === "custom" ? t("studioGearShop.myDesign") : t("studioGearShop.bowDownHouse")}
                           </span>
                           <span className="font-semibold">{formatGearMoney(it.unitPriceCents * it.qty)}</span>
                         </div>
@@ -830,19 +809,17 @@ export default function StudioGearShop() {
                     })}
                   </div>
                   <div className="mt-3 flex justify-between border-t border-white/10 pt-3 text-sm font-bold">
-                    <span>Total</span>
+                    <span>{t("studioGearShop.total")}</span>
                     <span className="text-primary">{formatGearMoney(o.totalCents)}</span>
                   </div>
 
                   {/* Proof review — the gate: approve or send it back. */}
                   {o.proofStatus === "sent" && o.status !== "canceled" && (
                     <div className="mt-4 rounded-xl border border-primary/25 bg-primary/[0.06] p-4">
-                      <p className="text-sm font-bold">Your design proof is ready</p>
-                      <p className="mt-1 text-xs text-white/50">
-                        Production starts only when you approve it — take your time.
-                      </p>
+                      <p className="text-sm font-bold">{t("studioGearShop.yourDesignProofIsReady")}</p>
+                      <p className="mt-1 text-xs text-white/50"> {t("studioGearShop.productionStartsOnlyWhenYou")} </p>
                       {o.proofUrl && (
-                        <img src={o.proofUrl} alt="Design proof" className="mt-3 max-h-64 w-full rounded-xl border border-white/10 object-contain" />
+                        <img src={o.proofUrl} alt={t("studioGearShop.designProof")} className="mt-3 max-h-64 w-full rounded-xl border border-white/10 object-contain" />
                       )}
                       {o.proofNote && <p className="mt-2 text-xs text-white/50">{o.proofNote}</p>}
                       <div className="mt-3 flex flex-wrap gap-2">
@@ -851,15 +828,13 @@ export default function StudioGearShop() {
                           disabled={proofBusy === o.id}
                           className={`${goldBtn} !px-4 !py-2.5`}
                         >
-                          {proofBusy === o.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                          Approve proof — start production
-                        </button>
+                          {proofBusy === o.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} {t("studioGearShop.approveProofStartProduction")} </button>
                       </div>
                       <div className="mt-3 flex gap-2">
-                        <input aria-label="What should change on the proof?"
+                        <input aria-label={t("studioGearShop.whatShouldChangeOnProof")}
                           value={revisionNotes[o.id] ?? ""}
                           onChange={(e) => setRevisionNotes((prev) => ({ ...prev, [o.id]: e.target.value }))}
-                          placeholder="What should change on the proof?"
+                          placeholder={t("studioGearShop.whatShouldChangeOnProof")}
                           maxLength={1000}
                           className={inputCls}
                         />
@@ -867,21 +842,15 @@ export default function StudioGearShop() {
                           onClick={() => proofAction(o.id, "request-revision")}
                           disabled={proofBusy === o.id}
                           className="shrink-0 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-white/70 transition hover:border-primary/40 hover:text-white disabled:opacity-50"
-                        >
-                          Request changes
-                        </button>
+                        > {t("studioGearShop.requestChanges")} </button>
                       </div>
                     </div>
                   )}
                   {o.status === "canceled" && (
-                    <p className="mt-3 text-xs text-white/45">
-                      This order was canceled — it will not go to production. Questions? Reach out to support and reference the order number above.
-                    </p>
+                    <p className="mt-3 text-xs text-white/45"> {t("studioGearShop.thisOrderWasCanceledIt")} </p>
                   )}
                   {o.status === "delivered" && (
-                    <p className="mt-3 text-xs text-white/45">
-                      Delivered — enjoy your gear. Defect or misprint? The partner replaces it; lights carry a 12-month electronics warranty, partner-backed.
-                    </p>
+                    <p className="mt-3 text-xs text-white/45"> {t("studioGearShop.deliveredEnjoyYourGearDefect")} </p>
                   )}
                   {/* Pay for an unpaid order whose proof gate is settled
                       (house pieces, or an approved custom proof). */}
@@ -894,19 +863,15 @@ export default function StudioGearShop() {
                         className={`${goldBtn} !px-4 !py-2.5`}
                       >
                         {paying === o.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-                        {serverTestMode === false ? "Pay now" : "Pay — test checkout"} ({formatGearMoney(o.totalCents)})
+                        {serverTestMode === false ? t("studioGearShop.payNow") : t("studioGearShop.payTestCheckout")} ({formatGearMoney(o.totalCents)})
                       </button>
                     </div>
                   )}
                   {o.proofStatus === "pending" && o.status !== "canceled" && (
-                    <p className="mt-3 text-xs text-white/45">
-                      Your proof is being prepared from your artwork and notes — production has not started.
-                    </p>
+                    <p className="mt-3 text-xs text-white/45"> {t("studioGearShop.yourProofIsBeingPrepared")} </p>
                   )}
                   {o.proofStatus === "revision_requested" && o.status !== "canceled" && (
-                    <p className="mt-3 text-xs text-white/45">
-                      Revision requested — a new proof will follow. Production has not started.
-                    </p>
+                    <p className="mt-3 text-xs text-white/45"> {t("studioGearShop.revisionRequestedNewProofWill")} </p>
                   )}
                 </div>
               ))}

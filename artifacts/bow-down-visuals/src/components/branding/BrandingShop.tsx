@@ -28,6 +28,7 @@ import {
   type BrandStyle,
   type ColorKey,
 } from "@/lib/branding-shop";
+import i18n from "@/lib/i18n";
 
 /* ─── Thy Cheat Code's AI Branding Shop ───────────────────────────────────
    Dropship branding store: AI designs your brand kit (logo + product
@@ -126,8 +127,8 @@ interface Order {
 
 const STATUS_DEFS: Record<string, { labelKey: string; className: string }> = {
   received:            { labelKey: "received",           className: "border-amber-400/30 bg-amber-400/10 text-amber-300" },
-  pending_fulfillment: { labelKey: "pendingFulfillment", className: "border-sky-400/30 bg-sky-400/10 text-sky-300" },
-  in_production:       { labelKey: "inProduction",       className: "border-violet-400/30 bg-violet-400/10 text-violet-300" },
+  pending_fulfillment: { labelKey: i18n.t("brandingShop.pendingfulfillment"), className: "border-sky-400/30 bg-sky-400/10 text-sky-300" },
+  in_production:       { labelKey: i18n.t("brandingShop.inproduction"),       className: "border-violet-400/30 bg-violet-400/10 text-violet-300" },
   shipped:             { labelKey: "shipped",            className: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300" },
   delivered:           { labelKey: "delivered",          className: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300" },
   canceled:            { labelKey: "canceled",           className: "border-red-400/30 bg-red-400/10 text-red-300" },
@@ -260,7 +261,7 @@ export default function BrandingShop() {
     if (PRODUCTS.find((p) => p.key === product)?.quoteOnly) return;
     // Rugs require a logo upload first
     if (product === "rug" && !rugLogos["rug"]) {
-      setError("Please upload your logo first");
+      setError(i18n.t("brandingShop.pleaseUploadYourLogoFirst"));
       return;
     }
     const logoUrl = product === "rug" ? rugLogos["rug"]?.url : undefined;
@@ -289,11 +290,11 @@ export default function BrandingShop() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setError("Please upload an image file (PNG, JPG)");
+      setError(i18n.t("brandingShop.pleaseUploadImageFilePNG"));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      setError("Image must be under 10MB");
+      setError(i18n.t("brandingShop.imageMustBeUnder10MB"));
       return;
     }
     setRugUploading(true);
@@ -309,14 +310,14 @@ export default function BrandingShop() {
       });
       const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !data.url) {
-        throw new Error(apiErrorMessage(data, "Upload failed"));
+        throw new Error(apiErrorMessage(data, i18n.t("brandingShop.uploadFailed")));
       }
       setRugLogos((prev) => ({
         ...prev,
         rug: { url: data.url!, fileName: file.name },
       }));
     } catch (err) {
-      setError(plainErrorText(err, "Upload failed"));
+      setError(plainErrorText(err, i18n.t("brandingShop.uploadFailed")));
     } finally {
       setRugUploading(false);
     }
@@ -897,14 +898,14 @@ export default function BrandingShop() {
                             <div className="flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
                               <img
                                 src={rugLogos["rug"].url}
-                                alt="Uploaded logo"
+                                alt={t("brandingShop.uploadedLogo")}
                                 className="h-12 w-12 rounded object-contain bg-white/10"
                               />
                               <div className="flex-1 min-w-0">
                                 <p className="text-xs font-bold text-primary truncate">
                                   {rugLogos["rug"].fileName}
                                 </p>
-                                <p className="text-[11px] text-white/40">Logo ready</p>
+                                <p className="text-[11px] text-white/40">{t("brandingShop.logoReady")}</p>
                               </div>
                               <button
                                 onClick={() =>
@@ -915,14 +916,12 @@ export default function BrandingShop() {
                                   })
                                 }
                                 className="text-xs text-white/40 hover:text-white"
-                              >
-                                Change
-                              </button>
+                              > {t("brandingShop.change")} </button>
                             </div>
                           ) : (
                             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary/30 bg-primary/5 px-4 py-3 text-sm font-bold text-primary hover:border-primary/60 hover:bg-primary/10 transition">
                               <Upload className="h-4 w-4" />
-                              {rugUploading ? "Uploading..." : "Upload your logo"}
+                              {rugUploading ? t("brandingShop.uploading") : t("brandingShop.uploadYourLogo")}
                               <input
                                 type="file"
                                 accept="image/*"
@@ -1257,9 +1256,7 @@ export default function BrandingShop() {
                         <button
                           onClick={() => { setPaySecret(null); setPaySecretOrderId(null); setPaySecretFrom(null); }}
                           className="text-xs text-white/40 hover:text-white"
-                        >
-                          Close — nothing is charged until you finish paying
-                        </button>
+                        > {t("brandingShop.closeNothingIsChargedUntil")} </button>
                       </div>
                     )}
                   </div>
@@ -1333,9 +1330,7 @@ export default function BrandingShop() {
                   <button
                     onClick={() => { setPaySecret(null); setPaySecretOrderId(null); setPaySecretFrom(null); setCartOpen(false); switchTab("orders"); }}
                     className="text-xs text-white/40 hover:text-white"
-                  >
-                    Close — nothing is charged until you finish paying
-                  </button>
+                  > {t("brandingShop.closeNothingIsChargedUntil")} </button>
                 </div>
               ) : cart.length === 0 ? (
                 <div className="py-16 text-center">
@@ -1353,7 +1348,7 @@ export default function BrandingShop() {
                       <div key={idx} className={`flex items-center gap-3 rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary/10 overflow-hidden">
                           {item.logoUrl ? (
-                            <img src={item.logoUrl} alt="Logo" className="h-full w-full object-contain" />
+                            <img src={item.logoUrl} alt={t("brandingShop.logo")} className="h-full w-full object-contain" />
                           ) : (
                             <p.icon className="h-6 w-6 text-primary" />
                           )}
@@ -1449,10 +1444,10 @@ type MerchProductKey = "t-shirt" | "hoodie" | "cap" | "poster";
 type MerchStyleKey = "streetwear" | "minimal" | "vintage" | "luxury-gold";
 
 const MERCH_PRODUCTS: Array<{ key: MerchProductKey; baseCost: string; swatch: string }> = [
-  { key: "t-shirt", baseCost: "$12.00 base", swatch: "linear-gradient(135deg,#1a1a1a 40%,#3b82f6 100%)" },
-  { key: "hoodie", baseCost: "$28.00 base", swatch: "linear-gradient(135deg,#1a1a1a 40%,#8b5cf6 100%)" },
-  { key: "cap", baseCost: "$15.00 base", swatch: "linear-gradient(135deg,#1a1a1a 40%,#f97316 100%)" },
-  { key: "poster", baseCost: "$8.00 base", swatch: "linear-gradient(135deg,#1a1a1a 40%,#10b981 100%)" },
+  { key: "t-shirt", baseCost: i18n.t("brandingShop.n1200Base"), swatch: "linear-gradient(135deg,#1a1a1a 40%,#3b82f6 100%)" },
+  { key: "hoodie", baseCost: i18n.t("brandingShop.n2800Base"), swatch: "linear-gradient(135deg,#1a1a1a 40%,#8b5cf6 100%)" },
+  { key: "cap", baseCost: i18n.t("brandingShop.n1500Base"), swatch: "linear-gradient(135deg,#1a1a1a 40%,#f97316 100%)" },
+  { key: "poster", baseCost: i18n.t("brandingShop.n800Base"), swatch: "linear-gradient(135deg,#1a1a1a 40%,#10b981 100%)" },
 ];
 
 const MERCH_STYLES: Array<{ key: MerchStyleKey; swatch: string }> = [
@@ -1583,7 +1578,7 @@ function MerchTab() {
       setBatchMeta({
         baseCostCents: data.baseCostCents ?? 0,
         suggestedPriceCents: data.suggestedPriceCents ?? 0,
-        title: data.title ?? "Merch Design",
+        title: data.title ?? i18n.t("brandingShop.merchDesign"),
       });
       if (typeof data.creditsRemaining === "number") setCreditsRemaining(data.creditsRemaining);
     } catch {
@@ -1600,7 +1595,7 @@ function MerchTab() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: (title.trim() || batchMeta?.title || "Merch Design").slice(0, 80),
+          title: (title.trim() || batchMeta?.title || i18n.t("brandingShop.merchDesign")).slice(0, 80),
           product,
           style,
           prompt: description.trim(),

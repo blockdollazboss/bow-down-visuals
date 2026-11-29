@@ -8,6 +8,7 @@ import { OutOfCredits } from "@/components/OutOfCredits";
 import { slugifyHandle } from "@/lib/press-kit";
 import type { jsPDF as JsPDFDoc } from "jspdf";
 import { getCreditCost } from "@/lib/credit-costs";
+import i18n from "@/lib/i18n";
 
 /* jsPDF itself loads on demand inside buildMediaKitPdf — a static
    import dragged the ~400 KB library into the first load of every
@@ -99,7 +100,7 @@ async function buildMediaKitPdf(kit: MediaKit): Promise<JsPDFDoc> {
   }
 
   // bio
-  goldHeading("Bio");
+  goldHeading(i18n.t("mediaKitBuilder.bio"));
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10.5);
   doc.setTextColor(230, 230, 230);
@@ -109,7 +110,7 @@ async function buildMediaKitPdf(kit: MediaKit): Promise<JsPDFDoc> {
 
   // audience
   if (kit.audience) {
-    goldHeading("Audience");
+    goldHeading(i18n.t("mediaKitBuilder.audience"));
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10.5);
     doc.setTextColor(230, 230, 230);
@@ -119,7 +120,7 @@ async function buildMediaKitPdf(kit: MediaKit): Promise<JsPDFDoc> {
   }
 
   // rate card
-  goldHeading("Rate Card");
+  goldHeading(i18n.t("mediaKitBuilder.rateCard"));
   kit.rates.slice(0, 5).forEach((r) => {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
@@ -133,7 +134,7 @@ async function buildMediaKitPdf(kit: MediaKit): Promise<JsPDFDoc> {
 
   // contact
   if (kit.contact) {
-    goldHeading("Booking Contact");
+    goldHeading(i18n.t("mediaKitBuilder.bookingContact"));
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
     doc.setTextColor(255, 255, 255);
@@ -157,7 +158,7 @@ async function buildMediaKitPdf(kit: MediaKit): Promise<JsPDFDoc> {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(120, 120, 120);
-  doc.text("Built with Bow Down Visuals — The Content Creation Cheat Code", W / 2, H - 12, {
+  doc.text(i18n.t("mediaKitBuilder.builtWithBowDownVisuals"), W / 2, H - 12, {
     align: "center",
   });
   doc.text(new Date(kit.generatedAt).toLocaleDateString(), W / 2, H - 8, { align: "center" });
@@ -225,7 +226,7 @@ export default function MediaKitBuilder() {
       if (!res) return; // user cancelled the credit confirmation
       const data = await res.json();
       if (res.status === 402) { setOutOfCredits(true); return; }
-      if (res.status === 503) { setError(apiErrorMessage(data, "That isn't set up yet — try again later.")); return; }
+      if (res.status === 503) { setError(apiErrorMessage(data, i18n.t("mediaKitBuilder.thatIsnTSetUp"))); return; }
       if (!res.ok) { setError(apiErrorMessage(data, t("wave8.mediaKit.errors.buildFailed"))); return; }
       setKit(data.kit as MediaKit);
     } catch {

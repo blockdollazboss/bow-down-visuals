@@ -8,6 +8,7 @@ import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-
 import { Handshake, Loader2, ShieldCheck, CheckCircle2, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { sponsorSplitPreview } from "@/lib/sponsors";
+import i18n from "@/lib/i18n";
 
 /* ─── Sponsor this creator — /artist/:slug ─────────────────────────────────
    Direct profile sponsorship (payfix sponsor-purchase lane). A signed-in
@@ -71,6 +72,7 @@ function CardStep({
   onFunded: () => void;
   onError: (message: string) => void;
 }) {
+  const { t } = useTranslation();
   const stripe = useStripe();
   const elements = useElements();
   const { getAccessToken } = useAuth();
@@ -86,11 +88,11 @@ function CardStep({
         redirect: "if_required",
       });
       if (error) {
-        onError(error.message || "That card didn't go through — try again.");
+        onError(error.message || i18n.t("sponsorCreatorSection.thatCardDidnTGo"));
         return;
       }
       if (!paymentIntent || paymentIntent.status !== "succeeded") {
-        onError("Payment didn't complete — no charge was settled. Try again.");
+        onError(i18n.t("sponsorCreatorSection.paymentDidnTCompleteNo"));
         return;
       }
       const token = await getAccessToken();
@@ -104,12 +106,12 @@ function CardStep({
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
-        onError(data.error || "Your payment went through but settling the escrow failed — it reconciles automatically; check your sponsor dashboard.");
+        onError(data.error || i18n.t("sponsorCreatorSection.yourPaymentWentThroughBut"));
         return;
       }
       onFunded();
     } catch {
-      onError("Something went wrong confirming that payment — check your sponsor dashboard before trying again.");
+      onError(i18n.t("sponsorCreatorSection.somethingWentWrongConfirmingThat"));
     } finally {
       setPaying(false);
     }
@@ -126,9 +128,7 @@ function CardStep({
         style={{ backgroundColor: "var(--ap-primary)", color: "#000" }}
         data-testid="sponsor-pay-button"
       >
-        {paying ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-        Pay {money(amountCents)} into escrow
-      </button>
+        {paying ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} {t("sponsorCreatorSection.pay")} {money(amountCents)} {t("sponsorCreatorSection.intoEscrow")} </button>
     </div>
   );
 }
@@ -165,7 +165,7 @@ export default function SponsorCreatorSection({
         const res = await fetch(`/api/sponsors/creator/${encodeURIComponent(slug)}`, {
           headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         });
-        if (!res.ok) throw new Error("quote failed");
+        if (!res.ok) throw new Error(t("sponsorCreatorSection.quoteFailed"));
         const data = (await res.json()) as SponsorQuote;
         if (!cancelled) setQuote(data);
       } catch {
@@ -198,7 +198,7 @@ export default function SponsorCreatorSection({
       },
     });
     const data = (await res.json().catch(() => ({}))) as Record<string, unknown> & { error?: string };
-    if (!res.ok) throw new Error(apiErrorMessage(data, "Something went wrong — try again."));
+    if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("sponsorCreatorSection.somethingWentWrongTryAgain")));
     return data;
   }
 
@@ -219,7 +219,7 @@ export default function SponsorCreatorSection({
         }),
       });
       const deal = created.deal as { id: string } | null;
-      if (!deal?.id) throw new Error("The sponsorship didn't come back — try again.");
+      if (!deal?.id) throw new Error(i18n.t("sponsorCreatorSection.sponsorshipDidnTComeBack"));
       setDealId(deal.id);
       setServerSplit(created.split as Split);
 
@@ -239,10 +239,10 @@ export default function SponsorCreatorSection({
       } else if (typeof intent.clientSecret === "string") {
         setClientSecret(intent.clientSecret);
       } else {
-        throw new Error("Card payment isn't available right now — try again shortly.");
+        throw new Error(i18n.t("sponsorCreatorSection.cardPaymentIsnTAvailable"));
       }
     } catch (err) {
-      setError(plainErrorText(err, "Something went wrong — try again."));
+      setError(plainErrorText(err, i18n.t("sponsorCreatorSection.somethingWentWrongTryAgain")));
     } finally {
       setBusy(false);
     }
@@ -264,8 +264,7 @@ export default function SponsorCreatorSection({
           className="flex items-center gap-2 text-lg font-black"
           style={{ color: "var(--ap-text)", fontFamily: "var(--ap-heading-font)" }}
         >
-          <Handshake className="h-5 w-5" style={{ color: "var(--ap-primary)" }} />
-          Sponsor {displayName}
+          <Handshake className="h-5 w-5" style={{ color: "var(--ap-primary)" }} /> {t("sponsorCreatorSection.sponsor")} {displayName}
         </h2>
 
         {/* Public recognition — only sponsors whose escrow actually funded. */}
@@ -274,8 +273,7 @@ export default function SponsorCreatorSection({
             {quote.sponsors.map((s, i) => (
               <p key={i} className="text-sm" style={{ color: "var(--ap-muted)" }}>
                 <strong style={{ color: "var(--ap-text)" }}>{s.brandName}</strong>
-                {" · "}{money(s.amountCents)} sponsorship
-                {" · "}{new Date(s.createdAt).toLocaleDateString()}
+                {" · "}{money(s.amountCents)} {t("sponsorCreatorSection.sponsorship")} {" · "}{new Date(s.createdAt).toLocaleDateString()}
               </p>
             ))}
           </div>
@@ -283,29 +281,21 @@ export default function SponsorCreatorSection({
 
         {!user ? (
           <div className="mt-3">
-            <p className="text-sm" style={{ color: "var(--ap-muted)" }}>
-              Put your name behind {displayName} — funds are held in escrow until they deliver.
-            </p>
+            <p className="text-sm" style={{ color: "var(--ap-muted)" }}> {t("sponsorCreatorSection.putYourNameBehind")} {displayName} {t("sponsorCreatorSection.fundsAreHeldInEscrow")} </p>
             <Link
               href={`/login?next=/artist/${encodeURIComponent(slug)}`}
               className="mt-3 inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-bold transition hover:scale-105"
               style={{ backgroundColor: "var(--ap-primary)", color: "#000" }}
               data-testid="sponsor-signin"
-            >
-              Sign in to sponsor
-            </Link>
+            > {t("sponsorCreatorSection.signInToSponsor")} </Link>
           </div>
         ) : quoteError ? (
           <p className="mt-3 flex items-center gap-2 text-sm" style={{ color: "var(--ap-muted)" }}>
-            <AlertTriangle className="h-4 w-4" /> Sponsorship couldn't load right now.
-            <button type="button" className="underline" onClick={() => { setQuoteError(false); setReloadNonce((n) => n + 1); }}>
-              Try again
-            </button>
+            <AlertTriangle className="h-4 w-4" /> {t("sponsorCreatorSection.sponsorshipCouldnTLoadRight")} <button type="button" className="underline" onClick={() => { setQuoteError(false); setReloadNonce((n) => n + 1); }}> {t("sponsorCreatorSection.tryAgain")} </button>
           </p>
         ) : !quote ? (
           <p className="mt-3 flex items-center gap-2 text-sm" style={{ color: "var(--ap-muted)" }}>
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading sponsorship…
-          </p>
+            <Loader2 className="h-4 w-4 animate-spin" /> {t("sponsorCreatorSection.loadingSponsorship")} </p>
         ) : quote.isSelf ? (
           <p className="mt-3 text-sm" style={{ color: "var(--ap-muted)" }}>
             {t("sponsors.handoffSelfPrefix")}{" "}
@@ -314,9 +304,7 @@ export default function SponsorCreatorSection({
         ) : funded ? (
           <div className="mt-3" data-testid="sponsor-funded">
             <p className="flex items-center gap-2 text-sm font-bold" style={{ color: "var(--ap-text)" }}>
-              <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-              Sponsorship funded — {money(serverSplit?.grossCents ?? amountCents)} is held in escrow.
-            </p>
+              <CheckCircle2 className="h-5 w-5 text-emerald-400" /> {t("sponsorCreatorSection.sponsorshipFunded")} {money(serverSplit?.grossCents ?? amountCents)} {t("sponsorCreatorSection.isHeldInEscrow")} </p>
             <p className="mt-1 text-sm" style={{ color: "var(--ap-muted)" }}>
               {t("sponsors.handoffFunded", { name: displayName, net: money(serverSplit?.netCents), fee: money(serverSplit?.feeCents), pct: serverSplit?.feePct ?? quote.feePct })}{" "}
               <Link href="/brand-deals?tab=manage" className="underline">{t("sponsors.handoffSelfLink")}</Link>
@@ -325,14 +313,10 @@ export default function SponsorCreatorSection({
           </div>
         ) : clientSecret && dealId ? (
           <div className="mt-4 space-y-3">
-            <p className="text-sm" style={{ color: "var(--ap-muted)" }}>
-              One step left — pay into escrow without leaving this page. You release the money
-              only after {displayName} delivers.
-            </p>
+            <p className="text-sm" style={{ color: "var(--ap-muted)" }}> {t("sponsorCreatorSection.oneStepLeftPayInto")} {displayName} {t("sponsorCreatorSection.delivers")} </p>
             {serverSplit && (
-              <p className="text-sm" style={{ color: "var(--ap-text)" }}>
-                You pay <strong>{money(serverSplit.grossCents)}</strong> · {displayName} keeps{" "}
-                <strong>{money(serverSplit.netCents)}</strong> ({serverSplit.creatorPct}%) · platform fee{" "}
+              <p className="text-sm" style={{ color: "var(--ap-text)" }}> {t("sponsorCreatorSection.youPay")} <strong>{money(serverSplit.grossCents)}</strong> · {displayName} {t("sponsorCreatorSection.keeps")}{" "}
+                <strong>{money(serverSplit.netCents)}</strong> ({serverSplit.creatorPct}{t("sponsorCreatorSection.platformFee")}{" "}
                 {money(serverSplit.feeCents)} ({serverSplit.feePct}%)
               </p>
             )}
@@ -348,26 +332,20 @@ export default function SponsorCreatorSection({
           </div>
         ) : (
           <div className="mt-4 space-y-3">
-            <p className="text-sm" style={{ color: "var(--ap-muted)" }}>
-              You set the amount. It sits in escrow until {displayName} delivers, then you release it —
-              they keep {quote.creatorPct}%, the platform fee is {quote.feePct}%.
+            <p className="text-sm" style={{ color: "var(--ap-muted)" }}> {t("sponsorCreatorSection.youSetAmountItSits")} {displayName} {t("sponsorCreatorSection.deliversThenYouReleaseIt")} {quote.creatorPct}{t("sponsorCreatorSection.platformFeeIs")} {quote.feePct}%.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-xs font-bold uppercase tracking-wider" style={{ color: "var(--ap-muted)" }}>
-                Your name / brand
-                <input
+              <label className="block text-xs font-bold uppercase tracking-wider" style={{ color: "var(--ap-muted)" }}> {t("sponsorCreatorSection.yourNameBrand")} <input
                   value={brandName}
                   onChange={(e) => setBrandName(e.target.value)}
                   maxLength={120}
-                  placeholder="e.g. Volt Energy"
+                  placeholder={t("sponsorCreatorSection.eGVoltEnergy")}
                   className="mt-1 w-full rounded-xl border px-3 py-2 text-sm normal-case tracking-normal outline-none"
                   style={inputStyle}
                   data-testid="sponsor-brand-name"
                 />
               </label>
-              <label className="block text-xs font-bold uppercase tracking-wider" style={{ color: "var(--ap-muted)" }}>
-                Amount (USD)
-                <input
+              <label className="block text-xs font-bold uppercase tracking-wider" style={{ color: "var(--ap-muted)" }}> {t("sponsorCreatorSection.amountUSD")} <input
                   value={amountDollars}
                   onChange={(e) => setAmountDollars(e.target.value)}
                   inputMode="decimal"
@@ -378,33 +356,28 @@ export default function SponsorCreatorSection({
                 />
               </label>
             </div>
-            <label className="block text-xs font-bold uppercase tracking-wider" style={{ color: "var(--ap-muted)" }}>
-              What this sponsorship covers
-              <input
+            <label className="block text-xs font-bold uppercase tracking-wider" style={{ color: "var(--ap-muted)" }}> {t("sponsorCreatorSection.whatThisSponsorshipCovers")} <input
                 value={deliverables}
                 onChange={(e) => setDeliverables(e.target.value)}
                 maxLength={500}
-                placeholder="Logo on stream + one shoutout post"
+                placeholder={t("sponsorCreatorSection.logoOnStreamOneShoutout")}
                 className="mt-1 w-full rounded-xl border px-3 py-2 text-sm normal-case tracking-normal outline-none"
                 style={inputStyle}
                 data-testid="sponsor-deliverables"
               />
             </label>
-            <label className="block text-xs font-bold uppercase tracking-wider" style={{ color: "var(--ap-muted)" }}>
-              Message (optional)
-              <input
+            <label className="block text-xs font-bold uppercase tracking-wider" style={{ color: "var(--ap-muted)" }}> {t("sponsorCreatorSection.messageOptional")} <input
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 maxLength={2000}
-                placeholder="Why you're backing them"
+                placeholder={t("sponsorCreatorSection.whyYouReBackingThem")}
                 className="mt-1 w-full rounded-xl border px-3 py-2 text-sm normal-case tracking-normal outline-none"
                 style={inputStyle}
               />
             </label>
             {preview && (
-              <p className="text-sm" data-testid="sponsor-split-preview" style={{ color: "var(--ap-text)" }}>
-                You pay <strong>{money(amountCents)}</strong> · {displayName} keeps{" "}
-                <strong>{money(preview.netCents)}</strong> ({quote.creatorPct}%) · platform fee{" "}
+              <p className="text-sm" data-testid="sponsor-split-preview" style={{ color: "var(--ap-text)" }}> {t("sponsorCreatorSection.youPay")} <strong>{money(amountCents)}</strong> · {displayName} {t("sponsorCreatorSection.keeps")}{" "}
+                <strong>{money(preview.netCents)}</strong> ({quote.creatorPct}{t("sponsorCreatorSection.platformFee")}{" "}
                 {money(preview.feeCents)} ({quote.feePct}%)
               </p>
             )}
@@ -417,8 +390,7 @@ export default function SponsorCreatorSection({
               style={{ backgroundColor: "var(--ap-primary)", color: "#000" }}
               data-testid="sponsor-start-button"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Handshake className="h-4 w-4" />}
-              Sponsor {displayName}
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Handshake className="h-4 w-4" />} {t("sponsorCreatorSection.sponsor")} {displayName}
             </button>
           </div>
         )}
