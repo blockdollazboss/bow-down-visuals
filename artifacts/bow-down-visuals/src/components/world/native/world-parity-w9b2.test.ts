@@ -191,3 +191,40 @@ describe("W9-B12 — Co-posts + co-releases docked in the World Collabs desk", (
     expect(coReleases).toContain('t("coReleases.consentLockedAtPublish", { defaultValue: CO_RELEASE_CONSENT_COPY.lockedAtPublish })');
   });
 });
+
+const socialWave2 = read("components/world/native/SocialWave2.tsx");
+
+describe("W9-B17 — the template studio docked in the World My Profile desk", () => {
+  it("mounts the 2D profile-setup stack whole, in its 2D relative order, beside the layout editor", () => {
+    expect(socialWave2).toContain('import RoyalCourtPicker from "@/components/artist/RoyalCourtPicker";');
+    expect(socialWave2).toContain('import ProfileTemplateStudio from "@/components/artist/ProfileTemplateStudio";');
+    expect(socialWave2).toContain('import SupporterBoardControls from "@/components/artist/SupporterBoardControls";');
+    expect(socialWave2).toContain('data-testid="world-my-profile-setup"');
+    expect(socialWave2).toContain('data-testid="world-my-profile-royal-court"');
+    expect(socialWave2).toContain('data-testid="world-my-profile-template-studio"');
+    expect(socialWave2).toContain('data-testid="world-my-profile-supporter-board"');
+    expect(socialWave2).toContain("<RoyalCourtPicker />");
+    expect(socialWave2).toContain("<ProfileTemplateStudio />");
+    expect(socialWave2).toContain("<SupporterBoardControls />");
+    const court = socialWave2.indexOf("<RoyalCourtPicker />");
+    const studio = socialWave2.indexOf("<ProfileTemplateStudio />");
+    const board = socialWave2.indexOf("<SupporterBoardControls />");
+    const layout = socialWave2.indexOf("<LayoutEditor isLight={isLight} authHeaders={authHeaders} />");
+    expect(court).toBeGreaterThan(-1);
+    expect(studio).toBeGreaterThan(court);
+    expect(board).toBeGreaterThan(studio);
+    expect(layout).toBeGreaterThan(board);
+  });
+
+  it("the studio's six-template shelf + draft/approve gate ride inside it", () => {
+    const studio = read("components/artist/ProfileTemplateStudio.tsx");
+    expect(studio).toContain("templateShelfOrder");
+    expect(studio).toContain("pickTemplateDraft");
+    expect(studio).toContain("approveTemplateDraft");
+    expect(studio).toContain("discardTemplateDraft");
+    expect(studio).toContain("runAiDesigner");
+    expect(studio).toContain('data-testid="template-approve"');
+    expect(studio).toContain('data-testid="template-draft-panel"');
+  });
+});
+
