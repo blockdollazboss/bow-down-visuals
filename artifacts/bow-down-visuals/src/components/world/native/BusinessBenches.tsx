@@ -188,7 +188,7 @@ export function DealMatchBench({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify(dealMatchPayload(input)),
         overrideCost: cost,
-        overrideFeature: "Sponsor Match",
+        overrideFeature: t("wave9.sponsorBenches.sponsorMatchFeature"),
       });
       if (!res) { setStatus("idle"); return; } // spend confirmation declined — nothing ran
       const data: unknown = await res.json().catch(() => null);
@@ -265,7 +265,7 @@ export function DealMatchBench({ isLight }: { isLight: boolean }) {
         {error && status !== "failed" && (
           <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
         )}
-        {outOfCredits && <OutOfBucsLine isLight={isLight} feature="Sponsor Match" />}
+        {outOfCredits && <OutOfBucsLine isLight={isLight} feature={t("wave9.sponsorBenches.sponsorMatchFeature")} />}
 
         {status === "working" && <NativeLoadingState isLight={isLight} message={t("worldBizBenches400.dealMatchStateLoading")} />}
         {status === "failed" && (
@@ -357,7 +357,7 @@ export function SponsorReadBench({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify(sponsorReadPayload(input)),
         overrideCost: cost,
-        overrideFeature: "Sponsor Read",
+        overrideFeature: t("wave9.sponsorBenches.sponsorReadFeature"),
       });
       if (!res) { setStatus("idle"); return; } // spend confirmation declined — nothing ran
       const data: unknown = await res.json().catch(() => null);
@@ -495,7 +495,7 @@ export function SponsorReadBench({ isLight }: { isLight: boolean }) {
         {error && status !== "failed" && (
           <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
         )}
-        {outOfCredits && <OutOfBucsLine isLight={isLight} feature="Sponsor Read" />}
+        {outOfCredits && <OutOfBucsLine isLight={isLight} feature={t("wave9.sponsorBenches.sponsorReadFeature")} />}
 
         {status === "working" && <NativeLoadingState isLight={isLight} message={t("worldBizBenches400.sponsorReadStateLoading")} />}
         {status === "failed" && (
@@ -624,7 +624,7 @@ export function InvoiceBench({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify(invoicePayload(input)),
         overrideCost: cost,
-        overrideFeature: "Generate Invoice",
+        overrideFeature: t("wave9.sponsorBenches.generateInvoiceFeature"),
       });
       if (!res) { setStatus("idle"); return; } // spend confirmation declined — nothing ran
       const data: unknown = await res.json().catch(() => null);
@@ -783,7 +783,7 @@ export function InvoiceBench({ isLight }: { isLight: boolean }) {
         {notice && (
           <p className={`text-xs font-semibold ${isLight ? "text-green-800" : "text-green-300"}`}>{notice}</p>
         )}
-        {outOfCredits && <OutOfBucsLine isLight={isLight} feature="Generate Invoice" />}
+        {outOfCredits && <OutOfBucsLine isLight={isLight} feature={t("wave9.sponsorBenches.generateInvoiceFeature")} />}
 
         {status === "working" && <NativeLoadingState isLight={isLight} message={t("outreach.invoice.generating")} />}
         {status === "failed" && (
