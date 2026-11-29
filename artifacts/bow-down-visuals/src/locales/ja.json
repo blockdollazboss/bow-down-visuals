@@ -12532,6 +12532,32 @@
       "muteNote": ", and the mute button never reaches the browser at all",
       "panelJob": "· in a panel: {{job}}",
       "pressJob": "· press: {{job}}"
+    },
+    "liveBenches": {
+      "genreAfrobeats": "Afrobeats",
+      "genreCountry": "Country",
+      "genreEdm": "EDM",
+      "genreGospel": "Gospel",
+      "genreHipHop": "Hip-Hop",
+      "genreJazz": "Jazz",
+      "genreLatin": "Latin",
+      "genrePop": "Pop",
+      "genreRnB": "R&B",
+      "genreRock": "Rock",
+      "introStyleChill": "Chill Lo-Fi",
+      "introStyleCorporate": "Corporate Clean",
+      "introStyleElectronic": "Electronic Drive",
+      "introStyleEpic": "Epic Cinematic",
+      "introStyleJazz": "Smooth Jazz",
+      "introStyleUpbeat": "Upbeat Pop",
+      "showFinderFeature": "Show Finder",
+      "showPitchDraftFeature": "Show Pitch Draft",
+      "showTypeFestival": "Festival",
+      "showTypeOpenMic": "Open Mic",
+      "showTypePodcastGuest": "Podcast Guest",
+      "showTypeRadioSpot": "Radio Spot",
+      "showTypeShowcase": "Showcase",
+      "showTypeVenueGig": "Venue Gig"
     }
   },
   "library": {
