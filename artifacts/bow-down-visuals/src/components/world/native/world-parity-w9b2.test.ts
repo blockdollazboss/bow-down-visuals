@@ -140,3 +140,54 @@ describe("W9-B09 — Artist Vault media half docked in the World Identity Sets d
     expect(vault).toContain("export interface ArtistVaultMediaTarget");
   });
 });
+
+const collabsDesk = read("components/world/native/CollabsDesk.tsx");
+
+describe("W9-B12 — Co-posts + co-releases docked in the World Collabs desk", () => {
+  it("mounts both 2D payoff panels whole in a dark-ground payoff block", () => {
+    expect(collabsDesk).toContain('import { CoPostsPanel, type CoPostPartner } from "@/components/collabs/CoPostsPanel";');
+    expect(collabsDesk).toContain('import { CoReleasesPanel } from "@/components/collabs/CoReleasesPanel";');
+    expect(collabsDesk).toContain('data-testid="world-collabs-payoff"');
+    expect(collabsDesk).toContain('data-testid="world-collabs-co-posts"');
+    expect(collabsDesk).toContain('data-testid="world-collabs-co-releases"');
+    expect(collabsDesk).toContain("<CoPostsPanel authed={coAuthed} partners={coPostPartners} preselectUserId={null} />");
+    expect(collabsDesk).toContain("<CoReleasesPanel authed={coAuthed} partners={coPostPartners} preselectUserId={null} />");
+  });
+
+  it("builds the partner list the way the 2D Collabs page does (accepted first, then browsable creators)", () => {
+    expect(collabsDesk).toContain("const coPostPartners: CoPostPartner[]");
+    expect(collabsDesk).toContain('r.status === "accepted"');
+    expect(collabsDesk).toContain("collabRequestId: r.id");
+    expect(collabsDesk).toContain("!p.isOwn && !byUser.has(p.userId)");
+  });
+
+  it("hands the panels their own authed fetch (bearer token, JSON in and out)", () => {
+    expect(collabsDesk).toContain("const coAuthed = async (path: string");
+    expect(collabsDesk).toContain('"Content-Type": "application/json"');
+    expect(collabsDesk).toContain("...(await authHeaders())");
+  });
+
+  it("the panels' own rails ride inside them (no desk-level charge path)", () => {
+    const coPosts = read("components/collabs/CoPostsPanel.tsx");
+    expect(coPosts).toContain("CO_POSTS_MINE_PATH");
+    expect(coPosts).toContain("CO_POSTS_PATH");
+    expect(coPosts).toContain("coPostActionPath");
+    const coReleases = read("components/collabs/CoReleasesPanel.tsx");
+    expect(coReleases).toContain("CO_RELEASES_MINE_PATH");
+    expect(coReleases).toContain("CO_RELEASES_PATH");
+    expect(coReleases).toContain("coReleaseActionPath");
+    expect(coReleases).toContain("coReleaseAttributionPath");
+    expect(coReleases).toContain('"/api/distribution/releases"');
+    expect(coReleases).toContain("/api/storefront/products?profileId=");
+  });
+
+  it("the consent copy stays the lib constant (keyed only through defaultValue)", () => {
+    const coPosts = read("components/collabs/CoPostsPanel.tsx");
+    expect(coPosts).toContain('t("coPosts.consentBothApprove", { defaultValue: CO_POST_CONSENT_COPY.bothApprove })');
+    expect(coPosts).toContain('t("coPosts.consentWithdraw", { defaultValue: CO_POST_CONSENT_COPY.withdraw })');
+    const coReleases = read("components/collabs/CoReleasesPanel.tsx");
+    expect(coReleases).toContain('t("coReleases.consentBothApproveSplit", { defaultValue: CO_RELEASE_CONSENT_COPY.bothApproveSplit })');
+    expect(coReleases).toContain('t("coReleases.consentFeeOutsideSplit", { defaultValue: CO_RELEASE_CONSENT_COPY.feeOutsideSplit })');
+    expect(coReleases).toContain('t("coReleases.consentLockedAtPublish", { defaultValue: CO_RELEASE_CONSENT_COPY.lockedAtPublish })');
+  });
+});
