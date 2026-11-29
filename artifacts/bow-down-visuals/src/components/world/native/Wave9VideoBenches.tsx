@@ -123,7 +123,7 @@ export function Wave9BeatsBench({ isLight }: { isLight: boolean }) {
         addAsset({
           kind: "script",
           url: "",
-          label: "Beat markers",
+          label: t("wave9.videoBenches.beatMarkersLabel"),
           detail: beats.beats.map((b) => b.toFixed(2)).join(", "),
         });
       } catch { /* non-fatal */ }
@@ -159,7 +159,7 @@ export function Wave9BeatsBench({ isLight }: { isLight: boolean }) {
         disabled={!audioUrl.trim()}
         onClick={() => void detect()}
       />
-      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature="Beat-Sync Cuts" error={error} />
+      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature={t("wave9.videoBenches.beatSyncCutsFeature")} error={error} />
       {busy && <NativeLoadingState isLight={isLight} message={t(`${ns}.detectingNote`)} />}
       {phase === "done" && result && (
         <div className={`rounded-xl border p-3 ${cardCls}`} data-testid="world-wave9-beats-result">
@@ -336,7 +336,7 @@ export function Wave9TemplatesBench({ isLight }: { isLight: boolean }) {
           </button>
         ))}
       </div>
-      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature="Timeline Edit Recipes" error={error} />
+      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature={t("wave9.videoBenches.timelineRecipesFeature")} error={error} />
       {ops.length > 0 && recipeId && (
         <div className={`rounded-xl border p-3 ${cardCls}`} data-testid="world-wave9-templates-result">
           <p className={`flex items-center gap-2 text-sm font-semibold ${strong}`}>
@@ -454,7 +454,7 @@ export function Wave9BgChargeBench({ isLight }: { isLight: boolean }) {
         onClick={() => void collect()}
       />
       {cancelled && <p className={`text-xs font-semibold ${muted}`}>{t(`${ns}.cancelled`)}</p>}
-      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature="Background Replace" error={error} />
+      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature={t("wave9.videoBenches.backgroundReplaceFeature")} error={error} />
       {phase === "done" && (
         <div className={`rounded-xl border p-3 ${cardCls}`} data-testid="world-wave9-bg-result">
           <p className={`flex items-center gap-2 text-sm font-semibold ${strong}`}>
@@ -549,7 +549,7 @@ export function Wave9DirectBench({ isLight }: { isLight: boolean }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         overrideCost: cost,
-        overrideFeature: "Voice-Directed Edits",
+        overrideFeature: t("wave9.videoBenches.voiceDirectedEditsFeature"),
         body: JSON.stringify(
           buildWave9DirectPayload({
             command,
@@ -681,7 +681,7 @@ export function Wave9DirectBench({ isLight }: { isLight: boolean }) {
         disabled={!command.trim() || clips.length === 0}
         onClick={() => void direct()}
       />
-      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature="Voice-Directed Edits" error={error} />
+      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature={t("wave9.videoBenches.voiceDirectedEditsFeature")} error={error} />
       {busy && <NativeLoadingState isLight={isLight} message={t(`${ns}.planning`)} />}
       {phase === "done" && plan && (
         <div className={`rounded-xl border p-3 ${cardCls}`} data-testid="world-wave9-direct-result">
@@ -801,7 +801,7 @@ export function Wave9CameraBench({ isLight }: { isLight: boolean }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         overrideCost: cost,
-        overrideFeature: "Camera Move Planner",
+        overrideFeature: t("wave9.videoBenches.cameraMovePlannerFeature"),
         body: JSON.stringify(buildWave9CameraPayload({ stack, intensity, basePrompt, sceneContext })),
       });
       if (!res) { setPhase("idle"); return; } // spend confirmation declined — nothing ran
@@ -823,7 +823,7 @@ export function Wave9CameraBench({ isLight }: { isLight: boolean }) {
         addAsset({
           kind: "script",
           url: "",
-          label: "Camera prompt",
+          label: t("wave9.videoBenches.cameraPromptLabel"),
           detail: prompt,
         });
       } catch { /* non-fatal */ }
@@ -936,7 +936,7 @@ export function Wave9CameraBench({ isLight }: { isLight: boolean }) {
         disabled={stack.length === 0}
         onClick={() => void build()}
       />
-      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature="Camera Move Planner" error={error} />
+      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature={t("wave9.videoBenches.cameraMovePlannerFeature")} error={error} />
       {phase === "done" && preview && (
         <div className={`rounded-xl border p-3 ${cardCls}`} data-testid="world-wave9-camera-result">
           <p className={`flex items-center gap-2 text-sm font-semibold ${strong}`}>
@@ -1017,7 +1017,7 @@ export function Wave9DirectorBench({ isLight }: { isLight: boolean }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         overrideCost: cost,
-        overrideFeature: "Character Director — Shot Plan",
+        overrideFeature: t("wave9.videoBenches.characterDirectorShotPlanFeature"),
         body: JSON.stringify(
           buildWave9DirectorPayload({
             name: planName,
@@ -1050,7 +1050,7 @@ export function Wave9DirectorBench({ isLight }: { isLight: boolean }) {
         addAsset({
           kind: "script",
           url: "",
-          label: planName.trim() ? `Director plan — ${planName.trim()}` : "Director plan",
+          label: planName.trim() ? t("wave9.videoBenches.directorPlanLabel", { name: planName.trim() }) : t("wave9.videoBenches.directorPlanFallback"),
           detail: planned.shots.map((s) => `Shot ${s.index}: ${s.generatedPrompt}`).join("\n"),
         });
       } catch { /* non-fatal */ }
@@ -1185,7 +1185,7 @@ export function Wave9DirectorBench({ isLight }: { isLight: boolean }) {
         label={t(`${ns}.planButton`, { cost })}
         onClick={() => void plan()}
       />
-      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature="Character Director" error={error} />
+      <BenchNotices isLight={isLight} outOfCredits={outOfCredits} feature={t("wave9.videoBenches.characterDirectorFeature")} error={error} />
       {busy && <NativeLoadingState isLight={isLight} message={t(`${ns}.planning`)} />}
       {phase === "done" && result && (
         <div className={`rounded-xl border p-3 ${cardCls}`} data-testid="world-wave9-director-result">
