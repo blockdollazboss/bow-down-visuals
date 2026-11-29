@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   NativeCard, NativeLoadingState, NativeEmptyState, NativeErrorState,
 } from "@/components/world/native";
+import { GroupOnboarding } from "@/components/trust/GroupOnboarding";
 import {
   groupsSearchPath, groupsMinePath, GROUPS_PATH, groupPath, groupJoinPath,
   groupLeavePath, groupFeedPath, groupPostsPath, groupPostPath,
@@ -360,6 +361,21 @@ function GroupRoom({
             {membership === "sign-in" && (
               <span className={`text-xs font-semibold ${muted}`}>{t("worldSocialDesk.groupsSignInToJoin")}</span>
             )}
+          </div>
+
+          {/* W9-B26 — group onboarding, mounted whole: join questions
+              set by admins, requests reviewed with the answers in
+              view, and the role ladder (owner > admin > moderator >
+              member) — the panel only shows the controls your rung
+              actually has, on the /api/groups/:slug/join-questions,
+              /my-role and /join-requests rails inside it. Members
+              come from this room's own detail read. The panel's own
+              dark ground is kept in both themes. */}
+          <div data-testid="world-group-onboarding" className="rounded-2xl bg-[#0d0a04] p-3 text-white">
+            <GroupOnboarding
+              slug={slug}
+              members={detail.members.map((m) => ({ user_id: m.user_id, role: m.role }))}
+            />
           </div>
 
           <div className="flex gap-2 px-1" role="tablist" aria-label={t("worldSocialDesk.groupsSectionsAria")}>
