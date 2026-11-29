@@ -39,6 +39,7 @@ import { swapSongVocalsToVoice } from "../lib/voice-swap";
 import { buildMelodyMidi, midiFilenameBase, NoMelodyError } from "../lib/midi-file";
 import { loadCanonicalCreditsForSongs } from "../lib/song-credits-db";
 import { publicCreditsDto } from "../lib/song-credits";
+import { fetchPublicUrl } from "../lib/safe-fetch";
 
 const router = Router();
 
@@ -235,7 +236,7 @@ async function downloadSongAudio(song: typeof songsTable.$inferSelect): Promise<
       if (buf) return buf;
     }
   }
-  const r = await fetch(song.audio_url);
+  const r = await fetchPublicUrl(song.audio_url);
   if (!r.ok) throw new Error(`Could not download song audio (${r.status})`);
   return Buffer.from(await r.arrayBuffer());
 }

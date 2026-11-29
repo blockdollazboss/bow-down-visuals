@@ -40,6 +40,7 @@ import {
   uploadMediaToSupabaseStorage,
 } from "./objectStorage";
 import type { DropDayKitPayload, KitBanner, KitRelease } from "./drop-day-kit";
+import { fetchPublicUrl } from "./safe-fetch";
 
 const execFileAsync = promisify(execFile);
 
@@ -200,7 +201,7 @@ export function defaultKitBannerRenderDeps(): KitBannerRenderDeps {
     async downloadArtwork(url, destPath) {
       try {
         const fetchUrl = isStorageRef(url) ? await refreshSupabaseStorageUrl(url) : url;
-        const res = await fetch(fetchUrl, { signal: AbortSignal.timeout(60_000) });
+        const res = await fetchPublicUrl(fetchUrl, { signal: AbortSignal.timeout(60_000) });
         if (!res.ok) return false;
         const buf = Buffer.from(await res.arrayBuffer());
         if (buf.length < 1024 || buf.length > 25 * 1024 * 1024) return false;

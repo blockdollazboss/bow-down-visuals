@@ -49,6 +49,7 @@ import {
   parseSupabaseStorageRefBucketed,
   downloadStorageObjectBuffer,
 } from "../lib/objectStorage";
+import { fetchPublicUrl } from "../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -216,7 +217,7 @@ async function downloadSongAudio(song: typeof songsTable.$inferSelect): Promise<
       if (buf) return buf;
     }
   }
-  const r = await fetch(song.audio_url, { signal: AbortSignal.timeout(120_000) });
+  const r = await fetchPublicUrl(song.audio_url, { signal: AbortSignal.timeout(120_000) });
   if (!r.ok) throw new Error(`Could not download song audio (${r.status}).`);
   return Buffer.from(await r.arrayBuffer());
 }
@@ -233,7 +234,7 @@ async function resolveSource(userId: string, src: AudioSource, label: string): P
     if (buffer.length > 60 * 1024 * 1024) throw new Error(`${label}: song file exceeds the 60 MB limit.`);
     return { buffer, title: song.title, songId: song.id };
   }
-  const r = await fetch(src.audioUrl!, { signal: AbortSignal.timeout(120_000) });
+  const r = await fetchPublicUrl(src.audioUrl!, { signal: AbortSignal.timeout(120_000) });
   if (!r.ok) throw new Error(`${label}: could not download the audio URL (${r.status}).`);
   const buffer = Buffer.from(await r.arrayBuffer());
   if (buffer.length > 60 * 1024 * 1024) throw new Error(`${label}: audio exceeds the 60 MB limit.`);

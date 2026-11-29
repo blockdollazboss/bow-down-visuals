@@ -25,6 +25,7 @@ import {
   validateGlbUpload,
   vaultModelKey,
 } from "../lib/vault-model";
+import { fetchPublicUrl } from "../lib/safe-fetch";
 
 
 const router = Router();
@@ -874,7 +875,7 @@ router.post("/artist-vaults/:id/reference-video/attach", requireAuth, async (req
     }
     /* Validate the URL points to a video (server-side HEAD check). */
     try {
-      const head = await fetch(videoUrl, { method: "HEAD" });
+      const head = await fetchPublicUrl(videoUrl, { method: "HEAD" });
       const ct = head.headers.get("content-type") || "";
       if (head.ok && ct && !ct.includes("video") && !ct.includes("mp4") && !ct.includes("octet-stream")) {
         throw new Error(`Not a video file (content-type: ${ct}).`);

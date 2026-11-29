@@ -47,6 +47,7 @@ import {
   buildM3u,
   type DjTrackMeta,
 } from "../lib/dj-set";
+import { fetchPublicUrl } from "../lib/safe-fetch";
 
 const router = Router();
 
@@ -135,7 +136,7 @@ async function downloadSongAudio(song: SongRow): Promise<Buffer> {
       if (buf) return buf;
     }
   }
-  const r = await fetch(song.audio_url);
+  const r = await fetchPublicUrl(song.audio_url);
   if (!r.ok) throw new HouseJobError(`Could not download song audio (${r.status})`);
   return Buffer.from(await r.arrayBuffer());
 }

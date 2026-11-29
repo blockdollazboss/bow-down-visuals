@@ -32,6 +32,7 @@ import type {
   PackIngredients,
   PackAsset,
 } from "@workspace/db";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 
@@ -372,7 +373,7 @@ Cover the full arc: opening hook, verses, chorus peaks, bridge, outro. Vary came
 /* ── Generate an image: storyboard keyframe or production asset ──────────── */
 async function fetchReferenceImageBuffer(url: string): Promise<Buffer | null> {
   try {
-    const res = await fetch(url);
+    const res = await fetchPublicUrl(url);
     if (!res.ok) return null;
     return Buffer.from(await res.arrayBuffer());
   } catch { return null; }

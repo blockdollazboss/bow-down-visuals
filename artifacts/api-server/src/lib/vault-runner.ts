@@ -16,6 +16,7 @@ import {
   updateVaultJobStage,
   type VaultJob,
 } from "./vault-jobs";
+import { fetchPublicUrl } from "./safe-fetch";
 
 /**
  * vault-runner.ts — executes one Vault packaging job (Stack-200 #162).
@@ -68,7 +69,7 @@ async function fetchMediaBytes(url: string): Promise<Buffer> {
     if (!res.ok) throw new Error(`HTTP ${res.status} fetching original`);
     return Buffer.from(await res.arrayBuffer());
   }
-  const res = await fetch(url);
+  const res = await fetchPublicUrl(url);
   if (!res.ok) throw new Error(`HTTP ${res.status} fetching original`);
   return Buffer.from(await res.arrayBuffer());
 }

@@ -41,6 +41,7 @@ import {
 } from "../lib/objectStorage";
 import { separateVocalStems, cleanupWorkdir } from "../lib/stem-separation";
 import { canUseInstantVoiceCloning } from "../lib/elevenlabs";
+import { fetchPublicUrl } from "../lib/safe-fetch";
 
 const router = Router();
 
@@ -445,14 +446,14 @@ async function loadSongBuffer(
         }
       }
     }
-    const r = await fetch(song.audio_url);
+    const r = await fetchPublicUrl(song.audio_url);
     if (!r.ok) throw new Error("Could not download the song audio.");
     return { buffer: Buffer.from(await r.arrayBuffer()), label: song.title };
   }
   if (body.songUrl) {
     const url = String(body.songUrl);
     if (!/^https?:\/\//i.test(url)) throw Object.assign(new Error("Invalid song URL."), { status: 400 });
-    const r = await fetch(url);
+    const r = await fetchPublicUrl(url);
     if (!r.ok) throw new Error("Could not download the song audio.");
     return { buffer: Buffer.from(await r.arrayBuffer()), label: url };
   }
