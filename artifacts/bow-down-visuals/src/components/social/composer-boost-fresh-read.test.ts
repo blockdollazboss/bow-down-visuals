@@ -77,8 +77,10 @@ describe("W7-A03 (b) — the fresh-boost path still skips the confirm and works"
 });
 
 describe("W7-A03 (c) — no price changes", () => {
-  it("the credit-costs registry still holds exactly 332 rows", () => {
-    expect(Object.keys(CREDIT_COSTS)).toHaveLength(332);
+  it("the credit-costs registry still holds exactly 333 rows", () => {
+    // W9-A04 raised 332 -> 333 with the one deliberate row:
+    // '/api/intro-outro' at 350 (ffmpeg rail). No price changed.
+    expect(Object.keys(CREDIT_COSTS)).toHaveLength(333);
   });
 
   it("the post-assist rail still costs 100 Visual Bucs", () => {

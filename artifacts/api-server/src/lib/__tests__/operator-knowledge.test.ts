@@ -465,6 +465,17 @@ describe("operator knowledge — price carriage (no invisible registry prices)",
     ...[
       "/api/repurpose",
     ].map((key) => [key, "Stack-50 Wave 5 A5-10: charging rail with no FE screen caller — registry row is the price record; no feature exists to carry it"] as [string, string]),
+    /* Stack-50 Wave 9 registration (W9-A04): POST /api/intro-outro
+       (ffmpeg rail, INTRO_OUTRO_COST 350) was registered at its pinned
+       server constant. The Wave-9 census verified NO FE screen caller
+       exists — the surfaced Intros & Outros feature calls the Seedance
+       /api/generate-intro-outro rail at 750 — so no feature exists to
+       carry it, same as the A-23 backfill. It stays uncarried until the
+       route's fate is decided (wire a caller vs remove the uncalled
+       route). */
+    ...[
+      "/api/intro-outro",
+    ].map((key) => [key, "Stack-50 Wave 9 W9-A04: charging rail with no FE screen caller — registry row is the price record; no feature exists to carry it"] as [string, string]),
   ]);
 
   it("every registry price is carried by at least one feature, except the reviewed allowlist", () => {
