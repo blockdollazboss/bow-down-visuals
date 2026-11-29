@@ -72,6 +72,7 @@ import { normalizeLeaderboard, type Leaderboard } from "@/lib/world/treasury-que
 import { CreatorProfileCreateCard } from "@/components/world/native/CreatorProfileCreate";
 import ContestHubWidget from "@/components/challenges/ContestHubWidget";
 import { First100FansCard } from "@/components/First100FansCard";
+import SponsorPipeline from "@/components/wave8/SponsorPipeline";
 import { PageDesignerBench } from "@/components/world/native/PageDesignerBench";
 import { AlbumsDesk } from "@/components/world/native/AlbumsDesk";
 import { SponsorDepthDesk } from "@/components/world/native/SponsorDepthDesk";
@@ -1071,6 +1072,15 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
           dashboard, and a deal's full detail + escrow actions, all
           on the /api/sponsors rails, all inside the World. */}
       <SponsorDepthDesk isLight={isLight} />
+
+      {/* W9-B21 — the Sponsor Pipeline full panel, mounted whole:
+          deal CRUD (free, on /api/sponsors/pipeline/deals) plus the
+          AI follow-up draft (50 VB, the panel's own confirmedFetch)
+          ride inside the component. The sponsors card above stays
+          the summary; this is the working panel. */}
+      <div data-testid="world-studio-sponsor-pipeline">
+        <SponsorPipeline />
+      </div>
 
       {/* Thy Books (stack1400 parity wave 2): the whole books line —
           write (books + chapters), design (AI cover), the ghostwriter,
