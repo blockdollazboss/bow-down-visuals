@@ -22,6 +22,7 @@ import {
   Wand2,
 } from "lucide-react";
 import { micReadout, type ControllerCommand, type ControllerState } from "@/lib/stream-controller";
+import { useTranslation } from "react-i18next";
 
 interface StreamDeckProps {
   /** Confirmed studio state; null = no studio state yet. */
@@ -40,6 +41,7 @@ interface StreamDeckProps {
 const HOLD_MS = 900;
 
 export default function StreamDeck({ state, canControl, unavailableNote, isPending, notice, onCommand }: StreamDeckProps) {
+  const { t } = useTranslation();
   const disabled = !canControl || !state;
   const pending = (cmd: ControllerCommand, sceneId?: string) => !!isPending?.(cmd, sceneId);
   /* Mic truth: no real mic input in the state ⇒ "Off". Only a
@@ -85,7 +87,7 @@ export default function StreamDeck({ state, canControl, unavailableNote, isPendi
       )}
 
       {/* Scenes */}
-      <p className="text-[11px] font-black uppercase tracking-widest text-[#fbbf24]/80">Scenes</p>
+      <p className="text-[11px] font-black uppercase tracking-widest text-[#fbbf24]/80">{t("wave9.streamDeck.scenesLabel")}</p>
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {(state?.scenes ?? []).map((scene) => {
           const isProgram = state?.activeSceneId === scene.id;
@@ -108,16 +110,16 @@ export default function StreamDeck({ state, canControl, unavailableNote, isPendi
             >
               <span className="line-clamp-2 text-sm font-bold leading-tight">{scene.name}</span>
               <span className="text-[10px] font-black uppercase tracking-widest opacity-70">
-                {isP ? "Sending…" : isProgram ? "On air" : isPreview ? "Preview" : "Tap to air"}
+                {isP ? t("wave9.streamDeck.sendingLabel") : isProgram ? t("wave9.streamDeck.onAirLabel") : isPreview ? t("wave9.streamDeck.previewLabel") : t("wave9.streamDeck.tapToAir")}
               </span>
               {isP && <Loader2 className="absolute right-2 top-2 h-3.5 w-3.5 animate-spin" />}
             </button>
           );
         })}
         {state && state.scenes.length === 0 && (
-          <p className="col-span-full text-xs text-white/40">No scenes in the studio yet.</p>
+          <p className="col-span-full text-xs text-white/40">{t("wave9.streamDeck.noScenes")}</p>
         )}
-        {!state && <p className="col-span-full text-xs text-white/40">Waiting for the studio…</p>}
+        {!state && <p className="col-span-full text-xs text-white/40">{t("wave9.streamDeck.waitingStudio")}</p>}
       </div>
 
       {/* Transitions */}
@@ -130,8 +132,8 @@ export default function StreamDeck({ state, canControl, unavailableNote, isPendi
           className={`${tile} ${disabled ? tileOff : tileIdle}`}
         >
           <Scissors className="h-5 w-5" />
-          <span className="text-sm font-bold">Cut</span>
-          <span className="text-[10px] font-black uppercase tracking-widest opacity-60">Preview → air</span>
+          <span className="text-sm font-bold">{t("wave9.streamDeck.cutLabel")}</span>
+          <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{t("wave9.streamDeck.previewToAir")}</span>
         </button>
         <button
           type="button"
@@ -141,8 +143,8 @@ export default function StreamDeck({ state, canControl, unavailableNote, isPendi
           className={`${tile} ${disabled ? tileOff : tileIdle}`}
         >
           <Wand2 className="h-5 w-5" />
-          <span className="text-sm font-bold">Fade</span>
-          <span className="text-[10px] font-black uppercase tracking-widest opacity-60">Preview → air</span>
+          <span className="text-sm font-bold">{t("wave9.streamDeck.fadeLabel")}</span>
+          <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{t("wave9.streamDeck.previewToAir")}</span>
         </button>
       </div>
 
@@ -159,8 +161,8 @@ export default function StreamDeck({ state, canControl, unavailableNote, isPendi
           }`}
         >
           {pending("mic.toggle") ? <Loader2 className="h-5 w-5 animate-spin" /> : mic === "live" ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
-          <span className="text-xs font-bold">Mic</span>
-          <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{mic === "muted" ? "Muted" : mic === "live" ? "Live" : "Off"}</span>
+          <span className="text-xs font-bold">{t("wave9.streamDeck.micLabel")}</span>
+          <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{mic === "muted" ? t("wave9.streamDeck.mutedLabel") : mic === "live" ? t("wave9.streamDeck.liveLabel") : t("wave9.streamDeck.offLabel")}</span>
         </button>
         <button
           type="button"
@@ -171,8 +173,8 @@ export default function StreamDeck({ state, canControl, unavailableNote, isPendi
           className={`${tile} ${disabled ? tileOff : tileIdle}`}
         >
           {pending("camera.toggle") ? <Loader2 className="h-5 w-5 animate-spin" /> : state?.cameraOn ? <Camera className="h-5 w-5" /> : <CameraOff className="h-5 w-5" />}
-          <span className="text-xs font-bold">Camera</span>
-          <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{state?.cameraOn ? "On" : "Off"}</span>
+          <span className="text-xs font-bold">{t("wave9.streamDeck.cameraLabel")}</span>
+          <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{state?.cameraOn ? t("wave9.streamDeck.onLabel") : t("wave9.streamDeck.offLabel")}</span>
         </button>
         <button
           type="button"
@@ -189,8 +191,8 @@ export default function StreamDeck({ state, canControl, unavailableNote, isPendi
           ) : (
             <Circle className={`h-5 w-5 ${state?.recording ? "fill-red-500 text-red-500" : ""}`} />
           )}
-          <span className="text-xs font-bold">Record</span>
-          <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{state?.recording ? "Recording" : "Off"}</span>
+          <span className="text-xs font-bold">{t("wave9.streamDeck.recordLabel")}</span>
+          <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{state?.recording ? t("wave9.streamDeck.recordingLabel") : t("wave9.streamDeck.offLabel")}</span>
         </button>
       </div>
 
@@ -209,7 +211,7 @@ export default function StreamDeck({ state, canControl, unavailableNote, isPendi
           >
             <span className="absolute inset-y-0 left-0 bg-red-500/30" style={{ width: `${holdPct * 100}%` }} aria-hidden />
             {pending("stream.end") ? <Loader2 className="h-5 w-5 animate-spin" /> : <Square className="h-5 w-5" />}
-            <span className="relative">{holdPct > 0 ? "Keep holding…" : "End Stream — press and hold"}</span>
+            <span className="relative">{holdPct > 0 ? t("wave9.streamDeck.keepHolding") : t("wave9.streamDeck.endStreamLabel")}</span>
           </button>
         ) : (
           <button
@@ -220,7 +222,7 @@ export default function StreamDeck({ state, canControl, unavailableNote, isPendi
             className={`flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#fbbf24] to-[#d4a017] font-black text-black ${disabled ? "cursor-not-allowed opacity-40" : "hover:brightness-110"}`}
           >
             {pending("stream.start") ? <Loader2 className="h-5 w-5 animate-spin" /> : <Radio className="h-5 w-5" />}
-            Go Live
+            {t("wave9.streamDeck.goLiveLabel")}
           </button>
         )}
       </div>

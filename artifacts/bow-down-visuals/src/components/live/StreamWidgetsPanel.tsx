@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/social-api";
 import { formatBucs } from "@/lib/visual-bucs";
 import { setWidgetData, resetWidgetData, type WidgetData } from "@/lib/stream-kit/widget-data";
+import { useTranslation } from "react-i18next";
 
 /* ─── Stream widgets panel ────────────────────────────────────────────────
    The studio side of the overlay widgets: the real numbers behind
@@ -19,6 +20,7 @@ type LoadState = "idle" | "loading" | "ready" | "error";
 
 export default function StreamWidgetsPanel({ streamId }: { streamId: string | null }) {
   const { getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const [data, setData] = useState<WidgetData | null>(null);
   const [load, setLoad] = useState<LoadState>("idle");
   const [goalInput, setGoalInput] = useState("");
@@ -61,7 +63,7 @@ export default function StreamWidgetsPanel({ streamId }: { streamId: string | nu
     if (!streamId || savingGoal) return;
     const parsed = goalInput.trim() === "" ? null : Number(goalInput);
     if (parsed !== null && (!Number.isInteger(parsed) || parsed < 0)) {
-      setNote("A goal is a whole number of Visual Bucs — or leave it blank to clear it.");
+      setNote(t("wave9.streamWidgetsPanel.goalHint"));
       return;
     }
     setSavingGoal(true);
@@ -72,8 +74,8 @@ export default function StreamWidgetsPanel({ streamId }: { streamId: string | nu
         body: JSON.stringify({ goalVb: parsed }),
       });
       const json = await res.json().catch(() => null);
-      if (res.status !== 200) throw new Error(apiErrorMessage(json, "goal failed"));
-      setNote(parsed ? `Goal set — the goal bar tracks tips toward ${formatBucs(parsed)}.` : "Goal cleared.");
+      if (res.status !== 200) throw new Error(apiErrorMessage(json, t("wave9.streamWidgetsPanel.goalFailed")));
+      setNote(parsed ? t("wave9.streamWidgetsPanel.goalSet", { amount: formatBucs(parsed) }) : t("wave9.streamWidgetsPanel.goalCleared"));
       // Refresh so the bar + numbers reflect the saved goal at once.
       const w = await fetch(`/api/live/${streamId}/widgets`);
       if (w.ok) {
@@ -82,7 +84,7 @@ export default function StreamWidgetsPanel({ streamId }: { streamId: string | nu
         setWidgetData(dto);
       }
     } catch (err) {
-      setNote(plainErrorText(err, "That goal couldn't be saved. Try again."));
+      setNote(plainErrorText(err, t("wave9.streamWidgetsPanel.goalSaveFailed")));
     }
     setSavingGoal(false);
   }
@@ -93,46 +95,45 @@ export default function StreamWidgetsPanel({ streamId }: { streamId: string | nu
       data-testid="stream-widgets-panel"
     >
       <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-[#fbbf24]">
-        <Target className="h-4 w-4" /> Widgets
+        <Target className="h-4 w-4" /> {t("wave9.streamWidgetsPanel.heading")}
       </h3>
       <p className="mt-1 text-xs text-white/50">
-        Add these to a scene from Scenes &amp; sources → Stream Widget. They draw only real stream data — with
-        nothing to show, they stay invisible on your feed.
+        {t("wave9.streamWidgetsPanel.widgetsBlurb")}
       </p>
 
       {!streamId && (
         <p className="mt-3 text-sm text-white/45" data-testid="widgets-idle">
-          Widgets wake up when you go live.
+          {t("wave9.streamWidgetsPanel.wakeUp")}
         </p>
       )}
       {streamId && load === "loading" && !data && (
         <p className="mt-3 flex items-center gap-2 text-sm text-white/50">
-          <Loader2 className="h-4 w-4 animate-spin text-amber-400" /> Loading widget data…
+          <Loader2 className="h-4 w-4 animate-spin text-amber-400" /> {t("wave9.streamWidgetsPanel.loading")}
         </p>
       )}
       {streamId && load === "error" && (
         <p className="mt-3 text-sm font-bold text-amber-200" data-testid="widgets-error">
-          Widget data couldn&rsquo;t load — the widgets stay hidden until it&rsquo;s back.
+          {t("wave9.streamWidgetsPanel.loadError")}
         </p>
       )}
       {streamId && data && (
         <dl className="mt-3 space-y-2 text-sm">
           <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-white/50">Latest follower</dt>
+            <dt className="text-white/50">{t("wave9.streamWidgetsPanel.latestFollower")}</dt>
             <dd className="font-bold" data-testid="widget-latest-follower">
-              {data.latestFollower ? data.latestFollower.displayName : "No followers yet"}
+              {data.latestFollower ? data.latestFollower.displayName : t("wave9.streamWidgetsPanel.noFollowers")}
             </dd>
           </div>
           <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-white/50">Tips this stream</dt>
+            <dt className="text-white/50">{t("wave9.streamWidgetsPanel.tipsThisStream")}</dt>
             <dd className="font-bold" data-testid="widget-tips-total">
-              {data.goal.tipCount > 0 ? `${formatBucs(data.goal.totalVb)} across ${data.goal.tipCount} tip${data.goal.tipCount === 1 ? "" : "s"}` : "No tips yet"}
+              {data.goal.tipCount > 0 ? t("wave9.streamWidgetsPanel.tipsTotal", { total: formatBucs(data.goal.totalVb), count: data.goal.tipCount, plural: data.goal.tipCount === 1 ? "" : "s" }) : t("wave9.streamWidgetsPanel.noTips")}
             </dd>
           </div>
           <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-white/50">Tip goal</dt>
+            <dt className="text-white/50">{t("wave9.streamWidgetsPanel.tipGoal")}</dt>
             <dd className="font-bold" data-testid="widget-goal">
-              {data.goal.goalVb ? `${formatBucs(data.goal.totalVb)} of ${formatBucs(data.goal.goalVb)}` : "No goal set"}
+              {data.goal.goalVb ? `${formatBucs(data.goal.totalVb)} of ${formatBucs(data.goal.goalVb)}` : t("wave9.streamWidgetsPanel.noGoalSet")}
             </dd>
           </div>
         </dl>
@@ -144,8 +145,8 @@ export default function StreamWidgetsPanel({ streamId }: { streamId: string | nu
             value={goalInput}
             onChange={(e) => setGoalInput(e.target.value.replace(/[^0-9]/g, ""))}
             inputMode="numeric"
-            placeholder="Goal in Visual Bucs (blank clears)"
-            aria-label="Tip goal in Visual Bucs"
+            placeholder={t("wave9.streamWidgetsPanel.goalPlaceholder")}
+            aria-label={t("wave9.streamWidgetsPanel.tipGoalAriaLabel")}
             className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#C9A84C]/70 focus:outline-none"
             data-testid="widget-goal-input"
           />
@@ -156,7 +157,7 @@ export default function StreamWidgetsPanel({ streamId }: { streamId: string | nu
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2 text-sm font-black text-black transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40"
             data-testid="widget-goal-save"
           >
-            {savingGoal ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Save goal
+            {savingGoal ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("wave9.streamWidgetsPanel.saveGoal")}
           </button>
         </div>
       )}
