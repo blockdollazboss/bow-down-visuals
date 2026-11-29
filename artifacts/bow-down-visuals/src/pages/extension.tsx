@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import i18n from "@/lib/i18n";
 
 /* ─── Thy Cheat Code browser extension promo page ─── */
 /* Not yet listed on the Chrome Web Store: today the page offers the
@@ -24,54 +25,54 @@ import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 
 const TABS = [
   {
-    icon: MessageCircle, name: "Chat",
-    body: "Thy Cheat Code in your toolbar. Ask anything, attach the page you're on as context, and get answers without leaving your flow.",
+    icon: MessageCircle, name: i18n.t("extension.chat"),
+    body: i18n.t("extension.thyCheatCodeInYour"),
   },
   {
-    icon: Wrench, name: "Tools",
-    body: "Every tool on the site — 100+ across video, music, thumbnails, branding, promotion and money — searchable and one click away.",
+    icon: Wrench, name: i18n.t("extension.tools"),
+    body: i18n.t("extension.everyToolOnSite100"),
   },
   {
-    icon: Search, name: "Analyze",
-    body: "AI breakdowns of any page, YouTube thumbnail analysis, and competitor snapshots for any social profile.",
+    icon: Search, name: i18n.t("extension.analyze"),
+    body: i18n.t("extension.aiBreakdownsOfAnyPage"),
   },
   {
-    icon: Wallet, name: "Money",
-    body: "Claim your daily bonus, spin the jackpot wheel, copy your referral link and check Visual Buc usage — all from the popup.",
+    icon: Wallet, name: i18n.t("extension.money"),
+    body: i18n.t("extension.claimYourDailyBonusSpin"),
   },
   {
-    icon: Download, name: "Saved",
-    body: "Right-click anything on the web — images, videos, links — and it lands in your Saved tab instantly.",
+    icon: Download, name: i18n.t("extension.saved"),
+    body: i18n.t("extension.rightClickAnythingOnWeb"),
   },
 ];
 
 const PERKS = [
-  { icon: Zap, title: "Right-click AI", body: "Generate hooks from selected text, caption any image, analyze any page — from the context menu." },
-  { icon: MousePointerClick, title: "YouTube + TikTok + Instagram", body: "Analyze thumbnails, save videos, repurpose content without leaving the watch page." },
-  { icon: BellRing, title: "Never miss free credits", body: "Daily bonus and hourly wheel spins live in the popup — claim them while you browse." },
+  { icon: Zap, title: i18n.t("extension.rightClickAI"), body: i18n.t("extension.generateHooksFromSelectedText") },
+  { icon: MousePointerClick, title: i18n.t("extension.youtubeTikTokInstagram"), body: i18n.t("extension.analyzeThumbnailsSaveVideosRepurpose") },
+  { icon: BellRing, title: i18n.t("extension.neverMissFreeCredits"), body: i18n.t("extension.dailyBonusAndHourlyWheel") },
 ];
 
 const FAQS = [
-  { q: "When does it launch?", a: "You can download it right now from this page and load it unpacked in Chrome in 30 seconds. The one-click Chrome Web Store install is coming — join the notify list and we'll email you the day it drops." },
-  { q: "How much does it cost?", a: "The extension itself is free. AI features inside it use your site's Visual Bucs at the same rates as the website — pure browsing and saving costs nothing." },
-  { q: "Do I need a Bow Down Visuals account?", a: "Yes — the extension signs in with your site session, so your credits, bonuses and referrals all carry over." },
-  { q: "Which browsers are supported?", a: "Google Chrome at launch. Chromium-based browsers (Edge, Brave, Arc) can load it unpacked on day one." },
+  { q: i18n.t("extension.whenDoesItLaunch"), a: i18n.t("extension.youCanDownloadItRight") },
+  { q: i18n.t("extension.howMuchDoesItCost"), a: i18n.t("extension.extensionItselfIsFreeAI") },
+  { q: i18n.t("extension.doINeedBowDown"), a: i18n.t("extension.yesExtensionSignsInWith") },
+  { q: i18n.t("extension.whichBrowsersAreSupported"), a: i18n.t("extension.googleChromeAtLaunchChromium") },
 ];
 
 const GUIDE_STEPS = [
-  { title: "Download the zip", body: "Hit the gold Download button above. It's a tiny file (under 100KB)." },
-  { title: "Unzip it", body: "Double-click the zip (Mac) or right-click → Extract all (Windows). You'll get a folder called bow-down-visuals-extension-v2." },
-  { title: "Open chrome://extensions", body: "Type chrome://extensions in your address bar and hit Enter." },
-  { title: "Turn on Developer mode", body: "Top-right corner toggle. This lets Chrome load extensions from a folder." },
-  { title: "Click “Load unpacked”", body: "Select the unzipped bow-down-visuals-extension-v2 folder. The extension icon appears in your toolbar." },
-  { title: "Pin it", body: "Click the puzzle-piece icon in Chrome's toolbar and pin Thy Cheat Code so it's always one click away." },
-  { title: "Sign in on the site", body: "Open bowdownvisuals.com and sign in first — the extension reuses your site session for credits, bonuses and referrals." },
+  { title: i18n.t("extension.downloadZip"), body: i18n.t("extension.hitGoldDownloadButtonAbove") },
+  { title: i18n.t("extension.unzipIt"), body: i18n.t("extension.doubleClickZipMacOr") },
+  { title: i18n.t("extension.openChromeExtensions"), body: i18n.t("extension.typeChromeExtensionsInYour") },
+  { title: i18n.t("extension.turnOnDeveloperMode"), body: i18n.t("extension.topRightCornerToggleThis") },
+  { title: i18n.t("extension.clickLoadUnpacked"), body: i18n.t("extension.selectUnzippedBowDownVisuals") },
+  { title: i18n.t("extension.pinIt"), body: i18n.t("extension.clickPuzzlePieceIconIn") },
+  { title: i18n.t("extension.signInOnSite"), body: i18n.t("extension.openBowdownvisualsComAndSign") },
 ];
 
 const GUIDE_FIXES = [
-  { q: "The extension icon isn't in my toolbar", a: "Click the puzzle-piece icon (Extensions menu) in Chrome's toolbar and pin “Bow Down Visuals — Content Creator Cheat Code”." },
-  { q: "“You're not signed in”", a: "Open bowdownvisuals.com in a Chrome tab and sign in, then click the extension icon again. The extension borrows your site session." },
-  { q: "Chrome blocked the install", a: "You must use “Load unpacked” with Developer mode on — don't drag the zip into Chrome. Unzip first, then select the folder." },
+  { q: i18n.t("extension.extensionIconIsnTIn"), a: i18n.t("extension.clickPuzzlePieceIconExtensions") },
+  { q: i18n.t("extension.youReNotSignedIn"), a: i18n.t("extension.openBowdownvisualsComInChrome") },
+  { q: i18n.t("extension.chromeBlockedInstall"), a: i18n.t("extension.youMustUseLoadUnpacked") },
 ];
 
 
@@ -81,7 +82,7 @@ export default function Extension() {
   const inputClass = isLight
     ? "h-12 bg-white/70 border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#8A7A56]/60 focus:border-primary/50 rounded-xl text-sm"
     : "h-12 bg-white/[0.05] border-white/[0.10] text-white placeholder:text-white/30 focus:border-primary/50 rounded-xl text-sm";
-  usePageTitle(t("extension.metaTitle"), "Thy Cheat Code for Chrome — the whole Bow Down Visuals studio in one popup.");
+  usePageTitle(t("extension.metaTitle"), t("extension.thyCheatCodeForChrome"));
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -103,13 +104,13 @@ export default function Extension() {
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
-          artistType: "Content Creator",
-          message: "Notify me about the Thy Cheat Code Chrome extension launch.",
+          artistType: i18n.t("extension.contentCreator"),
+          message: i18n.t("extension.notifyMeAboutThyCheat"),
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error === "duplicate_email" ? "You're already on the list. " : apiErrorMessage(data, "Something went wrong."));
+        setError(data.error === "duplicate_email" ? i18n.t("extension.youReAlreadyOnList") : apiErrorMessage(data, i18n.t("extension.somethingWentWrong")));
         setState("error");
         return;
       }
@@ -124,10 +125,10 @@ export default function Extension() {
     <div className="min-h-screen bg-black text-white">
       <JsonLd data={{
         "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: "Thy Cheat Code Browser Extension",
+        "@type": t("extension.webpage"),
+        name: t("extension.metaTitle"),
         url: "https://bowdownvisuals.com/extension",
-        description: "The Bow Down Visuals creator command center, in your browser. Download now for Chrome.",
+        description: t("extension.bowDownVisualsCreatorCommand"),
       }} />
 
       {/* Hero */}
@@ -173,7 +174,7 @@ export default function Extension() {
                 <Input className={inputClass} placeholder={t("extension.email_for_the_launch_link")} type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={160} />
                 <Button type="submit" disabled={state === "sending"} className="w-full h-12 rounded-xl bg-gradient-to-r from-[#fbbf24] to-[#d4a017] text-black font-bold text-base hover:brightness-110 transition">
                   <Bell className="h-4 w-4 mr-2" />
-                  {state === "sending" ? "Joining…" : "Notify me at launch"}
+                  {state === "sending" ? t("extension.joining") : t("extension.notifyMeAtLaunch")}
                 </Button>
                 {state === "error" && <p className="text-red-400/90 text-sm">{error}</p>}
                 <p className="text-white/30 text-xs">{t("extension.one_email_when_it_launches_no_sp")}</p>

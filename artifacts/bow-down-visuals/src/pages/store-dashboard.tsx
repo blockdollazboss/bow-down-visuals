@@ -58,6 +58,7 @@ import {
   allSectionsFailed, initialSectionStates, markSectionLoading, sectionsToRefetch, settleSection,
   type SectionStates,
 } from "@/lib/dashboard-sections";
+import i18n from "@/lib/i18n";
 
 /* ─── Section resilience (the shared seam, lib/dashboard-sections) ────
    The storefront surface hangs off ONE page-level section — the money
@@ -108,18 +109,19 @@ function useToken() {
   const { getAccessToken } = useAuth();
   return useCallback(async () => {
     const t = await getAccessToken();
-    if (!t) throw new Error("Sign in first.");
+    if (!t) throw new Error(i18n.t("storeDashboard.signInFirst"));
     return t;
   }, [getAccessToken]);
 }
 
 /* ── Earnings hero: gross / fee / net, honest math, never gated ───────── */
 function EarningsHero({ data }: { data: MoneyChecklist }) {
+  const { t } = useTranslation();
   const e = data.earnings;
   const cards = [
-    { icon: TrendingUp, label: "Gross sales", value: e.gross, sub: `${e.orderCount} order${e.orderCount === 1 ? "" : "s"}` },
-    { icon: BadgeDollarSign, label: `Platform fee (${e.platformFeePct}%)`, value: e.fee, sub: "Taken from your cut — buyers never pay extra" },
-    { icon: Wallet, label: "Your net", value: e.net, sub: "Real dollars, not Visual Bucs", hot: true },
+    { icon: TrendingUp, label: t("storeDashboard.grossSales"), value: e.gross, sub: `${e.orderCount} order${e.orderCount === 1 ? "" : "s"}` },
+    { icon: BadgeDollarSign, label: t("storeDashboard.platformFeePlatformFeePct", { platformFeePct: e.platformFeePct }), value: e.fee, sub: t("storeDashboard.takenFromYourCutBuyers") },
+    { icon: Wallet, label: t("storeDashboard.yourNet"), value: e.net, sub: t("storeDashboard.realDollarsNotVisualBucs"), hot: true },
   ];
   return (
     <div>
@@ -142,7 +144,7 @@ function EarningsHero({ data }: { data: MoneyChecklist }) {
       <div className="mt-3 flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
         <PiggyBank className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
         <p className="text-[11px] leading-relaxed text-white/50">
-          <span className="font-bold text-white/70">Pending payout: {e.pendingPayout ?? e.net}.</span> {e.pendingPayoutNote}
+          <span className="font-bold text-white/70">{t("storeDashboard.pendingPayout")} {e.pendingPayout ?? e.net}.</span> {e.pendingPayoutNote}
         </p>
       </div>
     </div>
@@ -150,18 +152,16 @@ function EarningsHero({ data }: { data: MoneyChecklist }) {
 }
 
 function NextMoveCard({ data }: { data: MoneyChecklist }) {
+  const { t } = useTranslation();
   const n = data.nextMove;
   if (!n) {
     return (
       <div className="rounded-2xl border border-green-500/30 bg-green-500/[0.07] p-5">
         <p className="flex items-center gap-2 text-sm font-black text-green-300">
-          <CheckCircle2 className="h-5 w-5" /> Money checklist: clean.
-        </p>
-        <p className="mt-1 text-xs text-white/55">Everything that should be making you money is making you money. Now go promote — the Promote button on every product is your megaphone.</p>
+          <CheckCircle2 className="h-5 w-5" /> {t("storeDashboard.moneyChecklistClean")} </p>
+        <p className="mt-1 text-xs text-white/55">{t("storeDashboard.everythingThatShouldBeMaking")}</p>
         <Link href={data.links.storeUrl}>
-          <span className="mt-3 inline-block cursor-pointer rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-4 py-2 text-xs font-black text-black">
-            Open your store →
-          </span>
+          <span className="mt-3 inline-block cursor-pointer rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-4 py-2 text-xs font-black text-black"> {t("storeDashboard.openYourStore")} </span>
         </Link>
       </div>
     );
@@ -169,8 +169,7 @@ function NextMoveCard({ data }: { data: MoneyChecklist }) {
   return (
     <div className="rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/[0.14] to-transparent p-5 shadow-[0_0_36px_rgba(218,165,32,0.14)]">
       <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-primary">
-        <Sparkles className="h-4 w-4" /> Your next money move
-      </p>
+        <Sparkles className="h-4 w-4" /> {t("storeDashboard.yourNextMoneyMove")} </p>
       <h3 className="mt-2 text-xl font-black text-white">{n.title}</h3>
       <p className="mt-1 text-sm leading-relaxed text-white/60">{n.detail}</p>
       <Link href={n.href}>
@@ -183,10 +182,11 @@ function NextMoveCard({ data }: { data: MoneyChecklist }) {
 }
 
 function ChecklistCard({ data }: { data: MoneyChecklist }) {
+  const { t } = useTranslation();
   return (
     <div className="lux-card rounded-2xl p-5">
-      <h3 className="mb-1 text-sm font-black uppercase tracking-wider text-white/70">Money checklist</h3>
-      <p className="mb-4 text-[11px] text-white/40">Guide to the money, every step. Knock these out in order.</p>
+      <h3 className="mb-1 text-sm font-black uppercase tracking-wider text-white/70">{t("storeDashboard.moneyChecklist")}</h3>
+      <p className="mb-4 text-[11px] text-white/40">{t("storeDashboard.guideToMoneyEveryStep")}</p>
       <ul className="space-y-2.5">
         {data.checklist.map((c) => (
           <li key={c.id} className="flex items-start gap-3">
@@ -242,6 +242,7 @@ interface PayoutHistoryRow {
 }
 
 function ConnectPayoutCard() {
+  const { t } = useTranslation();
   const getToken = useToken();
   const search = useSearch();
   const [status, setStatus] = useState<ConnectStatus | null>(null);
@@ -259,7 +260,7 @@ function ConnectPayoutCard() {
     });
     if (res.status === 404) { setNoProfile(true); return; }
     const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-    if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't load payout status."));
+    if (!res.ok) throw new Error(apiErrorMessage(data, t("storeDashboard.couldnTLoadPayoutStatus")));
     setStatus(data as unknown as ConnectStatus);
     /* Payout history rides the same load: the card shows what was
        actually paid out, not just what's pending. A history failure
@@ -302,10 +303,10 @@ function ConnectPayoutCard() {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string; message?: string };
-      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, "Couldn't start bank setup."));
+      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, i18n.t("storeDashboard.couldnTStartBankSetup")));
       window.location.href = data.url;
     } catch (e) {
-      setErr(plainErrorText(e, "Couldn't start bank setup."));
+      setErr(plainErrorText(e, i18n.t("storeDashboard.couldnTStartBankSetup")));
       setBusy(null);
     }
   };
@@ -327,15 +328,15 @@ function ConnectPayoutCard() {
            show the first one instead of a bare "isn't verified yet". */
         const reason = data.actionNeeded?.[0];
         throw new Error(
-          apiErrorMessage(data, "Payout failed.") + (reason ? ` ${reason}` : ""),
+          apiErrorMessage(data, i18n.t("storeDashboard.payoutFailed")) + (reason ? ` ${reason}` : ""),
         );
       }
       setNote(
-        `Cash out sent: $${((data.payout?.amountCents ?? 0) / 100).toFixed(2)}${data.note ? ` — ${data.note}` : ""}`,
+        i18n.t("storeDashboard.cashOutSentToFixedNote", { toFixed: ((data.payout?.amountCents ?? 0) / 100).toFixed(2), note: data.note ? ` — ${data.note}` : "" }),
       );
       await load();
     } catch (e) {
-      setErr(plainErrorText(e, "Payout failed."));
+      setErr(plainErrorText(e, i18n.t("storeDashboard.payoutFailed")));
     } finally {
       setBusy(null);
     }
@@ -353,7 +354,7 @@ function ConnectPayoutCard() {
   if (!status && !err) {
     return (
       <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-white/40">
-        <Loader2 className="h-4 w-4 animate-spin" /> <span className="text-xs">Loading payout setup…</span>
+        <Loader2 className="h-4 w-4 animate-spin" /> <span className="text-xs">{t("storeDashboard.loadingPayoutSetup")}</span>
       </div>
     );
   }
@@ -364,35 +365,26 @@ function ConnectPayoutCard() {
   return (
     <div className="rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/[0.14] to-transparent p-5 shadow-[0_0_36px_rgba(218,165,32,0.14)]">
       <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-primary">
-        <Wallet className="h-4 w-4" /> Get paid
-        {status?.testMode && (
-          <span className="rounded-full border border-white/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/50">
-            Test mode
-          </span>
+        <Wallet className="h-4 w-4" /> {t("storeDashboard.getPaid")} {status?.testMode && (
+          <span className="rounded-full border border-white/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/50"> {t("storeDashboard.testMode")} </span>
         )}
       </p>
 
       {justReturned && (
         <p className="mt-2 flex items-center gap-2 text-xs font-bold text-green-300">
-          <CheckCircle2 className="h-4 w-4" /> Welcome back — checking your payout setup…
-        </p>
+          <CheckCircle2 className="h-4 w-4" /> {t("storeDashboard.welcomeBackCheckingYourPayout")} </p>
       )}
 
       {!status?.connected && (
         <>
-          <h3 className="mt-2 text-xl font-black text-white">Connect your bank. Get your money.</h3>
-          <p className="mt-1 text-sm leading-relaxed text-white/60">
-            Your sales pile up as a pending balance. Connect your bank (2 minutes, secure)
-            and cash out whenever you want. This is the guide to the money — all the way to your account.
-          </p>
+          <h3 className="mt-2 text-xl font-black text-white">{t("storeDashboard.connectYourBankGetYour")}</h3>
+          <p className="mt-1 text-sm leading-relaxed text-white/60"> {t("storeDashboard.yourSalesPileUpAs")} </p>
           <button
             onClick={() => goOnboard("/api/connect/onboard")}
             disabled={busy === "connect"}
             className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-5 py-2.5 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60"
           >
-            {busy === "connect" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CircleDollarSign className="h-4 w-4" />}
-            Connect your bank →
-          </button>
+            {busy === "connect" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CircleDollarSign className="h-4 w-4" />} {t("storeDashboard.connectYourBank")} </button>
         </>
       )}
 
@@ -400,10 +392,8 @@ function ConnectPayoutCard() {
         <>
           {(status.state ?? "pending") === "action_needed" ? (
             <>
-              <h3 className="mt-2 text-xl font-black text-white">Payout setup needs a little more from you.</h3>
-              <p className="mt-1 text-sm leading-relaxed text-white/60">
-                Your setup is paused until the items below are in — finish them to unlock payouts.
-              </p>
+              <h3 className="mt-2 text-xl font-black text-white">{t("storeDashboard.payoutSetupNeedsLittleMore")}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-white/60"> {t("storeDashboard.yourSetupIsPausedUntil")} </p>
               {(status.actionNeeded ?? []).length > 0 && (
                 <ul className="mt-3 space-y-1.5">
                   {(status.actionNeeded ?? []).map((reason) => (
@@ -416,12 +406,8 @@ function ConnectPayoutCard() {
             </>
           ) : (
             <>
-              <h3 className="mt-2 text-xl font-black text-white">Your payout details are being checked.</h3>
-              <p className="mt-1 text-sm leading-relaxed text-white/60">
-                You&apos;ve submitted everything — it&apos;s being verified now. This page updates itself the
-                moment you&apos;re flipped to verified; if anything else is needed, the exact reason shows here.
-                Still mid-form? Finish your setup instead.
-              </p>
+              <h3 className="mt-2 text-xl font-black text-white">{t("storeDashboard.yourPayoutDetailsAreBeing")}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-white/60"> {t("storeDashboard.youVeSubmittedEverythingIt")} </p>
             </>
           )}
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -430,27 +416,22 @@ function ConnectPayoutCard() {
               disabled={busy === "connect"}
               className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-5 py-2.5 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60"
             >
-              {busy === "connect" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Finish setup →
-            </button>
+              {busy === "connect" ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("storeDashboard.finishSetup")} </button>
             <button
               onClick={() => { load().catch((e: Error) => setErr(e.message)); }}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-white/55 hover:text-white"
             >
-              <RotateCcw className="h-3.5 w-3.5" /> Check again
-            </button>
+              <RotateCcw className="h-3.5 w-3.5" /> {t("storeDashboard.checkAgain")} </button>
           </div>
         </>
       )}
 
       {status?.connected && status.payoutsEnabled && (
         <>
-          <h3 className="mt-2 text-xl font-black text-white">
-            Ready to cash out <span className="text-primary">{dollars(status.pendingCents)}</span>
+          <h3 className="mt-2 text-xl font-black text-white"> {t("storeDashboard.readyToCashOut")} <span className="text-primary">{dollars(status.pendingCents)}</span>
           </h3>
           <p className="mt-1 text-sm leading-relaxed text-white/60">
-            <CheckCircle2 className="mr-1 inline h-4 w-4 text-green-400" />
-            Bank connected and verified. Minimum cash-out is {dollars(status.minPayoutCents)}.
+            <CheckCircle2 className="mr-1 inline h-4 w-4 text-green-400" /> {t("storeDashboard.bankConnectedAndVerifiedMinimum")} {dollars(status.minPayoutCents)}.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button
@@ -458,24 +439,21 @@ function ConnectPayoutCard() {
               disabled={!canCashOut || busy === "payout"}
               className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-5 py-2.5 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-40"
             >
-              {busy === "payout" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-              Cash out {dollars(status.pendingCents)}
+              {busy === "payout" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />} {t("storeDashboard.cashOut")} {dollars(status.pendingCents)}
             </button>
             <button
               onClick={openManage}
               disabled={busy === "connect"}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-white/55 hover:text-white"
             >
-              {busy === "connect" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ExternalLink className="h-3.5 w-3.5" />}
-              Manage payout setup
-            </button>
+              {busy === "connect" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ExternalLink className="h-3.5 w-3.5" />} {t("storeDashboard.managePayoutSetup")} </button>
           </div>
         </>
       )}
 
       {history.length > 0 && (
         <div className="mt-5 border-t border-white/10 pt-4">
-          <p className="text-[11px] font-black uppercase tracking-wider text-white/50">Payout history</p>
+          <p className="text-[11px] font-black uppercase tracking-wider text-white/50">{t("storeDashboard.payoutHistory")}</p>
           <ul className="mt-2 space-y-1.5">
             {history.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 text-xs">
@@ -490,7 +468,7 @@ function ConnectPayoutCard() {
                       ? "border-red-400/40 text-red-300"
                       : "border-white/20 text-white/55"
                 }`}>
-                  {p.status === "pending" ? "On its way" : p.status}
+                  {p.status === "pending" ? t("storeDashboard.onItsWay") : p.status}
                 </span>
               </li>
             ))}
@@ -511,8 +489,7 @@ function ConnectPayoutCard() {
             onClick={() => { setErr(""); load().catch((e: Error) => setErr(e.message)); }}
             className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
           >
-            <RotateCcw className="h-4 w-4" /> Try again
-          </button>
+            <RotateCcw className="h-4 w-4" /> {t("storeDashboard.tryAgain")} </button>
         </>
       )}
       {note && (
@@ -530,6 +507,7 @@ function ConnectPayoutCard() {
    PATCH /storefront/products/:id the rest of the row uses; the server
    refuses to enable without a stored rate, and that refusal shows here. */
 function AffiliateCell({ p, getToken, onChanged }: { p: StoreProductDTO; getToken: () => Promise<string>; onChanged: () => void }) {
+  const { t } = useTranslation();
   const [pct, setPct] = useState(p.affiliateCommissionBps != null ? String(p.affiliateCommissionBps / 100) : "");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -540,7 +518,7 @@ function AffiliateCell({ p, getToken, onChanged }: { p: StoreProductDTO; getToke
     let bps: number | null = p.affiliateCommissionBps ?? null;
     if (nextEnabled) {
       const v = Number(pct);
-      if (!Number.isFinite(v) || v <= 0 || v > 100) { setMsg("Set a % first (0–100 of your cut)."); return; }
+      if (!Number.isFinite(v) || v <= 0 || v > 100) { setMsg(i18n.t("storeDashboard.setFirst0100Of")); return; }
       bps = Math.round(v * 100);
     }
     setBusy(true);
@@ -549,7 +527,7 @@ function AffiliateCell({ p, getToken, onChanged }: { p: StoreProductDTO; getToke
       await updateProduct(token, p.id, { affiliateEnabled: nextEnabled, affiliateCommissionBps: bps });
       onChanged();
     } catch (e) {
-      setMsg(plainErrorText(e, "Couldn't save."));
+      setMsg(plainErrorText(e, i18n.t("storeDashboard.couldnTSave")));
     } finally {
       setBusy(false);
     }
@@ -559,10 +537,9 @@ function AffiliateCell({ p, getToken, onChanged }: { p: StoreProductDTO; getToke
     <div className="min-w-[150px]">
       {enabled ? (
         <span className="inline-flex items-center gap-1.5">
-          <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">
-            Affiliates {p.affiliateCommissionPct ?? ""}
+          <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300"> {t("storeDashboard.affiliates")} {p.affiliateCommissionPct ?? ""}
           </span>
-          <button onClick={() => save(false)} disabled={busy} className="text-[10px] font-bold text-white/40 underline hover:text-white">Off</button>
+          <button onClick={() => save(false)} disabled={busy} className="text-[10px] font-bold text-white/40 underline hover:text-white">{t("storeDashboard.off")}</button>
         </span>
       ) : (
         <span className="inline-flex items-center gap-1.5">
@@ -573,9 +550,7 @@ function AffiliateCell({ p, getToken, onChanged }: { p: StoreProductDTO; getToke
             inputMode="decimal"
             className="w-14 rounded border border-white/15 bg-black/40 px-2 py-1 text-xs text-white"
           />
-          <button onClick={() => save(true)} disabled={busy} className="rounded-full border border-amber-400/40 px-2.5 py-1 text-[10px] font-black uppercase text-amber-300 hover:bg-amber-400/10">
-            Let fans resell
-          </button>
+          <button onClick={() => save(true)} disabled={busy} className="rounded-full border border-amber-400/40 px-2.5 py-1 text-[10px] font-black uppercase text-amber-300 hover:bg-amber-400/10"> {t("storeDashboard.letFansResell")} </button>
         </span>
       )}
       {msg && <p className="mt-1 text-[10px] text-red-400">{msg}</p>}
@@ -594,19 +569,20 @@ function AffiliateCell({ p, getToken, onChanged }: { p: StoreProductDTO; getToke
 function splitsErrorText(reason: SplitsDraftError): string {
   switch (reason) {
     case "owner-crowded-out":
-      return "Your co-sellers' shares add up to 100% or more — leave a share for yourself.";
+      return i18n.t("storeDashboard.yourCoSellersSharesAdd");
     case "too-many-sellers":
-      return "A product can list at most 20 sellers.";
+      return i18n.t("storeDashboard.productCanListAtMost");
     case "duplicate-seller":
-      return "That creator is already splitting this product.";
+      return i18n.t("storeDashboard.thatCreatorIsAlreadySplitting");
     case "self-listed":
-      return "That's you — your share is set automatically.";
+      return i18n.t("storeDashboard.thatSYouYourShare");
     default:
-      return "Every co-seller share must be more than 0% and no more than 100%, with at most two decimal places.";
+      return i18n.t("storeDashboard.everyCoSellerShareMust");
   }
 }
 
 function SplitsCell({ p, open, onToggle }: { p: StoreProductDTO; open: boolean; onToggle: () => void }) {
+  const { t } = useTranslation();
   const splits = p.splits ?? null;
   const summary = splits && splits.length > 1
     ? splits.map((s) => `${Number.isInteger(s.sharePct) ? s.sharePct : s.sharePct.toFixed(2)}%`).join(" / ")
@@ -615,11 +591,10 @@ function SplitsCell({ p, open, onToggle }: { p: StoreProductDTO; open: boolean; 
     <div className="mt-2 min-w-[150px]">
       {summary ? (
         <span className="inline-flex items-center gap-1.5">
-          <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">
-            Split {summary}
+          <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300"> {t("storeDashboard.split")} {summary}
           </span>
           <button onClick={onToggle} aria-expanded={open} className="text-[10px] font-bold text-white/40 underline hover:text-white">
-            {open ? "Close" : "Edit"}
+            {open ? t("storeDashboard.close") : t("storeDashboard.edit")}
           </button>
         </span>
       ) : (
@@ -627,9 +602,7 @@ function SplitsCell({ p, open, onToggle }: { p: StoreProductDTO; open: boolean; 
           onClick={onToggle}
           aria-expanded={open}
           className="rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-black uppercase text-white/60 hover:border-amber-400/40 hover:text-amber-300"
-        >
-          Split the net
-        </button>
+        > {t("storeDashboard.splitNet")} </button>
       )}
     </div>
   );
@@ -642,6 +615,7 @@ function SplitsRowEditor({ p, ownerUserId, getAccessToken, onDone, onCancel }: {
   onDone: () => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation();
   const getToken = useToken();
   const [drafts, setDrafts] = useState<SplitCoSellerDraft[]>(() => draftsFromPresented(p.splits, ownerUserId));
   const [busy, setBusy] = useState(false);
@@ -663,7 +637,7 @@ function SplitsRowEditor({ p, ownerUserId, getAccessToken, onDone, onCancel }: {
       await updateProduct(token, p.id, { splits: payload });
       onDone();
     } catch (e) {
-      setMsg(plainErrorText(e, "Couldn't save the split."));
+      setMsg(plainErrorText(e, i18n.t("storeDashboard.couldnTSaveSplit")));
     } finally {
       setBusy(false);
     }
@@ -671,10 +645,8 @@ function SplitsRowEditor({ p, ownerUserId, getAccessToken, onDone, onCancel }: {
 
   return (
     <div>
-      <p className="text-xs font-bold text-white">Co-seller split for “{p.title}”</p>
-      <p className="mt-0.5 text-[11px] text-white/45">
-        Who shares this product&apos;s net with you, and their shares. Your share is whatever&apos;s left — the list always totals 100%.
-      </p>
+      <p className="text-xs font-bold text-white">{t("storeDashboard.coSellerSplitFor")}{p.title}”</p>
+      <p className="mt-0.5 text-[11px] text-white/45"> {t("storeDashboard.whoSharesThisProductS")} </p>
       <div className="mt-3 max-w-xl">
         <SplitsEditor
           ownerUserId={ownerUserId}
@@ -691,11 +663,9 @@ function SplitsRowEditor({ p, ownerUserId, getAccessToken, onDone, onCancel }: {
           disabled={busy}
           className="rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-4 py-2 text-xs font-black text-black hover:brightness-110 disabled:opacity-60"
         >
-          {busy ? "Saving…" : "Save split"}
+          {busy ? t("storeDashboard.saving") : t("storeDashboard.saveSplit")}
         </button>
-        <button onClick={onCancel} disabled={busy} className="rounded-full border border-white/15 px-4 py-2 text-xs text-white/60">
-          Cancel
-        </button>
+        <button onClick={onCancel} disabled={busy} className="rounded-full border border-white/15 px-4 py-2 text-xs text-white/60"> {t("storeDashboard.cancel")} </button>
         {msg && <p className="text-xs font-semibold text-red-300">{msg}</p>}
       </div>
     </div>
@@ -716,6 +686,7 @@ function DropControls({ product, getToken, onChanged }: {
   getToken: () => Promise<string>;
   onChanged: () => void;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [when, setWhen] = useState("");
   const [busy, setBusy] = useState(false);
@@ -736,10 +707,10 @@ function DropControls({ product, getToken, onChanged }: {
 
   const schedule = async () => {
     setErr("");
-    if (!when) { setErr("Pick the drop date and time."); return; }
+    if (!when) { setErr(i18n.t("storeDashboard.pickDropDateAndTime")); return; }
     const moment = new Date(when);
     if (!Number.isFinite(moment.getTime()) || moment.getTime() <= Date.now()) {
-      setErr("A drop has to be in the future — pick a later moment.");
+      setErr(i18n.t("storeDashboard.dropHasToBeIn"));
       return;
     }
     setBusy(true);
@@ -749,7 +720,7 @@ function DropControls({ product, getToken, onChanged }: {
       setOpen(false);
       onChanged();
     } catch (e) {
-      setErr(plainErrorText(e, "Couldn't schedule this drop."));
+      setErr(plainErrorText(e, i18n.t("storeDashboard.couldnTScheduleThisDrop")));
     } finally {
       setBusy(false);
     }
@@ -764,7 +735,7 @@ function DropControls({ product, getToken, onChanged }: {
       setOpen(false);
       onChanged();
     } catch (e) {
-      setErr(plainErrorText(e, "Couldn't cancel this drop."));
+      setErr(plainErrorText(e, i18n.t("storeDashboard.couldnTCancelThisDrop")));
     } finally {
       setBusy(false);
     }
@@ -784,29 +755,24 @@ function DropControls({ product, getToken, onChanged }: {
               ? "bg-green-500/15 text-green-300"
               : "border border-white/15 text-white/60 hover:text-white"
         }`}
-        title={isUpcoming ? "Timed drop scheduled" : "Schedule a timed drop"}
+        title={isUpcoming ? t("storeDashboard.timedDropScheduled") : t("storeDashboard.scheduleTimedDrop")}
       >
         <CalendarClock className="h-3.5 w-3.5" />
-        {isUpcoming ? `Drops ${formatDropLocal(drop?.dropAt) ?? ""}` : drop ? "Dropped ✓" : "Drop"}
+        {isUpcoming ? `Drops ${formatDropLocal(drop?.dropAt) ?? ""}` : drop ? t("storeDashboard.dropped") : t("storeDashboard.drop")}
       </button>
       {open && (
         <div className="mt-2 w-64 rounded-xl border border-white/10 bg-[#14100a] p-3 shadow-xl">
           {drop && !isUpcoming ? (
-            <p className="text-xs text-white/60">
-              This drop went live{drop.dropAt ? ` ${formatDropLocal(drop.dropAt)}` : ""} — it&apos;s a normal product now.
-            </p>
+            <p className="text-xs text-white/60"> {t("storeDashboard.thisDropWentLive")}{drop.dropAt ? ` ${formatDropLocal(drop.dropAt)}` : ""} {t("storeDashboard.itSNormalProductNow")} </p>
           ) : (
             <>
               <p className="text-[11px] font-bold text-white/70">
-                {isUpcoming ? "Move or cancel the drop" : "Schedule a timed drop"}
+                {isUpcoming ? t("storeDashboard.moveOrCancelDrop") : t("storeDashboard.scheduleTimedDrop")}
               </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-white/40">
-                Until the moment, the product page is a countdown + email capture (fans join your list).
-                At the moment it goes live and everyone on the list gets one email.
-              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-white/40"> {t("storeDashboard.untilMomentProductPageIs")} </p>
               {isUpcoming && (
                 <p className="mt-2 text-[11px] font-bold text-amber-300">
-                  {captureCount === null ? "Loading the list…" : `${captureCount} fan${captureCount === 1 ? "" : "s"} on the drop list`}
+                  {captureCount === null ? t("storeDashboard.loadingList") : t("storeDashboard.capturecountFanSOnDrop", { captureCount: captureCount, s: captureCount === 1 ? "" : "s" })}
                 </p>
               )}
               <input
@@ -814,9 +780,9 @@ function DropControls({ product, getToken, onChanged }: {
                 value={when}
                 onChange={(e) => setWhen(e.target.value)}
                 className={`${inputCls} mt-2`}
-                aria-label="Drop date and time (your local time)"
+                aria-label={t("storeDashboard.dropDateAndTimeYour")}
               />
-              <p className="mt-1 text-[10px] text-white/35">Your local time — fans see it in theirs.</p>
+              <p className="mt-1 text-[10px] text-white/35">{t("storeDashboard.yourLocalTimeFansSee")}</p>
               {err && <p className="mt-2 text-[11px] font-bold text-red-400">{err}</p>}
               <div className="mt-3 flex gap-2">
                 <button
@@ -824,16 +790,14 @@ function DropControls({ product, getToken, onChanged }: {
                   disabled={busy}
                   className="rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-4 py-1.5 text-xs font-black text-black hover:brightness-110 disabled:opacity-60"
                 >
-                  {busy ? "Saving…" : isUpcoming ? "Move drop" : "Schedule drop"}
+                  {busy ? t("storeDashboard.saving") : isUpcoming ? t("storeDashboard.moveDrop") : t("storeDashboard.scheduleDrop")}
                 </button>
                 {isUpcoming && (
                   <button
                     onClick={cancel}
                     disabled={busy}
                     className="rounded-full border border-red-400/40 px-3 py-1.5 text-xs font-bold text-red-300 hover:bg-red-400/10 disabled:opacity-60"
-                  >
-                    Cancel drop
-                  </button>
+                  > {t("storeDashboard.cancelDrop")} </button>
                 )}
               </div>
             </>
@@ -981,7 +945,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
 
   const submit = async () => {
     setErr("");
-    if (!form.title.trim()) { setErr("Give it a title."); return; }
+    if (!form.title.trim()) { setErr(i18n.t("storeDashboard.giveItTitle")); return; }
     const cents = dollarsToCents(form.priceDollars);
     /* Office Hours (#167): a service sold in Visual Bucs — the dollar
        price field does not apply to it at all (price_cents stays 0 by
@@ -1000,13 +964,13 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
        it with their email instead of checking out. Negative isn't.
        Gift cards skip this: their price IS their amounts list (the
        server sets the listing price to the smallest denomination). */
-    if (!ohOn && form.kind !== "gift_card" && (!Number.isFinite(cents) || cents < 0)) { setErr("Set a price — $0 makes it a free lead magnet; a negative price isn't a price."); return; }
+    if (!ohOn && form.kind !== "gift_card" && (!Number.isFinite(cents) || cents < 0)) { setErr(i18n.t("storeDashboard.setPrice0MakesIt")); return; }
     /* #16: the commission is the creator's own number — required when
        affiliates are on, never invented. */
     let affiliateBps: number | null = null;
     if (form.affiliatesEnabled) {
       const pct = Number(form.affiliatePct);
-      if (!Number.isFinite(pct) || pct <= 0 || pct > 100) { setErr("Set the commission you'll pay affiliates — a % of your cut, between 0 and 100."); return; }
+      if (!Number.isFinite(pct) || pct <= 0 || pct > 100) { setErr(i18n.t("storeDashboard.setCommissionYouLlPay")); return; }
       affiliateBps = Math.round(pct * 100);
     }
     /* #36: co-seller splits — the sellers' own percentages, validated
@@ -1070,7 +1034,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
           : {}),
       };
       if (form.kind === "gift_card" && (!input.giftCardDenominationsCents || input.giftCardDenominationsCents.length === 0)) {
-        setErr("Gift cards need amounts — list the dollar amounts fans can pick, like 25, 50, 100.");
+        setErr(i18n.t("storeDashboard.giftCardsNeedAmountsList"));
         setBusy(false);
         return;
       }
@@ -1082,7 +1046,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
       await load();
       onChanged();
     } catch (e) {
-      setErr(plainErrorText(e, "Couldn't create that product."));
+      setErr(plainErrorText(e, i18n.t("storeDashboard.couldnTCreateThatProduct")));
     } finally {
       setBusy(false);
     }
@@ -1135,7 +1099,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
   const saveBump = async (p: StoreProductDTO) => {
     setBumpErr("");
     setBumpMsg("");
-    if (!bumpTargetId) { setBumpErr("Pick the add-on product first — or hit Remove to clear it."); return; }
+    if (!bumpTargetId) { setBumpErr(i18n.t("storeDashboard.pickAddOnProductFirst")); return; }
     const pct = Math.max(0, Math.min(90, Math.floor(Number(bumpPercentOff) || 0)));
     setBumpBusy(true);
     try {
@@ -1144,10 +1108,10 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
       await load();
       onChanged();
       setBumpMsg(r.offerLive
-        ? "Add-on is live — buyers can tick it on this product's page."
-        : "Saved. It goes live when the add-on product is live and in stock.");
+        ? i18n.t("storeDashboard.addOnIsLiveBuyers")
+        : i18n.t("storeDashboard.savedItGoesLiveWhen"));
     } catch (e) {
-      setBumpErr(plainErrorText(e, "Couldn't save the add-on."));
+      setBumpErr(plainErrorText(e, i18n.t("storeDashboard.couldnTSaveAddOn")));
     } finally {
       setBumpBusy(false);
     }
@@ -1164,7 +1128,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
       onChanged();
       setBumpEditId(null);
     } catch (e) {
-      setBumpErr(plainErrorText(e, "Couldn't remove the add-on."));
+      setBumpErr(plainErrorText(e, i18n.t("storeDashboard.couldnTRemoveAddOn")));
     } finally {
       setBumpBusy(false);
     }
@@ -1236,47 +1200,41 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-xs text-white/45">
-          Playing at <span className="font-bold text-primary">{stars}★ {levelInfo(stars).rank}</span> —{" "}
-          {stars <= 1 ? "dead simple: title + price, Thy Cheat Code handles the rest."
-            : stars <= 3 ? "guided mode: kinds, descriptions, discount nudges unlocked."
-            : "full commerce control: inventory, compare-at pricing, links, codes, everything."}
+        <p className="text-xs text-white/45"> {t("storeDashboard.playingAt")} <span className="font-bold text-primary">{stars}★ {levelInfo(stars).rank}</span> —{" "}
+          {stars <= 1 ? t("storeDashboard.deadSimpleTitlePriceThy")
+            : stars <= 3 ? t("storeDashboard.guidedModeKindsDescriptionsDiscount")
+            : t("storeDashboard.fullCommerceControlInventoryCompare")}
         </p>
         <button aria-expanded={showForm}
           onClick={() => setShowForm((s) => !s)}
           className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-4 py-2 text-xs font-black text-black hover:brightness-110"
         >
-          <Plus className="h-3.5 w-3.5" /> New product
-        </button>
+          <Plus className="h-3.5 w-3.5" /> {t("storeDashboard.newProduct")} </button>
       </div>
 
       {showForm && (
         <div className="mb-6 rounded-2xl border border-primary/30 bg-[#14100a] p-5">
-          <h3 className="mb-1 text-base font-black text-white">List it. Price it. Get paid. 👑</h3>
+          <h3 className="mb-1 text-base font-black text-white">{t("storeDashboard.listItPriceItGet")}</h3>
           <p className="mb-4 text-[11px] text-white/45">
             {stars <= 1
-              ? "Street Punk mode: just a title and a price. Thy Cheat Code suggests a starting price — change it anytime."
-              : "Fill what you want; advanced fields unlock as you climb the stars."}
+              ? t("storeDashboard.streetPunkModeJustTitle")
+              : t("storeDashboard.fillWhatYouWantAdvanced")}
           </p>
           {err && <p className="mb-3 flex items-center gap-2 text-xs text-red-400"><AlertCircle className="h-4 w-4" />{err}</p>}
 
           {/* 1★: title + price only */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <input aria-label="Product title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Product title — e.g. Midnight Pack Vol. 2" className={inputCls} />
+            <input aria-label={t("storeDashboard.productTitle")} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={t("storeDashboard.productTitleEGMidnight")} className={inputCls} />
             <div className="flex gap-2">
-              <input aria-label="Price in dollars" value={form.priceDollars} onChange={(e) => setForm({ ...form, priceDollars: e.target.value })} placeholder="Price ($)" inputMode="decimal" className={inputCls} />
-              <button onClick={aiStartingPrice} title="Let Thy Cheat Code suggest a starting price" className="shrink-0 rounded-lg border border-primary/40 bg-primary/10 px-3 text-xs font-bold text-primary hover:bg-primary/20">
-                ✨ Price it
-              </button>
+              <input aria-label={t("storeDashboard.priceInDollars")} value={form.priceDollars} onChange={(e) => setForm({ ...form, priceDollars: e.target.value })} placeholder={t("storeDashboard.price")} inputMode="decimal" className={inputCls} />
+              <button onClick={aiStartingPrice} title={t("storeDashboard.letThyCheatCodeSuggest")} className="shrink-0 rounded-lg border border-primary/40 bg-primary/10 px-3 text-xs font-bold text-primary hover:bg-primary/20"> {t("storeDashboard.priceIt")} </button>
             </div>
           </div>
-          <p className="mt-2 text-[11px] text-white/45">
-            Set the price to $0 and this becomes a <span className="font-bold text-primary">free lead magnet</span> — fans claim it with their email (which joins your list) and get it instantly. No checkout, no card.
-          </p>
+          <p className="mt-2 text-[11px] text-white/45"> {t("storeDashboard.setPriceTo0And")} <span className="font-bold text-primary">{t("storeDashboard.freeLeadMagnet")}</span> {t("storeDashboard.fansClaimItWithTheir")} </p>
 
           {/* 2-3★: guided */}
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2" data-min-stars="2">
-            <select aria-label="Product type" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as StoreProductKind })} className={inputCls}>
+            <select aria-label={t("storeDashboard.productType")} value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as StoreProductKind })} className={inputCls}>
               {/* 'course' is not listed here on purpose: a course needs
                   a curriculum, so it is created in the Course Builder
                   docked below this tab — never as a bare product. */}
@@ -1284,15 +1242,15 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                 <option key={k} value={k}>{KIND_EMOJI[k]} {KIND_LABELS[k]}</option>
               ))}
             </select>
-            <input aria-label="Product description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="One-line pitch (optional)" className={inputCls} />
+            <input aria-label={t("storeDashboard.productDescription")} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder={t("storeDashboard.oneLinePitchOptional")} className={inputCls} />
           </div>
 
           {/* 4★+: full commerce control */}
           <div data-min-stars="4">
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <input aria-label="Compare-at price in dollars" value={form.compareAtDollars} onChange={(e) => setForm({ ...form, compareAtDollars: e.target.value })} placeholder="Compare-at $ (sale anchor)" inputMode="decimal" className={inputCls} />
-              <input aria-label="Inventory" value={form.inventory} onChange={(e) => setForm({ ...form, inventory: e.target.value })} placeholder="Inventory (-1 = unlimited)" inputMode="numeric" className={inputCls} />
-              <input aria-label="Cover image URL" value={form.mediaUrl} onChange={(e) => setForm({ ...form, mediaUrl: e.target.value })} placeholder="Cover image URL" className={inputCls} />
+              <input aria-label={t("storeDashboard.compareAtPriceInDollars")} value={form.compareAtDollars} onChange={(e) => setForm({ ...form, compareAtDollars: e.target.value })} placeholder={t("storeDashboard.compareAtSaleAnchor")} inputMode="decimal" className={inputCls} />
+              <input aria-label={t("storeDashboard.inventory")} value={form.inventory} onChange={(e) => setForm({ ...form, inventory: e.target.value })} placeholder={t("storeDashboard.inventory1Unlimited")} inputMode="numeric" className={inputCls} />
+              <input aria-label={t("storeDashboard.coverImageURL")} value={form.mediaUrl} onChange={(e) => setForm({ ...form, mediaUrl: e.target.value })} placeholder={t("storeDashboard.coverImageURL")} className={inputCls} />
             </div>
             {/* #29 cover accessibility description */}
             <AltTextField
@@ -1300,18 +1258,18 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
               imageUrl={form.mediaUrl.trim() || null}
               value={form.mediaAlt}
               onChange={(v) => setForm({ ...form, mediaAlt: v })}
-              label="Describe the cover image for screen readers"
+              label={t("storeDashboard.describeCoverImageForScreen")}
               context={form.title || undefined}
             />
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <input aria-label="Related link label" value={form.relatedLabel} onChange={(e) => setForm({ ...form, relatedLabel: e.target.value })} placeholder="Related link label — e.g. The track" className={inputCls} />
-              <input aria-label="Related link URL" value={form.relatedUrl} onChange={(e) => setForm({ ...form, relatedUrl: e.target.value })} placeholder="Related link URL — e.g. /songs/…" className={inputCls} />
+              <input aria-label={t("storeDashboard.relatedLinkLabel")} value={form.relatedLabel} onChange={(e) => setForm({ ...form, relatedLabel: e.target.value })} placeholder={t("storeDashboard.relatedLinkLabelEG")} className={inputCls} />
+              <input aria-label={t("storeDashboard.relatedLinkURL")} value={form.relatedUrl} onChange={(e) => setForm({ ...form, relatedUrl: e.target.value })} placeholder={t("storeDashboard.relatedLinkURLEG")} className={inputCls} />
             </div>
             {form.kind === "service" && (
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <input aria-label="Duration in minutes" value={form.durationMin} onChange={(e) => setForm({ ...form, durationMin: e.target.value })} placeholder="Duration (min)" inputMode="numeric" className={inputCls} />
-                <input aria-label="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="Location" className={inputCls} />
-                <input aria-label="Booking calendar link" value={form.calendarLink} onChange={(e) => setForm({ ...form, calendarLink: e.target.value })} placeholder="Booking calendar link (stub)" className={inputCls} />
+                <input aria-label={t("storeDashboard.durationInMinutes")} value={form.durationMin} onChange={(e) => setForm({ ...form, durationMin: e.target.value })} placeholder={t("storeDashboard.durationMin")} inputMode="numeric" className={inputCls} />
+                <input aria-label={t("storeDashboard.location")} value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder={t("storeDashboard.location")} className={inputCls} />
+                <input aria-label={t("storeDashboard.bookingCalendarLink")} value={form.calendarLink} onChange={(e) => setForm({ ...form, calendarLink: e.target.value })} placeholder={t("storeDashboard.bookingCalendarLinkStub")} className={inputCls} />
               </div>
             )}
             {/* Office Hours (#167): the VB-priced session shape, docked
@@ -1352,16 +1310,14 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
             )}
             {form.kind === "ticket" && (
               <div className="mt-3">
-                <input aria-label="Event ID" value={form.eventId} onChange={(e) => setForm({ ...form, eventId: e.target.value })} placeholder="Event ID (from your /shows event)" className={inputCls} />
-                <p className="mt-1 text-[10px] text-white/35">Ticket sales create an event RSVP automatically.</p>
+                <input aria-label={t("storeDashboard.eventID")} value={form.eventId} onChange={(e) => setForm({ ...form, eventId: e.target.value })} placeholder={t("storeDashboard.eventIDFromYourShows")} className={inputCls} />
+                <p className="mt-1 text-[10px] text-white/35">{t("storeDashboard.ticketSalesCreateEventRSVP")}</p>
               </div>
             )}
             {form.kind === "gift_card" && (
               <div className="mt-3">
-                <input aria-label="Amounts fans can pick ($) — e.g. 25, 50, 100" value={form.denominations} onChange={(e) => setForm({ ...form, denominations: e.target.value })} placeholder="Amounts fans can pick ($) — e.g. 25, 50, 100" className={inputCls} />
-                <p className="mt-1 text-[10px] text-white/35">
-                  You set the amounts ($5–$500, up to 8). The listing shows the smallest as the "from" price. Fans buy it for someone else — it lands in their email as stored value for your whole store. No platform fee is taken from a gift card; the standard fee applies when it's spent, on that sale.
-                </p>
+                <input aria-label={t("storeDashboard.amountsFansCanPickE")} value={form.denominations} onChange={(e) => setForm({ ...form, denominations: e.target.value })} placeholder={t("storeDashboard.amountsFansCanPickE")} className={inputCls} />
+                <p className="mt-1 text-[10px] text-white/35"> {t("storeDashboard.youSetAmounts5500")} </p>
               </div>
             )}
           </div>
@@ -1383,7 +1339,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
               <p className="mt-1 text-[11px] text-white/45">{t("myShop.preorderHelp")}</p>
               {form.isPreorder && (
                 <div className="mt-3">
-                  <label htmlFor="store-preorder-release" className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
+                  <label htmlFor={t("storeDashboard.storePreorderRelease")} className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
                   <input
                     id="store-preorder-release"
                     type="datetime-local"
@@ -1425,7 +1381,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                     <span className="text-sm font-bold text-white">{t("myShop.preorderProofToggle")}</span>
                   </label>
                   <div>
-                    <label htmlFor="store-preorder-release-physical" className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
+                    <label htmlFor={t("storeDashboard.storePreorderReleasePhysical")} className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
                     <input
                       id="store-preorder-release-physical"
                       type="datetime-local"
@@ -1449,23 +1405,20 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                 onChange={(e) => setForm({ ...form, affiliatesEnabled: e.target.checked })}
                 className="h-4 w-4 accent-amber-400"
               />
-              <span className="text-sm font-bold text-white">Let fans resell this product (affiliates)</span>
+              <span className="text-sm font-bold text-white">{t("storeDashboard.letFansResellThisProduct")}</span>
             </label>
-            <p className="mt-1 text-[11px] text-white/45">
-              Fans grab a share link from their Earnings page. Sales through it pay them the commission you set —
-              out of <em>your</em> cut, never added to the buyer&apos;s price. The 5% platform fee doesn&apos;t change.
-            </p>
+            <p className="mt-1 text-[11px] text-white/45"> {t("storeDashboard.fansGrabShareLinkFrom")} <em>{t("storeDashboard.your")}</em> {t("storeDashboard.cutNeverAddedToBuyer")} </p>
             {form.affiliatesEnabled && (
               <div className="mt-3 flex items-center gap-2">
-                <label className="text-xs font-semibold text-white/50">Commission you pay</label>
-                <input aria-label="Commission you pay"
+                <label className="text-xs font-semibold text-white/50">{t("storeDashboard.commissionYouPay")}</label>
+                <input aria-label={t("storeDashboard.commissionYouPay")}
                   value={form.affiliatePct}
                   onChange={(e) => setForm({ ...form, affiliatePct: e.target.value })}
                   placeholder="10"
                   inputMode="decimal"
                   className="w-24 rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
                 />
-                <span className="text-sm text-white/60">% of your cut</span>
+                <span className="text-sm text-white/60">{t("storeDashboard.ofYourCut")}</span>
               </div>
             )}
           </div>
@@ -1487,13 +1440,11 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
               onClick={submit} disabled={busy}
               className="rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-5 py-2 text-sm font-black text-black hover:brightness-110 disabled:opacity-60"
             >
-              {busy ? "Listing…" : "List it 🚀"}
+              {busy ? t("storeDashboard.listing") : t("storeDashboard.listIt")}
             </button>
-            <button onClick={() => setShowForm(false)} className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/60">
-              Cancel
-            </button>
+            <button onClick={() => setShowForm(false)} className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/60"> {t("storeDashboard.cancel")} </button>
           </div>
-          <p className="mt-2 text-[10px] text-white/30">Real-money listing · 5% platform fee comes out of your cut · never Visual Bucs.</p>
+          <p className="mt-2 text-[10px] text-white/30">{t("storeDashboard.realMoneyListing5Platform")}</p>
         </div>
       )}
 
@@ -1503,25 +1454,22 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
       {loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-          <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load your products.</p>
-          <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-            Something went wrong on our end — your products are safe, this tab just couldn't load them.
-          </p>
+          <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("storeDashboard.couldnTLoadYourProducts")}</p>
+          <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}> {t("storeDashboard.somethingWentWrongOnOur")} </p>
           <button
             type="button"
             onClick={() => setRetryNonce((n) => n + 1)}
             className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
           >
-            <RotateCcw className="h-4 w-4" /> Try again
-          </button>
+            <RotateCcw className="h-4 w-4" /> {t("storeDashboard.tryAgain")} </button>
         </div>
       ) : !products ? (
         <div className="flex justify-center py-10 text-white/40"><Loader2 className="h-6 w-6 animate-spin" /></div>
       ) : products.length === 0 ? (
         <div>
           <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
-            <p className="text-sm font-bold text-white/70">Your shelves are empty.</p>
-            <p className="mt-1 text-xs text-white/40">One product, one price, one tap — that's the whole first step to getting paid.</p>
+            <p className="text-sm font-bold text-white/70">{t("storeDashboard.yourShelvesAreEmpty")}</p>
+            <p className="mt-1 text-xs text-white/40">{t("storeDashboard.oneProductOnePriceOne")}</p>
           </div>
           <MadeToOrderSellerPanel />
         </div>
@@ -1530,14 +1478,14 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
           <table className="w-full min-w-[860px] text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-white/40">
-                <th className="px-4 py-3">Product</th>
-                <th className="px-4 py-3">Kind</th>
-                <th className="px-4 py-3">Price</th>
-                <th className="px-4 py-3" data-min-stars="4">Inventory</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3" data-min-stars="4">Add-on</th>
-                <th className="px-4 py-3">Affiliates</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-4 py-3">{t("storeDashboard.product")}</th>
+                <th className="px-4 py-3">{t("storeDashboard.kind")}</th>
+                <th className="px-4 py-3">{t("storeDashboard.price2")}</th>
+                <th className="px-4 py-3" data-min-stars="4">{t("storeDashboard.inventory")}</th>
+                <th className="px-4 py-3">{t("storeDashboard.status")}</th>
+                <th className="px-4 py-3" data-min-stars="4">{t("storeDashboard.addOn")}</th>
+                <th className="px-4 py-3">{t("storeDashboard.affiliates")}</th>
+                <th className="px-4 py-3 text-right">{t("storeDashboard.actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1561,9 +1509,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                         <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">{t("officeHours.rowBadge", { defaultValue: "Office Hours" })}</span>
                       </span>
                     ) : p.priceCents === 0 ? (
-                      <span className="inline-flex items-center gap-1.5">
-                        FREE
-                        <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">Lead magnet</span>
+                      <span className="inline-flex items-center gap-1.5"> {t("storeDashboard.free")} <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">{t("storeDashboard.leadMagnet")}</span>
                       </span>
                     ) : (
                       p.price
@@ -1571,16 +1517,16 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                   </td>
                   <td className="px-4 py-3" data-min-stars="4">
                     {p.unlimited ? (
-                      <span className="text-xs text-white/40">∞ unlimited</span>
+                      <span className="text-xs text-white/40">{t("storeDashboard.unlimited")}</span>
                     ) : (
                       <span className="inline-flex items-center gap-1">
-                        <button aria-label="Decrease" onClick={() => setInventory(p, Math.max(0, p.inventory - 1))} className="rounded border border-white/15 p-1 text-white/60 hover:text-white" title="Decrease">
+                        <button aria-label={t("storeDashboard.decrease")} onClick={() => setInventory(p, Math.max(0, p.inventory - 1))} className="rounded border border-white/15 p-1 text-white/60 hover:text-white" title={t("storeDashboard.decrease")}>
                           <Minus className="h-3 w-3" />
                         </button>
                         <span className={`min-w-[3ch] text-center text-xs font-bold ${p.soldOut ? "text-red-400" : "text-white"}`}>
                           {p.inventory}
                         </span>
-                        <button aria-label="Increase" onClick={() => setInventory(p, p.inventory + 1)} className="rounded border border-white/15 p-1 text-white/60 hover:text-white" title="Increase">
+                        <button aria-label={t("storeDashboard.increase")} onClick={() => setInventory(p, p.inventory + 1)} className="rounded border border-white/15 p-1 text-white/60 hover:text-white" title={t("storeDashboard.increase")}>
                           <Plus className="h-3 w-3" />
                         </button>
                       </span>
@@ -1591,13 +1537,12 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                     {p.soldOut && (p.stockAlertWaiting ?? 0) > 0 && (
                       <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-amber-300">
                         <BellRing className="h-3 w-3" />
-                        {p.stockAlertWaiting} {p.stockAlertWaiting === 1 ? "fan" : "fans"} waiting — restock pings them
-                      </p>
+                        {p.stockAlertWaiting} {p.stockAlertWaiting === 1 ? "fan" : "fans"} {t("storeDashboard.waitingRestockPingsThem")} </p>
                     )}
                   </td>
                   <td className="px-4 py-3">
                     <button onClick={() => toggleActive(p)} className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase ${p.isActive ? "bg-green-500/15 text-green-300" : "bg-white/10 text-white/40"}`}>
-                      {p.isActive ? "Live" : "Draft"}
+                      {p.isActive ? t("storeDashboard.live") : t("storeDashboard.draft")}
                     </button>
                   </td>
                   <td className="px-4 py-3" data-min-stars="4">
@@ -1607,13 +1552,13 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                       <button
                         onClick={() => openBumpEditor(p)}
                         className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${p.bumpConfig ? "border-primary/50 bg-primary/10 text-primary" : "border-white/15 text-white/50 hover:text-white"}`}
-                        title="Offer one of your other products as a tick-to-add at checkout"
+                        title={t("storeDashboard.offerOneOfYourOther")}
                       >
                         {p.bump
                           ? `➕ ${p.bump.title} · ${p.bump.price}`
                           : p.bumpConfig
-                            ? "➕ Set (add-on not live)"
-                            : "➕ Add one"}
+                            ? t("storeDashboard.setAddOnNotLive")
+                            : t("storeDashboard.addOne")}
                       </button>
                     )}
                   </td>
@@ -1629,11 +1574,11 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                         <button
                           onClick={() => openOhEditor(p)}
                           className={`rounded-full border px-2.5 py-1 text-[10px] font-black uppercase ${isOfficeHoursFlagged(p.serviceDetails) ? "border-primary/50 bg-primary/10 text-primary" : "border-white/15 text-white/60 hover:border-amber-400/40 hover:text-amber-300"}`}
-                          title="Sell this service as Office Hours — 1:1 sessions fans book in Visual Bucs"
+                          title={t("storeDashboard.sellThisServiceAsOffice")}
                         >
                           <CalendarClock className="mr-1 inline h-3 w-3" />
                           {t("officeHours.editButton", { defaultValue: "Office Hours" })}
-                          {isOfficeHoursFlagged(p.serviceDetails) ? " · on" : ""}
+                          {isOfficeHoursFlagged(p.serviceDetails) ? t("storeDashboard.on") : ""}
                         </button>
                       </div>
                     )}
@@ -1648,31 +1593,27 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                 {bumpEditId === p.id && (
                   <tr className="border-b border-white/[0.06] bg-white/[0.02]">
                     <td colSpan={7} className="px-4 py-4">
-                      <p className="text-xs font-bold text-white">Add-on offer for “{p.title}”</p>
-                      <p className="mt-0.5 text-[11px] text-white/45">
-                        At checkout, buyers see this one extra product with a tick box — same single charge, delivered together. If they skip it, they're offered it once more right after paying, in one click on the card they just used. The flat 5% platform fee applies to the add-on too. Free lead magnets can't ride as add-ons.
-                      </p>
+                      <p className="text-xs font-bold text-white">{t("storeDashboard.addOnOfferFor")}{p.title}”</p>
+                      <p className="mt-0.5 text-[11px] text-white/45"> {t("storeDashboard.atCheckoutBuyersSeeThis")} </p>
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <select
                           value={bumpTargetId}
                           onChange={(e) => setBumpTargetId(e.target.value)}
-                          aria-label="Add-on product"
+                          aria-label={t("storeDashboard.addOnProduct")}
                           className="min-w-[220px] flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
                         >
-                          <option value="">Pick one of your products…</option>
+                          <option value="">{t("storeDashboard.pickOneOfYourProducts")}</option>
                           {products.filter((q) => q.id !== p.id && q.priceCents > 0).map((q) => (
                             <option key={q.id} value={q.id}>
-                              {q.title} — {q.price}{q.isActive ? "" : " (draft)"}
+                              {q.title} — {q.price}{q.isActive ? "" : t("storeDashboard.draft2")}
                             </option>
                           ))}
                         </select>
-                        <label className="inline-flex items-center gap-1.5 text-xs text-white/50">
-                          % off
-                          <input
+                        <label className="inline-flex items-center gap-1.5 text-xs text-white/50"> {t("storeDashboard.off2")} <input
                             value={bumpPercentOff}
                             onChange={(e) => setBumpPercentOff(e.target.value)}
                             inputMode="numeric"
-                            aria-label="Percent off the add-on"
+                            aria-label={t("storeDashboard.percentOffAddOn")}
                             className="w-16 rounded-lg border border-white/10 bg-black/40 px-2 py-2 text-sm text-white"
                           />
                         </label>
@@ -1680,15 +1621,13 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                           onClick={() => saveBump(p)} disabled={bumpBusy}
                           className="rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-4 py-2 text-xs font-black text-black hover:brightness-110 disabled:opacity-60"
                         >
-                          {bumpBusy ? "Saving…" : "Save add-on"}
+                          {bumpBusy ? t("storeDashboard.saving") : t("storeDashboard.saveAddOn")}
                         </button>
                         {p.bumpConfig && (
                           <button
                             onClick={() => removeBump(p)} disabled={bumpBusy}
                             className="rounded-full border border-red-400/40 px-4 py-2 text-xs font-bold text-red-300 hover:bg-red-400/10 disabled:opacity-60"
-                          >
-                            Remove
-                          </button>
+                          > {t("storeDashboard.remove")} </button>
                         )}
                       </div>
                       {bumpErr && <p className="mt-2 flex items-center gap-2 text-xs text-red-400"><AlertCircle className="h-4 w-4" />{bumpErr}</p>}
@@ -1759,7 +1698,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                           onClick={() => saveOh(p)} disabled={ohBusy}
                           className="rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-4 py-2 text-xs font-black text-black hover:brightness-110 disabled:opacity-60"
                         >
-                          {ohBusy ? "Saving…" : t("officeHours.saveButton", { defaultValue: "Save Office Hours" })}
+                          {ohBusy ? t("storeDashboard.saving") : t("officeHours.saveButton", { defaultValue: "Save Office Hours" })}
                         </button>
                         {ohEnabled && isOfficeHoursFlagged(p.serviceDetails) && (
                           <button
@@ -1772,9 +1711,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                         <button
                           onClick={() => setOhEditId(null)}
                           className="rounded-full border border-white/15 px-4 py-2 text-xs text-white/60"
-                        >
-                          Cancel
-                        </button>
+                        > {t("storeDashboard.cancel")} </button>
                       </div>
                       {ohErr && <p className="mt-2 flex items-center gap-2 text-xs text-red-400"><AlertCircle className="h-4 w-4" />{ohErr}</p>}
                       {ohMsg && <p className="mt-2 flex items-center gap-2 text-xs text-green-300"><CheckCircle2 className="h-4 w-4" />{ohMsg}</p>}
@@ -1793,6 +1730,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
 
 /* ── Orders tab ──────────────────────────────────────────────────────── */
 function OrdersTab() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const getToken = useToken();
   const [orders, setOrders] = useState<StoreOrderDTO[] | null>(null);
@@ -1847,17 +1785,14 @@ function OrdersTab() {
     return (
       <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
         <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-        <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load your orders.</p>
-        <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-          Something went wrong on our end — your sales are safe, this tab just couldn't load them.
-        </p>
+        <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("storeDashboard.couldnTLoadYourOrders")}</p>
+        <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}> {t("storeDashboard.somethingWentWrongOnOur2")} </p>
         <button
           type="button"
           onClick={() => setRetryNonce((n) => n + 1)}
           className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
         >
-          <RotateCcw className="h-4 w-4" /> Try again
-        </button>
+          <RotateCcw className="h-4 w-4" /> {t("storeDashboard.tryAgain")} </button>
       </div>
     );
   }
@@ -1868,27 +1803,27 @@ function OrdersTab() {
     <div>
       {totals && (
         <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-1 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3 text-sm">
-          <span className="text-white/50">Gross <b className="text-white">{totals.gross}</b></span>
-          <span className="text-white/50">Fee ({totals.platformFeePct}%) <b className="text-white">{totals.fee}</b></span>
-          <span className="text-white/50">Your net <b className="text-primary">{totals.net}</b></span>
+          <span className="text-white/50">{t("storeDashboard.gross")} <b className="text-white">{totals.gross}</b></span>
+          <span className="text-white/50">{t("storeDashboard.fee")}{totals.platformFeePct}%) <b className="text-white">{totals.fee}</b></span>
+          <span className="text-white/50">{t("storeDashboard.yourNet")} <b className="text-primary">{totals.net}</b></span>
         </div>
       )}
       {orders.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
-          <p className="text-sm font-bold text-white/70">No sales yet — but the shelves are stocked.</p>
-          <p className="mt-1 text-xs text-white/40">Hit the Promote button on a product. Money doesn't find you; you go get it.</p>
+          <p className="text-sm font-bold text-white/70">{t("storeDashboard.noSalesYetButShelves")}</p>
+          <p className="mt-1 text-xs text-white/40">{t("storeDashboard.hitPromoteButtonOnProduct")}</p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-white/10">
           <table className="w-full min-w-[820px] text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-white/40">
-                <th className="px-4 py-3">Order</th>
-                <th className="px-4 py-3">Gross</th>
-                <th className="px-4 py-3">Fee</th>
-                <th className="px-4 py-3">Your net</th>
-                <th className="px-4 py-3">Fulfillment</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-4 py-3">{t("storeDashboard.order")}</th>
+                <th className="px-4 py-3">{t("storeDashboard.gross")}</th>
+                <th className="px-4 py-3">{t("storeDashboard.fee2")}</th>
+                <th className="px-4 py-3">{t("storeDashboard.yourNet")}</th>
+                <th className="px-4 py-3">{t("storeDashboard.fulfillment")}</th>
+                <th className="px-4 py-3 text-right">{t("storeDashboard.actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1902,15 +1837,14 @@ function OrdersTab() {
                     )}
                     <p className="text-[10px] text-white/35">
                       {o.source === "shop"
-                        ? <>🏪 Shop sale{o.shopName ? ` · ${o.shopName}` : ""}</>
+                        ? <>{t("storeDashboard.shopSale")}{o.shopName ? ` · ${o.shopName}` : ""}</>
                         : <>{KIND_EMOJI[o.productKind as StoreProductKind] ?? "📦"} {o.productKind}</>} · ×{o.quantity}
                       {o.discountCode && <span className="ml-1 rounded bg-primary/15 px-1.5 py-0.5 text-primary">🏷️ {o.discountCode}</span>}
                       {" · "}{new Date(o.createdAt).toLocaleDateString()}
                     </p>
                     {o.lines?.filter((l) => l.role === "bump").map((l) => (
-                      <p key={l.productId ?? l.title} className="mt-1 text-[11px] text-primary/90">
-                        ➕ Add-on: <span className="font-bold">{l.title}</span> — {l.gross}
-                        <span className="text-white/40"> (fee {l.platformFee} · you keep {l.net})</span>
+                      <p key={l.productId ?? l.title} className="mt-1 text-[11px] text-primary/90"> {t("storeDashboard.addOn2")} <span className="font-bold">{l.title}</span> — {l.gross}
+                        <span className="text-white/40"> {t("storeDashboard.fee3")} {l.platformFee} {t("storeDashboard.youKeep")} {l.net})</span>
                       </p>
                     ))}
                   </td>
@@ -1919,32 +1853,25 @@ function OrdersTab() {
                   <td className="px-4 py-3 font-black text-primary">{o.net}</td>
                   <td className="max-w-[220px] px-4 py-3 text-[11px] leading-relaxed text-white/45">
                     {o.fulfillmentNote ?? "—"}
-                    {o.productKind === "service" && o.status === "completed" && !o.fulfillmentNote?.startsWith("Booking confirmed") && !o.fulfillmentNote?.startsWith("Booking declined") && (
+                    {o.productKind === "service" && o.status === "completed" && !o.fulfillmentNote?.startsWith(t("storeDashboard.bookingConfirmed")) && !o.fulfillmentNote?.startsWith(t("storeDashboard.bookingDeclined")) && (
                       <span className="mt-1 flex gap-1.5">
-                        <button disabled={busyId === o.id} onClick={() => confirmBooking(o, true)} className="rounded-full bg-green-500/20 px-2.5 py-1 text-[10px] font-bold text-green-300 hover:bg-green-500/30">
-                          Confirm
-                        </button>
-                        <button disabled={busyId === o.id} onClick={() => confirmBooking(o, false)} className="rounded-full bg-red-500/20 px-2.5 py-1 text-[10px] font-bold text-red-300 hover:bg-red-500/30">
-                          Decline
-                        </button>
+                        <button disabled={busyId === o.id} onClick={() => confirmBooking(o, true)} className="rounded-full bg-green-500/20 px-2.5 py-1 text-[10px] font-bold text-green-300 hover:bg-green-500/30"> {t("storeDashboard.confirm")} </button>
+                        <button disabled={busyId === o.id} onClick={() => confirmBooking(o, false)} className="rounded-full bg-red-500/20 px-2.5 py-1 text-[10px] font-bold text-red-300 hover:bg-red-500/30"> {t("storeDashboard.decline")} </button>
                       </span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-right">
                     {logged.has(o.id) ? (
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold text-green-400">
-                        <Check className="h-3.5 w-3.5" /> In tracker
-                      </span>
+                        <Check className="h-3.5 w-3.5" /> {t("storeDashboard.inTracker")} </span>
                     ) : (
                       <button
                         disabled={busyId === o.id}
                         onClick={() => logToTracker(o)}
                         className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-bold text-white/70 hover:border-primary/40 hover:text-white"
-                        title="Push this sale into your Money Tracker as income"
+                        title={t("storeDashboard.pushThisSaleIntoYour")}
                       >
-                        {busyId === o.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <CircleDollarSign className="h-3.5 w-3.5" />}
-                        Log to tracker
-                      </button>
+                        {busyId === o.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <CircleDollarSign className="h-3.5 w-3.5" />} {t("storeDashboard.logToTracker")} </button>
                     )}
                   </td>
                 </tr>
@@ -1953,9 +1880,7 @@ function OrdersTab() {
           </table>
         </div>
       )}
-      <p className="mt-3 text-[11px] text-white/35">
-        Honest math on every row: what the buyer paid, what the platform kept ({totals?.platformFeePct ?? 5}%), what's yours. Real dollars — never Visual Bucs.
-      </p>
+      <p className="mt-3 text-[11px] text-white/35"> {t("storeDashboard.honestMathOnEveryRow")}{totals?.platformFeePct ?? 5}{t("storeDashboard.whatSYoursRealDollars")} </p>
     </div>
   );
 }
@@ -1966,6 +1891,7 @@ function OrdersTab() {
    holder, not the seller's money until redemption), plus the buyer's
    own cards with balance lookup by code and unspent-balance refunds. */
 function GiftCardsTab() {
+  const { t } = useTranslation();
   const getToken = useToken();
   const [sold, setSold] = useState<Awaited<ReturnType<typeof soldGiftCards>> | null>(null);
   const [mine, setMine] = useState<{ bought: GiftCardDTO[]; received: GiftCardDTO[] } | null>(null);
@@ -1999,9 +1925,9 @@ function GiftCardsTab() {
     setLookupError(null);
     try {
       const r = await giftCardBalance(lookupCode.trim());
-      setLookup({ balance: r.card.balance, status: r.card.status, store: r.store?.name ?? "this store" });
+      setLookup({ balance: r.card.balance, status: r.card.status, store: r.store?.name ?? i18n.t("storeDashboard.thisStore") });
     } catch (e) {
-      setLookupError(plainErrorText(e, "Couldn't check that card."));
+      setLookupError(plainErrorText(e, i18n.t("storeDashboard.couldnTCheckThatCard")));
     }
   };
 
@@ -2011,10 +1937,10 @@ function GiftCardsTab() {
     try {
       const token = await getToken();
       const r = await refundGiftCard(token, card.id);
-      setRefundMsg(r.note || `${r.refunded} refunded to your original payment method.`);
+      setRefundMsg(r.note || i18n.t("storeDashboard.refundedRefundedToYourOriginal", { refunded: r.refunded }));
       await load();
     } catch (e) {
-      setRefundMsg(plainErrorText(e, "Couldn't refund that card."));
+      setRefundMsg(plainErrorText(e, i18n.t("storeDashboard.couldnTRefundThatCard")));
     } finally {
       setRefunding(null);
     }
@@ -2035,7 +1961,7 @@ function GiftCardsTab() {
               disabled={refunding === c.id}
               className="rounded-full border border-white/15 px-3 py-1 text-xs font-bold text-white/80 hover:bg-white/10 disabled:opacity-50"
             >
-              {refunding === c.id ? "Refunding…" : "Refund unspent"}
+              {refunding === c.id ? t("storeDashboard.refunding") : t("storeDashboard.refundUnspent")}
             </button>
           )}
         </td>
@@ -2045,15 +1971,13 @@ function GiftCardsTab() {
 
   return (
     <div>
-      <h3 className="mb-1 text-base font-black text-white">Gift cards 🎁</h3>
-      <p className="mb-4 text-xs text-white/45">
-        Stored value for your whole store. Fans buy a card for someone else; it lands in the recipient's email and spends like money at your checkout — a little at a time or all at once.
-      </p>
+      <h3 className="mb-1 text-base font-black text-white">{t("storeDashboard.giftCards")}</h3>
+      <p className="mb-4 text-xs text-white/45"> {t("storeDashboard.storedValueForYourWhole")} </p>
       {loadError ? (
         <div className="rounded-2xl border border-primary/25 bg-zinc-950 p-8 text-center">
-          <p className="font-bold text-white">Couldn't load gift cards.</p>
-          <p className="mt-1 text-sm text-white/50">Your cards are safe — this tab just couldn't load them.</p>
-          <button onClick={load} className="mt-4 rounded-full border border-white/15 px-4 py-2 text-sm text-white/80">Retry</button>
+          <p className="font-bold text-white">{t("storeDashboard.couldnTLoadGiftCards")}</p>
+          <p className="mt-1 text-sm text-white/50">{t("storeDashboard.yourCardsAreSafeThis")}</p>
+          <button onClick={load} className="mt-4 rounded-full border border-white/15 px-4 py-2 text-sm text-white/80">{t("storeDashboard.retry")}</button>
         </div>
       ) : !sold && !mine ? (
         <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
@@ -2062,47 +1986,45 @@ function GiftCardsTab() {
           {sold && (
             <div className="mb-6 grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
-                <div className="text-[11px] uppercase tracking-wider text-white/40">Sold (all time)</div>
+                <div className="text-[11px] uppercase tracking-wider text-white/40">{t("storeDashboard.soldAllTime")}</div>
                 <div className="mt-1 text-2xl font-black text-white">{sold.liability.issued}</div>
-                <div className="text-xs text-white/40">{sold.liability.cardCount} cards</div>
+                <div className="text-xs text-white/40">{sold.liability.cardCount} {t("storeDashboard.cards")}</div>
               </div>
               <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
-                <div className="text-[11px] uppercase tracking-wider text-white/40">Still out there (liability)</div>
+                <div className="text-[11px] uppercase tracking-wider text-white/40">{t("storeDashboard.stillOutThereLiability")}</div>
                 <div className="mt-1 text-2xl font-black text-primary">{sold.liability.outstanding}</div>
-                <div className="text-xs text-white/40">Held for holders — becomes your sale when they spend it.</div>
+                <div className="text-xs text-white/40">{t("storeDashboard.heldForHoldersBecomesYour")}</div>
               </div>
               <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
-                <div className="text-[11px] uppercase tracking-wider text-white/40">How you get paid</div>
+                <div className="text-[11px] uppercase tracking-wider text-white/40">{t("storeDashboard.howYouGetPaid")}</div>
                 <p className="mt-1 text-xs leading-relaxed text-white/60">{sold.liability.note}</p>
               </div>
             </div>
           )}
 
           <div className="mb-6 rounded-2xl border border-white/10 bg-black/40 p-4">
-            <div className="text-sm font-bold text-white">Check a card's balance</div>
+            <div className="text-sm font-bold text-white">{t("storeDashboard.checkCardSBalance")}</div>
             <div className="mt-2 flex gap-2">
               <input
                 value={lookupCode}
                 onChange={(e) => setLookupCode(e.target.value)}
-                placeholder="BDV-XXXX-XXXX-XXXX-XXXX"
-                aria-label="Gift card code"
+                placeholder={t("storeDashboard.bdvXXXXXXXXXXXXXXXX")}
+                aria-label={t("storeDashboard.giftCardCode")}
                 className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/60 px-3 py-2 font-mono text-sm text-white placeholder:text-white/25"
               />
-              <button onClick={doLookup} disabled={!lookupCode.trim()} className="shrink-0 rounded-lg border border-white/15 px-4 py-2 text-sm font-bold text-white/80 hover:bg-white/10 disabled:opacity-50">
-                Check
-              </button>
+              <button onClick={doLookup} disabled={!lookupCode.trim()} className="shrink-0 rounded-lg border border-white/15 px-4 py-2 text-sm font-bold text-white/80 hover:bg-white/10 disabled:opacity-50"> {t("storeDashboard.check")} </button>
             </div>
-            {lookup && <p className="mt-2 text-sm text-emerald-300">{lookup.balance} left on this card ({lookup.status}) — good at {lookup.store}.</p>}
+            {lookup && <p className="mt-2 text-sm text-emerald-300">{lookup.balance} {t("storeDashboard.leftOnThisCard")}{lookup.status}{t("storeDashboard.goodAt")} {lookup.store}.</p>}
             {lookupError && <p className="mt-2 text-sm text-red-300">{lookupError}</p>}
           </div>
 
           {sold && sold.cards.length > 0 && (
             <>
-              <h4 className="mb-2 text-sm font-bold text-white">Sold against your store</h4>
+              <h4 className="mb-2 text-sm font-bold text-white">{t("storeDashboard.soldAgainstYourStore")}</h4>
               <div className="mb-6 overflow-x-auto rounded-2xl border border-white/10">
                 <table className="w-full min-w-[640px] text-left text-sm">
                   <thead><tr className="text-[11px] uppercase tracking-wider text-white/40">
-                    <th className="px-4 py-2">Card</th><th className="px-4 py-2">Recipient</th><th className="px-4 py-2">Sold for</th><th className="px-4 py-2">Balance</th><th className="px-4 py-2">Status</th>
+                    <th className="px-4 py-2">{t("storeDashboard.card")}</th><th className="px-4 py-2">{t("storeDashboard.recipient")}</th><th className="px-4 py-2">{t("storeDashboard.soldFor")}</th><th className="px-4 py-2">{t("storeDashboard.balance")}</th><th className="px-4 py-2">{t("storeDashboard.status")}</th>
                   </tr></thead>
                   <tbody>{sold.cards.map((c) => cardRow(c, false))}</tbody>
                 </table>
@@ -2112,23 +2034,23 @@ function GiftCardsTab() {
 
           {mine && (mine.bought.length > 0 || mine.received.length > 0) && (
             <>
-              <h4 className="mb-2 text-sm font-bold text-white">Cards you bought</h4>
+              <h4 className="mb-2 text-sm font-bold text-white">{t("storeDashboard.cardsYouBought")}</h4>
               {refundMsg && <p className="mb-2 text-sm text-amber-200">{refundMsg}</p>}
               <div className="overflow-x-auto rounded-2xl border border-white/10">
                 <table className="w-full min-w-[720px] text-left text-sm">
                   <thead><tr className="text-[11px] uppercase tracking-wider text-white/40">
-                    <th className="px-4 py-2">Card</th><th className="px-4 py-2">Recipient</th><th className="px-4 py-2">Bought for</th><th className="px-4 py-2">Balance</th><th className="px-4 py-2">Status</th><th className="px-4 py-2"></th>
+                    <th className="px-4 py-2">{t("storeDashboard.card")}</th><th className="px-4 py-2">{t("storeDashboard.recipient")}</th><th className="px-4 py-2">{t("storeDashboard.boughtFor")}</th><th className="px-4 py-2">{t("storeDashboard.balance")}</th><th className="px-4 py-2">{t("storeDashboard.status")}</th><th className="px-4 py-2"></th>
                   </tr></thead>
                   <tbody>{mine.bought.map((c) => cardRow(c, true))}</tbody>
                 </table>
               </div>
               {mine.received.length > 0 && (
-                <p className="mt-3 text-xs text-white/45">{mine.received.length} card{mine.received.length === 1 ? "" : "s"} sent to your email — the codes live in those emails; check a balance above anytime.</p>
+                <p className="mt-3 text-xs text-white/45">{mine.received.length} {t("storeDashboard.card2")}{mine.received.length === 1 ? "" : "s"} {t("storeDashboard.sentToYourEmailCodes")}</p>
               )}
             </>
           )}
           {sold && sold.cards.length === 0 && (!mine || (mine.bought.length === 0 && mine.received.length === 0)) && (
-            <p className="text-sm text-white/45">No gift cards yet. List one from the Products tab (kind: Gift card), set the amounts fans can pick, and it sells itself on birthdays. 🎂</p>
+            <p className="text-sm text-white/45">{t("storeDashboard.noGiftCardsYetList")}</p>
           )}
         </>
       )}
@@ -2138,6 +2060,7 @@ function GiftCardsTab() {
 
 /* ── Discounts tab ───────────────────────────────────────────────────── */
 function DiscountsTab() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const getToken = useToken();
   const [codes, setCodes] = useState<DiscountCodeDTO[] | null>(null);
@@ -2174,9 +2097,9 @@ function DiscountsTab() {
 
   const submit = async () => {
     setErr("");
-    if (!form.code.trim()) { setErr("Name your code."); return; }
+    if (!form.code.trim()) { setErr(i18n.t("storeDashboard.nameYourCode")); return; }
     const pct = parseInt(form.percentOff, 10);
-    if (!pct || pct < 1 || pct > 90) { setErr("Percent off must be 1–90."); return; }
+    if (!pct || pct < 1 || pct > 90) { setErr(i18n.t("storeDashboard.percentOffMustBe1")); return; }
     setBusy(true);
     try {
       const token = await getToken();
@@ -2189,7 +2112,7 @@ function DiscountsTab() {
       setForm({ code: "", percentOff: "15", maxUses: "-1", expiresAt: "" });
       await load();
     } catch (e) {
-      setErr(plainErrorText(e, "Couldn't create that code."));
+      setErr(plainErrorText(e, i18n.t("storeDashboard.couldnTCreateThatCode")));
     } finally {
       setBusy(false);
     }
@@ -2202,7 +2125,7 @@ function DiscountsTab() {
   };
 
   const remove = async (c: DiscountCodeDTO) => {
-    if (!window.confirm(`Delete code ${c.code}?`)) return;
+    if (!window.confirm(i18n.t("storeDashboard.deleteCodeCode", { code: c.code }))) return;
     const token = await getToken();
     await deleteDiscount(token, c.id);
     await load();
@@ -2222,48 +2145,45 @@ function DiscountsTab() {
     <div>
       {/* Generator — guided at 2★+, full control 4★+ (max uses / expiry). */}
       <div className="mb-6 rounded-2xl border border-primary/30 bg-[#14100a] p-5" data-min-stars="2">
-        <h3 className="mb-1 text-base font-black text-white">Discount code generator 🏷️</h3>
-        <p className="mb-4 text-[11px] text-white/45">Codes apply to your whole store and are checked server-side at checkout — nobody games the price.</p>
+        <h3 className="mb-1 text-base font-black text-white">{t("storeDashboard.discountCodeGenerator")}</h3>
+        <p className="mb-4 text-[11px] text-white/45">{t("storeDashboard.codesApplyToYourWhole")}</p>
         {err && <p className="mb-3 flex items-center gap-2 text-xs text-red-400"><AlertCircle className="h-4 w-4" />{err}</p>}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex gap-2">
-            <input aria-label="Discount code name" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="CODE name" className={inputCls} />
-            <button aria-label="Generate a code name" onClick={randomCode} title="Generate a code name" className="shrink-0 rounded-lg border border-primary/40 bg-primary/10 px-3 text-xs font-bold text-primary hover:bg-primary/20">
+            <input aria-label={t("storeDashboard.discountCodeName")} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder={t("storeDashboard.codeName")} className={inputCls} />
+            <button aria-label={t("storeDashboard.generateCodeName")} onClick={randomCode} title={t("storeDashboard.generateCodeName")} className="shrink-0 rounded-lg border border-primary/40 bg-primary/10 px-3 text-xs font-bold text-primary hover:bg-primary/20">
               <Sparkles className="h-4 w-4" />
             </button>
           </div>
-          <input aria-label="Percent off" value={form.percentOff} onChange={(e) => setForm({ ...form, percentOff: e.target.value })} placeholder="% off (1–90)" inputMode="numeric" className={inputCls} />
+          <input aria-label={t("storeDashboard.percentOff")} value={form.percentOff} onChange={(e) => setForm({ ...form, percentOff: e.target.value })} placeholder={t("storeDashboard.off190")} inputMode="numeric" className={inputCls} />
           <div data-min-stars="4" className="contents">
-            <input aria-label="Max uses" value={form.maxUses} onChange={(e) => setForm({ ...form, maxUses: e.target.value })} placeholder="Max uses (-1 = ∞)" inputMode="numeric" className={inputCls} />
-            <input type="datetime-local" aria-label="Discount expiry date and time" value={form.expiresAt} onChange={(e) => setForm({ ...form, expiresAt: e.target.value })} className={inputCls} />
+            <input aria-label={t("storeDashboard.maxUses")} value={form.maxUses} onChange={(e) => setForm({ ...form, maxUses: e.target.value })} placeholder={t("storeDashboard.maxUses1")} inputMode="numeric" className={inputCls} />
+            <input type="datetime-local" aria-label={t("storeDashboard.discountExpiryDateAndTime")} value={form.expiresAt} onChange={(e) => setForm({ ...form, expiresAt: e.target.value })} className={inputCls} />
           </div>
         </div>
         <button onClick={submit} disabled={busy} className="mt-4 rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-5 py-2 text-sm font-black text-black hover:brightness-110 disabled:opacity-60">
-          {busy ? "Creating…" : "Create code"}
+          {busy ? t("storeDashboard.creating") : t("storeDashboard.createCode")}
         </button>
       </div>
 
       {loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-          <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load your discount codes.</p>
-          <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-            Something went wrong on our end — your codes are safe, this tab just couldn't load them.
-          </p>
+          <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("storeDashboard.couldnTLoadYourDiscount")}</p>
+          <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}> {t("storeDashboard.somethingWentWrongOnOur3")} </p>
           <button
             type="button"
             onClick={() => setRetryNonce((n) => n + 1)}
             className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
           >
-            <RotateCcw className="h-4 w-4" /> Try again
-          </button>
+            <RotateCcw className="h-4 w-4" /> {t("storeDashboard.tryAgain")} </button>
         </div>
       ) : !codes ? (
         <div className="flex justify-center py-10 text-white/40"><Loader2 className="h-6 w-6 animate-spin" /></div>
       ) : codes.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
-          <p className="text-sm font-bold text-white/70">No codes yet.</p>
-          <p className="mt-1 text-xs text-white/40">A 15%-off launch code turns browsers into buyers.</p>
+          <p className="text-sm font-bold text-white/70">{t("storeDashboard.noCodesYet")}</p>
+          <p className="mt-1 text-xs text-white/40">{t("storeDashboard.n15OffLaunchCodeTurns")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -2273,25 +2193,23 @@ function DiscountsTab() {
                 <span className="flex items-center gap-1.5 font-mono text-base font-black text-primary">
                   <Tag className="h-4 w-4" /> {c.code}
                 </span>
-                <button onClick={() => copy(c.code)} className="rounded-lg border border-white/10 p-1.5 text-white/60 hover:text-white" title="Copy code">
+                <button onClick={() => copy(c.code)} className="rounded-lg border border-white/10 p-1.5 text-white/60 hover:text-white" title={t("storeDashboard.copyCode")}>
                   {copied === c.code ? <Check className="h-3.5 w-3.5 text-green-400" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
               </div>
-              <p className="mt-2 text-sm font-bold text-white">{c.percentOff}% off</p>
+              <p className="mt-2 text-sm font-bold text-white">{c.percentOff}{t("storeDashboard.off2")}</p>
               <p className="mt-0.5 text-[11px] text-white/40">
-                {c.usedCount} used{c.maxUses === -1 ? "" : ` / ${c.maxUses} max`}
-                {c.expiresAt && ` · expires ${new Date(c.expiresAt).toLocaleDateString()}`}
+                {c.usedCount} {t("storeDashboard.used")}{c.maxUses === -1 ? "" : ` / ${c.maxUses} max`}
+                {c.expiresAt && t("storeDashboard.expiresToLocaleDateString", { toLocaleDateString: new Date(c.expiresAt).toLocaleDateString() })}
               </p>
               {c.appliesTo && (
-                <p className="mt-1 text-[11px] text-white/35">Applies to: {c.appliesTo}</p>
+                <p className="mt-1 text-[11px] text-white/35">{t("storeDashboard.appliesTo")} {c.appliesTo}</p>
               )}
               <div className="mt-3 flex gap-2">
                 <button onClick={() => toggle(c)} className="rounded-full border border-white/15 px-3 py-1 text-[11px] font-bold text-white/70 hover:text-white">
-                  {c.isActive ? "Deactivate" : "Activate"}
+                  {c.isActive ? t("storeDashboard.deactivate") : t("storeDashboard.activate")}
                 </button>
-                <button onClick={() => remove(c)} className="rounded-full border border-white/15 px-3 py-1 text-[11px] font-bold text-red-400/80 hover:text-red-300">
-                  Delete
-                </button>
+                <button onClick={() => remove(c)} className="rounded-full border border-white/15 px-3 py-1 text-[11px] font-bold text-red-400/80 hover:text-red-300"> {t("storeDashboard.delete")} </button>
               </div>
             </div>
           ))}
@@ -2359,7 +2277,8 @@ function StorefrontPixelsCard() {
 }
 
 export default function StoreDashboard() {
-  usePageTitle("Store Dashboard — Get Paid", "Your store earnings, orders, products, and discount codes. The Get Paid finale.");
+  const { t } = useTranslation();
+  usePageTitle(t("storeDashboard.storeDashboardGetPaid"), t("storeDashboard.yourStoreEarningsOrdersProducts"));
   const isLight = useIsLightTheme();
   const getToken = useToken();
   const { gateStars: stars } = useUserMode();
@@ -2422,30 +2341,26 @@ export default function StoreDashboard() {
   useEffect(() => { setTab(initialTab); }, [initialTab]);
 
   const tabs: { id: Tab; label: string; icon: typeof Wallet }[] = [
-    { id: "overview", label: "Get Paid", icon: Wallet },
-    { id: "products", label: "Products", icon: ShoppingBag },
-    { id: "orders", label: "Orders", icon: TrendingUp },
-    { id: "discounts", label: "Discounts", icon: Tag },
-    { id: "reviews", label: "Reviews", icon: MessageSquare },
-    { id: "giftcards", label: "Gift Cards", icon: Gift },
+    { id: "overview", label: t("storeDashboard.getPaid2"), icon: Wallet },
+    { id: "products", label: t("storeDashboard.products"), icon: ShoppingBag },
+    { id: "orders", label: t("storeDashboard.orders"), icon: TrendingUp },
+    { id: "discounts", label: t("storeDashboard.discounts"), icon: Tag },
+    { id: "reviews", label: t("storeDashboard.reviews"), icon: MessageSquare },
+    { id: "giftcards", label: t("storeDashboard.giftCards2"), icon: Gift },
   ];
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-white">
-            👑 Store Dashboard
-          </h1>
-          <p className="mt-1 text-sm text-white/50">
-            The Get Paid finale. Your earnings, your checklist, your next money move —{" "}
+          <h1 className="text-3xl font-black tracking-tight text-white"> {t("storeDashboard.storeDashboard")} </h1>
+          <p className="mt-1 text-sm text-white/50"> {t("storeDashboard.getPaidFinaleYourEarnings")}{" "}
             <span className="font-bold text-primary">{stars}★ {levelInfo(stars).rank}</span>.
           </p>
         </div>
         {slug && (
           <Link href={`/artist/${slug}`}>
-            <span className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-white/70 hover:text-white">
-              View your public store <ExternalLink className="h-3.5 w-3.5" />
+            <span className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-white/70 hover:text-white"> {t("storeDashboard.viewYourPublicStore")} <ExternalLink className="h-3.5 w-3.5" />
             </span>
           </Link>
         )}
@@ -2457,12 +2372,10 @@ export default function StoreDashboard() {
 
       {noProfile ? (
         <div className="rounded-2xl border border-red-500/30 bg-red-500/[0.06] p-8 text-center">
-          <p className="text-sm font-bold text-white">Couldn't load your dashboard.</p>
-          <p className="mt-1 text-xs text-white/50">You need a creator profile first — then this page becomes your money command center.</p>
+          <p className="text-sm font-bold text-white">{t("storeDashboard.couldnTLoadYourDashboard")}</p>
+          <p className="mt-1 text-xs text-white/50">{t("storeDashboard.youNeedCreatorProfileFirst")}</p>
           <Link href="/choose-artist">
-            <span className="mt-4 inline-block cursor-pointer rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-5 py-2 text-sm font-black text-black">
-              Set up your creator profile →
-            </span>
+            <span className="mt-4 inline-block cursor-pointer rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-5 py-2 text-sm font-black text-black"> {t("storeDashboard.setUpYourCreatorProfile")} </span>
           </Link>
         </div>
       ) : (
@@ -2471,8 +2384,8 @@ export default function StoreDashboard() {
           <div className="mb-6 flex flex-wrap gap-2">
             {(
               [
-                { key: "storefront", label: "Storefront sales", icon: ShoppingBag },
-                { key: "digital", label: "Digital sales", icon: Music2 },
+                { key: "storefront", label: t("storeDashboard.storefrontSales"), icon: ShoppingBag },
+                { key: "digital", label: t("storeDashboard.digitalSales"), icon: Music2 },
               ] as { key: Surface; label: string; icon: typeof ShoppingBag }[]
             ).map((s) => (
               <button
@@ -2489,7 +2402,7 @@ export default function StoreDashboard() {
             ))}
             <Link href="/royalties">
               <span className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm font-bold text-white/60 transition hover:border-primary/40 hover:text-white">
-                <BadgeDollarSign className="h-4 w-4" /> Royalties <ExternalLink className="h-3.5 w-3.5" />
+                <BadgeDollarSign className="h-4 w-4" /> {t("storeDashboard.royalties")} <ExternalLink className="h-3.5 w-3.5" />
               </span>
             </Link>
           </div>
@@ -2502,17 +2415,14 @@ export default function StoreDashboard() {
           {overviewStates.overview === "failed" ? (
             <div data-testid="store-overview-failure" className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
               <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-              <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load your store overview.</p>
-              <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-                Something went wrong on our end — your store is safe, and the tabs below still work. This overview just couldn't load.
-              </p>
+              <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("storeDashboard.couldnTLoadYourStore")}</p>
+              <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}> {t("storeDashboard.somethingWentWrongOnOur4")} </p>
               <button
                 type="button"
                 onClick={retryOverview}
                 className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
               >
-                <RotateCcw className="h-4 w-4" /> Try again
-              </button>
+                <RotateCcw className="h-4 w-4" /> {t("storeDashboard.tryAgain")} </button>
             </div>
           ) : !checklist ? (
             <div className="flex justify-center py-20 text-white/40"><Loader2 className="h-8 w-8 animate-spin" /></div>
@@ -2529,14 +2439,14 @@ export default function StoreDashboard() {
               <PushOptInPrompt
                 when
                 context="first-sale"
-                headline="Want the next sale to ping your phone?"
-                body="Turn on device notifications and a completed sale reaches you the moment it lands — even with the site closed."
+                headline={t("storeDashboard.wantNextSaleToPing")}
+                body={t("storeDashboard.turnOnDeviceNotificationsAnd")}
               />
               </SectionBoundary>
             </div>
           )}
 
-          <SectionBoundary name="store-connect-payout"><div className="mt-5"><ConnectPayoutCard /></div></SectionBoundary>
+          <SectionBoundary name={t("storeDashboard.storeConnectPayout")}><div className="mt-5"><ConnectPayoutCard /></div></SectionBoundary>
 
           {/* Bookings settings: Google Calendar connect (Google-only
               v1, 0346) — confirmed bookings land on the creator's
@@ -2566,22 +2476,17 @@ export default function StoreDashboard() {
               <div className="lg:col-span-2"><ChecklistCard data={checklist} /></div>
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 lg:col-span-5" data-min-stars="2">
                 <h3 className="mb-1 flex items-center gap-2 text-sm font-black uppercase tracking-wider text-white/70">
-                  <CalendarClock className="h-4 w-4 text-primary" /> Promote like you mean it
-                </h3>
-                <p className="text-xs leading-relaxed text-white/50">
-                  Every product on your <Link href={checklist.links.storeUrl}><span className="cursor-pointer font-bold text-primary hover:underline">public store</span></Link> has a{" "}
-                  <b className="text-white/70">Promote</b> button: share link with your referral code, scheduler prefill, promo visuals, discount attach, and an email-list broadcast draft.
-                  The store sells. Promotion is what makes it sell <i>today</i>.
+                  <CalendarClock className="h-4 w-4 text-primary" /> {t("storeDashboard.promoteLikeYouMeanIt")} </h3>
+                <p className="text-xs leading-relaxed text-white/50"> {t("storeDashboard.everyProductOnYour")} <Link href={checklist.links.storeUrl}><span className="cursor-pointer font-bold text-primary hover:underline">{t("storeDashboard.publicStore")}</span></Link> {t("storeDashboard.has")}{" "}
+                  <b className="text-white/70">{t("storeDashboard.promote")}</b> {t("storeDashboard.buttonShareLinkWithYour")} <i>{t("storeDashboard.today")}</i>.
                 </p>
               </div>
               {/* Streaming royalties live in their own tracker — one tap away. */}
               <Link href="/royalties" className="lg:col-span-5">
                 <span className="block cursor-pointer rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/[0.14] to-transparent p-5 shadow-[0_0_36px_rgba(218,165,32,0.14)] transition hover:brightness-110">
                   <span className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-primary">
-                    <BadgeDollarSign className="h-4 w-4" /> Streaming royalties
-                  </span>
-                  <span className="mt-1 block text-xs leading-relaxed text-white/50">
-                    Every dollar your music earns across Spotify, Apple Music, and the rest — import your distributor CSVs, track payouts, and get AI earnings insights. <span className="font-bold text-primary">Open the Royalty Tracker →</span>
+                    <BadgeDollarSign className="h-4 w-4" /> {t("storeDashboard.streamingRoyalties")} </span>
+                  <span className="mt-1 block text-xs leading-relaxed text-white/50"> {t("storeDashboard.everyDollarYourMusicEarns")} <span className="font-bold text-primary">{t("storeDashboard.openRoyaltyTracker")}</span>
                   </span>
                 </span>
               </Link>
@@ -2590,10 +2495,10 @@ export default function StoreDashboard() {
           )}
           <SectionBoundary name="store-pixels">{tab === "overview" && <StorefrontPixelsCard />}</SectionBoundary>
           <SectionBoundary name="store-tab-products">{tab === "products" && <ProductsTab slug={slug} onChanged={load} />}</SectionBoundary>
-          <SectionBoundary name="store-course-builder">{tab === "products" && <CourseBuilderPanel />}</SectionBoundary>
+          <SectionBoundary name={t("storeDashboard.storeCourseBuilder")}>{tab === "products" && <CourseBuilderPanel />}</SectionBoundary>
           {tab === "products" && (
             <div className="mt-5">
-              <SectionBoundary name="store-shopify-bridge"><ShopifyBridgeCard onImported={load} /></SectionBoundary>
+              <SectionBoundary name={t("storeDashboard.storeShopifyBridge")}><ShopifyBridgeCard onImported={load} /></SectionBoundary>
             </div>
           )}
           <SectionBoundary name="store-tab-orders">{tab === "orders" && <OrdersTab />}</SectionBoundary>
@@ -2616,6 +2521,7 @@ export default function StoreDashboard() {
    single listing saves; exports hand the creator their catalog, orders,
    and fan list in Shopify's CSV shapes. No lock-in, either direction. */
 function ShopifyBridgeCard({ onImported }: { onImported: () => void }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const getToken = useToken();
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -2639,7 +2545,7 @@ function ShopifyBridgeCard({ onImported }: { onImported: () => void }) {
       setCommitted(false);
     } catch (e) {
       setReport(null);
-      setErr(plainErrorText(e, "Couldn't read that file."));
+      setErr(plainErrorText(e, i18n.t("storeDashboard.couldnTReadThatFile")));
     } finally { setBusy(null); }
   };
 
@@ -2661,7 +2567,7 @@ function ShopifyBridgeCard({ onImported }: { onImported: () => void }) {
       setCommitted(true);
       onImported();
     } catch (e) {
-      setErr(plainErrorText(e, "Couldn't import that file."));
+      setErr(plainErrorText(e, i18n.t("storeDashboard.couldnTImportThatFile")));
     } finally { setBusy(null); }
   };
 
@@ -2675,7 +2581,7 @@ function ShopifyBridgeCard({ onImported }: { onImported: () => void }) {
       a.href = url; a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     } catch (e) {
-      setErr(plainErrorText(e, "Export failed."));
+      setErr(plainErrorText(e, i18n.t("storeDashboard.exportFailed")));
     } finally { setBusy(null); }
   };
 
@@ -2687,10 +2593,10 @@ function ShopifyBridgeCard({ onImported }: { onImported: () => void }) {
       reject: "bg-red-500/15 text-red-500",
     };
     const labels: Record<string, string> = {
-      create: committed ? "Created" : "New",
-      update: committed ? "Updated" : "Update",
-      image: "Image",
-      reject: "Skipped",
+      create: committed ? t("storeDashboard.created") : t("storeDashboard.new"),
+      update: committed ? t("storeDashboard.updated") : t("storeDashboard.update"),
+      image: t("storeDashboard.image"),
+      reject: t("storeDashboard.skipped"),
     };
     return (
       <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wide ${styles[action] ?? ""}`}>
@@ -2704,21 +2610,13 @@ function ShopifyBridgeCard({ onImported }: { onImported: () => void }) {
   return (
     <div className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-white/10 bg-white/[0.03]"}`}>
       <h3 className={`flex items-center gap-2 text-sm font-black uppercase tracking-wider ${headCls}`}>
-        <FileSpreadsheet className="h-4 w-4 text-primary" /> Shopify CSV bridge
-      </h3>
-      <p className={`mt-1 text-xs leading-relaxed ${subCls}`}>
-        Bring a Shopify catalog in, or take yours out — plain CSV files, no lock-in either way.
-        Every variant becomes its own listing (store listings carry one price each), prices land
-        exactly as the file states them, and re-importing the same file updates listings instead
-        of duplicating them.
-      </p>
+        <FileSpreadsheet className="h-4 w-4 text-primary" /> {t("storeDashboard.shopifyCSVBridge")} </h3>
+      <p className={`mt-1 text-xs leading-relaxed ${subCls}`}> {t("storeDashboard.bringShopifyCatalogInOr")} </p>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div>
-          <p className={`text-xs font-bold ${headCls}`}>Import products</p>
-          <p className={`mt-0.5 text-[11px] ${subCls}`}>
-            Export your products CSV from Shopify, then pick it here. You preview every row before anything saves.
-          </p>
+          <p className={`text-xs font-bold ${headCls}`}>{t("storeDashboard.importProducts")}</p>
+          <p className={`mt-0.5 text-[11px] ${subCls}`}> {t("storeDashboard.exportYourProductsCSVFrom")} </p>
           <input
             ref={fileRef}
             type="file"
@@ -2732,17 +2630,17 @@ function ShopifyBridgeCard({ onImported }: { onImported: () => void }) {
             className="mt-2 inline-flex items-center gap-2 rounded-full border border-primary/50 px-4 py-2 text-xs font-bold text-primary transition hover:bg-primary hover:text-black"
           >
             {busy === "preview" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-            {fileName ? `Chosen: ${fileName}` : "Choose Shopify products CSV"}
+            {fileName ? `Chosen: ${fileName}` : t("storeDashboard.chooseShopifyProductsCSV")}
           </button>
         </div>
         <div>
-          <p className={`text-xs font-bold ${headCls}`}>Export in Shopify format</p>
-          <p className={`mt-0.5 text-[11px] ${subCls}`}>Your data, in the shape Shopify imports — leave whenever you want.</p>
+          <p className={`text-xs font-bold ${headCls}`}>{t("storeDashboard.exportInShopifyFormat")}</p>
+          <p className={`mt-0.5 text-[11px] ${subCls}`}>{t("storeDashboard.yourDataInShapeShopify")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {([
-              { kind: "products", label: "Products CSV" },
-              { kind: "orders", label: "Orders CSV" },
-              { kind: "customers", label: "Customers CSV (fan list)" },
+              { kind: "products", label: t("storeDashboard.productsCSV") },
+              { kind: "orders", label: t("storeDashboard.ordersCSV") },
+              { kind: "customers", label: t("storeDashboard.customersCSVFanList") },
             ] as { kind: ShopifyExportKind; label: string }[]).map((b) => (
               <button
                 key={b.kind}
@@ -2767,21 +2665,21 @@ function ShopifyBridgeCard({ onImported }: { onImported: () => void }) {
       {report && (
         <div className="mt-4">
           <div className={`flex flex-wrap items-center gap-2 text-xs font-bold ${headCls}`}>
-            <span>{report.summary.products} products</span>
-            <span className="text-emerald-500">{report.summary.creates} new</span>
-            <span className="text-sky-500">{report.summary.updates} updates</span>
-            <span className={subCls}>{report.summary.images} image rows</span>
-            {report.summary.rejected > 0 && <span className="text-red-500">{report.summary.rejected} skipped</span>}
-            {committed && <span className="inline-flex items-center gap-1 text-emerald-500"><CheckCircle2 className="h-3.5 w-3.5" /> Imported</span>}
+            <span>{report.summary.products} {t("storeDashboard.products2")}</span>
+            <span className="text-emerald-500">{report.summary.creates} {t("storeDashboard.new2")}</span>
+            <span className="text-sky-500">{report.summary.updates} {t("storeDashboard.updates")}</span>
+            <span className={subCls}>{report.summary.images} {t("storeDashboard.imageRows")}</span>
+            {report.summary.rejected > 0 && <span className="text-red-500">{report.summary.rejected} {t("storeDashboard.skipped2")}</span>}
+            {committed && <span className="inline-flex items-center gap-1 text-emerald-500"><CheckCircle2 className="h-3.5 w-3.5" /> {t("storeDashboard.imported")}</span>}
           </div>
           <div className={`mt-2 max-h-64 overflow-y-auto rounded-xl border ${borderCls}`}>
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className={`${subCls} border-b ${borderCls}`}>
-                  <th className="px-3 py-2 font-bold">Row</th>
-                  <th className="px-3 py-2 font-bold">Listing</th>
-                  <th className="px-3 py-2 font-bold">Action</th>
-                  <th className="px-3 py-2 font-bold">Notes</th>
+                  <th className="px-3 py-2 font-bold">{t("storeDashboard.row")}</th>
+                  <th className="px-3 py-2 font-bold">{t("storeDashboard.listing2")}</th>
+                  <th className="px-3 py-2 font-bold">{t("storeDashboard.action")}</th>
+                  <th className="px-3 py-2 font-bold">{t("storeDashboard.notes")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2805,12 +2703,11 @@ function ShopifyBridgeCard({ onImported }: { onImported: () => void }) {
               disabled={busy === "commit"}
               className="mt-3 inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#e8c547] to-[#b8860b] px-5 py-2 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60"
             >
-              {busy === "commit" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              Import {actionable} listing{actionable === 1 ? "" : "s"}
+              {busy === "commit" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} {t("storeDashboard.import")} {actionable} {t("storeDashboard.listing3")}{actionable === 1 ? "" : "s"}
             </button>
           )}
           {!committed && actionable === 0 && (
-            <p className={`mt-3 text-xs ${subCls}`}>Nothing importable in this file — every row above says why.</p>
+            <p className={`mt-3 text-xs ${subCls}`}>{t("storeDashboard.nothingImportableInThisFile")}</p>
           )}
         </div>
       )}
@@ -2937,21 +2834,19 @@ function DigitalSectionFailure({ label, onRetry, testId }: {
   onRetry: () => void;
   testId: string;
 }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   return (
     <div data-testid={testId} className={`mt-6 rounded-2xl border p-8 text-center ${isLight ? "border-amber-500/30 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA]" : "border-amber-500/30 bg-gradient-to-b from-[#171204] to-[#0d0a04]"}`}>
       <AlertTriangle className="mx-auto h-8 w-8 text-primary" />
-      <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-amber-200"}`}>{label} couldn’t load.</p>
-      <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-amber-100/60"}`}>
-        Something went wrong on our end — this section just couldn’t load. The rest of your dashboard is fine.
-      </p>
+      <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-amber-200"}`}>{label} {t("storeDashboard.couldnTLoad")}</p>
+      <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-amber-100/60"}`}> {t("storeDashboard.somethingWentWrongOnOur5")} </p>
       <button
         type="button"
         onClick={onRetry}
         className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 font-bold text-black hover:brightness-110"
       >
-        <RotateCcw className="h-4 w-4" /> Try again
-      </button>
+        <RotateCcw className="h-4 w-4" /> {t("storeDashboard.tryAgain")} </button>
     </div>
   );
 }
@@ -2961,6 +2856,7 @@ function DigitalSectionFailure({ label, onRetry, testId }: {
    page. Saved on its own rail (PUT /api/store/item/:kind/:id/bump);
    the server re-resolves and re-prices it at every checkout. */
 function DigitalBumpEditor({ product, candidates }: { product: DigitalProduct; candidates: DigitalProduct[] }) {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const cfgKey = product.bumpConfig ? `${product.bumpConfig.bumpKind}:${product.bumpConfig.bumpItemId}` : "";
   const [targetKey, setTargetKey] = useState(cfgKey);
@@ -2979,7 +2875,7 @@ function DigitalBumpEditor({ product, candidates }: { product: DigitalProduct; c
   async function save() {
     const pct = Number.parseInt(percent, 10);
     if (!Number.isInteger(pct) || pct < 0 || pct > 90) {
-      setMsg("Percent off must be a whole number from 0 to 90.");
+      setMsg(i18n.t("storeDashboard.percentOffMustBeWhole"));
       return;
     }
     setSaving(true);
@@ -2996,16 +2892,16 @@ function DigitalBumpEditor({ product, candidates }: { product: DigitalProduct; c
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { offerLive?: boolean; error?: string; message?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not save the add-on offer."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("storeDashboard.couldNotSaveAddOn")));
       setMsg(
         !targetKey
-          ? "Add-on offer removed."
+          ? i18n.t("storeDashboard.addOnOfferRemoved")
           : data.offerLive
-            ? "Add-on is live — buyers can tick it on the drop page."
-            : "Saved. The add-on isn't offered until it's published and priced.",
+            ? i18n.t("storeDashboard.addOnIsLiveBuyers2")
+            : i18n.t("storeDashboard.savedAddOnIsnT"),
       );
     } catch (err) {
-      setMsg(plainErrorText(err, "Could not save the add-on offer."));
+      setMsg(plainErrorText(err, i18n.t("storeDashboard.couldNotSaveAddOn")));
     } finally {
       setSaving(false);
     }
@@ -3014,14 +2910,14 @@ function DigitalBumpEditor({ product, candidates }: { product: DigitalProduct; c
   return (
     <div className="mt-3 rounded-lg border border-amber-500/15 bg-amber-500/[0.03] px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400/70">Add-on offer</span>
+        <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400/70">{t("storeDashboard.addOnOffer")}</span>
         <select
           className="min-w-[180px] flex-1 rounded-lg border border-amber-500/25 bg-black px-2 py-1.5 text-xs text-amber-100 outline-none"
           value={targetKey}
           onChange={(e) => setTargetKey(e.target.value)}
-          aria-label={`Add-on for ${product.title}`}
+          aria-label={t("storeDashboard.addOnForTitle", { title: product.title })}
         >
-          <option value="">No add-on</option>
+          <option value="">{t("storeDashboard.noAddOn")}</option>
           {options.map((c) => (
             <option key={`${c.kind}:${c.id}`} value={`${c.kind}:${c.id}`}>
               {c.title} — {c.price}
@@ -3034,21 +2930,19 @@ function DigitalBumpEditor({ product, candidates }: { product: DigitalProduct; c
             value={percent}
             onChange={(e) => setPercent(e.target.value)}
             inputMode="numeric"
-            aria-label="Percent off the add-on"
+            aria-label={t("storeDashboard.percentOffAddOn")}
           />
-          <span className="text-[11px] text-amber-100/50">% off</span>
+          <span className="text-[11px] text-amber-100/50">{t("storeDashboard.off2")}</span>
         </span>
         <button
           onClick={save}
           disabled={saving}
           className="rounded-full border border-amber-500/40 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/10 disabled:opacity-40"
         >
-          {saving ? "Saving…" : "Save add-on"}
+          {saving ? t("storeDashboard.saving") : t("storeDashboard.saveAddOn")}
         </button>
       </div>
-      <p className="mt-1.5 text-[11px] text-amber-100/40">
-        Buyers can tick it at checkout — same charge, both delivered. The flat 5% platform fee applies, split per line.
-      </p>
+      <p className="mt-1.5 text-[11px] text-amber-100/40"> {t("storeDashboard.buyersCanTickItAt")} </p>
       {msg && <p className="mt-1 text-[11px] font-semibold text-amber-200/90">{msg}</p>}
     </div>
   );
@@ -3062,6 +2956,7 @@ function DigitalBumpEditor({ product, candidates }: { product: DigitalProduct; c
    here — masked only — with revoke (downloads stop at once) and
    re-issue (a fresh key for the same buyer, count reset). */
 function DigitalLicenseEditor({ product }: { product: DigitalProduct }) {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const cfgOn = product.licenseConfig?.licenseKeysEnabled ?? false;
   const cfgMax = product.licenseConfig?.maxDownloads ?? null;
@@ -3102,7 +2997,7 @@ function DigitalLicenseEditor({ product }: { product: DigitalProduct }) {
     if (trimmed !== "") {
       const n = Number.parseInt(trimmed, 10);
       if (!Number.isInteger(n) || n < 1 || n > 100000 || String(n) !== trimmed) {
-        setMsg("Download limit must be a whole number of at least 1 — or leave it blank for unlimited.");
+        setMsg(i18n.t("storeDashboard.downloadLimitMustBeWhole"));
         return;
       }
       maxDownloads = n;
@@ -3116,16 +3011,16 @@ function DigitalLicenseEditor({ product }: { product: DigitalProduct }) {
         body: JSON.stringify({ licenseKeysEnabled: enabled, maxDownloads }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not save license settings."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("storeDashboard.couldNotSaveLicenseSettings")));
       setMsg(
         enabled
-          ? "License keys on — new purchases get a key with " +
-            (maxDownloads === null ? "unlimited downloads." : `a ${maxDownloads}-download limit.`)
-          : "License keys off for new purchases. Keys already issued keep working on their own terms.",
+          ? i18n.t("storeDashboard.licenseKeysOnNewPurchases") +
+            (maxDownloads === null ? i18n.t("storeDashboard.unlimitedDownloads") : i18n.t("storeDashboard.maxdownloadsDownloadLimit", { maxDownloads: maxDownloads }))
+          : i18n.t("storeDashboard.licenseKeysOffForNew"),
       );
       if (enabled) void loadKeys();
     } catch (err) {
-      setMsg(plainErrorText(err, "Could not save license settings."));
+      setMsg(plainErrorText(err, i18n.t("storeDashboard.couldNotSaveLicenseSettings")));
     } finally {
       setSaving(false);
     }
@@ -3138,11 +3033,11 @@ function DigitalLicenseEditor({ product }: { product: DigitalProduct }) {
       const token = await getAccessToken();
       const res = await digitalAuthed(`/api/store/licenses/${keyId}/${action}`, token, { method: "POST" });
       const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, `Could not ${action} the key.`));
-      setMsg(action === "revoke" ? "Key revoked — its downloads are stopped." : "Key re-issued — the buyer has a fresh key and a reset download count.");
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("storeDashboard.couldNotActionKey", { action: action })));
+      setMsg(action === "revoke" ? i18n.t("storeDashboard.keyRevokedItsDownloadsAre") : i18n.t("storeDashboard.keyReIssuedBuyerHas"));
       await loadKeys();
     } catch (err) {
-      setMsg(plainErrorText(err, `Could not ${action} the key.`));
+      setMsg(plainErrorText(err, i18n.t("storeDashboard.couldNotActionKey", { action: action })));
     } finally {
       setActingKey(null);
     }
@@ -3151,17 +3046,15 @@ function DigitalLicenseEditor({ product }: { product: DigitalProduct }) {
   return (
     <div className="mt-3 rounded-lg border border-amber-500/15 bg-amber-500/[0.03] px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400/70">License keys</span>
+        <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400/70">{t("storeDashboard.licenseKeys")}</span>
         <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-amber-100">
           <input
             type="checkbox"
             checked={enabled}
             onChange={(e) => setEnabled(e.target.checked)}
-            aria-label={`Issue license keys for ${product.title}`}
+            aria-label={t("storeDashboard.issueLicenseKeysForTitle", { title: product.title })}
             className="h-4 w-4 accent-amber-500"
-          />
-          Give each buyer a license key
-        </label>
+          /> {t("storeDashboard.giveEachBuyerLicenseKey")} </label>
         <span className="flex items-center gap-1">
           <input
             className="w-20 rounded-lg border border-amber-500/25 bg-black px-2 py-1.5 text-xs text-amber-100 outline-none disabled:opacity-40"
@@ -3170,61 +3063,54 @@ function DigitalLicenseEditor({ product }: { product: DigitalProduct }) {
             inputMode="numeric"
             placeholder="∞"
             disabled={!enabled}
-            aria-label="Downloads per buyer (blank = unlimited)"
+            aria-label={t("storeDashboard.downloadsPerBuyerBlankUnlimited")}
           />
-          <span className="text-[11px] text-amber-100/50">downloads per buyer (blank = unlimited)</span>
+          <span className="text-[11px] text-amber-100/50">{t("storeDashboard.downloadsPerBuyerBlankUnlimited2")}</span>
         </span>
         <button
           onClick={save}
           disabled={saving}
           className="rounded-full border border-amber-500/40 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/10 disabled:opacity-40"
         >
-          {saving ? "Saving…" : "Save license settings"}
+          {saving ? t("storeDashboard.saving") : t("storeDashboard.saveLicenseSettings")}
         </button>
       </div>
-      <p className="mt-1.5 text-[11px] text-amber-100/40">
-        The key is the buyer's proof of ownership — it lands in their receipt and library. Downloads count against
-        the key itself, so minting a fresh link never resets them. Changing the limit only affects new purchases.
-      </p>
+      <p className="mt-1.5 text-[11px] text-amber-100/40"> {t("storeDashboard.keyIsBuyerSProof")} </p>
       {msg && <p className="mt-1 text-[11px] font-semibold text-amber-200/90">{msg}</p>}
       {enabled && (
         <div className="mt-2">
           {keysBusy && keys === null ? (
-            <p className="text-[11px] text-amber-100/40">Loading issued keys…</p>
+            <p className="text-[11px] text-amber-100/40">{t("storeDashboard.loadingIssuedKeys")}</p>
           ) : keys && keys.length === 0 ? (
-            <p className="text-[11px] text-amber-100/40">No keys issued yet — the first purchase of this item creates one.</p>
+            <p className="text-[11px] text-amber-100/40">{t("storeDashboard.noKeysIssuedYetFirst")}</p>
           ) : keys ? (
             <ul className="divide-y divide-amber-500/10">
               {keys.map((k) => (
                 <li key={k.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-[11px]">
                   <span className="font-mono text-amber-100">{k.maskedKey}</span>
-                  <span className="text-amber-100/50">buyer {k.buyerUserId.slice(0, 8)}…</span>
+                  <span className="text-amber-100/50">{t("storeDashboard.buyer")} {k.buyerUserId.slice(0, 8)}…</span>
                   <span className="text-amber-100/50">{new Date(k.issuedAt).toLocaleDateString()}</span>
                   <span className="text-amber-100/50">
-                    {k.maxDownloads === null ? `${k.downloadsUsed} downloads · unlimited` : `${k.downloadsUsed} of ${k.maxDownloads} downloads used`}
+                    {k.maxDownloads === null ? t("storeDashboard.downloadsusedDownloadsUnlimited", { downloadsUsed: k.downloadsUsed }) : t("storeDashboard.downloadsusedOfMaxDownloadsDownloadsUsed", { downloadsUsed: k.downloadsUsed, maxDownloads: k.maxDownloads })}
                   </span>
                   {k.status === "revoked" ? (
-                    <span className="font-bold text-red-300">Revoked{k.revokedReason === "refund" ? " (refunded)" : ""}</span>
+                    <span className="font-bold text-red-300">{t("storeDashboard.revoked")}{k.revokedReason === "refund" ? t("storeDashboard.refunded") : ""}</span>
                   ) : (
-                    <span className="font-bold text-emerald-300/90">Active</span>
+                    <span className="font-bold text-emerald-300/90">{t("storeDashboard.active")}</span>
                   )}
                   {k.status === "active" && (
                     <button
                       onClick={() => act(k.id, "revoke")}
                       disabled={actingKey === k.id}
                       className="rounded-full border border-red-400/40 px-2 py-0.5 font-bold text-red-200 hover:bg-red-500/10 disabled:opacity-40"
-                    >
-                      Revoke
-                    </button>
+                    > {t("storeDashboard.revoke")} </button>
                   )}
                   {k.revokedReason !== "refund" && (
                     <button
                       onClick={() => act(k.id, "reissue")}
                       disabled={actingKey === k.id}
                       className="rounded-full border border-amber-500/40 px-2 py-0.5 font-bold text-amber-200 hover:bg-amber-500/10 disabled:opacity-40"
-                    >
-                      Re-issue
-                    </button>
+                    > {t("storeDashboard.reIssue")} </button>
                   )}
                 </li>
               ))}
@@ -3237,6 +3123,7 @@ function DigitalLicenseEditor({ product }: { product: DigitalProduct }) {
 }
 
 function DigitalSalesTab() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { getAccessToken } = useAuth();
   const { gateStars: stars } = useUserMode();
@@ -3276,7 +3163,7 @@ function DigitalSalesTab() {
       const body = (await res.json().catch(() => ({}))) as DigitalSalesData & { error?: string; message?: string };
       if (!res.ok) {
         if (res.status === 404 && body.error === "NO_PROFILE") return true;
-        throw new Error(apiErrorMessage(body, "Couldn't load your sales."));
+        throw new Error(apiErrorMessage(body, t("storeDashboard.couldnTLoadYourSales")));
       }
       setData(body);
       return false;
@@ -3286,7 +3173,7 @@ function DigitalSalesTab() {
       const body = (await res.json().catch(() => ({}))) as { steps?: DigitalChecklistStep[]; complete?: boolean; error?: string };
       if (!res.ok) {
         if (res.status === 404 && body.error === "NO_PROFILE") return true;
-        throw new Error("Couldn't load your checklist.");
+        throw new Error(t("storeDashboard.couldnTLoadYourChecklist"));
       }
       setChecklist(body.steps ?? []);
       setChecklistComplete(!!body.complete);
@@ -3296,7 +3183,7 @@ function DigitalSalesTab() {
     const body = (await res.json().catch(() => ({}))) as DigitalProductsData & { error?: string };
     if (!res.ok) {
       if (res.status === 404 && body.error === "NO_PROFILE") return true;
-      throw new Error("Couldn't load your products.");
+      throw new Error(t("storeDashboard.couldnTLoadYourProducts"));
     }
     setProducts(body);
     /* Empty-state guide: what creators in YOUR vertical charge. A
@@ -3359,15 +3246,15 @@ function DigitalSalesTab() {
         error?: string; message?: string;
         product?: { price: string; youKeep: string; title: string; forSale: boolean };
       };
-      if (!res.ok || !body.product) throw new Error(apiErrorMessage(body, "Couldn't set the price."));
+      if (!res.ok || !body.product) throw new Error(apiErrorMessage(body, i18n.t("storeDashboard.couldnTSetPrice")));
       setNotice(
-        `“${body.product.title}” priced at ${body.product.price} — you keep ${body.product.youKeep} per sale. ${body.product.forSale ? "It's live. Go get paid. 👑" : "Publish it to start selling."}`
+        i18n.t("storeDashboard.titlePricedAtPriceYou", { title: body.product.title, price: body.product.price, youKeep: body.product.youKeep, selling: body.product.forSale ? "It's live. Go get paid. 👑" : "Publish it to start selling." })
       );
       /* A price change moves the products list AND the sales totals —
          refresh exactly those two sections, not the whole surface. */
       await Promise.allSettled([loadSection("sales"), loadSection("products")]);
     } catch (err) {
-      setNotice(plainErrorText(err, "Couldn't set the price."));
+      setNotice(plainErrorText(err, i18n.t("storeDashboard.couldnTSetPrice")));
     } finally {
       setPricing(null);
     }
@@ -3386,11 +3273,11 @@ function DigitalSalesTab() {
       const body = (await res.json().catch(() => ({}))) as {
         error?: string; message?: string; suggestedCents?: number; suggested?: string; youKeep?: string; blurb?: string;
       };
-      if (!res.ok || body.suggestedCents == null) throw new Error(apiErrorMessage(body, "Couldn't suggest a price."));
+      if (!res.ok || body.suggestedCents == null) throw new Error(apiErrorMessage(body, i18n.t("storeDashboard.couldnTSuggestPrice")));
       setPricing(null);
       await applyPrice(p.kind, p.id, body.suggestedCents);
     } catch (err) {
-      setNotice(plainErrorText(err, "Couldn't suggest a price."));
+      setNotice(plainErrorText(err, i18n.t("storeDashboard.couldnTSuggestPrice")));
       setPricing(null);
     }
   }
@@ -3405,12 +3292,12 @@ function DigitalSalesTab() {
         body: JSON.stringify({ saleId }),
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string; entry?: { amount: string } };
-      if (!res.ok) throw new Error(apiErrorMessage(body, "Couldn't log this sale."));
-      setNotice(`Logged ${body.entry?.amount ?? ""} to your Money Tracker. 💰`);
+      if (!res.ok) throw new Error(apiErrorMessage(body, i18n.t("storeDashboard.couldnTLogThisSale")));
+      setNotice(i18n.t("storeDashboard.loggedAmountToYourMoney", { amount: body.entry?.amount ?? "" }));
       /* The logged flag lives in the sales section — refresh it alone. */
       await loadSection("sales");
     } catch (err) {
-      setNotice(plainErrorText(err, "Couldn't log this sale."));
+      setNotice(plainErrorText(err, i18n.t("storeDashboard.couldnTLogThisSale")));
     } finally {
       setLogging(null);
     }
@@ -3421,7 +3308,7 @@ function DigitalSalesTab() {
        STOREFRONT_PLATFORM_FEE_BPS via routes/store.ts) — the preview
        derives from the same mirror constant, never its own percent. */
     const fee = storefrontFeeCents(cents);
-    return `You keep $${((cents - fee) / 100).toFixed(2)} · $${(fee / 100).toFixed(2)} platform fee`;
+    return i18n.t("storeDashboard.youKeepToFixedToFixedPlatform", { toFixed: (fee / 100).toFixed(2) });
   }
 
   return (
@@ -3429,14 +3316,11 @@ function DigitalSalesTab() {
       <div className="flex items-center gap-3">
         <TrendingUp className="h-8 w-8 text-amber-300" />
         <div>
-          <h2 className="text-2xl font-bold text-amber-200">Digital sales</h2>
-          <p className="mt-1 text-sm text-amber-100/60">
-            Create it, publish it, sell it, get paid — all in one place. It should feel illegal. 👑
-          </p>
+          <h2 className="text-2xl font-bold text-amber-200">{t("storeDashboard.digitalSales")}</h2>
+          <p className="mt-1 text-sm text-amber-100/60"> {t("storeDashboard.createItPublishItSell")} </p>
           {data?.profileUrl && (
             <Link href={data.profileUrl} className="mt-2 inline-flex items-center gap-1.5 text-sm text-amber-300 hover:underline">
-              <ExternalLink className="h-4 w-4" /> View your public profile
-            </Link>
+              <ExternalLink className="h-4 w-4" /> {t("storeDashboard.viewYourPublicProfile")} </Link>
           )}
         </div>
       </div>
@@ -3450,17 +3334,14 @@ function DigitalSalesTab() {
       {noProfile ? (
         <div className={`${isLight ? "mt-8 rounded-2xl border border-amber-500/30 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-10 text-center" : "mt-8 rounded-2xl border border-amber-500/30 bg-gradient-to-b from-[#171204] to-[#0d0a04] p-10 text-center"}`}>
           <div className="text-4xl">🎤</div>
-          <h2 className="mt-4 text-xl font-bold text-amber-200">No creator profile yet</h2>
-          <p className="mt-2 text-amber-100/60">
-            Set up your creator profile first — then every drop you sell shows up here.
-          </p>
+          <h2 className="mt-4 text-xl font-bold text-amber-200">{t("storeDashboard.noCreatorProfileYet")}</h2>
+          <p className="mt-2 text-amber-100/60"> {t("storeDashboard.setUpYourCreatorProfile2")} </p>
           <button
             type="button"
             onClick={loadAllSections}
             className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
           >
-            <RotateCcw className="h-4 w-4" /> Try again
-          </button>
+            <RotateCcw className="h-4 w-4" /> {t("storeDashboard.tryAgain")} </button>
         </div>
       ) : allSectionsFailed(DIGITAL_SECTION_KEYS, sectionStates) ? (
         /* The big card is reserved for a TOTAL failure — all three
@@ -3468,31 +3349,26 @@ function DigitalSalesTab() {
            loaded, with notes on the ones that didn't. */
         <div data-testid="store-digital-total-failure" className={`${isLight ? "mt-8 rounded-2xl border border-amber-500/30 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-10 text-center" : "mt-8 rounded-2xl border border-amber-500/30 bg-gradient-to-b from-[#171204] to-[#0d0a04] p-10 text-center"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-          <h2 className="mt-4 text-xl font-bold text-amber-200">Couldn't load your digital sales.</h2>
-          <p className="mt-2 text-amber-100/60">
-            Something went wrong on our end — your sales are safe, this surface just couldn't reach them.
-          </p>
+          <h2 className="mt-4 text-xl font-bold text-amber-200">{t("storeDashboard.couldnTLoadYourDigital")}</h2>
+          <p className="mt-2 text-amber-100/60"> {t("storeDashboard.somethingWentWrongOnOur6")} </p>
           <button
             type="button"
             onClick={retryFailedDigitalSections}
             className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
           >
-            <RotateCcw className="h-4 w-4" /> Try again
-          </button>
+            <RotateCcw className="h-4 w-4" /> {t("storeDashboard.tryAgain")} </button>
         </div>
       ) : (
         <>
           {/* ── GET PAID CHECKLIST — the finale, leading the dashboard ── */}
           {sectionStates.checklist === "failed" ? (
-            <DigitalSectionFailure testId="store-digital-checklist-failure" label="Your Get Paid checklist" onRetry={() => retryDigitalSection("checklist")} />
+            <DigitalSectionFailure testId={t("storeDashboard.storeDigitalChecklistFailure")} label={t("storeDashboard.yourGetPaidChecklist")} onRetry={() => retryDigitalSection("checklist")} />
           ) : sectionStates.checklist === "loading" && !checklist ? (
             <div className="mt-6 flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-amber-400" /></div>
           ) : checklist && (
             <div className={`${isLight ? "mt-6 rounded-2xl border border-amber-400/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 shadow-[0_0_30px_rgba(201,162,39,0.15)]" : "mt-6 rounded-2xl border border-amber-400/40 bg-gradient-to-b from-[#1d1606] to-[#0d0a04] p-6 shadow-[0_0_30px_rgba(201,162,39,0.15)]"}`}>
               <h2 className="flex items-center gap-2 text-lg font-bold text-amber-200">
-                <ListChecks className="h-5 w-5" />
-                Get Paid Checklist
-                {checklistComplete && <span className="text-sm font-normal text-amber-300">— you're fully live 👑</span>}
+                <ListChecks className="h-5 w-5" /> {t("storeDashboard.getPaidChecklist")} {checklistComplete && <span className="text-sm font-normal text-amber-300">{t("storeDashboard.youReFullyLive")}</span>}
               </h2>
               <div className="mt-4 space-y-3">
                 {checklist.map((s) => (
@@ -3535,33 +3411,28 @@ function DigitalSalesTab() {
 
           {/* ── PRICING — difficulty ladder ── */}
           {sectionStates.products === "failed" ? (
-            <DigitalSectionFailure testId="store-digital-products-failure" label="Your pricing list" onRetry={() => retryDigitalSection("products")} />
+            <DigitalSectionFailure testId={t("storeDashboard.storeDigitalProductsFailure")} label={t("storeDashboard.yourPricingList")} onRetry={() => retryDigitalSection("products")} />
           ) : (
           <div id="pricing" className={`${isLight ? "mt-6 scroll-mt-6 rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6" : "mt-6 scroll-mt-6 rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#141004] to-[#0d0a04] p-6"}`}>
             <h2 className="flex items-center gap-2 text-lg font-bold text-amber-200">
-              <Tag className="h-5 w-5" /> Price your content
-            </h2>
+              <Tag className="h-5 w-5" /> {t("storeDashboard.priceYourContent")} </h2>
             <p className="mt-1 text-sm text-amber-100/60">
               {stars === 1
-                ? "One tap and it's priced — the smart default does the thinking."
+                ? t("storeDashboard.oneTapAndItS")
                 : stars <= 3
-                  ? "Pick a proven price point, or let the smart default decide."
-                  : "Full control: any price you want, with the fee math live."}{" "}
-              You always keep 95%.
-            </p>
+                  ? t("storeDashboard.pickProvenPricePointOr")
+                  : t("storeDashboard.fullControlAnyPriceYou")}{" "} {t("storeDashboard.youAlwaysKeep95")} </p>
 
             {sectionStates.products === "loading" && !products ? (
               <div className="mt-4 flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-amber-400" /></div>
             ) : products && products.products.length === 0 ? (
               <div className={`mt-4 rounded-xl border p-6 text-center ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-amber-500/20 bg-black/40"}`}>
                 <div className="text-4xl">💰</div>
-                <h3 className="mt-2 text-lg font-bold text-amber-200">List your first product</h3>
-                <p className="mx-auto mt-2 max-w-md text-sm text-amber-100/60">
-                  Upload a track, video, course, or pack from your creator tools — then price it right here.
-                  {guide && products && (
+                <h3 className="mt-2 text-lg font-bold text-amber-200">{t("storeDashboard.listYourFirstProduct")}</h3>
+                <p className="mx-auto mt-2 max-w-md text-sm text-amber-100/60"> {t("storeDashboard.uploadTrackVideoCourseOr")} {guide && products && (
                     <>
-                      {" "}Here's what {products.verticalLabel.toLowerCase()} creators charge for a track:{" "}
-                      <span className="font-bold text-amber-300">{guide.smart}</span> (usually {guide.low}–{guide.high}).
+                      {" "}{t("storeDashboard.hereSWhat")} {products.verticalLabel.toLowerCase()} {t("storeDashboard.creatorsChargeForTrack")}{" "}
+                      <span className="font-bold text-amber-300">{guide.smart}</span> {t("storeDashboard.usually")} {guide.low}–{guide.high}).
                     </>
                   )}
                 </p>
@@ -3571,8 +3442,7 @@ function DigitalSalesTab() {
                     href={products.profileUrl}
                     className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-5 py-2.5 text-sm font-bold text-black hover:brightness-110"
                   >
-                    <ExternalLink className="h-4 w-4" /> Go to your profile
-                  </Link>
+                    <ExternalLink className="h-4 w-4" /> {t("storeDashboard.goToYourProfile")} </Link>
                 )}
               </div>
             ) : (
@@ -3597,17 +3467,15 @@ function DigitalSalesTab() {
                           <div className="truncate font-bold text-amber-100">{p.title}</div>
                           <div className="text-xs text-amber-100/50">
                             {p.forSale ? (
-                              <>On sale at <span className="font-semibold text-amber-300">{p.price}</span> · you keep {p.youKeep}</>
+                              <>{t("storeDashboard.onSaleAt")} <span className="font-semibold text-amber-300">{p.price}</span> {t("storeDashboard.youKeep")} {p.youKeep}</>
                             ) : p.isPublished ? (
-                              "Published, no price yet — price it to start selling"
+                              t("storeDashboard.publishedNoPriceYetPrice")
                             ) : (
-                              "Draft — publish it from your creator tools, then price it here"
+                              t("storeDashboard.draftPublishItFromYour")
                             )}
                           </div>
                         </div>
-                        <Link href={p.buyUrl} className="shrink-0 text-xs text-amber-300 hover:underline">
-                          Drop page
-                        </Link>
+                        <Link href={p.buyUrl} className="shrink-0 text-xs text-amber-300 hover:underline"> {t("storeDashboard.dropPage")} </Link>
                       </div>
 
                       {/* 1★ — always visible: the primary pricing action is never gated */}
@@ -3617,9 +3485,7 @@ function DigitalSalesTab() {
                           disabled={busy}
                           className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-4 py-2 text-xs font-bold text-black hover:brightness-110 disabled:opacity-60"
                         >
-                          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
-                          ✨ Smart price it for me
-                        </button>
+                          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />} {t("storeDashboard.smartPriceItForMe")} </button>
 
                         {/* 2-3★ — guided presets */}
                         <span data-min-stars="2" className="inline-flex flex-wrap items-center gap-2">
@@ -3634,7 +3500,7 @@ function DigitalSalesTab() {
                         <span data-min-stars="4" className="inline-flex items-center gap-2">
                           <span className="text-xs text-amber-100/50">$</span>
                           <input
-                            aria-label="Custom price in dollars"
+                            aria-label={t("storeDashboard.customPriceInDollars")}
                             value={custom}
                             onChange={(e) => setCustomPrices((m) => ({ ...m, [key]: e.target.value.replace(/[^0-9.]/g, "") }))}
                             placeholder="9.99"
@@ -3645,13 +3511,11 @@ function DigitalSalesTab() {
                             onClick={() => customCents > 0 && applyPrice(p.kind, p.id, customCents)}
                             disabled={busy || !(customCents > 0)}
                             className="rounded-full border border-amber-500/40 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/10 disabled:opacity-40"
-                          >
-                            Set price
-                          </button>
+                          > {t("storeDashboard.setPrice")} </button>
                         </span>
                       </div>
                       <span data-min-stars="4" className="mt-1 block text-xs text-amber-100/40">
-                        {customCents > 0 ? feePreview(customCents) : "Type a custom price to see the live fee split."}
+                        {customCents > 0 ? feePreview(customCents) : t("storeDashboard.typeCustomPriceToSee")}
                       </span>
                       <DigitalBumpEditor product={p} candidates={products?.products ?? []} />
                       <DigitalLicenseEditor product={p} />
@@ -3670,7 +3534,7 @@ function DigitalSalesTab() {
           {/* ── Totals (never gated): a sales failure shows its own
                note here — never fake zero totals in its place. ── */}
           {sectionStates.sales === "failed" ? (
-            <DigitalSectionFailure testId="store-digital-sales-failure" label="Your sales totals" onRetry={() => retryDigitalSection("sales")} />
+            <DigitalSectionFailure testId={t("storeDashboard.storeDigitalSalesFailure")} label={t("storeDashboard.yourSalesTotals")} onRetry={() => retryDigitalSection("sales")} />
           ) : sectionStates.sales === "loading" && !data ? (
             <div className="mt-6 flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-amber-400" /></div>
           ) : null}
@@ -3678,23 +3542,21 @@ function DigitalSalesTab() {
             <>
               <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
                 <div className={`${isLight ? "rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#141004] to-[#0d0a04] p-5"}`}>
-                  <div className="text-xs uppercase tracking-widest text-amber-400/70">Sales</div>
+                  <div className="text-xs uppercase tracking-widest text-amber-400/70">{t("storeDashboard.sales")}</div>
                   <div className="mt-1 text-2xl font-bold text-amber-200">{data.totals.sales}</div>
                 </div>
                 <div className={`${isLight ? "rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#141004] to-[#0d0a04] p-5"}`}>
-                  <div className="text-xs uppercase tracking-widest text-amber-400/70">Gross</div>
+                  <div className="text-xs uppercase tracking-widest text-amber-400/70">{t("storeDashboard.gross")}</div>
                   <div className="mt-1 text-2xl font-bold text-amber-200">{data.totals.gross}</div>
                 </div>
                 <div className={`${isLight ? "rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#141004] to-[#0d0a04] p-5"}`}>
-                  <div className="text-xs uppercase tracking-widest text-amber-400/70">
-                    Platform fee ({data.platformFeePct}%)
+                  <div className="text-xs uppercase tracking-widest text-amber-400/70"> {t("storeDashboard.platformFee")}{data.platformFeePct}%)
                   </div>
                   <div className="mt-1 text-2xl font-bold text-amber-100/70">{data.totals.platformFee}</div>
                 </div>
                 <div className={`${isLight ? "rounded-2xl border border-amber-400/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5 shadow-[0_0_30px_rgba(201,162,39,0.15)]" : "rounded-2xl border border-amber-400/40 bg-gradient-to-b from-[#1d1606] to-[#0d0a04] p-5 shadow-[0_0_30px_rgba(201,162,39,0.15)]"}`}>
                   <div className="flex items-center gap-1.5 text-xs uppercase tracking-widest text-amber-300">
-                    <PiggyBank className="h-4 w-4" /> Your cut · pending payout
-                  </div>
+                    <PiggyBank className="h-4 w-4" /> {t("storeDashboard.yourCutPendingPayout")} </div>
                   <div className="mt-1 text-2xl font-bold text-amber-300">{data.totals.pendingPayout}</div>
                 </div>
               </div>
@@ -3702,15 +3564,13 @@ function DigitalSalesTab() {
               <div className={`mt-4 flex items-start gap-2 rounded-xl border p-4 text-xs ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#6B5B36]" : "border-amber-500/20 bg-black/40 text-amber-100/60"}`}>
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
                 <span>
-                  {data.payoutNote} Real money, real dollars — completely separate from Visual Bucs (AI credits).
-                </span>
+                  {data.payoutNote} {t("storeDashboard.realMoneyRealDollarsCompletely")} </span>
               </div>
 
               {data.byKind.length > 0 && (
                 <div className={`${isLight ? "mt-6 rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6" : "mt-6 rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#141004] to-[#0d0a04] p-6"}`}>
                   <h2 className="flex items-center gap-2 text-lg font-bold text-amber-200">
-                    <Sparkles className="h-5 w-5" /> What's selling
-                  </h2>
+                    <Sparkles className="h-5 w-5" /> {t("storeDashboard.whatSSelling")} </h2>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                     {data.byKind.map((k) => (
                       <div key={k.kind} className={`rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-amber-500/10 bg-black/40"}`}>
@@ -3719,7 +3579,7 @@ function DigitalSalesTab() {
                         </div>
                         <div className="mt-1 text-xl font-bold text-amber-200">{k.gross}</div>
                         <div className="text-xs text-amber-100/50">
-                          {k.sales} sale{k.sales === 1 ? "" : "s"} · you keep {k.creatorAmount}
+                          {k.sales} {t("storeDashboard.sale")}{k.sales === 1 ? "" : "s"} {t("storeDashboard.youKeep")} {k.creatorAmount}
                         </div>
                       </div>
                     ))}
@@ -3729,13 +3589,9 @@ function DigitalSalesTab() {
 
               <div className={`${isLight ? "mt-6 rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6" : "mt-6 rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#141004] to-[#0d0a04] p-6"}`}>
                 <h2 className="flex items-center gap-2 text-lg font-bold text-amber-200">
-                  <BadgeDollarSign className="h-5 w-5" /> Recent sales
-                </h2>
+                  <BadgeDollarSign className="h-5 w-5" /> {t("storeDashboard.recentSales")} </h2>
                 {data.sales.length === 0 ? (
-                  <p className="mt-4 text-amber-100/60">
-                    No sales yet. Put a price on your content and share the link — the first "you just got
-                    paid" moment is waiting.
-                  </p>
+                  <p className="mt-4 text-amber-100/60"> {t("storeDashboard.noSalesYetPutPrice")} </p>
                 ) : (
                   <div className="mt-4 space-y-3">
                     {data.sales.map((s) => (
@@ -3748,37 +3604,32 @@ function DigitalSalesTab() {
                             {s.itemTitle}
                           </Link>
                           <div className="text-xs text-amber-100/50">
-                            {new Date(s.soldAt).toLocaleString()} · {s.gross} sale · {s.platformFee} fee ·{" "}
-                            <span className="font-semibold text-amber-200">you keep {s.creatorAmount}</span>
+                            {new Date(s.soldAt).toLocaleString()} · {s.gross} {t("storeDashboard.sale2")} {s.platformFee} {t("storeDashboard.fee4")}{" "}
+                            <span className="font-semibold text-amber-200">{t("storeDashboard.youKeep2")} {s.creatorAmount}</span>
                           </div>
                           {s.lines?.filter((l) => l.kind === "bump").map((l, i) => (
-                            <div key={i} className="mt-0.5 text-xs text-amber-100/60">
-                              + add-on: <span className="font-semibold text-amber-200">{l.title}</span> ·{" "}
-                              ${(l.grossCents / 100).toFixed(2)} · you keep ${(l.creatorAmountCents / 100).toFixed(2)}
+                            <div key={i} className="mt-0.5 text-xs text-amber-100/60"> {t("storeDashboard.addOn3")} <span className="font-semibold text-amber-200">{l.title}</span> ·{" "}
+                              ${(l.grossCents / 100).toFixed(2)} {t("storeDashboard.youKeep3")}{(l.creatorAmountCents / 100).toFixed(2)}
                             </div>
                           ))}
                         </div>
                         {s.loggedToTracker ? (
                           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-green-500/30 bg-green-950/30 px-3 py-1.5 text-xs font-semibold text-green-300">
-                            <CheckCircle2 className="h-4 w-4" /> In Money Tracker
-                          </span>
+                            <CheckCircle2 className="h-4 w-4" /> {t("storeDashboard.inMoneyTracker")} </span>
                         ) : (
                           <button
                             onClick={() => logToTracker(s.id)}
                             disabled={logging === s.id}
                             className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-4 py-2 text-xs font-bold text-black hover:brightness-110 disabled:opacity-60"
                           >
-                            {logging === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlusCircle className="h-4 w-4" />}
-                            Log to Money Tracker
-                          </button>
+                            {logging === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlusCircle className="h-4 w-4" />} {t("storeDashboard.logToMoneyTracker")} </button>
                         )}
                       </div>
                     ))}
                   </div>
                 )}
                 <Link href="/coach?tab=money" className="mt-4 inline-flex items-center gap-1.5 text-sm text-amber-300 hover:underline">
-                  <Wallet className="h-4 w-4" /> Open the Money Tracker
-                </Link>
+                  <Wallet className="h-4 w-4" /> {t("storeDashboard.openMoneyTracker")} </Link>
               </div>
             </>
           )}
@@ -3831,6 +3682,7 @@ interface BundlesData {
 }
 
 function BundlesPanel() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { getAccessToken } = useAuth();
   const [data, setData] = useState<BundlesData | null>(null);
@@ -3854,7 +3706,7 @@ function BundlesPanel() {
         setNoProfile(true);
         return;
       }
-      if (!res.ok) throw new Error("load failed");
+      if (!res.ok) throw new Error(t("storeDashboard.loadFailed"));
       setData((await res.json()) as BundlesData);
     } catch {
       setFailed(true);
@@ -3904,14 +3756,14 @@ function BundlesPanel() {
         }),
       });
       const body = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(body, "Could not create the bundle."));
+      if (!res.ok) throw new Error(apiErrorMessage(body, i18n.t("storeDashboard.couldNotCreateBundle")));
       setTitle("");
       setPriceDollars("");
       setPicked(new Set());
-      setSavedNote("Bundle created — it's live on its drop page now.");
+      setSavedNote(i18n.t("storeDashboard.bundleCreatedItSLive"));
       await load();
     } catch (err) {
-      setFormError(plainErrorText(err, "Could not create the bundle."));
+      setFormError(plainErrorText(err, i18n.t("storeDashboard.couldNotCreateBundle")));
     } finally {
       setBusy(false);
     }
@@ -3927,11 +3779,11 @@ function BundlesPanel() {
         body: JSON.stringify(patch),
       });
       const body = (await res.json().catch(() => ({}))) as { message?: string; error?: string; note?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(body, "Could not save."));
-      setSavedNote(body.note ?? "Saved.");
+      if (!res.ok) throw new Error(apiErrorMessage(body, i18n.t("storeDashboard.couldNotSave")));
+      setSavedNote(body.note ?? i18n.t("storeDashboard.saved"));
       await load();
     } catch (err) {
-      setFormError(plainErrorText(err, "Could not save."));
+      setFormError(plainErrorText(err, i18n.t("storeDashboard.couldNotSave")));
     } finally {
       setSavingId(null);
     }
@@ -3940,23 +3792,18 @@ function BundlesPanel() {
   return (
     <div className={cardCls} data-testid="store-bundles-panel">
       <h2 className={`flex items-center gap-2 text-lg font-bold ${headCls}`}>
-        <ShoppingBag className="h-5 w-5" /> Bundles
-      </h2>
-      <p className={`mt-1 text-sm ${subCls}`}>
-        Package 2 or more of your products at one price. Fans get everything in one tap; you keep 95% of the
-        bundle total. Price it under the bought-separately total and the saving sells itself.
-      </p>
+        <ShoppingBag className="h-5 w-5" /> {t("storeDashboard.bundles")} </h2>
+      <p className={`mt-1 text-sm ${subCls}`}> {t("storeDashboard.package2OrMoreOf")} </p>
 
       {failed && !data ? (
         <div className="mt-4 text-center">
-          <p className={`text-sm ${subCls}`}>Your bundles couldn’t load — the rest of your dashboard is fine.</p>
+          <p className={`text-sm ${subCls}`}>{t("storeDashboard.yourBundlesCouldnTLoad")}</p>
           <button
             type="button"
             onClick={() => void load()}
             className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 font-bold text-black hover:brightness-110"
           >
-            <RotateCcw className="h-4 w-4" /> Try again
-          </button>
+            <RotateCcw className="h-4 w-4" /> {t("storeDashboard.tryAgain")} </button>
         </div>
       ) : !data ? (
         <div className="mt-6 flex justify-center py-4">
@@ -3977,9 +3824,8 @@ function BundlesPanel() {
                         {b.title}
                       </Link>
                       <div className={`text-xs ${subCls}`}>
-                        {b.contents.length} items · {b.salesCount ?? 0} sale{(b.salesCount ?? 0) === 1 ? "" : "s"} ·{" "}
-                        bought separately {b.sum}
-                        {b.savingsCents > 0 ? ` · fans save ${b.savings}` : ""}
+                        {b.contents.length} {t("storeDashboard.items")} {b.salesCount ?? 0} {t("storeDashboard.sale")}{(b.salesCount ?? 0) === 1 ? "" : "s"} ·{" "} {t("storeDashboard.boughtSeparately")} {b.sum}
+                        {b.savingsCents > 0 ? t("storeDashboard.fansSaveSavings", { savings: b.savings }) : ""}
                       </div>
                       <div className={`mt-1 text-xs ${subCls}`}>
                         {b.contents.map((c) => c.title).join(" · ")}
@@ -3994,16 +3840,16 @@ function BundlesPanel() {
                             : "border-red-500/30 bg-red-950/30 text-red-300"
                       }`}
                     >
-                      {!b.isPublic ? "Private" : b.sellable ? "Live" : "Needs attention — an item stopped selling"}
+                      {!b.isPublic ? t("storeDashboard.private") : b.sellable ? t("storeDashboard.live") : t("storeDashboard.needsAttentionItemStoppedSelling")}
                     </span>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <span className={`text-sm ${subCls}`}>Bundle price $</span>
+                    <span className={`text-sm ${subCls}`}>{t("storeDashboard.bundlePrice")}</span>
                     <input
                       value={editPrices[b.id] ?? (b.priceCents / 100).toFixed(2)}
                       onChange={(e) => setEditPrices((p) => ({ ...p, [b.id]: e.target.value }))}
                       inputMode="decimal"
-                      aria-label={`Price for ${b.title}`}
+                      aria-label={t("storeDashboard.priceForTitle", { title: b.title })}
                       className="w-24 rounded-lg border border-amber-500/30 bg-black/40 px-2 py-1.5 text-sm font-bold text-amber-200 outline-none focus:border-amber-400"
                     />
                     <button
@@ -4015,7 +3861,7 @@ function BundlesPanel() {
                       }}
                       className="rounded-full border border-amber-500/40 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/10 disabled:opacity-40"
                     >
-                      {savingId === b.id ? "Saving…" : "Save price"}
+                      {savingId === b.id ? t("storeDashboard.saving") : t("storeDashboard.savePrice")}
                     </button>
                     <button
                       type="button"
@@ -4023,11 +3869,10 @@ function BundlesPanel() {
                       onClick={() => void patchBundle(b.id, { isPublic: !b.isPublic })}
                       className="rounded-full border border-amber-500/40 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/10 disabled:opacity-40"
                     >
-                      {b.isPublic ? "Make private" : "Make public"}
+                      {b.isPublic ? t("storeDashboard.makePrivate") : t("storeDashboard.makePublic")}
                     </button>
                     <Link href={b.buyUrl} className="inline-flex items-center gap-1 text-xs text-amber-300 hover:underline">
-                      <ExternalLink className="h-3.5 w-3.5" /> Drop page
-                    </Link>
+                      <ExternalLink className="h-3.5 w-3.5" /> {t("storeDashboard.dropPage")} </Link>
                   </div>
                 </div>
               ))}
@@ -4035,12 +3880,9 @@ function BundlesPanel() {
           )}
 
           <div className={`mt-5 rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-amber-500/10 bg-black/40"}`}>
-            <div className={`text-sm font-bold ${headCls}`}>Build a new bundle</div>
+            <div className={`text-sm font-bold ${headCls}`}>{t("storeDashboard.buildNewBundle")}</div>
             {data.sellable.length < 2 ? (
-              <p className={`mt-2 text-sm ${subCls}`}>
-                You need at least 2 products for sale first — publish and price two tracks, videos, or series,
-                then package them here.
-              </p>
+              <p className={`mt-2 text-sm ${subCls}`}> {t("storeDashboard.youNeedAtLeast2")} </p>
             ) : (
               <>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -4074,8 +3916,8 @@ function BundlesPanel() {
                   <input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Bundle name — e.g. The Full Coronation"
-                    aria-label="Bundle name"
+                    placeholder={t("storeDashboard.bundleNameEGFull")}
+                    aria-label={t("storeDashboard.bundleName")}
                     className="min-w-52 flex-1 rounded-lg border border-amber-500/30 bg-black/40 px-3 py-2 text-sm text-amber-100 outline-none focus:border-amber-400"
                   />
                   <span className={`text-sm ${subCls}`}>$</span>
@@ -4084,7 +3926,7 @@ function BundlesPanel() {
                     onChange={(e) => setPriceDollars(e.target.value)}
                     inputMode="decimal"
                     placeholder="12.99"
-                    aria-label="Bundle price in dollars"
+                    aria-label={t("storeDashboard.bundlePriceInDollars")}
                     className="w-24 rounded-lg border border-amber-500/30 bg-black/40 px-2 py-2 text-sm font-bold text-amber-200 outline-none focus:border-amber-400"
                   />
                   <button
@@ -4093,17 +3935,15 @@ function BundlesPanel() {
                     disabled={!canCreate}
                     className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-5 py-2 text-sm font-bold text-black hover:brightness-110 disabled:opacity-50"
                   >
-                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-                    Create bundle
-                  </button>
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} {t("storeDashboard.createBundle")} </button>
                 </div>
                 <p className={`mt-2 text-xs ${subCls}`}>
                   {pickedItems.length < 2
-                    ? `Pick at least 2 items (${pickedItems.length} picked).`
-                    : `Bought separately: $${(pickedSumCents / 100).toFixed(2)}` +
+                    ? t("storeDashboard.pickAtLeast2Items", { length: pickedItems.length })
+                    : t("storeDashboard.boughtSeparatelyToFixed", { toFixed: (pickedSumCents / 100).toFixed(2) }) +
                       (savingCents > 0
-                        ? ` · at this price fans save $${(savingCents / 100).toFixed(2)} — shown honestly on the drop page.`
-                        : " · this price shows no saving (it's at or above the separate total).")}
+                        ? t("storeDashboard.atThisPriceFansSave", { toFixed: (savingCents / 100).toFixed(2) })
+                        : t("storeDashboard.thisPriceShowsNoSaving"))}
                 </p>
               </>
             )}
