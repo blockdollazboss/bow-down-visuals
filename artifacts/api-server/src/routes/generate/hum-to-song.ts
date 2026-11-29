@@ -320,9 +320,11 @@ router.post("/hum-to-song", requireAuth, upload.single("hum"), async (req, res) 
         analysis,
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Could not analyze that audio.";
+      /* W9-A01: the raw seam error is ffmpeg exec text (command line +
+         /tmp paths) — it goes to the server log only. The member
+         answer is the house sentence, never the raw message. */
       req.log.error({ err }, "[hum-to-song] analysis failed");
-      res.status(400).json({ error: msg });
+      res.status(400).json({ error: "Could not analyze that audio." });
     }
     return;
   }
