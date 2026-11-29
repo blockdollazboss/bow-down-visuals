@@ -11,6 +11,7 @@ import {
   faqJsonLd,
 } from "@/components/seo/seo-shell";
 import { TOOL_PAGES, TOOL_PAGE_MAP, VERTICAL_HUBS, type ToolSeo } from "@/data/seo-pages";
+import { useTranslation } from "react-i18next";
 
 /* ─── /tools/:tool — tool-category SEO page ("AI thumbnail maker", …) ─────
    Money pages: tool description, real template previews with deep-link CTAs,
@@ -20,6 +21,7 @@ import { TOOL_PAGES, TOOL_PAGE_MAP, VERTICAL_HUBS, type ToolSeo } from "@/data/s
    this header previously claimed the opposite.) */
 
 export function ToolSeoPage({ tool }: { tool: ToolSeo }) {
+  const { t } = useTranslation();
   const siblings = TOOL_PAGES.filter((t) => t.slug !== tool.slug).map((t) => ({
     label: t.name,
     href: t.path,
@@ -38,8 +40,8 @@ export function ToolSeoPage({ tool }: { tool: ToolSeo }) {
       title={tool.title}
       metaDescription={tool.metaDescription}
       breadcrumb={[
-        { label: "Home", href: "/" },
-        { label: "AI Tools", href: "/tools" },
+        { label: t("nav.home"), href: "/" },
+        { label: t("seoToolsIndex.ai_tools"), href: "/tools" },
         { label: tool.name },
       ]}
       jsonLdBlocks={[
@@ -61,10 +63,10 @@ export function ToolSeoPage({ tool }: { tool: ToolSeo }) {
 
       <SeoFeatureGrid heading={`Why creators use the ${tool.name}`} items={tool.features} />
 
-      <SeoFeatureGrid heading="How it works" items={tool.howItWorks} numbered />
+      <SeoFeatureGrid heading={t("seoToolPage.how_it_works")} items={tool.howItWorks} numbered />
 
       <SeoTemplateGrid
-        heading="Start from a proven template"
+        heading={t("seoToolPage.start_from_a_proven_template")}
         blurb={`Real ${tool.templateGalleryLabel} — click any card to preload it into the ${tool.name}, then make it yours.`}
         kind={tool.templateKind}
         slugs={tool.templateSlugs}
@@ -74,25 +76,25 @@ export function ToolSeoPage({ tool }: { tool: ToolSeo }) {
 
       <SeoFaq faqs={tool.faqs} />
 
-      <SeoSiblingNav heading="More AI tools" links={siblings} />
+      <SeoSiblingNav heading={t("seoToolPage.more_ai_tools")} links={siblings} />
 
       {relatedVerticals.length > 0 && (
-        <SeoSiblingNav heading="Built for your kind of creator" links={relatedVerticals} />
+        <SeoSiblingNav heading={t("seoToolPage.built_for_your_kind_of_creator")} links={relatedVerticals} />
       )}
 
       <SeoCtaBanner
         heading={`Ready to try the ${tool.name}?`}
-        blurb="Browsing is free and takes seconds. Open the tool, pick a template, and generate — credits only apply when you create."
+        blurb={t("seoToolPage.browsing_is_free_and_takes_seconds_open_the")}
         cta={{ label: tool.toolCtaLabel, href: tool.toolHref }}
       />
 
       <p className="mt-10 text-center text-sm text-white/35">
         <Link href="/tools" className="text-[#e8c86a]/80 hover:text-[#e8c86a]">
-          View all AI tools
+          {t("seoToolPage.view_all_ai_tools")}
         </Link>
         {" · "}
         <Link href="/pricing" className="text-[#e8c86a]/80 hover:text-[#e8c86a]">
-          Pricing
+          {t("nav.pricing")}
         </Link>
       </p>
     </SeoPageShell>

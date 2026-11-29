@@ -5,6 +5,7 @@ import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { EmptyState, ChartSkeleton } from "@/components/discovery/cards";
 import { fetchSceneDirectory, type SceneCityEntry } from "@/lib/scenes";
+import { useTranslation } from "react-i18next";
 
 /* ─── /scenes — the Local Scenes directory ────────────────────────────────
    Part of the discovery family (charts / browse / genres), rendered in
@@ -14,7 +15,8 @@ import { fetchSceneDirectory, type SceneCityEntry } from "@/lib/scenes";
    An empty directory says exactly that. */
 
 export default function ScenesDirectory() {
-  usePageTitle("Local Scenes", "Every city with a real scene — the creators who declared it, their real shows, and the city's own chart.");
+  const { t } = useTranslation();
+  usePageTitle(t("worldCreateMedia.scenesTitle"), t("discoveryScenes.every_city_with_a_real_scene_the_creators"));
   const isLight = useIsLightTheme();
   const [cities, setCities] = useState<SceneCityEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -37,17 +39,16 @@ export default function ScenesDirectory() {
     <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
       <div className="mb-8 text-center">
         <p className="mb-2 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#e8c86a]">
-          <MapPin className="h-4 w-4" /> Local Scenes
+          <MapPin className="h-4 w-4" /> {t("worldCreateMedia.scenesTitle")}
         </p>
         <h1 className="text-3xl font-black tracking-tight md:text-5xl">
-          Every city with a{" "}
+          {t("discoveryScenes.every_city_with_a")}{" "}
           <span className="bg-gradient-to-b from-[#ffe9a8] to-[#c9a84c] bg-clip-text text-transparent">
-            real scene.
+            {t("discoveryScenes.real_scene")}
           </span>
         </h1>
         <p className={`mx-auto mt-3 max-w-xl text-sm md:text-base ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-          A city appears here only when creators on the platform declared it as their own —
-          its page maps their music, their real shows, and the city's own chart.
+          {t("discoveryScenes.a_city_appears_here_only_when_creators_on")}
         </p>
       </div>
 
@@ -56,16 +57,16 @@ export default function ScenesDirectory() {
       ) : failed ? (
         <EmptyState
           icon={<MapPin className="h-6 w-6" />}
-          title="Couldn't load the scenes."
-          blurb="Something went wrong on our end — this isn't an empty directory, it's a failed load."
+          title={t("discoveryScenes.couldn_t_load_the_scenes")}
+          blurb={t("discoveryScenes.something_went_wrong_on_our_end_this_isn_t")}
         />
       ) : !cities || cities.length === 0 ? (
         <EmptyState
           icon={<MapPin className="h-6 w-6" />}
-          title="No scenes yet."
-          blurb="No creator has declared a city yet, so there's no scene to show — a city gets a page the moment a real creator claims it in their profile."
+          title={t("discoveryScenes.no_scenes_yet")}
+          blurb={t("discoveryScenes.no_creator_has_declared_a_city_yet_so_there")}
           ctaHref="/charts"
-          ctaLabel="Browse the charts"
+          ctaLabel={t("discoveryScenes.browse_the_charts")}
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -88,7 +89,7 @@ export default function ScenesDirectory() {
                     <Users className="h-3.5 w-3.5" /> {city.creator_count} {city.creator_count === 1 ? "creator" : "creators"}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <CalendarDays className="h-3.5 w-3.5" /> {city.show_count} {city.show_count === 1 ? "show" : "shows"} coming up
+                    <CalendarDays className="h-3.5 w-3.5" /> {city.show_count} {city.show_count === 1 ? "show" : "shows"} {t("discoveryScenes.coming_up")}
                   </span>
                 </span>
               </span>

@@ -10,6 +10,7 @@ import { useFollowStates, CreateCta } from "@/components/discovery/FollowButton"
 import ShareMenu from "@/components/ShareMenu";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 
 /* ─── /genre/:genre — one sound's whole world ─────────────────────────────
    Creators AND their tracks AND their videos — everything links both ways. */
@@ -32,11 +33,12 @@ async function getJson<T>(path: string): Promise<T | null> {
 }
 
 export default function GenrePage() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [, params] = useRoute("/genre/:genre");
   const [location] = useLocation();
   const genre = decodeURIComponent(params?.genre ?? "");
-  usePageTitle(genre ? `${genre} Music` : "Genre", "Browse music by genre — find creators, tracks, and beats in the style you love, gathered in one place.");
+  usePageTitle(genre ? `${genre} Music` : t("samples.genre"), t("discoveryGenre.browse_music_by_genre_find_creators_tracks"));
   const vertical = useMemo(() => {
     const m = /[?&]vertical=([^&]*)/.exec(location);
     return m ? decodeURIComponent(m[1]) : null;
@@ -73,19 +75,19 @@ export default function GenrePage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
       <Link href="/genres" className="mb-4 inline-flex items-center gap-1 text-sm text-white/40 hover:text-[#e8c86a]">
-        <ChevronLeft className="h-4 w-4" /> All genres
+        <ChevronLeft className="h-4 w-4" /> {t("beats.allGenres")}
       </Link>
 
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#e8c86a]">
-            <Tags className="h-4 w-4" /> Genre
+            <Tags className="h-4 w-4" /> {t("samples.genre")}
           </p>
           <h1 className="text-3xl font-black tracking-tight md:text-5xl">
             {genre || "Unknown"}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-white/50">
-            The creators, the tracks, the videos — the whole {genre} universe in one place.
+            {t("discoveryGenre.the_creators_the_tracks_the_videos_the_whole")} {genre} {t("discoveryGenre.universe_in_one_place")}
           </p>
         </div>
         <ShareMenu
@@ -100,10 +102,10 @@ export default function GenrePage() {
       {loadError ? (
         <div className="rounded-2xl border border-primary/25 bg-zinc-950 p-10 text-center">
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-          <p className="mt-3 font-bold text-white">Couldn't load this genre.</p>
-          <p className="mt-1 text-sm text-white/50">Something went wrong on our end — the genre exists, it just couldn't load.</p>
+          <p className="mt-3 font-bold text-white">{t("discoveryGenre.couldn_t_load_this_genre")}</p>
+          <p className="mt-1 text-sm text-white/50">{t("discoveryGenre.something_went_wrong_on_our_end_the_genre")}</p>
           <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110">
-            <RotateCcw className="h-4 w-4" /> Try again
+            <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
           </button>
         </div>
       ) : loading || !data ? (
@@ -131,7 +133,7 @@ export default function GenrePage() {
             <section>
               <SectionHeader icon={<Disc3 className="h-5 w-5" />} title={`${genre} audio`} />
               {data.tracks.length === 0 ? (
-                <EmptyState title="No audio here yet" blurb={`Be the first ${genre} drop. The lane is yours.`} />
+                <EmptyState title={t("discoveryGenre.no_audio_here_yet")} blurb={`Be the first ${genre} drop. The lane is yours.`} />
               ) : (
                 <div className="grid gap-3">
                   {data.tracks.map((t, i) => (
@@ -143,7 +145,7 @@ export default function GenrePage() {
             <section>
               <SectionHeader icon={<Clapperboard className="h-5 w-5" />} title={`${genre} videos`} />
               {data.videos.length === 0 ? (
-                <EmptyState title="No videos here yet" blurb={`Be the first ${genre} video. The lane is yours.`} />
+                <EmptyState title={t("discoveryGenre.no_videos_here_yet")} blurb={`Be the first ${genre} video. The lane is yours.`} />
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2">
                   {data.videos.map((v, i) => (
@@ -156,9 +158,9 @@ export default function GenrePage() {
           {data.creators.length === 0 && data.tracks.length === 0 && data.videos.length === 0 && (
             <EmptyState
               title={`Nothing tagged "${genre}" yet`}
-              blurb="This sound is unclaimed. Drop something, tag it, and own it."
+              blurb={t("discoveryGenre.this_sound_is_unclaimed_drop_something_tag")}
               ctaHref="/choose-artist"
-              ctaLabel="Claim this genre"
+              ctaLabel={t("discoveryGenre.claim_this_genre")}
             />
           )}
         </>

@@ -33,7 +33,7 @@ const FORMATS: Array<{ key: ImportFormat; labelKey: string; blurbKey: string; ic
   { key: "audio", labelKey: "importPage.formatAudio", blurbKey: "importPage.formatAudioBlurb", icon: Music },
 ];
 
-const SUPPORTED = ["YouTube", "SoundCloud", "TikTok", "Instagram", "X", "Vimeo"];
+const SUPPORTED = ["YouTube", "thumbnail.platformSoundCloud", "audit.platformTikTok", "audit.platformInstagram", "X", "importPage.vimeo"];
 
 type JobStatus = "idle" | "starting" | "queued" | "processing" | "done" | "failed";
 
@@ -62,8 +62,8 @@ function formatBytes(
 
 export default function MediaImport() {
   const isLight = useIsLightTheme();
-  usePageTitle("Import Media", "Import your existing media into Bow Down Visuals and turn it into new content.");
   const { t } = useTranslation();
+  usePageTitle(t("nav.mediaImport"), t("importPage.import_your_existing_media_into_bow_down"));
   const { user } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
   const { addAsset } = useHubProject();
@@ -106,8 +106,8 @@ export default function MediaImport() {
               addAsset({
                 kind: data.mediaType === "audio" ? "song" : "video",
                 url: data.outputUrl,
-                label: data.title || "Imported media",
-                detail: "Media importer",
+                label: data.title || t("importPage.imported_media"),
+                detail: t("importPage.media_importer"),
               });
             } catch { /* hub unavailable — non-fatal */ }
           }
@@ -232,7 +232,7 @@ export default function MediaImport() {
                 />
               </div>
               <p className="mt-2 text-xs text-white/35">
-                {t("importPage.worksWith", { platforms: SUPPORTED.join(" · ") })}
+                {t("importPage.worksWith", { platforms: SUPPORTED.map((p) => t(p)).join(" · ") })}
               </p>
             </div>
 
@@ -339,13 +339,13 @@ export default function MediaImport() {
                 href={mediaType === "audio" ? `/audio-studio?tab=stems&audioUrl=${encodeURIComponent(outputUrl)}` : `/video-editor`}
                 className="inline-flex items-center justify-center gap-2 rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3 text-sm font-bold text-primary transition hover:bg-primary/20"
               >
-                <Scissors className="h-4 w-4" /> {t("importPage.useInStems", { defaultValue: mediaType === "audio" ? "Split stems" : "Open in editor" })}
+                <Scissors className="h-4 w-4" /> {t(mediaType === "audio" ? "importPage.useInStemsAudio" : "importPage.useInStemsEditor")}
               </Link>
               <Link
                 href={mediaType === "audio" ? `/make-song?audioUrl=${encodeURIComponent(outputUrl)}` : `/hooks?tab=styler&video=${encodeURIComponent(outputUrl)}`}
                 className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/[0.12] px-4 py-3 text-sm font-bold text-white/70 transition hover:border-white/25 hover:text-white"
               >
-                <Sparkles className="h-4 w-4" /> {t("importPage.useInSong", { defaultValue: mediaType === "audio" ? "Use in a song" : "Add captions" })}
+                <Sparkles className="h-4 w-4" /> {t(mediaType === "audio" ? "importPage.useInSongAudio" : "importPage.useInSongCaptions")}
               </Link>
               <Link
                 href="/my-clips"

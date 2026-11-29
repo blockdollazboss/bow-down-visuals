@@ -3,6 +3,7 @@ import { Link, useRoute } from "wouter";
 import { Hash, Loader2, ArrowLeft, Music2, Clapperboard, Trophy } from "lucide-react";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 
 /* ─── Hashtag hub — /hashtag/:tag ───────────────────────────────────────────
    Every tag is a doorway: shorts + videos + tracks + challenges, all linked.
@@ -31,6 +32,7 @@ function fmt(n: number): string {
 }
 
 export default function HashtagPage() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [, params] = useRoute("/hashtag/:tag");
   const tag = params?.tag ? decodeURIComponent(params.tag) : "";
@@ -41,7 +43,7 @@ export default function HashtagPage() {
      from loaded data. */
   const [loadError, setLoadError] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
-  usePageTitle(tag ? `#${tag}` : "Hashtag", "Posts and videos under this hashtag on Bow Down Visuals.");
+  usePageTitle(tag ? `#${tag}` : t("hashtag.hashtag"), t("hashtag.posts_and_videos_under_this_hashtag_on_bow"));
 
   useEffect(() => {
     let cancelled = false;
@@ -71,7 +73,7 @@ export default function HashtagPage() {
   return (
     <div className={`min-h-[calc(100dvh-4rem)] px-4 py-6 md:px-8`}>
       <Link href="/shorts" className={`py-3 -mt-3 mb-3 inline-flex items-center gap-2 text-sm hover:text-primary ${isLight ? "text-[#8A7A56]" : "text-white/60"}`}>
-        <ArrowLeft className="h-4 w-4" /> Back to Shorts
+        <ArrowLeft className="h-4 w-4" /> {t("hashtag.back_to_shorts")}
       </Link>
       <div className="mb-8 flex items-center gap-4">
         <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/15"><Hash className="h-8 w-8 text-primary" /></span>
@@ -83,44 +85,44 @@ export default function HashtagPage() {
 
       {loadError ? (
         <div className={`rounded-2xl border border-dashed p-10 text-center ${isLight ? "border-[#C9A84C]/40" : "border-white/15"}`} data-testid="hashtag-load-error">
-          <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>This hashtag couldn't load — it may have plenty tagged. Nothing was counted.</p>
+          <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>{t("hashtag.this_hashtag_couldn_t_load_it_may_have")}</p>
           <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-4 inline-block rounded-full bg-primary px-6 py-2.5 font-bold text-black">
-            Try again
+            {t("shop.retryLoad")}
           </button>
         </div>
       ) : !data || total === 0 ? (
         <div className={`rounded-2xl border border-dashed p-10 text-center ${isLight ? "border-[#C9A84C]/40" : "border-white/15"}`}>
-          <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>Nothing tagged #{tag} yet. Tag it first — own the search.</p>
+          <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>{t("hashtag.nothing_tagged")}{tag} {t("hashtag.yet_tag_it_first_own_the_search")}</p>
           <Link href="/publish?type=video&category=video" className="mt-4 inline-block rounded-full bg-primary px-6 py-2.5 font-bold text-black">
-            Post with #{tag}
+            {t("hashtag.post_with")}{tag}
           </Link>
         </div>
       ) : (
         <>
           {data.challenges.length > 0 && (
-            <Section title="Challenges" icon={<Trophy className="h-5 w-5 text-primary" />}>
+            <Section title={t("shorts.challenges")} icon={<Trophy className="h-5 w-5 text-primary" />}>
               {data.challenges.map((c) => (
                 <Link key={c.slug} href={`/challenge/${c.slug}`}
                   className={`rounded-xl border p-4 hover:border-primary/60 ${isLight ? "border-[#C9A84C]/40 bg-[#FBF6E9]" : "border-primary/30 bg-zinc-950"}`}>
                   <p className={`font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{c.title}</p>
-                  <p className="text-xs text-primary">{fmt(c.entry_count)} entries</p>
+                  <p className="text-xs text-primary">{fmt(c.entry_count)} {t("contests.entries")}</p>
                   {c.prize_text && <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/60"}`}>🏆 {c.prize_text}</p>}
                 </Link>
               ))}
             </Section>
           )}
           {data.shorts.length > 0 && (
-            <Section title="Shorts" icon={<Music2 className="h-5 w-5 text-primary" />}>
+            <Section title={t("nav.shorts")} icon={<Music2 className="h-5 w-5 text-primary" />}>
               {data.shorts.map((m) => <MediaTile key={m.id} m={m} kind="short" />)}
             </Section>
           )}
           {data.videos.length > 0 && (
-            <Section title="Videos" icon={<Clapperboard className="h-5 w-5 text-primary" />}>
+            <Section title={t("videoEditor.stockLibrary.typeVideo")} icon={<Clapperboard className="h-5 w-5 text-primary" />}>
               {data.videos.map((m) => <MediaTile key={m.id} m={m} kind="video" />)}
             </Section>
           )}
           {data.tracks.length > 0 && (
-            <Section title="Tracks" icon={<Music2 className="h-5 w-5 text-primary" />}>
+            <Section title={t("distribute.tracks_2")} icon={<Music2 className="h-5 w-5 text-primary" />}>
               {data.tracks.map((m) => <MediaTile key={m.id} m={m} kind="track" />)}
             </Section>
           )}

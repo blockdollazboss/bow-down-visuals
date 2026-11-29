@@ -13,6 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { VERTICALS, VERTICAL_META, verticalLabel, type VerticalKey } from "@/lib/verticals";
 import { resolveMedia, formatCount } from "@/lib/streaming";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 
 /* ─── /search — one box across the whole creator universe ─────────────────
    Creators, audio, videos, playlists. Vertical + genre filter chips.
@@ -39,11 +40,11 @@ interface SearchPayload {
 }
 
 const TYPE_TABS: Array<{ key: SearchType; label: string; icon: React.ReactNode }> = [
-  { key: "all", label: "Everything", icon: <SearchIcon className="h-4 w-4" /> },
-  { key: "creator", label: "Creators", icon: <Users className="h-4 w-4" /> },
-  { key: "track", label: "Audio", icon: <Disc3 className="h-4 w-4" /> },
-  { key: "video", label: "Videos", icon: <Clapperboard className="h-4 w-4" /> },
-  { key: "playlist", label: "Playlists", icon: <ListMusic className="h-4 w-4" /> },
+  { key: "all", label: "worldSocialDesk.exploreTypeAll", icon: <SearchIcon className="h-4 w-4" /> },
+  { key: "creator", label: "worldBoards.chTabCreators", icon: <Users className="h-4 w-4" /> },
+  { key: "track", label: "publish.kindAudio", icon: <Disc3 className="h-4 w-4" /> },
+  { key: "video", label: "videoEditor.stockLibrary.typeVideo", icon: <Clapperboard className="h-4 w-4" /> },
+  { key: "playlist", label: "playlistPitch.tabPlaylists", icon: <ListMusic className="h-4 w-4" /> },
 ];
 
 async function getJson<T>(path: string): Promise<T | null> {
@@ -95,8 +96,9 @@ function PlaylistCard({ playlist }: { playlist: PlaylistLite }) {
 }
 
 export default function Search() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
-  usePageTitle("Search", "Search Bow Down Visuals — find creators, songs, videos, beats, and storefronts from one box.");
+  usePageTitle(t("common.search"), t("discoverySearch.search_bow_down_visuals_find_creators_songs"));
   const [location] = useLocation();
   const initialQ = useMemo(() => {
     const m = /[?&]q=([^&]*)/.exec(location);
@@ -168,10 +170,10 @@ export default function Search() {
     <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
       <div className="mb-6 text-center">
         <h1 className="text-3xl font-black tracking-tight md:text-4xl">
-          Search the <span className="bg-gradient-to-b from-[#ffe9a8] to-[#c9a84c] bg-clip-text text-transparent">creator universe.</span>
+          {t("discoverySearch.search_the")} <span className="bg-gradient-to-b from-[#ffe9a8] to-[#c9a84c] bg-clip-text text-transparent">{t("discoverySearch.creator_universe")}</span>
         </h1>
         <p className="mt-2 text-sm text-white/50">
-          Creators, audio, videos, playlists — one box. The cheat code rewards the curious.
+          {t("discoverySearch.creators_audio_videos_playlists_one_box_the")}
         </p>
       </div>
 
@@ -184,13 +186,13 @@ export default function Search() {
         }}
       >
         <SearchIcon className="h-5 w-5 shrink-0 text-[#e8c86a]" />
-        <input aria-label="Search creators, tracks, videos, playlists…"
+        <input aria-label={t("worldSocialDesk.exploreSearchPlaceholder")}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
             setCommittedQ(e.target.value);
           }}
-          placeholder="Search creators, tracks, videos, playlists…"
+          placeholder={t("worldSocialDesk.exploreSearchPlaceholder")}
           className="w-full bg-transparent text-white placeholder:text-white/30 focus:outline-none"
         />
         {loading && <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[#e8c86a]" />}
@@ -220,7 +222,7 @@ export default function Search() {
           onClick={() => setVertical("all")}
           className={`rounded-full px-3 py-1 text-xs font-bold ${vertical === "all" ? "bg-white/15 text-white" : "text-white/40 hover:text-white"}`}
         >
-          All lanes
+          {t("worldDiscoveryBrowse.allLanes")}
         </button>
         {VERTICALS.map((v) => (
           <button aria-pressed={vertical === v}
@@ -269,10 +271,10 @@ export default function Search() {
       ) : loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-          <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't run that search.</p>
-          <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>Something went wrong on our end — that's not the same as no hits.</p>
+          <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("discoverySearch.couldn_t_run_that_search")}</p>
+          <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("discoverySearch.something_went_wrong_on_our_end_that_s_not")}</p>
           <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110">
-            <RotateCcw className="h-4 w-4" /> Try again
+            <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
           </button>
         </div>
       ) : !hasResults ? (
@@ -282,7 +284,7 @@ export default function Search() {
           <div className="space-y-10">
             {(type === "all" || type === "creator") && (data?.creators?.length ?? 0) > 0 && (
               <section>
-                <SectionHeader icon={<Users className="h-5 w-5" />} title="Creators" />
+                <SectionHeader icon={<Users className="h-5 w-5" />} title={t("worldBoards.chTabCreators")} />
                 <div className="grid grid-cols-2 gap-4">
                   {data!.creators!.map((c) => (
                     <CreatorCard key={c.id} creator={c} followState={followStates[c.id]} />
@@ -292,7 +294,7 @@ export default function Search() {
             )}
             {(type === "all" || type === "track") && (data?.tracks?.length ?? 0) > 0 && (
               <section>
-                <SectionHeader icon={<Disc3 className="h-5 w-5" />} title="Audio" />
+                <SectionHeader icon={<Disc3 className="h-5 w-5" />} title={t("publish.kindAudio")} />
                 <div className="grid gap-3">
                   {data!.tracks!.map((t) => (
                     <TrackRow key={t.id} track={t} />
@@ -304,7 +306,7 @@ export default function Search() {
           <div className="space-y-10">
             {(type === "all" || type === "video") && (data?.videos?.length ?? 0) > 0 && (
               <section>
-                <SectionHeader icon={<Clapperboard className="h-5 w-5" />} title="Videos" />
+                <SectionHeader icon={<Clapperboard className="h-5 w-5" />} title={t("videoEditor.stockLibrary.typeVideo")} />
                 <div className="grid gap-4 sm:grid-cols-2">
                   {data!.videos!.map((v) => (
                     <VideoCard key={v.id} video={v} />
@@ -314,7 +316,7 @@ export default function Search() {
             )}
             {(type === "all" || type === "playlist") && (data?.playlists?.length ?? 0) > 0 && (
               <section>
-                <SectionHeader icon={<ListMusic className="h-5 w-5" />} title="Playlists" />
+                <SectionHeader icon={<ListMusic className="h-5 w-5" />} title={t("playlistPitch.tabPlaylists")} />
                 <div className="grid gap-3">
                   {data!.playlists!.map((pl) => (
                     <PlaylistCard key={pl.id} playlist={pl} />
@@ -328,14 +330,14 @@ export default function Search() {
 
       {committedQ.trim() && vertical !== "all" && (
         <p className="mt-8 text-center text-sm text-white/40">
-          Browsing the {verticalLabel(vertical)} lane?{" "}
+          {t("discoverySearch.browsing_the")} {verticalLabel(vertical)} lane?{" "}
           <Link href={`/vertical/${vertical}`} className="font-bold text-[#e8c86a] hover:underline">
-            Open the {VERTICAL_META[vertical].label} hub →
+            {t("discoverySearch.open_the")} {VERTICAL_META[vertical].label} {t("discoverySearch.hub")}
           </Link>
         </p>
       )}
 
-      <CreateCta headline="Can't find it? Be it." />
+      <CreateCta headline={t("discoverySearch.can_t_find_it_be_it")} />
     </div>
   );
 }

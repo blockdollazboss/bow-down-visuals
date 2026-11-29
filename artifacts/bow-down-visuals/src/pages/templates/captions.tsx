@@ -22,15 +22,15 @@ const PLATFORM_LABEL: Record<string, string> = {
   tiktok: "TikTok",
   instagram: "Instagram",
   youtube: "YouTube",
-  twitter: "X / Twitter",
+  twitter: "nicheAnalyzerPanel.platformX",
 };
 
 export default function CaptionPacks() {
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
   usePageTitle(
-    "Social Media Caption Packs — Free Ideas & AI Generator",
-    "Browse free caption packs for launches, promos, and everyday posts. Click any pack to generate captions with AI."
+    t("templatesCaptions.social_media_caption_packs_free_ideas_ai"),
+    t("templatesCaptions.browse_free_caption_packs_for_launches")
   );
   const [category, setCategory] = useState<string>("All");
 
@@ -42,9 +42,9 @@ export default function CaptionPacks() {
   const itemListJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Social Media Caption Packs",
+    name: t("templatesCaptions.social_media_caption_packs"),
     description:
-      "Free caption packs for launches, promos, and everyday posts — generate them with AI.",
+      t("templatesCaptions.free_caption_packs_for_launches_promos_and"),
     url: "https://bowdownvisuals.com/templates/captions",
     numberOfItems: CAPTION_PACKS.length,
     itemListElement: CAPTION_PACKS.map((p, i) => ({
@@ -61,15 +61,12 @@ export default function CaptionPacks() {
       <div className="mx-auto max-w-6xl px-6 py-16">
         <LuxReveal>
           <div className="text-center mb-10">
-            <MarketingBadge variant="kicker">Free template gallery</MarketingBadge>
+            <MarketingBadge variant="kicker">{t("videoTemplatesPage.kicker")}</MarketingBadge>
             <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-              Caption <span className="text-[#e8c86a]">Packs</span>
+              {t("hooks.pfCaptionLabel")} <span className="text-[#e8c86a]">{t("templatesCaptions.packs")}</span>
             </h1>
             <p className="mt-4 text-white/50 max-w-2xl mx-auto">
-              Done-for-you caption starters for launches, promos, and everyday
-              posts. Pick a pack, hit “Use this pack,” and our AI writes
-              captions in your tone — free to browse with your account, credits apply when you
-              generate.
+              {t("templatesCaptions.done_for_you_caption_starters_for_launches")}
             </p>
           </div>
         </LuxReveal>
@@ -109,7 +106,7 @@ export default function CaptionPacks() {
                 <p className={`text-sm mb-4 flex-1 ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{pack.blurb}</p>
                 <div className={`rounded-xl border px-4 py-3 mb-3 ${isLight ? "bg-[#C9A84C]/[0.10] border-[#C9A84C]/30" : "bg-black/40 border-white/[0.07]"}`}>
                   <p className={`text-[11px] uppercase tracking-wider mb-1 ${isLight ? "text-[#8A7A56]" : "text-white/35"}`}>
-                    Topic starter
+                    {t("templatesCaptions.topic_starter")}
                   </p>
                   <p className={`text-sm font-bold ${isLight ? "text-[#2A1E07]" : "text-white/90"}`}>
                     “{pack.topic}”
@@ -126,7 +123,7 @@ export default function CaptionPacks() {
                 <Link href={`/hooks?tab=captions&template=${pack.slug}`}>
                   <Button className="w-full bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110">
                     <Sparkles className="h-4 w-4 mr-2" />
-                    Use this pack
+                    {t("templatesCaptions.use_this_pack")}
                     <ArrowRight className="h-4 w-4 ml-2" />
                   </Button>
                 </Link>
@@ -138,19 +135,17 @@ export default function CaptionPacks() {
         {/* Bottom CTA */}
         <div className="mt-16 text-center rounded-2xl border border-[#c9a84c]/25 bg-gradient-to-b from-[#c9a84c]/[0.07] to-transparent p-10">
           <h2 className="text-2xl font-bold mb-3">
-            Need captions for something else?
+            {t("templatesCaptions.need_captions_for_something_else")}
           </h2>
           <p className="text-white/50 mb-6 max-w-xl mx-auto text-sm">
-            Hook Studio writes captions for any topic, platform, and tone —
-            plus scroll-stopping hooks and pre-flight virality checks in the
-            same place.
+            {t("templatesCaptions.hook_studio_writes_captions_for_any_topic")}
           </p>
           <Link href="/hooks?tab=captions">
             <Button
               variant="outline"
               className="border-[#c9a84c]/40 text-[#e8c86a] hover:bg-[#c9a84c]/10"
             >
-              Open Caption Writer <ArrowRight className="h-4 w-4 ml-2" />
+              {t("templatesCaptions.open_caption_writer")} <ArrowRight className="h-4 w-4 ml-2" />
             </Button>
           </Link>
         </div>
@@ -158,14 +153,10 @@ export default function CaptionPacks() {
         {/* SEO copy block */}
         <div className="mt-16 max-w-3xl mx-auto text-sm text-white/40 space-y-4">
           <h2 className="text-lg font-bold text-white/70">
-            Why captions do more than you think
+            {t("templatesCaptions.why_captions_do_more_than_you_think")}
           </h2>
           <p>
-            A great caption does three jobs: it gives the algorithm keywords
-            to rank you on, it gives viewers a reason to comment, and it
-            carries your call-to-action — stream the song, buy the ticket,
-            join the list. Most creators dash off a caption in 10 seconds and
-            leave all three on the table.
+            {t("templatesCaptions.a_great_caption_does_three_jobs_it_gives")}
           </p>
           <p>
             Every pack above is built on caption structures that drive saves,

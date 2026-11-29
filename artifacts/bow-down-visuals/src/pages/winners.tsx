@@ -12,8 +12,9 @@ import ShareMenu from "@/components/ShareMenu";
 import ContestHubWidget from "@/components/challenges/ContestHubWidget";
 import { formatBucs, formatBucsShort, ordinal } from "@/lib/visual-bucs";
 import { buildWinnerReelHref } from "@/lib/video-templates";
+import { useTranslation } from "react-i18next";
 
-const DESCRIPTION = "The Winners' Circle: meet the creators taking home Bow Down Visuals challenge crowns, and see the winning work that earned them.";
+const DESCRIPTION = "winners.the_winners_circle_meet_the_creators_taking";
 
 /* ─── Winners' circle ──────────────────────────────────────────────────────
    /winners                  — all-time hall of fame (SEO-indexable)
@@ -41,9 +42,9 @@ interface ChallengeWinnersResponse {
 }
 
 const PLACE_STYLE: Record<number, { ring: string; badge: string; label: string; icon: "crown" | "medal" }> = {
-  1: { ring: "border-primary/70", badge: "bg-primary text-black", label: "Champion", icon: "crown" },
-  2: { ring: "border-zinc-300/50", badge: "bg-zinc-300 text-black", label: "Runner-up", icon: "medal" },
-  3: { ring: "border-amber-700/60", badge: "bg-amber-700 text-white", label: "3rd place", icon: "medal" },
+  1: { ring: "border-primary/70", badge: "bg-primary text-black", label: "cheatCodeJackpot.championFallback", icon: "crown" },
+  2: { ring: "border-zinc-300/50", badge: "bg-zinc-300 text-black", label: "winners.runner_up", icon: "medal" },
+  3: { ring: "border-amber-700/60", badge: "bg-amber-700 text-white", label: "winners.3rd_place", icon: "medal" },
 };
 
 function PlaceIcon({ place, className }: { place: number; className?: string }) {
@@ -55,6 +56,7 @@ function PlaceIcon({ place, className }: { place: number; className?: string }) 
 
 /* ─── Shareable winner card ─────────────────────────────────────────────── */
 function WinnerCard({ w, showChallenge }: { w: WinnerItem; showChallenge: boolean }) {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const style = PLACE_STYLE[w.place] ?? PLACE_STYLE[3]!;
   const pageUrl = `https://bowdownvisuals.com/challenge/${w.challenge.slug}/winners`;
@@ -68,7 +70,7 @@ function WinnerCard({ w, showChallenge }: { w: WinnerItem; showChallenge: boolea
           <PlaceIcon place={w.place} className="h-6 w-6" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-primary">{ordinal(w.place)} place · {style.label}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-primary">{ordinal(w.place)} place · {t(style.label)}</p>
           {showChallenge && (
             <Link href={`/challenge/${w.challenge.slug}`} className="block truncate text-sm font-bold text-white hover:text-primary">
               {w.challenge.title}
@@ -104,12 +106,12 @@ function WinnerCard({ w, showChallenge }: { w: WinnerItem; showChallenge: boolea
           className="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary hover:underline"
           data-testid={`btn-build-winner-reel-${w.challenge.slug}-${w.place}`}
         >
-          <Clapperboard className="h-3.5 w-3.5" /> Build Winner Reel
+          <Clapperboard className="h-3.5 w-3.5" /> {t("winners.build_winner_reel")}
         </Link>
       </div>
       <div className="flex flex-wrap items-center gap-2 border-t border-white/10 px-4 py-2.5">
         <span className="mr-auto flex items-center gap-1.5 text-[11px] text-white/40">
-          <Share2 className="h-3.5 w-3.5" /> Share the crown
+          <Share2 className="h-3.5 w-3.5" /> {t("winners.share_the_crown")}
         </span>
         {/* Share-to-earn viral loop: tracked shares, ?ref= on the link, quest credit. */}
         <ShareMenu
@@ -126,6 +128,7 @@ function WinnerCard({ w, showChallenge }: { w: WinnerItem; showChallenge: boolea
 
 /* ─── Page ──────────────────────────────────────────────────────────────── */
 export default function WinnersPage() {
+  const { t } = useTranslation();
   const [isHof] = useRoute("/winners");
   const [, chParams] = useRoute("/challenge/:slug/winners");
   const slug = chParams?.slug ?? "";
@@ -172,11 +175,11 @@ export default function WinnersPage() {
   }, [perChallenge, slug, retryNonce]);
 
   const title = perChallenge
-    ? (ch ? `${ch.challenge.title} — Winners` : "Challenge Winners")
-    : "Winners' Circle — Hall of Fame";
+    ? (ch ? `${ch.challenge.title} — Winners` : t("winners.challenge_winners"))
+    : t("winners.winners_circle_hall_of_fame");
   const description = perChallenge
-    ? (ch ? `Winners of the "${ch.challenge.title}" challenge on Bow Down Visuals — prizes paid in Visual Bucs.` : "Challenge winners on Bow Down Visuals.")
-    : DESCRIPTION;
+    ? (ch ? `Winners of the "${ch.challenge.title}" challenge on Bow Down Visuals — prizes paid in Visual Bucs.` : t("winners.challenge_winners_on_bow_down_visuals"))
+    : t(DESCRIPTION);
   usePageTitle(title, description);
 
   const jsonLd = useMemo(() => {
@@ -236,19 +239,19 @@ export default function WinnersPage() {
                 {perChallenge ? `#${ch?.challenge.hashtag ?? slug}` : "All-time"}
               </p>
               <h1 className={`text-2xl font-black md:text-3xl ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
-                {perChallenge ? `${ch?.challenge.title ?? "Challenge"} — Winners` : "Winners' Circle"}
+                {perChallenge ? `${ch?.challenge.title ?? "Challenge"} — Winners` : t("nav.winnersCircle")}
               </h1>
               <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
                 {perChallenge
-                  ? "Crowned by community votes. Prizes paid in Visual Bucs."
-                  : "Every champion, every crown, every bag secured. This is the hall of fame."}
+                  ? t("winners.crowned_by_community_votes_prizes_paid_in")
+                  : t("winners.every_champion_every_crown_every_bag")}
               </p>
             </div>
           </div>
           {perChallenge && ch && (
             <Link href="/shorts"
               className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
-              Find the next challenge <ChevronRight className="h-4 w-4" />
+              {t("winners.find_the_next_challenge")} <ChevronRight className="h-4 w-4" />
             </Link>
           )}
         </div>
@@ -267,30 +270,30 @@ export default function WinnersPage() {
         ) : loadError ? (
           <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
             <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-            <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load the winners' circle.</p>
+            <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("winners.couldn_t_load_the_winners_circle")}</p>
             <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-              Something went wrong on our end — the crowns are safe, this page just couldn't reach them.
+              {t("winners.something_went_wrong_on_our_end_the_crowns")}
             </p>
             <button
               type="button"
               onClick={() => setRetryNonce((n) => n + 1)}
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
             >
-              <RotateCcw className="h-4 w-4" /> Try again
+              <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
             </button>
           </div>
         ) : !announced || notFound ? (
           <div className={`rounded-2xl border border-dashed p-10 text-center ${isLight ? "border-[#C9A84C]/40" : "border-white/15"}`}>
             <Crown className={`mx-auto h-10 w-10 ${isLight ? "text-[#C9A84C]" : "text-white/20"}`} />
-            <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>No crowns handed out yet.</p>
+            <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("winners.no_crowns_handed_out_yet")}</p>
             <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {perChallenge
-                ? "Winners haven't been announced for this challenge — the votes are still being counted."
-                : "The first challenge hasn't crowned a winner yet. That could be you."}
+                ? t("winners.winners_haven_t_been_announced_for_this")
+                : t("winners.the_first_challenge_hasn_t_crowned_a_winner")}
             </p>
             <Link href="/shorts"
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110">
-              <Sparkles className="h-4 w-4" /> Find a challenge to enter
+              <Sparkles className="h-4 w-4" /> {t("winners.find_a_challenge_to_enter")}
             </Link>
           </div>
         ) : (
@@ -305,15 +308,14 @@ export default function WinnersPage() {
         {announced && (
           <div className={`mt-10 flex flex-col items-start gap-3 rounded-2xl border p-5 md:flex-row md:items-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
             <div className="flex-1">
-              <h2 className={`text-lg font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Your name belongs up there.</h2>
+              <h2 className={`text-lg font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("winners.your_name_belongs_up_there")}</h2>
               <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-                Enter a live challenge, rally votes on your entry, and take the crown —
-                prizes land straight in your Visual Bucs balance.
+                {t("winners.enter_a_live_challenge_rally_votes_on_your")}
               </p>
             </div>
             <Link href="/shorts"
               className="flex shrink-0 items-center gap-2 rounded-full bg-primary px-6 py-3 font-bold text-black hover:brightness-110">
-              <Trophy className="h-5 w-5" /> Enter a challenge
+              <Trophy className="h-5 w-5" /> {t("winners.enter_a_challenge")}
             </Link>
           </div>
         )}

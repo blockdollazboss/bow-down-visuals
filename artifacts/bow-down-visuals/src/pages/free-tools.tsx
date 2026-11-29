@@ -20,9 +20,9 @@ import {
    member pricing (75 VB hook analysis, 100 VB title studio) is
    unchanged and lives behind sign-in as before. */
 
-const TITLE = "Free Hook & Title Check — Score Your Video Opening Instantly";
+const TITLE = "freeTools.free_hook_title_check_score_your_video";
 const DESCRIPTION =
-  "Score your video's opening hook or title free — 3 instant checks a day, no account needed. See what's leaking views, then sign up for the full AI analysis and rewrites.";
+  "freeTools.score_your_video_s_opening_hook_or_title";
 
 interface FreeState {
   used: number;
@@ -154,10 +154,10 @@ export default function FreeTools() {
 
   return (
     <SeoPageShell
-      title={TITLE}
-      metaDescription={DESCRIPTION}
-      breadcrumb={[{ label: "Home", href: "/" }, { label: "AI Tools", href: "/tools" }, { label: "Free Hook & Title Check" }]}
-      jsonLdBlocks={[toolJsonLd(TITLE, DESCRIPTION, "/free-tools", "MultimediaApplication")]}
+      title={t(TITLE)}
+      metaDescription={t(DESCRIPTION)}
+      breadcrumb={[{ label: t("nav.home"), href: "/" }, { label: t("seoToolsIndex.ai_tools"), href: "/tools" }, { label: t("features.registry.free-tools.name") }]}
+      jsonLdBlocks={[toolJsonLd(t(TITLE), t(DESCRIPTION), "/free-tools", "MultimediaApplication")]}
     >
       <SeoHero
         kicker={tt("kicker", "Free tools")}
@@ -356,8 +356,8 @@ export default function FreeTools() {
       </section>
 
       <SeoCtaBanner
-        heading="The full toolkit is one account away"
-        blurb="Hooks, titles, thumbnails, clips, songs and videos — one connected studio where every tool hands off to the next."
+        heading={t("freeTools.the_full_toolkit_is_one_account_away")}
+        blurb={t("freeTools.hooks_titles_thumbnails_clips_songs_and")}
         cta={{ label: tt("signupButton", "Create a free account"), href: "/signup?next=/analytics-hub" }}
       />
     </SeoPageShell>

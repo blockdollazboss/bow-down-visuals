@@ -12,6 +12,7 @@ import {
 } from "@/lib/charts-radio";
 import { formatCount } from "@/lib/streaming";
 import { currentFanCode } from "@/lib/upg-fans";
+import { useTranslation } from "react-i18next";
 
 /* ─── Charts Radio (Stack-200 #156) ───────────────────────────────────
    The house's 24/7 station, docked where listeners already are: the
@@ -37,6 +38,7 @@ export function ChartsRadioPanel({
    *  radio holds no volume of its own; the scale IS its volume. */
   volumeScale?: number;
 }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { user, getAccessToken } = useAuth();
   const [station, setStation] = useState<RadioStationPayload | null>(null);
@@ -216,7 +218,7 @@ export function ChartsRadioPanel({
       className={`rounded-2xl border p-4 sm:p-5 ${
         compact ? "max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain sm:max-h-[calc(100dvh-7rem)]" : ""
       } ${shell}`}
-      aria-label="Charts Radio — the house station"
+      aria-label={t("chartsRadio.charts_radio_the_house_station")}
     >
       <div className="flex flex-wrap items-center gap-3">
         <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black">
@@ -224,7 +226,7 @@ export function ChartsRadioPanel({
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-black tracking-tight sm:text-lg">
-            Charts Radio{" "}
+            {t("chartsRadio.charts_radio")}{" "}
             <span className={`ml-1 align-middle text-[11px] font-bold uppercase tracking-widest ${station?.onAir ? "text-emerald-500" : sub}`}>
               {station?.onAir ? "● On air" : "24/7 house station"}
             </span>
@@ -232,7 +234,7 @@ export function ChartsRadioPanel({
           <p className={`truncate text-sm ${sub}`}>
             {now
               ? `Now spinning: ${now.title}${now.artistName ? ` — ${now.artistName}` : ""} (${radioEntryBadge(now)})`
-              : station?.tagline || "This week's chart and the newest drops, back to back."}
+              : station?.tagline || t("chartsRadio.this_week_s_chart_and_the_newest_drops_back")}
           </p>
         </div>
         {/* Compact (the World dock, 380px): the buttons take a
@@ -250,7 +252,7 @@ export function ChartsRadioPanel({
             className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] px-5 py-2 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-40"
           >
             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-            {playing ? "Pause" : current >= 0 ? "Resume" : "Play the station"}
+            {playing ? t("lufs.pause") : current >= 0 ? t("tutorials.resume") : t("chartsRadio.play_the_station")}
           </button>
           <button
             type="button"
@@ -263,7 +265,7 @@ export function ChartsRadioPanel({
                 : "border-white/15 text-white/80 hover:border-[#e8c86a]/40 hover:text-white"
             }`}
           >
-            <SkipForward className="h-4 w-4" /> Next
+            <SkipForward className="h-4 w-4" /> {t("common.next")}
           </button>
         </div>
       </div>
@@ -273,20 +275,20 @@ export function ChartsRadioPanel({
       {loadError && (
         <div className={`mt-3 flex items-center gap-2 text-sm ${sub}`}>
           <AlertTriangle className="h-4 w-4 text-amber-500" />
-          The station didn't load.
+          {t("chartsRadio.the_station_didn_t_load")}
           <button
             type="button"
             onClick={() => setRetryNonce((n) => n + 1)}
             className="inline-flex items-center gap-1 py-3 -my-3 font-bold text-[#b08d3e] hover:underline"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Retry
+            <RotateCcw className="h-3.5 w-3.5" /> {t("common.retry")}
           </button>
         </div>
       )}
 
       {station && !station.onAir && !loadError && (
         <p className={`mt-3 text-sm ${sub}`}>
-          Nothing playable is charting yet — the station signs on with the first charting tracks.
+          {t("chartsRadio.nothing_playable_is_charting_yet_the")}
         </p>
       )}
 
@@ -314,7 +316,7 @@ export function ChartsRadioPanel({
                 </span>
                 <span className={`shrink-0 text-xs font-bold ${sub}`}>{radioEntryBadge(e)}</span>
                 {typeof e.plays === "number" && (
-                  <span className={`shrink-0 text-xs ${sub}`}>{formatCount(e.plays)} plays</span>
+                  <span className={`shrink-0 text-xs ${sub}`}>{formatCount(e.plays)} {t("command.content_plays")}</span>
                 )}
               </button>
             </li>
@@ -323,14 +325,14 @@ export function ChartsRadioPanel({
       )}
       {compact && station?.onAir && (
         <p className={`mt-2 text-xs ${sub}`}>
-          Up next:{" "}
+          {t("chartsRadio.up_next")}{" "}
           {rotation
             .slice(0, 3)
             .map((e) => e.title)
             .join(" · ")}
           {" — "}
           <Link href="/charts" className="font-bold text-[#b08d3e] hover:underline">
-            full station on Charts
+            {t("chartsRadio.full_station_on_charts")}
           </Link>
         </p>
       )}

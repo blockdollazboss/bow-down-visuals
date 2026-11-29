@@ -9,25 +9,27 @@ import {
   collectionJsonLd,
 } from "@/components/seo/seo-shell";
 import { TOOL_PAGES, VERTICAL_HUBS, GENRE_HUBS } from "@/data/seo-pages";
+import { useTranslation } from "react-i18next";
 
 const SITE = "https://bowdownvisuals.com";
-const TITLE = "AI Tools for Creators — Thumbnails, Hooks, Videos, Songs & More";
+const TITLE = "seoToolsIndex.ai_tools_for_creators_thumbnails_hooks";
 const DESCRIPTION =
-  "Every AI tool on Bow Down Visuals: thumbnail maker, hook generator, caption writer, music video maker, clip cutter, and song maker. Members browse free.";
+  "seoToolsIndex.every_ai_tool_on_bow_down_visuals_thumbnail";
 
 /* ─── /tools — directory of every AI tool (SEO index page) ─────────────── */
 
 export default function ToolsIndex() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   return (
     <SeoPageShell
-      title={TITLE}
-      metaDescription={DESCRIPTION}
-      breadcrumb={[{ label: "Home", href: "/" }, { label: "AI Tools" }]}
+      title={t(TITLE)}
+      metaDescription={t(DESCRIPTION)}
+      breadcrumb={[{ label: t("nav.home"), href: "/" }, { label: t("seoToolsIndex.ai_tools") }]}
       jsonLdBlocks={[
         collectionJsonLd(
-          TITLE,
-          DESCRIPTION,
+          t(TITLE),
+          t(DESCRIPTION),
           "/tools",
           TOOL_PAGES.map((t) => ({
             name: t.name,
@@ -38,15 +40,15 @@ export default function ToolsIndex() {
       ]}
     >
       <SeoHero
-        kicker="The toolkit"
-        h1Lead="AI Tools for"
-        h1Gold="Creators"
+        kicker={t("seoToolsIndex.the_toolkit")}
+        h1Lead={t("seoForIndex.ai_tools_for")}
+        h1Gold={t("worldBoards.chTabCreators")}
         intro={[
-          "One connected toolkit for the entire creator workflow — from the first idea to the posted release. Every tool hands off to the next, so a song becomes a video, a video becomes clips, and clips become posts.",
-          "Members browse everything free. Credits only apply when you generate.",
+          t("seoToolsIndex.one_connected_toolkit_for_the_entire"),
+          t("seoToolsIndex.members_browse_everything_free_credits_only"),
         ]}
-        primaryCta={{ label: "Open the Thumbnail Maker", href: "/thumbnail-maker" }}
-        secondaryCta={{ label: "See pricing", href: "/pricing" }}
+        primaryCta={{ label: t("seoToolsIndex.open_the_thumbnail_maker"), href: "/thumbnail-maker" }}
+        secondaryCta={{ label: t("seoToolsIndex.see_pricing"), href: "/pricing" }}
       />
 
       <section className="mb-14">
@@ -59,30 +61,30 @@ export default function ToolsIndex() {
               <Wrench className="h-5 w-5 text-[#e8c86a]" />
             </div>
             <h2 className="text-lg font-bold mb-2 group-hover:text-[#e8c86a] transition-colors">
-              Free Hook &amp; Title Check
+              {t("features.registry.free-tools.name")}
             </h2>
             <p className="text-sm text-white/50 mb-5 flex-1">
-              Score your video&apos;s opening hook or title instantly — your first 3 checks every day are free.
+              {t("seoToolsIndex.score_your_video_s_opening_hook_or_title")}
             </p>
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#e8c86a]">
-              Try it free <ArrowRight className="h-4 w-4" />
+              {t("seoToolsIndex.try_it_free")} <ArrowRight className="h-4 w-4" />
             </span>
           </Link>
-          {TOOL_PAGES.map((t) => (
+          {TOOL_PAGES.map((tool) => (
             <Link
-              key={t.slug}
-              href={t.path}
+              key={tool.slug}
+              href={tool.path}
               className={`group flex flex-col rounded-2xl border p-6 transition-colors hover:border-[#e8c86a]/40 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}
             >
               <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#e8c86a]/12">
                 <Wrench className="h-5 w-5 text-[#e8c86a]" />
               </div>
               <h2 className="text-lg font-bold mb-2 group-hover:text-[#e8c86a] transition-colors">
-                {t.name}
+                {tool.name}
               </h2>
-              <p className="text-sm text-white/50 mb-5 flex-1">{t.metaDescription}</p>
+              <p className="text-sm text-white/50 mb-5 flex-1">{tool.metaDescription}</p>
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#e8c86a]">
-                Learn more <ArrowRight className="h-4 w-4" />
+                {t("seoToolsIndex.learn_more")} <ArrowRight className="h-4 w-4" />
               </span>
             </Link>
           ))}
@@ -90,7 +92,7 @@ export default function ToolsIndex() {
       </section>
 
       <SeoSiblingNav
-        heading="Who are you creating as?"
+        heading={t("seoToolsIndex.who_are_you_creating_as")}
         links={VERTICAL_HUBS.map((v) => ({
           label: `AI Tools for ${v.audience}`,
           href: v.path,
@@ -99,7 +101,7 @@ export default function ToolsIndex() {
       />
 
       <SeoSiblingNav
-        heading="Make music by genre"
+        heading={t("seoForIndex.make_music_by_genre")}
         links={GENRE_HUBS.map((g) => ({
           label: `Make ${g.name} with AI`,
           href: g.path,
@@ -108,9 +110,9 @@ export default function ToolsIndex() {
       />
 
       <SeoCtaBanner
-        heading="Start creating"
-        blurb="Pick a tool, browse its templates, and generate your first asset. New accounts start with free trial credits."
-        cta={{ label: "Get started", href: "/signup" }}
+        heading={t("command.brief_cta_create")}
+        blurb={t("seoToolsIndex.pick_a_tool_browse_its_templates_and")}
+        cta={{ label: t("seoForIndex.get_started"), href: "/signup" }}
       />
     </SeoPageShell>
   );

@@ -62,10 +62,10 @@ interface Superfan {
 }
 
 const TABS: { key: TabKey; label: string; icon: typeof ShieldAlert; cost: string }[] = [
-  { key: "moderate", label: "Moderation", icon: ShieldAlert, cost: "100 VB / 50 comments" },
-  { key: "replies", label: "Reply Drafts", icon: MessageSquareHeart, cost: "100 VB / batch" },
-  { key: "sentiment", label: "Sentiment", icon: BarChart3, cost: "100 VB / report" },
-  { key: "superfans", label: "Superfans", icon: Star, cost: "100 VB / scan" },
+  { key: "moderate", label: "community.tabs.moderate.label", icon: ShieldAlert, cost: "100 VB / 50 comments" },
+  { key: "replies", label: "community.tabs.replies.label", icon: MessageSquareHeart, cost: "100 VB / batch" },
+  { key: "sentiment", label: "community.tabs.sentiment.label", icon: BarChart3, cost: "100 VB / report" },
+  { key: "superfans", label: "community.tabs.superfans.label", icon: Star, cost: "100 VB / scan" },
 ];
 
 const SAMPLE_COMMENTS = `@sharkfan99: This song is a whole anthem, on repeat all day 🔥
@@ -464,8 +464,8 @@ function RepliesTab({ commentsText, onRestoreComments }: { commentsText: string;
 }
 
 export default function CommunityManager() {
-  usePageTitle("Community Manager", "Your AI community manager — moderation queue, smart reply drafts, sentiment dashboard, and superfan radar.");
   const { t } = useTranslation();
+  usePageTitle(t("community.ai_community_manager"), t("community.your_ai_community_manager_moderation_queue"));
   const { getAccessToken, refreshProfile } = useAuth();
   const isLight = useIsLightTheme();
   const panelCls = isLight ? "border-[#C9A84C]/35 bg-[#F7ECD2]/85" : "border-zinc-800 bg-zinc-950/80";
@@ -504,7 +504,7 @@ export default function CommunityManager() {
       refreshProfile();
       return null;
     }
-    if (!res.ok) throw new Error(apiErrorMessage(data, "Request failed — try again."));
+    if (!res.ok) throw new Error(apiErrorMessage(data, t("academy.errorRequestFailed")));
     refreshProfile();
     return data;
   }
@@ -529,7 +529,7 @@ export default function CommunityManager() {
       setModeratedCount((data.reviewed as number) ?? comments.length);
       setReviewed([]);
     } catch (err) {
-      setError(plainErrorText(err, "Moderation failed."));
+      setError(plainErrorText(err, t("community.moderation_failed")));
     } finally {
       setLoading(false);
     }
@@ -544,7 +544,7 @@ export default function CommunityManager() {
       if (!data) return;
       setSentiment((data.report as SentimentReport) ?? null);
     } catch (err) {
-      setError(plainErrorText(err, "Sentiment analysis failed."));
+      setError(plainErrorText(err, t("community.sentiment_analysis_failed")));
     } finally {
       setLoading(false);
     }
@@ -559,7 +559,7 @@ export default function CommunityManager() {
       if (!data) return;
       setSuperfans((data.superfans as Superfan[]) ?? []);
     } catch (err) {
-      setError(plainErrorText(err, "Superfan scan failed."));
+      setError(plainErrorText(err, t("community.superfan_scan_failed")));
     } finally {
       setLoading(false);
     }
@@ -620,11 +620,11 @@ export default function CommunityManager() {
             value={paste}
             onChange={(e) => setPaste(e.target.value)}
             rows={5}
-            placeholder={"One per line — @fan: loved this!\nPaste up to 200 comments."}
+            placeholder={t("community.one_per_line_fan_loved_this_npaste_up_to")}
             className={`w-full rounded-xl border bg-black/60 p-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-amber-400/50 focus:outline-none ${isLight ? "border-[#E0CFA8]" : "border-zinc-800"}`}
           />
           <p className="mt-2 text-xs text-zinc-500">
-            {parsePastedComments(paste).length} comments ready · copying and viewing is always free
+            {parsePastedComments(paste).length} {t("community.comments_ready_copying_and_viewing_is")}
           </p>
         </div>
 
@@ -644,7 +644,7 @@ export default function CommunityManager() {
               className="mb-5 flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 px-6 py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              Moderate comments · 100 VB / 50
+              {t("community.moderate_comments_100_vb_50")}
             </button>
             {moderatedCount > 0 && (
               <p className="mb-3 text-sm text-zinc-400">{t("community.reviewed")}<span className="font-bold text-white">{moderatedCount}</span> ·{" "}
@@ -668,7 +668,7 @@ export default function CommunityManager() {
                           {f.reasons.map((r) => (
                             <span key={r} className={`rounded-full px-2 py-0.5 text-[11px] ${innerCls}`}>{r}</span>
                           ))}
-                          <span className={`rounded-full px-2 py-0.5 text-[11px] ${innerCls}`}>severity {f.severity}</span>
+                          <span className={`rounded-full px-2 py-0.5 text-[11px] ${innerCls}`}>{t("community.severity")} {f.severity}</span>
                         </div>
                       </div>
                       {!done ? (
@@ -684,7 +684,7 @@ export default function CommunityManager() {
                         </div>
                       ) : (
                         <span className="shrink-0 text-xs text-zinc-400">
-                          {reviewed.includes(`remove:${f.index}`) ? "Marked for removal ✓" : "Approved ✓"}
+                          {reviewed.includes(`remove:${f.index}`) ? t("community.marked_for_removal") : t("sceneStudio.approvedCheck")}
                         </span>
                       )}
                     </div>
@@ -709,7 +709,7 @@ export default function CommunityManager() {
               className="mb-5 flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 px-6 py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              Run sentiment report · 100 VB
+              {t("community.run_sentiment_report_100_vb")}
             </button>
             {sentiment && (
               <div className="space-y-4">
@@ -780,7 +780,7 @@ export default function CommunityManager() {
               className="mb-5 flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 px-6 py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              Scan for superfans · 100 VB
+              {t("community.scan_for_superfans_100_vb")}
             </button>
             <div className="grid gap-3 md:grid-cols-2">
               {superfans.map((s, i) => (
@@ -792,7 +792,7 @@ export default function CommunityManager() {
                     <span className={`text-xs font-bold ${accentTx}`}>{s.score}/100</span>
                   </div>
                   <p className="mt-1 text-sm text-zinc-300">{s.why}</p>
-                  <p className="mt-1 text-xs text-zinc-500">{s.commentCount} comments in this batch</p>
+                  <p className="mt-1 text-xs text-zinc-500">{s.commentCount} {t("community.comments_in_this_batch")}</p>
                 </div>
               ))}
             </div>
@@ -811,9 +811,9 @@ export default function CommunityManager() {
           <div className="space-y-2.5">
             {(
               [
-                { key: "viral", label: "Viral comment alert", desc: "A comment is blowing up — jump in early" },
-                { key: "prRisk", label: "PR risk alert", desc: "Negativity spike or brewing controversy detected" },
-                { key: "superfan", label: "Superfan alert", desc: "A top supporter showed up — say thanks" },
+                { key: "viral", label: t("community.alerts.viral.label"), desc: t("community.alerts.viral.desc") },
+                { key: "prRisk", label: t("community.alerts.prRisk.label"), desc: t("community.alerts.prRisk.desc") },
+                { key: "superfan", label: t("community.alerts.superfan.label"), desc: t("community.alerts.superfan.desc") },
               ] as const
             ).map((a) => (
               <label key={a.key} className={`flex cursor-pointer items-center justify-between rounded-xl p-3 ${innerCls}`}>

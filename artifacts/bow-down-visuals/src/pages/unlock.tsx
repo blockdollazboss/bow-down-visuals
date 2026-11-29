@@ -4,6 +4,7 @@ import { useRoute, Link } from "wouter";
 import { AlertTriangle, CheckCircle2, Loader2, Lock, RotateCcw, Share2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 
 /* Public unlock-gate page (/unlock/:slug). The gate's content link is
    never in this page's data — it arrives only after the server verifies
@@ -12,7 +13,8 @@ import { usePageTitle } from "@/hooks/use-page-title";
 interface GateInfo { slug: string; title: string; action: "follow" | "share"; contentLabel: string; active: boolean }
 
 export default function UnlockGatePage() {
-  usePageTitle("Unlock", "Unlock exclusive content on Bow Down Visuals.");
+  const { t } = useTranslation();
+  usePageTitle(t("groupDetail.unlock"), t("unlock.unlock_exclusive_content_on_bow_down_visuals"));
   const { user, getAccessToken } = useAuth();
   const [, params] = useRoute("/unlock/:slug");
   const slug = params?.slug ?? "";
@@ -29,9 +31,9 @@ export default function UnlockGatePage() {
       try {
         const res = await fetch(`/api/promote/unlock-gates/${encodeURIComponent(slug)}`);
         const json = await res.json().catch(() => ({}));
-        if (!res.ok || !json.gate) throw new Error(apiErrorMessage(json, "This unlock link doesn't exist."));
+        if (!res.ok || !json.gate) throw new Error(apiErrorMessage(json, t("unlock.this_unlock_link_doesn_t_exist")));
         setGate(json.gate);
-      } catch (e) { setError(plainErrorText(e, "Couldn't load this gate.")); }
+      } catch (e) { setError(plainErrorText(e, t("unlock.couldn_t_load_this_gate"))); }
     })();
   }, [slug, retryNonce]);
 
@@ -48,8 +50,8 @@ export default function UnlockGatePage() {
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.unlocked) { setState("unlocked"); setContentUrl(json.contentUrl); return; }
       setState("locked");
-      setMsg(apiErrorMessage(json, "Not unlocked yet — complete the step first, then try again."));
-    } catch { setState("locked"); setMsg("Couldn't check the unlock — try again."); }
+      setMsg(apiErrorMessage(json, t("unlock.not_unlocked_yet_complete_the_step_first")));
+    } catch { setState("locked"); setMsg(t("unlock.couldn_t_check_the_unlock_try_again")); }
   }
 
   async function doShare() {
@@ -57,7 +59,7 @@ export default function UnlockGatePage() {
     const url = window.location.href;
     const canShare = typeof navigator !== "undefined" && "share" in navigator;
     try {
-      if (canShare) await navigator.share({ title: gate?.title ?? "Exclusive", url });
+      if (canShare) await navigator.share({ title: gate?.title ?? t("beats.tierExclusiveLabel"), url });
       else await navigator.clipboard.writeText(url);
     } catch { /* dismissed — the share still needs recording below */ }
     try {
@@ -67,8 +69,8 @@ export default function UnlockGatePage() {
         headers: { "content-type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({ channel: canShare ? "native" : "copy" }),
       });
-      setMsg("Share recorded on your account — now unlock it.");
-    } catch { setMsg("Couldn't record your share — try again."); }
+      setMsg(t("unlock.share_recorded_on_your_account_now_unlock_it"));
+    } catch { setMsg(t("unlock.couldn_t_record_your_share_try_again")); }
   }
 
   return (
@@ -84,27 +86,27 @@ export default function UnlockGatePage() {
               <p className="mt-4 text-sm text-red-300">{error}</p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <button type="button" onClick={() => setRetryNonce((n) => n + 1)} data-testid="unlock-retry-door" className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-black text-black transition hover:brightness-110">
-                  <RotateCcw className="h-4 w-4" /> Try again
+                  <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
                 </button>
                 <Link href="/" data-testid="unlock-home-door" className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-6 py-3 text-sm font-bold text-white/80 transition hover:border-primary/50 hover:text-primary">
-                  Back home
+                  {t("tipPage.backHome")}
                 </Link>
               </div>
             </div>
           ) : !gate ? (
-            <p className="text-sm text-white/40"><Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-primary" />Loading…</p>
+            <p className="text-sm text-white/40"><Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-primary" />{t("shorts.loading")}</p>
           ) : (
             <>
               <Lock className="mx-auto h-10 w-10 text-primary" />
               <h1 className="mt-4 font-display text-2xl font-black">{gate.title}</h1>
               <p className="mt-2 text-sm text-white/55">
                 {gate.action === "follow"
-                  ? "Follow the artist on Bow Down Visuals to unlock this. We check your real follow — no honor system."
-                  : "Share this page to unlock. Your share is recorded on your account first — that's what opens the gate."}
+                  ? t("unlock.follow_the_artist_on_bow_down_visuals_to")
+                  : t("unlock.share_this_page_to_unlock_your_share_is")}
               </p>
               {gate.action === "share" && state !== "unlocked" && (
                 <button onClick={doShare} className="mt-5 inline-flex items-center gap-2 rounded-xl border border-white/15 px-5 py-2.5 text-sm font-bold text-white/80 transition hover:border-primary/50 hover:text-primary">
-                  <Share2 className="h-4 w-4" /> Share this page
+                  <Share2 className="h-4 w-4" /> {t("linkInBio.public.share")}
                 </button>
               )}
               {state === "unlocked" && contentUrl ? (
@@ -114,11 +116,11 @@ export default function UnlockGatePage() {
               ) : (
                 <button onClick={tryUnlock} disabled={state === "working"} className="ml-2 mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60">
                   {state === "working" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
-                  {user ? "Unlock it" : "Sign in to unlock"}
+                  {user ? t("unlock.unlock_it") : t("unlock.sign_in_to_unlock")}
                 </button>
               )}
               {msg && <p className={`mt-3 text-xs ${state === "locked" ? "text-amber-300" : "text-emerald-300"}`}>{msg}</p>}
-              <p className="mt-6 text-xs text-white/30">Made with Bow Down Visuals</p>
+              <p className="mt-6 text-xs text-white/30">{t("hubSpine.madeWith")}</p>
             </>
           )}
         </div>

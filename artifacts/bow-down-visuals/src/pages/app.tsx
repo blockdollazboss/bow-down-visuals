@@ -42,12 +42,12 @@ import { useTranslation } from "react-i18next";
    same lists from there so the two can never drift apart. */
 
 const FAQS = [
-  { q: "Is the app free?", a: "Yes — the app itself is free on every platform. AI features inside use your site's Visual Bucs at the same rates as the website." },
-  { q: "Do I need an account?", a: "Yes — the app, the extension and the web app all sign in with your Bow Down Visuals account, so your credits and projects carry over everywhere." },
-  { q: "Is sideloading the APK safe?", a: "The APK is built by us from the same code as the website and signed with our release key. The SHA-256 checksum under the Download button is the file's fingerprint — it matches the digest GitHub reports for the release, so you can verify the download is the real build." },
-  { q: "Is there a Windows or Mac download?", a: "No .exe or .dmg — and be wary of anyone offering one. The desktop app installs from your browser instead: open bowdownvisuals.com in Chrome, Edge or Safari and use Install / Add to Dock (steps above). It's the full studio in its own window, and it updates itself." },
-  { q: "What about iPhone?", a: "No App Store download needed — open bowdownvisuals.com in Safari, tap Share → Add to Home Screen, and the full studio installs as a web app on your home screen." },
-  { q: "Will it be on the Play Store?", a: "Eventually. Sideloading gets it in your hands today without waiting on store review." },
+  { q: "appPage.is_the_app_free", a: "appPage.yes_the_app_itself_is_free_on_every" },
+  { q: "download.do_i_need_an_account", a: "appPage.yes_the_app_the_extension_and_the_web_app" },
+  { q: "appPage.is_sideloading_the_apk_safe", a: "appPage.the_apk_is_built_by_us_from_the_same_code" },
+  { q: "appPage.is_there_a_windows_or_mac_download", a: "appPage.no_exe_or_dmg_and_be_wary_of_anyone" },
+  { q: "download.what_about_iphone", a: "download.no_app_store_download_needed_open" },
+  { q: "download.will_it_be_on_the_play_store", a: "download.eventually_sideloading_gets_it_in_your" },
 ];
 
 function StepsList({ steps }: { steps: { title: string; body: string }[] }) {
@@ -96,7 +96,7 @@ export default function AppPage() {
   const { t } = useTranslation();
   usePageTitle(
     t("appPage.metaTitle"),
-    "Get the Bow Down Visuals app — download the Android APK or the Chrome extension, or install the web app on iPhone, iPad, Windows and Mac.",
+    t("appPage.get_the_bow_down_visuals_app_download_the"),
   );
   const onAndroid = typeof navigator !== "undefined" && isAndroidDevice();
   const onIOS = typeof navigator !== "undefined" && isIOSDevice();
@@ -186,7 +186,7 @@ export default function AppPage() {
       <JsonLd data={{
         "@context": "https://schema.org",
         "@type": "WebPage",
-        name: "Get the App — Bow Down Visuals",
+        name: t("appPage.metaTitle"),
         url: "https://bowdownvisuals.com/app",
       }} />
       <div className="mx-auto max-w-4xl px-6 py-16">
@@ -395,8 +395,8 @@ export default function AppPage() {
           <div className="space-y-3 max-w-2xl mx-auto">
             {FAQS.map((f, i) => (
               <div key={i} className={`rounded-xl border p-5 ${isLight ? "border-[#C9A84C]/35 bg-[#FBF6E9] text-[#2A1E07]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <p className="text-sm font-semibold mb-1">{f.q}</p>
-                <p className="text-xs text-white/45">{f.a}</p>
+                <p className="text-sm font-semibold mb-1">{t(f.q)}</p>
+                <p className="text-xs text-white/45">{t(f.a)}</p>
               </div>
             ))}
           </div>

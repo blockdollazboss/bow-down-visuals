@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/hooks/use-page-title";
 import LiveChatPanel from "@/components/live/LiveChatPanel";
 import { reachApi, type PremiereDto } from "@/lib/reach-api";
+import { useTranslation } from "react-i18next";
 
 /* ── /premiere/:id — a scheduled first showing (Stack 9 #2) ─────────────
    Before the start: an honest countdown (the video is NOT served
@@ -17,6 +18,7 @@ import { reachApi, type PremiereDto } from "@/lib/reach-api";
    never dressed up as a live camera broadcast. */
 
 export default function PremierePage() {
+  const { t } = useTranslation();
   const [, params] = useRoute("/premiere/:id");
   const id = params?.id ?? "";
   const { getAccessToken } = useAuth();
@@ -26,7 +28,7 @@ export default function PremierePage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const syncedRef = useRef(false);
 
-  usePageTitle(premiere ? `${premiere.title} — Premiere` : "Premiere", "A scheduled first showing on Bow Down Visuals.");
+  usePageTitle(premiere ? `${premiere.title} — Premiere` : t("worldSocialDesk.eventsKindPremiere"), t("premiere.a_scheduled_first_showing_on_bow_down"));
 
   const fetchPremiere = useCallback(async () => {
     try {
@@ -105,16 +107,16 @@ export default function PremierePage() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-black p-6 text-center text-white">
         <Clapperboard className="h-10 w-10 text-[#C9A84C]/60" />
-        <p className="font-bold">That premiere doesn't exist.</p>
-        <Link href="/home" className="py-3 -my-3 text-sm text-[#e8c86a] underline">Back to the feed</Link>
+        <p className="font-bold">{t("premiere.that_premiere_doesn_t_exist")}</p>
+        <Link href="/home" className="py-3 -my-3 text-sm text-[#e8c86a] underline">{t("premiere.back_to_the_feed")}</Link>
       </div>
     );
   }
   if (load === "error") {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-black p-6 text-center text-white">
-        <p className="font-bold">The premiere couldn't load.</p>
-        <button type="button" onClick={() => void fetchPremiere()} className="rounded-full bg-amber-400 px-5 py-2 text-sm font-bold text-black">Try again</button>
+        <p className="font-bold">{t("premiere.the_premiere_couldn_t_load")}</p>
+        <button type="button" onClick={() => void fetchPremiere()} className="rounded-full bg-amber-400 px-5 py-2 text-sm font-bold text-black">{t("shop.retryLoad")}</button>
       </div>
     );
   }
@@ -129,7 +131,7 @@ export default function PremierePage() {
     <div className="min-h-screen bg-black text-white">
       <div className="mx-auto max-w-7xl px-4 py-8 md:px-8">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9A84C] px-3 py-1 text-xs font-black uppercase tracking-wider text-black">
-          <Clapperboard className="h-3.5 w-3.5" /> Premiere
+          <Clapperboard className="h-3.5 w-3.5" /> {t("worldSocialDesk.eventsKindPremiere")}
         </span>
         <h1 className="mt-3 text-2xl font-black tracking-tight">{premiere.title}</h1>
         {premiere.creator && (
@@ -143,7 +145,7 @@ export default function PremierePage() {
               {premiere.phase === "scheduled" && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
                   <CalendarClock className="h-10 w-10 text-[#C9A84C]/70" />
-                  <p className="text-lg font-black">The premiere starts in</p>
+                  <p className="text-lg font-black">{t("premiere.the_premiere_starts_in")}</p>
                   <p className="font-mono text-4xl font-black tabular-nums text-[#e8c86a]">
                     {hh > 0 ? `${hh}:` : ""}{String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
                   </p>
@@ -153,25 +155,25 @@ export default function PremierePage() {
                 </div>
               )}
               {premiere.phase === "cancelled" && (
-                <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-white/60">This premiere was cancelled by the creator.</div>
+                <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-white/60">{t("premiere.this_premiere_was_cancelled_by_the_creator")}</div>
               )}
               {(premiere.phase === "live" || premiere.phase === "ended") && premiere.videoUrl && (
                 <video ref={videoRef} src={premiere.videoUrl} controls={premiere.phase === "ended"} playsInline className="h-full w-full object-contain" data-testid="premiere-player" />
               )}
               {premiere.phase === "live" && (
                 <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#C9A84C] px-3 py-1 text-xs font-black uppercase tracking-wider text-black">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-black" /> Premiere — playing now
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-black" /> {t("premiere.premiere_playing_now")}
                 </span>
               )}
             </div>
-            {premiere.phase === "ended" && <p className="mt-3 text-sm text-white/50">The premiere has ended — this is now the regular watch page for the video. Thanks for watching it together.</p>}
-            {premiere.phase === "live" && <p className="mt-3 text-sm text-white/50">Everyone is watching at the same moment — if you just arrived, you're joining mid-video, right where the premiere is.</p>}
+            {premiere.phase === "ended" && <p className="mt-3 text-sm text-white/50">{t("premiere.the_premiere_has_ended_this_is_now_the")}</p>}
+            {premiere.phase === "live" && <p className="mt-3 text-sm text-white/50">{t("premiere.everyone_is_watching_at_the_same_moment_if")}</p>}
           </div>
           {premiere.chatStreamId ? (
             <LiveChatPanel streamId={premiere.chatStreamId} className="h-[440px] shrink-0 lg:h-auto lg:w-[340px]" />
           ) : (
             <div className="flex h-[200px] shrink-0 items-center justify-center rounded-2xl border border-white/10 p-4 text-center text-sm text-white/40 lg:w-[340px]">
-              Chat opens when the premiere starts.
+              {t("premiere.chat_opens_when_the_premiere_starts")}
             </div>
           )}
         </div>
@@ -182,6 +184,7 @@ export default function PremierePage() {
 
 /* ── Schedule-a-premiere form (used on the premieres strip) ─────────── */
 export function SchedulePremiereForm({ onScheduled }: { onScheduled?: (p: PremiereDto) => void }) {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [clips, setClips] = useState<Array<{ id: string; title: string | null; status: string }>>([]);
   const [clipId, setClipId] = useState("");
@@ -200,7 +203,7 @@ export function SchedulePremiereForm({ onScheduled }: { onScheduled?: (p: Premie
         const data = (await res.json()) as { clips: Array<{ id: string; title: string | null; status: string }> };
         setClips((data.clips ?? []).filter((c) => c.status === "completed"));
       } catch {
-        setLoadError("Your finished videos couldn't load, so a premiere can't be scheduled right now.");
+        setLoadError(t("worldLivePromo.premiereClipsFailed"));
       }
     })();
   }, [getAccessToken]);
@@ -218,35 +221,35 @@ export function SchedulePremiereForm({ onScheduled }: { onScheduled?: (p: Premie
             durationSeconds: Number(duration),
             scheduledAt: new Date(when).toISOString(),
           });
-          setNote("Premiere scheduled — share its page and everyone watches together at the start time.");
+          setNote(t("premiere.premiere_scheduled_share_its_page_and"));
           onScheduled?.(d.premiere);
         } catch (err) {
-          setNote(plainErrorText(err, "That premiere couldn't be scheduled."));
+          setNote(plainErrorText(err, t("worldLivePromo.premiereSaveFailed")));
         }
       }}
     >
-      <h2 className="flex items-center gap-2 text-lg font-black"><Clapperboard className="h-5 w-5 text-[#e8c86a]" /> Schedule a premiere</h2>
-      <p className="mt-1 text-sm text-white/50">A finished video, shown first at a set time — countdown, live chat, everyone in sync. After it ends it's a normal watch page.</p>
+      <h2 className="flex items-center gap-2 text-lg font-black"><Clapperboard className="h-5 w-5 text-[#e8c86a]" /> {t("worldLivePromo.premiereTitle")}</h2>
+      <p className="mt-1 text-sm text-white/50">{t("premiere.a_finished_video_shown_first_at_a_set_time")}</p>
       {loadError && <p className="mt-3 text-sm text-red-300">{loadError}</p>}
       <div className="mt-4 grid gap-3 md:grid-cols-2">
-        <select aria-label="Finished video" value={clipId} onChange={(e) => setClipId(e.target.value)} className="rounded-lg border border-white/15 bg-black px-3 py-2 text-sm focus:border-[#e8c86a] focus:outline-none">
-          <option value="">Pick a finished video…</option>
+        <select aria-label={t("premiere.finished_video")} value={clipId} onChange={(e) => setClipId(e.target.value)} className="rounded-lg border border-white/15 bg-black px-3 py-2 text-sm focus:border-[#e8c86a] focus:outline-none">
+          <option value="">{t("worldLivePromo.premiereClipPlaceholder")}</option>
           {clips.map((c) => (
-            <option key={c.id} value={c.id}>{c.title ?? "Untitled video"}</option>
+            <option key={c.id} value={c.id}>{c.title ?? t("worldLivePromo.untitledVideo")}</option>
           ))}
         </select>
-        <input aria-label="Premiere title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Premiere title" className="rounded-lg border border-white/15 bg-black px-3 py-2 text-sm focus:border-[#e8c86a] focus:outline-none" />
+        <input aria-label={t("worldLivePromo.premiereTitleField")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Premiere title" className="rounded-lg border border-white/15 bg-black px-3 py-2 text-sm focus:border-[#e8c86a] focus:outline-none" />
         <label className="text-xs text-white/50">
           Video length (seconds)
           <input type="number" min={10} max={14400} value={duration} onChange={(e) => setDuration(e.target.value)} className="mt-1 w-full rounded-lg border border-white/15 bg-black px-3 py-2 text-sm text-white focus:border-[#e8c86a] focus:outline-none" />
         </label>
         <label className="text-xs text-white/50">
-          Starts at
+          {t("clipGeneratorSection.startsAt")}
           <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="mt-1 w-full rounded-lg border border-white/15 bg-black px-3 py-2 text-sm text-white focus:border-[#e8c86a] focus:outline-none" />
         </label>
       </div>
       <button type="submit" disabled={!clipId || !title.trim() || !when} className="mt-4 rounded-full bg-[#e8c86a] px-5 py-2 text-sm font-bold text-black transition enabled:hover:scale-[1.02] disabled:opacity-50">
-        Schedule premiere
+        {t("worldLivePromo.premiereSave")}
       </button>
       {note && <p className="mt-3 text-sm text-white/60">{note}</p>}
     </form>

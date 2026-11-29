@@ -22,9 +22,9 @@ const GALLERIES = [
     slug: "videos",
     icon: Clapperboard,
     emoji: "🎬",
-    title: "Video Edit Templates",
+    title: "templatesIndex.video_edit_templates",
     blurb:
-      "Pro auto edits: photo dump montages, lyric sync cuts, product promos, before/after reveals and more. Drop in clips, get a finished video.",
+      "templatesIndex.pro_auto_edits_photo_dump_montages_lyric",
     count: `${VIDEO_TEMPLATE_METAS.length} templates`,
     live: true,
   },
@@ -32,9 +32,9 @@ const GALLERIES = [
     slug: "thumbnails",
     icon: ImageIcon,
     emoji: "🖼️",
-    title: "Thumbnail Templates",
+    title: "footer.thumbnailTemplates",
     blurb:
-      "High-CTR YouTube thumbnail styles for fitness, gaming, podcasts, finance and more.",
+      "templatesIndex.high_ctr_youtube_thumbnail_styles_for",
     count: `${THUMBNAIL_TEMPLATES.length} templates`,
     live: true,
   },
@@ -42,9 +42,9 @@ const GALLERIES = [
     slug: "hooks",
     icon: Zap,
     emoji: "🪝",
-    title: "Hook Templates",
+    title: "footer.hookTemplates",
     blurb:
-      "Scroll-stopping video hooks for Shorts, TikTok, and Reels — plug into Hook Studio.",
+      "templatesIndex.scroll_stopping_video_hooks_for_shorts",
     count: `${HOOK_TEMPLATES.length} templates`,
     live: true,
   },
@@ -52,9 +52,9 @@ const GALLERIES = [
     slug: "captions",
     icon: MessageSquare,
     emoji: "✍️",
-    title: "Caption Packs",
+    title: "footer.captionPacks",
     blurb:
-      "Done-for-you caption packs for launches, promos, and everyday posts.",
+      "templatesIndex.done_for_you_caption_packs_for_launches",
     count: `${CAPTION_PACKS.length} packs`,
     live: true,
   },
@@ -64,7 +64,7 @@ export default function TemplatesHub() {
   const { t } = useTranslation();
   const isLight = useIsLightTheme();
   usePageTitle(
-    "Creator Templates — Free to Browse With Your Account — Thumbnails, Hooks & Captions",
+    t("templatesIndex.creator_templates_free_to_browse_with_your"),
     "Templates for creators: YouTube thumbnail templates, video hook templates, and caption packs. Free to browse with your account — click any template to generate it with AI; credits apply when you generate."
   );
 
@@ -74,22 +74,21 @@ export default function TemplatesHub() {
         data={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "Creator Template Library",
+          name: t("templatesIndex.creator_template_library"),
           description:
-            "Creator templates: video edit templates, thumbnails, hooks, and captions — free to browse with your account, credits apply when you generate.",
+            t("templatesIndex.creator_templates_video_edit_templates"),
           url: "https://bowdownvisuals.com/templates",
         }}
       />
       <div className="mx-auto max-w-5xl px-6 py-16">
         <LuxReveal>
           <div className="text-center mb-12">
-            <MarketingBadge variant="kicker">Free for creators</MarketingBadge>
+            <MarketingBadge variant="kicker">{t("templatesIndex.free_for_creators")}</MarketingBadge>
             <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-              Template <span className={isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}>Library</span>
+              {t("worldCatalogLibrary.exportFieldTemplate")} <span className={isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}>{t("nav.library")}</span>
             </h1>
             <p className={`mt-4 max-w-2xl mx-auto ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-              Proven templates, free to browse with your account. Pick one and our AI builds it
-              for you — credits apply when you generate.
+              {t("templatesIndex.proven_templates_free_to_browse_with_your")}
             </p>
           </div>
         </LuxReveal>
@@ -99,13 +98,13 @@ export default function TemplatesHub() {
             <LuxReveal key={g.slug} delay={Math.min(i * 0.08, 0.24)}>
               <article className={`rounded-2xl border p-8 h-full flex flex-col transition-colors ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3] text-[#2A1E07] shadow-[0_10px_30px_rgba(122,90,18,0.12)] hover:border-[#C9A84C]/70" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] hover:border-[#e8c86a]/40"}`}>
                 <span className="text-4xl mb-4">{g.emoji}</span>
-                <h2 className="text-xl font-bold mb-2">{g.title}</h2>
-                <p className={`text-sm mb-2 flex-1 ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{g.blurb}</p>
+                <h2 className="text-xl font-bold mb-2">{t(g.title)}</h2>
+                <p className={`text-sm mb-2 flex-1 ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t(g.blurb)}</p>
                 <p className={`text-xs mb-5 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{g.count}</p>
                 {g.live ? (
                   <Link href={`/templates/${g.slug}`}>
                     <Button className="w-full bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110">
-                      Browse templates <ArrowRight className="h-4 w-4 ml-2" />
+                      {t("templatesIndex.browse_templates")} <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>
                   </Link>
                 ) : (
@@ -114,7 +113,7 @@ export default function TemplatesHub() {
                     variant="outline"
                     className="w-full border-white/10 text-white/30"
                   >
-                    Coming soon
+                    {t("home.teaserTitle")}
                   </Button>
                 )}
               </article>
@@ -126,14 +125,13 @@ export default function TemplatesHub() {
         <LuxReveal delay={0.1}>
           <div className="mt-12 text-center rounded-2xl border border-[#c9a84c]/25 bg-gradient-to-b from-[#c9a84c]/[0.07] to-transparent p-10">
             <Trophy className={`h-8 w-8 mx-auto mb-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />
-            <h2 className="text-2xl font-bold mb-3">Community Showcase</h2>
+            <h2 className="text-2xl font-bold mb-3">{t("templatesIndex.community_showcase")}</h2>
             <p className={`mb-6 max-w-xl mx-auto text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-              See what creators are making with Bow Down Visuals — thumbnails,
-              videos, and songs from the community.
+              {t("templatesIndex.see_what_creators_are_making_with_bow_down")}
             </p>
             <Link href="/showcase">
               <Button className="bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110">
-                Browse the showcase <ArrowRight className="h-4 w-4 ml-2" />
+                {t("templatesIndex.browse_the_showcase")} <ArrowRight className="h-4 w-4 ml-2" />
               </Button>
             </Link>
           </div>

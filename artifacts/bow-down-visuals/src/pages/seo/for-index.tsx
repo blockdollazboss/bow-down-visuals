@@ -9,25 +9,27 @@ import {
   collectionJsonLd,
 } from "@/components/seo/seo-shell";
 import { VERTICAL_HUBS, TOOL_PAGES, GENRE_HUBS } from "@/data/seo-pages";
+import { useTranslation } from "react-i18next";
 
 const SITE = "https://bowdownvisuals.com";
-const TITLE = "AI Tools by Creator Type — YouTubers, Podcasters, Streamers & More";
+const TITLE = "seoForIndex.ai_tools_by_creator_type_youtubers";
 const DESCRIPTION =
-  "AI toolkits tuned for your kind of creator: YouTubers, podcasters, streamers, musicians, TikTokers, and educators. Tools, templates, and workflows per lane.";
+  "seoForIndex.ai_toolkits_tuned_for_your_kind_of_creator";
 
 /* ─── /for — directory of creator vertical hubs (SEO index page) ───────── */
 
 export default function ForIndex() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   return (
     <SeoPageShell
-      title={TITLE}
-      metaDescription={DESCRIPTION}
-      breadcrumb={[{ label: "Home", href: "/" }, { label: "For Creators" }]}
+      title={t(TITLE)}
+      metaDescription={t(DESCRIPTION)}
+      breadcrumb={[{ label: t("nav.home"), href: "/" }, { label: t("footer.forCreators") }]}
       jsonLdBlocks={[
         collectionJsonLd(
-          TITLE,
-          DESCRIPTION,
+          t(TITLE),
+          t(DESCRIPTION),
           "/for",
           VERTICAL_HUBS.map((v) => ({
             name: `AI Tools for ${v.audience}`,
@@ -38,15 +40,15 @@ export default function ForIndex() {
       ]}
     >
       <SeoHero
-        kicker="Pick your lane"
-        h1Lead="Built for Your Kind"
-        h1Gold="of Creator"
+        kicker={t("seoForIndex.pick_your_lane")}
+        h1Lead={t("seoForIndex.built_for_your_kind")}
+        h1Gold={t("seoForIndex.of_creator")}
         intro={[
-          "Generic tools make generic content. Each hub below is a toolkit tuned for one kind of creator — the tools that matter, the templates that fit, and the workflow that actually ships.",
-          "Find your lane, steal the workflow, and start posting.",
+          t("seoForIndex.generic_tools_make_generic_content_each_hub"),
+          t("seoForIndex.find_your_lane_steal_the_workflow_and_start"),
         ]}
-        primaryCta={{ label: "Browse all AI tools", href: "/tools" }}
-        secondaryCta={{ label: "See live creator charts", href: "/browse" }}
+        primaryCta={{ label: t("seoForIndex.browse_all_ai_tools"), href: "/tools" }}
+        secondaryCta={{ label: t("seoForIndex.see_live_creator_charts"), href: "/browse" }}
       />
 
       <section className="mb-14">
@@ -61,11 +63,11 @@ export default function ForIndex() {
                 <Users className="h-5 w-5 text-[#e8c86a]" />
               </div>
               <h2 className="text-lg font-bold mb-2 group-hover:text-[#e8c86a] transition-colors">
-                AI Tools for {v.audience}
+                {t("seoForIndex.ai_tools_for")} {v.audience}
               </h2>
               <p className="text-sm text-white/50 mb-5 flex-1">{v.metaDescription}</p>
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#e8c86a]">
-                Explore the hub <ArrowRight className="h-4 w-4" />
+                {t("seoForIndex.explore_the_hub")} <ArrowRight className="h-4 w-4" />
               </span>
             </Link>
           ))}
@@ -73,7 +75,7 @@ export default function ForIndex() {
       </section>
 
       <SeoSiblingNav
-        heading="Every AI tool"
+        heading={t("seoForIndex.every_ai_tool")}
         links={TOOL_PAGES.map((t) => ({
           label: t.name,
           href: t.path,
@@ -82,7 +84,7 @@ export default function ForIndex() {
       />
 
       <SeoSiblingNav
-        heading="Make music by genre"
+        heading={t("seoForIndex.make_music_by_genre")}
         links={GENRE_HUBS.map((g) => ({
           label: `Make ${g.name} with AI`,
           href: g.path,
@@ -91,9 +93,9 @@ export default function ForIndex() {
       />
 
       <SeoCtaBanner
-        heading="Find your unfair advantage"
-        blurb="Pick your lane, grab the workflow, and ship your next post today. Members browse free — credits only when you generate."
-        cta={{ label: "Get started", href: "/signup" }}
+        heading={t("seoForIndex.find_your_unfair_advantage")}
+        blurb={t("seoForIndex.pick_your_lane_grab_the_workflow_and_ship")}
+        cta={{ label: t("seoForIndex.get_started"), href: "/signup" }}
       />
     </SeoPageShell>
   );
