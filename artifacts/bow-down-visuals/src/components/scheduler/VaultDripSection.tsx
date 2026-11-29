@@ -33,10 +33,10 @@ const inputClass =
   "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none";
 
 const DRIP_CAPTIONS = [
-  "Vault drip 💧 unreleased snippet — full drop soon.",
-  "From the vault 🔓 let me know if this one needs a full release.",
-  "Snippet SZN 🎧 rate this 1-10 in the comments.",
-  "Unreleased heat 🔥 should I finish this one?",
+  "vaultDrip.vault_drip_unreleased_snippet_full_drop_soon",
+  "vaultDrip.from_the_vault_let_me_know_if_this_one_caption",
+  "vaultDrip.snippet_szn_rate_this_1_10_in_the_comments",
+  "vaultDrip.unreleased_heat_should_i_finish_this_one_caption",
 ];
 
 export default function VaultDripSection() {
@@ -104,7 +104,7 @@ export default function VaultDripSection() {
         title: s.title ?? `Snippet ${i + 1}`,
         audioUrl,
         dropDate,
-        caption: `${DRIP_CAPTIONS[i % DRIP_CAPTIONS.length]} 🗓️ Drop ${i + 1}/${chosen.length}`,
+        caption: `${t(DRIP_CAPTIONS[i % DRIP_CAPTIONS.length])} 🗓️ Drop ${i + 1}/${chosen.length}`,
       };
     });
     setPlan(items);
@@ -146,7 +146,7 @@ export default function VaultDripSection() {
         description: t("vaultDrip.draftsCreatedDesc", { defaultValue: "Find them in the Drafts tab — schedule each to its drop date." }),
       });
     } catch (e) {
-      setError(plainErrorText(e, "Could not create drafts."));
+      setError(plainErrorText(e, t("vaultDrip.could_not_create_drafts")));
     } finally {
       setCreating(false);
     }
@@ -204,7 +204,7 @@ export default function VaultDripSection() {
                   >
                     <Music2 className={`h-4 w-4 shrink-0 ${active ? "text-primary" : "text-white/40"}`} />
                     <span className={`text-sm font-semibold truncate ${active ? "text-white" : "text-white/70"}`}>
-                      {s.title ?? "Untitled"}
+                      {s.title ?? t("publish.untitled")}
                     </span>
                     {active && <Check className="ml-auto h-4 w-4 shrink-0 text-primary" />}
                   </button>

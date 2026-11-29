@@ -633,108 +633,108 @@ const CATEGORIES: Category[] = [
  key: "video-ideas",
  icon: Clapperboard,
  freeIdeas: [
- "Day in the life of your artist persona — but every scene is a different music video set",
- "React to your own old songs and roast your past self",
- "Turn your song's lyrics into a 30-second movie trailer",
- "Film the same chorus in 5 wildly different locations, cut on the beat",
- "Behind-the-scenes of your AI video generation — show the prompts, show the magic",
- "POV: your song plays as the villain walks in slow motion",
- "Teach one bar of your verse, then challenge fans to flip it",
- "Green-screen yourself into famous album covers while your track plays",
- "Speedrun: write, record, and shoot a hook in 60 minutes",
- "Your song + a trending meme format = instant promo clip",
- "Acoustic-to-anthem: start stripped down, drop into the full mix",
- "Ask fans to pick your next single's cover art — then reveal the AI options",
+ "hooks.day_in_the_life_of_your_artist_persona_but",
+ "hooks.react_to_your_own_old_songs_and_roast_your",
+ "hooks.turn_your_song_s_lyrics_into_a_30_second",
+ "hooks.film_the_same_chorus_in_5_wildly_different",
+ "hooks.behind_the_scenes_of_your_ai_video",
+ "hooks.pov_your_song_plays_as_the_villain_walks_in",
+ "hooks.teach_one_bar_of_your_verse_then_challenge",
+ "hooks.green_screen_yourself_into_famous_album",
+ "hooks.speedrun_write_record_and_shoot_a_hook_in",
+ "hooks.your_song_a_trending_meme_format_instant",
+ "hooks.acoustic_to_anthem_start_stripped_down_drop",
+ "hooks.ask_fans_to_pick_your_next_single_s_cover",
  ],
  },
  {
  key: "hooks",
  icon: Zap,
  freeIdeas: [
- "Stop scrolling — this took 47 tries to get right",
- "POV: you just found your new favorite artist",
- "I bet you can't name this sample",
- "This song was made entirely by AI… or was it?",
- "Wait for the drop at 0:07",
- "Nobody talks about this part of being an independent artist",
- "I asked AI to finish my verse — here's what happened",
- "Your playlist is missing this",
- "This is what heartbreak sounds like in 2026",
- "One take. No edits. Full song.",
- "The label said no, so I did it myself",
- "Comment 'FIRE' and I'll drop the full version",
+ "hooks.stop_scrolling_this_took_47_tries_to_get",
+ "hooks.pov_you_just_found_your_new_favorite_artist",
+ "hooks.i_bet_you_can_t_name_this_sample",
+ "hooks.this_song_was_made_entirely_by_ai_or_was_it",
+ "hooks.wait_for_the_drop_at_0_07",
+ "hooks.nobody_talks_about_this_part_of_being_an",
+ "hooks.i_asked_ai_to_finish_my_verse_here_s_what",
+ "hooks.your_playlist_is_missing_this",
+ "hooks.this_is_what_heartbreak_sounds_like_in_2026",
+ "hooks.one_take_no_edits_full_song",
+ "hooks.the_label_said_no_so_i_did_it_myself",
+ "hooks.comment_fire_and_i_ll_drop_the_full_version",
  ],
  },
  {
  key: "thumbnails",
  icon: ImageIcon,
  freeIdeas: [
- "Split face: calm on the left, full performance energy on the right",
- "Giant gold text over a dark stage — 3 words max",
- "Your artist portrait with a glowing crown, black background",
- "Before/after: rough demo vs. final master waveform",
- "Close-up of hands on the mic, dramatic side lighting",
- "Red circle + arrow pointing at the wildest frame of your video",
- "You vs. the AI: side-by-side portrait showdown",
- "Neon city backdrop, you silhouetted in the center",
- "Freeze the exact frame the beat drops — add shockwave lines",
- "Stacked polaroids of every look from the shoot",
- "Dark room, single spotlight, gold jewelry catching the light",
- "Big shocked expression + the song title in bold condensed type",
+ "hooks.split_face_calm_on_the_left_full",
+ "hooks.giant_gold_text_over_a_dark_stage_3_words",
+ "hooks.your_artist_portrait_with_a_glowing_crown",
+ "hooks.before_after_rough_demo_vs_final_master",
+ "hooks.close_up_of_hands_on_the_mic_dramatic_side",
+ "hooks.red_circle_arrow_pointing_at_the_wildest",
+ "hooks.you_vs_the_ai_side_by_side_portrait_showdown",
+ "hooks.neon_city_backdrop_you_silhouetted_in_the",
+ "hooks.freeze_the_exact_frame_the_beat_drops_add",
+ "hooks.stacked_polaroids_of_every_look_from_the",
+ "hooks.dark_room_single_spotlight_gold_jewelry",
+ "hooks.big_shocked_expression_the_song_title_in",
  ],
  },
  {
  key: "song-concepts",
  icon: Music,
  freeIdeas: [
- "An anthem about quitting your 9-to-5 to chase the dream",
- "A late-night R&B confession recorded like a voicemail",
- "Trap banger about your hometown finally getting its shine",
- "A diss track aimed at your own self-doubt",
- "Love song for the grind — romance between you and the hustle",
- "Drill track narrated like a nature documentary",
- "Gospel-tinged hook about making it out, verses pure street poetry",
- "A breakup song where the 'ex' is your old sound",
- "Party starter built around a viral dance challenge",
- "Storytelling rap: one verse, one night, one decision that changed everything",
- "Afrobeats fusion celebrating your roots",
- "Cinematic intro track for your alter ego's origin story",
+ "hooks.an_anthem_about_quitting_your_9_to_5_to",
+ "hooks.a_late_night_r_b_confession_recorded_like_a",
+ "hooks.trap_banger_about_your_hometown_finally",
+ "hooks.a_diss_track_aimed_at_your_own_self_doubt",
+ "hooks.love_song_for_the_grind_romance_between_you",
+ "hooks.drill_track_narrated_like_a_nature",
+ "hooks.gospel_tinged_hook_about_making_it_out",
+ "hooks.a_breakup_song_where_the_ex_is_your_old",
+ "hooks.party_starter_built_around_a_viral_dance",
+ "hooks.storytelling_rap_one_verse_one_night_one_idea",
+ "hooks.afrobeats_fusion_celebrating_your_roots",
+ "hooks.cinematic_intro_track_for_your_alter_ego_s",
  ],
  },
  {
  key: "niche-picker",
  icon: Compass,
  freeIdeas: [
- "AI music video director — you make other artists' visuals",
- "The sample detective — you find and flip obscure samples on camera",
- "One-song-a-day challenger — relentless output niche",
- "Genre-blender — you fuse two genres nobody combined before",
- "The hook doctor — you fix weak choruses live",
- "Behind-the-beat educator — you teach production with personality",
- "Character artist — every release is a new persona with lore",
- "Hometown hero documentarian — you put your city on the map",
- "AI vs. human collaborator — every song is a man-vs-machine duel",
- "The remix royalty — you flip trending sounds weekly",
- "Lyric breakdown analyst — you decode bars like film theory",
- "Tiny-desk-style intimate performer — raw, no production hiding",
+ "hooks.ai_music_video_director_you_make_other_idea",
+ "hooks.the_sample_detective_you_find_and_flip",
+ "hooks.one_song_a_day_challenger_relentless_output",
+ "hooks.genre_blender_you_fuse_two_genres_nobody",
+ "hooks.the_hook_doctor_you_fix_weak_choruses_live",
+ "hooks.behind_the_beat_educator_you_teach",
+ "hooks.character_artist_every_release_is_a_new",
+ "hooks.hometown_hero_documentarian_you_put_your",
+ "hooks.ai_vs_human_collaborator_every_song_is_a",
+ "hooks.the_remix_royalty_you_flip_trending_sounds",
+ "hooks.lyric_breakdown_analyst_you_decode_bars",
+ "hooks.tiny_desk_style_intimate_performer_raw_no",
  ],
  },
  {
  key: "challenges",
  icon: Flame,
  freeIdeas: [
- "Post one clip every day for 30 days — no excuses",
- "Make a song using only sounds from your kitchen",
- "Let your comments pick your next beat — then deliver in 48 hours",
- "Recreate a viral video shot-for-shot with your own twist",
- "Go live and write a verse with chat voting on every bar",
- "Drop a 15-second teaser every day for a week before release",
- "Collab with a creator you've never met — full song in one stream",
- "Perform your song in the weirdest location you can find",
- "Flip the same sample 3 different ways in 3 videos",
- "Teach a fan your chorus over video call, post their attempt",
- "No-face challenge: promote a song for a week without showing your face",
- "Speedrun your entire release rollout in 24 hours",
+ "hooks.post_one_clip_every_day_for_30_days_no",
+ "hooks.make_a_song_using_only_sounds_from_your",
+ "hooks.let_your_comments_pick_your_next_beat_then",
+ "hooks.recreate_a_viral_video_shot_for_shot_with",
+ "hooks.go_live_and_write_a_verse_with_chat_voting",
+ "hooks.drop_a_15_second_teaser_every_day_for_a",
+ "hooks.collab_with_a_creator_you_ve_never_met_full",
+ "hooks.perform_your_song_in_the_weirdest_location",
+ "hooks.flip_the_same_sample_3_different_ways_in_3",
+ "hooks.teach_a_fan_your_chorus_over_video_call",
+ "hooks.no_face_challenge_promote_a_song_for_a_week",
+ "hooks.speedrun_your_entire_release_rollout_in_24",
  ],
  },
 ];
@@ -896,7 +896,7 @@ function RandomizerDice() {
  <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-primary/80">
  <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" /> {t("randomizer.yourRoll")}
  </p>
- <p className="text-[15px] leading-relaxed text-white/90">{freeIdea}</p>
+ <p className="text-[15px] leading-relaxed text-white/90">{t(freeIdea)}</p>
  </div>
  )}
  </div>
@@ -989,8 +989,8 @@ function RandomizerDice() {
 
 export default function HookStudio() {
   const isLight = useIsLightTheme();
-  usePageTitle("Hook Studio", "Write scroll-stopping hooks for your videos with AI.");
  const { t } = useTranslation();
+  usePageTitle(t("nav.hookStudio"), t("hooks.write_scroll_stopping_hooks_for_your_videos"));
  const { user, getAccessToken, refreshProfile } = useAuth();
  const { confirmedFetch } = useConfirmedApi();
  const [tab, setTab] = useState<TabKey>("hooks");
@@ -1002,10 +1002,10 @@ export default function HookStudio() {
 
  /* One-click hook presets */
  const HOOK_PRESETS = [
-   { label: "🎵 Song Promo", topic: "my new song", type: "music-promo" as VideoTypeKey },
-   { label: "🎙️ Podcast Clip", topic: "podcast episode", type: "behind-the-scenes" as VideoTypeKey },
-   { label: "📚 Tutorial", topic: "how to", type: "tutorial" as VideoTypeKey },
-   { label: "📢 Announcement", topic: "big news", type: "announcement" as VideoTypeKey },
+   { label: t("hooks.song_promo"), topic: t("hooks.my_new_song"), type: "music-promo" as VideoTypeKey },
+   { label: t("hooks.podcast_clip"), topic: t("hooks.podcast_episode"), type: "behind-the-scenes" as VideoTypeKey },
+   { label: t("hooks.tutorial"), topic: t("hooks.how_to"), type: "tutorial" as VideoTypeKey },
+   { label: t("hooks.announcement"), topic: t("hooks.big_news"), type: "announcement" as VideoTypeKey },
  ];
  const { project, addAsset } = useHubProject();
  useEffect(() => {
@@ -1347,7 +1347,7 @@ export default function HookStudio() {
        mode === "simple" ? "bg-primary text-black" : "bg-white/5 text-white/60 hover:bg-white/10"
      }`}
    >
-     Turbo
+     {t("mashup.modeSimple")}
    </button>
    <button
      type="button"
@@ -1356,13 +1356,13 @@ export default function HookStudio() {
        mode === "custom" ? "bg-primary text-black" : "bg-white/5 text-white/60 hover:bg-white/10"
      }`}
    >
-     Advanced
+     {t("mashup.modeCustom")}
    </button>
  </div>
 
  {mode === "simple" && (
    <div className="mt-6 space-y-4">
-     <p className="text-sm text-white/60">One tap — we'll write 10 hooks for you.</p>
+     <p className="text-sm text-white/60">{t("hooks.one_tap_we_ll_write_10_hooks_for_you")}</p>
      <div className="grid grid-cols-2 gap-2.5">
        {HOOK_PRESETS.map((preset) => (
          <button
@@ -1414,11 +1414,11 @@ export default function HookStudio() {
  <p className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
  {t("hooks.aboutLabel")} <span className="normal-case tracking-normal text-white/25">{t("hooks.optionalTag")}</span>
  </p>
- <input aria-label={t("hooks.topicPlaceholder", { example: activeVideoType.key === "music-promo" ? "Golden Tide" : "..." })}
+ <input aria-label={t("hooks.topicPlaceholder", { example: activeVideoType.key === "music-promo" ? t("hooks.golden_tide") : "..." })}
  value={topic}
  onChange={(e) => setTopic(e.target.value)}
  maxLength={300}
- placeholder={t("hooks.topicPlaceholder", { example: activeVideoType.key === "music-promo" ? "Golden Tide" : "..." })}
+ placeholder={t("hooks.topicPlaceholder", { example: activeVideoType.key === "music-promo" ? t("hooks.golden_tide") : "..." })}
  className={inputClass}
  />
 
@@ -2064,7 +2064,7 @@ export default function HookStudio() {
  {/* cross-link */}
  <p className="relative mt-8 text-center text-sm text-white/40">
  {t("hooks.crossLinkBefore")}{" "}
- <span className="font-semibold text-primary">Thy Cheat Code</span>{" "}
+ <span className="font-semibold text-primary">{t("coach.crossLinkBrand")}</span>{" "}
  {t("hooks.crossLinkAfter")}
  </p>
 

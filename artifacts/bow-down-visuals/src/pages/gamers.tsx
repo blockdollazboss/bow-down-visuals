@@ -24,9 +24,9 @@ import { useTranslation } from "react-i18next";
 type ContentTypeKey = "stream" | "video" | "shorts";
 
 const CONTENT_TYPES: { key: ContentTypeKey; label: string; blurb: string }[] = [
-  { key: "stream", label: "Stream", blurb: "Clickable Twitch / YouTube / Kick titles" },
-  { key: "video", label: "Video", blurb: "Long-form YouTube gaming concepts" },
-  { key: "shorts", label: "Shorts", blurb: "Vertical clips under 60 seconds" },
+  { key: "stream", label: "goLive.streamFallback", blurb: "worldDeskRemainder.gamTypeStreamBlurb" },
+  { key: "video", label: "tutorials.video", blurb: "worldDeskRemainder.gamTypeVideoBlurb" },
+  { key: "shorts", label: "nav.shorts", blurb: "worldDeskRemainder.gamTypeShortsBlurb" },
 ];
 
 interface IdeasResponse {
@@ -42,18 +42,18 @@ interface IdeasResponse {
 /* Curated sample output so the generator looks alive on first load —
    clearly labeled as a sample; real AI output replaces it on generate. */
 const SAMPLE_TITLES = [
-  "RADIANT GRIND DAY 12 — no breaks, no mercy",
-  "I 1v5 clutched with 1HP and my chat lost it",
-  "Iron to Immortal: the comeback arc starts NOW",
-  "Pro coach reviews my VOD live — roast incoming",
-  "Ranked but every death = 10 pushups",
+  "gamers.radiant_grind_day_12_no_breaks_no_mercy",
+  "gamers.i_1v5_clutched_with_1hp_and_my_chat_lost_it",
+  "gamers.iron_to_immortal_the_comeback_arc_starts_now",
+  "gamers.pro_coach_reviews_my_vod_live_roast_incoming",
+  "gamers.ranked_but_every_death_10_pushups",
 ];
 const SAMPLE_IDEAS = [
-  "I hired a Radiant coach for 7 days — here's what actually changed",
-  "Testing the WORST ranked agent combos so you don't have to",
-  "1v1ing viewers until I lose — winner gets a skin",
-  "Breaking down a pro aim routine frame by frame",
-  "Ranked with randoms, zero comms, full chaos",
+  "gamers.i_hired_a_radiant_coach_for_7_days_here_s",
+  "gamers.testing_the_worst_ranked_agent_combos_so",
+  "gamers.1v1ing_viewers_until_i_lose_winner_gets_a",
+  "gamers.breaking_down_a_pro_aim_routine_frame_by",
+  "gamers.ranked_with_randoms_zero_comms_full_chaos",
 ];
 const SAMPLE_TAGS = [
   "valorant", "valorantclips", "rankedgrind", "fps", "pcgaming",
@@ -61,16 +61,16 @@ const SAMPLE_TAGS = [
 ];
 
 const TRENDING_GAMES = [
-  { name: "Valorant", tag: "Tactical FPS" },
-  { name: "Fortnite", tag: "Battle Royale" },
-  { name: "Call of Duty", tag: "FPS" },
-  { name: "Minecraft", tag: "Sandbox" },
-  { name: "GTA VI", tag: "Open World" },
-  { name: "League of Legends", tag: "MOBA" },
-  { name: "Apex Legends", tag: "Battle Royale" },
-  { name: "Roblox", tag: "UGC Platform" },
-  { name: "Elden Ring", tag: "Soulslike" },
-  { name: "Rocket League", tag: "Sports" },
+  { name: "Valorant", tag: "gamers.tactical_fps" },
+  { name: "Fortnite", tag: "gamers.battle_royale" },
+  { name: "Call of Duty", tag: "gamers.fps" },
+  { name: "Minecraft", tag: "gamers.sandbox" },
+  { name: "GTA VI", tag: "gamers.open_world" },
+  { name: "League of Legends", tag: "gamers.moba" },
+  { name: "Apex Legends", tag: "gamers.battle_royale" },
+  { name: "Roblox", tag: "gamers.ugc_platform" },
+  { name: "Elden Ring", tag: "gamers.soulslike" },
+  { name: "Rocket League", tag: "gamers.sports" },
 ];
 
 interface ToolCard {
@@ -85,82 +85,82 @@ interface ToolCard {
 const TOOL_CARDS: ToolCard[] = [
   {
     href: "/stream-pack",
-    label: "Stream Overlays & Alerts",
+    label: "worldDeskRemainder.gamToolOverlaysLabel",
     icon: Layers,
-    blurb: "Animated overlays, alerts, and panels that make your stream look pro on day one.",
+    blurb: "worldDeskRemainder.gamToolOverlaysBlurb",
     accent: "text-cyan-300",
     glow: "hover:border-cyan-400/60 hover:shadow-[0_0_36px_-8px_rgba(0,240,255,0.5)]",
   },
   {
     href: "/thumbnail-maker",
-    label: "Gaming Thumbnails",
+    label: "worldDeskRemainder.gamToolThumbnailsLabel",
     icon: ImageIcon,
-    blurb: "AI thumbnails built for the click — bold faces, big plays, zero Photoshop needed.",
+    blurb: "worldDeskRemainder.gamToolThumbnailsBlurb",
     accent: "text-fuchsia-400",
     glow: "hover:border-fuchsia-400/60 hover:shadow-[0_0_36px_-8px_rgba(255,43,214,0.5)]",
   },
   {
     href: "/promo-clip",
-    label: "Clip Highlights",
+    label: "worldDeskRemainder.gamToolClipsLabel",
     icon: Scissors,
-    blurb: "Turn full VODs into viral highlight clips ready for TikTok, Shorts, and Reels.",
+    blurb: "worldDeskRemainder.gamToolClipsBlurb",
     accent: "text-lime-300",
     glow: "hover:border-lime-300/60 hover:shadow-[0_0_36px_-8px_rgba(182,255,46,0.45)]",
   },
   {
     href: "/intros-outros",
-    label: "Gaming Intros & Outros",
+    label: "worldDeskRemainder.gamToolIntrosLabel",
     icon: Film,
-    blurb: "Esports-grade intro stingers and end cards with your branding baked in.",
+    blurb: "worldDeskRemainder.gamToolIntrosBlurb",
     accent: "text-violet-400",
     glow: "hover:border-violet-400/60 hover:shadow-[0_0_36px_-8px_rgba(124,58,237,0.55)]",
   },
   {
     href: "/hooks",
-    label: "Gaming Hook Generator",
+    label: "worldDeskRemainder.gamToolHooksLabel",
     icon: Zap,
-    blurb: "First-3-second openers for gaming content — stop the scroll before they swipe.",
+    blurb: "worldDeskRemainder.gamToolHooksBlurb",
     accent: "text-amber-300",
     glow: "hover:border-amber-300/60 hover:shadow-[0_0_36px_-8px_rgba(252,211,77,0.45)]",
   },
   {
     href: "/go-live",
-    label: "Go Live Multistream",
+    label: "worldDeskRemainder.gamToolMultistreamLabel",
     icon: Radio,
-    blurb: "Push your stream to Twitch, YouTube, and Kick from one dashboard — no restream juggling.",
+    blurb: "worldDeskRemainder.gamToolMultistreamBlurb",
     accent: "text-rose-400",
     glow: "hover:border-rose-400/60 hover:shadow-[0_0_36px_-8px_rgba(251,113,133,0.5)]",
   },
 ];
 
 const SETUP_OF_THE_DAY = {
-  name: "The Neon Citadel",
-  tagline: "A 4K-ready battle station tuned for streaming and ranked alike.",
+  name: "gamers.the_neon_citadel",
+  tagline: "gamers.a_4k_ready_battle_station_tuned_for",
   parts: [
-    { icon: Cpu, item: "RTX 5080 GPU", note: "4K high-refresh gaming while encoding the stream — no dropped frames." },
-    { icon: Monitor, item: '27" 360Hz OLED', note: "See them before they see you. Motion clarity is a cheat code." },
-    { icon: Mic, item: "Shure SM7dB", note: "Broadcast voice with the preamp built in — zero room noise." },
-    { icon: Camera, item: "Sony ZV-E10", note: "That crisp facecam look the big streamers run." },
-    { icon: Lightbulb, item: "2× RGB light panels", note: "Match your overlay palette. Lighting is branding." },
+    { icon: Cpu, item: "RTX 5080 GPU", note: "gamers.4k_high_refresh_gaming_while_encoding_the" },
+    { icon: Monitor, item: '27" 360Hz OLED', note: "gamers.see_them_before_they_see_you_motion_clarity" },
+    { icon: Mic, item: "Shure SM7dB", note: "gamers.broadcast_voice_with_the_preamp_built_in" },
+    { icon: Camera, item: "Sony ZV-E10", note: "gamers.that_crisp_facecam_look_the_big_streamers" },
+    { icon: Lightbulb, item: "2× RGB light panels", note: "gamers.match_your_overlay_palette_lighting_is" },
   ],
 };
 
 const PLAYBOOK_TIPS = [
   {
-    title: "Open with the play, not the lobby",
-    body: "The first 30 seconds decide everything. Start the VOD at the clutch — introductions can wait.",
+    title: "gamers.open_with_the_play_not_the_lobby",
+    body: "gamers.the_first_30_seconds_decide_everything",
   },
   {
-    title: "Clip it while it's hot",
-    body: "Mark timestamps mid-stream. Your future self will thank you when highlight hour hits.",
+    title: "gamers.clip_it_while_it_s_hot",
+    body: "gamers.mark_timestamps_mid_stream_your_future_self",
   },
   {
-    title: "Title like a thumbnail",
-    body: "Curiosity + stakes in under 70 characters. If it doesn't make YOU click, rewrite it.",
+    title: "gamers.title_like_a_thumbnail",
+    body: "gamers.curiosity_stakes_in_under_70_characters_if",
   },
   {
-    title: "Raid up, not down",
-    body: "End every stream by sending your community to another creator. The algorithm remembers generosity.",
+    title: "gamers.raid_up_not_down",
+    body: "gamers.end_every_stream_by_sending_your_community",
   },
 ];
 
@@ -245,7 +245,7 @@ export default function GamersHub() {
         return;
       }
       if (!res.ok || !data.titles?.length || !data.videoIdeas?.length) {
-        throw new Error(apiErrorMessage(data, "Generation failed"));
+        throw new Error(apiErrorMessage(data, t("repurpose.thumbs.genFailed")));
       }
       setTitles(data.titles.slice(0, 5));
       setVideoIdeas(data.videoIdeas.slice(0, 5));
@@ -253,7 +253,7 @@ export default function GamersHub() {
       setIsSample(false);
       refreshProfile();
     } catch (e) {
-      setError(plainErrorText(e, "The generator hiccupped — try again."));
+      setError(plainErrorText(e, t("worldDeskRemainder.gamGeneratorHiccup")));
     } finally {
       setLoading(false);
     }
@@ -287,9 +287,9 @@ export default function GamersHub() {
           </div>
           <div className="mx-auto mt-10 grid max-w-2xl grid-cols-3 gap-3">
             {[
-              { n: String(TOOL_CARDS.length), l: "Gamer tools wired in" },
-              { n: String(CONTENT_TYPES.length), l: "Content types" },
-              { n: String(GAMERS_IDEAS_COST), l: "Visual Bucs per idea pack" },
+              { n: String(TOOL_CARDS.length), l: t("gamers.gamer_tools_wired_in") },
+              { n: String(CONTENT_TYPES.length), l: t("gamers.content_types") },
+              { n: String(GAMERS_IDEAS_COST), l: t("gamers.visual_bucs_per_idea_pack") },
             ].map((s) => (
               <div key={s.l} className={`rounded-2xl border px-3 py-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <p className="gamers-rgb-text text-3xl font-black">{s.n}</p>
@@ -310,7 +310,7 @@ export default function GamersHub() {
               <span key={i} className="flex items-center gap-2 text-sm text-white/70">
                 <Gamepad2 className="h-4 w-4 text-cyan-400" aria-hidden="true" />
                 <span className="font-bold text-white">{g.name}</span>
-                <span className="text-white/35">· {g.tag}</span>
+                <span className="text-white/35">· {t(g.tag)}</span>
               </span>
             ))}
           </div>
@@ -324,7 +324,7 @@ export default function GamersHub() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-fuchsia-400/40 bg-fuchsia-400/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-fuchsia-300">
-                  <Wand2 className="h-3 w-3" aria-hidden="true" /> AI powered · {GAMERS_IDEAS_COST} Visual Bucs
+                  <Wand2 className="h-3 w-3" aria-hidden="true" /> {t("gamers.ai_powered")} {GAMERS_IDEAS_COST} {t("common.visualBucs")}
                 </p>
                 <h2 className="text-2xl font-black uppercase tracking-tight md:text-3xl">{t("gamers.stream_title")}<span className="gamers-rgb-text">&amp; Idea Generator</span>
                 </h2>
@@ -360,19 +360,19 @@ export default function GamersHub() {
 
             <p className="mb-2 mt-5 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("gamers.content_type")}</p>
             <div className="flex flex-wrap gap-2">
-              {CONTENT_TYPES.map((t) => (
+              {CONTENT_TYPES.map((ct) => (
                 <button
-                  key={t.key}
+                  key={ct.key}
                   type="button"
-                  onClick={() => setContentType(t.key)}
-                  title={t.blurb}
+                  onClick={() => setContentType(ct.key)}
+                  title={t(ct.blurb)}
                   className={`rounded-xl border px-4 py-2.5 text-sm font-bold transition ${
-                    contentType === t.key
+                    contentType === ct.key
                       ? "border-cyan-400/70 bg-cyan-400/15 text-cyan-200 shadow-[0_0_20px_-6px_rgba(0,240,255,0.6)]"
                       : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] hover:border-primary/40"
                   }`}
                 >
-                  {t.label}
+                  {t(ct.label)}
                 </button>
               ))}
             </div>
@@ -388,7 +388,7 @@ export default function GamersHub() {
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{t("gamers.generating")}</>
               ) : (
                 <>
-                  <Sparkles className="h-4 w-4" aria-hidden="true" /> Generate ideas · {GAMERS_IDEAS_COST} Visual Bucs
+                  <Sparkles className="h-4 w-4" aria-hidden="true" /> {t("gamers.generate_ideas")} {GAMERS_IDEAS_COST} {t("common.visualBucs")}
                 </>
               )}
             </button>
@@ -414,10 +414,10 @@ export default function GamersHub() {
                   )}
                 </div>
                 <ul className="space-y-2.5">
-                  {titles.map((t, i) => (
+                  {titles.map((item, i) => (
                     <li key={i} className={`flex items-start justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                      <span>{t}</span>
-                      <CopyButton text={t} />
+                      <span>{t(item)}</span>
+                      <CopyButton text={t(item)} />
                     </li>
                   ))}
                 </ul>
@@ -431,10 +431,10 @@ export default function GamersHub() {
                   )}
                 </div>
                 <ul className="space-y-2.5">
-                  {videoIdeas.map((t, i) => (
+                  {videoIdeas.map((item, i) => (
                     <li key={i} className={`flex items-start justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                      <span>{t}</span>
-                      <CopyButton text={t} />
+                      <span>{t(item)}</span>
+                      <CopyButton text={t(item)} />
                     </li>
                   ))}
                 </ul>
@@ -449,9 +449,9 @@ export default function GamersHub() {
                 )}
               </div>
               <div className="flex flex-wrap gap-2">
-                {tags.map((t, i) => (
+                {tags.map((tag, i) => (
                   <span key={i} className="rounded-full border border-lime-300/30 bg-lime-300/10 px-3 py-1 text-xs font-semibold text-lime-200">
-                    #{t}
+                    #{t(tag)}
                   </span>
                 ))}
               </div>
@@ -472,8 +472,8 @@ export default function GamersHub() {
             {TOOL_CARDS.map((card) => (
               <Link key={card.href} href={card.href} className={`group rounded-2xl border p-6 transition ${card.glow} ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <card.icon className={`h-8 w-8 ${card.accent}`} aria-hidden="true" />
-                <h3 className="mt-4 text-base font-black uppercase tracking-wide">{card.label}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/55">{card.blurb}</p>
+                <h3 className="mt-4 text-base font-black uppercase tracking-wide">{t(card.label)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/55">{t(card.blurb)}</p>
                 <span className={`mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest ${card.accent}`}>{t("gamers.open_tool")}<ChevronRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" aria-hidden="true" />
                 </span>
               </Link>
@@ -488,9 +488,9 @@ export default function GamersHub() {
               <p className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-lime-300/40 bg-lime-300/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-lime-300">
                 <Zap className="h-3 w-3" aria-hidden="true" />{t("gamers.free_setup_of_the_day")}</p>
               <h2 className="text-2xl font-black uppercase tracking-tight md:text-3xl">
-                {SETUP_OF_THE_DAY.name}
+                {t(SETUP_OF_THE_DAY.name)}
               </h2>
-              <p className="mx-auto mt-2 max-w-xl text-sm text-white/55">{SETUP_OF_THE_DAY.tagline}</p>
+              <p className="mx-auto mt-2 max-w-xl text-sm text-white/55">{t(SETUP_OF_THE_DAY.tagline)}</p>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               {SETUP_OF_THE_DAY.parts.map((p) => (
@@ -500,7 +500,7 @@ export default function GamersHub() {
                   </span>
                   <div>
                     <p className="text-sm font-black uppercase tracking-wide">{p.item}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-white/55">{p.note}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-white/55">{t(p.note)}</p>
                   </div>
                 </div>
               ))}
@@ -520,8 +520,8 @@ export default function GamersHub() {
             {PLAYBOOK_TIPS.map((tip, i) => (
               <div key={tip.title} className={`rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <p className="gamers-rgb-text text-3xl font-black">0{i + 1}</p>
-                <h3 className="mt-2 text-base font-black">{tip.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/55">{tip.body}</p>
+                <h3 className="mt-2 text-base font-black">{t(tip.title)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/55">{t(tip.body)}</p>
               </div>
             ))}
           </div>
