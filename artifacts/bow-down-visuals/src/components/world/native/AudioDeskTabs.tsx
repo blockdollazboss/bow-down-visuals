@@ -1,8 +1,10 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, ListPlus, Loader2, Pause, Play, Scissors, Wand2 } from "lucide-react";
+import { ChevronDown, Download, ListPlus, Loader2, Pause, Play, Scissors, Wand2 } from "lucide-react";
 import { SongReworkPanel } from "@/components/SongReworkPanel";
+import { KaraokePanel } from "@/components/player-upgrades/KaraokePanel";
+import { CoverComparePlayer } from "@/components/song/CoverComparePlayer";
 import OpenVerseDesk from "@/components/songs/OpenVerseDesk";
 import LoopExchangePanel from "@/components/loop-exchange/LoopExchangePanel";
 import SoundFitPanel from "@/components/sound-fit/SoundFitPanel";
@@ -465,6 +467,52 @@ export function LibraryTab({
   /* W7-B02: the row whose Song Rework panel is expanded (the
      /songs per-card docking, as a per-row expansion here). */
   const [reworkId, setReworkId] = useState<string | null>(null);
+  /* W9-B16 — covers of a song + the A/B compare overlay, the /songs
+     per-card docking: the reverse lookup via parent_song_id on
+     /api/song-cover/covers/:id, and the pair the compare player
+     plays together. */
+  const [coversById, setCoversById] = useState<Record<string, Array<{ id: string; title: string; audioUrl: string }>>>({});
+  const [coversOpen, setCoversOpen] = useState<string | null>(null);
+  const [coversLoading, setCoversLoading] = useState<string | null>(null);
+  const [coversError, setCoversError] = useState<string | null>(null);
+  const [comparePair, setComparePair] = useState<{
+    original: { title: string; audioUrl: string };
+    cover: { title: string; audioUrl: string };
+  } | null>(null);
+
+  async function loadCovers(songId: string) {
+    setCoversLoading(songId);
+    try {
+      const token = await getAccessToken();
+      const res = await fetch(`/api/song-cover/covers/${songId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error();
+      const data = (await res.json()) as {
+        covers?: Array<{ id: string; title: string; audio_url: string }>;
+      };
+      setCoversById((m) => ({
+        ...m,
+        [songId]: (data.covers ?? []).map((c) => ({ id: c.id, title: c.title, audioUrl: c.audio_url })),
+      }));
+      setCoversError((e) => (e === songId ? null : e));
+    } catch {
+      /* A failed load is NOT "no covers yet" — the error row below
+         renders instead of inviting a duplicate first cover. */
+      setCoversError(songId);
+    } finally {
+      setCoversLoading(null);
+    }
+  }
+
+  function toggleCovers(row: MyMusicTrack) {
+    if (coversOpen === row.id) {
+      setCoversOpen(null);
+      return;
+    }
+    setCoversOpen(row.id);
+    if (!coversById[row.id]) void loadCovers(row.id);
+  }
   const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
 
   /* The Booth's own play semantics, word for word: pressing Play on
@@ -596,6 +644,16 @@ export function LibraryTab({
                 />
               </div>
             ) : null}
+            {/* W9-B16 — Karaoke Mode, mounted whole per row: the
+                in-player sing-along on this song (synced lit
+                lyrics, mic take, save/share when the creator
+                allows) on the /api/songs/:id/karaoke-settings +
+                karaoke-singalongs rails inside the panel, exactly
+                as on the /songs cards. The panel collapses behind
+                its own header and reads its own theme. */}
+            <div data-testid="world-audio-library-karaoke">
+              <KaraokePanel songId={row.id} audioUrl={row.audioUrl} title={row.title} isLight={isLight} />
+            </div>
             {/* W8-B08 — the /songs per-card panels, mounted whole:
                 Remix Chain (the song's version chain, free rails on
                 /api/wave9a/versions; its surface is dark-ground, so
@@ -609,10 +667,85 @@ export function LibraryTab({
             <div data-testid="world-audio-library-clearance">
               <SampleClearancePanel songId={row.id} getAccessToken={getAccessToken} isLight={isLight} />
             </div>
+            {/* W9-B16 — covers of this song, the /songs per-card
+                docking: reverse lookup via parent_song_id; each
+                cover offers "Compare A/B", which opens the overlay
+                with CoverComparePlayer mounted whole (original vs
+                cover — "Play both" starts the two together). */}
+            <div data-testid="world-audio-library-covers" className="mt-2">
+              <button
+                type="button"
+                onClick={() => toggleCovers(row)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/50 hover:text-primary transition-colors"
+              >
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${coversOpen === row.id ? "rotate-180" : ""}`} />
+                {coversOpen === row.id ? t("wave9.audioDeskTabs.coversHide") : t("wave9.audioDeskTabs.coversShow")}
+                {(coversById[row.id] ?? []).length > 0 && (
+                  <span className="text-primary">({(coversById[row.id] ?? []).length})</span>
+                )}
+              </button>
+              {coversOpen === row.id && (
+                <div className="mt-2 space-y-2">
+                  {coversLoading === row.id ? (
+                    <p className="text-xs text-white/40 flex items-center gap-2">
+                      <Loader2 className="h-3 w-3 animate-spin" /> {t("wave9.audioDeskTabs.coversLoading")}
+                    </p>
+                  ) : coversError === row.id ? (
+                    <p className="text-xs text-white/50 flex flex-wrap items-center gap-2">
+                      <span>{t("songs.coversLoadError", { defaultValue: "Couldn't load covers for this song — your covers are safe, this just couldn't reach them." })}</span>
+                      <button
+                        type="button"
+                        onClick={() => void loadCovers(row.id)}
+                        className="font-semibold text-primary hover:underline"
+                      >
+                        {t("songs.retryLoad", { defaultValue: "Try again" })}
+                      </button>
+                    </p>
+                  ) : (coversById[row.id] ?? []).length === 0 ? (
+                    <p className="text-xs text-white/40">{t("wave9.audioDeskTabs.coversEmpty")}</p>
+                  ) : (
+                    (coversById[row.id] ?? []).map((c) => (
+                      <div key={c.id} className="rounded-lg bg-black/40 border border-white/10 p-2.5">
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <p className="min-w-0 text-xs font-semibold text-white truncate">{c.title}</p>
+                          <button
+                            type="button"
+                            onClick={() => setComparePair({ original: { title: row.title, audioUrl: row.audioUrl }, cover: { title: c.title, audioUrl: c.audioUrl } })}
+                            className="text-[11px] font-bold text-primary hover:underline shrink-0"
+                          >
+                            {t("wave9.audioDeskTabs.compareAb")}
+                          </button>
+                        </div>
+                        <audio controls src={c.audioUrl} className="w-full h-7" />
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
             </div>
           );
         })}
       </NativeShelf>
+      {/* W9-B16 — the A/B compare overlay, as on /songs: the pair
+          picked above, original vs cover, played together. */}
+      {comparePair && (
+        <div
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          onClick={() => setComparePair(null)}
+        >
+          <div className="w-full sm:max-w-xl" onClick={(e) => e.stopPropagation()} data-testid="world-audio-library-compare">
+            <CoverComparePlayer original={comparePair.original} cover={comparePair.cover} />
+            <button
+              type="button"
+              onClick={() => setComparePair(null)}
+              className="mt-3 w-full rounded-xl border border-white/15 py-2.5 text-sm font-semibold text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+            >
+              {t("common.close")}
+            </button>
+          </div>
+        </div>
+      )}
       {/* W8-B08 — Open Verse, mounted whole under the library: the
           /songs desk's browse/post/submit surface on its own free
           /api/open-verse rails. */}

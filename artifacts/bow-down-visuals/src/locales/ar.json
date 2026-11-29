@@ -12940,6 +12940,13 @@
     }
   },
   "wave9": {
+    "audioDeskTabs": {
+      "compareAb": "Compare A/B",
+      "coversEmpty": "No covers yet.",
+      "coversHide": "Hide covers",
+      "coversLoading": "Loading covers…",
+      "coversShow": "Covers"
+    },
     "directEdit": {
       "appliedNote": "تم تطبيق التحريرات على خطك الزمني.",
       "appliedSkipped": "تم تخطي {{count}}",

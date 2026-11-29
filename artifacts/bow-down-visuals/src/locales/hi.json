@@ -11944,6 +11944,13 @@
     }
   },
   "wave9": {
+    "audioDeskTabs": {
+      "compareAb": "Compare A/B",
+      "coversEmpty": "No covers yet.",
+      "coversHide": "Hide covers",
+      "coversLoading": "Loading covers…",
+      "coversShow": "Covers"
+    },
     "directEdit": {
       "appliedNote": "संपादन आपकी टाइमलाइन पर लागू किए गए।",
       "appliedSkipped": "छोड़े गए: {{count}}",

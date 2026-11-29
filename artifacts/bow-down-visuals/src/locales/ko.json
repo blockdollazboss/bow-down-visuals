@@ -11944,6 +11944,13 @@
     }
   },
   "wave9": {
+    "audioDeskTabs": {
+      "compareAb": "Compare A/B",
+      "coversEmpty": "No covers yet.",
+      "coversHide": "Hide covers",
+      "coversLoading": "Loading covers…",
+      "coversShow": "Covers"
+    },
     "directEdit": {
       "appliedNote": "타임라인에 편집이 적용되었습니다.",
       "appliedSkipped": "건너뜀: {{count}}",

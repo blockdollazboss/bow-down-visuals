@@ -11962,6 +11962,13 @@
     }
   },
   "wave9": {
+    "audioDeskTabs": {
+      "compareAb": "Compare A/B",
+      "coversEmpty": "No covers yet.",
+      "coversHide": "Hide covers",
+      "coversLoading": "Loading covers…",
+      "coversShow": "Covers"
+    },
     "directEdit": {
       "appliedNote": "Edições aplicadas à sua linha do tempo.",
       "appliedSkipped": "Puladas: {{count}}",
