@@ -444,11 +444,11 @@ function LiveDesksFallback({ isLight, label }: { isLight: boolean; label: string
 }
 
 export default function WorldPage() {
-  usePageTitle("The World — The King's Plaza", "Step into the King's Plaza, the palace's front square. Six districts stand open around it: Stage Grounds, Listening Gardens, Creation Row, The Ateliers, The Boardwalk and Creator Heights. Inside, palace desks mirror the site's Create, Brand, Promote and Money features.");
+  const { t, i18n } = useTranslation();
+  usePageTitle(t("wave9.worldPage.pageTitle"), t("wave9.worldPage.pageDescription"));
   const { user, getAccessToken } = useAuth();
   /* The lock cards speak the visitor's language (world.* keys) —
    * the one part of this page's chrome on the translation rails. */
-  const { t, i18n } = useTranslation();
   /* My Creator Level, as this device knows it — the input to the
      level-up detection below (the server keeps the record that
      actually gets witnessed; see runLevelCheck). */
@@ -503,7 +503,7 @@ export default function WorldPage() {
      and the status handler below re-names it from the welcome's
      own room the moment it lands. */
   const [roomId, setRoomId] = useState<string>(COURTYARD_ID);
-  const [roomName, setRoomName] = useState("The King's Plaza");
+  const [roomName, setRoomName] = useState(t("wave9.worldPage.plazaName"));
   const [directory, setDirectory] = useState<PalaceDirectoryEntry[]>([]);
   const inHall = roomId === HALL_ROOM_ID;
   const [isGuest, setIsGuest] = useState(true);
@@ -903,7 +903,7 @@ export default function WorldPage() {
        pad is in hand (L1 on the owner's DualSense), E for the
        keyboard family. */
     setInteractNote(
-      `Nothing in reach — walk to a gold ring or a standing figure, then press ${padProfileRef.current.gamepadId ? padWord(padProfileRef.current, "leftBumper") : "E"}.`,
+      t("wave9.worldPage.interactNothingInReach", { button: padProfileRef.current.gamepadId ? padWord(padProfileRef.current, "leftBumper") : "E" }),
     );
     if (interactNoteTimerRef.current) clearTimeout(interactNoteTimerRef.current);
     interactNoteTimerRef.current = setTimeout(() => setInteractNote(null), 4000);
@@ -1149,9 +1149,7 @@ export default function WorldPage() {
       const cached = creatorDetailsRef.current.get(slug);
       const detail = cached ?? (await fetchCreatorRoomDetail(slug));
       if (!detail) {
-        setCreatorNote(
-          "That creator's room isn't open — their profile is private or doesn't exist. You're still in the palace.",
-        );
+        setCreatorNote(t("wave9.worldPage.creatorRoomClosed"));
         return false;
       }
       registerCreatorRoomLayout(detail.slug, detail.displayName);
@@ -1272,14 +1270,12 @@ export default function WorldPage() {
         | { claimed?: boolean; amountVb?: number; error?: string }
         | null;
       if (res.ok && body?.claimed) {
-        setTutorialMsg(
-          `Quest line complete — ${body.amountVb ?? ""} Visual Bucs added to your balance.`,
-        );
+        setTutorialMsg(t("wave9.worldPage.questComplete", { amount: body.amountVb ?? "" }));
       } else {
-        setTutorialMsg(apiErrorMessage(body, "That claim didn't land — nothing was paid."));
+        setTutorialMsg(apiErrorMessage(body, t("wave9.worldPage.claimFailed")));
       }
     } catch {
-      setTutorialMsg("That claim didn't land — nothing was paid.");
+      setTutorialMsg(t("wave9.worldPage.claimFailed"));
     } finally {
       setTutorialClaimBusy(false);
       void refreshTutorial();
@@ -1327,7 +1323,7 @@ export default function WorldPage() {
       );
       await refreshWorldLocks();
     } catch (err) {
-      setLockNote(plainErrorText(err, "That lock didn't land — nothing was changed."));
+      setLockNote(plainErrorText(err, t("wave9.worldPage.lockFailed")));
     } finally {
       setLockBusy(false);
     }
@@ -1341,12 +1337,10 @@ export default function WorldPage() {
       try {
         const token = await getAccessToken();
         const result = await lockWorldPerson(token, { roomId, peerId: peer.peerId, minutes: 60 });
-        setLockNote(
-          `${result.person.displayName ?? peer.displayName} is locked out of this room for 1 hour${result.evicted ? " — they're out now" : ""}.`,
-        );
+        setLockNote(t("wave9.worldPage.personLockedOut", { name: result.person.displayName ?? peer.displayName, evicted: result.evicted ? t("wave9.worldPage.evictedSuffix") : "" }));
         await refreshWorldLocks();
       } catch (err) {
-        setLockNote(plainErrorText(err, "That lock didn't land — nothing was changed."));
+        setLockNote(plainErrorText(err, t("wave9.worldPage.lockFailed")));
       } finally {
         setLockBusy(false);
       }
@@ -1362,10 +1356,10 @@ export default function WorldPage() {
       try {
         const token = await getAccessToken();
         await unlockWorldPerson(token, { roomId: lock.roomId, userId: lock.userId });
-        setLockNote(`${lock.displayName} can walk into this room again, right now.`);
+        setLockNote(t("wave9.worldPage.personUnlocked", { name: lock.displayName }));
         await refreshWorldLocks();
       } catch (err) {
-        setLockNote(plainErrorText(err, "That unlock didn't land — nothing was changed."));
+        setLockNote(plainErrorText(err, t("wave9.worldPage.unlockFailed")));
       } finally {
         setLockBusy(false);
       }
@@ -2563,7 +2557,7 @@ export default function WorldPage() {
             ...log
               .filter((e) => !(e.peerId === "hall" && e.body.startsWith("You walked into")))
               .slice(-7),
-            { peerId: "hall", displayName: "The Palace", body: `You walked into ${room.name}.` },
+            { peerId: "hall", displayName: t("wave9.worldPage.palaceName"), body: t("wave9.worldPage.walkedInto", { room: room.name }) },
           ]);
         }
         if (wasInVoice) {
@@ -2579,9 +2573,7 @@ export default function WorldPage() {
         if (cancelled) return;
         scene.setRoom(client.room?.id ?? HALL_ROOM_ID);
         scene.returnThroughDoor();
-        setVoiceNote(
-          `${name} is full right now — ${cap} people inside. You're still in ${client.room?.name ?? "The King's Hall"}.`,
-        );
+        setVoiceNote(t("wave9.worldPage.roomFull", { name, cap, room: client.room?.name ?? t("wave9.worldPage.hallName") }));
       };
       /* A LOCK refused the doorway: I never left either. Same step
          back through the door, and the note says it was a lock —
@@ -2592,7 +2584,7 @@ export default function WorldPage() {
         if (cancelled) return;
         scene.setRoom(client.room?.id ?? HALL_ROOM_ID);
         scene.returnThroughDoor();
-        const here = client.room?.name ?? "The King's Plaza";
+        const here = client.room?.name ?? t("wave9.worldPage.plazaName");
         const line =
           info.kind === "person"
             ? t("world.lockedOutNotice", { name: info.name, room: here })
@@ -2645,7 +2637,7 @@ export default function WorldPage() {
           setScreenNote(s.notice);
           setSayLog((log) => [
             ...log.slice(-7),
-            { peerId: "hall", displayName: "The Hall", body: s.notice! },
+            { peerId: "hall", displayName: t("wave9.worldPage.hallPeerName"), body: s.notice! },
           ]);
         }
         void screenApi.reload();
@@ -2654,8 +2646,8 @@ export default function WorldPage() {
         if (cancelled) return;
         setScreenNote(
           holderName
-            ? `The stage is held by ${holderName} — one hand on the screen at a time.`
-            : "The screen didn't change — the stage isn't yours to drive right now.",
+            ? t("wave9.worldPage.stageHeldBy", { holder: holderName })
+            : t("wave9.worldPage.screenNotYours"),
         );
       };
       /* A jukebox refusal (guests / unplayable / queue-full /
@@ -2675,7 +2667,7 @@ export default function WorldPage() {
         showMomentLine(line);
         setSayLog((log) => [
           ...log.slice(-7),
-          { peerId: "hall", displayName: "The Palace", body: line },
+          { peerId: "hall", displayName: t("wave9.worldPage.palaceName"), body: line },
         ]);
       };
       /* A palace-wide announcement (Ring 3 §5(b)): whatever room
@@ -2701,7 +2693,7 @@ export default function WorldPage() {
        * instead of the words just vanishing. */
       client.onAnnounceDenied = () => {
         if (cancelled) return;
-        setHeraldNote("The palace didn't take that herald — one at a time; give it a few seconds and try again.");
+        setHeraldNote(t("wave9.worldPage.heraldDenied"));
       };
       /* The King's daily moment (Ring 3): the hall's standing
        * state mirrors into the chrome (the hall card + the strip's
@@ -2729,7 +2721,7 @@ export default function WorldPage() {
         const line = kingClaimedLine(claim);
         setSayLog((log) => [
           ...log.slice(-7),
-          { peerId: "hall", displayName: "The Palace", body: line },
+          { peerId: "hall", displayName: t("wave9.worldPage.palaceName"), body: line },
         ]);
         showMomentLine(line);
       };
@@ -2746,7 +2738,7 @@ export default function WorldPage() {
         const line = stageTippedLine(tip);
         setSayLog((log) => [
           ...log.slice(-7),
-          { peerId: "hall", displayName: "The Palace", body: line },
+          { peerId: "hall", displayName: t("wave9.worldPage.palaceName"), body: line },
         ]);
         showMomentLine(line);
       };
@@ -2777,7 +2769,7 @@ export default function WorldPage() {
               });
         setSayLog((log) => [
           ...log.slice(-7),
-          { peerId: "hall", displayName: "The Palace", body: line },
+          { peerId: "hall", displayName: t("wave9.worldPage.palaceName"), body: line },
         ]);
         showMomentLine(line);
       };
@@ -2824,7 +2816,7 @@ export default function WorldPage() {
         const line = dropClaimedLine(claim);
         setSayLog((log) => [
           ...log.slice(-7),
-          { peerId: "hall", displayName: "The Palace", body: line },
+          { peerId: "hall", displayName: t("wave9.worldPage.palaceName"), body: line },
         ]);
         showMomentLine(line);
         const mine = client.self != null && claim.name === client.self.displayName;
@@ -3190,7 +3182,7 @@ export default function WorldPage() {
     const scene = sceneRef.current;
     if (!scene) return;
     const ok = await scene.enterVr();
-    if (!ok) setXrNote("Couldn't start a VR session here — you can still walk the room on this screen.");
+    if (!ok) setXrNote(t("wave9.worldPage.vrFailed"));
   };
 
   const sendSay = () => {
@@ -3329,17 +3321,17 @@ export default function WorldPage() {
           </span>
         ) : screen?.mode === "video" ? (
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${isLight ? "border-[#C9A84C]/40 bg-white/50 text-[#6B5B36]" : "border-[#d4af37]/30 bg-[#d4af37]/10 text-[#e8c86a]"}`}>
-            On the big screen: {screen.title}
-            {screen.stage ? <span className="opacity-70">· {screen.stage.name}&rsquo;s pick</span> : null}
+            {t("wave9.worldPage.onBigScreen", { title: screen.title })}
+            {screen.stage ? <span className="opacity-70">{t("wave9.worldPage.stagePick", { name: screen.stage.name })}</span> : null}
           </span>
         ) : (
           <span className={`hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold sm:inline-flex ${isLight ? "border-[#C9A84C]/40 bg-white/50 text-[#6B5B36]" : "border-white/10 bg-white/5 text-white/50"}`}>
-            On the big screen: The King's Reel
+            {t("wave9.worldPage.onBigScreenReel")}
           </span>
         )}
         <span className={`ml-auto inline-flex items-center gap-1.5 text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/60"}`}>
           <Users className="h-4 w-4 text-[#d4af37]" />
-          {status === "inside" ? `${peopleCount} ${inHall ? "in the hall" : `in ${roomName}`}` : "—"}
+          {status === "inside" ? t("wave9.worldPage.peopleCount", { count: peopleCount, place: inHall ? t("wave9.worldPage.inHall") : t("wave9.worldPage.inRoom", { room: roomName }) }) : "—"}
         </span>
         {status === "inside" && (
           <button
@@ -3347,17 +3339,17 @@ export default function WorldPage() {
             onClick={toggleAnnounceMuted}
             data-testid="world-announce-toggle"
             aria-pressed={!announceMuted}
-            title={announceMuted ? "Palace announcements are muted on this device — tap to hear the palace again" : "Palace announcements — tap to mute them on this device"}
+            title={announceMuted ? t("wave9.worldPage.announceMutedTitle") : t("wave9.worldPage.announceUnmutedTitle")}
             className={`bdv-touch-target inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]" : "border-white/15 text-white/75 hover:text-white"}`}
           >
             {announceMuted ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
-            {announceMuted ? "Announcements off" : "Announcements on"}
+            {announceMuted ? t("wave9.worldPage.announcementsOff") : t("wave9.worldPage.announcementsOn")}
           </button>
         )}
         {status === "inside" && (
           <div
             data-testid="world-volume-control"
-            title="World volume — every sound in the World on this device: voices, the jukebox, the radio, players and the palace sting"
+            title={t("wave9.worldPage.worldVolumeTitle")}
             className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36]" : "border-white/15 text-white/75"}`}
           >
             <button
@@ -3365,8 +3357,8 @@ export default function WorldPage() {
               onClick={() => setWorldVolume(withWorldVolumeMuted(worldVolume, !worldVolume.muted))}
               data-testid="world-volume-mute"
               aria-pressed={worldVolume.muted}
-              aria-label={worldVolume.muted ? "Unmute the World" : "Mute the World"}
-              title={worldVolume.muted ? "The World is muted on this device — tap to hear it again" : "Mute every sound in the World on this device"}
+              aria-label={worldVolume.muted ? t("wave9.worldPage.unmuteWorld") : t("wave9.worldPage.muteWorld")}
+              title={worldVolume.muted ? t("wave9.worldPage.worldMutedTitle") : t("wave9.worldPage.muteEverySoundTitle")}
               className={`inline-flex items-center transition ${isLight ? "hover:text-[#2a1e07]" : "hover:text-white"}`}
             >
               {worldVolumeGain(worldVolume) === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -3379,11 +3371,11 @@ export default function WorldPage() {
               value={worldVolume.level}
               onChange={(e) => setWorldVolume(withWorldVolumeLevel(worldVolume, Number(e.target.value)))}
               data-testid="world-volume-slider"
-              aria-label="World volume"
+              aria-label={t("wave9.worldPage.worldVolumeLabel")}
               className="h-1 w-20 cursor-pointer accent-[#d4af37] sm:w-24"
             />
             <span className="min-w-10 text-right text-xs">
-              {worldVolume.muted || worldVolume.level === 0 ? "Muted" : `${worldVolume.level}%`}
+              {worldVolume.muted || worldVolume.level === 0 ? t("wave9.worldPage.volumeMuted") : `${worldVolume.level}%`}
             </span>
           </div>
         )}
@@ -3396,7 +3388,7 @@ export default function WorldPage() {
             className={`bdv-touch-target inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]" : "border-white/15 text-white/75 hover:text-white"}`}
           >
             {isFs ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
-            {isFs ? "Exit full screen" : "Full screen"}
+            {isFs ? t("wave9.worldPage.exitFullScreen") : t("wave9.worldPage.fullScreen")}
           </button>
         )}
         {/* The inbox bell (stack-100 #78): the member's real
@@ -3495,16 +3487,16 @@ export default function WorldPage() {
             type="button"
             onClick={toggleAnnounceMuted}
             data-testid="world-announce-mute"
-            aria-label="Mute palace announcements on this device"
+            aria-label={t("wave9.worldPage.muteAnnouncementsAria")}
             className={`bdv-touch-target inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]" : "border-white/15 text-white/75 hover:text-white"}`}
           >
-            <BellOff className="h-3.5 w-3.5" /> Mute
+            <BellOff className="h-3.5 w-3.5" /> {t("wave9.worldPage.muteButton")}
           </button>
           <button
             type="button"
             onClick={() => setAnnounce(null)}
             data-testid="world-announce-dismiss"
-            aria-label="Dismiss this announcement"
+            aria-label={t("wave9.worldPage.dismissAnnouncement")}
             className={`bdv-touch-box inline-flex items-center rounded-full border p-1.5 transition ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]" : "border-white/15 text-white/75 hover:text-white"}`}
           >
             <X className="h-3.5 w-3.5" />
@@ -3603,8 +3595,8 @@ export default function WorldPage() {
               className="bdv-touch-target rounded-full bg-[#d4af37] px-4 py-2 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-60 disabled:hover:scale-100"
             >
               {dropInFlight
-                ? "Claiming…"
-                : `Claim ${drop.amountVb.toLocaleString("en-US")} VB`}
+                ? t("wave9.worldPage.claiming")
+                : t("wave9.worldPage.claimDrop", { amount: drop.amountVb.toLocaleString("en-US") })}
             </button>
           )}
           {dropView === "claimed" && (
@@ -3802,7 +3794,7 @@ export default function WorldPage() {
                 type="button"
                 data-testid="world-directory-room"
                 aria-current={here ? "true" : undefined}
-                aria-label={`${r.name}, ${presenceCountText(r.count, r.guestConnections)} inside${r.live ? ", live now" : ""}${r.locked ? ", door locked" : ""}${here ? ", you're here" : ""}`}
+                aria-label={t("wave9.worldPage.directoryRoomAria", { name: r.name, presence: presenceCountText(r.count, r.guestConnections), live: r.live ? t("wave9.worldPage.liveNowSuffix") : "", locked: r.locked ? t("wave9.worldPage.doorLockedSuffix") : "", here: here ? t("wave9.worldPage.youreHereSuffix") : "" })}
                 onClick={() => goToDirectoryRoom(r)}
                 className={`bdv-touch-target inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] ${
                   isLight ? "focus-visible:ring-offset-[#FBF6E9]" : "focus-visible:ring-offset-[#070605]"
@@ -3816,7 +3808,7 @@ export default function WorldPage() {
               >
                 {r.live && (
                   <span className="inline-flex items-center gap-1 font-black text-red-400">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" /> LIVE
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" /> {t("wave9.worldPage.liveBadge")}
                   </span>
                 )}
                 {r.locked && (
@@ -3824,14 +3816,14 @@ export default function WorldPage() {
                     className={`inline-flex items-center gap-1 font-black uppercase tracking-wide ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}
                     data-testid="world-directory-room-locked"
                   >
-                    Locked
+                    {t("wave9.worldPage.lockedBadge")}
                   </span>
                 )}
                 <span className={here ? "font-black" : ""}>
                   {r.name} · {r.count}
                 </span>
                 {here ? (
-                  <span className="opacity-80">· you&rsquo;re here</span>
+                  <span className="opacity-80">{t("wave9.worldPage.youreHere")}</span>
                 ) : r.members.length > 0 ? (
                   <span className="max-w-[220px] truncate opacity-75">
                     · {r.members.slice(0, 3).join(", ")}
@@ -3900,14 +3892,13 @@ export default function WorldPage() {
           ) : inviteRoom ? (
             <>
               <p className={`flex-1 text-sm font-semibold ${isLight ? "text-[#2a1e07]" : "text-white/85"}`}>
-                {partySummonsHeadline(inviteRoom)} — {inviteRoom.players}/
-                {PARTY_GAME_META[inviteRoom.game].seats} seated
+                {partySummonsHeadline(inviteRoom)} — {t("wave9.worldPage.summonsSeated", { players: inviteRoom.players, seats: PARTY_GAME_META[inviteRoom.game].seats })}
                 {inviteRoom.profileSlug
-                  ? `, playing at @${inviteRoom.profileSlug}`
+                  ? t("wave9.worldPage.summonsPlayingAt", { slug: inviteRoom.profileSlug })
                   : inviteRoom.streamId
-                    ? ", on a live stream"
+                    ? t("wave9.worldPage.summonsOnStream")
                     : ""}
-                . Join your party?
+                {t("wave9.worldPage.summonsJoin")}
               </p>
               <button
                 type="button"
@@ -3936,7 +3927,7 @@ export default function WorldPage() {
           )}
           <button
             type="button"
-            aria-label="Dismiss the summons"
+            aria-label={t("wave9.worldPage.dismissSummons")}
             onClick={() => setInviteDismissed(true)}
             className={`bdv-touch-target rounded-full border px-2 py-1 text-xs font-bold ${
               isLight
@@ -3986,14 +3977,14 @@ export default function WorldPage() {
         {overlay === "connecting" && !bootFailed && (
           <div className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 text-center ${isLight ? "bg-[#f7ecd2]/85" : "bg-black/70"}`}>
             <Loader2 className="h-8 w-8 animate-spin text-[#d4af37]" />
-            <p className={`text-sm font-semibold ${isLight ? "text-[#2a1e07]" : "text-white/80"}`}>Entering the King's Plaza…</p>
+            <p className={`text-sm font-semibold ${isLight ? "text-[#2a1e07]" : "text-white/80"}`}>{t("wave9.worldPage.enteringPlaza")}</p>
           </div>
         )}
         {reconnecting && overlay === null && (
           <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2">
             <p className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold shadow-lg ${isLight ? "border-[#C9A84C]/60 bg-[#FCF7EA]/95 text-[#6B5B36]" : "border-[#d4af37]/40 bg-black/85 text-[#e8c86a]"}`}>
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Connection dropped — walking you back in…
+              {t("wave9.worldPage.reconnecting")}
             </p>
           </div>
         )}
@@ -4012,8 +4003,8 @@ export default function WorldPage() {
             >
               <Maximize className="h-3.5 w-3.5" />
               {padProfile.family !== "generic"
-                ? `Full screen dropped — tap, or press any button on your ${padProfile.displayName}, to go back in`
-                : "Full screen dropped — tap or press any controller button to go back in"}
+                ? t("wave9.worldPage.fullScreenDroppedPad", { pad: padProfile.displayName })
+                : t("wave9.worldPage.fullScreenDroppedGeneric")}
             </button>
           </div>
         )}
@@ -4054,10 +4045,10 @@ export default function WorldPage() {
           <div className={`absolute inset-0 z-10 flex items-center justify-center px-4 ${isLight ? "bg-[#f7ecd2]/85" : "bg-black/80"}`}>
             <div className={`max-w-sm rounded-2xl border p-6 text-center ${isLight ? "border-[#C9A84C]/60 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-[#d4af37]/40 bg-[#0a0908]"}`}>
               <AlertTriangle className="mx-auto h-8 w-8 text-[#d4af37]" />
-              <h2 className="mt-3 text-lg font-black">The hall couldn't start on this device</h2>
-              <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>The 3D hall needs WebGL2, and this browser didn't hand it over — the hall itself is fine, and so is your connection. A current browser, or hardware acceleration switched on, usually settles it.</p>
+              <h2 className="mt-3 text-lg font-black">{t("wave9.worldPage.hallCantStart")}</h2>
+              <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>{t("wave9.worldPage.hallCantStartBody")}</p>
               <button type="button" onClick={() => setAttempt((n) => n + 1)} className="bdv-touch-target mt-4 inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-5 py-2 text-sm font-bold text-black transition hover:scale-105">
-                <RotateCcw className="h-4 w-4" /> Try again
+                <RotateCcw className="h-4 w-4" /> {t("wave9.worldPage.tryAgain")}
               </button>
             </div>
           </div>
@@ -4066,16 +4057,16 @@ export default function WorldPage() {
           <div className={`absolute inset-0 z-10 flex items-center justify-center px-4 ${isLight ? "bg-[#f7ecd2]/85" : "bg-black/80"}`}>
             <div className={`max-w-sm rounded-2xl border p-6 text-center ${isLight ? "border-[#C9A84C]/60 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-[#d4af37]/40 bg-[#0a0908]"}`}>
               <Users className="mx-auto h-8 w-8 text-[#d4af37]" />
-              <h2 className="mt-3 text-lg font-black">The palace is full</h2>
+              <h2 className="mt-3 text-lg font-black">{t("wave9.worldPage.palaceFull")}</h2>
               <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-                Everyone the palace can hold is inside right now. Give it a moment and try the door again.
+                {t("wave9.worldPage.palaceFullBody")}
               </p>
               <div className="mt-4 flex justify-center gap-2">
                 <button type="button" onClick={() => setAttempt((n) => n + 1)} className="bdv-touch-target inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-5 py-2 text-sm font-bold text-black transition hover:scale-105">
-                  <RotateCcw className="h-4 w-4" /> Try again
+                  <RotateCcw className="h-4 w-4" /> {t("wave9.worldPage.tryAgain")}
                 </button>
                 <Link href="/go-live" className={`bdv-touch-target rounded-full border px-5 py-2 text-sm font-bold transition ${isLight ? "border-[#7A5A12]/30 text-[#7A5A12] hover:text-[#2a1e07]" : "border-white/15 text-white/80 hover:text-white"}`}>
-                  Back to Go Live
+                  {t("wave9.worldPage.backToGoLive")}
                 </Link>
               </div>
             </div>
@@ -4085,10 +4076,10 @@ export default function WorldPage() {
           <div className={`absolute inset-0 z-10 flex items-center justify-center px-4 ${isLight ? "bg-[#f7ecd2]/85" : "bg-black/80"}`}>
             <div className={`max-w-sm rounded-2xl border p-6 text-center ${isLight ? "border-[#C9A84C]/60 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-[#d4af37]/40 bg-[#0a0908]"}`}>
               <AlertTriangle className="mx-auto h-8 w-8 text-[#d4af37]" />
-              <h2 className="mt-3 text-lg font-black">The hall wouldn't open</h2>
-              <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>The connection dropped or never landed. Your place in line isn't saved — just walk back in.</p>
+              <h2 className="mt-3 text-lg font-black">{t("wave9.worldPage.hallWouldntOpen")}</h2>
+              <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>{t("wave9.worldPage.hallWouldntOpenBody")}</p>
               <button type="button" onClick={() => setAttempt((n) => n + 1)} className="bdv-touch-target mt-4 inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-5 py-2 text-sm font-bold text-black transition hover:scale-105">
-                <RotateCcw className="h-4 w-4" /> Re-enter the hall
+                <RotateCcw className="h-4 w-4" /> {t("wave9.worldPage.reenterHall")}
               </button>
             </div>
           </div>
@@ -4098,12 +4089,12 @@ export default function WorldPage() {
           <div className={`absolute inset-0 z-10 flex items-center justify-center px-4 ${isLight ? "bg-[#f7ecd2]/85" : "bg-black/80"}`}>
             <div className={`max-w-sm rounded-2xl border p-6 text-center ${isLight ? "border-[#C9A84C]/60 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-[#d4af37]/40 bg-[#0a0908]"}`}>
               <Shield className="mx-auto h-8 w-8 text-[#d4af37]" />
-              <h2 className="mt-3 text-lg font-black">Removed from the hall</h2>
+              <h2 className="mt-3 text-lg font-black">{t("wave9.worldPage.removedFromHall")}</h2>
               <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-                The host removed you from the hall. The rest of the site is still yours — the shows, your page, your people.
+                {t("wave9.worldPage.removedBody")}
               </p>
               <Link href="/go-live" className="bdv-touch-target mt-4 inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-5 py-2 text-sm font-bold text-black transition hover:scale-105">
-                Back to Go Live
+                {t("wave9.worldPage.backToGoLive")}
               </Link>
             </div>
           </div>
@@ -4113,12 +4104,12 @@ export default function WorldPage() {
           <div className={`absolute inset-0 z-10 flex items-center justify-center px-4 ${isLight ? "bg-[#f7ecd2]/85" : "bg-black/80"}`}>
             <div className={`max-w-sm rounded-2xl border p-6 text-center ${isLight ? "border-[#C9A84C]/60 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-[#d4af37]/40 bg-[#0a0908]"}`}>
               <Users className="mx-auto h-8 w-8 text-[#d4af37]" />
-              <h2 className="mt-3 text-lg font-black">You're in the World in another tab</h2>
+              <h2 className="mt-3 text-lg font-black">{t("wave9.worldPage.inAnotherTab")}</h2>
               <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-                This copy stepped aside — one person, one presence, so the headcount never lies. Want this tab instead? Walk back in here and the other copy will step aside.
+                {t("wave9.worldPage.replacedBody")}
               </p>
               <button type="button" onClick={() => setAttempt((n) => n + 1)} className="bdv-touch-target mt-4 inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-5 py-2 text-sm font-bold text-black transition hover:scale-105">
-                <RotateCcw className="h-4 w-4" /> Re-enter here
+                <RotateCcw className="h-4 w-4" /> {t("wave9.worldPage.reenterHere")}
               </button>
             </div>
           </div>
@@ -4193,13 +4184,13 @@ export default function WorldPage() {
             {stageScreen.mode === "live" ? (
               <span className="inline-flex items-center gap-2 rounded-full border border-red-500/50 bg-black/70 px-4 py-1.5 text-sm font-black tracking-wide text-red-300 backdrop-blur-sm">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
-                LIVE — {stageScreen.holder.name}
+                {t("wave9.worldPage.liveHolder", { holder: stageScreen.holder.name })}
               </span>
             ) : (
               <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/50 bg-black/70 px-4 py-1.5 text-sm font-bold text-[#e8c86a] backdrop-blur-sm">
                 {stageScreen.mode === "video"
-                  ? `Now showing: ${stageScreen.title ?? "Watch party"} · ${stageScreen.holder.name}'s pick`
-                  : `On stage: ${stageScreen.holder.name}`}
+                  ? t("wave9.worldPage.nowShowing", { title: stageScreen.title ?? t("wave9.worldPage.watchParty"), holder: stageScreen.holder.name })
+                  : t("wave9.worldPage.onStage", { holder: stageScreen.holder.name })}
               </span>
             )}
           </div>
@@ -4326,8 +4317,8 @@ export default function WorldPage() {
                 </p>
                 <p className={`truncate text-xs ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
                   {nearCourtesy.fixture.body === "king"
-                    ? "His Majesty holds the dais — courtesy is owed."
-                    : "The King's guard holds this post."}
+                    ? t("wave9.worldPage.kingDais")
+                    : t("wave9.worldPage.guardPost")}
                 </p>
               </div>
               <button
@@ -4336,7 +4327,7 @@ export default function WorldPage() {
                 onClick={() => performAction(nearCourtesy.action)}
                 className="bdv-touch-target shrink-0 rounded-full bg-[#d4af37] px-4 py-2 text-sm font-bold text-black transition hover:scale-105"
               >
-                {ACTION_BY_ID.get(nearCourtesy.action)?.label ?? "Perform"}
+                {ACTION_BY_ID.get(nearCourtesy.action)?.label ?? t("wave9.worldPage.performFallback")}
               </button>
               <kbd
                 className={`hidden shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-black md:block ${
@@ -4369,7 +4360,7 @@ export default function WorldPage() {
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-4 py-1.5 text-xs font-bold text-white/85 backdrop-blur-sm">
               <Camera className="h-3.5 w-3.5 text-[#e8c86a]" />
-              Photo mode — {padConnected ? `press ${padWord(padProfile, "rightMenu")}` : "press P"} to bring the controls back
+              {padConnected ? t("wave9.worldPage.photoModeHintPad", { button: padWord(padProfile, "rightMenu") }) : t("wave9.worldPage.photoModeHintKey")}
             </span>
           </div>
         )}
@@ -4420,7 +4411,7 @@ export default function WorldPage() {
                   type="button"
                   data-testid="world-plaza-radio-close"
                   onClick={() => setRadioOpen(false)}
-                  aria-label="Close Charts Radio"
+                  aria-label={t("wave9.worldPage.closeChartsRadio")}
                   className={`bdv-touch-box absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border transition ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36] hover:bg-[#C9A84C]/15" : "border-white/15 text-white/70 hover:bg-white/10"}`}
                 >
                   <X className="h-4 w-4" />
@@ -4490,12 +4481,12 @@ export default function WorldPage() {
             </span>
             <span className={`text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {stageScreen?.mode === "live" && stageHolder
-                ? `LIVE — ${stageHolder.name} is on stage`
+                ? t("wave9.worldPage.liveOnStage", { holder: stageHolder.name })
                 : stageScreen?.mode === "video" && stageHolder
-                  ? `Watch party — ${stageScreen.title ?? "a video"}, picked by ${stageHolder.name} (${stageVideoPlaying ? "playing" : "paused"})`
+                  ? t("wave9.worldPage.watchPartyLine", { title: stageScreen.title ?? t("wave9.worldPage.aVideo"), holder: stageHolder.name, state: stageVideoPlaying ? t("wave9.worldPage.playingWord") : t("wave9.worldPage.pausedWord") })
                   : stageHolder
-                    ? `${stageHolder.name} holds the stage — the screen is on the King's Reel`
-                    : "The King's Reel is playing — the stage is free"}
+                    ? t("wave9.worldPage.holdsStage", { holder: stageHolder.name })
+                    : t("wave9.worldPage.kingsReelLine")}
             </span>
             {isAdmin && stageHolder && !iHoldStage && (
               <span className="rounded-full border border-[#d4af37]/50 bg-[#d4af37]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#e8c86a]">
@@ -4548,12 +4539,12 @@ export default function WorldPage() {
                     className={panelBtnCls(false)}
                   >
                     {stageVideoPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                    {stageVideoPlaying ? "Pause for everyone" : "Play for everyone"}
+                    {stageVideoPlaying ? t("wave9.worldPage.pauseForEveryone") : t("wave9.worldPage.playForEveryone")}
                   </button>
                 )}
                 {stageScreen?.mode !== "reel" && stageHolder && (
                   <button type="button" onClick={() => clientRef.current?.screenReel()} className={panelBtnCls(false)}>
-                    King&rsquo;s Reel
+                    {t("wave9.worldPage.kingsReel")}
                   </button>
                 )}
                 {stageHolder && (
@@ -4563,7 +4554,7 @@ export default function WorldPage() {
                     onClick={() => clientRef.current?.endStage()}
                     className={`bdv-touch-target inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${isLight ? "border-red-800/30 text-red-900/80 hover:text-red-900" : "border-red-400/40 text-red-300 hover:text-red-200"}`}
                   >
-                    {iHoldStage ? "End my show" : "End the show"}
+                    {iHoldStage ? t("wave9.worldPage.endMyShow") : t("wave9.worldPage.endShow")}
                   </button>
                 )}
               </div>
@@ -4575,7 +4566,7 @@ export default function WorldPage() {
                 {catalog === null && catalogFailed ? (
                   <div className="mt-1.5 flex flex-wrap items-center gap-3">
                     <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-                      Couldn&apos;t load the catalog — your videos are safe, this just couldn&apos;t reach them.
+                      {t("wave9.worldPage.catalogLoadFailed")}
                     </p>
                     <button
                       type="button"
@@ -4583,21 +4574,21 @@ export default function WorldPage() {
                       className="text-sm font-semibold text-primary hover:underline"
                       data-testid="btn-retry-world-catalog"
                     >
-                      Try again
+                      {t("wave9.worldPage.tryAgain")}
                     </button>
                   </div>
                 ) : catalog === null ? (
-                  <p className={`mt-1.5 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>Loading the catalog…</p>
+                  <p className={`mt-1.5 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("wave9.worldPage.loadingCatalog")}</p>
                 ) : catalog.mine.length + catalog.public.length === 0 ? (
                   <p className={`mt-1.5 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-                    Nothing playable yet — publish a video on your profile or finish a stream with a replay, and it can play here.
+                    {t("wave9.worldPage.nothingPlayable")}
                   </p>
                 ) : (
                   <div className="mt-1.5 space-y-2">
                     {(
                       [
-                        ["Yours", catalog.mine],
-                        ["From the hall", catalog.public],
+                        [t("wave9.worldPage.yoursGroup"), catalog.mine],
+                        [t("wave9.worldPage.fromHallGroup"), catalog.public],
                       ] as const
                     ).map(([label, items]) =>
                       items.length === 0 ? null : (
@@ -4665,9 +4656,9 @@ export default function WorldPage() {
                 className={`flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
               >
                 <span className={`text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{p.displayName}</span>
-                {p.peerId === myPeerId && <span className={`text-[11px] font-bold ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>you</span>}
-                {p.admin && <span className="rounded-full bg-[#d4af37]/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#e8c86a]">Host</span>}
-                {p.guest && <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>guest</span>}
+                {p.peerId === myPeerId && <span className={`text-[11px] font-bold ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{t("wave9.worldPage.youBadge")}</span>}
+                {p.admin && <span className="rounded-full bg-[#d4af37]/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#e8c86a]">{t("wave9.worldPage.hostBadge")}</span>}
+                {p.guest && <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{t("wave9.worldPage.guestBadge")}</span>}
                 {p.voice && <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>in voice</span>}
                 {p.voiceOff && <span className={`text-[11px] font-semibold ${isLight ? "text-[#A8432A]" : "text-[#e08a6d]"}`}>voice off</span>}
                 {p.voiceDeaf && <span className={`text-[11px] font-semibold ${isLight ? "text-[#476b8a]" : "text-[#a9c3d9]"}`}>deafened</span>}
@@ -4705,7 +4696,7 @@ export default function WorldPage() {
                               : "border-white/15 text-white/75 hover:text-white"
                         }`}
                       >
-                        {lockArm === p.peerId ? "Tap again to lock out 1h" : "Lock out"}
+                        {lockArm === p.peerId ? t("wave9.worldPage.lockOutConfirm") : t("wave9.worldPage.lockOut")}
                       </button>
                     )}
                     <button
@@ -4727,7 +4718,7 @@ export default function WorldPage() {
                             : "border-red-400/40 text-red-300 hover:text-red-200"
                       }`}
                     >
-                      {removeArm === p.peerId ? "Tap again to remove" : "Remove"}
+                      {removeArm === p.peerId ? t("wave9.worldPage.removeConfirm") : t("wave9.worldPage.remove")}
                     </button>
                   </span>
                 )}
@@ -4745,7 +4736,7 @@ export default function WorldPage() {
               e.preventDefault();
               if (clientRef.current?.herald(heraldDraft)) {
                 setHeraldDraft("");
-                setHeraldNote("The palace heard you.");
+                setHeraldNote(t("wave9.worldPage.palaceHeardYou"));
               }
             }}
           >
@@ -4753,7 +4744,7 @@ export default function WorldPage() {
               htmlFor="world-herald-input"
               className={`inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}
             >
-              <Megaphone className="h-4 w-4 text-[#d4af37]" /> Herald the palace
+              <Megaphone className="h-4 w-4 text-[#d4af37]" /> {t("wave9.worldPage.heraldLabel")}
             </label>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <input
@@ -4762,7 +4753,7 @@ export default function WorldPage() {
                 value={heraldDraft}
                 onChange={(e) => setHeraldDraft(e.target.value)}
                 maxLength={140}
-                placeholder="Speak to every room at once…"
+                placeholder={t("wave9.worldPage.heraldPlaceholder")}
                 className={`bdv-touch-target min-w-[220px] flex-1 rounded-full border px-4 py-2 text-sm font-semibold outline-none ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60" : "border-white/15 bg-white/5 text-white placeholder:text-white/35"}`}
               />
               <button
@@ -4771,7 +4762,7 @@ export default function WorldPage() {
                 disabled={!cleanHeraldText(heraldDraft)}
                 className="bdv-touch-target rounded-full border border-[#d4af37] bg-[#d4af37]/15 px-4 py-2 text-sm font-black text-[#e8c86a] transition hover:bg-[#d4af37]/25 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Herald
+                {t("wave9.worldPage.heraldButton")}
               </button>
             </div>
             {heraldNote && (
@@ -4810,14 +4801,14 @@ export default function WorldPage() {
                       className={`bdv-touch-target inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition disabled:opacity-40 ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]" : "border-[#d4af37]/40 text-[#e8c86a] hover:bg-[#d4af37]/10"}`}
                     >
                       {verb === "unlock" ? <LockOpen className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
-                      {verb === "unlock" ? "Unlock this room's door" : "Lock this room's door"}
+                      {verb === "unlock" ? t("wave9.worldPage.unlockDoor") : t("wave9.worldPage.lockDoor")}
                     </button>
                   );
                 })()}
                 <span className={`text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                   {directory.find((r) => r.id === roomId)?.locked
-                    ? "This door is locked — people inside stay, nobody new joins."
-                    : "This door is open."}
+                    ? t("wave9.worldPage.doorLockedNote")
+                    : t("wave9.worldPage.doorOpenNote")}
                 </span>
               </div>
               {worldLocks && worldLocks.persons.filter((l) => l.roomId === roomId).length > 0 && (
@@ -4978,9 +4969,9 @@ export default function WorldPage() {
       <footer data-hud-fade className={`relative z-20 border-t py-3 pl-24 pr-24 ${isLight ? "border-[#C9A84C]/50 bg-[#FBF6E9]" : "border-[#d4af37]/25 bg-[#070605]"}`}>
         {isGuest && status === "inside" ? (
           <p className={`mb-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-            You're visiting as a <span className={`font-bold ${isLight ? "text-[#2a1e07]" : "text-white/75"}`}>guest</span> — look around all you like.{" "}
-            <Link href={GUEST_SIGN_IN_HREF} className={`font-bold underline underline-offset-2 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>Sign in</Link>{" "}
-            to walk in with your name, talk, and be heard.
+            {t("wave9.worldPage.visitingAs")}<span className={`font-bold ${isLight ? "text-[#2a1e07]" : "text-white/75"}`}>{t("wave9.worldPage.guestBadge")}</span>{t("wave9.worldPage.lookAround")}
+            <Link href={GUEST_SIGN_IN_HREF} className={`font-bold underline underline-offset-2 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{t("wave9.worldPage.signIn")}</Link>{" "}
+            {t("wave9.worldPage.walkInWithName")}
           </p>
         ) : null}
         {/* The settings door (stack900): the pad help line used
@@ -5040,7 +5031,7 @@ export default function WorldPage() {
               }`}
             >
               <Gamepad2 className="h-3.5 w-3.5" />
-              {padMapOpen ? "Hide controller map" : "Controller map"}
+              {padMapOpen ? t("wave9.worldPage.hideControllerMap") : t("wave9.worldPage.controllerMap")}
             </button>
           </div>
         )}
@@ -5056,12 +5047,12 @@ export default function WorldPage() {
             className="mb-2 flex flex-wrap items-center gap-1.5"
             data-testid="world-action-bar"
             role="group"
-            aria-label="Avatar actions — everyone in the room sees these"
+            aria-label={t("wave9.worldPage.avatarActionsAria")}
           >
             <span
               className="inline-flex overflow-hidden rounded-full border border-[#d4af37]/40"
               role="group"
-              aria-label="Action page"
+              aria-label={t("wave9.worldPage.actionPageAria")}
             >
               {ACTION_PAGES.map((page) => (
                 <button
@@ -5097,10 +5088,10 @@ export default function WorldPage() {
             })}
             {myAction && ACTION_BY_ID.get(myAction)?.kind === "toggle" && (
               <span className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>
-                {ACTION_BY_ID.get(myAction)?.label} is on — tap it again, or just walk, to stop.
+                {t("wave9.worldPage.actionToggleOn", { label: ACTION_BY_ID.get(myAction)?.label })}
                 {actionPageById(actionPage).slots.includes(myAction)
                   ? ""
-                  : ` It's on the ${ACTION_PAGES.find((p) => p.slots.includes(myAction as WorldActionId))?.label ?? "other"} page.`}
+                  : t("wave9.worldPage.actionOnPage", { page: ACTION_PAGES.find((p) => p.slots.includes(myAction as WorldActionId))?.label ?? "other" })
               </span>
             )}
           </div>
@@ -5117,7 +5108,7 @@ export default function WorldPage() {
             className="mb-2 flex flex-wrap items-center gap-1.5"
             data-testid="world-strip"
             role="group"
-            aria-label="World actions"
+            aria-label={t("wave9.worldPage.worldActionsAria")}
           >
             {!isGuest && (courtesyWins && nearCourtesy ? (
               <button
@@ -5160,7 +5151,7 @@ export default function WorldPage() {
               type="button"
               data-testid="world-strip-sprint"
               aria-pressed={touchSprint}
-              title="Hold to sprint — the same run as Shift on a keyboard"
+              title={t("wave9.worldPage.sprintTitle")}
               onPointerDown={(e) => {
                 e.preventDefault();
                 applyTouchSprint("press");
@@ -5189,7 +5180,7 @@ export default function WorldPage() {
             <button
               type="button"
               data-testid="world-strip-jump"
-              title="Jump — tap again in the air for a double jump"
+              title={t("wave9.worldPage.jumpTitle")}
               onPointerDown={(e) => {
                 e.preventDefault();
                 sceneRef.current?.queueJump();
@@ -5226,7 +5217,7 @@ export default function WorldPage() {
             data-testid="world-guest-action-pitch"
           >
             {GUEST_EMOTE_PITCH}
-            <Link href={GUEST_SIGN_IN_HREF} className={`font-bold underline underline-offset-2 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>Sign in</Link>
+            <Link href={GUEST_SIGN_IN_HREF} className={`font-bold underline underline-offset-2 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{t("wave9.worldPage.signIn")}</Link>
           </p>
         )}
         <div className="flex flex-wrap items-center gap-2">
@@ -5262,12 +5253,12 @@ export default function WorldPage() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 maxLength={300}
-                aria-label="Say something to the room"
-                placeholder={myName ? `Say something, ${myName.split(" ")[0]}…` : "Say something…"}
+                aria-label={t("wave9.worldPage.sayAria")}
+                placeholder={myName ? t("wave9.worldPage.sayPlaceholderNamed", { name: myName.split(" ")[0] }) : t("wave9.worldPage.sayPlaceholder")}
                 className={`bdv-touch-target min-w-0 flex-1 rounded-full border px-4 py-2 text-sm outline-none ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/70 focus:border-[#7A5A12]" : "border-white/12 bg-black/50 text-white placeholder:text-white/30 focus:border-[#d4af37]/60"}`}
                 data-testid="world-say-input"
               />
-              <button type="submit" className="bdv-touch-box rounded-full bg-[#d4af37] p-2.5 text-black transition hover:scale-105" aria-label="Send to the room">
+              <button type="submit" className="bdv-touch-box rounded-full bg-[#d4af37] p-2.5 text-black transition hover:scale-105" aria-label={t("wave9.worldPage.sendToRoom")}>
                 <Send className="h-4 w-4" />
               </button>
             </form>
@@ -5280,12 +5271,12 @@ export default function WorldPage() {
                 type="button"
                 onClick={() => setQualityPref((q) => nextQualityPreference(q))}
                 data-testid="world-quality-control"
-                aria-label="Graphics quality"
-                title="Graphics quality — Auto adapts to your device"
+                aria-label={t("wave9.worldPage.qualityAria")}
+                title={t("wave9.worldPage.qualityTitle")}
                 className={`bdv-touch-target inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]" : "border-white/15 text-white/75 hover:text-white"}`}
               >
                 <Gauge className="h-4 w-4" />
-                Quality: {qualityPreferenceLabel(qualityPref)}
+                {t("wave9.worldPage.qualityLine", { label: qualityPreferenceLabel(qualityPref) })}
               </button>
             )}
             {status === "inside" && (
@@ -5297,7 +5288,7 @@ export default function WorldPage() {
                 className={`bdv-touch-target inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]" : "border-white/15 text-white/75 hover:text-white"}`}
               >
                 <Eye className="h-4 w-4" />
-                {viewMode === "third" ? "Third person" : "First person"}
+                {viewMode === "third" ? t("wave9.worldPage.thirdPerson") : t("wave9.worldPage.firstPerson")}
               </button>
             )}
             {!isGuest && user && status === "inside" && (
@@ -5321,8 +5312,8 @@ export default function WorldPage() {
                 className={panelBtnCls(screenPanelOpen)}
               >
                 <Tv className="h-4 w-4" />
-                Screen
-                {stageHolder ? <span className="opacity-70">· {iHoldStage ? "your stage" : stageHolder.name}</span> : null}
+                {t("wave9.worldPage.screenButton")}
+                {stageHolder ? <span className="opacity-70">· {iHoldStage ? t("wave9.worldPage.yourStage") : stageHolder.name}</span> : null}
               </button>
             )}
             {isAdmin && status === "inside" && (
@@ -5510,11 +5501,11 @@ export default function WorldPage() {
             )}
             {xrSupported ? (
               <button type="button" onClick={enterVr} className="bdv-touch-target inline-flex items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#d4af37]/10 px-4 py-2 text-sm font-bold text-[#e8c86a] transition hover:bg-[#d4af37]/20">
-                <Glasses className="h-4 w-4" /> Enter VR
+                <Glasses className="h-4 w-4" /> {t("wave9.worldPage.enterVr")}
               </button>
             ) : xrSupported === false ? (
               <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
-                {xrNote ?? "No VR headset detected — you can still walk the room on this screen."}
+                {xrNote ?? t("wave9.worldPage.noVrHeadset")}
               </span>
             ) : null}
           </div>
