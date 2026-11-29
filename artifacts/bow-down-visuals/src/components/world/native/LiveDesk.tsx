@@ -2820,6 +2820,16 @@ export function LiveWatchDesk({ isLight, screen }: { isLight: boolean; screen: {
       <div data-testid="world-live-watch-reach">
         <ReachWatchPanel streamId={streamId} profileId={creator?.id ?? null} isLive={isLive} isOwner={false} />
       </div>
+
+      {/* Stack 50 Wave 9 B01 (viewer half) — Live Battles: the battle
+          riding this stream, live tally, vote buttons — guests watch,
+          voting is sign-in only, battlers never vote — plus the crown
+          strip (winner of the most recent completed battle holds the
+          Charts crown). Free; tips never count as votes. */}
+      <div data-testid="world-live-watch-battles">
+        <LiveBattleCrownStrip />
+        <LiveBattlesPanel streamId={streamId} />
+      </div>
     </div>
   );
 }
