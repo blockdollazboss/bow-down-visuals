@@ -20,6 +20,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { useHubProject } from "@/lib/hub-project";
+import i18n from "../../lib/i18n";
 
 export const LUFS_NORMALIZE_CREDIT_COST = 100; // RATIFIED — owner ruling 2026-11-07
 const LUFS_MAX_BYTES = 50 * 1024 * 1024;
@@ -28,10 +29,10 @@ type TargetLufs = (typeof TARGET_OPTIONS)[number];
 const DEFAULT_TARGET: TargetLufs = -14;
 
 const TARGET_BLURBS: Record<TargetLufs, string> = {
-  "-16": "Podcast / broadcast",
-  "-14": "Spotify / YouTube / social",
-  "-11": "Loud master",
-  "-8": "Club / max loudness",
+  "-16": i18n.t("lufsPanel.podcastBroadcast"),
+  "-14": i18n.t("lufsPanel.spotifyYouTubeSocial"),
+  "-11": i18n.t("lufsPanel.loudMaster"),
+  "-8": i18n.t("lufsPanel.clubMaxLoudness"),
 };
 
 type LufsJobStatus = "idle" | "analyzing" | "uploading" | "queued" | "processing" | "done" | "failed";
@@ -324,7 +325,7 @@ export function LufsPanel() {
           setBefore(data.before ?? null);
           setAfter(data.after ?? null);
           if (data.outputUrl) {
-            addAsset({ kind: "song", url: data.outputUrl, label: "Loudness-normalized audio", detail: `LUFS · ${targetLufs}` });
+            addAsset({ kind: "song", url: data.outputUrl, label: t("lufsPanel.loudnessNormalizedAudio"), detail: t("lufsPanel.lufsTargetLufs", { targetLufs: targetLufs }) });
           }
         } else if (data.status === "failed") {
           setStatus("failed");
@@ -480,7 +481,7 @@ export function LufsPanel() {
         method: "POST",
         body: form,
         overrideCost: LUFS_NORMALIZE_CREDIT_COST,
-        overrideFeature: "LUFS Loudness Normalize",
+        overrideFeature: t("lufsPanel.lufsLoudnessNormalize"),
       });
       if (!res) {
         setStatus("idle");
@@ -700,12 +701,12 @@ export function LufsPanel() {
             <StatCard
               label={t("lufs.statLra", { defaultValue: "Loudness range" })}
               value={fmtNum(analysis.loudnessRangeLu)}
-              unit="LU"
+              unit={t("lufsPanel.lu")}
             />
             <StatCard
               label={t("lufs.statTruePeak", { defaultValue: "True peak" })}
               value={fmtNum(analysis.truePeakDb)}
-              unit="dBTP"
+              unit={t("lufsPanel.dbtp")}
             />
           </div>
 
@@ -718,14 +719,12 @@ export function LufsPanel() {
                 <p className="text-white/55">
                   {t("lufs.momentary", { defaultValue: "Momentary" })}{" "}
                   <span className="tabular-nums font-bold text-white/85">
-                    {fmtNum(analysis.ebur128.momentaryMax)} / {fmtNum(analysis.ebur128.momentaryMean)} LUFS
-                  </span>
+                    {fmtNum(analysis.ebur128.momentaryMax)} / {fmtNum(analysis.ebur128.momentaryMean)} {t("lufsPanel.lufs")}</span>
                 </p>
                 <p className="text-white/55">
                   {t("lufs.shortTerm", { defaultValue: "Short-term" })}{" "}
                   <span className="tabular-nums font-bold text-white/85">
-                    {fmtNum(analysis.ebur128.shortTermMax)} / {fmtNum(analysis.ebur128.shortTermMean)} LUFS
-                  </span>
+                    {fmtNum(analysis.ebur128.shortTermMax)} / {fmtNum(analysis.ebur128.shortTermMean)} {t("lufsPanel.lufs")}</span>
                 </p>
               </div>
               <p className="mt-1.5 text-[11px] text-white/30">
@@ -783,8 +782,7 @@ export function LufsPanel() {
                       }`}
                     >
                       <p className={`font-black tabular-nums ${targetLufs === opt ? "text-primary" : "text-white"}`}>
-                        {opt} LUFS
-                      </p>
+                        {opt} {t("lufsPanel.lufs")}</p>
                       <p className="text-[11px] text-white/40 mt-0.5 leading-snug">{TARGET_BLURBS[opt]}</p>
                     </button>
                   ))}
@@ -863,7 +861,7 @@ export function LufsPanel() {
             <p className="text-sm font-semibold text-white/80">
               {t("lufs.normalizeComplete", { defaultValue: "Normalized to {target} LUFS", target: targetLufs })}
               {delta != null && (
-                <span className="text-primary"> · {delta >= 0 ? "+" : ""}{delta.toFixed(1)} LU</span>
+                <span className="text-primary"> · {delta >= 0 ? "+" : ""}{delta.toFixed(1)} {t("lufsPanel.lu")}</span>
               )}
             </p>
           </div>
@@ -875,16 +873,14 @@ export function LufsPanel() {
                 {t("lufs.before", { defaultValue: "Before" })}
               </p>
               <p className="text-sm tabular-nums text-white/70">
-                {fmtNum(before?.integratedLufs)} LUFS · {fmtNum(before?.loudnessRangeLu)} LU · {fmtNum(before?.truePeakDb)} dBTP
-              </p>
+                {fmtNum(before?.integratedLufs)} {t("lufsPanel.lufs2")} {fmtNum(before?.loudnessRangeLu)} {t("lufsPanel.lu2")} {fmtNum(before?.truePeakDb)} {t("lufsPanel.dbtp")}</p>
             </div>
             <div className="rounded-2xl border border-primary/30 bg-primary/[0.04] px-4 py-3.5">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary/80 mb-2">
                 {t("lufs.after", { defaultValue: "After" })}
               </p>
               <p className="text-sm tabular-nums font-bold text-white">
-                {fmtNum(after?.integratedLufs)} LUFS · {fmtNum(after?.loudnessRangeLu)} LU · {fmtNum(after?.truePeakDb)} dBTP
-              </p>
+                {fmtNum(after?.integratedLufs)} {t("lufsPanel.lufs2")} {fmtNum(after?.loudnessRangeLu)} {t("lufsPanel.lu2")} {fmtNum(after?.truePeakDb)} {t("lufsPanel.dbtp")}</p>
             </div>
           </div>
 

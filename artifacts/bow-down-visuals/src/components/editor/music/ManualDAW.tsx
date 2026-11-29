@@ -20,6 +20,8 @@ import { EditorCard, Field, Segmented, Chip } from "@/components/editor/controls
 import { StemList } from "@/components/editor/music/StemList";
 import { PreviewTransport } from "@/components/editor/music/PreviewTransport";
 import type { MixPreview } from "@/components/editor/music/useMixPreview";
+import i18n from "../../../lib/i18n";
+import { useTranslation } from "react-i18next";
 
 interface ManualDAWProps {
   settings: EditorSettings;
@@ -33,11 +35,11 @@ interface ManualDAWProps {
 type DawTab = "tracks" | "mixer" | "effects" | "mastering" | "export";
 
 const TABS: { id: DawTab; label: string; icon: typeof ListMusic }[] = [
-  { id: "tracks", label: "Stems", icon: ListMusic },
-  { id: "mixer", label: "Mixer", icon: SlidersHorizontal },
-  { id: "effects", label: "Effects", icon: Wand2 },
-  { id: "mastering", label: "Mastering", icon: Disc3 },
-  { id: "export", label: "Export Audio (Beta)", icon: Download },
+  { id: "tracks", label: i18n.t("manualDaw.stems"), icon: ListMusic },
+  { id: "mixer", label: i18n.t("manualDaw.mixer"), icon: SlidersHorizontal },
+  { id: "effects", label: i18n.t("manualDaw.effects"), icon: Wand2 },
+  { id: "mastering", label: i18n.t("manualDaw.mastering"), icon: Disc3 },
+  { id: "export", label: i18n.t("manualDaw.exportAudioBeta"), icon: Download },
 ];
 
 export function ManualDAW({
@@ -48,6 +50,7 @@ export function ManualDAW({
   onExportRequestHandled,
   onDirectExportStatusChange,
 }: ManualDAWProps) {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const { getAccessToken } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
@@ -75,7 +78,7 @@ export function ManualDAW({
     setExportError(null);
     setJustExported(null);
     if (ms.stems.length === 0) {
-      const message = "Upload at least one stem before exporting.";
+      const message = t("manualDaw.uploadAtLeastOneStem");
       setExportError(message);
       if (isDirectRequest) {
         onDirectExportStatusChange?.({
@@ -97,7 +100,7 @@ export function ManualDAW({
     }
     try {
       const token = await getAccessToken();
-      if (!token) throw new Error("You need to be signed in to export audio.");
+      if (!token) throw new Error(t("manualDaw.youNeedToBeSigned"));
       const resp = await requestAudioExport(token, {
         exportType: btn.id,
         masterVolume: ms.master.volume,
@@ -135,7 +138,7 @@ export function ManualDAW({
             status: "error",
             exportType: btn.id,
             label: btn.label,
-            message: "Export cancelled before spending Visual Bucs.",
+            message: t("manualDaw.exportCancelledBeforeSpendingVisual"),
           });
         }
         return;
@@ -158,14 +161,14 @@ export function ManualDAW({
       }
       if (resp.warnings && resp.warnings.length > 0) {
         toast({
-          title: "Export Complete (with a note)",
-          description: `${btn.label} is ready to download. ${resp.warnings[0]}`,
+          title: t("manualDaw.exportCompleteWithNote"),
+          description: t("manualDaw.labelIsReadyToDownload", { label: btn.label, warnings: resp.warnings[0] }),
         });
       } else {
-        toast({ title: "Export Complete", description: `${btn.label} is ready to download.` });
+        toast({ title: t("manualDaw.exportComplete"), description: t("manualDaw.labelIsReadyToDownload2", { label: btn.label }) });
       }
     } catch (e) {
-      const message = plainErrorText(e, "Export failed. Please try again.");
+      const message = plainErrorText(e, t("manualDaw.exportFailedPleaseTryAgain"));
       setExportError(message);
       if (isDirectRequest) {
         onDirectExportStatusChange?.({
@@ -202,13 +205,13 @@ export function ManualDAW({
     if (rendering) return;
     setRenderError(null);
     if (ms.stems.length === 0) {
-      setRenderError("Upload at least one stem before rendering a preview.");
+      setRenderError(t("manualDaw.uploadAtLeastOneStem2"));
       return;
     }
     setRendering(true);
     try {
       const token = await getAccessToken();
-      if (!token) throw new Error("You need to be signed in to render a preview.");
+      if (!token) throw new Error(t("manualDaw.youNeedToBeSigned2"));
       const result = await requestPreviewRender(token, {
         masterVolume: ms.master.volume,
         masterSettings: {
@@ -248,21 +251,21 @@ export function ManualDAW({
         return result;
       });
       if (result.warnings.length > 0) {
-        toast({ title: "True Render Ready (with a note)", description: result.warnings[0] });
+        toast({ title: t("manualDaw.trueRenderReadyWithNote"), description: result.warnings[0] });
       }
     } catch (e) {
-      setRenderError(plainErrorText(e, "Preview render failed. Please try again."));
+      setRenderError(plainErrorText(e, t("manualDaw.previewRenderFailedPleaseTry")));
     } finally {
       setRendering(false);
     }
   }
   function handleSave() {
     onChange({ ...settings, musicStudio: { ...ms } });
-    toast({ title: "Mix settings saved", description: "Your stems, volumes, mute/solo, pan, trims, master and AI mix are stored with this project." });
+    toast({ title: t("manualDaw.mixSettingsSaved"), description: t("manualDaw.yourStemsVolumesMuteSolo") });
   }
   function handleUseForVideo() {
     onChange({ ...settings, musicStudio: { ...ms, videoAudio: { ...ms.videoAudio, source: "full-mix" } } });
-    toast({ title: "Using this mix for the video", description: "The video's soundtrack is now set to your Music Studio mix." });
+    toast({ title: t("manualDaw.usingThisMixForVideo"), description: t("manualDaw.videoSSoundtrackIsNow") });
   }
 
   return (
@@ -301,32 +304,32 @@ export function ManualDAW({
       {tab === "effects" && <StemList settings={settings} onChange={onChange} variant="effects" />}
 
       {tab === "mastering" && (
-        <EditorCard title="Master Bus" subtitle="Final polish on the whole song" icon={<Disc3 className="h-4 w-4" />}>
+        <EditorCard title={t("manualDaw.masterBus")} subtitle={t("manualDaw.finalPolishOnWholeSong")} icon={<Disc3 className="h-4 w-4" />}>
           <div className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <Field label="Master volume" hint={`${ms.master.volume}%`}>
+              <Field label={t("manualDaw.masterVolume")} hint={`${ms.master.volume}%`}>
                 <Slider value={[ms.master.volume]} min={0} max={100} step={1} onValueChange={([v]) => patchMaster({ volume: v ?? 100 })} />
               </Field>
-              <Field label="Bus compression" hint={`${ms.master.compression}%`}>
+              <Field label={t("manualDaw.busCompression")} hint={`${ms.master.compression}%`}>
                 <Slider value={[ms.master.compression]} min={0} max={100} step={1} onValueChange={([v]) => patchMaster({ compression: v ?? 0 })} />
               </Field>
-              <Field label="Stereo width" hint={`${ms.master.stereoWidth}%`}>
+              <Field label={t("manualDaw.stereoWidth")} hint={`${ms.master.stereoWidth}%`}>
                 <Slider value={[ms.master.stereoWidth]} min={0} max={100} step={1} onValueChange={([v]) => patchMaster({ stereoWidth: v ?? 50 })} />
               </Field>
-              <Field label="Bass boost" hint={`${ms.master.bassBoost}%`}>
+              <Field label={t("manualDaw.bassBoost")} hint={`${ms.master.bassBoost}%`}>
                 <Slider value={[ms.master.bassBoost]} min={0} max={100} step={1} onValueChange={([v]) => patchMaster({ bassBoost: v ?? 0 })} />
               </Field>
-              <Field label="EQ tone">
+              <Field label={t("manualDaw.eqTone")}>
                 <Segmented value={ms.master.eqTone} options={EQ_TONES.map((t) => ({ value: t as EqTone, label: t }))} onChange={(v) => patchMaster({ eqTone: v })} />
               </Field>
-              <Field label="Loudness target">
+              <Field label={t("manualDaw.loudnessTarget")}>
                 <Segmented value={ms.master.loudnessTarget} options={LOUDNESS_TARGETS.map((t) => ({ value: t.id as LoudnessTarget, label: t.label }))} onChange={(v) => patchMaster({ loudnessTarget: v })} />
               </Field>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Chip active={ms.master.limiter} onClick={() => patchMaster({ limiter: !ms.master.limiter })}>Limiter</Chip>
-              <Chip active={ms.master.fadeIn} onClick={() => patchMaster({ fadeIn: !ms.master.fadeIn })}>Fade in</Chip>
-              <Chip active={ms.master.fadeOut} onClick={() => patchMaster({ fadeOut: !ms.master.fadeOut })}>Fade out</Chip>
+              <Chip active={ms.master.limiter} onClick={() => patchMaster({ limiter: !ms.master.limiter })}>{t("manualDaw.limiter")}</Chip>
+              <Chip active={ms.master.fadeIn} onClick={() => patchMaster({ fadeIn: !ms.master.fadeIn })}>{t("manualDaw.fadeIn")}</Chip>
+              <Chip active={ms.master.fadeOut} onClick={() => patchMaster({ fadeOut: !ms.master.fadeOut })}>{t("manualDaw.fadeOut")}</Chip>
             </div>
           </div>
         </EditorCard>
@@ -334,14 +337,12 @@ export function ManualDAW({
 
       {tab === "export" && (
         <div className="space-y-4">
-          <EditorCard title="Audio Export Beta" subtitle="Render your stem mix into a downloadable audio file" icon={<Download className="h-4 w-4" />}>
+          <EditorCard title={t("manualDaw.audioExportBeta")} subtitle={t("manualDaw.renderYourStemMixInto")} icon={<Download className="h-4 w-4" />}>
             <div className="space-y-4">
               {ms.stems.length === 0 ? (
                 <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/10">
                   <Info className="h-3.5 w-3.5 text-white/40 shrink-0 mt-0.5" />
-                  <p className="text-[11px] text-white/55 leading-relaxed">
-                    Upload stems in the <span className="text-white/80 font-semibold">Stems</span> tab to enable audio export.
-                  </p>
+                  <p className="text-[11px] text-white/55 leading-relaxed">{t("manualDaw.uploadStemsIn")} <span className="text-white/80 font-semibold">{t("manualDaw.stems")}</span> {t("manualDaw.tabToEnableAudioExport")}</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -367,7 +368,7 @@ export function ManualDAW({
               {exporting && (
                 <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/[0.06] border border-primary/20" data-testid="export-status-running">
                   <Loader2 className="h-4 w-4 text-primary animate-spin" />
-                  <p className="text-xs font-bold text-primary">Exporting Audio…</p>
+                  <p className="text-xs font-bold text-primary">{t("manualDaw.exportingAudio")}</p>
                 </div>
               )}
 
@@ -382,7 +383,7 @@ export function ManualDAW({
                 <div className="space-y-3 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-3" data-testid="export-complete">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                    <p className="text-xs font-black text-emerald-300">Export Complete</p>
+                    <p className="text-xs font-black text-emerald-300">{t("manualDaw.exportComplete")}</p>
                     <span className="text-[10px] text-white/40 ml-auto truncate">{justExported.label} · {justExported.format.toUpperCase()}</span>
                   </div>
                   <audio controls src={justExported.url} className="w-full" data-testid="export-audio-player" />
@@ -394,22 +395,19 @@ export function ManualDAW({
                     data-testid="btn-download-audio"
                     className="inline-flex items-center justify-center gap-2 h-10 w-full rounded-lg bg-primary text-black text-sm font-black hover:bg-primary/90 transition-colors"
                   >
-                    <Download className="h-4 w-4" /> Download Audio
-                  </a>
+                    <Download className="h-4 w-4" /> {t("manualDaw.downloadAudio")}</a>
                 </div>
               )}
 
               <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/10">
                 <Info className="h-3.5 w-3.5 text-white/40 shrink-0 mt-0.5" />
-                <p className="text-[11px] text-white/50 leading-relaxed">
-                  Renders your stems with your Mastering settings — compression, EQ, bass boost, stereo width, loudness target, and fades.
-                </p>
+                <p className="text-[11px] text-white/50 leading-relaxed">{t("manualDaw.rendersYourStemsWithYour")}</p>
               </div>
             </div>
           </EditorCard>
 
           {ms.exports.length > 0 && (
-            <EditorCard title="Previous Exports" subtitle="Saved with this project" icon={<ListMusic className="h-4 w-4" />}>
+            <EditorCard title={t("manualDaw.previousExports")} subtitle={t("manualDaw.savedWithThisProject")} icon={<ListMusic className="h-4 w-4" />}>
               <div className="space-y-2">
                 {ms.exports.map((ex) => (
                   <div
@@ -420,7 +418,7 @@ export function ManualDAW({
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-white/85 truncate">{ex.label}</p>
                       <p className="text-[10px] text-white/40">
-                        {ex.format.toUpperCase()} · {ex.stemsUsed.length} stem{ex.stemsUsed.length === 1 ? "" : "s"} · {new Date(ex.createdAt).toLocaleDateString()}
+                        {ex.format.toUpperCase()} · {ex.stemsUsed.length} {t("manualDaw.stem")}{ex.stemsUsed.length === 1 ? "" : "s"} · {new Date(ex.createdAt).toLocaleDateString()}
                       </p>
                     </div>
                     <a
@@ -430,15 +428,14 @@ export function ManualDAW({
                       rel="noreferrer"
                       className="shrink-0 inline-flex items-center gap-1 h-8 px-3 rounded-lg border border-white/12 bg-white/[0.03] text-[11px] font-bold text-white/75 hover:text-white hover:bg-white/[0.06] transition-colors"
                     >
-                      <Download className="h-3.5 w-3.5" /> Download
-                    </a>
+                      <Download className="h-3.5 w-3.5" /> {t("manualDaw.download")}</a>
                   </div>
                 ))}
               </div>
             </EditorCard>
           )}
 
-          <EditorCard title="Planned Deliverables" subtitle="Tag formats to revisit later — saved with this project" icon={<Download className="h-4 w-4" />}>
+          <EditorCard title={t("manualDaw.plannedDeliverables")} subtitle={t("manualDaw.tagFormatsToRevisitLater")} icon={<Download className="h-4 w-4" />}>
             <div className="flex flex-wrap gap-2">
               {AUDIO_EXPORT_FORMATS.map((fmt) => (
                 <Chip key={fmt} active={ms.exportSelections.includes(fmt)} onClick={() => toggleExport(fmt)}>{fmt}</Chip>
@@ -454,8 +451,7 @@ export function ManualDAW({
           className="flex-1 min-w-[140px] h-11 text-sm font-black bg-primary text-black hover:bg-primary/90"
           data-testid="btn-save-mix"
         >
-          <Save className="h-4 w-4 mr-2" /> Save Mix Settings
-        </Button>
+          <Save className="h-4 w-4 mr-2" /> {t("manualDaw.saveMixSettings")}</Button>
         <Button
           onClick={handleUseForVideo}
           variant="outline"
@@ -464,7 +460,7 @@ export function ManualDAW({
           }`}
           data-testid="btn-use-mix-for-video"
         >
-          <Clapperboard className="h-4 w-4 mr-2" /> {usingMixForVideo ? "Mix Set For Video ✓" : "Use This Mix For Video"}
+          <Clapperboard className="h-4 w-4 mr-2" /> {usingMixForVideo ? t("manualDaw.mixSetForVideo") : t("manualDaw.useThisMixForVideo")}
         </Button>
       </div>
     </div>

@@ -10,6 +10,7 @@ import type { CaptionLine, EditorSettings } from "@/lib/editor-settings";
 import { smartSplitLyrics } from "@/lib/lyric-splitter";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { probeMediaDurationSec, transcribeCostForDurationSec } from "@/lib/credit-costs";
+import { useTranslation } from "react-i18next";
 
 /** Backstop against infinite spin — the server times out first (4 min) with a clearer message. */
 const TRANSCRIBE_TIMEOUT_MS = 5 * 60 * 1000;
@@ -73,6 +74,7 @@ export function SongWorkflow({
   settings,
   onSettingsChange,
 }: SongWorkflowProps) {
+  const { t } = useTranslation();
   const [txState, setTxState] = useState<TranscribeState>(transcriptText ? "done" : "idle");
   const [txError, setTxError] = useState<string | null>(null);
   const [manualLyrics, setManualLyrics] = useState("");
@@ -112,7 +114,7 @@ export function SongWorkflow({
     try {
       return decodeURIComponent(new URL(audioUrl).pathname.split("/").pop() ?? "song");
     } catch {
-      return "uploaded song";
+      return t("songWorkflow.uploadedSong");
     }
   })();
 
@@ -145,7 +147,7 @@ export function SongWorkflow({
         body: JSON.stringify({ audioUrl }),
         signal: controller.signal,
         overrideCost: transcribeCostForDurationSec(durationSec),
-        overrideFeature: "Transcribe",
+        overrideFeature: t("songWorkflow.transcribe"),
       });
       if (!res) { setTxState("idle"); return; } // user cancelled the credit confirmation
       const data = (await res.json()) as {
@@ -157,13 +159,13 @@ export function SongWorkflow({
       };
 
       if (res.status === 413 || data.error === "FILE_TOO_LARGE") {
-        setTxError(apiErrorMessage(data, "This song file is too large to transcribe. Please upload a smaller MP3 or paste lyrics manually."));
+        setTxError(apiErrorMessage(data, t("songWorkflow.thisSongFileIsToo")));
         setTxState("too-large");
         setShowManual(true);
         return;
       }
 
-      if (!res.ok || !data.transcript) throw new Error(apiErrorMessage(data, "Transcription failed"));
+      if (!res.ok || !data.transcript) throw new Error(apiErrorMessage(data, t("songWorkflow.transcriptionFailed")));
 
       const text = data.transcript;
       setLocalTranscript(text);
@@ -179,12 +181,12 @@ export function SongWorkflow({
       }
       if (controller.signal.aborted) {
         setTxError(
-          "Transcription timed out — your song may be too long. Try a shorter MP3 or paste your lyrics manually.",
+          t("songWorkflow.transcriptionTimedOutYourSong"),
         );
         setTxState("error");
         return;
       }
-      const msg = plainErrorText(err, "Could not transcribe song");
+      const msg = plainErrorText(err, t("songWorkflow.couldNotTranscribeSong"));
       setTxError(msg);
       setTxState("error");
     } finally {
@@ -251,7 +253,7 @@ export function SongWorkflow({
 
   return (
     <EditorCard
-      title="Song Ready"
+      title={t("songWorkflow.songReady")}
       subtitle={fileName}
       icon={<Music2 className="h-4 w-4" />}
     >
@@ -261,7 +263,7 @@ export function SongWorkflow({
           <div className="h-2 w-2 rounded-full bg-green-400 shrink-0" />
           <p className="text-xs text-white/60 truncate flex-1">{fileName}</p>
           {usingUploadedAudio && (
-            <span className="text-[10px] font-bold text-primary">In Video ✓</span>
+            <span className="text-[10px] font-bold text-primary">{t("songWorkflow.inVideo")}</span>
           )}
         </div>
 
@@ -289,12 +291,12 @@ export function SongWorkflow({
               <Mic className="h-4 w-4 mr-2" />
             )}
             {txState === "done"
-              ? "Lyrics Found ✓"
+              ? t("songWorkflow.lyricsFound")
               : txState === "running"
-                ? "Transcribing…"
+                ? t("songWorkflow.transcribing")
                 : txState === "too-large"
-                  ? "Retry Transcription"
-                  : "Get Lyrics From Song"}
+                  ? t("songWorkflow.retryTranscription")
+                  : t("songWorkflow.getLyricsFromSong")}
           </Button>
 
           {/* Cancel a stuck/slow transcription */}
@@ -305,9 +307,7 @@ export function SongWorkflow({
               className="h-11 text-sm font-bold justify-start border-white/12 bg-white/[0.03] hover:bg-white/[0.06] text-white/50"
               data-testid="btn-cancel-transcribe"
             >
-              <X className="h-4 w-4 mr-2" />
-              Cancel
-            </Button>
+              <X className="h-4 w-4 mr-2" />{t("songWorkflow.cancel")}</Button>
           )}
 
           {/* Re-transcribe once done */}
@@ -318,9 +318,7 @@ export function SongWorkflow({
               className="h-11 text-sm font-bold justify-start border-white/12 bg-white/[0.03] hover:bg-white/[0.06] text-white/50"
               data-testid="btn-retranscribe"
             >
-              <RotateCcw className="h-4 w-4 mr-2" />
-              Re-transcribe
-            </Button>
+              <RotateCcw className="h-4 w-4 mr-2" />{t("songWorkflow.reTranscribe")}</Button>
           )}
 
           {/* Paste Lyrics Manually toggle */}
@@ -334,9 +332,7 @@ export function SongWorkflow({
               }`}
               data-testid="btn-paste-lyrics"
             >
-              <PenLine className="h-4 w-4 mr-2" />
-              Paste Lyrics Manually
-            </Button>
+              <PenLine className="h-4 w-4 mr-2" />{t("songWorkflow.pasteLyricsManually")}</Button>
           )}
 
           {/* Use For Captions — writes to settings.captions directly */}
@@ -351,10 +347,10 @@ export function SongWorkflow({
           >
             <FileText className="h-4 w-4 mr-2" />
             {sentToCaptions
-              ? "Lyrics Sent to Captions ✓"
+              ? t("songWorkflow.lyricsSentToCaptions")
               : lyricsReady
-                ? "Use Lyrics For Captions →"
-                : "Use Lyrics For Captions"}
+                ? t("songWorkflow.useLyricsForCaptions")
+                : t("songWorkflow.useLyricsForCaptions2")}
           </Button>
 
           {/* Use In Final Video — always enabled */}
@@ -369,7 +365,7 @@ export function SongWorkflow({
             data-testid="btn-use-for-video"
           >
             <Clapperboard className="h-4 w-4 mr-2" />
-            {usingUploadedAudio ? "Song Set As Video Audio ✓" : "Use Song In Final Video"}
+            {usingUploadedAudio ? t("songWorkflow.songSetAsVideoAudio") : t("songWorkflow.useSongInFinalVideo")}
           </Button>
         </div>
 
@@ -384,9 +380,7 @@ export function SongWorkflow({
               <AlertCircle className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
               <p className="text-[11px] text-amber-200/90 leading-relaxed">{txError}</p>
             </div>
-            <p className="text-[10px] text-amber-300/60 pl-5">
-              For now, paste your lyrics below.
-            </p>
+            <p className="text-[10px] text-amber-300/60 pl-5">{t("songWorkflow.forNowPasteYourLyrics")}</p>
           </div>
         )}
 
@@ -394,8 +388,7 @@ export function SongWorkflow({
         {txState === "error" && txError && (
           <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-red-500/[0.08] border border-red-500/20">
             <AlertCircle className="h-3.5 w-3.5 text-red-400 shrink-0 mt-0.5" />
-            <p className="text-[11px] text-red-200/90 leading-relaxed">
-              Could not transcribe song: {txError}
+            <p className="text-[11px] text-red-200/90 leading-relaxed">{t("songWorkflow.couldNotTranscribeSong2")} {txError}
             </p>
           </div>
         )}
@@ -403,13 +396,11 @@ export function SongWorkflow({
         {/* ── Manual lyrics paste box ── */}
         {showManual && txState !== "done" && (
           <div className="space-y-2 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
-            <label className="block text-[10px] font-black text-white/50 uppercase tracking-wide">
-              Lyrics For Captions
-            </label>
-            <textarea aria-label="Lyrics For Captions"
+            <label className="block text-[10px] font-black text-white/50 uppercase tracking-wide">{t("songWorkflow.lyricsForCaptions")}</label>
+            <textarea aria-label={t("songWorkflow.lyricsForCaptions")}
               value={manualLyrics}
               onChange={(e) => setManualLyrics(e.target.value)}
-              placeholder={"Paste your song lyrics here…\n\nEach line becomes one caption.\n[Verse], [Hook], [Chorus] labels are stripped automatically."}
+              placeholder={t("songWorkflow.pasteYourSongLyricsHere")}
               rows={8}
               data-testid="textarea-manual-lyrics"
               className="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white/80 placeholder:text-white/25 focus:outline-none focus:border-primary/40 resize-none leading-relaxed"
@@ -420,12 +411,8 @@ export function SongWorkflow({
               className="w-full h-10 text-sm font-black bg-primary text-black hover:bg-primary/90 disabled:opacity-40"
               data-testid="btn-generate-captions-from-lyrics"
             >
-              <Sparkles className="h-4 w-4 mr-2" />
-              Generate Captions From Lyrics
-            </Button>
-            <p className="text-[10px] text-white/30">
-              Lyrics saved to project and sent to Captions tab.
-            </p>
+              <Sparkles className="h-4 w-4 mr-2" />{t("songWorkflow.generateCaptionsFromLyrics")}</Button>
+            <p className="text-[10px] text-white/30">{t("songWorkflow.lyricsSavedToProjectAnd")}</p>
           </div>
         )}
 
@@ -433,28 +420,22 @@ export function SongWorkflow({
         {activeTranscript && (
           <div className="rounded-lg border border-green-500/20 bg-green-500/[0.04] p-3 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[10px] font-black text-green-400 uppercase tracking-wide">Lyrics Ready</p>
+              <p className="text-[10px] font-black text-green-400 uppercase tracking-wide">{t("songWorkflow.lyricsReady")}</p>
               {hasTimestamps ? (
                 <span className="flex items-center gap-1 text-[10px] text-green-400/70">
-                  <Clock className="h-2.5 w-2.5" />
-                  Exact timestamps ✓
-                </span>
+                  <Clock className="h-2.5 w-2.5" />{t("songWorkflow.exactTimestamps")}</span>
               ) : (
-                <span className="text-[10px] text-white/30">2 s/line estimated</span>
+                <span className="text-[10px] text-white/30">{t("songWorkflow.n2SLineEstimated")}</span>
               )}
             </div>
             <p className="text-xs text-white/65 leading-relaxed line-clamp-4">{activeTranscript}</p>
-            <p className="text-[10px] text-white/35">
-              Click <span className="text-white/55 font-semibold">Use Lyrics For Captions →</span> to fill the Captions tab and generate caption cards.
-            </p>
+            <p className="text-[10px] text-white/35">{t("songWorkflow.click")} <span className="text-white/55 font-semibold">{t("songWorkflow.useLyricsForCaptions")}</span> {t("songWorkflow.toFillCaptionsTabAnd")}</p>
           </div>
         )}
 
         {/* ── Credits note (idle only) ── */}
         {txState === "idle" && (
-          <p className="text-[10px] text-white/30 px-1">
-            Transcription uses our own engine. 100 Visual Bucs for up to 5 minutes, plus 20 Visual Bucs per minute after that.
-          </p>
+          <p className="text-[10px] text-white/30 px-1">{t("songWorkflow.transcriptionUsesOurOwnEngine")}</p>
         )}
       </div>
     </EditorCard>

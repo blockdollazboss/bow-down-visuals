@@ -16,6 +16,8 @@ import { useMixPreview } from "@/components/editor/music/useMixPreview";
 import { selectHeaderTransport } from "@/lib/playback-arbiter";
 import type { SharedPreviewState } from "@/components/TimelinePreviewPlayer";
 import type { AudioExportType, DirectAudioExportStatus } from "@/lib/audio-export";
+import i18n from "../../../lib/i18n";
+import { useTranslation } from "react-i18next";
 
 interface MusicStudioProps {
   settings: EditorSettings;
@@ -60,9 +62,9 @@ const MODES: {
   note: string;
   icon: typeof Sparkles;
 }[] = [
-  { id: "auto",    label: "Create",   note: "Generate + AI mix",                  icon: Sparkles },
-  { id: "manual",  label: "Library",  note: "Stems, mix & export",               icon: SlidersHorizontal },
-  { id: "lipsync", label: "Lip Sync", note: "Animate artist mouth to song",      icon: Mic2 },
+  { id: "auto",    label: i18n.t("musicStudio.create"),   note: i18n.t("musicStudio.generateAIMix"),                  icon: Sparkles },
+  { id: "manual",  label: i18n.t("musicStudio.library"),  note: i18n.t("musicStudio.stemsMixExport"),               icon: SlidersHorizontal },
+  { id: "lipsync", label: i18n.t("musicStudio.lipSync"), note: i18n.t("musicStudio.animateArtistMouthToSong"),      icon: Mic2 },
 ];
 
 function formatTime(sec: number | null | undefined): string {
@@ -90,6 +92,7 @@ export function MusicStudio({
   onExportRequestHandled,
   onDirectExportStatusChange,
 }: MusicStudioProps) {
+  const { t } = useTranslation();
   const ms = settings.musicStudio;
   const preview = useMixPreview(ms.stems, ms.master);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -125,7 +128,7 @@ export function MusicStudio({
       if (ms.stems.some((s) => s.url === h.audioUrl)) return;
       const stem: AudioStem = {
         id: `version-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-        name: h.label ? `${h.songTitle?.trim() || "Song"} — ${h.label}` : (h.songTitle?.trim() || "Remix version"),
+        name: h.label ? `${h.songTitle?.trim() || t("musicStudio.song")} — ${h.label}` : (h.songTitle?.trim() || t("musicStudio.remixVersion")),
         type: "Full Song Mix",
         url: h.audioUrl,
         storagePath: "",
@@ -191,12 +194,12 @@ export function MusicStudio({
   const captionsCreated = settings.captions.lines.length > 0;
 
   const STEPS = [
-    { label: "Upload your song",                        done: songUploaded },
-    { label: "Click \"Use Song In Final Video\"",       done: songSetAsVideo },
-    { label: "Click \"Get Lyrics From Song\"",          done: lyricsFound },
-    { label: "Click \"Use Lyrics For Captions\"",       done: captionsCreated },
-    { label: "Go to Captions tab → Auto Sync",          done: captionsCreated },
-    { label: "Press Play on the top master player",     done: false },
+    { label: t("musicStudio.uploadYourSong"),                        done: songUploaded },
+    { label: t("musicStudio.clickUseSongInFinal"),       done: songSetAsVideo },
+    { label: t("musicStudio.clickGetLyricsFromSong"),          done: lyricsFound },
+    { label: t("musicStudio.clickUseLyricsForCaptions"),       done: captionsCreated },
+    { label: t("musicStudio.goToCaptionsTabAuto"),          done: captionsCreated },
+    { label: t("musicStudio.pressPlayOnTopMaster"),     done: false },
   ] as const;
 
   /* ── Suno-style player header data ── */
@@ -266,8 +269,8 @@ export function MusicStudio({
           <Disc3 className="h-5 w-5 text-[#C9A84C]" />
         </span>
         <span className="flex-1 min-w-0">
-          <span className="block text-sm font-black text-[#E8C96A]">Make a beat</span>
-          <span className="block text-xs text-white/50 truncate">Step sequencer, 808 bass, mixer — send it straight back here</span>
+          <span className="block text-sm font-black text-[#E8C96A]">{t("musicStudio.makeBeat")}</span>
+          <span className="block text-xs text-white/50 truncate">{t("musicStudio.stepSequencer808BassMixer")}</span>
         </span>
         <span className="text-[#C9A84C] text-lg leading-none">→</span>
       </a>
@@ -282,7 +285,7 @@ export function MusicStudio({
 
           {/* Track info */}
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/70 mb-1">Now Playing</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/70 mb-1">{t("musicStudio.nowPlaying")}</p>
             <h3 className="text-[15px] font-black text-white truncate leading-tight">{displayTitle}</h3>
             <p className="text-xs text-white/45 truncate mt-0.5">{displayArtist}</p>
             <div className="flex items-center gap-2 mt-2 flex-wrap">
@@ -290,13 +293,13 @@ export function MusicStudio({
                 <Clock3 className="h-3 w-3" /> {formatTime(durationSec)}
               </span>
               {songUploaded && (
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-bold text-emerald-300">Audio ready</span>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-bold text-emerald-300">{t("musicStudio.audioReady")}</span>
               )}
               {songSetAsVideo && (
-                <span className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/25 text-[10px] font-bold text-primary">In video</span>
+                <span className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/25 text-[10px] font-bold text-primary">{t("musicStudio.inVideo")}</span>
               )}
               {!songUploaded && (
-                <span className="px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-bold text-white/35">No audio yet</span>
+                <span className="px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-bold text-white/35">{t("musicStudio.noAudioYet")}</span>
               )}
             </div>
           </div>
@@ -311,7 +314,7 @@ export function MusicStudio({
             disabled={!mirrorMaster && !preview.hasStems && !effectiveAudioUrl}
             data-testid="musicstudio-play"
             className="h-12 w-12 rounded-full bg-primary text-black flex items-center justify-center hover:bg-primary/90 transition-colors disabled:opacity-30 disabled:cursor-not-allowed shrink-0 shadow-[0_0_24px_rgba(234,179,8,0.25)]"
-            aria-label={isPlaying ? "Pause" : "Play"}
+            aria-label={isPlaying ? t("musicStudio.pause") : t("musicStudio.play")}
           >
             {isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current ml-0.5" />}
           </button>
@@ -350,14 +353,13 @@ export function MusicStudio({
           }`}
           data-testid="musicstudio-tab-create"
         >
-          <Plus className="h-4 w-4" /> Create
-        </button>
+          <Plus className="h-4 w-4" /> {t("musicStudio.create")}</button>
         <button
           type="button"
           onClick={() => { if (isSimple) return; setStudioTab("library"); setMode("manual"); }}
           disabled={isSimple}
           aria-disabled={isSimple || undefined}
-          title={isSimple ? "Upload & stem mixing live in the Manual DAW — an Advanced-mode tool. Switch the editor to Advanced in the top bar to use it." : undefined}
+          title={isSimple ? t("musicStudio.uploadStemMixingLiveIn") : undefined}
           className={`flex items-center justify-center gap-2 h-11 rounded-xl text-[13px] font-black transition-colors border ${
             isSimple
               ? "bg-white/[0.03] text-white/35 border-white/10 cursor-not-allowed"
@@ -367,8 +369,7 @@ export function MusicStudio({
           }`}
           data-testid="musicstudio-tab-library"
         >
-          {isSimple ? <Lock className="h-4 w-4" /> : <Upload className="h-4 w-4" />} Upload
-        </button>
+          {isSimple ? <Lock className="h-4 w-4" /> : <Upload className="h-4 w-4" />} {t("musicStudio.upload")}</button>
       </div>
 
       {/* ── Track library strip (Suno-style rows) ── */}
@@ -376,8 +377,8 @@ export function MusicStudio({
         <div className="rounded-2xl border border-white/10 bg-[#0a0a0a] overflow-hidden">
           <div className="px-4 py-3 border-b border-white/[0.06] flex items-center gap-2">
             <ListMusic className="h-4 w-4 text-primary" />
-            <p className="text-xs font-black uppercase tracking-widest text-white/70">Tracks</p>
-            <span className="ml-auto text-[10px] font-bold text-white/30">{ms.stems.length} track{ms.stems.length !== 1 ? "s" : ""}</span>
+            <p className="text-xs font-black uppercase tracking-widest text-white/70">{t("musicStudio.tracks")}</p>
+            <span className="ml-auto text-[10px] font-bold text-white/30">{ms.stems.length} {t("musicStudio.track")}{ms.stems.length !== 1 ? "s" : ""}</span>
           </div>
           <div className="divide-y divide-white/[0.05] max-h-56 overflow-y-auto">
             {ms.stems.slice(0, 8).map((stem) => (
@@ -390,7 +391,7 @@ export function MusicStudio({
                   <p className="text-[10px] text-white/35 truncate">{stem.type} · {formatTime(stem.durationSec)}</p>
                 </div>
                 {ms.videoAudio.source !== "none" && stem.id === ms.stems[0]?.id && (
-                  <span className="text-[9px] font-black uppercase tracking-wider text-primary">In video</span>
+                  <span className="text-[9px] font-black uppercase tracking-wider text-primary">{t("musicStudio.inVideo")}</span>
                 )}
               </div>
             ))}
@@ -422,7 +423,7 @@ export function MusicStudio({
                     ? "text-white/30 border border-transparent cursor-not-allowed"
                     : active ? "bg-primary/15 text-primary border border-primary/30" : "text-white/40 hover:text-white/70 border border-transparent"
                 }`}
-                title={locked ? `${m.label} is an Advanced-mode tool — switch the editor to Advanced in the top bar to use it.` : m.note}
+                title={locked ? t("musicStudio.labelIsAdvancedModeTool", { label: m.label }) : m.note}
               >
                 {locked ? <Lock className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
                 <span className="hidden sm:inline">{m.label}</span>
@@ -433,9 +434,7 @@ export function MusicStudio({
         </div>
         {isSimple && (
           <p className="mt-1.5 text-[10px] leading-relaxed text-white/40" data-testid="music-mode-gate-note">
-            <Lock className="inline h-3 w-3 -mt-0.5 mr-1" />
-            Library (Manual DAW) and Lip Sync are Advanced-mode tools — switch the editor to Advanced in the top bar to use them. Your tracks and mix settings stay exactly as you left them.
-          </p>
+            <Lock className="inline h-3 w-3 -mt-0.5 mr-1" />{t("musicStudio.libraryManualDAWAndLip")}</p>
         )}
       </div>
 
@@ -450,11 +449,10 @@ export function MusicStudio({
             <BookOpen className="h-3.5 w-3.5 text-primary" />
           </div>
           <div className="flex-1 text-left">
-            <p className="text-xs font-black text-white/80">Setup checklist</p>
+            <p className="text-xs font-black text-white/80">{t("musicStudio.setupChecklist")}</p>
           </div>
           <span className="text-[10px] font-bold text-white/30">
-            {STEPS.filter(s => s.done).length}/{STEPS.length} done
-          </span>
+            {STEPS.filter(s => s.done).length}/{STEPS.length} {t("musicStudio.done")}</span>
           {guideOpen
             ? <ChevronUp className="h-4 w-4 text-white/30 shrink-0" />
             : <ChevronDown className="h-4 w-4 text-white/30 shrink-0" />}
@@ -475,10 +473,7 @@ export function MusicStudio({
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-white/25 leading-relaxed">
-              Your song audio runs through Timeline Preview and is embedded in the final export.
-              Set the song first, then generate captions so timing lines up.
-            </p>
+            <p className="text-[10px] text-white/25 leading-relaxed">{t("musicStudio.yourSongAudioRunsThrough")}</p>
           </div>
         )}
       </div>
@@ -548,9 +543,7 @@ export function MusicStudio({
       )}
 
       {/* ── Branding footer ── */}
-      <p className="text-center text-[10px] text-white/20 pt-1">
-        Bow Down Visuals · Music Studio
-      </p>
+      <p className="text-center text-[10px] text-white/20 pt-1">{t("musicStudio.bowDownVisualsMusicStudio")}</p>
     </div>
   );
 }

@@ -35,6 +35,7 @@ import {
   quantizeBeatNotes,
   type BeatQuantizeGridId,
 } from "@/lib/beat-feel";
+import { useTranslation } from "react-i18next";
 
 const ROW_H = 14;
 const STEP_W = 36;
@@ -54,6 +55,7 @@ interface BeatMelodyRollProps {
 }
 
 export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatMelodyRollProps) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [voice, setVoice] = useState<BeatMelodicVoiceId>("keys");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -101,7 +103,7 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
     };
     setLane(addBeatNote(notes, note));
     setSelectedId(note.id);
-    setAnnounce(`${pitchLabel(pitch)} placed at step ${step + 1}`);
+    setAnnounce(t("beatMelodyRoll.pitchPlacedAtStepStep", { pitch: pitchLabel(pitch), step: step + 1 }));
     auditionNote(voice, pitch, note.velocity);
   }
 
@@ -124,8 +126,8 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
     );
     setAnnounce(
       selected
-        ? `Quantized the selected note toward the ${grid.label} grid`
-        : `Quantized the ${voice} notes toward the ${grid.label} grid`,
+        ? t("beatMelodyRoll.quantizedSelectedNoteTowardLabel", { label: grid.label })
+        : t("beatMelodyRoll.quantizedVoiceNotesTowardLabel", { voice: voice, label: grid.label }),
     );
   }
 
@@ -183,7 +185,7 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
     if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
       deleteNote(note.id);
-      setAnnounce(`${pitchLabel(note.pitch)} note deleted`);
+      setAnnounce(t("beatMelodyRoll.pitchNoteDeleted", { pitch: pitchLabel(note.pitch) }));
     } else if (e.key === "Enter") {
       e.preventDefault();
       auditionNote(voice, note.pitch, note.velocity);
@@ -191,7 +193,7 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
       e.preventDefault();
       const len = note.lengthSteps + (e.key === "ArrowRight" ? 0.5 : -0.5);
       setLane(resizeBeatNote(notes, note.id, len));
-      setAnnounce(`${pitchLabel(note.pitch)}, length ${len} steps`);
+      setAnnounce(t("beatMelodyRoll.pitchLengthLenSteps", { pitch: pitchLabel(note.pitch), len: len }));
     } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
       e.preventDefault();
       const pitch = note.pitch + (e.key === "ArrowUp" ? 1 : -1);
@@ -201,7 +203,7 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
     } else if (stepBy !== 0) {
       e.preventDefault();
       setLane(moveBeatNote(notes, note.id, note.startStep + stepBy, note.pitch));
-      setAnnounce(`${pitchLabel(note.pitch)}, step ${note.startStep + stepBy + 1}`);
+      setAnnounce(t("beatMelodyRoll.pitchStepStepBy", { pitch: pitchLabel(note.pitch), stepBy: note.startStep + stepBy + 1 }));
     }
   }
 
@@ -217,11 +219,7 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
   return (
     <div className={`rounded-xl border p-4 space-y-3 ${panel}`} data-testid="beat-melody-roll">
       <div className="flex flex-wrap items-center gap-2">
-        <p className={`text-xs font-black uppercase tracking-wider ${labelCls}`}>
-          Melody
-          <span className={`ml-2 font-medium normal-case ${dimCls}`}>
-            Pick a voice, click the grid to write notes — they play with the beat and export in the WAV.
-          </span>
+        <p className={`text-xs font-black uppercase tracking-wider ${labelCls}`}>{t("beatMelodyRoll.melody")}<span className={`ml-2 font-medium normal-case ${dimCls}`}>{t("beatMelodyRoll.pickVoiceClickGridTo")}</span>
         </p>
         <div className="ml-auto flex items-center gap-1.5">
           {BEAT_MELODIC_VOICES.map((v) => (
@@ -246,8 +244,7 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
             className={`px-3 py-1.5 rounded-full text-xs border flex items-center gap-1.5 transition-colors disabled:opacity-40 ${tabOff}`}
             data-testid="btn-beat-melody-clear-lane"
           >
-            <Trash2 className="w-3.5 h-3.5" /> Clear voice
-          </button>
+            <Trash2 className="w-3.5 h-3.5" /> {t("beatMelodyRoll.clearVoice")}</button>
         </div>
       </div>
 
@@ -319,11 +316,11 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
                 onContextMenu={(e) => { e.preventDefault(); deleteNote(note.id); }}
                 tabIndex={0}
                 role="button"
-                aria-label={`${pitchLabel(note.pitch)} note, step ${note.startStep + 1}, length ${note.lengthSteps} steps, velocity ${note.velocity}`}
+                aria-label={t("beatMelodyRoll.pitchNoteStepStartStepLength", { pitch: pitchLabel(note.pitch), startStep: note.startStep + 1, lengthSteps: note.lengthSteps, velocity: note.velocity })}
                 onFocus={() => setSelectedId(note.id)}
                 onKeyDown={(e) => handleNoteKeyDown(e, note)}
                 data-testid={`beat-melody-note-${note.id}`}
-                title={`${pitchLabel(note.pitch)} · velocity ${note.velocity} · right-click deletes`}
+                title={t("beatMelodyRoll.pitchVelocityVelocityRightClick", { pitch: pitchLabel(note.pitch), velocity: note.velocity })}
               >
                 <div className="absolute right-0 top-0 bottom-0 w-[6px] cursor-ew-resize" />
               </div>
@@ -336,7 +333,7 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
           Apply. Melody notes are the sequencer's only sub-step events,
           so this is where quantize lives; it moves note starts only. */}
       <div className="flex flex-wrap items-center gap-2" data-testid="beat-melody-quantize">
-        <span className={`text-[11px] font-bold uppercase tracking-wider ${labelCls}`}>Quantize</span>
+        <span className={`text-[11px] font-bold uppercase tracking-wider ${labelCls}`}>{t("beatMelodyRoll.quantize")}</span>
         <div className="flex items-center gap-1.5">
           {BEAT_QUANTIZE_GRIDS.map((g) => (
             <button
@@ -375,28 +372,23 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
           disabled={notes.length === 0}
           data-testid="btn-beat-quantize-apply"
           className="px-3 py-1.5 rounded-full text-xs border font-bold transition-colors bg-primary text-black border-transparent disabled:opacity-40"
-          title="Pull note starts toward the grid — lengths stay as written"
-        >
-          Apply
-        </button>
+          title={t("beatMelodyRoll.pullNoteStartsTowardGrid")}
+        >{t("beatMelodyRoll.apply")}</button>
         <span className={`text-[10px] ${dimCls}`}>
           {selected
-            ? "Applies to the selected note · starts only"
-            : `Applies to all ${voice} notes · starts only`}
+            ? t("beatMelodyRoll.appliesToSelectedNoteStarts")
+            : t("beatMelodyRoll.appliesToAllVoiceNotes", { voice: voice })}
         </span>
       </div>
 
       <div aria-live="polite" className="sr-only">{announce}</div>
 
       <div className="flex flex-wrap items-center gap-4">
-        <p className={`text-[11px] ${dimCls}`}>
-          Click the grid to place a note · drag to move · drag the right edge to resize · right-click a note to delete it.
-          Keyboard: focus a note, then arrow keys move it, Shift+arrows resize it, Delete removes it, Enter plays it.
-        </p>
+        <p className={`text-[11px] ${dimCls}`}>{t("beatMelodyRoll.clickGridToPlaceNote")}</p>
         {selected && (
           <div className="flex items-center gap-3 ml-auto">
             <span className={`text-[11px] font-bold ${labelCls}`}>{pitchLabel(selected.pitch)}</span>
-            <span className={`text-[10px] ${dimCls}`}>Velocity {selected.velocity}</span>
+            <span className={`text-[10px] ${dimCls}`}>{t("beatMelodyRoll.velocity")} {selected.velocity}</span>
             <input
               type="range"
               min={1}
@@ -405,7 +397,7 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
               value={selected.velocity}
               onChange={(e) => setLane(setBeatNoteVelocity(notes, selected.id, Number(e.target.value)))}
               className="w-28 accent-[#C9A84C]"
-              aria-label="Note velocity"
+              aria-label={t("beatMelodyRoll.noteVelocity")}
               data-testid="beat-melody-velocity"
             />
             <button
@@ -414,8 +406,7 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
               className={`px-3 py-1.5 rounded-full text-xs border flex items-center gap-1.5 transition-colors ${tabOff} hover:!border-red-400/60`}
               data-testid="btn-beat-melody-note-delete"
             >
-              <Trash2 className="w-3.5 h-3.5" /> Delete note
-            </button>
+              <Trash2 className="w-3.5 h-3.5" /> {t("beatMelodyRoll.deleteNote")}</button>
           </div>
         )}
       </div>

@@ -22,6 +22,7 @@ import { auditionNote } from "@/lib/midi-synth";
 import { noteKeyAction } from "@/lib/piano-roll-keys";
 import { downloadMidiPolyphonic } from "@/lib/midi-export";
 import { openWebMidi, pairRecordedNotes, webMidiSupported, type WebMidiNoteEvent, type WebMidiSession } from "@/lib/web-midi";
+import { useTranslation } from "react-i18next";
 
 const HIGH_PITCH = 84; // C6
 const LOW_PITCH = 36; // C2
@@ -41,6 +42,7 @@ interface PianoRollProps {
 }
 
 export function PianoRoll({ track, bpm, pxPerSec, durationSec, onChange }: PianoRollProps) {
+  const { t } = useTranslation();
   const notes = track.notes ?? [];
   const instrument = track.instrument ?? "keys";
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -161,13 +163,13 @@ export function PianoRoll({ track, bpm, pxPerSec, durationSec, onChange }: Piano
     if (action.type === "move") {
       onChange({ ...track, notes: moveNote(notes, note.id, action.start, action.pitch) });
       if (action.pitch !== note.pitch) auditionNote(instrument, action.pitch, note.velocity);
-      setAnnounce(`${pitchLabel(action.pitch)}, beat ${(action.start / beatSec).toFixed(1)}`);
+      setAnnounce(t("pianoRoll.pitchBeatToFixed", { pitch: pitchLabel(action.pitch), toFixed: (action.start / beatSec).toFixed(1) }));
     } else if (action.type === "resize") {
       onChange({ ...track, notes: resizeNote(notes, note.id, action.duration) });
-      setAnnounce(`${pitchLabel(note.pitch)}, length ${(action.duration / beatSec).toFixed(1)} beats`);
+      setAnnounce(t("pianoRoll.pitchLengthToFixedBeats", { pitch: pitchLabel(note.pitch), toFixed: (action.duration / beatSec).toFixed(1) }));
     } else if (action.type === "delete") {
       deleteNote(note.id);
-      setAnnounce(`${pitchLabel(note.pitch)} note deleted`);
+      setAnnounce(t("pianoRoll.pitchNoteDeleted", { pitch: pitchLabel(note.pitch) }));
     } else {
       auditionNote(instrument, note.pitch, note.velocity);
     }
@@ -248,7 +250,7 @@ export function PianoRoll({ track, bpm, pxPerSec, durationSec, onChange }: Piano
             data-testid="btn-midi-record"
           >
             {recording ? <Square className="h-3.5 w-3.5 mr-1.5" /> : <Circle className="h-3.5 w-3.5 mr-1.5" />}
-            {recording ? `Recording… ${recordedCount} notes` : "Record MIDI"}
+            {recording ? t("pianoRoll.recordingRecordedCountNotes", { recordedCount: recordedCount }) : t("pianoRoll.recordMIDI")}
           </Button>
           <Button
             type="button"
@@ -258,8 +260,7 @@ export function PianoRoll({ track, bpm, pxPerSec, durationSec, onChange }: Piano
             className="h-8 text-[11px] font-bold border-white/12 bg-white/[0.03] text-white/75"
             data-testid="btn-midi-export"
           >
-            <Download className="h-3.5 w-3.5 mr-1.5" /> Export .mid
-          </Button>
+            <Download className="h-3.5 w-3.5 mr-1.5" /> {t("pianoRoll.exportMid")}</Button>
         </div>
       </div>
 
@@ -267,8 +268,8 @@ export function PianoRoll({ track, bpm, pxPerSec, durationSec, onChange }: Piano
         <p className="flex items-start gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/10 text-[11px] text-white/50 leading-relaxed" data-testid="midi-absence">
           <KeyboardMusic className="h-3.5 w-3.5 text-white/40 shrink-0 mt-0.5" />
           {supported
-            ? "No MIDI keyboard answered — check the connection and try Record again. You can still write notes by hand below."
-            : "MIDI keyboard input isn't available in this browser, so hardware recording is off. You can still write every note by hand below — click the grid to place a note."}
+            ? t("pianoRoll.noMIDIKeyboardAnsweredCheck")
+            : t("pianoRoll.midiKeyboardInputIsnT")}
         </p>
       ) : null}
 
@@ -327,11 +328,11 @@ export function PianoRoll({ track, bpm, pxPerSec, durationSec, onChange }: Piano
                 }}
                 tabIndex={0}
                 role="button"
-                aria-label={`${pitchLabel(note.pitch)} note, beat ${(note.start / beatSec).toFixed(1)}, length ${(note.duration / beatSec).toFixed(1)} beats`}
+                aria-label={t("pianoRoll.pitchNoteBeatToFixedLength", { pitch: pitchLabel(note.pitch), toFixed: (note.duration / beatSec).toFixed(1) })}
                 onFocus={() => setSelectedId(note.id)}
                 onKeyDown={(e) => handleNoteKeyDown(e, note)}
                 data-testid={`roll-note-${note.id}`}
-                title={`${pitchLabel(note.pitch)} · right-click deletes`}
+                title={t("pianoRoll.pitchRightClickDeletes", { pitch: pitchLabel(note.pitch) })}
               >
                 <div className="absolute right-0 top-0 bottom-0 w-[6px] cursor-ew-resize" />
               </div>
@@ -343,18 +344,14 @@ export function PianoRoll({ track, bpm, pxPerSec, durationSec, onChange }: Piano
       <div aria-live="polite" className="sr-only">{announce}</div>
 
       <div className="flex flex-wrap items-center gap-4">
-        <p className="text-[11px] text-white/40">
-          Click the grid to place a note · drag to move · drag the right edge to resize · right-click a note to delete it.
-          Keyboard: focus a note, then arrow keys move it, Shift+arrows resize it, Delete removes it, Enter plays it.
-          Notes play through the {MIDI_INSTRUMENTS.find((i) => i.id === instrument)?.label} voice — synthesized in your browser, no samples.
-        </p>
+        <p className="text-[11px] text-white/40">{t("pianoRoll.clickGridToPlaceNote")} {MIDI_INSTRUMENTS.find((i) => i.id === instrument)?.label} {t("pianoRoll.voiceSynthesizedInYourBrowser")}</p>
         {selected && (
           <div className="flex items-center gap-3 ml-auto">
             <span className="text-[11px] font-bold text-white/70">{pitchLabel(selected.pitch)}</span>
-            <span className="text-[10px] text-white/40">Velocity {selected.velocity}</span>
+            <span className="text-[10px] text-white/40">{t("pianoRoll.velocity")} {selected.velocity}</span>
             <div className="w-28">
               <Slider
-                aria-label="Note velocity"
+                aria-label={t("pianoRoll.noteVelocity")}
                 value={[selected.velocity]}
                 min={1}
                 max={127}
@@ -371,8 +368,7 @@ export function PianoRoll({ track, bpm, pxPerSec, durationSec, onChange }: Piano
               className="h-8 text-[11px] font-bold border-white/12 bg-white/[0.03] text-red-300"
               data-testid="btn-note-delete"
             >
-              <Trash2 className="h-3.5 w-3.5 mr-1.5" /> Delete note
-            </Button>
+              <Trash2 className="h-3.5 w-3.5 mr-1.5" /> {t("pianoRoll.deleteNote")}</Button>
           </div>
         )}
       </div>
