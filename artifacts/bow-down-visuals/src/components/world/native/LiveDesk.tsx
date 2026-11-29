@@ -2796,6 +2796,18 @@ export function LiveWatchDesk({ isLight, screen }: { isLight: boolean; screen: {
           its rules (sign-in, slow mode, mutes, moderation) are the
           site's, enforced by the same server rails. */}
       <LiveChatPanel streamId={streamId} className="h-[380px]" />
+
+      {/* Stack 50 Wave 9 B04 — Post-stream Summary Card: the owner's
+          ended-stream figures (duration, peak/average viewers, chat
+          count, tips total/count, new followers) on GET
+          /api/live/:id/summary. The API answers 403 to everyone
+          else and the card simply doesn't render for them —
+          owner-only by the rail itself. */}
+      {stream && !isLive && (
+        <div data-testid="world-live-watch-summary">
+          <StreamSummaryCard streamId={streamId} />
+        </div>
+      )}
     </div>
   );
 }
