@@ -14,6 +14,14 @@ import { pendingRedemptionsFromPayload } from "@/lib/reach-watch";
 import { apiJson } from "@/lib/social-api";
 import { reachApi, type LoyaltyState, type SavedDestination, type PremiereDto } from "@/lib/reach-api";
 import LiveChatPanel from "@/components/live/LiveChatPanel";
+import LiveBattlesPanel, { LiveBattleCrownStrip } from "@/components/live/LiveBattlesPanel";
+import CallInPanel from "@/components/live/CallInPanel";
+import LiveCaptionsBar from "@/components/live/LiveCaptionsBar";
+import StreamSummaryCard from "@/components/live/StreamSummaryCard";
+import CallInQueuePanel from "@/components/go-live/CallInQueuePanel";
+import BroadcastChannelsPanel from "@/components/go-live/BroadcastChannelsPanel";
+import ReachWatchPanel from "@/components/reach/ReachWatchPanel";
+import { ModConsolePanel } from "@/components/trust/TrustPanels";
 import { FollowButton, useFollowStates } from "@/components/discovery/FollowButton";
 import PushAlertsToggle from "@/components/live/PushAlertsToggle";
 import StreamDeck from "@/components/live/StreamDeck";
@@ -1153,6 +1161,15 @@ export function LiveStudioDesk({ isLight, onStreamChange }: { isLight: boolean; 
           <IngestKeySection isLight={isLight} />
           <DestinationKeysSection isLight={isLight} />
           <LoyaltySection isLight={isLight} token={token} />
+
+          {/* Stack 50 Wave 9 B06 — Broadcast Channels: the Go Live
+              Broadcast tab's channel half, beside BroadcastStudio
+              (this studio desk is its native form) — create/join/
+              leave/post + the inbox, on reachApi's broadcast rails.
+              The premiere half lives in LivePremiereDesk below. */}
+          <div data-testid="world-live-broadcast-channels">
+            <BroadcastChannelsPanel />
+          </div>
         </>
       )}
     </div>
