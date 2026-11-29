@@ -2,6 +2,7 @@ import { apiErrorMessage, plainErrorText } from "../../lib/api-error";
 import { useCallback, useEffect, useState } from "react";
 import { Globe2, Loader2, Rocket, CheckCircle2, Circle, Languages } from "lucide-react";
 import { Link } from "wouter";
+import { useTranslation } from "react-i18next";
 
 /* ─── Global Drop panel (#165) ─────────────────────────────────────────
    The one-tap RELEASE-level Translate & Dub action, docked in the
@@ -36,6 +37,7 @@ interface GlobalDropPackage {
 const LANG_ORDER = ["es", "pt", "fr", "de", "ja"];
 
 export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; authFetch: AuthFetch }) {
+  const { t } = useTranslation();
   const [pkg, setPkg] = useState<GlobalDropPackage | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -72,12 +74,12 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
         body: JSON.stringify({ releaseId }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not assemble the package"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.globalDropPanel.assembleFailed")));
       setPkg(data as GlobalDropPackage);
       setTitles(Object.fromEntries(Object.entries((data as GlobalDropPackage).versions).map(([k, v]) => [k, v.translatedTitle ?? ""])));
       setUrls(Object.fromEntries(Object.entries((data as GlobalDropPackage).versions).map(([k, v]) => [k, v.url ?? ""])));
     } catch (e) {
-      setError(plainErrorText(e, "Could not assemble the package"));
+      setError(plainErrorText(e, t("wave9.globalDropPanel.assembleFailed")));
     } finally {
       setBusy(null);
     }
@@ -98,10 +100,10 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
         }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not save the review"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.globalDropPanel.reviewFailed")));
       setPkg(data as GlobalDropPackage);
     } catch (e) {
-      setError(plainErrorText(e, "Could not save the review"));
+      setError(plainErrorText(e, t("wave9.globalDropPanel.reviewFailed")));
     } finally {
       setBusy(null);
     }
@@ -114,16 +116,18 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
     try {
       const res = await authFetch(`/api/global-drop/${releaseId}/publish`, { method: "POST" });
       const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not publish"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.globalDropPanel.publishFailed")));
       setPkg(data as GlobalDropPackage);
       const routed = (data as GlobalDropPackage).routed ?? [];
       const titleOnly = (data as GlobalDropPackage).titleOnly ?? [];
       setNotice(
-        `Published — ${routed.length} language${routed.length === 1 ? "" : "s"} now route from this release's smartlink (${routed.join(", ")}).` +
-          (titleOnly.length > 0 ? ` Approved without a URL, so not routed yet: ${titleOnly.join(", ")}.` : ""),
+        (routed.length === 1
+          ? t("wave9.globalDropPanel.publishedOne", { langs: routed.join(", ") })
+          : t("wave9.globalDropPanel.publishedMany", { count: routed.length, langs: routed.join(", ") })) +
+          (titleOnly.length > 0 ? t("wave9.globalDropPanel.publishedTitleOnly", { langs: titleOnly.join(", ") }) : ""),
       );
     } catch (e) {
-      setError(plainErrorText(e, "Could not publish"));
+      setError(plainErrorText(e, t("wave9.globalDropPanel.publishFailed")));
     } finally {
       setBusy(null);
     }
@@ -133,21 +137,19 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
     <div className="mt-6 rounded-2xl border border-white/10 bg-black/30 p-4">
       <div className="flex items-center gap-2">
         <Globe2 className="h-4 w-4 text-amber-300" />
-        <h4 className="text-sm font-bold text-white">Global Drop — five languages, one tap</h4>
+        <h4 className="text-sm font-bold text-white">{t("wave9.globalDropPanel.title")}</h4>
         {pkg?.status === "active" && (
           <span className="ml-auto rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-            Published
+            {t("wave9.globalDropPanel.publishedBadge")}
           </span>
         )}
       </div>
       <p className="mt-1 text-xs text-white/40">
-        Your release in Spanish, Portuguese, French, German, and Japanese. Assemble the package, run each dub
-        in Translate &amp; Dub, review every version yourself, then publish — approved versions route from
-        this release&apos;s smartlink by language.
+        {t("wave9.globalDropPanel.blurb")}
       </p>
 
       {!loaded ? (
-        <p className="mt-3 text-xs text-white/30">Loading…</p>
+        <p className="mt-3 text-xs text-white/30">{t("wave9.globalDropPanel.loading")}</p>
       ) : !pkg ? (
         <button
           type="button"
@@ -156,7 +158,7 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
           className="mt-3 inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-black hover:bg-amber-300 disabled:opacity-50"
         >
           {busy === "assemble" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Globe2 className="h-4 w-4" />}
-          Assemble the five-language package
+          {t("wave9.globalDropPanel.assembleButton")}
         </button>
       ) : (
         <div className="mt-3 space-y-2">
@@ -172,22 +174,22 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
                     <Circle className="h-4 w-4 text-white/30" />
                   )}
                   <span className="text-xs font-bold text-white">{v.label}</span>
-                  <span className="text-[11px] text-white/35">from “{v.sourceTitle}”</span>
+                  <span className="text-[11px] text-white/35">{t("wave9.globalDropPanel.fromSource", { title: v.sourceTitle })}</span>
                   <Link href={v.translateLink} className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 hover:text-amber-200">
-                    <Languages className="h-3.5 w-3.5" /> Translate &amp; Dub
+                    <Languages className="h-3.5 w-3.5" /> {t("wave9.globalDropPanel.translateDub")}
                   </Link>
                 </div>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <input aria-label={`Translated title (${v.label})`}
+                  <input aria-label={t("wave9.globalDropPanel.translatedTitle", { language: v.label })}
                     value={titles[code] ?? ""}
                     onChange={(e) => setTitles((t) => ({ ...t, [code]: e.target.value }))}
-                    placeholder={`Translated title (${v.label})`}
+                    placeholder={t("wave9.globalDropPanel.translatedTitle", { language: v.label })}
                     className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white placeholder:text-white/25"
                   />
-                  <input aria-label="Version URL — where this language's fans land"
+                  <input aria-label={t("wave9.globalDropPanel.versionUrl")}
                     value={urls[code] ?? ""}
                     onChange={(e) => setUrls((t) => ({ ...t, [code]: e.target.value }))}
-                    placeholder="Version URL — where this language's fans land"
+                    placeholder={t("wave9.globalDropPanel.versionUrl")}
                     className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white placeholder:text-white/25"
                   />
                 </div>
@@ -199,7 +201,7 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
                       disabled={busy !== null}
                       className="rounded-lg border border-white/15 px-3 py-1.5 text-[11px] font-semibold text-white/70 hover:bg-white/5 disabled:opacity-50"
                     >
-                      {busy === `review-${code}` ? "Saving…" : "Back to draft"}
+                      {busy === `review-${code}` ? t("wave9.globalDropPanel.saving") : t("wave9.globalDropPanel.backToDraft")}
                     </button>
                   ) : (
                     <button
@@ -208,7 +210,7 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
                       disabled={busy !== null}
                       className="rounded-lg bg-emerald-400/90 px-3 py-1.5 text-[11px] font-bold text-black hover:bg-emerald-300 disabled:opacity-50"
                     >
-                      {busy === `review-${code}` ? "Saving…" : "Save & approve"}
+                      {busy === `review-${code}` ? t("wave9.globalDropPanel.saving") : t("wave9.globalDropPanel.saveApprove")}
                     </button>
                   )}
                 </div>
@@ -222,7 +224,7 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
             className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-black hover:bg-amber-300 disabled:opacity-50"
           >
             {busy === "publish" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
-            Publish approved versions to the smartlink
+            {t("wave9.globalDropPanel.publishButton")}
           </button>
         </div>
       )}
