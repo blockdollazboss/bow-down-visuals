@@ -13557,7 +13557,13 @@
       "title": "Remplacement d'arrière-plan",
       "topUpToKeep": "Votre vidéo est prête — rechargez pour la conserver.",
       "working": "Traitement…",
-      "workingProgress": "Remplacement de l'arrière-plan… {{pct}} % (s'exécute à la vitesse de la vidéo sur votre appareil)"
+      "workingProgress": "Remplacement de l'arrière-plan… {{pct}} % (s'exécute à la vitesse de la vidéo sur votre appareil)",
+      "ai": {
+        "confirmFeature": "AI background plate",
+        "generateError": "Couldn't generate that background — try again.",
+        "generatedTitle": "Background generated",
+        "notConfigured": "AI background generation isn't available yet. Presets and uploads keep working."
+      }
     },
     "characterDirector": {
       "actionPlaceholder": "Que se passe-t-il dans ce plan ? Ex. : Ava descend de la voiture dorée tandis que la foule se précipite…",
@@ -13965,6 +13971,28 @@
       "showTypeRadioSpot": "Radio Spot",
       "showTypeShowcase": "Showcase",
       "showTypeVenueGig": "Venue Gig"
+    },
+    "photoBenches": {
+      "aiUpscaleFeature": "Generative AI Upscale",
+      "backgroundPlateDetail": "Photo Desk · Background plate",
+      "backgroundPlateLabel": "Background plate",
+      "backgroundRemovalFeature": "Background Removal",
+      "backgroundRemovedLabel": "Background removed",
+      "enhancedPhotoLabel": "Enhanced photo",
+      "headshotDetail": "Photo Desk · Headshot",
+      "headshotLabel": "Headshot",
+      "photoBackdropDetail": "Photo Desk · Photo backdrop",
+      "photoBackdropFeature": "Photo Backdrop",
+      "productPhotoDetail": "Photo Desk · Product photo",
+      "productPhotoLabel": "Product photo",
+      "removeBackgroundDetail": "Photo Desk · Remove background",
+      "removeWatermarkFeature": "Remove Watermark",
+      "watermarkFreeVideoLabel": "Watermark-free video",
+      "watermarkRemovalDetail": "Watermark removal",
+      "aiUpscaledVideoLabel": "AI-upscaled video ({{target}})",
+      "aiUpscaleDetail": "Photo Desk · AI Upscale",
+      "photoEnhanceDetail": "Photo Desk · Photo enhance",
+      "aiBackdropLabel": "AI backdrop"
     }
   },
   "cartoonStudio": {
@@ -32794,5 +32822,25 @@
     "tapToStartTitle": "Tap to Start Timeline Preview",
     "timelineActiveBadge": "Timeline Active",
     "videoError": "Video error scene {{n}}: code {{code}}"
+  },
+  "worldPhotoDesk": {
+    "aiUpscaleSourceLabel": "Your video's link",
+    "aiUpscaleSourcePlaceholder": "Paste a link to your video",
+    "aiUpscaleTitle": "Generative AI Upscale",
+    "checkingPlate": "Checking AI availability…",
+    "clearPhoto": "Clear",
+    "gateCheckFailed": "Couldn't check AI availability — try again.",
+    "needsPhoto": "Load a photo at the top of the desk first.",
+    "noPhoto": "No photo loaded yet — upload one or paste a photo URL, then pick a bench below.",
+    "platePromptLabel": "Describe the background",
+    "plateRun": "Generate plate",
+    "plateTitle": "Background plates",
+    "ratioLabel": "Shape",
+    "ratioWide": "Wide 16:9",
+    "uploadFree": "Uploads are free",
+    "uploadTooLarge": "That photo is over 5 MB — pick a smaller one.",
+    "useDeskPhotoProduct": "Use the desk photo as the product",
+    "useDeskPhotoRef": "Use the desk photo as the face reference",
+    "yourPhoto": "Your photo"
   }
 }
