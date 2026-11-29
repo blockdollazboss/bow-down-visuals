@@ -10,6 +10,7 @@ import {
   type CollabSuggestion,
 } from "@/lib/upg-fans";
 import { NicheLabel, PlatformLabel, scoreColor } from "@/lib/collabs";
+import { useTranslation } from "react-i18next";
 
 /* ─── Collab Match panel — house-suggested pairings (#175) ────────────────
    Docked INSIDE the Collabs page, never a standalone page. The house
@@ -30,6 +31,7 @@ const ghostBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-bold text-white/80 transition hover:border-primary/50 hover:text-white disabled:opacity-50";
 
 export function CollabMatchPanel({ authed }: { authed: AuthedFn }) {
+  const { t } = useTranslation();
   const [data, setData] = useState<CollabMatchResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -44,7 +46,7 @@ export function CollabMatchPanel({ authed }: { authed: AuthedFn }) {
       if (!res.ok) throw new Error("load failed");
       setData(payload as unknown as CollabMatchResponse);
     } catch {
-      setLoadError("Couldn't load your suggested matches — try again.");
+      setLoadError(t("wave9.collabMatchPanel.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -64,10 +66,10 @@ export function CollabMatchPanel({ authed }: { authed: AuthedFn }) {
         method: "POST",
         body: { mark: markValue },
       });
-      if (!res.ok) throw new Error(apiErrorMessage(payload, "mark failed"));
+      if (!res.ok) throw new Error(apiErrorMessage(payload, t("wave9.collabMatchPanel.markFailed")));
       await load();
     } catch (err) {
-      setActionError(plainErrorText(err, "Couldn't save your answer — try again."));
+      setActionError(plainErrorText(err, t("wave9.collabMatchPanel.saveFailed")));
     } finally {
       setActingId(null);
     }
@@ -77,34 +79,31 @@ export function CollabMatchPanel({ authed }: { authed: AuthedFn }) {
     <section className="mx-auto max-w-4xl">
       <div className="mb-6 text-center">
         <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-amber-300">
-          <Sparkles className="h-3.5 w-3.5" /> Suggested for you
+          <Sparkles className="h-3.5 w-3.5" /> {t("wave9.collabMatchPanel.suggestedForYou")}
         </div>
-        <h2 className="text-2xl font-black text-white">Collab Match</h2>
+        <h2 className="text-2xl font-black text-white">{t("wave9.collabMatchPanel.title")}</h2>
         <p className="mx-auto mt-2 max-w-2xl text-sm text-white/60">
-          Pairings the house picks for you from your niche and size. There's no cold-DMing here:
-          if you both say Interested, we drop one intro into your collab inbox and you take it
-          from there. Pass, and the pairing closes quietly — they never hear about it.
+          {t("wave9.collabMatchPanel.introBlurb")}
         </p>
       </div>
 
       {loading && !data && (
         <div className="flex items-center justify-center gap-2 py-12 text-white/50">
-          <Loader2 className="h-5 w-5 animate-spin" /> Finding your matches…
+          <Loader2 className="h-5 w-5 animate-spin" /> {t("wave9.collabMatchPanel.findingMatches")}
         </div>
       )}
 
       {loadError && (
         <div className="rounded-2xl border border-red-400/30 bg-red-400/5 p-6 text-center">
           <p className="text-sm text-red-200">{loadError}</p>
-          <button onClick={load} className={`${ghostBtn} mt-4`}>Try again</button>
+          <button onClick={load} className={`${ghostBtn} mt-4`}>{t("wave9.collabMatchPanel.tryAgain")}</button>
         </div>
       )}
 
       {data && !data.hasProfile && (
         <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
           <p className="text-sm text-white/70">
-            Set up your collab profile first (the My Profile tab) — matches are picked from your
-            niche, platforms, and what you're looking for.
+            {t("wave9.collabMatchPanel.setUpProfile")}
           </p>
         </div>
       )}
@@ -112,7 +111,7 @@ export function CollabMatchPanel({ authed }: { authed: AuthedFn }) {
       {data && data.hasProfile && data.suggestions.length === 0 && !loading && (
         <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
           <p className="text-sm text-white/70">
-            No open matches right now. New pairings arrive on a regular cadence — check back soon.
+            {t("wave9.collabMatchPanel.noMatches")}
           </p>
         </div>
       )}
@@ -127,7 +126,7 @@ export function CollabMatchPanel({ authed }: { authed: AuthedFn }) {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="truncate text-lg font-extrabold text-white">
-                    {s.other?.displayName ?? "A creator"}
+                    {s.other?.displayName ?? t("wave9.collabMatchPanel.aCreator")}
                   </h3>
                   <p className="text-sm text-white/50">
                     {s.other ? NicheLabel(s.other.niche) : ""}
@@ -166,27 +165,27 @@ export function CollabMatchPanel({ authed }: { authed: AuthedFn }) {
                       className={goldBtn}
                     >
                       {actingId === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <HeartHandshake className="h-4 w-4" />}
-                      Interested
+                      {t("wave9.collabMatchPanel.interested")}
                     </button>
                     <button
                       onClick={() => mark(s, "passed")}
                       disabled={actingId === s.id}
                       className={ghostBtn}
                     >
-                      <XCircle className="h-4 w-4" /> Pass
+                      <XCircle className="h-4 w-4" /> {t("wave9.collabMatchPanel.passButton")}
                     </button>
                   </div>
                 )}
                 {action === "waiting" && (
                   <p className="text-sm text-white/50">
                     {s.myStatus === "interested"
-                      ? "You said Interested — if they do too, the intro lands in your inbox."
-                      : "Passed — this pairing is closed."}
+                      ? t("wave9.collabMatchPanel.waitingInterested")
+                      : t("wave9.collabMatchPanel.passed")}
                   </p>
                 )}
                 {action === "connected" && (
                   <p className="inline-flex items-center gap-2 text-sm font-bold text-emerald-300">
-                    <CheckCircle2 className="h-4 w-4" /> Connected — the intro is in your collab inbox.
+                    <CheckCircle2 className="h-4 w-4" /> {t("wave9.collabMatchPanel.connected")}
                   </p>
                 )}
               </div>

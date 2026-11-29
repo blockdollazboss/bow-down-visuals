@@ -401,7 +401,7 @@ function LabelsMode({ isLight, isGuest }: { isLight: boolean; isGuest: boolean }
         method: "POST",
         headers: { "Content-Type": "application/json" },
         overrideCost: LABEL_PITCH_KIT_COST_VISUAL_BUCS,
-        overrideFeature: "Label Pitch Demo Kit",
+        overrideFeature: t("wave9.labelPitchDesk.labelPitchKitFeature"),
         body: JSON.stringify(buildLabelKitPayload({
           songTitle: finalTitle, artistName, genre, mood, energy, tempo,
           description, lyrics, artistBio, socialStats, labelName,
@@ -776,7 +776,7 @@ function PlaylistsMode({ isLight, isGuest }: { isLight: boolean; isGuest: boolea
         method: "POST",
         headers: { "Content-Type": "application/json" },
         overrideCost: PLAYLIST_PITCH_KIT_COST_VISUAL_BUCS,
-        overrideFeature: "Playlist Pitch Kit",
+        overrideFeature: t("wave9.labelPitchDesk.playlistPitchKitFeature"),
         body: JSON.stringify(buildPlaylistKitPayload({
           songTitle: finalTitle, artistName, genre, mood, energy, tempo,
           description, lyrics, curatorName, playlistName,

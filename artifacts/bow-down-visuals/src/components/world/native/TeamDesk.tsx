@@ -285,7 +285,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
         throw new Error(message);
       }
       const parsedList = parseTeamList(raw);
-      if (!parsedList) throw new Error("teams shape");
+      if (!parsedList) throw new Error(t("wave9.teamDeskErrors.shapeTeams"));
       setList(parsedList);
 
       const active = activeTeamFromList(parsedList.teams);
@@ -297,7 +297,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
         return;
       }
       const parsedDetail = parseTeamDetail(await api(teamDetailPath(active.id)));
-      if (!parsedDetail) throw new Error("team shape");
+      if (!parsedDetail) throw new Error(t("wave9.teamDeskErrors.shapeTeam"));
       setDetail(parsedDetail);
       setRenameName(parsedDetail.team.name);
       if (isTeamAdmin(parsedDetail.myRole)) {
@@ -362,7 +362,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
         body: JSON.stringify(buildVaultSharePayload(sharing)),
       });
       const result = parseVaultShareResult(data);
-      if (!result) throw new Error("share shape");
+      if (!result) throw new Error(t("wave9.teamDeskErrors.shapeShare"));
       setVaults((prev) =>
         prev
           ? prev.map((v) =>
@@ -509,7 +509,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
         throw new Error(apiErrorMessage(data, t("worldTeamLegal.teamRequestFailed", { status: res.status })));
       }
       const result = parseFundResult(data);
-      if (!result) throw new Error("fund shape");
+      if (!result) throw new Error(t("wave9.teamDeskErrors.shapeFund"));
       setFundAmount("");
       await loadAll();
       setNote(
