@@ -284,8 +284,10 @@ async function runLogoAnimation(
       creditsRemaining: creditsAfter,
     };
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Logo animation failed.";
-    log.error({ err: message }, "[animate-logo] failed");
+    /* W9-A02 (W8-A04 pattern): the raw seam error is ffmpeg exec text
+       (command line + /tmp paths) and fetch/storage prose — it goes
+       to the server log only. The member answer is the house sentence. */
+    log.error({ err }, "[animate-logo] failed");
     /* Refund + VOID so a genuine retry charges fresh instead of
        being suppressed as a replay and running free. */
     let refunded = true;
@@ -299,7 +301,7 @@ async function runLogoAnimation(
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey);
     }
-    return { __status: 500, error: message };
+    return { __status: 500, error: "Logo animation failed." };
   } finally {
     await unlink(inputPath).catch(() => {});
     await unlink(outputPath).catch(() => {});
