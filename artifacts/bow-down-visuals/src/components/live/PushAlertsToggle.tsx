@@ -10,6 +10,7 @@ import {
   unsubscribeFromPush,
   type PushDeps,
 } from "@/lib/push-client";
+import { useTranslation } from "react-i18next";
 
 /* ─── Push alerts toggle ──────────────────────────────────────────────────
    Turns browser push for go-live alerts on/off for the signed-in
@@ -29,6 +30,7 @@ type State =
   | "error";
 
 export default function PushAlertsToggle({ className = "" }: { className?: string }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [state, setState] = useState<State>("loading");
 
@@ -89,10 +91,10 @@ export default function PushAlertsToggle({ className = "" }: { className?: strin
   }
 
   const notes: Partial<Record<State, string>> = {
-    unsupported: "This browser can't do push alerts — the bell still gets every go-live alert.",
-    denied: "Notifications are blocked for this site in your browser settings — the bell still gets every go-live alert.",
-    "not-configured": "Push alerts aren't switched on yet — the bell still gets every go-live alert.",
-    error: "That didn't go through. Try again.",
+    unsupported: t("pushAlertsToggle.this_browser_can_t_do_push_alerts_the_bell"),
+    denied: t("pushAlertsToggle.notifications_are_blocked_for_this_site_in"),
+    "not-configured": t("pushAlertsToggle.push_alerts_aren_t_switched_on_yet_the_bell"),
+    error: t("liveCallIns.errorBody"),
   };
   const note = notes[state];
 
@@ -112,7 +114,7 @@ export default function PushAlertsToggle({ className = "" }: { className?: strin
         ) : (
           <Bell className="h-3.5 w-3.5" />
         )}
-        {state === "on" ? "Live alerts on" : "Live alerts off"}
+        {state === "on" ? t("pushAlertsToggle.live_alerts_on") : t("pushAlertsToggle.live_alerts_off")}
       </button>
       {note && <p className="text-xs text-white/50">{note}</p>}
     </div>

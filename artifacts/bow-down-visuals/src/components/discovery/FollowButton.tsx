@@ -4,6 +4,7 @@ import { Link, useLocation } from "wouter";
 import { loginPathWithNext } from "@/lib/auth-next";
 import { Plus, Check, Rocket } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 
 /* ─── FollowButton — inline follow on every chart row / card ───────────────
    Hits Worker 1's contract:
@@ -23,6 +24,7 @@ export function FollowButton({
   onToggle?: (following: boolean, followerCount: number | null) => void;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [location] = useLocation();
   const [following, setFollowing] = useState<boolean | null>(initialFollowing ?? null);
@@ -42,7 +44,7 @@ export function FollowButton({
         <span
           className={`inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#c9a84c]/40 px-3 py-1 text-xs font-bold text-[#e8c86a] hover:bg-[#e8c86a]/10 ${className ?? ""}`}
         >
-          <Plus className="h-3.5 w-3.5" /> Follow
+          <Plus className="h-3.5 w-3.5" /> {t("shorts.follow")}
         </span>
       </Link>
     );
@@ -88,7 +90,7 @@ export function FollowButton({
       } ${className ?? ""}`}
     >
       {following ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-      {following ? "Following" : "Follow"}
+      {following ? t("shorts.following") : t("shorts.follow")}
     </button>
   );
 }
@@ -135,30 +137,30 @@ export function useFollowStates(ids: string[]): Record<string, boolean | undefin
    No orphaned surfaces: discovery always hands off to making something. */
 
 const CREATE_LINKS = [
-  { href: "/choose-artist", label: "Start creating", desc: "Songs, videos, everything" },
-  { href: "/make-song", label: "Make a song", desc: "AI song studio" },
-  { href: "/make-video", label: "Make a video", desc: "AI video studio" },
-  { href: "/go-live", label: "Go live", desc: "Stream to your fans" },
+  { href: "/choose-artist", label: "command.brief_cta_create", desc: "followButton.songs_videos_everything" },
+  { href: "/make-song", label: "distribute.make_a_song", desc: "followButton.ai_song_studio" },
+  { href: "/make-video", label: "followButton.make_a_video", desc: "followButton.ai_video_studio" },
+  { href: "/go-live", label: "liveShopping.goLive", desc: "followButton.stream_to_your_fans" },
 ];
 
 export function CreateCta({ headline }: { headline?: string }) {
+  const { t } = useTranslation();
   return (
     <div className="mt-14 rounded-2xl border border-[#c9a84c]/25 bg-gradient-to-b from-[#c9a84c]/[0.08] to-transparent p-8 text-center md:p-10">
       <p className="mb-1 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e8c86a]/80">
-        <Rocket className="h-4 w-4" /> Your turn
+        <Rocket className="h-4 w-4" /> {t("followButton.your_turn")}
       </p>
       <h2 className="text-2xl font-black tracking-tight md:text-3xl">
-        {headline ?? "Seen the charts? Now break them."}
+        {headline ?? t("followButton.seen_the_charts_now_break_them")}
       </h2>
       <p className="mx-auto mt-2 max-w-xl text-sm text-white/50">
-        Every creator up there started with one upload. The cheat code is
-        yours — make something and take your shot.
+        {t("followButton.every_creator_up_there_started_with_one_text")}
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         {CREATE_LINKS.map((l) => (
           <Link key={l.href} href={l.href}>
             <span className="inline-block cursor-pointer rounded-full border border-[#c9a84c]/40 bg-black/40 px-5 py-2.5 text-sm font-bold text-[#e8c86a] transition-all hover:bg-[#e8c86a] hover:text-black">
-              {l.label}
+              {t(l.label)}
             </span>
           </Link>
         ))}

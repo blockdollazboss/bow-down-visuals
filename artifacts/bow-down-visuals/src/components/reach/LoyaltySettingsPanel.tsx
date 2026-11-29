@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { reachApi, type LoyaltyState } from "@/lib/reach-api";
 import { pendingRedemptionsFromPayload } from "@/lib/reach-watch";
 import { apiFetch } from "@/lib/social-api";
+import { useTranslation } from "react-i18next";
 
 /* ── Loyalty settings + redemption queue (Stack 9 #6, creator side) ────
    Earn rules and perk costs come from fixed menus — the selects ARE
@@ -18,6 +19,7 @@ const TIP_MENU = [0, 5, 10];
 const CUSTOM_COST_MENU = [500, 1000, 2500, 5000];
 
 export default function LoyaltySettingsPanel() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [profileId, setProfileId] = useState<string | null>(null);
   const [state, setState] = useState<LoyaltyState | null>(null);
@@ -62,7 +64,7 @@ export default function LoyaltySettingsPanel() {
           customCost: s.customRewardCost ?? 1000,
         });
       } catch {
-        setLoadError("Your saved loyalty rules couldn't load — nothing below is your saved settings.");
+        setLoadError(t("loyaltySettingsPanel.your_saved_loyalty_rules_couldn_t_load"));
       } finally {
         setLoyaltyLoading(false);
       }
@@ -93,7 +95,7 @@ export default function LoyaltySettingsPanel() {
         setProfileId(pid);
         await load(pid);
       } catch {
-        setLoadError("Your loyalty settings couldn't load. Try again in a moment.");
+        setLoadError(t("loyaltySettingsPanel.your_loyalty_settings_couldn_t_load_try"));
         setLoyaltyLoading(false);
       } finally {
         setResolving(false);
@@ -105,8 +107,8 @@ export default function LoyaltySettingsPanel() {
     return (
       <section className="mx-auto w-full max-w-5xl px-4 pb-10">
         <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 text-white" data-testid="loyalty-loading">
-          <h2 className="flex items-center gap-2 text-lg font-black"><Trophy className="h-5 w-5 text-[#e8c86a]" /> Channel loyalty</h2>
-          <p className="mt-2 text-sm text-white/50">Loading your loyalty settings…</p>
+          <h2 className="flex items-center gap-2 text-lg font-black"><Trophy className="h-5 w-5 text-[#e8c86a]" /> {t("worldLivePromo.loyaltyTitle")}</h2>
+          <p className="mt-2 text-sm text-white/50">{t("loyaltySettingsPanel.loading_your_loyalty_settings")}</p>
         </div>
       </section>
     );
@@ -116,9 +118,9 @@ export default function LoyaltySettingsPanel() {
     return (
       <section className="mx-auto w-full max-w-5xl px-4 pb-10">
         <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 text-white" data-testid="loyalty-load-error">
-          <h2 className="flex items-center gap-2 text-lg font-black"><Trophy className="h-5 w-5 text-[#e8c86a]" /> Channel loyalty</h2>
+          <h2 className="flex items-center gap-2 text-lg font-black"><Trophy className="h-5 w-5 text-[#e8c86a]" /> {t("worldLivePromo.loyaltyTitle")}</h2>
           <p className="mt-2 text-sm text-red-300">{loadError}</p>
-          <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-3 rounded-full bg-[#e8c86a] px-4 py-2 text-sm font-bold text-black transition hover:scale-[1.02]">Try again</button>
+          <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-3 rounded-full bg-[#e8c86a] px-4 py-2 text-sm font-bold text-black transition hover:scale-[1.02]">{t("shop.retryLoad")}</button>
         </div>
       </section>
     );
@@ -128,8 +130,8 @@ export default function LoyaltySettingsPanel() {
     return (
       <section className="mx-auto w-full max-w-5xl px-4 pb-10">
         <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 text-white" data-testid="loyalty-no-profile">
-          <h2 className="flex items-center gap-2 text-lg font-black"><Trophy className="h-5 w-5 text-[#e8c86a]" /> Channel loyalty</h2>
-          <p className="mt-1 text-sm text-white/50">Create your creator profile first — loyalty points live on your channel.</p>
+          <h2 className="flex items-center gap-2 text-lg font-black"><Trophy className="h-5 w-5 text-[#e8c86a]" /> {t("worldLivePromo.loyaltyTitle")}</h2>
+          <p className="mt-1 text-sm text-white/50">{t("worldLivePromo.loyaltyNoProfile")}</p>
         </div>
       </section>
     );
@@ -140,17 +142,16 @@ export default function LoyaltySettingsPanel() {
   return (
     <section className="mx-auto w-full max-w-5xl px-4 pb-10" data-testid="loyalty-settings-panel">
       <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 text-white">
-        <h2 className="flex items-center gap-2 text-lg font-black"><Trophy className="h-5 w-5 text-[#e8c86a]" /> Channel loyalty</h2>
+        <h2 className="flex items-center gap-2 text-lg font-black"><Trophy className="h-5 w-5 text-[#e8c86a]" /> {t("worldLivePromo.loyaltyTitle")}</h2>
         <p className="mt-1 text-sm text-white/50">
-          Fans earn your channel's points for watching, chatting and tipping, and spend them on perks you fulfill.
-          Points are not Visual Bucs and can't be turned into Visual Bucs or money — they're your channel's own thank-you.
+          {t("loyaltySettingsPanel.fans_earn_your_channel_s_points_for")}
         </p>
         {loyaltyLoading ? (
-          <p className="mt-4 text-sm text-white/50" data-testid="loyalty-rules-loading">Loading your saved rules…</p>
+          <p className="mt-4 text-sm text-white/50" data-testid="loyalty-rules-loading">{t("loyaltySettingsPanel.loading_your_saved_rules")}</p>
         ) : loadError ? (
           <div className="mt-4" data-testid="loyalty-rules-error">
             <p className="text-sm text-red-300">{loadError}</p>
-            <button type="button" onClick={() => { if (profileId) void load(profileId); }} className="mt-3 rounded-full bg-[#e8c86a] px-4 py-2 text-sm font-bold text-black transition hover:scale-[1.02]">Try again</button>
+            <button type="button" onClick={() => { if (profileId) void load(profileId); }} className="mt-3 rounded-full bg-[#e8c86a] px-4 py-2 text-sm font-bold text-black transition hover:scale-[1.02]">{t("shop.retryLoad")}</button>
           </div>
         ) : (
         <form
@@ -167,53 +168,53 @@ export default function LoyaltySettingsPanel() {
                 customRewardLabel: form.customLabel.trim() || null,
                 customRewardCost: form.customLabel.trim() ? form.customCost : null,
               });
-              setNote("Saved. Your fans earn at these rates from now on.");
+              setNote(t("worldLivePromo.loyaltySavedNote"));
               await load(profileId);
             } catch (err) {
-              setNote(plainErrorText(err, "Settings couldn't be saved."));
+              setNote(plainErrorText(err, t("worldLivePromo.loyaltySaveFailed")));
             }
           }}
         >
           <label className="flex items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2">
-            Program on
+            {t("worldLivePromo.loyaltyProgramOn")}
             <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} className="h-4 w-4 accent-[#e8c86a]" />
           </label>
           <label className="flex items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2">
-            Points per 10 min watched
+            {t("worldLivePromo.loyaltyWatchLabel")}
             <select value={form.watch} onChange={(e) => setForm({ ...form, watch: Number(e.target.value) })} className={selectCls}>
               {WATCH_MENU.map((v) => <option key={v} value={v}>{v}</option>)}
             </select>
           </label>
           <label className="flex items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2">
-            Points per chat message
+            {t("worldLivePromo.loyaltyChatLabel")}
             <select value={form.chat} onChange={(e) => setForm({ ...form, chat: Number(e.target.value) })} className={selectCls}>
               {CHAT_MENU.map((v) => <option key={v} value={v}>{v}</option>)}
             </select>
           </label>
           <label className="flex items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2">
-            Points per 100 VB tipped
+            {t("worldLivePromo.loyaltyTipLabel")}
             <select value={form.tip} onChange={(e) => setForm({ ...form, tip: Number(e.target.value) })} className={selectCls}>
               {TIP_MENU.map((v) => <option key={v} value={v}>{v}</option>)}
             </select>
           </label>
           <label className="flex items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2 md:col-span-2">
             Custom reward (you fulfill it)
-            <input value={form.customLabel} onChange={(e) => setForm({ ...form, customLabel: e.target.value })} placeholder="e.g. Pick next stream's game" className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black px-2 py-1.5 text-sm focus:border-[#e8c86a] focus:outline-none" />
+            <input value={form.customLabel} onChange={(e) => setForm({ ...form, customLabel: e.target.value })} placeholder={t("worldLivePromo.loyaltyCustomPlaceholder")} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black px-2 py-1.5 text-sm focus:border-[#e8c86a] focus:outline-none" />
             <select value={form.customCost} onChange={(e) => setForm({ ...form, customCost: Number(e.target.value) })} className={selectCls}>
-              {CUSTOM_COST_MENU.map((v) => <option key={v} value={v}>{v} pts</option>)}
+              {CUSTOM_COST_MENU.map((v) => <option key={v} value={v}>{v} {t("loyaltySettingsPanel.pts")}</option>)}
             </select>
           </label>
-          <button type="submit" className="rounded-full bg-[#e8c86a] px-4 py-2 text-sm font-bold text-black transition hover:scale-[1.02]">Save loyalty settings</button>
+          <button type="submit" className="rounded-full bg-[#e8c86a] px-4 py-2 text-sm font-bold text-black transition hover:scale-[1.02]">{t("worldLivePromo.loyaltySave")}</button>
         </form>
         )}
         {note && <p className="mt-3 text-sm text-white/60">{note}</p>}
-        {state && <p className="mt-2 text-xs text-white/40">Perks on your menu: {state.perks.map((p) => `${p.label} (${p.cost})`).join(" · ")}</p>}
+        {state && <p className="mt-2 text-xs text-white/40">{t("loyaltySettingsPanel.perks_on_your_menu")} {state.perks.map((p) => `${p.label} (${p.cost})`).join(" · ")}</p>}
 
-        <h3 className="mt-6 text-sm font-black uppercase tracking-wider text-white/70">Redemption queue</h3>
+        <h3 className="mt-6 text-sm font-black uppercase tracking-wider text-white/70">{t("worldLivePromo.loyaltyQueueTitle")}</h3>
         {queueFailed ? (
-          <p className="mt-2 text-sm text-red-300">The redemption queue couldn&apos;t load — redemptions may be waiting. Reopen this panel in a moment to try again.</p>
+          <p className="mt-2 text-sm text-red-300">{t("loyaltySettingsPanel.the_redemption_queue_couldn_t_load")}</p>
         ) : queue.length === 0 ? (
-          <p className="mt-2 text-sm text-white/40">Nothing waiting. When a fan redeems a perk it lands here.</p>
+          <p className="mt-2 text-sm text-white/40">{t("worldLivePromo.loyaltyQueueEmpty")}</p>
         ) : (
           <ul className="mt-2 space-y-2">
             {queue.map((r) => (
@@ -230,7 +231,7 @@ export default function LoyaltySettingsPanel() {
                       }}
                       className={`rounded-full px-3 py-1 text-xs font-bold ${d === "fulfilled" ? "bg-[#e8c86a] text-black" : "border border-white/20 text-white/70"}`}
                     >
-                      {d === "fulfilled" ? "Mark fulfilled" : "Decline (refunds points)"}
+                      {d === "fulfilled" ? t("worldLivePromo.loyaltyFulfilled") : t("worldLivePromo.loyaltyDecline")}
                     </button>
                   ))}
                 </span>

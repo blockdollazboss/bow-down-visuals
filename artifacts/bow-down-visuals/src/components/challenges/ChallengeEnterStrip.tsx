@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Trophy, Loader2, ChevronRight, Timer } from "lucide-react";
 import { formatBucs } from "@/lib/visual-bucs";
+import { useTranslation } from "react-i18next";
 
 /* ─── ChallengeEnterStrip — "Enter this challenge" CTA for creation tools ──
    Docks the competitive loop into video editor, shorts flow, song maker:
@@ -40,6 +41,7 @@ function buildEnterUrl(c: LiveChallenge, p: Props): string {
 }
 
 export default function ChallengeEnterStrip({ videoUrl, title, from, fromLabel, limit = 3 }: Props) {
+  const { t } = useTranslation();
   const [challenges, setChallenges] = useState<LiveChallenge[] | null>(null);
   /* Honest load failure (Stack-200 D2 A19): a failed read used to
      collapse into an empty list and the strip vanished — a failed
@@ -68,11 +70,11 @@ export default function ChallengeEnterStrip({ videoUrl, title, from, fromLabel, 
       <section className="rounded-2xl border border-primary/25 bg-zinc-950 px-4 py-3 flex items-center gap-2" data-testid="challenge-enter-load-error">
         <Trophy className="h-4 w-4 text-primary shrink-0" />
         <span className="flex-1 text-xs text-white/60">
-          Live challenges couldn&rsquo;t load — there may be one running right now.
+          {t("challengeEnterStrip.live_challenges_couldn_t_load_there_may_be")}
         </span>
         <button type="button" onClick={() => setAttempt((n) => n + 1)}
           className="text-[11px] font-bold text-amber-200/80 hover:text-amber-200 transition-colors shrink-0">
-          Try again
+          {t("shop.retryLoad")}
         </button>
       </section>
     );
@@ -85,12 +87,12 @@ export default function ChallengeEnterStrip({ videoUrl, title, from, fromLabel, 
       <div className="mb-3 flex items-center gap-2">
         <Trophy className="h-5 w-5 text-primary" />
         <h3 className="text-sm font-black uppercase tracking-widest text-white">
-          Enter a live challenge
+          {t("challengeEnterStrip.enter_a_live_challenge")}
         </h3>
         {challenges === null && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
       </div>
       <p className="mb-3 text-xs text-white/50">
-        Your creation could take the crown — winners get paid in Visual Bucs.
+        {t("challengeEnterStrip.your_creation_could_take_the_crown_winners")}
       </p>
       <div className="grid grid-cols-1 gap-2">
         {challenges.map((c) => (
@@ -107,20 +109,20 @@ export default function ChallengeEnterStrip({ videoUrl, title, from, fromLabel, 
               <p className="truncate text-sm font-bold text-white group-hover:text-primary">{c.title}</p>
               <p className="flex items-center gap-2 text-[11px] text-white/50">
                 <span className={c.status === "live" ? "font-bold text-emerald-400" : "text-white/50"}>
-                  {c.status === "live" ? "● LIVE" : "Upcoming"}
+                  {c.status === "live" ? t("challengeEnterStrip.live") : t("goLive.upcoming")}
                 </span>
                 {c.prize_pool_credits > 0 && (
                   <span className="font-bold text-primary">🏆 {formatBucs(c.prize_pool_credits)}</span>
                 )}
                 {c.ends_at && c.status === "live" && (
                   <span className="inline-flex items-center gap-0.5">
-                    <Timer className="h-3 w-3" /> ends {new Date(c.ends_at).toLocaleDateString()}
+                    <Timer className="h-3 w-3" /> {t("challengeEnterStrip.ends")} {new Date(c.ends_at).toLocaleDateString()}
                   </span>
                 )}
               </p>
             </div>
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-xs font-black text-black group-hover:brightness-110">
-              Enter <ChevronRight className="h-3.5 w-3.5" />
+              {t("publish.enterButton")} <ChevronRight className="h-3.5 w-3.5" />
             </span>
           </Link>
         ))}

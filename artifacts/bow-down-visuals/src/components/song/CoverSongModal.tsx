@@ -6,6 +6,7 @@ import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useToast } from "@/hooks/use-toast";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { CoverComparePlayer } from "./CoverComparePlayer";
+import { useTranslation } from "react-i18next";
 
 /* ─── CoverSongModal ────────────────────────────────────────────────────────
    "Make a cover" — Suno Cover parity, docked inside Song Maker results and
@@ -57,7 +58,7 @@ interface StylePreset {
 
 type Phase = "form" | "generating" | "done";
 
-const MADE_WITH = "Made with Bow Down Visuals";
+const MADE_WITH = "hubSpine.madeWith";
 
 function formatLrcTime(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);
@@ -89,6 +90,7 @@ function audioDuration(url: string): Promise<number> {
 }
 
 export function CoverSongModal({ open, onClose, source, initialLyrics = "", initialTitle = "", onCoverCreated }: CoverSongModalProps) {
+  const { t } = useTranslation();
   const dialogRef = useModalA11y<HTMLDivElement>(open, onClose);
   const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
@@ -199,16 +201,16 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
         return;
       }
       if (!res.ok || !data.song || !data.audioUrl) {
-        throw new Error(apiErrorMessage(data, "Cover generation failed. Please try again."));
+        throw new Error(apiErrorMessage(data, t("coverSongModal.cover_generation_failed_please_try_again")));
       }
       setCover(data.song);
       setCoverUrl(data.audioUrl);
       setCoverApproach(data.coverApproach ?? "");
       setPhase("done");
       onCoverCreated?.(data.song);
-      toast({ title: "Cover created", description: `"${data.song.title}" is in your song library.` });
+      toast({ title: t("coverSongModal.cover_created"), description: `"${data.song.title}" is in your song library.` });
     } catch (e) {
-      setError(plainErrorText(e, "Cover generation failed. Please try again."));
+      setError(plainErrorText(e, t("coverSongModal.cover_generation_failed_please_try_again")));
       setPhase("form");
     }
   }
@@ -216,7 +218,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
   async function handleLyricVideo() {
     if (!cover || lyricBusy) return;
     if (!lyrics.trim()) {
-      toast({ title: "Lyrics needed", description: "Add the song lyrics above to make a lyric video.", variant: "destructive" });
+      toast({ title: t("harmony.lyricsNeededTitle"), description: t("harmony.lyricsNeededDesc"), variant: "destructive" });
       return;
     }
     setLyricBusy(true);
@@ -224,7 +226,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
     try {
       const duration = await audioDuration(coverUrl);
       const lrc = lyricsToLrc(lyrics, duration);
-      if (!lrc) throw new Error("Could not build lyric timing from the lyrics.");
+      if (!lrc) throw new Error(t("harmony.lrcFailed"));
       const res = await confirmedFetch("/api/karaoke-video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -238,10 +240,10 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
       });
       if (!res) return;
       const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, "Lyric video failed. Please try again."));
+      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, t("harmony.lyricVideoFailed")));
       setLyricVideoUrl(data.url);
     } catch (e) {
-      setLyricError(plainErrorText(e, "Lyric video failed. Please try again."));
+      setLyricError(plainErrorText(e, t("harmony.lyricVideoFailed")));
     } finally {
       setLyricBusy(false);
     }
@@ -257,16 +259,16 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           songTitle: cover.title,
-          artistName: src.artistName?.trim() || "Unknown Artist",
-          mood: selectedPreset ? `Cover artwork in a ${selectedPreset.stylePrompt} mood` : "Cover artwork for this song cover",
+          artistName: src.artistName?.trim() || t("harmony.unknownArtist"),
+          mood: selectedPreset ? `Cover artwork in a ${selectedPreset.stylePrompt} mood` : t("coverSongModal.cover_artwork_for_this_song_cover"),
         }),
       });
       if (!res) return;
       const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, "Cover art failed. Please try again."));
+      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, t("harmony.coverArtFailed")));
       setArtUrl(data.url);
     } catch (e) {
-      setArtError(plainErrorText(e, "Cover art failed. Please try again."));
+      setArtError(plainErrorText(e, t("harmony.coverArtFailed")));
     } finally {
       setArtBusy(false);
     }
@@ -286,14 +288,14 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
     }
     const origin = typeof window !== "undefined" ? window.location.origin : "";
     const link = code ? `${origin}/?ref=${encodeURIComponent(code)}` : `${origin}/`;
-    const text = `"${cover?.title ?? src.title}" — a fresh cover ${MADE_WITH} 🎵\n${coverUrl || src.audioUrl}\nGet the cheat code: ${link}`;
+    const text = `"${cover?.title ?? src.title}" — a fresh cover ${t(MADE_WITH)} 🎵\n${coverUrl || src.audioUrl}\nGet the cheat code: ${link}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      toast({ title: "Share text copied", description: "Paste it anywhere — your referral link is inside." });
+      toast({ title: t("harmony.shareCopiedTitle"), description: t("harmony.shareCopiedDesc") });
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      toast({ title: "Copy failed", description: "Your browser blocked clipboard access.", variant: "destructive" });
+      toast({ title: t("harmony.copyFailedTitle"), description: t("harmony.copyFailedDesc"), variant: "destructive" });
     }
   }
 
@@ -304,7 +306,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
       onClick={(e) => { if (e.target === overlayRef.current && phase !== "generating") onClose(); }}
       role="dialog"
       aria-modal="true"
-      aria-label="Make a cover"
+      aria-label={t("coverSongModal.make_a_cover")}
     >
       <div ref={dialogRef} tabIndex={-1} className="w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[#0a0a0a] border border-primary/25 shadow-[0_0_60px_-10px_rgba(255,200,60,0.25)]">
         {/* Header */}
@@ -314,8 +316,8 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
               <Disc3 className="h-4 w-4 text-primary" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-bold text-white truncate">Make a cover</p>
-              <p className="text-xs text-white/40 truncate">of “{src.title}” · 400 Visual Bucs</p>
+              <p className="text-sm font-bold text-white truncate">{t("coverSongModal.make_a_cover")}</p>
+              <p className="text-xs text-white/40 truncate">{t("coverSongModal.of")}{src.title}” · 400 Visual Bucs</p>
             </div>
           </div>
           <button
@@ -323,7 +325,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
             onClick={onClose}
             disabled={phase === "generating"}
             className="rounded-lg p-2 text-white/50 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-40"
-            aria-label="Close"
+            aria-label={t("common.close")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -343,7 +345,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                       mode === m ? "bg-primary text-black" : "bg-white/5 text-white/60 hover:bg-white/10"
                     }`}
                   >
-                    {m === "simple" ? "Turbo" : "Advanced"}
+                    {m === "simple" ? t("mashup.modeSimple") : t("mashup.modeCustom")}
                   </button>
                 ))}
               </div>
@@ -367,7 +369,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                       </button>
                     ))}
                     {presets.length === 0 && (
-                      <p className="text-xs text-white/40">Loading styles…</p>
+                      <p className="text-xs text-white/40">{t("harmony.loadingStyles")}</p>
                     )}
                   </div>
                   {selectedPreset && (
@@ -381,14 +383,14 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                     style={{ height: "52px" }}
                   >
                     <Disc3 className="h-5 w-5" />
-                    Create Cover · 400 Visual Bucs
+                    {t("coverSongModal.create_cover_400_visual_bucs")}
                   </Button>
                 </div>
               ) : (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-white/70 mb-1.5">Cover title</label>
-                    <input aria-label="Cover title"
+                    <label className="block text-sm font-medium text-white/70 mb-1.5">{t("coverSongModal.cover_title")}</label>
+                    <input aria-label={t("coverSongModal.cover_title")}
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder={`${src.title} (Cover)`}
@@ -396,18 +398,18 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-white/70 mb-1.5">New style</label>
-                    <textarea aria-label="New style"
+                    <label className="block text-sm font-medium text-white/70 mb-1.5">{t("coverSongModal.new_style")}</label>
+                    <textarea aria-label={t("coverSongModal.new_style")}
                       value={stylePrompt}
                       onChange={(e) => setStylePrompt(e.target.value)}
-                      placeholder="e.g. a smoky jazz-club cover with upright bass, brushed drums and a late-night vocal…"
+                      placeholder={t("coverSongModal.e_g_a_smoky_jazz_club_cover_with_upright")}
                       rows={3}
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-none"
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-white/70 mb-1.5">Vocals</label>
+                      <label className="block text-sm font-medium text-white/70 mb-1.5">{t("stems.stemVocals")}</label>
                       <div className="flex gap-2">
                         {(["auto", "male", "female"] as const).map((g) => (
                           <button
@@ -424,14 +426,14 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                           </button>
                         ))}
                       </div>
-                      <p className="text-[11px] text-white/30 mt-1">Auto keeps the original's vocal feel.</p>
+                      <p className="text-[11px] text-white/30 mt-1">{t("coverSongModal.auto_keeps_the_original_s_vocal_feel")}</p>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-white/70 mb-1.5">
-                        Tempo shift <span className="text-primary font-bold">{tempoShift > 0 ? `+${tempoShift}` : tempoShift}%</span>
+                        {t("coverSongModal.tempo_shift")} <span className="text-primary font-bold">{tempoShift > 0 ? `+${tempoShift}` : tempoShift}%</span>
                       </label>
                       <input
-                        aria-label="Tempo shift"
+                        aria-label={t("coverSongModal.tempo_shift")}
                         type="range"
                         min={-20}
                         max={20}
@@ -442,19 +444,19 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                       />
                       <div className="flex justify-between text-[11px] text-white/30">
                         <span>-20% slower</span>
-                        <span>original</span>
+                        <span>{t("shorts.originalFallback")}</span>
                         <span>+20% faster</span>
                       </div>
                     </div>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-white/70 mb-1.5">
-                      Lyrics <span className="text-white/30 font-normal">(carried into the cover — optional)</span>
+                      {t("distribute.lyrics")} <span className="text-white/30 font-normal">(carried into the cover — optional)</span>
                     </label>
-                    <textarea aria-label="Lyrics (carried into the cover — optional)"
+                    <textarea aria-label={t("coverSongModal.lyrics_carried_into_the_cover_optional")}
                       value={lyrics}
                       onChange={(e) => setLyrics(e.target.value)}
-                      placeholder="Paste the lyrics so the cover keeps the same words…"
+                      placeholder={t("coverSongModal.paste_the_lyrics_so_the_cover_keeps_the")}
                       rows={4}
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-none"
                     />
@@ -467,7 +469,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                     style={{ height: "52px" }}
                   >
                     <Disc3 className="h-5 w-5" />
-                    Create Cover · 400 Visual Bucs
+                    {t("coverSongModal.create_cover_400_visual_bucs")}
                   </Button>
                 </div>
               )}
@@ -490,7 +492,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
           {phase === "generating" && (
             <div className="py-10 flex flex-col items-center text-center gap-3">
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
-              <p className="text-white font-semibold">Reimagining “{src.title}”…</p>
+              <p className="text-white font-semibold">{t("coverSongModal.reimagining")}{src.title}”…</p>
               <p className="text-xs text-white/40 max-w-sm">
                 Generating the cover arrangement in the new style. This takes a little while — keep this open.
               </p>
@@ -503,7 +505,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                 <p className="text-sm font-bold text-white mb-2">{cover.title}</p>
                 <audio controls src={coverUrl} className="w-full h-9" />
                 <p className="text-[11px] text-white/35 mt-2 leading-relaxed">{coverApproach}</p>
-                <p className="text-[11px] text-primary/80 font-semibold mt-1">{MADE_WITH}</p>
+                <p className="text-[11px] text-primary/80 font-semibold mt-1">{t(MADE_WITH)}</p>
               </div>
 
               {/* Handoff chain */}
@@ -515,7 +517,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2.5 text-sm font-semibold text-white/80 hover:text-white hover:border-primary/50 hover:bg-primary/5 transition-all disabled:opacity-50"
                 >
                   {lyricBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic2 className="h-4 w-4" />}
-                  {lyricVideoUrl ? "Lyric video ready" : "Make lyric video"}
+                  {lyricVideoUrl ? t("mashup.lyricVideoDone") : t("harmony.lyricVideo")}
                 </button>
                 <button
                   type="button"
@@ -524,7 +526,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2.5 text-sm font-semibold text-white/80 hover:text-white hover:border-primary/50 hover:bg-primary/5 transition-all disabled:opacity-50"
                 >
                   {artBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Palette className="h-4 w-4" />}
-                  {artUrl ? "Cover art ready" : "Design cover art"}
+                  {artUrl ? t("mashup.coverArtDone") : t("harmony.coverArt")}
                 </button>
                 <button aria-expanded={compareOpen}
                   type="button"
@@ -536,7 +538,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                   }`}
                 >
                   <Scale className="h-4 w-4" />
-                  Compare A/B
+                  {t("coverSongModal.compare_a_b")}
                 </button>
                 <button
                   type="button"
@@ -544,7 +546,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2.5 text-sm font-semibold text-white/80 hover:text-white hover:border-primary/50 hover:bg-primary/5 transition-all"
                 >
                   {copied ? <Check className="h-4 w-4 text-green-400" /> : <Link2 className="h-4 w-4" />}
-                  {copied ? "Copied!" : "Copy share link"}
+                  {copied ? "Copied!" : t("harmony.share")}
                 </button>
               </div>
               {lyricError && <p className="text-xs text-red-400">{lyricError}</p>}
@@ -573,7 +575,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                 onClick={onClose}
                 className="w-full rounded-xl border-white/15 text-white/80"
               >
-                Done
+                {t("harmony.done")}
               </Button>
             </div>
           )}

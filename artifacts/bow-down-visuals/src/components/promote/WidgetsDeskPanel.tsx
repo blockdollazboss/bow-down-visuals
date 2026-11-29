@@ -72,14 +72,14 @@ interface KindInfo {
 }
 
 const KINDS: KindInfo[] = [
-  { key: "profile", name: "Profile card", blurb: "Your face, your name, and a follow button — anywhere." },
-  { key: "latest", name: "Latest video", blurb: "Your newest video or short, playable right there." },
-  { key: "track", name: "Track player", blurb: "One of your songs, playable right there." },
-  { key: "video", name: "Video player", blurb: "One of your videos or shorts, playable right there." },
-  { key: "playlist", name: "Playlist", blurb: "A playlist of yours, every song and video in it." },
-  { key: "tips", name: "Tip jar", blurb: "Your tip jar card — fans tap through and tip on your own Bow Down page." },
-  { key: "live", name: "Live badge", blurb: "Says LIVE with your viewer count while you're on — and flips on its own." },
-  { key: "product", name: "Shop item", blurb: "One item from your shop, with its price and a door to buy." },
+  { key: "profile", name: "widgetsDeskPanel.profile_card", blurb: "widgetsDeskPanel.your_face_your_name_and_a_follow_button" },
+  { key: "latest", name: "widgetsDeskPanel.latest_video", blurb: "widgetsDeskPanel.your_newest_video_or_short_playable_right" },
+  { key: "track", name: "widgetsDeskPanel.track_player", blurb: "widgetsDeskPanel.one_of_your_songs_playable_right_there" },
+  { key: "video", name: "widgetsDeskPanel.video_player", blurb: "widgetsDeskPanel.one_of_your_videos_or_shorts_playable_right" },
+  { key: "playlist", name: "playlist.kindPlaylist", blurb: "widgetsDeskPanel.a_playlist_of_yours_every_song_and_video_in" },
+  { key: "tips", name: "linkInBio.tipJar.title", blurb: "widgetsDeskPanel.your_tip_jar_card_fans_tap_through_and_tip" },
+  { key: "live", name: "widgetsDeskPanel.live_badge", blurb: "widgetsDeskPanel.says_live_with_your_viewer_count_while_you" },
+  { key: "product", name: "widgetsDeskPanel.shop_item", blurb: "widgetsDeskPanel.one_item_from_your_shop_with_its_price_and" },
 ];
 
 export function WidgetsDeskPanel() {
@@ -187,7 +187,7 @@ export function WidgetsDeskPanel() {
           ? videoPick.title
           : kind === "playlist" && playlist
             ? playlist.title
-            : (KINDS.find((k) => k.key === kind)?.name ?? "Widget");
+            : (KINDS.find((k) => k.key === kind)?.name ?? t("widgetsDeskPanel.widget"));
 
   const code =
     target && !kindBlocked
@@ -242,7 +242,7 @@ export function WidgetsDeskPanel() {
           <p className="mt-0.5 text-sm text-white/55">
             {t("promote.widgets.intro", {
               defaultValue:
-                "Put your Bow Down on any website — pick a widget, copy the code, paste it where your site goes. Every widget fits phones, tablets and computers: pick a size and see yours before you copy.",
+                t("widgetsDeskPanel.put_your_bow_down_on_any_website_pick_a"),
             })}
           </p>
         </div>
@@ -283,8 +283,8 @@ export function WidgetsDeskPanel() {
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {KINDS.map((k) => (
               <button key={k.key} onClick={() => setKind(k.key)} className={pill(kind === k.key) + " text-left"}>
-                <div className="font-semibold">{k.name}</div>
-                <div className="mt-0.5 text-xs font-normal text-white/40">{k.blurb}</div>
+                <div className="font-semibold">{t(k.name)}</div>
+                <div className="mt-0.5 text-xs font-normal text-white/40">{t(k.blurb)}</div>
               </button>
             ))}
           </div>
@@ -513,7 +513,7 @@ export function WidgetsDeskPanel() {
               <p className="mt-2 text-xs text-white/40">
                 {t("promote.widgets.codeNote", {
                   defaultValue:
-                    "The size in the code is the size you picked. On a smaller screen it shrinks to fit instead of breaking the page.",
+                    t("widgetsDeskPanel.the_size_in_the_code_is_the_size_you_picked"),
                 })}
               </p>
             </div>

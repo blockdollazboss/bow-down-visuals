@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Radar, TrendingUp, Flame, ArrowUpRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiJson } from "@/lib/social-api";
+import { useTranslation } from "react-i18next";
 
 /* ─── Trend Radar (#178) ───────────────────────────────────────────────────
    Docked at the top of /trending. REAL signals only: every blip carries
@@ -23,13 +24,14 @@ interface RadarSignalView {
 }
 
 const KIND_LABEL: Record<RadarSignalView["kind"], string> = {
-  hashtag: "Hashtag",
-  spike: "Spiking now",
-  rising_creator: "Rising creator",
-  sound: "Sound",
+  hashtag: "hashtag.hashtag",
+  spike: "trendRadarPanel.spiking_now",
+  rising_creator: "trendRadarPanel.rising_creator",
+  sound: "sound.sound",
 };
 
 export default function TrendRadarPanel() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [feed, setFeed] = useState<RadarSignalView[]>([]);
   const [headline, setHeadline] = useState("");
@@ -56,22 +58,22 @@ export default function TrendRadarPanel() {
 
   return (
     <section
-      aria-label="Trend Radar"
+      aria-label={t("worldTrendsRadar.title")}
       className="mb-6 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
     >
       <header className="mb-1 flex items-center gap-2">
         <Radar className="h-5 w-5 text-amber-600 dark:text-amber-400" aria-hidden />
-        <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">Trend Radar</h2>
+        <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">{t("worldTrendsRadar.title")}</h2>
         <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-          Real signals only
+          {t("trendRadarPanel.real_signals_only")}
         </span>
       </header>
       <p className="mb-3 text-sm text-zinc-500 dark:text-zinc-400">
-        {loading ? "Scanning the last 24 hours…" : headline}
+        {loading ? t("trendRadarPanel.scanning_the_last_24_hours") : headline}
       </p>
       {!loading && feed.length === 0 && (
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Nothing verified is moving yet today. Real counts only — the radar never guesses.
+          {t("trendRadarPanel.nothing_verified_is_moving_yet_today_real")}
         </p>
       )}
       <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -82,13 +84,13 @@ export default function TrendRadarPanel() {
                 <span className="flex items-center gap-2">
                   <span className="truncate font-medium text-zinc-900 dark:text-zinc-50">{s.label}</span>
                   {s.movement === "surging" ? (
-                    <Flame className="h-4 w-4 shrink-0 text-orange-500" aria-label="Surging" />
+                    <Flame className="h-4 w-4 shrink-0 text-orange-500" aria-label={t("trendRadarPanel.surging")} />
                   ) : (
-                    <TrendingUp className="h-4 w-4 shrink-0 text-emerald-500" aria-label="Rising" />
+                    <TrendingUp className="h-4 w-4 shrink-0 text-emerald-500" aria-label={t("worldBoards.chTabRising")} />
                   )}
                 </span>
                 <span className="block text-xs text-zinc-500 dark:text-zinc-400">
-                  {KIND_LABEL[s.kind]} · {s.currentCount.toLocaleString()} in 24h
+                  {t(KIND_LABEL[s.kind])} · {s.currentCount.toLocaleString()} in 24h
                   {s.baselineCount > 0 ? ` vs ${s.baselineCount.toLocaleString()} prior` : " · brand new"}
                   {" · "}Source: {s.source}
                 </span>

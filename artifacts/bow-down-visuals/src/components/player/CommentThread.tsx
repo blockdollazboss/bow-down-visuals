@@ -12,6 +12,7 @@ import {
   HIDDEN_COPY,
   type CommentControlAction,
 } from "@/lib/comment-controls";
+import { useTranslation } from "react-i18next";
 
 /* ─── Comment thread for media pages (Worker 2) ───
    GET/POST /api/media/:kind/:id/comments. Guests read, sign-in to reply.
@@ -25,6 +26,7 @@ const ACTION_LABEL: Record<CommentControlAction, string> = {
 };
 
 export function CommentThread({ kind, mediaId }: { kind: MediaKind; mediaId: string }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [comments, setComments] = useState<MediaComment[]>([]);
   const [viewerIsOwner, setViewerIsOwner] = useState(false);
@@ -59,13 +61,13 @@ export function CommentThread({ kind, mediaId }: { kind: MediaKind; mediaId: str
     setHeldNotice(null);
     try {
       const token = await getAccessToken();
-      if (!token) throw new Error("Sign in to comment");
+      if (!token) throw new Error(t("shorts.signInToCommentTitle"));
       const c = await postComment(kind, mediaId, text, { Authorization: `Bearer ${token}` });
       setComments((cs) => [c, ...cs]);
       setBody("");
       if (c.status === "held") setHeldNotice(c.held_copy ?? HELD_COPY);
     } catch (e: any) {
-      setError(apiErrorMessage(e, "Couldn't post that comment"));
+      setError(apiErrorMessage(e, t("commentThread.couldn_t_post_that_comment")));
     } finally {
       setPosting(false);
     }
@@ -79,26 +81,26 @@ export function CommentThread({ kind, mediaId }: { kind: MediaKind; mediaId: str
       await runCommentAction(token, "media", c.id, action);
       await load();
     } catch (e: any) {
-      setError(apiErrorMessage(e, "That comment action didn't stick"));
+      setError(apiErrorMessage(e, t("commentThread.that_comment_action_didn_t_stick")));
     } finally {
       setActingId(null);
     }
   }
 
   return (
-    <section aria-label="Comments" className="mt-8">
+    <section aria-label={t("shorts.comments")} className="mt-8">
       <h2 className="flex items-center gap-2 text-lg font-bold text-white">
         <MessageCircle className="h-5 w-5 text-[#e8c86a]" />
-        Comments <span className="text-sm font-normal text-white/40">{formatCount(comments.length)}</span>
+        {t("shorts.comments")} <span className="text-sm font-normal text-white/40">{formatCount(comments.length)}</span>
       </h2>
 
       {user ? (
         <div className="mt-4 flex gap-2">
-          <input aria-label="Say something worth reading…"
+          <input aria-label={t("commentThread.say_something_worth_reading")}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handlePost(); }}
-            placeholder="Say something worth reading…"
+            placeholder={t("commentThread.say_something_worth_reading")}
             maxLength={500}
             className="flex-1 rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#e8c86a]/60"
           />
@@ -107,27 +109,27 @@ export function CommentThread({ kind, mediaId }: { kind: MediaKind; mediaId: str
             disabled={posting || !body.trim()}
             className="rounded-xl bg-[#e8c86a] text-black px-4 py-2.5 text-sm font-bold disabled:opacity-40 hover:bg-[#f5d67e] transition-colors flex items-center gap-1.5"
           >
-            <Send className="h-4 w-4" /> Post
+            <Send className="h-4 w-4" /> {t("share.x_short")}
           </button>
         </div>
       ) : (
         <p className="mt-4 text-sm text-white/40 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
-          Sign in to join the conversation — the loud ones get noticed here.
+          {t("commentThread.sign_in_to_join_the_conversation_the_loud")}
         </p>
       )}
       {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
       {heldNotice && (
         <p className="mt-2 text-sm text-[#e8c86a] rounded-xl bg-[#e8c86a]/10 border border-[#e8c86a]/30 px-4 py-3">
-          Your comment was posted — and it's being held: {heldNotice}
+          {t("commentThread.your_comment_was_posted_and_it_s_being_held")} {heldNotice}
         </p>
       )}
 
       <div className="mt-5 space-y-3">
         {loading ? (
-          <p className="text-sm text-white/40">Loading comments…</p>
+          <p className="text-sm text-white/40">{t("commentThread.loading_comments")}</p>
         ) : comments.length === 0 ? (
           <p className="text-sm text-white/40 rounded-xl border border-dashed border-white/15 px-4 py-6 text-center">
-            No comments yet — be the first. First comments hit different.
+            {t("commentThread.no_comments_yet_be_the_first_first_comments")}
           </p>
         ) : (
           comments.map((c) => {
@@ -150,17 +152,17 @@ export function CommentThread({ kind, mediaId }: { kind: MediaKind; mediaId: str
                     )}
                     {pinned && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#e8c86a] px-2 py-0.5 text-[10px] font-bold text-black">
-                        <Pin className="h-3 w-3" /> Pinned by creator
+                        <Pin className="h-3 w-3" /> {t("artistProfileSections.pinnedByCreator")}
                       </span>
                     )}
                     {status === "held" && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">
-                        Held for review
+                        {t("artistProfileSections.heldForReview")}
                       </span>
                     )}
                     {status === "hidden" && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white/60">
-                        <EyeOff className="h-3 w-3" /> Hidden
+                        <EyeOff className="h-3 w-3" /> {t("press-kit.layout.hiddenBadge")}
                       </span>
                     )}
                     {c.user_id !== user?.id && (

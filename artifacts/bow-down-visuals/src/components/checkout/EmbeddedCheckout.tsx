@@ -11,6 +11,7 @@ import {
 } from "@stripe/react-stripe-js";
 import { Loader2, Lock } from "lucide-react";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { useTranslation } from "react-i18next";
 
 /* ─── Embedded checkout (owner law 2026-10-26: never leave the site) ────
    Two on-page Stripe Elements surfaces, both TEST mode (the server
@@ -84,6 +85,7 @@ function PaymentFormInner({
   onConfirmed: (paymentIntentId: string) => void | Promise<void>;
   onError?: (message: string) => void;
 }) {
+  const { t } = useTranslation();
   const stripe = useStripe();
   const elements = useElements();
   const [paying, setPaying] = useState(false);
@@ -104,7 +106,7 @@ function PaymentFormInner({
       },
     });
     if (confirmError) {
-      const msg = confirmError.message ?? "Payment failed. Nothing was charged.";
+      const msg = confirmError.message ?? t("embeddedCheckout.payment_failed_nothing_was_charged");
       setError(msg);
       onError?.(msg);
       setPaying(false);
@@ -115,7 +117,7 @@ function PaymentFormInner({
       setPaying(false);
       return;
     }
-    const msg = "Payment wasn't completed — nothing was charged. Try again.";
+    const msg = t("embeddedCheckout.payment_wasn_t_completed_nothing_was");
     setError(msg);
     onError?.(msg);
     setPaying(false);
@@ -131,13 +133,13 @@ function PaymentFormInner({
         className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-200 to-amber-500 py-2.5 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-50"
       >
         {paying ? (
-          <><Loader2 className="h-4 w-4 animate-spin" /> Processing…</>
+          <><Loader2 className="h-4 w-4 animate-spin" /> {t("videoExport.processing")}</>
         ) : (
           <><Lock className="h-3.5 w-3.5" /> {submitLabel}</>
         )}
       </button>
       <p className="text-center text-[11px] opacity-50">
-        Secure payment — your card details never touch our servers, and you never leave this page.
+        {t("embeddedCheckout.secure_payment_your_card_details_never")}
       </p>
     </form>
   );

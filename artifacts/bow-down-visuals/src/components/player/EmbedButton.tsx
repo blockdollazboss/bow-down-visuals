@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Code2, Check } from "lucide-react";
 import { copyText } from "@/lib/streaming";
+import { useTranslation } from "react-i18next";
 
 /* ─── EmbedButton — one-click copy of the <iframe> billboard (virality) ─────
    Drops on track / video / artist / playlist pages. The iframe points at the
@@ -44,6 +45,7 @@ export function EmbedButton({
   title?: string;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const refCache = useRef<string | null | undefined>(refCode);
@@ -60,7 +62,7 @@ export function EmbedButton({
       const origin = typeof window !== "undefined" ? window.location.origin : "https://bowdownvisuals.com";
       const { w, h } = DIMS[kind];
       const src = `${origin}/embed/${kind}/${encodeURIComponent(id)}${code ? `?ref=${encodeURIComponent(code)}` : ""}`;
-      const label = title ? `${title} — Bow Down Visuals` : "Bow Down Visuals";
+      const label = title ? `${title} — Bow Down Visuals` : t("tutorials.officialBadge");
       const iframe = `<iframe src="${src}" width="${w}" height="${h}" frameborder="0" allow="autoplay; encrypted-media; fullscreen" loading="lazy" title="${label.replace(/"/g, "&quot;")}"></iframe>`;
       if (await copyText(iframe)) {
         setCopied(true);
@@ -74,7 +76,7 @@ export function EmbedButton({
   return (
     <button
       onClick={handleCopy}
-      title="Copy embed code — paste this player on your blog or website"
+      title={t("embedButton.copy_embed_code_paste_this_player_on_your")}
       className={`flex items-center gap-2 rounded-full border text-sm font-semibold px-4 py-2 transition-colors ${
         copied
           ? "border-[#e8c86a] bg-[#e8c86a]/15 text-[#e8c86a]"
@@ -82,7 +84,7 @@ export function EmbedButton({
       } ${className}`}
     >
       {copied ? <Check className="h-4 w-4" /> : <Code2 className="h-4 w-4" />}
-      {copied ? "Copied!" : "Embed"}
+      {copied ? "Copied!" : t("embedButton.embed")}
     </button>
   );
 }

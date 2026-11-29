@@ -7,6 +7,7 @@ import { ClipContextMenu } from "@/components/editor/ClipContextMenu";
 import { buildAssetContextItems, downloadAsset } from "@/lib/asset-context-menu";
 import { sendAssetToDesk } from "@/lib/asset-handoff";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 
 /* ─── ProjectFlowBar ────────────────────────────────────────────────────────
    Mount this on any tool page. When the active hub project holds assets of
@@ -17,12 +18,14 @@ import { useToast } from "@/hooks/use-toast";
 export function ProjectFlowBar({
   kinds,
   onPick,
-  actionLabel = "Use",
+  actionLabel,
 }: {
   kinds: HubAssetKind[];
   onPick: (asset: HubAsset) => void;
   actionLabel?: string;
 }) {
+  const { t } = useTranslation();
+  const actionLabelText = actionLabel ?? t("projectFlowBar.use");
   const { project, removeAsset, renameAsset } = useHubProject();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -43,7 +46,7 @@ export function ProjectFlowBar({
       });
       setLocation(route);
     } catch (err) {
-      toast({ title: "Couldn't send that asset", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
+      toast({ title: t("projectFlowBar.couldn_t_send_that_asset"), description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     }
   };
 
@@ -57,7 +60,7 @@ export function ProjectFlowBar({
   return (
     <div className="rounded-xl border border-primary/30 bg-primary/[0.06] px-4 py-3 mb-6 flex items-center gap-3 flex-wrap">
       <p className="text-xs font-bold uppercase tracking-wider text-primary shrink-0">
-        From your project
+        {t("worldVideoStudio.fromProject")}
       </p>
       <div className="flex gap-2 flex-wrap flex-1">
         {matches.slice(0, 3).map((a) =>
@@ -76,7 +79,7 @@ export function ProjectFlowBar({
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Escape") setRenamingId(null); }}
                 onBlur={() => commitRename(a)}
-                aria-label="Rename asset"
+                aria-label={t("projectFlowBar.rename_asset")}
                 className="min-w-0 bg-transparent text-xs text-white/90 focus:outline-none"
               />
             </form>
@@ -100,7 +103,7 @@ export function ProjectFlowBar({
               </span>
               <span className="text-xs text-white/80 truncate">{a.label}</span>
               <span className="flex items-center gap-1 text-[11px] font-semibold text-black bg-primary rounded px-1.5 py-0.5 shrink-0">
-                <ArrowDownToLine className="w-3 h-3" /> {actionLabel}
+                <ArrowDownToLine className="w-3 h-3" /> {actionLabelText}
               </span>
             </button>
           ),
@@ -110,7 +113,7 @@ export function ProjectFlowBar({
         type="button"
         onClick={() => setDismissed(true)}
         className="text-white/30 hover:text-white/70 transition-colors"
-        aria-label="Dismiss project assets"
+        aria-label={t("projectFlowBar.dismiss_project_assets")}
       >
         <X className="w-4 h-4" />
       </button>

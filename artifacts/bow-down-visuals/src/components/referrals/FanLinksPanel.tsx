@@ -14,6 +14,7 @@ import {
   type FanLinksForMeResponse,
   type FanLinksMineResponse,
 } from "@/lib/upg-fans";
+import { useTranslation } from "react-i18next";
 
 /* ─── Fan Links That Prove It (N17) ───────────────────────────────────────
    Docked INSIDE the Referrals page (the share/attribution home), never a
@@ -34,6 +35,7 @@ const ghostBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-bold text-white/80 transition hover:border-primary/50 hover:text-white disabled:opacity-50";
 
 export function FanLinksPanel() {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [mine, setMine] = useState<FanLinksMineResponse | null>(null);
   const [forMe, setForMe] = useState<FanLinksForMeResponse | null>(null);
@@ -74,7 +76,7 @@ export function FanLinksPanel() {
       setMine(mineRes.data as unknown as FanLinksMineResponse);
       setForMe(forMeRes.data as unknown as FanLinksForMeResponse);
     } catch {
-      setLoadError("Couldn't load your fan links — try again.");
+      setLoadError(t("fanLinksPanel.couldn_t_load_your_fan_links_try_again"));
     } finally {
       setLoading(false);
     }
@@ -108,13 +110,13 @@ export function FanLinksPanel() {
           contentId: contentId.trim() ? contentId.trim() : null,
         },
       });
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not mint your link — try again."));
-      setMintMsg("Your fan link is ready — it's in your list below.");
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("fanLinksPanel.could_not_mint_your_link_try_again")));
+      setMintMsg(t("fanLinksPanel.your_fan_link_is_ready_it_s_in_your_list"));
       setCreatorUserId("");
       setContentId("");
       await load();
     } catch (err) {
-      setMintMsg(plainErrorText(err, "Could not mint your link — try again."));
+      setMintMsg(plainErrorText(err, t("fanLinksPanel.could_not_mint_your_link_try_again")));
     } finally {
       setMinting(false);
     }
@@ -126,39 +128,38 @@ export function FanLinksPanel() {
     <section className="mt-10">
       <div className="mb-6 text-center">
         <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary">
-          <Link2 className="h-3.5 w-3.5" /> Fan Links
+          <Link2 className="h-3.5 w-3.5" /> {t("fanLinksPanel.fan_links_2")}
         </div>
-        <h2 className="text-2xl font-black text-white">Links that prove it</h2>
+        <h2 className="text-2xl font-black text-white">{t("fanLinksPanel.links_that_prove_it")}</h2>
         <p className="mx-auto mt-2 max-w-xl text-sm text-white/55">
-          A fan link is one fan's personal link to a creator's work. Every click, arrival, and
-          signup it produces is recorded — so credit goes to the fan who actually moved people.
+          {t("fanLinksPanel.a_fan_link_is_one_fan_s_personal_link_to_a")}
         </p>
       </div>
 
       {loading && (
         <div className="flex items-center justify-center gap-2 py-10 text-white/50">
-          <Loader2 className="h-5 w-5 animate-spin" /> Loading your fan links…
+          <Loader2 className="h-5 w-5 animate-spin" /> {t("fanLinksPanel.loading_your_fan_links")}
         </div>
       )}
 
       {loadError && (
         <div className="rounded-2xl border border-red-400/30 bg-red-400/5 p-6 text-center">
           <p className="text-sm text-red-200">{loadError}</p>
-          <button onClick={load} className={`${ghostBtn} mt-4`}>Try again</button>
+          <button onClick={load} className={`${ghostBtn} mt-4`}>{t("shop.retryLoad")}</button>
         </div>
       )}
 
       {!loading && forMe && (
         <div className="lux-card mb-6 p-5">
           <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/45">
-            Fans sharing your work
+            {t("fanLinksPanel.fans_sharing_your_work")}
           </p>
           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
-              { label: "Fan links", value: forMe.rollup.totalLinks },
-              { label: "Clicks", value: forMe.rollup.totalClicks },
-              { label: "Arrivals", value: forMe.rollup.totalArrivals },
-              { label: "Signups", value: forMe.rollup.totalSignups },
+              { label: t("fanLinksPanel.fan_links"), value: forMe.rollup.totalLinks },
+              { label: t("fanLinksPanel.clicks"), value: forMe.rollup.totalClicks },
+              { label: t("fanLinksPanel.arrivals"), value: forMe.rollup.totalArrivals },
+              { label: t("fanLinksPanel.signups"), value: forMe.rollup.totalSignups },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-center">
                 <p className="text-xl font-black text-white">{s.value.toLocaleString("en-US")}</p>
@@ -168,8 +169,7 @@ export function FanLinksPanel() {
           </div>
           {forMe.links.length === 0 ? (
             <p className="text-sm text-white/55">
-              No fan links point at your work yet. When a fan shares your page with their own
-              link, it shows up here with the numbers it earned.
+              {t("fanLinksPanel.no_fan_links_point_at_your_work_yet_when_a")}
             </p>
           ) : (
             <ul className="space-y-2">
@@ -188,7 +188,7 @@ export function FanLinksPanel() {
           )}
           {forMe.topFans.length > 0 && (
             <p className="mt-4 text-xs text-white/40">
-              Top fan: {forMe.topFans[0]?.displayName} — {fanLinkStatsLine({
+              {t("fanLinksPanel.top_fan")} {forMe.topFans[0]?.displayName} — {fanLinkStatsLine({
                 linkId: "",
                 clicks: forMe.topFans[0]?.clicks ?? 0,
                 arrivals: forMe.topFans[0]?.arrivals ?? 0,
@@ -203,12 +203,11 @@ export function FanLinksPanel() {
       {!loading && mine && (
         <div className="lux-card p-5">
           <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/45">
-            My fan links
+            {t("fanLinksPanel.my_fan_links")}
           </p>
           {mine.links.length === 0 ? (
             <p className="mb-4 text-sm text-white/55">
-              You haven't minted a fan link yet. Paste a creator's user ID below to get your
-              personal link to their work — every fan you bring them is credited to you.
+              {t("fanLinksPanel.you_haven_t_minted_a_fan_link_yet_paste_a")}
             </p>
           ) : (
             <ul className="mb-4 space-y-2">
@@ -223,7 +222,7 @@ export function FanLinksPanel() {
                   </div>
                   <button onClick={() => copy(l.path, l.code)} className={ghostBtn}>
                     {copiedCode === l.code ? <CheckCircle2 className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
-                    {copiedCode === l.code ? "Copied" : "Copy link"}
+                    {copiedCode === l.code ? t("home.copied") : t("share.copy")}
                   </button>
                 </li>
               ))}
@@ -232,17 +231,17 @@ export function FanLinksPanel() {
 
           <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
             <div>
-              <label className={labelClass} htmlFor="fanlink-creator">Creator user ID</label>
+              <label className={labelClass} htmlFor="fanlink-creator">{t("fanLinksPanel.creator_user_id")}</label>
               <input
                 id="fanlink-creator"
                 value={creatorUserId}
                 onChange={(e) => setCreatorUserId(e.target.value)}
-                placeholder="The creator's user ID"
+                placeholder={t("fanLinksPanel.the_creator_s_user_id")}
                 className={inputClass}
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="fanlink-type">Sharing</label>
+              <label className={labelClass} htmlFor="fanlink-type">{t("fanLinksPanel.sharing")}</label>
               <select
                 id="fanlink-type"
                 value={contentType}
@@ -261,13 +260,13 @@ export function FanLinksPanel() {
               id="fanlink-content"
               value={contentId}
               onChange={(e) => setContentId(e.target.value)}
-              placeholder="A specific track or video ID — blank links their whole page"
+              placeholder={t("fanLinksPanel.a_specific_track_or_video_id_blank_links")}
               className={inputClass}
             />
           </div>
           <button onClick={mint} disabled={minting || !creatorUserId.trim()} className={`${goldBtn} mt-4`}>
             {minting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
-            Mint my fan link
+            {t("fanLinksPanel.mint_my_fan_link")}
           </button>
           {mintMsg && <p className="mt-3 text-sm text-white/60">{mintMsg}</p>}
         </div>

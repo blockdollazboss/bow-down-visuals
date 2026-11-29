@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { apiFetch, type FeedPost } from "@/lib/social-api";
 import { PostCard } from "@/components/social/PostCard";
+import { useTranslation } from "react-i18next";
 
 /* ─── /post/:id — one post, on its own page ───────────────────────────────
    DE-17: notifications used to dump every mention / reply / quote /
@@ -15,6 +16,7 @@ import { PostCard } from "@/components/social/PostCard";
    server-side, and this page says so honestly instead of faking an
    empty state. */
 export default function PostPage() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const params = useParams<{ id: string }>();
   const [, navigate] = useLocation();
@@ -24,7 +26,7 @@ export default function PostPage() {
   const [loadError, setLoadError] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
 
-  usePageTitle("Post", "One post on Bow Down Visuals — replies, quotes and all.");
+  usePageTitle(t("share.x_short"), t("post.one_post_on_bow_down_visuals_replies_quotes"));
 
   const load = useCallback(async () => {
     if (!params.id) return;
@@ -56,7 +58,7 @@ export default function PostPage() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-4 pb-24 pt-6">
       <Link href="/home" className="py-3 -mt-3 mb-1 inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-400 hover:text-[#d4af37]">
-        <ArrowLeft className="h-4 w-4" /> Back to your timeline
+        <ArrowLeft className="h-4 w-4" /> {t("post.back_to_your_timeline")}
       </Link>
 
       {loading ? (
@@ -65,27 +67,27 @@ export default function PostPage() {
         </div>
       ) : notFound ? (
         <div className="rounded-2xl border border-[#2a2a2a] px-6 py-12 text-center">
-          <p className="text-lg font-black text-white">This post doesn't exist — yet.</p>
+          <p className="text-lg font-black text-white">{t("post.this_post_doesn_t_exist_yet")}</p>
           <p className="mx-auto mt-2 max-w-sm text-sm text-neutral-500">
-            It may have been deleted, or it's a circle-only post that isn't in your circle.
+            {t("post.it_may_have_been_deleted_or_it_s_a_circle")}
           </p>
           <Link href="/home" className="mt-4 -mb-1 inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-5 py-3 text-sm font-bold text-black hover:brightness-110">
-            Back to your timeline
+            {t("post.back_to_your_timeline")}
           </Link>
         </div>
       ) : loadError ? (
         <div className="rounded-2xl border border-[#2a2a2a] px-6 py-12 text-center">
           <AlertTriangle className="mx-auto h-8 w-8 text-[#d4af37]" />
-          <p className="mt-3 text-lg font-black text-white">That post wouldn't load.</p>
+          <p className="mt-3 text-lg font-black text-white">{t("post.that_post_wouldn_t_load")}</p>
           <p className="mx-auto mt-2 max-w-sm text-sm text-neutral-500">
-            A connection hiccup, not an empty page — give it another tap.
+            {t("post.a_connection_hiccup_not_an_empty_page_give")}
           </p>
           <button
             type="button"
             onClick={() => setRetryNonce((n) => n + 1)}
             className="mt-4 -mb-1 inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-5 py-3 text-sm font-bold text-black hover:brightness-110"
           >
-            <RotateCcw className="h-4 w-4" /> Try again
+            <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
           </button>
         </div>
       ) : post ? (

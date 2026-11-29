@@ -11,6 +11,7 @@ import {
   standingAuthors,
   type CoPostItem,
 } from "@/lib/co-posts";
+import { useTranslation } from "react-i18next";
 
 /* ─── Co-posts panel — the Collabs payoff step (Stack-100 #3, #24) ──────────
    Docked INSIDE the Collabs page (PROMOTE step of the flow), never a
@@ -53,6 +54,7 @@ export function CoPostsPanel({
   partners: CoPostPartner[];
   preselectUserId: string | null;
 }) {
+  const { t } = useTranslation();
   const [items, setItems] = useState<CoPostItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -74,7 +76,7 @@ export function CoPostsPanel({
       setItems((data.posts as CoPostItem[]) ?? []);
       setSetupPending(data.pending_setup === true);
     } catch {
-      setLoadError("Couldn't load your co-posts — try again.");
+      setLoadError(t("coPostsPanel.couldn_t_load_your_co_posts_try_again"));
     } finally {
       setLoading(false);
     }
@@ -107,16 +109,16 @@ export function CoPostsPanel({
         },
       });
       if (res.status === 503) {
-        setCreateMsg("Co-posts are almost ready — the final setup step hasn't landed yet, so nothing was posted and your collaborator hasn't been notified.");
+        setCreateMsg(t("coPostsPanel.co_posts_are_almost_ready_the_final_setup_3"));
         return;
       }
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't create that co-post."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("coPostsPanel.couldn_t_create_that_co_post")));
       setBody("");
       setMediaUrl("");
-      setCreateMsg("Co-post created — it's waiting on your collaborator's approval. It goes live on both profiles only when they approve it.");
+      setCreateMsg(t("coPostsPanel.co_post_created_it_s_waiting_on_your"));
       load();
     } catch (err) {
-      setCreateMsg(plainErrorText(err, "Couldn't create that co-post."));
+      setCreateMsg(plainErrorText(err, t("coPostsPanel.couldn_t_create_that_co_post")));
     } finally {
       setCreating(false);
     }
@@ -127,7 +129,7 @@ export function CoPostsPanel({
     if (
       action === "withdraw" &&
       !window.confirm(
-        "Withdraw your side of this co-post? The post leaves YOUR profile, and the other creator keeps theirs — with the same likes and comments. This is exactly your side only.",
+        t("coPostsPanel.withdraw_your_side_of_this_co_post_the_post"),
       )
     ) {
       return;
@@ -136,13 +138,13 @@ export function CoPostsPanel({
     try {
       const { res, data } = await authed(coPostActionPath(item.id, action), { method: "POST", body: {} });
       if (res.status === 503) {
-        setLoadError("Co-posts are almost ready — the final setup step hasn't landed yet, so nothing changed.");
+        setLoadError(t("coPostsPanel.co_posts_are_almost_ready_the_final_setup_2"));
         return;
       }
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't update that co-post."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("coPostsPanel.couldn_t_update_that_co_post")));
       load();
     } catch (err) {
-      setLoadError(plainErrorText(err, "Couldn't update that co-post."));
+      setLoadError(plainErrorText(err, t("coPostsPanel.couldn_t_update_that_co_post")));
     } finally {
       setActingId(null);
     }
@@ -155,29 +157,29 @@ export function CoPostsPanel({
       {/* consent rules — stated where creators act on them */}
       <div className="mb-6 rounded-2xl border border-amber-400/30 bg-amber-400/[0.04] p-5">
         <h2 className="mb-2 flex items-center gap-2 text-lg font-extrabold text-white">
-          <Megaphone className="h-5 w-5 text-amber-300" /> Co-posts — one post, both audiences
+          <Megaphone className="h-5 w-5 text-amber-300" /> {t("coPostsPanel.co_posts_one_post_both_audiences")}
         </h2>
         <ul className="space-y-1.5 text-sm leading-relaxed text-white/70">
           <li>🤝 {CO_POST_CONSENT_COPY.bothApprove}</li>
           <li>📊 {CO_POST_CONSENT_COPY.sharedCounts}</li>
           <li>↩️ {CO_POST_CONSENT_COPY.withdraw}</li>
-          <li className="text-white/45">Co-posts are public posts — they go to both audiences. Creating and approving a co-post is free.</li>
+          <li className="text-white/45">{t("coPostsPanel.co_posts_are_public_posts_they_go_to_both")}</li>
         </ul>
       </div>
 
       {/* create */}
       <div className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-        <h3 className="mb-4 text-base font-extrabold text-white">Start a co-post</h3>
+        <h3 className="mb-4 text-base font-extrabold text-white">{t("coPostsPanel.start_a_co_post")}</h3>
         {partners.length === 0 ? (
           <p className="text-sm text-white/50">
-            No collaborators yet — browse creators above, or accept a collab in your inbox, and they'll appear here as co-post partners.
+            {t("coPostsPanel.no_collaborators_yet_browse_creators_above")}
           </p>
         ) : (
           <div className="space-y-4">
             <div>
-              <label className={labelClass}>Co-author</label>
-              <select aria-label="Co-author" value={partnerUserId} onChange={(e) => setPartnerUserId(e.target.value)} className={inputClass}>
-                <option value="">Choose your collaborator…</option>
+              <label className={labelClass}>{t("coPostsPanel.co_author")}</label>
+              <select aria-label={t("coPostsPanel.co_author")} value={partnerUserId} onChange={(e) => setPartnerUserId(e.target.value)} className={inputClass}>
+                <option value="">{t("coPostsPanel.choose_your_collaborator")}</option>
                 {partners.map((p) => (
                   <option key={p.userId} value={p.userId}>
                     {p.displayName}
@@ -187,19 +189,19 @@ export function CoPostsPanel({
               </select>
             </div>
             <div>
-              <label className={labelClass}>The post</label>
-              <textarea aria-label="The post"
+              <label className={labelClass}>{t("coPostsPanel.the_post")}</label>
+              <textarea aria-label={t("coPostsPanel.the_post")}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 rows={4}
                 maxLength={500}
-                placeholder="What did you two make together?"
+                placeholder={t("coPostsPanel.what_did_you_two_make_together")}
                 className={inputClass}
               />
             </div>
             <div>
               <label className={labelClass}>Image URL (optional)</label>
-              <input aria-label="Image URL (optional)"
+              <input aria-label={t("coPostsPanel.image_url_optional")}
                 value={mediaUrl}
                 onChange={(e) => setMediaUrl(e.target.value)}
                 placeholder="https://…"
@@ -208,7 +210,7 @@ export function CoPostsPanel({
             </div>
             <button onClick={create} disabled={creating || !partnerUserId || !body.trim()} className={goldBtn}>
               {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              {creating ? "Creating…" : "Send for their approval"}
+              {creating ? "Creating…" : t("coPostsPanel.send_for_their_approval")}
             </button>
             <p className="text-xs text-white/40">
               Your side is approved the moment you create it (you wrote it). The post is NOT live until your co-author approves it too.
@@ -220,7 +222,7 @@ export function CoPostsPanel({
 
       {/* mine */}
       <h3 className="mb-3 text-base font-extrabold text-white">
-        Your co-posts{awaitingMe.length > 0 ? ` — ${awaitingMe.length} waiting on you` : ""}
+        {t("coPostsPanel.your_co_posts")}{awaitingMe.length > 0 ? ` — ${awaitingMe.length} waiting on you` : ""}
       </h3>
       {loading ? (
         <div className="flex justify-center py-10">
@@ -229,20 +231,20 @@ export function CoPostsPanel({
       ) : loadError ? (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
           <p className="text-sm text-red-300">{loadError}</p>
-          <button onClick={load} className={`${ghostBtn} mt-3`}>Try again</button>
+          <button onClick={load} className={`${ghostBtn} mt-3`}>{t("shop.retryLoad")}</button>
         </div>
       ) : setupPending ? (
         <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/50">
-          Co-posts are almost ready — the final setup step hasn't landed yet. Nothing is waiting on you.
+          {t("coPostsPanel.co_posts_are_almost_ready_the_final_setup")}
         </p>
       ) : items.length === 0 ? (
         <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/40">
-          No co-posts yet — start one above and it lands here, along with any invites waiting on your approval.
+          {t("coPostsPanel.no_co_posts_yet_start_one_above_and_it")}
         </p>
       ) : (
         <div className="space-y-3">
           {items.map((item) => {
-            const names = standingAuthors(item.authors).map((a) => a.display_name ?? "Creator");
+            const names = standingAuthors(item.authors).map((a) => a.display_name ?? t("splits.creatorFallback"));
             const actions = coPostViewerActions(item);
             return (
               <div key={item.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
@@ -272,17 +274,17 @@ export function CoPostsPanel({
                   <div className="flex flex-wrap gap-2">
                     {actions.includes("accept") && (
                       <button onClick={() => act(item, "accept")} disabled={actingId === item.id} className={ghostBtn}>
-                        <CheckCircle2 className="h-4 w-4" /> Approve — post it on both profiles
+                        <CheckCircle2 className="h-4 w-4" /> {t("coPostsPanel.approve_post_it_on_both_profiles")}
                       </button>
                     )}
                     {actions.includes("decline") && (
                       <button onClick={() => act(item, "decline")} disabled={actingId === item.id} className={ghostBtn}>
-                        <XCircle className="h-4 w-4" /> Decline
+                        <XCircle className="h-4 w-4" /> {t("team.decline")}
                       </button>
                     )}
                     {actions.includes("withdraw") && (
                       <button onClick={() => act(item, "withdraw")} disabled={actingId === item.id} className={ghostBtn}>
-                        <Undo2 className="h-4 w-4" /> Withdraw my side
+                        <Undo2 className="h-4 w-4" /> {t("coPostsPanel.withdraw_my_side")}
                       </button>
                     )}
                   </div>

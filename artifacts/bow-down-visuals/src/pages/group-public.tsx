@@ -12,6 +12,7 @@ import {
   GroupProfileFetchError,
   type GroupProfilePageDto,
 } from "@/lib/group-profile-view";
+import { useTranslation } from "react-i18next";
 
 /* ─── Public duo/group profile — /group/:slug (Stack-200 UPGRADE N20) ──
    The public half of a team: ONE page under the group name — identity,
@@ -27,6 +28,7 @@ import {
 const ROLE_ICON = { owner: Crown, admin: Shield, member: UserIcon } as const;
 
 export default function GroupPublic() {
+  const { t } = useTranslation();
   const [, params] = useRoute("/group/:slug");
   const isLight = useIsLightTheme();
   const slug = params?.slug ?? "";
@@ -60,8 +62,8 @@ export default function GroupPublic() {
   }, [slug, retryNonce]);
 
   usePageTitle(
-    dto ? dto.group.displayName : "Group Profile",
-    "A duo / group creator page on Bow Down Visuals — the members credited, their published split terms, and one shared store under the group name.",
+    dto ? dto.group.displayName : t("groupPublic.group_profile"),
+    t("groupPublic.a_duo_group_creator_page_on_bow_down"),
   );
 
   const shell = isLight ? "bg-[#FAF7F0] text-[#241C0A]" : "bg-black text-white";
@@ -82,16 +84,16 @@ export default function GroupPublic() {
     return (
       <div className={`flex min-h-[70vh] flex-col items-center justify-center gap-3 px-4 text-center ${shell}`}>
         <AlertTriangle className="h-10 w-10 text-[#C9A84C]" />
-        <h1 className="text-xl font-bold">Couldn't load this group.</h1>
+        <h1 className="text-xl font-bold">{t("groupPublic.couldn_t_load_this_group")}</h1>
         <p className={`max-w-sm text-sm ${muted}`}>
-          Something went wrong on our end — this group's page may well exist, it just couldn't load right now.
+          {t("groupPublic.something_went_wrong_on_our_end_this_group")}
         </p>
         <button
           type="button"
           onClick={() => setRetryNonce((n) => n + 1)}
           className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#C9A84C] px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105"
         >
-          <RotateCcw className="h-4 w-4" /> Try again
+          <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
         </button>
       </div>
     );
@@ -101,15 +103,15 @@ export default function GroupPublic() {
     return (
       <div className={`flex min-h-[70vh] flex-col items-center justify-center gap-3 px-4 text-center ${shell}`}>
         <Link2Off className={`h-10 w-10 ${isLight ? "text-[#241C0A]/30" : "text-white/30"}`} />
-        <h1 className="text-xl font-bold">This group page doesn't exist — yet.</h1>
+        <h1 className="text-xl font-bold">{t("groupPublic.this_group_page_doesn_t_exist_yet")}</h1>
         <p className={`max-w-sm text-sm ${muted}`}>
-          The group hasn't published their page, or the link is off. Teams publish theirs from the Team page.
+          {t("groupPublic.the_group_hasn_t_published_their_page_or")}
         </p>
         <Link
           href="/team"
           className="mt-2 rounded-full bg-[#C9A84C] px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105"
         >
-          Go to my team
+          {t("groupPublic.go_to_my_team")}
         </Link>
       </div>
     );
@@ -173,7 +175,7 @@ export default function GroupPublic() {
         {members.length > 0 && (
           <section className={`mt-8 rounded-2xl border p-5 ${cardCls}`} data-testid="group-members">
             <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
-              <Users className="h-5 w-5 text-[#C9A84C]" /> The members
+              <Users className="h-5 w-5 text-[#C9A84C]" /> {t("groupPublic.the_members")}
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {members.map((m) => {
@@ -214,9 +216,9 @@ export default function GroupPublic() {
         {/* The written split terms, in the open */}
         {termRows.length > 0 && (
           <section className={`mt-6 rounded-2xl border p-5 ${cardCls}`} data-testid="group-split-terms">
-            <h2 className="mb-1 text-lg font-bold">How this group splits its sales</h2>
+            <h2 className="mb-1 text-lg font-bold">{t("groupPublic.how_this_group_splits_its_sales")}</h2>
             <p className={`mb-4 text-xs ${muted}`}>
-              The group's published terms. Sales from the shared store divide by exactly these shares.
+              {t("groupPublic.the_group_s_published_terms_sales_from_the")}
             </p>
             <div className="space-y-1.5">
               {termRows.map((row) => (
@@ -236,7 +238,7 @@ export default function GroupPublic() {
         {products.length > 0 && (
           <section className="mt-6 pb-14" data-testid="group-store">
             <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
-              <Store className="h-5 w-5 text-[#C9A84C]" /> The shared store
+              <Store className="h-5 w-5 text-[#C9A84C]" /> {t("groupPublic.the_shared_store")}
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {products.map((p) => (

@@ -12,6 +12,7 @@ import {
   type ReportReason,
   type ReportTargetType,
 } from "@/lib/reports";
+import { useTranslation } from "react-i18next";
 
 /* ─── ReportButton — the report action (Stack-4 #3; guest filing
    added under the owner-approved Moderation and Takedown Rules,
@@ -52,6 +53,7 @@ export function ReportButton({
   className?: string;
   style?: CSSProperties;
 }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason | null>(null);
@@ -87,7 +89,7 @@ export function ReportButton({
       setDuplicate(result.duplicate);
       setPhase("success");
     } catch (e) {
-      setErrorMsg(plainErrorText(e, "Could not file your report. Please try again."));
+      setErrorMsg(plainErrorText(e, t("reportButton.could_not_file_your_report_please_try_again")));
       setPhase("error");
     }
   }
@@ -115,7 +117,7 @@ export function ReportButton({
           className={className ?? "inline-flex items-center gap-1 py-3.5 -my-3.5 text-[11px] font-semibold text-white/35 transition hover:text-[#e8c86a]"}
           style={style}
         >
-          <Flag className="h-3 w-3" /> Report
+          <Flag className="h-3 w-3" /> {t("reportButton.report")}
         </button>
       )}
 
@@ -140,11 +142,11 @@ export function ReportButton({
                   <Check className="h-5 w-5 text-[#e8c86a]" />
                 </span>
                 <p className="mt-3 font-bold text-white">
-                  {duplicate ? "Already reported" : "Report filed"}
+                  {duplicate ? t("reportButton.already_reported") : t("reportButton.report_filed")}
                 </p>
                 <p className="mt-1 text-sm text-white/60">
                   {duplicate
-                    ? "You already reported this — it's in the queue and our team will take a look."
+                    ? t("reportButton.you_already_reported_this_it_s_in_the_queue")
                     : "Thanks — our team will take a look. Reports are reviewed by a person; nothing is hidden or banned automatically."}
                 </p>
                 <button
@@ -152,34 +154,34 @@ export function ReportButton({
                   onClick={close}
                   className="mt-4 w-full rounded-full bg-[#C9A84C] px-5 py-2.5 text-sm font-bold text-black transition hover:brightness-110"
                 >
-                  Done
+                  {t("harmony.done")}
                 </button>
               </div>
             ) : (
               <>
                 <div className="flex items-start justify-between gap-3">
                   <p className="flex items-center gap-2 font-bold text-white">
-                    <Flag className="h-4 w-4 text-[#e8c86a]" /> Report this {noun}
+                    <Flag className="h-4 w-4 text-[#e8c86a]" /> {t("reportButton.report_this")} {noun}
                   </p>
                   <button
                     type="button"
                     onClick={close}
-                    aria-label="Close"
+                    aria-label={t("common.close")}
                     className="rounded-full p-1 text-white/50 transition hover:text-white"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
                 <p className="mt-1 text-sm text-white/55">
-                  What's wrong with this {noun}? Every report is reviewed by a person — filing one never hides or bans anything by itself.
+                  {t("reportButton.what_s_wrong_with_this")} {noun}? Every report is reviewed by a person — filing one never hides or bans anything by itself.
                 </p>
                 {!user && (
                   <p className="mt-1 text-sm text-white/55">
-                    You're not signed in — you can still report this. The person reported is never told who reported them.
+                    {t("reportButton.you_re_not_signed_in_you_can_still_report")}
                   </p>
                 )}
 
-                <div className="mt-3 space-y-1.5" role="radiogroup" aria-label="Reason">
+                <div className="mt-3 space-y-1.5" role="radiogroup" aria-label={t("admin.operatorActions.reason")}>
                   {REPORT_REASONS.map((r) => (
                     <button
                       key={r}
@@ -205,8 +207,8 @@ export function ReportButton({
                   onChange={(e) => setNote(e.target.value)}
                   maxLength={500}
                   rows={2}
-                  placeholder="Add anything that helps (optional)"
-                  aria-label="Note (optional)"
+                  placeholder={t("reportButton.add_anything_that_helps_optional")}
+                  aria-label={t("contentIdMonitor.noteAria")}
                   className="mt-3 w-full resize-none rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-[#C9A84C]/60 focus:outline-none"
                 />
                 <p className="mt-0.5 text-right text-[11px] text-white/30">{note.length}/500</p>
@@ -222,7 +224,7 @@ export function ReportButton({
                     disabled={phase === "submitting"}
                     className="flex-1 rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold text-white/75 transition hover:border-white/35 disabled:opacity-40"
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </button>
                   <button
                     type="button"
@@ -232,9 +234,9 @@ export function ReportButton({
                     className="flex-1 rounded-full bg-[#C9A84C] px-4 py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-40"
                   >
                     {phase === "submitting" ? (
-                      <span className="inline-flex items-center gap-1.5"><Loader2 className="h-4 w-4 animate-spin" /> Filing…</span>
+                      <span className="inline-flex items-center gap-1.5"><Loader2 className="h-4 w-4 animate-spin" /> {t("reportButton.filing")}</span>
                     ) : (
-                      "File report"
+                      t("reportButton.file_report")
                     )}
                   </button>
                 </div>

@@ -53,6 +53,7 @@ interface Msg {
 function CallHistoryRow({ call, viewerId, onCallBack }: {
   call: CallHistoryEntry; viewerId: string | null; onCallBack: () => void;
 }) {
+  const { t } = useTranslation();
   const missed = viewerId ? isMissedForViewer(call, viewerId) : false;
   const mine = call.callerUserId === viewerId;
   return (
@@ -68,7 +69,7 @@ function CallHistoryRow({ call, viewerId, onCallBack }: {
         {missed && (
           <button type="button" onClick={onCallBack} data-testid="dm-call-back"
             className="font-bold text-[#e8c86a] hover:underline">
-            Call back
+            {t("worldDmCalls.callBack")}
           </button>
         )}
       </div>
@@ -101,6 +102,7 @@ function HighlightedBody({ body, query, mine }: { body: string; query: string; m
    clip, artwork), a named openable row for anything else — an
    attachment is never silently dropped. */
 function MsgAttachment({ att, mine, query }: { att: PageDmAttachment; mine: boolean; query: string }) {
+  const { t } = useTranslation();
   const kind = dmAttachmentRenderKind(att);
   const labelCls = mine ? "text-black/60" : "text-white/50";
   const header = (
@@ -127,7 +129,7 @@ function MsgAttachment({ att, mine, query }: { att: PageDmAttachment; mine: bool
       ) : (
         <a href={att.url} target="_blank" rel="noreferrer" data-testid="dm-attachment-file"
           className={`text-sm font-semibold underline ${mine ? "text-black" : "text-[#e8c86a]"}`}>
-          Open {att.name}
+          {t("home.bizOpen")} {att.name}
         </a>
       )}
     </div>
@@ -135,9 +137,9 @@ function MsgAttachment({ att, mine, query }: { att: PageDmAttachment; mine: bool
 }
 
 export default function Messages() {
-  usePageTitle("Messages", "Your Bow Down Visuals messages — chat with creators, collaborators and brands.");
   const api = useCommunityApi();
   const { t } = useTranslation();
+  usePageTitle(t("nav.messages"), t("messages.your_bow_down_visuals_messages_chat_with"));
   const { user, getAccessToken } = useAuth();
   const [inbox, setInbox] = useState<Conv[]>([]);
   const [requests, setRequests] = useState<Conv[]>([]);
@@ -277,7 +279,7 @@ export default function Messages() {
       await loadConvs();
       setActiveId(d.conversation.id);
       setTab(d.conversation.status === "request" ? "requests" : "inbox");
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't start the conversation.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("messages.couldn_t_start_the_conversation"))); }
   }
 
   async function startBySlug() {
@@ -286,7 +288,7 @@ export default function Messages() {
       const r = (await api.get(`/api/profiles/resolve?slug=${encodeURIComponent(newSlug.trim().toLowerCase())}`)) as { user_id: string };
       setNewSlug(""); setShowNew(false);
       await startByUserId(r.user_id);
-    } catch (e) { setNotice(plainErrorText(e, "Creator not found.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("worldSocialDesk.dmCreatorNotFound"))); }
   }
 
   /* King tray: stickers + GIFs ride as :shortcode: text in the body —
@@ -309,7 +311,7 @@ export default function Messages() {
      settles it and mints fresh URLs on every read. */
   async function uploadFile(file: File) {
     if (!dmKindForMime(file.type)) {
-      setNotice("Only audio, video, or image files can ride in a message.");
+      setNotice(t("worldSocialDesk.dmUploadKindError"));
       return;
     }
     setUploading(true);
@@ -327,11 +329,11 @@ export default function Messages() {
         ref?: string; type?: string; name?: string; error?: string; message?: string;
       };
       if (!res.ok || !data.ref || !data.type) {
-        throw new Error(apiErrorMessage(data, "The upload didn't land."));
+        throw new Error(apiErrorMessage(data, t("worldSocialDesk.dmUploadError")));
       }
       setPendingAtt({ url: data.ref, type: data.type, name: data.name ?? file.name });
     } catch (e) {
-      setNotice(plainErrorText(e, "The upload didn't land."));
+      setNotice(plainErrorText(e, t("worldSocialDesk.dmUploadError")));
     } finally { setUploading(false); }
   }
 
@@ -342,7 +344,7 @@ export default function Messages() {
     if (!url) return;
     const kind = dmKindForUrl(url);
     if (!kind) {
-      setNotice("That link doesn't name a beat, cover, or clip file — check the ending (.mp3, .jpg, .mp4…).");
+      setNotice(t("worldSocialDesk.dmLinkKindError"));
       return;
     }
     setPendingAtt({ url, type: kind, name: dmNameForUrl(url) });
@@ -365,23 +367,23 @@ export default function Messages() {
       setPendingAtt(null);
       await loadThread(activeId);
       await loadConvs();
-    } catch (e) { setNotice(plainErrorText(e, "Couldn't send.")); }
+    } catch (e) { setNotice(plainErrorText(e, t("worldSocialDesk.dmSendError"))); }
   }
 
   async function accept() {
     if (!activeId) return;
     try { await api.post(`/api/dm/${activeId}/accept`); await loadConvs(); await loadThread(activeId); }
-    catch (e) { setNotice(plainErrorText(e, "Couldn't accept.")); }
+    catch (e) { setNotice(plainErrorText(e, t("messages.couldn_t_accept"))); }
   }
   async function decline() {
-    if (!activeId || !window.confirm("Decline this message request?")) return;
+    if (!activeId || !window.confirm(t("messages.decline_this_message_request"))) return;
     try { await api.post(`/api/dm/${activeId}/decline`); setActiveId(null); await loadConvs(); }
-    catch (e) { setNotice(plainErrorText(e, "Couldn't decline.")); }
+    catch (e) { setNotice(plainErrorText(e, t("messages.couldn_t_decline"))); }
   }
   async function block() {
-    if (!activeId || !window.confirm("Block this conversation?")) return;
+    if (!activeId || !window.confirm(t("messages.block_this_conversation"))) return;
     try { await api.post(`/api/dm/${activeId}/block`); setActiveId(null); await loadConvs(); }
-    catch (e) { setNotice(plainErrorText(e, "Couldn't block.")); }
+    catch (e) { setNotice(plainErrorText(e, t("messages.couldn_t_block"))); }
   }
 
   const list = tab === "inbox" ? inbox : tab === "requests" ? requests : [];
@@ -395,7 +397,7 @@ export default function Messages() {
   const canChat = active && (status === "inbox" || (status === "request" && active.requested_by_me));
 
   function convRow(c: Conv) {
-    const name = c.other.profile?.displayName ?? "Creator";
+    const name = c.other.profile?.displayName ?? t("splits.creatorFallback");
     return (
       <button key={c.id} type="button" onClick={() => setActiveId(c.id)}
         className={`w-full rounded-xl border p-3 text-left transition ${activeId === c.id ? "border-[#e8c86a]/50 bg-[#e8c86a]/10" : "border-white/10 bg-[#0d0a02] hover:border-white/25"}`}>
@@ -415,7 +417,7 @@ export default function Messages() {
     );
   }
 
-  if (loading) return <div className="min-h-screen bg-black text-white"><Loading label="Loading DMs" /></div>;
+  if (loading) return <div className="min-h-screen bg-black text-white"><Loading label={t("messages.loading_dms")} /></div>;
   if (error) return <div className="min-h-screen bg-black px-6 py-16 text-white"><ErrorBox message={error} onRetry={() => { setError(null); setLoading(true); loadConvs(); }} /></div>;
 
   return (
@@ -424,18 +426,18 @@ export default function Messages() {
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#e8c86a]">Slide in (respectfully)</p>
-            <h1 className="mt-1 text-3xl font-bold">Messages</h1>
+            <h1 className="mt-1 text-3xl font-bold">{t("nav.messages")}</h1>
           </div>
           <button aria-expanded={showNew} type="button" onClick={() => setShowNew(!showNew)} className={ghostButton}>
-            <span className="inline-flex items-center gap-1.5"><Plus className="h-4 w-4" /> New message</span>
+            <span className="inline-flex items-center gap-1.5"><Plus className="h-4 w-4" /> {t("worldSocialDesk.dmNewMessage")}</span>
           </button>
         </div>
 
         {showNew && (
           <div className="mb-4 flex gap-2">
-            <input aria-label="Creator slug (e.g. shark-king)" value={newSlug} onChange={(e) => setNewSlug(e.target.value)} placeholder="Creator slug (e.g. shark-king)"
+            <input aria-label={t("messages.creator_slug_e_g_shark_king")} value={newSlug} onChange={(e) => setNewSlug(e.target.value)} placeholder="Creator slug (e.g. shark-king)"
               className={goldInput} onKeyDown={(e) => e.key === "Enter" && startBySlug()} />
-            <button type="button" onClick={startBySlug} className={goldButton}>Start</button>
+            <button type="button" onClick={startBySlug} className={goldButton}>{t("smartClips.startLabel")}</button>
           </div>
         )}
 
@@ -454,7 +456,7 @@ export default function Messages() {
             currentUserId={user?.id ?? null}
             activeConversationId={activeId}
             activeStatus={status}
-            otherName={other?.profile?.displayName ?? "Creator"}
+            otherName={other?.profile?.displayName ?? t("splits.creatorFallback")}
             onOpenConversation={(id) => setActiveId(id)}
             onCallsChanged={() => { if (activeId) void loadCalls(activeId); }}
             registerStarter={(fn) => { callStarterRef.current = fn; }}
@@ -466,27 +468,27 @@ export default function Messages() {
             <div className="flex gap-2">
               <button type="button" onClick={() => setTab("inbox")}
                 className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === "inbox" ? "bg-[#e8c86a] text-black" : "border border-white/20 text-white/70"}`}>
-                Inbox {inbox.reduce((n, c) => n + c.unread, 0) > 0 && `(${inbox.reduce((n, c) => n + c.unread, 0)})`}
+                {t("collabs.tabInbox")} {inbox.reduce((n, c) => n + c.unread, 0) > 0 && `(${inbox.reduce((n, c) => n + c.unread, 0)})`}
               </button>
               <button type="button" onClick={() => setTab("requests")}
                 className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === "requests" ? "bg-[#e8c86a] text-black" : "border border-white/20 text-white/70"}`}>
-                Requests {requests.length > 0 && `(${requests.length})`}
+                {t("shoutouts.statRequests")} {requests.length > 0 && `(${requests.length})`}
               </button>
               <button type="button" onClick={() => setTab("priority")}
                 className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === "priority" ? "bg-[#e8c86a] text-black" : "border border-white/20 text-white/70"}`}
                 data-testid="dm-tab-priority">
-                Priority
+                {t("worldSocialDesk.dmTabPriority")}
               </button>
             </div>
             <PriorityDmSettingsCard api={api} onNotice={setNotice} />
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
-              <input aria-label="Search conversations — a name, a word, a piece of work…" value={convQuery} onChange={(e) => setConvQuery(e.target.value)}
-                placeholder="Search conversations — a name, a word, a piece of work…"
+              <input aria-label={t("worldSocialDesk.dmSearchConversationsPlaceholder")} value={convQuery} onChange={(e) => setConvQuery(e.target.value)}
+                placeholder={t("worldSocialDesk.dmSearchConversationsPlaceholder")}
                 data-testid="dm-conv-search"
                 className="w-full rounded-full border border-white/15 bg-[#0d0a02] py-2 pl-9 pr-8 text-sm text-white placeholder:text-white/35 focus:border-[#e8c86a]/60 focus:outline-none" />
               {convQuery && (
-                <button aria-label="Clear search" type="button" onClick={() => setConvQuery("")} title="Clear search"
+                <button aria-label={t("videoTemplatesPage.clearSearch")} type="button" onClick={() => setConvQuery("")} title="Clear search"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white">
                   <X className="h-4 w-4" />
                 </button>
@@ -499,11 +501,11 @@ export default function Messages() {
               {visibleList.map(convRow)}
               {list.length === 0 && (
                 <p className="py-8 text-center text-sm text-white/40">
-                  {tab === "inbox" ? "No conversations yet — go meet some creators." : "No requests. You're all clear."}
+                  {tab === "inbox" ? t("worldSocialDesk.dmEmptyInbox") : t("worldSocialDesk.dmEmptyRequests")}
                 </p>
               )}
               {list.length > 0 && visibleList.length === 0 && (
-                <p className="py-8 text-center text-sm text-white/40">No conversation matches that search.</p>
+                <p className="py-8 text-center text-sm text-white/40">{t("worldSocialDesk.dmEmptySearch")}</p>
               )}
               </>)}
             </div>
@@ -523,22 +525,22 @@ export default function Messages() {
                     <div>
                       {other?.profile
                         ? <Link href={profileLink(other.profile.slug)} className="font-bold text-[#e8c86a] hover:underline">{other.profile.displayName}</Link>
-                        : <span className="font-bold text-white/70">Creator</span>}
+                        : <span className="font-bold text-white/70">{t("splits.creatorFallback")}</span>}
                       <p className="text-xs text-white/40">{status === "request" ? "Message request" : "Inbox"}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     {other?.profile && (
                       <>
-                        <Link href={profileLink(other.profile.slug)} className={ghostButton} title="Their profile, store & tip jar live here">
-                          <span className="inline-flex items-center gap-1.5"><Store className="h-3.5 w-3.5" /> Store</span>
+                        <Link href={profileLink(other.profile.slug)} className={ghostButton} title={t("messages.their_profile_store_tip_jar_live_here")}>
+                          <span className="inline-flex items-center gap-1.5"><Store className="h-3.5 w-3.5" /> {t("wishlist.kindStore")}</span>
                         </Link>
-                        <Link href="/tips" className={ghostButton} title="Tip them for the work">
-                          <span className="inline-flex items-center gap-1.5"><HeartHandshake className="h-3.5 w-3.5" /> Tip</span>
+                        <Link href="/tips" className={ghostButton} title={t("messages.tip_them_for_the_work")}>
+                          <span className="inline-flex items-center gap-1.5"><HeartHandshake className="h-3.5 w-3.5" /> {t("shorts.tip")}</span>
                         </Link>
                       </>
                     )}
-                    <button aria-label="Block" type="button" onClick={block} className="text-white/40 hover:text-red-400" title="Block">
+                    <button aria-label={t("worldSocialDesk.dmBlockButton")} type="button" onClick={block} className="text-white/40 hover:text-red-400" title="Block">
                       <Ban className="h-4 w-4" />
                     </button>
                   </div>
@@ -550,12 +552,12 @@ export default function Messages() {
                 <div className="border-b border-white/10 px-4 py-2.5">
                   <div className="relative">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
-                    <input aria-label="Search this thread…" value={threadQuery} onChange={(e) => setThreadQuery(e.target.value)}
-                      placeholder="Search this thread…"
+                    <input aria-label={t("worldSocialDesk.dmThreadSearchPlaceholder")} value={threadQuery} onChange={(e) => setThreadQuery(e.target.value)}
+                      placeholder={t("worldSocialDesk.dmThreadSearchPlaceholder")}
                       data-testid="dm-thread-search"
                       className="w-full rounded-full border border-white/15 bg-black/40 py-1.5 pl-9 pr-8 text-sm text-white placeholder:text-white/35 focus:border-[#e8c86a]/60 focus:outline-none" />
                     {threadQuery && (
-                      <button aria-label="Clear search" type="button" onClick={() => setThreadQuery("")} title="Clear search"
+                      <button aria-label={t("videoTemplatesPage.clearSearch")} type="button" onClick={() => setThreadQuery("")} title="Clear search"
                         className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white">
                         <X className="h-4 w-4" />
                       </button>
@@ -563,19 +565,19 @@ export default function Messages() {
                   </div>
                   {threadQuery.trim() && !threadLoading && !threadError && (
                     <p className="mt-1.5 text-[11px] text-white/40" data-testid="dm-thread-search-scope">
-                      {visibleMsgs.length} of {msgs.length} loaded messages match — search covers the latest 50 messages in this thread.
+                      {visibleMsgs.length} of {msgs.length} {t("messages.loaded_messages_match_search_covers_the")}
                     </p>
                   )}
                 </div>
 
                 {status === "request" && !active.requested_by_me && (
                   <div className="flex items-center justify-center gap-3 border-b border-white/10 bg-[#e8c86a]/5 p-3 text-sm">
-                    <span className="text-white/70">They want to chat — accept?</span>
+                    <span className="text-white/70">{t("worldSocialDesk.dmRequestPrompt")}</span>
                     <button type="button" onClick={accept} className={goldButton}>
-                      <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4" /> Accept</span>
+                      <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4" /> {t("team.accept")}</span>
                     </button>
                     <button type="button" onClick={decline} className={ghostButton}>
-                      <span className="inline-flex items-center gap-1.5"><X className="h-4 w-4" /> Decline</span>
+                      <span className="inline-flex items-center gap-1.5"><X className="h-4 w-4" /> {t("team.decline")}</span>
                     </button>
                   </div>
                 )}
@@ -590,10 +592,10 @@ export default function Messages() {
                       </button>
                     </p>
                   )}
-                  {threadLoading ? <Loading label="Loading thread" /> : threadError ? (
+                  {threadLoading ? <Loading label={t("messages.loading_thread")} /> : threadError ? (
                     <ErrorBox message={threadError} onRetry={() => activeId && loadThread(activeId)} />
                   ) : threadQuery.trim() && visibleMsgs.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-white/40">Nothing in this thread matches that search.</p>
+                    <p className="py-8 text-center text-sm text-white/40">{t("worldSocialDesk.dmThreadSearchEmpty")}</p>
                   ) : threadItems.map((item) => {
                     if (item.kind === "call") {
                       return (
@@ -633,7 +635,7 @@ export default function Messages() {
                         onSent={() => { draftSyncRef.current?.sent(); setDraft(""); if (activeId) { void loadThread(activeId); void loadConvs(); } }} />
                     )}
                     {uploading && (
-                      <p className="text-xs text-white/50" data-testid="dm-attachment-uploading">Uploading your work…</p>
+                      <p className="text-xs text-white/50" data-testid="dm-attachment-uploading">{t("messages.uploading_your_work")}</p>
                     )}
                     {pendingAtt && (
                       <div className="flex items-center gap-2 rounded-lg border border-[#e8c86a]/30 bg-[#e8c86a]/10 px-3 py-2 text-sm"
@@ -645,7 +647,7 @@ export default function Messages() {
                         <span className="min-w-0 flex-1 truncate">
                           {dmWorkLabel(pendingAtt.type)} ready to hand off: {pendingAtt.name}
                         </span>
-                        <button aria-label="Remove attachment" type="button" onClick={() => setPendingAtt(null)} title="Remove attachment"
+                        <button aria-label={t("messages.remove_attachment")} type="button" onClick={() => setPendingAtt(null)} title="Remove attachment"
                           data-testid="dm-pending-attachment-remove" className="shrink-0 text-white/50 hover:text-white">
                           <X className="h-4 w-4" />
                         </button>
@@ -659,7 +661,7 @@ export default function Messages() {
                           className={goldInput} onKeyDown={(e) => e.key === "Enter" && attachByUrl()} />
                         <button type="button" onClick={attachByUrl} disabled={!linkUrl.trim()} className={goldButton}
                           data-testid="dm-attach-link-confirm">
-                          Attach
+                          {t("worldSocialDesk.dmAttachButton")}
                         </button>
                       </div>
                     )}
@@ -672,28 +674,28 @@ export default function Messages() {
                           e.target.value = "";
                           if (f) void uploadFile(f);
                         }} />
-                      <button aria-label="Attach a file" type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
-                        title="Attach a beat, cover, or clip (images up to 10 MB, audio/video up to 80 MB)"
+                      <button aria-label={t("messages.attach_a_file")} type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
+                        title={t("messages.attach_a_beat_cover_or_clip_images_up_to_10")}
                         data-testid="dm-attach-button"
                         className="shrink-0 rounded-full border border-white/20 p-2 text-white/70 transition hover:border-[#e8c86a]/60 hover:text-[#e8c86a] disabled:opacity-40">
                         <Paperclip className="h-4 w-4" />
                       </button>
-                      <button aria-label="Attach by link" aria-expanded={showLink} type="button" onClick={() => setShowLink((s) => !s)} disabled={uploading}
+                      <button aria-label={t("messages.attach_by_link")} aria-expanded={showLink} type="button" onClick={() => setShowLink((s) => !s)} disabled={uploading}
                         title="Attach by link — a file of yours hosted elsewhere; it's mirrored into your storage when it sends"
                         data-testid="dm-attach-link-toggle"
                         className="shrink-0 rounded-full border border-white/20 p-2 text-white/70 transition hover:border-[#e8c86a]/60 hover:text-[#e8c86a] disabled:opacity-40">
                         <Link2 className="h-4 w-4" />
                       </button>
-                      <input aria-label="Type a message…" ref={draftRef} value={draft} onChange={(e) => updateDraft(e.target.value)} placeholder="Type a message…"
+                      <input aria-label={t("messages.type_a_message")} ref={draftRef} value={draft} onChange={(e) => updateDraft(e.target.value)} placeholder="Type a message…"
                         maxLength={2000} className={goldInput} onKeyDown={(e) => e.key === "Enter" && send()} />
-                      <button type="button" aria-label="Send message" onClick={send} disabled={!dmCanSend(draft, pendingAtt !== null) || uploading} className={goldButton}>
+                      <button type="button" aria-label={t("messages.send_message")} onClick={send} disabled={!dmCanSend(draft, pendingAtt !== null) || uploading} className={goldButton}>
                         <Send className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
                 ) : status === "request" && active.requested_by_me ? (
                   <p className="border-t border-white/10 p-4 text-center text-sm text-white/40">
-                    Request sent — they'll see it in their requests. 🤝
+                    {t("messages.request_sent_they_ll_see_it_in_their")}
                   </p>
                 ) : null}
               </>

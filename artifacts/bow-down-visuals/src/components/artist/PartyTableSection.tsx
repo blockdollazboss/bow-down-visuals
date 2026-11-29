@@ -12,6 +12,7 @@ import {
   partyTableSeatState,
   type PartyOpenRoom,
 } from "@/lib/world/games-lobby";
+import { useTranslation } from "react-i18next";
 
 /* ─── Party table at this creator's place (program 2.25) ───────────────
    A party table lives at its host's place, not just on the Kingdom
@@ -53,6 +54,7 @@ export default function PartyTableSection({
   streamId?: string;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [rooms, setRooms] = useState<PartyOpenRoom[] | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
@@ -98,7 +100,7 @@ export default function PartyTableSection({
 
   return (
     <section
-      aria-label="Party table"
+      aria-label={t("partyTableSection.party_table")}
       data-testid="profile-party-tables"
       className={className ?? "mx-auto w-full max-w-5xl px-4 pb-6"}
     >
@@ -108,7 +110,7 @@ export default function PartyTableSection({
           const seatState = partyTableSeatState(room);
           const invite = partyInvitePath(room.code);
           const detail = streamId
-            ? "Homed to this stream"
+            ? t("partyTableSection.homed_to_this_stream")
             : partyTableHomeLine(room);
           return (
             <div
@@ -134,7 +136,7 @@ export default function PartyTableSection({
                   <span>{detail}</span>
                   <span className="inline-flex items-center gap-1">
                     <Users className="h-3.5 w-3.5" />
-                    {room.players}/{meta.seats} seated
+                    {room.players}/{meta.seats} {t("partyTableSection.seated")}
                   </span>
                 </p>
               </div>
@@ -143,7 +145,7 @@ export default function PartyTableSection({
                   type="button"
                   data-testid={`profile-party-table-invite-${room.code}`}
                   onClick={() => void copyInvite(room.code)}
-                  title="Copy a World invite link — it lands your friend at this table"
+                  title={t("worldPrimitives.gmInviteTitle")}
                   className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition hover:scale-105"
                   style={{ borderColor: "var(--ap-border, rgba(201,168,76,0.35))" }}
                 >
@@ -152,7 +154,7 @@ export default function PartyTableSection({
                   ) : (
                     <Link2 className="h-3.5 w-3.5" />
                   )}
-                  {copiedCode === room.code ? "Copied" : "Copy invite link"}
+                  {copiedCode === room.code ? t("home.copied") : t("partyPage.copyInvite")}
                 </button>
               ) : null}
               {seatState === "full" ? (
@@ -161,7 +163,7 @@ export default function PartyTableSection({
                   className="inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-bold opacity-70"
                   style={{ borderColor: "var(--ap-border, rgba(201,168,76,0.35))" }}
                 >
-                  Table full
+                  {t("worldBoards.kbTableFull")}
                 </span>
               ) : invite && user ? (
                 <Link
@@ -169,7 +171,7 @@ export default function PartyTableSection({
                   data-testid={`profile-party-table-seat-${room.code}`}
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-3 py-1.5 text-xs font-bold text-black transition hover:scale-105"
                 >
-                  <Swords className="h-3.5 w-3.5" /> Take a seat
+                  <Swords className="h-3.5 w-3.5" /> {t("partyPage.takeSeat")}
                 </Link>
               ) : invite ? (
                 <Link
@@ -177,7 +179,7 @@ export default function PartyTableSection({
                   data-testid={`profile-party-table-signin-${room.code}`}
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-3 py-1.5 text-xs font-bold text-black transition hover:scale-105"
                 >
-                  <LogIn className="h-3.5 w-3.5" /> Sign in to take a seat
+                  <LogIn className="h-3.5 w-3.5" /> {t("partyPage.authTitle")}
                 </Link>
               ) : null}
             </div>

@@ -7,6 +7,7 @@ import {
   toggleLike, toggleRepost, downloadCheckoutPath,
   type MediaKind,
 } from "@/lib/streaming";
+import { useTranslation } from "react-i18next";
 
 /* ─── Like / Repost / Share / Download action bar (Worker 2) ───
    Shared by the track page and the video watch page. Neutral copy:
@@ -32,6 +33,7 @@ export function MediaActions({
   downloadPriceCents?: number | null;
   size?: "md" | "lg";
 }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [liked, setLiked] = useState(!!initialLiked);
   const [reposted, setReposted] = useState(!!initialReposted);
@@ -99,7 +101,7 @@ export function MediaActions({
     <div className="flex flex-wrap items-center gap-2.5">
       <button
         onClick={handleLike}
-        title={user ? (liked ? "Unlike" : "Like") : "Sign in to like"}
+        title={user ? (liked ? t("mediaActions.unlike") : t("shorts.like")) : t("shorts.signInToLikeTitle")}
         className={`${btn} rounded-full border font-semibold flex items-center gap-2 transition-colors ${
           liked
             ? "border-[#e8c86a] bg-[#e8c86a]/15 text-[#e8c86a]"
@@ -113,7 +115,7 @@ export function MediaActions({
       {showRepost && (
         <button
           onClick={handleRepost}
-          title={user ? (reposted ? "Undo repost" : "Repost to your profile") : "Sign in to repost"}
+          title={user ? (reposted ? t("discoveryCards.undo_repost") : t("discoveryCards.repost_to_your_profile")) : t("discoveryCards.sign_in_to_repost")}
           className={`${btn} rounded-full border font-semibold flex items-center gap-2 transition-colors ${
             reposted
               ? "border-emerald-400 bg-emerald-400/10 text-emerald-300"
@@ -130,7 +132,7 @@ export function MediaActions({
           onClick={() => setShareOpen((v) => !v)}
           className={`${btn} rounded-full border border-white/15 text-white/70 hover:border-[#e8c86a]/60 hover:text-[#e8c86a] font-semibold flex items-center gap-2 transition-colors`}
         >
-          <Share2 className={icon} /> Share
+          <Share2 className={icon} /> {t("common.share")}
         </button>
         {shareOpen && (
           <PlayerShareMenu
@@ -143,10 +145,10 @@ export function MediaActions({
       <button
         data-min-stars="2"
         onClick={() => setAddOpen(true)}
-        title={user ? "Save to a playlist" : "Sign in to save to playlists"}
+        title={user ? t("mediaActions.save_to_a_playlist") : t("mediaActions.sign_in_to_save_to_playlists")}
         className={`${btn} rounded-full border border-white/15 text-white/70 hover:border-[#e8c86a]/60 hover:text-[#e8c86a] font-semibold flex items-center gap-2 transition-colors`}
       >
-        <ListPlus className={icon} /> Save
+        <ListPlus className={icon} /> {t("common.save")}
       </button>
       <AddToPlaylist kind={kind} id={id} title={title} open={addOpen} onClose={() => setAddOpen(false)} />
 
@@ -172,6 +174,7 @@ export function PlayerShareMenu({
   sharePath: string;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [url, setUrl] = useState("");
   const [copied, setCopied] = useState(false);
@@ -197,15 +200,15 @@ export function PlayerShareMenu({
 
   const intents = [
     { label: "X", href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}` },
-    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
-    { label: "Threads", href: `https://www.threads.net/intent/post?text=${encodeURIComponent(text + " " + url)}` },
+    { label: t("captionSuite.share_facebook"), href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
+    { label: t("scheduler.communityPosts.platformLabels.threads"), href: `https://www.threads.net/intent/post?text=${encodeURIComponent(text + " " + url)}` },
   ];
 
   return (
     <div className="absolute z-50 mt-2 w-72 rounded-2xl bg-[#14110b] border border-[#e8c86a]/30 shadow-[0_16px_50px_rgba(0,0,0,.7)] p-4 left-0">
       <div className="flex items-center justify-between mb-2">
-        <p className="text-sm font-bold text-[#e8c86a]">Spread the cheat code</p>
-        <button onClick={onClose} className="text-white/40 hover:text-white" aria-label="Close share">
+        <p className="text-sm font-bold text-[#e8c86a]">{t("mediaActions.spread_the_cheat_code")}</p>
+        <button onClick={onClose} className="text-white/40 hover:text-white" aria-label={t("mediaActions.close_share")}>
           <X className="h-4 w-4" />
         </button>
       </div>
@@ -217,7 +220,7 @@ export function PlayerShareMenu({
         className="w-full rounded-xl bg-[#e8c86a] text-black text-sm font-bold px-3 py-2.5 hover:bg-[#f5d67e] transition-colors flex items-center justify-center gap-2"
       >
         {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
-        {copied ? "Copied!" : "Copy link"}
+        {copied ? "Copied!" : t("share.copy")}
       </button>
       <div className="grid grid-cols-3 gap-2 mt-2">
         {intents.map((s) => (
@@ -234,7 +237,7 @@ export function PlayerShareMenu({
         ))}
       </div>
       <p className="mt-3 text-[11px] text-white/30 text-center">
-        Shared cards carry "Made with Bow Down Visuals" attribution.
+        Shared cards carry "{t("hubSpine.madeWith")}" attribution.
       </p>
     </div>
   );

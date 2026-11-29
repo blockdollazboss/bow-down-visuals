@@ -8,6 +8,7 @@ import {
   type CourtLoadStatus,
 } from "@/lib/royal-court";
 import { fetchMyProfile } from "@/lib/artist-profiles";
+import { useTranslation } from "react-i18next";
 
 /* ─── The Front Row — public profile section ──────────────────────────────
    The creator's chosen circle: up to 8 creators in rank order, seated
@@ -23,11 +24,13 @@ import { fetchMyProfile } from "@/lib/artist-profiles";
 
 export default function RoyalCourtSection({
   slug,
-  title = "The Front Row",
+  title,
 }: {
   slug: string;
   title?: string;
 }) {
+  const { t } = useTranslation();
+  const titleText = title ?? t("royalCourtSection.the_front_row");
   const [members, setMembers] = useState<CourtMember[]>([]);
   const [status, setStatus] = useState<CourtLoadStatus>("loading");
   const [isOwner, setIsOwner] = useState(false);
@@ -82,7 +85,7 @@ export default function RoyalCourtSection({
           className="text-xl font-bold tracking-wide sm:text-2xl"
           style={{ fontFamily: "var(--ap-heading-font)", color: "var(--ap-text)" }}
         >
-          {title}
+          {titleText}
         </h2>
       </div>
 
@@ -93,7 +96,7 @@ export default function RoyalCourtSection({
         >
           <AlertTriangle className="h-6 w-6" style={{ color: "var(--ap-primary)" }} />
           <p className="text-sm" style={{ color: "var(--ap-text)" }}>
-            The Front Row couldn't load right now.
+            {t("royalCourtSection.the_front_row_couldn_t_load_right_now")}
           </p>
           <button
             type="button"
@@ -101,7 +104,7 @@ export default function RoyalCourtSection({
             className="mt-1 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold text-black transition hover:scale-105"
             style={{ backgroundColor: "var(--ap-primary)" }}
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Try again
+            <RotateCcw className="h-3.5 w-3.5" /> {t("shop.retryLoad")}
           </button>
         </div>
       )}
@@ -113,17 +116,17 @@ export default function RoyalCourtSection({
         >
           <Crown className="h-6 w-6" style={{ color: "var(--ap-primary)" }} />
           <p className="text-sm font-semibold" style={{ color: "var(--ap-text)" }}>
-            Fill your Front Row
+            {t("royalCourtSection.fill_your_front_row")}
           </p>
           <p className="max-w-sm text-xs" style={{ color: "var(--ap-muted)" }}>
-            Seat up to 8 creators you ride with — your people, ranked, front and center under your stage.
+            {t("royalCourtSection.seat_up_to_8_creators_you_ride_with_your")}
           </p>
           <Link
             href="/artist-setup"
             className="mt-1 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold text-black transition hover:scale-105"
             style={{ backgroundColor: "var(--ap-primary)" }}
           >
-            <Plus className="h-3.5 w-3.5" /> Build your Front Row
+            <Plus className="h-3.5 w-3.5" /> {t("royalCourtSection.build_your_front_row")}
           </Link>
         </div>
       )}

@@ -6,6 +6,7 @@ import {
   fetchMyPlaylists, createPlaylist, addItemToPlaylist,
   type MediaKind, type MyPlaylist,
 } from "@/lib/streaming";
+import { useTranslation } from "react-i18next";
 
 /* ─── Add-to-playlist modal (Worker 2) ───
    Lets a signed-in viewer save any audio/video upload to one of their
@@ -22,6 +23,7 @@ export function AddToPlaylist({
   open: boolean;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const dialogRef = useModalA11y<HTMLDivElement>(open, onClose);
   const { user, getAccessToken } = useAuth();
   const [playlists, setPlaylists] = useState<MyPlaylist[] | null>(null);
@@ -66,21 +68,21 @@ export function AddToPlaylist({
       setAddedId(pl.id);
       setTimeout(onClose, 900);
     } else {
-      setError("Couldn't add it — the playlist API isn't live yet. Try again soon.");
+      setError(t("addToPlaylist.couldn_t_add_it_the_playlist_api_isn_t_live"));
     }
   }
 
   async function handleCreate() {
-    const t = newTitle.trim();
-    if (!t || creating) return;
+    const title = newTitle.trim();
+    if (!title || creating) return;
     const headers = await authed();
     if (!headers) return;
     setCreating(true);
     setError(null);
     try {
-      const pl = await createPlaylist(t, headers);
+      const pl = await createPlaylist(title, headers);
       if (!pl) {
-        setError("Couldn't create that playlist — the playlist API isn't live yet.");
+        setError(t("addToPlaylist.couldn_t_create_that_playlist_the_playlist"));
         return;
       }
       setPlaylists((ps) => (ps ? [pl, ...ps] : [pl]));
@@ -92,20 +94,20 @@ export function AddToPlaylist({
   }
 
   return (
-    <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-[80] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Add to playlist">
+    <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-[80] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t("worldAudioDesk.addToPlaylistBtn")}>
       <div className="absolute inset-0 bg-black/70" onClick={onClose} />
       <div className="relative w-full max-w-sm rounded-2xl bg-[#14110b] border border-[#e8c86a]/30 shadow-[0_20px_60px_rgba(0,0,0,.8)] p-5">
         <div className="flex items-center justify-between mb-1">
-          <h2 className="text-base font-bold text-[#e8c86a]">Save to playlist</h2>
-          <button onClick={onClose} className="text-white/40 hover:text-white" aria-label="Close">
+          <h2 className="text-base font-bold text-[#e8c86a]">{t("addToPlaylist.save_to_playlist")}</h2>
+          <button onClick={onClose} className="text-white/40 hover:text-white" aria-label={t("common.close")}>
             <X className="h-5 w-5" />
           </button>
         </div>
-        <p className="text-xs text-white/45 mb-4 truncate">"{title}" — file it where it belongs.</p>
+        <p className="text-xs text-white/45 mb-4 truncate">"{title}{t("addToPlaylist.file_it_where_it_belongs")}</p>
 
         {!user ? (
           <p className="text-sm text-white/50 rounded-xl bg-white/5 border border-white/10 px-4 py-4 text-center">
-            Sign in to build playlists — your cheat-code library awaits.
+            {t("addToPlaylist.sign_in_to_build_playlists_your_cheat_code")}
           </p>
         ) : loading ? (
           <div className="flex items-center justify-center py-8">
@@ -113,16 +115,16 @@ export function AddToPlaylist({
           </div>
         ) : playlists === null ? (
           <p className="text-sm text-white/50 rounded-xl border border-dashed border-white/15 px-4 py-6 text-center">
-            Playlists are still wiring up behind the scenes — check back soon.
+            {t("addToPlaylist.playlists_are_still_wiring_up_behind_the")}
           </p>
         ) : (
           <>
             <div className="flex gap-2 mb-4">
-              <input aria-label="New playlist name…"
+              <input aria-label={t("worldAudioDesk.newPlaylistPlaceholder")}
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") handleCreate(); }}
-                placeholder="New playlist name…"
+                placeholder={t("worldAudioDesk.newPlaylistPlaceholder")}
                 maxLength={80}
                 className="flex-1 rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#e8c86a]/60"
               />
@@ -131,13 +133,13 @@ export function AddToPlaylist({
                 disabled={creating || !newTitle.trim()}
                 className="rounded-xl bg-[#e8c86a] text-black px-3 py-2 text-sm font-bold disabled:opacity-40 hover:bg-[#f5d67e] flex items-center gap-1"
               >
-                {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} New
+                {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} {t("common.new")}
               </button>
             </div>
             <div className="max-h-64 overflow-y-auto space-y-1.5">
               {playlists.length === 0 ? (
                 <p className="text-sm text-white/40 text-center py-4">
-                  No playlists yet — name one above and claim it.
+                  {t("addToPlaylist.no_playlists_yet_name_one_above_and_claim_it")}
                 </p>
               ) : (
                 playlists.map((pl) => (
@@ -156,7 +158,7 @@ export function AddToPlaylist({
                     <span className="flex-1 min-w-0">
                       <span className="block text-sm text-white/85 truncate">{pl.title}</span>
                       {pl.item_count != null && (
-                        <span className="block text-xs text-white/35">{pl.item_count} items</span>
+                        <span className="block text-xs text-white/35">{pl.item_count} {t("addToPlaylist.items")}</span>
                       )}
                     </span>
                     {addedId === pl.id && <Check className="h-5 w-5 text-emerald-400" />}

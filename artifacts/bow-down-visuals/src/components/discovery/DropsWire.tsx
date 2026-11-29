@@ -6,6 +6,7 @@ import { CreateCta } from "@/components/discovery/FollowButton";
 import ShareMenu from "@/components/ShareMenu";
 import { useAuth } from "@/contexts/AuthContext";
 import type { TrackLite } from "@/components/discovery/cards";
+import { useTranslation } from "react-i18next";
 
 /* ─── DropsWire — the releases wire, now a view inside /home ──────────────
    Extracted from the old standalone /feed page in Phase 3 (the two "feed"
@@ -32,6 +33,7 @@ interface FeedItem extends TrackLite {
 }
 
 export function DropsWire() {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [items, setItems] = useState<FeedItem[] | null>(null);
   const [lastVisit, setLastVisit] = useState<string | null>(null);
@@ -120,7 +122,7 @@ export function DropsWire() {
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-sm font-bold text-white">
               <Sparkles className="h-4 w-4 shrink-0 text-[#e8c86a]" />
-              For You
+              {t("worldSocialDesk.hallViewForYou")}
               <span
                 className={
                   forYou
@@ -128,20 +130,20 @@ export function DropsWire() {
                     : "rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black uppercase text-white/50"
                 }
               >
-                {forYou ? "On" : "Off"}
+                {forYou ? "On" : t("common.off")}
               </span>
             </p>
             <p className="mt-0.5 text-[11px] text-white/40">
               {forYou
-                ? "Ordered by the creators you play, like and save — every pick says why. Nothing leaves the platform."
-                : "Off — newest drops from the creators you follow, in order, nothing ranked."}
+                ? t("dropsWire.ordered_by_the_creators_you_play_like_and")
+                : t("dropsWire.off_newest_drops_from_the_creators_you")}
             </p>
           </div>
           <button
             type="button"
             role="switch"
             aria-checked={forYou}
-            aria-label="Toggle For You personalization"
+            aria-label={t("dropsWire.toggle_for_you_personalization")}
             onClick={toggleForYou}
             className={
               forYou
@@ -162,10 +164,10 @@ export function DropsWire() {
       {loadError ? (
         <div className="rounded-2xl border border-primary/25 bg-zinc-950 p-10 text-center">
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-          <p className="mt-3 font-bold text-white">Couldn't load the drops wire.</p>
-          <p className="mt-1 text-sm text-white/50">Something went wrong on our end — that's not the same as a quiet feed.</p>
+          <p className="mt-3 font-bold text-white">{t("dropsWire.couldn_t_load_the_drops_wire")}</p>
+          <p className="mt-1 text-sm text-white/50">{t("dropsWire.something_went_wrong_on_our_end_that_s_not")}</p>
           <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110">
-            <RotateCcw className="h-4 w-4" /> Try again
+            <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
           </button>
         </div>
       ) : items === null ? (
@@ -189,7 +191,7 @@ export function DropsWire() {
               <div key={`${item.kind}-${item.id}`} className="relative">
                 {lastVisit && new Date(item.created_at) > new Date(lastVisit) && (
                   <span className="absolute -left-1 top-3 z-10 rounded-full bg-[#e8c86a] px-2 py-0.5 text-[10px] font-black uppercase text-black">
-                    New
+                    {t("common.new")}
                   </span>
                 )}
                 <div className="flex items-center gap-3">
@@ -204,7 +206,7 @@ export function DropsWire() {
                 <p className="mt-1 pl-1 text-[11px] text-white/30">
                   {item.source === "discovery" && (
                     <span className="mr-1.5 rounded-full border border-[#e8c86a]/60 px-1.5 py-px text-[9px] font-black uppercase text-[#e8c86a]">
-                      Discovery
+                      {t("worldSocialDesk.hallDiscoveryBadge")}
                     </span>
                   )}
                   {new Date(item.created_at).toLocaleDateString(undefined, {
@@ -240,11 +242,11 @@ export function DropsWire() {
 
       <div className="mt-8 text-center text-sm">
         <Link href="/charts" className="font-bold text-[#e8c86a] hover:underline">
-          Find more creators to follow →
+          {t("dropsWire.find_more_creators_to_follow")}
         </Link>
       </div>
 
-      <CreateCta headline="Your fans could see YOU here." />
+      <CreateCta headline={t("dropsWire.your_fans_could_see_you_here")} />
     </div>
   );
 }
