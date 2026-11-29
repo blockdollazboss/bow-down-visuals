@@ -1170,6 +1170,15 @@ export function LiveStudioDesk({ isLight, onStreamChange }: { isLight: boolean; 
           <div data-testid="world-live-broadcast-channels">
             <BroadcastChannelsPanel />
           </div>
+
+          {/* Stack 50 Wave 9 B01 (creator half) — Live Battles: the
+              challenge form + my battles from the Go Live Broadcast
+              tab, on the live-battles rails. Free — votes are
+              recorded interactions only, tips never count as votes.
+              The crown strip rides with the viewer half below. */}
+          <div data-testid="world-live-battles-creator">
+            <LiveBattlesPanel showMine />
+          </div>
         </>
       )}
     </div>
