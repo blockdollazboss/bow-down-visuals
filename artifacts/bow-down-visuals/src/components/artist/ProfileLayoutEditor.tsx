@@ -21,6 +21,7 @@ import {
   type ProfileThemeSettingsDto,
 } from "@/lib/profile-website";
 import { THEME_PRESETS } from "@/lib/artist-profiles";
+import { useTranslation } from "react-i18next";
 
 /* ─── Page layout + look — profile settings editor ────────────────────────
    The block editor over the profile-as-website layout: reorder, show /
@@ -34,6 +35,7 @@ import { THEME_PRESETS } from "@/lib/artist-profiles";
    no-op; a successful save reads the stored order back to the owner. */
 
 export default function ProfileLayoutEditor() {
+  const { t } = useTranslation();
   const [blocks, setBlocks] = useState<ProfileBlockDto[] | null>(null);
   const [blockTypes, setBlockTypes] = useState<ProfileBlockTypeDef[]>([]);
   const [isDefault, setIsDefault] = useState(false);
@@ -65,7 +67,7 @@ export default function ProfileLayoutEditor() {
       } catch (err) {
         if (!cancelled) {
           setLoadError(
-            plainErrorText(err, "Couldn't load your page layout. Check your connection and try again."),
+            plainErrorText(err, t("profileLayoutEditor.couldn_t_load_your_page_layout_check_your")),
           );
         }
       }
@@ -83,7 +85,7 @@ export default function ProfileLayoutEditor() {
         if (!cancelled) setTheme(dto);
       } catch (err) {
         if (!cancelled) {
-          setThemeError(plainErrorText(err, "Couldn't load your theme settings."));
+          setThemeError(plainErrorText(err, t("profileLayoutEditor.couldn_t_load_your_theme_settings")));
         }
       }
     })();
@@ -110,7 +112,7 @@ export default function ProfileLayoutEditor() {
       setDirty(false);
       setSavedSummary(layoutSummary(dto.layout));
     } catch (err) {
-      setSaveError(plainErrorText(err, "Couldn't save your layout. Try again."));
+      setSaveError(plainErrorText(err, t("profileLayoutEditor.couldn_t_save_your_layout_try_again")));
     } finally {
       setSaving(false);
     }
@@ -130,7 +132,7 @@ export default function ProfileLayoutEditor() {
       setTheme(dto);
       setThemeSaved(true);
     } catch (err) {
-      setThemeError(plainErrorText(err, "Couldn't save your look. Try again."));
+      setThemeError(plainErrorText(err, t("profileLayoutEditor.couldn_t_save_your_look_try_again")));
     } finally {
       setThemeSaving(false);
     }
@@ -143,11 +145,10 @@ export default function ProfileLayoutEditor() {
   return (
     <div className="rounded-xl border border-white/10 bg-white/5 p-4" data-testid="profile-layout-editor">
       <div className="mb-1 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-white/70">
-        <LayoutDashboard className="h-4 w-4 text-amber-400" /> Page layout
+        <LayoutDashboard className="h-4 w-4 text-amber-400" /> {t("press-kit.layout.title")}
       </div>
       <p className="mb-3 text-xs text-white/40">
-        Your page, block by block — reorder, rename, show or hide. New pages open on the Grand Stage:
-        The Stage, The Front Row, Music, Videos, Store, Memberships. Make it yours and save.
+        {t("profileLayoutEditor.your_page_block_by_block_reorder_rename")}
       </p>
 
       {loadError && (
@@ -159,20 +160,20 @@ export default function ProfileLayoutEditor() {
             onClick={() => setRetryNonce((n) => n + 1)}
             className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-1.5 text-xs font-bold text-black transition hover:scale-105"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Try again
+            <RotateCcw className="h-3.5 w-3.5" /> {t("shop.retryLoad")}
           </button>
         </div>
       )}
 
       {!loadError && blocks === null && (
-        <p className="py-4 text-center text-sm text-white/40">Loading your layout…</p>
+        <p className="py-4 text-center text-sm text-white/40">{t("profileLayoutEditor.loading_your_layout")}</p>
       )}
 
       {blocks !== null && (
         <>
           {isDefault && !dirty && (
             <p className="mb-3 rounded-lg border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
-              You're on the Grand Stage default order. Any change you save becomes your own arrangement.
+              {t("profileLayoutEditor.you_re_on_the_grand_stage_default_order_any")}
             </p>
           )}
           <ul className="space-y-1.5">
@@ -239,10 +240,10 @@ export default function ProfileLayoutEditor() {
               <select
                 value={addType}
                 onChange={(e) => setAddType(e.target.value)}
-                aria-label="Block to add"
+                aria-label={t("profileLayoutEditor.block_to_add")}
                 className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white outline-none"
               >
-                <option value="">Add a block…</option>
+                <option value="">{t("profileLayoutEditor.add_a_block")}</option>
                 {addable.map((d) => (
                   <option key={d.type} value={d.type}>
                     {d.label}
@@ -259,7 +260,7 @@ export default function ProfileLayoutEditor() {
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/15 disabled:opacity-40"
               >
-                <Plus className="h-4 w-4" /> Add
+                <Plus className="h-4 w-4" /> {t("splits.add")}
               </button>
             </div>
           )}
@@ -267,7 +268,7 @@ export default function ProfileLayoutEditor() {
           {saveError && <p className="mt-3 text-xs font-semibold text-red-300">{saveError}</p>}
           {savedSummary && (
             <p className="mt-3 flex items-start gap-1.5 text-xs font-semibold text-emerald-300">
-              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Layout saved: {savedSummary}
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t("profileLayoutEditor.layout_saved")} {savedSummary}
             </p>
           )}
           <div className="mt-3 flex items-center gap-3">
@@ -277,10 +278,10 @@ export default function ProfileLayoutEditor() {
               disabled={saving || !dirty}
               className="rounded-lg bg-amber-400 px-5 py-2 text-sm font-bold text-black transition hover:scale-[1.02] disabled:opacity-40"
             >
-              {saving ? "Saving…" : "Save layout"}
+              {saving ? "Saving…" : t("worldSocialDesk.profileLayoutSave")}
             </button>
             <span className="text-xs text-white/35">
-              {dirty ? "Unsaved changes — your live page still shows the saved order." : "Your live page renders exactly this order."}
+              {dirty ? t("profileLayoutEditor.unsaved_changes_your_live_page_still_shows") : t("profileLayoutEditor.your_live_page_renders_exactly_this_order")}
             </span>
           </div>
         </>
@@ -289,15 +290,15 @@ export default function ProfileLayoutEditor() {
       {/* ── The look ── */}
       <div className="mt-6 border-t border-white/10 pt-4">
         <div className="mb-1 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-white/70">
-          <Palette className="h-4 w-4 text-amber-400" /> The look
+          <Palette className="h-4 w-4 text-amber-400" /> {t("profileLayoutEditor.the_look")}
         </div>
         <p className="mb-3 text-xs text-white/40">
-          Pick a colorway and your fonts. Royal Gold is the house look — golden black marble, bronze light.
+          {t("profileLayoutEditor.pick_a_colorway_and_your_fonts_royal_gold")}
         </p>
 
         {themeError && <p className="mb-3 text-xs font-semibold text-red-300">{themeError}</p>}
         {!theme && !themeError && (
-          <p className="py-2 text-sm text-white/40">Loading your look…</p>
+          <p className="py-2 text-sm text-white/40">{t("profileLayoutEditor.loading_your_look")}</p>
         )}
 
         {theme && (
@@ -338,7 +339,7 @@ export default function ProfileLayoutEditor() {
                       </span>
                     )}
                     {c.name}
-                    {c.id === "royal-gold" && <span className="text-[10px] uppercase tracking-wider text-amber-300/70">House</span>}
+                    {c.id === "royal-gold" && <span className="text-[10px] uppercase tracking-wider text-amber-300/70">{t("publish.genreHouse")}</span>}
                   </button>
                 );
               })}
@@ -346,13 +347,13 @@ export default function ProfileLayoutEditor() {
 
             {theme.colorway === null && (
               <p className="mt-2 text-xs text-white/40">
-                No designed colorway picked — your page is wearing its saved custom or starter look. Pick one above to switch.
+                {t("profileLayoutEditor.no_designed_colorway_picked_your_page_is")}
               </p>
             )}
 
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-1 block text-xs text-white/50">Heading font</span>
+                <span className="mb-1 block text-xs text-white/50">{t("artistSetup.headingFontLabel")}</span>
                 <select
                   value={theme.headingFont ?? ""}
                   onChange={(e) => {
@@ -361,14 +362,14 @@ export default function ProfileLayoutEditor() {
                   }}
                   className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white outline-none"
                 >
-                  {theme.headingFont === null && <option value="">Not set</option>}
+                  {theme.headingFont === null && <option value="">{t("profileLayoutEditor.not_set")}</option>}
                   {theme.fonts.map((f) => (
                     <option key={f} value={f}>{f}</option>
                   ))}
                 </select>
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs text-white/50">Body font</span>
+                <span className="mb-1 block text-xs text-white/50">{t("artistSetup.bodyFontLabel")}</span>
                 <select
                   value={theme.bodyFont ?? ""}
                   onChange={(e) => {
@@ -377,7 +378,7 @@ export default function ProfileLayoutEditor() {
                   }}
                   className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white outline-none"
                 >
-                  {theme.bodyFont === null && <option value="">Not set</option>}
+                  {theme.bodyFont === null && <option value="">{t("profileLayoutEditor.not_set")}</option>}
                   {theme.fonts.map((f) => (
                     <option key={f} value={f}>{f}</option>
                   ))}
@@ -392,11 +393,11 @@ export default function ProfileLayoutEditor() {
                 disabled={themeSaving}
                 className="rounded-lg bg-amber-400 px-5 py-2 text-sm font-bold text-black transition hover:scale-[1.02] disabled:opacity-40"
               >
-                {themeSaving ? "Saving…" : "Save look"}
+                {themeSaving ? "Saving…" : t("profileLayoutEditor.save_look")}
               </button>
               {themeSaved && (
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
-                  <Check className="h-3.5 w-3.5" /> Look saved — your page wears it now.
+                  <Check className="h-3.5 w-3.5" /> {t("profileLayoutEditor.look_saved_your_page_wears_it_now")}
                 </span>
               )}
             </div>

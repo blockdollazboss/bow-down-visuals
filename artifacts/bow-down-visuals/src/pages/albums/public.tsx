@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { LuxReveal } from "@/components/LuxReveal";
 import { JsonLd } from "@/components/seo/json-ld";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 
 /* ─── Public album page (/albums/:slug) ──────────────────────────────────
    The viral surface for the Album/EP Builder: indexable per-album page with
@@ -36,6 +37,7 @@ interface PublicAlbum {
 }
 
 export default function PublicAlbumPage() {
+  const { t } = useTranslation();
   const [, params] = useRoute("/albums/:slug");
   const slug = params?.slug ?? "";
   const [album, setAlbum] = useState<PublicAlbum | null>(null);
@@ -72,12 +74,12 @@ export default function PublicAlbumPage() {
       .finally(() => setLoading(false));
   }, [slug, retryNonce]);
 
-  const typeLabel = album?.album_type === "ep" ? "EP" : "Album";
+  const typeLabel = album?.album_type === "ep" ? "EP" : t("albumsSection.typeAlbum");
   usePageTitle(
-    album ? `${album.title} — ${typeLabel}` : "Album",
+    album ? `${album.title} — ${typeLabel}` : t("albumsSection.typeAlbum"),
     album
       ? `${album.title} — a ${typeLabel.toLowerCase()} with ${album.tracks.length} track${album.tracks.length === 1 ? "" : "s"}. Made with Bow Down Visuals.`
-      : "Listen to albums and EPs made with Bow Down Visuals.",
+      : t("albumsPublic.listen_to_albums_and_eps_made_with_bow_down"),
   );
 
   function shareUrl(trackSongId?: string): string {
@@ -140,10 +142,10 @@ export default function PublicAlbumPage() {
       <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
         <div className="text-center" data-testid="album-load-error">
           <Disc3 className="h-12 w-12 text-white/20 mx-auto mb-4" />
-          <p className="text-xl font-bold mb-2">This album couldn't load</p>
-          <p className="text-white/40 text-sm mb-6">Something went wrong on our end — it may still be published.</p>
+          <p className="text-xl font-bold mb-2">{t("albumsPublic.this_album_couldn_t_load")}</p>
+          <p className="text-white/40 text-sm mb-6">{t("albumsPublic.something_went_wrong_on_our_end_it_may")}</p>
           <Button variant="outline" className="border-white/15 text-white/70" onClick={() => setRetryNonce((n) => n + 1)}>
-            Try again
+            {t("shop.retryLoad")}
           </Button>
         </div>
       </div>
@@ -155,11 +157,11 @@ export default function PublicAlbumPage() {
       <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
         <div className="text-center">
           <Disc3 className="h-12 w-12 text-white/20 mx-auto mb-4" />
-          <p className="text-xl font-bold mb-2">Album not found</p>
-          <p className="text-white/40 text-sm mb-6">It may have been removed or unpublished.</p>
+          <p className="text-xl font-bold mb-2">{t("albumsPublic.album_not_found")}</p>
+          <p className="text-white/40 text-sm mb-6">{t("albumsPublic.it_may_have_been_removed_or_unpublished")}</p>
           <Link href="/songs">
             <Button variant="outline" className="border-white/15 text-white/70">
-              <ArrowLeft className="h-4 w-4 mr-2" /> Back to music
+              <ArrowLeft className="h-4 w-4 mr-2" /> {t("albumsPublic.back_to_music")}
             </Button>
           </Link>
         </div>
@@ -183,7 +185,7 @@ export default function PublicAlbumPage() {
       url: `${pageUrl}#track-${t.song_id}`,
       audio: t.audio_url,
     })),
-    publisher: { "@type": "Organization", name: "Bow Down Visuals", url: "https://bowdownvisuals.com" },
+    publisher: { "@type": "Organization", name: t("tutorials.officialBadge"), url: "https://bowdownvisuals.com" },
   };
 
   const trackCount = album.tracks.length;
@@ -230,10 +232,10 @@ export default function PublicAlbumPage() {
                   className="flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110 transition"
                 >
                   {copied === "album" ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
-                  {copied === "album" ? "Link copied!" : "Share album"}
+                  {copied === "album" ? t("tips.linkCopied") : t("albumsPublic.share_album")}
                 </button>
                 <span className="flex items-center gap-1.5 text-xs text-white/35">
-                  <Eye className="h-3.5 w-3.5" /> {album.views} plays page views
+                  <Eye className="h-3.5 w-3.5" /> {album.views} {t("albumsPublic.plays_page_views")}
                 </span>
               </div>
             </div>
@@ -241,7 +243,7 @@ export default function PublicAlbumPage() {
 
           {/* Tracklist */}
           <h2 className="text-sm uppercase tracking-[0.2em] text-white/40 font-semibold mb-4">
-            Tracklist · {trackCount} track{trackCount === 1 ? "" : "s"}
+            {t("albumsPublic.tracklist")} {trackCount} track{trackCount === 1 ? "" : "s"}
           </h2>
           <div className="space-y-2 mb-12">
             {album.tracks.map((track, i) => {
@@ -287,16 +289,15 @@ export default function PublicAlbumPage() {
           {/* Badge + CTA */}
           <div className="text-center rounded-2xl border border-[#c9a84c]/25 bg-gradient-to-b from-[#c9a84c]/[0.07] to-transparent p-8 sm:p-10">
             <p className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#e8c86a] border border-[#c9a84c]/40 rounded-full px-4 py-1.5 mb-5">
-              <Disc3 className="h-3.5 w-3.5" /> Made with Bow Down Visuals
+              <Disc3 className="h-3.5 w-3.5" /> {t("hubSpine.madeWith")}
             </p>
-            <h2 className="text-2xl font-bold mb-3">Build your own album</h2>
+            <h2 className="text-2xl font-bold mb-3">{t("albumsPublic.build_your_own_album")}</h2>
             <p className="text-white/50 mb-6 max-w-xl mx-auto text-sm">
-              Group your AI songs into albums and EPs, publish a shareable page,
-              and pitch it to playlists — all inside Bow Down Visuals.
+              {t("albumsPublic.group_your_ai_songs_into_albums_and_eps")}
             </p>
             <Link href="/signup">
               <Button className="bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110">
-                Start creating <ArrowRight className="h-4 w-4 ml-2" />
+                {t("command.brief_cta_create")} <ArrowRight className="h-4 w-4 ml-2" />
               </Button>
             </Link>
           </div>

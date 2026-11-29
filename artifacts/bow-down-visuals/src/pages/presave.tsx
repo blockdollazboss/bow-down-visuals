@@ -125,19 +125,19 @@ export default function PresaveLanding() {
         });
         const authJson = (await authRes.json().catch(() => ({}))) as { authUrl?: string; message?: string };
         if (authRes.ok && authJson.authUrl) { window.location.href = authJson.authUrl; return; }
-        throw new Error(apiErrorMessage(authJson, apiErrorMessage(json, "Account pre-save isn't available right now.")));
+        throw new Error(apiErrorMessage(authJson, apiErrorMessage(json, t("presave.account_pre_save_isn_t_available_right_now"))));
       }
-      if (!res.ok || !json.saved) throw new Error(apiErrorMessage(json, "The save wasn't confirmed — nothing was recorded."));
+      if (!res.ok || !json.saved) throw new Error(apiErrorMessage(json, t("presave.the_save_wasn_t_confirmed_nothing_was")));
       setAccountSaveState("saved");
-      setAccountSaveMsg("Saved to your library — it's yours the moment it drops.");
+      setAccountSaveMsg(t("presave.saved_to_your_library_it_s_yours_the_moment"));
     } catch (err) {
       setAccountSaveState("error");
-      setAccountSaveMsg(plainErrorText(err, "The save wasn't confirmed — nothing was recorded."));
+      setAccountSaveMsg(plainErrorText(err, t("presave.the_save_wasn_t_confirmed_nothing_was")));
     }
   }
 
   const [data, setData] = useState<PresaveRelease | null>(null);
-  usePageTitle(data?.title ? `${data.title} — Presave` : "Presave", "Pre-save the upcoming release on Bow Down Visuals.");
+  usePageTitle(data?.title ? `${data.title} — Presave` : t("email-list.at_presave"), t("presave.pre_save_the_upcoming_release_on_bow_down"));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
@@ -301,7 +301,7 @@ export default function PresaveLanding() {
     setSharing(true);
     try {
       if (navigator.share) {
-        await navigator.share({ title: data ? `${data.title} — ${data.artistName}` : "Bow Down Visuals", text: shareText, url: shareUrl });
+        await navigator.share({ title: data ? `${data.title} — ${data.artistName}` : t("tutorials.officialBadge"), text: shareText, url: shareUrl });
       } else {
         await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
         setCopied(true);
@@ -358,7 +358,7 @@ export default function PresaveLanding() {
               onClick={() => setRetryNonce((n) => n + 1)}
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
             >
-              <RotateCcw className="h-4 w-4" /> Try again
+              <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
             </button>
           </div>
         ) : (
@@ -484,8 +484,8 @@ export default function PresaveLanding() {
                 <p className="text-sm font-black text-white">{released ? "Add it to your library" : "Pre-save it to your library"}</p>
                 <p className="mt-1 text-xs text-white/50">
                   {user
-                    ? "One tap saves it with your connected account — confirmed by the platform, not just recorded here."
-                    : "Sign in and connect your account — the save lands in your own library, confirmed by the platform."}
+                    ? t("presave.one_tap_saves_it_with_your_connected")
+                    : t("presave.sign_in_and_connect_your_account_the_save")}
                   {typeof data.accountPresave.accountSaveCount === "number" && data.accountPresave.accountSaveCount > 0
                     ? ` ${data.accountPresave.accountSaveCount.toLocaleString()} fans already saved it this way.`
                     : ""}
@@ -496,10 +496,10 @@ export default function PresaveLanding() {
                   className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60"
                 >
                   {accountSaveState === "working" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                  {accountSaveState === "saved" ? "Saved to your library" : (data.accountPresave.actionLabel ?? "Save on Spotify")}
+                  {accountSaveState === "saved" ? t("presave.saved_to_your_library") : (data.accountPresave.actionLabel ?? t("presave.save_on_spotify"))}
                 </button>
                 {accountSaveMsg && <p className={`mt-2 text-xs ${accountSaveState === "error" ? "text-red-300" : "text-emerald-300"}`}>{accountSaveMsg}</p>}
-                <p className="mt-2 text-[11px] text-white/35">Prefer email? The pre-save below still joins the artist&apos;s list.</p>
+                <p className="mt-2 text-[11px] text-white/35">{t("presave.prefer_email_the_pre_save_below_still_joins")}</p>
               </div>
             )}
 
@@ -573,14 +573,14 @@ export default function PresaveLanding() {
                 >
                   <span className="inline-flex items-center gap-2">
                     <PartyPopper className="h-4 w-4" />
-                    {released ? "Stream it now" : "Listen here"} — picked for you
+                    {released ? t("presave.streamNowOn") : t("presave.listen_here")} — picked for you
                   </span>
                   <ExternalLink className="h-4 w-4 opacity-60" />
                 </a>
                 <p className="mt-1.5 text-[11px] text-white/35">
                   {data.routing.routedDestination.rule === "territory"
                     ? `Showing the destination for fans in ${data.routing.routedDestination.country}.`
-                    : "Showing the destination for your language."}
+                    : t("presave.showing_the_destination_for_your_language")}
                 </p>
               </div>
             )}
@@ -636,26 +636,26 @@ export default function PresaveLanding() {
             {data.landing && (data.landing.videoUrl || data.landing.storeUrl || Object.keys(data.landing.socialLinks ?? {}).length > 0) && (
               <div className="mt-6">
                 <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
-                  {released ? "Everything for this release, in one place" : "More from this release"}
+                  {released ? t("presave.everything_for_this_release_in_one_place") : t("presave.more_from_this_release")}
                 </p>
                 <div className="grid gap-2">
                   {data.landing.videoUrl && (
                     <a href={data.landing.videoUrl} target="_blank" rel="noreferrer" onClick={() => trackClick("video")} className="inline-flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-bold text-white/85 transition hover:border-primary/50 hover:text-primary">
-                      <span>Watch the video</span><ExternalLink className="h-4 w-4 opacity-60" />
+                      <span>{t("presave.watch_the_video")}</span><ExternalLink className="h-4 w-4 opacity-60" />
                     </a>
                   )}
                   {data.landing.storeUrl && (
                     <a href={data.landing.storeUrl} target="_blank" rel="noreferrer" onClick={() => trackClick("store")} className="inline-flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-bold text-white/85 transition hover:border-primary/50 hover:text-primary">
-                      <span>Get it in the store</span><ExternalLink className="h-4 w-4 opacity-60" />
+                      <span>{t("presave.get_it_in_the_store")}</span><ExternalLink className="h-4 w-4 opacity-60" />
                     </a>
                   )}
                   {Object.entries(data.landing.socialLinks ?? {}).map(([k, url]) => (
                     <a key={k} href={url} target="_blank" rel="noreferrer" onClick={() => trackClick("social", k)} className="inline-flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-bold text-white/85 transition hover:border-primary/50 hover:text-primary">
-                      <span>{k === "x" ? "X" : k === "website" ? "Website" : k[0]!.toUpperCase() + k.slice(1)}</span><ExternalLink className="h-4 w-4 opacity-60" />
+                      <span>{k === "x" ? "X" : k === "website" ? t("press-public.website") : k[0]!.toUpperCase() + k.slice(1)}</span><ExternalLink className="h-4 w-4 opacity-60" />
                     </a>
                   ))}
                 </div>
-                {released && <p className="mt-2 text-[11px] text-white/35">This page stays live — it&apos;s the release&apos;s home link, not a countdown that expired.</p>}
+                {released && <p className="mt-2 text-[11px] text-white/35">{t("presave.this_page_stays_live_it_s_the_release_s")}</p>}
               </div>
             )}
 
@@ -710,7 +710,7 @@ export default function PresaveLanding() {
                     onClick={() => { void recordShare("whatsapp"); }}
                     className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-bold text-white/70 transition hover:border-primary/50 hover:text-primary"
                   >
-                    WhatsApp
+                    {t("share.whatsapp")}
                   </a>
                 </div>
               )}

@@ -132,8 +132,8 @@ async function authedFetch(
 
 export default function LabelPitch() {
   const isLight = useIsLightTheme();
-  usePageTitle("Label Pitch", "Build a label pitch package — one-sheet, top tracks and stats, ready to send to labels and partners.");
   const { t } = useTranslation();
+  usePageTitle(t("labelPitch.heroBadge"), t("labelPitch.build_a_label_pitch_package_one_sheet_top"));
   const [, setLocation] = useLocation();
   const { user, getAccessToken, refreshProfile } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
@@ -515,7 +515,7 @@ export default function LabelPitch() {
                   </p>
                 </div>
               ) : songSource === "library" ? (
-                <select aria-label="Library song"
+                <select aria-label={t("worldSponsorPress.lpLibrarySongAria")}
                   value={librarySongId}
                   onChange={(e) => setLibrarySongId(e.target.value)}
                   className={`${inputClass} mt-4`}
@@ -1722,7 +1722,7 @@ function PlaylistsPitchTab() {
             </div>
 
             {songSource === "library" ? (
-              <select aria-label="Library song"
+              <select aria-label={t("worldSponsorPress.lpLibrarySongAria")}
                 value={librarySongId}
                 onChange={(e) => setLibrarySongId(e.target.value)}
                 className={`${inputClass} mt-4`}
@@ -2119,7 +2119,7 @@ function PlaylistsPitchTab() {
                     className={inputClass}
                     aria-label={t("playlistPitch.deadlinesTitle")}
                   />
-                  <select aria-label="Deadline release"
+                  <select aria-label={t("worldSponsorPress.lpDeadlineReleaseAria")}
                     value={newDeadline.releaseId}
                     onChange={(e) => setNewDeadline({ ...newDeadline, releaseId: e.target.value })}
                     className={inputClass}
@@ -2259,7 +2259,7 @@ function PlaylistsPitchTab() {
               <p className="mt-4 text-sm text-white/45">{t("playlistPitch.packetNoReleases")}</p>
             ) : (
               <>
-                <select aria-label="Packet release"
+                <select aria-label={t("labelPitch.packet_release")}
                   value={packetReleaseId}
                   onChange={(e) => {
                     setPacketReleaseId(e.target.value);

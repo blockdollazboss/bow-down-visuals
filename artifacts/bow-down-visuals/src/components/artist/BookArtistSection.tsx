@@ -90,11 +90,11 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
     setError(null); setNotice(null);
     const feeCents = Math.round(Number(form.fee) * 100);
     if (!Number.isFinite(feeCents) || feeCents < 100) {
-      setError("Set a fee of at least $1.");
+      setError(t("bookArtist.set_a_fee_of_at_least_1"));
       return;
     }
     if (!form.eventDate) {
-      setError("Pick the show date and time.");
+      setError(t("bookArtist.pick_the_show_date_and_time"));
       return;
     }
     setSubmitting(true);
@@ -124,7 +124,7 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
         setLengthMin: "", productionNotes: "", cancellationTerms: "", notes: "",
       });
     } catch (err) {
-      setError(plainErrorText(err, "Could not send that booking."));
+      setError(plainErrorText(err, t("bookArtist.could_not_send_that_booking")));
     } finally {
       setSubmitting(false);
     }
@@ -145,7 +145,7 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
         );
         if (!r.sandbox && r.clientSecret) {
           setFundSecrets((s) => ({ ...s, [booking.id]: r.clientSecret! }));
-          setNotice("Finish funding the escrow right here in this card — the booking locks in the moment the payment lands.");
+          setNotice(t("bookArtist.finish_funding_the_escrow_right_here_in"));
           return;
         }
         if (!r.sandbox && r.checkoutUrl) {
@@ -153,7 +153,7 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
           return;
         }
         setSandboxSessions((s) => ({ ...s, [booking.id]: r.sessionId }));
-        setNotice("Sandbox mode — no real money moved. Confirm the funding to walk the rest of the flow.");
+        setNotice(t("bookArtist.sandbox_mode_no_real_money_moved_confirm"));
         void refresh();
       } else if (actionId === "complete" || actionId === "release" || actionId === "cancel") {
         const fresh = await performanceBookingStep(
@@ -165,7 +165,7 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
         }
       }
     } catch (err) {
-      setError(plainErrorText(err, "That step didn't go through."));
+      setError(plainErrorText(err, t("bookArtist.that_step_didn_t_go_through")));
     } finally {
       setBusyId(null);
     }
@@ -180,7 +180,7 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
       setSandboxSessions((s) => { const next = { ...s }; delete next[booking.id]; return next; });
       void refresh();
     } catch (err) {
-      setError(plainErrorText(err, "Could not confirm the funding."));
+      setError(plainErrorText(err, t("bookArtist.could_not_confirm_the_funding")));
     } finally {
       setBusyId(null);
     }
@@ -194,14 +194,12 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
       >
         <h2 className="flex items-center gap-2 text-xl font-bold" style={{ fontFamily: "var(--ap-heading-font)" }}>
           <CalendarPlus className="h-5 w-5" style={{ color: "var(--ap-accent)" }} />
-          Book {profile.display_name} for a show
+          {t("worldCatalogLibrary.booksPrefixBook")} {profile.display_name} {t("bookArtist.for_a_show")}
         </h2>
         <p className="mt-1 flex items-start gap-1.5 text-sm" style={{ color: "var(--ap-muted)" }}>
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" style={{ color: "var(--ap-accent)" }} />
           <span>
-            Promoters and venues: name the date, the venue, and the fee. The fee is held in
-            escrow and released to {profile.display_name} only after the show — Bow Down
-            Visuals keeps 15% of the price at release, and you never pay more than you agreed.
+            {t("bookArtist.promoters_and_venues_name_the_date_the")} {profile.display_name} {t("bookArtist.only_after_the_show_bow_down_visuals_keeps")}
           </span>
         </p>
 
@@ -218,7 +216,7 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
 
         {!user && (
           <p className="mt-4 text-sm" style={{ color: "var(--ap-muted)" }}>
-            <Link href="/login" className="font-semibold underline underline-offset-4">Sign in</Link>{" "}
+            <Link href="/login" className="font-semibold underline underline-offset-4">{t("home.signIn")}</Link>{" "}
             to book {profile.display_name} — it takes a minute, and no money moves until they accept.
           </p>
         )}
@@ -226,15 +224,15 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
         {user && !isOwner && (
           <form onSubmit={submit} className="mt-5 grid gap-3 sm:grid-cols-2">
             <div>
-              <label className={labelCls} htmlFor="pb-promoter">Who is booking</label>
-              <input id="pb-promoter" required value={form.promoterName} onChange={set("promoterName")} placeholder="Venue, company, or your name" className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.promoterName} />
+              <label className={labelCls} htmlFor="pb-promoter">{t("bookArtist.who_is_booking")}</label>
+              <input id="pb-promoter" required value={form.promoterName} onChange={set("promoterName")} placeholder={t("bookArtist.venue_company_or_your_name")} className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.promoterName} />
             </div>
             <div>
-              <label className={labelCls} htmlFor="pb-title">Show name</label>
-              <input id="pb-title" required value={form.eventTitle} onChange={set("eventTitle")} placeholder="Harbor Nights Live" className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.eventTitle} />
+              <label className={labelCls} htmlFor="pb-title">{t("worldStageBooking.titleLabel")}</label>
+              <input id="pb-title" required value={form.eventTitle} onChange={set("eventTitle")} placeholder={t("bookArtist.harbor_nights_live")} className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.eventTitle} />
             </div>
             <div>
-              <label className={labelCls} htmlFor="pb-date">Show date &amp; time</label>
+              <label className={labelCls} htmlFor="pb-date">{t("bookArtist.show_date_time")}</label>
               <input id="pb-date" required type="datetime-local" value={form.eventDate} onChange={set("eventDate")} className={inputCls} style={inputStyle} />
             </div>
             <div>
@@ -242,20 +240,20 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
               <input id="pb-fee" required inputMode="decimal" value={form.fee} onChange={set("fee")} placeholder="250.00" className={inputCls} style={inputStyle} />
             </div>
             <div>
-              <label className={labelCls} htmlFor="pb-venue">Venue</label>
-              <input id="pb-venue" required value={form.venueName} onChange={set("venueName")} placeholder="The Harbor Room" className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.venueName} />
+              <label className={labelCls} htmlFor="pb-venue">{t("tour.venueLabel")}</label>
+              <input id="pb-venue" required value={form.venueName} onChange={set("venueName")} placeholder={t("bookArtist.the_harbor_room")} className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.venueName} />
             </div>
             <div>
-              <label className={labelCls} htmlFor="pb-city">City</label>
-              <input id="pb-city" required value={form.venueCity} onChange={set("venueCity")} placeholder="Norfolk" className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.venueCity} />
+              <label className={labelCls} htmlFor="pb-city">{t("tour.cityLabel")}</label>
+              <input id="pb-city" required value={form.venueCity} onChange={set("venueCity")} placeholder={t("bookArtist.norfolk")} className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.venueCity} />
             </div>
             <div className="sm:col-span-2">
-              <label className={labelCls} htmlFor="pb-address">Venue address</label>
-              <input id="pb-address" required value={form.venueAddress} onChange={set("venueAddress")} placeholder="12 Pier Street" className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.venueAddress} />
+              <label className={labelCls} htmlFor="pb-address">{t("bookArtist.venue_address")}</label>
+              <input id="pb-address" required value={form.venueAddress} onChange={set("venueAddress")} placeholder={t("bookArtist.12_pier_street")} className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.venueAddress} />
             </div>
             <div className="sm:col-span-2">
-              <label className={labelCls} htmlFor="pb-performance">The performance</label>
-              <input id="pb-performance" required value={form.performance} onChange={set("performance")} placeholder="A 45-minute headline set" className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.performance} />
+              <label className={labelCls} htmlFor="pb-performance">{t("bookArtist.the_performance")}</label>
+              <input id="pb-performance" required value={form.performance} onChange={set("performance")} placeholder={t("bookArtist.a_45_minute_headline_set")} className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.performance} />
             </div>
             <div>
               <label className={labelCls} htmlFor="pb-set">Set length (minutes, optional)</label>
@@ -263,11 +261,11 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
             </div>
             <div>
               <label className={labelCls} htmlFor="pb-production">Sound / lights / setup (optional)</label>
-              <input id="pb-production" value={form.productionNotes} onChange={set("productionNotes")} placeholder="The venue provides sound and lights" className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.productionNotes} />
+              <input id="pb-production" value={form.productionNotes} onChange={set("productionNotes")} placeholder={t("bookArtist.the_venue_provides_sound_and_lights")} className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.productionNotes} />
             </div>
             <div className="sm:col-span-2">
               <label className={labelCls} htmlFor="pb-cancel">Cancellation terms (optional)</label>
-              <input id="pb-cancel" value={form.cancellationTerms} onChange={set("cancellationTerms")} placeholder="Leave blank for a full refund if the show is cancelled" className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.cancellationTerms} />
+              <input id="pb-cancel" value={form.cancellationTerms} onChange={set("cancellationTerms")} placeholder={t("bookArtist.leave_blank_for_a_full_refund_if_the_show")} className={inputCls} style={inputStyle} maxLength={BOOKING_LIMITS.cancellationTerms} />
             </div>
             <div className="sm:col-span-2">
               <label className={labelCls} htmlFor="pb-notes">Anything else (optional)</label>
@@ -289,7 +287,7 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
 
         {user && bookings === null && !loadFailed && (
           <p className="mt-4 flex items-center gap-2 text-sm" style={{ color: "var(--ap-muted)" }}>
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading bookings…
+            <Loader2 className="h-4 w-4 animate-spin" /> {t("bookArtist.loading_bookings")}
           </p>
         )}
         {user && loadFailed && (
@@ -306,8 +304,8 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
         {user && bookings !== null && bookings.length === 0 && !loadFailed && (
           <p className="mt-4 text-sm" style={{ color: "var(--ap-muted)" }}>
             {isOwner
-              ? "No show bookings yet. When a promoter books you from this page, their offer lands here for your answer."
-              : "You haven't booked this artist yet — your bookings with them will show here."}
+              ? t("bookArtist.no_show_bookings_yet_when_a_promoter_books")
+              : t("bookArtist.you_haven_t_booked_this_artist_yet_your")}
           </p>
         )}
         {user && bookings !== null && bookings.length > 0 && (
@@ -339,7 +337,7 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
                 <details className="mt-2">
                   <summary className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold">
                     <ScrollText className="h-4 w-4" style={{ color: "var(--ap-accent)" }} />
-                    The deal, in plain words
+                    {t("bookArtist.the_deal_in_plain_words")}
                   </summary>
                   <p className="mt-2 whitespace-pre-line text-sm" style={{ color: "var(--ap-muted)" }}>
                     {b.plainWords}
@@ -366,7 +364,7 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
                       className="px-3 py-1.5 text-sm font-bold disabled:opacity-60"
                       style={{ backgroundColor: "var(--ap-primary)", color: "var(--ap-onart-text)", borderRadius: "var(--ap-radius)" }}
                     >
-                      Confirm sandbox funding
+                      {t("bookArtist.confirm_sandbox_funding")}
                     </button>
                   )}
                   {fundSecrets[b.id] && (
@@ -377,7 +375,7 @@ export default function BookArtistSection({ profile }: { profile: CreatorProfile
                         onClick={() => setFundSecrets((s) => { const next = { ...s }; delete next[b.id]; return next; })}
                         className="text-xs opacity-60 hover:opacity-100"
                       >
-                        Close — the escrow stays unfunded until a payment completes
+                        {t("worldSponsorPress.spFundClose")}
                       </button>
                     </div>
                   )}

@@ -470,7 +470,7 @@ export default function AlbumsSection({
       <div className="flex items-center justify-between mb-5">
         <p className="text-sm text-white/50">
           {t("albumsSection.introStart")}{" "}
-          <span className="text-[#e8c86a] font-bold">{PUBLISH_COST} Visual Bucs</span>.
+          <span className="text-[#e8c86a] font-bold">{PUBLISH_COST} {t("common.visualBucs")}</span>.
         </p>
         <Button onClick={openNew} className="rounded-xl bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110 shrink-0 ml-3">
           <Plus className="h-4 w-4 mr-1" /> {t("albumsSection.newAlbumBtn")}

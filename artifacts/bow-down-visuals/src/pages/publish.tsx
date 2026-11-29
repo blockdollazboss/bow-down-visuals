@@ -456,7 +456,7 @@ export default function Publish() {
         headers: { ...(await authHeaders()), "Content-Type": "application/json" },
         body: JSON.stringify({
           songTitle: title.trim(),
-          artistName: profile?.display_name ?? user?.email?.split("@")[0] ?? "Creator",
+          artistName: profile?.display_name ?? user?.email?.split("@")[0] ?? t("splits.creatorFallback"),
           mood: `${vertical} ${contentType}`,
           style: "luxury-gold",
           aspectRatio: "1:1",
@@ -1125,7 +1125,7 @@ export default function Publish() {
                 <input aria-label={t("publish.isrcAria")}
                   value={isrc}
                   onChange={(e) => setIsrc(e.target.value)}
-                  placeholder="US-XXX-26-00001"
+                  placeholder={t("distribute.us_xxx_26_00001")}
                   maxLength={32}
                   className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/25 focus:border-amber-400/60"
                 />

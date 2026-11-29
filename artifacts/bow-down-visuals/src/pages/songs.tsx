@@ -336,7 +336,7 @@ export default function SongsPage() {
       const res = await fetch(`/api/songs/${song.id}/midi`, { headers: await authHeaders() });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(apiErrorMessage(data, "Couldn't export that song's melody as MIDI."));
+        throw new Error(apiErrorMessage(data, t("songs.couldn_t_export_that_song_s_melody_as_midi")));
       }
       const blob = await res.blob();
       const disposition = res.headers.get("content-disposition") ?? "";
@@ -350,7 +350,7 @@ export default function SongsPage() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (e) {
-      setError(plainErrorText(e, "Couldn't export that song's melody as MIDI."));
+      setError(plainErrorText(e, t("songs.couldn_t_export_that_song_s_melody_as_midi")));
     } finally {
       setMidiBusyId(null);
     }
@@ -366,7 +366,7 @@ export default function SongsPage() {
       if (!res.ok) throw new Error(apiErrorMessage(data, t("songs.errorLoadSongs")));
       setAlbumsLite((data.albums ?? []).filter((a) => a.status === "draft"));
     } catch (e) {
-      setAlbumActionError(plainErrorText(e, "Could not load albums."));
+      setAlbumActionError(plainErrorText(e, t("mashup.albumLoadFailed")));
     } finally {
       setAlbumsLoading(false);
     }
@@ -383,7 +383,7 @@ export default function SongsPage() {
         album?: { tracks?: { song_id: string }[] };
         error?: string;
       };
-      if (!detailRes.ok || !detail.album) throw new Error(apiErrorMessage(detail, "Could not load album."));
+      if (!detailRes.ok || !detail.album) throw new Error(apiErrorMessage(detail, t("albumsSection.loadAlbumFailed")));
       const current = (detail.album.tracks ?? []).map((tr) => tr.song_id);
       if (current.includes(addToAlbumSong.id)) {
         setAddToAlbumSong(null);
@@ -395,10 +395,10 @@ export default function SongsPage() {
         body: JSON.stringify({ song_ids: [...current, addToAlbumSong.id] }),
       });
       const data = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not add song to album."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("songs.could_not_add_song_to_album")));
       setAddToAlbumSong(null);
     } catch (e) {
-      setAlbumActionError(plainErrorText(e, "Could not add song to album."));
+      setAlbumActionError(plainErrorText(e, t("songs.could_not_add_song_to_album")));
     } finally {
       setAddingToAlbum(null);
     }
@@ -440,7 +440,7 @@ export default function SongsPage() {
           >
             {v === "albums" && <Disc3 className="h-4 w-4" />}
             {v === "dj" && <ListMusic className="h-4 w-4" />}
-            {v === "songs" ? t("songs.title") : v === "albums" ? "Albums" : t("djSets.tab")}
+            {v === "songs" ? t("songs.title") : v === "albums" ? t("songs.albums") : t("djSets.tab")}
           </button>
         ))}
       </div>
@@ -554,7 +554,7 @@ export default function SongsPage() {
               <div className="mt-2 flex items-center gap-2">
                 {remixTarget === s.id ? (
                   <>
-                    <select aria-label="Remix source vault"
+                    <select aria-label={t("songs.remix_source_vault")}
                       value={remixVault}
                       onChange={(e) => setRemixVault(e.target.value)}
                       disabled={remixing}
@@ -601,18 +601,18 @@ export default function SongsPage() {
                       variant="outline"
                       onClick={() => setCoverSource({ songId: s.id, title: s.title, audioUrl: s.audio_url })}
                       className="rounded-xl border-primary/40 text-primary"
-                      title="Make a cover of this song in a new style"
+                      title={t("songs.make_a_cover_of_this_song_in_a_new_style")}
                     >
                       <DiscAlbum className="h-4 w-4 mr-1" />
-                      Make a cover
+                      {t("coverSongModal.make_a_cover")}
                     </Button>
                     <Link
                       href={`/video-editor?tab=export&canvas=1&canvasAudio=${encodeURIComponent(s.audio_url)}&canvasTitle=${encodeURIComponent(s.title)}`}
-                      title="Turn this song's cover art into an 8-second Spotify Canvas loop"
+                      title={t("songs.turn_this_song_s_cover_art_into_an_8_second")}
                       className="inline-flex items-center justify-center gap-1 rounded-xl border border-primary/40 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10 transition"
                     >
                       <Clapperboard className="h-4 w-4 mr-1" />
-                      Make a Canvas
+                      {t("songs.make_a_canvas")}
                     </Link>
                     <Link
                       href={buildSchedulerHref({
@@ -621,21 +621,21 @@ export default function SongsPage() {
                           trackUrl: trackPageUrl(window.location.origin, s.id),
                         }),
                       })}
-                      title="Schedule an announcement post — its link to this song is filled in for you"
+                      title={t("songs.schedule_an_announcement_post_its_link_to")}
                       className="inline-flex items-center justify-center gap-1 rounded-xl border border-white/15 px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/5 transition"
                     >
                       <Megaphone className="h-4 w-4 mr-1" />
-                      Announce
+                      {t("songs.announce")}
                     </Link>
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() => void openAddToAlbum(s)}
                       className="rounded-xl border-white/15 text-white/80"
-                      title="Add to an album or EP"
+                      title={t("songs.add_to_an_album_or_ep")}
                     >
                       <Disc3 className="h-4 w-4 mr-1" />
-                      Add to album
+                      {t("mashup.albumAdd")}
                     </Button>
                     <Button
                       size="sm"
@@ -643,10 +643,10 @@ export default function SongsPage() {
                       onClick={() => { void exportMidi(s); }}
                       disabled={midiBusyId === s.id}
                       className="rounded-xl border-white/15 text-white/80"
-                      title="Export this song's melody as a MIDI file (first 60 seconds) — free, yours to keep"
+                      title={t("songs.export_this_song_s_melody_as_a_midi_file")}
                     >
                       {midiBusyId === s.id ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Music2 className="h-4 w-4 mr-1" />}
-                      Export MIDI
+                      {t("humToSong.exportMidiBtn")}
                     </Button>
                     <Button
                       size="sm"
@@ -654,10 +654,10 @@ export default function SongsPage() {
                       onClick={() => setReworkTarget(reworkTarget === s.id ? null : s.id)}
                       aria-expanded={reworkTarget === s.id}
                       className="rounded-xl border-primary/40 text-primary"
-                      title="Remix the arrangement or replace one section"
+                      title={t("songs.remix_the_arrangement_or_replace_one_section")}
                     >
                       <Shuffle className="h-4 w-4 mr-1" />
-                      Rework
+                      {t("songs.rework")}
                     </Button>
                     <Link href={`/make-song?tab=mashup&songA=${s.id}`}>
                       <Button
@@ -710,7 +710,7 @@ export default function SongsPage() {
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/50 hover:text-primary transition-colors"
                 >
                   <ChevronDown className={`h-3.5 w-3.5 transition-transform ${coversOpen === s.id ? "rotate-180" : ""}`} />
-                  {coversOpen === s.id ? "Hide covers" : "Covers"}
+                  {coversOpen === s.id ? t("songs.hide_covers") : t("songs.covers")}
                   {(coversById[s.id] ?? []).length > 0 && (
                     <span className="text-primary">({(coversById[s.id] ?? []).length})</span>
                   )}
@@ -719,7 +719,7 @@ export default function SongsPage() {
                   <div className="mt-2 space-y-2">
                     {coversLoading === s.id ? (
                       <p className="text-xs text-white/40 flex items-center gap-2">
-                        <Loader2 className="h-3 w-3 animate-spin" /> Loading covers…
+                        <Loader2 className="h-3 w-3 animate-spin" /> {t("songs.loading_covers")}
                       </p>
                     ) : coversError === s.id ? (
                       <p className="text-xs text-white/50 flex flex-wrap items-center gap-2">
@@ -735,7 +735,7 @@ export default function SongsPage() {
                       </p>
                     ) : (coversById[s.id] ?? []).length === 0 ? (
                       <p className="text-xs text-white/40">
-                        No covers yet — hit “Make a cover” to create the first one.
+                        {t("songs.no_covers_yet_hit_make_a_cover_to_create")}
                       </p>
                     ) : (
                       (coversById[s.id] ?? []).map((c) => (
@@ -747,7 +747,7 @@ export default function SongsPage() {
                               onClick={() => setComparePair({ original: s, cover: c })}
                               className="text-[11px] font-bold text-primary hover:underline shrink-0"
                             >
-                              Compare A/B
+                              {t("coverSongModal.compare_a_b")}
                             </button>
                           </div>
                           <audio controls src={c.audio_url} className="w-full h-7" />
@@ -777,7 +777,7 @@ export default function SongsPage() {
                   <div className="mt-2 space-y-2">
                     {mashupsLoading === s.id ? (
                       <p className="text-xs text-white/40 flex items-center gap-2">
-                        <Loader2 className="h-3 w-3 animate-spin" /> Loading mashups…
+                        <Loader2 className="h-3 w-3 animate-spin" /> {t("songs.loading_mashups")}
                       </p>
                     ) : mashupsError === s.id ? (
                       <p className="text-xs text-white/50 flex flex-wrap items-center gap-2">
@@ -832,7 +832,7 @@ export default function SongsPage() {
             className="w-full max-w-sm rounded-2xl border border-[#c9a84c]/30 bg-[#0a0a0a] p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-sm font-bold mb-1">Add to album</p>
+            <p className="text-sm font-bold mb-1">{t("mashup.albumAdd")}</p>
             <p className="text-xs text-white/40 mb-4 truncate">“{addToAlbumSong.title}”</p>
             {albumsLoading ? (
               <div className="flex justify-center py-6">
@@ -840,7 +840,7 @@ export default function SongsPage() {
               </div>
             ) : albumsLite.length === 0 ? (
               <p className="text-xs text-white/40 py-4 text-center">
-                No draft albums yet — create one on the Albums tab first.
+                {t("songs.no_draft_albums_yet_create_one_on_the")}
               </p>
             ) : (
               <div className="space-y-1.5 max-h-64 overflow-y-auto">
@@ -857,7 +857,7 @@ export default function SongsPage() {
                       <Plus className="h-4 w-4 shrink-0 text-[#e8c86a]" />
                     )}
                     <span className="truncate flex-1 min-w-0">{a.title}</span>
-                    <span className="text-[10px] text-white/30 shrink-0">{a.track_count} tracks</span>
+                    <span className="text-[10px] text-white/30 shrink-0">{a.track_count} {t("command.content_tracks")}</span>
                   </button>
                 ))}
               </div>
@@ -869,7 +869,7 @@ export default function SongsPage() {
               onClick={() => setAddToAlbumSong(null)}
               className="mt-4 w-full rounded-xl text-white/60"
             >
-              <Check className="h-4 w-4 mr-1" /> Done
+              <Check className="h-4 w-4 mr-1" /> {t("harmony.done")}
             </Button>
           </div>
         </div>
@@ -898,7 +898,7 @@ export default function SongsPage() {
               onClick={() => setComparePair(null)}
               className="mt-3 w-full rounded-xl border border-white/15 py-2.5 text-sm font-semibold text-white/70 hover:text-white hover:bg-white/5 transition-colors"
             >
-              Close
+              {t("common.close")}
             </button>
           </div>
         </div>
