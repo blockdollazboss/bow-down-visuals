@@ -2830,6 +2830,14 @@ export function LiveWatchDesk({ isLight, screen }: { isLight: boolean; screen: {
         <LiveBattleCrownStrip />
         <LiveBattlesPanel streamId={streamId} />
       </div>
+
+      {/* Stack 50 Wave 9 B02 (viewer half) — Fan Call-Ins: the
+          watch-page request — signed-in fans watching live ask to
+          join; the host holds accept/decline/mute/remove. A
+          different rail from the creator-invited guest backstage. */}
+      <div data-testid="world-live-watch-callin">
+        <CallInPanel streamId={streamId} isLive={isLive} />
+      </div>
     </div>
   );
 }
