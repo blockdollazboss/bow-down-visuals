@@ -22,7 +22,7 @@ const releaseDesk = read("components/world/native/ReleaseDesk.tsx");
 describe("W9-B07 — Distribute release-detail legacy panels docked in the World Release desk detail", () => {
   it("mounts all four legacy panels whole against the selected release", () => {
     expect(releaseDesk).toContain(
-      'import {\n  ChangeRequestsPanel,\n  LandingContentPanel,\n  LyricsPackagePanel,\n  SplitStatementsPanel,\n} from "@/components/distribute/DistributionLegacyPanels";',
+      'import {\n  ChangeRequestsPanel,\n  DeliverySubmissionsPanel,\n  DistributionConnectionPanel,\n  LandingContentPanel,\n  LyricsPackagePanel,\n  RosterPanel,\n  SplitStatementsPanel,\n} from "@/components/distribute/DistributionLegacyPanels";',
     );
     expect(releaseDesk).toContain('data-testid="world-release-legacy-landing"');
     expect(releaseDesk).toContain("<LandingContentPanel releaseId={selected.id} />");
@@ -45,5 +45,25 @@ describe("W9-B07 — Distribute release-detail legacy panels docked in the World
   it("split statements are not claimed as the earnings statements", () => {
     expect(releaseDesk).toContain("NOT the EarningsBoard's");
     expect(releaseDesk).not.toContain("earnings statements are covered");
+  });
+});
+
+describe("W9-B08 — Distribute Roster + Too Lost connection/delivery docked in the World Release desk", () => {
+  it("mounts all three panels whole at desk level (not inside one release)", () => {
+    expect(releaseDesk).toContain('data-testid="world-release-distribution-connection"');
+    expect(releaseDesk).toContain('data-testid="world-release-roster"');
+    expect(releaseDesk).toContain("<RosterPanel />");
+    expect(releaseDesk).toContain('data-testid="world-release-toolost-connection"');
+    expect(releaseDesk).toContain("<DistributionConnectionPanel />");
+    expect(releaseDesk).toContain('data-testid="world-release-delivery-submissions"');
+    expect(releaseDesk).toContain("<DeliverySubmissionsPanel />");
+  });
+
+  it("the roster + connection + delivery rails ride inside the component (never forked)", () => {
+    const panels = read("components/distribute/DistributionLegacyPanels.tsx");
+    expect(panels).toContain("/api/distribution/roster/invite");
+    expect(panels).toContain("/api/distribution/toolost/status");
+    expect(panels).toContain("/api/distribution/toolost/submissions");
+    expect(panels).toContain("/api/distribution/toolost/releases/${releaseId}/submit");
   });
 });

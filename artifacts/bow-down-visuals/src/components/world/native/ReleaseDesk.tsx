@@ -18,8 +18,11 @@ import { GlobalDropPanel } from "@/components/distribute/GlobalDropPanel";
 import { SampleClearanceShipCheck } from "@/components/sample-clearance/SampleClearancePanel";
 import {
   ChangeRequestsPanel,
+  DeliverySubmissionsPanel,
+  DistributionConnectionPanel,
   LandingContentPanel,
   LyricsPackagePanel,
+  RosterPanel,
   SplitStatementsPanel,
 } from "@/components/distribute/DistributionLegacyPanels";
 import { apiErrorMessage } from "@/lib/api-error";
@@ -1302,6 +1305,26 @@ function ReleaseDeskBody({ isLight, prefill, prefillNonce }: { isLight: boolean;
           </div>
         </>
       ) : null}
+      {/* W9-B08 — the roster + Too Lost connection/delivery, mounted
+          whole at desk level (their 2D docking is the distribution
+          surface beside the release detail, not inside one release):
+          the label roster, the Too Lost connection, and delivery
+          submissions. Connecting links the account and submits
+          nothing; sending a release charges nothing here. */}
+      <div
+        className="space-y-3 rounded-2xl bg-[#0d0a04] p-3 text-white"
+        data-testid="world-release-distribution-connection"
+      >
+        <div data-testid="world-release-roster">
+          <RosterPanel />
+        </div>
+        <div data-testid="world-release-toolost-connection">
+          <DistributionConnectionPanel />
+        </div>
+        <div data-testid="world-release-delivery-submissions">
+          <DeliverySubmissionsPanel />
+        </div>
+      </div>
     </div>
   );
 }
