@@ -15,6 +15,7 @@ import { Loader2, Plus, X } from "lucide-react";
 import type { Stage } from "@/lib/stream-kit/stage";
 import { useAuth } from "@/contexts/AuthContext";
 import {
+import { useTranslation } from "react-i18next";
   fetchMyStreamPackAssets,
   setStreamPackAssetApplied,
   streamPackTrayAssets,
@@ -33,6 +34,7 @@ export default function StreamPackTray({
   onNotify: (msg: string) => void;
 }) {
   const { getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const [tray, setTray] = useState<StreamPackAssetRecord[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -56,7 +58,7 @@ export default function StreamPackTray({
     const scene = stage.previewScene();
     const created = stage.addSource(scene.id, "image");
     if (!created) {
-      onNotify("That scene couldn't take another source.");
+      onNotify(t("wave9.streamPackTray.sceneFull"));
       return;
     }
     stage.updateSource(scene.id, created.id, {
@@ -64,7 +66,7 @@ export default function StreamPackTray({
       imageUrl: asset.url,
     });
     onSelect(created.id);
-    onNotify(`${asset.label} added to ${scene.name} — size and place it on the preview.`);
+    onNotify(t("wave9.streamPackTray.addedToScene", { label: asset.label, scene: scene.name }));
   };
 
   const removeFromTray = async (asset: StreamPackAssetRecord) => {
@@ -72,11 +74,9 @@ export default function StreamPackTray({
     try {
       await setStreamPackAssetApplied(getAccessToken, asset.id, false);
       setTray((list) => (list ?? []).filter((a) => a.id !== asset.id));
-      onNotify(
-        `${asset.label} removed from your studio tray — copies already in a scene stay put.`,
-      );
+      onNotify(t("wave9.streamPackTray.removedFromTray", { label: asset.label }));
     } catch {
-      onNotify(`${asset.label} couldn't be removed — try again.`);
+      onNotify(t("wave9.streamPackTray.removeFailed", { label: asset.label }));
     } finally {
       setBusyId(null);
     }
@@ -85,34 +85,33 @@ export default function StreamPackTray({
   return (
     <div className="mt-3" data-testid="stream-pack-tray">
       <p className={`mb-2 text-[11px] font-semibold uppercase tracking-wide ${label}`}>
-        Stream pack tray
+        {t("wave9.streamPackTray.heading")}
       </p>
       {tray === null && !failed && (
-        <p className={`text-xs ${label}`}>Loading your stream pack…</p>
+        <p className={`text-xs ${label}`}>{t("wave9.streamPackTray.loading")}</p>
       )}
       {failed && (
         <p className={`text-xs ${label}`}>
-          Your stream pack couldn&rsquo;t load.{" "}
+          {t("wave9.streamPackTray.loadFailed")}{" "}
           <button
             type="button"
             onClick={() => void load()}
             className="font-semibold text-[#8a6d1f] underline underline-offset-2 dark:text-[#e8cf8a]"
           >
-            Retry
+            {t("wave9.streamPackTray.retry")}
           </button>
         </p>
       )}
       {tray !== null && tray.length === 0 && (
         <p className={`text-xs leading-relaxed ${label}`}>
-          No pack graphics in your tray yet. Make them in{" "}
+          {t("wave9.streamPackTray.emptyBefore")}{" "}
           <Link
             href="/branding-kit?tab=stream"
             className="font-semibold text-[#8a6d1f] underline underline-offset-2 dark:text-[#e8cf8a]"
           >
-            Branding Kit → Stream Pack
+            {t("wave9.streamPackTray.brandingKitLink")}
           </Link>
-          , add them to your studio there, and they&rsquo;ll wait here — ready to
-          drop into any scene.
+          {t("wave9.streamPackTray.emptyAfter")}
         </p>
       )}
       <div className="space-y-1.5">
@@ -144,11 +143,11 @@ export default function StreamPackTray({
               data-testid={`tray-add-${asset.id}`}
               className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#C9A84C]/50 px-2 py-1 text-[11px] font-semibold text-[#8a6d1f] transition hover:bg-[#C9A84C]/10 dark:text-[#e8cf8a]"
             >
-              <Plus className="h-3 w-3" /> Add to scene
+              <Plus className="h-3 w-3" /> {t("wave9.streamPackTray.addToScene")}
             </button>
             <button
               type="button"
-              title="Remove from tray"
+              title={t("wave9.streamPackTray.removeFromTrayTitle")}
               disabled={busyId === asset.id}
               onClick={() => void removeFromTray(asset)}
               className="shrink-0 rounded p-1 text-zinc-400 transition hover:text-red-400 disabled:opacity-50"

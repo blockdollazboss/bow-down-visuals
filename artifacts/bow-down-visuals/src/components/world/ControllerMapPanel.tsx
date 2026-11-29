@@ -15,6 +15,7 @@ import {
   type ControllerMapSpot,
 } from "@/lib/world/controller-map";
 import { firstGamepad } from "@/lib/world/gamepad";
+import { useTranslation } from "react-i18next";
 
 /**
  * The controller map (stack900, owner's directive 2026-10-29:
@@ -158,6 +159,7 @@ export default function ControllerMapPanel({
   isLight: boolean;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const palette = isLight ? PALETTES.light : PALETTES.dark;
   const nodes = controllerMapNodes(profile, actionPage);
   const layout = CONTROLLER_MAP_LAYOUTS[profile.family];
@@ -221,12 +223,10 @@ export default function ControllerMapPanel({
           }`}
         >
           <Gamepad2 className="h-4 w-4 text-[#d4af37]" />
-          {profile.displayName} — controller map
+          {t("wave9.controllerMapPanel.mapTitle", { name: profile.displayName })}
         </span>
         <span className={`text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-          Press any button on your pad — it lights up here, so you can see the map matches your hand.
-          The action buttons are showing the <span className="text-[#d4af37]">{pageLabel}</span> page —{" "}
-          {padWord(profile, "leftMenu")} switches it. {padWord(profile, "back")} closes the map.
+          {t("wave9.controllerMapPanel.hintBefore")} <span className="text-[#d4af37]">{pageLabel}</span> {t("wave9.controllerMapPanel.hintAfter", { leftMenu: padWord(profile, "leftMenu"), back: padWord(profile, "back") })}
         </span>
         <button
           type="button"
@@ -238,7 +238,7 @@ export default function ControllerMapPanel({
               : "border-[#d4af37]/50 text-[#e8c86a] hover:bg-[#d4af37]/10"
           }`}
         >
-          <X className="h-3.5 w-3.5" /> Close
+          <X className="h-3.5 w-3.5" /> {t("wave9.controllerMapPanel.closeButton")}
         </button>
       </div>
 
@@ -250,7 +250,7 @@ export default function ControllerMapPanel({
         <svg
           viewBox={layout.viewBox}
           role="img"
-          aria-label={`Controller map for ${profile.displayName}`}
+          aria-label={t("wave9.controllerMapPanel.mapAria", { name: profile.displayName })}
           className="mx-auto mt-1 w-full max-w-[720px]"
         >
           <path d={layout.bodyPath} fill={palette.bodyFill} stroke={palette.bodyStroke} strokeWidth={2} />
@@ -290,9 +290,9 @@ export default function ControllerMapPanel({
                   {node.name}
                 </span>{" "}
                 <span className={unused && !isLit ? "opacity-55" : ""}>{node.job}</span>
-                {node.pressJob ? <span> · press: {node.pressJob}</span> : null}
+                {node.pressJob ? <span>{t("wave9.controllerMapPanel.pressJob", { job: node.pressJob })}</span> : null}
                 {node.panelJob ? (
-                  <span className={isLit ? "" : "opacity-60"}> · in a panel: {node.panelJob}</span>
+                  <span className={isLit ? "" : "opacity-60"}>{t("wave9.controllerMapPanel.panelJob", { job: node.panelJob })}</span>
                 ) : null}
               </li>
             );
@@ -304,11 +304,7 @@ export default function ControllerMapPanel({
             isLight ? "text-[#6B5B36]" : "text-white/40"
           }`}
         >
-          Buttons marked “{NOT_USED_IN_WORLD}” do nothing here — the World never reads them
-          {profile.family === "playstation" && profile.displayName.includes("DualSense")
-            ? ", and the mute button never reaches the browser at all"
-            : ""}
-          .
+          {t("wave9.controllerMapPanel.footer", { notUsed: NOT_USED_IN_WORLD, mute: profile.family === "playstation" && profile.displayName.includes("DualSense") ? t("wave9.controllerMapPanel.muteNote") : "" })}
         </p>
       </div>
     </div>
