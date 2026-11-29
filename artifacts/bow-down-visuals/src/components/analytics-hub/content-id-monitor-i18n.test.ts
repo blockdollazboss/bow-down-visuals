@@ -1,7 +1,7 @@
 /**
  * ContentIdMonitor i18n keying (Stack-50 Wave 8, W8-B03).
  *
- * Keyed into `contentIdMonitor.*` (92 keys) across all 10 catalogs (en
+ * Keyed into `contentIdMonitor.*` (96 keys) across all 10 catalogs (en
  * source; the 9 non-en catalogs carry the English text verbatim,
  * UNREVIEWED, per the house pattern — no agent translation; the
  * money-adjacent copy — the revenue log form labels and amounts copy —
@@ -44,8 +44,8 @@ describe("ContentIdMonitor is wired to the contentIdMonitor namespace", () => {
 });
 
 describe("contentIdMonitor catalog parity across all 10 catalogs", () => {
-  it("en carries the full namespace (92 keys, flattened)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(92);
+  it("en carries the full namespace (96 keys, flattened)", () => {
+    expect(Object.keys(CATS.en!).length).toBe(96);
   });
 
   it("every catalog carries the same key set, non-empty, English-verbatim UNREVIEWED", () => {
@@ -60,7 +60,7 @@ describe("contentIdMonitor catalog parity across all 10 catalogs", () => {
   });
 
   it("every literal contentIdMonitor key in the component resolves in en", () => {
-    const refs = new Set([...src.matchAll(/contentIdMonitor\.([A-Za-z0-9]+(?:\.[A-Za-z0-9-]+)*)/g)].map((m) => m[1]!));
+    const refs = new Set([...src.matchAll(/contentIdMonitor\.([A-Za-z0-9_]+(?:\.[A-Za-z0-9_-]+)*)/g)].map((m) => m[1]!));
     expect(refs.size).toBeGreaterThan(0);
     for (const r of refs) expect(CATS.en![r], r).toBeTypeOf("string");
   });

@@ -81,9 +81,9 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export default function Contests() {
-  usePageTitle("Contests", "Run fan contests and giveaways with entry tracking and a provably fair winner draw.");
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
+  usePageTitle(t("nav.contests"), t("contests.run_fan_contests_and_giveaways_with_entry"));
   const { user, getAccessToken } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
   const { addAsset } = useHubProject();
@@ -131,12 +131,12 @@ export default function Contests() {
     setListLoadError(false);
     try {
       const res = await fetch("/api/contests");
-      if (!res.ok) throw new Error("Could not load contests");
+      if (!res.ok) throw new Error(t("contests.could_not_load_contests"));
       const data = (await res.json()) as { contests?: ContestSummary[] };
       setContests(data.contests ?? []);
     } catch (e) {
       setListLoadError(true);
-      setError(plainErrorText(e, "Could not load contests"));
+      setError(plainErrorText(e, t("contests.could_not_load_contests")));
     } finally {
       setLoading(false);
     }
@@ -153,7 +153,7 @@ export default function Contests() {
     setWinner(null);
     try {
       const res = await fetch(`/api/contests/${id}`);
-      if (!res.ok) throw new Error("Could not load contest");
+      if (!res.ok) throw new Error(t("contests.could_not_load_contest"));
       const data = (await res.json()) as {
         contest?: ContestSummary;
         entries?: ContestEntry[];
@@ -165,7 +165,7 @@ export default function Contests() {
       setEntryMethod(data.contest?.entryMethods?.[0] ?? "follow");
       setAnnounceUrl(data.contest?.announcementImageUrl ?? null);
     } catch (e) {
-      setError(plainErrorText(e, "Could not load contest"));
+      setError(plainErrorText(e, t("contests.could_not_load_contest")));
     } finally {
       setDetailLoading(false);
     }
@@ -211,7 +211,7 @@ export default function Contests() {
         }),
       });
       const data = (await res.json()) as { contest?: ContestSummary; error?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not create contest"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("contests.could_not_create_contest")));
       setShowBuilder(false);
       setTitle("");
       setPrize("");
@@ -221,7 +221,7 @@ export default function Contests() {
       setEndsAt("");
       openDetail(data.contest!.id);
     } catch (e) {
-      setError(plainErrorText(e, "Could not create contest"));
+      setError(plainErrorText(e, t("contests.could_not_create_contest")));
     } finally {
       setCreating(false);
     }
@@ -238,11 +238,11 @@ export default function Contests() {
         body: JSON.stringify({ handle: entryHandle.trim(), entryMethod }),
       });
       const data = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not add entry"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("contests.could_not_add_entry")));
       setEntryHandle("");
       loadDetail(detail.id);
     } catch (e) {
-      setError(plainErrorText(e, "Could not add entry"));
+      setError(plainErrorText(e, t("contests.could_not_add_entry")));
     } finally {
       setAddingEntry(false);
     }
@@ -256,7 +256,7 @@ export default function Contests() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isVerified: !entry.is_verified }),
       });
-      if (!res.ok) throw new Error("Could not update entry");
+      if (!res.ok) throw new Error(t("contests.could_not_update_entry"));
       setEntries((prev) =>
         prev.map((e) => (e.id === entry.id ? { ...e, is_verified: !e.is_verified } : e)),
       );
@@ -264,13 +264,13 @@ export default function Contests() {
         s ? { ...s, verified: s.verified + (entry.is_verified ? -1 : 1) } : s,
       );
     } catch (e) {
-      setError(plainErrorText(e, "Could not update entry"));
+      setError(plainErrorText(e, t("contests.could_not_update_entry")));
     }
   }
 
   async function drawWinner() {
     if (!detail || drawing) return;
-    if (!window.confirm("Draw the winner now? This ends the contest and locks the audit log.")) return;
+    if (!window.confirm(t("contests.draw_the_winner_now_this_ends_the_contest"))) return;
     setDrawing(true);
     setError(null);
     try {
@@ -280,11 +280,11 @@ export default function Contests() {
         contest?: ContestSummary;
         error?: string;
       };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not draw winner"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("contests.could_not_draw_winner")));
       setWinner(data.winner ?? null);
       loadDetail(detail.id);
     } catch (e) {
-      setError(plainErrorText(e, "Could not draw winner"));
+      setError(plainErrorText(e, t("contests.could_not_draw_winner")));
     } finally {
       setDrawing(false);
     }
@@ -312,14 +312,14 @@ export default function Contests() {
         setOutOfCredits(true);
         return;
       }
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not generate announcement"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("contests.could_not_generate_announcement")));
       setAnnounceUrl(data.url ?? null);
       /* The winner graphic flows into the hub project — announce it anywhere. */
       if (data.url) {
-        try { addAsset({ kind: "image", url: data.url, label: `Contest winner — ${winner?.handle || detail.title}`, detail: "Winner announcement" }); } catch { /* non-fatal */ }
+        try { addAsset({ kind: "image", url: data.url, label: `Contest winner — ${winner?.handle || detail.title}`, detail: t("contests.winner_announcement") }); } catch { /* non-fatal */ }
       }
     } catch (e) {
-      setError(plainErrorText(e, "Could not generate announcement"));
+      setError(plainErrorText(e, t("contests.could_not_generate_announcement")));
     } finally {
       setAnnouncing(false);
     }
@@ -501,7 +501,7 @@ export default function Contests() {
                   className={`inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed ${(!title.trim() || !prize.trim() || methods.size === 0) && !creating ? (isLight ? "border border-[#C9A84C]/60 bg-[#EFE3C2] text-[#7A5A12] shadow-none" : "border border-primary/30 bg-primary/20 text-primary/70 shadow-none") : "bg-primary text-black hover:brightness-110"}`}
                 >
                   {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trophy className="h-4 w-4" />}
-                  Launch contest — free
+                  {t("contests.launch_contest_free")}
                 </button>
               </div>
             )}
@@ -511,8 +511,8 @@ export default function Contests() {
             ) : listLoadError ? (
               <div className={`mt-8 rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <AlertTriangle className="h-8 w-8 text-primary/70 mx-auto mb-3" />
-                <p className="text-white/60">Couldn't load your contests — that's a failed load, not an empty list.</p>
-                <button type="button" onClick={() => void loadContests()} className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-black hover:brightness-110">Try again</button>
+                <p className="text-white/60">{t("contests.couldn_t_load_your_contests_that_s_a_failed")}</p>
+                <button type="button" onClick={() => void loadContests()} className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-black hover:brightness-110">{t("shop.retryLoad")}</button>
               </div>
             ) : contests.length === 0 ? (
               <div className={`mt-8 rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
@@ -535,8 +535,8 @@ export default function Contests() {
                     </div>
                     <p className="mt-1 text-sm text-primary/90">🏆 {c.prize}</p>
                     <div className="mt-3 flex items-center gap-4 text-xs text-white/45">
-                      <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {c.entryCount} entries</span>
-                      <span>{c.entryMethods.length} entry methods</span>
+                      <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {c.entryCount} {t("contests.entries")}</span>
+                      <span>{c.entryMethods.length} {t("contests.entry_methods_2")}</span>
                     </div>
                   </button>
                 ))}
@@ -609,7 +609,7 @@ export default function Contests() {
                         maxLength={80}
                         className="flex-1 rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-2.5 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
                       />
-                      <select aria-label="Entry method"
+                      <select aria-label={t("worldRemainder.taiEntryMethodAria")}
                         value={entryMethod}
                         onChange={(e) => setEntryMethod(e.target.value)}
                         className="rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-2.5 text-white outline-none focus:border-primary/60"
@@ -643,10 +643,10 @@ export default function Contests() {
                                   ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                                   : "border-white/15 text-white/45 hover:border-white/30"
                               }`}
-                              title={e.is_verified ? "Verified — click to unverify" : "Click to verify (fraud check passed)"}
+                              title={e.is_verified ? t("contests.verified_click_to_unverify") : t("contests.click_to_verify_fraud_check_passed")}
                             >
                               <ShieldCheck className="h-3 w-3" />
-                              {e.is_verified ? "Verified" : "Verify"}
+                              {e.is_verified ? t("contests.verified") : t("worldRemainder.taiVerifyButton")}
                             </button>
                           </div>
                         ))}
@@ -663,7 +663,7 @@ export default function Contests() {
                       <div className="flex items-center gap-2 text-emerald-300">
                         <CheckCircle2 className="h-5 w-5" />
                         <p className="font-bold">
-                          Winner: {winner?.handle ?? entries.find((e) => e.id === detail.winnerEntryId)?.handle ?? "—"}
+                          {t("contests.winner")} {winner?.handle ?? entries.find((e) => e.id === detail.winnerEntryId)?.handle ?? "—"}
                         </p>
                       </div>
                       {detail.drawAudit && (
@@ -697,7 +697,7 @@ export default function Contests() {
                         className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-black hover:brightness-110 disabled:opacity-40"
                       >
                         {drawing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Dices className="h-4 w-4" />}
-                        Draw winner — free
+                        {t("contests.draw_winner_free")}
                       </button>
                       {(stats?.verified ?? 0) === 0 && (
                         <p className="mt-2 text-xs text-white/40">{t("contests.verify_at_least_one_entry_first")}</p>
@@ -727,7 +727,7 @@ export default function Contests() {
                             <ShareMenu
                               getToken={getAccessToken}
                               shareUrl={announceUrl}
-                              text={`Winner announced${winner?.handle ? `: @${winner.handle}` : ""} — via Bow Down Visuals`}
+                              text={`${t("contests.winner_announced")}${winner?.handle ? `: @${winner.handle}` : ""}${t("contests.via_bow_down_visuals")}`}
                               contentType="image"
                               contentId={detail.id}
                             />
@@ -741,7 +741,7 @@ export default function Contests() {
                         className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-black hover:brightness-110 disabled:opacity-40"
                       >
                         {announcing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                        Generate graphic — 1 Visual Buc
+                        {t("contests.generate_graphic_1_visual_buc")}
                       </button>
                     )}
                   </div>

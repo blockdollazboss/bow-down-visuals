@@ -114,11 +114,11 @@ export default function LevelUpModal({ level, onClose }: { level: number; onClos
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(201,168,76,0.85)";
     ctx.font = "700 44px system-ui, sans-serif";
-    ctx.fillText("BOW DOWN VISUALS", W / 2, 200);
+    ctx.fillText(t("levelUpModal.bow_down_visuals"), W / 2, 200);
 
     ctx.fillStyle = GOLD;
     ctx.font = "900 130px system-ui, sans-serif";
-    ctx.fillText("LEVEL UP", W / 2, 400);
+    ctx.fillText(t("retentionDelight.levelUp_title"), W / 2, 400);
 
     ctx.font = "120px system-ui, sans-serif";
     ctx.fillStyle = GOLD;
@@ -135,7 +135,7 @@ export default function LevelUpModal({ level, onClose }: { level: number; onClos
 
     ctx.fillStyle = GOLD_DEEP;
     ctx.font = "700 40px system-ui, sans-serif";
-    ctx.fillText("bowdownvisuals.com", W / 2, H - 130);
+    ctx.fillText(t("levelUpModal.bowdownvisuals_com"), W / 2, H - 130);
 
     const a = document.createElement("a");
     a.download = `bow-down-visuals-level-${clamped}.png`;
@@ -161,7 +161,7 @@ export default function LevelUpModal({ level, onClose }: { level: number; onClos
         <button
           type="button"
           onClick={onClose}
-          aria-label="Dismiss"
+          aria-label={t("makeVideo.dismiss")}
           className="absolute top-3 right-3 rounded-full p-1.5 text-white/40 hover:text-white hover:bg-white/10 transition-colors z-10"
         >
           <X className="h-5 w-5" />
@@ -213,12 +213,12 @@ export default function LevelUpModal({ level, onClose }: { level: number; onClos
           <>
             {/* Share card preview */}
             <div className={`${isLight ? "rounded-2xl border-2 border-[#C9A84C] bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6" : "rounded-2xl border-2 border-[#C9A84C] bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6"}`}>
-              <p className={`text-[10px] font-bold tracking-[0.25em] uppercase ${isLight ? "text-[#7A5A12]" : "text-[#C9A84C]/80"}`}>Bow Down Visuals</p>
+              <p className={`text-[10px] font-bold tracking-[0.25em] uppercase ${isLight ? "text-[#7A5A12]" : "text-[#C9A84C]/80"}`}>{t("tutorials.officialBadge")}</p>
               <p className="font-display mt-2 text-3xl font-black text-[#e8c86a]">{t("retentionDelight.levelUp_title")}</p>
               <div className="mt-3"><Stars n={clamped} size="h-5 w-5" /></div>
               <p className="mt-3 text-xl font-black text-white">{info.rank}</p>
               <p className="mt-1 text-xs italic text-white/50">{info.tagline}</p>
-              <p className={`mt-4 text-[11px] font-bold ${isLight ? "text-[#7A5A12]" : "text-[#C9A84C]/70"}`}>bowdownvisuals.com</p>
+              <p className={`mt-4 text-[11px] font-bold ${isLight ? "text-[#7A5A12]" : "text-[#C9A84C]/70"}`}>{t("levelUpModal.bowdownvisuals_com")}</p>
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3">
               <button

@@ -2300,7 +2300,24 @@
     "tabLabel": "Producer Tag",
     "tabTooltip": "Cook your signature producer tag",
     "songMakerEntry": "Need a signature producer tag?",
-    "songMakerEntryCta": "Make one in Beat Maker →"
+    "songMakerEntryCta": "Make one in Beat Maker →",
+    "reverse_reverb_swell": "Reverse-reverb swell",
+    "megaphone_radio_voice": "Megaphone radio voice",
+    "squeaky_viral_tag": "Squeaky viral tag",
+    "loud_hype_man_energy": "Loud hype-man energy",
+    "dropped_menacing_low": "Dropped, menacing, low",
+    "shimmer": "Shimmer",
+    "soft_and_clear": "Soft and clear",
+    "nova": "Nova",
+    "bright_and_energetic": "Bright and energetic",
+    "onyx": "Onyx",
+    "deep_and_commanding": "Deep and commanding",
+    "fable": "Fable",
+    "expressive_storyteller": "Expressive storyteller",
+    "echo": "Echo",
+    "warm_and_resonant": "Warm and resonant",
+    "alloy": "Alloy",
+    "neutral_and_balanced": "Neutral and balanced"
   },
   "beats": {
     "errorTitleUrlRequired": "Title and audio URL are required.",
@@ -3398,7 +3415,27 @@
     "verify_at_least_one_entry_first": "Verify at least one entry first.",
     "ai_generated_gold_black_announce": "AI-generated gold/black announcement graphic with the winner's handle — 100 Visual Bucs.",
     "download": "Download",
-    "share": "Share"
+    "share": "Share",
+    "generate_graphic_1_visual_buc": "Generate graphic — 1 Visual Buc",
+    "draw_winner_free": "Draw winner — free",
+    "winner": "Winner:",
+    "verified_click_to_unverify": "Verified — click to unverify",
+    "click_to_verify_fraud_check_passed": "Click to verify (fraud check passed)",
+    "entry_methods_2": "entry methods",
+    "entries": "entries",
+    "couldn_t_load_your_contests_that_s_a_failed": "Couldn't load your contests — that's a failed load, not an empty list.",
+    "launch_contest_free": "Launch contest — free",
+    "could_not_generate_announcement": "Could not generate announcement",
+    "could_not_draw_winner": "Could not draw winner",
+    "draw_the_winner_now_this_ends_the_contest": "Draw the winner now? This ends the contest and locks the audit log.",
+    "could_not_update_entry": "Could not update entry",
+    "could_not_add_entry": "Could not add entry",
+    "could_not_create_contest": "Could not create contest",
+    "could_not_load_contest": "Could not load contest",
+    "could_not_load_contests": "Could not load contests",
+    "run_fan_contests_and_giveaways_with_entry": "Run fan contests and giveaways with entry tracking and a provably fair winner draw.",
+    "winner_announced": "Winner announced",
+    "via_bow_down_visuals": " — via Bow Down Visuals"
   },
   "weekly_contest": {
     "aria": "Weekly creator contest",
@@ -12038,7 +12075,22 @@
     "expired": "Code expired",
     "generateNew": "Generate New Code",
     "failed": "Failed to generate code. Try again.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "something_went_wrong": "Something Went Wrong",
+    "continue_to_bow_down_visuals": "Continue to Bow Down Visuals",
+    "your_other_device_is_now_signing_in": "Your other device is now signing in.",
+    "approved_2": "Approved!",
+    "deny": "Deny",
+    "a_device_is_requesting_to_sign_in_to_your": "A device is requesting to sign in to your Bow Down Visuals account. Approve only if this was you.",
+    "approve_sign_in": "Approve Sign-In?",
+    "you_need_to_be_logged_in_on_this_device_to": "You need to be logged in on this device to approve the QR sign-in.",
+    "please_sign_in_first": "Please Sign In First",
+    "network_error": "Network error",
+    "approval_failed": "Approval failed",
+    "session_expired_please_log_in_again": "Session expired — please log in again",
+    "no_token_in_qr_code": "No token in QR code",
+    "qr_sign_in": "QR Sign-In",
+    "sign_in_to_bow_down_visuals_by_scanning_a": "Sign in to Bow Down Visuals by scanning a QR code from a signed-in device."
   },
   "scheduler": {
     "titlePrefix": "Thy",
@@ -12062,7 +12114,11 @@
       "drafts": "Drafts ({{num}})",
       "posted": "Posted",
       "community": "Community Posts",
-      "plan": "Plan"
+      "plan": "Plan",
+      "trends": "Trends",
+      "trendJacker": "Trend Jacker",
+      "vaultDrip": "Vault Drip",
+      "evergreen": "Evergreen"
     },
     "platforms": {
       "instagram": {
@@ -12215,7 +12271,17 @@
       "saveDraft": "Save as free draft",
       "unschedule": "Unschedule → move back to drafts (refunds 100 Visual Bucs)",
       "attributionNote": "Your referral link is appended on publish.",
-      "attributionChange": "Change"
+      "attributionChange": "Change",
+      "image": "Image",
+      "provenanceTitle": "Provenance — travels with this post",
+      "aiBadge": "Made with AI",
+      "noAiBadge": "No AI generation recorded",
+      "madeWith": "Made with",
+      "disclosureCaption": "{{platform}}: the AI disclosure rides in the caption when this posts.",
+      "disclosureRecordOnly": "{{platform}}: drafts can't carry a caption or AI label, so the disclosure stays on this asset's provenance record page — it is not sent to {{platform}}.",
+      "disclosureNone": "{{platform}}: no AI disclosure applies to this asset.",
+      "imageTiktokNote": "TikTok needs a video — this image post will publish to Instagram and Facebook only.",
+      "xLengthNote": "X posts cap at 280 characters — this one is {{count}}. It will still schedule, but the X copy will fail with that reason while the other platforms post. Shorten the caption to include X."
     },
     "confirm": {
       "cancel": "Cancel this scheduled post? Your reserved Visual Bucs will be refunded."
@@ -12250,7 +12316,8 @@
       "noVideo": "Upload a video first.",
       "noPlatform": "Pick at least one platform.",
       "noAccount": "Pick a connected account for: {{platforms}}.",
-      "futureTime": "Pick a date and time at least a minute in the future."
+      "futureTime": "Pick a date and time at least a minute in the future.",
+      "videoTooLarge": "That video is over 80 MB — trim it or pick a smaller file."
     },
     "communityPosts": {
       "badge": "Copywriter",
@@ -12291,7 +12358,20 @@
       "powered": "Made with Bow Down Visuals",
       "dismiss": "Dismiss"
     },
-    "plan": {}
+    "plan": {},
+    "something_went_wrong_on_our_end_your_posts": "Something went wrong on our end — your posts are safe, this page just couldn't reach them.",
+    "couldn_t_load_your_scheduled_posts": "Couldn't load your scheduled posts.",
+    "schedule_posts_and_releases_across_your": "Schedule posts and releases across your platforms with the Bow Down Visuals content calendar.",
+    "deadlines": {
+      "title": "On the clock",
+      "more": "+{{num}} more"
+    },
+    "chip": {
+      "disclosureCaption": "disclosure in caption",
+      "disclosureRecordOnly": "disclosure on record page only",
+      "disclosureNone": "no AI disclosure applies",
+      "madeWith": "Made with"
+    }
   },
   "myShop": {
     "loadShopsFailed": "Couldn't load your shops.",
@@ -13297,7 +13377,10 @@
     "calendarBannerAdd": "Add fixes as a calendar day",
     "calendarBannerDismiss": "Dismiss",
     "calendarFixDayTitle": "Retention fixes: {{title}}",
-    "calendarFixDayHook": "🩺 Fix the drop-offs: {{fixes}}"
+    "calendarFixDayHook": "🩺 Fix the drop-offs: {{fixes}}",
+    "made_with_bow_down_visuals_bowdownvisuals": "Made with Bow Down Visuals — bowdownvisuals.com",
+    "diagnosed_by_bow_down_visuals_ai_retention": "Diagnosed by Bow Down Visuals' AI Retention Doctor 🦈",
+    "biggest_leaks": "Biggest leaks:"
   },
   "planPublic": {
     "badge": "Content Plan",
@@ -14564,7 +14647,23 @@
     "errorTitle": "The vault guards tripped.",
     "errorBody": "Something glitched on our side — nothing you made was lost. Give it a second and try again, your highness.",
     "errorRetry": "Try again",
-    "emptyVaultCta": "Fill thy vault"
+    "emptyVaultCta": "Fill thy vault",
+    "request_this_spot": "Request this spot →",
+    "now_featuring": "Now featuring",
+    "bow_down_visuals_presents": "Bow Down Visuals presents",
+    "4k_masterpiece_exports": "4K Masterpiece Exports",
+    "crystal_clear_4k_quality_on_every_export": "Crystal-clear 4K quality on every export.",
+    "thy_hook_vault": "Thy Hook Vault",
+    "hooks_engineered_to_stop_the_scroll": "Hooks engineered to stop the scroll.",
+    "viral_thumbnails": "Viral Thumbnails",
+    "scroll_stopping_thumbnails_with_ai_a_b": "Scroll-stopping thumbnails with AI A/B testing.",
+    "ai_music_videos": "AI Music Videos",
+    "turn_your_songs_into_cinematic_music_videos": "Turn your songs into cinematic music videos in minutes.",
+    "invite_creators_earn_25_of_their_credit": "Invite creators, earn 25% of their credit purchases for 90 days.",
+    "loading_screen_takeover_2_500": "Loading Screen Takeover — $2,500",
+    "your_brand_on_every_loading_screen_for_7": "Your brand on every loading screen for 7 days. Unmissable.",
+    "spotlight_takeover_1_000": "Spotlight Takeover — $1,000",
+    "your_brand_over_the_drone_video_for_7_days": "Your brand over the drone video for 7 days. Prime placement."
   },
   "carouselMaker": {
     "pageTitle": "Carousel Maker",
@@ -30087,7 +30186,11 @@
     "deleteDetectionConfirm": "Delete the logged use on \"{{channel}}\"?",
     "deleteDetectionFailed": "Couldn't delete the detection.",
     "amountInvalid": "Enter an amount greater than $0.",
-    "logIncomeFailed": "Couldn't log the income."
+    "logIncomeFailed": "Couldn't log the income.",
+    "youtube_claim_payout_march": "YouTube claim payout — March",
+    "timestamp_how_much_of_the_song_contact": "Timestamp, how much of the song, contact attempts…",
+    "channel_that_used_your_music": "Channel that used your music",
+    "midnight_in_gold": "Midnight in Gold"
   },
   "photoCanvasEditor": {
     "slider_exposure": "Exposure",
@@ -32506,7 +32609,8 @@
     "validationFailedFallback": "Idea validation failed. Try again.",
     "weekLabel": "Week {{week}}",
     "whyUnderservedLabel": "Why it's underserved: ",
-    "yourOpeningLabel": "Your opening: "
+    "yourOpeningLabel": "Your opening: ",
+    "idea_validator": "Idea Validator"
   },
   "bowDownAiGuide": {
     "brandLine": "Bow Down Visuals",
@@ -32637,5 +32741,33 @@
     "retry": "Try again",
     "start": "First drop",
     "title": "Vault Drip"
+  },
+  "myCoursesPanel": {
+    "get_the_full_course": "Get the full course",
+    "the_full_course_unlocks_the_moment_you_buy": "The full course unlocks the moment you buy it — every lesson, forever.",
+    "when_you_buy_a_creator_s_course_in_their": "When you buy a creator's course in their store, it lands here — yours to learn from forever.",
+    "your_courses_wouldn_t_load": "Your courses wouldn't load.",
+    "to_see_your_courses": "to see your courses."
+  },
+  "resetPassword": {
+    "update_password": "Update Password",
+    "confirm_new_password": "Confirm new password",
+    "new_password": "New password",
+    "set_a_new_password": "Set a New Password",
+    "link_expired_or_invalid": "Link Expired or Invalid",
+    "password_updated": "Password Updated",
+    "checking_your_reset_link": "Checking your reset link...",
+    "reset_password": "Reset Password",
+    "set_a_new_password_for_your_bow_down": "Set a new password for your Bow Down Visuals account."
+  },
+  "expandSidebarButton": {
+    "show_sidebar": "Show sidebar"
+  },
+  "mobileSidebarTrigger": {
+    "open_navigation": "Open navigation"
+  },
+  "levelUpModal": {
+    "bowdownvisuals_com": "bowdownvisuals.com",
+    "bow_down_visuals": "BOW DOWN VISUALS"
   }
 }

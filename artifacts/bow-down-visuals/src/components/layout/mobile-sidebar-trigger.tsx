@@ -1,6 +1,7 @@
 import { Menu } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { useTranslation } from "react-i18next";
 
 /**
  * Floating "open navigation" button for mobile. The desktop sidebar has its
@@ -12,14 +13,15 @@ import { useIsLightTheme } from "@/hooks/use-is-light-theme";
  * never be left without a way to open navigation.
  */
 export function MobileSidebarTrigger() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { toggleSidebar } = useSidebar();
   return (
     <button
       type="button"
       onClick={toggleSidebar}
-      title="Open navigation"
-      aria-label="Open navigation"
+      title={t("mobileSidebarTrigger.open_navigation")}
+      aria-label={t("mobileSidebarTrigger.open_navigation")}
       data-testid="btn-open-sidebar-mobile"
       className={`fixed bottom-24 left-5 z-[9999] flex h-12 w-12 items-center justify-center rounded-full md:hidden
         border border-primary/40 ${isLight ? "bg-[#FBF6E9]/95" : "bg-[#171208]/85"} text-primary backdrop-blur
