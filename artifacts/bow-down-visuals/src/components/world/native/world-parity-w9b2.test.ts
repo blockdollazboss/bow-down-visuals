@@ -67,3 +67,22 @@ describe("W9-B08 — Distribute Roster + Too Lost connection/delivery docked in 
     expect(panels).toContain("/api/distribution/toolost/releases/${releaseId}/submit");
   });
 });
+
+const accountSettingsDesk = read("components/world/native/AccountSettingsDesk.tsx");
+
+describe("W9-B10 — Passkey Manager docked in the World Account Settings desk", () => {
+  it("mounts the 2D manager whole beside the change-email door", () => {
+    expect(accountSettingsDesk).toContain(
+      'import { PasskeyManager } from "@/components/Passkey";',
+    );
+    expect(accountSettingsDesk).toContain('data-testid="world-settings-passkeys"');
+    expect(accountSettingsDesk).toContain("<PasskeyManager />");
+  });
+
+  it("the manager's own rails ride inside the component (never forked)", () => {
+    const passkey = read("components/Passkey.tsx");
+    expect(passkey).toContain("/api/auth/webauthn/credentials");
+    expect(passkey).toContain("/api/auth/webauthn/register-options");
+    expect(passkey).toContain("/api/auth/webauthn/register-verify");
+  });
+});
