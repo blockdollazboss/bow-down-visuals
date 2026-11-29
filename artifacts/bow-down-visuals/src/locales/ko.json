@@ -11951,6 +11951,12 @@
       "coversLoading": "Loading covers…",
       "coversShow": "Covers"
     },
+    "academyDesk": {
+      "askCoachFeature": "Academy Ask the Coach",
+      "authorTab": "Course Builder",
+      "learningPathFeature": "Academy Learning Path",
+      "lessonFeature": "Academy Lesson"
+    },
     "directEdit": {
       "appliedNote": "타임라인에 편집이 적용되었습니다.",
       "appliedSkipped": "건너뜀: {{count}}",

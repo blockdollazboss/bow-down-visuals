@@ -12863,6 +12863,12 @@
       "coversLoading": "Loading covers…",
       "coversShow": "Covers"
     },
+    "academyDesk": {
+      "askCoachFeature": "Academy Ask the Coach",
+      "authorTab": "Course Builder",
+      "learningPathFeature": "Academy Learning Path",
+      "lessonFeature": "Academy Lesson"
+    },
     "directEdit": {
       "appliedNote": "Bearbeitungen auf deine Timeline angewendet.",
       "appliedSkipped": "Übersprungen: {{count}}",
