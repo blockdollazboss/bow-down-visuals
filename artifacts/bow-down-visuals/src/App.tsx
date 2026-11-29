@@ -2,6 +2,7 @@ import { Switch, Route, Router as WouterRouter, useLocation, useSearch, Redirect
 import { CreateRedirect } from "@/components/create-redirect";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Suspense, lazy, useEffect, Component, type ComponentType, type ErrorInfo, type ReactNode } from "react";
+import i18n from "i18next";
 import { Toaster } from "@/components/ui/toaster";
 import InquiryModalHost from "@/components/InquiryModalHost";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -272,6 +273,15 @@ function lazyWithRetry<T extends ComponentType<any>>(
  * unmounting the app into a dead blank page. Keyed by location so navigating
  * to another route clears a previous failure.
  */
+/* App-shell copy helper (W9-C13): the error boundary is a class component,
+   so it cannot call the useTranslation hook — resolve through i18n.t with
+   the English source as fallback, same contract as lib/audio-context-menu. */
+function appT(key: string, en: string): string {
+  const v = i18n.t(key) as unknown as string;
+  if (typeof v === "string" && v && v !== key) return v;
+  return en;
+}
+
 class RouteErrorBoundary extends Component<
   { children: ReactNode },
   { error: Error | null }
@@ -342,23 +352,23 @@ class RouteErrorBoundary extends Component<
                   character icon asset (same mark as the app icon). */}
               <img
                 src={`${import.meta.env.BASE_URL}icon-192.png`}
-                alt="Thy Cheat Code, the King Shark"
+                alt={appT("appShell.thy_cheat_code_the_king_shark", "Thy Cheat Code, the King Shark")}
                 className="h-full w-full object-cover"
                 draggable={false}
               />
             </div>
             <p className="text-white font-bold text-lg">
-              The vault guards tripped.
+              {appT("delight.errorTitle", "The vault guards tripped.")}
             </p>
             <p className="text-white/40 text-sm leading-relaxed">
-              Something glitched on our side — nothing you made was lost. Give it a second and try again, your highness.
+              {appT("appShell.something_glitched_on_our_side_nothing", "Something glitched on our side — nothing you made was lost. Give it a second and try again, your highness.")}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
               className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-black hover:brightness-110 transition"
             >
-              Try again
+              {appT("shop.retryLoad", "Try again")}
             </button>
           </div>
         </div>

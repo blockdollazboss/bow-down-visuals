@@ -9,6 +9,7 @@ import {
   settleWithin,
   SIGN_IN_ATTEMPT_TIMEOUT_MS,
 } from "@/lib/auth-signin";
+import { useTranslation } from "react-i18next";
 
 interface Profile {
   id: string;
@@ -98,6 +99,7 @@ function isJwtExpired(token: string): boolean {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -155,7 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase) {
       console.error(
         "[AuthContext] Supabase client is null. " +
-        "Ensure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set in Replit Secrets."
+        t("auth.ensure_vite_supabase_url_and_vite_supabase")
       );
       setLoading(false);
       return () => { registerSessionHooks(null); };
@@ -170,7 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
          * treat the visitor as signed out — ProtectedRoute then sends them to
          * /login instead of hanging on a dead loading screen. */
         const timeout = new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error("auth bootstrap timeout")), 15000),
+          setTimeout(() => reject(new Error(t("auth.auth_bootstrap_timeout"))), 15000),
         );
         const work = (async () => {
           const { data: { session } } = await client.auth.getSession();
@@ -340,7 +342,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return { error: null };
     } catch (err) {
-      return { error: plainErrorText(err, "Login failed") };
+      return { error: plainErrorText(err, t("auth.login_failed")) };
     }
   }
 
@@ -388,7 +390,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       return { error: error?.message ?? null };
     } catch (err) {
-      return { error: plainErrorText(err, "Could not send the sign-in link") };
+      return { error: plainErrorText(err, t("auth.could_not_send_the_sign_in_link")) };
     }
   }
 

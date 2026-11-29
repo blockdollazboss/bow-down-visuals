@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { balanceComposition } from "@/lib/balance";
 import { balanceReadFromAuth } from "@/lib/credits-gate";
 import { TemporaryBucsNote } from "@/components/BalanceBreakdown";
+import { useTranslation } from "react-i18next";
 
 interface ConfirmRequest {
   cost: number;
@@ -22,6 +23,7 @@ interface CreditConfirmContextValue {
 const CreditConfirmContext = createContext<CreditConfirmContextValue | null>(null);
 
 export function CreditConfirmProvider({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   const { profile, loading, user, refreshProfile } = useAuth();
   const [request, setRequest] = useState<ConfirmRequest | null>(null);
   const resolverRef = useRef<((v: boolean) => void) | null>(null);
@@ -77,7 +79,7 @@ export function CreditConfirmProvider({ children }: { children: ReactNode }) {
           onClick={() => close(false)}
           role="dialog"
           aria-modal="true"
-          aria-label="Confirm Visual Buc spend"
+          aria-label={t("creditConfirm.confirm_visual_buc_spend")}
         >
           <div
             className="w-full max-w-sm rounded-2xl border border-primary/30 bg-[#0d0d0f] p-6 shadow-2xl shadow-primary/10"
@@ -89,14 +91,14 @@ export function CreditConfirmProvider({ children }: { children: ReactNode }) {
                   <VisualBucsIcon className="h-6 w-6" />
                 </div>
                 <div>
-                  <h3 className="font-black text-white text-lg leading-tight">Spend Visual Bucs?</h3>
+                  <h3 className="font-black text-white text-lg leading-tight">{t("creditConfirm.spend_visual_bucs")}</h3>
                   <p className="text-xs text-white/50">{request.feature}</p>
                 </div>
               </div>
               <button
                 onClick={() => close(false)}
                 className="text-white/40 hover:text-white transition-colors"
-                aria-label="Cancel"
+                aria-label={t("common.cancel")}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -108,16 +110,16 @@ export function CreditConfirmProvider({ children }: { children: ReactNode }) {
 
             <div className="rounded-xl bg-white/[0.04] border border-white/10 p-4 mb-4 space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-white/50">Cost</span>
-                <span className="font-black text-primary">{request.cost.toLocaleString("en-US")} Visual Bucs</span>
+                <span className="text-white/50">{t("creditConfirm.cost")}</span>
+                <span className="font-black text-primary">{request.cost.toLocaleString("en-US")} {t("common.visualBucs")}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-white/50">Your balance</span>
+                <span className="text-white/50">{t("creditConfirm.your_balance")}</span>
                 <span className="font-bold text-white">
                   {provenBalance !== null
                     ? `${provenBalance.toLocaleString("en-US")} Visual Bucs`
                     : balanceRead.status === "failed"
-                      ? "Couldn't check"
+                      ? t("creditConfirm.couldn_t_check")
                       : "Checking…"}
                 </span>
               </div>
@@ -127,7 +129,7 @@ export function CreditConfirmProvider({ children }: { children: ReactNode }) {
                 </p>
               )}
               <div className="flex justify-between text-sm border-t border-white/10 pt-2">
-                <span className="text-white/50">After</span>
+                <span className="text-white/50">{t("lufs.after")}</span>
                 <span className={`font-bold ${affordable ? "text-white" : "text-red-400"}`}>
                   {provenBalance !== null
                     ? `${(provenBalance - request.cost).toLocaleString("en-US")} Visual Bucs`
@@ -140,7 +142,7 @@ export function CreditConfirmProvider({ children }: { children: ReactNode }) {
               <div className="flex items-center gap-2 rounded-lg bg-white/[0.04] border border-white/10 p-3 mb-4" role="status">
                 <Loader2 className="h-4 w-4 text-white/50 shrink-0 animate-spin" />
                 <p className="text-xs text-white/60">
-                  Checking your balance — you can confirm as soon as it lands.
+                  {t("creditConfirm.checking_your_balance_you_can_confirm_as")}
                 </p>
               </div>
             )}
@@ -149,13 +151,13 @@ export function CreditConfirmProvider({ children }: { children: ReactNode }) {
               <div className="flex items-center gap-2 rounded-lg bg-red-500/10 border border-red-500/30 p-3 mb-4" role="alert">
                 <AlertTriangle className="h-4 w-4 text-red-400 shrink-0" />
                 <p className="text-xs text-red-300">
-                  We couldn't check your balance, so we can't tell whether you have enough. Nothing was charged.{" "}
+                  {t("creditConfirm.we_couldn_t_check_your_balance_so_we_can_t")}{" "}
                   <button
                     type="button"
                     className="underline font-bold inline-flex items-center gap-1"
                     onClick={() => void refreshProfile()}
                   >
-                    <RefreshCw className="h-3 w-3" /> Try again
+                    <RefreshCw className="h-3 w-3" /> {t("shop.retryLoad")}
                   </button>
                 </p>
               </div>
@@ -165,9 +167,9 @@ export function CreditConfirmProvider({ children }: { children: ReactNode }) {
               <div className="flex items-center gap-2 rounded-lg bg-red-500/10 border border-red-500/30 p-3 mb-4">
                 <AlertTriangle className="h-4 w-4 text-red-400 shrink-0" />
                 <p className="text-xs text-red-300">
-                  Not enough Visual Bucs.{" "}
+                  {t("creditConfirm.not_enough_visual_bucs")}{" "}
                   <a href="/pricing" className="underline font-bold" onClick={() => close(false)}>
-                    Get more Visual Bucs
+                    {t("creditConfirm.get_more_visual_bucs")}
                   </a>
                 </p>
               </div>
@@ -179,14 +181,14 @@ export function CreditConfirmProvider({ children }: { children: ReactNode }) {
                 className="flex-1"
                 onClick={() => close(false)}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button
                 className="flex-1 bg-primary text-black font-black hover:bg-primary/90"
                 onClick={() => close(true)}
                 disabled={provenBalance === null || !affordable}
               >
-                Confirm — {request.cost} Visual Bucs
+                {t("creditConfirm.confirm")} {request.cost} {t("common.visualBucs")}
               </Button>
             </div>
           </div>

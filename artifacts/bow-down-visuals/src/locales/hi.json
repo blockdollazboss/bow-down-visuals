@@ -49,7 +49,11 @@
     "resendAgain": "Resend again",
     "resendConfirmation": "Resend confirmation email",
     "magicLinkSent": "Sign-in link sent — check {{email}} and tap the link to sign in.",
-    "magicLink": "Email me a sign-in link"
+    "magicLink": "Email me a sign-in link",
+    "could_not_send_the_sign_in_link": "Could not send the sign-in link",
+    "login_failed": "Login failed",
+    "auth_bootstrap_timeout": "auth bootstrap timeout",
+    "ensure_vite_supabase_url_and_vite_supabase": "Ensure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set in Replit Secrets."
   },
   "commercePixels": {
     "title": "ट्रैकिंग पिक्सेल",
@@ -32465,5 +32469,28 @@
     "tapToStartTitle": "Tap to Start Timeline Preview",
     "timelineActiveBadge": "Timeline Active",
     "videoError": "Video error scene {{n}}: code {{code}}"
+  },
+  "creditConfirm": {
+    "confirm": "Confirm —",
+    "get_more_visual_bucs": "Get more Visual Bucs",
+    "not_enough_visual_bucs": "Not enough Visual Bucs.",
+    "we_couldn_t_check_your_balance_so_we_can_t": "We couldn't check your balance, so we can't tell whether you have enough. Nothing was charged.",
+    "checking_your_balance_you_can_confirm_as": "Checking your balance — you can confirm as soon as it lands.",
+    "couldn_t_check": "Couldn't check",
+    "your_balance": "Your balance",
+    "cost": "Cost",
+    "spend_visual_bucs": "Spend Visual Bucs?",
+    "confirm_visual_buc_spend": "Confirm Visual Buc spend"
+  },
+  "communityUi": {
+    "live_now": "Live now 🦈",
+    "copy_a_shareable_link_your_referral_code": "Copy a shareable link (your referral code rides along)",
+    "copy_your_link": "Copy your link:",
+    "something_glitched_try_again": "Something glitched — try again.",
+    "loading": "Loading"
+  },
+  "appShell": {
+    "thy_cheat_code_the_king_shark": "Thy Cheat Code, the King Shark",
+    "something_glitched_on_our_side_nothing": "Something glitched on our side — nothing you made was lost. Give it a second and try again, your highness."
   }
 }

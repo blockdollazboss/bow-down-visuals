@@ -2,6 +2,7 @@ import { plainErrorText } from "./api-error";
 import { useCallback, useEffect, useState } from "react";
 import { Share2, Check, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 
 /* ─── Community UI shared kit (Worker 9: groups / events / DMs / explore) ──
    Gold/black luxury, cheat-code voice. Link-graph helpers keep every
@@ -28,6 +29,7 @@ export function timeAgo(iso: string | Date | null): string {
 
 /* Bound API caller (auth header attached when signed in). */
 export function useCommunityApi() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const call = useCallback(
     async (path: string, opts: { method?: string; body?: unknown } = {}) => {
@@ -47,7 +49,7 @@ export function useCommunityApi() {
            with a structured refusal — e.g. a tier-gated channel's
            knock door (tier_gate) — can render it instead of a bare
            error line. */
-        const err = new Error(data.error ?? "Something glitched — try again.") as Error & { data?: unknown; status?: number };
+        const err = new Error(data.error ?? t("communityUi.something_glitched_try_again")) as Error & { data?: unknown; status?: number };
         err.data = data;
         err.status = res.status;
         throw err;
@@ -66,7 +68,9 @@ export function useCommunityApi() {
 }
 
 /* Share button: copies a ?ref=CODE link (referral loop). */
-export function ShareButton({ path, label = "Share" }: { path: string; label?: string }) {
+export function ShareButton({ path, label }: { path: string; label?: string }) {
+  const { t } = useTranslation();
+  const buttonLabel = label ?? t("common.share");
   const api = useCommunityApi();
   const [code, setCode] = useState<string>("");
   const [copied, setCopied] = useState(false);
@@ -86,20 +90,21 @@ export function ShareButton({ path, label = "Share" }: { path: string; label?: s
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         } catch {
-          window.prompt("Copy your link:", url);
+          window.prompt(t("communityUi.copy_your_link"), url);
         }
       }}
       className="inline-flex items-center gap-1.5 rounded-full border border-[#e8c86a]/30 bg-[#e8c86a]/10 px-3 py-1.5 text-xs font-semibold text-[#e8c86a] hover:bg-[#e8c86a]/20 transition"
-      title="Copy a shareable link (your referral code rides along)"
+      title={t("communityUi.copy_a_shareable_link_your_referral_code")}
     >
       {copied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
-      {copied ? "Copied" : label}
+      {copied ? t("home.copied") : buttonLabel}
     </button>
   );
 }
 
 /* Live countdown to a future date. */
 export function Countdown({ to, className = "" }: { to: string | Date; className?: string }) {
+  const { t } = useTranslation();
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -116,7 +121,7 @@ export function Countdown({ to, className = "" }: { to: string | Date; className
       <span className="text-[10px] uppercase tracking-wider text-white/50">{label}</span>
     </span>
   );
-  if (ms === 0) return <span className={`text-[#e8c86a] font-semibold ${className}`}>Live now 🦈</span>;
+  if (ms === 0) return <span className={`text-[#e8c86a] font-semibold ${className}`}>{t("communityUi.live_now")}</span>;
   return (
     <div className={`flex gap-2 ${className}`}>
       {cell(d, "days")}{cell(h, "hrs")}{cell(m, "min")}{cell(s, "sec")}
@@ -124,10 +129,12 @@ export function Countdown({ to, className = "" }: { to: string | Date; className
   );
 }
 
-export function Loading({ label = "Loading" }: { label?: string }) {
+export function Loading({ label }: { label?: string }) {
+  const { t } = useTranslation();
+  const labelText = label ?? t("communityUi.loading");
   return (
     <div className="flex items-center justify-center gap-2 py-16 text-white/60">
-      <Loader2 className="h-5 w-5 animate-spin text-[#e8c86a]" /> {label}…
+      <Loader2 className="h-5 w-5 animate-spin text-[#e8c86a]" /> {labelText}…
     </div>
   );
 }
@@ -148,6 +155,7 @@ export function friendlyLoadError(e: unknown, what: string): string {
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className="mx-auto max-w-xl rounded-xl border border-red-500/30 bg-red-950/30 p-6 text-center">
       <p className="text-red-200">{message}</p>
@@ -157,7 +165,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
           onClick={onRetry}
           className="mt-3 rounded-full bg-[#e8c86a] px-4 py-1.5 text-sm font-bold text-black hover:bg-[#f5d67e]"
         >
-          Try again
+          {t("shop.retryLoad")}
         </button>
       )}
     </div>
