@@ -135,7 +135,7 @@ export function ReversalsBench({ isLight }: { isLight: boolean }) {
         throw new Error(t("worldAdminDesk.reversalsConflict"));
       }
       if (status < 200 || status >= 300) {
-        throw new Error(apiErrorMessage(data, `Request failed (${status})`));
+        throw new Error(apiErrorMessage(data, t("wave9.adminOpsDesk.requestFailed", { status })));
       }
       setConfirmFor(null);
       reload();
@@ -858,7 +858,7 @@ export function UsersBench({ isLight }: { isLight: boolean }) {
   async function lookup(addr: string) {
     await act.run("user:lookup", async () => {
       const parsed = parseUserLookup(await api.get(adminUserLookupPath(addr.trim())));
-      if (!parsed) throw new Error("lookup shape");
+      if (!parsed) throw new Error(t("wave9.adminOpsDesk.lookupShape"));
       setFound(parsed.user);
       setMissed(parsed.user === null);
       setConfirmBan(false);
@@ -1186,6 +1186,7 @@ export function OrdersBench({ isLight }: { isLight: boolean }) {
    otherwise. */
 
 function DiscordEnvBadge({
+  const { t } = useTranslation();
   ok,
   label,
   isLight,
@@ -1203,13 +1204,15 @@ function DiscordEnvBadge({
       }`}
       data-testid={ok ? "world-discord-key-set" : "world-discord-key-unset"}
     >
-      {label}: {ok ? "set" : "not set up"}
+      {label}: {ok ? t("wave9.adminOpsDesk.setWord") : t("wave9.adminOpsDesk.notSetUp")}
     </span>
   );
 }
 
 export function DiscordBench({ isLight }: { isLight: boolean }) {
   const { i18n } = useTranslation();
+export function DiscordBench({ isLight }: { isLight: boolean }) {
+  const { t, i18n } = useTranslation();
   const cls = adminCls(isLight);
   const api = useAdminApi();
   const cfg = useBench(async (a) => parseDiscordBotConfig(await a.get(DISCORD_BOT_CONFIG_PATH)));
@@ -1236,7 +1239,7 @@ export function DiscordBench({ isLight }: { isLight: boolean }) {
     if (installBlocked) return;
     await act.run("discord:install", async () => {
       const url = parseDiscordInstallUrl(await api.get(DISCORD_BOT_INSTALL_URL_PATH));
-      if (!url) throw new Error("install shape");
+      if (!url) throw new Error(t("wave9.adminOpsDesk.installShape"));
       setInstallUrl(url);
       setCopied(false);
       return undefined;
@@ -1248,15 +1251,15 @@ export function DiscordBench({ isLight }: { isLight: boolean }) {
     await act.run("discord:save", async () => {
       await api.send(DISCORD_BOT_CONFIG_PATH, "POST", buildDiscordBotConfigBody(draft));
       cfg.reload();
-      return "Wiring saved — the bot announces from the next Go Live.";
+      return t("wave9.adminOpsDesk.wiringSaved");
     });
   }
 
   return (
     <BenchSection
       isLight={isLight}
-      title="Discord Bot"
-      blurb="The Live Companion bot's wiring — which server keys are in, the install link, and where go-live announcements land."
+      title={t("wave9.adminOpsDesk.discordTitle")}
+      blurb={t("wave9.adminOpsDesk.discordBlurb")}
     >
       {act.denied ? (
         <BenchDenied isLight={isLight} />
@@ -1266,9 +1269,9 @@ export function DiscordBench({ isLight }: { isLight: boolean }) {
             <div>
               {/* Server status — presence only, never a value. */}
               <div className="flex flex-wrap gap-2">
-                <DiscordEnvBadge ok={read.env.clientIdSet} label="Discord client ID" isLight={isLight} />
-                <DiscordEnvBadge ok={read.env.botTokenSet} label="Bot token" isLight={isLight} />
-                <DiscordEnvBadge ok={read.env.sharedSecretSet} label="Shared secret" isLight={isLight} />
+                <DiscordEnvBadge ok={read.env.clientIdSet} label={t("wave9.adminOpsDesk.clientIdLabel")} isLight={isLight} />
+                <DiscordEnvBadge ok={read.env.botTokenSet} label={t("wave9.adminOpsDesk.botTokenLabel")} isLight={isLight} />
+                <DiscordEnvBadge ok={read.env.sharedSecretSet} label={t("wave9.adminOpsDesk.sharedSecretLabel")} isLight={isLight} />
               </div>
               {unconfigured ? (
                 <p className={`mt-2 text-xs ${cls.subCls}`} data-testid="world-discord-setup-note">
@@ -1297,14 +1300,14 @@ export function DiscordBench({ isLight }: { isLight: boolean }) {
                   ) : (
                     <p className={`text-sm ${cls.subCls}`}>
                       {live.data.configured
-                        ? "Not live on Discord right now."
-                        : "The bot isn't wired to a server yet, so nothing reports live."}
+                        ? t("wave9.adminOpsDesk.notLiveNow")
+                        : t("wave9.adminOpsDesk.notWired")}
                     </p>
                   )
                 ) : live.phase === "failed" ? (
-                  <p className={`text-sm ${cls.subCls}`}>The live state couldn&apos;t be read.</p>
+                  <p className={`text-sm ${cls.subCls}`}>{ t("wave9.adminOpsDesk.liveReadFailed")}</p>
                 ) : (
-                  <p className={`text-sm ${cls.subCls}`}>Checking the live state…</p>
+                  <p className={`text-sm ${cls.subCls}`}>{ t("wave9.adminOpsDesk.checkingLive")}</p>
                 )}
               </div>
 
@@ -1316,12 +1319,11 @@ export function DiscordBench({ isLight }: { isLight: boolean }) {
                   disabled={installBlocked || act.busy !== null}
                   onClick={() => void loadInstallUrl()}
                 >
-                  <BusyLabel busy={act.busy === "discord:install"}>Get the install link</BusyLabel>
+                  <BusyLabel busy={act.busy === "discord:install"}>{t("wave9.adminOpsDesk.getInstallLink")}</BusyLabel>
                 </button>
                 {installBlocked ? (
                   <span className={`text-xs ${cls.subCls}`}>
-                    DISCORD_CLIENT_ID isn&apos;t set on the server yet — the install link
-                    can&apos;t be built until it is.
+                    {t("wave9.adminOpsDesk.clientIdMissing")}
                   </span>
                 ) : null}
               </div>
@@ -1341,7 +1343,7 @@ export function DiscordBench({ isLight }: { isLight: boolean }) {
                     }}
                   >
                     {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copied ? "Copied" : "Copy the install link"}
+                    {copied ? t("wave9.adminOpsDesk.copied") : t("wave9.adminOpsDesk.copyInstallLink")}
                   </button>
                 </div>
               ) : null}
@@ -1375,7 +1377,7 @@ export function DiscordBench({ isLight }: { isLight: boolean }) {
                     </div>
                     <div>
                       <label className={cls.labelCls} htmlFor="discord-announce-channel-id">
-                        Announcements channel ID
+                        {t("wave9.adminOpsDesk.channelIdLabel")}
                       </label>
                       <input
                         id="discord-announce-channel-id"
@@ -1387,33 +1389,32 @@ export function DiscordBench({ isLight }: { isLight: boolean }) {
                     </div>
                     <div>
                       <label className={cls.labelCls} htmlFor="discord-announce-role-id">
-                        Role ID to ping (optional)
+                        {t("wave9.adminOpsDesk.roleIdLabel")}
                       </label>
                       <input
                         id="discord-announce-role-id"
                         className={`${deskInputCls(isLight)} w-full`}
                         value={draft?.announceRoleId ?? ""}
                         onChange={(e) => set("announceRoleId", e.target.value)}
-                        placeholder="Role for live notifications"
+                        placeholder={t("wave9.adminOpsDesk.rolePlaceholder")}
                       />
                     </div>
                     <div>
                       <label className={cls.labelCls} htmlFor="discord-streamer-user-id">
-                        Your Discord user ID (the streamer)
+                        {t("wave9.adminOpsDesk.streamerIdLabel")}
                       </label>
                       <input
                         id="discord-streamer-user-id"
                         className={`${deskInputCls(isLight)} w-full`}
                         value={draft?.streamerDiscordUserId ?? ""}
                         onChange={(e) => set("streamerDiscordUserId", e.target.value)}
-                        placeholder="Your user ID"
+                        placeholder={t("wave9.adminOpsDesk.userIdPlaceholder")}
                       />
                     </div>
                   </div>
                   {read.wiring?.streamerDiscordUsername ? (
                     <p className={`mt-2 text-xs ${cls.subCls}`}>
-                      Streamer on record: {read.wiring.streamerDiscordUsername} — the bot
-                      keeps this current from its own sightings.
+                      {t("wave9.adminOpsDesk.streamerOnRecord", { name: read.wiring.streamerDiscordUsername })}
                     </p>
                   ) : null}
                   <div className="mt-3 flex flex-col gap-2">
@@ -1424,7 +1425,7 @@ export function DiscordBench({ isLight }: { isLight: boolean }) {
                         onChange={(e) => set("mentionEveryone", e.target.checked)}
                         className="h-4 w-4 accent-[#d4af37]"
                       />
-                      Ping @everyone on go-live instead of a role
+                      {t("wave9.adminOpsDesk.pingEveryone")}
                     </label>
                     <label className={`flex items-center gap-2 text-sm ${cls.titleCls}`}>
                       <input
@@ -1433,7 +1434,7 @@ export function DiscordBench({ isLight }: { isLight: boolean }) {
                         onChange={(e) => set("enabled", e.target.checked)}
                         className="h-4 w-4 accent-[#d4af37]"
                       />
-                      Bot announcements enabled
+                      {t("wave9.adminOpsDesk.announcementsEnabled")}
                     </label>
                   </div>
                   <div className="mt-3">
@@ -1442,7 +1443,7 @@ export function DiscordBench({ isLight }: { isLight: boolean }) {
                       className={cls.goldBtn}
                       disabled={act.busy !== null || unconfigured}
                     >
-                      <BusyLabel busy={act.busy === "discord:save"}>Save configuration</BusyLabel>
+                      <BusyLabel busy={act.busy === "discord:save"}>{t("wave9.adminOpsDesk.saveConfiguration")}</BusyLabel>
                     </button>
                   </div>
                 </fieldset>

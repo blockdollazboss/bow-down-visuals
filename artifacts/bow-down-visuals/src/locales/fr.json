@@ -2966,7 +2966,9 @@
     "vibeHypeLabel": "Hype",
     "vibeWholesomeBlurb": "Moments feel-good",
     "vibeWholesomeLabel": "Réconfortant",
-    "addCaptions": "Ajouter des légendes"
+    "addCaptions": "Ajouter des légendes",
+    "cutClips": "Cut {{count}} clips · {{cost}} Visual Bucs",
+    "highlightsFound": "{{count}} highlights found"
   },
   "coach": {
     "buildPlan": "Construire mon plan financier",
@@ -14940,6 +14942,45 @@
       "priceLine": "{{price}} VB — own it forever",
       "accentLine": "Accent {{accent}} · pairs with its cursor + library sounds",
       "openDesk": "Open the full kit desk — downloads, customization, creator packs"
+    },
+    "adminOpsDesk": {
+      "lookupShape": "lookup shape",
+      "installShape": "install shape",
+      "requestFailed": "Request failed ({{status}})",
+      "wiringSaved": "Wiring saved — the bot announces from the next Go Live.",
+      "discordTitle": "Discord Bot",
+      "discordBlurb": "The Live Companion bot's wiring — which server keys are in, the install link, and where go-live announcements land.",
+      "notLiveNow": "Not live on Discord right now.",
+      "notWired": "The bot isn't wired to a server yet, so nothing reports live.",
+      "liveReadFailed": "The live state couldn't be read.",
+      "checkingLive": "Checking the live state…",
+      "getInstallLink": "Get the install link",
+      "clientIdMissing": "DISCORD_CLIENT_ID isn't set on the server yet — the install link can't be built until it is.",
+      "copied": "Copied",
+      "copyInstallLink": "Copy the install link",
+      "clientIdLabel": "Discord client ID",
+      "botTokenLabel": "Bot token",
+      "sharedSecretLabel": "Shared secret",
+      "setWord": "set",
+      "notSetUp": "not set up",
+      "channelIdLabel": "Announcements channel ID",
+      "roleIdLabel": "Role ID to ping (optional)",
+      "rolePlaceholder": "Role for live notifications",
+      "streamerIdLabel": "Your Discord user ID (the streamer)",
+      "userIdPlaceholder": "Your user ID",
+      "streamerOnRecord": "Streamer on record: {{name}} — the bot keeps this current from its own sightings.",
+      "pingEveryone": "Ping @everyone on go-live instead of a role",
+      "announcementsEnabled": "Bot announcements enabled",
+      "saveConfiguration": "Save configuration"
+    },
+    "repurposeDesk": {
+      "featurePack": "Repurpose pack",
+      "featureReroll": "Repurpose re-roll",
+      "platformTikTok": "TikTok",
+      "platformReels": "Instagram Reels",
+      "platformShorts": "YouTube Shorts",
+      "platformX": "X",
+      "featureThumbReroll": "Repurpose thumbnail re-roll"
     }
   },
   "cartoonStudio": {
