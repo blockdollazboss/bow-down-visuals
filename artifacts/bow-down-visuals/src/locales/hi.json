@@ -1968,7 +1968,10 @@
     "voicePitch": "पिच",
     "voiceFormant": "शरीर का आकार",
     "voiceBody": "रेज़ोनेंस",
-    "emptyProfilesTitle": "आपका वॉल्ट खाली है"
+    "emptyProfilesTitle": "आपका वॉल्ट खाली है",
+    "cloneFilesSkipped": "Recordings over 25 MB were skipped.",
+    "cloneFilesTooLarge": "Those recordings are over 25 MB each — pick smaller files.",
+    "songTooLarge": "That song is over 25 MB — pick a smaller file."
   },
   "audioCleanup": {
     "abCleaned": "साफ़ किया गया",

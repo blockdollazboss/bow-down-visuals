@@ -1968,7 +1968,10 @@
     "voicePitch": "Hauteur",
     "voiceFormant": "Taille du corps",
     "voiceBody": "Résonance",
-    "emptyProfilesTitle": "Votre coffre est vide"
+    "emptyProfilesTitle": "Votre coffre est vide",
+    "cloneFilesSkipped": "Recordings over 25 MB were skipped.",
+    "cloneFilesTooLarge": "Those recordings are over 25 MB each — pick smaller files.",
+    "songTooLarge": "That song is over 25 MB — pick a smaller file."
   },
   "audioCleanup": {
     "pageTitle": "Nettoyage audio",

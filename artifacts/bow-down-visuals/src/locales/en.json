@@ -1968,7 +1968,10 @@
     "noProfilesYet": "No profiles saved yet",
     "profileCount": "{{count}} profiles",
     "emptyProfiles": "Fill out the form above to save your first artist profile.",
-    "emptyProfilesTitle": "Your vault is empty"
+    "emptyProfilesTitle": "Your vault is empty",
+    "cloneFilesSkipped": "Recordings over 25 MB were skipped.",
+    "cloneFilesTooLarge": "Those recordings are over 25 MB each — pick smaller files.",
+    "songTooLarge": "That song is over 25 MB — pick a smaller file."
   },
   "audioCleanup": {
     "pageTitle": "Audio Cleanup",

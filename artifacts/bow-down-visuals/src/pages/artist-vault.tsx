@@ -81,6 +81,20 @@ interface ArtistVaultRecord {
   created_at: string;
 }
 
+/** The media half's whole input (W9-B09): the fields
+ *  LockedVoiceSection and ReferenceVideoSection read. A full
+ *  ArtistVaultRecord satisfies it; World desks build it from a vault
+ *  list row instead of the full record. */
+export interface ArtistVaultMediaTarget {
+  id: string;
+  artist_name: string;
+  reference_image_url: string | null;
+  reference_video_url: string | null;
+  voice_id: string | null;
+  voice_name: string | null;
+  voice_preview_url: string | null;
+}
+
 interface FormValues {
   artistName: string;
   artistType: string;
@@ -423,8 +437,8 @@ interface VoiceOption {
  * this artist is vocal-swapped to it. Clone from a recording, strip a song
  * to its vocals, or pick one.
  */
-function LockedVoiceSection({ vault, onChanged }: {
-  vault: ArtistVaultRecord;
+export function LockedVoiceSection({ vault, onChanged }: {
+  vault: ArtistVaultMediaTarget;
   onChanged: () => Promise<void>;
 }) {
   const { t } = useTranslation();
@@ -455,7 +469,7 @@ function LockedVoiceSection({ vault, onChanged }: {
     setBusy(true);
     setError(null);
     if (valid.length < files.length) {
-      setError(t("artistVault.cloneFilesTooLarge", { defaultValue: "Recordings over 25 MB were skipped." }));
+      setError(t("artistVault.cloneFilesSkipped", { defaultValue: "Recordings over 25 MB were skipped." }));
     }
     try {
       const form = new FormData();
@@ -484,7 +498,7 @@ function LockedVoiceSection({ vault, onChanged }: {
 
   async function handleFromSong(fileOrId: File | string) {
     if (fileOrId instanceof File && fileOrId.size > 25 * 1024 * 1024) {
-      setError(t("artistVault.cloneFilesTooLarge", { defaultValue: "That song is over 25 MB — pick a smaller file." }));
+      setError(t("artistVault.songTooLarge", { defaultValue: "That song is over 25 MB — pick a smaller file." }));
       return;
     }
     setBusy(true);
@@ -769,8 +783,8 @@ function LockedVoiceSection({ vault, onChanged }: {
 const REF_VIDEO_CREDITS = 1500;
 const LOOP_VIDEO_CREDITS = 200;
 
-function ReferenceVideoSection({ vault, onChanged }: {
-  vault: ArtistVaultRecord;
+export function ReferenceVideoSection({ vault, onChanged }: {
+  vault: ArtistVaultMediaTarget;
   onChanged: () => Promise<void>;
 }) {
   const { t } = useTranslation();

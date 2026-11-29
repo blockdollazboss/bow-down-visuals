@@ -86,3 +86,57 @@ describe("W9-B10 — Passkey Manager docked in the World Account Settings desk",
     expect(passkey).toContain("/api/auth/webauthn/register-verify");
   });
 });
+
+const identitySetsDesk = read("components/world/native/IdentitySetsDesk.tsx");
+
+describe("W9-B09 — Artist Vault media half docked in the World Identity Sets desk", () => {
+  it("lazy-mounts both 2D media sections whole on the selected character", () => {
+    expect(identitySetsDesk).toContain(
+      'import("@/pages/artist-vault").then((m) => ({ default: m.LockedVoiceSection }))',
+    );
+    expect(identitySetsDesk).toContain(
+      'import("@/pages/artist-vault").then((m) => ({ default: m.ReferenceVideoSection }))',
+    );
+    expect(identitySetsDesk).toContain('data-testid="world-identity-sets-media"');
+    expect(identitySetsDesk).toContain('data-testid="world-identity-sets-voice"');
+    expect(identitySetsDesk).toContain('data-testid="world-identity-sets-reference-video"');
+    expect(identitySetsDesk).toContain("<LockedVoiceSection");
+    expect(identitySetsDesk).toContain("<ReferenceVideoSection");
+    expect(identitySetsDesk).toContain("vault={mediaTarget}");
+  });
+
+  it("mounts the media half on the member's OWN character only (the rails are owner-scoped)", () => {
+    expect(identitySetsDesk).toContain("selected.isOwn && mediaTarget");
+  });
+
+  it("builds the media target from the vault list rows (the picker row is too slim)", () => {
+    expect(identitySetsDesk).toContain("mediaTargetsOfPayload(data)");
+    expect(identitySetsDesk).toContain("mediaTargetOfRow");
+    expect(identitySetsDesk).toContain('reference_image_url');
+    expect(identitySetsDesk).toContain("voice_preview_url");
+  });
+
+  it("the four paid rails ride the sections' own confirmedFetch at the registry price", () => {
+    const vault = read("pages/artist-vault.tsx");
+    expect(vault).toContain("confirmedFetch(`/api/artist-vaults/${vault.id}/voice/clone`");
+    expect(vault).toContain("confirmedFetch(`/api/artist-vaults/${vault.id}/voice/from-song`");
+    expect(vault).toContain("confirmedFetch(`/api/artist-vaults/${vault.id}/reference-video`");
+    expect(vault).toContain("confirmedFetch(`/api/artist-vaults/${vault.id}/reference-video/loop`");
+    expect(vault).toContain('getCreditCost("/api/artist-vaults/:id/voice/clone")');
+    expect(vault).toContain('getCreditCost("/api/artist-vaults/:id/voice/from-song")');
+    expect(vault).toContain('getCreditCost("/api/artist-vaults/:id/reference-video")');
+    expect(vault).toContain('getCreditCost("/api/artist-vaults/:id/reference-video/loop")');
+    const costs = read("lib/credit-costs.ts");
+    expect(costs).toContain("/api/artist-vaults/:id/reference-video");
+    expect(costs).toContain("/api/artist-vaults/:id/reference-video/loop");
+    expect(costs).toContain("/api/artist-vaults/:id/voice/clone");
+    expect(costs).toContain("/api/artist-vaults/:id/voice/from-song");
+  });
+
+  it("the sections are exported from the vault page with the minimal media target", () => {
+    const vault = read("pages/artist-vault.tsx");
+    expect(vault).toContain("export function LockedVoiceSection");
+    expect(vault).toContain("export function ReferenceVideoSection");
+    expect(vault).toContain("export interface ArtistVaultMediaTarget");
+  });
+});

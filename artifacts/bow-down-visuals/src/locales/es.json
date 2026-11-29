@@ -1968,7 +1968,10 @@
     "voicePitch": "Tono",
     "voiceFormant": "Tamaño corporal",
     "voiceBody": "Resonancia",
-    "emptyProfilesTitle": "Tu bóveda está vacía"
+    "emptyProfilesTitle": "Tu bóveda está vacía",
+    "cloneFilesSkipped": "Recordings over 25 MB were skipped.",
+    "cloneFilesTooLarge": "Those recordings are over 25 MB each — pick smaller files.",
+    "songTooLarge": "That song is over 25 MB — pick a smaller file."
   },
   "audioCleanup": {
     "pageTitle": "Limpieza de Audio",

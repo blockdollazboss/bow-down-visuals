@@ -1968,7 +1968,10 @@
     "voicePitch": "피치",
     "voiceFormant": "몸 크기",
     "voiceBody": "공명",
-    "emptyProfilesTitle": "볼트가 비어 있습니다"
+    "emptyProfilesTitle": "볼트가 비어 있습니다",
+    "cloneFilesSkipped": "Recordings over 25 MB were skipped.",
+    "cloneFilesTooLarge": "Those recordings are over 25 MB each — pick smaller files.",
+    "songTooLarge": "That song is over 25 MB — pick a smaller file."
   },
   "audioCleanup": {
     "pageTitle": "오디오 클린업",
