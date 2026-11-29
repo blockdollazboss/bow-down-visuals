@@ -25,6 +25,7 @@ import {
 } from "@/lib/world/quality";
 import type { HallViewMode } from "@/lib/world/view-mode";
 import {
+import { useTranslation } from "react-i18next";
   withWorldVolumeLevel,
   withWorldVolumeMuted,
   type WorldVolume,
@@ -59,10 +60,10 @@ import {
    footer help strip's full content, readable at last), Display. */
 
 const FAMILY_WORDS: Record<ControllerFamily, string> = {
-  playstation: "PlayStation",
-  xbox: "Xbox",
-  switch: "Nintendo Switch",
-  generic: "Controller",
+  playstation: "wave9.worldSettingsPanel.familyPlayStation",
+  xbox: "wave9.worldSettingsPanel.familyXbox",
+  switch: "wave9.worldSettingsPanel.familySwitch",
+  generic: "wave9.worldSettingsPanel.familyGeneric",
 };
 
 interface WorldSettingsPanelProps {
@@ -141,6 +142,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
     buttonMap,
   } = props;
   const padConnected = padProfile.gamepadId !== null;
+  const { t } = useTranslation();
 
   const pillCls = `bdv-touch-target inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${
     isLight
@@ -166,16 +168,16 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
             isLight ? "text-[#2a1e07]" : "text-white"
           }`}
         >
-          World settings
+          {t("wave9.worldSettingsPanel.heading")}
         </h2>
         <span className={`text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-          Everything about walking the palace — set from inside it.
+          {t("wave9.worldSettingsPanel.subheading")}
         </span>
         <button
           type="button"
           data-testid="world-settings-close"
           onClick={onClose}
-          aria-label="Close world settings"
+          aria-label={t("wave9.worldSettingsPanel.closeAria")}
           className={`ml-auto flex h-7 w-7 items-center justify-center rounded-full border transition ${
             isLight
               ? "border-[#7A5A12]/30 text-[#6B5B36] hover:bg-[#C9A84C]/15"
@@ -189,7 +191,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
       <div className="mt-3 grid gap-5 md:grid-cols-2">
         {/* ── Controller: the pad in hand, named; the map's row
             stands first when the map panel exists (B6 seam). ── */}
-        <Section title="Controller" isLight={isLight}>
+        <Section title={t("wave9.worldSettingsPanel.sectionController")} isLight={isLight}>
           {buttonMap && (
             <button
               type="button"
@@ -198,7 +200,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
               className={pillCls}
             >
               <Gamepad2 className="h-4 w-4 text-[#d4af37]" />
-              Button map — what every button does
+              {t("wave9.worldSettingsPanel.buttonMap")}
             </button>
           )}
           {padConnected ? (
@@ -206,32 +208,29 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
               {padProfile.displayName}
               <span className={noteCls}>
                 {" "}
-                · {FAMILY_WORDS[padProfile.family]} — every prompt in the
-                World names this pad&rsquo;s own buttons.
+                {t("wave9.worldSettingsPanel.padFamilyLine", { family: t(FAMILY_WORDS[padProfile.family]) })}
               </span>
             </p>
           ) : (
             <p className={noteCls}>
-              No controller connected. Press any button on your pad and
-              the World learns its name — every prompt then speaks that
-              pad&rsquo;s language.
+              {t("wave9.worldSettingsPanel.noPadNote")}
             </p>
           )}
         </Section>
 
         {/* ── View: the camera, through the one shared store. ── */}
-        <Section title="View" isLight={isLight}>
+        <Section title={t("wave9.worldSettingsPanel.sectionView")} isLight={isLight}>
           <div
             role="group"
-            aria-label="Camera view"
+            aria-label={t("wave9.worldSettingsPanel.cameraAria")}
             className={`inline-flex items-center gap-1 self-start rounded-full border p-1 ${
               isLight ? "border-[#7A5A12]/40 bg-black/5" : "border-white/20 bg-white/5"
             }`}
           >
             {(
               [
-                { mode: "third" as HallViewMode, label: "Third person", testId: "world-settings-view-third" },
-                { mode: "first" as HallViewMode, label: "First person", testId: "world-settings-view-first" },
+                { mode: "third" as HallViewMode, label: t("wave9.worldSettingsPanel.thirdPerson"), testId: "world-settings-view-third" },
+                { mode: "first" as HallViewMode, label: t("wave9.worldSettingsPanel.firstPerson"), testId: "world-settings-view-first" },
               ]
             ).map(({ mode, label, testId }) => (
               <button
@@ -253,9 +252,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
             ))}
           </div>
           <p className={noteCls}>
-            Third person is the World&rsquo;s way — the camera rides
-            behind your figure, so you can see who you&rsquo;re
-            standing as. The choice is remembered on this device.
+            {t("wave9.worldSettingsPanel.thirdPersonNote")}
           </p>
         </Section>
 
@@ -265,7 +262,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
             it, the World master volume (lane G3's store, the
             header mute button's second door). Either can silence
             its own half without touching the other. ── */}
-        <Section title="Sound" isLight={isLight}>
+        <Section title={t("wave9.worldSettingsPanel.sectionSound")} isLight={isLight}>
           <button
             type="button"
             role="switch"
@@ -285,12 +282,10 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
             ) : (
               <Bell className="h-4 w-4" />
             )}
-            Palace announcements {announceMuted ? "off" : "on"}
+            {announceMuted ? t("wave9.worldSettingsPanel.announcementsOff") : t("wave9.worldSettingsPanel.announcementsOn")}
           </button>
           <p className={noteCls}>
-            The palace speaks for drops, shows and the King&rsquo;s
-            moment. Off silences the banner and its sting on this
-            device — the room log still keeps the line.
+            {t("wave9.worldSettingsPanel.announcementsNote")}
           </p>
           <div className="flex items-center gap-2 self-start">
             <button
@@ -312,7 +307,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
               ) : (
                 <Volume2 className="h-4 w-4" />
               )}
-              World volume {worldVolume.muted ? "muted" : "on"}
+              {worldVolume.muted ? t("wave9.worldSettingsPanel.worldVolumeMuted") : t("wave9.worldSettingsPanel.worldVolumeOn")}
             </button>
             <input
               type="range"
@@ -321,7 +316,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
               step={1}
               value={worldVolume.level}
               data-testid="world-settings-volume-slider"
-              aria-label="World volume"
+              aria-label={t("wave9.worldSettingsPanel.worldVolumeAria")}
               onChange={(e) => onWorldVolumeChange(withWorldVolumeLevel(worldVolume, Number(e.currentTarget.value)))}
               className="w-32 accent-[#d4af37]"
             />
@@ -330,11 +325,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
             </span>
           </div>
           <p className={noteCls}>
-            Two separate switches: announcements mute silences only
-            the palace&rsquo;s voice; the World volume is the master
-            for every World sound on this device. Either can silence
-            its half without touching the other — and your
-            phone&rsquo;s own mute still outranks both.
+            {t("wave9.worldSettingsPanel.twoSwitchesNote")}
           </p>
         </Section>
 
@@ -343,7 +334,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
             verbatim (one flowing span, the same member scoping) —
             it stopped being a strip and became a page you can
             actually read. ── */}
-        <Section title="Help" isLight={isLight} wide>
+        <Section title={t("wave9.worldSettingsPanel.sectionHelp")} isLight={isLight} wide>
           {padConnected ? (
             <p
               className={`flex items-start gap-2 text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}
@@ -351,7 +342,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
             >
               <Gamepad2 className="mt-px h-4 w-4 shrink-0 text-[#d4af37]" />
               <span>
-                {padProfile.displayName} connected — left stick walks, right stick looks, trigger hurries, {!isGuest && `${padWord(padProfile, "confirm")} steps voice (off · proximity · lobby · deafen), `}{padWord(padProfile, "topFace")} switches view, {padWord(padProfile, "leftBumper")} works the prompt you&rsquo;re standing at{!isGuest && <>, D-pad and face buttons perform the <span className="text-[#e8c86a]">{actionPageById(actionPage).label}</span> actions below, {padWord(padProfile, "leftMenu")} switches the action page, {padWord(padProfile, "rightStickPress")} claims the moment</>}, {padWord(padProfile, "rightMenu")} opens these settings (hold it to frame a photo). In a panel, the D-pad moves, {padWord(padProfile, "confirm")} chooses and {padWord(padProfile, "back")} goes back; hold {padWord(padProfile, "leftMenu")} for full screen.
+                {t("wave9.worldSettingsPanel.padLine", { display: padProfile.displayName, confirm: padWord(padProfile, "confirm"), topFace: padWord(padProfile, "topFace"), leftBumper: padWord(padProfile, "leftBumper"), member: !isGuest ? t("wave9.worldSettingsPanel.padLineMember", { page: actionPageById(actionPage).label, leftMenu: padWord(padProfile, "leftMenu"), rightStickPress: padWord(padProfile, "rightStickPress") }) : "", rightMenu: padWord(padProfile, "rightMenu"), back: padWord(padProfile, "back"), leftMenu: padWord(padProfile, "leftMenu") })}
               </span>
             </p>
           ) : (
@@ -359,12 +350,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
               className={`text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}
               data-testid="world-keys-line"
             >
-              WASD to walk · drag or click to look · Shift to hurry ·
-              Space to jump · E opens what&rsquo;s in reach · P frames
-              a photo. In a panel, Tab moves between the controls and
-              Enter chooses. Connect a controller and the World speaks
-              its language instead — every prompt names the buttons on
-              your pad.
+              {t("wave9.worldSettingsPanel.keysLine")}
             </p>
           )}
           {/* The menu button + the clean screen (stack900): the
@@ -378,19 +364,11 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
           >
             {padConnected ? (
               <>
-                {padWord(padProfile, "rightMenu")} opens these settings from
-                anywhere in the World — press it again to put them away.
-                Leave the controls alone for a few seconds and the bars
-                around the screen fade away while you play; any touch of
-                the pad or the mouse brings them back.
+                {t("wave9.worldSettingsPanel.menuLinePad", { button: padWord(padProfile, "rightMenu") })}
               </>
             ) : (
               <>
-                The Settings &amp; help chip below opens this panel from
-                anywhere in the World. Leave the controls alone for a few
-                seconds and the bars around the screen fade away while
-                you play; any touch of the mouse or a connected pad
-                brings them back.
+                {t("wave9.worldSettingsPanel.menuLineKeys")}
               </>
             )}
           </p>
@@ -399,7 +377,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
         {/* ── Display: fullscreen through the header button's own
             toggleFs, and the graphics quality cycle the footer's
             button turns — same state, same store. ── */}
-        <Section title="Display" isLight={isLight}>
+        <Section title={t("wave9.worldSettingsPanel.sectionDisplay")} isLight={isLight}>
           <div className="flex flex-wrap items-center gap-2">
             {fsSupported && (
               <button
@@ -414,31 +392,27 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
                 ) : (
                   <Maximize className="h-4 w-4" />
                 )}
-                {isFs ? "Exit full screen" : "Full screen"}
+                {isFs ? t("wave9.worldSettingsPanel.exitFullScreen") : t("wave9.worldSettingsPanel.fullScreen")}
               </button>
             )}
             <button
               type="button"
               data-testid="world-settings-quality"
-              aria-label="Graphics quality"
-              title="Graphics quality — Auto adapts to your device"
+              aria-label={t("wave9.worldSettingsPanel.qualityAria")}
+              title={t("wave9.worldSettingsPanel.qualityTitle")}
               onClick={onCycleQuality}
               className={pillCls}
             >
               <Gauge className="h-4 w-4" />
-              Quality: {qualityPreferenceLabel(qualityPref)}
+              {t("wave9.worldSettingsPanel.qualityLine", { label: qualityPreferenceLabel(qualityPref) })}
             </button>
           </div>
           <p className={noteCls}>
-            If full screen drops on its own — the browser&rsquo;s Esc,
-            a system gesture — the next tap, or any button on your
-            controller, brings it back. Leaving on purpose stays left.
-            Quality on Auto adapts to your device.
+            {t("wave9.worldSettingsPanel.fullscreenNote")}
           </p>
           <p className={noteCls}>
             <Eye className="mr-1 inline h-3.5 w-3.5 text-[#d4af37]" />
-            Panels, desks and these settings all live inside the
-            fullscreen — working in the World never costs you it.
+            {t("wave9.worldSettingsPanel.panelsNote")}
           </p>
         </Section>
       </div>
