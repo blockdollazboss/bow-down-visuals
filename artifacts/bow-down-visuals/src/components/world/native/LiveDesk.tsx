@@ -2775,6 +2775,16 @@ export function LiveWatchDesk({ isLight, screen }: { isLight: boolean; screen: {
         </div>
       )}
 
+      {/* Stack 50 Wave 9 B03 — Live Captions Bar: the watch page's
+          viewer captions switch + language picker, translated live
+          on the captions rail, docked here by the player as on 2D.
+          The client only connects when the viewer turns captions
+          on — no socket, no translation spend for a viewer who
+          never asked. */}
+      <div data-testid="world-live-watch-captions">
+        <LiveCaptionsBar streamId={streamId} />
+      </div>
+
       {/* Song Requests (stack100 item 17): the watch page's fan
           panel, in-world — the up-front rules, the live queue and
           the tipped request form, on the same queue rails the
