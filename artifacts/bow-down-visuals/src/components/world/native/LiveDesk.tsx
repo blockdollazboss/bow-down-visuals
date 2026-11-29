@@ -2808,6 +2808,18 @@ export function LiveWatchDesk({ isLight, screen }: { isLight: boolean; screen: {
           <StreamSummaryCard streamId={streamId} />
         </div>
       )}
+
+      {/* Stack 50 Wave 9 B05 — ReachWatch viewer side: the live list,
+          watch heartbeat, loyalty read, outgoing/incoming raids, and
+          perk redeem — the discovery + raid + redeem verbs of
+          watching live. The heartbeat the desk already sends proves
+          the World counts the viewer; this panel lets the viewer act
+          on what they are watching. Props mirror the watch page
+          exactly (isOwner={false}; the panel self-checks ownership
+          via /live-streams/status). */}
+      <div data-testid="world-live-watch-reach">
+        <ReachWatchPanel streamId={streamId} profileId={creator?.id ?? null} isLive={isLive} isOwner={false} />
+      </div>
     </div>
   );
 }
