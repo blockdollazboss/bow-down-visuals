@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { reachApi, type RaidDto, type WatchProgress, type LoyaltyState } from "@/lib/reach-api";
 import { normalizeLoyaltyState, normalizeWatchProgress } from "@/lib/reach-watch";
 import { apiFetch } from "@/lib/social-api";
+import { useTranslation } from "react-i18next";
 
 /* ── Watch-page Reach panel (Stack 9 #3/#5/#6) ──────────────────────────
    - Stream-linked Drops: the panel heartbeats the server, which
@@ -29,6 +30,7 @@ export default function ReachWatchPanel({
   isOwner: boolean;
 }) {
   const { user, getAccessToken } = useAuth();
+  const { t: translate } = useTranslation();
   /* Ownership self-check: /live-streams/status returns the signed-in
      user's own live stream — if it's this one, the viewer is the
      streamer (the watch DTO deliberately carries no owner user id). */
@@ -76,7 +78,7 @@ export default function ReachWatchPanel({
         if (!res.ok) { setRaidTargetsFailed(true); return; }
         const d = (await res.json()) as { streams: Array<{ id: string; title: string; creator: { display_name: string } | null }> };
         setRaidTargets(
-          (d.streams ?? []).filter((x) => x.id !== streamId).map((x) => ({ id: x.id, title: x.title, creatorName: x.creator?.display_name ?? "Creator" })),
+          (d.streams ?? []).filter((x) => x.id !== streamId).map((x) => ({ id: x.id, title: x.title, creatorName: x.creator?.display_name ?? translate("wave9.reachWatchPanel.creatorFallback") })),
         );
         setRaidTargetsFailed(false);
       } catch { /* a failed load is not "nobody is live" — the line below says so */ setRaidTargetsFailed(true); }
@@ -167,24 +169,26 @@ export default function ReachWatchPanel({
       {incoming && (
         <div className="rounded-2xl border border-[#C9A84C]/50 bg-[#C9A84C]/10 p-4 text-sm" data-testid="raid-incoming">
           <span className="flex items-center gap-2 font-bold text-[#e8c86a]">
-            <Swords className="h-4 w-4" /> Raid incoming!
+            <Swords className="h-4 w-4" /> {translate("wave9.reachWatchPanel.raidIncoming")}
           </span>
           <p className="mt-1 text-white/70">
-            {incoming.raider?.displayName ?? "A creator"} raided with {incoming.viewerCount} viewer{incoming.viewerCount === 1 ? "" : "s"}.
+            {incoming.viewerCount === 1
+              ? translate("wave9.reachWatchPanel.raidIncomingOne", { raider: incoming.raider?.displayName ?? translate("wave9.reachWatchPanel.aCreator") })
+              : translate("wave9.reachWatchPanel.raidIncomingMany", { raider: incoming.raider?.displayName ?? translate("wave9.reachWatchPanel.aCreator"), count: incoming.viewerCount })}
           </p>
         </div>
       )}
       {outgoing && (
         <div className="rounded-2xl border border-red-500/40 bg-red-950/30 p-4 text-sm" data-testid="raid-outgoing">
           <span className="flex items-center gap-2 font-bold text-red-300">
-            <Swords className="h-4 w-4" /> {outgoing.raider?.displayName ?? "This creator"} is raiding {outgoing.target?.displayName ?? "another creator"}
+            <Swords className="h-4 w-4" /> {translate("wave9.reachWatchPanel.raidOutgoingLine", { raider: outgoing.raider?.displayName ?? translate("wave9.reachWatchPanel.thisCreator"), target: outgoing.target?.displayName ?? translate("wave9.reachWatchPanel.anotherCreator") })}
           </span>
           <p className="mt-1 text-white/70">
             {isOwner
-              ? "Your viewers are being carried over now."
+              ? translate("wave9.reachWatchPanel.carriedOver")
               : countdown !== null && countdown > 0
-                ? `You're heading over in ${countdown}s — hang tight.`
-                : "Heading over now…"}
+                ? translate("wave9.reachWatchPanel.headingOver", { seconds: countdown })
+                : translate("wave9.reachWatchPanel.headingNow")}
           </p>
         </div>
       )}
@@ -192,12 +196,12 @@ export default function ReachWatchPanel({
       {isOwner && isLive && (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4" data-testid="raid-control">
           <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-[#e8c86a]">
-            <Swords className="h-4 w-4" /> Raid another creator
+            <Swords className="h-4 w-4" /> {translate("wave9.reachWatchPanel.raidAnotherTitle")}
           </h3>
-          <p className="mt-1 text-xs text-white/50">Send your viewers to a creator who is live right now. They get a countdown, then land on that stream; the creator gets a raid alert with your real viewer count.</p>
+          <p className="mt-1 text-xs text-white/50">{translate("wave9.reachWatchPanel.raidBlurb")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <select aria-label="Creator to raid" value={raidTarget} onChange={(e) => setRaidTarget(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black px-3 py-2 text-sm focus:border-[#e8c86a] focus:outline-none">
-              <option value="">Pick a live stream…</option>
+            <select aria-label={translate("wave9.reachWatchPanel.creatorToRaid")} value={raidTarget} onChange={(e) => setRaidTarget(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black px-3 py-2 text-sm focus:border-[#e8c86a] focus:outline-none">
+              <option value="">{translate("wave9.reachWatchPanel.pickStream")}</option>
               {raidTargets.map((t) => (
                 <option key={t.id} value={t.id}>{t.creatorName} — {t.title}</option>
               ))}
@@ -209,19 +213,19 @@ export default function ReachWatchPanel({
                 setRaidNote(null);
                 try {
                   const r = await reachApi.raid(getAccessToken, streamId, raidTarget);
-                  setRaidNote(`Raid sent — ${r.raid.viewerCount} viewer${r.raid.viewerCount === 1 ? "" : "s"} carried over.`);
+                  setRaidNote(r.raid.viewerCount === 1 ? translate("wave9.reachWatchPanel.raidSentOne") : translate("wave9.reachWatchPanel.raidSentMany", { count: r.raid.viewerCount }));
                 } catch (e) {
-                  setRaidNote(plainErrorText(e, "The raid couldn't start."));
+                  setRaidNote(plainErrorText(e, translate("wave9.reachWatchPanel.raidFailed")));
                 }
               }}
               className="rounded-full bg-red-600 px-4 py-2 text-sm font-bold text-white transition enabled:hover:scale-[1.02] disabled:opacity-50"
             >
-              Raid now
+              {translate("wave9.reachWatchPanel.raidNow")}
             </button>
           </div>
           {raidTargets.length === 0 && (raidTargetsFailed
-            ? <p className="mt-2 text-xs text-white/40">Couldn&apos;t load who&apos;s live right now — reopen this panel in a moment to try again.</p>
-            : <p className="mt-2 text-xs text-white/40">Nobody else is live right now — a raid needs a live target.</p>)}
+            ? <p className="mt-2 text-xs text-white/40">{translate("wave9.reachWatchPanel.loadLiveFailed")}</p>
+            : <p className="mt-2 text-xs text-white/40">{translate("wave9.reachWatchPanel.nobodyLive")}</p>)}
           {raidNote && <p className="mt-2 text-xs text-white/60">{raidNote}</p>}
         </div>
       )}
@@ -229,18 +233,18 @@ export default function ReachWatchPanel({
       {isLive && (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
           <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-[#e8c86a]">
-            <Gift className="h-4 w-4" /> Stream Drops
+            <Gift className="h-4 w-4" /> {translate("wave9.reachWatchPanel.dropsTitle")}
           </h3>
-          {progressError && <p className="mt-2 text-xs text-red-300">Drop progress couldn't load — your watch time may not be counting right now.</p>}
+          {progressError && <p className="mt-2 text-xs text-red-300">{translate("wave9.reachWatchPanel.dropsLoadFailed")}</p>}
           {progress && (
             <div className="mt-3 space-y-3">
               {progress.thresholds.map((t) => (
                 <div key={t.seconds}>
                   <div className="flex justify-between text-xs text-white/60">
                     <span>
-                      Watch {Math.floor(t.seconds / 60)} min → <span className="font-bold text-white">{t.amountVb} Visual Bucs</span>
+                      {translate("wave9.reachWatchPanel.watchPrefix", { minutes: Math.floor(t.seconds / 60) })} <span className="font-bold text-white">{t.amountVb} {translate("wave9.reachWatchPanel.visualBucs")}</span>
                     </span>
-                    <span>{t.earned ? "Earned ✓" : `${Math.floor(t.progressSeconds / 60)}/${Math.floor(t.seconds / 60)} min`}</span>
+                    <span>{t.earned ? translate("wave9.reachWatchPanel.earned") : `${Math.floor(t.progressSeconds / 60)}/${Math.floor(t.seconds / 60)} min`}</span>
                   </div>
                   <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10">
                     <div className="h-full rounded-full bg-[#C9A84C]" style={{ width: `${Math.min(100, (t.progressSeconds / t.seconds) * 100)}%` }} />
@@ -248,8 +252,8 @@ export default function ReachWatchPanel({
                 </div>
               ))}
               <p className="text-[11px] text-white/40">
-                Drops pay from the weekly stream-drop budget ({progress.weeklyBudget.remainingVb} of {progress.weeklyBudget.capVb} Visual Bucs left this week).
-                {progress.budgetReached ? " This week's budget is spent — watch time still counts toward loyalty points." : ""}
+                {translate("wave9.reachWatchPanel.dropsBudget", { remaining: progress.weeklyBudget.remainingVb, cap: progress.weeklyBudget.capVb })}
+                {progress.budgetReached ? ` ${translate("wave9.reachWatchPanel.budgetSpent")}` : ""}
               </p>
             </div>
           )}
@@ -259,10 +263,10 @@ export default function ReachWatchPanel({
       {loyalty && loyalty.enabled && (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
           <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-[#e8c86a]">
-            <Trophy className="h-4 w-4" /> Channel loyalty
+            <Trophy className="h-4 w-4" /> {translate("wave9.reachWatchPanel.loyaltyTitle")}
           </h3>
           <p className="mt-2 flex items-center gap-1.5 text-sm text-white/80">
-            <Coins className="h-4 w-4 text-[#C9A84C]" /> You have <b>{loyalty.myPoints}</b> points on this channel
+            <Coins className="h-4 w-4 text-[#C9A84C]" /> {translate("wave9.reachWatchPanel.loyaltyPointsBefore")} <b>{loyalty.myPoints}</b> {translate("wave9.reachWatchPanel.loyaltyPointsAfter")}
           </p>
           <p className="mt-1 text-[11px] text-white/40">{loyalty.notice}</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -276,14 +280,14 @@ export default function ReachWatchPanel({
                   try {
                     const r = await reachApi.redeem(getAccessToken, profileId!, perk.kind);
                     setLoyalty((prev) => (prev ? { ...prev, myPoints: r.myPoints } : prev));
-                    setRedeemNote(`Requested: ${perk.label}. The creator sees it in their queue and fulfills it by hand.`);
+                    setRedeemNote(translate("wave9.reachWatchPanel.redeemRequested", { perk: perk.label }));
                   } catch (e) {
-                    setRedeemNote(plainErrorText(e, "That redemption didn't go through."));
+                    setRedeemNote(plainErrorText(e, translate("wave9.reachWatchPanel.redeemFailed")));
                   }
                 }}
                 className="rounded-full border border-[#C9A84C]/40 px-3 py-1.5 text-xs font-bold text-[#e8c86a] transition enabled:hover:bg-[#C9A84C]/10 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {perk.label} — {perk.cost} pts
+                {translate("wave9.reachWatchPanel.perkButton", { perk: perk.label, cost: perk.cost })}
               </button>
             ))}
           </div>
