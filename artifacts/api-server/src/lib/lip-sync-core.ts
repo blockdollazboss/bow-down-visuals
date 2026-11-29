@@ -151,7 +151,7 @@ export async function probeUrl(
   error: string | null;
 }> {
   try {
-    const res = await fetch(url, {
+    const res = await fetchPublicUrl(url, {
       method: "HEAD",
       signal: AbortSignal.timeout(timeoutMs),
     });

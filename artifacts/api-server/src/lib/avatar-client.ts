@@ -29,6 +29,7 @@
  * Character-3 is audio-driven: it requires a start image + driving audio.
  * There is no script input — the script is spoken via the site's TTS rail.
  */
+import { fetchPublicUrl } from "./safe-fetch";
 
 type AvatarProvider = "heygen" | "hedra";
 
@@ -278,7 +279,7 @@ async function fetchMediaBytes(
 ): Promise<{ bytes: Buffer; contentType: string }> {
   let res: Response;
   try {
-    res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+    res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(120_000) });
   } catch (err) {
     throw new AvatarInputError(
       kind === "image" ? "AVATAR_IMAGE_UNREACHABLE" : "AVATAR_AUDIO_UNREACHABLE",

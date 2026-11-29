@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { logger } from "./logger";
+import { fetchPublicUrl } from "./safe-fetch";
 
 /* Thin X (Twitter) API v2 client for auto-posting (Wave-4 #42).
    Mirrors the social-tiktok.ts / social-meta.ts house pattern: every
@@ -508,7 +509,7 @@ export async function publishToX(
 
 /** Downloads a media URL into memory with a hard size cap (mirrors TikTok's). */
 export async function downloadMediaBytes(url: string, maxBytes: number): Promise<Buffer> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(120_000) });
   if (!res.ok || !res.body) {
     throw new XApiError("Couldn't download the media for upload. Try exporting again.");
   }

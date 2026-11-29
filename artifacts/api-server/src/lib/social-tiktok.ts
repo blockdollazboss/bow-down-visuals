@@ -1,4 +1,5 @@
 import { logger } from "./logger";
+import { fetchPublicUrl } from "./safe-fetch";
 
 /* Thin TikTok API client for the auto-post DRAFTS tier (Content Posting API,
    `video.upload` scope → the video lands in the creator's TikTok inbox and
@@ -394,7 +395,7 @@ export async function uploadDraftToTikTok(
 
 /** Downloads a video URL into memory with a hard size cap. */
 export async function downloadVideoBytes(url: string, maxBytes: number): Promise<Buffer> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(120_000) });
   if (!res.ok || !res.body) {
     throw new TikTokApiError("Couldn't download the video for upload. Try exporting again.");
   }
