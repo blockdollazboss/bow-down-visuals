@@ -11975,6 +11975,17 @@
       "learningPathFeature": "Academy Learning Path",
       "lessonFeature": "Academy Lesson"
     },
+    "audioDesk": {
+      "audioStudioBenchTitle": "Audio Studio bench",
+      "harmonyAiFeature": "Harmony Generator (AI harmonies)",
+      "harmonyClassicFeature": "Harmony Generator (Classic doubles)",
+      "myPodcastTitle": "My podcast"
+    },
+    "createDesks": {
+      "thumbnailDraftTitle": "Thumbnail draft",
+      "thumbnailTitle": "Thumbnail",
+      "videoDeskClipTitle": "Video Desk clip"
+    },
     "shopStands": {
       "aiImagePremiumFeature": "Product Image — Premium",
       "altTextLabel": "Describe the product photo for screen readers",
