@@ -4,6 +4,7 @@ import { Crown, Loader2, Swords, Trophy, XCircle, CheckCircle2, Play, Flag } fro
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import {
+import { useTranslation } from "react-i18next";
   LIVE_BATTLE_COPY,
   LIVE_BATTLES_CROWN_PATH,
   LIVE_BATTLES_MINE_PATH,
@@ -44,6 +45,7 @@ import {
 type AuthedJson = { res: Response; data: Record<string, unknown> };
 
 export function LiveBattleCrownStrip() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { getAccessToken } = useAuth();
   const [crown, setCrown] = useState<BattleCrown | null>(null);
@@ -83,7 +85,7 @@ export function LiveBattleCrownStrip() {
       <p className="text-sm">
         <span className="font-black">{crown.winner.display_name}</span>{" "}
         <span className={isLight ? "text-[#6B5B36]" : "text-white/60"}>
-          holds the Live Battle crown — won on “{crown.battle.theme}”, {crown.battle.tally.challenger}–{crown.battle.tally.opponent} by the fans' recorded votes.
+          {t("wave9.liveBattlesPanel.crownLine", { theme: crown.battle.theme, challenger: crown.battle.tally.challenger, opponent: crown.battle.tally.opponent })}
         </span>
       </p>
     </div>
@@ -91,6 +93,7 @@ export function LiveBattleCrownStrip() {
 }
 
 function TallyBar({ battle, isLight }: { battle: LiveBattle; isLight: boolean }) {
+  const { t } = useTranslation();
   const share = tallyShare(battle.tally);
   const ch = battle.challenger;
   const op = battle.opponent;
@@ -98,15 +101,15 @@ function TallyBar({ battle, isLight }: { battle: LiveBattle; isLight: boolean })
     <div data-testid="battle-tally">
       <div className="flex items-stretch gap-2 text-sm font-bold">
         <div className="min-w-0 flex-1">
-          <p className="truncate">{ch?.display_name ?? "Challenger"}</p>
+          <p className="truncate">{ch?.display_name ?? t("wave9.liveBattlesPanel.challengerFallback")}</p>
           <p className={`text-2xl font-black ${isLight ? "text-[#7A5A12]" : "text-amber-300"}`}>
             {battle.tally.challenger}
             <span className={`ml-1 text-xs font-bold ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{share.challenger}%</span>
           </p>
         </div>
-        <div className={`self-center text-xs font-black uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>vs</div>
+        <div className={`self-center text-xs font-black uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{t("wave9.liveBattlesPanel.vsLabel")}</div>
         <div className="min-w-0 flex-1 text-right">
-          <p className="truncate">{op?.display_name ?? "Opponent"}</p>
+          <p className="truncate">{op?.display_name ?? t("wave9.liveBattlesPanel.opponentFallback")}</p>
           <p className={`text-2xl font-black ${isLight ? "text-[#7A5A12]" : "text-amber-300"}`}>
             {battle.tally.opponent}
             <span className={`ml-1 text-xs font-bold ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{share.opponent}%</span>
@@ -116,14 +119,14 @@ function TallyBar({ battle, isLight }: { battle: LiveBattle; isLight: boolean })
       <div
         className={`mt-2 flex h-2.5 overflow-hidden rounded-full ${isLight ? "bg-[#C9A84C]/25" : "bg-white/10"}`}
         role="img"
-        aria-label={`Tally: ${battle.tally.challenger} to ${battle.tally.opponent} from ${battle.tally.total} recorded votes`}
+        aria-label={t("wave9.liveBattlesPanel.tallyAria", { challenger: battle.tally.challenger, opponent: battle.tally.opponent, total: battle.tally.total })}
       >
         <div className="h-full bg-gradient-to-r from-amber-300 to-yellow-600 transition-all duration-500" style={{ width: `${share.challenger}%` }} />
         <div className={`h-full flex-1 ${isLight ? "bg-zinc-700/70" : "bg-white/35"}`} />
       </div>
       <p className={`mt-1.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
-        {battle.tally.total} recorded vote{battle.tally.total === 1 ? "" : "s"}
-        {battle.status === "live" && battle.current_round ? ` · Round ${battle.current_round} of ${battle.round_count}` : ""}
+        {t("wave9.liveBattlesPanel.tallyTotal", { total: battle.tally.total, plural: battle.tally.total === 1 ? "" : "s" })}
+        {battle.status === "live" && battle.current_round ? t("wave9.liveBattlesPanel.roundSuffix", { round: battle.current_round, count: battle.round_count }) : ""}
       </p>
     </div>
   );
@@ -140,6 +143,7 @@ export default function LiveBattlesPanel({
 }) {
   const isLight = useIsLightTheme();
   const { user, getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const tokenRef = useRef(getAccessToken);
   tokenRef.current = getAccessToken;
 
@@ -225,14 +229,14 @@ export default function LiveBattlesPanel({
     try {
       const body = action === "start" ? { stream_id: streamId ?? myLiveStreamId ?? "" } : {};
       const { res, data } = await call(liveBattleActionPath(battle.id, action), { method: "POST", body });
-      if (!res.ok) throw new Error(apiErrorMessage(data, "That didn't go through."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.liveBattlesPanel.actionFailed")));
       const updated = data.battle as LiveBattle;
       if (streamBattle?.id === updated.id) setStreamBattle(updated);
       setMine((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
       void loadStreamBattle();
       if (showMine) void loadMine();
     } catch (err) {
-      setMsg(plainErrorText(err, "That didn't go through."));
+      setMsg(plainErrorText(err, t("wave9.liveBattlesPanel.actionFailed")));
     } finally {
       setBusy(null);
     }
@@ -244,11 +248,11 @@ export default function LiveBattlesPanel({
     setMsg(null);
     try {
       const { res, data } = await call(liveBattleActionPath(battle.id, "vote"), { method: "POST", body: { side } });
-      if (!res.ok) throw new Error(apiErrorMessage(data, "That vote didn't land."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.liveBattlesPanel.voteFailed")));
       const updated = data.battle as LiveBattle;
       if (streamBattle?.id === updated.id) setStreamBattle(updated);
     } catch (err) {
-      setMsg(plainErrorText(err, "That vote didn't land."));
+      setMsg(plainErrorText(err, t("wave9.liveBattlesPanel.voteFailed")));
     } finally {
       setBusy(null);
     }
@@ -261,12 +265,12 @@ export default function LiveBattlesPanel({
     setMsg(null);
     try {
       const { res, data } = await call(LIVE_BATTLES_PATH, { method: "POST", body: { opponent_slug: slug } });
-      if (!res.ok) throw new Error(apiErrorMessage(data, "That challenge didn't go out."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.liveBattlesPanel.challengeFailed")));
       setOpponentSlug("");
-      setMsg("Challenge sent — it waits on their answer. The theme is drawn when the challenge is created, so you both prepare for the same brief.");
+      setMsg(t("wave9.liveBattlesPanel.challengeSent"));
       void loadMine();
     } catch (err) {
-      setMsg(plainErrorText(err, "That challenge didn't go out."));
+      setMsg(plainErrorText(err, t("wave9.liveBattlesPanel.challengeFailed")));
     } finally {
       setBusy(null);
     }
@@ -290,6 +294,7 @@ export default function LiveBattlesPanel({
   const list = showMine ? others : [];
 
   function BattleCardView({ battle }: { battle: LiveBattle }) {
+    const { t } = useTranslation();
     const actions = battleViewerActions(battle);
     const eligibility = voteEligibility(battle, { signedIn: !!user });
     const winnerLabel = battleWinnerLabel(battle);
@@ -299,12 +304,12 @@ export default function LiveBattlesPanel({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 font-black">
             <Swords className={`h-5 w-5 ${isLight ? "text-[#7A5A12]" : "text-amber-400"}`} aria-hidden="true" />
-            Live Battle — “{battle.theme}”
+            {t("wave9.liveBattlesPanel.battleTitle", { theme: battle.theme })}
           </p>
           <span className={`text-xs font-bold uppercase tracking-wider ${subCls}`}>{battleStatusLabel(battle.status)}</span>
         </div>
         <p className={`mt-1 text-xs ${subCls}`}>
-          {battle.round_count} rounds · {battle.round_seconds}s each · {LIVE_BATTLE_COPY.noMoney}
+          {t("wave9.liveBattlesPanel.roundsLine", { rounds: battle.round_count, seconds: battle.round_seconds, noMoney: LIVE_BATTLE_COPY.noMoney })}
         </p>
         <div className="mt-4">
           <TallyBar battle={battle} isLight={isLight} />
@@ -319,7 +324,7 @@ export default function LiveBattlesPanel({
         )}
         {battle.status === "voided" && (
           <p className={`mt-3 text-sm font-bold ${isLight ? "text-red-700" : "text-red-300"}`}>
-            This battle was cut off{battle.void_reason === "blocked" ? " — a block between the two creators ends a battle on the spot." : "."}
+            {t("wave9.liveBattlesPanel.voidedBase")}{battle.void_reason === "blocked" ? t("wave9.liveBattlesPanel.voidedBlockedSuffix") : "."}
           </p>
         )}
 
@@ -340,7 +345,7 @@ export default function LiveBattlesPanel({
                     aria-pressed={mine_}
                   >
                     {busy === `${battle.id}:vote` ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-                    Vote {card?.display_name ?? side}
+                    {t("wave9.liveBattlesPanel.voteButton", { name: card?.display_name ?? side })}
                     {mine_ ? " ✓" : ""}
                   </button>
                 );
@@ -354,12 +359,12 @@ export default function LiveBattlesPanel({
           <div className="mt-4 flex flex-wrap gap-2">
             {actions.includes("accept") && (
               <button type="button" className={goldBtn} disabled={busy === `${battle.id}:accept`} onClick={() => void act(battle, "accept")}>
-                <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Accept the battle
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t("wave9.liveBattlesPanel.acceptButton")}
               </button>
             )}
             {actions.includes("decline") && (
               <button type="button" className={ghostBtn} disabled={busy === `${battle.id}:decline`} onClick={() => void act(battle, "decline")}>
-                <XCircle className="h-4 w-4" aria-hidden="true" /> Decline
+                <XCircle className="h-4 w-4" aria-hidden="true" /> {t("wave9.liveBattlesPanel.declineButton")}
               </button>
             )}
             {actions.includes("start") && (
@@ -367,26 +372,26 @@ export default function LiveBattlesPanel({
                 type="button"
                 className={goldBtn}
                 disabled={busy === `${battle.id}:start` || !startStreamId}
-                title={!startStreamId ? "Start one of your live streams first — the battle rides it." : undefined}
+                title={!startStreamId ? t("wave9.liveBattlesPanel.startStreamTitle") : undefined}
                 onClick={() => void act(battle, "start")}
               >
-                <Play className="h-4 w-4" aria-hidden="true" /> Start the battle
+                <Play className="h-4 w-4" aria-hidden="true" /> {t("wave9.liveBattlesPanel.startButton")}
               </button>
             )}
             {actions.includes("cancel") && (
               <button type="button" className={ghostBtn} disabled={busy === `${battle.id}:cancel`} onClick={() => void act(battle, "cancel")}>
-                <XCircle className="h-4 w-4" aria-hidden="true" /> Call it off
+                <XCircle className="h-4 w-4" aria-hidden="true" /> {t("wave9.liveBattlesPanel.cancelButton")}
               </button>
             )}
             {actions.includes("finalize") && (
               <button type="button" className={goldBtn} disabled={busy === `${battle.id}:finalize`} onClick={() => void act(battle, "finalize")}>
-                <Flag className="h-4 w-4" aria-hidden="true" /> Close &amp; declare the result
+                <Flag className="h-4 w-4" aria-hidden="true" /> {t("wave9.liveBattlesPanel.finalizeButton")}
               </button>
             )}
           </div>
         )}
         {actions.includes("start") && !startStreamId && (
-          <p className={`mt-2 text-xs ${subCls}`}>Start one of your live streams first — the battle rides a battler's own live stream.</p>
+          <p className={`mt-2 text-xs ${subCls}`}>{t("wave9.liveBattlesPanel.startStreamHint")}</p>
         )}
       </article>
     );
@@ -401,17 +406,17 @@ export default function LiveBattlesPanel({
   }
 
   return (
-    <section className="mt-5 space-y-3" data-testid="live-battles-panel" aria-label="Live Battles">
+    <section className="mt-5 space-y-3" data-testid="live-battles-panel" aria-label={t("wave9.liveBattlesPanel.sectionAria")}>
       <LiveBattleCrownStrip />
       {featured && <BattleCardView battle={featured} />}
 
       {showMine && (
         <div className={`rounded-2xl border p-5 ${panelCls}`}>
           <h3 className="flex items-center gap-2 text-base font-extrabold">
-            <Swords className={`h-5 w-5 ${isLight ? "text-[#7A5A12]" : "text-amber-400"}`} aria-hidden="true" /> Challenge a creator
+            <Swords className={`h-5 w-5 ${isLight ? "text-[#7A5A12]" : "text-amber-400"}`} aria-hidden="true" /> {t("wave9.liveBattlesPanel.challengeHeading")}
           </h3>
           <p className={`mt-1 text-sm ${subCls}`}>
-            Two creators, one drawn theme, timed rounds, live audience voting. {LIVE_BATTLE_COPY.votesAreRecorded}
+            {t("wave9.liveBattlesPanel.challengeBlurb", { votesAreRecorded: LIVE_BATTLE_COPY.votesAreRecorded })}
           </p>
           {user ? (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -419,17 +424,17 @@ export default function LiveBattlesPanel({
                 className={`${inputCls} min-w-[220px] flex-1`}
                 value={opponentSlug}
                 onChange={(e) => setOpponentSlug(e.target.value)}
-                placeholder="Their profile name — e.g. thy-cheat-code"
-                aria-label="Creator to challenge (profile slug)"
+                placeholder={t("wave9.liveBattlesPanel.opponentPlaceholder")}
+                aria-label={t("wave9.liveBattlesPanel.opponentAriaLabel")}
                 data-testid="battle-opponent-slug"
               />
               <button type="button" className={goldBtn} disabled={busy === "challenge" || !opponentSlug.trim()} onClick={() => void challenge()}>
                 {busy === "challenge" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Swords className="h-4 w-4" aria-hidden="true" />}
-                Send challenge
+                {t("wave9.liveBattlesPanel.sendChallenge")}
               </button>
             </div>
           ) : (
-            <p className={`mt-3 text-sm ${subCls}`}>Sign in to challenge a creator to a Live Battle.</p>
+            <p className={`mt-3 text-sm ${subCls}`}>{t("wave9.liveBattlesPanel.signInToChallenge")}</p>
           )}
           {list.length > 0 && (
             <div className="mt-4 space-y-3">

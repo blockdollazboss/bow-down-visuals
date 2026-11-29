@@ -3,6 +3,7 @@ import { Captions, CaptionsOff, ChevronDown } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/social-api";
 import {
+import { useTranslation } from "react-i18next";
   LiveCaptionsViewerClient,
   captionBarState,
   captionsSocketUrl,
@@ -24,6 +25,7 @@ import {
 
 export default function LiveCaptionsBar({ streamId }: { streamId: string }) {
   const { getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const [pref, setPref] = useState(() => loadCaptionPref(typeof localStorage !== "undefined" ? localStorage : null));
   const [, setTick] = useState(0);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -88,7 +90,7 @@ export default function LiveCaptionsBar({ streamId }: { streamId: string }) {
 
   const languages = client?.languages.length
     ? client.languages
-    : [{ code: pref.language, label: pref.language === "en" ? "English (original)" : pref.language }];
+    : [{ code: pref.language, label: pref.language === "en" ? t("wave9.liveCaptionsBar.englishOriginal") : pref.language }];
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 p-3" data-testid="live-captions-bar">
@@ -104,17 +106,17 @@ export default function LiveCaptionsBar({ streamId }: { streamId: string }) {
           )}
           {state === "waiting" && (
             <p className="rounded-lg bg-black/60 px-3 py-1 text-xs font-semibold text-white/70">
-              Captions on — lines appear here as the streamer speaks.
+              {t("wave9.liveCaptionsBar.waiting")}
             </p>
           )}
           {state === "track-off" && (
             <p className="rounded-lg bg-black/60 px-3 py-1 text-xs font-semibold text-white/70">
-              The streamer hasn't turned captions on for this stream.
+              {t("wave9.liveCaptionsBar.trackOff")}
             </p>
           )}
           {state === "ticket-locked" && (
             <p className="rounded-lg bg-black/60 px-3 py-1 text-xs font-semibold text-white/70">
-              This show is ticketed — your ticket opens the captions too.
+              {t("wave9.liveCaptionsBar.ticketLocked")}
             </p>
           )}
         </div>
@@ -169,10 +171,10 @@ export default function LiveCaptionsBar({ streamId }: { streamId: string }) {
           }`}
           data-testid="btn-toggle-captions"
           aria-pressed={pref.on}
-          title={pref.on ? "Turn captions off" : "Turn captions on — read this stream in your language"}
+          title={pref.on ? t("wave9.liveCaptionsBar.turnOffTitle") : t("wave9.liveCaptionsBar.turnOnTitle")}
         >
           {pref.on ? <Captions className="h-4 w-4" /> : <CaptionsOff className="h-4 w-4" />}
-          CC
+          {t("wave9.liveCaptionsBar.ccLabel")}
         </button>
       </div>
     </div>
