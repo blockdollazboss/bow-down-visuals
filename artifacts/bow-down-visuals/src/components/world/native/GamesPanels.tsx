@@ -78,6 +78,7 @@ import {
   type PartyGame,
 } from "@/lib/party-client";
 import ArcadeLeaderboard from "@/components/arcade/ArcadeLeaderboard";
+import RemixKingSection from "@/components/remix-king/RemixKingSection";
 
 /* ─── The Game Cabinets & the Marble Table (NATIVE-PLAN §3.5) ───────
    The Game Rooms go native the way the plan splits them:
@@ -465,6 +466,14 @@ function ArcadeCabinetsPanel({ isLight }: { isLight: boolean }) {
       <ArcadeLeaderboard light={isLight} refreshNonce={boardNonce} />
       {/* What's being played for, and who already wears a crown. */}
       <ContestsWall isLight={isLight} />
+      {/* W9-B13 — Remix King member section, mounted whole: the
+          monthly house event's member face — enter + vote, splits
+          published up front — on the /api/remix-king/current rail
+          inside the component. The admin side already lives in the
+          Admin desk; this is the member half only. */}
+      <div data-testid="world-arcade-remix-king">
+        <RemixKingSection />
+      </div>
       {/* Link-game (Stack 50 wave 2, item W2-15): the /link-game
           redeem + the Settings installs card + the Bucs receipt
           shelf, as a native section (GameLinkDesk) on the
