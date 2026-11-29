@@ -20,6 +20,7 @@ import { useIsLightTheme } from "@/hooks/use-is-light-theme";
    only the song's creator picks the winner. */
 
 import {
+import { useTranslation } from "react-i18next";
   postStateLabel,
   splitPreview,
   type OpenVersePostDto,
@@ -36,15 +37,12 @@ interface MySong {
   audio_url: string;
 }
 
-const MONEY_NOTE =
-  "Test mode — splits are percentages of this track's future Visual Bucs earnings. Visual Bucs only, never cash, and submitting a verse is free.";
-const TERMS_NOTE =
-  "Split terms are set by the song's creator before any verse is submitted and never change after a winner is picked.";
 
 function SplitTermsBlock({ terms }: { terms: OpenVerseSplitTerm[] }) {
+  const { t: translate } = useTranslation();
   return (
     <div className="rounded-lg border border-white/10 bg-black/30 px-3 py-2" data-testid="open-verse-split-terms">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-white/40">Split terms — set up front</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-white/40">{translate("wave9.openVerseDesk.splitTermsHeading")}</p>
       <div className="mt-1 space-y-0.5">
         {terms.map((t) => (
           <p key={t.role} className="flex items-center justify-between text-sm">
@@ -53,13 +51,14 @@ function SplitTermsBlock({ terms }: { terms: OpenVerseSplitTerm[] }) {
           </p>
         ))}
       </div>
-      <p className="mt-1 text-[11px] leading-relaxed text-white/40">{TERMS_NOTE}</p>
+      <p className="mt-1 text-[11px] leading-relaxed text-white/40">{translate("wave9.openVerseDesk.termsNote")}</p>
     </div>
   );
 }
 
 export default function OpenVerseDesk() {
   const isLight = useIsLightTheme();
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [posts, setPosts] = useState<OpenVersePostDto[]>([]);
   const [ready, setReady] = useState(true);
@@ -123,7 +122,7 @@ export default function OpenVerseDesk() {
       setMySongs(list);
       setSongId((cur) => cur || list[0]?.id || "");
     } catch {
-      setError("Couldn't load open verses — try again.");
+      setError(t("wave9.openVerseDesk.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -144,13 +143,13 @@ export default function OpenVerseDesk() {
     });
     const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (!res.ok) {
-      throw new Error(apiErrorMessage(data, "That didn't go through — try again."));
+      throw new Error(apiErrorMessage(data, t("wave9.openVerseDesk.callFailed")));
     }
     return data;
   }
 
   async function createPost() {
-    if (!songId) return setError("Pick one of your songs first.");
+    if (!songId) return setError(t("wave9.openVerseDesk.pickSongFirst"));
     setBusy("create");
     setError(null);
     try {
@@ -165,10 +164,10 @@ export default function OpenVerseDesk() {
       setBrief("");
       setSlotLabel("");
       setClosesAt("");
-      setNotice("Your open verse is live — the split terms above are the terms, in writing, before anyone records a note.");
+      setNotice(t("wave9.openVerseDesk.postLive"));
       await load();
     } catch (err) {
-      setError(plainErrorText(err, "Couldn't post the open verse."));
+      setError(plainErrorText(err, t("wave9.openVerseDesk.postFailed")));
     } finally {
       setBusy(null);
     }
@@ -184,7 +183,7 @@ export default function OpenVerseDesk() {
       setSubmissions(body.submissions ?? []);
       setLedger(body.split_ledger ?? null);
     } catch {
-      setError("Couldn't load the verses for that post.");
+      setError(t("wave9.openVerseDesk.detailFailed"));
     }
   }
 
@@ -207,10 +206,10 @@ export default function OpenVerseDesk() {
       setAudioUrl("");
       setLyrics("");
       setNote("");
-      setNotice(`Verse submitted to “${post.song_title}”. The split you saw — ${post.winner_share_pct}% to the winning verse — is the split in writing.`);
+      setNotice(t("wave9.openVerseDesk.verseSubmitted", { song: post.song_title, pct: post.winner_share_pct }));
       await load();
     } catch (err) {
-      setError(plainErrorText(err, "Couldn't submit your verse."));
+      setError(plainErrorText(err, t("wave9.openVerseDesk.submitFailed")));
     } finally {
       setBusy(null);
     }
@@ -226,12 +225,12 @@ export default function OpenVerseDesk() {
       if (action === "pick" && submissionId) {
         const data = await call(`/api/open-verse/${post.id}/pick-winner`, { submission_id: submissionId });
         setLedger((data.split_ledger as { winner_share_pct: number; idempotency_key: string }) ?? null);
-        setNotice("Winner picked — the verse is on the track and the split is recorded exactly once.");
+        setNotice(t("wave9.openVerseDesk.winnerPicked"));
       }
       await load();
       if (detailId === post.id) void loadDetail(post.id);
     } catch (err) {
-      setError(plainErrorText(err, "That action didn't go through."));
+      setError(plainErrorText(err, t("wave9.openVerseDesk.actionFailed")));
     } finally {
       setBusy(null);
     }
@@ -240,29 +239,28 @@ export default function OpenVerseDesk() {
   if (!user) return null;
 
   return (
-    <section aria-label="Open Verse" className={`rounded-2xl border p-5 ${cardCls}`} data-testid="open-verse-desk">
+    <section aria-label={t("wave9.openVerseDesk.title")} className={`rounded-2xl border p-5 ${cardCls}`} data-testid="open-verse-desk">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-black">
-            <Mic2 className="h-5 w-5 text-primary" /> Open Verse
+            <Mic2 className="h-5 w-5 text-primary" /> {t("wave9.openVerseDesk.title")}
           </h2>
           <p className="mt-1 text-sm text-white/55">
-            Post a song with an open verse slot, hear verses from other creators, and pick the winner onto the track.
-            The splits are the money step — stated here, up front, before anyone records a note.
+            {t("wave9.openVerseDesk.blurb")}
           </p>
-          <p className="mt-1 text-xs text-white/40">{MONEY_NOTE}</p>
+          <p className="mt-1 text-xs text-white/40">{t("wave9.openVerseDesk.moneyNote")}</p>
         </div>
         <button
           onClick={() => void load()}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/60 hover:text-white"
         >
-          <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          <RefreshCw className="h-3.5 w-3.5" /> {t("wave9.openVerseDesk.refresh")}
         </button>
       </div>
 
       {!ready && (
         <p className="mt-4 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white/60">
-          Open Verse isn't switched on yet — your songs are safe, and posting an open verse opens as soon as the Open Verse storage lands.
+          {t("wave9.openVerseDesk.notSwitchedOn")}
         </p>
       )}
       {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
@@ -270,36 +268,36 @@ export default function OpenVerseDesk() {
 
       {/* Post my song with an open verse slot */}
       <div className="mt-5 rounded-xl border border-white/10 bg-black/20 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-white/40">Post your song with an open verse</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("wave9.openVerseDesk.postHeading")}</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs text-white/50">Your song</span>
-            <select value={songId} onChange={(e) => setSongId(e.target.value)} className={inputCls} aria-label="Your song">
-              {mySongs.length === 0 && <option value="">No songs yet — make or upload one first</option>}
+            <span className="mb-1 block text-xs text-white/50">{t("wave9.openVerseDesk.yourSong")}</span>
+            <select value={songId} onChange={(e) => setSongId(e.target.value)} className={inputCls} aria-label={t("wave9.openVerseDesk.yourSong")}>
+              {mySongs.length === 0 && <option value="">{t("wave9.openVerseDesk.noSongs")}</option>}
               {mySongs.map((s) => (
                 <option key={s.id} value={s.id}>{s.title}</option>
               ))}
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-white/50">Winning verse's share (%)</span>
+            <span className="mb-1 block text-xs text-white/50">{t("wave9.openVerseDesk.winnerShareLabel")}</span>
             <input
               type="number" min={1} max={99} step="0.01" value={winnerShare}
-              onChange={(e) => setWinnerShare(e.target.value)} className={inputCls} aria-label="Winning verse share percent"
+              onChange={(e) => setWinnerShare(e.target.value)} className={inputCls} aria-label={t("wave9.openVerseDesk.winnerShareAria")}
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-white/50">Slot label</span>
-            <input value={slotLabel} onChange={(e) => setSlotLabel(e.target.value)} placeholder="Open verse" className={inputCls} aria-label="Slot label" />
+            <span className="mb-1 block text-xs text-white/50">{t("wave9.openVerseDesk.slotLabel")}</span>
+            <input value={slotLabel} onChange={(e) => setSlotLabel(e.target.value)} placeholder={t("wave9.openVerseDesk.slotPlaceholder")} className={inputCls} aria-label={t("wave9.openVerseDesk.slotLabel")} />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-white/50">Submissions close (optional)</span>
-            <input type="datetime-local" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} className={inputCls} aria-label="Submissions close at" />
+            <span className="mb-1 block text-xs text-white/50">{t("wave9.openVerseDesk.closesLabel")}</span>
+            <input type="datetime-local" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} className={inputCls} aria-label={t("wave9.openVerseDesk.closesAria")} />
           </label>
         </div>
         <label className="mt-3 block">
-          <span className="mb-1 block text-xs text-white/50">Brief for verse creators</span>
-          <textarea value={brief} onChange={(e) => setBrief(e.target.value)} rows={2} placeholder="What should the verse do? Bars, feel, topic…" className={inputCls} aria-label="Brief" />
+          <span className="mb-1 block text-xs text-white/50">{t("wave9.openVerseDesk.briefLabel")}</span>
+          <textarea value={brief} onChange={(e) => setBrief(e.target.value)} rows={2} placeholder={t("wave9.openVerseDesk.briefPlaceholder")} className={inputCls} aria-label={t("wave9.openVerseDesk.briefAria")} />
         </label>
         <div className="mt-3">
           <SplitTermsBlock terms={previewTerms} />
@@ -310,7 +308,7 @@ export default function OpenVerseDesk() {
           className="mt-3 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-black hover:brightness-110 disabled:opacity-50"
         >
           {busy === "create" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic2 className="h-4 w-4" />}
-          Post the open verse
+          {t("wave9.openVerseDesk.postButton")}
         </button>
       </div>
 
@@ -319,7 +317,7 @@ export default function OpenVerseDesk() {
         {loading ? (
           <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-white/40" /></div>
         ) : posts.length === 0 && !error ? (
-          <p className="py-6 text-center text-sm text-white/40">No open verses yet — post yours above, or check back when a creator opens a slot.</p>
+          <p className="py-6 text-center text-sm text-white/40">{t("wave9.openVerseDesk.noPosts")}</p>
         ) : (
           posts.map((post) => (
             <article key={post.id} className="rounded-xl border border-white/10 bg-black/20 p-4">
@@ -331,9 +329,9 @@ export default function OpenVerseDesk() {
               </div>
               {post.brief && <p className="mt-1 text-sm text-white/60">{post.brief}</p>}
               <p className="mt-1 text-xs text-white/40">
-                {post.submission_count ?? 0} verse{(post.submission_count ?? 0) === 1 ? "" : "s"} in
-                {post.closes_at ? ` · closes ${new Date(post.closes_at).toLocaleString()}` : ""}
-                {post.is_winner ? " · your verse won this one" : ""}
+                {(post.submission_count ?? 0) === 1 ? t("wave9.openVerseDesk.versesInOne", { count: post.submission_count ?? 0 }) : t("wave9.openVerseDesk.versesInMany", { count: post.submission_count ?? 0 })}
+                {post.closes_at ? t("wave9.openVerseDesk.closesOn", { date: new Date(post.closes_at).toLocaleString() }) : ""}
+                {post.is_winner ? t("wave9.openVerseDesk.yourVerseWon") : ""}
               </p>
               <div className="mt-3">
                 <SplitTermsBlock terms={post.split_terms} />
@@ -344,43 +342,43 @@ export default function OpenVerseDesk() {
                   onClick={() => void openDetail(post)}
                   className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70 hover:text-white"
                 >
-                  <Trophy className="h-3.5 w-3.5" /> {detailId === post.id ? "Hide verses" : "View verses"}
+                  <Trophy className="h-3.5 w-3.5" /> {detailId === post.id ? t("wave9.openVerseDesk.hideVerses") : t("wave9.openVerseDesk.viewVerses")}
                 </button>
                 {post.viewer_actions.includes("close") && (
                   <button onClick={() => void ownerAction(post, "close")} disabled={busy === `close-${post.id}`} className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70 hover:text-white disabled:opacity-50">
-                    Close submissions
+                    {t("wave9.openVerseDesk.closeSubmissions")}
                   </button>
                 )}
                 {post.viewer_actions.includes("cancel") && (
                   <button onClick={() => void ownerAction(post, "cancel")} disabled={busy === `cancel-${post.id}`} className="inline-flex items-center gap-1 rounded-full border border-red-400/30 px-3 py-1.5 text-xs font-semibold text-red-300 hover:text-red-200 disabled:opacity-50">
-                    <XCircle className="h-3.5 w-3.5" /> Cancel post
+                    <XCircle className="h-3.5 w-3.5" /> {t("wave9.openVerseDesk.cancelPost")}
                   </button>
                 )}
                 {post.viewer_actions.includes("withdraw") && (
                   <button onClick={() => void ownerAction(post, "withdraw")} disabled={busy === `withdraw-${post.id}`} className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70 hover:text-white disabled:opacity-50">
-                    <Undo2 className="h-3.5 w-3.5" /> Withdraw my verse
+                    <Undo2 className="h-3.5 w-3.5" /> {t("wave9.openVerseDesk.withdrawVerse")}
                   </button>
                 )}
               </div>
 
               {post.my_submission_status && post.my_submission_status !== "withdrawn" && (
-                <p className="mt-2 text-xs text-white/50">Your verse: {post.my_submission_status === "winner" ? "picked — it's on the track" : post.my_submission_status}.</p>
+                <p className="mt-2 text-xs text-white/50">{t("wave9.openVerseDesk.yourVerse", { status: post.my_submission_status === "winner" ? t("wave9.openVerseDesk.pickedStatus") : post.my_submission_status })}</p>
               )}
 
               {/* Submit a verse — terms above are shown BEFORE this form. */}
               {post.viewer_actions.includes("submit") && (
                 <div className="mt-3 rounded-lg border border-white/10 bg-black/30 p-3">
-                  <p className="text-xs font-semibold text-white/60">Submit your verse — the split above is the split you agree to.</p>
+                  <p className="text-xs font-semibold text-white/60">{t("wave9.openVerseDesk.submitHeading")}</p>
                   <div className="mt-2 grid gap-2">
-                    <select value={audioUrl} onChange={(e) => setAudioUrl(e.target.value)} className={inputCls} aria-label="Verse audio from my songs">
-                      <option value="">Use one of my songs as the verse audio…</option>
+                    <select value={audioUrl} onChange={(e) => setAudioUrl(e.target.value)} className={inputCls} aria-label={t("wave9.openVerseDesk.verseAudioAria")}>
+                      <option value="">{t("wave9.openVerseDesk.verseAudioOption")}</option>
                       {mySongs.filter((s) => s.audio_url).map((s) => (
                         <option key={s.id} value={s.audio_url}>{s.title}</option>
                       ))}
                     </select>
-                    <input value={audioUrl} onChange={(e) => setAudioUrl(e.target.value)} placeholder="…or paste the verse audio link" className={inputCls} aria-label="Verse audio link" />
-                    <textarea value={lyrics} onChange={(e) => setLyrics(e.target.value)} rows={2} placeholder="Lyrics (optional)" className={inputCls} aria-label="Verse lyrics" />
-                    <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note to the song's creator (optional)" className={inputCls} aria-label="Note to creator" />
+                    <input value={audioUrl} onChange={(e) => setAudioUrl(e.target.value)} placeholder={t("wave9.openVerseDesk.pasteLinkPlaceholder")} className={inputCls} aria-label={t("wave9.openVerseDesk.verseAudioLinkAria")} />
+                    <textarea value={lyrics} onChange={(e) => setLyrics(e.target.value)} rows={2} placeholder={t("wave9.openVerseDesk.lyricsPlaceholder")} className={inputCls} aria-label={t("wave9.openVerseDesk.lyricsAria")} />
+                    <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("wave9.openVerseDesk.notePlaceholder")} className={inputCls} aria-label={t("wave9.openVerseDesk.noteAria")} />
                   </div>
                   <button
                     onClick={() => void submitVerse(post)}
@@ -388,7 +386,7 @@ export default function OpenVerseDesk() {
                     className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-black hover:brightness-110 disabled:opacity-50"
                   >
                     {busy === `submit-${post.id}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                    Submit verse — free
+                    {t("wave9.openVerseDesk.submitButton")}
                   </button>
                 </div>
               )}
@@ -397,11 +395,11 @@ export default function OpenVerseDesk() {
                 <div className="mt-3 space-y-2">
                   {ledger && (
                     <p className="rounded-lg border border-emerald-400/25 bg-emerald-500/5 px-3 py-2 text-xs text-emerald-200">
-                      Split recorded exactly once — winning verse {ledger.winner_share_pct}% (Visual Bucs, test mode). Ledger key {ledger.idempotency_key}.
+                      {t("wave9.openVerseDesk.ledgerNote", { pct: ledger.winner_share_pct, key: ledger.idempotency_key })}
                     </p>
                   )}
                   {submissions.length === 0 ? (
-                    <p className="text-xs text-white/40">No verses you can see on this post yet.</p>
+                    <p className="text-xs text-white/40">{t("wave9.openVerseDesk.noVerses")}</p>
                   ) : (
                     submissions.map((s) => (
                       <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/30 px-3 py-2">
@@ -412,7 +410,7 @@ export default function OpenVerseDesk() {
                           </p>
                           {s.note && <p className="truncate text-xs text-white/50">{s.note}</p>}
                           {s.audio_url && (
-                            <a href={s.audio_url} target="_blank" rel="noreferrer" className="text-xs text-amber-200 underline">Listen to the verse</a>
+                            <a href={s.audio_url} target="_blank" rel="noreferrer" className="text-xs text-amber-200 underline">{t("wave9.openVerseDesk.listenVerse")}</a>
                           )}
                         </div>
                         {post.is_owner && post.viewer_actions.includes("pick_winner") && s.status === "submitted" && (
@@ -421,7 +419,7 @@ export default function OpenVerseDesk() {
                             disabled={busy === `pick-${post.id}`}
                             className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-black hover:brightness-110 disabled:opacity-50"
                           >
-                            <Crown className="h-3.5 w-3.5" /> Pick as winner
+                            <Crown className="h-3.5 w-3.5" /> {t("wave9.openVerseDesk.pickWinner")}
                           </button>
                         )}
                       </div>
