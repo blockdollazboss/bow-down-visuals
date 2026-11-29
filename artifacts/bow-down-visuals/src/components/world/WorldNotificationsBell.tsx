@@ -8,6 +8,7 @@ import {
   type WorldNotification,
 } from "@/lib/world/notifications";
 import { createArrivalTracker, playSignatureSound } from "@/lib/signature-sounds";
+import { useTranslation } from "react-i18next";
 
 /* ─── The World chrome bell (stack-100 item 78) ────────────────────
    A member standing in the palace was deaf to follows, tips, group
@@ -32,14 +33,14 @@ function kindIcon(kind: string) {
   return <Sparkles className="h-4 w-4 shrink-0 text-[#d4af37]" />;
 }
 
-function timeAgo(iso: string): string {
+function timeAgo(iso: string, translate: (key: string, opts?: Record<string, unknown>) => string): string {
   const t = new Date(iso).getTime();
   if (!Number.isFinite(t)) return "";
   const s = Math.max(1, Math.floor((Date.now() - t) / 1000));
-  if (s < 60) return `${s}s`;
-  if (s < 3600) return `${Math.floor(s / 60)}m`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h`;
-  return `${Math.floor(s / 86400)}d`;
+  if (s < 60) return translate("wave9.worldNotificationsBell.timeAgoSeconds", { count: s });
+  if (s < 3600) return translate("wave9.worldNotificationsBell.timeAgoMinutes", { count: Math.floor(s / 60) });
+  if (s < 86400) return translate("wave9.worldNotificationsBell.timeAgoHours", { count: Math.floor(s / 3600) });
+  return translate("wave9.worldNotificationsBell.timeAgoDays", { count: Math.floor(s / 86400) });
 }
 
 export function WorldNotificationsBell({
@@ -51,6 +52,7 @@ export function WorldNotificationsBell({
   onOpenStation: (stationId: string) => void;
 }) {
   const { user, getAccessToken } = useAuth();
+  const { t: translate } = useTranslation();
   const [, setLocation] = useLocation();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<WorldNotification[]>([]);
@@ -150,7 +152,7 @@ export function WorldNotificationsBell({
       <button
         type="button"
         data-testid="world-notifications-bell"
-        aria-label={unread > 0 ? `Notifications — ${unread} unread` : "Notifications"}
+        aria-label={unread > 0 ? translate("wave9.worldNotificationsBell.notificationsUnread", { count: unread }) : translate("wave9.worldNotificationsBell.title")}
         aria-expanded={open}
         onClick={() => { setOpen((o) => !o); if (!open) void load(); }}
         className={`bdv-touch-target relative inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${
@@ -158,7 +160,7 @@ export function WorldNotificationsBell({
         }`}
       >
         <Bell className="h-4 w-4" />
-        <span className="hidden sm:inline">Inbox</span>
+        <span className="hidden sm:inline">{translate("wave9.worldNotificationsBell.inbox")}</span>
         {badge && (
           <span data-testid="world-notifications-badge" className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d4af37] px-1 text-[11px] font-black text-black">
             {badge}
@@ -174,21 +176,21 @@ export function WorldNotificationsBell({
           }`}
         >
           <div className={`flex items-center gap-2 border-b px-4 py-3 ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}>
-            <p className={`text-sm font-black ${strong}`}>Notifications</p>
+            <p className={`text-sm font-black ${strong}`}>{translate("wave9.worldNotificationsBell.title")}</p>
             {unread > 0 && (
               <button type="button" data-testid="world-notifications-mark-all" onClick={() => void markAllRead()} className={`ml-auto inline-flex items-center gap-1.5 text-xs font-bold bdv-touch-target ${muted} hover:opacity-80`}>
-                <CheckCheck className="h-4 w-4 text-[#d4af37]" /> Mark all read
+                <CheckCheck className="h-4 w-4 text-[#d4af37]" /> {translate("wave9.worldNotificationsBell.markAllRead")}
               </button>
             )}
           </div>
           <div className="max-h-[60vh] overflow-y-auto">
             {loadError ? (
               <p data-testid="world-notifications-error" className={`px-4 py-4 text-sm ${muted}`}>
-                Your inbox wouldn't open just now — tap the bell again to retry. Nothing is lost; it lives on the same rail as the website bell.
+                {translate("wave9.worldNotificationsBell.loadError")}
               </p>
             ) : items.length === 0 ? (
               <p data-testid="world-notifications-empty" className={`px-4 py-4 text-sm ${muted}`}>
-                All quiet in the palace. Follows, tips, group news and message requests will land here.
+                {translate("wave9.worldNotificationsBell.empty")}
               </p>
             ) : (
               items.map((item) => {
@@ -206,15 +208,15 @@ export function WorldNotificationsBell({
                     {kindIcon(item.kind)}
                     <span className="min-w-0 flex-1">
                       <span className={`block text-sm font-semibold leading-snug ${strong}`}>
-                        {!item.is_read && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[#d4af37] align-middle" aria-label="Unread" />}
+                        {!item.is_read && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[#d4af37] align-middle" aria-label={translate("wave9.worldNotificationsBell.unreadAria")} />}
                         {item.title}
                       </span>
                       {item.body && <span className={`mt-0.5 block truncate text-xs ${muted}`}>{item.body}</span>}
                       <span className={`mt-0.5 block text-[11px] font-semibold ${muted}`}>
-                        {timeAgo(item.created_at)}
-                        {target.kind === "group" && " · Opens the group here in the palace"}
-                        {target.kind === "station" && " · Opens the Post Office here"}
-                        {target.kind === "website" && " · Opens on the website, right here in the app"}
+                        {timeAgo(item.created_at, translate)}
+                        {target.kind === "group" && translate("wave9.worldNotificationsBell.opensGroup")}
+                        {target.kind === "station" && translate("wave9.worldNotificationsBell.opensPostOffice")}
+                        {target.kind === "website" && translate("wave9.worldNotificationsBell.opensWebsite")}
                       </span>
                     </span>
                   </button>

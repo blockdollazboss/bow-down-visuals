@@ -14203,6 +14203,22 @@
       "shortlistedBadge": "Shortlisted",
       "listen": "Listen",
       "votesCount": "{{count}} votes"
+    },
+    "worldNotificationsBell": {
+      "title": "Notifications",
+      "notificationsUnread": "Notifications — {{count}} unread",
+      "inbox": "Inbox",
+      "markAllRead": "Mark all read",
+      "loadError": "Your inbox wouldn't open just now — tap the bell again to retry. Nothing is lost; it lives on the same rail as the website bell.",
+      "empty": "All quiet in the palace. Follows, tips, group news and message requests will land here.",
+      "unreadAria": "Unread",
+      "timeAgoSeconds": "{{count}}s",
+      "timeAgoMinutes": "{{count}}m",
+      "timeAgoHours": "{{count}}h",
+      "timeAgoDays": "{{count}}d",
+      "opensGroup": " · Opens the group here in the palace",
+      "opensPostOffice": " · Opens the Post Office here",
+      "opensWebsite": " · Opens on the website, right here in the app"
     }
   },
   "library": {
