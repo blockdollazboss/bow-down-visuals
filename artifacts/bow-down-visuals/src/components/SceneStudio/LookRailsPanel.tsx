@@ -14,6 +14,8 @@ import {
   type LookRail,
   type SceneLookPicks,
 } from "@/lib/scene-look";
+import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 
 /* ─── Director's Look Rails panel ──────────────────────────────────────────
    Docked in the Scene Studio scene card beside the free-text Camera /
@@ -36,6 +38,7 @@ export function LookRailsPanel({ scene, onPick }: {
   scene: SceneData;
   onPick: (patch: Partial<SceneData>) => void;
 }) {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [proposal, setProposal] = useState<DirectorProposal | null>(null);
   const [proposing, setProposing] = useState(false);
@@ -80,14 +83,14 @@ export function LookRailsPanel({ scene, onPick }: {
         error?: string;
       };
       if (!res.ok || !data.proposal) {
-        throw new Error(apiErrorMessage(data, "AI Director failed — please try again."));
+        throw new Error(apiErrorMessage(data, i18n.t("lookRailsPanel.aiDirectorFailedPleaseTry")));
       }
       /* Proposal lands in LOCAL state only — the scene is untouched until
          the creator accepts a rail (acceptRail / acceptAllProposal). */
       setProposal(data.proposal);
       setAcceptedRails(new Set());
     } catch (e) {
-      setProposalError(plainErrorText(e, "The AI Director could not propose a look."));
+      setProposalError(plainErrorText(e, i18n.t("lookRailsPanel.aiDirectorCouldNotPropose")));
     } finally {
       setProposing(false);
     }
@@ -110,17 +113,14 @@ export function LookRailsPanel({ scene, onPick }: {
     <div className="rounded-xl bg-white/[0.03] border border-white/[0.05] px-3.5 py-3 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[9px] font-black text-white/25 uppercase tracking-widest flex items-center gap-1.5">
-          <Clapperboard className="h-2.5 w-2.5" /> Director&rsquo;s Look
-        </p>
+          <Clapperboard className="h-2.5 w-2.5" /> {t("lookRailsPanel.directorSLook")} </p>
         <button
           onClick={() => void askDirector()}
           disabled={proposing}
           className="flex items-center gap-1.5 h-7 px-2.5 rounded-lg border border-primary/30 bg-primary/[0.08] text-primary text-[11px] font-bold hover:bg-primary/[0.15] transition-colors disabled:opacity-50"
           data-testid="btn-ai-director-look"
         >
-          {proposing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
-          AI Director — propose a look
-        </button>
+          {proposing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />} {t("lookRailsPanel.aiDirectorProposeLook")} </button>
       </div>
 
       {LOOK_RAIL_ORDER.map((rail) => {
@@ -157,9 +157,9 @@ export function LookRailsPanel({ scene, onPick }: {
                 <Info className="h-3 w-3 shrink-0 mt-px" />
                 {suppressedHere.reason === "free-text"
                   ? rail === "lighting"
-                    ? "Your written Lighting text wins — this pick stays saved but won't be added while that text is there."
-                    : "Your written Mood text wins — this pick stays saved but won't be added while that text is there."
-                  : "Already expressed in your prompt text, so it isn't added twice."}
+                    ? t("lookRailsPanel.yourWrittenLightingTextWins")
+                    : t("lookRailsPanel.yourWrittenMoodTextWins")
+                  : t("lookRailsPanel.alreadyExpressedInYourPrompt")}
               </p>
             )}
           </div>
@@ -168,9 +168,9 @@ export function LookRailsPanel({ scene, onPick }: {
 
       <p className="text-[10px] text-white/30 leading-relaxed">
         {clauses.length > 0 ? (
-          <>Adds to the prompt: <span className="text-white/50">{clauses.map((c) => c.phrase).join(" · ")}</span></>
+          <>{t("lookRailsPanel.addsToPrompt")} <span className="text-white/50">{clauses.map((c) => c.phrase).join(" · ")}</span></>
         ) : (
-          "Picks weave into the generation prompt as look language — lens picks describe the look, not camera metadata."
+          t("lookRailsPanel.picksWeaveIntoGenerationPrompt")
         )}
       </p>
 
@@ -182,12 +182,11 @@ export function LookRailsPanel({ scene, onPick }: {
         <div className="rounded-lg border border-primary/25 bg-primary/[0.05] px-3 py-2.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[10px] font-black text-primary/80 uppercase tracking-widest flex items-center gap-1.5">
-              <Sparkles className="h-3 w-3" /> AI Director&rsquo;s proposal — nothing applied yet
-            </p>
+              <Sparkles className="h-3 w-3" /> {t("lookRailsPanel.aiDirectorSProposalNothing")} </p>
             <button
               onClick={() => { setProposal(null); setAcceptedRails(new Set()); }}
               className="text-white/40 hover:text-white/80 transition-colors"
-              aria-label="Dismiss proposal"
+              aria-label={t("lookRailsPanel.dismissProposal")}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -217,7 +216,7 @@ export function LookRailsPanel({ scene, onPick }: {
                   }`}
                   data-testid={`btn-accept-look-${rail}`}
                 >
-                  <Check className="h-3 w-3" /> {accepted ? "Accepted" : "Accept"}
+                  <Check className="h-3 w-3" /> {accepted ? t("lookRailsPanel.accepted") : t("lookRailsPanel.accept")}
                 </button>
               </div>
             );
@@ -226,9 +225,7 @@ export function LookRailsPanel({ scene, onPick }: {
             onClick={acceptAllProposal}
             className="w-full h-8 rounded-lg bg-primary text-black text-xs font-black hover:brightness-110 transition"
             data-testid="btn-accept-look-all"
-          >
-            Accept the whole look
-          </button>
+          > {t("lookRailsPanel.acceptWholeLook")} </button>
         </div>
       )}
     </div>

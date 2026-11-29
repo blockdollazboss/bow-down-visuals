@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { downloadMidi } from "@/lib/midi-export";
 import { getCreditCost } from "@/lib/credit-costs";
+import i18n from "@/lib/i18n";
 
 /* Price single-sourced from the FE credit registry (src/lib/credit-costs.ts):
    the literal is only the fallback for a missing registry row, and the
@@ -274,7 +275,7 @@ export function HumToSong() {
         kind: "hum",
         url: data.humUrl ?? "",
         label: songTitle.trim() || file.name.replace(/\.[^.]+$/, "") || "Hum recording",
-        detail: "Hum melody reference",
+        detail: i18n.t("humToSong.humMelodyReference"),
         meta: {
           humRef: data.humRef,
           ...(data.analysis.tempoBpm ? { tempoBpm: String(data.analysis.tempoBpm) } : {}),
@@ -324,12 +325,12 @@ export function HumToSong() {
         }
         throw new Error(apiErrorMessage(data, t("humToSong.generationFailed")));
       }
-      const title = songTitle.trim() || "Hum Song";
+      const title = songTitle.trim() || i18n.t("humToSong.humSong");
       const asset = addAsset({
         kind: "song",
         url: data.url,
         label: title,
-        detail: "Built from your hum",
+        detail: i18n.t("humToSong.builtFromYourHum"),
         meta: {
           title,
           artist: artistName.trim(),
@@ -389,8 +390,8 @@ export function HumToSong() {
       addAsset({
         kind: "song",
         url: data.url,
-        label: `${songTitle.trim() || "Hum Song"} (Extended)`,
-        detail: "Extended arrangement",
+        label: `${songTitle.trim() || i18n.t("humToSong.humSong")} (Extended)`,
+        detail: i18n.t("humToSong.extendedArrangement"),
         meta: { sourceAsset: songAsset?.id ?? "", handoff: "extend" },
       });
       refreshProfile();
@@ -411,7 +412,7 @@ export function HumToSong() {
     const text = `I hummed a melody and Bow Down Visuals turned it into a full song — ${link}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "My hum became a song", text, url: link });
+        await navigator.share({ title: i18n.t("humToSong.myHumBecameSong"), text, url: link });
       } else {
         await navigator.clipboard.writeText(link);
         toast({ title: t("humToSong.shareCopiedTitle"), description: t("humToSong.shareCopiedDesc") });
@@ -705,7 +706,7 @@ export function HumToSong() {
                   if (!songTitle.trim() && mode === "custom") {
                     toast({ title: t("humToSong.nameItFirstTitle"), description: t("humToSong.nameItFirstDesc") });
                   }
-                  setProjectName(songTitle.trim() || "Hum Song");
+                  setProjectName(songTitle.trim() || t("humToSong.humSong"));
                   setLocation("/cover-art");
                 }}
               >

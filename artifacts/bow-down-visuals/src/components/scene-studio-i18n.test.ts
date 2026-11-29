@@ -68,8 +68,8 @@ describe("SceneStudio is wired to the sceneStudio namespace", () => {
 });
 
 describe("sceneStudio catalog parity across all 10 catalogs", () => {
-  it("en carries the full namespace (150 keys)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(150);
+  it("en carries the full namespace (162 keys)", () => {
+    expect(Object.keys(CATS.en!).length).toBe(162);
   });
 
   it("every catalog carries the same key set, non-empty, English-verbatim UNREVIEWED", () => {
@@ -85,7 +85,7 @@ describe("sceneStudio catalog parity across all 10 catalogs", () => {
 
   it("every literal sceneStudio key in the component resolves in en", () => {
     const refs = new Set([...src.matchAll(/sceneStudio\.([A-Za-z0-9]+)/g)].map((m) => m[1]!));
-    expect(refs.size).toBe(150);
+    expect(refs.size).toBe(162);
     for (const r of refs) expect(CATS.en![r], r).toBeTypeOf("string");
   });
 

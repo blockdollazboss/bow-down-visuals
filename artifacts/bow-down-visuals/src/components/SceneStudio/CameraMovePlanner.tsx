@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import type { SceneData } from "@/lib/scene-parser";
 import { getCreditCost } from "@/lib/credit-costs";
+import i18n from "@/lib/i18n";
 
 /* ─── Director's Camera Deck (Wave 9D, grown) ─────────────────────
    PURE PROMPT ENRICHMENT over the existing Scene Studio generation
@@ -271,11 +272,11 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
           sceneContext: [target.location, target.mood].filter(Boolean).join(" — "),
         }),
         overrideCost: BUILD_CREDITS,
-        overrideFeature: "Camera Move Planner",
+        overrideFeature: i18n.t("wave9.cameraMovePlanner.cameraMovePlanner"),
       });
       if (!res) return; /* user cancelled the credit confirm */
       const data = (await res.json()) as { enrichedPrompt?: string; error?: string };
-      if (!res.ok || !data.enrichedPrompt) throw new Error(apiErrorMessage(data, "Build failed"));
+      if (!res.ok || !data.enrichedPrompt) throw new Error(apiErrorMessage(data, i18n.t("wave9.cameraMovePlanner.buildFailed")));
       setPreview(data.enrichedPrompt);
       setUsed(false);
     } catch (e) {
@@ -398,7 +399,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
               <p className="text-xs text-white/40">{t(`${ns}.noScenes`)}</p>
             ) : (
               <div className="relative">
-                <select aria-label="Scene"
+                <select aria-label={t("wave9.cameraMovePlanner.scene")}
                   value={Math.min(sceneIndex, scenes.length - 1)}
                   onChange={(e) => { setSceneIndex(Number(e.target.value)); setPreview(null); setUsed(false); setProposal(null); }}
                   className="h-10 w-full rounded-xl bg-white/[0.04] border border-white/[0.08] text-white px-3 pr-8 text-sm focus:outline-none focus:border-primary/50 appearance-none cursor-pointer"

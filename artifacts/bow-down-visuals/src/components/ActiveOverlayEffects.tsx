@@ -16,6 +16,7 @@ import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { getDefaultWatermarkUrl } from "@/lib/watermark";
 import i18n from "@/lib/i18n";
 import { OVERLAY_LABEL_KEYS } from "@/lib/editor-settings";
+import { useTranslation } from "react-i18next";
 
 /* ─── Watermark asset (theme-aware — use getDefaultWatermarkUrl(isLight)) ── */
 
@@ -957,7 +958,7 @@ function WaveformEffect({
 function WatermarkEffect({
   opacity,
   type = "logo",
-  text = "Bow Down Visuals",
+  text = i18n.t("activeOverlayEffects.bowDownVisuals"),
   position = "bottom-right",
   size = "medium",
   margin = 16,
@@ -973,6 +974,7 @@ function WatermarkEffect({
   showOnPreview?: boolean;
   logoUrl?: string;
 }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   if (!showOnPreview || type === "none") return null;
 
@@ -1003,7 +1005,7 @@ function WatermarkEffect({
       <img
         data-testid="watermark-overlay"
         src={logoUrl || getDefaultWatermarkUrl(isLight)}
-        alt="Bow Down Visuals"
+        alt={t("activeOverlayEffects.bowDownVisuals")}
         draggable={false}
         style={{
           ...posStyle,
@@ -1040,7 +1042,7 @@ function WatermarkEffect({
         whiteSpace: "nowrap",
       }}
     >
-      {text || "Bow Down Visuals"}
+      {text || t("activeOverlayEffects.bowDownVisuals")}
     </div>
   );
 }
@@ -1099,7 +1101,7 @@ export function ActiveOverlayEffects({
   testActive,
   isPlaying = true,
   soloPreviewOverlay = null,
-  watermarkText = "Bow Down Visuals",
+  watermarkText = i18n.t("activeOverlayEffects.bowDownVisuals"),
   watermarkType = "logo",
   watermarkPosition = "bottom-right",
   watermarkSize = "small",

@@ -9,6 +9,7 @@ import {
 import { useThemePlayer } from "@/contexts/ThemePlayerContext";
 import { themeRowView } from "@/lib/theme-row-state";
 import { useAuth } from "@/contexts/AuthContext";
+import i18n from "@/lib/i18n";
 
 /* ─── Snap geometry ─────────────────────────────────────────── */
 
@@ -125,10 +126,10 @@ function peekStyle(pt: SnapPt, peekPx: number = PEEK_PX): React.CSSProperties {
 
 /* Snap labels for the indicator dots */
 const SNAP_LABELS: Record<SnapPt, string> = {
-  TL: "Top Left", TC: "Top Center", TR: "Top Right",
-  RC: "Right Center",
-  BR: "Bottom Right", BC: "Bottom Center", BL: "Bottom Left",
-  LC: "Left Center",
+  TL: i18n.t("bowDownAiGuide.topLeft"), TC: i18n.t("bowDownAiGuide.topCenter"), TR: i18n.t("bowDownAiGuide.topRight"),
+  RC: i18n.t("bowDownAiGuide.rightCenter"),
+  BR: i18n.t("bowDownAiGuide.bottomRight"), BC: i18n.t("bowDownAiGuide.bottomCenter"), BL: i18n.t("bowDownAiGuide.bottomLeft"),
+  LC: i18n.t("bowDownAiGuide.leftCenter"),
 };
 
 function savedSnap(): SnapPt {

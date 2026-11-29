@@ -25,6 +25,7 @@ import {
   type SuitePosition,
   type SuiteFontSize,
 } from "@/lib/caption-style-once";
+import i18n from "@/lib/i18n";
 
 /* ─── AI Caption Suite — the single user-facing concept for captions ───
  * Orchestrates the four caption backend routes as one guided flow:
@@ -89,19 +90,19 @@ function newId(prefix: string) {
  * have a transcript (SRT has no word timings; its "karaoke" is a visual
  * treatment, not true word sync — the server file says so itself). */
 const WORDSYNC_STYLES = [
-  { key: "hormozi", label: "Hormozi", blurb: "Bold pop — big words, active word highlighted" },
-  { key: "minimal", label: "Minimal", blurb: "Clean and quiet — small white text" },
-  { key: "karaoke", label: "Karaoke", blurb: "Classic word-by-word sweep" },
-  { key: "neon", label: "Neon", blurb: "Glowing cyan/magenta pop" },
-  { key: "luxury-gold", label: "Luxury Gold", blurb: "Gold-on-black brand style" },
+  { key: "hormozi", label: i18n.t("aiCaptionSuite.hormozi"), blurb: i18n.t("aiCaptionSuite.boldPopBigWordsActive") },
+  { key: "minimal", label: i18n.t("aiCaptionSuite.minimal"), blurb: i18n.t("aiCaptionSuite.cleanAndQuietSmallWhite") },
+  { key: "karaoke", label: i18n.t("aiCaptionSuite.karaoke"), blurb: i18n.t("aiCaptionSuite.classicWordByWordSweep") },
+  { key: "neon", label: i18n.t("aiCaptionSuite.neon"), blurb: i18n.t("aiCaptionSuite.glowingCyanMagentaPop") },
+  { key: "luxury-gold", label: i18n.t("aiCaptionSuite.luxuryGold"), blurb: i18n.t("aiCaptionSuite.goldOnBlackBrandStyle") },
 ] as const;
 
 const TRANSCRIPT_STYLES = [
-  { key: "karaoke", label: "Karaoke", blurb: "Big bold gold text — sing-along energy" },
-  { key: "word-by-word", label: "Word by Word", blurb: "Bold caption — big text, dark box" },
-  { key: "minimal", label: "Minimal", blurb: "Small clean white text, stays out of the way" },
-  { key: "bold-outline", label: "Bold Outline", blurb: "Chunky white text, readable anywhere" },
-  { key: "neon", label: "Neon", blurb: "Glowing cyan text, night-club energy" },
+  { key: "karaoke", label: i18n.t("aiCaptionSuite.karaoke"), blurb: i18n.t("aiCaptionSuite.bigBoldGoldTextSing") },
+  { key: "word-by-word", label: i18n.t("aiCaptionSuite.wordByWord"), blurb: i18n.t("aiCaptionSuite.boldCaptionBigTextDark") },
+  { key: "minimal", label: i18n.t("aiCaptionSuite.minimal"), blurb: i18n.t("aiCaptionSuite.smallCleanWhiteTextStays") },
+  { key: "bold-outline", label: i18n.t("aiCaptionSuite.boldOutline"), blurb: i18n.t("aiCaptionSuite.chunkyWhiteTextReadableAnywhere") },
+  { key: "neon", label: i18n.t("aiCaptionSuite.neon"), blurb: i18n.t("aiCaptionSuite.glowingCyanTextNightClub") },
 ] as const;
 
 /* The ONE canonical dub/caption catalog (lib/video-translator.ts,
@@ -131,7 +132,7 @@ function secToVtt(sec: number) {
 function buildSrt(lines: SuiteLine[]) {
   return (
     lines
-      .map((l, i) => `${i + 1}\n${secToSrt(l.start)} --> ${secToSrt(l.end)}\n${l.text.trim() || "(empty)"}\n`)
+      .map((l, i) => `${i + 1}\n${secToSrt(l.start)} --> ${secToSrt(l.end)}\n${l.text.trim() || i18n.t("aiCaptionSuite.empty")}\n`)
       .join("\n") + "\n"
   );
 }
@@ -147,7 +148,7 @@ function buildVtt(lines: SuiteLine[], captions?: CaptionSettings) {
     style +
     "\n" +
     lines
-      .map((l) => `${secToVtt(l.start)} --> ${secToVtt(l.end)}${cue}\n${l.text.trim() || "(empty)"}\n`)
+      .map((l) => `${secToVtt(l.start)} --> ${secToVtt(l.end)}${cue}\n${l.text.trim() || i18n.t("aiCaptionSuite.empty")}\n`)
       .join("\n") +
     "\n"
   );
@@ -181,10 +182,10 @@ const PREVIEW_POS_CLASS: Record<string, string> = {
 };
 
 const GEN_TIPS = [
-  "Extracting the audio track from your video…",
-  "Transcribing with Thy Cheat Code AI — this is the slow part, usually 1–3 minutes…",
-  "Aligning word-level timings for the karaoke effect…",
-  "Burning the preview captions into the video…",
+  i18n.t("aiCaptionSuite.extractingAudioTrackFromYour"),
+  i18n.t("aiCaptionSuite.transcribingWithThyCheatCode"),
+  i18n.t("aiCaptionSuite.aligningWordLevelTimingsFor"),
+  i18n.t("aiCaptionSuite.burningPreviewCaptionsIntoVideo"),
 ];
 export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimeline, captionSettings, onCaptionSettingsChange }: Props) {
   const { t } = useTranslation();
@@ -752,12 +753,12 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
             )
           ) : (
             <div>
-              <input aria-label="Upload video for captions"
+              <input aria-label={t("aiCaptionSuite.uploadVideoForCaptions")}
                 ref={fileInputRef}
                 type="file"
                 accept="video/*"
                 className="hidden"
-                onChange={(e) => { const f = e.target.files?.[0] ?? null; if (f && f.size > uploadLimitBytes(isAdmin, 80 * 1024 * 1024)) { setGenError(`That video is over ${uploadLimitLabel(isAdmin, 80 * 1024 * 1024)} — trim it or pick a smaller file.`); setGenStatus("error"); return; } setFile(f); setVideoUrl(null); }}
+                onChange={(e) => { const f = e.target.files?.[0] ?? null; if (f && f.size > uploadLimitBytes(isAdmin, 80 * 1024 * 1024)) { setGenError(t("aiCaptionSuite.thatVideoIsOverIsAdmin", { isAdmin: uploadLimitLabel(isAdmin, 80 * 1024 * 1024) })); setGenStatus("error"); return; } setFile(f); setVideoUrl(null); }}
               />
               <button
                 type="button"
@@ -766,7 +767,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                 onDrop={(e) => {
                   e.preventDefault();
                   const f = e.dataTransfer.files?.[0];
-                  if (f && f.type.startsWith("video/")) { if (f.size > uploadLimitBytes(isAdmin, 80 * 1024 * 1024)) { setGenError(`That video is over ${uploadLimitLabel(isAdmin, 80 * 1024 * 1024)} — trim it or pick a smaller file.`); setGenStatus("error"); return; } setFile(f); setVideoUrl(null); }
+                  if (f && f.type.startsWith("video/")) { if (f.size > uploadLimitBytes(isAdmin, 80 * 1024 * 1024)) { setGenError(t("aiCaptionSuite.thatVideoIsOverIsAdmin", { isAdmin: uploadLimitLabel(isAdmin, 80 * 1024 * 1024) })); setGenStatus("error"); return; } setFile(f); setVideoUrl(null); }
                 }}
                 className="w-full rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-6 text-center hover:border-[#E8C468]/50 transition-colors"
               >
@@ -1094,11 +1095,9 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                       </a>
                     </Button>
                     <Button type="button" variant="outline" size="sm" onClick={() => downloadTextFile("captions.srt", buildSrt(lines), "text/plain")}>
-                      <Download className="h-3.5 w-3.5 mr-1.5" />SRT
-                    </Button>
+                      <Download className="h-3.5 w-3.5 mr-1.5" />{t("aiCaptionSuite.srt")} </Button>
                     <Button type="button" variant="outline" size="sm" onClick={() => downloadTextFile("captions.vtt", buildVtt(lines, captionSettings), "text/vtt")}>
-                      <Download className="h-3.5 w-3.5 mr-1.5" />VTT
-                    </Button>
+                      <Download className="h-3.5 w-3.5 mr-1.5" />{t("aiCaptionSuite.vtt")} </Button>
                     <Button type="button" onClick={() => setStep(3)} className="bg-[#E8C468] text-black font-black hover:bg-[#f0d47e]" size="sm">
                       {t("captionSuite.toTranslate")}<ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                     </Button>
@@ -1231,14 +1230,12 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                         type="button" variant="outline" size="sm"
                         onClick={() => downloadTextFile(`captions-${activeLang}.srt`, buildSrt(activeTranslated), "text/plain")}
                       >
-                        <Download className="h-3.5 w-3.5 mr-1.5" />SRT
-                      </Button>
+                        <Download className="h-3.5 w-3.5 mr-1.5" />{t("aiCaptionSuite.srt")} </Button>
                       <Button
                         type="button" variant="outline" size="sm"
                         onClick={() => downloadTextFile(`captions-${activeLang}.vtt`, buildVtt(activeTranslated, captionSettings), "text/vtt")}
                       >
-                        <Download className="h-3.5 w-3.5 mr-1.5" />VTT
-                      </Button>
+                        <Download className="h-3.5 w-3.5 mr-1.5" />{t("aiCaptionSuite.vtt")} </Button>
                       <Button
                         type="button" variant="outline" size="sm"
                         onClick={() => handlePushToTimeline(activeTranslated)}
@@ -1252,9 +1249,8 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                     {activeTranslated.map((l) => (
                       <div key={l.id} className="flex items-center gap-2">
                         <span className="w-32 shrink-0 text-[11px] text-white/35 font-mono truncate">
-                          {l.start.toFixed(1)}s → {l.end.toFixed(1)}s
-                        </span>
-                        <input aria-label="Translated caption text"
+                          {l.start.toFixed(1)}{t("aiCaptionSuite.s")} {l.end.toFixed(1)}{t("aiCaptionSuite.s2")} </span>
+                        <input aria-label={t("aiCaptionSuite.translatedCaptionText")}
                           type="text" value={l.text}
                           onChange={(e) => updateTranslatedLine(activeLang, l.id, e.target.value)}
                           className="flex-1 min-w-0 bg-white/[0.04] border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white/85 focus:outline-none focus:border-[#E8C468]/50"

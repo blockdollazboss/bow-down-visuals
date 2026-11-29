@@ -29,6 +29,7 @@ import { CreatorFontPicker } from "@/components/CreatorFontPicker";
 import { useHubProject, type HubAsset } from "@/lib/hub-project";
 import type { SceneData } from "@/lib/scene-parser";
 import { usePageTitle } from "@/hooks/use-page-title";
+import i18n from "@/lib/i18n";
 
 /* ─────────────────────────── TYPES ─────────────────────────── */
 
@@ -80,7 +81,7 @@ const PLATFORMS = [
   { id: "Instagram Reels 9:16",   i18nKey: "reels",        aspect: "9:16" },
   { id: "YouTube Shorts 9:16",    i18nKey: "shorts",       aspect: "9:16" },
   { id: "Square 1:1",             i18nKey: "square",       aspect: "1:1" },
-  { id: "All Platforms",          i18nKey: "allPlatforms", aspect: "" },
+  { id: i18n.t("promoClip.allPlatforms"),          i18nKey: "allPlatforms", aspect: "" },
 ];
 
 const PLATFORM_IDS = PLATFORMS.map((p) => p.id);
@@ -256,8 +257,8 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
       addAsset({
         kind: "script",
         url: `data:text/plain;charset=utf-8,${encodeURIComponent(result)}`,
-        label: `Promo plan · ${songTitle || "untitled"}`,
-        detail: "Promo Clip Maker",
+        label: i18n.t("promoClip.promoPlanUntitled", { untitled: songTitle || "untitled" }),
+        detail: i18n.t("promoClip.promoClipMaker"),
         meta: { kind: "promo-plan", title: songTitle },
       });
     } catch {
@@ -522,7 +523,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
 
   const projSaveMetadata: SaveMetadata | null = selectedProject
     ? {
-        projectType: "Promo Clip Maker",
+        projectType: t("promoClip.promoClipMaker"),
         artistName:  selectedProject.artist_name ?? "",
         songTitle:   selectedProject.song_title  ?? "",
         genre:       selectedProject.genre        ?? "",
@@ -1143,7 +1144,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
               onReset={resetOutput}
               saveMetadata={
                 projSaveMetadata ?? {
-                  projectType: "Promo Clip Maker",
+                  projectType: t("promoClip.promoClipMaker"),
                   artistName:  watched.artistName,
                   songTitle:   watched.songTitle,
                   genre:       watched.genre,
@@ -1164,7 +1165,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                   id: `promo-plan-${Date.now().toString(36)}`,
                   kind: "script",
                   url: "",
-                  label: watched.songTitle || "Promo plan",
+                  label: watched.songTitle || t("promoClip.promoPlan"),
                   createdAt: Date.now(),
                 }}
                 handoffs={["clip-description"]}

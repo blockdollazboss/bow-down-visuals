@@ -25,6 +25,7 @@ import { PublishToShowcase } from "@/components/PublishToShowcase";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useHubProject } from "@/lib/hub-project";
 import { getCreditCost } from "@/lib/credit-costs";
+import i18n from "@/lib/i18n";
 
 type StudioTab = "video" | "characters" | "cartoonize";
 
@@ -223,7 +224,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
       toast({ title: t("cartoonStudio.videoStarted"), description: t("cartoonStudio.videoStartedDesc") });
       await pollTask(`/api/generate-runway-clip/${data.taskId}`, (url) => {
         setVideoUrl(url);
-        try { addAsset({ kind: "video", url, label: "Cartoon video", detail: `Cartoon Studio · ${style.nameKey}` }); } catch { /* non-fatal */ }
+        try { addAsset({ kind: "video", url, label: i18n.t("cartoonStudio.cartoonVideo"), detail: i18n.t("cartoonStudio.cartoonStudioNameKey", { nameKey: style.nameKey }) }); } catch { /* non-fatal */ }
       });
     } catch (err) {
       setBusy(false);
@@ -261,7 +262,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
       if (!res.ok || !data.taskId) throw new Error(apiErrorMessage(data, t("cartoonStudio.generationFailed")));
       await pollTask(`/api/generate-artist-image/${data.taskId}`, (url) => {
         setImageUrl(url);
-        try { addAsset({ kind: "image", url, label: "Cartoon image", detail: `Cartoon Studio · ${style.nameKey}` }); } catch { /* non-fatal */ }
+        try { addAsset({ kind: "image", url, label: i18n.t("cartoonStudio.cartoonImage"), detail: i18n.t("cartoonStudio.cartoonStudioNameKey", { nameKey: style.nameKey }) }); } catch { /* non-fatal */ }
       });
     } catch (err) {
       setBusy(false);
@@ -329,7 +330,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
       if (!res.ok || !data.taskId) throw new Error(apiErrorMessage(data, t("cartoonStudio.generationFailed")));
       await pollTask(`/api/generate-artist-image/${data.taskId}`, (url) => {
         setImageUrl(url);
-        try { addAsset({ kind: "image", url, label: "Cartoon image", detail: `Cartoon Studio · ${style.nameKey}` }); } catch { /* non-fatal */ }
+        try { addAsset({ kind: "image", url, label: i18n.t("cartoonStudio.cartoonImage"), detail: i18n.t("cartoonStudio.cartoonStudioNameKey", { nameKey: style.nameKey }) }); } catch { /* non-fatal */ }
       });
     } catch (err) {
       setBusy(false);
@@ -516,7 +517,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
                     <ShareMenu
                       getToken={getAccessToken}
                       shareUrl={videoUrl}
-                      text="My new cartoon video — made with Bow Down Visuals"
+                      text={t("cartoonStudio.myNewCartoonVideoMade")}
                       contentType="video"
                     />
                   </div>
@@ -524,7 +525,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
                     <PublishToShowcase
                       mediaType="video"
                       mediaUrl={videoUrl}
-                      defaultTitle="My cartoon video"
+                      defaultTitle={t("cartoonStudio.myCartoonVideo")}
                     />
                   </div>
                 </div>
@@ -580,7 +581,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
                     <ShareMenu
                       getToken={getAccessToken}
                       shareUrl={imageUrl}
-                      text="My new cartoon character — made with Bow Down Visuals"
+                      text={t("cartoonStudio.myNewCartoonCharacterMade")}
                       contentType="image"
                     />
                   </div>
@@ -589,7 +590,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
                       mediaType="image"
                       mediaUrl={imageUrl}
                       thumbnailUrl={imageUrl}
-                      defaultTitle="My cartoon character"
+                      defaultTitle={t("cartoonStudio.myCartoonCharacter")}
                     />
                   </div>
                 </div>
@@ -679,7 +680,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
                     <ShareMenu
                       getToken={getAccessToken}
                       shareUrl={imageUrl}
-                      text="Cartoonized — made with Bow Down Visuals"
+                      text={t("cartoonStudio.cartoonizedMadeWithBowDown")}
                       contentType="image"
                     />
                   </div>
@@ -688,7 +689,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
                       mediaType="image"
                       mediaUrl={imageUrl}
                       thumbnailUrl={imageUrl}
-                      defaultTitle="Cartoonized"
+                      defaultTitle={t("cartoonStudio.cartoonized")}
                     />
                   </div>
                 </div>

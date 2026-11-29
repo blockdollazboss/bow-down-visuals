@@ -403,7 +403,7 @@ function SingleShotCoverArt() {
             result={rawResult}
             onReset={() => { setRawResult(null); setThumbnailImageUrl(null); setImageError(null); setError(null); setOutOfCredits(false); }}
             saveMetadata={{
-              projectType: "Thumbnail Maker",
+              projectType: t("thumbnailStudio.thumbnailMaker"),
               artistName: watched.artistName,
               songTitle: watched.songTitle,
               genre: "",
@@ -521,12 +521,12 @@ export function ThumbnailMakerModule() {
 
   /* One-click presets for Simple mode */
   const SIMPLE_PRESETS = [
-    { label: "🔥 Viral YouTube", prompt: "eye-catching YouTube thumbnail with bold text and shocked expression", style: "bold-text-pop", ratio: "16:9" as const },
-    { label: "😱 Shock Face", prompt: "shocked face thumbnail with dramatic lighting", style: "shocked-face", ratio: "16:9" as const },
-    { label: "⚡ Shorts Cover", prompt: "vertical short-form thumbnail with bold text", style: "bold-text-pop", ratio: "9:16" as const },
-    { label: "💎 Luxury", prompt: "luxury gold thumbnail with premium aesthetic", style: "luxury", ratio: "16:9" as const },
-    { label: "🎮 Gaming", prompt: "epic gaming thumbnail with action scene", style: "gaming", ratio: "16:9" as const },
-    { label: "📹 Vlog", prompt: "casual vlog thumbnail with friendly vibe", style: "vlog", ratio: "16:9" as const },
+    { label: t("thumbnailStudio.viralYouTube"), prompt: "eye-catching YouTube thumbnail with bold text and shocked expression", style: "bold-text-pop", ratio: "16:9" as const },
+    { label: t("thumbnailStudio.shockFace"), prompt: "shocked face thumbnail with dramatic lighting", style: "shocked-face", ratio: "16:9" as const },
+    { label: t("thumbnailStudio.shortsCover"), prompt: "vertical short-form thumbnail with bold text", style: "bold-text-pop", ratio: "9:16" as const },
+    { label: t("thumbnailStudio.luxury2"), prompt: "luxury gold thumbnail with premium aesthetic", style: "luxury", ratio: "16:9" as const },
+    { label: t("thumbnailStudio.gaming"), prompt: "epic gaming thumbnail with action scene", style: "gaming", ratio: "16:9" as const },
+    { label: t("thumbnailStudio.vlog"), prompt: "casual vlog thumbnail with friendly vibe", style: "vlog", ratio: "16:9" as const },
   ];
 
   /* Template deep-link: ?template=<slug> preloads prompt, style, ratio + text.
@@ -668,9 +668,9 @@ export function ThumbnailMakerModule() {
      challengers — the AI-picked winner first, then the A/B variants,
      then everything generated here. Deduped by URL in the helper. */
   const duelCandidates = mergeCandidateCovers(
-    winnerUrl ? [{ url: winnerUrl, label: "AI test winner" }] : [],
+    winnerUrl ? [{ url: winnerUrl, label: t("thumbnailStudio.aiTestWinner") }] : [],
     abVariants.map((v) => ({ url: v.url, label: v.label })),
-    images.map((img) => ({ url: img.url, label: `Generated cover ${img.variation}` })),
+    images.map((img) => ({ url: img.url, label: t("thumbnailStudio.generatedCoverVariation", { variation: img.variation }) })),
   );
 
   return (
@@ -703,8 +703,8 @@ export function ThumbnailMakerModule() {
           <div className="flex gap-2 flex-wrap">
             {(
               [
-                { id: "simple" as const, label: "Turbo" },
-                { id: "custom" as const, label: "Advanced" },
+                { id: "simple" as const, label: t("thumbnailStudio.turbo") },
+                { id: "custom" as const, label: t("thumbnailStudio.advanced") },
                 { id: "artwork" as const, label: t("thumbnailMaker.artworkModeLabel", { defaultValue: "Artwork Pack" }) },
               ]
             ).map((m) => (
@@ -729,9 +729,7 @@ export function ThumbnailMakerModule() {
 
           {mode === "simple" && (
             <div className="space-y-4">
-              <p className={isLight ? "text-sm text-black/60" : "text-sm text-white/60"}>
-                Pick a style — we'll handle the rest. One click, done.
-              </p>
+              <p className={isLight ? "text-sm text-black/60" : "text-sm text-white/60"}> {t("thumbnailStudio.pickStyleWeLlHandle")} </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {SIMPLE_PRESETS.map((preset) => (
                   <button
@@ -999,7 +997,7 @@ export function ThumbnailMakerModule() {
                   <PublishToShowcase
                     mediaType="image"
                     mediaUrl={selectedImage.url}
-                    defaultTitle={`Thumbnail v${selectedImage.variation}`}
+                    defaultTitle={t("thumbnailStudio.thumbnailVVariation", { variation: selectedImage.variation })}
                   />
                   {/* The thumbnail attaches to the work: /publish accepts a
                       thumbnail param — send it through the publish protocol
@@ -1011,7 +1009,7 @@ export function ThumbnailMakerModule() {
                     title={publishTargetVideo ? (publishTargetVideo.meta?.["title"] ?? publishTargetVideo.label) : undefined}
                     artworkUrl={selectedImage.url}
                     from="/thumbnail-studio"
-                    fromLabel="Thumbnail Studio"
+                    fromLabel={t("thumbnailStudio.title")}
                     label={t("thumbnailMaker.useAsThumbnail", { defaultValue: "Use as thumbnail for…" })}
                     compact
                   />
@@ -1026,7 +1024,7 @@ export function ThumbnailMakerModule() {
                     id: `thumb-${selectedImage.variation}-${Date.now().toString(36)}`,
                     kind: "thumbnail",
                     url: selectedImage.url,
-                    label: overlayText || prompt.slice(0, 80) || "Thumbnail",
+                    label: overlayText || prompt.slice(0, 80) || t("thumbnailStudio.thumbnail"),
                     createdAt: Date.now(),
                     meta: { ...(overlayText ? { title: overlayText } : {}), prompt: prompt.slice(0, 300) },
                   }}
@@ -1141,7 +1139,7 @@ export function ThumbnailMakerModule() {
                           title={publishTargetVideo ? (publishTargetVideo.meta?.["title"] ?? publishTargetVideo.label) : undefined}
                           artworkUrl={winnerUrl}
                           from="/thumbnail-studio"
-                          fromLabel="Thumbnail Studio"
+                          fromLabel={t("thumbnailStudio.title")}
                           label={t("thumbnailMaker.useAsThumbnail", { defaultValue: "Use as thumbnail for…" })}
                           compact
                         />
@@ -1195,6 +1193,7 @@ import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { BrowseLibraryButton } from "@/pages/library";
 import { scoreBand, scoreBandClass, filterImageFiles } from "@/lib/thumbnail-test";
 import { getCreditCost } from "@/lib/credit-costs";
+import i18n from "@/lib/i18n";
 /* The three photo desks ride lazy doors (site-perf, stack1300):
    each renders only on its own tab (enhance / background /
    editor), so none of them rides the studio's first load — the
@@ -1389,7 +1388,7 @@ function ThumbnailAbTester() {
       setImprovedUrls((prev) => ({ ...prev, [index]: data.imageUrl as string }));
       /* The improved winner flows into the hub project — scheduler picks it up. */
       if (data.imageUrl) {
-        try { addAsset({ kind: "thumbnail", url: data.imageUrl as string, label: `Improved thumbnail${title ? ` — ${title}` : ""}`, detail: "A/B test winner" }); } catch { /* non-fatal */ }
+        try { addAsset({ kind: "thumbnail", url: data.imageUrl as string, label: i18n.t("thumbnailStudio.improvedThumbnailTitle", { title: title ? ` — ${title}` : "" }), detail: i18n.t("thumbnailStudio.bTestWinner") }); } catch { /* non-fatal */ }
       }
     } catch (e) {
       setError(plainErrorText(e, t("thumbnailTest.improveFailed")));
@@ -1694,7 +1693,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
       const res = await fetch(`/api/thumbnails/${id}`, { method: "DELETE", headers });
-      if (!res.ok) throw new Error("Delete failed");
+      if (!res.ok) throw new Error(i18n.t("thumbnailStudio.deleteFailed"));
       setThumbnails((prev) => prev.filter((thumb) => thumb.id !== id));
       if (lightbox?.id === id) setLightbox(null);
       setConfirmDeleteId(null);
@@ -1788,7 +1787,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
                         title={libraryPublishVideo ? (libraryPublishVideo.meta?.["title"] ?? libraryPublishVideo.label) : undefined}
                         artworkUrl={thumb.thumbnail_url}
                         from="/thumbnail-studio"
-                        fromLabel="Thumbnail Studio"
+                        fromLabel={t("thumbnailStudio.title")}
                         label={t("thumbnailMaker.useAsThumbnail", { defaultValue: "Use as thumbnail for…" })}
                         compact
                       />
@@ -1873,7 +1872,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
                     title={libraryPublishVideo ? (libraryPublishVideo.meta?.["title"] ?? libraryPublishVideo.label) : undefined}
                     artworkUrl={lightbox.thumbnail_url}
                     from="/thumbnail-studio"
-                    fromLabel="Thumbnail Studio"
+                    fromLabel={t("thumbnailStudio.title")}
                     label={t("thumbnailMaker.useAsThumbnail", { defaultValue: "Use as thumbnail for…" })}
                     compact
                   />
@@ -1986,7 +1985,7 @@ export default function ThumbnailStudio({ defaultTab, embedded }: { defaultTab?:
             })}
           </p>
           <div className="mt-4">
-            <BrowseLibraryButton tab="templates" category="Thumbnails" tool="thumbnail" />
+            <BrowseLibraryButton tab="templates" category={t("thumbnailStudio.thumbnails")} tool="thumbnail" />
           </div>
         </div>
         </>

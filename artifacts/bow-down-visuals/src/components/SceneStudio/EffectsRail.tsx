@@ -9,6 +9,8 @@ import {
   type EffectRecipe,
   type EffectRecipesPayload,
 } from "@/lib/scene-effects";
+import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 
 /* ─── Viral Effects rail ──────────────────────────────────────────────────
    Generation-time effect recipes docked in Scene Studio (the Higgsfield
@@ -63,6 +65,7 @@ interface EffectsRailProps {
 }
 
 export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: EffectsRailProps) {
+  const { t } = useTranslation();
   const [payload, setPayload] = useState<EffectRecipesPayload | null>(recipesCache);
   const [loadFailed, setLoadFailed] = useState(false);
   const [matching, setMatching] = useState(false);
@@ -164,7 +167,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
       setMatchSource(data.source ?? "library");
       setMatchDisclaimer(data.disclaimer ?? null);
     } catch {
-      setMatchError("Effect Match couldn't run — pick effects manually below; generation is unaffected.");
+      setMatchError(i18n.t("effectsRail.effectMatchCouldnTRun"));
     } finally {
       setMatching(false);
     }
@@ -174,11 +177,8 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
     return (
       <div className="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.08]" data-testid="effects-rail-unavailable">
         <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider flex items-center gap-1.5">
-          <Zap className="h-3 w-3" /> Viral Effects
-        </p>
-        <p className="text-[10px] text-white/40 mt-1">
-          The effects library couldn't load — generation works normally without effects.
-        </p>
+          <Zap className="h-3 w-3" /> {t("effectsRail.viralEffects")} </p>
+        <p className="text-[10px] text-white/40 mt-1"> {t("effectsRail.effectsLibraryCouldnTLoad")} </p>
       </div>
     );
   }
@@ -187,8 +187,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
     return (
       <div className="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.08]" data-testid="effects-rail-loading">
         <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider flex items-center gap-1.5">
-          <Loader2 className="h-3 w-3 animate-spin" /> Loading Viral Effects…
-        </p>
+          <Loader2 className="h-3 w-3 animate-spin" /> {t("effectsRail.loadingViralEffects")} </p>
       </div>
     );
   }
@@ -197,10 +196,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
     <div className="px-3 py-2.5 rounded-lg bg-white/[0.03] border border-white/[0.08] space-y-2.5" data-testid="effects-rail">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider flex items-center gap-1.5">
-          <Zap className="h-3 w-3 text-primary" /> Viral Effects
-          <span className="normal-case tracking-normal font-semibold text-white/30">
-            — woven into this generation · stack up to {maxStack} · no extra charge
-          </span>
+          <Zap className="h-3 w-3 text-primary" /> {t("effectsRail.viralEffects")} <span className="normal-case tracking-normal font-semibold text-white/30"> {t("effectsRail.wovenIntoThisGenerationStack")} {maxStack} {t("effectsRail.noExtraCharge")} </span>
         </p>
         <button
           type="button"
@@ -209,9 +205,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
           data-testid="btn-effect-match"
           className="flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full border border-primary/50 bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 transition-colors"
         >
-          {matching ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
-          Turbo Effect Match
-        </button>
+          {matching ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />} {t("effectsRail.turboEffectMatch")} </button>
       </div>
 
       {/* Turbo Effect Match proposals — apply is always the creator's tap */}
@@ -247,18 +241,17 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
                   }`}
                 >
                   {applied ? (
-                    <span className="flex items-center gap-1"><Check className="h-3 w-3" /> Applied</span>
+                    <span className="flex items-center gap-1"><Check className="h-3 w-3" /> {t("effectsRail.applied")}</span>
                   ) : (
-                    "Apply"
+                    t("effectsRail.apply")
                   )}
                 </button>
               </div>
             );
           })}
           <p className="text-[9px] text-white/30 leading-snug">
-            {matchSource === "ai" ? "AI-matched" : "Matched"} from your scene
-            {loadTrackedTrendSignals().length > 0 ? " + the trends you're tracking" : ""}.{" "}
-            {matchDisclaimer ?? "Nothing is applied until you tap Apply."}
+            {matchSource === "ai" ? t("effectsRail.aiMatched") : t("effectsRail.matched")} {t("effectsRail.fromYourScene")} {loadTrackedTrendSignals().length > 0 ? t("effectsRail.trendsYouReTracking") : ""}.{" "}
+            {matchDisclaimer ?? t("effectsRail.nothingIsAppliedUntilYou")}
           </p>
         </div>
       )}
@@ -293,8 +286,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
 
       {capHint && (
         <p className="text-[10px] text-amber-300/90" data-testid="effects-cap-hint">
-          {maxStack} effects max per clip — remove one to swap in another.
-        </p>
+          {maxStack} {t("effectsRail.effectsMaxPerClipRemove")} </p>
       )}
 
       {/* What the picks do + what they honestly need */}

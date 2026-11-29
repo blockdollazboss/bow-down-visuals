@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { mediaUrl } from "@/lib/media-cdn";
 import { getCreditCost } from "@/lib/credit-costs";
+import i18n from "@/lib/i18n";
 
 /* ── AI Background Replace ───────────────────────────────────────────────
  * For talking-head clips shot WITHOUT a green screen: pick a background
@@ -85,7 +86,7 @@ function loadScriptFrom(base: string): Promise<void> {
   });
 }
 function loadSelfieSegmentation(): Promise<void> {
-  if (typeof window === "undefined") return Promise.reject(new Error("no window"));
+  if (typeof window === "undefined") return Promise.reject(new Error(i18n.t("wave9.bgReplace.noWindow")));
   if (window.SelfieSegmentation) return Promise.resolve();
   if (selfieScriptPromise) return selfieScriptPromise;
   selfieScriptPromise = (async () => {
@@ -165,10 +166,10 @@ const BG_PRESETS: BgPreset[] = [  {
 /** AI background style presets — the id is sent to POST /api/bg-generate
  *  (must stay in sync with BG_GENERATE_STYLES server-side). */
 const AI_STYLE_PRESETS = [
-  { id: "studio", nameKey: "wave9.bgReplace.ai.styleStudio", defaultName: "Studio" },
-  { id: "neon-city", nameKey: "wave9.bgReplace.ai.styleNeonCity", defaultName: "Neon City" },
-  { id: "golden-palace", nameKey: "wave9.bgReplace.ai.styleGoldenPalace", defaultName: "Golden Palace" },
-  { id: "beach-sunset", nameKey: "wave9.bgReplace.ai.styleBeachSunset", defaultName: "Beach Sunset" },
+  { id: "studio", nameKey: "wave9.bgReplace.ai.styleStudio", defaultName: i18n.t("wave9.bgReplace.presetStudio") },
+  { id: "neon-city", nameKey: "wave9.bgReplace.ai.styleNeonCity", defaultName: i18n.t("wave9.bgReplace.neonCity") },
+  { id: "golden-palace", nameKey: "wave9.bgReplace.ai.styleGoldenPalace", defaultName: i18n.t("wave9.bgReplace.goldenPalace") },
+  { id: "beach-sunset", nameKey: "wave9.bgReplace.ai.styleBeachSunset", defaultName: i18n.t("wave9.bgReplace.beachSunset") },
 ] as const;
 
 /** Display-only fallback for the AI generate cost until /bg-generate/status loads. */
@@ -707,7 +708,7 @@ export function BackgroundReplaceSection({
                       <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-1.5">
                         {t(`${ns}.ai.promptLabel`, { defaultValue: "Describe your background" })}
                       </p>
-                      <textarea aria-label="Describe your background"
+                      <textarea aria-label={t("wave9.bgReplace.describeYourBackground")}
                         value={aiPrompt}
                         onChange={(e) => setAiPrompt(e.target.value)}
                         rows={2}
@@ -825,7 +826,7 @@ export function BackgroundReplaceSection({
 
             {presetId === "custom" && (
               <div>
-                <input aria-label="Upload custom background image"
+                <input aria-label={t("wave9.bgReplace.uploadCustomBackgroundImage")}
                   ref={fileRef}
                   type="file"
                   accept="image/*"

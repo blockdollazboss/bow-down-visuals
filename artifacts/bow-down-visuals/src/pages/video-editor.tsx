@@ -226,21 +226,21 @@ const EFFECT_CSS_FILTERS: Record<string, string> = {
    api-server effects-ffmpeg.ts), so each slug maps to its closest built-in
    rather than inventing a filter the export can't reproduce. */
 const LIBRARY_FX_TO_EFFECT: Record<string, string> = {
-  "fx-gold-hour": "Luxury Gold", "fx-cinematic-teal": "Teal & Orange",
-  "fx-noir": "Black & White", "fx-vintage-film": "Warm Grade",
-  "fx-neon-nights": "Neon Glow", "fx-moody-blue": "Moody Desaturated",
-  "fx-sunset-bloom": "Warm Grade", "fx-cyberpunk": "Street Night",
-  "fx-forest-mist": "Moody Desaturated", "fx-desert-heat": "Warm Grade",
-  "fx-arctic": "Cool Grade", "fx-blood-moon": "Vibrant Pop",
-  "fx-lavender-dream": "Cool Grade", "fx-emerald-city": "Teal & Orange",
-  "fx-champagne": "Glow", "fx-midnight-oil": "Vignette",
-  "fx-candy-pop": "Vibrant Pop", "fx-old-money": "Moody Desaturated",
-  "fx-toxic": "Neon Glow", "fx-ultraviolet": "Cool Grade",
-  "fx-paper-white": "Glow", "fx-ember": "Warm Grade",
-  "fx-tide": "Teal & Orange", "fx-royal": "Luxury Gold",
-  "fx-static-vhs": "VHS", "fx-rose-gold": "Luxury Gold",
-  "fx-ink-black": "Moody Desaturated", "fx-honey": "Warm Grade",
-  "fx-storm": "Moody Desaturated", "fx-gilded": "Luxury Gold",
+  "fx-gold-hour": i18n.t("videoEditor.luxuryGold"), "fx-cinematic-teal": i18n.t("videoEditor.tealOrange"),
+  "fx-noir": i18n.t("videoEditor.blackWhite"), "fx-vintage-film": i18n.t("videoEditor.warmGrade"),
+  "fx-neon-nights": i18n.t("videoEditor.neonGlow"), "fx-moody-blue": i18n.t("videoEditor.moodyDesaturated"),
+  "fx-sunset-bloom": i18n.t("videoEditor.warmGrade"), "fx-cyberpunk": i18n.t("videoEditor.streetNight"),
+  "fx-forest-mist": i18n.t("videoEditor.moodyDesaturated"), "fx-desert-heat": i18n.t("videoEditor.warmGrade"),
+  "fx-arctic": i18n.t("videoEditor.coolGrade"), "fx-blood-moon": i18n.t("videoEditor.vibe_vibrant_pop"),
+  "fx-lavender-dream": i18n.t("videoEditor.coolGrade"), "fx-emerald-city": i18n.t("videoEditor.tealOrange"),
+  "fx-champagne": i18n.t("videoEditor.motionTrack.textStyle.glow"), "fx-midnight-oil": i18n.t("videoEditor.vignette"),
+  "fx-candy-pop": i18n.t("videoEditor.vibe_vibrant_pop"), "fx-old-money": i18n.t("videoEditor.moodyDesaturated"),
+  "fx-toxic": i18n.t("videoEditor.neonGlow"), "fx-ultraviolet": i18n.t("videoEditor.coolGrade"),
+  "fx-paper-white": i18n.t("videoEditor.motionTrack.textStyle.glow"), "fx-ember": i18n.t("videoEditor.warmGrade"),
+  "fx-tide": i18n.t("videoEditor.tealOrange"), "fx-royal": i18n.t("videoEditor.luxuryGold"),
+  "fx-static-vhs": "VHS", "fx-rose-gold": i18n.t("videoEditor.luxuryGold"),
+  "fx-ink-black": i18n.t("videoEditor.moodyDesaturated"), "fx-honey": i18n.t("videoEditor.warmGrade"),
+  "fx-storm": i18n.t("videoEditor.moodyDesaturated"), "fx-gilded": i18n.t("videoEditor.luxuryGold"),
 };
 
 /* Library text-style slugs → caption font ids (the 12 Google Fonts loaded in
@@ -259,14 +259,14 @@ const LIBRARY_TEXTSTYLE_TO_FONT: Record<string, string> = {
 };
 
 const LIBRARY_TRANSITION_MAP: Record<string, string> = {
-  "tr-whip-pan": "Whip Pan", "tr-zoom-burst": "Zoom",
-  "tr-glitch-cut": "Glitch", "tr-spin-in": "Spin",
-  "tr-slide-wipe": "Slide", "tr-fade-through": "Crossfade",
-  "tr-light-leak": "Light Leak", "tr-shake-hit": "Flash",
-  "tr-page-turn": "Slide", "tr-morph-zoom": "Zoom",
-  "tr-split-screen": "Slide", "tr-ink-bleed": "Blur Dissolve",
-  "tr-flash-cut": "Flash", "tr-vertigo": "Zoom",
-  "tr-gold-sweep": "Light Leak",
+  "tr-whip-pan": i18n.t("videoEditor.whipPan"), "tr-zoom-burst": i18n.t("videoEditor.zoom"),
+  "tr-glitch-cut": i18n.t("videoEditor.glitch"), "tr-spin-in": i18n.t("videoEditor.spin"),
+  "tr-slide-wipe": i18n.t("videoEditor.slide"), "tr-fade-through": i18n.t("videoEditor.crossfade"),
+  "tr-light-leak": i18n.t("videoEditor.lightLeak"), "tr-shake-hit": i18n.t("videoEditor.flash"),
+  "tr-page-turn": i18n.t("videoEditor.slide"), "tr-morph-zoom": i18n.t("videoEditor.zoom"),
+  "tr-split-screen": i18n.t("videoEditor.slide"), "tr-ink-bleed": i18n.t("videoEditor.blurDissolve"),
+  "tr-flash-cut": i18n.t("videoEditor.flash"), "tr-vertigo": i18n.t("videoEditor.zoom"),
+  "tr-gold-sweep": i18n.t("videoEditor.lightLeak"),
 };
 
 function buildEffectFilter(effects: string[]): string {
@@ -396,7 +396,7 @@ export default function VideoEditor() {
             method: "POST",
             headers: { "Content-Type": "application/json", ...authHeaders },
             body: JSON.stringify({
-              projectType: "Make a Music Video",
+              projectType: t("videoEditor.makeMusicVideo"),
               title: link.title?.trim() || getVideoTemplate(link.templateId).name,
               creditsUsed: 0,
             }),
@@ -433,7 +433,7 @@ export default function VideoEditor() {
     user?.user_metadata?.display_name ||
     user?.user_metadata?.full_name ||
     user?.email?.split("@")[0] ||
-    "Creator";
+    t("videoEditor.creator");
   const { collaborators } = useCollaboration(projectId ?? "", collabUserName);
   const { toast } = useToast();
   const { confirmedFetch } = useConfirmedApi();
@@ -936,7 +936,7 @@ export default function VideoEditor() {
             const data = res.ok ? ((await res.json()) as { sound?: { title?: string | null; url?: string | null } }) : null;
             if (data?.sound) {
               resolved = {
-                title: data.sound.title ?? "Short sound",
+                title: data.sound.title ?? t("videoEditor.shortSound"),
                 audioUrl: resolveMedia(data.sound.url),
               };
               if (!data.sound.url) shortNoAudio = true;
@@ -1335,7 +1335,7 @@ export default function VideoEditor() {
       liveVideoRef.current.play().catch(() => {});
     }
     if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
-    setTransitionState({ type: "Crossfade", duration: 1.0 });
+    setTransitionState({ type: i18n.t("videoEditor.crossfade"), duration: 1.0 });
     transitionTimerRef.current = setTimeout(() => setTransitionState(null), 1100);
   }
 
@@ -1829,7 +1829,7 @@ export default function VideoEditor() {
           outputData: { editorSettings: { ...settings, updatedAt: new Date().toISOString() } },
         }),
       });
-      if (!res.ok) throw new Error("Save failed");
+      if (!res.ok) throw new Error(i18n.t("videoEditor.saveFailedTitle"));
       setSaveState("saved");
       return true;
     } catch {
@@ -2299,6 +2299,7 @@ export default function VideoEditor() {
     if (isMobileViewport) setMobileSheetOpen(true);
   };
   const renderLeftPanelBody = (activeTab: EditorTab, opts: { includeEngine: boolean; includeSections: boolean }) => {
+  const { t } = useTranslation();
     const { includeEngine, includeSections } = opts;
     return (
                 <div className="p-4">
@@ -2376,7 +2377,7 @@ export default function VideoEditor() {
                       subtitle={t("videoEditor.beatSyncDesc", {
                         defaultValue: "Detect the beats in your audio and snap cuts to the rhythm — mark, keep, and apply.",
                       })}
-                      price="150 Visual Bucs"
+                      price={t("videoEditor.n150VisualBucs")}
                     >
                       <BeatSyncSection
                         scenes={scenes}
@@ -2933,15 +2934,15 @@ export default function VideoEditor() {
                         <div className="flex flex-wrap gap-2">
                           {(
                             [
-                              { id: "thumbnails", labelKey: "videoEditor.railThumbnails", fallback: "Thumbnails" },
-                              { id: "cartoonize", labelKey: "videoEditor.railCartoonize", fallback: "Cartoonize" },
-                              { id: "lyric-video", labelKey: "videoEditor.railLyricVideo", fallback: "Lyric Video" },
-                              { id: "promo-clips", labelKey: "videoEditor.railPromoClips", fallback: "Promo Clips" },
-                              { id: "upscale", labelKey: "videoEditor.railUpscale", fallback: "Upscale" },
-                              { id: "style-stealer", labelKey: "videoEditor.railStyleStealer", fallback: "Style Stealer" },
-                              { id: "locations", labelKey: "videoEditor.railLocations", fallback: "Locations" },
-                              { id: "branding", labelKey: "videoEditor.railBrand", fallback: "Branding" },
-                              { id: "export", labelKey: "videoEditor.railExport", fallback: "Export" },
+                              { id: "thumbnails", labelKey: "videoEditor.railThumbnails", fallback: t("videoEditor.railThumbnails") },
+                              { id: "cartoonize", labelKey: "videoEditor.railCartoonize", fallback: t("videoEditor.railCartoonize") },
+                              { id: "lyric-video", labelKey: "videoEditor.railLyricVideo", fallback: t("videoEditor.railLyricVideo") },
+                              { id: "promo-clips", labelKey: "videoEditor.railPromoClips", fallback: t("videoEditor.railPromoClips") },
+                              { id: "upscale", labelKey: "videoEditor.railUpscale", fallback: t("videoEditor.railUpscale") },
+                              { id: "style-stealer", labelKey: "videoEditor.railStyleStealer", fallback: t("videoEditor.styleStealerTitle") },
+                              { id: "locations", labelKey: "videoEditor.railLocations", fallback: t("videoEditor.railLocations") },
+                              { id: "branding", labelKey: "videoEditor.railBrand", fallback: t("videoEditor.branding") },
+                              { id: "export", labelKey: "videoEditor.railExport", fallback: t("videoEditor.exportTitle") },
                             ] as const
                           ).map((d) => (
                             <button
@@ -3343,7 +3344,7 @@ export default function VideoEditor() {
              project IS open — the library needs no project context, so the
              /locations door lands on the working surface, not a gate. */
           <div className="flex-1 overflow-y-auto p-4">
-            <Suspense fallback={<div className="p-4 text-[11px] vv-ink-40">Loading…</div>}>
+            <Suspense fallback={<div className="p-4 text-[11px] vv-ink-40">{t("videoEditor.loading")}</div>}>
               <SectionBoundary name="video-editor-locations-door">
               <ToolPanelShell
                 tool="locations"
@@ -3381,18 +3382,14 @@ export default function VideoEditor() {
                     fontFamily: '"Cinzel", Georgia, serif',
                     color: isLight ? "#2A2118" : "#E8C96A",
                   }}
-                >
-                  BOW&nbsp;DOWN
-                </span>
+                > {t("videoEditor.bowDOWN")} </span>
                 <span
                   className="hidden sm:inline text-[11px] font-black tracking-[0.18em] whitespace-nowrap"
                   style={{
                     fontFamily: '"Cinzel", Georgia, serif',
                     color: isLight ? "#2A2118" : "#E8C96A",
                   }}
-                >
-                  VISUALS
-                </span>
+                > {t("videoEditor.visuals")} </span>
               </Link>
               <div className="w-px h-5 vv-wash-10" aria-hidden="true" />
               <Link href="/my-projects" className="flex items-center gap-2 vv-ink-50 vv-hover-ink transition-colors">
@@ -3409,7 +3406,7 @@ export default function VideoEditor() {
               {collaborators.length > 0 && (
                 <div
                   className="flex items-center -space-x-1.5 shrink-0"
-                  title={`Live now: ${collaborators.map((c) => c.name).join(", ")}`}
+                  title={t("videoEditor.liveNowJoin", { join: collaborators.map((c) => c.name).join(", ") })}
                   data-testid="collaborator-indicator"
                 >
                   {collaborators.slice(0, 4).map((c) => (
@@ -3611,7 +3608,7 @@ export default function VideoEditor() {
 
               {/* ── LEFT PANEL: active section (draggable divider on its right edge) ── */}
               <aside style={{ width: panelCollapsed ? 0 : panelWidth, display: panelCollapsed ? "none" : undefined }} className="shrink-0 vv-marble-panel border-r vv-border overflow-y-auto hidden md:block">
-              <Suspense fallback={<div className="p-4 text-[11px] vv-ink-40">Loading…</div>}>
+              <Suspense fallback={<div className="p-4 text-[11px] vv-ink-40">{t("videoEditor.loading")}</div>}>
                 <div className="h-12 shrink-0 flex items-center px-4 border-b vv-border sticky top-0 vv-marble-panel z-10">
                   <h2 className="text-xs font-black vv-ink uppercase tracking-widest">
                     {editorTabTitle(leftTab)}
@@ -3656,8 +3653,8 @@ export default function VideoEditor() {
                   <button
                     key={s}
                     type="button"
-                    title={`Snap ${i + 1} of 5 (${s}px)`}
-                    aria-label={`Snap ${i + 1} of 5 (${s}px)`}
+                    title={t("videoEditor.snapIOf5S", { i: i + 1, s: s })}
+                    aria-label={t("videoEditor.snapIOf5S", { i: i + 1, s: s })}
                     onClick={(e) => {
                       e.stopPropagation();
                       panelWidthRef.current = s;
@@ -3745,7 +3742,7 @@ export default function VideoEditor() {
                       testOverlayActive={testOverlayActive}
                       activeOverlayChips={settings.overlays}
                       overlayIntensity={settings.overlayIntensity}
-                      watermarkText={settings.watermarkText ?? "Bow Down Visuals"}
+                      watermarkText={settings.watermarkText ?? t("videoEditor.bowDownVisuals")}
                       waveformPosition={settings.waveformPosition ?? "bottom-safe"}
                       onTogglePlay={() => timelinePlayerRef.current?.togglePlay()}
                       onRestart={() => timelinePlayerRef.current?.restart()}
@@ -3769,7 +3766,7 @@ export default function VideoEditor() {
                     player's ambient bleed can never show through the strip
                     as a dark slab (vault-guards diagnosis 7B). */}
                 <div className={`shrink-0 flex items-center justify-center gap-1.5 py-2 border-y border-[#C9A84C]/10 ${isLight ? "vv-marble-panel" : "bg-gradient-to-b from-[#C9A84C]/[0.06] to-transparent"}`}>
-                  <span className="text-[11px] font-bold vv-ink-30 uppercase tracking-wider mr-1">Panels:</span>
+                  <span className="text-[11px] font-bold vv-ink-30 uppercase tracking-wider mr-1">{t("videoEditor.panels")}</span>
                   <button
                     type="button"
                     title={t("videoEditorPage.collapseBothLabel")}
@@ -3793,8 +3790,8 @@ export default function VideoEditor() {
                       <button
                         key={s}
                         type="button"
-                        title={`Set both panels to ${s}px (preset ${i + 1} of 5)`}
-                        aria-label={`Set both panels to ${s}px (preset ${i + 1} of 5)`}
+                        title={t("videoEditor.setBothPanelsToS", { s: s, i: i + 1 })}
+                        aria-label={t("videoEditor.setBothPanelsToS", { s: s, i: i + 1 })}
                         onClick={() => {
                           panelWidthRef.current = s;
                           setPanelWidth(s);
@@ -3889,7 +3886,7 @@ export default function VideoEditor() {
                     {debugOpen && (
                       <div className="px-3 pb-3 border-t vv-border-faint pt-2 space-y-0.5">
                         {([
-                          ["scenes",         `${scenes.length} total · ${scenes.filter(s => sceneHasClip(s)).length} with clip`],
+                          ["scenes",         t("videoEditor.lengthTotalLengthWithClip", { length: scenes.filter(s => sceneHasClip(s)).length })],
                           ["audio url",      previewAudioUrl ? "loaded OK" : "none"],
                           ["audio duration", songDuration != null ? `${songDuration.toFixed(1)}s` : "unknown"],
                           ["format",         settings.export.format ?? "9:16"],
@@ -3966,8 +3963,8 @@ export default function VideoEditor() {
                   <button
                     key={s}
                     type="button"
-                    title={`Snap ${i + 1} of 5 (${s}px)`}
-                    aria-label={`Snap ${i + 1} of 5 (${s}px)`}
+                    title={t("videoEditor.snapIOf5S", { i: i + 1, s: s })}
+                    aria-label={t("videoEditor.snapIOf5S", { i: i + 1, s: s })}
                     onClick={(e) => {
                       e.stopPropagation();
                       rightPanelWidthRef.current = s;
@@ -4006,7 +4003,7 @@ export default function VideoEditor() {
               )}
 
               {/* ── RIGHT PANEL: CREATE MORE + FINISH sections ── */}
-              <Suspense fallback={<div className="p-4 text-[11px] vv-ink-40">Loading…</div>}>
+              <Suspense fallback={<div className="p-4 text-[11px] vv-ink-40">{t("videoEditor.loading")}</div>}>
               <aside style={{ width: rightPanelCollapsed ? 0 : rightPanelWidth, display: rightPanelCollapsed ? "none" : undefined }} className="shrink-0 vv-marble-panel border-l vv-border overflow-y-auto hidden md:block">
                 <div className="h-12 shrink-0 flex items-center px-4 border-b vv-border sticky top-0 vv-marble-panel z-10">
                   <h2 className="text-xs font-black vv-ink uppercase tracking-widest">
@@ -4144,17 +4141,15 @@ export default function VideoEditor() {
                                   onChange={(e) => patchClip({ volume: Number(e.target.value) })}
                                   className="w-full accent-[#C9A84C]" title={t("videoEditorPage.clipVolumeLabel")} aria-label={t("videoEditorPage.clipVolumeLabel")} />
                                 <div className="grid grid-cols-2 gap-2">
-                                  <label className="text-[11px] vv-ink-50">Fade in
-                                    <input type="range" min={0} max={5} step={0.1} value={ce.fadeIn}
+                                  <label className="text-[11px] vv-ink-50">{t("videoEditor.fadeIn")} <input type="range" min={0} max={5} step={0.1} value={ce.fadeIn}
                                       onChange={(e) => patchClip({ fadeIn: Number(e.target.value) })}
                                       className="w-full accent-[#C9A84C]" aria-label={t("videoEditorPage.fadeInSecondsAria")} />
-                                    <span className="font-mono">{ce.fadeIn.toFixed(1)}s</span>
+                                    <span className="font-mono">{ce.fadeIn.toFixed(1)}{t("videoEditor.s")}</span>
                                   </label>
-                                  <label className="text-[11px] vv-ink-50">Fade out
-                                    <input type="range" min={0} max={5} step={0.1} value={ce.fadeOut}
+                                  <label className="text-[11px] vv-ink-50">{t("videoEditor.fadeOut")} <input type="range" min={0} max={5} step={0.1} value={ce.fadeOut}
                                       onChange={(e) => patchClip({ fadeOut: Number(e.target.value) })}
                                       className="w-full accent-[#C9A84C]" aria-label={t("videoEditorPage.fadeOutSecondsAria")} />
-                                    <span className="font-mono">{ce.fadeOut.toFixed(1)}s</span>
+                                    <span className="font-mono">{ce.fadeOut.toFixed(1)}{t("videoEditor.s")}</span>
                                   </label>
                                 </div>
                               </div>
@@ -4176,8 +4171,7 @@ export default function VideoEditor() {
                               }}
                               className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-red-300 border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 transition-colors"
                             >
-                              <Trash2 className="h-3.5 w-3.5" /> Delete clip
-                            </button>
+                              <Trash2 className="h-3.5 w-3.5" /> {t("videoEditor.deleteClip")} </button>
                             <button
                               type="button"
                               onClick={() => {
@@ -4197,8 +4191,7 @@ export default function VideoEditor() {
                               }}
                               className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold vv-ink border vv-border vv-wash-5 vv-hover-wash-10 transition-colors"
                             >
-                              <Copy className="h-3.5 w-3.5" /> Duplicate
-                            </button>
+                              <Copy className="h-3.5 w-3.5" /> {t("videoEditor.duplicate")} </button>
                           </div>
                         </div>
                       );
@@ -4296,7 +4289,7 @@ export default function VideoEditor() {
           </SheetDescription>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto" data-testid="editor-mobile-sheet-body">
-          <Suspense fallback={<div className="p-4 text-[11px] vv-ink-40">Loading…</div>}>
+          <Suspense fallback={<div className="p-4 text-[11px] vv-ink-40">{t("videoEditor.loading")}</div>}>
             {RIGHT_TABS.has(tab)
               ? renderRightPanelBody(tab, { includeSections: true })
               : renderLeftPanelBody(tab, { includeEngine: false, includeSections: true })}
@@ -4355,6 +4348,7 @@ function MasterVideoElement({
 /* ── Caption overlay style builder ── */
 import type { CaptionSettings } from "@/lib/editor-settings";
 import { usePageTitle } from "@/hooks/use-page-title";
+import i18n from "@/lib/i18n";
 
 function buildCaptionOverlayStyle(cs: CaptionSettings): {
   containerStyle: React.CSSProperties;
@@ -4370,7 +4364,7 @@ function buildCaptionOverlayStyle(cs: CaptionSettings): {
     Large:  "clamp(16px, 5cqw, 32px)",
     XL:     "clamp(20px, 7cqw, 42px)",
   };
-  const fontSize = fsMap[cs.fontSize] ?? fsMap["Medium"]!;
+  const fontSize = fsMap[cs.fontSize] ?? fsMap[i18n.t("videoEditor.motionTrack.strength2")]!;
   const maxWidth = cs.maxWidth ?? "80%";
 
   // %-based insets so captions respect safe margins on every aspect ratio
@@ -4777,7 +4771,7 @@ function MasterPreviewPlayer({
       c.width = v.videoWidth;
       c.height = v.videoHeight;
       const g = c.getContext("2d");
-      if (!g) throw new Error("Canvas not supported");
+      if (!g) throw new Error(i18n.t("videoEditor.canvasNotSupported"));
       g.drawImage(v, 0, 0, c.width, c.height);
       c.toBlob((blob) => {
         if (!blob) {
@@ -5348,7 +5342,7 @@ function MasterPreviewPlayer({
    * The burned export is a real crop-wobble (TRUE_CAMERA_SHAKE_FFMPEG) —
    * this approximates its ±1.2% amplitude so WYSIWYG roughly holds. */
   const shakePreviewActive =
-    !testEffectActive && activeEffects.includes("Camera Shake");
+    !testEffectActive && activeEffects.includes(t("videoEditor.cameraShake"));
 
   /* ── Pro Tools live preview (per-clip) ──
    * Mirrors the server-side buildProToolsFilterChain() so the preview matches
@@ -5690,7 +5684,7 @@ function MasterPreviewPlayer({
         >
           <MasterVideoElement videoRef={liveVideoRef} fitMode={fitMode} />
           {/* Animated film grain — preview of the export's real grain (see FILM_GRAIN_FFMPEG) */}
-          {activeEffects.includes("Film Grain") && (
+          {activeEffects.includes(t("videoEditor.filmGrain")) && (
             <div
               className="absolute inset-0 pointer-events-none bdv-film-grain"
               style={{ zIndex: 2 }}
@@ -5699,7 +5693,7 @@ function MasterPreviewPlayer({
           )}
           {/* True Cinematic Bars — real DOM black bars, exactly matching the
               burned drawbox chain (12.5% top + 12.5% bottom). */}
-          {activeEffects.includes("Cinematic Bars") && (
+          {activeEffects.includes(t("videoEditor.cinematicBars")) && (
             <>
               <div
                 className="absolute top-0 left-0 right-0 bg-black pointer-events-none"
@@ -5755,7 +5749,7 @@ function MasterPreviewPlayer({
           intensity={overlayIntensity}
           testActive={testOverlayActive}
           isPlaying={eng?.isPlaying ?? false}
-          watermarkText={settings.watermarkText ?? "Bow Down Visuals"}
+          watermarkText={settings.watermarkText ?? t("videoEditor.bowDownVisuals")}
           watermarkType={settings.watermarkType ?? "logo"}
           watermarkPosition={settings.watermarkPosition ?? "bottom-right"}
           watermarkSize={settings.watermarkSize ?? "medium"}
@@ -5813,8 +5807,7 @@ function MasterPreviewPlayer({
           <div className="absolute top-3 left-3 pointer-events-none" style={{ zIndex: 30 }}>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest
               bg-black/70 border border-[#C9A84C]/50 text-[#C9A84C]">
-              <Repeat className="h-3 w-3" /> Reversed on export
-            </div>
+              <Repeat className="h-3 w-3" /> {t("videoEditor.reversedOnExport")} </div>
           </div>
         )}
 
@@ -5955,8 +5948,7 @@ function MasterPreviewPlayer({
         {displayScene && displaySceneIdx >= 0 && (
           <div className="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/55 border border-[#C9A84C]/25 backdrop-blur-sm pointer-events-none">
             <Film className="h-2.5 w-2.5 text-[#C9A84C]" />
-            <span className="text-[11px] font-bold text-white/60 max-w-[200px] truncate tracking-wide">
-              Scene {displaySceneIdx + 1}/{scenes.length}
+            <span className="text-[11px] font-bold text-white/60 max-w-[200px] truncate tracking-wide"> {t("videoEditor.scene")} {displaySceneIdx + 1}/{scenes.length}
               {displayScene.section ? ` · ${displayScene.section}` : ""}
             </span>
           </div>
@@ -5993,14 +5985,14 @@ function MasterPreviewPlayer({
               style={{ top: "5%", bottom: "5%", left: "5%", right: "5%", zIndex: 32 }}
               aria-hidden
             >
-              <span className="absolute top-1 left-1.5 text-[11px] font-mono font-bold uppercase tracking-widest text-white/50">Action safe</span>
+              <span className="absolute top-1 left-1.5 text-[11px] font-mono font-bold uppercase tracking-widest text-white/50">{t("videoEditor.actionSafe")}</span>
             </div>
             <div
               className="absolute pointer-events-none border border-dashed border-[#C9A84C]/70 rounded-sm"
               style={{ top: "10%", bottom: "10%", left: "10%", right: "10%", zIndex: 32 }}
               aria-hidden
             >
-              <span className="absolute top-1 left-1.5 text-[11px] font-mono font-bold uppercase tracking-widest text-[#C9A84C]/70">Title safe</span>
+              <span className="absolute top-1 left-1.5 text-[11px] font-mono font-bold uppercase tracking-widest text-[#C9A84C]/70">{t("videoEditor.titleSafe")}</span>
             </div>
           </>
         )}
@@ -6097,8 +6089,7 @@ function MasterPreviewPlayer({
             className={`${tBtnSm} min-w-[2.25rem] px-1.5 text-[11px] font-black tabular-nums`}
             title={t("videoEditor.speedTitle", { speed })}
             aria-label={t("videoEditor.speedTitle", { speed })}>
-            {speed}x
-          </button>
+            {speed}{t("videoEditor.x")} </button>
           {/* Aspect Ratio cycle */}
           <button type="button" onClick={cycleFormat}
             className={tBtnSm}
@@ -6171,7 +6162,7 @@ function MasterPreviewPlayer({
           </span>
           {/* Mute */}
           <button type="button" onClick={toggleMute}
-            className={tBtnSm} title={muted ? "Unmute (M)" : "Mute (M)"} aria-label={muted ? "Unmute (M)" : "Mute (M)"} aria-pressed={muted}>
+            className={tBtnSm} title={muted ? t("videoEditor.unmuteM") : t("videoEditor.muteM")} aria-label={muted ? t("videoEditor.unmuteM") : t("videoEditor.muteM")} aria-pressed={muted}>
             {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
           </button>
           {/* Volume slider */}
@@ -6256,7 +6247,7 @@ function MasterPreviewPlayer({
       {/* Playback Animation Debug — dev-only diagnostics, hidden in fullscreen / while minimized */}
       {import.meta.env.DEV && !isFullscreen && !isMinimized && (
         <div className="px-4 py-1 border-t border-white/5 bg-black/20 flex flex-wrap items-center gap-x-4 gap-y-0.5">
-          <span className="text-[11px] font-bold text-white/20 uppercase tracking-widest shrink-0">Anim</span>
+          <span className="text-[11px] font-bold text-white/20 uppercase tracking-widest shrink-0">{t("videoEditor.anim")}</span>
           {([
             ["isPlaying",    (eng?.isPlaying ?? false) ? "yes OK" : "no"],
             ["isScrubbing",  isDraggingRef.current ? "yes" : "no"],

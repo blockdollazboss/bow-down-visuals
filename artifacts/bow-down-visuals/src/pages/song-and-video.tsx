@@ -45,6 +45,7 @@ import {
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useTranslation } from "react-i18next";
 import { useHubProject } from "@/lib/hub-project";
+import i18n from "@/lib/i18n";
 
 /* ─────────────────────── CONSTANTS ─────────────────────── */
 
@@ -335,10 +336,10 @@ const SIMPLE_DEFAULTS = {
   mood: "Energetic",
   videoStyle: "Street Cinematic",
   platform: "TikTok / Reels / Shorts - 9:16",
-  cleanOrExplicit: "Clean",
-  voiceStyle: "Confident, melodic",
-  beatStyle: "Modern trap-influenced",
-  songLength: "Standard (3 min)",
+  cleanOrExplicit: i18n.t("songAndVideo.cleanOption"),
+  voiceStyle: i18n.t("songAndVideo.confidentMelodic"),
+  beatStyle: i18n.t("songAndVideo.modernTrapInfluenced"),
+  songLength: i18n.t("songAndVideo.standard3Min"),
   aiEditStyle: "viral-tiktok" as const,
 };
 
@@ -397,14 +398,14 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: fd,
         overrideCost: transcribeCostForDurationSec(durationSec),
-        overrideFeature: "Transcribe Audio",
+        overrideFeature: i18n.t("songAndVideo.transcribeAudio"),
       });
       if (!res) return; // user cancelled the credit confirmation (finally resets state)
-      if (!res.ok) throw new Error("Transcription failed");
+      if (!res.ok) throw new Error(i18n.t("songAndVideo.transcriptionFailed"));
       const data = (await res.json()) as { transcript: string };
       setTranscript(data.transcript);
     } catch {
-      setTranscribeError("We couldn't auto-transcribe this audio. Please paste your lyrics in the box below to continue.");
+      setTranscribeError(i18n.t("songAndVideo.weCouldnTAutoTranscribe"));
     } finally {
       setTranscribing(false);
     }
@@ -432,7 +433,7 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
         /* Audio present — always derive scenes straight from the song via
          * the audio-driven flow, skipping the text-plan step entirely.
          * canSubmit already guarantees a transcript is ready by this point. */
-        setStatusMsg("Analyzing your song and building scenes…");
+        setStatusMsg(i18n.t("songAndVideo.analyzingYourSongAndBuilding"));
         const flow = await runAudioSceneFlow({
           lyrics: effectiveLyrics,
           audioUrl,
@@ -448,8 +449,8 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
       } else {
         /* No audio uploaded — use the full song+video text-driven
          * generation with AI-picked defaults for every field. */
-        setStatusMsg("Writing your song and video plan…");
-        const combinedTopic = idea.trim() || "A new song";
+        setStatusMsg(i18n.t("songAndVideo.writingYourSongAndVideo"));
+        const combinedTopic = idea.trim() || i18n.t("songAndVideo.newSong");
         const genResult = await callGenerateApi(
           "/api/generate-song-video",
           {
@@ -479,12 +480,12 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
       }
 
       if (scenes.length === 0) {
-        throw new Error("Could not generate scenes from that input. Try adding a bit more detail.");
+        throw new Error(i18n.t("songAndVideo.couldNotGenerateScenesFrom"));
       }
 
       /* Auto-apply the Auto AI Edit plan so Simple mode lands the user on an
        * already-edited timeline, not a blank one. */
-      setStatusMsg("Applying automatic AI edit…");
+      setStatusMsg(i18n.t("songAndVideo.applyingAutomaticAIEdit"));
       let editorSettings: ReturnType<typeof defaultEditorSettings> = {
         ...defaultEditorSettings(),
         aiEdit: { ...defaultAiEditSettings(), enabled: true, style: SIMPLE_DEFAULTS.aiEditStyle, autoApplyTransitions: true },
@@ -527,13 +528,13 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
       }
 
       /* Save the project. */
-      setStatusMsg("Saving your project…");
+      setStatusMsg(i18n.t("songAndVideo.savingYourProject"));
       const saveRes = await fetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token ?? ""}` },
         body: JSON.stringify({
-          projectType: "Make Song + Video",
-          title: [artistName, "Turbo Mode Video"].filter(Boolean).join(" — "),
+          projectType: i18n.t("songAndVideo.pageTitle"),
+          title: [artistName, i18n.t("songAndVideo.turboModeVideo")].filter(Boolean).join(" — "),
           artistName: artistName || null,
           songTitle: null,
           genre: SIMPLE_DEFAULTS.genre,
@@ -552,19 +553,19 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
       const saveBody = await saveRes.json() as { id?: string; error?: string; refunded?: boolean };
       if (!saveRes.ok) {
         if (saveBody.error === "out_of_credits") { setOutOfCredits(true); refreshProfile(); return; }
-        throw new Error(apiErrorMessage(saveBody, "Could not save your project."));
+        throw new Error(apiErrorMessage(saveBody, i18n.t("songAndVideo.couldNotSaveYourProject")));
       }
 
       toast({ title: t("create-simple.videoReady"), description: t("create-simple.videoReadyDesc") });
       /* The song flows into the hub project — downstream tools pick it up. */
       if (audioUrl) {
         try {
-          addAsset({ kind: "song", url: audioUrl, label: idea.trim().slice(0, 60) || "Song", detail: "Turbo mode creation" });
+          addAsset({ kind: "song", url: audioUrl, label: idea.trim().slice(0, 60) || i18n.t("songAndVideo.summarySong"), detail: i18n.t("songAndVideo.turboModeCreation") });
         } catch { /* hub unavailable — non-fatal */ }
       }
       setLocation(`/video-editor?project=${saveBody.id}`);
     } catch (err) {
-      const msg = plainErrorText(err, "Something went wrong. Please try again.");
+      const msg = plainErrorText(err, i18n.t("songAndVideo.somethingWentWrongPleaseTry"));
       if (msg === "out_of_credits") { setOutOfCredits(true); refreshProfile(); }
       else setError(msg);
     } finally {
@@ -628,7 +629,7 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
           onClick={handleCreate}
         >
           {busy ? (
-            <><Loader2 className="h-4 w-4 animate-spin" /> {statusMsg ?? "Creating…"}</>
+            <><Loader2 className="h-4 w-4 animate-spin" /> {statusMsg ?? t("songAndVideo.creating")}</>
           ) : transcribing ? (
             <><Loader2 className="h-4 w-4 animate-spin" />{t("create-simple.waiting_for_transcription")}</>
           ) : (
@@ -663,8 +664,8 @@ export function SongAndVideoModule() {
     setAudioUrl(url);
     if (url) {
       try {
-        const title = watch("songTitle") || watch("existingLyrics")?.slice(0, 60) || "Song";
-        addAsset({ kind: "song", url, label: String(title), detail: "Song + Video studio" });
+        const title = watch("songTitle") || watch("existingLyrics")?.slice(0, 60) || i18n.t("songAndVideo.summarySong");
+        addAsset({ kind: "song", url, label: String(title), detail: i18n.t("songAndVideo.songVideoStudio") });
       } catch { /* hub unavailable — non-fatal */ }
     }
   };
@@ -1093,7 +1094,7 @@ export function SongAndVideoModule() {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token ?? ""}` },
         body: JSON.stringify({
-          projectType:  "Make Song + Video",
+          projectType:  i18n.t("songAndVideo.pageTitle"),
           title:        [watched.artistName, watched.songTitle].filter(Boolean).join(" — ") || t("songAndVideo.defaultProjectTitle"),
           artistName:   watched.artistName || null,
           songTitle:    watched.songTitle  || null,
@@ -1146,7 +1147,7 @@ export function SongAndVideoModule() {
 
   /* ── Downloads ── */
   const exportMeta = {
-    projectType: "Make Song + Video",
+    projectType: t("songAndVideo.pageTitle"),
     artistName:  watched.artistName  || undefined,
     songTitle:   watched.songTitle   || undefined,
     genre:       watched.genre       || undefined,
@@ -1324,7 +1325,7 @@ export function SongAndVideoModule() {
               {/* Clean/Explicit + Voice Style + Song Length — tweak options (3) */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5" data-min-stars="3">
                 <FieldWrapper label={t("songAndVideo.fieldCleanOrExplicit")}>
-                  <Sel name="cleanOrExplicit" placeholder={t("songAndVideo.selectPlaceholder")} options={[{ value: "Clean", labelKey: "songAndVideo.cleanOption" }, { value: "Explicit", labelKey: "songAndVideo.explicitOption" }]}
+                  <Sel name="cleanOrExplicit" placeholder={t("songAndVideo.selectPlaceholder")} options={[{ value: t("songAndVideo.cleanOption"), labelKey: "songAndVideo.cleanOption" }, { value: t("songAndVideo.explicitOption"), labelKey: "songAndVideo.explicitOption" }]}
                     value={watched.cleanOrExplicit} onChange={(v) => setValue("cleanOrExplicit", v)} />
                 </FieldWrapper>
                 <FieldWrapper label={t("songAndVideo.fieldVoiceStyle")} hint={t("songAndVideo.optionalHint")}>
@@ -1716,7 +1717,7 @@ export function SongAndVideoModule() {
                       <ShareMenu
                         getToken={getAccessToken}
                         shareUrl={audioUrl}
-                        text={watch("songTitle") || "My song"}
+                        text={watch("songTitle") || t("songAndVideo.mySong")}
                         contentType="song"
                       />
                     </div>
@@ -1724,7 +1725,7 @@ export function SongAndVideoModule() {
                       <PublishToShowcase
                         mediaType="song"
                         mediaUrl={audioUrl}
-                        defaultTitle={watch("songTitle") || "My song"}
+                        defaultTitle={watch("songTitle") || t("songAndVideo.mySong")}
                       />
                     </div>
                   </>

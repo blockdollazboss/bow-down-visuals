@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useAuth } from "@/contexts/AuthContext";
 import { OutOfCredits } from "@/components/OutOfCredits";
+import i18n from "@/lib/i18n";
 
 interface StructureSection {
   type: string;
@@ -45,7 +46,7 @@ interface SongStructureBuilderProps {
   songId?: string | null;
 }
 
-const SECTION_TYPES = ["Intro", "Verse", "Pre-Chorus", "Chorus", "Bridge", "Outro"] as const;
+const SECTION_TYPES = [i18n.t("wave9.structure.intro"), i18n.t("wave9.structure.verse"), i18n.t("wave9.structure.preChorus"), i18n.t("wave9.structure.chorus"), i18n.t("wave9.structure.bridge"), i18n.t("wave9.structure.outro")] as const;
 const DEFAULT_BARS: Record<string, number> = {
   Intro: 4, Verse: 16, "Pre-Chorus": 8, Chorus: 16, Bridge: 8, Outro: 8,
 };
@@ -65,7 +66,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
 
   const [open, setOpen] = useState(true);
   const [sections, setSections] = useState<Array<StructureSection & { key: number }>>(() => [
-    newSection("Intro"), newSection("Verse"), newSection("Chorus"), newSection("Verse"), newSection("Chorus"), newSection("Outro"),
+    newSection(t("wave9.structure.intro")), newSection(t("wave9.structure.verse")), newSection(t("wave9.structure.chorus")), newSection(t("wave9.structure.verse")), newSection(t("wave9.structure.chorus")), newSection(t("wave9.structure.outro")),
   ]);
   const [vibe, setVibe] = useState("");
   const [lyricsText, setLyricsText] = useState(lyrics ?? "");
@@ -156,7 +157,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
         method: "POST",
         headers: { "Content-Type": "application/json" },
         overrideCost: 200,
-        overrideFeature: "Song Structure Builder",
+        overrideFeature: i18n.t("wave9.structure.title"),
         body: JSON.stringify({
           sections: sections.map(({ type, bars, label }) => ({ type, bars, label: label ?? "" })),
           lyrics: lyricsText.trim(),
@@ -196,7 +197,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
           song_id: songId ?? null,
         }),
       });
-      if (!res.ok) throw new Error("Save failed");
+      if (!res.ok) throw new Error(i18n.t("wave9.structure.saveFailed"));
       setSavedName("");
       await loadSaved();
     } catch {

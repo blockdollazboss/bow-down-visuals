@@ -12,6 +12,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { useHubProject } from "@/lib/hub-project";
 import { getCreditCost } from "@/lib/credit-costs";
+import i18n from "@/lib/i18n";
 
 interface CanvasGeneratorSectionProps {
   audioUrl?: string | null;
@@ -31,10 +32,10 @@ interface CanvasStyle {
 }
 
 const FALLBACK_STYLES: CanvasStyle[] = [
-  { key: "zoom", label: "Slow Zoom", blurb: "Cinematic push-in on your cover art, perfectly looping", labelKey: "canvasGeneratorSection.styleZoomLabel", blurbKey: "canvasGeneratorSection.styleZoomBlurb" },
-  { key: "pulse", label: "Beat Pulse", blurb: "Cover art breathes to your song's energy (audio optional)", labelKey: "canvasGeneratorSection.stylePulseLabel", blurbKey: "canvasGeneratorSection.stylePulseBlurb" },
-  { key: "particles", label: "Gold Dust", blurb: "Shimmering gold particles drift over your artwork", labelKey: "canvasGeneratorSection.styleParticlesLabel", blurbKey: "canvasGeneratorSection.styleParticlesBlurb" },
-  { key: "lyricFlicker", label: "Lyric Flicker", blurb: "Your lyric line flickers like a neon sign over the art", labelKey: "canvasGeneratorSection.styleLyricLabel", blurbKey: "canvasGeneratorSection.styleLyricBlurb" },
+  { key: "zoom", label: i18n.t("canvasGeneratorSection.styleZoomLabel"), blurb: i18n.t("canvasGeneratorSection.styleZoomBlurb"), labelKey: "canvasGeneratorSection.styleZoomLabel", blurbKey: "canvasGeneratorSection.styleZoomBlurb" },
+  { key: "pulse", label: i18n.t("canvasGeneratorSection.stylePulseLabel"), blurb: i18n.t("canvasGeneratorSection.stylePulseBlurb"), labelKey: "canvasGeneratorSection.stylePulseLabel", blurbKey: "canvasGeneratorSection.stylePulseBlurb" },
+  { key: "particles", label: i18n.t("canvasGeneratorSection.styleParticlesLabel"), blurb: i18n.t("canvasGeneratorSection.styleParticlesBlurb"), labelKey: "canvasGeneratorSection.styleParticlesLabel", blurbKey: "canvasGeneratorSection.styleParticlesBlurb" },
+  { key: "lyricFlicker", label: i18n.t("canvasGeneratorSection.styleLyricLabel"), blurb: i18n.t("canvasGeneratorSection.styleLyricBlurb"), labelKey: "canvasGeneratorSection.styleLyricLabel", blurbKey: "canvasGeneratorSection.styleLyricBlurb" },
 ];
 
 /* Price single-sourced from the FE credit registry (src/lib/credit-costs.ts):
@@ -163,12 +164,12 @@ export function CanvasGeneratorSection({
 
   function handleAddToReleaseAssets() {
     if (!resultUrl) return;
-    const label = [artistName.trim(), songTitle.trim()].filter(Boolean).join(" — ") || "Spotify Canvas";
+    const label = [artistName.trim(), songTitle.trim()].filter(Boolean).join(" — ") || i18n.t("canvasGeneratorSection.spotifyCanvas");
     addAsset({
       kind: "video",
       url: resultUrl,
       label: `Spotify Canvas — ${label}`,
-      detail: `8s seamless 720x1280 loop (${styles.find((s) => s.key === style)?.label ?? style})`,
+      detail: i18n.t("canvasGeneratorSection.n8sSeamless720x1280LoopStyle", { style: styles.find((s) => s.key === style)?.label ?? style }),
       meta: { canvas: "true", canvasStyle: style, attribution: attribution ? "true" : "false" },
     });
     setAddedToAssets(true);

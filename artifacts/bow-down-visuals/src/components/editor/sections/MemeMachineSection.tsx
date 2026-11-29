@@ -8,6 +8,7 @@ import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useFileUpload } from "@/hooks/use-file-upload";
 import { OutOfCredits } from "@/components/OutOfCredits";
 import { getCreditCost } from "@/lib/credit-costs";
+import i18n from "@/lib/i18n";
 
 /* ── Meme Machine ─────────────────────────────────────────────────────────
    Visual Vibes editor rail tab. Describe the clip moment, pick a meme
@@ -30,10 +31,10 @@ interface MemeFormat {
 }
 
 const MEME_FORMATS: MemeFormat[] = [
-  { id: "top-bottom", captionStyle: "brutalist", clipSecs: 7, hint: "Classic top/bottom text" },
-  { id: "reaction", captionStyle: "boxed", clipSecs: 5, hint: "Reaction zoom + punchline" },
-  { id: "caption-pop", captionStyle: "viral-shorts", clipSecs: 8, hint: "Pop-word captions" },
-  { id: "narrator", captionStyle: "clean-white", clipSecs: 10, hint: "Dry narrator voice" },
+  { id: "top-bottom", captionStyle: "brutalist", clipSecs: 7, hint: i18n.t("memeMachineSection.classicTopBottomText") },
+  { id: "reaction", captionStyle: "boxed", clipSecs: 5, hint: i18n.t("memeMachineSection.reactionZoomPunchline") },
+  { id: "caption-pop", captionStyle: "viral-shorts", clipSecs: 8, hint: i18n.t("memeMachineSection.popWordCaptions") },
+  { id: "narrator", captionStyle: "clean-white", clipSecs: 10, hint: i18n.t("memeMachineSection.dryNarratorVoice") },
 ];
 
 interface MemeMachineSectionProps {
@@ -71,7 +72,7 @@ export function MemeMachineSection({ settings, setSettings, bare }: MemeMachineS
     id: "custom",
     captionStyle: "viral-shorts",
     clipSecs: 7,
-    hint: "Custom uploaded template",
+    hint: t("memeMachineSection.customUploadedTemplate"),
   };
   const allFormats = templateUrl ? [...MEME_FORMATS, CUSTOM_FORMAT] : MEME_FORMATS;
 
@@ -81,11 +82,11 @@ export function MemeMachineSection({ settings, setSettings, bare }: MemeMachineS
     clearTemplateError();
     setTemplateLocalError(null);
     if (!file.type.startsWith("image/")) {
-      setTemplateLocalError("Please choose an image file (JPG, PNG, WebP).");
+      setTemplateLocalError(i18n.t("memeMachineSection.pleaseChooseImageFileJPG"));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      setTemplateLocalError("Image must be 10 MB or smaller.");
+      setTemplateLocalError(i18n.t("memeMachineSection.imageMustBe10MB"));
       return;
     }
     const url = await upload(file);
@@ -121,7 +122,7 @@ export function MemeMachineSection({ settings, setSettings, bare }: MemeMachineS
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         overrideCost: COST,
-        overrideFeature: "Meme Machine",
+        overrideFeature: i18n.t("memeMachineSection.memeMachine"),
         body: JSON.stringify({ context: context.trim(), format: format.hint }),
       });
       if (!res) return;
@@ -133,11 +134,11 @@ export function MemeMachineSection({ settings, setSettings, bare }: MemeMachineS
         refreshProfile();
         return;
       }
-      if (!res.ok || !data.captions?.length) throw new Error(apiErrorMessage(data, "Caption generation failed."));
+      if (!res.ok || !data.captions?.length) throw new Error(apiErrorMessage(data, i18n.t("memeMachineSection.captionGenerationFailed")));
       setCaptions(data.captions.slice(0, 5));
       refreshProfile();
     } catch (e) {
-      setError(plainErrorText(e, "Caption generation failed."));
+      setError(plainErrorText(e, i18n.t("memeMachineSection.captionGenerationFailed")));
     } finally {
       setLoading(false);
     }
@@ -233,7 +234,7 @@ export function MemeMachineSection({ settings, setSettings, bare }: MemeMachineS
               : t("videoEditor.memeMachineUploadCta", { defaultValue: "Choose a meme image (JPG/PNG, ≤ 10 MB)" })}
           </button>
         )}
-        <input aria-label="Choose a meme image"
+        <input aria-label={t("memeMachineSection.chooseMemeImage")}
           ref={templateInputRef}
           type="file"
           accept="image/*"
@@ -270,7 +271,7 @@ export function MemeMachineSection({ settings, setSettings, bare }: MemeMachineS
                     : t(`videoEditor.memeFormat_${f.id}`, { defaultValue: f.hint })}
                 </p>
               </span>
-              <p className="text-[10px] text-white/40 mt-0.5">~{f.clipSecs}s · {f.captionStyle}</p>
+              <p className="text-[10px] text-white/40 mt-0.5">~{f.clipSecs}{t("memeMachineSection.s")} {f.captionStyle}</p>
             </button>
           ))}
         </div>

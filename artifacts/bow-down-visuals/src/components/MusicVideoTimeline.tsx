@@ -249,7 +249,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
               onUpdateRef.current({
                 demoClipUrl: data.url,
-                provider: "Runway",
+                provider: i18n.t("musicVideoTimeline.runway"),
                 generationStatus: "completed",
                 promptUsed: promptUsedRef.current,
                 generatedAt: new Date().toISOString(),
@@ -1201,7 +1201,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
       function handleAddScene() {
         const newScene = {
           id: crypto.randomUUID(),
-          section: "Custom",
+          section: i18n.t("musicVideoTimeline.custom"),
           timestamp: "",
           lyricLine: "",
           action: "",
@@ -1257,7 +1257,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
           onSaveSuccess?.();
         } catch (error) {
-          console.error("Failed to save timeline:", error);
+          console.error(i18n.t("musicVideoTimeline.failedToSaveTimeline"), error);
 
           toast({
             title: t("musicVideoTimeline.saveFailedTitle"),
