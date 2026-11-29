@@ -207,7 +207,7 @@ export default function ShowFinder() {
 
   async function draftPitch(index: number, opp: ShowOpportunity) {
     if (pitchLoading || !user) return;
-    const name = creatorName.trim() || profile?.display_name || "Independent Artist";
+    const name = creatorName.trim() || profile?.display_name || t("showFinder.independentArtist");
     setPitchFor(index);
     setPitch(null);
     setPitchTips([]);

@@ -43,6 +43,7 @@ import { attachGuestAudio } from "@/lib/go-live/studio-bridge";
 import StreamPackTray from "@/components/go-live/studio/StreamPackTray";
 import { ClipContextMenu } from "@/components/editor/ClipContextMenu";
 import { buildSourceContextItems } from "@/lib/studio-context-menu";
+import { useTranslation } from "react-i18next";
 
 const FONT_OPTIONS = [
   "Georgia, serif",
@@ -72,6 +73,7 @@ export default function SourcesPanel({
   screenSharing: boolean;
   onNotify: (msg: string) => void;
 }) {
+  const { t } = useTranslation();
   const scene = stage.previewScene();
   const { getAccessToken } = useAuth();
   /* On-stage guests (0202) for the quick-add chips + the guest
@@ -148,7 +150,7 @@ export default function SourcesPanel({
      apply it through the same update the name field uses. */
   const renameSource = (source: SceneSource) => {
     onSelect(source.id);
-    const next = window.prompt("Rename source", source.name);
+    const next = window.prompt(t("sourcesPanel.renameSource"), source.name);
     if (next && next.trim()) update(source, { name: next.trim().slice(0, 80) });
   };
 
@@ -162,9 +164,7 @@ export default function SourcesPanel({
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <p className={`text-[11px] font-semibold uppercase tracking-wide ${label}`}>
-          Sources · {scene.name} (Preview)
-        </p>
+        <p className={`text-[11px] font-semibold uppercase tracking-wide ${label}`}>{t("sourcesPanel.sources")} {scene.name} {t("sourcesPanel.preview")}</p>
       </div>
 
       <div className="mb-2 flex gap-1.5">
@@ -172,7 +172,7 @@ export default function SourcesPanel({
           value={addType}
           onChange={(e) => setAddType(e.target.value as SourceType)}
           className={`min-w-0 flex-1 ${inputCls}`}
-          aria-label="Source type to add"
+          aria-label={t("sourcesPanel.sourceTypeToAdd")}
         >
           {(Object.keys(SOURCE_TYPE_LABELS) as SourceType[]).map((t) => (
             <option key={t} value={t}>
@@ -185,13 +185,12 @@ export default function SourcesPanel({
           onClick={addSource}
           className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#C9A84C]/50 px-2 py-1.5 text-[11px] font-semibold text-[#8a6d1f] transition hover:bg-[#C9A84C]/10 dark:text-[#e8cf8a]"
         >
-          <Plus className="h-3 w-3" /> Add
-        </button>
+          <Plus className="h-3 w-3" /> {t("sourcesPanel.add")}</button>
       </div>
 
       {onStageGuests.filter((g) => !guestsInScene.has(g.sessionId)).length > 0 && (
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <span className={`text-[11px] font-semibold uppercase tracking-wide ${label}`}>On stage now:</span>
+          <span className={`text-[11px] font-semibold uppercase tracking-wide ${label}`}>{t("sourcesPanel.onStageNow")}</span>
           {onStageGuests
             .filter((g) => !guestsInScene.has(g.sessionId))
             .map((g) => (
@@ -207,22 +206,19 @@ export default function SourcesPanel({
                   });
                   attachGuestAudio(g.sessionId, guestFeeds.streamFor(g.sessionId));
                   onSelect(created.id);
-                  onNotify(`${g.name} (Guest) added to ${scene.name} — they'll be on air when this scene is Program.`);
+                  onNotify(t("sourcesPanel.guestAddedToSceneName", { gName: g.name, sceneName: scene.name }));
                 }}
                 className="inline-flex items-center gap-1 rounded-full border border-red-400/50 px-2 py-1 text-[11px] font-semibold text-red-500 transition hover:bg-red-500/10"
                 data-testid={`btn-add-guest-source-${g.sessionId}`}
               >
-                <Plus className="h-3 w-3" /> {g.name} · Guest
-              </button>
+                <Plus className="h-3 w-3" /> {g.name} {t("sourcesPanel.guest")}</button>
             ))}
         </div>
       )}
 
       <div className="space-y-1.5">
         {frontFirst.length === 0 && (
-          <p className={`rounded-lg border border-dashed px-3 py-3 text-center text-xs ${isLight ? "border-[#C9A84C]/30 text-[#6B5B36]" : "border-white/15 text-zinc-500"}`}>
-            This scene is empty — add a source above.
-          </p>
+          <p className={`rounded-lg border border-dashed px-3 py-3 text-center text-xs ${isLight ? "border-[#C9A84C]/30 text-[#6B5B36]" : "border-white/15 text-zinc-500"}`}>{t("sourcesPanel.thisSceneIsEmptyAdd")}</p>
         )}
         {frontFirst.map((source) => (
           <div
@@ -244,20 +240,20 @@ export default function SourcesPanel({
               type="button"
               className={`min-w-0 flex-1 truncate text-left font-medium ${isLight ? "text-[#2A1E07]" : "text-zinc-100"}`}
               onClick={() => onSelect(source.id)}
-              title={`${SOURCE_TYPE_LABELS[source.type]} — click to edit`}
+              title={t("sourcesPanel.sourceTypeClickToEdit", { sourceType: SOURCE_TYPE_LABELS[source.type] })}
             >
               {source.name}
               <span className={`ml-1.5 text-[10px] uppercase ${label}`}>{SOURCE_TYPE_LABELS[source.type]}</span>
             </button>
-            <button aria-label="Move toward front" type="button" title="Move toward front" onClick={() => stage.moveSourceById(scene.id, source.id, 1)} className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C]">
+            <button aria-label={t("sourcesPanel.moveTowardFront")} type="button" title={t("sourcesPanel.moveTowardFront")} onClick={() => stage.moveSourceById(scene.id, source.id, 1)} className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C]">
               <ArrowUp className="h-3.5 w-3.5" />
             </button>
-            <button aria-label="Move toward back" type="button" title="Move toward back" onClick={() => stage.moveSourceById(scene.id, source.id, -1)} className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C]">
+            <button aria-label={t("sourcesPanel.moveTowardBack")} type="button" title={t("sourcesPanel.moveTowardBack")} onClick={() => stage.moveSourceById(scene.id, source.id, -1)} className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C]">
               <ArrowDown className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
-              title={source.visible ? "Hide source" : "Show source"}
+              title={source.visible ? t("sourcesPanel.hideSource") : t("sourcesPanel.showSource")}
               onClick={() => update(source, { visible: !source.visible })}
               className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C]"
             >
@@ -265,15 +261,15 @@ export default function SourcesPanel({
             </button>
             <button
               type="button"
-              title={source.locked ? "Unlock (locked sources can't be dragged)" : "Lock position"}
+              title={source.locked ? t("sourcesPanel.unlockLockedSourcesCanT") : t("sourcesPanel.lockPosition")}
               onClick={() => update(source, { locked: !source.locked })}
               className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C]"
             >
               {source.locked ? <Lock className="h-3.5 w-3.5 text-[#C9A84C]" /> : <Unlock className="h-3.5 w-3.5" />}
             </button>
-            <button aria-label="Remove source"
+            <button aria-label={t("sourcesPanel.removeSource")}
               type="button"
-              title="Remove source"
+              title={t("sourcesPanel.removeSource")}
               onClick={() => {
                 stage.removeSource(scene.id, source.id);
                 if (selectedId === source.id) onSelect(null);
@@ -299,12 +295,12 @@ export default function SourcesPanel({
             value={selected.name}
             onChange={(e) => update(selected, { name: e.target.value })}
             className={inputCls}
-            aria-label="Source name"
+            aria-label={t("sourcesPanel.sourceName")}
           />
           <div className="grid grid-cols-4 gap-1.5">
             {(["x", "y", "w", "h"] as const).map((k) => (
               <label key={k} className={`text-[10px] font-semibold uppercase ${label}`}>
-                {k === "w" ? "Width %" : k === "h" ? "Height %" : `${k.toUpperCase()} %`}
+                {k === "w" ? t("sourcesPanel.width") : k === "h" ? t("sourcesPanel.height") : `${k.toUpperCase()} %`}
                 <input
                   type="number"
                   min={0}
@@ -319,8 +315,7 @@ export default function SourcesPanel({
               </label>
             ))}
           </div>
-          <label className={`block text-[10px] font-semibold uppercase ${label}`}>
-            Opacity {Math.round(selected.opacity * 100)}%
+          <label className={`block text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.opacity")} {Math.round(selected.opacity * 100)}%
             <input
               type="range"
               min={0}
@@ -331,24 +326,20 @@ export default function SourcesPanel({
             />
           </label>
           {selected.type !== "text" && selected.type !== "color" && (
-            <label className={`block text-[10px] font-semibold uppercase ${label}`}>
-              Fit
-              <select
+            <label className={`block text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.fit")}<select
                 value={selected.fit}
                 onChange={(e) => update(selected, { fit: e.target.value as FitMode })}
                 className={`mt-0.5 ${inputCls}`}
               >
-                <option value="cover">Cover (crop to fill)</option>
-                <option value="contain">Contain (letterbox)</option>
-                <option value="stretch">Stretch</option>
+                <option value="cover">{t("sourcesPanel.coverCropToFill")}</option>
+                <option value="contain">{t("sourcesPanel.containLetterbox")}</option>
+                <option value="stretch">{t("sourcesPanel.stretch")}</option>
               </select>
             </label>
           )}
 
           {selected.type === "widget" && (
-            <label className={`block text-[10px] font-semibold uppercase ${label}`}>
-              Widget
-              <select
+            <label className={`block text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.widget")}<select
                 value={selected.widget?.kind ?? "latest-follower"}
                 onChange={(e) => {
                   const kind = e.target.value as WidgetKind;
@@ -363,10 +354,7 @@ export default function SourcesPanel({
                   </option>
                 ))}
               </select>
-              <span className="mt-1 block normal-case text-white/40">
-                Renders live stream data on Program. With no data yet it stays invisible on the feed — the
-                Widgets panel below the chat shows the real numbers.
-              </span>
+              <span className="mt-1 block normal-case text-white/40">{t("sourcesPanel.rendersLiveStreamDataOn")}</span>
             </label>
           )}
 
@@ -375,8 +363,8 @@ export default function SourcesPanel({
               <div className="flex gap-1.5">
                 {(
                   [
-                    ["kit", "Studio backdrop"],
-                    ["chroma", "Green screen"],
+                    ["kit", t("sourcesPanel.studioBackdrop")],
+                    ["chroma", t("sourcesPanel.greenScreen")],
                   ] as const
                 ).map(([mode, text]) => (
                   <button
@@ -397,17 +385,14 @@ export default function SourcesPanel({
               </div>
               {selected.cameraMode === "chroma" && selected.chroma && (
                 <div className="space-y-2">
-                  <label className={`flex items-center gap-2 text-[10px] font-semibold uppercase ${label}`}>
-                    Key color
-                    <input
+                  <label className={`flex items-center gap-2 text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.keyColor")}<input
                       type="color"
                       value={selected.chroma.color}
                       onChange={(e) => update(selected, { chroma: { ...selected.chroma!, color: e.target.value } })}
                       className="h-7 w-10 cursor-pointer rounded border border-white/20 bg-transparent"
                     />
                   </label>
-                  <label className={`block text-[10px] font-semibold uppercase ${label}`}>
-                    Similarity {Math.round(selected.chroma.similarity * 100)}
+                  <label className={`block text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.similarity")} {Math.round(selected.chroma.similarity * 100)}
                     <input
                       type="range"
                       min={0}
@@ -417,8 +402,7 @@ export default function SourcesPanel({
                       className="mt-1 w-full accent-[#C9A84C]"
                     />
                   </label>
-                  <label className={`block text-[10px] font-semibold uppercase ${label}`}>
-                    Smoothness {Math.round(selected.chroma.smoothness * 100)}
+                  <label className={`block text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.smoothness")} {Math.round(selected.chroma.smoothness * 100)}
                     <input
                       type="range"
                       min={0}
@@ -428,10 +412,7 @@ export default function SourcesPanel({
                       className="mt-1 w-full accent-[#C9A84C]"
                     />
                   </label>
-                  <p className={`text-[11px] leading-snug ${label}`}>
-                    Green screen mode keys the raw camera — point it at a green backdrop and tune Similarity until the
-                    backdrop disappears, then Smoothness to soften the edge.
-                  </p>
+                  <p className={`text-[11px] leading-snug ${label}`}>{t("sourcesPanel.greenScreenModeKeysRaw")}</p>
                 </div>
               )}
             </div>
@@ -441,9 +422,7 @@ export default function SourcesPanel({
             <div className="space-y-2">
               {vaultCharacters !== null && vaultCharacters.length > 0 && (
                 <div>
-                  <p className={`mb-1 text-[10px] font-semibold uppercase ${label}`}>
-                    Go live as your character
-                  </p>
+                  <p className={`mb-1 text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.goLiveAsYourCharacter")}</p>
                   <div className="grid grid-cols-2 gap-1.5">
                     {vaultCharacters.map((c) => {
                       const linked = selected.avatar!.vaultId === c.id;
@@ -481,17 +460,10 @@ export default function SourcesPanel({
                     })}
                   </div>
                   {selected.avatar.vaultId ? (
-                    <p className={`mt-1 text-[11px] leading-snug ${label}`}>
-                      Streaming as{" "}
-                      <span className="font-semibold">{selected.avatar.vaultName}</span> — the
-                      portrait comes from your Creative Vault; edit it there and the stream
-                      picks it up.
-                    </p>
+                    <p className={`mt-1 text-[11px] leading-snug ${label}`}>{t("sourcesPanel.streamingAs")}{" "}
+                      <span className="font-semibold">{selected.avatar.vaultName}</span> {t("sourcesPanel.portraitComesFromYourCreative")}</p>
                   ) : vaultCharacters.some((c) => !c.portraitUrl) ? (
-                    <p className={`mt-1 text-[11px] leading-snug ${label}`}>
-                      Characters without a portrait can't perform yet — add one in the Creative
-                      Vault.
-                    </p>
+                    <p className={`mt-1 text-[11px] leading-snug ${label}`}>{t("sourcesPanel.charactersWithoutPortraitCanT")}</p>
                   ) : null}
                 </div>
               )}
@@ -524,7 +496,7 @@ export default function SourcesPanel({
 
               {selected.avatar.character === "upload" && (
                 <div className="space-y-1.5">
-                  <input aria-label="Picture URL — or upload below (PNG with transparency reads best)"
+                  <input aria-label={t("sourcesPanel.pictureURLOrUploadBelow")}
                     value={selected.avatar.imageUrl ?? ""}
                     onChange={(e) =>
                       update(selected, {
@@ -534,7 +506,7 @@ export default function SourcesPanel({
                         },
                       })
                     }
-                    placeholder="Picture URL — or upload below (PNG with transparency reads best)"
+                    placeholder={t("sourcesPanel.pictureURLOrUploadBelow")}
                     className={inputCls}
                   />
                   <input
@@ -551,7 +523,7 @@ export default function SourcesPanel({
                             imageUrl: URL.createObjectURL(file),
                           },
                         });
-                        onNotify("Your picture is the character now.");
+                        onNotify(t("sourcesPanel.yourPictureIsCharacterNow"));
                       }
                       e.target.value = "";
                     }}
@@ -561,19 +533,18 @@ export default function SourcesPanel({
                     onClick={() => avatarFileRef.current?.click()}
                     className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-[#C9A84C]/50 px-2 py-1.5 text-[11px] font-semibold text-[#8a6d1f] transition hover:bg-[#C9A84C]/10 dark:text-[#e8cf8a]"
                   >
-                    <Upload className="h-3.5 w-3.5" /> Upload your character picture
-                  </button>
+                    <Upload className="h-3.5 w-3.5" /> {t("sourcesPanel.uploadYourCharacterPicture")}</button>
                 </div>
               )}
 
               <div>
-                <p className={`mb-1 text-[10px] font-semibold uppercase ${label}`}>How it moves</p>
+                <p className={`mb-1 text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.howItMoves")}</p>
                 <div className="flex gap-1.5">
                   {(
                     [
-                      ["face", "Face"],
-                      ["voice", "Voice"],
-                      ["idle", "Idle"],
+                      ["face", t("sourcesPanel.face")],
+                      ["voice", t("sourcesPanel.voice")],
+                      ["idle", t("sourcesPanel.idle")],
                     ] as Array<[AvatarSettings["drive"], string]>
                   ).map(([mode, text]) => (
                     <button
@@ -594,8 +565,7 @@ export default function SourcesPanel({
                 </div>
               </div>
 
-              <label className={`block text-[10px] font-semibold uppercase ${label}`}>
-                Expression {Math.round(selected.avatar.sensitivity * 100)}%
+              <label className={`block text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.expression")} {Math.round(selected.avatar.sensitivity * 100)}%
                 <input
                   type="range"
                   min={50}
@@ -613,21 +583,16 @@ export default function SourcesPanel({
               {(() => {
                 const st = stage.pool.avatarStatusFor(selected);
                 const modeText =
-                  st.mode === "face" ? "Face tracking" : st.mode === "voice" ? "Voice drive" : "Idling";
+                  st.mode === "face" ? t("sourcesPanel.faceTracking") : st.mode === "voice" ? t("sourcesPanel.voiceDrive") : t("sourcesPanel.idling");
                 return (
-                  <p className={`text-[11px] leading-snug ${label}`} data-testid="avatar-status">
-                    Moving by: <span className="font-semibold">{modeText}</span>
-                    {st.engine === "loading" && st.requested === "face" ? " · face tracking is loading…" : ""}
+                  <p className={`text-[11px] leading-snug ${label}`} data-testid="avatar-status">{t("sourcesPanel.movingBy")} <span className="font-semibold">{modeText}</span>
+                    {st.engine === "loading" && st.requested === "face" ? t("sourcesPanel.faceTrackingIsLoading") : ""}
                     {st.fellBack && st.reason ? ` — ${st.reason}` : ""}
                   </p>
                 );
               })()}
 
-              <p className={`text-[11px] leading-snug ${label}`}>
-                Your camera is only used to move the character — it's never shown on the stream. Face mode
-                needs the camera started; with no camera, your voice moves the character, and with neither it
-                breathes and blinks on its own.
-              </p>
+              <p className={`text-[11px] leading-snug ${label}`}>{t("sourcesPanel.yourCameraIsOnlyUsed")}</p>
             </div>
           )}
 
@@ -638,29 +603,23 @@ export default function SourcesPanel({
                   type="button"
                   onClick={onStopScreenShare}
                   className="w-full rounded-md border border-red-400/50 px-2 py-1.5 text-[11px] font-semibold text-red-500 transition hover:bg-red-500/10"
-                >
-                  Stop screen share
-                </button>
+                >{t("sourcesPanel.stopScreenShare")}</button>
               ) : (
                 <button
                   type="button"
                   onClick={() => onStartScreenShare(selected.id)}
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-[#C9A84C]/50 px-2 py-1.5 text-[11px] font-semibold text-[#8a6d1f] transition hover:bg-[#C9A84C]/10 dark:text-[#e8cf8a]"
                 >
-                  <MonitorUp className="h-3.5 w-3.5" /> Start screen / window share
-                </button>
+                  <MonitorUp className="h-3.5 w-3.5" /> {t("sourcesPanel.startScreenWindowShare")}</button>
               )}
-              <p className={`text-[11px] leading-snug ${label}`}>
-                The browser asks which screen or window to share. If you share a tab or window with sound, its audio
-                joins the mixer.
-              </p>
+              <p className={`text-[11px] leading-snug ${label}`}>{t("sourcesPanel.browserAsksWhichScreenOr")}</p>
             </div>
           )}
 
           {selected.type === "guest" && (
             <div className="space-y-1.5">
               <label className="block">
-                <span className={`text-[11px] font-semibold uppercase tracking-wide ${label}`}>Guest on this tile</span>
+                <span className={`text-[11px] font-semibold uppercase tracking-wide ${label}`}>{t("sourcesPanel.guestOnThisTile")}</span>
                 <select
                   value={selected.guest?.sessionId ?? ""}
                   onChange={(e) => {
@@ -672,28 +631,23 @@ export default function SourcesPanel({
                   className={`${inputCls} mt-1`}
                   data-testid="select-guest-binding"
                 >
-                  <option value="">— pick an on-stage guest —</option>
+                  <option value="">{t("sourcesPanel.pickOnStageGuest")}</option>
                   {onStageGuests.map((g) => (
                     <option key={g.sessionId} value={g.sessionId}>
-                      {g.name} · Guest
-                    </option>
+                      {g.name} {t("sourcesPanel.guest")}</option>
                   ))}
                 </select>
               </label>
-              <p className={`text-[11px] leading-snug ${label}`}>
-                This tile shows the guest's live backstage feed and their voice joins the program mix. Guests are
-                managed — invited, promoted, removed — in Guests &amp; backstage below the studio; taking a guest
-                off stage removes their tile from every scene.
-              </p>
+              <p className={`text-[11px] leading-snug ${label}`}>{t("sourcesPanel.thisTileShowsGuestS")}</p>
             </div>
           )}
 
           {selected.type === "image" && (
             <div className="space-y-1.5">
-              <input aria-label="Image URL — or upload below"
+              <input aria-label={t("sourcesPanel.imageURLOrUploadBelow")}
                 value={selected.imageUrl ?? ""}
                 onChange={(e) => update(selected, { imageUrl: e.target.value })}
-                placeholder="Image URL — or upload below"
+                placeholder={t("sourcesPanel.imageURLOrUploadBelow")}
                 className={inputCls}
               />
               <input
@@ -705,7 +659,7 @@ export default function SourcesPanel({
                   const file = e.target.files?.[0];
                   if (file) {
                     update(selected, { imageUrl: URL.createObjectURL(file) });
-                    onNotify("Image added from your device.");
+                    onNotify(t("sourcesPanel.imageAddedFromYourDevice"));
                   }
                   e.target.value = "";
                 }}
@@ -715,23 +669,19 @@ export default function SourcesPanel({
                 onClick={() => fileRef.current?.click()}
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-[#C9A84C]/50 px-2 py-1.5 text-[11px] font-semibold text-[#8a6d1f] transition hover:bg-[#C9A84C]/10 dark:text-[#e8cf8a]"
               >
-                <Upload className="h-3.5 w-3.5" /> Upload an image
-              </button>
+                <Upload className="h-3.5 w-3.5" /> {t("sourcesPanel.uploadImage")}</button>
             </div>
           )}
 
           {selected.type === "media" && (
             <div className="space-y-1.5">
-              <input aria-label="Direct media URL (video or image file)"
+              <input aria-label={t("sourcesPanel.directMediaURLVideoOr")}
                 value={selected.mediaUrl ?? ""}
                 onChange={(e) => update(selected, { mediaUrl: e.target.value })}
-                placeholder="Direct media URL (video or image file)"
+                placeholder={t("sourcesPanel.directMediaURLVideoOr")}
                 className={inputCls}
               />
-              <p className={`text-[11px] leading-snug ${label}`}>
-                Plays a media file straight from its URL — a video clip, a GIF, an image. Page links and embeds can't
-                run in the studio; if a URL won't load as media, the source says so on the canvas.
-              </p>
+              <p className={`text-[11px] leading-snug ${label}`}>{t("sourcesPanel.playsMediaFileStraightFrom")}</p>
             </div>
           )}
 
@@ -742,12 +692,10 @@ export default function SourcesPanel({
                 onChange={(e) => update(selected, { text: { ...selected.text!, content: e.target.value } })}
                 rows={2}
                 className={inputCls}
-                aria-label="Text content"
+                aria-label={t("sourcesPanel.textContent")}
               />
               <div className="grid grid-cols-2 gap-1.5">
-                <label className={`text-[10px] font-semibold uppercase ${label}`}>
-                  Font
-                  <select
+                <label className={`text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.font")}<select
                     value={selected.text.fontFamily}
                     onChange={(e) => update(selected, { text: { ...selected.text!, fontFamily: e.target.value } })}
                     className={`mt-0.5 ${inputCls}`}
@@ -759,9 +707,7 @@ export default function SourcesPanel({
                     ))}
                   </select>
                 </label>
-                <label className={`text-[10px] font-semibold uppercase ${label}`}>
-                  Text color
-                  <input
+                <label className={`text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.textColor")}<input
                     type="color"
                     value={selected.text.color}
                     onChange={(e) => update(selected, { text: { ...selected.text!, color: e.target.value } })}
@@ -769,9 +715,7 @@ export default function SourcesPanel({
                   />
                 </label>
               </div>
-              <label className={`block text-[10px] font-semibold uppercase ${label}`}>
-                Size {selected.text.fontSize}px
-                <input
+              <label className={`block text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.size")} {selected.text.fontSize}{t("sourcesPanel.px")}<input
                   type="range"
                   min={16}
                   max={140}
@@ -785,12 +729,8 @@ export default function SourcesPanel({
                   type="button"
                   onClick={() => update(selected, { text: { ...selected.text!, bold: !selected.text!.bold } })}
                   className={`rounded-md border px-2 py-1 text-[11px] font-bold ${selected.text.bold ? "border-[#C9A84C] bg-[#C9A84C]/15" : isLight ? "border-[#C9A84C]/30" : "border-white/15"}`}
-                >
-                  B
-                </button>
-                <label className={`flex items-center gap-1.5 text-[10px] font-semibold uppercase ${label}`}>
-                  Outline
-                  <input
+                >{t("sourcesPanel.b")}</button>
+                <label className={`flex items-center gap-1.5 text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.outline")}<input
                     type="color"
                     value={selected.text.outlineColor ?? "#000000"}
                     onChange={(e) => update(selected, { text: { ...selected.text!, outlineColor: e.target.value } })}
@@ -802,9 +742,7 @@ export default function SourcesPanel({
                     type="button"
                     onClick={() => update(selected, { text: { ...selected.text!, outlineColor: null } })}
                     className={`text-[11px] underline ${label}`}
-                  >
-                    No outline
-                  </button>
+                  >{t("sourcesPanel.noOutline")}</button>
                 )}
               </div>
             </div>
@@ -812,25 +750,21 @@ export default function SourcesPanel({
 
           {selected.type === "color" && selected.fill && (
             <div className="grid grid-cols-2 gap-1.5">
-              <label className={`text-[10px] font-semibold uppercase ${label}`}>
-                Top color
-                <input
+              <label className={`text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.topColor")}<input
                   type="color"
                   value={selected.fill.from}
                   onChange={(e) => update(selected, { fill: { ...selected.fill!, from: e.target.value } })}
                   className="mt-0.5 h-9 w-full cursor-pointer rounded border border-white/20 bg-transparent"
                 />
               </label>
-              <label className={`text-[10px] font-semibold uppercase ${label}`}>
-                Bottom color
-                <input
+              <label className={`text-[10px] font-semibold uppercase ${label}`}>{t("sourcesPanel.bottomColor")}<input
                   type="color"
                   value={selected.fill.to}
                   onChange={(e) => update(selected, { fill: { ...selected.fill!, to: e.target.value } })}
                   className="mt-0.5 h-9 w-full cursor-pointer rounded border border-white/20 bg-transparent"
                 />
               </label>
-              <p className={`col-span-2 text-[11px] ${label}`}>Same color top and bottom = a solid backdrop.</p>
+              <p className={`col-span-2 text-[11px] ${label}`}>{t("sourcesPanel.sameColorTopAndBottom")}</p>
             </div>
           )}
         </div>

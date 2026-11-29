@@ -20,6 +20,7 @@ import LiveShopPanel from "@/components/live/LiveShopPanel";
 import CallInPanel from "@/components/live/CallInPanel";
 import { publicOnStageGuests } from "@/lib/go-live/guest-api";
 import { SectionBoundary } from "@/components/SectionBoundary";
+import { useTranslation } from "react-i18next";
 
 /* ─── /live/:id — watch a native broadcast ────────────────────────────────
    Playback is WebRTC (WHEP) where the transport offers it; streams from
@@ -62,6 +63,7 @@ type PlayState = "idle" | "connecting" | "playing" | "failed";
    invisible to the audience, here as everywhere. Labeled "Guest"
    because that's what they are. */
 function OnStageGuests({ streamId }: { streamId: string }) {
+  const { t } = useTranslation();
   const [names, setNames] = useState<string[]>([]);
   useEffect(() => {
     let cancelled = false;
@@ -83,15 +85,14 @@ function OnStageGuests({ streamId }: { streamId: string }) {
   if (names.length === 0) return null;
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2" data-testid="on-stage-guests">
-      <span className="text-xs font-bold uppercase tracking-wider text-white/40">On stage</span>
+      <span className="text-xs font-bold uppercase tracking-wider text-white/40">{t("liveWatch.onStage")}</span>
       {names.map((name) => (
         <span
           key={name}
           className="inline-flex items-center gap-1.5 rounded-full border border-red-400/40 bg-red-500/10 px-3 py-1 text-xs font-bold text-red-200"
         >
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" />
-          {name} · Guest
-        </span>
+          {name} {t("liveWatch.guest")}</span>
       ))}
     </div>
   );
@@ -123,24 +124,21 @@ function TicketDoor({
   error: string | null;
   onBuy: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 p-6 text-center" data-testid="ticket-door">
       <Ticket className="h-9 w-9 text-amber-400" />
-      <p className="text-base font-black text-white">This show is ticketed.</p>
+      <p className="text-base font-black text-white">{t("liveWatch.thisShowIsTicketed")}</p>
       <p className="max-w-sm text-sm text-white/55">
         {ended ? (
-          "The replay is for ticket holders — tickets were sold while the show was live."
+          t("liveWatch.replayIsForTicketHolders")
         ) : (
-          <>
-            One ticket — <span className="font-bold text-white">{priceVb.toLocaleString("en-US")} Visual Bucs</span> —
-            opens the live stream, the chat, and the replay.
-          </>
+          <>{t("liveWatch.oneTicket")} <span className="font-bold text-white">{priceVb.toLocaleString("en-US")} {t("liveWatch.visualBucs")}</span> {t("liveWatch.opensLiveStreamChatAnd")}</>
         )}
       </p>
       {!ended && seatsLeft != null && (
         <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
-          {seatsLeft} seat{seatsLeft === 1 ? "" : "s"} left
-        </p>
+          {seatsLeft} {t("liveWatch.seat")}{seatsLeft === 1 ? "" : "s"} {t("liveWatch.left")}</p>
       )}
       {!ended &&
         (signedIn ? (
@@ -151,17 +149,13 @@ function TicketDoor({
             className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50"
             data-testid="btn-buy-ticket"
           >
-            {buying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ticket className="h-4 w-4" />}
-            Buy ticket — {priceVb.toLocaleString("en-US")} VB
-          </button>
+            {buying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ticket className="h-4 w-4" />}{t("liveWatch.buyTicket")} {priceVb.toLocaleString("en-US")} {t("liveWatch.vb")}</button>
         ) : (
           <Link
             href={signInHref}
             className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105"
             data-testid="btn-signin-for-ticket"
-          >
-            Sign in to buy a ticket
-          </Link>
+          >{t("liveWatch.signInToBuyTicket")}</Link>
         ))}
       {error && (
         <p className="max-w-sm text-xs font-semibold text-red-300" role="alert">
@@ -173,6 +167,7 @@ function TicketDoor({
 }
 
 export default function LiveWatch() {
+  const { t } = useTranslation();
   const [, params] = useRoute("/live/:id");
   const id = params?.id ?? "";
   const { user, getAccessToken } = useAuth();
@@ -198,8 +193,8 @@ export default function LiveWatch() {
   }
 
   usePageTitle(
-    stream ? `${stream.title} — Live` : "Watch Live",
-    stream?.creator ? `${stream.creator.display_name} is live on Bow Down Visuals.` : "Live on Bow Down Visuals.",
+    stream ? t("liveWatch.titleLive", { title: stream.title }) : t("liveWatch.watchLive"),
+    stream?.creator ? t("liveWatch.displayNameIsLiveOn", { display_name: stream.creator.display_name }) : t("liveWatch.liveOnBowDownVisuals"),
   );
 
   const fetchStream = useCallback(async (): Promise<LiveStreamDto | null> => {
@@ -281,7 +276,7 @@ export default function LiveWatch() {
       });
       const d = (await res.json().catch(() => null)) as { error?: string } | null;
       if (!res.ok) {
-        setBuyError(apiErrorMessage(d, "That purchase didn't go through. Try again."));
+        setBuyError(apiErrorMessage(d, t("liveWatch.thatPurchaseDidnTGo")));
         return;
       }
       buyKeyRef.current = "";
@@ -289,7 +284,7 @@ export default function LiveWatch() {
       if (s) setStream(s);
       setRetryNonce((n) => n + 1);
     } catch {
-      setBuyError("That purchase didn't go through. Try again.");
+      setBuyError(t("liveWatch.thatPurchaseDidnTGo"));
     } finally {
       setBuying(false);
     }
@@ -432,11 +427,10 @@ export default function LiveWatch() {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-black px-4 text-center">
         <AlertTriangle className="h-10 w-10 text-amber-400" />
-        <h1 className="text-xl font-bold text-white">Couldn't load this stream.</h1>
-        <p className="max-w-sm text-sm text-white/50">Something went wrong on our end — the stream may well be live, it just couldn't load right now.</p>
+        <h1 className="text-xl font-bold text-white">{t("liveWatch.couldnTLoadThisStream")}</h1>
+        <p className="max-w-sm text-sm text-white/50">{t("liveWatch.somethingWentWrongOnOur")}</p>
         <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-2 inline-flex items-center gap-2 rounded-full bg-amber-400 px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105">
-          <RotateCcw className="h-4 w-4" /> Try again
-        </button>
+          <RotateCcw className="h-4 w-4" /> {t("liveWatch.tryAgain")}</button>
       </div>
     );
   }
@@ -445,11 +439,9 @@ export default function LiveWatch() {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-black px-4 text-center">
         <VideoOff className="h-10 w-10 text-white/30" />
-        <h1 className="text-xl font-bold text-white">That stream doesn't exist.</h1>
-        <p className="max-w-sm text-sm text-white/50">The link may be off, or the stream was removed. See who's live right now instead.</p>
-        <Link href="/explore" className="mt-2 rounded-full bg-amber-400 px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105">
-          Explore live streams
-        </Link>
+        <h1 className="text-xl font-bold text-white">{t("liveWatch.thatStreamDoesnTExist")}</h1>
+        <p className="max-w-sm text-sm text-white/50">{t("liveWatch.linkMayBeOffOr")}</p>
+        <Link href="/explore" className="mt-2 rounded-full bg-amber-400 px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105">{t("liveWatch.exploreLiveStreams")}</Link>
       </div>
     );
   }
@@ -485,20 +477,17 @@ export default function LiveWatch() {
               {play === "failed" && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 p-6 text-center">
                   <AlertTriangle className="h-8 w-8 text-amber-400" />
-                  <p className="text-sm font-bold">The live feed couldn't connect.</p>
-                  <p className="max-w-sm text-xs text-white/50">Your connection or browser blocked the live video. Try again — the stream is still on.</p>
+                  <p className="text-sm font-bold">{t("liveWatch.liveFeedCouldnTConnect")}</p>
+                  <p className="max-w-sm text-xs text-white/50">{t("liveWatch.yourConnectionOrBrowserBlocked")}</p>
                   <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2 text-sm font-bold text-black transition hover:scale-105">
-                    <RotateCcw className="h-4 w-4" /> Reconnect
-                  </button>
+                    <RotateCcw className="h-4 w-4" /> {t("liveWatch.reconnect")}</button>
                 </div>
               )}
               <div className="absolute left-3 top-3 flex items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-xs font-black uppercase tracking-wider text-white">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-white" /> Live
-                </span>
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-white" /> {t("liveWatch.live")}</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs font-bold text-white">
-                  <Users className="h-3.5 w-3.5" /> {stream.viewer_count} watching
-                </span>
+                  <Users className="h-3.5 w-3.5" /> {stream.viewer_count} {t("liveWatch.watching")}</span>
               </div>
               {muted && play === "playing" && (
                 <button
@@ -510,8 +499,7 @@ export default function LiveWatch() {
                   className="absolute bottom-14 right-3 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-xs font-black text-black transition hover:scale-105"
                   data-testid="btn-unmute"
                 >
-                  <Volume2 className="h-4 w-4" /> Tap for sound
-                </button>
+                  <Volume2 className="h-4 w-4" /> {t("liveWatch.tapForSound")}</button>
               )}
               {/* Live captions (#160): docked in the player — each
                   viewer turns them on and picks their own language. */}
@@ -533,17 +521,13 @@ export default function LiveWatch() {
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
               <Radio className="h-8 w-8 text-[#C9A84C]/60" />
-              <p className="text-sm font-bold text-white/80">This stream has ended.</p>
+              <p className="text-sm font-bold text-white/80">{t("liveWatch.thisStreamHasEnded")}</p>
               {replay?.kind === "saving" ? (
-                <p className="max-w-sm text-xs text-white/40" data-testid="replay-saving">
-                  The replay is still saving — it'll play right here as soon as it's ready.
-                </p>
+                <p className="max-w-sm text-xs text-white/40" data-testid="replay-saving">{t("liveWatch.replayIsStillSavingIt")}</p>
               ) : replay?.kind === "pending" ? (
-                <p className="max-w-sm text-xs text-white/40" data-testid="replay-pending">
-                  No replay yet — if the creator saved the recording from their studio, it'll appear here.
-                </p>
+                <p className="max-w-sm text-xs text-white/40" data-testid="replay-pending">{t("liveWatch.noReplayYetIfCreator")}</p>
               ) : (
-                <p className="max-w-sm text-xs text-white/40">No recording was saved for this one. Catch the next show live.</p>
+                <p className="max-w-sm text-xs text-white/40">{t("liveWatch.noRecordingWasSavedFor")}</p>
               )}
             </div>
           )}
@@ -565,8 +549,8 @@ export default function LiveWatch() {
             <h1 className="truncate text-2xl font-black tracking-tight">{stream.title}</h1>
             <p className="mt-1 text-sm text-white/50">
               {isLive
-                ? `Live now${stream.peak_viewers > 0 ? ` · peak ${stream.peak_viewers} watching` : ""}`
-                : `Streamed ${stream.ended_at ? new Date(stream.ended_at).toLocaleString() : ""}${stream.vod_url ? " · replay" : ""}`}
+                ? t("liveWatch.liveNowWatching", { watching: stream.peak_viewers > 0 ? t("liveWatch.peakPeakViewersWatching", { peak_viewers: stream.peak_viewers }) : "" })
+                : `Streamed ${stream.ended_at ? new Date(stream.ended_at).toLocaleString() : ""}${stream.vod_url ? t("liveWatch.replay") : ""}`}
             </p>
           </div>
           {creator && (
@@ -581,7 +565,7 @@ export default function LiveWatch() {
                 )}
                 <span className="text-left">
                   <span className="block font-bold hover:text-[#e8c86a]">{creator.display_name}</span>
-                  <span className="block text-xs text-white/40">View profile</span>
+                  <span className="block text-xs text-white/40">{t("liveWatch.viewProfile")}</span>
                 </span>
               </Link>
               <FollowButton profileId={creator.id} initialFollowing={followStates[creator.id]} />

@@ -180,7 +180,7 @@ function VoiceMeter({ getAnalyser }: { getAnalyser: () => AnalyserNode | null })
       ctx.fillRect(0, 0, W, H);
       const analyser = getAnalyser();
       if (!analyser) {
-        if (dbRef.current) dbRef.current.textContent = "— dB";
+        if (dbRef.current) dbRef.current.textContent = t("broadcastStudio.db");
         return;
       }
       analyser.getByteTimeDomainData(data);
@@ -202,7 +202,7 @@ function VoiceMeter({ getAnalyser }: { getAnalyser: () => AnalyserNode | null })
   return (
     <div className="flex items-center gap-3">
       <canvas ref={canvasRef} width={600} height={14} className="h-3.5 flex-1 rounded-md border border-[#C9A84C]/30 bg-black/50" aria-label={t("broadcastStudio.voiceMeterLabel")} />
-      <span ref={dbRef} className="min-w-[64px] text-right text-xs tabular-nums opacity-60">— dB</span>
+      <span ref={dbRef} className="min-w-[64px] text-right text-xs tabular-nums opacity-60">{t("broadcastStudio.db")}</span>
     </div>
   );
 }
