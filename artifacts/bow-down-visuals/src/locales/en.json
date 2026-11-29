@@ -14020,7 +14020,8 @@
       "deverb": "Strip room echo from dialogue and vocals.",
       "loudness": "Measure true loudness (LUFS) and normalize any audio to streaming targets.",
       "arrange": "Build the song on a timeline — tracks, effects, automation, vocal comps, ducking and MIDI. Free to edit; export renders it for real."
-    }
+    },
+    "library": {}
   },
   "aiAudio": {
     "back": "Back",
@@ -32721,5 +32722,90 @@
   },
   "showFinder": {
     "independentArtist": "Independent Artist"
+  },
+  "videoCallDock": {
+    "callCouldnTConnectCamera": "The call couldn't connect — camera or mic permission is needed for video calls.",
+    "theyDeclinedVideoCall": "They declined the video call.",
+    "theyReOnAnotherCall": "They're on another call right now.",
+    "missedVideoCall": "Missed video call.",
+    "noAnswerRingTimedOut": "No answer — the ring timed out.",
+    "callEndedThisConversationIs": "The call ended — this conversation is blocked.",
+    "callCouldnTConnect": "The call couldn't connect.",
+    "couldnTStartCallTry": "Couldn't start the call — try again.",
+    "couldnTAnswerTryAgain": "Couldn't answer — try again.",
+    "couldnTSwitchCamerasOn": "Couldn't switch cameras on this device.",
+    "dismiss": "Dismiss",
+    "videoIsPeerToPeer": "Video is peer-to-peer — nothing is recorded or stored.",
+    "videoCall": "Video call",
+    "videoCallsOpenOnceYou": "Video calls open once you're both in each other's inbox — a message request has to be accepted first.",
+    "isCalling": "is calling…",
+    "incomingVideoCallAnsweringTurns": "Incoming video call — answering turns your camera and mic on.",
+    "openThread": "Open thread",
+    "decline": "Decline",
+    "answer": "Answer",
+    "connectingVideo": "Connecting video…",
+    "yourCameraIsOff": "Your camera is off",
+    "unmute": "Unmute",
+    "mute": "Mute",
+    "cameraOn": "Camera on",
+    "cameraOff": "Camera off",
+    "flip": "Flip",
+    "cancel": "Cancel",
+    "endCall": "End call",
+    "callingOtherNameWaitingForThem": "Calling {{otherName}}… waiting for them to answer."
+  },
+  "overlayNowPlaying": {
+    "streamNowPlayingOverlay": "Stream now-playing overlay",
+    "bowDownVisualsOverlayFor": "The Bow Down Visuals overlay for OBS and Streamlabs: the track playing on the creator's stream right now, shown as their studio reports it — title, artist, and progress."
+  },
+  "overlayGoal": {
+    "streamTipGoalOverlay": "Stream tip-goal overlay",
+    "bowDownVisualsOverlayFor": "The Bow Down Visuals overlay for OBS and Streamlabs: the creator's tip-goal bar for their current stream, filling live as tips land."
+  },
+  "overlayAlerts": {
+    "streamAlertOverlay": "Stream alert overlay",
+    "bowDownVisualsOverlayFor": "The Bow Down Visuals overlay for OBS and Streamlabs: a card pops on the creator's stream the moment a tip lands, a fan follows, or a member joins."
+  },
+  "streamWatch": {
+    "pause": "Pause",
+    "play": "Play",
+    "playVideo": "Play video",
+    "seekVideo": "Seek video",
+    "unmute": "Unmute",
+    "mute": "Mute",
+    "volume": "Volume",
+    "fullscreen": "Fullscreen",
+    "watch": "Watch",
+    "watchCreatorVideoOnBow": "Watch creator video on Bow Down Visuals.",
+    "creator": "Creator",
+    "loadingVideo": "Loading video…",
+    "removedByItsCreatorOr": "Removed by its creator or a bad link.",
+    "backToShowcase": "Back to the showcase",
+    "back": "Back",
+    "upNext": "Up next",
+    "replay": "Replay",
+    "playNext": "Play next",
+    "by": "by",
+    "views": "views",
+    "nothingQueuedAfterThisYet": "Nothing queued after this — yet. This creator's catalog is still warming up.",
+    "titleStreamedOnBowDown": "{{title}} — streamed on Bow Down Visuals."
+  },
+  "streamTrack": {
+    "audio": "Audio",
+    "streamCreatorAudioOnBow": "Stream creator audio on Bow Down Visuals.",
+    "creator": "Creator",
+    "loadingAudio": "Loading audio…",
+    "lookingForSomethingSpecificIt": "Looking for something specific? It may have been removed by its creator.",
+    "backToShowcase": "Back to the showcase",
+    "back": "Back",
+    "pause": "Pause",
+    "play": "Play",
+    "by": "by",
+    "plays": "plays",
+    "playWithMoreFrom": "Play with more from",
+    "addToQueue": "Add to queue",
+    "moreFrom": "More from",
+    "listenToTitleDisplayName": "Listen to \"{{title}}\"{{display_name}} — streamed on Bow Down Visuals.",
+    "byDisplayName": " by {{display_name}}"
   }
 }

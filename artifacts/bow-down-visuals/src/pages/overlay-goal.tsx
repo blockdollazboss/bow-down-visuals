@@ -2,6 +2,7 @@ import { useSearch } from "wouter";
 import { OverlayGoalBar } from "@/components/overlay/OverlayGoalBar";
 import { useOverlayFeed, useTransparentStage } from "@/lib/use-overlay-feed";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 
 /* ─── /overlay/goal (stack900 lane C2) ────────────────────────────────────
    The tip-goal browser source: a transparent page carrying only
@@ -11,10 +12,11 @@ import { usePageTitle } from "@/hooks/use-page-title";
    alerts page: /overlay/goal?token=…  (&style=light for light). */
 
 export default function OverlayGoalPage() {
+  const { t } = useTranslation();
   useTransparentStage();
   usePageTitle(
-    "Stream tip-goal overlay",
-    "The Bow Down Visuals overlay for OBS and Streamlabs: the creator's tip-goal bar for their current stream, filling live as tips land.",
+    t("overlayGoal.streamTipGoalOverlay"),
+    t("overlayGoal.bowDownVisualsOverlayFor"),
   );
   const search = useSearch();
   const params = new URLSearchParams(search);

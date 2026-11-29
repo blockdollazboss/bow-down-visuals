@@ -3,6 +3,7 @@ import { NowPlayingCard } from "@/components/overlay/NowPlayingCard";
 import { useNowPlayingFeed } from "@/lib/use-now-playing-feed";
 import { useTransparentStage } from "@/lib/use-overlay-feed";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 
 /* ─── /overlay/now-playing (stack900 lane D3) ─────────────────────────────
    The browser source a creator pastes into OBS / Streamlabs to show
@@ -16,10 +17,11 @@ import { usePageTitle } from "@/hooks/use-page-title";
    (App.tsx), like /overlay/alerts and /overlay/goal. */
 
 export default function OverlayNowPlayingPage() {
+  const { t } = useTranslation();
   useTransparentStage();
   usePageTitle(
-    "Stream now-playing overlay",
-    "The Bow Down Visuals overlay for OBS and Streamlabs: the track playing on the creator's stream right now, shown as their studio reports it — title, artist, and progress.",
+    t("overlayNowPlaying.streamNowPlayingOverlay"),
+    t("overlayNowPlaying.bowDownVisualsOverlayFor"),
   );
   const search = useSearch();
   const params = new URLSearchParams(search);

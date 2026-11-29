@@ -17,6 +17,7 @@ import {
   fetchTrack, fetchMoreFromArtist, formatCount, formatDuration, resolveMedia,
   type StreamTrack, type StreamProfileRef,
 } from "@/lib/streaming";
+import { useTranslation } from "react-i18next";
 
 /* ─── Track (audio) page — /track/:id (Worker 2) ───
    Media-neutral: plays any audio — songs, podcast episodes, DJ mixes,
@@ -24,6 +25,7 @@ import {
    like/repost/share, comments, more-from-creator, paid download. */
 
 export default function StreamTrackPage() {
+  const { t } = useTranslation();
   const [, params] = useRoute("/track/:id");
   const id = params?.id ?? "";
   const player = useStreamingPlayer();
@@ -56,11 +58,11 @@ export default function StreamTrackPage() {
   }, [id]);
 
   usePageTitle(
-    track ? `${track.title}${artist ? ` — ${artist.display_name}` : ""}` : "Audio",
-    track ? `Listen to "${track.title}"${artist ? ` by ${artist.display_name}` : ""} — streamed on Bow Down Visuals.` : "Stream creator audio on Bow Down Visuals."
+    track ? `${track.title}${artist ? ` — ${artist.display_name}` : ""}` : t("streamTrack.audio"),
+    track ? t("streamTrack.listenToTitleDisplayName", { title: track.title, display_name: artist ? t("streamTrack.byDisplayName", { display_name: artist.display_name }) : "" }) : t("streamTrack.streamCreatorAudioOnBow")
   );
 
-  const artistName = artist?.display_name ?? "Creator";
+  const artistName = artist?.display_name ?? t("streamTrack.creator");
   const src = track ? resolveMedia(track.audio_url) : "";
   const isCurrent = player.current?.kind === "track" && player.current?.id === String(track?.id);
   const waveProgress = isCurrent && player.duration > 0 ? player.currentTime / player.duration : 0;
@@ -83,7 +85,7 @@ export default function StreamTrackPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <p className="text-white/40">Loading audio…</p>
+        <p className="text-white/40">{t("streamTrack.loadingAudio")}</p>
       </div>
     );
   }
@@ -92,8 +94,8 @@ export default function StreamTrackPage() {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
         <EarnEmptyState what="drop" />
-          <p className="text-white/30 text-xs mt-2">Looking for something specific? It may have been removed by its creator.</p>
-          <Link href="/showcase"><span className="text-[#e8c86a] underline text-sm">Back to the showcase</span></Link>
+          <p className="text-white/30 text-xs mt-2">{t("streamTrack.lookingForSomethingSpecificIt")}</p>
+          <Link href="/showcase"><span className="text-[#e8c86a] underline text-sm">{t("streamTrack.backToShowcase")}</span></Link>
       </div>
     );
   }
@@ -117,8 +119,7 @@ export default function StreamTrackPage() {
       <JsonLd data={jsonLd} />
       <div className="mx-auto max-w-4xl px-4 md:px-6 py-8">
         <Link href="/showcase" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-[#e8c86a] mb-6">
-          <ArrowLeft className="h-4 w-4" /> Back
-        </Link>
+          <ArrowLeft className="h-4 w-4" /> {t("streamTrack.back")}</Link>
 
         <div className="grid md:grid-cols-[320px_1fr] gap-8">
           {/* Artwork */}
@@ -133,7 +134,7 @@ export default function StreamTrackPage() {
             <button
               onClick={handlePlay}
               className="absolute bottom-4 right-4 h-14 w-14 rounded-full bg-[#e8c86a] text-black flex items-center justify-center hover:bg-[#f5d67e] transition-colors shadow-[0_0_30px_rgba(232,200,106,.5)]"
-              aria-label={isCurrent && player.playing ? "Pause" : "Play"}
+              aria-label={isCurrent && player.playing ? t("streamTrack.pause") : t("streamTrack.play")}
             >
               {isCurrent && player.playing ? <Pause className="h-7 w-7 fill-black" /> : <Play className="h-7 w-7 fill-black ml-0.5" />}
             </button>
@@ -147,8 +148,7 @@ export default function StreamTrackPage() {
               </span>
             )}
             <h1 className="text-3xl md:text-4xl font-black leading-tight">{track.title}</h1>
-            <p className="mt-2 text-white/60">
-              by {artist?.slug ? (
+            <p className="mt-2 text-white/60">{t("streamTrack.by")} {artist?.slug ? (
                 <Link href={`/artist/${artist.slug}`} className="text-[#e8c86a] hover:underline font-semibold">{artistName}</Link>
               ) : (
                 <span className="text-[#e8c86a] font-semibold">{artistName}</span>
@@ -156,7 +156,7 @@ export default function StreamTrackPage() {
             </p>
 
             <div data-min-stars="2" className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-white/45">
-              <span className="flex items-center gap-1.5"><Eye className="h-4 w-4" /> {formatCount(track.play_count)} plays</span>
+              <span className="flex items-center gap-1.5"><Eye className="h-4 w-4" /> {formatCount(track.play_count)} {t("streamTrack.plays")}</span>
               <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" /> {formatDuration(track.duration_sec)}</span>
             </div>
 
@@ -207,14 +207,13 @@ export default function StreamTrackPage() {
                 onClick={handleQueueAll}
                 className="flex items-center gap-2 text-sm text-white/60 hover:text-[#e8c86a] border border-white/10 hover:border-[#e8c86a]/50 rounded-full px-4 py-2 transition-colors"
               >
-                <ListVideo className="h-4 w-4" /> Play with more from {artistName}
+                <ListVideo className="h-4 w-4" /> {t("streamTrack.playWithMoreFrom")} {artistName}
               </button>
               <button
                 onClick={() => track && player.addToQueue(trackToQueueItem(track, artistName))}
                 className="flex items-center gap-2 text-sm text-white/60 hover:text-[#e8c86a] border border-white/10 hover:border-[#e8c86a]/50 rounded-full px-4 py-2 transition-colors"
               >
-                <ListPlus className="h-4 w-4" /> Add to queue
-              </button>
+                <ListPlus className="h-4 w-4" /> {t("streamTrack.addToQueue")}</button>
             </div>
 
             {track.tags && track.tags.length > 0 && (
@@ -231,7 +230,7 @@ export default function StreamTrackPage() {
 
         {more.length > 0 && (
           <section className="mt-10">
-            <h2 className="text-lg font-bold text-white mb-4">More from {artistName}</h2>
+            <h2 className="text-lg font-bold text-white mb-4">{t("streamTrack.moreFrom")} {artistName}</h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {more.map((m) => (
                 <Link key={m.id} href={`/track/${m.id}`} className="group">
@@ -245,7 +244,7 @@ export default function StreamTrackPage() {
                     )}
                   </div>
                   <p className="mt-2 text-sm text-white/80 truncate group-hover:text-[#e8c86a]">{m.title}</p>
-                  <p className="text-xs text-white/40">{formatCount(m.plays)} plays</p>
+                  <p className="text-xs text-white/40">{formatCount(m.plays)} {t("streamTrack.plays")}</p>
                 </Link>
               ))}
             </div>
