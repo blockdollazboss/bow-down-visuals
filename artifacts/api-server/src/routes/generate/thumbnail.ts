@@ -18,6 +18,7 @@ import {
 import { withReplayProtection, ReplayShortCircuit } from "./ca6-replay-guard";
 import { uploadMediaToSupabaseStorage, refreshSupabaseStorageUrl, normalizeToStorageRef } from "../../lib/objectStorage";
 import { isAllowedStemUrl } from "../../lib/audioExport";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 
@@ -174,7 +175,7 @@ const MAX_REFERENCE_IMAGE_BYTES = 15 * 1024 * 1024;
 async function fetchReferenceImageBuffer(url: string): Promise<Buffer | null> {
   if (!isAllowedStemUrl(url)) return null;
   try {
-    const resp = await fetch(url);
+    const resp = await fetchPublicUrl(url);
     if (!resp.ok || !resp.body) return null;
     const contentLength = resp.headers.get("content-length");
     if (contentLength && Number(contentLength) > MAX_REFERENCE_IMAGE_BYTES) return null;
