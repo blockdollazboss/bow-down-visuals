@@ -69,3 +69,21 @@ describe("W9-B17 spot pins", () => {
     expect(read("./ProfileTemplateStudio.tsx")).toContain("draftSummary(draft, state.templates, colorwayName)");
   });
 });
+
+namespaceTests("royalCourtPicker", "./RoyalCourtPicker.tsx", 27);
+namespaceTests("supporterBoardControls", "./SupporterBoardControls.tsx", 17);
+
+describe("W9-B18 spot pins", () => {
+  it("the court cap and the board perks heading are exact", () => {
+    expect(CATS["en"]!["royalCourtPicker.intro"]).toContain("Seat up to {{max}} creators");
+    expect(CATS["en"]!["royalCourtPicker.fullNote"]).toContain("all {{max}} seats are taken");
+    expect(CATS["en"]!["supporterBoardControls.perksHeading"]).toBe("What top supporters get — in the creator's own words");
+    expect(CATS["en"]!["supporterBoardControls.counterLine"]).toBe(
+      "{{count}}/{{max}} — your words, printed on the board exactly as written.",
+    );
+  });
+  it("excluded classes stay English in the sources", () => {
+    expect(read("./RoyalCourtPicker.tsx")).toContain("setSavedMessage(courtSaveSummary(saved))");
+    expect(read("./SupporterBoardControls.tsx")).toContain("SUPPORTER_BOARD_COPY.perksHeading");
+  });
+});

@@ -228,3 +228,18 @@ describe("W9-B17 — the template studio docked in the World My Profile desk", (
   });
 });
 
+describe("W9-B18 — the court picker + supporter board controls docked in the World My Profile desk", () => {
+  it("the court picker (max 8, ranked) and the board controls (on/off + perks) ride inside them", () => {
+    const court = read("components/artist/RoyalCourtPicker.tsx");
+    expect(court).toContain("MAX_COURT_MEMBERS");
+    expect(court).toContain("saveMyCourt");
+    expect(court).toContain("fetchCourtCandidates");
+    expect(court).toContain('data-testid="front-row-picker"');
+    const board = read("components/artist/SupporterBoardControls.tsx");
+    expect(board).toContain("fetchMySupporterSettings");
+    expect(board).toContain("saveMySupporterSettings");
+    expect(board).toContain("PERKS_MAX");
+    expect(board).toContain('data-testid="supporter-board-controls"');
+    expect(board).toContain('t("supporterBoardControls.perksHeading", { defaultValue: SUPPORTER_BOARD_COPY.perksHeading })');
+  });
+});
