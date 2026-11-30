@@ -149,6 +149,21 @@ vi.mock("../../lib/logger", () => ({
   logger: { error: () => {}, info: () => {}, warn: () => {}, debug: () => {} },
 }));
 
+/* W9 join interaction (cert): W9-D01 routed the template media
+   download through fetchPublicUrl (SSRF guard — resolves DNS first).
+   This suite's slots live on the fake `media.example`, which can never
+   resolve, so the guard throws before the stubbed global fetch is ever
+   reached and the jobs fail instead of completing. Route the guard's
+   fetch through the global fetch this suite stubs, exactly as
+   auto-reframe.test.ts does — the guard itself stays live in
+   production. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 vi.mock("child_process", async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>;
   const run = (file: string, args: string[]): { stdout: string; stderr: string } => {

@@ -26,6 +26,21 @@ import {
   AVATAR_JOB_FAILED_MESSAGE,
 } from "../avatar-client";
 
+/* W9 join interaction (cert): W9-D01 routed the media download through
+   fetchPublicUrl (SSRF guard — resolves DNS first). This suite's image
+   and audio live on the fake img.example / audio.example hosts, which
+   can never resolve, so the guard throws before the stubbed global
+   fetch is ever reached and the submit fails with
+   AVATAR_IMAGE_UNREACHABLE. Route the guard's fetch through the global
+   fetch this suite stubs, exactly as auto-reframe.test.ts does — the
+   guard itself stays live in production. */
+vi.mock("../safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 const ENV_KEYS = [
   "AVATAR_PROVIDER",
   "HEDRA_API_KEY",

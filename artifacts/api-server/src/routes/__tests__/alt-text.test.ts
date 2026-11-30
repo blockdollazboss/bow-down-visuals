@@ -28,6 +28,19 @@ vi.mock("../../middlewares/require-auth", () => ({
   },
 }));
 
+/* W9 join interaction (cert): W9-D01 routed the image fetch through
+   fetchPublicUrl (SSRF guard — refuses loopback). This suite serves
+   its image from its own server on 127.0.0.1, so the guard refuses
+   before the fetch is ever made and the route 502s. Route the guard's
+   fetch through the global fetch, exactly as auto-reframe.test.ts
+   does — the guard itself stays live in production. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 vi.mock("../../lib/ai-clients", () => ({
   getTextModel: () => "test-vision-model",
   LOW_REASONING_PARAMS: { reasoning_effort: "low" },

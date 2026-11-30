@@ -315,6 +315,21 @@ vi.mock("../../lib/payment-record", () => ({
   recordCreditUsage: async () => {},
 }));
 vi.mock("../../lib/voice-swap", () => ({ swapSongVocalsToVoice: async (b: Buffer) => b }));
+
+/* W9 join interaction (cert): W9-D01 routed the extend flow's original
+   download through fetchPublicUrl (SSRF guard — resolves DNS first).
+   This suite's original audio lives on the fake cdn.example.com, which
+   can never resolve, so the guard throws before the plain-assigned
+   global fetch is ever reached and the extend route 500s. Route the
+   guard's fetch through the global fetch this suite assigns, exactly
+   as auto-reframe.test.ts does — the guard itself stays live in
+   production. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
 vi.mock("../../lib/r2-client", () => ({
   r2Upload: async () => {
     h.r2Calls++;
