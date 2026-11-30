@@ -2,6 +2,7 @@ import { eq, and, gte, lt, sql } from "drizzle-orm";
 import { db, streamDropAwardsTable, sharkDropsTable } from "@workspace/db";
 import { addCreditsAtomic } from "./supabase-admin";
 import { currentWeekStart } from "./retention";
+import { nyWeekWindow } from "./period-anchors";
 import { logger } from "./logger";
 
 /* ── Stream-linked Drops (Stack 9 #5) ───────────────────────────────────
@@ -61,8 +62,17 @@ export async function combinedDropWeekSpendVb(
   reader: SpendReader = db,
 ): Promise<number> {
   const streamSpent = await streamDropWeekSpendVb(weekStart, reader);
-  const weekStartDate = new Date(`${weekStart}T00:00:00.000Z`);
-  const weekEndDate = new Date(weekStartDate.getTime() + 7 * 24 * 3600_000);
+  /* JOIN FIX 7 (cert — PRE-EXISTING, time-dependent): the claims window
+     was `${weekStart}T00:00:00.000Z` + 7d — UTC midnight, hours BEFORE
+     the NY week the key names. Regular drops claimed in the last ~5h
+     of the NY week (Sun evening NY = Mon 00:00–05:00 UTC) fell outside
+     the window and were NOT counted against the 1,000 VB envelope, so
+     the cap over-paid there. period-anchors' nyWeekWindow exists
+     precisely for this ("pinning ${weekStart}T00:00:00.000Z would open
+     the window at UTC midnight") — use its NY-midnight instants. */
+  const { startIso, endIso } = nyWeekWindow(weekStart);
+  const weekStartDate = new Date(startIso);
+  const weekEndDate = new Date(endIso);
   const claims = await reader
     .select({
       userId: sharkDropsTable.userId,
