@@ -119,7 +119,7 @@ describe("#89 Stream Controller deck — the phone remote's surface, in-world", 
     expect(controllerUnavailableNote({ socketUp: true, stageConnected: true })).toBeNull();
     /* The page's own words, so the two surfaces can never drift apart silently. */
     expect(controllerPageSrc).toContain('t("wave9.streamController.openStudio")');
-    expect(controllerPageSrc).toContain("Connection dropped — reconnecting. Controls pause until it's back.");
+    expect(controllerPageSrc).toContain('t("wave9.streamController.connectionDropped")');
   });
 
   it("the deck sweeps pending acks on the phone remote's 1s rhythm and sends through the client", () => {
