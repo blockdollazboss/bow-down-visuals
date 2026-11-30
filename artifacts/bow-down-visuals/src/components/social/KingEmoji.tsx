@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import {
+import { useTranslation } from "react-i18next";
   KING_EMOJI,
   KING_GIFS,
   kingEmojiUrl,
@@ -133,7 +134,7 @@ export function EmojiTray({
   onPickGif,
   tone,
   buttonClassName,
-  buttonLabel = "King emoji & GIFs",
+  buttonLabel,
 }: {
   onPickToken: (token: string) => void;
   onPickGif?: (gif: KingGifDef) => boolean;
@@ -143,6 +144,8 @@ export function EmojiTray({
   buttonLabel?: string;
 }) {
   const theme = useKingArtTheme();
+  const { t } = useTranslation();
+  const label = buttonLabel ?? t("wave9.kingEmoji.trayButton");
   const panelTone = tone ?? theme;
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -183,9 +186,9 @@ export function EmojiTray({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-label={buttonLabel}
+        aria-label={label}
         aria-expanded={open}
-        title={buttonLabel}
+        title={label}
         data-testid="king-emoji-tray-button"
         className={
           buttonClassName ??
@@ -202,12 +205,12 @@ export function EmojiTray({
       {open && (
         <div
           role="dialog"
-          aria-label={buttonLabel}
+          aria-label={label}
           data-testid="king-emoji-tray"
           className={`absolute bottom-full left-0 z-40 mb-2 w-[300px] rounded-2xl border p-3 ${panelCls}`}
         >
           <p className={`text-[10px] font-black uppercase tracking-widest ${subCls}`}>
-            King Emoji
+            {t("wave9.kingEmoji.kingEmojiHeading")}
           </p>
           <div className="mt-2 grid grid-cols-6 gap-1">
             {KING_EMOJI.map((e) => (
@@ -233,7 +236,7 @@ export function EmojiTray({
             ))}
           </div>
           <p className={`mt-3 text-[10px] font-black uppercase tracking-widest ${subCls}`}>
-            King GIFs
+            {t("wave9.kingEmoji.kingGifsHeading")}
           </p>
           <div className="mt-2 flex gap-2">
             {KING_GIFS.map((g) => (
@@ -256,8 +259,7 @@ export function EmojiTray({
             ))}
           </div>
           <p className={`mt-2.5 text-[10px] leading-snug ${subCls}`}>
-            Stickers ride as text — <span className="font-mono">:king-laugh:</span> — and light
-            up anywhere King chat travels.
+            {t("wave9.kingEmoji.stickersNoteBefore")}<span className="font-mono">:king-laugh:</span>{t("wave9.kingEmoji.stickersNoteAfter")}
           </p>
         </div>
       )}

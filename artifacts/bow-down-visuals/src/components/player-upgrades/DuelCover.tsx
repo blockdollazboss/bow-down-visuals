@@ -1,5 +1,6 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Play, Swords } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 /* ─── Thumbnail Duel cover on the showcase grid (#174) ───
    When a video has a running duel, the grid serves the next cover in
@@ -12,6 +13,7 @@ interface ServedCover {
 }
 
 export function DuelCover({ slug, children }: { slug: string; children: ReactNode }) {
+  const { t } = useTranslation();
   const [served, setServed] = useState<ServedCover | null>(null);
 
   useEffect(() => {
@@ -44,7 +46,7 @@ export function DuelCover({ slug, children }: { slug: string; children: ReactNod
         ? {
             role: "button",
             tabIndex: 0,
-            "aria-label": "Count my click for this cover in the duel",
+            "aria-label": t("wave9.duelCover.countClick"),
             onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -63,7 +65,7 @@ export function DuelCover({ slug, children }: { slug: string; children: ReactNod
             </span>
           </span>
           <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 border border-[#e8c86a]/50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#e8c86a]">
-            <Swords className="h-3 w-3" /> Cover duel
+            <Swords className="h-3 w-3" /> {t("wave9.duelCover.coverDuel")}
           </span>
         </>
       ) : (

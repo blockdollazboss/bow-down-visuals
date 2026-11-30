@@ -4,6 +4,7 @@ import { Users, ArrowRight, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import {
+import { useTranslation } from "react-i18next";
   pickAutoSegment,
   presetsFromFanSegmentsResponse,
   type AutoSegmentCandidate,
@@ -26,6 +27,7 @@ type LoadState =
 
 export function AudienceAutoSegment() {
   const isLight = useIsLightTheme();
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [state, setState] = useState<LoadState>({ kind: "loading" });
 
@@ -57,7 +59,7 @@ export function AudienceAutoSegment() {
 
   return (
     <section
-      aria-label="Audience segment"
+      aria-label={t("wave9.audienceAutoSegment.ariaLabel")}
       data-testid="audience-auto-segment"
       className={`rounded-2xl border p-5 ${
         isLight
@@ -71,34 +73,33 @@ export function AudienceAutoSegment() {
         </span>
         <div className="min-w-0 flex-1">
           <h3 className={`text-sm font-black ${isLight ? "text-[#3d2f05]" : "text-white"}`}>
-            Your audience, already segmented
+            {t("wave9.audienceAutoSegment.title")}
           </h3>
           {state.kind === "loading" && (
             <p className={`mt-1 flex items-center gap-2 text-xs ${isLight ? "text-[#3d2f05]/60" : "text-white/50"}`}>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Reading your fan graph…
+              <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("wave9.audienceAutoSegment.reading")}
             </p>
           )}
           {state.kind === "failed" && (
             <p className={`mt-1 text-xs ${isLight ? "text-[#3d2f05]/60" : "text-white/50"}`}>
-              The segment rail didn't answer — your segments still live in the Fan Graph desk.
+              {t("wave9.audienceAutoSegment.failedLine")}
             </p>
           )}
           {state.kind === "ready" && state.segment && (
             <p className={`mt-1 text-xs leading-relaxed ${isLight ? "text-[#3d2f05]/70" : "text-white/60"}`}>
-              Attached to this promote run:{" "}
+              {t("wave9.audienceAutoSegment.attachedBefore")}{" "}
               <strong className={isLight ? "text-[#3d2f05]" : "text-white"}>{state.segment.name}</strong>
-              {" "}— {state.segment.count.toLocaleString("en-US")} fans, counted live from your fan graph.
-              Every send from here aims at them first.
+              {" "}{t("wave9.audienceAutoSegment.attachedAfter", { count: state.segment.count.toLocaleString("en-US") })}
             </p>
           )}
           {state.kind === "ready" && !state.segment && (
             <p className={`mt-1 text-xs leading-relaxed ${isLight ? "text-[#3d2f05]/70" : "text-white/60"}`}>
-              No fan segment yet — as fans follow, buy, and join, your first segment builds itself here.
+              {t("wave9.audienceAutoSegment.noSegment")}
             </p>
           )}
           <Link href="/email-list">
             <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#b8912a] hover:underline">
-              Open the audience desk <ArrowRight className="h-3.5 w-3.5" />
+              {t("wave9.audienceAutoSegment.openDesk")} <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </Link>
         </div>

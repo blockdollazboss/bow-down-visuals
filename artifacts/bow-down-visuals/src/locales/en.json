@@ -15879,6 +15879,95 @@
       "approving": "Approving…",
       "makeItFree": "Make it my tag — free (house gift)",
       "makeItMyTag": "Make it my tag — {{price}}"
+    },
+    "floatingStarLevel": {
+      "rankTitle": "Your earned Creator Rank — stars come from your work, not a dial",
+      "levelLine": "Lv {{stars}} · {{rank}}",
+      "pointsEarned": "{{points}} pts earned"
+    },
+    "avatar": {
+      "viewProfile": "View {{name}}'s profile",
+      "viewProfileFallback": "View profile",
+      "verifiedCreator": "Verified creator"
+    },
+    "kingEmoji": {
+      "trayButton": "King emoji & GIFs",
+      "kingEmojiHeading": "King Emoji",
+      "kingGifsHeading": "King GIFs",
+      "stickersNoteBefore": "Stickers ride as text — ",
+      "stickersNoteAfter": " — and light up anywhere King chat travels."
+    },
+    "creationFinale": {
+      "ariaLabel": "Get paid — next steps",
+      "title": "Made it — now get paid from it",
+      "blurb": "The cheat-code chain never stops at the desk: publish it, price it, promote it, watch it earn."
+    },
+    "coverFridaysCard": {
+      "badge": "Cover Fridays",
+      "ritualLine": "The house cover ritual · {{weekKey}}",
+      "entriesLine": "{{display}} {{entryWord}} in this week",
+      "entrySingular": "cover",
+      "entryPlural": "covers",
+      "rulesBlurb": "Post your cover by Sunday night — by Monday the King crowns the most-played cover and it is featured right here, credited. No entry fee: the feature is the prize.",
+      "enterCover": "Enter your cover",
+      "signInToEnter": "Sign in to enter",
+      "crownedCover": "The crowned cover — {{themeTitle}}",
+      "byWord": "by",
+      "playsLine": "{{count}} plays",
+      "entryDescription": "#{{hashtag}} {{title}} — my Cover Fridays entry"
+    },
+    "duelCover": {
+      "countClick": "Count my click for this cover in the duel",
+      "coverDuel": "Cover duel"
+    },
+    "audienceAutoSegment": {
+      "ariaLabel": "Audience segment",
+      "title": "Your audience, already segmented",
+      "reading": "Reading your fan graph…",
+      "failedLine": "The segment rail didn't answer — your segments still live in the Fan Graph desk.",
+      "attachedBefore": "Attached to this promote run:",
+      "attachedAfter": "— {{count}} fans, counted live from your fan graph. Every send from here aims at them first.",
+      "noSegment": "No fan segment yet — as fans follow, buy, and join, your first segment builds itself here.",
+      "openDesk": "Open the audience desk"
+    },
+    "evergreenPanel": {
+      "requestFailed": "Request failed ({{status}})",
+      "settingsSaved": "Evergreen settings saved.",
+      "saveSettingsFailed": "Couldn't save settings.",
+      "proposalsReady": "{{count}} resurfacing {{proposalWord}} ready for your approval below.",
+      "proposalSingular": "proposal",
+      "proposalPlural": "proposals",
+      "noProposals": "No posts are ready to resurface right now — check the back-catalog list for why.",
+      "approved": "Approved — a draft is waiting in your Drafts tab. Nothing posts until you schedule it.",
+      "declined": "Declined. That post stays in your catalog.",
+      "decisionFailed": "Couldn't save that decision.",
+      "loading": "Loading your evergreen desk…",
+      "loadFailedTitle": "Couldn't load your evergreen desk.",
+      "loadFailedBlurb": "Your posts and settings are safe — this panel just couldn't reach them.",
+      "tryAgain": "Try again",
+      "title": "Evergreen recycling",
+      "evergreenToggle": "Evergreen is {{state}}",
+      "evergreenOn": "ON — proposals can be generated",
+      "evergreenOff": "OFF — nothing is queued",
+      "windowsLabel": "Your windows (days)",
+      "fromHour": "From hour",
+      "toHour": "To hour",
+      "spacingDays": "Spacing (days)",
+      "maxCycles": "Max cycles",
+      "timezoneNote": "Timezone: {{timezone}}. Spacing doubles every cycle — cycle 2 waits twice as long, cycle 3 four times.",
+      "saveSettings": "Save settings",
+      "proposeResurfacings": "Propose resurfacings",
+      "waitingApproval": "Waiting for your approval ({{count}})",
+      "noCaption": "(no caption)",
+      "proposalMeta": "Cycle {{cycle}} · proposed {{slot}} · {{platforms}}",
+      "approveDraft": "Approve → draft",
+      "decline": "Decline",
+      "approvalGateNote": "Approving creates a draft — you still press Schedule yourself.",
+      "backCatalog": "Your back catalog ({{count}})",
+      "noPostsYet": "No posted posts yet — once a scheduled post has gone out and rested 14 days, it can be proposed here.",
+      "candidateMeta": "Cycle {{used}}/{{max}} · {{reason}}",
+      "recentDecisions": "Recent decisions: {{labels}}",
+      "generateFailed": "Couldn't generate proposals."
     }
   },
   "cartoonStudio": {
