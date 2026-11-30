@@ -14,6 +14,14 @@ import { pendingRedemptionsFromPayload } from "@/lib/reach-watch";
 import { apiJson } from "@/lib/social-api";
 import { reachApi, type LoyaltyState, type SavedDestination, type PremiereDto } from "@/lib/reach-api";
 import LiveChatPanel from "@/components/live/LiveChatPanel";
+import LiveBattlesPanel, { LiveBattleCrownStrip } from "@/components/live/LiveBattlesPanel";
+import CallInPanel from "@/components/live/CallInPanel";
+import LiveCaptionsBar from "@/components/live/LiveCaptionsBar";
+import StreamSummaryCard from "@/components/live/StreamSummaryCard";
+import CallInQueuePanel from "@/components/go-live/CallInQueuePanel";
+import BroadcastChannelsPanel from "@/components/go-live/BroadcastChannelsPanel";
+import ReachWatchPanel from "@/components/reach/ReachWatchPanel";
+import { ModConsolePanel } from "@/components/trust/TrustPanels";
 import { FollowButton, useFollowStates } from "@/components/discovery/FollowButton";
 import PushAlertsToggle from "@/components/live/PushAlertsToggle";
 import StreamDeck from "@/components/live/StreamDeck";
@@ -1153,6 +1161,32 @@ export function LiveStudioDesk({ isLight, onStreamChange }: { isLight: boolean; 
           <IngestKeySection isLight={isLight} />
           <DestinationKeysSection isLight={isLight} />
           <LoyaltySection isLight={isLight} token={token} />
+
+          {/* Stack 50 Wave 9 B06 — Broadcast Channels: the Go Live
+              Broadcast tab's channel half, beside BroadcastStudio
+              (this studio desk is its native form) — create/join/
+              leave/post + the inbox, on reachApi's broadcast rails.
+              The premiere half lives in LivePremiereDesk below. */}
+          <div data-testid="world-live-broadcast-channels">
+            <BroadcastChannelsPanel />
+          </div>
+
+          {/* Stack 50 Wave 9 B01 (creator half) — Live Battles: the
+              challenge form + my battles from the Go Live Broadcast
+              tab, on the live-battles rails. Free — votes are
+              recorded interactions only, tips never count as votes.
+              The crown strip rides with the viewer half below. */}
+          <div data-testid="world-live-battles-creator">
+            <LiveBattlesPanel showMine />
+          </div>
+
+          {/* Stack 50 Wave 9 B11 — Mod Console: the automod rules +
+              flag/mute/deletion log for your live chat, beside the
+              stream controls. Owner-only rules; the log is the audit
+              trail for every flag, mute, and deletion. */}
+          <div data-testid="world-live-mod-console">
+            <ModConsolePanel />
+          </div>
         </>
       )}
     </div>
@@ -1876,6 +1910,16 @@ export function LiveBackstageDesk({ isLight }: { isLight: boolean }) {
                 <BackstageChat isLight={isLight} messages={messages} draft={draft} setDraft={setDraft} onSend={() => void handleSend()} sending={sending} testid="world-live-backstage-chat" />
               </div>
             )}
+          </div>
+
+          {/* Stack 50 Wave 9 B02 (host half) — Fan Call-Ins queue:
+              the Go Live console queue, beside Guests & backstage as
+              on 2D. Fan-initiated — a different rail from the
+              creator-invited guest backstage above: signed-in fans
+              watching live ask to join; the host holds accept,
+              decline, mute/unmute, remove. */}
+          <div data-testid="world-live-callin-queue">
+            <CallInQueuePanel />
           </div>
           {note && <p className={`text-sm ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{note}</p>}
         </>
@@ -2731,6 +2775,16 @@ export function LiveWatchDesk({ isLight, screen }: { isLight: boolean; screen: {
         </div>
       )}
 
+      {/* Stack 50 Wave 9 B03 — Live Captions Bar: the watch page's
+          viewer captions switch + language picker, translated live
+          on the captions rail, docked here by the player as on 2D.
+          The client only connects when the viewer turns captions
+          on — no socket, no translation spend for a viewer who
+          never asked. */}
+      <div data-testid="world-live-watch-captions">
+        <LiveCaptionsBar streamId={streamId} />
+      </div>
+
       {/* Song Requests (stack100 item 17): the watch page's fan
           panel, in-world — the up-front rules, the live queue and
           the tipped request form, on the same queue rails the
@@ -2742,6 +2796,48 @@ export function LiveWatchDesk({ isLight, screen }: { isLight: boolean; screen: {
           its rules (sign-in, slow mode, mutes, moderation) are the
           site's, enforced by the same server rails. */}
       <LiveChatPanel streamId={streamId} className="h-[380px]" />
+
+      {/* Stack 50 Wave 9 B04 — Post-stream Summary Card: the owner's
+          ended-stream figures (duration, peak/average viewers, chat
+          count, tips total/count, new followers) on GET
+          /api/live/:id/summary. The API answers 403 to everyone
+          else and the card simply doesn't render for them —
+          owner-only by the rail itself. */}
+      {stream && !isLive && (
+        <div data-testid="world-live-watch-summary">
+          <StreamSummaryCard streamId={streamId} />
+        </div>
+      )}
+
+      {/* Stack 50 Wave 9 B05 — ReachWatch viewer side: the live list,
+          watch heartbeat, loyalty read, outgoing/incoming raids, and
+          perk redeem — the discovery + raid + redeem verbs of
+          watching live. The heartbeat the desk already sends proves
+          the World counts the viewer; this panel lets the viewer act
+          on what they are watching. Props mirror the watch page
+          exactly (isOwner={false}; the panel self-checks ownership
+          via /live-streams/status). */}
+      <div data-testid="world-live-watch-reach">
+        <ReachWatchPanel streamId={streamId} profileId={creator?.id ?? null} isLive={isLive} isOwner={false} />
+      </div>
+
+      {/* Stack 50 Wave 9 B01 (viewer half) — Live Battles: the battle
+          riding this stream, live tally, vote buttons — guests watch,
+          voting is sign-in only, battlers never vote — plus the crown
+          strip (winner of the most recent completed battle holds the
+          Charts crown). Free; tips never count as votes. */}
+      <div data-testid="world-live-watch-battles">
+        <LiveBattleCrownStrip />
+        <LiveBattlesPanel streamId={streamId} />
+      </div>
+
+      {/* Stack 50 Wave 9 B02 (viewer half) — Fan Call-Ins: the
+          watch-page request — signed-in fans watching live ask to
+          join; the host holds accept/decline/mute/remove. A
+          different rail from the creator-invited guest backstage. */}
+      <div data-testid="world-live-watch-callin">
+        <CallInPanel streamId={streamId} isLive={isLive} />
+      </div>
     </div>
   );
 }
