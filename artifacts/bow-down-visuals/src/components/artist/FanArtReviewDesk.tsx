@@ -1,8 +1,8 @@
 import { plainErrorText } from "../../lib/api-error";
 import { useEffect, useState } from "react";
 import { Image as ImageIcon, AlertTriangle, RotateCcw, Check, X, EyeOff, Undo2 } from "lucide-react";
-import {
 import { useTranslation } from "react-i18next";
+import {
   fetchFanArtQueue,
   reviewFanArtPiece,
   fanArtActionsFor,

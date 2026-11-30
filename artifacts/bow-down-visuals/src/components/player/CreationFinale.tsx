@@ -1,8 +1,8 @@
 import { Link } from "wouter";
 import { BadgeDollarSign, Rocket, Tag, Megaphone, HandCoins, ArrowRight } from "lucide-react";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
-import {
 import { useTranslation } from "react-i18next";
+import {
   creationFinaleSteps,
   creationSurface,
   type CreationSurface,

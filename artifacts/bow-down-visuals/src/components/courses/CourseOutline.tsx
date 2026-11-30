@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { GraduationCap, Lock, Play, FileText, Eye, Loader2, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import {
 import { useTranslation } from "react-i18next";
+import {
   fetchCourseOutline,
   fetchCourseLearn,
   curriculumSummary,

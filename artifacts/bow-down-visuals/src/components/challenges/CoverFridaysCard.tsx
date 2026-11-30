@@ -3,8 +3,8 @@ import { Link } from "wouter";
 import { Crown, Music2, Play, Sparkles, Upload } from "lucide-react";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useAuth } from "@/contexts/AuthContext";
-import {
 import { useTranslation } from "react-i18next";
+import {
   formatCount,
   normalizeCoverFridaysPayload,
   type CoverFridaysData,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import {
 import { useTranslation } from "react-i18next";
+import {
   normalizeAffiliateCodes,
   normalizeAffiliateDesk,
   normalizeAffiliateOffers,

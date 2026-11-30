@@ -7,8 +7,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
-import {
 import { useTranslation } from "react-i18next";
+import {
   fetchCreatedCourses,
   createCourse,
   updateCourse,

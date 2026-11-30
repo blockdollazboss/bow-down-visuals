@@ -14,8 +14,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { usePageTitle } from "@/hooks/use-page-title";
 import StreamDeck from "@/components/live/StreamDeck";
-import {
 import { useTranslation } from "react-i18next";
+import {
   ControllerRemoteClient,
   controllerSocketUrl,
   type ControllerSocketLike,

@@ -220,7 +220,7 @@ export function PodcastMultiplyPanel(props: {
 
           <p className="text-[11px] text-white/35">
             {kit.timingsEstimated
-              ? {t("wave9.podcastMultiplyPanel.timingsNote")}{" "}
+              ? <>{t("wave9.podcastMultiplyPanel.timingsNote")}{" "}</>
               : ""}
             {t("wave9.podcastMultiplyPanel.kitBuilt", { credits: kit.creditsUsed ?? PODCAST_MULTIPLIER_COST })}
           </p>

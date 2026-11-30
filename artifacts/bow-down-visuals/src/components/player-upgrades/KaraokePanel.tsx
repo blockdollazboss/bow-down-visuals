@@ -31,12 +31,12 @@ interface RecordingRow {
 }
 
 export function KaraokePanel({ songId, audioUrl, title, isLight }: {
-  const { t } = useTranslation();
   songId: string;
   audioUrl: string;
   title: string;
   isLight: boolean;
 }) {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);

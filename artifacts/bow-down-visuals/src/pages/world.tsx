@@ -5091,7 +5091,7 @@ export default function WorldPage() {
                 {t("wave9.worldPage.actionToggleOn", { label: ACTION_BY_ID.get(myAction)?.label })}
                 {actionPageById(actionPage).slots.includes(myAction)
                   ? ""
-                  : t("wave9.worldPage.actionOnPage", { page: ACTION_PAGES.find((p) => p.slots.includes(myAction as WorldActionId))?.label ?? "other" })
+                  : t("wave9.worldPage.actionOnPage", { page: ACTION_PAGES.find((p) => p.slots.includes(myAction as WorldActionId))?.label ?? "other" })}
               </span>
             )}
           </div>

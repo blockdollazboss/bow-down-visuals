@@ -1,6 +1,6 @@
 import { Music } from "lucide-react";
-import {
 import { useTranslation } from "react-i18next";
+import {
   formatClock,
   nowPlayingElapsedSec,
   nowPlayingProgress,

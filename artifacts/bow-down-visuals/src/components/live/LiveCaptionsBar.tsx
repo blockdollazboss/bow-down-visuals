@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Captions, CaptionsOff, ChevronDown } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/social-api";
-import {
 import { useTranslation } from "react-i18next";
+import {
   LiveCaptionsViewerClient,
   captionBarState,
   captionsSocketUrl,

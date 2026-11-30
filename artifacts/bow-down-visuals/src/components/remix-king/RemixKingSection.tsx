@@ -3,8 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Crown, Disc3, Heart, Loader2, Trophy } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
-import {
 import { useTranslation } from "react-i18next";
+import {
   REMIX_KING_STATUS_LABELS,
   splitsArePublished,
   type RemixKingView,

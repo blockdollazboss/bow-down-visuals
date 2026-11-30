@@ -19,8 +19,8 @@ import { useIsLightTheme } from "@/hooks/use-is-light-theme";
    submitting are free. Nothing is picked or posted automatically —
    only the song's creator picks the winner. */
 
-import {
 import { useTranslation } from "react-i18next";
+import {
   postStateLabel,
   splitPreview,
   type OpenVersePostDto,

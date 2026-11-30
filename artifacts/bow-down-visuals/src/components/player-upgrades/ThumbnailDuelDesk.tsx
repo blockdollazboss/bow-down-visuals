@@ -6,8 +6,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { AlertTriangle, Loader2, RotateCcw, Swords } from "lucide-react";
-import {
 import { useTranslation } from "react-i18next";
+import {
   buildDuelStartPayload,
   duelProgress,
   duelScoreLine,
@@ -74,6 +74,7 @@ function CoverSlot({
   placeholder: string;
   isLight: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div>
       <p className={`text-xs font-bold uppercase tracking-wider mb-1.5 ${isLight ? "text-black/50" : "text-white/50"}`}>

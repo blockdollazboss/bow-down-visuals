@@ -7,8 +7,8 @@ import {
 import { useStreamingPlayer, type QueueItem } from "@/contexts/StreamingPlayerContext";
 import { StemPlayerControls } from "@/components/player/StemPlayerControls";
 import { useAuth } from "@/contexts/AuthContext";
-import {
 import { useTranslation } from "react-i18next";
+import {
   copyText, formatCount, formatDuration, getMyReferralCode, shareUrl,
   toggleLike, type MediaKind,
 } from "@/lib/streaming";
@@ -86,8 +86,8 @@ function SeekBar({ value, max, onSeek }: { value: number; max: number; onSeek: (
 function VolumeControl({ volume, muted, setVolume, toggleMute }: {
   volume: number; muted: boolean; setVolume: (v: number) => void; toggleMute: () => void;
 }) {
-  return (
   const { t } = useTranslation();
+  return (
     <div className="hidden md:flex items-center gap-2">
       <button onClick={toggleMute} className="text-white/60 hover:text-[#e8c86a] transition-colors" aria-label={muted ? t("wave9.streamingPlayerBar.unmute") : t("wave9.streamingPlayerBar.mute")}>
         {muted || volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}

@@ -4,8 +4,8 @@ import { Captions, Loader2, Mic, MicOff, Send } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/social-api";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
-import {
 import { useTranslation } from "react-i18next";
+import {
   SpeechCaptionSource,
   getCaptionLanguages,
   getCaptionTrack,

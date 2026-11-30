@@ -14,6 +14,7 @@ function flat(o: unknown, p = "", out: Record<string, string> = {}): Record<stri
   return out;
 }
 const SRC = read("./PhotoBenches.tsx");
+const CREATE_SRC = read("./CreateDesks.tsx");
 
 describe("W9-C04 photoBenches i18n", () => {
   describe("wave9.photoBenches", () => {
@@ -85,9 +86,10 @@ describe("W9-C04 photoBenches i18n", () => {
     for (const loc of LOCALES) cats[loc] = flat(getNs(JSON.parse(read(`../../../locales/${loc}.json`)) as Record<string, unknown>), NS_WORLDPHOTODESK);
 
     it("has exactly the expected key count in en", () => {
-      expect(Object.keys(cats.en!).length).toBe(18);
+      // 18 PhotoBenches keys + worldPhotoDesk.modeWords, referenced from
+      // CreateDesks.tsx (batch-25 gap-fill: the photo desk's mode words).
+      expect(Object.keys(cats.en!).length).toBe(19);
     });
-
     it("all 10 catalogs carry the namespace with exact key parity", () => {
       const enKeys = Object.keys(cats.en!).sort();
       for (const loc of LOCALES) expect(Object.keys(cats[loc]!).sort(), loc).toEqual(enKeys);
@@ -99,7 +101,12 @@ describe("W9-C04 photoBenches i18n", () => {
     });
 
     it("every key is referenced from the component source", () => {
-      const refs = new Set([...SRC.matchAll(/worldPhotoDesk\.([A-Za-z0-9]+)/g)].map((m) => `${NS_WORLDPHOTODESK}.${m[1]}`));
+      // modeWords is referenced from CreateDesks.tsx, not PhotoBenches.tsx.
+      const refs = new Set(
+        [...SRC.matchAll(/worldPhotoDesk\.([A-Za-z0-9]+)/g), ...CREATE_SRC.matchAll(/worldPhotoDesk\.([A-Za-z0-9]+)/g)].map(
+          (m) => `${NS_WORLDPHOTODESK}.${m[1]}`,
+        ),
+      );
       expect([...refs].sort()).toEqual(Object.keys(cats.en!).sort());
     });
   });

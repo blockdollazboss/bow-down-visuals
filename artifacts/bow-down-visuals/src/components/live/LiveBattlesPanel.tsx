@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Crown, Loader2, Swords, Trophy, XCircle, CheckCircle2, Play, Flag } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
-import {
 import { useTranslation } from "react-i18next";
+import {
   LIVE_BATTLE_COPY,
   LIVE_BATTLES_CROWN_PATH,
   LIVE_BATTLES_MINE_PATH,

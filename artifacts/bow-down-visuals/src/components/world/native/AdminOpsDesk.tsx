@@ -1186,7 +1186,6 @@ export function OrdersBench({ isLight }: { isLight: boolean }) {
    otherwise. */
 
 function DiscordEnvBadge({
-  const { t } = useTranslation();
   ok,
   label,
   isLight,
@@ -1195,6 +1194,7 @@ function DiscordEnvBadge({
   label: string;
   isLight: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <span
       className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
@@ -1209,8 +1209,6 @@ function DiscordEnvBadge({
   );
 }
 
-export function DiscordBench({ isLight }: { isLight: boolean }) {
-  const { i18n } = useTranslation();
 export function DiscordBench({ isLight }: { isLight: boolean }) {
   const { t, i18n } = useTranslation();
   const cls = adminCls(isLight);

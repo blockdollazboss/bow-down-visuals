@@ -24,8 +24,8 @@ import {
   type QualityPreference,
 } from "@/lib/world/quality";
 import type { HallViewMode } from "@/lib/world/view-mode";
-import {
 import { useTranslation } from "react-i18next";
+import {
   withWorldVolumeLevel,
   withWorldVolumeMuted,
   type WorldVolume,

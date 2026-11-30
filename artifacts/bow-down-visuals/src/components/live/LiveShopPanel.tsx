@@ -6,8 +6,8 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { loginPathWithNext } from "@/lib/auth-next";
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
-import {
 import { useTranslation } from "react-i18next";
+import {
   LIVE_STREAM_SHOP_PATH,
   LIVE_SHOP_CHECKOUT_PATH,
   LIVE_SHOP_VERIFY_PATH,
@@ -52,13 +52,13 @@ const goldBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#f5d76e] to-[#b8860b] px-4 py-2 text-xs font-bold text-black shadow-[0_0_18px_rgba(212,175,55,0.3)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function LiveShopPanel({
-  const { t } = useTranslation();
   streamId,
   broadcastLive,
 }: {
   streamId: string;
   broadcastLive: boolean;
 }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const tokenFnRef = useRef(getAccessToken);
   tokenFnRef.current = getAccessToken;

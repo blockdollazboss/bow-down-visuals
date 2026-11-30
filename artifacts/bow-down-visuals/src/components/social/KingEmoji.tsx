@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
-import {
 import { useTranslation } from "react-i18next";
+import {
   KING_EMOJI,
   KING_GIFS,
   kingEmojiUrl,

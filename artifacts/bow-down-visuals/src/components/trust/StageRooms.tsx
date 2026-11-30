@@ -43,8 +43,8 @@ export function StageRooms() {
 
   async function create() {
     try {
-      const t = await getAccessToken();
-      const res = await fetch("/api/stage-rooms", { method: "POST", headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify({ title: title.trim() }) });
+      const token = await getAccessToken();
+      const res = await fetch("/api/stage-rooms", { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ title: title.trim() }) });
       const j = await res.json();
       if (!res.ok) throw new Error(apiErrorMessage(j, t("wave9.stageRooms.openFailed")));
       setTitle(""); void load(); join(j.room);
@@ -71,9 +71,9 @@ export function StageRooms() {
   async function join(room: any) {
     leave();
     setActive(room); setPeers([]); setChat([]); setDenied(null);
-    const t = await getAccessToken().catch(() => null);
+    const token = await getAccessToken().catch(() => null);
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const ws = new WebSocket(`${proto}//${window.location.host}/api/stage-rooms/${room.id}/ws${t ? `?token=${encodeURIComponent(t)}` : ""}`);
+    const ws = new WebSocket(`${proto}//${window.location.host}/api/stage-rooms/${room.id}/ws${token ? `?token=${encodeURIComponent(token)}` : ""}`);
     wsRef.current = ws;
     ws.onmessage = async (ev) => {
       const m = JSON.parse(String(ev.data));

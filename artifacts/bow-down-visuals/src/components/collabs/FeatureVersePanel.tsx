@@ -6,8 +6,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { FEATURE_VERSE_FUND_FEATURE } from "@/lib/world/feature-verse-desk";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
-import {
 import { useTranslation } from "react-i18next";
+import {
   FEATURE_VERSE_LISTINGS_PATH,
   FEATURE_VERSE_MY_LISTING_PATH,
   FEATURE_VERSE_NOTICE,

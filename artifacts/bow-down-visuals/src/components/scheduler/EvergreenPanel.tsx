@@ -3,8 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Recycle, Loader2, Check, X, Sparkles, AlertTriangle, RotateCcw } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
-import {
 import { useTranslation } from "react-i18next";
+import {
   DAY_LABELS,
   EVERGREEN_COPY,
   EVERGREEN_PATHS,
@@ -289,7 +289,7 @@ export default function EvergreenPanel() {
             {pending.map((p) => (
               <div key={p.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${isLight ? "border-[#C9A84C]/30" : "border-white/10"}`}>
                 <div className="min-w-0">
-                  <p className={`truncate text-sm font-semibold ${heading}`}>{p.source_caption || {t("wave9.evergreenPanel.noCaption")}}</p>
+                  <p className={`truncate text-sm font-semibold ${heading}`}>{p.source_caption || t("wave9.evergreenPanel.noCaption")}</p>
                   <p className={`text-xs ${muted}`}>
                     {t("wave9.evergreenPanel.proposalMeta", { cycle: p.cycle, slot: new Date(p.proposed_slot).toLocaleString(), platforms: (p.source_platforms ?? []).join(", ") || "—" })}
                   </p>
@@ -319,7 +319,7 @@ export default function EvergreenPanel() {
           <div className="mt-3 space-y-2">
             {candidates.map((c) => (
               <div key={c.post_id} className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 ${isLight ? "border-[#C9A84C]/30" : "border-white/10"}`}>
-                <p className={`min-w-0 truncate text-sm ${heading}`}>{c.caption || {t("wave9.evergreenPanel.noCaption")}}</p>
+                <p className={`min-w-0 truncate text-sm ${heading}`}>{c.caption || t("wave9.evergreenPanel.noCaption")}</p>
                 <p className={`text-xs ${muted}`}>
                   {t("wave9.evergreenPanel.candidateMeta", { used: c.cycles_used, max: c.max_cycles, reason: skipReasonLabel(c.skip_reason) })}
                 </p>
