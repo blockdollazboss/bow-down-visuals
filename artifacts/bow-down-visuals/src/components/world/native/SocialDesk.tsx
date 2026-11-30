@@ -8,6 +8,7 @@ import {
   PhoneMissed, PhoneOutgoing, Video,
 } from "lucide-react";
 import { VideoCallDock } from "@/components/messages/VideoCallDock";
+import CloseFriendsPanel from "@/components/reach/CloseFriendsPanel";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCommunityApi } from "@/lib/community-ui";
 import {
@@ -2363,6 +2364,17 @@ export function CommunityHallBoard({ isLight, isGuest }: { isLight: boolean; isG
           Me", #58) drafting into it on the website composer's rail.
           Members only: guests read the board, they don't post. */}
       {!isGuest && <FeedComposerCard isLight={isLight} authHeaders={authHeaders} onPosted={() => setTick((n) => n + 1)} />}
+
+      {/* W9-B27 — the Close Friends circle manager, mounted whole
+          in the feed area: search creators, add/remove the circle
+          on the reachApi rails inside the panel. Members only — the
+          circle is the member's own list. The panel's own dark
+          ground is kept in both themes. */}
+      {!isGuest && (
+        <div data-testid="world-feed-close-friends" className="rounded-2xl bg-[#0d0a04] p-3 text-white">
+          <CloseFriendsPanel />
+        </div>
+      )}
 
       {/* Pin a post — draft with the generate-community-post family,
           then pin the chosen words to the board (POST /api/posts). */}

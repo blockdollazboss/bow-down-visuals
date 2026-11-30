@@ -34,6 +34,7 @@ import { ThumbnailBenches } from "./ThumbnailBenches";
 import { CreatorProfileCreateCard } from "./CreatorProfileCreate";
 import { parseScenes, extractBreakdownContent, type SceneData } from "@/lib/scene-parser";
 import { CoverSongModal } from "@/components/song/CoverSongModal";
+import { AssetHandoffs } from "@/components/hub/AssetHandoffs";
 import { LrcExportModal } from "@/components/song/LrcExportModal";
 import { LRC_AI_ALIGN_CREDITS } from "@/lib/lrc";
 import {
@@ -1422,7 +1423,7 @@ export function VideoDesk(props: CreateDeskProps) {
             void saveGeneratedClipToLibrary(
               authHeaders,
               buildGeneratedClipSavePayload({
-                title: prompt.slice(0, 80) || "Video Desk clip",
+                title: prompt.slice(0, 80) || t("wave9.createDesks.videoDeskClipTitle"),
                 prompt,
                 videoUrl: read.url,
                 runwayJobId: taskId,
@@ -1557,7 +1558,7 @@ export function VideoDesk(props: CreateDeskProps) {
                         void editor.send(
                           buildEditorProjectPayload({
                             projectType: "Make a Music Video",
-                            title: prompt.slice(0, 80) || "Video Desk clip",
+                            title: prompt.slice(0, 80) || t("wave9.createDesks.videoDeskClipTitle"),
                             inputData: { promptText: prompt, negativePrompt },
                             resultText: clipUrl,
                           }),
@@ -1572,6 +1573,24 @@ export function VideoDesk(props: CreateDeskProps) {
                   setPrompt("");
                 }}
               />
+              {/* W9-B28 — "send to next step" on the finished clip:
+                  loop it (150 VB), burn captions on it (300 VB), or
+                  write its description (50 VB) — the component's
+                  own confirmedFetch rides inside, exactly as the
+                  tool result areas mount it on 2D. */}
+              <div data-testid="world-create-video-handoffs" className="mt-3">
+                <AssetHandoffs
+                  asset={{
+                    id: `video-desk-clip-${Date.now().toString(36)}`,
+                    kind: "clip",
+                    url: clipUrl,
+                    label: prompt.slice(0, 80) || t("wave9.createDesks.videoDeskClipTitle"),
+                    createdAt: Date.now(),
+                  }}
+                  handoffs={["loop", "auto-captions", "clip-description"]}
+                  topic={prompt || undefined}
+                />
+              </div>
             </div>
           ) : undefined
         }
@@ -2395,7 +2414,7 @@ export function ThumbnailDesk(props: CreateDeskProps) {
                         void editor.send(
                           buildEditorProjectPayload({
                             projectType: "Thumbnail",
-                            title: songTitle || "Thumbnail",
+                            title: songTitle || t("wave9.createDesks.thumbnailTitle"),
                             artistName,
                             songTitle,
                             inputData: { requests: prompt, platform, artStyle, colorTheme, mood, featuredText },
@@ -2408,7 +2427,7 @@ export function ThumbnailDesk(props: CreateDeskProps) {
                 schedulePrefill={imageUrl ? schedulePrefillForMedia(imageUrl, "image", t("worldCreateDesk.scheduleThumbCaption")) : undefined}
                 onSaveDraft={() =>
                   void draft.save(
-                    buildDraftPayload(THUMBNAIL_DRAFT_WORKFLOW, songTitle || "Thumbnail draft", {
+                    buildDraftPayload(THUMBNAIL_DRAFT_WORKFLOW, songTitle || t("wave9.createDesks.thumbnailDraftTitle"), {
                       formValues: { artistName, songTitle, platform, artStyle, colorTheme, mood, featuredText, requests: prompt },
                       thumbnailImageUrl: imageUrl,
                       timestamp: Date.now(),
@@ -2422,6 +2441,26 @@ export function ThumbnailDesk(props: CreateDeskProps) {
                   setPrompt("");
                 }}
               />
+              {/* W9-B28 — "send to next step" on the finished
+                  thumbnail: the A/B duel (300 VB) + meme (100 VB)
+                  rails, the component's own confirmedFetch riding
+                  inside — the thumbnail-studio docking, in-World. */}
+              {imageUrl ? (
+                <div data-testid="world-create-thumbnail-handoffs" className="mt-3">
+                  <AssetHandoffs
+                    asset={{
+                      id: `thumbnail-desk-${Date.now().toString(36)}`,
+                      kind: "thumbnail",
+                      url: imageUrl,
+                      label: songTitle || t("wave9.createDesks.thumbnailTitle"),
+                      createdAt: Date.now(),
+                    }}
+                    handoffs={["thumbnail-ab", "meme"]}
+                    prompt={prompt}
+                    overlayText={featuredText || undefined}
+                  />
+                </div>
+              ) : null}
               <p className={`mt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
                 {t("worldCreateDesk.thumbnailPriceNote", { cost: thumbnailDeskCost().toLocaleString(i18n.language) })}
               </p>

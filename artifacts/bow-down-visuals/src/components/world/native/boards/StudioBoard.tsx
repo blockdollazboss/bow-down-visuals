@@ -70,6 +70,9 @@ import { parseWeeklyContest, type WeeklyContest } from "@/lib/world/games-lobby"
 import { normalizeContests } from "@/lib/world/contests";
 import { normalizeLeaderboard, type Leaderboard } from "@/lib/world/treasury-quests";
 import { CreatorProfileCreateCard } from "@/components/world/native/CreatorProfileCreate";
+import ContestHubWidget from "@/components/challenges/ContestHubWidget";
+import { First100FansCard } from "@/components/First100FansCard";
+import SponsorPipelinePanel from "@/components/wave8/SponsorPipeline";
 import { PageDesignerBench } from "@/components/world/native/PageDesignerBench";
 import { AlbumsDesk } from "@/components/world/native/AlbumsDesk";
 import { SponsorDepthDesk } from "@/components/world/native/SponsorDepthDesk";
@@ -901,6 +904,17 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
                     }${tr("worldBoards.sbContestsLiveTail")}`
                   : tr("worldBoards.sbContestsNone")}
               </p>
+              {/* W9-B15 — the Contest Hub card's action half, mounted
+                  whole below the board's own summary (the summary
+                  stays: it carries the live member-contest counts
+                  the widget doesn't): the ticking countdown, the
+                  big Enter CTA, and the winners/confetti moment
+                  ride inside the widget on its own
+                  /api/challenges/weekly read, exactly as on the
+                  dashboard. */}
+              <div data-testid="world-studio-widget-contest-hub">
+                <ContestHubWidget />
+              </div>
             </div>
           </NativeCard>
         ) : null}
@@ -1038,6 +1052,14 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
           </NativeCard>
         ) : null}
 
+        {/* W9-B24 — the First 100 Fans milestone card, mounted whole
+            in the widget grid: the load (GET /api/first100) plus the
+            celebrate + dismiss verbs ride inside the component,
+            exactly as on the dashboard. */}
+        <div data-testid="world-studio-first-100-fans">
+          <First100FansCard />
+        </div>
+
         {/* Albums & EPs (stack1100 parity): album building — draft,
             tracklist, publish — on the /api/albums rails, in the
             room with the rest of your work. */}
@@ -1050,6 +1072,15 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
           dashboard, and a deal's full detail + escrow actions, all
           on the /api/sponsors rails, all inside the World. */}
       <SponsorDepthDesk isLight={isLight} />
+
+      {/* W9-B21 — the Sponsor Pipeline full panel, mounted whole:
+          deal CRUD (free, on /api/sponsors/pipeline/deals) plus the
+          AI follow-up draft (50 VB, the panel's own confirmedFetch)
+          ride inside the component. The sponsors card above stays
+          the summary; this is the working panel. */}
+      <div data-testid="world-studio-sponsor-pipeline">
+        <SponsorPipelinePanel />
+      </div>
 
       {/* Thy Books (stack1400 parity wave 2): the whole books line —
           write (books + chapters), design (AI cover), the ghostwriter,

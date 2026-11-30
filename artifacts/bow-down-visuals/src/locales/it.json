@@ -11965,6 +11965,35 @@
     }
   },
   "wave9": {
+    "audioDeskTabs": {
+      "compareAb": "Compare A/B",
+      "coversEmpty": "No covers yet.",
+      "coversHide": "Hide covers",
+      "coversLoading": "Loading covers…",
+      "coversShow": "Covers"
+    },
+    "academyDesk": {
+      "askCoachFeature": "Academy Ask the Coach",
+      "authorTab": "Course Builder",
+      "learningPathFeature": "Academy Learning Path",
+      "lessonFeature": "Academy Lesson"
+    },
+    "audioDesk": {
+      "audioStudioBenchTitle": "Audio Studio bench",
+      "harmonyAiFeature": "Harmony Generator (AI harmonies)",
+      "harmonyClassicFeature": "Harmony Generator (Classic doubles)",
+      "myPodcastTitle": "My podcast"
+    },
+    "createDesks": {
+      "thumbnailDraftTitle": "Thumbnail draft",
+      "thumbnailTitle": "Thumbnail",
+      "videoDeskClipTitle": "Video Desk clip"
+    },
+    "shopStands": {
+      "aiImagePremiumFeature": "Product Image — Premium",
+      "altTextLabel": "Describe the product photo for screen readers",
+      "perkSuggesterFeature": "Membership perk suggester"
+    },
     "directEdit": {
       "appliedNote": "Modifiche applicate alla tua timeline.",
       "appliedSkipped": "Saltate: {{count}}",

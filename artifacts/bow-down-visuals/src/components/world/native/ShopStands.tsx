@@ -21,6 +21,7 @@ import { paidWithGiftCard } from "@/lib/world/gift-cards";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "./NativeStates";
 import { centsToDisplay, cartKey } from "@/lib/shops";
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
+import ProductOfferPanel from "@/components/offers/ProductOfferPanel";
 import {
   BRANDING_COLORS, BRANDING_DESIGN_COST, BRANDING_PRODUCTS, BRANDING_STYLES,
   MAX_DESIGN_PRODUCTS, formatMoney, productByKey,
@@ -480,6 +481,62 @@ function MarketplaceStand({ isLight, isGuest }: { isLight: boolean; isGuest: boo
     }
   };
 
+  /* W9-B22 — make-an-offer, the buyer side: an accepted offer buys
+     through this stand's own checkout — the server prices the
+     session from the offer row, never from the client (shop.tsx's
+     buyWithOffer, same endpoint + same embedded-first discipline;
+     the hosted URL opens in a new tab, the paid confirmation and
+     pending note ride the stand's own states). */
+  const buyWithOffer = async (offer: ProductOffer) => {
+    if (!shop || placing) return;
+    setPlacing(true);
+    setOrderError(null);
+    setPendingNote(null);
+    setEmbeddedSecret(null);
+    try {
+      const res = await fetch("/api/storefronts/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+        body: JSON.stringify({
+          shopId: shop.id,
+          productId: offer.item_id,
+          offerId: offer.id,
+          buyerEmail: buyerEmail.trim() || undefined,
+          uiMode: hasStripePublishableKey() ? "embedded" : undefined,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("worldCommerceStands.shopCheckoutFailed")));
+      if (checkoutCompletedInWorld(data) || paidWithGiftCard(data)) {
+        const order = marketOrderFromPayload(data);
+        if (order?.paid) setPaidOrder(order);
+        return;
+      }
+      if (typeof data.clientSecret === "string" && data.clientSecret) {
+        if (typeof data.sessionId === "string" && openHandle) {
+          try { localStorage.setItem(marketPendingKey(openHandle), data.sessionId); } catch { /* storage blocked — refresh on reopen just won't find it */ }
+        }
+        setEmbeddedSecret(data.clientSecret);
+        setPendingNote(t("worldCommerceStands.shopOrderPendingEmbedded"));
+        return;
+      }
+      const url = hostedCheckoutUrl(data);
+      if (url) {
+        if (typeof data.sessionId === "string" && openHandle) {
+          try { localStorage.setItem(marketPendingKey(openHandle), data.sessionId); } catch { /* storage blocked — refresh on reopen just won't find it */ }
+        }
+        openCheckoutTab(url);
+        setPendingNote(t("worldCommerceStands.shopOrderPendingTab"));
+        return;
+      }
+      throw new Error(t("worldCommerceStands.shopCheckoutNoPage"));
+    } catch (e) {
+      setOrderError(plainErrorText(e, t("worldCommerceStands.shopCheckoutFailedCart")));
+    } finally {
+      setPlacing(false);
+    }
+  };
+
   if (openHandle) {
     return (
       <div className="space-y-3" data-testid="world-shop-marketplace-stand">
@@ -555,6 +612,22 @@ function MarketplaceStand({ isLight, isGuest }: { isLight: boolean; isGuest: boo
                   </button>
                   )}
                 </div>
+                {/* W9-B22 — make-an-offer on this product, the buyer
+                    side (the seller side already lives in this
+                    stand's offer bench): members only — a guest's
+                    offer panel would only offer a sign-in door that
+                    walks out of the palace. Made-to-order pieces
+                    keep their reserve flow instead. */}
+                {!isGuest && !madeToOrder && (
+                  <div data-testid="world-shop-product-offer" className="mt-2">
+                    <ProductOfferPanel
+                      itemKind="shop_product"
+                      itemId={p.id}
+                      listPriceCents={p.price_cents}
+                      onCheckoutOffer={buyWithOffer}
+                    />
+                  </div>
+                )}
                 {madeToOrder && (
                   <WorldMadeToOrderReserve productId={p.id} isLight={isLight} isGuest={isGuest} />
                 )}
@@ -1747,7 +1820,7 @@ function StandManager({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildProductImagePayload(form, tier)),
         ...(tier === "premium"
-          ? { overrideCost: SHOP_AI_IMAGE_PREMIUM_COST_VB, overrideFeature: "Product Image — Premium" }
+          ? { overrideCost: SHOP_AI_IMAGE_PREMIUM_COST_VB, overrideFeature: t("wave9.shopStands.aiImagePremiumFeature") }
           : {}),
       });
       if (!res) return; /* declined — nothing charged, nothing changed */
@@ -2792,7 +2865,7 @@ function StandManager({
               imageUrl={form.imageUrl.trim() || null}
               value={form.imageAltText}
               onChange={(next) => set({ imageAltText: next })}
-              label="Describe the product photo for screen readers"
+              label={t("wave9.shopStands.altTextLabel")}
               context={form.name || undefined}
             />
             {/* B4-04: the product kind + digital delivery + the
@@ -4780,7 +4853,7 @@ function CrownsCreatorDesk({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildPerkSuggestPayload({ niche, audienceSize })),
         overrideCost: MEMBERSHIP_AI_PERKS_COST_VB,
-        overrideFeature: "Membership perk suggester",
+        overrideFeature: t("wave9.shopStands.perkSuggesterFeature"),
       });
       if (!res) return; /* the creator declined the spend confirm — nothing charged, nothing changed */
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;

@@ -80,6 +80,7 @@ import { uploadStemFile, readAudioDuration } from "@/lib/audio-stems";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import ArrangementStudio from "@/components/audio-studio/ArrangementStudio";
 import { PodcastMultiplyPanel } from "@/components/audio-studio/PodcastMultiplyPanel";
+import { AssetHandoffs } from "@/components/hub/AssetHandoffs";
 import { PodcastPublishPanel } from "@/components/audio-studio/PodcastPublishPanel";
 import { ProducerTagMaker } from "@/components/producer-tag/ProducerTagMaker";
 import {
@@ -503,7 +504,7 @@ export function AudioDesk(props: CreateDeskProps) {
         body: JSON.stringify(
           buildEditorProjectPayload({
             projectType: "Audio Studio",
-            title: resultTitle || prompt || "Audio Studio bench",
+            title: resultTitle || prompt || t("wave9.audioDesk.audioStudioBenchTitle"),
             inputData: { tool, prompt },
             resultText: resultUrl,
           }),
@@ -1285,7 +1286,7 @@ function AudioFullBench(props: {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(
               buildPodcastDialoguePayload({
-                title: podTitle || "My podcast",
+                title: podTitle || t("wave9.audioDesk.myPodcastTitle"),
                 script,
                 speakers: speakers.map((name) => ({ name, voiceId: dialogueVoices[name]! })),
                 musicBed: false,
@@ -1313,7 +1314,7 @@ function AudioFullBench(props: {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(
-              buildPodcastPayload({ mode: "video", title: podTitle || "My podcast", format: "mp3", musicBed: false, videoUrl: podVideoUrl }),
+              buildPodcastPayload({ mode: "video", title: podTitle || t("wave9.audioDesk.myPodcastTitle"), format: "mp3", musicBed: false, videoUrl: podVideoUrl }),
             ),
           });
           if (!res) {
@@ -1333,7 +1334,7 @@ function AudioFullBench(props: {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(
             isPodcast
-              ? buildPodcastPayload({ mode: podMode, script, topic: script, title: podTitle || "My podcast", format: "mp3", musicBed: false })
+              ? buildPodcastPayload({ mode: podMode, script, topic: script, title: podTitle || t("wave9.audioDesk.myPodcastTitle"), format: "mp3", musicBed: false })
               : buildVoiceoverPayload({ script, voiceId, emotion, format: voFormat, speed: 1 }),
           ),
         });
@@ -1367,7 +1368,7 @@ function AudioFullBench(props: {
               buildHarmonyPayload({ songId: props.sourceSong?.id, audioUrl: sourceUrl, keyHint, style: harmonyStyle, mixLevel, mode: harmonyMode }),
             ),
             overrideCost: harmonyModeCost(harmonyProbe, harmonyMode),
-            overrideFeature: harmonyMode === "ai" ? "Harmony Generator (AI harmonies)" : "Harmony Generator (Classic doubles)",
+            overrideFeature: harmonyMode === "ai" ? t("wave9.audioDesk.harmonyAiFeature") : t("wave9.audioDesk.harmonyClassicFeature"),
           });
           if (!res) {
             setBusy(false); // the member cancelled the credit confirmation
@@ -1873,8 +1874,30 @@ function AudioFullBench(props: {
             <div data-testid="world-audio-podcast-multiply" className="rounded-2xl bg-[#0d0a04] p-3 text-white">
               <PodcastMultiplyPanel
                 episodeAudioUrl={result.urls[0]!.url}
-                title={podTitle || "My podcast"}
+                title={podTitle || t("wave9.audioDesk.myPodcastTitle")}
                 transcript={script}
+              />
+            </div>
+          ) : null}
+          {/* W9-B28 — "send to next step" on the finished bench
+              audio: the clip-description rail (50 VB, the
+              component's own confirmedFetch) writes the
+              YouTube-ready description for this result, with the
+              episode title as its topic on the podcast bench. The
+              video/image handoffs dock where video/image results
+              land (CreateDesks, below). */}
+          {result.urls.length > 0 ? (
+            <div data-testid="world-audio-handoffs">
+              <AssetHandoffs
+                asset={{
+                  id: `audio-bench-${benchId}-${result.urls[0]!.url.slice(-24)}`,
+                  kind: "song",
+                  url: result.urls[0]!.url,
+                  label: result.urls[0]!.label,
+                  createdAt: Date.now(),
+                }}
+                handoffs={["clip-description"]}
+                topic={podTitle || undefined}
               />
             </div>
           ) : null}

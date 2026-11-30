@@ -4,6 +4,7 @@ import {
   lazy,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -78,6 +79,9 @@ import {
   type PartyGame,
 } from "@/lib/party-client";
 import ArcadeLeaderboard from "@/components/arcade/ArcadeLeaderboard";
+import RemixKingSection from "@/components/remix-king/RemixKingSection";
+import { Router } from "wouter";
+import { memoryLocation } from "wouter/memory-location";
 
 /* ─── The Game Cabinets & the Marble Table (NATIVE-PLAN §3.5) ───────
    The Game Rooms go native the way the plan splits them:
@@ -117,6 +121,24 @@ import ArcadeLeaderboard from "@/components/arcade/ArcadeLeaderboard";
 const SharkRunnerGame = lazy(() => import("@/components/arcade/SharkRunnerGame"));
 const RoyalSkeetGame = lazy(() => import("@/components/arcade/RoyalSkeetGame"));
 const CrownfallRunGame = lazy(() => import("@/components/arcade/CrownfallRunGame"));
+
+/* W9-B14 — the member-contests page, mounted whole behind its own
+   lazy door (the PanelEditor precedent: a 2D page rides a memory
+   Router so its wouter Links stay inside the mount and never walk
+   the palace out to a 2D route). Create, manage, draw the winner,
+   and the 100 VB winner announcement all ride inside the page —
+   the announce rail's confirmedFetch is the page's own, exactly
+   as on /contests. */
+const MemberContestsPage = lazy(() => import("@/pages/contests"));
+
+function MemberContestsStepthrough() {
+  const loc = useMemo(() => memoryLocation({ path: "/contests" }), []);
+  return (
+    <Router hook={loc.hook}>
+      <MemberContestsPage />
+    </Router>
+  );
+}
 const PartyRoomView = lazy(() =>
   import("@/pages/party").then((m) => ({ default: m.RoomView })),
 );
@@ -465,6 +487,22 @@ function ArcadeCabinetsPanel({ isLight }: { isLight: boolean }) {
       <ArcadeLeaderboard light={isLight} refreshNonce={boardNonce} />
       {/* What's being played for, and who already wears a crown. */}
       <ContestsWall isLight={isLight} />
+      {/* W9-B13 — Remix King member section, mounted whole: the
+          monthly house event's member face — enter + vote, splits
+          published up front — on the /api/remix-king/current rail
+          inside the component. The admin side already lives in the
+          Admin desk; this is the member half only. */}
+      <div data-testid="world-arcade-remix-king">
+        <RemixKingSection />
+      </div>
+      {/* W9-B14 — member contests, the /contests page mounted whole
+          (see MemberContestsStepthrough above): create, manage, draw
+          the winner, and the 100 VB winner announcement. */}
+      <div data-testid="world-arcade-member-contests">
+        <Suspense fallback={<StepthroughLoading label={t("worldPrimitives.gmWarmingUp")} />}>
+          <MemberContestsStepthrough />
+        </Suspense>
+      </div>
       {/* Link-game (Stack 50 wave 2, item W2-15): the /link-game
           redeem + the Settings installs card + the Bucs receipt
           shelf, as a native section (GameLinkDesk) on the

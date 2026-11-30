@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, Eye, GalleryHorizontalEnd, Heart, Music, Play } from "lucide-react";
 import { NativeCard } from "@/components/world/native/NativeCard";
+import { ShowcaseVideoTools } from "@/components/player-upgrades/ShowcaseVideoTools";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "@/components/world/native/NativeStates";
 import {
   SHOWCASE_TYPE_FILTERS,
@@ -256,6 +257,15 @@ export function ShowcaseDesk({ isLight }: { isLight: boolean }) {
                     {t("worldShowcaseDesk.likeFailed")}
                   </p>
                 ) : null}
+                {/* W9-B23 — the item's video tools, mounted whole:
+                    auto-chapters (150 VB generate, the panel's own
+                    confirmedFetch) + the thumbnail duel ride inside
+                    the component. It renders nothing for non-owners
+                    (the chapters read 404s for them), so no gating
+                    is needed here — the owner sees their tools. */}
+                <div data-testid="world-showcase-desk-video-tools">
+                  <ShowcaseVideoTools itemId={item.item.id} />
+                </div>
               </div>
             ) : null}
           </div>

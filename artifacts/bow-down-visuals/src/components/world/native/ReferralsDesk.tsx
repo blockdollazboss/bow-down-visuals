@@ -8,6 +8,7 @@ import {
   NativeLoadingState,
 } from "@/components/world/native/NativeStates";
 import { useDeskAuthHeaders } from "@/components/world/native/CreateDeskLeaf";
+import { FanLinksPanel } from "@/components/referrals/FanLinksPanel";
 import {
   REFERRALS_CONTEST_PATH,
   REFERRALS_ME_PATH,
@@ -230,6 +231,15 @@ export function ReferralsDesk({ isLight }: { isLight: boolean }) {
                   </div>
                 ))
               )}
+            </div>
+
+            {/* W9-B19 — Fan Links, mounted whole: the per-fan
+                attribution half of referrals — fans sharing MY work
+                with proven numbers, and my own fan links with copy
+                buttons — on the /api/fan-links rails inside the
+                panel, as on the Referrals page. */}
+            <div data-testid="world-referrals-fan-links">
+              <FanLinksPanel />
             </div>
           </>
         )}

@@ -8,6 +8,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
+import CourseBuilderPanel from "@/components/courses/CourseBuilderPanel";
 import { NativeCard } from "./NativeCard";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "./NativeStates";
 import { deskInputCls } from "./CreateDeskLeaf";
@@ -122,7 +123,7 @@ import {
    reaches the working desk; a signed-out walker who somehow lands
    here gets the sign-in pitch, never a dead button. */
 
-type AcademyTab = "courses" | "tutorials" | "guides" | "mycourses";
+type AcademyTab = "courses" | "tutorials" | "guides" | "mycourses" | "authoring";
 
 /* The tutorials seam's category label table stays the English
    fallback of record (shared with the 2D TutorialsPanel); this desk
@@ -183,6 +184,7 @@ export function AcademyDesk({ isLight, isGuest }: { isLight: boolean; isGuest?: 
     { key: "tutorials", label: t("worldRemainder.acdTabTutorials") },
     { key: "guides", label: t("worldRemainder.acdTabGuides") },
     { key: "mycourses", label: t("worldRemainder.acdTabMyCourses") },
+    { key: "authoring", label: t("wave9.academyDesk.authorTab") },
   ];
 
   return (
@@ -213,8 +215,16 @@ export function AcademyDesk({ isLight, isGuest }: { isLight: boolean; isGuest?: 
         <TutorialsShelf isLight={isLight} />
       ) : tab === "guides" ? (
         <GuidesShelf isLight={isLight} onOpenAcademy={() => setTab("courses")} />
-      ) : (
+      ) : tab === "mycourses" ? (
         <MyCoursesShelf isLight={isLight} />
+      ) : (
+        /* W9-B20 — Course Builder authoring, mounted whole as the
+            seller tab: create + curriculum + publish on the store
+            rail, the price typed by the creator, exactly as in the
+            seller Store Dashboard. */
+        <div data-testid="world-academy-course-builder">
+          <CourseBuilderPanel />
+        </div>
       )}
     </div>
   );
@@ -306,7 +316,7 @@ function CoursesShelf({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildLearningPathPayload({ goals, niche, level, platforms, hours })),
         overrideCost: ACADEMY_CREDIT_COST_VISUAL_BUCS,
-        overrideFeature: "Academy Learning Path",
+        overrideFeature: t("wave9.academyDesk.learningPathFeature"),
       });
       const parsed = await readPaid(res, parseLearningPath, t("worldRemainder.acdPathFailedRefund"));
       if (parsed) setLearningPath(parsed);
@@ -330,7 +340,7 @@ function CoursesShelf({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildLessonPayload(course.id, lessonId)),
         overrideCost: ACADEMY_CREDIT_COST_VISUAL_BUCS,
-        overrideFeature: "Academy Lesson",
+        overrideFeature: t("wave9.academyDesk.lessonFeature"),
       });
       if (res === null) { setActiveLessonKey(null); return; }
       const parsed = await readPaid(res, parseGeneratedLesson, t("worldRemainder.acdLessonFailedRefund"));
@@ -364,7 +374,7 @@ function CoursesShelf({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildAskPayload(course.id, question)),
         overrideCost: ACADEMY_CREDIT_COST_VISUAL_BUCS,
-        overrideFeature: "Academy Ask the Coach",
+        overrideFeature: t("wave9.academyDesk.askCoachFeature"),
       });
       const answer = await readPaid(res, parseCoachAnswer, t("worldRemainder.acdCoachFailedRefund"));
       if (answer) {
