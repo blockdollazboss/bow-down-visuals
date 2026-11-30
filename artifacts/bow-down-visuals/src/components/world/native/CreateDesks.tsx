@@ -1871,11 +1871,11 @@ export function CoverArtDesk(props: CreateDeskProps) {
     if (!file) return;
     const verdict = cartoonizeFileVerdict(file);
     if (verdict === "not-image") {
-      setImageError(t("cartoonStudio.errorNotImage", { defaultValue: "That file isn't an image — choose a photo." }));
+      setImageError(t("cartoonStudio.errorNotImage"));
       return;
     }
     if (verdict === "too-large") {
-      setImageError(t("cartoonStudio.errorImageTooLarge", { defaultValue: "That photo is over 10 MB — pick a smaller one." }));
+      setImageError(t("cartoonStudio.errorImageTooLarge"));
       return;
     }
     setImageError(null);
@@ -2058,7 +2058,7 @@ export function CoverArtDesk(props: CreateDeskProps) {
                     : "border-white/15 text-white/75 hover:text-white"
               }`}
             >
-              {t("worldPhotoDesk.modeWords", { defaultValue: "Draw from words" })}
+              {t("worldPhotoDesk.modeWords")}
             </button>
             <button
               type="button"

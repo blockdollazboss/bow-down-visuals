@@ -6988,7 +6988,26 @@
     "cursorDescription": "Pick the custom cursor that follows you around the site.",
     "cursorButton": "Choose cursor",
     "kicker": "Account",
-    "jumpThemePacks": "Theme packs & device kits ↓"
+    "jumpThemePacks": "Theme packs & device kits ↓",
+    "contentWarnings": {
+      "hideDesc": "Always hide posts with this label from my feeds — no cover, no reveal.",
+      "loadError": "Couldn't load your content warning settings.",
+      "retry": "Retry",
+      "saveFailed": "Couldn't save that — try again",
+      "saved": "Content warning settings saved",
+      "subtitle": "Creators label their own posts. Labelled media stays covered until you tap to reveal it — or hide a label from your feeds completely, for you only.",
+      "title": "Content warnings"
+    },
+    "pushDenied": "Notifications are blocked in your browser settings.",
+    "pushDescription": "Real pings on your phone and computer — not just the bell. You choose what earns a ping.",
+    "pushError": "Something went wrong — try again.",
+    "pushNotConfigured": "Device pings aren't switched on for the site yet — the bell still catches everything.",
+    "pushPrefsError": "Your alert choices couldn't load — tap to retry.",
+    "pushPrefsNote": "These choices apply on every device. Turning one off silences the ping — the bell still keeps the record.",
+    "pushSignedOut": "Sign in to turn on device pings.",
+    "pushThisDevice": "Ping this device",
+    "pushTitle": "Device notifications",
+    "pushUnsupported": "This browser can't receive device pings."
   },
   "social-proof": {
     "title": "Prueba social",
@@ -11792,7 +11811,35 @@
     "preorderHelp": "Fans pay in full today, and the product is delivered automatically on the release date you set. Digital products only.",
     "preorderReleaseLabel": "Release date and time",
     "preorderProofToggle": "Design-proof step (made to order)",
-    "preorderProofHelp": "Physical products pre-order as made to order: fans reserve with no charge, you send a design proof, and they are charged only when they approve it."
+    "preorderProofHelp": "Physical products pre-order as made to order: fans reserve with no charge, you send a design proof, and they are charged only when they approve it.",
+    "pos": {
+      "awaitingTitle": "Customer scans & pays on their phone",
+      "cashFailed": "Could not record the cash sale.",
+      "cashTitle": "Cash sale recorded",
+      "chargeFailed": "Could not start the payment. Nothing was charged.",
+      "chargeQr": "Charge by QR / payment link",
+      "clear": "Clear",
+      "copied": "Copied",
+      "copy": "Copy",
+      "emptyCart": "Tap products to build the sale.",
+      "feeNote": "The customer pays the total above — your listed prices, nothing added. For card payments the standard 5% platform fee comes out of your cut, exactly like an online sale; the exact split is shown on the payment screen. Cash has no fee.",
+      "intro": "Selling face to face — at a show, a pop-up, or on the street? Ring up your products here and let the customer pay by QR code or payment link, or record a cash sale.",
+      "laterNote": "If the customer pays later using this link, the sale still records automatically. Starting a new sale doesn't cancel their link.",
+      "linkLabel": "Or send them the payment link",
+      "newSale": "New sale",
+      "noProducts": "No live products yet — add a product below first, then you can sell it in person.",
+      "paidFreeDetail": "No payment was needed for these items, and none was taken. The sale is recorded in your shop sales.",
+      "paidTitle": "Payment confirmed — sale recorded",
+      "scopeNote": "In-person selling here works by QR code or payment link: your customer pays on their own phone with their card, through the same secure checkout as your online shop. There is no card reader and no tap-to-pay — card readers need separate reader hardware, which this version doesn't include.",
+      "total": "Total",
+      "waiting": "Waiting for payment…",
+      "paidDetail": "The customer paid {{gross}}. The 5% platform fee ({{fee}}) came out of your cut, same as an online sale — you receive {{net}}. It shows in your shop sales like any other order.",
+      "cashDetail": "{{total}} is logged in your Money Tracker as in-person cash. No platform fee on cash — the money is already in your hand. You can edit or remove the entry any time in the Money Tracker.",
+      "awaitingDetail": "{{count}} {{itemWord}} — {{gross}} total. The 5% platform fee ({{fee}}) comes out of your cut; you receive {{net}}. This screen updates on its own when the payment lands.",
+      "recordCash": "Record {{total}} cash sale",
+      "itemSingular": "item",
+      "itemPlural": "items"
+    }
   },
   "mixMaster": {
     "back": "Atrás",
@@ -14790,6 +14837,9 @@
       "candidateMeta": "Cycle {{used}}/{{max}} · {{reason}}",
       "recentDecisions": "Recent decisions: {{labels}}",
       "generateFailed": "Couldn't generate proposals."
+    },
+    "audioDeskRemainder": {
+      "transcribeFeature": "Transcribe"
     }
   },
   "library": {
@@ -17058,7 +17108,9 @@
     "download": "Descargar",
     "alsoTry": "Prueba también",
     "alsoTryMusicVideo": "Estilo Cartoon Music Video",
-    "alsoTryEditRecipe": "Receta de edición Kids / Cartoon"
+    "alsoTryEditRecipe": "Receta de edición Kids / Cartoon",
+    "errorImageTooLarge": "That photo is over 10 MB — pick a smaller one.",
+    "errorNotImage": "That file isn't an image — choose a photo."
   },
   "bgStudio": {
     "uploadNotImage": "Elige un archivo de imagen.",
@@ -20234,7 +20286,8 @@
     "yourTracksHeading": "Tus pistas",
     "yoursSectionLabel": "Tuyo",
     "shelfLoadErrorLine": "This shelf couldn't load — what you have is safe, it just didn't come through.",
-    "shelfRetryBtn": "Try again"
+    "shelfRetryBtn": "Try again",
+    "stemFilesReady": "{{count}} stem file(s) ready"
   },
   "worldCoachMoney": {
     "bcAvgViews": "Vistas promedio",
@@ -34111,6 +34164,17 @@
     "uploadTooLarge": "That photo is over 5 MB — pick a smaller one.",
     "useDeskPhotoProduct": "Use the desk photo as the product",
     "useDeskPhotoRef": "Use the desk photo as the face reference",
-    "yourPhoto": "Your photo"
+    "yourPhoto": "Your photo",
+    "modeWords": "Draw from words"
+  },
+  "monthWrapped": {
+    "loadError": "Couldn't load your Wrapped preference.",
+    "retry": "Retry",
+    "saveFailed": "Couldn't save — try again.",
+    "saved": "Wrapped preference saved.",
+    "settingsSubtitle": "A monthly recap of your real plays, sales and new fans, waiting in Analytics.",
+    "settingsTitle": "Your Month, Wrapped",
+    "toggleDesc": "On: one recap per month is made from your real numbers and docked in Analytics — it shares only when you tap Share. Off: no recap is made at all.",
+    "toggleTitle": "Make my monthly Wrapped"
   }
 }

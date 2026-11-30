@@ -455,13 +455,13 @@ function PushSection({ isLight }: { isLight: boolean }) {
     <SectionShell
       isLight={isLight}
       icon={<BellRing className="h-4 w-4" />}
-      title={t("settings.pushTitle", { defaultValue: "Device notifications" })}
-      subtitle={t("settings.pushDescription", { defaultValue: "Real pings on your phone and computer — not just the bell. You choose what earns a ping." })}
+      title={t("settings.pushTitle")}
+      subtitle={t("settings.pushDescription")}
       testid="world-settings-push"
     >
       <SwitchRow
         isLight={isLight}
-        label={t("settings.pushThisDevice", { defaultValue: "Ping this device" })}
+        label={t("settings.pushThisDevice")}
       >
         {master === "loading" || master === "working" ? (
           <Loader2 className="h-5 w-5 animate-spin text-[#d4af37]" />
@@ -469,17 +469,17 @@ function PushSection({ isLight }: { isLight: boolean }) {
           <DeskSwitch
             isLight={isLight}
             on={master === "on"}
-            label={t("settings.pushThisDevice", { defaultValue: "Ping this device" })}
+            label={t("settings.pushThisDevice")}
             onToggle={(next) => void toggleMaster(next)}
             testid="world-settings-push-master"
           />
         ) : (
           <span className={`text-xs ${muted}`} data-testid="world-settings-push-state">
-            {master === "signed-out" && t("settings.pushSignedOut", { defaultValue: "Sign in to turn on device pings." })}
-            {master === "unsupported" && t("settings.pushUnsupported", { defaultValue: "This browser can't receive device pings." })}
-            {master === "denied" && t("settings.pushDenied", { defaultValue: "Notifications are blocked in your browser settings." })}
-            {master === "not-configured" && t("settings.pushNotConfigured", { defaultValue: "Device pings aren't switched on for the site yet — the bell still catches everything." })}
-            {master === "error" && t("settings.pushError", { defaultValue: "Something went wrong — try again." })}
+            {master === "signed-out" && t("settings.pushSignedOut")}
+            {master === "unsupported" && t("settings.pushUnsupported")}
+            {master === "denied" && t("settings.pushDenied")}
+            {master === "not-configured" && t("settings.pushNotConfigured")}
+            {master === "error" && t("settings.pushError")}
           </span>
         )}
       </SwitchRow>
@@ -493,7 +493,7 @@ function PushSection({ isLight }: { isLight: boolean }) {
             data-testid="world-settings-push-prefs-error"
           >
             <AlertTriangle className="h-3.5 w-3.5" />
-            {t("settings.pushPrefsError", { defaultValue: "Your alert choices couldn't load — tap to retry." })}
+            {t("settings.pushPrefsError")}
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
         ) : prefs === null ? (
@@ -519,7 +519,7 @@ function PushSection({ isLight }: { isLight: boolean }) {
           ))
         )}
         <p className={`mt-1 text-xs ${muted}`}>
-          {t("settings.pushPrefsNote", { defaultValue: "These choices apply on every device. Turning one off silences the ping — the bell still keeps the record." })}
+          {t("settings.pushPrefsNote")}
         </p>
       </div>
     </SectionShell>
@@ -1193,11 +1193,11 @@ function ContentWarningSection({ isLight }: { isLight: boolean }) {
     try {
       const saved = await setContentWarningPreferences(getAccessToken, nextList);
       setHidden(saved);
-      setNote(t("settings.contentWarnings.saved", { defaultValue: "Content warning settings saved" }));
+      setNote(t("settings.contentWarnings.saved"));
       setNoteFailed(false);
     } catch {
       setHidden(prev);
-      setNote(t("settings.contentWarnings.saveFailed", { defaultValue: "Couldn't save that — try again" }));
+      setNote(t("settings.contentWarnings.saveFailed"));
       setNoteFailed(true);
     } finally {
       setSaving(null);
@@ -1210,17 +1210,15 @@ function ContentWarningSection({ isLight }: { isLight: boolean }) {
     <SectionShell
       isLight={isLight}
       icon={<EyeOff className="h-4 w-4" />}
-      title={t("settings.contentWarnings.title", { defaultValue: "Content warnings" })}
-      subtitle={t("settings.contentWarnings.subtitle", {
-        defaultValue: "Creators label their own posts. Labelled media stays covered until you tap to reveal it — or hide a label from your feeds completely, for you only.",
-      })}
+      title={t("settings.contentWarnings.title")}
+      subtitle={t("settings.contentWarnings.subtitle")}
       testid="world-settings-content-warnings"
     >
       {loadError ? (
         <LoadErrorRow
           isLight={isLight}
-          message={t("settings.contentWarnings.loadError", { defaultValue: "Couldn't load your content warning settings." })}
-          retryLabel={t("settings.contentWarnings.retry", { defaultValue: "Retry" })}
+          message={t("settings.contentWarnings.loadError")}
+          retryLabel={t("settings.contentWarnings.retry")}
           onRetry={() => setRetryNonce((n) => n + 1)}
           testid="world-settings-content-warnings-error"
         />
@@ -1231,9 +1229,7 @@ function ContentWarningSection({ isLight }: { isLight: boolean }) {
               key={label}
               isLight={isLight}
               label={CONTENT_WARNING_DISPLAY_NAMES[label]}
-              blurb={t("settings.contentWarnings.hideDesc", {
-                defaultValue: "Always hide posts with this label from my feeds — no cover, no reveal.",
-              })}
+              blurb={t("settings.contentWarnings.hideDesc")}
             >
               <DeskSwitch
                 isLight={isLight}
@@ -2532,16 +2528,14 @@ export function AccountSettingsDesk({ isLight }: { isLight: boolean }) {
         path={MONTH_WRAPPED_PREFS_PATH}
         testid="world-settings-month-wrapped"
         icon={<CalendarRange className="h-4 w-4" />}
-        title={t("monthWrapped.settingsTitle", { defaultValue: "Your Month, Wrapped" })}
-        subtitle={t("monthWrapped.settingsSubtitle", { defaultValue: "A monthly recap of your real plays, sales and new fans, waiting in Analytics." })}
-        toggleTitle={t("monthWrapped.toggleTitle", { defaultValue: "Make my monthly Wrapped" })}
-        toggleDesc={t("monthWrapped.toggleDesc", {
-          defaultValue: "On: one recap per month is made from your real numbers and docked in Analytics — it shares only when you tap Share. Off: no recap is made at all.",
-        })}
-        savedText={t("monthWrapped.saved", { defaultValue: "Wrapped preference saved." })}
-        saveFailedText={t("monthWrapped.saveFailed", { defaultValue: "Couldn't save — try again." })}
-        loadErrorText={t("monthWrapped.loadError", { defaultValue: "Couldn't load your Wrapped preference." })}
-        retryText={t("monthWrapped.retry", { defaultValue: "Retry" })}
+        title={t("monthWrapped.settingsTitle")}
+        subtitle={t("monthWrapped.settingsSubtitle")}
+        toggleTitle={t("monthWrapped.toggleTitle")}
+        toggleDesc={t("monthWrapped.toggleDesc")}
+        savedText={t("monthWrapped.saved")}
+        saveFailedText={t("monthWrapped.saveFailed")}
+        loadErrorText={t("monthWrapped.loadError")}
+        retryText={t("monthWrapped.retry")}
       />
       <CurrencySection isLight={isLight} />
       <EnabledToggleSection
