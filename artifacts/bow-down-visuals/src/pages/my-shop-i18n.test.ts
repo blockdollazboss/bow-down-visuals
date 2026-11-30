@@ -14,7 +14,7 @@ for (const loc of LOCALES) { const cat = JSON.parse(read(`../locales/${loc}.json
 describe("myShop i18n", () => {
   const en = CATS.en!;
   const nsKeys = Object.keys(en);
-  it("en carries the full namespace (186 keys)", () => { expect(nsKeys.length).toBe(186); });
+  it("en carries the full namespace (212 keys)", () => { expect(nsKeys.length).toBe(212); });
   it("every catalog same key set, non-empty", () => {
     for (const loc of LOCALES) {
       expect(Object.keys(CATS[loc]!).sort(), loc).toEqual(nsKeys.sort());

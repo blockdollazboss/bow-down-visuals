@@ -14,7 +14,9 @@
  * it with subsLoadError / subsRetryNonce, scoped to the dashboard
  * section. This file pins that shape in source, like the sibling
  * honest-load pins (the FE suite runs in node, no DOM). The error
- * box copy is hardcoded English in the page and pinned as literals;
+ * box copy is keyed English (Wave 9): the page calls
+ * t("email-list.…") and the copy lives in src/locales/en.json, so
+ * the pins assert the key in source plus the resolved en value;
  * the empty panel's copy rides an i18n key, which gets the catalog
  * block below.
  */
@@ -42,8 +44,11 @@ function flat(o: unknown, p = "", out: Record<string, string> = {}): Record<stri
 
 describe("failure path — a failed lists load never reads as no lists yet", () => {
   it("the lists loader throws on a non-ok response and records the error state in its catch", () => {
-    expect(listsLoader).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn\'t load your lists."));');
+    expect(listsLoader).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_load_your_lists")));');
     expect(listsLoader).toContain("if (!listsLoadedRef.current) setLoadError(true);");
+    expect(flat(JSON.parse(read("../locales/en.json")))["email-list.couldn_t_load_your_lists"]).toBe(
+      "Couldn't load your lists.",
+    );
   });
 
   it("a successful lists load records the lists and always clears loading", () => {
@@ -58,19 +63,28 @@ describe("failure path — a failed lists load never reads as no lists yet", () 
   });
 
   it("failure renders the error box with a retry wired to the real loader", () => {
-    expect(page).toContain("Couldn't load your lists.");
-    expect(page).toContain("your lists and subscribers are safe, this page just couldn't load them.");
+    expect(page).toContain('t("email-list.couldn_t_load_your_lists")');
+    expect(page).toContain('t("email-list.something_went_wrong_on_our_end_your_lists")');
     expect(page).toContain("onClick={() => setRetryNonce((n) => n + 1)}");
-    expect(page).toContain("Try again");
+    expect(page).toContain('t("shop.retryLoad")');
+    const enFlat = flat(JSON.parse(read("../locales/en.json")));
+    expect(enFlat["email-list.couldn_t_load_your_lists"]).toBe("Couldn't load your lists.");
+    expect(enFlat["email-list.something_went_wrong_on_our_end_your_lists"]).toContain(
+      "your lists and subscribers are safe, this page just couldn't load them.",
+    );
+    expect(enFlat["shop.retryLoad"]).toBe("Try again");
   });
 
   it("the subscribers loader mirrors it with its own scoped error state and retry", () => {
-    expect(subsLoader).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn\'t load subscribers."));');
+    expect(subsLoader).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_load_subscribers")));');
     expect(subsLoader).toContain("setSubscribers(data.subscribers ?? []);");
     expect(subsLoader).toContain("if (subsLoadedForRef.current !== listId) setSubsLoadError(true);");
-    expect(page).toContain("Couldn't load your subscribers.");
+    expect(page).toContain('t("email-list.couldn_t_load_your_subscribers")');
     expect(page).toContain("onClick={() => setSubsRetryNonce((n) => n + 1)}");
     expect(page).toContain("{subsLoadError ? (");
+    const enFlat = flat(JSON.parse(read("../locales/en.json")));
+    expect(enFlat["email-list.couldn_t_load_subscribers"]).toBe("Couldn't load subscribers.");
+    expect(enFlat["email-list.couldn_t_load_your_subscribers"]).toBe("Couldn't load your subscribers.");
   });
 });
 

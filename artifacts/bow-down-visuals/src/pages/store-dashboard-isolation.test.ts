@@ -91,7 +91,6 @@ describe("store-dashboard.tsx — census-34 structure (source pins)", () => {
     "store-offers-inbox",
     "store-earnings-hero",
     "store-push-prompt",
-    "store-connect-payout",
     /* Stack 20 item 7 (calendar-sync): the CalendarSyncCard mounted
        between the payout card and the overview grid — isolated like
        every other section. */
@@ -99,8 +98,6 @@ describe("store-dashboard.tsx — census-34 structure (source pins)", () => {
     "store-overview-grid",
     "store-pixels",
     "store-tab-products",
-    "store-course-builder",
-    "store-shopify-bridge",
     "store-tab-orders",
     "store-tab-discounts",
     "store-tab-reviews",
@@ -110,10 +107,23 @@ describe("store-dashboard.tsx — census-34 structure (source pins)", () => {
     expect(pageSource).toContain(`<SectionBoundary name="${slug}">`);
   });
 
+  /* Three boundary names are keyed English (Wave 9): the name rides
+     t("storeDashboard.…") and resolves to the same slug in en. */
+  it.each([
+    ["store-connect-payout", "storeConnectPayout"],
+    ["store-course-builder", "storeCourseBuilder"],
+    ["store-shopify-bridge", "storeShopifyBridge"],
+  ] as const)("wraps section %s in its own boundary (keyed name)", (slug, key) => {
+    expect(pageSource).toContain(`<SectionBoundary name={t("storeDashboard.${key}")}>`);
+    const en = JSON.parse(read("../locales/en.json")) as Record<string, Record<string, string>>;
+    expect(en.storeDashboard[key]).toBe(slug);
+  });
+
   it("carries exactly 15 boundary usages", () => {
     /* 14 at the census-34 pin; +1 for Stack 20 item 7 (calendar-sync),
        which mounted CalendarSyncCard in its own store-calendar-sync
-       boundary without bumping this pin. */
-    expect(pageSource.match(/<SectionBoundary name="store-/g) ?? []).toHaveLength(15);
+       boundary without bumping this pin. Three of the fifteen carry
+       a keyed name (Wave 9), so the count spans both forms. */
+    expect(pageSource.match(/<SectionBoundary name=/g) ?? []).toHaveLength(15);
   });
 });

@@ -12,8 +12,8 @@
  * This file pins that shape in source, like the sibling honest-load
  * pins (the FE suite runs in node, no DOM). The page-level copy runs
  * through i18n keys, so the keys are pinned plus a catalog block;
- * the fan/recovery error lines are hardcoded English literals and
- * are pinned as literals.
+ * the fan/recovery error lines are keyed English too (Wave 9) and
+ * are pinned as key in source plus resolved en value.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -68,13 +68,19 @@ describe("failure path — a failed fan-club load never reads as a brand-new acc
   });
 
   it("the fan error branch carries copy and a retry wired to loadMine", () => {
-    expect(page).toContain("Couldn't load your memberships — try again.");
+    expect(page).toContain('t("memberships.couldnTLoadYourMemberships")');
     expect(page).toContain("onClick={() => void loadMine()}");
+    expect(flat(JSON.parse(read("../locales/en.json")) as unknown)["memberships.couldnTLoadYourMemberships"]).toBe(
+      "Couldn't load your memberships — try again.",
+    );
   });
 
   it("the recovery error branch carries copy and a retry wired to loadRecovery", () => {
-    expect(page).toContain("Couldn't load the recovery list — try again.");
+    expect(page).toContain('t("memberships.couldnTLoadRecoveryList")');
     expect(page).toContain("onClick={() => void loadRecovery()}");
+    expect(flat(JSON.parse(read("../locales/en.json")) as unknown)["memberships.couldnTLoadRecoveryList"]).toBe(
+      "Couldn't load the recovery list — try again.",
+    );
   });
 });
 

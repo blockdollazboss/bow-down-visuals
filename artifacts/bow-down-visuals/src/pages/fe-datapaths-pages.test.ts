@@ -107,7 +107,12 @@ describe("groups — auxiliary member query fails soft (S27-37)", () => {
 
   it("the grid's ErrorBox is driven only by the main load error, badges degrade to an inline note", () => {
     expect(groups).toContain("myIdsError && user");
-    expect(groups).toContain("crew badges couldn't load just now");
+    expect(groups).toContain('t("groups.your_crew_badges_couldn_t_load_just_now_the")');
+    const en = JSON.parse(readFileSync(new URL("../locales/en.json", import.meta.url), "utf8")) as Record<
+      string,
+      Record<string, string>
+    >;
+    expect(en.groups.your_crew_badges_couldn_t_load_just_now_the).toContain("crew badges couldn't load just now");
   });
 });
 

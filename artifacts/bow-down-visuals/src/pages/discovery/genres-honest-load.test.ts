@@ -10,15 +10,17 @@
  * (loading) branch, with the error branch's retry bumping
  * retryNonce to re-run the real effect. This file pins that shape
  * in source, like the sibling honest-load pins (the FE suite runs
- * in node, no DOM). The error/empty copy is hardcoded English in
- * the page, so the literals are pinned and there is no catalog
- * block.
+ * in node, no DOM). The error/empty copy is keyed English (Wave 9):
+ * the page calls t("discoveryGenres.…") and the copy lives in
+ * src/locales/en.json, so the pins assert the key in source plus
+ * the resolved en value.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const page = read("./genres.tsx");
+const en = JSON.parse(read("../../locales/en.json")) as Record<string, Record<string, string>>;
 const loadAt = page.indexOf("const r = await fetch(`/api/discovery/genres");
 const loader = page.slice(loadAt, page.indexOf("}, [vertical, retryNonce]);", loadAt));
 
@@ -38,10 +40,15 @@ describe("failure path — a failed genres load never reads as no genres tagged"
   });
 
   it("failure renders the error panel with a retry wired to the real load", () => {
-    expect(page).toContain("Couldn't load the genres.");
-    expect(page).toContain("that's not the same as no genres tagged yet.");
+    expect(page).toContain('t("discoveryGenres.couldn_t_load_the_genres")');
+    expect(page).toContain('t("discoveryGenres.something_went_wrong_on_our_end_that_s_not")');
     expect(page).toContain("onClick={() => setRetryNonce((n) => n + 1)}");
-    expect(page).toContain("Try again");
+    expect(page).toContain('t("shop.retryLoad")');
+    expect(en.discoveryGenres.couldn_t_load_the_genres).toBe("Couldn't load the genres.");
+    expect(en.discoveryGenres.something_went_wrong_on_our_end_that_s_not).toContain(
+      "that's not the same as no genres tagged yet.",
+    );
+    expect(en.shop.retryLoad).toBe("Try again");
   });
 });
 
@@ -53,6 +60,7 @@ describe("loading and genuine-empty paths stay distinct from failure", () => {
     expect(errorAt).toBeGreaterThan(-1);
     expect(loadingAt).toBeGreaterThan(errorAt);
     expect(emptyAt).toBeGreaterThan(loadingAt);
-    expect(page).toContain('title="No genres tagged yet"');
+    expect(page).toContain('title={t("discoveryGenres.no_genres_tagged_yet")}');
+    expect(en.discoveryGenres.no_genres_tagged_yet).toBe("No genres tagged yet");
   });
 });

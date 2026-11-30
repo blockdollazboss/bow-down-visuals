@@ -14,15 +14,17 @@
  * the retry nonce feeding the real load effect, before the notfound
  * screen — a failed load can never dress up as a missing stream.
  * This file pins that shape in source, like the sibling honest-load
- * pins (the FE suite runs in node, no DOM). The copy is hardcoded
- * English in the page, so the literals are pinned and there is no
- * catalog block.
+ * pins (the FE suite runs in node, no DOM). The copy is keyed
+ * English (Wave 9): the page calls t("liveWatch.…") and the copy
+ * lives in src/locales/en.json, so the pins assert the key in
+ * source plus the resolved en value.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const page = read("./live-watch.tsx");
+const en = JSON.parse(read("../locales/en.json")) as Record<string, Record<string, string>>;
 const fetchAt = page.indexOf("const fetchStream = useCallback(async (): Promise<LiveStreamDto | null> => {");
 const fetchLoader = page.slice(fetchAt, page.indexOf("/* Initial load (and manual retries). */", fetchAt));
 const effectAt = page.indexOf("/* Initial load (and manual retries). */");
@@ -46,11 +48,15 @@ describe("failure path — a failed stream load never reads as a missing stream"
   });
 
   it("failure renders the error screen with copy and a retry wired to the real load effect", () => {
-    expect(page).toContain("Couldn't load this stream.");
-    expect(page).toContain("the stream may well be live, it just couldn't load right now.");
+    expect(page).toContain('t("liveWatch.couldnTLoadThisStream")');
+    expect(page).toContain('t("liveWatch.somethingWentWrongOnOur")');
     /* both the load-error retry and the player reconnect bump the
        nonce the load effect depends on */
     expect(page.match(/onClick=\{\(\) => setRetryNonce\(\(n\) => n \+ 1\)\}/g)).toHaveLength(2);
+    expect(en.liveWatch.couldnTLoadThisStream).toBe("Couldn't load this stream.");
+    expect(en.liveWatch.somethingWentWrongOnOur).toContain(
+      "the stream may well be live, it just couldn't load right now.",
+    );
   });
 });
 
@@ -62,6 +68,7 @@ describe("loading, error and notfound screens stay distinct and ordered", () => 
     expect(loadingAt).toBeGreaterThan(-1);
     expect(errorAt).toBeGreaterThan(loadingAt);
     expect(notfoundAt).toBeGreaterThan(errorAt);
-    expect(page).toContain("That stream doesn't exist.");
+    expect(page).toContain('t("liveWatch.thatStreamDoesnTExist")');
+    expect(en.liveWatch.thatStreamDoesnTExist).toBe("That stream doesn't exist.");
   });
 });

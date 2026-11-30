@@ -16,8 +16,10 @@
  * loading, then the error panel with a retry wired to retryNonce
  * (which re-runs the real effect), and the tabs — the only place the
  * queue/drafts/posted empty states live — only after both. The error
- * copy is hardcoded English in the page, so the literals are pinned;
- * the loading/empty copy rides i18n keys, pinned in all 10 catalogs.
+ * copy is keyed English (Wave 9): the page calls t("scheduler.…")
+ * and the copy lives in src/locales/en.json, so the pins assert the
+ * key in source plus the resolved en value; the loading/empty copy
+ * rides i18n keys, pinned in all 10 catalogs.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -61,16 +63,22 @@ describe("failure path — a failed posts load never reads as nothing scheduled"
   });
 
   it("failure renders the error panel with its copy and a retry wired to the real load", () => {
-    expect(page).toContain("Couldn't load your scheduled posts.");
-    expect(page).toContain("Something went wrong on our end — your posts are safe, this page just couldn't reach them.");
+    expect(page).toContain('t("scheduler.couldn_t_load_your_scheduled_posts")');
+    expect(page).toContain('t("scheduler.something_went_wrong_on_our_end_your_posts")');
     expect(page).toContain("onClick={() => setRetryNonce((n) => n + 1)}");
+    expect(flat(JSON.parse(read("../locales/en.json")) as unknown)["scheduler.couldn_t_load_your_scheduled_posts"]).toBe(
+      "Couldn't load your scheduled posts.",
+    );
+    expect(flat(JSON.parse(read("../locales/en.json")) as unknown)["scheduler.something_went_wrong_on_our_end_your_posts"]).toContain(
+      "your posts are safe, this page just couldn't reach them.",
+    );
   });
 });
 
 describe("loading and genuine-empty paths stay distinct from failure", () => {
   it("the empty tab states render only after the loading and error branches", () => {
     const loadingAt = page.indexOf('t("scheduler.loading")');
-    const errorAt = page.indexOf("Couldn't load your scheduled posts.");
+    const errorAt = page.indexOf('t("scheduler.couldn_t_load_your_scheduled_posts")');
     const emptyAt = page.indexOf('t("scheduler.queue.emptyTitle")');
     expect(loadingAt).toBeGreaterThan(-1);
     expect(errorAt).toBeGreaterThan(loadingAt);

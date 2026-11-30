@@ -102,10 +102,15 @@ describe("FanClubJoin — the Test mode badge rides the payload's testMode (A4-1
 
   it("the badge renders behind the fail-safe gate, never unconditionally", () => {
     const gateAt = fanClub.indexOf("{testMode !== false && (");
-    const badgeAt = fanClub.indexOf(">Test mode</span>");
+    const badgeAt = fanClub.indexOf('t("memberships.testMode")');
     expect(gateAt).toBeGreaterThan(-1);
     expect(badgeAt).toBeGreaterThan(gateAt);
     /* Exactly one badge, and it is the gated one. */
-    expect(fanClub.match(/>Test mode<\/span>/g)?.length).toBe(1);
+    expect(fanClub.match(/t\("memberships\.testMode"\)/g)?.length).toBe(1);
+    const en = JSON.parse(readFileSync(new URL("../locales/en.json", import.meta.url), "utf8")) as Record<
+      string,
+      Record<string, string>
+    >;
+    expect(en.memberships.testMode).toBe("Test mode");
   });
 });

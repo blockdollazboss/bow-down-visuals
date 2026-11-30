@@ -24,6 +24,7 @@ const earnings = read("pages/earnings.tsx");
 const memberships = read("pages/memberships.tsx");
 const saved = read("pages/saved.tsx");
 const discordRoles = read("components/DiscordRoleSyncSettings.tsx");
+const en = JSON.parse(read("locales/en.json")) as Record<string, Record<string, string>>;
 
 /** The block of `src` starting at `marker` — used to prove a door lives
  *  inside the state it belongs to, not somewhere else on the page. */
@@ -69,17 +70,20 @@ describe("Game Links settings — empty-state door (Wave 2, census area 3 cand. 
 
 describe("My Music — empty library door", () => {
   it("the empty state carries a door to /storefronts", () => {
-    const block = blockAfter(myMusic, "Nothing here yet");
+    const block = blockAfter(myMusic, 't("myMusic.nothing_here_yet")');
     expect(block).toContain('data-testid="my-music-browse-drops"');
     expect(block).toContain('href="/storefronts"');
-    expect(block).toContain("Browse the drops");
+    expect(block).toContain('t("myMusic.browse_the_drops")');
+    expect(en.myMusic.nothing_here_yet).toBe("Nothing here yet");
+    expect(en.myMusic.browse_the_drops).toBe("Browse the drops");
   });
 
   it("the door is one unconditional element (both themes reach it)", () => {
     const block = blockAfter(myMusic, 'data-testid="my-music-browse-drops"', 400);
     const doorOnly = block.slice(0, block.indexOf("</Link>"));
     expect(doorOnly).not.toContain("isLight");
-    expect(doorOnly).toContain("Browse the drops");
+    expect(doorOnly).toContain('t("myMusic.browse_the_drops")');
+    expect(en.myMusic.browse_the_drops).toBe("Browse the drops");
   });
 });
 
@@ -132,19 +136,23 @@ describe("Earnings — zero state hands back to the surfaces that fill it", () =
 
 describe("Memberships — 'Your memberships' empty door", () => {
   it("the empty fan-club card carries a door to /explore", () => {
-    const block = blockAfter(memberships, "You're not a member of any fan club yet");
+    const block = blockAfter(memberships, 't("memberships.youReNotMemberOf")');
     expect(block).toContain('data-testid="memberships-find-creators"');
     expect(block).toContain('href="/explore"');
-    expect(block).toContain("Find creators to join");
+    expect(block).toContain('t("memberships.findCreatorsToJoin")');
+    expect(en.memberships.youReNotMemberOf).toContain("You're not a member of any fan club yet");
+    expect(en.memberships.findCreatorsToJoin).toBe("Find creators to join");
   });
 });
 
 describe("Saved — empty bookmarks door", () => {
   it("the empty state carries a door to /explore", () => {
-    const block = blockAfter(saved, "Nothing saved here yet");
+    const block = blockAfter(saved, 't("saved.nothing_saved_here_yet")');
     expect(block).toContain('data-testid="saved-explore-door"');
     expect(block).toContain('href="/explore"');
-    expect(block).toContain("Explore what's out there");
+    expect(block).toContain('t("saved.explore_what_s_out_there")');
+    expect(en.saved.nothing_saved_here_yet).toContain("Nothing saved here yet");
+    expect(en.saved.explore_what_s_out_there).toBe("Explore what's out there");
   });
 
   it("the pre-existing error retry is untouched", () => {
@@ -177,19 +185,21 @@ describe("QR sign-in — success and error doors (Stack50 W3 C-01)", () => {
   const qrLogin = read("pages/qr-login.tsx");
 
   it("the done state carries a door onward to /dashboard", () => {
-    const block = blockAfter(qrLogin, "Approved!", 900);
+    const block = blockAfter(qrLogin, 't("qrLogin.approved_2")', 900);
     expect(block).toContain('data-testid="qr-login-continue-door"');
     expect(block).toContain('setLocation("/dashboard")');
     expect(app).toContain('path="/dashboard"');
+    expect(en.qrLogin.approved_2).toBe("Approved!");
   });
 
   it("the error state carries a retry and a back-to-sign-in door", () => {
-    const block = blockAfter(qrLogin, "Something Went Wrong", 1200);
+    const block = blockAfter(qrLogin, 't("qrLogin.something_went_wrong")', 1200);
     expect(block).toContain('data-testid="qr-login-retry-door"');
     expect(block).toContain("window.location.reload()");
     expect(block).toContain('data-testid="qr-login-signin-door"');
     expect(block).toContain('setLocation("/login")');
     expect(app).toContain('path="/login"');
+    expect(en.qrLogin.something_went_wrong).toBe("Something Went Wrong");
   });
 });
 
@@ -277,18 +287,20 @@ describe("Groups / Events — empty-box CTAs (Stack50 W3 C-04)", () => {
   const events = read("pages/events.tsx");
 
   it("the groups empty box carries the create CTA and a sign-in door", () => {
-    const block = blockAfter(groups, "No groups found.", 1400);
+    const block = blockAfter(groups, 't("groups.no_groups_found")', 1400);
     expect(block).toContain('data-testid="groups-empty-create-door"');
     expect(block).toContain("setShowCreate(true)");
     expect(block).toContain('data-testid="groups-empty-signin-door"');
     expect(block).toContain('href="/login"');
+    expect(en.groups.no_groups_found).toBe("No groups found.");
   });
 
   it("the events empty box carries the create CTA and a sign-in door", () => {
-    const block = blockAfter(events, "Nothing on the calendar.", 1600);
+    const block = blockAfter(events, 't("events.nothing_on_the_calendar")', 1600);
     expect(block).toContain('data-testid="events-empty-create-door"');
     expect(block).toContain("setShowCreate(true)");
     expect(block).toContain('data-testid="events-empty-signin-door"');
     expect(block).toContain('href="/login"');
+    expect(en.events.nothing_on_the_calendar).toBe("Nothing on the calendar.");
   });
 });

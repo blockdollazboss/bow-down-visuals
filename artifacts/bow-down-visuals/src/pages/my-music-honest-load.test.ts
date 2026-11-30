@@ -8,21 +8,24 @@
  * error branches, with the header Refresh button wired to the real
  * loader as the retry. This file pins that shape in source, like the
  * sibling honest-load pins (the FE suite runs in node, no DOM). The
- * error/empty copy is hardcoded English in the page, so the literals
- * are pinned and there is no catalog block.
+ * error/empty copy is keyed English (Wave 9): the page calls
+ * t("myMusic.…") and the copy lives in src/locales/en.json, so the
+ * pins assert the key in source plus the resolved en value.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const page = read("./my-music.tsx");
+const en = JSON.parse(read("../locales/en.json")) as Record<string, Record<string, string>>;
 const loadAt = page.indexOf("const load = useCallback(async () => {");
 const loader = page.slice(loadAt, page.indexOf("async function freshDownload", loadAt));
 
 describe("failure path — a failed library load never reads as an empty library", () => {
   it("the loader throws on a non-ok response and records the error state in its catch", () => {
-    expect(loader).toContain('if (!res.ok) throw new Error(apiErrorMessage(body, "Couldn\'t load your library."));');
-    expect(loader).toContain('setError(plainErrorText(err, "Couldn\'t load your library."));');
+    expect(loader).toContain('if (!res.ok) throw new Error(apiErrorMessage(body, t("myMusic.couldn_t_load_your_library")));');
+    expect(loader).toContain('setError(plainErrorText(err, t("myMusic.couldn_t_load_your_library")));');
+    expect(en.myMusic.couldn_t_load_your_library).toBe("Couldn't load your library.");
   });
 
   it("a successful load records the purchases and always clears loading", () => {
@@ -36,7 +39,8 @@ describe("failure path — a failed library load never reads as an empty library
     expect(page).toContain("{error}");
     /* the header Refresh button re-runs the real load */
     expect(page).toContain("onClick={load}");
-    expect(page).toContain("Refresh");
+    expect(page).toContain('t("lipSyncSection.refreshBtn")');
+    expect(en.lipSyncSection.refreshBtn).toBe("Refresh");
   });
 });
 
@@ -48,6 +52,7 @@ describe("loading and genuine-empty paths stay distinct from failure", () => {
     expect(loadingAt).toBeGreaterThan(-1);
     expect(errorAt).toBeGreaterThan(loadingAt);
     expect(emptyAt).toBeGreaterThan(errorAt);
-    expect(page).toContain("Nothing here yet");
+    expect(page).toContain('t("myMusic.nothing_here_yet")');
+    expect(en.myMusic.nothing_here_yet).toBe("Nothing here yet");
   });
 });

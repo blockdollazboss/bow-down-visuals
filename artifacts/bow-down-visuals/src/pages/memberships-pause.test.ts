@@ -20,6 +20,10 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 
 const src = readFileSync(new URL("./memberships.tsx", import.meta.url), "utf8");
+const en = JSON.parse(readFileSync(new URL("../locales/en.json", import.meta.url), "utf8")) as Record<
+  string,
+  Record<string, string>
+>;
 
 describe("fan pause door", () => {
   it("an active, pause-offered membership gets a Pause button", () => {
@@ -29,42 +33,51 @@ describe("fan pause door", () => {
 
   it("the picker offers exactly 1–3 months and states the resume date before confirming", () => {
     expect(src).toContain("[1, 2, 3].map((n) =>");
-    expect(src).toContain("Access sleeps now and comes back on");
+    expect(src).toContain('t("memberships.accessSleepsNowAndComes")');
     expect(src).toContain("addMonthsClamped(new Date(), pauseMonths)");
-    expect(src).toContain("nothing charges while you rest");
+    expect(src).toContain('t("memberships.nothingChargesWhileYouRest")');
+    expect(en.memberships.accessSleepsNowAndComes).toBe("Access sleeps now and comes back on");
+    expect(en.memberships.nothingChargesWhileYouRest).toContain("nothing charges while you rest");
   });
 
   it("the confirm repeats the resume date plainly and posts the chosen months", () => {
-    expect(src).toContain("comes back on ${when}");
-    expect(src).toContain("your paid time doesn't burn");
+    expect(src).toContain('i18n.t("memberships.pauseYourMembershipMembershipFor"');
     expect(src).toContain("`/memberships/mine/${m.id}/pause`");
     expect(src).toContain("body: JSON.stringify({ months })");
+    expect(en.memberships.pauseYourMembershipMembershipFor).toContain("comes back on {{when}}");
+    expect(en.memberships.pauseYourMembershipMembershipFor).toContain("your paid time doesn't burn");
   });
 });
 
 describe("paused panel + one-tap resume", () => {
   it("the paused panel states the sleep, the resume date, and the shifted period end", () => {
-    expect(src).toContain("Paused — your access is asleep and nothing is charging.");
+    expect(src).toContain('t("memberships.pausedYourAccessIsAsleep")');
     expect(src).toContain("m.pauseResumesAt");
-    expect(src).toContain("your paid period will then run to");
+    expect(src).toContain('t("memberships.andYourPaidPeriodWill")');
     expect(src).toContain("m.pauseNewPeriodEnd");
+    expect(en.memberships.pausedYourAccessIsAsleep).toBe("Paused — your access is asleep and nothing is charging.");
+    expect(en.memberships.andYourPaidPeriodWill).toContain("your paid period will then run to");
   });
 
   it("resume is one tap to the resume door", () => {
     expect(src).toContain("`/memberships/mine/${m.id}/resume`");
-    expect(src).toContain("Resume now");
+    expect(src).toContain('t("memberships.resumeNow")');
     expect(src).toContain('m.status === "paused"');
+    expect(en.memberships.resumeNow).toBe("Resume now");
   });
 });
 
 describe("creator per-tier toggle", () => {
   it("the tier form carries the pause-offer checkbox and the save body sends it", () => {
-    expect(src).toContain("Let members pause (1–3 months)");
+    expect(src).toContain('t("memberships.letMembersPause13")');
     expect(src).toContain("pauseEnabled: pauseOfferEnabled");
     expect(src).toContain("setPauseOfferEnabled(t.pauseEnabled !== false)");
+    expect(en.memberships.letMembersPause13).toBe("Let members pause (1–3 months)");
   });
 
   it("the tier card states the offer honestly, on or off", () => {
-    expect(src).toContain('tier.pauseEnabled === false ? "Member pause off" : "Members can pause 1–3 months"');
+    expect(src).toContain('tier.pauseEnabled === false ? t("memberships.memberPauseOff") : t("memberships.membersCanPause13")');
+    expect(en.memberships.memberPauseOff).toBe("Member pause off");
+    expect(en.memberships.membersCanPause13).toBe("Members can pause 1–3 months");
   });
 });

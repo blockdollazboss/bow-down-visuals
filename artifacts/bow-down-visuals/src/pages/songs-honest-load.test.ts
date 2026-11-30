@@ -88,8 +88,13 @@ describe("covers and mashups panels — the full machine, per song", () => {
 
 describe("add-to-album picker — honest-with-co-render", () => {
   it("the picker loader throws on a non-ok answer and records the action error", () => {
-    expect(page).toContain('setAlbumActionError(plainErrorText(e, "Could not load albums."));');
+    expect(page).toContain('setAlbumActionError(plainErrorText(e, t("mashup.albumLoadFailed")));');
     expect(page).toContain('{albumActionError && <p className="text-xs text-red-400 mt-3">{albumActionError}</p>}');
+    const en = JSON.parse(readFileSync(new URL("../locales/en.json", import.meta.url), "utf8")) as Record<
+      string,
+      Record<string, string>
+    >;
+    expect(en.mashup.albumLoadFailed).toBe("Could not load albums.");
   });
 
   it("the picker renders its loading branch before its empty line", () => {

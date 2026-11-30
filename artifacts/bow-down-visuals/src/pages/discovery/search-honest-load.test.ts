@@ -11,14 +11,17 @@
  * branch, with the error branch's retry bumping retryNonce to
  * re-run the real effect. This file pins that shape in source,
  * like the sibling honest-load pins (the FE suite runs in node,
- * no DOM). The error copy is hardcoded English in the page, so
- * the literals are pinned and there is no catalog block.
+ * no DOM). The error copy is keyed English (Wave 9): the page
+ * calls t("discoverySearch.…") and the copy lives in
+ * src/locales/en.json, so the pins assert the key in source plus
+ * the resolved en value.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const page = read("./search.tsx");
+const en = JSON.parse(read("../../locales/en.json")) as Record<string, Record<string, string>>;
 const helper = page.slice(page.indexOf("async function getJson"), page.indexOf("function PlaylistCard"));
 const loadAt = page.indexOf("const d = await getJson<SearchPayload>(");
 const loader = page.slice(loadAt, page.indexOf("}, [committedQ, type, vertical, genre, retryNonce]);", loadAt));
@@ -39,10 +42,15 @@ describe("failure path — a failed search never reads as no hits", () => {
   });
 
   it("failure renders the error panel with a retry wired to the real load", () => {
-    expect(page).toContain("Couldn't run that search.");
-    expect(page).toContain("that's not the same as no hits.");
+    expect(page).toContain('t("discoverySearch.couldn_t_run_that_search")');
+    expect(page).toContain('t("discoverySearch.something_went_wrong_on_our_end_that_s_not")');
     expect(page).toContain("onClick={() => setRetryNonce((n) => n + 1)}");
-    expect(page).toContain("Try again");
+    expect(page).toContain('t("shop.retryLoad")');
+    expect(en.discoverySearch.couldn_t_run_that_search).toBe("Couldn't run that search.");
+    expect(en.discoverySearch.something_went_wrong_on_our_end_that_s_not).toContain(
+      "that's not the same as no hits.",
+    );
+    expect(en.shop.retryLoad).toBe("Try again");
   });
 });
 

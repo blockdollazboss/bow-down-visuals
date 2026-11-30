@@ -65,13 +65,18 @@ describe("/pricing page wiring — the cards render the derivation", () => {
 
   it("the your-plan state renders the established marker, non-actionable", () => {
     expect(page).toContain('data-testid="pricing-plan-current"');
-    expect(page).toContain("Your current plan");
+    expect(page).toContain('t("pricing.yourCurrentPlan")');
     const marker = page.slice(
       page.indexOf('cta === "your-plan"'),
       page.indexOf('cta === "none"'),
     );
     expect(marker).not.toContain("<Link");
     expect(marker).not.toContain("<Button");
+    const en = JSON.parse(readFileSync(new URL("../locales/en.json", import.meta.url), "utf8")) as Record<
+      string,
+      Record<string, string>
+    >;
+    expect(en.pricing.yourCurrentPlan).toBe("Your current plan");
   });
 
   it("the none state exists for a paid member's Free card", () => {

@@ -13,8 +13,9 @@
  * This file pins that shape in source, like the sibling
  * honest-load pins (the FE suite runs in node, no DOM). The load
  * copy goes through presave.* keys, pinned for all 10 catalogs
- * below; the retry label is a hardcoded English literal, pinned
- * as written.
+ * below; the retry label is keyed English (Wave 9) via
+ * t("shop.retryLoad"), pinned as key in source plus resolved en
+ * value.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -59,7 +60,8 @@ describe("failure path — a failed release load never reads as a missing releas
   it("failure renders the error panel with a retry wired to the real load via the retry nonce", () => {
     expect(page).toContain('error ?? t("presave.errors.notFound")');
     expect(page).toContain("onClick={() => setRetryNonce((n) => n + 1)}");
-    expect(page).toContain("Try again");
+    expect(page).toContain('t("shop.retryLoad")');
+    expect(flat(JSON.parse(read("../locales/en.json")))["shop.retryLoad"]).toBe("Try again");
   });
 });
 

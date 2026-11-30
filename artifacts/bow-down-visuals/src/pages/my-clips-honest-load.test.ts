@@ -15,14 +15,16 @@
  * branches, the error branch carrying a retry wired to the real
  * loader. This file pins that shape in source, like the sibling
  * honest-load pins (the FE suite runs in node, no DOM). The pinned
- * error/empty copy is hardcoded English in the page, so the literals
- * are pinned and there is no catalog block.
+ * error/empty copy is keyed English (Wave 9): the page calls
+ * t("myClips.…") and the copy lives in src/locales/en.json, so the
+ * pins assert the key in source plus the resolved en value.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const page = read("./my-clips.tsx");
+const en = JSON.parse(read("../locales/en.json")) as Record<string, Record<string, string>>;
 const projectsAt = page.indexOf("const loadProjects = useCallback(async () => {");
 const projectsLoader = page.slice(projectsAt, page.indexOf("void loadProjects();", projectsAt));
 const clipsAt = page.indexOf('const res = await fetch("/api/generated-clips", {');
@@ -31,7 +33,8 @@ const clipsLoader = page.slice(clipsAt, page.indexOf("async function handleDelet
 describe("clips list — a failed load never reads as an empty library", () => {
   it("the loader throws on a non-ok response and records the error state in its catch", () => {
     expect(clipsLoader).toContain("if (!res.ok) throw new Error(`HTTP ${res.status}`);");
-    expect(clipsLoader).toContain('setError(plainErrorText(err, "Failed to load clips"));');
+    expect(clipsLoader).toContain('setError(plainErrorText(err, t("myClips.failedToLoadClips")));');
+    expect(en.myClips.failedToLoadClips).toBe("Failed to load clips");
   });
 
   it("a successful load records the clips and always clears loading", () => {
@@ -47,14 +50,16 @@ describe("clips list — a failed load never reads as an empty library", () => {
     expect(errorAt).toBeGreaterThan(loadingAt);
     expect(emptyAt).toBeGreaterThan(errorAt);
     expect(page).toContain("{error && (");
-    expect(page).toContain("No clips yet");
+    expect(page).toContain('t("myClips.noClips")');
+    expect(en.myClips.noClips).toBe("No clips yet");
   });
 });
 
 describe("attach-modal projects — a failed load never reads as 'no projects'", () => {
   it("the loader throws on a non-ok response and records the error state in its catch", () => {
-    expect(projectsLoader).toContain('if (!res.ok) throw new Error("Failed to load projects");');
+    expect(projectsLoader).toContain('if (!res.ok) throw new Error(t("myClips.failedToLoadProjects"));');
     expect(projectsLoader).toContain("setLoadError(true);");
+    expect(en.myClips.failedToLoadProjects).toBe("Failed to load projects");
   });
 
   it("a successful load records the projects and always clears loading", () => {
@@ -63,10 +68,15 @@ describe("attach-modal projects — a failed load never reads as 'no projects'",
   });
 
   it("failure renders the error panel with a retry wired to the real loader", () => {
-    expect(page).toContain("Couldn't load your projects.");
-    expect(page).toContain("your projects are safe, this list just couldn't reach them.");
+    expect(page).toContain('t("myClips.couldnTLoadYourProjects")');
+    expect(page).toContain('t("myClips.somethingWentWrongOnOur")');
     expect(page).toContain("onClick={() => void loadProjects()}");
-    expect(page).toContain("Try again");
+    expect(page).toContain('t("myClips.tryAgain")');
+    expect(en.myClips.couldnTLoadYourProjects).toBe("Couldn't load your projects.");
+    expect(en.myClips.somethingWentWrongOnOur).toContain(
+      "your projects are safe, this list just couldn't reach them.",
+    );
+    expect(en.myClips.tryAgain).toBe("Try again");
   });
 
   it("the empty panel renders only after the loading and error branches", () => {
@@ -76,6 +86,7 @@ describe("attach-modal projects — a failed load never reads as 'no projects'",
     expect(loadingAt).toBeGreaterThan(-1);
     expect(errorAt).toBeGreaterThan(loadingAt);
     expect(emptyAt).toBeGreaterThan(errorAt);
-    expect(page).toContain("No projects with scenes found");
+    expect(page).toContain('t("myClips.noProjects")');
+    expect(en.myClips.noProjects).toBe("No projects with scenes found");
   });
 });

@@ -15,9 +15,11 @@
  *
  * This file pins that shape in source, like the sibling
  * honest-load pins (the FE suite runs in node, no DOM). The
- * shops/products error copy is hardcoded English in the page, so
- * the literals are pinned; the empty copy goes through myShop.*
- * keys, pinned for all 10 catalogs below.
+ * shops/products error copy is keyed English (Wave 9): the page
+ * calls t("myShop.…") and the copy lives in src/locales/en.json,
+ * so the pins assert the key in source plus the resolved en value;
+ * the empty copy goes through myShop.* keys, pinned for all 10
+ * catalogs below.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -61,10 +63,16 @@ describe("shops — failure path: a failed shops load never reads as no shops", 
   });
 
   it("failure renders the error panel with a retry wired to the real load via the retry nonce", () => {
-    expect(page).toContain("Couldn't load your shops.");
-    expect(page).toContain("Something went wrong on our end — your shops are safe, this page just couldn't load them.");
+    expect(page).toContain('t("myShop.loadShopsFailed")');
+    expect(page).toContain('t("myShop.somethingWentWrongOnOur")');
     expect(page).toContain("onClick={() => setShopsRetryNonce((n) => n + 1)}");
     expect(page).toContain("}, [user, shopsRetryNonce]);");
+    const enFlat = flat(JSON.parse(read("../locales/en.json")));
+    expect(enFlat["myShop.loadShopsFailed"]).toBe("Couldn't load your shops.");
+    expect(enFlat["myShop.somethingWentWrongOnOur"]).toContain(
+      "your shops are safe, this page just couldn't load them.",
+    );
+    expect(enFlat["myShop.tryAgain"]).toBe("Try again");
   });
 
   it("the empty panel renders only after the loading and error branches", () => {
@@ -80,8 +88,9 @@ describe("shops — failure path: a failed shops load never reads as no shops", 
 
 describe("products — failure path: a failed products load never reads as no products", () => {
   it("the loader throws on a non-ok response and records the scoped error state in its catch", () => {
-    expect(productsLoader).toContain('if (!pub.ok) throw new Error("products load failed");');
+    expect(productsLoader).toContain('if (!pub.ok) throw new Error(i18n.t("myShop.productsLoadFailed"));');
     expect(productsLoader).toContain("setProductsLoadError(true);");
+    expect(flat(JSON.parse(read("../locales/en.json")))["myShop.productsLoadFailed"]).toBe("products load failed");
   });
 
   it("a successful load records the products and clears the error first", () => {
@@ -90,9 +99,14 @@ describe("products — failure path: a failed products load never reads as no pr
   });
 
   it("failure renders the error panel with a retry wired to the real loader", () => {
-    expect(page).toContain("Couldn't load your products.");
-    expect(page).toContain("Something went wrong on our end — your products are safe, this shop just couldn't load them.");
+    expect(page).toContain('t("myShop.couldnTLoadYourProducts")');
+    expect(page).toContain('t("myShop.somethingWentWrongOnOur2")');
     expect(page).toContain("onClick={() => { if (activeShop) loadProducts(activeShop); }}");
+    const enFlat = flat(JSON.parse(read("../locales/en.json")));
+    expect(enFlat["myShop.couldnTLoadYourProducts"]).toBe("Couldn't load your products.");
+    expect(enFlat["myShop.somethingWentWrongOnOur2"]).toContain(
+      "your products are safe, this shop just couldn't load them.",
+    );
   });
 
   it("the empty copy renders only after the products error branch", () => {

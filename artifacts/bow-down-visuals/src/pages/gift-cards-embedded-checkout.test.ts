@@ -54,7 +54,12 @@ describe("storefront product page — gift-card embedded-first checkout", () => 
     expect(pageSrc).toContain("<EmbeddedSessionCheckout clientSecret={giftEmbeddedSecret} />");
     expect(pageSrc).toContain('data-testid="gift-card-embedded-checkout"');
     expect(pageSrc).toContain("onClick={() => setGiftEmbeddedSecret(null)}");
-    expect(pageSrc).toContain("Cancel — no charge");
+    expect(pageSrc).toContain('t("storefrontProduct.cancelNoCharge")');
+    const en = JSON.parse(readFileSync(join(__dirname, "..", "locales", "en.json"), "utf8")) as Record<
+      string,
+      Record<string, string>
+    >;
+    expect(en.storefrontProduct.cancelNoCharge).toBe("Cancel — no charge");
   });
 
   it("the verify-on-return flow still issues the card after the return", () => {

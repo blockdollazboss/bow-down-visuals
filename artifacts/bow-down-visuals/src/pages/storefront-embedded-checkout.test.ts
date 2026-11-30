@@ -60,7 +60,12 @@ describe("storefront product page — embedded-first checkout", () => {
 
   it("cancelling the embedded mount restores the buy panel with no charge", () => {
     expect(pageSrc).toContain("onClick={() => setEmbeddedSecret(null)}");
-    expect(pageSrc).toContain("Cancel — no charge");
+    expect(pageSrc).toContain('t("storefrontProduct.cancelNoCharge")');
+    const en = JSON.parse(readFileSync(join(__dirname, "..", "locales", "en.json"), "utf8")) as Record<
+      string,
+      Record<string, string>
+    >;
+    expect(en.storefrontProduct.cancelNoCharge).toBe("Cancel — no charge");
   });
 });
 
