@@ -34,7 +34,7 @@ describe("the kits load: in-flight, error, proven-empty — never a fake list", 
   });
 
   it("the empty state renders only from a proven array", () => {
-    expect(src).toContain("Loading your releases…");
+    expect(src).toContain('t("wave9.dropDayPanel.loading")');
     expect(src).toContain("{entries && entries.length === 0 && (");
   });
 });

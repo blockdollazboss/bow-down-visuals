@@ -175,7 +175,7 @@ describe("FanArtWallSection — component wiring (source pins)", () => {
     expect(src).toContain('data-testid="fan-art-submit-open"');
     expect(src).toContain("submitFanArtPiece(slug, {");
     /* born pending, said plainly before the fan sends */
-    expect(src).toContain("it appears on this wall only if");
+    expect(src).toContain('t("wave9.fanArtWallSection.formBlurb", { creator: creatorName })');
   });
 
   it("a signed-in fan sees their own pieces on this wall with live status; signed-out visitors get the sign-in door", () => {

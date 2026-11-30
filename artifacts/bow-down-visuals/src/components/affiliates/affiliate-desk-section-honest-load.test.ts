@@ -65,8 +65,8 @@ describe("render order: failure (isolated, retryable), loading, then the desk", 
   });
 
   it("the genuine empty copy lives behind the loaded desk", () => {
-    expect(desk).toContain("Nobody is reselling your products yet.");
-    expect(desk.indexOf("Nobody is reselling your products yet.")).toBeGreaterThan(
+    expect(desk).toContain('t("wave9.affiliateDeskSection.nobodyReselling")');
+    expect(desk.indexOf('t("wave9.affiliateDeskSection.nobodyReselling")')).toBeGreaterThan(
       desk.indexOf('t("wave9.affiliateDeskSection.loading")'),
     );
   });
@@ -85,10 +85,10 @@ describe("sub-load failures name themselves per rail (Wave 6, B6-06)", () => {
 
   it("a failed codes rail shows its own error + retry — never the 'No share links yet' line", () => {
     expect(desk).toContain('data-testid="affiliate-codes-error"');
-    expect(desk).toContain("Your share links couldn&apos;t load");
+    expect(desk).toContain('t("wave9.affiliateDeskSection.codesError")');
     expect(desk).toContain('data-testid="affiliate-codes-retry"');
     const errAt = desk.indexOf('data-testid="affiliate-codes-error"');
-    const emptyAt = desk.indexOf("No share links yet");
+    const emptyAt = desk.indexOf('t("wave9.affiliateDeskSection.noCodes")');
     expect(errAt).toBeGreaterThan(-1);
     expect(emptyAt).toBeGreaterThan(errAt);
     /* The codes error branch is a ternary ahead of the list/empty
@@ -98,7 +98,7 @@ describe("sub-load failures name themselves per rail (Wave 6, B6-06)", () => {
 
   it("a failed offers rail shows its own strip + retry instead of silently vanishing", () => {
     expect(desk).toContain('data-testid="affiliate-offers-error"');
-    expect(desk).toContain("The offers couldn&apos;t load");
+    expect(desk).toContain('t("wave9.affiliateDeskSection.offersError")');
     expect(desk).toContain('data-testid="affiliate-offers-retry"');
     expect(desk).toContain("offersFailed && (");
   });

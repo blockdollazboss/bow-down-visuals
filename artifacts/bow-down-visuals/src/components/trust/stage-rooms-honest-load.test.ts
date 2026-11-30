@@ -31,14 +31,14 @@ describe("FIX: the rooms load errors honestly instead of asserting no rooms", ()
     const parseIdx = src.indexOf("setRooms(j.rooms ?? []);");
     expect(gateIdx).toBeGreaterThan(-1);
     expect(parseIdx).toBeGreaterThan(gateIdx);
-    expect(src).toContain('setErr("Could not load rooms.");');
-    expect(src).toContain("No rooms are open right now.");
+    expect(src).toContain('setErr(t("wave9.stageRooms.loadFailed"));');
+    expect(src).toContain('t("wave9.stageRooms.noRooms")');
   });
 });
 
 describe("create and mic states are claimed only when proven", () => {
   it("the create gate and the denial line are pinned", () => {
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(j, "Could not open the room."));');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(j, t("wave9.stageRooms.openFailed")));');
     expect(src).toContain('setDenied(t("wave9.stageRooms.micDenied"));');
   });
 });

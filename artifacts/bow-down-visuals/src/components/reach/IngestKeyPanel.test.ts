@@ -20,8 +20,7 @@ import { describe, expect, it } from "vitest";
 
 const panel = readFileSync(new URL("./IngestKeyPanel.tsx", import.meta.url), "utf8");
 
-const HONEST_OFF_NOTE =
-  "Streaming from other software isn't open yet — it arrives with the launch setup. Your built-in studio works today.";
+const HONEST_OFF_NOTE = 't("wave9.ingestKeyPanel.notOpenNote")';
 
 describe("IngestKeyPanel — gate shut state", () => {
   it("carries the plain honest not-open-yet note, verbatim", () => {
@@ -36,13 +35,13 @@ describe("IngestKeyPanel — gate shut state", () => {
     const enabledBranch = panel.indexOf("ingest && ingest.enabled");
     expect(enabledBranch).toBeGreaterThan(-1);
     for (const control of [
-      "Create my key",
-      "Show my key",
-      "Regenerate key",
-      "Revoke key",
-      "Server URL",
-      "Your stream key</label>",
-      "Title for program-started streams",
+      't("wave9.ingestKeyPanel.createMyKey")',
+      't("wave9.ingestKeyPanel.showMyKey")',
+      't("wave9.ingestKeyPanel.regenerateKey")',
+      't("wave9.ingestKeyPanel.revokeKey")',
+      't("wave9.ingestKeyPanel.serverUrlLabel")',
+      't("wave9.ingestKeyPanel.streamKeyLabel")',
+      't("wave9.ingestKeyPanel.titleLabel")',
     ]) {
       const at = panel.indexOf(control);
       expect(at, `"${control}" should exist (gate-open panel unchanged)`).toBeGreaterThan(-1);
@@ -53,7 +52,7 @@ describe("IngestKeyPanel — gate shut state", () => {
   it("hides the pitch while shut — nothing promises 'the server below' when there is none", () => {
     expect(panel).toContain("(!ingest || ingest.enabled)");
     const pitchGate = panel.indexOf("(!ingest || ingest.enabled)");
-    const pitch = panel.indexOf("Point your program at the server below");
+    const pitch = panel.indexOf('t("wave9.ingestKeyPanel.blurb1")');
     expect(pitch).toBeGreaterThan(pitchGate);
   });
 });
@@ -67,7 +66,7 @@ describe("IngestKeyPanel — gate open behavior unchanged", () => {
   });
 
   it("still treats the key as shown-once, hash-only on the server", () => {
-    expect(panel).toContain("shown only once");
+    expect(panel).toContain('t("wave9.ingestKeyPanel.copyOnceNote")');
     expect(panel).toContain('data-testid="ingest-key-panel"');
   });
 });

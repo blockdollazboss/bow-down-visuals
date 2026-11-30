@@ -118,7 +118,7 @@ describe("#89 Stream Controller deck — the phone remote's surface, in-world", 
     expect(controllerUnavailableNote({ socketUp: false, stageConnected: true })).toBe("Connection dropped — reconnecting. Controls pause until it's back.");
     expect(controllerUnavailableNote({ socketUp: true, stageConnected: true })).toBeNull();
     /* The page's own words, so the two surfaces can never drift apart silently. */
-    expect(controllerPageSrc).toContain("Open the studio — this remote connects to it automatically.");
+    expect(controllerPageSrc).toContain('t("wave9.streamController.openStudio")');
     expect(controllerPageSrc).toContain("Connection dropped — reconnecting. Controls pause until it's back.");
   });
 

@@ -60,7 +60,7 @@ describe("render — active, loading, failed-with-retry, and only then 'no tag y
     // The "No tag yet…" copy sits in the final else, after the failed branch closes.
     const finalElse = src.slice(failed, src.indexOf("{/* ── New draft ── */}"));
     expect(finalElse).toContain(") : (");
-    expect(finalElse.indexOf("No tag yet.")).toBeGreaterThan(finalElse.indexOf(") : ("));
+    expect(finalElse.indexOf('t("wave9.yourOwnTag.noTagYet")')).toBeGreaterThan(finalElse.indexOf(") : ("));
   });
 
   it("the failed panel carries the error copy and a Retry that reloads", () => {
@@ -70,8 +70,8 @@ describe("render — active, loading, failed-with-retry, and only then 'no tag y
     expect(panel).toContain('setLoadState("loading");');
     expect(panel).toContain("void loadMine();");
     expect(panel.indexOf('setLoadState("loading");')).toBeLessThan(panel.indexOf("void loadMine();"));
-    expect(panel).toContain(t("wave9.yourOwnTag.retry"));
-    expect(panel.indexOf(t("wave9.yourOwnTag.retry"))).toBeGreaterThan(panel.indexOf("void loadMine();"));
+    expect(panel).toContain('t("wave9.yourOwnTag.retry")');
+    expect(panel.indexOf('t("wave9.yourOwnTag.retry")')).toBeGreaterThan(panel.indexOf("void loadMine();"));
   });
 });
 
