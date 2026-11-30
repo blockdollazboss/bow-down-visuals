@@ -38,6 +38,9 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const card = read("./PostCard.tsx");
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  postCard: Record<string, string>;
+};
 
 const react = card.slice(card.indexOf("async function react("), card.indexOf("async function toggleSave()"));
 const save = card.slice(card.indexOf("async function toggleSave()"), card.indexOf("async function repost()"));
@@ -47,7 +50,11 @@ describe("the reveal: media arrives only from a proven reveal", () => {
   it("a failed reveal lands in its error line and the post stays covered", () => {
     expect(card).toContain("const media = await revealPostContent(getAccessToken, post.id);");
     expect(card).toContain("setRevealedMedia(media);");
-    expect(card).toContain('setRevealError(plainErrorText(e, "Couldn\'t reveal that media."));');
+    /* Stack-50 Wave 9 keyed the reveal-failure fallback into
+       postCard.couldn_t_reveal_that_media; pin both halves (keyed
+       usage + catalog sentence) per the Wave 8 C02 pattern. */
+    expect(card).toContain('setRevealError(plainErrorText(e, t("postCard.couldn_t_reveal_that_media")));');
+    expect(enCatalog.postCard.couldn_t_reveal_that_media).toBe("Couldn't reveal that media.");
     expect(card).toContain("const coveredNow = !!cover && !revealedMedia;");
   });
 });
@@ -101,7 +108,13 @@ describe("vote, analytics, delete and share — unchanged", () => {
     expect(del).toContain("apiFetch does not throw on a rejection");
     expect(del).toContain('if (!res.ok) throw new Error("delete rejected");');
     expect(del.indexOf('throw new Error("delete rejected")')).toBeLessThan(del.indexOf("onDeleted?.(post.id);"));
-    expect(del).toContain('setShareMsg("Couldn\'t delete that post — try again.");');
+    /* Stack-50 Wave 9 keyed the delete-failure note into
+       postCard.couldn_t_delete_that_post_try_again; pin both halves
+       (keyed usage + catalog sentence) per the Wave 8 C02 pattern. */
+    expect(del).toContain('setShareMsg(t("postCard.couldn_t_delete_that_post_try_again"));');
+    expect(enCatalog.postCard.couldn_t_delete_that_post_try_again).toBe(
+      "Couldn't delete that post — try again.",
+    );
   });
 
   it("share degrades to a plain link when the referral read fails — never a false code", () => {

@@ -41,6 +41,9 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const desk = read("./LiveStageDesk.tsx");
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  liveStageDesk: Record<string, string>;
+};
 
 const loadStreams = desk.slice(
   desk.indexOf("const loadStreams = useCallback"),
@@ -69,7 +72,14 @@ describe("the streams load was already the exemplar — unchanged", () => {
   });
 
   it("the picker option tells the truth and the retry rides beside a failed empty picker", () => {
-    expect(desk).toContain('streamsError ? "Couldn\'t load your streams" : "No streams yet"');
+    /* Stack-50 Wave 9 keyed the picker option into
+       liveStageDesk.couldnTLoadYourStreams / noStreamsYet; pin both halves
+       (keyed usage + catalog sentence) per the Wave 8 C02 pattern. */
+    expect(desk).toContain(
+      'streamsError ? t("liveStageDesk.couldnTLoadYourStreams") : t("liveStageDesk.noStreamsYet")',
+    );
+    expect(enCatalog.liveStageDesk.couldnTLoadYourStreams).toBe("Couldn't load your streams");
+    expect(enCatalog.liveStageDesk.noStreamsYet).toBe("No streams yet");
     expect(desk).toContain("{streamsError && streams.length === 0 && (");
     expect(desk).toContain('data-testid="btn-retry-streams"');
     expect(desk).toContain("onClick={() => void loadStreams()}");
@@ -104,20 +114,40 @@ describe("the desk reads: every leg's failure is a failed desk, never an empty o
 
   it("the error line renders with a retry wired to the real loader", () => {
     expect(desk).toContain("{deskError && (");
-    expect(desk).toContain("Some of this desk didn&rsquo;t load.");
+    /* Stack-50 Wave 9 keyed the desk-error line into
+       liveStageDesk.someOfThisDeskDidn; pin both halves (keyed usage +
+       catalog sentence) per the Wave 8 C02 pattern. The catalog carries
+       the curly apostrophe the old JSX &rsquo; entity rendered. */
+    expect(desk).toContain('t("liveStageDesk.someOfThisDeskDidn")');
+    expect(enCatalog.liveStageDesk.someOfThisDeskDidn).toBe("Some of this desk didn’t load.");
     expect(desk).toContain('data-testid="btn-retry-desk"');
     expect(desk).toContain("onClick={() => void loadDesk()}");
-    expect(desk.indexOf("{deskError && (")).toBeLessThan(desk.indexOf("Highlight proposals"));
+    /* The "Highlight proposals" heading is keyed too (Wave 9) — the
+       order pin keeps its keyed anchor. */
+    expect(enCatalog.liveStageDesk.highlightProposals).toBe("Highlight proposals");
+    expect(desk.indexOf("{deskError && (")).toBeLessThan(
+      desk.indexOf('t("liveStageDesk.highlightProposals")'),
+    );
   });
 
   it("the proposals empty copy is gated on no desk error", () => {
     expect(desk).toContain("{proposals.length === 0 && !deskError ? (");
-    expect(desk).toContain("No proposals for this stream yet");
+    /* Stack-50 Wave 9 keyed the proposals empty copy into
+       liveStageDesk.noProposalsForThisStream; pin both halves per the
+       Wave 8 C02 pattern. */
+    expect(desk).toContain('t("liveStageDesk.noProposalsForThisStream")');
+    expect(enCatalog.liveStageDesk.noProposalsForThisStream).toContain("No proposals for this stream yet");
   });
 
   it("the roster empty copy renders only after a roster load actually landed", () => {
     expect(desk).toContain(") : roster ? (");
-    expect(desk).toContain("No tickets sold yet — every buyer lands on this roster automatically.");
+    /* Stack-50 Wave 9 keyed the roster empty copy into
+       liveStageDesk.noTicketsSoldYetEvery; pin both halves per the
+       Wave 8 C02 pattern. */
+    expect(desk).toContain('t("liveStageDesk.noTicketsSoldYetEvery")');
+    expect(enCatalog.liveStageDesk.noTicketsSoldYetEvery).toBe(
+      "No tickets sold yet — every buyer lands on this roster automatically.",
+    );
   });
 });
 
@@ -130,8 +160,14 @@ describe("the cut poll keeps the last truthful proposals", () => {
 describe("the actions narrate their own outcomes — unchanged", () => {
   it("savePrefs says saved only on ok and says so when it didn't", () => {
     const save = desk.slice(desk.indexOf("async function savePrefs()"), desk.indexOf("async function toggleMute()"));
-    expect(save).toContain('if (res.ok) { setPrefs((await res.json()) as LivePrefs); setPrefsDirty(false); setNote("Co-host settings saved."); }');
-    expect(save).toContain('else setNote("Those settings didn\'t save');
+    /* Stack-50 Wave 9 keyed both savePrefs notes; pin both halves
+       (keyed usage + catalog sentence) per the Wave 8 C02 pattern. */
+    expect(save).toContain(
+      'if (res.ok) { setPrefs((await res.json()) as LivePrefs); setPrefsDirty(false); setNote(t("liveStageDesk.coHostSettingsSaved")); }',
+    );
+    expect(enCatalog.liveStageDesk.coHostSettingsSaved).toBe("Co-host settings saved.");
+    expect(save).toContain('else setNote(t("liveStageDesk.thoseSettingsDidnTSave"));');
+    expect(enCatalog.liveStageDesk.thoseSettingsDidnTSave).toContain("Those settings didn't save");
   });
 
   it("mute and unpin apply local state only on ok", () => {
@@ -140,9 +176,17 @@ describe("the actions narrate their own outcomes — unchanged", () => {
   });
 
   it("decide() narrates cancel, 402, failure and dismiss-failure distinctly", () => {
-    expect(desk).toContain('setNote("Cut cancelled — nothing was charged.");');
-    expect(desk).toContain('setNote("Not enough Visual Bucs for that cut — the proposal stays right here.");');
-    expect(desk).toContain('setNote("That cut didn\'t start. Try again in a moment.");');
-    expect(desk).toContain('setNote("That proposal didn\'t dismiss. Try again.");');
+    /* Stack-50 Wave 9 keyed all four decide() notes; pin both halves
+       (keyed usage + catalog sentence) per the Wave 8 C02 pattern. */
+    expect(desk).toContain('setNote(t("liveStageDesk.cutCancelledNothingWasCharged"));');
+    expect(enCatalog.liveStageDesk.cutCancelledNothingWasCharged).toBe("Cut cancelled — nothing was charged.");
+    expect(desk).toContain('setNote(t("liveStageDesk.notEnoughVisualBucsFor"));');
+    expect(enCatalog.liveStageDesk.notEnoughVisualBucsFor).toBe(
+      "Not enough Visual Bucs for that cut — the proposal stays right here.",
+    );
+    expect(desk).toContain('setNote(t("liveStageDesk.thatCutDidnTStart"));');
+    expect(enCatalog.liveStageDesk.thatCutDidnTStart).toBe("That cut didn't start. Try again in a moment.");
+    expect(desk).toContain('setNote(t("liveStageDesk.thatProposalDidnTDismiss"));');
+    expect(enCatalog.liveStageDesk.thatProposalDidnTDismiss).toBe("That proposal didn't dismiss. Try again.");
   });
 });

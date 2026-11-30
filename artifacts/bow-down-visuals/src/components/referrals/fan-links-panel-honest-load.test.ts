@@ -21,11 +21,20 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./FanLinksPanel.tsx");
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  fanLinksPanel: Record<string, string>;
+};
 
 describe("both legs must prove before either renders", () => {
   it("the dual gate and the error line are pinned", () => {
     expect(src).toContain('if (!mineRes.res.ok || !forMeRes.res.ok) throw new Error("load failed");');
-    expect(src).toContain('setLoadError("Couldn\'t load your fan links — try again.");');
+    /* Stack-50 Wave 9 keyed the load-error line into
+       fanLinksPanel.couldn_t_load_your_fan_links_try_again; pin both
+       halves (keyed usage + catalog sentence) per the Wave 8 C02 pattern. */
+    expect(src).toContain('setLoadError(t("fanLinksPanel.couldn_t_load_your_fan_links_try_again"));');
+    expect(enCatalog.fanLinksPanel.couldn_t_load_your_fan_links_try_again).toBe(
+      "Couldn't load your fan links — try again.",
+    );
     expect(src).toContain("setLoading(false);");
   });
 });

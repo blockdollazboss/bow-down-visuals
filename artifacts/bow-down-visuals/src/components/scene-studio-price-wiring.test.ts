@@ -21,6 +21,9 @@ import { describe, expect, it } from "vitest";
 import { CREDIT_COSTS, getCreditCost } from "../lib/credit-costs";
 
 const studio = readFileSync(new URL("./SceneStudio.tsx", import.meta.url), "utf8");
+const enCatalog = JSON.parse(readFileSync(new URL("../locales/en.json", import.meta.url), "utf8")) as {
+  sceneStudio: Record<string, string>;
+};
 const clipPricing = readFileSync(
   new URL("../../../api-server/src/routes/generate/clip-pricing.ts", import.meta.url),
   "utf8",
@@ -60,8 +63,13 @@ describe("Scene Studio Gen4.5 price — displayed == registry == rail", () => {
 
   it("the spend-confirm dialog override hands over the same clipCost", () => {
     expect(studio).toContain("overrideCost: isEnhance ? enhanceCost : clipCost,");
+    /* Stack-50 Wave 9 keyed the override feature names into
+       sceneStudio.enhanceDraftTo1080p / generateVideoClip; pin both
+       halves (keyed usage + catalog sentence) per the Wave 8 C02 pattern. */
     expect(studio).toContain(
-      'overrideFeature: isEnhance ? "Enhance Draft to 1080p" : "Generate Video Clip"',
+      'overrideFeature: isEnhance ? i18n.t("sceneStudio.enhanceDraftTo1080p") : i18n.t("sceneStudio.generateVideoClip"),',
     );
+    expect(enCatalog.sceneStudio.enhanceDraftTo1080p).toBe("Enhance Draft to 1080p");
+    expect(enCatalog.sceneStudio.generateVideoClip).toBe("Generate Video Clip");
   });
 });

@@ -17,6 +17,9 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./ProductReviews.tsx");
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  productReviews: Record<string, string>;
+};
 
 const slice = (s: string, startMarker: string, endMarker: string) => {
   const a = s.indexOf(startMarker);
@@ -43,28 +46,46 @@ describe("the list load — four states in order", () => {
   it("render order: spinner → loadError + retry → loaded; the empty copy lives only in the loaded branch", () => {
     const body = slice(src, "{loading ? (", "</section>");
     expect(body).toContain(") : loadError ? (");
-    expect(body).toContain("Reviews couldn't load just now.");
+    /* Stack-50 Wave 9 keyed the load-error and empty copy into
+       productReviews.*; pin both halves (keyed usage + catalog
+       sentence) per the Wave 8 C02 pattern. */
+    expect(body).toContain('t("productReviews.reviewsCouldnTLoadJust")');
+    expect(enCatalog.productReviews.reviewsCouldnTLoadJust).toBe("Reviews couldn't load just now.");
     expect(body).toContain("onClick={() => { setLoading(true); void loadReviews(); }}");
     expect(body).toContain('data-testid="product-reviews-summary"');
-    expect(body).toContain("No reviews yet — every review here comes from a verified buyer, so this fills in as buyers share their take.");
+    expect(body).toContain('t("productReviews.noReviewsYetEveryReview")');
+    expect(enCatalog.productReviews.noReviewsYetEveryReview).toBe(
+      "No reviews yet — every review here comes from a verified buyer, so this fills in as buyers share their take.",
+    );
     expect(body.indexOf("{loading ? (")).toBeLessThan(body.indexOf(") : loadError ? ("));
     expect(body.indexOf(") : loadError ? (")).toBeLessThan(body.indexOf('data-testid="product-reviews-summary"'));
     expect(body.indexOf('data-testid="product-reviews-summary"')).toBeLessThan(
-      body.indexOf("No reviews yet — every review here comes from a verified buyer"),
+      body.indexOf('t("productReviews.noReviewsYetEveryReview")'),
     );
   });
 
   it("empty list + non-zero summary count shows the couldn't-be-shown line, never a silent void", () => {
     expect(src).toContain("{reviews.length === 0 && summary.count > 0 && (");
-    expect(src).toContain("The reviews for this product couldn't be shown.");
+    /* Stack-50 Wave 9 keyed the couldn't-be-shown line into
+       productReviews.reviewsForThisProductCouldn; pin both halves per
+       the Wave 8 C02 pattern. */
+    expect(src).toContain('t("productReviews.reviewsForThisProductCouldn")');
+    expect(enCatalog.productReviews.reviewsForThisProductCouldn).toBe(
+      "The reviews for this product couldn't be shown.",
+    );
   });
 });
 
 describe("writes + the enhancement probe", () => {
   it("submit throws on !ok before the saved tick can land", () => {
-    const body = slice(src, "if (!res.ok) throw new Error(apiErrorMessage(data, \"Your review couldn't be saved.\"));", "setSaving(false);");
+    /* Stack-50 Wave 9 keyed the submit-failure fallback into
+       productReviews.yourReviewCouldnTBe; the slice marker and the
+       order anchor follow the keyed form, and the catalog sentence
+       is pinned per the Wave 8 C02 pattern. */
+    const body = slice(src, 'if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("productReviews.yourReviewCouldnTBe")));', "setSaving(false);");
     expect(body).toContain("setSavedTick(true);");
-    expect(src.indexOf("if (!res.ok) throw new Error(apiErrorMessage(data, \"Your review couldn't be saved.\"));")).toBeLessThan(
+    expect(enCatalog.productReviews.yourReviewCouldnTBe).toBe("Your review couldn't be saved.");
+    expect(src.indexOf('if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("productReviews.yourReviewCouldnTBe")));')).toBeLessThan(
       src.indexOf("setSavedTick(true);"),
     );
     expect(body).not.toContain("setLoadError");

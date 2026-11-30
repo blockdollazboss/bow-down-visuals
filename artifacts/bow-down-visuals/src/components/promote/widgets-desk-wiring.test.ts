@@ -20,6 +20,10 @@ const read = (p: string) => readFileSync(join(SRC, p), "utf8");
 const panel = read("components/promote/WidgetsDeskPanel.tsx");
 const promote = read("pages/promote.tsx");
 const app = read("App.tsx");
+const enCatalog = JSON.parse(read("locales/en.json")) as {
+  widgetsDeskPanel: Record<string, string>;
+  playlist: Record<string, string>;
+};
 
 describe("widgets desk docking — inside Promote, never standalone", () => {
   it("promote.tsx mounts the panel", () => {
@@ -74,7 +78,13 @@ describe("widgets desk honesty — unpowered widgets say so", () => {
   });
 
   it("uses the owner's own plain-words intro", () => {
-    expect(panel).toContain("Put your Bow Down on any website");
+    /* Stack-50 Wave 9 keyed the intro into
+       widgetsDeskPanel.put_your_bow_down_on_any_website_pick_a; pin both
+       halves (keyed usage + catalog sentence) per the Wave 8 C02 pattern. */
+    expect(panel).toContain('t("widgetsDeskPanel.put_your_bow_down_on_any_website_pick_a")');
+    expect(enCatalog.widgetsDeskPanel.put_your_bow_down_on_any_website_pick_a).toContain(
+      "Put your Bow Down on any website",
+    );
   });
 });
 
@@ -83,9 +93,16 @@ describe("widgets desk classics — the original kinds sit in the same desk (Sta
     expect(panel).toContain('key: "track"');
     expect(panel).toContain('key: "video"');
     expect(panel).toContain('key: "playlist"');
-    expect(panel).toContain("Track player");
-    expect(panel).toContain("Video player");
-    expect(panel).toContain("Playlist");
+    /* Stack-50 Wave 9 keyed the kind names; the KINDS table carries key
+       strings resolved through t(k.name) at render — pin both halves
+       (keyed usage + catalog sentence) per the Wave 8 C02 pattern. */
+    expect(panel).toContain('name: "widgetsDeskPanel.track_player"');
+    expect(panel).toContain('name: "widgetsDeskPanel.video_player"');
+    expect(panel).toContain('name: "playlist.kindPlaylist"');
+    expect(panel).toContain("{t(k.name)}");
+    expect(enCatalog.widgetsDeskPanel.track_player).toBe("Track player");
+    expect(enCatalog.widgetsDeskPanel.video_player).toBe("Video player");
+    expect(enCatalog.playlist.kindPlaylist).toBe("Playlist");
   });
 
   it("each classic kind gets its own item picker fed by /api/embed/mine", () => {

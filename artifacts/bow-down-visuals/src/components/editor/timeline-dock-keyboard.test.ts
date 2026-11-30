@@ -16,6 +16,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const src = readFileSync(new URL("./TimelineDock.tsx", import.meta.url), "utf8");
+const enCatalog = JSON.parse(readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8")) as {
+  timelineDock: Record<string, string>;
+};
 
 describe("TimelineDock keyboard handles — pins", () => {
   it("pointer and keyboard share the lib/dock-drag math", () => {
@@ -40,7 +43,11 @@ describe("TimelineDock keyboard handles — pins", () => {
     const handle = src.slice(src.indexOf('data-testid="timeline-dock-resize-handle"') - 400, src.indexOf('data-testid="timeline-dock-resize-handle"') + 800);
     expect(handle).toContain("tabIndex={0}");
     expect(handle).toContain("onKeyDown={handleResizeKey}");
-    expect(handle).toContain("pixels tall");
+    /* Stack-50 Wave 9 keyed the height valuetext into
+       timelineDock.timelineDOCKDEFAULTHEIGHTPixels; pin both halves
+       (keyed usage + catalog sentence) per the Wave 8 C02 pattern. */
+    expect(handle).toContain('aria-valuetext={t("timelineDock.timelineDOCKDEFAULTHEIGHTPixels"');
+    expect(enCatalog.timelineDock.timelineDOCKDEFAULTHEIGHTPixels).toContain("pixels tall");
     // Pointer resize branch + keyboard handler share dockHeightNext.
     expect(src.match(/dockHeightNext\(/g)?.length).toBeGreaterThanOrEqual(3);
     expect(src).toContain("const newHeight = dockHeightNext(drag.startHeight, deltaY, TIMELINE_DOCK_MIN_HEIGHT, TIMELINE_DOCK_MAX_HEIGHT)");
@@ -61,7 +68,13 @@ describe("TimelineDock keyboard handles — pins", () => {
   it("sliders speak positions in human words (fmt m:ss / seconds text)", () => {
     expect(src).toContain("aria-valuetext={fmt(exportRange.customStartSec)}");
     expect(src).toContain("aria-valuetext={fmt(cropEndResolved)}");
-    expect(src).toContain("seconds trimmed from the start");
+    /* Stack-50 Wave 9 keyed the trim valuetexts into
+       timelineDock.tofixedSecondsTrimmedFromStart/End; pin both halves
+       (keyed usage + catalog sentence) per the Wave 8 C02 pattern. */
+    expect(src).toContain('aria-valuetext={t("timelineDock.tofixedSecondsTrimmedFromStart"');
+    expect(src).toContain('aria-valuetext={t("timelineDock.tofixedSecondsTrimmedFromEnd"');
+    expect(enCatalog.timelineDock.tofixedSecondsTrimmedFromStart).toContain("seconds trimmed from the start");
+    expect(enCatalog.timelineDock.tofixedSecondsTrimmedFromEnd).toContain("seconds trimmed from the end");
     expect(src).toContain("seconds`}");
   });
   it("the pre-existing split keyboard path still stands", () => {

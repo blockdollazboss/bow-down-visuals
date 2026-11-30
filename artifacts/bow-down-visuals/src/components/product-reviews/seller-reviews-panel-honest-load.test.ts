@@ -22,11 +22,20 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./SellerReviewsPanel.tsx");
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  sellerReviewsPanel: Record<string, string>;
+};
 
 describe("reviews load proven or error; replies gate on ok", () => {
   it("the load machine and the reply throw are pinned", () => {
     expect(src).toContain('if (!res.ok) throw new Error("load");');
     expect(src).toContain("setLoadError(true);");
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "That didn\'t go through."));');
+    /* Stack-50 Wave 9 keyed the reply-failure fallback into
+       sellerReviewsPanel.thatDidnTGoThrough; pin both halves (keyed
+       usage + catalog sentence) per the Wave 8 C02 pattern. */
+    expect(src).toContain(
+      'if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("sellerReviewsPanel.thatDidnTGoThrough")));',
+    );
+    expect(enCatalog.sellerReviewsPanel.thatDidnTGoThrough).toBe("That didn't go through.");
   });
 });

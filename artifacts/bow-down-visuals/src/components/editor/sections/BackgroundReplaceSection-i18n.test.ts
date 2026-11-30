@@ -14,7 +14,10 @@ for (const loc of LOCALES) { const cat = JSON.parse(read(`../../../locales/${loc
 describe("wave9.bgReplace i18n", () => {
   const en = CATS.en!;
   const nsKeys = Object.keys(en);
-  it("en carries the full namespace (43 keys)", () => { expect(nsKeys.length).toBe(43); });
+  /* Stack-50 Wave 9 added the ai sub-namespace (confirmFeature,
+     generateError, generatedTitle, notConfigured — all referenced
+     in source) so the flattened namespace grew 43 → 47 keys. */
+  it("en carries the full namespace (47 keys)", () => { expect(nsKeys.length).toBe(47); });
   it("every catalog same key set, non-empty", () => {
     for (const loc of LOCALES) {
       expect(Object.keys(CATS[loc]!).sort(), loc).toEqual(nsKeys.sort());

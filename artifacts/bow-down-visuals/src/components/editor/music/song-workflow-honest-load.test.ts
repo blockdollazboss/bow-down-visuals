@@ -20,9 +20,18 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./SongWorkflow.tsx");
+const enCatalog = JSON.parse(read("../../../locales/en.json")) as {
+  songWorkflow: Record<string, string>;
+};
 
 describe("the workflow advances only from an ok response carrying the transcript", () => {
   it("the gate is pinned", () => {
-    expect(src).toContain('if (!res.ok || !data.transcript) throw new Error(apiErrorMessage(data, "Transcription failed"));');
+    /* Stack-50 Wave 9 keyed the transcription-failure fallback into
+       songWorkflow.transcriptionFailed; pin both halves (keyed usage +
+       catalog sentence) per the Wave 8 C02 pattern. */
+    expect(src).toContain(
+      'if (!res.ok || !data.transcript) throw new Error(apiErrorMessage(data, t("songWorkflow.transcriptionFailed")));',
+    );
+    expect(enCatalog.songWorkflow.transcriptionFailed).toBe("Transcription failed");
   });
 });

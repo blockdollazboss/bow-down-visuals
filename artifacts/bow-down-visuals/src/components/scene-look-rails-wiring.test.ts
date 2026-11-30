@@ -10,6 +10,9 @@ import { join } from "path";
 const sceneStudio = readFileSync(join(__dirname, "SceneStudio.tsx"), "utf8");
 const panel = readFileSync(join(__dirname, "SceneStudio", "LookRailsPanel.tsx"), "utf8");
 const promptImprove = readFileSync(join(__dirname, "..", "lib", "prompt-improve.ts"), "utf8");
+const enCatalog = JSON.parse(readFileSync(join(__dirname, "..", "locales", "en.json"), "utf8")) as {
+  lookRailsPanel: Record<string, string>;
+};
 
 describe("Scene Studio wiring", () => {
   it("docks the LookRailsPanel in the scene card", () => {
@@ -55,7 +58,20 @@ describe("LookRailsPanel — proposal acceptance discipline", () => {
   it("surfaces the free-text precedence + what-will-be-woven honesty lines", () => {
     expect(panel).toContain("suppressedLookPicks");
     expect(panel).toContain("applicableLookClauses");
-    expect(panel).toContain("wins — this pick stays saved but won't be added");
-    expect(panel).toContain("nothing applied yet");
+    /* Stack-50 Wave 9 keyed the free-text-precedence lines into
+       lookRailsPanel.yourWrittenLightingTextWins /
+       yourWrittenMoodTextWins and the proposal header into
+       aiDirectorSProposalNothing; pin both halves (keyed usage +
+       catalog sentence) per the Wave 8 C02 pattern. */
+    expect(panel).toContain('t("lookRailsPanel.yourWrittenLightingTextWins")');
+    expect(panel).toContain('t("lookRailsPanel.yourWrittenMoodTextWins")');
+    expect(enCatalog.lookRailsPanel.yourWrittenLightingTextWins).toContain(
+      "wins — this pick stays saved but won't be added",
+    );
+    expect(enCatalog.lookRailsPanel.yourWrittenMoodTextWins).toContain(
+      "wins — this pick stays saved but won't be added",
+    );
+    expect(panel).toContain('t("lookRailsPanel.aiDirectorSProposalNothing")');
+    expect(enCatalog.lookRailsPanel.aiDirectorSProposalNothing).toContain("nothing applied yet");
   });
 });

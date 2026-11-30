@@ -23,6 +23,9 @@ const spotlightSource = read("./SpotlightPromo.tsx");
 const sidebarSource = read("./ui/sidebar.tsx");
 const footerSource = read("./layout/footer.tsx");
 const appSidebarSource = read("./layout/app-sidebar.tsx");
+const enCatalog = JSON.parse(read("../locales/en.json")) as {
+  appSidebar: Record<string, string>;
+};
 const languageSource = read("./LanguageSwitcher.tsx");
 const shortsSource = read("../pages/shorts.tsx");
 const homeSource = read("../pages/home.tsx");
@@ -153,7 +156,11 @@ describe("S27-11 — aria-labels for placeholder-only inputs", () => {
   });
 
   it("sidebar search is labelled", () => {
-    expect(appSidebarSource).toContain('aria-label="Search pages"');
+    /* Stack-50 Wave 9 keyed the sidebar search label into
+       appSidebar.searchPages; pin both halves (keyed usage + catalog
+       sentence) per the Wave 8 C02 pattern. */
+    expect(appSidebarSource).toContain('aria-label={t("appSidebar.searchPages")}');
+    expect(enCatalog.appSidebar.searchPages).toBe("Search pages");
   });
 
   it("shorts comment box is labelled in both auth states", () => {

@@ -22,11 +22,20 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./MemeMachineSection.tsx");
+const enCatalog = JSON.parse(read("../../../locales/en.json")) as {
+  memeMachineSection: Record<string, string>;
+};
 
 describe("credits speak first; captions require a proven non-empty list", () => {
   it("the taxonomy and the gate are pinned", () => {
     expect(src).toContain('if (res.status === 402 || data.error === "out_of_credits") {');
-    expect(src).toContain('if (!res.ok || !data.captions?.length) throw new Error(apiErrorMessage(data, "Caption generation failed."));');
+    /* Stack-50 Wave 9 keyed the caption-generation failure fallback
+       into memeMachineSection.captionGenerationFailed; pin both halves
+       (keyed usage + catalog sentence) per the Wave 8 C02 pattern. */
+    expect(src).toContain(
+      'if (!res.ok || !data.captions?.length) throw new Error(apiErrorMessage(data, i18n.t("memeMachineSection.captionGenerationFailed")));',
+    );
+    expect(enCatalog.memeMachineSection.captionGenerationFailed).toBe("Caption generation failed.");
     expect(src).toContain("setLoading(false);");
   });
 });

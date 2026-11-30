@@ -33,6 +33,10 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const lip = read("./LipSyncSection.tsx");
+const enCatalog = JSON.parse(read("../../../locales/en.json")) as {
+  lipSyncSection: Record<string, string>;
+  qrLogin: Record<string, string>;
+};
 
 describe("the provider status is a closed gate", () => {
   it("status starts null and is recorded only on an ok response", () => {
@@ -56,12 +60,24 @@ describe("the provider status is a closed gate", () => {
 describe("the diagnostics record failure as failure — never a fabricated verdict", () => {
   it("the account check records an explicit failed result on a non-JSON response", () => {
     expect(lip).toContain('if (!ct.includes("application/json")) {');
-    expect(lip).toContain('lastError: "The check came back unreadable — try again in a moment.",');
-    expect(lip).toContain('message: "Account check failed"');
+    /* Stack-50 Wave 9 keyed the unreadable-check error and the
+       account-check-failed message; pin both halves (keyed usage +
+       catalog sentence) per the Wave 8 C02 pattern. */
+    expect(lip).toContain(
+      'lastError: t("lipSyncSection.the_check_came_back_unreadable_try_again_in"),',
+    );
+    expect(enCatalog.lipSyncSection.the_check_came_back_unreadable_try_again_in).toBe(
+      "The check came back unreadable — try again in a moment.",
+    );
+    expect(lip).toContain('message: t("lipSyncSection.account_check_failed"),');
+    expect(enCatalog.lipSyncSection.account_check_failed).toBe("Account check failed");
   });
 
   it("the account check records the same failed shape on a network throw", () => {
-    expect(lip).toContain('lastError: plainErrorText(err, "Network error"),');
+    /* Stack-50 Wave 9 keyed the network-error fallback into
+       qrLogin.network_error; pin both halves per the Wave 8 C02 pattern. */
+    expect(lip).toContain('lastError: plainErrorText(err, t("qrLogin.network_error")),');
+    expect(enCatalog.qrLogin.network_error).toBe("Network error");
   });
 
   it("the health check records reachability from the real response, false on a throw", () => {

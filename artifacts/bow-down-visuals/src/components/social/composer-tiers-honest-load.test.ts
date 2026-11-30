@@ -22,6 +22,9 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const composer = read("./Composer.tsx");
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  composer: Record<string, string>;
+};
 
 const LOCALES = ["en", "es", "fr", "de", "it", "pt", "ar", "hi", "ja", "ko"] as const;
 function flat(o: unknown, p = "", out: Record<string, string> = {}): Record<string, string> {
@@ -65,9 +68,14 @@ describe("failure path — tiers never read as none on a failed load", () => {
 describe("loading and genuine-empty paths stay distinct from failure", () => {
   it("the error state renders inside the unloaded branch, before the confirmed-empty copy", () => {
     const errAt = composer.indexOf('data-testid="composer-tiers-load-error"');
-    const emptyAt = composer.indexOf("No fan tiers yet");
+    /* Stack-50 Wave 9 keyed the confirmed-empty copy into
+       composer.no_fan_tiers_yet_create_one_under; the order pin keeps
+       its keyed anchor, and the catalog sentence is pinned per the
+       Wave 8 C02 pattern. */
+    const emptyAt = composer.indexOf('t("composer.no_fan_tiers_yet_create_one_under")');
     expect(errAt).toBeGreaterThan(-1);
     expect(emptyAt).toBeGreaterThan(errAt);
+    expect(enCatalog.composer.no_fan_tiers_yet_create_one_under).toContain("No fan tiers yet");
   });
 });
 

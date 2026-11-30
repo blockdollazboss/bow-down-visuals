@@ -18,6 +18,9 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./SongStructureBuilder.tsx");
+const enCatalog = JSON.parse(read("../../../locales/en.json")) as {
+  wave9: { structure: Record<string, string> };
+};
 
 const slice = (s: string, startMarker: string, endMarker: string) => {
   const a = s.indexOf(startMarker);
@@ -80,9 +83,13 @@ describe("the already-honest flows, pinned briefly", () => {
 
   it("save throws on non-ok and surfaces its error under the saveError key", () => {
     const body = slice(src, "async function saveStructure() {", "async function deleteSaved");
-    expect(body).toContain('if (!res.ok) throw new Error("Save failed");');
+    /* Stack-50 Wave 9 keyed the save-failure throw into
+       wave9.structure.saveFailed; pin both halves (keyed usage +
+       catalog sentence) per the Wave 8 C02 pattern. */
+    expect(body).toContain('if (!res.ok) throw new Error(i18n.t("wave9.structure.saveFailed"));');
+    expect(enCatalog.wave9.structure.saveFailed).toBe("Save failed");
     expect(body).toContain('setError(t("wave9.structure.saveError"));');
-    expect(body.indexOf('if (!res.ok) throw new Error("Save failed");')).toBeLessThan(
+    expect(body.indexOf('if (!res.ok) throw new Error(i18n.t("wave9.structure.saveFailed"));')).toBeLessThan(
       body.indexOf("await loadSaved();"),
     );
   });

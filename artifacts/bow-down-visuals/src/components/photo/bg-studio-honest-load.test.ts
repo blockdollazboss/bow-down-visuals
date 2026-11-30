@@ -22,6 +22,9 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./BgStudio.tsx");
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  bgStudio: Record<string, string>;
+};
 
 const slice = (s: string, startMarker: string, endMarker: string) => {
   const a = s.indexOf(startMarker);
@@ -44,7 +47,11 @@ describe("status gate — a failed probe leaves the gate unknown, never availabl
 describe("upload + removal — checked before any success", () => {
   it("upload sets the photo only after res.ok, before its toast", () => {
     const body = slice(src, "async function handleFile(f: File | undefined) {", "/* ── One-tap background removal");
-    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Upload failed."));');
+    /* Stack-50 Wave 9 keyed the upload-failure fallback into
+       bgStudio.uploadFailed2; pin both halves (keyed usage + catalog
+       sentence) per the Wave 8 C02 pattern. */
+    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("bgStudio.uploadFailed2")));');
+    expect(enCatalog.bgStudio.uploadFailed2).toBe("Upload failed.");
     expect(body.indexOf("setPhotoUrl(url);")).toBeGreaterThan(body.indexOf("if (!res.ok) throw"));
     expect(body.indexOf('toast({ title: t("bgStudio.uploadedTitle"')).toBeGreaterThan(body.indexOf("setPhotoUrl(url);"));
   });
