@@ -9,14 +9,16 @@
  * only after the loading and error branches, with the error branch's
  * retry wired to the real loader. This file pins that shape in
  * source, like the sibling honest-load pins (the FE suite runs in
- * node, no DOM). The error/empty copy is hardcoded English in the
- * page, so the literals are pinned and there is no catalog block.
+ * node, no DOM). The error copy is keyed English (books.* in
+ * en.json): the pin asserts the source references the key AND the
+ * resolved value is the pinned copy. There is no catalog block.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const page = read("./books.tsx");
+const en = JSON.parse(read("../locales/en.json")) as Record<string, any>;
 const loadAt = page.indexOf("const loadBooks = useCallback(async () => {");
 const loader = page.slice(loadAt, page.indexOf("useEffect(() => { loadBooks(); }, [loadBooks]);", loadAt));
 
@@ -33,7 +35,8 @@ describe("failure path — a failed library load never reads as an empty library
   });
 
   it("failure renders the error panel with a retry wired to the real loader", () => {
-    expect(page).toContain("We couldn&apos;t load your books");
+    expect(page).toContain('t("books.weCouldnTLoadYour")');
+    expect(en.books.weCouldnTLoadYour).toBe("We couldn't load your books");
     expect(page).toContain('data-testid="btn-retry-books"');
     expect(page).toContain("onClick={() => void loadBooks()}");
   });

@@ -123,15 +123,28 @@ describe("pricing page + guide copy carry no dead claims", () => {
   it("the #feature-site anchor sells the Hosting / Elite domain, not Pro", () => {
     expect(pricingPage).not.toContain("Pro connects your own custom domain");
     /* Stack-300 A6: the price is no longer a typed copy — it rides
-       GET /creator-hosting/plan via hostingPriceLabel. */
-    expect(pricingPage).toContain("comes with the Hosting plan (${hostingPriceLabel}/mo)");
-    expect(pricingPage).toContain("included free while you're Creator Elite");
+       GET /creator-hosting/plan via hostingPriceLabel, sandwiched
+       between the two keyed halves of the sentence. */
+    expect(pricingPage).toContain(
+      '{t("creatorPricing.freeGetsYouSubdomainOn")}{hostingPriceLabel}{t("creatorPricing.moAndItSIncluded")}',
+    );
+    expect(en.creatorPricing.freeGetsYouSubdomainOn).toContain(
+      "comes with the Hosting plan ($",
+    );
+    expect(en.creatorPricing.moAndItSIncluded).toContain(
+      "included free while you're Creator Elite",
+    );
   });
 
   it("the #feature-themes anchor states the pack model, not 'a Pro move'", () => {
     expect(pricingPage).not.toContain("are a Pro move");
-    expect(pricingPage).toContain("Premium theme packs cost 1,000 Visual Bucs each");
-    expect(pricingPage).toContain("included while you're Creator Elite");
+    expect(pricingPage).toContain('t("creatorPricing.twoHouseThemesAreFree")');
+    expect(en.creatorPricing.twoHouseThemesAreFree).toContain(
+      "Premium theme packs cost 1,000 Visual Bucs each",
+    );
+    expect(en.creatorPricing.twoHouseThemesAreFree).toContain(
+      "included while you're Creator Elite",
+    );
   });
 
   it("the guide's Pro step drops the domain / unlimited / themes bundle", () => {

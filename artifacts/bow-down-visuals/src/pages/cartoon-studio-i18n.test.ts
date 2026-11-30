@@ -14,7 +14,7 @@ for (const loc of LOCALES) { const cat = JSON.parse(read(`../locales/${loc}.json
 describe("cartoonStudio i18n", () => {
   const en = CATS.en!;
   const nsKeys = Object.keys(en);
-  it("en carries the full namespace (50 keys)", () => { expect(nsKeys.length).toBe(50); });
+  it("en carries the full namespace (52 keys)", () => { expect(nsKeys.length).toBe(52); });
   it("every catalog same key set, non-empty", () => {
     for (const loc of LOCALES) {
       expect(Object.keys(CATS[loc]!).sort(), loc).toEqual(nsKeys.sort());
@@ -22,10 +22,10 @@ describe("cartoonStudio i18n", () => {
     }
   });
   it("new keys are English-verbatim UNREVIEWED in every catalog", () => {
-    for (const k of ["cartoonImage", "cartoonStudioNameKey", "cartoonVideo", "cartoonized", "cartoonizedMadeWithBowDown", "myCartoonCharacter", "myCartoonVideo", "myNewCartoonCharacterMade", "myNewCartoonVideoMade"]) { for (const loc of LOCALES) expect(CATS[loc]![k], `${loc}: ${k}`).toBe(en[k]); }
+    for (const k of ["cartoonImage", "cartoonStudioNameKey", "cartoonVideo", "cartoonized", "cartoonizedMadeWithBowDown", "errorImageTooLarge", "errorNotImage", "myCartoonCharacter", "myCartoonVideo", "myNewCartoonCharacterMade", "myNewCartoonVideoMade"]) { for (const loc of LOCALES) expect(CATS[loc]![k], `${loc}: ${k}`).toBe(en[k]); }
   });
   it("every new key is referenced in this file", () => {
-    for (const k of ["cartoonImage", "cartoonStudioNameKey", "cartoonVideo", "cartoonized", "cartoonizedMadeWithBowDown", "myCartoonCharacter", "myCartoonVideo", "myNewCartoonCharacterMade", "myNewCartoonVideoMade"]) expect(SRC.includes(`cartoonStudio.${k}`), k).toBe(true);
+    for (const k of ["cartoonImage", "cartoonStudioNameKey", "cartoonVideo", "cartoonized", "cartoonizedMadeWithBowDown", "errorImageTooLarge", "errorNotImage", "myCartoonCharacter", "myCartoonVideo", "myNewCartoonCharacterMade", "myNewCartoonVideoMade"]) expect(SRC.includes(`cartoonStudio.${k}`), k).toBe(true);
   });
   it("imports useTranslation", () => { expect(SRC.includes("useTranslation")).toBe(true); });
   it("keyed literals are gone from the source", () => {

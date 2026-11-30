@@ -43,12 +43,26 @@ describe("the rail + the price", () => {
 describe("the free lists — the page's own dice", () => {
   it("every category carries the page's 12 ideas, verbatim in hooks.tsx", () => {
     const page = readFileSync(new URL("../../pages/hooks.tsx", import.meta.url), "utf8");
+    const en = JSON.parse(
+      readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+    ) as Record<string, any>;
+    const resolveKey = (path: string): string => {
+      const v = path.split(".").reduce((o: any, p: string) => o?.[p], en);
+      expect(typeof v, `en key ${path}`).toBe("string");
+      return v as string;
+    };
+    /* Keyed form: the page stores catalog key paths in each
+       category's freeIdeas — resolve them, in order, to the seam's
+       strings, so the two can never silently drift. */
     for (const cat of RANDOMIZER_CATEGORIES) {
       const list = RANDOMIZER_FREE_IDEAS[cat];
       expect(list, cat).toHaveLength(12);
-      for (const idea of list) {
-        expect(page, `${cat}: ${idea.slice(0, 40)}`).toContain(idea);
-      }
+      const start = page.indexOf(`key: "${cat}"`);
+      const listStart = page.indexOf("freeIdeas: [", start);
+      const block = page.slice(listStart, page.indexOf("],", listStart));
+      const keys = [...block.matchAll(/"([a-z0-9_.]+)"/g)].map((m) => m[1]!);
+      expect(keys, `${cat}: key count`).toHaveLength(12);
+      expect(keys.map(resolveKey), cat).toEqual([...list]);
     }
   });
 

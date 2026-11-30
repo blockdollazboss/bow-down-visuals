@@ -207,11 +207,21 @@ describe("A4-01 — dead pricing strings retired; live surfaces carry the guard"
 
   it("every test-mode claim in the pricing.tsx FAQ has a gated LIVE variant that drops the claim", () => {
     const page = readFe("pages/pricing.tsx");
+    const en = catalogs.find((c) => c.file === "en.json")!.cat.pricing;
     const faqBlock = page.slice(page.indexOf("const FAQ = ["), page.indexOf("/* W3 A-05"));
-    const entries = [...faqBlock.matchAll(/\{\s*q: "([^"]+)",\s*a: "([^"]+)"/g)].map((m) => ({ q: m[1], a: m[2] }));
+    /* Keyed form: { q: i18n.t("pricing.…"), a: i18n.t("pricing.…") } —
+       resolve each key through en and run the same guard on values. */
+    const entries = [...faqBlock.matchAll(/\{\s*q:\s*i18n\.t\("([^"]+)"\),\s*a:\s*i18n\.t\("([^"]+)"\)/g)].map(
+      (m) => ({ q: en[m[1].split(".")[1]], a: en[m[2].split(".")[1]] }),
+    );
     expect(entries.length).toBeGreaterThanOrEqual(6);
     const liveBlock = page.slice(page.indexOf("const FAQ_LIVE_ANSWERS"), page.indexOf("/* ─── page"));
-    const live = Object.fromEntries([...liveBlock.matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+    const live = Object.fromEntries(
+      [...liveBlock.matchAll(/"([^"]+)":\s*i18n\.t\("([^"]+)"\)/g)].map((m) => [
+        m[1],
+        en[m[2].split(".")[1]],
+      ]),
+    );
     const claiming = entries.filter((e) => /test mode/i.test(e.a));
     // The guard must not be vacuous: the FAQ does claim test mode today.
     expect(claiming.length).toBeGreaterThanOrEqual(1);
@@ -226,10 +236,15 @@ describe("A4-01 — dead pricing strings retired; live surfaces carry the guard"
   it("the pricing.tsx bottom CTA test-mode sentence sits behind the showTestModeNote gate", () => {
     const page = readFe("pages/pricing.tsx");
     const cta = page.slice(page.indexOf("BOTTOM CTA"), page.indexOf("</section>", page.indexOf("BOTTOM CTA")));
+    const en = catalogs.find((c) => c.file === "en.json")!.cat.pricing;
     expect(cta).toContain("showTestModeNote");
-    expect(cta).toContain("checkout is open in test mode.");
+    expect(cta).toContain('t("pricing.startFreeGoProOr")');
+    expect(en.startFreeGoProOr).toContain("checkout is open in test mode.");
     // The live branch of the same ternary drops the claim entirely.
-    expect(cta).toContain('"Start free, go Pro or Elite when the features pay for themselves."');
+    expect(cta).toContain('t("pricing.startFreeGoProOr2")');
+    expect(en.startFreeGoProOr2).toBe(
+      "Start free, go Pro or Elite when the features pay for themselves.",
+    );
     expect(cta).toContain('t("pricing.bottomCta.tryTools")');
   });
 

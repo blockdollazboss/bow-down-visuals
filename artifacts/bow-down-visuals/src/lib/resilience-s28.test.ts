@@ -14,6 +14,7 @@ import { describe, expect, it } from "vitest";
  */
 
 const src = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
+const en = JSON.parse(src("../locales/en.json")) as Record<string, any>;
 
 describe("#23 analytics-hub: failed overview ≠ 'not connected' (A3-F1)", () => {
   const page = src("../pages/analytics-hub.tsx");
@@ -295,7 +296,10 @@ describe("#32 LoyaltySettingsPanel: defaults never pose as saved rules (A3-F11)"
     expect(page).not.toContain('apiJson<{ id?: string }>(getAccessToken, "/api/creator-profiles/me").catch(() => null)');
     expect(page).toContain("if (meRes.status === 404) { setNoProfile(true); return; }");
     expect(page).toContain('if (!meRes.ok) throw new Error("me lookup failed");');
-    expect(page).toContain('setLoadError("Your loyalty settings couldn\'t load. Try again in a moment.")');
+    expect(page).toContain('setLoadError(t("loyaltySettingsPanel.your_loyalty_settings_couldn_t_load_try"))');
+    expect(en.loyaltySettingsPanel.your_loyalty_settings_couldn_t_load_try).toBe(
+      "Your loyalty settings couldn't load. Try again in a moment.",
+    );
     expect(page).toContain('data-testid="loyalty-no-profile"');
   });
   it("the settings form renders ONLY from loaded values (loading/error branches gate it first)", () => {
@@ -324,7 +328,8 @@ describe("#33 silent-empty batch A — hashtag + party lobby (A3-F8/F12)", () =>
     expect(page).toContain('data ? `${fmt(total)} pieces of content tagged`');
     expect(page).not.toContain("if (!cancelled) setData(null);\n      } finally");
     const errAt = page.indexOf('data-testid="hashtag-load-error"');
-    const emptyAt = page.indexOf("Nothing tagged #");
+    const emptyAt = page.indexOf('t("hashtag.nothing_tagged")');
+    expect(en.hashtag.nothing_tagged).toBe("Nothing tagged #");
     expect(emptyAt).toBeGreaterThan(errAt);
   });
   it("party lobby: the three lists settle independently via allSettled", () => {

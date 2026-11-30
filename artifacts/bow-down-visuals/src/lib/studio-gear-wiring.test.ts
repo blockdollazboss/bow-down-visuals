@@ -14,6 +14,9 @@ const gear = readFileSync(
   "utf8",
 );
 const app = readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
+const en = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as Record<string, any>;
 
 describe("studio gear docks in the Branding Shop", () => {
   it("the shop page renders the gear department — no standalone route exists", () => {
@@ -38,7 +41,8 @@ describe("studio gear docks in the Branding Shop", () => {
     expect(gear).toContain("STUDIO_GEAR_FULFILLMENT.model");
     expect(gear).toContain("STUDIO_GEAR_FULFILLMENT.proofRule");
     expect(gear).toContain("STUDIO_GEAR_FULFILLMENT.returnsRule");
-    expect(gear).toContain("Test mode — no real charges");
+    expect(gear).toContain('t("studioGearShop.testModeNoRealCharges")');
+    expect(en.studioGearShop.testModeNoRealCharges).toBe("Test mode — no real charges");
   });
 
   it("custom pieces collect artwork + spec fields for the proof", () => {
@@ -51,7 +55,8 @@ describe("studio gear docks in the Branding Shop", () => {
   it("terminal orders read honestly — no proof actions on a canceled order", () => {
     expect(gear).toContain('o.status === "canceled"');
     expect(gear).toContain('o.proofStatus === "sent" && o.status !== "canceled"');
-    expect(gear).toContain("This order was canceled");
+    expect(gear).toContain('t("studioGearShop.thisOrderWasCanceledIt")');
+    expect(en.studioGearShop.thisOrderWasCanceledIt).toContain("This order was canceled");
     expect(gear).toContain('o.status === "delivered"');
   });
 

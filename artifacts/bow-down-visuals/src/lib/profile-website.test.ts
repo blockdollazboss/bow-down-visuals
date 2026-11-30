@@ -38,6 +38,10 @@ import {
   fetchMyPinnableItems,
 } from "./profile-website";
 
+const en = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as Record<string, any>;
+
 const PIN: SpotlightPin = {
   kind: "track",
   itemId: "t1",
@@ -130,7 +134,10 @@ describe("collectionSharePath + the owner's share door (w200-D4 item 26)", () =>
     expect(pageSrc).toContain("collectionSharePath(slug)");
     expect(pageSrc).toContain("navigator.clipboard.writeText");
     /* Private collections say plainly that the link opens nothing. */
-    expect(pageSrc).toContain("The link opens nothing while your collection is private");
+    expect(pageSrc).toContain('t("worldCollection.sharePrivateNote")');
+    expect(en.worldCollection.sharePrivateNote).toContain(
+      "The link opens nothing while your collection is private",
+    );
   });
 });
 

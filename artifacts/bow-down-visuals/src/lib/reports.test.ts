@@ -146,6 +146,7 @@ describe("the docks — Report action lives in the existing surfaces", () => {
   const admin = read("../pages/admin.tsx");
   const en = JSON.parse(read("../locales/en.json")) as {
     admin: { reports: Record<string, unknown> };
+    reportButton: Record<string, string>;
   };
 
   it("the dialog is open to everyone (guests included — owner-approved Moderation and Takedown Rules, Nov 11, 2026) and keeps success and failure in separate phases", () => {
@@ -153,7 +154,10 @@ describe("the docks — Report action lives in the existing surfaces", () => {
        retired by the approved rules: anyone can report, including
        guests. The dialog now renders signed-out and says so. */
     expect(dialog).not.toContain("if (!user) return null");
-    expect(dialog).toContain("You're not signed in — you can still report this.");
+    expect(dialog).toContain('t("reportButton.you_re_not_signed_in_you_can_still_report")');
+    expect(en.reportButton.you_re_not_signed_in_you_can_still_report).toContain(
+      "You're not signed in — you can still report this.",
+    );
     expect(dialog).toContain('data-testid="report-dialog"');
     expect(dialog).toContain('data-testid="report-success"');
     expect(dialog).toContain('data-testid="report-error"');

@@ -38,6 +38,9 @@ describe("pricingCardCta — the /creator-pricing Free card", () => {
 
 describe("/creator-pricing page wiring — the Free card renders the derivation", () => {
   const page = readFileSync(new URL("./creator-pricing.tsx", import.meta.url), "utf8");
+  const en = JSON.parse(
+    readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+  ) as Record<string, any>;
   const freeBranch = page.slice(
     page.indexOf('{p.tier === "free" ? ('),
     page.indexOf(") : currentTier === p.tier ? ("),
@@ -58,7 +61,8 @@ describe("/creator-pricing page wiring — the Free card renders the derivation"
       freeBranch.indexOf('=== "your-plan"'),
       freeBranch.indexOf('=== "start-free"'),
     );
-    expect(marker).toContain("Your current plan");
+    expect(marker).toContain('t("creatorPricing.yourCurrentPlan")');
+    expect(en.creatorPricing.yourCurrentPlan).toBe("Your current plan");
     expect(marker).not.toContain("<Link");
     expect(marker).not.toContain("<button");
   });
@@ -74,15 +78,17 @@ describe("/creator-pricing page wiring — the Free card renders the derivation"
   });
 
   it("Start free survives exactly once — the visitor door, inside the start-free state", () => {
-    expect(freeBranch.split("Start free").length - 1).toBe(1);
+    expect(freeBranch.split('t("creatorPricing.startFree")').length - 1).toBe(1);
     expect(page.split('href="/dashboard"').length - 1).toBe(1);
     const startFree = freeBranch.slice(freeBranch.indexOf('=== "start-free"'));
-    expect(startFree).toContain("Start free");
+    expect(startFree).toContain('t("creatorPricing.startFree")');
+    expect(en.creatorPricing.startFree).toBe("Start free");
     expect(startFree).toContain('href="/dashboard"');
   });
 
   it("the paid cards' own states are untouched (current-plan marker + Switch)", () => {
     expect(page).toContain("currentTier === p.tier");
-    expect(page).toContain("Switch to");
+    expect(page).toContain('t("creatorPricing.switchTo")');
+    expect(en.creatorPricing.switchTo).toBe("Switch to");
   });
 });

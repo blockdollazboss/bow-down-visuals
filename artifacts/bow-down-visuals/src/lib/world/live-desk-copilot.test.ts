@@ -58,6 +58,7 @@ import {
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const deskSrc = read("../../components/world/native/LiveCopilotDesk.tsx");
 const liveDeskSrc = read("../../components/world/native/LiveDesk.tsx");
+const en = JSON.parse(read("../../locales/en.json")) as Record<string, any>;
 const livePanelSrc = read("../../components/world/native/LiveDesksPanel.tsx");
 const copilot2dSrc = read("../../components/go-live/StreamCopilotSection.tsx");
 const stage2dSrc = read("../../components/go-live/LiveStageDesk.tsx");
@@ -111,8 +112,10 @@ describe("prices — registry-derived, never re-typed", () => {
     expect(HIGHLIGHT_CUT_COST_VB).toBe(200);
     expect(HIGHLIGHT_CUT_FEATURE).toBe("Auto-Highlights clip cut");
     expect(stage2dSrc).toContain("overrideCost: 200");
-    expect(stage2dSrc).toContain('overrideFeature: "Auto-Highlights clip cut"');
-    expect(stage2dSrc).toContain("Cut it · 200 VB");
+    expect(stage2dSrc).toContain('overrideFeature: t("liveStageDesk.autoHighlightsClipCut")');
+    expect(en.liveStageDesk.autoHighlightsClipCut).toBe("Auto-Highlights clip cut");
+    expect(stage2dSrc).toContain('t("liveStageDesk.cutIt200VB")');
+    expect(en.liveStageDesk.cutIt200VB).toBe("Cut it · 200 VB");
   });
 
   it("the desk shows the seam's prices on its buttons", () => {

@@ -15,17 +15,20 @@
  *    "loading" | "ok" | "failed" state with the same ordering.
  * This file pins those shapes in source, like the sibling
  * honest-load pins (the FE suite runs in node, no DOM). The section
- * failure copy is hardcoded English in the page; the templates copy
- * goes through beats.* keys with defaultValue fallbacks — the keys
- * asserted below exist in en.json and are pinned for all 10
- * catalogs, where non-en catalogs may carry the key or rely on the
- * same defaultValue the page declares (checked per key).
+ * failure copy is keyed English (beats.* in en.json); the pins
+ * assert the source references the key AND the resolved value is
+ * the pinned copy. The templates copy goes through beats.* keys
+ * with defaultValue fallbacks — the keys asserted below exist in
+ * en.json and are pinned for all 10 catalogs, where non-en
+ * catalogs may carry the key or rely on the same defaultValue the
+ * page declares (checked per key).
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const page = read("./beats.tsx");
+const en = JSON.parse(read("../locales/en.json")) as Record<string, any>;
 
 function slice(from: string, to: string): string {
   const a = page.indexOf(from);
@@ -42,7 +45,8 @@ describe("section machine — failure settles failed, never empty", () => {
 
   it("the browse loader throws on non-ok, settles ok on success, and settles by the loaded-ref on failure", () => {
     const loader = slice("const res = await fetch(`/api/beats?${q.toString()}`);", "async function");
-    expect(loader).toContain('if (!res.ok) throw new Error("load failed");');
+    expect(loader).toContain('if (!res.ok) throw new Error(i18n.t("beats.loadFailed"));');
+    expect(en.beats.loadFailed).toBe("load failed");
     expect(page).toContain('setSectionStates((prev) => settleSection(prev, "browse", true));');
     expect(page).toContain('setSectionStates((prev) => settleSection(prev, "browse", beatsLoadedRef.current));');
   });
@@ -75,8 +79,10 @@ describe("render — loading, then the failure panel, and only then empty", () =
     expect(page).toContain('data-testid="beats-dashboard-failure"');
     expect(page).toContain("onClick={() => fetchBeats()}");
     expect(page).toContain("onClick={() => fetchDashboard()}");
-    expect(page).toContain("Couldn't load beats.");
-    expect(page).toContain("Couldn't load your dashboard.");
+    expect(page).toContain('t("beats.couldnTLoadBeats")');
+    expect(en.beats.couldnTLoadBeats).toBe("Couldn't load beats.");
+    expect(page).toContain('t("beats.couldnTLoadYourDashboard")');
+    expect(en.beats.couldnTLoadYourDashboard).toBe("Couldn't load your dashboard.");
   });
 });
 
@@ -84,7 +90,8 @@ describe("license templates — its own loading | ok | failed machine", () => {
   it("the loader throws on non-ok and settles failed in its catch", () => {
     const loader = slice("async function loadTemplates()", "useEffect(() => { void loadTemplates(); }, []);");
     expect(loader).toContain('setLoadState("loading");');
-    expect(loader).toContain('if (!res.ok) throw new Error("load failed");');
+    expect(loader).toContain('if (!res.ok) throw new Error(i18n.t("beats.loadFailed"));');
+    expect(en.beats.loadFailed).toBe("load failed");
     expect(loader).toContain('setLoadState("ok");');
     expect(loader).toContain('setLoadState("failed");');
   });

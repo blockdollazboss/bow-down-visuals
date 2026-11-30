@@ -31,6 +31,10 @@ import {
 import { executeVideoTemplate } from "./template-execution";
 import type { SceneData } from "./scene-parser";
 
+const en = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as Record<string, any>;
+
 function scene(id: string, n: number, lyricLine = ""): SceneData {
   return {
     id,
@@ -246,7 +250,8 @@ describe("winner-reel — the Build Winner Reel door", () => {
 
   it("the winners' circle card carries the door, fed by the winner's own record", () => {
     const page = readFileSync(new URL("../pages/winners.tsx", import.meta.url), "utf8");
-    expect(page).toContain("Build Winner Reel");
+    expect(page).toContain('t("winners.build_winner_reel")');
+    expect(en.winners.build_winner_reel).toBe("Build Winner Reel");
     expect(page).toContain("buildWinnerReelHref({ title: w.video.title, hook: shareText })");
   });
 
@@ -295,7 +300,8 @@ describe("winner-reel — the door lands on a project (dead-end fix)", () => {
     const page = readFileSync(new URL("../pages/video-editor.tsx", import.meta.url), "utf8");
     expect(page).toContain("makeDeepLinkNeedsProject(search)");
     expect(page).toContain("newestEditorProjectId(data.projects)");
-    expect(page).toContain('projectType: "Make a Music Video"');
+    expect(page).toContain('projectType: t("videoEditor.makeMusicVideo")');
+    expect(en.videoEditor.makeMusicVideo).toBe("Make a Music Video");
     expect(page).toContain("urlProjectId ?? seededProjectId");
     expect(page).toContain('setMakeBootstrap("resolved")');
     expect(page).toContain('setMakeBootstrap("failed")');

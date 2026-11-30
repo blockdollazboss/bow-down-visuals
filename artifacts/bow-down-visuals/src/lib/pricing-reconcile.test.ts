@@ -17,6 +17,8 @@ function readFe(rel: string): string {
   return readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
 }
 
+const en = JSON.parse(readFe("locales/en.json")) as Record<string, any>;
+
 /** Digits only, so locale grouping ("1 000", "1.000", "1,000") compares equal. */
 function digits(s: unknown): string {
   return String(s ?? "").replace(/\D/g, "");
@@ -65,6 +67,7 @@ describe("creator tier price displays match TIER_PLANS ($0 / $12 / $29)", () => 
   it("creator-pricing no longer calls the approved prices 'proposed'", () => {
     const page = readFe("pages/creator-pricing.tsx");
     expect(page).not.toContain("Prices and fee rates are proposed");
-    expect(page).toContain("Prices approved 2026-10-07");
+    expect(page).toContain('t("creatorPricing.realUSDPricesApproved2026")');
+    expect(en.creatorPricing.realUSDPricesApproved2026).toContain("Prices approved 2026-10-07");
   });
 });

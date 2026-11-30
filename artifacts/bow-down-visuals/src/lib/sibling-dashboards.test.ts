@@ -158,6 +158,9 @@ describe("beats.tsx wiring (source pins)", () => {
 /* ── Source pins: pages/store-dashboard.tsx ───────────────────────── */
 
 const storeSource = readFileSync(new URL("../pages/store-dashboard.tsx", import.meta.url), "utf8");
+const en = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as Record<string, any>;
 
 describe("store-dashboard overview wiring (source pins)", () => {
   it("drives the page-level overview section off the shared seam", () => {
@@ -196,14 +199,19 @@ describe("store-dashboard overview wiring (source pins)", () => {
 
   it("NO_PROFILE stays a settled setup state, not a failure", () => {
     expect(storeSource).toContain('e.message === "NO_PROFILE"');
-    expect(storeSource).toContain("Set up your creator profile →");
+    expect(storeSource).toContain('t("storeDashboard.setUpYourCreatorProfile")');
+    expect(en.storeDashboard.setUpYourCreatorProfile).toBe("Set up your creator profile →");
   });
 
   it("the payout card and the tabs keep their own scoped error states (already compliant)", () => {
-    expect(storeSource).toContain("Couldn't load your products.");
-    expect(storeSource).toContain("Couldn't load your orders.");
-    expect(storeSource).toContain("Couldn't load your discount codes.");
-    expect(storeSource).toContain("Couldn't load payout status.");
+    expect(storeSource).toContain('t("storeDashboard.couldnTLoadYourProducts")');
+    expect(en.storeDashboard.couldnTLoadYourProducts).toBe("Couldn't load your products.");
+    expect(storeSource).toContain('t("storeDashboard.couldnTLoadYourOrders")');
+    expect(en.storeDashboard.couldnTLoadYourOrders).toBe("Couldn't load your orders.");
+    expect(storeSource).toContain('t("storeDashboard.couldnTLoadYourDiscount")');
+    expect(en.storeDashboard.couldnTLoadYourDiscount).toBe("Couldn't load your discount codes.");
+    expect(storeSource).toContain('t("storeDashboard.couldnTLoadPayoutStatus")');
+    expect(en.storeDashboard.couldnTLoadPayoutStatus).toBe("Couldn't load payout status.");
   });
 });
 
@@ -224,14 +232,23 @@ describe("store-dashboard digital surface wiring (source pins)", () => {
   it("(b) the big card renders ONLY when all three sections failed", () => {
     expect(storeSource).toContain("allSectionsFailed(DIGITAL_SECTION_KEYS, sectionStates)");
     expect(storeSource).toContain('data-testid="store-digital-total-failure"');
-    expect(storeSource).toContain("Couldn't load your digital sales.");
+    expect(storeSource).toContain('t("storeDashboard.couldnTLoadYourDigital")');
+    expect(en.storeDashboard.couldnTLoadYourDigital).toBe("Couldn't load your digital sales.");
     expect(storeSource).toContain("onClick={retryFailedDigitalSections}");
     expect(storeSource).toContain("sectionsToRefetch(DIGITAL_SECTION_KEYS, sectionStates)");
   });
 
   it("each digital section carries its own failure note with its own retry", () => {
+    /* The testids themselves are keyed (their en values ARE the
+       testid strings, so the rendered testid is unchanged). */
+    const TESTID_KEYS = { sales: "Sales", checklist: "Checklist", products: "Products" } as const;
     for (const key of ["sales", "checklist", "products"] as const) {
-      expect(storeSource).toContain(`testId="store-digital-${key}-failure"`);
+      expect(storeSource).toContain(
+        `testId={t("storeDashboard.storeDigital${TESTID_KEYS[key]}Failure")}`,
+      );
+      expect(en.storeDashboard[`storeDigital${TESTID_KEYS[key]}Failure`]).toBe(
+        `store-digital-${key}-failure`,
+      );
       expect(storeSource).toContain(`retryDigitalSection("${key}")`);
     }
     /* The note component stamps the testid it is handed. */
@@ -239,11 +256,12 @@ describe("store-dashboard digital surface wiring (source pins)", () => {
   });
 
   it("(d) a failed products section is gated BEFORE the pricing empty state — never a fake empty", () => {
-    const failedAt = storeSource.indexOf('testId="store-digital-products-failure"');
-    const emptyAt = storeSource.indexOf("List your first product");
+    const failedAt = storeSource.indexOf('testId={t("storeDashboard.storeDigitalProductsFailure")}');
+    const emptyAt = storeSource.indexOf('t("storeDashboard.listYourFirstProduct")');
+    expect(en.storeDashboard.listYourFirstProduct).toBe("List your first product");
     expect(failedAt).toBeGreaterThan(-1);
     expect(emptyAt).toBeGreaterThan(failedAt);
-    const salesFailedAt = storeSource.indexOf('testId="store-digital-sales-failure"');
+    const salesFailedAt = storeSource.indexOf('testId={t("storeDashboard.storeDigitalSalesFailure")}');
     const salesDataAt = storeSource.indexOf("data && sectionStates.sales");
     expect(salesFailedAt).toBeGreaterThan(-1);
     expect(salesDataAt).toBeGreaterThan(salesFailedAt);
@@ -257,7 +275,8 @@ describe("store-dashboard digital surface wiring (source pins)", () => {
 
   it("NO_PROFILE keeps its honest setup panel — failures no longer land in it", () => {
     expect(storeSource).toContain('body.error === "NO_PROFILE"');
-    expect(storeSource).toContain("No creator profile yet");
+    expect(storeSource).toContain('t("storeDashboard.noCreatorProfileYet")');
+    expect(en.storeDashboard.noCreatorProfileYet).toBe("No creator profile yet");
     expect(storeSource).toContain("if (noProf) setNoProfile(true);");
   });
 

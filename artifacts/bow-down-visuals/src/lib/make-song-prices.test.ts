@@ -30,6 +30,10 @@ function readPage(rel: string): string {
   return readFileSync(url, "utf8");
 }
 
+const en = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as Record<string, any>;
+
 describe("F2 — Make Song journey prices (400 + 400 = 800, up front)", () => {
   it("package figure == registry == first tier of the shared song tiers (400)", () => {
     /* Audit #5: the legacy rail no longer keeps a flat CREDIT_COST —
@@ -86,9 +90,10 @@ describe("F2 — Make Song journey prices (400 + 400 = 800, up front)", () => {
     expect(src).toContain('from "@/lib/make-song-prices"');
     expect(src).toContain('data-testid="make-song-full-journey-note"');
     const noteAt = src.indexOf('data-testid="make-song-full-journey-note"');
-    const firstChargeAt = src.indexOf("Generate Song <CostBadge");
+    const firstChargeAt = src.indexOf('t("makeSong.generateSong")');
     expect(noteAt).toBeGreaterThan(-1);
     expect(firstChargeAt).toBeGreaterThan(-1);
+    expect(en.makeSong.generateSong).toBe("Generate Song");
     expect(noteAt).toBeLessThan(firstChargeAt);
     // The note quotes the combined figure AND both halves, derived.
     const noteBlock = src.slice(noteAt, noteAt + 1600);

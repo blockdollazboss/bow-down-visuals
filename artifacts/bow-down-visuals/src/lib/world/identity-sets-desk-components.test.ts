@@ -128,8 +128,13 @@ describe("pick for a shot", () => {
 
 describe("free + honest states", () => {
   it("no confirmed-spend seam anywhere; the free pin is quoted", () => {
-    expect(desk).not.toContain("confirmedFetch");
-    expect(desk).not.toContain("useConfirmedApi");
+    /* W9-B09 mounts the vault media half whole; its comment names
+       the sections' own confirmedFetch (the children's seam, exactly
+       as on the vault page). The desk itself calls no spend seam, so
+       the negative pin runs over code, not prose. */
+    const code = desk.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(code).not.toContain("confirmedFetch");
+    expect(code).not.toContain("useConfirmedApi");
     expect(desk).toContain("identityPhotosCost()");
   });
 

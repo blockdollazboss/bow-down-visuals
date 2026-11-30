@@ -20,6 +20,10 @@ import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { deriveMovieStages, type MovieStageInput } from "./movie-stage-truth";
 
+const en = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as Record<string, any>;
+
 const scene = (id: string, over: Partial<MovieStageInput["scenes"][number]> = {}) => ({
   id,
   timestamp: "0:00-0:05",
@@ -173,7 +177,8 @@ describe("wiring — the Studio tab renders the derived stages, honestly", () =>
   it("the card shows real done/total counts, not a bare percentage", () => {
     expect(card).toContain("stage.done");
     expect(card).toContain("stage.total");
-    expect(card).toContain("Manual step");
+    expect(card).toContain('t("movieStageTruthCard.manual_step")');
+    expect(en.movieStageTruthCard.manual_step).toBe("Manual step");
   });
 
   it("the card carries no switch and no auto-bring copy", () => {

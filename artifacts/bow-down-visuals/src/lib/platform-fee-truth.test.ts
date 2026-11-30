@@ -32,6 +32,11 @@ function readApi(rel: string): string {
   return readFileSync(new URL(`../../../api-server/src/${rel}`, import.meta.url), "utf8");
 }
 
+/* Keyed copy: the pages below render creatorPricing.* / myShop.* /
+   bookArtist.* keys; pins assert the source references the key AND
+   the resolved en value carries the pinned copy. */
+const enCatalog = JSON.parse(readFe("locales/en.json")) as Record<string, any>;
+
 const LADDER_COPY = [
   "drops your platform fee to 7%",
   "fee drop from 10% to 7%",
@@ -47,8 +52,12 @@ const LADDER_COPY = [
 describe("storefront fee displays tell the single flat-5% story", () => {
   it("creator-pricing page: flat 5% present, ladder copy gone", () => {
     const page = readFe("pages/creator-pricing.tsx");
-    expect(page).toContain("flat 5% platform fee");
-    expect(page).toContain("Every tier keeps 95% of every sale");
+    expect(page).toContain('t("creatorPricing.flat5PlatformFee")');
+    expect(enCatalog.creatorPricing.flat5PlatformFee).toBe("flat 5% platform fee");
+    expect(page).toContain('t("creatorPricing.planMathIsWarmingUp")');
+    expect(enCatalog.creatorPricing.planMathIsWarmingUp).toContain(
+      "Every tier keeps 95% of every sale",
+    );
     for (const stale of LADDER_COPY) {
       expect(page, `stale ladder copy: ${stale}`).not.toContain(stale);
     }
@@ -126,8 +135,18 @@ describe("shop fee displays == the shops rail constant", () => {
 
   it("my-shop fee sentences interpolate the mirror constant", () => {
     const mine = readFe("pages/my-shop.tsx");
-    expect(mine).toContain("The {STOREFRONT_PLATFORM_FEE_PCT}% platform fee");
-    expect(mine).toContain("stays the flat {STOREFRONT_PLATFORM_FEE_PCT}%");
+    /* The affiliate sentence still interpolates the mirror constant:
+       "...price. The {PCT}% platform fee doesn't change." — the "The"
+       lead-in is myShop.cutNeverAddedToBuyer, the tail is keyed. */
+    expect(mine).toContain('{STOREFRONT_PLATFORM_FEE_PCT}{t("myShop.platformFeeDoesnTChange")}');
+    expect(enCatalog.myShop.cutNeverAddedToBuyer).toContain("The");
+    expect(enCatalog.myShop.platformFeeDoesnTChange).toBe("% platform fee doesn't change.");
+    /* The add-on sentence: "The platform fee stays the flat {PCT}%." */
+    expect(mine).toContain('{STOREFRONT_PLATFORM_FEE_PCT}{t("myShop.discountCodeNeverDiscountsAdd")}');
+    expect(enCatalog.myShop.addOnSellsAtIts).toContain("stays the flat");
+    expect(enCatalog.myShop.discountCodeNeverDiscountsAdd).toBe(
+      "%. A discount code never discounts the add-on.",
+    );
     expect(mine).not.toContain("stays the flat 5%");
   });
 });
@@ -175,7 +194,10 @@ describe("the other ruled fees: displays match their rails", () => {
 describe("bookings fee copy states the price basis (stack100 #34)", () => {
   it("BookArtistSection: 15% of the price, never 'of the fee'", () => {
     const section = readFe("components/artist/BookArtistSection.tsx");
-    expect(section).toContain("keeps 15% of the price at release");
+    expect(section).toContain('t("bookArtist.only_after_the_show_bow_down_visuals_keeps")');
+    expect(enCatalog.bookArtist.only_after_the_show_bow_down_visuals_keeps).toContain(
+      "keeps 15% of the price at release",
+    );
     expect(section).not.toContain("15% of the fee");
   });
 

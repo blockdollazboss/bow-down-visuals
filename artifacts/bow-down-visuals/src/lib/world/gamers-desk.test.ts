@@ -42,6 +42,14 @@ const deskSrc = read("../../components/world/native/GamersDesk.tsx");
 const seamSrc = read("./gamers-desk.ts");
 const livePanelSrc = read("../../components/world/native/LiveDesksPanel.tsx");
 const pageSrc = read("../../pages/gamers.tsx");
+const en = JSON.parse(read("../../locales/en.json")) as Record<string, any>;
+/* The page stores catalog key paths where the seam stores English
+   words; resolve a dotted path through en to the rendered copy. */
+const resolveKey = (path: string): string => {
+  const v = path.split(".").reduce((o: any, p: string) => o?.[p], en);
+  expect(typeof v, `en key ${path}`).toBe("string");
+  return v as string;
+};
 const railSrc = readFileSync(
   new URL("../../../../api-server/src/routes/generate/gamers.ts", import.meta.url),
   "utf8",
@@ -122,9 +130,17 @@ describe("form — gamersIdeasSchema mirrored", () => {
   it("the content types are the page's three, in order", () => {
     expect(GAMERS_CONTENT_TYPES.map((c) => c.key)).toEqual(["stream", "video", "shorts"]);
     expect(GAMERS_CONTENT_TYPES.map((c) => c.label)).toEqual(["Stream", "Video", "Shorts"]);
-    for (const c of GAMERS_CONTENT_TYPES) {
-      expect(pageSrc).toContain(`key: "${c.key}", label: "${c.label}", blurb: "${c.blurb}"`);
-    }
+    /* Keyed form: the page stores catalog key paths for label/blurb —
+       resolve them and they must read exactly as the seam's words. */
+    const pageTypes = [
+      ...pageSrc.matchAll(/\{\s*key:\s*"([^"]+)",\s*label:\s*"([^"]+)",\s*blurb:\s*"([^"]+)"\s*\}/g),
+    ];
+    expect(pageTypes.map((m) => m[1])).toEqual(GAMERS_CONTENT_TYPES.map((c) => c.key));
+    pageTypes.forEach((m, i) => {
+      const c = GAMERS_CONTENT_TYPES[i]!;
+      expect(resolveKey(m[2]!)).toBe(c.label);
+      expect(resolveKey(m[3]!)).toBe(c.blurb);
+    });
     /* and the rail's enum is the same three */
     expect(railSrc).toContain('["stream", "video", "shorts"]');
   });
@@ -151,9 +167,17 @@ describe("form — gamersIdeasSchema mirrored", () => {
 
   it("the trending shelf mirrors the page's ten games", () => {
     expect(GAMERS_TRENDING_GAMES).toHaveLength(10);
-    for (const g of GAMERS_TRENDING_GAMES) {
-      expect(pageSrc).toContain(`{ name: "${g.name}", tag: "${g.tag}" }`);
-    }
+    /* Keyed form: game names stay literal (proper names); tags are
+       catalog key paths — resolve them to the seam's tags, in order. */
+    const pageGames = [
+      ...pageSrc.matchAll(/\{\s*name:\s*"([^"]+)",\s*tag:\s*"([^"]+)"\s*\}/g),
+    ];
+    expect(pageGames).toHaveLength(10);
+    pageGames.forEach((m, i) => {
+      const g = GAMERS_TRENDING_GAMES[i]!;
+      expect(m[1]).toBe(g.name);
+      expect(resolveKey(m[2]!)).toBe(g.tag);
+    });
     expect(deskSrc).toContain("GAMERS_TRENDING_GAMES");
   });
 });
@@ -210,7 +234,21 @@ describe("pack — the page's success rule + the rail's shapes", () => {
     expect(GAMERS_SAMPLE_PACK.titles).toHaveLength(5);
     expect(GAMERS_SAMPLE_PACK.videoIdeas).toHaveLength(5);
     expect(GAMERS_SAMPLE_PACK.tags).toHaveLength(10);
-    for (const s of [...GAMERS_SAMPLE_PACK.titles, ...GAMERS_SAMPLE_PACK.videoIdeas, ...GAMERS_SAMPLE_PACK.tags]) {
+    /* Keyed form: titles/ideas are catalog key paths on the page —
+       resolve them to the seam's strings, in order. Tags stay
+       literal on the page (they are tag tokens, not copy). */
+    const keyPaths = (block: string) =>
+      [...block.matchAll(/"([a-z0-9_.]+)"/g)].map((m) => m[1]!);
+    const titlesAt = pageSrc.indexOf("const SAMPLE_TITLES");
+    const ideasAt = pageSrc.indexOf("const SAMPLE_IDEAS");
+    const tagsAt = pageSrc.indexOf("const SAMPLE_TAGS");
+    expect(keyPaths(pageSrc.slice(titlesAt, ideasAt)).map(resolveKey)).toEqual([
+      ...GAMERS_SAMPLE_PACK.titles,
+    ]);
+    expect(keyPaths(pageSrc.slice(ideasAt, tagsAt)).map(resolveKey)).toEqual([
+      ...GAMERS_SAMPLE_PACK.videoIdeas,
+    ]);
+    for (const s of GAMERS_SAMPLE_PACK.tags) {
       expect(pageSrc).toContain(`"${s}"`);
     }
     expect(deskSrc).toContain("GAMERS_SAMPLE_PACK");
@@ -221,10 +259,18 @@ describe("pack — the page's success rule + the rail's shapes", () => {
 describe("toolkit — the page's six cards, browse-only in-world", () => {
   it("carries the page's six tool cards with their own words", () => {
     expect(GAMERS_TOOL_CARDS).toHaveLength(6);
-    for (const card of GAMERS_TOOL_CARDS) {
-      expect(pageSrc).toContain(`label: "${card.label}"`);
-      expect(pageSrc).toContain(card.blurb);
-    }
+    /* Keyed form: the page stores catalog key paths for label/blurb —
+       resolve them, in order, to the seam's words. */
+    const labels = [...pageSrc.matchAll(/label:\s*"(worldDeskRemainder\.gamTool\w+Label)"/g)].map(
+      (m) => m[1]!,
+    );
+    const blurbs = [...pageSrc.matchAll(/blurb:\s*"(worldDeskRemainder\.gamTool\w+Blurb)"/g)].map(
+      (m) => m[1]!,
+    );
+    expect(labels).toHaveLength(6);
+    expect(blurbs).toHaveLength(6);
+    labels.forEach((k, i) => expect(resolveKey(k)).toBe(GAMERS_TOOL_CARDS[i]!.label));
+    blurbs.forEach((k, i) => expect(resolveKey(k)).toBe(GAMERS_TOOL_CARDS[i]!.blurb));
     /* the page's stat was corrected by the core lane: 6 tool cards */
     expect(GAMERS_TOOL_CARDS.map((c) => c.label)).toEqual([
       "Stream Overlays & Alerts",

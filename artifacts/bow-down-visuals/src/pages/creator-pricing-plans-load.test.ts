@@ -40,6 +40,9 @@ describe("paidPlanCta — the /creator-pricing paid-card derivation", () => {
 
 describe("/creator-pricing page wiring — the load failure is tracked and rendered honestly", () => {
   const page = readFileSync(new URL("./creator-pricing.tsx", import.meta.url), "utf8");
+  const en = JSON.parse(
+    readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+  ) as Record<string, any>;
 
   it("the page derives the paid CTA through paidPlanCta", () => {
     expect(page).toContain("paidPlanCta(");
@@ -59,8 +62,9 @@ describe("/creator-pricing page wiring — the load failure is tracked and rende
     // The rendered label (not the explanatory comments): it must sit
     // downstream of a paidPlanCta "coming-soon" comparison, i.e. inside
     // the derivation's branch — never as an unconditional fallback.
-    const soonAt = page.indexOf("— price coming soon");
+    const soonAt = page.indexOf('t("creatorPricing.pnamePriceComingSoon"');
     expect(soonAt).toBeGreaterThan(-1);
+    expect(en.creatorPricing.pnamePriceComingSoon).toContain("— price coming soon");
     const branchAt = page.lastIndexOf('"coming-soon"', soonAt);
     expect(branchAt).toBeGreaterThan(-1);
   });

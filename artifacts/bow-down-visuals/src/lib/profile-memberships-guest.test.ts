@@ -41,6 +41,9 @@ const section = readFileSync(
   "utf8",
 );
 const website = readFileSync(new URL("./profile-website.ts", import.meta.url), "utf8");
+const en = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as Record<string, any>;
 
 const occurrences = (haystack: string, needle: string) => haystack.split(needle).length - 1;
 
@@ -74,9 +77,10 @@ describe("profile Memberships — the guest chain's client seams", () => {
   it("a signed-out viewer with tiers gets Sign in to join, routed to /login", () => {
     expect(section).toContain("!user ? (");
     expect(section).toContain('href="/login"');
-    expect(section).toContain("Sign in to join");
+    expect(section).toContain('t("profileMembershipsSection.sign_in_to_join")');
+    expect(en.profileMembershipsSection.sign_in_to_join).toBe("Sign in to join");
     /* The guest branch precedes the checkout button it stands in for. */
-    expect(section.indexOf("Sign in to join")).toBeLessThan(
+    expect(section.indexOf('t("profileMembershipsSection.sign_in_to_join")')).toBeLessThan(
       section.indexOf("onClick={() => void join(tier)}"),
     );
   });

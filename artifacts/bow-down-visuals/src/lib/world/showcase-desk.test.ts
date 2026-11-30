@@ -138,8 +138,13 @@ describe("the desk contract (source pins)", () => {
 
   it("the like is a free rail — no CreditConfirm, no confirmedFetch", () => {
     expect(desk).toContain('fetch(showcaseLikePath(openSlug), { method: "POST" })');
-    expect(desk).not.toContain("confirmedFetch");
-    expect(desk).not.toContain("CreditConfirm");
-    expect(desk).not.toContain("useConfirmedApi");
+    /* W9-B23 mounts ShowcaseVideoTools whole; its comment names the
+       panel's own confirmedFetch (the tools' seam, not the like's).
+       The desk itself calls no spend seam, so the negative pins run
+       over code, not prose. */
+    const code = desk.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(code).not.toContain("confirmedFetch");
+    expect(code).not.toContain("CreditConfirm");
+    expect(code).not.toContain("useConfirmedApi");
   });
 });

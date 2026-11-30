@@ -49,6 +49,7 @@ const deskSrc = read("../../components/world/native/LiveDesk.tsx");
 const studioSrc = read("../../components/go-live/BroadcastStudio.tsx");
 const panelSrc = read("../../components/go-live/studio/SourcesPanel.tsx");
 const relaySrc = read("../../../../api-server/src/lib/control-relay.ts");
+const en = JSON.parse(read("../../locales/en.json")) as Record<string, any>;
 
 /* ── a real Stage, on the kit suite's hand-stubbed document ──────── */
 
@@ -217,8 +218,12 @@ describe("#95 the desk's tables are the panel's and the kit's own", () => {
       { mode: "kit", label: "Studio backdrop" },
       { mode: "chroma", label: "Green screen" },
     ]);
-    expect(panelSrc).toContain('["kit", "Studio backdrop"]');
-    expect(panelSrc).toContain('["chroma", "Green screen"]');
+    /* Keyed form: the panel's pill pairs carry catalog keys — the
+       resolved labels are the kit's labels, in the same order. */
+    expect(panelSrc).toContain('["kit", t("sourcesPanel.studioBackdrop")]');
+    expect(en.sourcesPanel.studioBackdrop).toBe("Studio backdrop");
+    expect(panelSrc).toContain('["chroma", t("sourcesPanel.greenScreen")]');
+    expect(en.sourcesPanel.greenScreen).toBe("Green screen");
     expect(SOURCE_CHROMA_UPDATE_COMMAND).toBe("scene.chroma.update");
   });
 
@@ -237,10 +242,10 @@ describe("#95 the desk's tables are the panel's and the kit's own", () => {
   });
 
   it("the closing note is SourcesPanel's explainer, verbatim", () => {
-    /* The panel wraps the sentence across JSX source lines; the
-       rendered words are the note exactly (whitespace-normalized
-       on both sides — the words and punctuation are the pin). */
-    expect(panelSrc.replace(/\s+/g, " ")).toContain(SOURCE_CHROMA_NOTE);
+    /* Keyed form: the panel renders the note through its catalog key;
+       the resolved value is the kit's note, word for word. */
+    expect(panelSrc).toContain('t("sourcesPanel.greenScreenModeKeysRaw")');
+    expect(en.sourcesPanel.greenScreenModeKeysRaw).toBe(SOURCE_CHROMA_NOTE);
   });
 
   it("settings reads: stored settings win, null falls back to the defaults", () => {

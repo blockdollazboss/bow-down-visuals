@@ -146,8 +146,11 @@ describe("Social-family extraction (unit 43)", () => {
        +1 for Stack 50 Wave 5 B5-06 (dmTabPriority: the Post
        Office's Priority tab label, keyed in all 10 catalogs —
        agent-drafted in the nine like the rest of this namespace,
-       UNREVIEWED). */
-    expect(enKeys.length).toBe(652);
+       UNREVIEWED).
+       +1 for Stack 50 Wave 9 B12 (collabsCreatorFallback: the
+       Collabs desk's request display-name fallback, keyed in all
+       10 catalogs — "Creator" in every catalog). */
+    expect(enKeys.length).toBe(653);
   });
 
   it("every catalog key is referenced by a component (no orphans, no remainder)", () => {

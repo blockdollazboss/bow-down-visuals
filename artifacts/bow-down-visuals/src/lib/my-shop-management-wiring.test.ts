@@ -20,6 +20,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const source = readFileSync(new URL("../pages/my-shop.tsx", import.meta.url), "utf8");
+const en = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as Record<string, any>;
 
 const slice = (from: string, to: string) => {
   const a = source.indexOf(from);
@@ -140,7 +143,8 @@ describe("empty-shop state — honest empty, distinct from a failed load", () =>
     const emptyBranchAt = source.indexOf("shops.length === 0 && !showCreate ? (");
     expect(errorBranchAt).toBeGreaterThanOrEqual(0);
     expect(emptyBranchAt).toBeGreaterThan(errorBranchAt);
-    expect(source).toContain("Couldn't load your shops.");
+    expect(source).toContain('t("myShop.loadShopsFailed")');
+    expect(en.myShop.loadShopsFailed).toBe("Couldn't load your shops.");
     expect(source).toContain("setShopsRetryNonce((n) => n + 1)");
   });
 

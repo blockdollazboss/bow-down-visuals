@@ -11,8 +11,10 @@
  * section renders loading → error panel with a retry wired to the
  * real loader → the empty copy, in that order, so a failed first
  * load can never read as "no creators" or "no requests". The error
- * copy is hardcoded English literals; the empty copy goes through
- * collabs.* keys, pinned for all 10 catalogs below.
+ * copy is keyed English (collabs.* in en.json); the pins assert the
+ * source references the key AND the resolved value is the pinned
+ * copy. The empty copy goes through collabs.* keys, pinned for all
+ * 10 catalogs below.
  *
  * The FE suite runs in node (no DOM), so — like the sibling
  * honest-load pins — these tests pin the state machine in source.
@@ -38,6 +40,7 @@ function flat(o: unknown, p = "", out: Record<string, string> = {}): Record<stri
   }
   return out;
 }
+const en = flat(JSON.parse(read("../locales/en.json")));
 
 describe("browse — failure path", () => {
   it("the loader throws on a non-ok response and records the error only if browse never loaded", () => {
@@ -53,7 +56,8 @@ describe("browse — failure path", () => {
   });
 
   it("failure renders the error panel with a retry wired to the real loader", () => {
-    expect(page).toContain("Couldn't load creators.");
+    expect(page).toContain('t("collabs.couldn_t_load_creators")');
+    expect(en["collabs.couldn_t_load_creators"]).toBe("Couldn't load creators.");
     expect(page).toContain("onClick={() => loadBrowse()}");
   });
 
@@ -80,7 +84,8 @@ describe("inbox — failure path", () => {
   });
 
   it("failure renders the error panel with a retry wired to the real loader", () => {
-    expect(page).toContain("Couldn't load your inbox.");
+    expect(page).toContain('t("collabs.couldn_t_load_your_inbox")');
+    expect(en["collabs.couldn_t_load_your_inbox"]).toBe("Couldn't load your inbox.");
     expect(page).toContain("onClick={() => loadInbox()}");
   });
 

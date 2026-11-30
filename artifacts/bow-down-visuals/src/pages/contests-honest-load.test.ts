@@ -9,9 +9,9 @@
  * after the loading and error branches, with the error branch's
  * retry wired to the real loader. What was missing is the PIN; this
  * file pins the shape in source, like the sibling honest-load pins
- * (the FE suite runs in node, no DOM). The list copy is hardcoded
- * English in the page; the empty panel's key is pinned in the
- * catalog block.
+ * (the FE suite runs in node, no DOM). The list copy is keyed
+ * English (contests.* in en.json); the pins assert the source
+ * references the key AND the resolved value is the pinned copy.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -32,12 +32,14 @@ function flat(o: unknown, p = "", out: Record<string, string> = {}): Record<stri
   }
   return out;
 }
+const en = flat(JSON.parse(read("../locales/en.json")));
 
 describe("failure path — a failed contests load never reads as an empty list", () => {
   it("the loader throws on a non-ok response and records the list error in its catch", () => {
-    expect(loader).toContain('if (!res.ok) throw new Error("Could not load contests");');
+    expect(loader).toContain('if (!res.ok) throw new Error(t("contests.could_not_load_contests"));');
+    expect(en["contests.could_not_load_contests"]).toBe("Could not load contests");
     expect(loader).toContain("setListLoadError(true);");
-    expect(loader).toContain('setError(plainErrorText(e, "Could not load contests"));');
+    expect(loader).toContain('setError(plainErrorText(e, t("contests.could_not_load_contests")));');
   });
 
   it("each attempt raises loading and clears the list error first; loading always clears", () => {
@@ -52,7 +54,10 @@ describe("failure path — a failed contests load never reads as an empty list",
   });
 
   it("failure renders the error panel with a retry wired to the real loader", () => {
-    expect(page).toContain("Couldn't load your contests — that's a failed load, not an empty list.");
+    expect(page).toContain('t("contests.couldn_t_load_your_contests_that_s_a_failed")');
+    expect(en["contests.couldn_t_load_your_contests_that_s_a_failed"]).toBe(
+      "Couldn't load your contests — that's a failed load, not an empty list.",
+    );
     expect(page).toContain("onClick={() => void loadContests()}");
   });
 });

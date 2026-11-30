@@ -22,6 +22,7 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
 const desk = read("../../components/world/native/AcademyDesk.tsx");
 const panel = read("../../components/world/StationPanel.tsx");
 const seam = read("./academy-desk.ts");
+const en = JSON.parse(read("../../locales/en.json")) as Record<string, any>;
 
 describe("the desk rides the family's rails end to end", () => {
   it("the three Academy AI calls ride the confirmed rail at the seam's price", () => {
@@ -29,9 +30,12 @@ describe("the desk rides the family's rails end to end", () => {
     expect(desk).toContain("confirmedFetch(ACADEMY_LESSON_PATH");
     expect(desk).toContain("confirmedFetch(ACADEMY_ASK_PATH");
     expect(desk).toContain("overrideCost: ACADEMY_CREDIT_COST_VISUAL_BUCS");
-    expect(desk).toContain('overrideFeature: "Academy Learning Path"');
-    expect(desk).toContain('overrideFeature: "Academy Lesson"');
-    expect(desk).toContain('overrideFeature: "Academy Ask the Coach"');
+    expect(desk).toContain('overrideFeature: t("wave9.academyDesk.learningPathFeature")');
+    expect(en.wave9.academyDesk.learningPathFeature).toBe("Academy Learning Path");
+    expect(desk).toContain('overrideFeature: t("wave9.academyDesk.lessonFeature")');
+    expect(en.wave9.academyDesk.lessonFeature).toBe("Academy Lesson");
+    expect(desk).toContain('overrideFeature: t("wave9.academyDesk.askCoachFeature")');
+    expect(en.wave9.academyDesk.askCoachFeature).toBe("Academy Ask the Coach");
     expect(desk).toContain('data-testid="world-academy-learning-path"');
     expect(desk).toContain('data-testid="world-academy-ask-coach"');
     expect(desk).toContain("buildLearningPathPayload");

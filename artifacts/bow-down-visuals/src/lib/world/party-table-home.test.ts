@@ -49,6 +49,9 @@ const worldPage = readFileSync(
   new URL("../../pages/world.tsx", import.meta.url),
   "utf8",
 );
+const en = JSON.parse(
+  readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+) as Record<string, any>;
 
 const room = (over: Partial<PartyOpenRoom> = {}): PartyOpenRoom => ({
   code: "ABC234",
@@ -99,12 +102,14 @@ describe("the section's contract (source pins)", () => {
   });
 
   it("a full table says so and offers no seat", () => {
-    expect(section).toContain("Table full");
+    expect(section).toContain('t("worldBoards.kbTableFull")');
+    expect(en.worldBoards.kbTableFull).toBe("Table full");
     expect(section).toContain("partyTableSeatState(room)");
   });
 
   it("a guest's door is the sign-in, with the invite as the return", () => {
-    expect(section).toContain("Sign in to take a seat");
+    expect(section).toContain('t("partyPage.authTitle")');
+    expect(en.partyPage.authTitle).toBe("Sign in to take a seat");
     expect(section).toContain("/login?next=${encodeURIComponent(invite)}");
   });
 
