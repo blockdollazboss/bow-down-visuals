@@ -389,6 +389,7 @@ function StyledSelect({
   value: string; onChange: (v: string) => void;
 }) {
   const isLight = useIsLightTheme();
+  const { t } = useTranslation();
   return (
     <div className="relative">
       <select aria-label={placeholder} name={name} value={value} onChange={(e) => onChange(e.target.value)}
@@ -441,6 +442,7 @@ export function LockedVoiceSection({ vault, onChanged }: {
   vault: ArtistVaultMediaTarget;
   onChanged: () => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
   const [busy, setBusy] = useState(false);
@@ -784,6 +786,7 @@ export function ReferenceVideoSection({ vault, onChanged }: {
   vault: ArtistVaultMediaTarget;
   onChanged: () => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
   const [busy, setBusy] = useState(false);
@@ -1015,6 +1018,7 @@ function VaultModelSection({ vault, onChanged }: {
   vault: ArtistVaultRecord;
   onChanged: () => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1151,6 +1155,7 @@ function WardrobeSection({ vaultId, hasReferencePhoto, refreshKey, onGenerateOut
   refreshKey: number;
   onGenerateOutfit: () => void;
 }) {
+  const { t } = useTranslation();
   const { getAccessToken, user } = useAuth();
   const [outfits, setOutfits] = useState<WardrobeOutfit[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1506,6 +1511,7 @@ function IdentitySetSection({ vaultId, mainPhotoUrl }: {
   vaultId: string;
   mainPhotoUrl: string | null;
 }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { getAccessToken, user } = useAuth();
   const [photos, setPhotos] = useState<IdentityPhoto[]>([]);
@@ -1836,6 +1842,7 @@ function VaultModal({ vault, allVaults, onClose, onEdit, onLock, onSetActive, is
   onSetActive: () => void; isActive: boolean; onVoiceChanged: () => Promise<void>;
   wardrobeRefreshKey: number; onGenerateOutfit: () => void;
 }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center px-4 py-8 overflow-y-auto">
@@ -1977,6 +1984,7 @@ function VaultCard({ vault, onOpen, onEdit, onDelete, onLock, onSetActive, onSha
      actions (Open / Set Active / Lock Consistency) stay available. */
   isOwner: boolean;
 }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [imgFailed, setImgFailed] = useState(false);
   const photoUrl = vault.reference_image_url && !imgFailed ? vault.reference_image_url : null;
@@ -2202,6 +2210,7 @@ function VaultCard({ vault, onOpen, onEdit, onDelete, onLock, onSetActive, onSha
 /* ─────────────────────────── PAGE ─────────────────────────── */
 
 export default function ArtistVault() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   usePageTitle(t("artistVault.pageTitle"), t("artistVault.pageDescription"));
   const { getAccessToken, user } = useAuth();
