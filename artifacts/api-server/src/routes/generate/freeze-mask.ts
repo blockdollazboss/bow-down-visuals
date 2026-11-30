@@ -23,6 +23,7 @@ import {
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
 import { logger } from "../../lib/logger";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -152,7 +153,7 @@ function pruneJobs() {
 
 async function downloadVideo(videoUrl: string, workDir: string): Promise<string> {
   const inputPath = join(workDir, "input.mp4");
-  const vidRes = await fetch(videoUrl, { signal: AbortSignal.timeout(120_000) });
+  const vidRes = await fetchPublicUrl(videoUrl, { signal: AbortSignal.timeout(120_000) });
   if (!vidRes.ok) throw new Error("Could not download the video.");
   const inputBytes = Buffer.from(await vidRes.arrayBuffer());
   if (inputBytes.length > MAX_DOWNLOAD_BYTES) {

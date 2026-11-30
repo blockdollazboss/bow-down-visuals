@@ -17,6 +17,7 @@ import {
   findStoredGenerationResult,
   storeGenerationResult,
 } from "../../lib/generation-stored-results";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 /* ─── AI Media Detector ──────────────────────────────────────────────────
    Upload an image, video, or audio file (or paste a URL) and GPT-6 Sol
@@ -165,7 +166,7 @@ async function fetchImageFromUrl(url: string): Promise<{ buffer: Buffer; mime: s
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetchPublicUrl(url, { signal: controller.signal });
     if (!res.ok) throw new Error(`fetch failed: ${res.status}`);
     const contentType = res.headers.get("content-type") || "";
     if (!contentType.startsWith("image/")) {

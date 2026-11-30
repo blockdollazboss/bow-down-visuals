@@ -26,6 +26,7 @@ import {
 } from "../../lib/objectStorage";
 import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -315,7 +316,7 @@ async function probeVideo(path: string): Promise<ProbeInfo> {
 }
 
 async function downloadTo(url: string, dest: string) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(120_000) });
   if (!res.ok) throw new Error("Could not download the video.");
   await writeFile(dest, Buffer.from(await res.arrayBuffer()));
 }

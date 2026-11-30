@@ -26,6 +26,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { randomUUID } from "crypto";
 import { r2Upload, r2PublicUrl } from "../../lib/r2-client";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const execFileAsync = promisify(execFile);
 
@@ -558,7 +559,7 @@ const EXTEND_MAX_MS = 120_000;
 const CROSSFADE_MS = 3000;
 
 async function downloadAudio(url: string): Promise<Buffer> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(60_000) });
   if (!res.ok) throw new Error(`Could not download original audio (${res.status})`);
   return Buffer.from(await res.arrayBuffer());
 }

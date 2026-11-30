@@ -19,6 +19,7 @@
  * or non-URL pass through untouched.
  */
 import { normalizeToStorageRef, uploadMediaToSupabaseStorage } from "./objectStorage";
+import { fetchPublicUrl } from "./safe-fetch";
 
 const MAX_BYTES = 200 * 1024 * 1024; // same cap the clip-recovery path used
 
@@ -79,7 +80,7 @@ export async function mirrorExternalMediaUrl(
   if (!isExternalHttpUrl(value)) return value;
   const url = (value as string).trim();
   try {
-    const res = await fetch(url, {
+    const res = await fetchPublicUrl(url, {
       signal: AbortSignal.timeout(opts.kind === "image" ? 60_000 : 120_000),
     });
     if (!res.ok) {

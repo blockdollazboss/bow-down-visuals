@@ -28,6 +28,7 @@ import { attachJobMapTtl } from "../../lib/job-map-sweeper";
 import { DurableJobStore } from "../../lib/durable-job-store";
 import { logger } from "../../lib/logger";
 import { HouseJobError, memberJobError } from "../../lib/job-error";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -341,21 +342,21 @@ async function downloadMedia(mediaUrl: string, destPath: string): Promise<void> 
   } catch {
     throw new HouseJobError("Invalid media URL.");
   }
-  if (supabaseUrl) {
-    try {
-      const allowed = new URL(supabaseUrl).hostname;
-      if (parsed.hostname !== allowed) {
-        throw new HouseJobError("Media URL must be from your project storage.");
-      }
-    } catch (err) {
-      if (err instanceof Error && err.message === "Media URL must be from your project storage.") {
-        throw err;
-      }
-      // Malformed SUPABASE_URL — warn and continue (matches transcribe-url).
-    }
+  /* W9-D02: fail CLOSED — an unset SUPABASE_URL used to skip the host
+     check entirely, and a malformed one logged a warning and skipped
+     it too. With no verifiable storage host, the request is refused
+     with the same house copy as a host mismatch (W8-D03 pattern). */
+  let allowedHost = "";
+  try {
+    allowedHost = supabaseUrl ? new URL(supabaseUrl).hostname : "";
+  } catch {
+    allowedHost = "";
+  }
+  if (!allowedHost || parsed.hostname !== allowedHost) {
+    throw new HouseJobError("Media URL must be from your project storage.");
   }
 
-  const headRes = await fetch(mediaUrl, {
+  const headRes = await fetchPublicUrl(mediaUrl, {
     method: "HEAD",
     signal: AbortSignal.timeout(15_000),
   }).catch(() => null);
@@ -366,7 +367,7 @@ async function downloadMedia(mediaUrl: string, destPath: string): Promise<void> 
     );
   }
 
-  const res = await fetch(mediaUrl, { signal: AbortSignal.timeout(180_000) });
+  const res = await fetchPublicUrl(mediaUrl, { signal: AbortSignal.timeout(180_000) });
   if (!res.ok) throw new HouseJobError(`Could not download the video (HTTP ${res.status}).`);
   const buffer = Buffer.from(await res.arrayBuffer());
   if (buffer.length === 0) throw new HouseJobError("Downloaded file is empty.");

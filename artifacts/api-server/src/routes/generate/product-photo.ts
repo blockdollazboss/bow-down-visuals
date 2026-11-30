@@ -6,6 +6,7 @@ import { generationLimiter } from "../../lib/rate-limit";
 import { chargeCredits as chargeCreditsAtomic, LedgerWriteError } from "../../lib/credits";
 import { saveGeneration, asVaultId } from "../../lib/save-generation";
 import { r2Upload } from "../../lib/r2-client";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 /* ─── Product Photo Studio ────────────────────────────────────────────────
    AI product photography for the branding shop / storefront SELL flow:
@@ -87,7 +88,7 @@ interface GeminiResponse {
  *  Returns null when the fetch fails. */
 async function fetchReferenceAsBase64(url: string): Promise<{ data: string; mimeType: string } | null> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+    const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(60_000) });
     if (!res.ok) return null;
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length === 0 || buf.length > 8 * 1024 * 1024) return null;

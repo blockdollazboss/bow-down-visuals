@@ -35,6 +35,7 @@ import {
   IDEOGRAM_40_CREDIT_COST,
   resolveArtistImagePlan,
 } from "./artist-image-pricing";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 
@@ -217,7 +218,7 @@ async function uploadGeneratedImage(userId: string, buffer: Buffer): Promise<{ u
  *  Returns null when the fetch fails — generation proceeds without it. */
 async function fetchReferenceAsBase64(url: string): Promise<{ data: string; mimeType: string } | null> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+    const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(60_000) });
     if (!res.ok) return null;
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length === 0 || buf.length > 8 * 1024 * 1024) return null;

@@ -20,6 +20,7 @@ import {
   uploadMediaToSupabaseStorage,
   refreshSupabaseStorageUrl,
 } from "../../lib/objectStorage";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -131,7 +132,7 @@ router.post("/reaction-video", requireAuth, async (req, res) => {
   const outputPath = join(workDir, "output.mp4");
 
   async function download(url: string, dest: string, label: string): Promise<void> {
-    const resp = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+    const resp = await fetchPublicUrl(url, { signal: AbortSignal.timeout(120_000) });
     if (!resp.ok) throw new Error(`Could not download the ${label} video.`);
     const buffer = Buffer.from(await resp.arrayBuffer());
     if (buffer.length > MAX_VIDEO_BYTES) {

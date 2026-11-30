@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdtemp, writeFile, readFile, readdir, access, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fetchPublicUrl } from "./safe-fetch";
 
 export type AudioExportType = "full-mp3" | "full-wav" | "instrumental-mp3" | "acapella-mp3";
 export type AudioExportKind = "full" | "instrumental" | "acapella";
@@ -288,7 +289,7 @@ async function downloadStem(url: string, dest: string): Promise<void> {
   }
   let res: Response;
   try {
-    res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+    res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(60_000) });
   } catch {
     throw new AudioExportError("stem_download_failed", "A stem file could not be downloaded.", 502);
   }

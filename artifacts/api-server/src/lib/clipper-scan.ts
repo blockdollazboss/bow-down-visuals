@@ -38,6 +38,7 @@ import {
   type HighlightStreamRow,
 } from "./auto-highlights";
 import { refreshSupabaseStorageUrl } from "./objectStorage";
+import { fetchPublicUrl } from "./safe-fetch";
 
 /* ─── Auto-Clipper long scan (step 2) ───────────────────────────────────
    The scan half of the Auto-Clipper (scope §1–§4): a member hands over
@@ -404,7 +405,7 @@ async function fetchAudioDefault(job: AutoClipperScanJob, workDir: string): Prom
     const ref = source.storageRef ?? source.sourceUrl;
     if (!ref) throw new HouseJobError("This source has no stored file to scan.");
     const url = /^https?:\/\//i.test(ref) ? ref : await refreshSupabaseStorageUrl(ref);
-    const resp = await fetch(url, { signal: AbortSignal.timeout(STORAGE_FETCH_TIMEOUT_MS) });
+    const resp = await fetchPublicUrl(url, { signal: AbortSignal.timeout(STORAGE_FETCH_TIMEOUT_MS) });
     if (!resp.ok || !resp.body) {
       throw new HouseJobError(`Could not fetch the stored source (${resp.status}).`);
     }

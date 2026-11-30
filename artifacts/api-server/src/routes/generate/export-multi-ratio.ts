@@ -19,6 +19,7 @@ import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { stampVideoFileWithDisclosure } from "../../lib/disclosure-metadata";
 import { aiDisclosureMetadataText, PROVENANCE_PLATFORM } from "../../lib/provenance";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -777,7 +778,7 @@ async function runMultiRatioJob(jobId: string): Promise<void> {
   let settled = false;
 
   try {
-    const vidRes = await fetch(job.videoUrl, { signal: AbortSignal.timeout(180_000) });
+    const vidRes = await fetchPublicUrl(job.videoUrl, { signal: AbortSignal.timeout(180_000) });
     if (!vidRes.ok) throw new Error("Could not download the source video.");
     await writeFile(inputPath, Buffer.from(await vidRes.arrayBuffer()));
 

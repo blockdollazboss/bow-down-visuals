@@ -20,6 +20,7 @@ import {
   uploadMediaToSupabaseStorage,
   refreshSupabaseStorageUrl,
 } from "../../lib/objectStorage";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -166,7 +167,7 @@ router.post("/merge-videos", requireAuth, async (req, res) => {
     // Download all inputs
     for (let i = 0; i < n; i++) {
       const inputPath = join(workDir, `input-${i}.mp4`);
-      const vidRes = await fetch(urls[i]!, { signal: AbortSignal.timeout(120_000) });
+      const vidRes = await fetchPublicUrl(urls[i]!, { signal: AbortSignal.timeout(120_000) });
       if (!vidRes.ok) throw new Error(`Could not download video ${i + 1}.`);
       await writeFile(inputPath, Buffer.from(await vidRes.arrayBuffer()));
       inputPaths.push(inputPath);

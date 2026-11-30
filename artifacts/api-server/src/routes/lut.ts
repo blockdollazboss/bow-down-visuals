@@ -28,6 +28,7 @@ import {
 } from "../lib/objectStorage";
 import { db, userLutsTable } from "@workspace/db";
 import { logger } from "../lib/logger";
+import { fetchPublicUrl } from "../lib/safe-fetch";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -366,7 +367,7 @@ async function fetchVideo(
   if (videoUrl.length > 4096) throw new LutValidationError("videoUrl is too long.");
   // Accept supabase:// storage refs as well as signed/public URLs.
   videoUrl = await refreshSupabaseStorageUrl(videoUrl);
-  const res = await fetch(videoUrl, { signal: AbortSignal.timeout(180_000) });
+  const res = await fetchPublicUrl(videoUrl, { signal: AbortSignal.timeout(180_000) });
   if (!res.ok) throw new Error("Could not download the video (check the URL).");
   await writeFile(inputPath, Buffer.from(await res.arrayBuffer()));
   return inputPath;

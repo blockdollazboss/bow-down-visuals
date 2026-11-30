@@ -2,6 +2,7 @@ import { spawn } from "child_process";
 import { mkdtemp, rm, writeFile } from "fs/promises";
 import { tmpdir } from "os";
 import { join } from "path";
+import { fetchPublicUrl } from "./safe-fetch";
 
 /**
  * Seamless video loop — the automatic version of the hand-built FFmpeg recipe.
@@ -187,7 +188,7 @@ async function makeSeamlessLoop(srcPath: string, workDir: string): Promise<{ out
 export async function loopVideoFromUrl(videoUrl: string): Promise<{ outPath: string; workDir: string; frames: number; fps: number }> {
   const workDir = await mkdtemp(join(tmpdir(), "loop-"));
   try {
-    const dl = await fetch(videoUrl);
+    const dl = await fetchPublicUrl(videoUrl);
     if (!dl.ok) throw new VideoLoopError(`Could not download source video (HTTP ${dl.status}).`);
     const buf = Buffer.from(await dl.arrayBuffer());
     if (buf.length === 0) throw new VideoLoopError("Downloaded video is empty.");

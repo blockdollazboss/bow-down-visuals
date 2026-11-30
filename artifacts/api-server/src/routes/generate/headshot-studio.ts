@@ -6,6 +6,7 @@ import { requireAuth } from "../../middlewares/require-auth";
 import { generationLimiter } from "../../lib/rate-limit";
 import { chargeCredits as chargeCreditsAtomic, LedgerWriteError } from "../../lib/credits";
 import { r2Upload } from "../../lib/r2-client";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 
@@ -60,7 +61,7 @@ const AUTOPILOT_PROMPT =
  *  Returns null when the fetch fails — generation proceeds without it. */
 async function fetchReferenceAsBase64(url: string): Promise<{ data: string; mimeType: string } | null> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+    const res = await fetchPublicUrl(url, { signal: AbortSignal.timeout(60_000) });
     if (!res.ok) return null;
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length === 0 || buf.length > 8 * 1024 * 1024) return null;

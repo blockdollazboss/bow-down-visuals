@@ -29,6 +29,7 @@ import {
   writeBrandKit,
   type StoredBrandKit,
 } from "../../lib/brand-record";
+import { fetchPublicUrl } from "../../lib/safe-fetch";
 
 const router = Router();
 
@@ -233,7 +234,7 @@ async function permanentLogoUrl(
 ): Promise<{ url: string; mirrored: boolean }> {
   if (isPermanentLogoUrl(logoUrl)) return { url: logoUrl, mirrored: false };
   try {
-    const res = await fetch(logoUrl, { signal: AbortSignal.timeout(60_000) });
+    const res = await fetchPublicUrl(logoUrl, { signal: AbortSignal.timeout(60_000) });
     if (!res.ok) throw new Error(`source answered ${res.status}`);
     const contentType = res.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() ?? "";
     if (contentType && !contentType.startsWith("image/")) {
