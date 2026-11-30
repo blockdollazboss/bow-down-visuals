@@ -13,6 +13,7 @@ import {
   type SongRequestDto,
   type QueuePayload,
 } from "@/lib/song-requests";
+import { useTranslation } from "react-i18next";
 
 /* ─── Song Requests, Live (Stack-200 N18) ────────────────────────────────
    Two docked surfaces over /api/live/:id/song-requests — no standalone
@@ -53,8 +54,9 @@ function QueueList({
   onSkip?: (r: SongRequestDto) => void;
   skippingId?: string | null;
 }) {
+  const { t } = useTranslation();
   if (queue.length === 0) {
-    return <p className={`text-sm ${subText(isLight)}`}>No requests yet. The line is empty.</p>;
+    return <p className={`text-sm ${subText(isLight)}`}>{t("songRequests.noRequestsYetLineIs")}</p>;
   }
   return (
     <ol className="space-y-2" data-testid="song-request-queue">
@@ -78,10 +80,9 @@ function QueueList({
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-bold">
                 {r.songTitle}
-                {mine && <span className="ml-2 text-xs font-black uppercase tracking-wider text-amber-500">Yours</span>}
+                {mine && <span className="ml-2 text-xs font-black uppercase tracking-wider text-amber-500">{t("songRequests.yours")}</span>}
               </span>
-              <span className={`block text-xs ${subText(isLight)}`}>
-                Requested by {r.fan.displayName} · {formatBucs(r.amountVb)} tip
+              <span className={`block text-xs ${subText(isLight)}`}>{t("songRequests.requestedBy")} {r.fan.displayName} · {formatBucs(r.amountVb)} tip
               </span>
             </span>
             <span
@@ -99,9 +100,7 @@ function QueueList({
                 }`}
                 data-testid="song-request-skip"
               >
-                {skippingId === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />}
-                Skip · refund
-              </button>
+                {skippingId === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />}{t("songRequests.skipRefund")}</button>
             )}
           </li>
         );
@@ -116,6 +115,7 @@ const QUEUE_LOAD_FAILURE_LIMIT = 3;
 
 /* ── The fan surface (live-watch) ─────────────────────────────────────── */
 export function SongRequestPanel({ streamId, isLive }: { streamId: string; isLive: boolean }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { user, getAccessToken } = useAuth();
   const tokenFnRef = useRef(getAccessToken);
@@ -160,12 +160,8 @@ export function SongRequestPanel({ streamId, isLive }: { streamId: string; isLiv
     return (
       <section className={`mt-5 p-4 ${shell(isLight)}`} data-testid="song-requests-panel">
         <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider">
-          <ListMusic className="h-4 w-4 text-amber-500" /> Song requests
-        </h2>
-        <p className="mt-2 text-xs font-semibold text-red-400" role="alert">
-          The request queue couldn't load — we're still retrying. If it stays down, the queue isn't
-          empty; it's unreachable.
-        </p>
+          <ListMusic className="h-4 w-4 text-amber-500" /> {t("songRequests.songRequests")}</h2>
+        <p className="mt-2 text-xs font-semibold text-red-400" role="alert">{t("songRequests.requestQueueCouldnTLoad")}</p>
       </section>
     );
   }
@@ -174,9 +170,8 @@ export function SongRequestPanel({ streamId, isLive }: { streamId: string; isLiv
     return (
       <section className={`mt-5 p-4 ${shell(isLight)}`} data-testid="song-requests-panel">
         <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider">
-          <ListMusic className="h-4 w-4 text-amber-500" /> Song requests
-        </h2>
-        <p className={`mt-1 text-sm ${subText(isLight)}`}>Song requests aren't switched on yet.</p>
+          <ListMusic className="h-4 w-4 text-amber-500" /> {t("songRequests.songRequests")}</h2>
+        <p className={`mt-1 text-sm ${subText(isLight)}`}>{t("songRequests.songRequestsArenTSwitched")}</p>
       </section>
     );
   }
@@ -206,19 +201,19 @@ export function SongRequestPanel({ streamId, isLive }: { streamId: string; isLiv
       });
       const d = (await res.json().catch(() => null)) as { error?: string; request?: SongRequestDto } | null;
       if (!res.ok) {
-        setError(apiErrorMessage(d, "That request didn't go through. Try again."));
+        setError(apiErrorMessage(d, t("songRequests.thatRequestDidnTGo")));
         return;
       }
       intentKeyRef.current = "";
       setNote(
         d?.request?.position
-          ? `You're in line — #${d.request.position} for “${d.request.songTitle}”.`
-          : "Your request is in the queue.",
+          ? t("songRequests.youReInLinePosition", { position: d.request.position, songTitle: d.request.songTitle })
+          : t("songRequests.yourRequestIsInQueue"),
       );
       setAmount("");
       await load();
     } catch {
-      setError("That request didn't go through. Try again.");
+      setError(t("songRequests.thatRequestDidnTGo"));
     } finally {
       setSubmitting(false);
     }
@@ -227,8 +222,7 @@ export function SongRequestPanel({ streamId, isLive }: { streamId: string; isLiv
   return (
     <section className={`mt-5 p-4 ${shell(isLight)}`} data-testid="song-requests-panel">
       <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider">
-        <ListMusic className="h-4 w-4 text-amber-500" /> Song requests
-      </h2>
+        <ListMusic className="h-4 w-4 text-amber-500" /> {t("songRequests.songRequests")}</h2>
 
       {/* The rules + the refund deal, up front — before anyone tips. */}
       <div
@@ -245,7 +239,7 @@ export function SongRequestPanel({ streamId, isLive }: { streamId: string; isLiv
             <p className="mt-1 font-semibold">{data.refundCopy}</p>
           </>
         ) : (
-          <p>Song requests are closed for this stream — the creator has them off.</p>
+          <p>{t("songRequests.songRequestsAreClosedFor")}</p>
         )}
       </div>
 
@@ -253,9 +247,7 @@ export function SongRequestPanel({ streamId, isLive }: { streamId: string; isLiv
           below may be out of date — say so instead of letting them
           pose as the live queue. */}
       {queueLoadFailures >= QUEUE_LOAD_FAILURE_LIMIT && (
-        <p className="mt-3 text-xs font-semibold text-red-400" role="alert">
-          The request queue stopped updating — what you see may be out of date. We're still retrying.
-        </p>
+        <p className="mt-3 text-xs font-semibold text-red-400" role="alert">{t("songRequests.requestQueueStoppedUpdatingWhat")}</p>
       )}
 
       <div className="mt-3">
@@ -265,22 +257,16 @@ export function SongRequestPanel({ streamId, isLive }: { streamId: string; isLiv
       {isLive && data.rules.requestsOpen && (
         <div className="mt-4" data-testid="song-request-form">
           {data.catalog.length === 0 ? (
-            <p className={`text-sm ${subText(isLight)}`}>
-              This creator hasn't added songs to their catalog yet — there's nothing to request yet.
-            </p>
+            <p className={`text-sm ${subText(isLight)}`}>{t("songRequests.thisCreatorHasnTAdded")}</p>
           ) : requestable.length === 0 ? (
-            <p className={`text-sm ${subText(isLight)}`}>Every catalog song is out of requests for this stream.</p>
+            <p className={`text-sm ${subText(isLight)}`}>{t("songRequests.everyCatalogSongIsOut")}</p>
           ) : !user ? (
             <p className={`text-sm ${subText(isLight)}`}>
-              <Link href="/login" className="font-bold text-amber-500 underline">
-                Sign in
-              </Link>{" "}
-              to request a song — requests are for signed-in fans.
-            </p>
+              <Link href="/login" className="font-bold text-amber-500 underline">{t("songRequests.signIn")}</Link>{" "}{t("songRequests.toRequestSongRequestsAre")}</p>
           ) : (
             <div className="flex flex-wrap items-end gap-2">
               <label className="min-w-[200px] flex-1">
-                <span className={`mb-1 block text-xs font-bold uppercase tracking-wider ${subText(isLight)}`}>Song</span>
+                <span className={`mb-1 block text-xs font-bold uppercase tracking-wider ${subText(isLight)}`}>{t("songRequests.song")}</span>
                 <select
                   value={songId}
                   onChange={(e) => setSongId(e.target.value)}
@@ -289,19 +275,17 @@ export function SongRequestPanel({ streamId, isLive }: { streamId: string; isLiv
                   }`}
                   data-testid="song-request-song"
                 >
-                  <option value="">Pick a song…</option>
+                  <option value="">{t("songRequests.pickSong")}</option>
                   {data.catalog.map((s) => (
                     <option key={s.id} value={s.id} disabled={s.excluded}>
                       {s.title}
-                      {s.excluded ? " — not requestable" : ""}
+                      {s.excluded ? t("songRequests.notRequestable") : ""}
                     </option>
                   ))}
                 </select>
               </label>
               <label className="w-36">
-                <span className={`mb-1 block text-xs font-bold uppercase tracking-wider ${subText(isLight)}`}>
-                  Tip (VB)
-                </span>
+                <span className={`mb-1 block text-xs font-bold uppercase tracking-wider ${subText(isLight)}`}>{t("songRequests.tipVB")}</span>
                 <input
                   value={amount}
                   onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ""))}
@@ -324,9 +308,7 @@ export function SongRequestPanel({ streamId, isLive }: { streamId: string; isLiv
                 className={goldBtn(!canSubmit)}
                 data-testid="song-request-submit"
               >
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CircleDollarSign className="h-4 w-4" />}
-                Request it
-              </button>
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CircleDollarSign className="h-4 w-4" />}{t("songRequests.requestIt")}</button>
             </div>
           )}
           {note && (
@@ -356,6 +338,7 @@ interface RulesPayload {
 }
 
 export function SongRequestDesk() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { user, getAccessToken } = useAuth();
   const tokenFnRef = useRef(getAccessToken);
@@ -436,13 +419,13 @@ export function SongRequestDesk() {
       });
       const d = (await res.json().catch(() => null)) as { error?: string } | null;
       if (!res.ok) {
-        setDeskError(apiErrorMessage(d, "Your rules couldn't be saved. Try again."));
+        setDeskError(apiErrorMessage(d, t("songRequests.yourRulesCouldnTBe")));
         return;
       }
-      setSavedNote("Rules saved — fans see them up front on the request panel.");
+      setSavedNote(t("songRequests.rulesSavedFansSeeThem"));
       await loadRules();
     } catch {
-      setDeskError("Your rules couldn't be saved. Try again.");
+      setDeskError(t("songRequests.yourRulesCouldnTBe"));
     } finally {
       setSaving(false);
     }
@@ -460,10 +443,10 @@ export function SongRequestDesk() {
         body: JSON.stringify({}),
       });
       const d = (await res.json().catch(() => null)) as { error?: string } | null;
-      if (!res.ok) setDeskError(apiErrorMessage(d, "That didn't go through. Try again."));
+      if (!res.ok) setDeskError(apiErrorMessage(d, t("songRequests.thatDidnTGoThrough")));
       await loadQueue();
     } catch {
-      setDeskError("That didn't go through. Try again.");
+      setDeskError(t("songRequests.thatDidnTGoThrough"));
     } finally {
       setBusy(null);
     }
@@ -480,10 +463,10 @@ export function SongRequestDesk() {
         body: JSON.stringify({}),
       });
       const d = (await res.json().catch(() => null)) as { error?: string } | null;
-      if (!res.ok) setDeskError(apiErrorMessage(d, "That skip didn't go through. Try again."));
+      if (!res.ok) setDeskError(apiErrorMessage(d, t("songRequests.thatSkipDidnTGo")));
       await loadQueue();
     } catch {
-      setDeskError("That skip didn't go through. Try again.");
+      setDeskError(t("songRequests.thatSkipDidnTGo"));
     } finally {
       setSkippingId(null);
     }
@@ -495,35 +478,27 @@ export function SongRequestDesk() {
   return (
     <section className={`mx-auto mt-6 w-full max-w-5xl p-5 ${shell(isLight)}`} data-testid="song-request-desk">
       <h2 className="flex items-center gap-2 text-base font-black tracking-wide">
-        <ListMusic className="h-5 w-5 text-amber-500" /> Song Requests — your queue desk
-      </h2>
-      <p className={`mt-1 text-sm ${subText(isLight)}`}>
-        Set your rules before you go live — fans see them, and the refund deal, up front before anyone tips.{" "}
+        <ListMusic className="h-5 w-5 text-amber-500" /> {t("songRequests.songRequestsYourQueueDesk")}</h2>
+      <p className={`mt-1 text-sm ${subText(isLight)}`}>{t("songRequests.setYourRulesBeforeYou")}{" "}
         {payload.refundCopy}
       </p>
       {!payload.available && (
-        <p className="mt-2 text-sm font-semibold text-amber-500">Song requests aren't switched on yet — your rules will save once the queue is live.</p>
+        <p className="mt-2 text-sm font-semibold text-amber-500">{t("songRequests.songRequestsArenTSwitched2")}</p>
       )}
 
       {/* Rules — set before the stream, editable between streams. */}
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <label className="flex items-center gap-2.5 text-sm font-semibold select-none">
-          <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="h-4 w-4 accent-amber-400" data-testid="rules-open" />
-          Requests open
-        </label>
+          <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="h-4 w-4 accent-amber-400" data-testid="rules-open" />{t("songRequests.requestsOpen")}</label>
         <label className="flex items-center gap-2.5 text-sm font-semibold select-none">
-          <input type="checkbox" checked={catalogOnly} onChange={(e) => setCatalogOnly(e.target.checked)} className="h-4 w-4 accent-amber-400" data-testid="rules-catalog-only" />
-          Catalog only — requests must be my own songs
-        </label>
+          <input type="checkbox" checked={catalogOnly} onChange={(e) => setCatalogOnly(e.target.checked)} className="h-4 w-4 accent-amber-400" data-testid="rules-catalog-only" />{t("songRequests.catalogOnlyRequestsMustBe")}</label>
         <label className="block">
-          <span className={`mb-1 block text-xs font-bold uppercase tracking-wider ${subText(isLight)}`}>
-            Minimum tip (VB) — yours to set, blank = none
-          </span>
+          <span className={`mb-1 block text-xs font-bold uppercase tracking-wider ${subText(isLight)}`}>{t("songRequests.minimumTipVBYoursTo")}</span>
           <input
             value={minTip}
             onChange={(e) => setMinTip(e.target.value.replace(/[^0-9]/g, ""))}
             inputMode="numeric"
-            placeholder="No minimum"
+            placeholder={t("songRequests.noMinimum")}
             className={`w-full rounded-xl border px-3 py-2 text-sm ${
               isLight ? "border-[#C9A84C]/40 bg-white/70 text-[#2A1E07]" : "border-white/15 bg-black/50 text-white"
             }`}
@@ -534,9 +509,7 @@ export function SongRequestDesk() {
 
       {payload.catalog.length > 0 ? (
         <fieldset className="mt-4">
-          <legend className={`text-xs font-bold uppercase tracking-wider ${subText(isLight)}`}>
-            Take songs out of requests
-          </legend>
+          <legend className={`text-xs font-bold uppercase tracking-wider ${subText(isLight)}`}>{t("songRequests.takeSongsOutOfRequests")}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {payload.catalog.map((s) => (
               <label
@@ -558,21 +531,18 @@ export function SongRequestDesk() {
                   className="h-3.5 w-3.5 accent-red-400"
                 />
                 {s.title}
-                {excluded.includes(s.id) ? " · out" : ""}
+                {excluded.includes(s.id) ? t("songRequests.out") : ""}
               </label>
             ))}
           </div>
         </fieldset>
       ) : (
-        <p className={`mt-4 text-sm ${subText(isLight)}`}>
-          You have no songs in your catalog yet — once you add songs, fans can request them here.
-        </p>
+        <p className={`mt-4 text-sm ${subText(isLight)}`}>{t("songRequests.youHaveNoSongsIn")}</p>
       )}
 
       <div className="mt-4 flex items-center gap-3">
         <button type="button" onClick={() => void saveRules()} disabled={saving} className={goldBtn(saving)} data-testid="rules-save">
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Save rules
-        </button>
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("songRequests.saveRules")}</button>
         {savedNote && (
           <span className="text-xs font-semibold text-emerald-500" role="status">
             {savedNote}
@@ -584,7 +554,7 @@ export function SongRequestDesk() {
       {liveStreamId ? (
         <div className="mt-6 border-t border-[#C9A84C]/20 pt-4" data-testid="song-request-live-controls">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="mr-auto text-sm font-black uppercase tracking-wider">Live queue</h3>
+            <h3 className="mr-auto text-sm font-black uppercase tracking-wider">{t("songRequests.liveQueue")}</h3>
             <button
               type="button"
               onClick={() => void queueAction("play-next", "play")}
@@ -592,9 +562,7 @@ export function SongRequestDesk() {
               className={goldBtn(busy === "play")}
               data-testid="queue-play-next"
             >
-              {busy === "play" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-              Play next
-            </button>
+              {busy === "play" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}{t("songRequests.playNext")}</button>
             <button
               type="button"
               onClick={() => void queueAction("close", "close")}
@@ -604,19 +572,14 @@ export function SongRequestDesk() {
               }`}
               data-testid="queue-close"
             >
-              {busy === "close" ? <Loader2 className="h-4 w-4 animate-spin" /> : <SkipForward className="h-4 w-4" />}
-              Close queue · refund the line
-            </button>
+              {busy === "close" ? <Loader2 className="h-4 w-4 animate-spin" /> : <SkipForward className="h-4 w-4" />}{t("songRequests.closeQueueRefundLine")}</button>
           </div>
           <div className="mt-3">
             <QueueList queue={queueData?.queue ?? []} isLight={isLight} onSkip={(r) => void skip(r)} skippingId={skippingId} />
           </div>
         </div>
       ) : (
-        <p className={`mt-6 border-t border-[#C9A84C]/20 pt-4 text-sm ${subText(isLight)}`}>
-          You're not live right now — your queue controls appear here while you stream. Ending a stream automatically
-          refunds every request that never played.
-        </p>
+        <p className={`mt-6 border-t border-[#C9A84C]/20 pt-4 text-sm ${subText(isLight)}`}>{t("songRequests.youReNotLiveRight")}</p>
       )}
       {deskError && (
         <p className="mt-3 text-xs font-semibold text-red-400" role="alert">

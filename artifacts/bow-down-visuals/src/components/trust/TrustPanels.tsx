@@ -12,6 +12,7 @@ import {
   statementTotalLabel,
 } from "@/lib/earnings-statement";
 import { CATALOG_EXPORT_KIND_OPTIONS, CATALOG_EXPORT_FIELD_OPTIONS } from "./catalog-export-options";
+import i18n from "@/lib/i18n";
 
 export { CATALOG_EXPORT_KIND_OPTIONS, CATALOG_EXPORT_FIELD_OPTIONS } from "./catalog-export-options";
 
@@ -26,7 +27,7 @@ async function api(token: string | null, method: string, path: string, body?: un
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(apiErrorMessage(json, "Something went wrong."));
+  if (!res.ok) throw new Error(apiErrorMessage(json, i18n.t("trustPanels.somethingWentWrong")));
   return json as any;
 }
 
@@ -37,6 +38,7 @@ const input = "w-full rounded-lg border border-border bg-background px-3 py-2 te
 
 /* ── #2 Succession ─────────────────────────────────────────────────── */
 export function LegacySettings() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [designation, setDesignation] = useState<any>(null);
   const [inbox, setInbox] = useState<any[]>([]);
@@ -53,7 +55,7 @@ export function LegacySettings() {
       if (d.designation) { setHeir(d.designation.heirUserId); setInstructions(d.designation.instructions); }
       const i = await api(t, "GET", "/api/legacy/inbox");
       setInbox(i.designations ?? []);
-    } catch { setErr("Could not load your legacy settings."); }
+    } catch { setErr(t("trustPanels.couldNotLoadYourLegacy")); }
   }, [getAccessToken]);
   useEffect(() => { void load(); }, [load]);
 
@@ -63,49 +65,44 @@ export function LegacySettings() {
       const t = await getAccessToken();
       const d = await api(t, "POST", "/api/legacy/designation", { heirUserId: heir.trim(), instructions });
       setDesignation(d.designation);
-      setMsg("Saved. Your heir sees a pending designation and chooses whether to accept.");
-    } catch (e) { setErr(plainErrorText(e, "Could not save.")); }
+      setMsg(i18n.t("trustPanels.savedYourHeirSeesPending"));
+    } catch (e) { setErr(plainErrorText(e, i18n.t("trustPanels.couldNotSave"))); }
   }
   async function revoke() {
-    try { const t = await getAccessToken(); const d = await api(t, "DELETE", "/api/legacy/designation"); setDesignation(d.designation); setMsg("Designation removed."); }
-    catch (e) { setErr(plainErrorText(e, "Could not remove.")); }
+    try { const t = await getAccessToken(); const d = await api(t, "DELETE", "/api/legacy/designation"); setDesignation(d.designation); setMsg(i18n.t("trustPanels.designationRemoved")); }
+    catch (e) { setErr(plainErrorText(e, i18n.t("trustPanels.couldNotRemove"))); }
   }
   async function respond(id: string, response: "accept" | "decline") {
     try { const t = await getAccessToken(); await api(t, "POST", `/api/legacy/inbox/${id}/respond`, { response }); void load(); }
-    catch (e) { setErr(plainErrorText(e, "Could not record your answer.")); }
+    catch (e) { setErr(plainErrorText(e, i18n.t("trustPanels.couldNotRecordYourAnswer"))); }
   }
 
   return (
     <section className={card}>
-      <h2 className="text-lg font-black tracking-tight">Legacy &amp; succession</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Name the creator who should take over your catalog and your page if you can&apos;t. Your heir would control
-        your <strong>catalog and page</strong> — never your private messages, and never your payment rails or payout
-        credentials. Nothing transfers automatically: activation is a manual review by our team, and this page only
-        records your designation and your instructions.
-      </p>
+      <h2 className="text-lg font-black tracking-tight">{t("trustPanels.legacySuccession")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground"> {t("trustPanels.nameCreatorWhoShouldTake")} <strong>{t("trustPanels.catalogAndPage")}</strong> {t("trustPanels.neverYourPrivateMessagesAnd")} </p>
       {err && <p className="mt-2 text-sm text-destructive">{err}</p>}
       {msg && <p className="mt-2 text-sm text-emerald-500">{msg}</p>}
       {designation && designation.status !== "revoked" && (
-        <p className="mt-3 text-sm">Current designation: <strong>{designation.status}</strong> (heir account {designation.heirUserId})</p>
+        <p className="mt-3 text-sm">{t("trustPanels.currentDesignation")} <strong>{designation.status}</strong> {t("trustPanels.heirAccount")} {designation.heirUserId})</p>
       )}
       <div className="mt-4 grid gap-3">
-        <input aria-label="Heir's account ID (ask them for it from their settings)" className={input} placeholder="Heir's account ID (ask them for it from their settings)" value={heir} onChange={(e) => setHeir(e.target.value)} />
-        <textarea aria-label="Your instructions for your heir (optional)" className={input} rows={3} placeholder="Your instructions for your heir (optional)" value={instructions} onChange={(e) => setInstructions(e.target.value)} />
+        <input aria-label={t("trustPanels.heirSAccountIDAsk")} className={input} placeholder={t("trustPanels.heirSAccountIDAsk")} value={heir} onChange={(e) => setHeir(e.target.value)} />
+        <textarea aria-label={t("trustPanels.yourInstructionsForYourHeir")} className={input} rows={3} placeholder={t("trustPanels.yourInstructionsForYourHeir")} value={instructions} onChange={(e) => setInstructions(e.target.value)} />
         <div className="flex gap-2">
-          <button type="button" className={btn} onClick={save} disabled={!heir.trim()}>Save designation</button>
-          {designation && designation.status !== "revoked" && <button type="button" className={ghost} onClick={revoke}>Remove designation</button>}
+          <button type="button" className={btn} onClick={save} disabled={!heir.trim()}>{t("trustPanels.saveDesignation")}</button>
+          {designation && designation.status !== "revoked" && <button type="button" className={ghost} onClick={revoke}>{t("trustPanels.removeDesignation")}</button>}
         </div>
       </div>
       {inbox.length > 0 && (
         <div className="mt-6 border-t border-border pt-4">
-          <h3 className="text-sm font-bold">Designations naming you</h3>
+          <h3 className="text-sm font-bold">{t("trustPanels.designationsNamingYou")}</h3>
           {inbox.map((d) => (
             <div key={d.id} className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-              <span>Account {d.userId} named you — status: <strong>{d.status}</strong></span>
+              <span>{t("trustPanels.account")} {d.userId} {t("trustPanels.namedYouStatus")} <strong>{d.status}</strong></span>
               {d.status === "pending" && <>
-                <button type="button" className={ghost} onClick={() => respond(d.id, "accept")}>Accept</button>
-                <button type="button" className={ghost} onClick={() => respond(d.id, "decline")}>Decline</button>
+                <button type="button" className={ghost} onClick={() => respond(d.id, "accept")}>{t("trustPanels.accept")}</button>
+                <button type="button" className={ghost} onClick={() => respond(d.id, "decline")}>{t("trustPanels.decline")}</button>
               </>}
             </div>
           ))}
@@ -117,6 +114,7 @@ export function LegacySettings() {
 
 /* ── Stack 3 #2b Legacy contact (same Settings area as succession) ─── */
 export function LegacyContactSettings() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [contact, setContact] = useState<any>(null);
   const [name, setName] = useState("");
@@ -132,7 +130,7 @@ export function LegacyContactSettings() {
       const d = await api(t, "GET", "/api/legacy/contact");
       setContact(d.contact);
       if (d.contact) { setName(d.contact.name); setEmail(d.contact.email); setNote(d.contact.note ?? ""); }
-    } catch { setErr("Could not load your legacy contact."); }
+    } catch { setErr(t("trustPanels.couldNotLoadYourLegacy2")); }
   }, [getAccessToken]);
   useEffect(() => { void load(); }, [load]);
 
@@ -142,8 +140,8 @@ export function LegacyContactSettings() {
       const t = await getAccessToken();
       const d = await api(t, "PUT", "/api/legacy/contact", { name: name.trim(), email: email.trim(), note: note.trim() });
       setContact(d.contact);
-      setMsg("Saved. This is the person we will contact about your account and your work if you no longer can.");
-    } catch (e) { setErr(plainErrorText(e, "Could not save.")); }
+      setMsg(i18n.t("trustPanels.savedThisIsPersonWe"));
+    } catch (e) { setErr(plainErrorText(e, i18n.t("trustPanels.couldNotSave"))); }
   }
   async function remove() {
     setErr(null); setMsg(null);
@@ -151,37 +149,31 @@ export function LegacyContactSettings() {
       const t = await getAccessToken();
       await api(t, "DELETE", "/api/legacy/contact");
       setContact(null); setName(""); setEmail(""); setNote(""); setConfirmingRemove(false);
-      setMsg("Legacy contact removed.");
-    } catch (e) { setErr(plainErrorText(e, "Could not remove.")); }
+      setMsg(i18n.t("trustPanels.legacyContactRemoved"));
+    } catch (e) { setErr(plainErrorText(e, i18n.t("trustPanels.couldNotRemove"))); }
   }
 
   return (
     <section className={card}>
-      <h2 className="text-lg font-black tracking-tight">Legacy contact</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Name one person — a partner, a family member, a friend — and the email where Bow Down Visuals should
-        reach them about your account and your work if you no longer can. This setting only records who we
-        should contact. It does <strong>not</strong> transfer your account, your catalog, or any money, and it
-        has no legal effect — for that, a will is the tool. Only you can see or change this; it never appears
-        on your public profile.
-      </p>
+      <h2 className="text-lg font-black tracking-tight">{t("trustPanels.legacyContact")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground"> {t("trustPanels.nameOnePersonPartnerFamily")} <strong>{t("trustPanels.not")}</strong> {t("trustPanels.transferYourAccountYourCatalog")} </p>
       {err && <p className="mt-2 text-sm text-destructive">{err}</p>}
       {msg && <p className="mt-2 text-sm text-emerald-500">{msg}</p>}
       {contact && (
-        <p className="mt-3 text-sm">Current legacy contact: <strong>{contact.name}</strong> ({contact.email})</p>
+        <p className="mt-3 text-sm">{t("trustPanels.currentLegacyContact")} <strong>{contact.name}</strong> ({contact.email})</p>
       )}
       <div className="mt-4 grid gap-3">
-        <input aria-label="Contact's name" className={input} placeholder="Contact's name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
-        <input aria-label="Contact's email" className={input} type="email" placeholder="Contact's email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} />
-        <textarea aria-label="Note for us when we reach out (optional)" className={input} rows={3} placeholder="Note for us when we reach out (optional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
+        <input aria-label={t("trustPanels.contactSName")} className={input} placeholder={t("trustPanels.contactSName")} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
+        <input aria-label={t("trustPanels.contactSEmail")} className={input} type="email" placeholder={t("trustPanels.contactSEmail")} value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} />
+        <textarea aria-label={t("trustPanels.noteForUsWhenWe")} className={input} rows={3} placeholder={t("trustPanels.noteForUsWhenWe")} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={btn} onClick={save} disabled={!name.trim() || !email.trim()}>Save legacy contact</button>
-          {contact && !confirmingRemove && <button type="button" className={ghost} onClick={() => setConfirmingRemove(true)}>Remove legacy contact</button>}
+          <button type="button" className={btn} onClick={save} disabled={!name.trim() || !email.trim()}>{t("trustPanels.saveLegacyContact")}</button>
+          {contact && !confirmingRemove && <button type="button" className={ghost} onClick={() => setConfirmingRemove(true)}>{t("trustPanels.removeLegacyContact")}</button>}
           {contact && confirmingRemove && (
             <>
-              <span className="self-center text-sm">Remove {contact.name} as your legacy contact?</span>
-              <button type="button" className={ghost} onClick={remove}>Yes, remove</button>
-              <button type="button" className={ghost} onClick={() => setConfirmingRemove(false)}>Keep</button>
+              <span className="self-center text-sm">{t("trustPanels.remove")} {contact.name} {t("trustPanels.asYourLegacyContact")}</span>
+              <button type="button" className={ghost} onClick={remove}>{t("trustPanels.yesRemove")}</button>
+              <button type="button" className={ghost} onClick={() => setConfirmingRemove(false)}>{t("trustPanels.keep")}</button>
             </>
           )}
         </div>
@@ -192,48 +184,46 @@ export function LegacyContactSettings() {
 
 /* ── Stack 11 #5 Permanence (same Settings area as succession) ─────── */
 export function PermanenceSettings() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [data, setData] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const load = useCallback(async () => {
     try { const t = await getAccessToken(); setData(await api(t, "GET", "/api/distribution/permanence")); }
-    catch { setErr("Could not load your permanence settings."); }
+    catch { setErr(t("trustPanels.couldNotLoadYourPermanence")); }
   }, [getAccessToken]);
   useEffect(() => { void load(); }, [load]);
   async function chooseCatalog(election: string) {
-    try { const t = await getAccessToken(); await api(t, "PUT", "/api/distribution/permanence/catalog", { election }); setMsg("Catalog permanence election saved."); void load(); }
-    catch (e) { setErr(plainErrorText(e, "Could not save.")); }
+    try { const t = await getAccessToken(); await api(t, "PUT", "/api/distribution/permanence/catalog", { election }); setMsg(i18n.t("trustPanels.catalogPermanenceElectionSaved")); void load(); }
+    catch (e) { setErr(plainErrorText(e, i18n.t("trustPanels.couldNotSave"))); }
   }
   async function chooseRelease(releaseId: string, election: string) {
     try { const t = await getAccessToken(); await api(t, "PUT", `/api/distribution/releases/${releaseId}/permanence`, { election }); void load(); }
-    catch (e) { setErr(plainErrorText(e, "Could not save.")); }
+    catch (e) { setErr(plainErrorText(e, i18n.t("trustPanels.couldNotSave"))); }
   }
   return (
     <section className={card}>
-      <h2 className="text-lg font-black tracking-tight">Permanence — your catalog, forever</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Your succession designation (above) says <em>who</em> controls the catalog; permanence says <em>how long it
-        stays</em>. The guarantee is on-platform, and it&apos;s honest about its edges:
-      </p>
+      <h2 className="text-lg font-black tracking-tight">{t("trustPanels.permanenceYourCatalogForever")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground"> {t("trustPanels.yourSuccessionDesignationAboveSays")} <em>{t("trustPanels.who")}</em> {t("trustPanels.controlsCatalogPermanenceSays")} <em>{t("trustPanels.howLongItStays")}</em>{t("trustPanels.guaranteeIsOnPlatformAnd")} </p>
       {data && <ul className="mt-2 list-disc pl-5 text-sm text-muted-foreground">{(data.covers ?? []).map((c: string) => <li key={c}>{c}</li>)}</ul>}
-      {data && <p className="mt-1 text-sm text-muted-foreground">It does not cover: {(data.excludes ?? []).join(" ")}</p>}
+      {data && <p className="mt-1 text-sm text-muted-foreground">{t("trustPanels.itDoesNotCover")} {(data.excludes ?? []).join(" ")}</p>}
       {err && <p className="mt-2 text-sm text-destructive">{err}</p>}
       {msg && <p className="mt-2 text-sm text-emerald-500">{msg}</p>}
       {data && (
         <div className="mt-4 grid gap-3 text-sm">
           <div className="flex flex-wrap items-center gap-2">
-            <span>Whole catalog: <strong>{data.catalog?.election ?? "no election recorded"}</strong></span>
-            <button type="button" className={ghost} onClick={() => chooseCatalog("permanent")}>Keep permanently</button>
-            <button type="button" className={ghost} onClick={() => chooseCatalog("standard")}>Standard</button>
+            <span>{t("trustPanels.wholeCatalog")} <strong>{data.catalog?.election ?? t("trustPanels.noElectionRecorded")}</strong></span>
+            <button type="button" className={ghost} onClick={() => chooseCatalog("permanent")}>{t("trustPanels.keepPermanently")}</button>
+            <button type="button" className={ghost} onClick={() => chooseCatalog("standard")}>{t("trustPanels.standard")}</button>
           </div>
           {(data.releases ?? []).map((r: any) => (
             <div key={r.id} className="flex flex-wrap items-center gap-2 border-t border-border pt-2">
-              <span className="flex-1">{r.releaseTitle ?? "Release"}: <strong>{r.election}</strong></span>
-              <button type="button" className={ghost} onClick={() => chooseRelease(r.releaseId, r.election === "permanent" ? "standard" : "permanent")}>{r.election === "permanent" ? "Switch to standard" : "Keep permanently"}</button>
+              <span className="flex-1">{r.releaseTitle ?? t("trustPanels.release")}: <strong>{r.election}</strong></span>
+              <button type="button" className={ghost} onClick={() => chooseRelease(r.releaseId, r.election === "permanent" ? "standard" : "permanent")}>{r.election === "permanent" ? t("trustPanels.switchToStandard") : t("trustPanels.keepPermanently")}</button>
             </div>
           ))}
-          {(data.releases ?? []).length === 0 && <p className="text-muted-foreground">Per-release elections live on each release in Distribute — this page holds the catalog-wide election.</p>}
+          {(data.releases ?? []).length === 0 && <p className="text-muted-foreground">{t("trustPanels.perReleaseElectionsLiveOn")}</p>}
         </div>
       )}
     </section>
@@ -246,13 +236,14 @@ export function PermanenceSettings() {
    routes/trust.ts (CATALOG_EXPORT_KINDS) exactly. */
 
 export function CatalogExportPanel() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [jobs, setJobs] = useState<any[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     try { const t = await getAccessToken(); const j = await api(t, "GET", "/api/catalog-export"); setJobs(j.jobs ?? []); }
-    catch { setErr("Could not load your exports."); }
+    catch { setErr(t("trustPanels.couldNotLoadYourExports")); }
   }, [getAccessToken]);
   useEffect(() => { void load(); }, [load]);
 
@@ -267,7 +258,7 @@ export function CatalogExportPanel() {
       a.href = url; a.download = "my-catalog-manifest.json"; document.body.appendChild(a); a.click(); a.remove();
       URL.revokeObjectURL(url);
       void load();
-    } catch (e) { setErr(plainErrorText(e, "Could not build your package.")); }
+    } catch (e) { setErr(plainErrorText(e, i18n.t("trustPanels.couldNotBuildYourPackage"))); }
     finally { setBusy(false); }
   }
 
@@ -297,7 +288,7 @@ export function CatalogExportPanel() {
         headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
         body: JSON.stringify({ kind: bKind, fields: bFields[bKind] ?? [], format: bFormat }),
       });
-      if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(apiErrorMessage(j, "Could not build that export.")); }
+      if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(apiErrorMessage(j, i18n.t("trustPanels.couldNotBuildThatExport"))); }
       const truncated = res.headers.get("X-Export-Truncated") === "true";
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -305,31 +296,23 @@ export function CatalogExportPanel() {
       a.href = url; a.download = `my-catalog-${bKind}.${bFormat}`; document.body.appendChild(a); a.click(); a.remove();
       URL.revokeObjectURL(url);
       setBMsg(truncated
-        ? "Downloaded — heads up, this file hit the 2,000-row cap, so it carries your newest 2,000 entries."
-        : "Downloaded.");
-    } catch (e) { setBErr(plainErrorText(e, "Could not build that export.")); }
+        ? i18n.t("trustPanels.downloadedHeadsUpThisFile")
+        : i18n.t("trustPanels.downloaded"));
+    } catch (e) { setBErr(plainErrorText(e, i18n.t("trustPanels.couldNotBuildThatExport"))); }
     finally { setBBusy(false); }
   }
   return (
     <section className={card}>
-      <h2 className="text-lg font-black tracking-tight">Your whole catalog, downloadable</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        One click builds a package of everything that&apos;s yours: songs and audio files, videos, release metadata,
-        your projects and drafts, store products, and your audience — your email list, your followers, and your
-        fan-club members. It&apos;s a manifest, not one giant zip — video originals are large,
-        so each entry carries the file&apos;s download link plus its metadata in open JSON. Nothing is re-encoded.
-      </p>
+      <h2 className="text-lg font-black tracking-tight">{t("trustPanels.yourWholeCatalogDownloadable")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground"> {t("trustPanels.oneClickBuildsPackageOf")} </p>
       {err && <p className="mt-2 text-sm text-destructive">{err}</p>}
-      <button type="button" className={`${btn} mt-4`} onClick={create} disabled={busy}>{busy ? "Building…" : "Build my catalog package"}</button>
+      <button type="button" className={`${btn} mt-4`} onClick={create} disabled={busy}>{busy ? t("trustPanels.building") : t("trustPanels.buildMyCatalogPackage")}</button>
       {jobs.length > 0 && <ul className="mt-3 text-sm text-muted-foreground">{jobs.map((j) => <li key={j.id}>{new Date(j.createdAt).toLocaleString()} — {j.status} ({j.progress}%)</li>)}</ul>}
 
       <div className="mt-6 border-t border-border pt-4">
-        <h3 className="text-base font-black tracking-tight">Or build your own export</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          One part of your catalog at a time, with just the fields you want — as a spreadsheet (CSV) or JSON.
-          Newest first, up to 2,000 rows per file; if you have more, the file says so.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Catalog kind">
+        <h3 className="text-base font-black tracking-tight">{t("trustPanels.orBuildYourOwnExport")}</h3>
+        <p className="mt-1 text-sm text-muted-foreground"> {t("trustPanels.onePartOfYourCatalog")} </p>
+        <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={t("trustPanels.catalogKind")}>
           {CATALOG_EXPORT_KIND_OPTIONS.map((o) => (
             <button key={o.kind} type="button" role="radio" aria-checked={bKind === o.kind}
               className={bKind === o.kind ? btn : ghost} onClick={() => setBKind(o.kind)}>{o.label}</button>
@@ -344,14 +327,14 @@ export function CatalogExportPanel() {
           ))}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <div className="flex gap-2" role="radiogroup" aria-label="File format">
+          <div className="flex gap-2" role="radiogroup" aria-label={t("trustPanels.fileFormat")}>
             {(["csv", "json"] as const).map((f) => (
               <button key={f} type="button" role="radio" aria-checked={bFormat === f}
                 className={bFormat === f ? btn : ghost} onClick={() => setBFormat(f)}>{f.toUpperCase()}</button>
             ))}
           </div>
           <button type="button" className={btn} onClick={download} disabled={bBusy || (bFields[bKind] ?? []).length === 0}>
-            {bBusy ? "Building…" : "Download export"}
+            {bBusy ? t("trustPanels.building") : t("trustPanels.downloadExport")}
           </button>
         </div>
         {bErr && <p className="mt-2 text-sm text-destructive">{bErr}</p>}
@@ -380,10 +363,10 @@ export function EarningsDocuments() {
       /* Guard (DTO batch #2): a statement without a real sources map is
          malformed — the honest load error, not a render throw. */
       const normalized = statementFromPayload(s);
-      if (!normalized) throw new Error("Could not load that statement.");
+      if (!normalized) throw new Error(i18n.t("trustPanels.couldNotLoadThatStatement"));
       setStmt(normalized);
     }
-    catch (e) { setErr(plainErrorText(e, "Could not load that statement.")); }
+    catch (e) { setErr(plainErrorText(e, i18n.t("trustPanels.couldNotLoadThatStatement"))); }
   }
   async function pdf() {
     try {
@@ -395,21 +378,18 @@ export function EarningsDocuments() {
       const a = document.createElement("a");
       a.href = url; a.download = `earnings-statement-${year}.pdf`; document.body.appendChild(a); a.click(); a.remove();
       URL.revokeObjectURL(url);
-    } catch { setErr("Could not download that statement."); }
+    } catch { setErr(i18n.t("trustPanels.couldNotDownloadThatStatement")); }
   }
   return (
     <section className={card}>
-      <h2 className="text-lg font-black tracking-tight">Earnings statements</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        A per-year statement of the earnings recorded here, per source. This is a statement of platform-recorded
-        earnings — it is not a filed tax form. If a payment processor paid you, that processor issues its own tax forms.
-      </p>
+      <h2 className="text-lg font-black tracking-tight">{i18n.t("trustPanels.earningsStatements")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground"> {i18n.t("trustPanels.perYearStatementOfEarnings")} </p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <select aria-label="Tax year" className={input + " w-32"} value={year} onChange={(e) => { setYear(Number(e.target.value)); setStmt(null); }}>
+        <select aria-label={i18n.t("trustPanels.taxYear")} className={input + " w-32"} value={year} onChange={(e) => { setYear(Number(e.target.value)); setStmt(null); }}>
           {[thisYear, thisYear - 1, thisYear - 2].map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
-        <button type="button" className={btn} onClick={load}>View statement</button>
-        {stmt && <button type="button" className={ghost} onClick={pdf}>Download PDF</button>}
+        <button type="button" className={btn} onClick={load}>{i18n.t("trustPanels.viewStatement")}</button>
+        {stmt && <button type="button" className={ghost} onClick={pdf}>{i18n.t("trustPanels.downloadPDF")}</button>}
       </div>
       {err && <p className="mt-2 text-sm text-destructive">{err}</p>}
       {stmt && (
@@ -423,7 +403,7 @@ export function EarningsDocuments() {
             <div key={row.key} className="flex justify-between border-b border-border py-1.5"><span>{row.label}</span><span>{statementLineText(row, stmtStrings)}</span></div>
           ))}
           <div className="flex justify-between py-2 font-bold"><span>{statementTotalLabel(stmt.partial, stmtStrings)}</span><span>{statementMoney(stmt.totalCents, stmtStrings.couldntLoad)}</span></div>
-          {statementIsEmpty(stmt) && <p className="text-muted-foreground">Nothing was recorded in {year} — this statement is empty.</p>}
+          {statementIsEmpty(stmt) && <p className="text-muted-foreground">{i18n.t("trustPanels.nothingWasRecordedIn")} {year} {i18n.t("trustPanels.thisStatementIsEmpty")}</p>}
         </div>
       )}
     </section>
@@ -432,6 +412,7 @@ export function EarningsDocuments() {
 
 /* ── #1 Claims (symmetric view) + #8 Retention ─────────────────────── */
 export function ClaimsPanel() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [claims, setClaims] = useState<any[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -448,33 +429,29 @@ export function ClaimsPanel() {
   const list = claims ?? [];
   return (
     <section className={card}>
-      <h2 className="text-lg font-black tracking-tight">Matches &amp; claims</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Fingerprint matches found when audio is uploaded, with the evidence both sides see — matched reference,
-        position in the upload, and how much matched. Either side&apos;s claim carries the same weight; a match
-        moves no money until it&apos;s resolved, and every resolution records its reason.
-      </p>
+      <h2 className="text-lg font-black tracking-tight">{t("trustPanels.matchesClaims")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground"> {t("trustPanels.fingerprintMatchesFoundWhenAudio")} </p>
       {loadFailed ? (
         <div className="mt-3">
-          <p className="text-sm text-destructive">Couldn&apos;t load your matches &amp; claims.</p>
-          <button type="button" className={ghost + " mt-2"} onClick={() => void load()}>Retry</button>
+          <p className="text-sm text-destructive">{t("trustPanels.couldnTLoadYourMatches")}</p>
+          <button type="button" className={ghost + " mt-2"} onClick={() => void load()}>{t("trustPanels.retry")}</button>
         </div>
-      ) : list.length === 0 && <p className="mt-3 text-sm text-muted-foreground">No matches recorded yet. Matches are made when audio is scanned at upload.</p>}
+      ) : list.length === 0 && <p className="mt-3 text-sm text-muted-foreground">{t("trustPanels.noMatchesRecordedYetMatches")}</p>}
       {list.map((c) => (
         <div key={c.id} className="mt-3 rounded-xl border border-border p-4 text-sm">
           <div className="flex flex-wrap justify-between gap-2">
-            <span><strong>{c.sourceLabel || "Upload"}</strong> — you are the {c.youAre}</span>
+            <span><strong>{c.sourceLabel || t("trustPanels.upload")}</strong> {t("trustPanels.youAre")} {c.youAre}</span>
             <span className="font-semibold">{c.status}</span>
           </div>
-          <p className="mt-1 text-muted-foreground">Matched at {c.offsetSeconds}s · confidence {c.confidence} · {c.matchedLandmarks} of {c.totalLandmarks} landmarks</p>
-          {c.disputeNote && <p className="mt-1">Dispute: {c.disputeNote}</p>}
-          {c.resolutionNote && <p className="mt-1">Resolution: {c.resolutionNote}</p>}
+          <p className="mt-1 text-muted-foreground">{t("trustPanels.matchedAt")} {c.offsetSeconds}{t("trustPanels.sConfidence")} {c.confidence} · {c.matchedLandmarks} {t("trustPanels.of")} {c.totalLandmarks} {t("trustPanels.landmarks")}</p>
+          {c.disputeNote && <p className="mt-1">{t("trustPanels.dispute")} {c.disputeNote}</p>}
+          {c.resolutionNote && <p className="mt-1">{t("trustPanels.resolution")} {c.resolutionNote}</p>}
           {c.status !== "resolved" && (
             <div className="mt-2 flex flex-wrap gap-2">
-              <input aria-label="Note (required to resolve; recorded for review)" className={input + " max-w-xs"} placeholder="Note (required to resolve; recorded for review)" value={notes[c.id] ?? ""} onChange={(e) => setNotes({ ...notes, [c.id]: e.target.value })} />
-              {c.youAre === "uploader" && c.status === "pending" && <button type="button" className={ghost} onClick={() => act(c.id, "dispute")}>Dispute</button>}
-              {c.youAre === "owner" && c.status === "pending" && <button type="button" className={ghost} onClick={() => act(c.id, "accept")}>Accept match</button>}
-              {c.youAre === "owner" && (c.status === "disputed" || c.status === "accepted") && <button type="button" className={ghost} onClick={() => act(c.id, "resolve")}>Resolve with note</button>}
+              <input aria-label={t("trustPanels.noteRequiredToResolveRecorded")} className={input + " max-w-xs"} placeholder={t("trustPanels.noteRequiredToResolveRecorded")} value={notes[c.id] ?? ""} onChange={(e) => setNotes({ ...notes, [c.id]: e.target.value })} />
+              {c.youAre === "uploader" && c.status === "pending" && <button type="button" className={ghost} onClick={() => act(c.id, "dispute")}>{t("trustPanels.dispute2")}</button>}
+              {c.youAre === "owner" && c.status === "pending" && <button type="button" className={ghost} onClick={() => act(c.id, "accept")}>{t("trustPanels.acceptMatch")}</button>}
+              {c.youAre === "owner" && (c.status === "disputed" || c.status === "accepted") && <button type="button" className={ghost} onClick={() => act(c.id, "resolve")}>{t("trustPanels.resolveWithNote")}</button>}
             </div>
           )}
         </div>
@@ -484,6 +461,7 @@ export function ClaimsPanel() {
 }
 
 export function RetentionPanel() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [videoId, setVideoId] = useState("");
   const [data, setData] = useState<any>(null);
@@ -491,15 +469,15 @@ export function RetentionPanel() {
   async function load() {
     setErr(null);
     try { const t = await getAccessToken(); setData(await api(t, "GET", `/api/analytics/videos/${videoId.trim()}/retention`)); }
-    catch (e) { setErr(plainErrorText(e, "Could not load retention.")); }
+    catch (e) { setErr(plainErrorText(e, i18n.t("trustPanels.couldNotLoadRetention"))); }
   }
   return (
     <section className={card}>
-      <h2 className="text-lg font-black tracking-tight">Per-video retention</h2>
-      <p className="mt-1 text-sm text-muted-foreground">Built from real playback heartbeats. Videos with no recorded heartbeats say so — curves are never back-filled or invented.</p>
+      <h2 className="text-lg font-black tracking-tight">{t("trustPanels.perVideoRetention")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{t("trustPanels.builtFromRealPlaybackHeartbeats")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <input aria-label="Video ID" className={input + " max-w-sm"} placeholder="Video ID" value={videoId} onChange={(e) => setVideoId(e.target.value)} />
-        <button type="button" className={btn} onClick={load} disabled={!videoId.trim()}>Load curve</button>
+        <input aria-label={t("trustPanels.videoID")} className={input + " max-w-sm"} placeholder={t("trustPanels.videoID")} value={videoId} onChange={(e) => setVideoId(e.target.value)} />
+        <button type="button" className={btn} onClick={load} disabled={!videoId.trim()}>{t("trustPanels.loadCurve")}</button>
       </div>
       {err && <p className="mt-2 text-sm text-destructive">{err}</p>}
       {data && !data.hasData && <p className="mt-3 text-sm text-muted-foreground">{data.note}</p>}
@@ -507,11 +485,11 @@ export function RetentionPanel() {
         <div className="mt-4">
           <div className="flex h-28 items-end gap-1">
             {data.curve.map((b: any) => (
-              <div key={b.bucketStartPct} className="flex-1 rounded-t bg-primary/70" style={{ height: `${Math.max(2, b.retainedPct)}%` }} title={`${b.bucketStartPct}% — ${b.retainedPct}% still watching`} />
+              <div key={b.bucketStartPct} className="flex-1 rounded-t bg-primary/70" style={{ height: `${Math.max(2, b.retainedPct)}%` }} title={t("trustPanels.bucketstartpctRetainedPctStillWatching", { bucketStartPct: b.bucketStartPct, retainedPct: b.retainedPct })} />
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">{data.uniqueViewers} viewers · {data.eventCount} heartbeats</p>
-          {data.audience && <p className="mt-1 text-sm">Audience: {data.audience.followers} followers · {data.audience.nonFollowers} non-followers · {data.audience.newViewers} new · {data.audience.returningViewers} returning</p>}
+          <p className="mt-2 text-xs text-muted-foreground">{data.uniqueViewers} {t("trustPanels.viewers")} {data.eventCount} {t("trustPanels.heartbeats")}</p>
+          {data.audience && <p className="mt-1 text-sm">{t("trustPanels.audience")} {data.audience.followers} {t("trustPanels.followers")} {data.audience.nonFollowers} {t("trustPanels.nonFollowers")} {data.audience.newViewers} {t("trustPanels.new")} {data.audience.returningViewers} {t("trustPanels.returning")}</p>}
         </div>
       )}
     </section>
@@ -520,6 +498,7 @@ export function RetentionPanel() {
 
 /* ── #4 Unified mod console ────────────────────────────────────────── */
 export function ModConsolePanel() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [data, setData] = useState<any>(null);
   const [state, setState] = useState<"loading" | "ready" | "noprofile" | "error">("loading");
@@ -547,44 +526,41 @@ export function ModConsolePanel() {
       const t = await getAccessToken();
       const d = await api(t, "PUT", "/api/mod-console/automod", { profileId: data.profileId, ...patch });
       setData({ ...data, automod: d.automod });
-      setMsg("Automod rules saved — they apply to your live chat right away.");
-    } catch (e) { setMsg(plainErrorText(e, "Could not save rules.")); }
+      setMsg(i18n.t("trustPanels.automodRulesSavedTheyApply"));
+    } catch (e) { setMsg(plainErrorText(e, i18n.t("trustPanels.couldNotSaveRules"))); }
   }
 
   if (state === "loading") return null;
   if (state === "noprofile") return null; // no channel yet — nothing to moderate
-  if (state === "error" || !data) return <section className={card}><h2 className="text-lg font-black">Mod console</h2><p className="mt-1 text-sm text-destructive">Couldn&apos;t load the mod console — try again in a moment.</p></section>;
+  if (state === "error" || !data) return <section className={card}><h2 className="text-lg font-black">{t("trustPanels.modConsole")}</h2><p className="mt-1 text-sm text-destructive">{t("trustPanels.couldnTLoadModConsole")}</p></section>;
   const a = data.automod;
   return (
     <section className={card}>
-      <h2 className="text-lg font-black tracking-tight">Mod console</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Every flag, mute, and deletion across your streams in one place — each with the reason recorded when it
-        happened. Automod never acts silently: a flagged chatter sees exactly why. You are the {data.yourRole};
-        {data.yourRole !== "owner" ? " only the creator sets the rules." : " your moderators work within these rules."}
+      <h2 className="text-lg font-black tracking-tight">{t("trustPanels.modConsole")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground"> {t("trustPanels.everyFlagMuteAndDeletion")} {data.yourRole};
+        {data.yourRole !== "owner" ? t("trustPanels.onlyCreatorSetsRules") : t("trustPanels.yourModeratorsWorkWithinThese")}
       </p>
       {msg && <p className="mt-2 text-sm text-emerald-500">{msg}</p>}
       {data.yourRole === "owner" && (
         <div className="mt-4 grid gap-3 text-sm">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={!!a.blockLinks} onChange={(e) => saveRules({ blockLinks: e.target.checked })} /> Block links in chat</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={!!a.blockLinks} onChange={(e) => saveRules({ blockLinks: e.target.checked })} /> {t("trustPanels.blockLinksInChat")}</label>
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground">Blocked words (comma separated — your list, your call)</label>
+            <label className="block text-xs font-semibold text-muted-foreground">{t("trustPanels.blockedWordsCommaSeparatedYour")}</label>
             <div className="mt-1 flex gap-2">
-              <input aria-label="Blocked words (comma separated — your list, your call)" className={input} value={words} onChange={(e) => setWords(e.target.value)} />
-              <button type="button" className={ghost} onClick={() => saveRules({ blockedWords: words.split(",").map((w) => w.trim()).filter(Boolean) })}>Save words</button>
+              <input aria-label={t("trustPanels.blockedWordsCommaSeparatedYour")} className={input} value={words} onChange={(e) => setWords(e.target.value)} />
+              <button type="button" className={ghost} onClick={() => saveRules({ blockedWords: words.split(",").map((w) => w.trim()).filter(Boolean) })}>{t("trustPanels.saveWords")}</button>
             </div>
           </div>
-          <label className="flex items-center gap-2">Caps limit
-            <select className={input + " w-36"} value={a.capsPercent ?? ""} onChange={(e) => saveRules({ capsPercent: e.target.value === "" ? null : Number(e.target.value) })}>
-              <option value="">Off</option><option value="90">90% caps</option><option value="80">80% caps</option><option value="70">70% caps</option>
+          <label className="flex items-center gap-2">{t("trustPanels.capsLimit")} <select className={input + " w-36"} value={a.capsPercent ?? ""} onChange={(e) => saveRules({ capsPercent: e.target.value === "" ? null : Number(e.target.value) })}>
+              <option value="">{t("trustPanels.off")}</option><option value="90">{t("trustPanels.n90Caps")}</option><option value="80">{t("trustPanels.n80Caps")}</option><option value="70">{t("trustPanels.n70Caps")}</option>
             </select>
           </label>
-          <p className="text-xs text-muted-foreground">Flood pacing rides the chat&apos;s built-in one-message-every-couple-of-seconds limit — it isn&apos;t a separate rule to configure.</p>
+          <p className="text-xs text-muted-foreground">{t("trustPanels.floodPacingRidesChatS")}</p>
         </div>
       )}
       <div className="mt-5 border-t border-border pt-4">
-        <h3 className="text-sm font-bold">Recent actions &amp; flags ({data.actions.length})</h3>
-        {data.actions.length === 0 && <p className="mt-2 text-sm text-muted-foreground">Nothing yet — flags and actions land here as they happen.</p>}
+        <h3 className="text-sm font-bold">{t("trustPanels.recentActionsFlags")}{data.actions.length})</h3>
+        {data.actions.length === 0 && <p className="mt-2 text-sm text-muted-foreground">{t("trustPanels.nothingYetFlagsAndActions")}</p>}
         {data.actions.slice(0, 30).map((x: any) => (
           <p key={x.id} className="mt-1.5 text-sm"><strong>{x.action}</strong>{x.rule ? ` (${x.rule})` : ""} — {x.reason} <span className="text-muted-foreground">· {x.createdAt ? new Date(x.createdAt).toLocaleString() : ""}</span></p>
         ))}

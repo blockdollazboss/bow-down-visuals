@@ -31,6 +31,7 @@ import { sceneHasClip, getClipEdit, type EditorSettings } from "@/lib/editor-set
 import { computeSceneTimings, withSceneDurationSet, formatClock, type SceneTiming } from "@/lib/scene-timing";
 import { AutoDirectorPanel } from "@/components/editor/sections/AutoDirectorPanel";
 import { useCreditConfirm } from "@/contexts/CreditConfirmContext";
+import i18n from "@/lib/i18n";
 
 const CONSISTENCY_MARKER = "[CHARACTER CONSISTENCY:";
 
@@ -79,14 +80,14 @@ function makeBlankScene(sceneCount: number): SceneData {
     id: crypto.randomUUID(),
     sceneNumber: sceneCount + 1,
     timestamp: "",
-    section: "New Clip",
+    section: i18n.t("clipGeneratorSection.newClip"),
     lyricLine: "",
     location: "",
     action: "",
     cameraMovement: "",
     lighting: "",
     mood: "",
-    aiVideoPrompt: "New blank clip — edit prompt and generate",
+    aiVideoPrompt: i18n.t("clipGeneratorSection.newBlankClipEditPrompt"),
     negativePrompt: DEFAULT_NEGATIVE_PROMPT,
     approved: false,
     demoClipUrl: null,

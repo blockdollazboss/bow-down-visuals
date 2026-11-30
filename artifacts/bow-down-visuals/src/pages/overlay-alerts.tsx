@@ -2,6 +2,7 @@ import { useSearch } from "wouter";
 import { OverlayAlertCard } from "@/components/overlay/OverlayAlertCard";
 import { useOverlayFeed, useTransparentStage } from "@/lib/use-overlay-feed";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 
 /* ─── /overlay/alerts (stack900 lane C2) ──────────────────────────────────
    The browser source a creator pastes into OBS / Streamlabs: a
@@ -12,10 +13,11 @@ import { usePageTitle } from "@/hooks/use-page-title";
    /overlay/alerts?token=…  (&style=light for the light card). */
 
 export default function OverlayAlertsPage() {
+  const { t } = useTranslation();
   useTransparentStage();
   usePageTitle(
-    "Stream alert overlay",
-    "The Bow Down Visuals overlay for OBS and Streamlabs: a card pops on the creator's stream the moment a tip lands, a fan follows, or a member joins.",
+    t("overlayAlerts.streamAlertOverlay"),
+    t("overlayAlerts.bowDownVisualsOverlayFor"),
   );
   const search = useSearch();
   const params = new URLSearchParams(search);

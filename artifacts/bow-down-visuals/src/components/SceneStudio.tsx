@@ -29,6 +29,7 @@ import { Link } from "wouter";
 import { buildProposedReferenceSet, mergeSceneCast, normalizeReferenceSet, planSceneReferences, sortReferenceSet, REFERENCE_ROLE_LABEL, type SceneReference } from "@/lib/scene-references";
 import { fetchBrandKit } from "@/lib/brand-kit";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
+import i18n from "@/lib/i18n";
 
 /* ─── Section color badges ──────────────────────────────────── */
 const SECTION_COLORS: Record<string, string> = {
@@ -226,10 +227,10 @@ interface IdentityPick {
 }
 const IDENTITY_ANGLE_LABELS: Record<string, string> = {
   front: "front",
-  three_quarter_left: "three-quarter (left)",
-  three_quarter_right: "three-quarter (right)",
-  left_profile: "left profile",
-  right_profile: "right profile",
+  three_quarter_left: i18n.t("sceneStudio.threeQuarterLeft"),
+  three_quarter_right: i18n.t("sceneStudio.threeQuarterRight"),
+  left_profile: i18n.t("sceneStudio.leftProfile"),
+  right_profile: i18n.t("sceneStudio.rightProfile"),
   back: "back",
   full_body: "full-body",
   close_up: "close-up",
@@ -511,7 +512,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
       {
         role: "location" as const,
         url: plate,
-        label: scene.location?.trim() || "Scene location",
+        label: scene.location?.trim() || t("sceneStudio.locationAlt"),
         source: "location_library",
       },
     ]);
@@ -586,7 +587,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
     for (const v of allVaults) {
       if (!pickedCoStarIds.has(v.id)) continue;
       if (v.id === artistVault?.id) continue;
-      push(v.id, v.artist_name, "Co-star", [
+      push(v.id, v.artist_name, t("sceneStudio.costarFallback"), [
         v.personality, v.visual_style, v.clothing_style, v.jewelry,
       ].filter(Boolean).join(". ") || "character");
     }
@@ -647,7 +648,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
         body: JSON.stringify({
           projectId:   projectId ?? null,
           sceneId:     scene.id ?? null,
-          title:       scene.section || scene.timestamp || "Scene Clip",
+          title:       scene.section || scene.timestamp || i18n.t("sceneStudio.sceneClip"),
           prompt:      scene.aiVideoPrompt || null,
           finalPrompt,
           runwayJobId: jobId,
@@ -696,7 +697,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
           void autoSaveClip(data.url, id, finalPrompt);
           onUpdateRef.current({
             demoClipUrl: data.url,
-            provider: "Runway",
+            provider: i18n.t("sceneStudio.runway"),
             generationStatus: "completed",
             promptUsed: finalPrompt,
             generatedAt: new Date().toISOString(),
@@ -807,7 +808,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
           effectIds: pickedEffectIds.length > 0 ? pickedEffectIds : undefined,
         }),
         overrideCost: isEnhance ? enhanceCost : clipCost,
-        overrideFeature: isEnhance ? "Enhance Draft to 1080p" : "Generate Video Clip",
+        overrideFeature: isEnhance ? i18n.t("sceneStudio.enhanceDraftTo1080p") : i18n.t("sceneStudio.generateVideoClip"),
         skipConfirm: opts?.skipConfirm,
       });
       if (!res) { setIsGenerating(false); setProgress(null); return; } // user cancelled
@@ -1086,7 +1087,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
               >
                 <img src={p.imageUrl} alt={IDENTITY_ANGLE_LABELS[p.angle] ?? p.angle} className="h-full w-full object-cover object-top" loading="lazy" />
                 {p.source === "generated" && (
-                  <span className="absolute bottom-0 right-0 px-1 py-px text-[8px] font-black uppercase bg-amber-400 text-black rounded-tl-md">AI</span>
+                  <span className="absolute bottom-0 right-0 px-1 py-px text-[8px] font-black uppercase bg-amber-400 text-black rounded-tl-md">{t("sceneStudio.ai")}</span>
                 )}
               </button>
             ))}
@@ -1269,8 +1270,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
                     : "border-white/10 bg-white/5 text-white/40 hover:text-white/70"
                 }`}
               >
-                {d}s
-              </button>
+                {d}{t("sceneStudio.s")} </button>
             ))}
             <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider ml-2">{t("sceneStudio.qualityLabel")}</span>
             {draftMode ? (
@@ -1432,7 +1432,7 @@ function EndFramePicker({ scene, onPick }: {
       const token = await getAccessToken();
       const form = new FormData();
       form.append("image", file);
-      form.append("label", `End frame — Scene ${scene.sceneNumber}`);
+      form.append("label", i18n.t("sceneStudio.endFrameSceneSceneNumber", { sceneNumber: scene.sceneNumber }));
       const res = await fetch("/api/locations/upload", {
         method: "POST",
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -2126,7 +2126,7 @@ export function SceneStudio({
       if (improveAllActive || targets.length === 0) return;
 
       // One confirmation for the whole batch (1 credit per prompt)
-      const okToSpend = await confirmSpend({ cost: targets.length, feature: "Improve Prompts" });
+      const okToSpend = await confirmSpend({ cost: targets.length, feature: t("sceneStudio.improvePrompts") });
       if (!okToSpend) return;
       const skipConfirmFetch: typeof confirmedFetch = (url, init) =>
         confirmedFetch(url, { ...init, skipConfirm: true });

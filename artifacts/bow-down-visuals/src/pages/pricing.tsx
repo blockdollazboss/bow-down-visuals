@@ -30,6 +30,7 @@ import {
 import { LocalCurrencyPrice, CurrencyHonestyNote } from "@/components/LocalCurrencyPrice";
 import { useStripeMode } from "@/hooks/use-stripe-mode";
 import { shouldShowTestModeNote } from "@/lib/stripe-mode";
+import i18n from "@/lib/i18n";
 
 /* ─── Pricing — payfix pricing-truth ──────────────────────────────────────
    This page and /creator-pricing render the SAME plans from the ONE
@@ -96,13 +97,13 @@ function CreditPackCard({ pack }: { pack: CreditPack }) {
       });
       const data = await res.json() as { success?: boolean; added?: number; error?: string };
       if (!res.ok || !data.success) {
-        setErrorMsg(apiErrorMessage(data, "Your payment went through — we're still confirming your Visual Bucs. Check your balance in a moment."));
+        setErrorMsg(apiErrorMessage(data, i18n.t("pricing.yourPaymentWentThroughWe")));
         return;
       }
       setClientSecret(null);
-      setSuccessMsg(`+${(data.added ?? 0).toLocaleString()} Visual Bucs added!`);
+      setSuccessMsg(i18n.t("pricing.tolocalestringVisualBucsAdded", { toLocaleString: (data.added ?? 0).toLocaleString() }));
     } catch {
-      setErrorMsg("Your payment went through — we're still confirming your Visual Bucs. Check your balance in a moment.");
+      setErrorMsg(i18n.t("pricing.yourPaymentWentThroughWe"));
     }
   }
 
@@ -118,9 +119,7 @@ function CreditPackCard({ pack }: { pack: CreditPack }) {
        provision the plan-subscribe mount on /creator-pricing carries.
        Closed state is byte-for-byte the old card. */
     <div
-      className={`lux-card flex flex-col items-center text-center gap-4 ${
-        clientSecret ? "col-span-2 md:col-span-4 px-3 py-5 sm:p-5" : "p-5"
-      }`}
+      className={t("pricing.luxCardFlexFlexCol", { p: clientSecret ? "col-span-2 md:col-span-4 px-3 py-5 sm:p-5" : "p-5" })}
     >
       <div className="h-11 w-11 rounded-2xl bg-gradient-to-b from-primary/25 to-primary/10 border border-primary/30 flex items-center justify-center shadow-[0_0_20px_-4px_hsl(45_95%_50%/0.4),inset_0_1px_0_hsl(0_0%_100%/0.15)]">
         <CreditCard className="h-5 w-5 text-primary" />
@@ -170,14 +169,14 @@ function CreditPackCard({ pack }: { pack: CreditPack }) {
         <div className="w-full max-w-md">
           <div className="flex items-center gap-3 my-1">
             <div className="flex-1 h-px bg-white/10" />
-            <span className="text-[10px] uppercase tracking-widest text-white/30">or</span>
+            <span className="text-[10px] uppercase tracking-widest text-white/30">{t("pricing.or")}</span>
             <div className="flex-1 h-px bg-white/10" />
           </div>
           <ExpressPayButton
             packKey={pack.packKey}
             onSuccess={(result) => {
               setSuccessMsg(
-                `+${result.added.toLocaleString()} Visual Bucs added!`
+                t("pricing.tolocalestringVisualBucsAdded2", { toLocaleString: result.added.toLocaleString() })
               );
             }}
             onError={(msg) => setErrorMsg(msg)}
@@ -206,28 +205,28 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 /* Truthful FAQ — the same answers /creator-pricing gives. */
 const FAQ = [
   {
-    q: "Can I really earn on Free?",
-    a: "Yes. Free sells with the same flat 5% platform fee as every tier and your full earnings dashboard is always visible. Paid tiers add features — pro analytics and more AI promotion boosts.",
+    q: i18n.t("pricing.canIReallyEarnOn"),
+    a: i18n.t("pricing.yesFreeSellsWithSame"),
   },
   {
-    q: "Do paid tiers lower my platform fee?",
-    a: "No — the platform fee is a flat 5% on every tier, Free included. Paid tiers pay for themselves with their features, not a lower fee.",
+    q: i18n.t("pricing.doPaidTiersLowerMy"),
+    a: i18n.t("pricing.noPlatformFeeIsFlat"),
   },
   {
-    q: "Are payments live yet?",
-    a: "Checkout is open in test mode: you can subscribe to Pro or Elite and buy Visual Buc packs today, and no real money is charged. Real payments turn on at launch.",
+    q: i18n.t("pricing.arePaymentsLiveYet"),
+    a: i18n.t("pricing.checkoutIsOpenInTest"),
   },
   {
-    q: "What if I cancel?",
-    a: "You keep your tier until the end of the billing period, then glide back to Free. No lock-in, no penalty, manage it yourself from the billing portal.",
+    q: i18n.t("pricing.whatIfICancel"),
+    a: i18n.t("pricing.youKeepYourTierUntil"),
   },
   {
-    q: "Is this Visual Bucs?",
-    a: "Plans are real USD subscriptions (test mode — no real money is charged until launch). Visual Bucs are the separate AI-credit system — the packs below top them up, and the two never mix.",
+    q: i18n.t("pricing.isThisVisualBucs"),
+    a: i18n.t("pricing.plansAreRealUSDSubscriptions"),
   },
   {
-    q: "What are Visual Bucs?",
-    a: "Visual Bucs are used each time you run an AI generation — making a song, generating a video plan, creating promo clips, or producing music video clips. Each action draws from your Visual Bucs balance, and you see the cost before you create.",
+    q: i18n.t("pricing.whatAreVisualBucs"),
+    a: i18n.t("pricing.visualBucsAreUsedEach"),
   },
 ];
 
@@ -238,9 +237,9 @@ const FAQ = [
    above stays the test/unknown-mode default (fail-safe). */
 const FAQ_LIVE_ANSWERS: Record<string, string> = {
   "Are payments live yet?":
-    "Yes — checkout is open: you can subscribe to Pro or Elite and buy Visual Buc packs today, and real money is charged.",
+    i18n.t("pricing.yesCheckoutIsOpenYou"),
   "Is this Visual Bucs?":
-    "Plans are real USD subscriptions. Visual Bucs are the separate AI-credit system — the packs below top them up, and the two never mix.",
+    i18n.t("pricing.plansAreRealUSDSubscriptions2"),
 };
 
 /* ─── page ─── */
@@ -278,7 +277,7 @@ export default function Pricing() {
   const PRICING_JSON_LD = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "Bow Down Visuals",
+    name: t("pricing.bowDownVisuals"),
     applicationCategory: "MultimediaApplication",
     operatingSystem: "Web",
     description: t("pricing.jsonLd.description"),
@@ -343,7 +342,7 @@ export default function Pricing() {
                 {t("pricing.cancelledBanner.text")}
               </span>
               <button
-                aria-label="Dismiss"
+                aria-label={t("pricing.dismiss")}
                 onClick={() => setShowCancelled(false)}
                 className="text-white/30 hover:text-white/60 transition-colors text-lg leading-none ml-2"
               >
@@ -359,13 +358,11 @@ export default function Pricing() {
           <div className="max-w-6xl mx-auto px-5 md:px-8 py-3 flex flex-col sm:flex-row items-center justify-center gap-2 text-center sm:text-left">
             <div className="flex items-center gap-2 shrink-0">
               <AlertCircle className="h-4 w-4 text-primary shrink-0" />
-              <span className="text-sm font-bold text-primary">Test mode:</span>
+              <span className="text-sm font-bold text-primary">{t("pricing.testMode")}</span>
             </div>
             <span className="text-sm text-white/55">
               {PRICING_TEST_MODE_NOTE}{" "}
-              <Link href="/creator-pricing" className="text-primary font-semibold hover:underline">
-                See the Creator Plans →
-              </Link>
+              <Link href="/creator-pricing" className="text-primary font-semibold hover:underline"> {t("pricing.seeCreatorPlans")} </Link>
             </span>
           </div>
         </div>
@@ -421,8 +418,7 @@ export default function Pricing() {
                   {featured && (
                     <div className="absolute -top-4 left-0 right-0 z-20 flex justify-center pointer-events-none">
                       <MarketingBadge variant="popular">
-                        <Sparkles className="h-2.5 w-2.5" /> Most creators pick this
-                      </MarketingBadge>
+                        <Sparkles className="h-2.5 w-2.5" /> {t("pricing.mostCreatorsPickThis")} </MarketingBadge>
                     </div>
                   )}
                   <div
@@ -442,7 +438,7 @@ export default function Pricing() {
 
                       <div className="flex items-baseline gap-1 mb-2">
                         <span className={`text-4xl font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>${plan.priceUsdPerMonth}</span>
-                        <span className={isLight ? "text-[#8A7A56]" : "text-white/35"}>/month</span>
+                        <span className={isLight ? "text-[#8A7A56]" : "text-white/35"}>{t("pricing.planCard.perMonth")}</span>
                       </div>
                       {/* Wave-4 #46: display-only local-currency rendering —
                           charged amount stays the USD figure above. */}
@@ -450,8 +446,7 @@ export default function Pricing() {
                       <div className="flex items-center gap-1.5">
                         <Zap className={`h-3 w-3 ${isLight ? "text-[#7A5A12]" : "text-primary"}`} />
                         <span className={`text-xs font-bold ${isLight ? "text-[#7A5A12]" : "text-primary"}`}>
-                          {plan.feePct} platform fee on every sale
-                        </span>
+                          {plan.feePct} {t("pricing.platformFeeOnEverySale")} </span>
                       </div>
                     </div>
 
@@ -471,16 +466,13 @@ export default function Pricing() {
                         data-testid="pricing-plan-current"
                         aria-current="true"
                         className={`mb-6 flex h-10 w-full items-center justify-center rounded-md border text-sm font-bold opacity-60 ${isLight ? "border-[#C9A84C]/60 text-[#2A1E07]" : "border-white/25 text-white"}`}
-                      >
-                        Your current plan
-                      </div>
+                      > {t("pricing.yourCurrentPlan")} </div>
                     ) : cta === "none" ? (
                       <div className="mb-6 h-10" aria-hidden="true" />
                     ) : plan.tier === "free" ? (
                       <Link href="/dashboard" className="mb-6">
                         <Button className="w-full font-bold h-10 gap-2" variant="outline">
-                          <Sparkles className="h-3.5 w-3.5" /> Start free
-                        </Button>
+                          <Sparkles className="h-3.5 w-3.5" /> {t("pricing.startFree")} </Button>
                       </Link>
                     ) : (
                       <Link href="/creator-pricing" className="mb-6">
@@ -488,9 +480,7 @@ export default function Pricing() {
                           className={`w-full font-bold h-10 gap-2 ${featured ? "gold-glow" : ""}`}
                           variant={featured ? "luxury" : "outline"}
                         >
-                          <Sparkles className="h-3.5 w-3.5" />
-                          Go {plan.name} — ${plan.priceUsdPerMonth}/mo
-                          {featured && <ArrowRight className="h-3.5 w-3.5" />}
+                          <Sparkles className="h-3.5 w-3.5" /> {t("pricing.go")} {plan.name} — ${plan.priceUsdPerMonth}{t("pricing.mo")} {featured && <ArrowRight className="h-3.5 w-3.5" />}
                         </Button>
                       </Link>
                     )}
@@ -512,8 +502,7 @@ export default function Pricing() {
 
           <p className="text-center text-xs text-white/25 font-medium mt-6 flex items-center justify-center gap-1.5">
             <Lock className="h-3 w-3" />
-            {showTestModeNote && <>{PRICING_TEST_MODE_NOTE}{" "}</>}Prices approved 2026-10-07.
-          </p>
+            {showTestModeNote && <>{PRICING_TEST_MODE_NOTE}{" "}</>}{t("pricing.pricesApproved20261007")} </p>
           <CurrencyHonestyNote className="text-center max-w-xl mx-auto mt-8" />
         </section>
 
@@ -560,17 +549,16 @@ export default function Pricing() {
 
         {/* ── BOTTOM CTA ── */}
         <section className="max-w-3xl mx-auto px-5 md:px-8 py-20 md:py-28 text-center border-t border-white/[0.05]">
-          <h2 className="text-3xl font-semibold text-white tracking-tight mb-4">Pick your plan.</h2>
+          <h2 className="text-3xl font-semibold text-white tracking-tight mb-4">{t("pricing.pickYourPlan")}</h2>
           <p className="text-white/45 text-lg mb-8">
             {showTestModeNote
-              ? "Start free, go Pro or Elite when the features pay for themselves — checkout is open in test mode."
-              : "Start free, go Pro or Elite when the features pay for themselves."}
+              ? t("pricing.startFreeGoProOr")
+              : t("pricing.startFreeGoProOr2")}
           </p>
           <div className="flex items-center justify-center gap-3 flex-wrap">
             <Link href="/creator-pricing">
               <Button size="lg" className="gold-glow font-bold px-10 h-12 gap-2">
-                <Sparkles className="h-4 w-4" /> See Creator Plans
-              </Button>
+                <Sparkles className="h-4 w-4" /> {t("pricing.seeCreatorPlans2")} </Button>
             </Link>
             <Link href="/dashboard">
               <Button size="lg" variant="outline" className="border-white/10 text-white/60 hover:text-white h-12 px-8 gap-2">

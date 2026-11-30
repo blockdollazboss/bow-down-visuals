@@ -20,6 +20,7 @@ import {
   recordPlay, resolveMedia,
   type StreamVideo, type StreamProfileRef,
 } from "@/lib/streaming";
+import { useTranslation } from "react-i18next";
 
 /* ─── Video watch page — /watch/:id (Worker 2) ───
    First-class video: native <video> with custom gold controls, S1 E3 series
@@ -27,6 +28,7 @@ import {
    Vertical-neutral: works for YouTubers, filmmakers, educators, streamers… */
 
 function VideoControls({ videoRef }: { videoRef: React.RefObject<HTMLVideoElement | null> }) {
+  const { t } = useTranslation();
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [dur, setDur] = useState(0);
@@ -100,13 +102,13 @@ function VideoControls({ videoRef }: { videoRef: React.RefObject<HTMLVideoElemen
         className="absolute inset-0 w-full h-full cursor-pointer"
         onClick={toggle}
         onMouseMove={poke}
-        aria-label={playing ? "Pause" : "Play"}
+        aria-label={playing ? t("streamWatch.pause") : t("streamWatch.play")}
       />
       {!playing && (
         <button
           onClick={toggle}
           className="absolute inset-0 m-auto h-20 w-20 rounded-full bg-[#e8c86a] text-black flex items-center justify-center shadow-[0_0_40px_rgba(232,200,106,.6)] hover:scale-105 transition-transform"
-          aria-label="Play video"
+          aria-label={t("streamWatch.playVideo")}
         >
           <Play className="h-10 w-10 fill-black ml-1" />
         </button>
@@ -125,17 +127,17 @@ function VideoControls({ videoRef }: { videoRef: React.RefObject<HTMLVideoElemen
             seekTo(e.clientX);
           }}
           onPointerMove={(e: RPointerEvent) => { if (e.buttons === 1) seekTo(e.clientX); }}
-          role="slider" aria-label="Seek video" aria-valuenow={Math.round(time)} aria-valuemax={Math.round(dur)}
+          role="slider" aria-label={t("streamWatch.seekVideo")} aria-valuenow={Math.round(time)} aria-valuemax={Math.round(dur)}
         >
           <div className="h-1 w-full rounded-full bg-white/20 overflow-hidden">
             <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg,#8a6a1f,#e8c86a)" }} />
           </div>
         </div>
         <div className="flex items-center gap-3 mt-1">
-          <button onClick={toggle} className="text-white hover:text-[#e8c86a]" aria-label={playing ? "Pause" : "Play"}>
+          <button onClick={toggle} className="text-white hover:text-[#e8c86a]" aria-label={playing ? t("streamWatch.pause") : t("streamWatch.play")}>
             {playing ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}
           </button>
-          <button onClick={toggleMute} className="text-white hover:text-[#e8c86a]" aria-label={muted ? "Unmute" : "Mute"}>
+          <button onClick={toggleMute} className="text-white hover:text-[#e8c86a]" aria-label={muted ? t("streamWatch.unmute") : t("streamWatch.mute")}>
             {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
           </button>
           <input
@@ -147,11 +149,11 @@ function VideoControls({ videoRef }: { videoRef: React.RefObject<HTMLVideoElemen
               if (el) { el.volume = v; el.muted = false; setMuted(false); }
             }}
             className="w-20 accent-[#e8c86a] hidden sm:block"
-            aria-label="Volume"
+            aria-label={t("streamWatch.volume")}
           />
           <span className="text-xs text-white/70 tabular-nums">{formatDuration(time)} / {formatDuration(dur)}</span>
           <div className="flex-1" />
-          <button onClick={fullscreen} className="text-white hover:text-[#e8c86a]" aria-label="Fullscreen">
+          <button onClick={fullscreen} className="text-white hover:text-[#e8c86a]" aria-label={t("streamWatch.fullscreen")}>
             <Maximize className="h-5 w-5" />
           </button>
         </div>
@@ -161,6 +163,7 @@ function VideoControls({ videoRef }: { videoRef: React.RefObject<HTMLVideoElemen
 }
 
 export default function StreamWatchPage() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [, params] = useRoute("/watch/:id");
   const id = params?.id ?? "";
@@ -217,11 +220,11 @@ export default function StreamWatchPage() {
   }, [video?.id]);
 
   usePageTitle(
-    video ? `${video.title}${artist ? ` — ${artist.display_name}` : ""}` : "Watch",
-    video ? `${video.description ?? video.title} — streamed on Bow Down Visuals.` : "Watch creator video on Bow Down Visuals."
+    video ? `${video.title}${artist ? ` — ${artist.display_name}` : ""}` : t("streamWatch.watch"),
+    video ? t("streamWatch.titleStreamedOnBowDown", { title: video.description ?? video.title }) : t("streamWatch.watchCreatorVideoOnBow")
   );
 
-  const artistName = artist?.display_name ?? "Creator";
+  const artistName = artist?.display_name ?? t("streamWatch.creator");
   const src = video ? resolveMedia(video.video_url) : "";
   const seriesLabel = video ? formatSeriesLabel(video.season_number, video.episode_number) : "";
   const nextUp = upNext[0];
@@ -229,7 +232,7 @@ export default function StreamWatchPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <p className="text-white/40">Loading video…</p>
+        <p className="text-white/40">{t("streamWatch.loadingVideo")}</p>
       </div>
     );
   }
@@ -238,8 +241,8 @@ export default function StreamWatchPage() {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
         <EarnEmptyState what="video" />
-          <p className="text-white/30 text-xs mt-2">Removed by its creator or a bad link.</p>
-          <Link href="/showcase"><span className="text-[#e8c86a] underline text-sm">Back to the showcase</span></Link>
+          <p className="text-white/30 text-xs mt-2">{t("streamWatch.removedByItsCreatorOr")}</p>
+          <Link href="/showcase"><span className="text-[#e8c86a] underline text-sm">{t("streamWatch.backToShowcase")}</span></Link>
       </div>
     );
   }
@@ -264,8 +267,7 @@ export default function StreamWatchPage() {
       <JsonLd data={jsonLd} />
       <div className="mx-auto max-w-6xl px-4 md:px-6 py-8">
         <Link href="/showcase" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-[#e8c86a] mb-6">
-          <ArrowLeft className="h-4 w-4" /> Back
-        </Link>
+          <ArrowLeft className="h-4 w-4" /> {t("streamWatch.back")}</Link>
 
         <div className="grid lg:grid-cols-[1fr_340px] gap-8">
           <div className="min-w-0">
@@ -282,18 +284,14 @@ export default function StreamWatchPage() {
               <VideoControls videoRef={videoRef} />
               {ended && nextUp && (
                 <div className="absolute inset-0 bg-black/85 flex flex-col items-center justify-center text-center px-6 gap-3">
-                  <p className="text-sm uppercase tracking-widest text-[#e8c86a]">Up next</p>
+                  <p className="text-sm uppercase tracking-widest text-[#e8c86a]">{t("streamWatch.upNext")}</p>
                   <p className="text-xl font-bold">{nextUp.title}</p>
                   <div className="flex gap-3 mt-2">
                     <button
                       onClick={() => videoRef.current?.play().catch(() => {})}
                       className="rounded-full bg-[#e8c86a] text-black font-bold px-6 py-2.5 text-sm hover:bg-[#f5d67e]"
-                    >
-                      Replay
-                    </button>
-                    <Link href={`/watch/${nextUp.id}`} className="rounded-full border border-white/25 text-white font-semibold px-6 py-2.5 text-sm hover:border-[#e8c86a] hover:text-[#e8c86a]">
-                      Play next
-                    </Link>
+                    >{t("streamWatch.replay")}</button>
+                    <Link href={`/watch/${nextUp.id}`} className="rounded-full border border-white/25 text-white font-semibold px-6 py-2.5 text-sm hover:border-[#e8c86a] hover:text-[#e8c86a]">{t("streamWatch.playNext")}</Link>
                   </div>
                 </div>
               )}
@@ -312,14 +310,13 @@ export default function StreamWatchPage() {
                 )}
               </div>
               <h1 className="text-2xl md:text-3xl font-black leading-tight">{video.title}</h1>
-              <p className="mt-2 text-white/60 text-sm">
-                by {artist?.slug ? (
+              <p className="mt-2 text-white/60 text-sm">{t("streamWatch.by")} {artist?.slug ? (
                   <Link href={`/artist/${artist.slug}`} className="text-[#e8c86a] hover:underline font-semibold">{artistName}</Link>
                 ) : (
                   <span className="text-[#e8c86a] font-semibold">{artistName}</span>
                 )}
                 <span className="mx-2 text-white/20">•</span>
-                <span data-min-stars="2" className="inline-flex items-center gap-1.5"><Eye className="h-4 w-4" /> {formatCount(video.view_count)} views</span>
+                <span data-min-stars="2" className="inline-flex items-center gap-1.5"><Eye className="h-4 w-4" /> {formatCount(video.view_count)} {t("streamWatch.views")}</span>
                 {video.duration_sec ? <><span className="mx-2 text-white/20">•</span>{formatDuration(video.duration_sec)}</> : null}
               </p>
 
@@ -375,11 +372,9 @@ export default function StreamWatchPage() {
 
           {/* Up next */}
           <aside className="min-w-0">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#e8c86a] mb-4">Up next</h2>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#e8c86a] mb-4">{t("streamWatch.upNext")}</h2>
             {upNext.length === 0 ? (
-              <p className={`text-sm rounded-xl border border-dashed px-4 py-6 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/15 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                Nothing queued after this — yet. This creator's catalog is still warming up.
-              </p>
+              <p className={`text-sm rounded-xl border border-dashed px-4 py-6 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/15 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>{t("streamWatch.nothingQueuedAfterThisYet")}</p>
             ) : (
               <div className="space-y-3">
                 {upNext.map((m) => {
@@ -400,7 +395,7 @@ export default function StreamWatchPage() {
                       </div>
                       <div className="min-w-0 py-0.5">
                         <p className="text-sm text-white/85 font-medium line-clamp-2 group-hover:text-[#e8c86a]">{m.title}</p>
-                        <p className="text-xs text-white/40 mt-1">{artistName} • {formatCount(m.plays)} views</p>
+                        <p className="text-xs text-white/40 mt-1">{artistName} • {formatCount(m.plays)} {t("streamWatch.views")}</p>
                       </div>
                     </Link>
                   );

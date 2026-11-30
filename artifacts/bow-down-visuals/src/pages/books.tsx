@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { BOOK_TEMPLATES, bookTemplateById, bookTemplateSeed, type BookTemplate } from "../lib/book-templates";
 import { useLocation } from "wouter";
+import i18n from "@/lib/i18n";
 
 /* ── Types ── */
 
@@ -46,12 +47,12 @@ interface Chapter {
 type AssistAction = "continue" | "rewrite" | "expand" | "outline" | "title-ideas" | "blurb";
 
 const ASSIST_ACTIONS: Array<{ id: AssistAction; label: string; icon: typeof PenLine; chapterOnly: boolean }> = [
-  { id: "continue", label: "Continue writing", icon: PenLine, chapterOnly: true },
-  { id: "rewrite", label: "Rewrite passage", icon: RefreshCw, chapterOnly: true },
-  { id: "expand", label: "Expand scene", icon: Expand, chapterOnly: true },
-  { id: "outline", label: "Chapter outline", icon: ListOrdered, chapterOnly: false },
-  { id: "title-ideas", label: "Title ideas", icon: Type, chapterOnly: false },
-  { id: "blurb", label: "Back-cover blurb", icon: Megaphone, chapterOnly: false },
+  { id: "continue", label: i18n.t("books.continueWriting"), icon: PenLine, chapterOnly: true },
+  { id: "rewrite", label: i18n.t("books.rewritePassage"), icon: RefreshCw, chapterOnly: true },
+  { id: "expand", label: i18n.t("books.expandScene"), icon: Expand, chapterOnly: true },
+  { id: "outline", label: i18n.t("books.chapterOutline"), icon: ListOrdered, chapterOnly: false },
+  { id: "title-ideas", label: i18n.t("books.titleIdeas"), icon: Type, chapterOnly: false },
+  { id: "blurb", label: i18n.t("books.backCoverBlurb"), icon: Megaphone, chapterOnly: false },
 ];
 
 /* ── Main page ── */
@@ -61,7 +62,7 @@ export default function Books() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { confirmedFetch } = useConfirmedApi();
-  usePageTitle("Thy Books — AI Book Studio", "Write, design, and publish books with AI assistance.");
+  usePageTitle(t("books.thyBooksAIBookStudio"), t("books.writeDesignAndPublishBooks"));
 
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
@@ -98,12 +99,12 @@ export default function Books() {
       setSelectedBook(data.book);
       setChapters(data.chapters ?? []);
     } catch {
-      toast({ title: "Failed to open book", variant: "destructive" });
+      toast({ title: t("books.failedToOpenBook"), variant: "destructive" });
     }
   }, [confirmedFetch, toast]);
 
   const handleDeleteBook = async (id: string) => {
-    if (!window.confirm("Delete this book and all its chapters?")) return;
+    if (!window.confirm(i18n.t("books.deleteThisBookAndAll"))) return;
     const res = await confirmedFetch(`/api/books/${id}`, { method: "DELETE", skipConfirm: true });
     if (!res) return;
     setBooks((bs) => bs.filter((b) => b.id !== id));
@@ -111,7 +112,7 @@ export default function Books() {
       setSelectedBook(null);
       setChapters([]);
     }
-    toast({ title: "Book deleted" });
+    toast({ title: i18n.t("books.bookDeleted") });
   };
 
   if (selectedBook) {
@@ -134,14 +135,11 @@ export default function Books() {
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-b from-[#f5e6b8] via-[#d4af37] to-[#8a6d1f]" style={{ fontFamily: "Georgia, serif" }}>
-              Thy Books
-            </h1>
-            <p className="text-white/50 mt-1">Write, design, and publish books with AI assistance.</p>
+            <h1 className="text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-b from-[#f5e6b8] via-[#d4af37] to-[#8a6d1f]" style={{ fontFamily: "Georgia, serif" }}> {t("books.thyBooks")} </h1>
+            <p className="text-white/50 mt-1">{t("books.writeDesignAndPublishBooks")}</p>
           </div>
           <Button onClick={() => setShowNewBook(true)} className="bg-[#C9A84C] text-black font-bold hover:bg-[#e8c86a]">
-            <Plus className="h-4 w-4 mr-2" /> New Book
-          </Button>
+            <Plus className="h-4 w-4 mr-2" /> {t("books.newBook")} </Button>
         </div>
 
         {loading ? (
@@ -151,20 +149,17 @@ export default function Books() {
         ) : loadError ? (
           <div className={`text-center py-20 border border-dashed rounded-2xl ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/10 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <BookOpen className="h-12 w-12 mx-auto text-[#C9A84C]/50 mb-4" />
-            <p className="text-white/60 text-lg font-semibold">We couldn&apos;t load your books</p>
-            <p className="text-white/40 text-sm mt-1 mb-6">Your books are safe — this page just couldn&apos;t reach them. Check your connection and try again.</p>
-            <Button onClick={() => void loadBooks()} className="bg-[#C9A84C] text-black font-bold hover:bg-[#e8c86a]" data-testid="btn-retry-books">
-              Try again
-            </Button>
+            <p className="text-white/60 text-lg font-semibold">{t("books.weCouldnTLoadYour")}</p>
+            <p className="text-white/40 text-sm mt-1 mb-6">{t("books.yourBooksAreSafeThis")}</p>
+            <Button onClick={() => void loadBooks()} className="bg-[#C9A84C] text-black font-bold hover:bg-[#e8c86a]" data-testid="btn-retry-books"> {t("books.tryAgain")} </Button>
           </div>
         ) : books.length === 0 ? (
           <div className={`text-center py-20 border border-dashed rounded-2xl ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/10 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <BookOpen className="h-12 w-12 mx-auto text-[#C9A84C]/50 mb-4" />
-            <p className="text-white/60 text-lg font-semibold">No books yet</p>
-            <p className="text-white/40 text-sm mt-1 mb-6">Start your first book — AI helps you write every chapter.</p>
+            <p className="text-white/60 text-lg font-semibold">{t("books.noBooksYet")}</p>
+            <p className="text-white/40 text-sm mt-1 mb-6">{t("books.startYourFirstBookAI")}</p>
             <Button onClick={() => setShowNewBook(true)} className="bg-[#C9A84C] text-black font-bold hover:bg-[#e8c86a]">
-              <Plus className="h-4 w-4 mr-2" /> Create Your First Book
-            </Button>
+              <Plus className="h-4 w-4 mr-2" /> {t("books.createYourFirstBook")} </Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -176,10 +171,10 @@ export default function Books() {
               >
                 <div className="flex items-start justify-between">
                   <BookOpen className="h-8 w-8 text-[#C9A84C]" />
-                  <button aria-label="Delete book"
+                  <button aria-label={t("books.deleteBook")}
                     onClick={(e) => { e.stopPropagation(); handleDeleteBook(book.id); }}
                     className="opacity-0 group-hover:opacity-100 text-white/40 hover:text-red-400 transition-all"
-                    title="Delete book"
+                    title={t("books.deleteBook")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -187,8 +182,7 @@ export default function Books() {
                 <h3 className="font-bold text-lg mt-3 truncate">{book.title}</h3>
                 {book.genre && <p className="text-[#C9A84C]/80 text-xs font-semibold uppercase tracking-wider mt-1">{book.genre}</p>}
                 {book.description && <p className="text-white/40 text-sm mt-2 line-clamp-2">{book.description}</p>}
-                <p className="text-white/25 text-xs mt-3">
-                  Updated {new Date(book.updatedAt).toLocaleDateString()}
+                <p className="text-white/25 text-xs mt-3"> {t("books.updated")} {new Date(book.updatedAt).toLocaleDateString()}
                 </p>
               </div>
             ))}
@@ -244,7 +238,7 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
 
   const create = async () => {
     if (!title.trim()) {
-      toast({ title: "Give your book a title", variant: "destructive" });
+      toast({ title: i18n.t("books.giveYourBookTitle"), variant: "destructive" });
       return;
     }
     setSaving(true);
@@ -300,17 +294,17 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
         setSeeding(false);
         if (missed > 0) {
           toast({
-            title: "Book created",
-            description: `${missed} starter section${missed === 1 ? "" : "s"} couldn't be added — you can add them in the editor.`,
+            title: i18n.t("books.bookCreated"),
+            description: i18n.t("books.missedStarterSectionSCouldn", { missed: missed, s: missed === 1 ? "" : "s" }),
           });
           onCreated(book);
           return;
         }
       }
       onCreated(book);
-      toast({ title: "Book created" });
+      toast({ title: i18n.t("books.bookCreated") });
     } catch {
-      toast({ title: "Failed to create book", variant: "destructive" });
+      toast({ title: i18n.t("books.failedToCreateBook"), variant: "destructive" });
     } finally {
       setSaving(false);
       setSeeding(false);
@@ -321,8 +315,8 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
     <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-[#111] border border-[#C9A84C]/30 rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-[#C9A84C]" style={{ fontFamily: "Georgia, serif" }}>New Book</h2>
-          <button aria-label="Close" onClick={onClose} className="text-white/40 hover:text-white"><X className="h-5 w-5" /></button>
+          <h2 className="text-xl font-bold text-[#C9A84C]" style={{ fontFamily: "Georgia, serif" }}>{t("books.newBook")}</h2>
+          <button aria-label={t("books.close")} onClick={onClose} className="text-white/40 hover:text-white"><X className="h-5 w-5" /></button>
         </div>
         <div className="space-y-4">
           {/* Starter-template shelf — rendered from the registry in
@@ -356,8 +350,7 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
                       {selected && <Check className="h-4 w-4 shrink-0 text-[#C9A84C]" />}
                     </span>
                     <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#C9A84C]/80 mt-1">
-                      {tp.genre} · {tp.chapters.length} sections
-                    </span>
+                      {tp.genre} · {tp.chapters.length} {t("books.sections")} </span>
                     <span className="block text-xs text-white/45 mt-1 leading-snug">{tp.blurb}</span>
                   </button>
                 );
@@ -370,7 +363,7 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
                   {bookTemplateSeed(selectedTemplate).chapters.map((ch) => (
                     <li key={ch.position} className="flex items-baseline gap-2 text-xs">
                       <span className={`shrink-0 text-[9px] font-bold uppercase tracking-wider ${ch.kind === "chapter" ? "text-white/30" : "text-[#C9A84C]/70"}`}>
-                        {ch.kind === "front" ? "Front" : ch.kind === "back" ? "Back" : "Chapter"}
+                        {ch.kind === "front" ? t("books.front") : ch.kind === "back" ? t("books.back") : t("books.chapter")}
                       </span>
                       <span className="text-white/70">{ch.title}</span>
                     </li>
@@ -380,28 +373,28 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
             )}
           </div>
           <div>
-            <Label>Title *</Label>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="My Amazing Book" className="mt-1 bg-white/5 border-white/10" />
+            <Label>{t("books.title")}</Label>
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("books.myAmazingBook")} className="mt-1 bg-white/5 border-white/10" />
           </div>
           <div>
-            <Label>Author name</Label>
-            <Input value={authorName} onChange={(e) => setAuthorName(e.target.value)} placeholder="Pen name or real name" className="mt-1 bg-white/5 border-white/10" />
+            <Label>{t("books.authorName")}</Label>
+            <Input value={authorName} onChange={(e) => setAuthorName(e.target.value)} placeholder={t("books.penNameOrRealName")} className="mt-1 bg-white/5 border-white/10" />
           </div>
           <div>
-            <Label>Genre</Label>
-            <Input value={genre} onChange={(e) => setGenre(e.target.value)} placeholder="Memoir, Business, Fiction, Self-help…" className="mt-1 bg-white/5 border-white/10" />
+            <Label>{t("books.genre")}</Label>
+            <Input value={genre} onChange={(e) => setGenre(e.target.value)} placeholder={t("books.memoirBusinessFictionSelfHelp")} className="mt-1 bg-white/5 border-white/10" />
           </div>
           <div>
-            <Label>What is this book about?</Label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="A sentence or two — AI uses this to help you write." rows={3} className="mt-1 bg-white/5 border-white/10" />
+            <Label>{t("books.whatIsThisBookAbout")}</Label>
+            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("books.sentenceOrTwoAIUses")} rows={3} className="mt-1 bg-white/5 border-white/10" />
           </div>
           <Button onClick={create} disabled={saving} className="w-full bg-[#C9A84C] text-black font-bold hover:bg-[#e8c86a]">
             {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
             {seeding
               ? t("books.templates.seeding", { defaultValue: "Setting up your sections…" })
               : selectedTemplate
-                ? t("books.templates.createWith", { defaultValue: `Create Book — ${selectedTemplate.chapters.length} sections included` })
-                : "Create Book"}
+                ? t("books.templates.createWith", { count: selectedTemplate.chapters.length, defaultValue: `Create Book — ${selectedTemplate.chapters.length} sections included` })
+                : t("books.createBook")}
           </Button>
         </div>
       </div>
@@ -494,16 +487,16 @@ function BookEditor({
       setChapters((cs) => [...cs, ch]);
       setNewChapterTitle("");
       selectChapter(ch);
-      toast({ title: "Chapter added" });
+      toast({ title: i18n.t("books.chapterAdded") });
     } catch {
-      toast({ title: "Failed to add chapter", variant: "destructive" });
+      toast({ title: i18n.t("books.failedToAddChapter"), variant: "destructive" });
     } finally {
       setAddingChapter(false);
     }
   };
 
   const deleteChapter = async (id: string) => {
-    if (!window.confirm("Delete this chapter?")) return;
+    if (!window.confirm(i18n.t("books.deleteThisChapter"))) return;
     const res = await confirmedFetch(`/api/books/${book.id}/chapters/${id}`, { method: "DELETE", skipConfirm: true });
     if (!res) return;
     setChapters((cs) => {
@@ -515,7 +508,7 @@ function BookEditor({
       }
       return rest;
     });
-    toast({ title: "Chapter deleted" });
+    toast({ title: i18n.t("books.chapterDeleted") });
   };
 
   /* Export the book as EPUB or PDF — downloads directly. */
@@ -525,7 +518,7 @@ function BookEditor({
       const res = await fetch(`/api/books/${book.id}/export/${format}`, { credentials: "include" });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(apiErrorMessage(data, "Export failed"));
+        throw new Error(apiErrorMessage(data, i18n.t("books.exportFailed")));
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -538,7 +531,7 @@ function BookEditor({
       URL.revokeObjectURL(url);
       toast({ title: `${format.toUpperCase()} exported` });
     } catch (err) {
-      toast({ title: "Export failed", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
+      toast({ title: i18n.t("books.exportFailed"), description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     } finally {
       setExporting(null);
     }
@@ -555,11 +548,11 @@ function BookEditor({
       });
       if (!res) return; // user cancelled the confirmation
       const data = await res.json();
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Cover generation failed"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("books.coverGenerationFailed")));
       onBookUpdate({ ...book, coverUrl: data.cover_url });
-      toast({ title: "Cover generated" });
+      toast({ title: i18n.t("books.coverGenerated") });
     } catch (err) {
-      toast({ title: "Cover failed", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
+      toast({ title: i18n.t("books.coverFailed"), description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     } finally {
       setGeneratingCover(false);
     }
@@ -570,10 +563,10 @@ function BookEditor({
       {/* Header */}
       <div className="border-b border-white/10 px-6 py-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-4">
-          <button aria-label="Back" onClick={onBack} className="text-white/50 hover:text-white"><ChevronLeft className="h-6 w-6" /></button>
+          <button aria-label={t("books.back")} onClick={onBack} className="text-white/50 hover:text-white"><ChevronLeft className="h-6 w-6" /></button>
           <div>
             <h1 className="text-xl font-bold text-[#C9A84C]" style={{ fontFamily: "Georgia, serif" }}>{book.title}</h1>
-            <p className="text-white/40 text-xs">{chapters.length} chapters · {totalWords.toLocaleString()} words {saving && "· saving…"}</p>
+            <p className="text-white/40 text-xs">{chapters.length} {t("books.chapters")} {totalWords.toLocaleString()} {t("books.words")} {saving && t("books.saving")}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -582,38 +575,30 @@ function BookEditor({
             disabled={generatingCover}
             variant="outline"
             className="border-[#C9A84C]/40 text-[#C9A84C]"
-            title="Generate AI cover (200 Visual Bucs)"
+            title={t("books.generateAICover200Visual")}
           >
-            {generatingCover ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ImageIcon className="h-4 w-4 mr-2" />}
-            Cover
-          </Button>
+            {generatingCover ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ImageIcon className="h-4 w-4 mr-2" />} {t("books.cover")} </Button>
           <Button
             onClick={() => exportBook("epub")}
             disabled={exporting !== null}
             variant="outline"
             className="border-white/20 text-white/70"
           >
-            {exporting === "epub" ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Download className="h-4 w-4 mr-2" />}
-            EPUB
-          </Button>
+            {exporting === "epub" ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Download className="h-4 w-4 mr-2" />} {t("books.epub")} </Button>
           <Button
             onClick={() => exportBook("pdf")}
             disabled={exporting !== null}
             variant="outline"
             className="border-white/20 text-white/70"
           >
-            {exporting === "pdf" ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Download className="h-4 w-4 mr-2" />}
-            PDF
-          </Button>
+            {exporting === "pdf" ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Download className="h-4 w-4 mr-2" />} {t("books.pdf")} </Button>
           <Button
             onClick={() => setShowPrint(true)}
             variant="outline"
             className="border-[#C9A84C]/40 text-[#C9A84C]"
-            title="Print a physical copy via our fulfillment partner"
+            title={t("books.printPhysicalCopyViaOur")}
           >
-            <Printer className="h-4 w-4 mr-2" />
-            Print Book
-          </Button>
+            <Printer className="h-4 w-4 mr-2" /> {t("books.printBook")} </Button>
           <Button
             onClick={() => setLocation(`/storefronts?title=${encodeURIComponent(book.title)}`)}
             className="bg-[#C9A84C] text-black font-bold hover:brightness-110"
@@ -623,15 +608,14 @@ function BookEditor({
             {t("books.publishSell", { defaultValue: "Publish & Sell" })}
           </Button>
           <Button onClick={() => saveChapter()} disabled={saving} variant="outline" className="border-[#C9A84C]/40 text-[#C9A84C]">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />} Save
-          </Button>
+            {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />} {t("books.save")} </Button>
         </div>
       </div>
 
       <div className="flex flex-1 min-h-0">
         {/* Chapter list */}
         <div className="w-64 shrink-0 border-r border-white/10 p-4 overflow-y-auto">
-          <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">Chapters</p>
+          <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">{t("books.chapters2")}</p>
           <div className="space-y-1">
             {chapters.map((c, i) => (
               <div
@@ -644,7 +628,7 @@ function BookEditor({
                 <FileText className="h-4 w-4 shrink-0" />
                 <span className="truncate flex-1">{i + 1}. {c.title}</span>
                 <button
-                  aria-label="Delete chapter"
+                  aria-label={t("books.deleteChapter")}
                   onClick={(e) => { e.stopPropagation(); deleteChapter(c.id); }}
                   className="opacity-0 group-hover:opacity-100 text-white/30 hover:text-red-400"
                 >
@@ -657,7 +641,7 @@ function BookEditor({
             <Input
               value={newChapterTitle}
               onChange={(e) => setNewChapterTitle(e.target.value)}
-              placeholder="New chapter title"
+              placeholder={t("books.newChapterTitle")}
               className="bg-white/5 border-white/10 text-sm"
               onKeyDown={(e) => e.key === "Enter" && addChapter()}
             />
@@ -704,16 +688,16 @@ function BookEditor({
               <Textarea
                 value={content}
                 onChange={(e) => handleContentChange(e.target.value)}
-                placeholder="Start writing… or ask the AI to help you."
+                placeholder={t("books.startWritingOrAskAI")}
                 className="min-h-[50vh] bg-white/[0.02] border-white/10 text-white/90 leading-relaxed text-base"
                 style={{ fontFamily: "Georgia, serif", fontSize: "17px", lineHeight: "1.8" }}
               />
-              <p className="text-white/30 text-xs mt-2">{countWords(content).toLocaleString()} words in this chapter</p>
+              <p className="text-white/30 text-xs mt-2">{countWords(content).toLocaleString()} {t("books.wordsInThisChapter")}</p>
             </>
           ) : (
             <div className="text-center py-20 text-white/40">
               <PenLine className="h-10 w-10 mx-auto mb-4 text-[#C9A84C]/40" />
-              <p>Add a chapter to start writing.</p>
+              <p>{t("books.addChapterToStartWriting")}</p>
             </div>
           )}
         </div>
@@ -765,6 +749,7 @@ interface QuoteResult {
 }
 
 function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
@@ -793,7 +778,7 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
 
   const getQuote = async () => {
     if (!form.name || !form.street1 || !form.city || !form.postcode || !form.phone_number || !form.contactEmail) {
-      toast({ title: "Fill in the shipping details first", variant: "destructive" });
+      toast({ title: i18n.t("books.fillInShippingDetailsFirst"), variant: "destructive" });
       return;
     }
     setQuoting(true);
@@ -811,14 +796,14 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
       });
       if (!res) { setQuoting(false); return; } // user cancelled
       const data = await res.json();
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Quote failed"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("books.quoteFailed")));
       setQuote(data);
       if (data.shippingOptions?.length > 0 && !data.shippingOptions.some((s: any) => s.id === shippingLevel)) {
         setShippingLevel(data.shippingOptions[0].id);
       }
       setStep("quote");
     } catch (err) {
-      toast({ title: "Quote failed", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
+      toast({ title: i18n.t("books.quoteFailed"), description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     } finally {
       setQuoting(false);
     }
@@ -861,15 +846,15 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
       });
       if (!res) { setOrdering(false); return; } // user cancelled
       const data = await res.json();
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Order failed"));
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("books.orderFailed")));
       /* The order landed under this attempt key — the next order is a
          distinct purchase and gets a fresh key (and a full charge). */
       orderAttemptKey.current = "";
       setOrderResult(data);
       setStep("done");
-      toast({ title: "Print order placed!" });
+      toast({ title: i18n.t("books.printOrderPlaced") });
     } catch (err) {
-      toast({ title: "Order failed", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
+      toast({ title: i18n.t("books.orderFailed"), description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     } finally {
       setOrdering(false);
     }
@@ -887,22 +872,21 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
       >
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-[#C9A84C]" style={{ fontFamily: "Georgia, serif" }}>
-            <Printer className="inline h-5 w-5 mr-2 -mt-1" />
-            Print "{book.title}"
+            <Printer className="inline h-5 w-5 mr-2 -mt-1" /> {t("books.print")}{book.title}"
           </h2>
-          <button aria-label="Close" onClick={onClose} className="text-white/50 hover:text-white"><X className="h-5 w-5" /></button>
+          <button aria-label={t("books.close")} onClick={onClose} className="text-white/50 hover:text-white"><X className="h-5 w-5" /></button>
         </div>
 
         {step === "form" && (
           <div className="space-y-3">
-            <p className="text-white/60 text-sm">6"×9" paperback, printed on demand by our fulfillment partner and shipped to you.</p>
+            <p className="text-white/60 text-sm">{t("books.n69PaperbackPrintedOn")}</p>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-white/60 text-xs">Copies</Label>
+                <Label className="text-white/60 text-xs">{t("books.copies")}</Label>
                 <Input type="number" min={1} max={100} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))} className="bg-black/40 border-white/10" />
               </div>
               <div>
-                <Label className="text-white/60 text-xs">Interior</Label>
+                <Label className="text-white/60 text-xs">{t("books.interior")}</Label>
                 <div className="flex gap-2 mt-1">
                   {(["bw", "color"] as const).map((c) => (
                     <button
@@ -910,36 +894,34 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
                       onClick={() => setColor(c)}
                       className={`px-3 py-1.5 rounded-lg text-sm border ${color === c ? "border-[#C9A84C] text-[#C9A84C]" : "border-white/10 text-white/50"}`}
                     >
-                      {c === "bw" ? "B&W" : "Color"}
+                      {c === "bw" ? t("books.bW") : t("books.color")}
                     </button>
                   ))}
                 </div>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2"><Label className="text-white/60 text-xs">Full name</Label><Input value={form.name} onChange={set("name")} className="bg-black/40 border-white/10" /></div>
-              <div className="col-span-2"><Label className="text-white/60 text-xs">Street address</Label><Input value={form.street1} onChange={set("street1")} className="bg-black/40 border-white/10" /></div>
-              <div className="col-span-2"><Label className="text-white/60 text-xs">Apt / suite (optional)</Label><Input value={form.street2} onChange={set("street2")} className="bg-black/40 border-white/10" /></div>
-              <div><Label className="text-white/60 text-xs">City</Label><Input value={form.city} onChange={set("city")} className="bg-black/40 border-white/10" /></div>
-              <div><Label className="text-white/60 text-xs">State</Label><Input value={form.state_code} onChange={set("state_code")} className="bg-black/40 border-white/10" /></div>
-              <div><Label className="text-white/60 text-xs">Postal code</Label><Input value={form.postcode} onChange={set("postcode")} className="bg-black/40 border-white/10" /></div>
-              <div><Label className="text-white/60 text-xs">Country</Label><Input value={form.country_code} onChange={set("country_code")} maxLength={2} className="bg-black/40 border-white/10" /></div>
-              <div className="col-span-2"><Label className="text-white/60 text-xs">Phone</Label><Input value={form.phone_number} onChange={set("phone_number")} className="bg-black/40 border-white/10" /></div>
-              <div className="col-span-2"><Label className="text-white/60 text-xs">Email (order updates)</Label><Input type="email" value={form.contactEmail} onChange={set("contactEmail")} className="bg-black/40 border-white/10" /></div>
+              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.fullName")}</Label><Input value={form.name} onChange={set("name")} className="bg-black/40 border-white/10" /></div>
+              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.streetAddress")}</Label><Input value={form.street1} onChange={set("street1")} className="bg-black/40 border-white/10" /></div>
+              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.aptSuiteOptional")}</Label><Input value={form.street2} onChange={set("street2")} className="bg-black/40 border-white/10" /></div>
+              <div><Label className="text-white/60 text-xs">{t("books.city")}</Label><Input value={form.city} onChange={set("city")} className="bg-black/40 border-white/10" /></div>
+              <div><Label className="text-white/60 text-xs">{t("books.state")}</Label><Input value={form.state_code} onChange={set("state_code")} className="bg-black/40 border-white/10" /></div>
+              <div><Label className="text-white/60 text-xs">{t("books.postalCode")}</Label><Input value={form.postcode} onChange={set("postcode")} className="bg-black/40 border-white/10" /></div>
+              <div><Label className="text-white/60 text-xs">{t("books.country")}</Label><Input value={form.country_code} onChange={set("country_code")} maxLength={2} className="bg-black/40 border-white/10" /></div>
+              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.phone")}</Label><Input value={form.phone_number} onChange={set("phone_number")} className="bg-black/40 border-white/10" /></div>
+              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.emailOrderUpdates")}</Label><Input type="email" value={form.contactEmail} onChange={set("contactEmail")} className="bg-black/40 border-white/10" /></div>
             </div>
             <Button onClick={getQuote} disabled={quoting} className="w-full bg-[#C9A84C] text-black hover:bg-[#b8963e] font-bold">
-              {quoting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              Get print quote
-            </Button>
+              {quoting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null} {t("books.getPrintQuote")} </Button>
           </div>
         )}
 
         {step === "quote" && quote && (
           <div className="space-y-4">
             <div className={`rounded-lg border p-4 space-y-2 text-sm ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
-              <div className="flex justify-between"><span className="text-white/60">{quote.quantity} × 6"×9" paperback ({quote.pageCount} pages)</span><span className="text-white font-bold">${quote.printCostUsd.toFixed(2)}</span></div>
+              <div className="flex justify-between"><span className="text-white/60">{quote.quantity} {t("books.n69Paperback")}{quote.pageCount} {t("books.pages")}</span><span className="text-white font-bold">${quote.printCostUsd.toFixed(2)}</span></div>
               <div>
-                <Label className="text-white/60 text-xs">Shipping</Label>
+                <Label className="text-white/60 text-xs">{t("books.shipping")}</Label>
                 <div className="space-y-1 mt-1">
                   {quote.shippingOptions.map((s) => (
                     <button
@@ -954,27 +936,25 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
                 </div>
               </div>
               <div className="flex justify-between pt-2 border-t border-white/10">
-                <span className="text-white/60">Total</span>
-                <span className="text-[#C9A84C] font-black text-lg">{totalVb.toLocaleString()} VB <span className="text-white/40 text-xs font-normal">(${totalUsd.toFixed(2)})</span></span>
+                <span className="text-white/60">{t("books.total")}</span>
+                <span className="text-[#C9A84C] font-black text-lg">{totalVb.toLocaleString()} {t("books.vb")} <span className="text-white/40 text-xs font-normal">(${totalUsd.toFixed(2)})</span></span>
               </div>
             </div>
             <div className="flex gap-2">
-              <Button onClick={() => setStep("form")} variant="outline" className="border-white/20 text-white/70">Back</Button>
+              <Button onClick={() => setStep("form")} variant="outline" className="border-white/20 text-white/70">{t("books.back")}</Button>
               <Button onClick={placeOrder} disabled={ordering} className="flex-1 bg-[#C9A84C] text-black hover:bg-[#b8963e] font-bold">
-                {ordering ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Package className="h-4 w-4 mr-2" />}
-                Confirm order — {totalVb.toLocaleString()} VB
-              </Button>
+                {ordering ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Package className="h-4 w-4 mr-2" />} {t("books.confirmOrder")} {totalVb.toLocaleString()} {t("books.vb")} </Button>
             </div>
-            <p className="text-white/40 text-xs">Charged in Visual Bucs now. Our fulfillment partner prints and ships directly to the address above.</p>
+            <p className="text-white/40 text-xs">{t("books.chargedInVisualBucsNow")}</p>
           </div>
         )}
 
         {step === "done" && orderResult && (
           <div className="text-center space-y-3 py-4">
             <Check className="h-12 w-12 mx-auto text-[#C9A84C]" />
-            <h3 className="text-white font-bold text-lg">Order placed!</h3>
-            <p className="text-white/60 text-sm">Your book is heading to the printer. Track it any time from your orders.</p>
-            <Button onClick={onClose} className="bg-[#C9A84C] text-black hover:bg-[#b8963e] font-bold">Done</Button>
+            <h3 className="text-white font-bold text-lg">{t("books.orderPlaced")}</h3>
+            <p className="text-white/60 text-sm">{t("books.yourBookIsHeadingTo")}</p>
+            <Button onClick={onClose} className="bg-[#C9A84C] text-black hover:bg-[#b8963e] font-bold">{t("books.done")}</Button>
           </div>
         )}
       </div>
@@ -992,6 +972,7 @@ function AiAssistPanel({
   chapterContent: string;
   onInsert: (text: string) => void;
 }) {
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
   const [instruction, setInstruction] = useState("");
@@ -1001,7 +982,7 @@ function AiAssistPanel({
   const runAssist = async (action: AssistAction) => {
     const needsChapter = ASSIST_ACTIONS.find((a) => a.id === action)?.chapterOnly;
     if (needsChapter && !chapter) {
-      toast({ title: "Select a chapter first", variant: "destructive" });
+      toast({ title: i18n.t("books.selectChapterFirst"), variant: "destructive" });
       return;
     }
     setRunning(action);
@@ -1019,17 +1000,17 @@ function AiAssistPanel({
         }),
         /* 100 VB per assist — show the standard confirm. */
         overrideCost: 100,
-        overrideFeature: "Thy Books AI Writing Assist",
+        overrideFeature: i18n.t("books.thyBooksAIWritingAssist"),
       });
       if (!res) return; /* user cancelled */
       const data = await res.json();
       if (!res.ok) {
-        toast({ title: apiErrorMessage(data, "AI assist failed"), variant: "destructive" });
+        toast({ title: apiErrorMessage(data, i18n.t("books.aiAssistFailed")), variant: "destructive" });
         return;
       }
       setResult({ action, text: data.result });
     } catch {
-      toast({ title: "AI assist failed", variant: "destructive" });
+      toast({ title: i18n.t("books.aiAssistFailed"), variant: "destructive" });
     } finally {
       setRunning(null);
     }
@@ -1039,14 +1020,14 @@ function AiAssistPanel({
     <div className="w-80 shrink-0 border-l border-white/10 p-4 overflow-y-auto bg-white/[0.01]">
       <div className="flex items-center gap-2 mb-1">
         <Sparkles className="h-4 w-4 text-[#C9A84C]" />
-        <p className="text-sm font-bold text-[#C9A84C]">AI Ghostwriter</p>
+        <p className="text-sm font-bold text-[#C9A84C]">{t("books.aiGhostwriter")}</p>
       </div>
-      <p className="text-white/30 text-xs mb-4">100 Visual Bucs per assist</p>
+      <p className="text-white/30 text-xs mb-4">{t("books.n100VisualBucsPerAssist")}</p>
 
       <Textarea
         value={instruction}
         onChange={(e) => setInstruction(e.target.value)}
-        placeholder="Optional instruction — e.g. 'make it funnier', 'more tension'…"
+        placeholder={t("books.optionalInstructionEGMake")}
         rows={2}
         className="bg-white/5 border-white/10 text-sm mb-3"
       />
@@ -1079,24 +1060,17 @@ function AiAssistPanel({
           <div className="flex gap-2 mt-3">
             <Button
               size="sm"
-              onClick={() => { onInsert(result.text); toast({ title: "Inserted into chapter" }); }}
+              onClick={() => { onInsert(result.text); toast({ title: t("books.insertedIntoChapter") }); }}
               className="bg-[#C9A84C] text-black text-xs font-bold flex-1"
               disabled={!chapter || ["outline", "title-ideas", "blurb"].includes(result.action)}
-            >
-              Insert into chapter
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => setResult(null)} className="text-xs border-white/10">
-              Dismiss
-            </Button>
+            > {t("books.insertIntoChapter")} </Button>
+            <Button size="sm" variant="outline" onClick={() => setResult(null)} className="text-xs border-white/10"> {t("books.dismiss")} </Button>
           </div>
         </div>
       )}
 
       {!result && !running && (
-        <p className="text-white/25 text-xs leading-relaxed">
-          Pick an action above. "Continue writing" picks up where your chapter leaves off.
-          Outlines, titles, and blurbs work from your book description.
-        </p>
+        <p className="text-white/25 text-xs leading-relaxed"> {t("books.pickActionAboveContinueWriting")} </p>
       )}
     </div>
   );

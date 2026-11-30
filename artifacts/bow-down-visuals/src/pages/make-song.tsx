@@ -53,6 +53,7 @@ import {
   type SongPresetMood,
   type SongPresetLength,
 } from "@/lib/song-presets";
+import i18n from "@/lib/i18n";
 
 /* ─────────────────────────── TYPES ─────────────────────────── */
 
@@ -358,7 +359,7 @@ export function MakeSongModule() {
       voiceStyle: "",
       beatStyle: "",
       songLength: "",
-      instructions: "Create a complete song from this description. Write the lyrics and choose the style automatically.",
+      instructions: i18n.t("makeSong.createCompleteSongFromThis"),
     });
   }
 
@@ -563,15 +564,8 @@ export function MakeSongModule() {
             data-testid="make-song-full-journey-note"
             className="mb-6 rounded-xl border border-primary/25 bg-primary/[0.05] px-4 py-3 text-sm leading-relaxed text-white/60"
           >
-            <span className="font-bold text-white">
-              The full journey: {MAKE_SONG_FULL_JOURNEY_COST} Visual Bucs.
-            </span>{" "}
-            The song package is {MAKE_SONG_PACKAGE_COST} Visual Bucs, and
-            turning it into real audio is a second step at{" "}
-            {MAKE_SONG_AUDIO_COST} Visual Bucs (up to 1 minute — longer
-            audio is priced by length). Both charges are stated before
-            they happen.
-          </div>
+            <span className="font-bold text-white"> {t("makeSong.fullJourney")} {MAKE_SONG_FULL_JOURNEY_COST} {t("makeSong.visualBucs")} </span>{" "} {t("makeSong.songPackageIs")} {MAKE_SONG_PACKAGE_COST} {t("makeSong.visualBucsAndTurningIt")}{" "}
+            {MAKE_SONG_AUDIO_COST} {t("makeSong.visualBucsUpTo1")} </div>
           {/* Producer Tag Maker — secondary entry (lives in Beat Maker, no sidebar sprawl) */}
           <Link
             href="/audio-studio?tab=aiaudio&sub=beats&aitab=tag"
@@ -582,7 +576,7 @@ export function MakeSongModule() {
             </span>
             <span className="flex-1 min-w-0">
               <span className="block text-sm font-bold text-white">{t("producerTag.songMakerEntry")}</span>
-              <span className="block text-xs text-white/50">“It's the Shark!” — your signature drop, 5 effect presets</span>
+              <span className="block text-xs text-white/50">{t("makeSong.itSSharkYourSignature")}</span>
             </span>
             <span className="text-sm font-semibold text-primary group-hover:underline whitespace-nowrap">
               {t("producerTag.songMakerEntryCta")}
@@ -598,9 +592,7 @@ export function MakeSongModule() {
                   ? "bg-primary text-black"
                   : "bg-white/5 text-white/60 hover:bg-white/10"
               }`}
-            >
-              Turbo
-            </button>
+            > {t("makeSong.turbo")} </button>
             <button
               type="button"
               onClick={() => setMode("custom")}
@@ -609,9 +601,7 @@ export function MakeSongModule() {
                   ? "bg-primary text-black"
                   : "bg-white/5 text-white/60 hover:bg-white/10"
               }`}
-            >
-              Advanced
-            </button>
+            > {t("makeSong.advanced")} </button>
             <button
               type="button"
               onClick={() => setMode("inspo")}
@@ -621,9 +611,7 @@ export function MakeSongModule() {
                   : "bg-white/5 text-white/60 hover:bg-white/10"
               }`}
             >
-              <Sparkles className="h-4 w-4" />
-              Inspo
-            </button>
+              <Sparkles className="h-4 w-4" /> {t("makeSong.inspo")} </button>
           </div>
 
           {mode === "inspo" ? (
@@ -639,19 +627,15 @@ export function MakeSongModule() {
             /* Simple mode - one text box, AI does everything */
             <div className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-white/70 mb-2">
-                  Describe your song
-                </label>
-                <textarea aria-label="Describe your song"
+                <label className="block text-sm font-medium text-white/70 mb-2"> {t("makeSong.describeYourSong")} </label>
+                <textarea aria-label={t("makeSong.describeYourSong")}
                   value={simplePrompt}
                   onChange={(e) => setSimplePrompt(e.target.value)}
-                  placeholder="An upbeat pop song about summer love, catchy chorus..."
+                  placeholder={t("makeSong.upbeatPopSongAboutSummer")}
                   rows={4}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-none"
                 />
-                <p className="text-xs text-white/40 mt-2">
-                  Just describe it — AI writes the lyrics, picks the style, and generates the song.
-                </p>
+                <p className="text-xs text-white/40 mt-2"> {t("makeSong.justDescribeItAIWrites")} </p>
               </div>
 
               {/* Song presets — data from lib/song-presets, grouped by
@@ -659,12 +643,8 @@ export function MakeSongModule() {
                   above; presets are free and never generate on their own. */}
               <div data-testid="song-presets-simple" className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-1">
-                    Song presets
-                  </label>
-                  <p className="text-xs text-white/40">
-                    Free starters — a tap fills in the description. Generating is the paid step, and only when you tap Generate.
-                  </p>
+                  <label className="block text-sm font-medium text-white/70 mb-1"> {t("makeSong.songPresets")} </label>
+                  <p className="text-xs text-white/40"> {t("makeSong.freeStartersTapFillsIn")} </p>
                 </div>
                 {renderPresetGroups(applySimplePreset)}
               </div>
@@ -675,7 +655,7 @@ export function MakeSongModule() {
                 disabled={!simplePrompt.trim() || loading}
                 className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-black font-bold rounded-xl hover:bg-primary/90 disabled:opacity-50 transition-all"
               >
-                {loading ? "Generating..." : (<>Generate Song <CostBadge cost={400} className="ml-2" /></>)}
+                {loading ? t("makeSong.generating") : (<>{t("makeSong.generateSong")} <CostBadge cost={400} className="ml-2" /></>)}
               </button>
             </div>
           ) : (
@@ -686,10 +666,8 @@ export function MakeSongModule() {
                 structure in Special Instructions); it never submits. */}
             <div data-testid="song-presets-advanced" className="space-y-4 rounded-xl border border-white/[0.08] bg-white/[0.015] p-5">
               <div>
-                <p className="text-sm font-bold text-white">Song presets</p>
-                <p className="text-xs text-white/40 mt-1">
-                  Free starters — a tap fills in the fields below. Nothing generates until you tap Create My Song.
-                </p>
+                <p className="text-sm font-bold text-white">{t("makeSong.songPresets")}</p>
+                <p className="text-xs text-white/40 mt-1"> {t("makeSong.freeStartersTapFillsIn2")} </p>
               </div>
               {renderPresetGroups(applyFormPreset)}
             </div>
@@ -785,7 +763,7 @@ export function MakeSongModule() {
                 <StyledSelect
                   name="cleanOrExplicit"
                   placeholder={t("makeSong.selectOption")}
-                  options={[{ value: "Clean", labelKey: "makeSong.cleanOption" }, { value: "Explicit", labelKey: "makeSong.explicitOption" }]}
+                  options={[{ value: t("makeSong.cleanOption"), labelKey: "makeSong.cleanOption" }, { value: t("makeSong.explicitOption"), labelKey: "makeSong.explicitOption" }]}
                   value={watched.cleanOrExplicit}
                   onChange={(v) => setValue("cleanOrExplicit", v)}
                 />
@@ -873,7 +851,7 @@ export function MakeSongModule() {
               result={rawResult}
               onReset={() => { setRawResult(null); setError(null); }}
               saveMetadata={{
-                projectType: "Make a Song",
+                projectType: t("makeSong.title"),
                 artistName: watched.artistName,
                 songTitle: watched.songTitle,
                 genre: watched.genre,
@@ -905,9 +883,7 @@ export function MakeSongModule() {
                         onClick={() => setCoverOpen(true)}
                         className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/[0.06] px-4 py-3 text-sm font-bold text-primary hover:bg-primary/10 transition-all"
                       >
-                        <Disc3 className="h-4 w-4" />
-                        Make a cover — same song, new style (400 Visual Bucs)
-                      </button>
+                        <Disc3 className="h-4 w-4" /> {t("makeSong.makeCoverSameSongNew")} </button>
                       <CoverSongModal
                         open={coverOpen}
                         onClose={() => setCoverOpen(false)}
@@ -927,7 +903,7 @@ export function MakeSongModule() {
                         artworkUrl={(() => { const u = latestOfKind("image")?.url; return u && !u.startsWith("blob:") ? u : undefined; })()}
                         genre={watched.genre || undefined}
                         from="/make-song"
-                        fromLabel="Song Maker"
+                        fromLabel={t("makeSong.songMaker")}
                       />
                       {/* AI Vocal Polish: gentle tuning nudge + key/tempo shift, docked with the other song actions. */}
                       <button

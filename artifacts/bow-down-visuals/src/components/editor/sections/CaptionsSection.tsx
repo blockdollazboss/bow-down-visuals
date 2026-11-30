@@ -33,6 +33,7 @@ import { CreatorFontPicker } from "@/components/CreatorFontPicker";
 import { creatorFontFamily, getCreatorFont } from "@/lib/creator-fonts";
 import { EditorCard, Field, Segmented, TextInput } from "@/components/editor/controls";
 import { detectBeatGrid, snapToNearestBeat, type BeatGrid } from "@/lib/beat-grid";
+import i18n from "@/lib/i18n";
 
 interface Props {
   settings: EditorSettings;
@@ -835,12 +836,12 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
         },
         body: JSON.stringify({ audioUrl }),
         overrideCost: transcribeCostForDurationSec(durationSec),
-        overrideFeature: "Transcribe",
+        overrideFeature: i18n.t("captionsSection.transcribe"),
       });
 
       if (!res) return; // user cancelled the credit confirmation
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: "Transcription failed" })) as { error?: string; message?: string };
+        const err = await res.json().catch(() => ({ error: i18n.t("captionsSection.transcriptionFailed") })) as { error?: string; message?: string };
         throw new Error(apiErrorMessage(err, t("captionsSection.transcriptionFailed")));
       }
 
@@ -1104,12 +1105,12 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
         },
         body: JSON.stringify({ audioUrl }),
         overrideCost: transcribeCostForDurationSec(durationSec),
-        overrideFeature: "Transcribe",
+        overrideFeature: i18n.t("captionsSection.transcribe"),
       });
 
       if (!res) return; // user cancelled the credit confirmation
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: "Transcription failed" })) as { error?: string; message?: string };
+        const err = await res.json().catch(() => ({ error: i18n.t("captionsSection.transcriptionFailed") })) as { error?: string; message?: string };
         throw new Error(apiErrorMessage(err, t("captionsSection.transcriptionFailed")));
       }
 
@@ -1664,7 +1665,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors"
                 >
                   <ChevronsLeft className="h-3.5 w-3.5" />
-                  <span className="text-[9px]">−1s</span>
+                  <span className="text-[9px]">{t("captionsSection.n1s")}</span>
                 </button>
                 <button
                   type="button"
@@ -1673,7 +1674,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors"
                 >
                   <ChevronsLeft className="h-3.5 w-3.5" />
-                  <span className="text-[9px]">−0.5s</span>
+                  <span className="text-[9px]">{t("captionsSection.n05s")}</span>
                 </button>
                 <button
                   type="button"
@@ -1682,7 +1683,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors"
                 >
                   <ChevronsRight className="h-3.5 w-3.5" />
-                  <span className="text-[9px]">+0.5s</span>
+                  <span className="text-[9px]">{t("captionsSection.n05s2")}</span>
                 </button>
                 <button
                   type="button"
@@ -1690,7 +1691,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors"
                 >
                   <ChevronsRight className="h-3.5 w-3.5" />
-                  <span className="text-[9px]">+1s</span>
+                  <span className="text-[9px]">{t("captionsSection.n1s2")}</span>
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -1894,10 +1895,10 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 <Segmented
                   value={c.position as "Top" | "Center" | "Bottom" | "Lower Third"}
                   options={[
-                    { value: "Top",         label: t("captionStyler.positions.top") },
-                    { value: "Center",      label: t("captionsSection.positionCenter") },
-                    { value: "Bottom",      label: t("captionStyler.positions.bottom") },
-                    { value: "Lower Third", label: t("captionsSection.positionLowerThird") },
+                    { value: t("captionsSection.top"),         label: t("captionStyler.positions.top") },
+                    { value: t("captionsSection.positionCenter"),      label: t("captionsSection.positionCenter") },
+                    { value: t("captionsSection.bottom"),      label: t("captionStyler.positions.bottom") },
+                    { value: t("captionsSection.lowerThird"), label: t("captionsSection.positionLowerThird") },
                   ]}
                   onChange={(v) => setCaption("position", v)}
                 />

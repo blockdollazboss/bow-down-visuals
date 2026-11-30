@@ -43,6 +43,7 @@ import { parseMakeVideoSoundParam } from "@/lib/make-video-deep-link";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { ProjectFlowBar } from "@/components/hub/ProjectFlowBar";
 import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 
 /* ─────────────────────────── TYPES ─────────────────────────── */
 
@@ -395,7 +396,7 @@ export function MakeVideoModule() {
         body: JSON.stringify({ lyrics }),
       });
       if (!res) return; // user cancelled the credit confirmation (finally resets state)
-      if (!res.ok) throw new Error("Analysis failed");
+      if (!res.ok) throw new Error(i18n.t("makeVideo.analysisFailed"));
       const data = (await res.json()) as SongStructure;
       setSongStructure(data);
     } catch {
@@ -742,7 +743,7 @@ export function MakeVideoModule() {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token ?? ""}` },
         body: JSON.stringify({
-          projectType:  "Make a Music Video",
+          projectType:  i18n.t("makeVideo.defaultProjectTitle"),
           title:        [watched.artistName, watched.songTitle].filter(Boolean).join(" - ") || t("makeVideo.defaultProjectTitle"),
           artistName:   watched.artistName || null,
           songTitle:    watched.songTitle  || null,
@@ -785,7 +786,7 @@ export function MakeVideoModule() {
       const msg = plainErrorText(err, t("makeVideo.saveFailedRetry"));
       setSaveError(msg);
       setAutoSaveStatus("failed");
-      toast({ title: "Save failed", description: msg, variant: "destructive" });
+      toast({ title: i18n.t("makeVideo.toastSaveFailedTitle"), description: msg, variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -835,7 +836,7 @@ export function MakeVideoModule() {
       if (!res.ok) throw new Error();
       toast({ title: t("makeVideo.toastScenesSavedTitle") });
     } catch {
-      toast({ title: "Save failed", variant: "destructive" });
+      toast({ title: i18n.t("makeVideo.toastSaveFailedTitle"), variant: "destructive" });
     } finally {
       setSavingScenes(false);
     }
@@ -900,7 +901,7 @@ export function MakeVideoModule() {
   function handleDownloadTxt() {
     if (!rawResult) return;
     downloadTxt({
-      projectType: "Make a Music Video",
+      projectType: i18n.t("makeVideo.defaultProjectTitle"),
       artistName: watched.artistName,
       songTitle: watched.songTitle,
       genre: watched.genre,
@@ -912,7 +913,7 @@ export function MakeVideoModule() {
   function handleDownloadPdf() {
     if (!rawResult) return;
     downloadPdf({
-      projectType: "Make a Music Video",
+      projectType: i18n.t("makeVideo.defaultProjectTitle"),
       artistName: watched.artistName,
       songTitle: watched.songTitle,
       genre: watched.genre,
@@ -944,7 +945,7 @@ export function MakeVideoModule() {
                   <div>
                     <p className="text-[10px] font-bold text-[#c9a84c] uppercase tracking-widest mb-2">{t("makeVideo.draftFoundTitle")}</p>
                     <p className="text-lg font-black text-white leading-tight">{draftInfo?.title ?? t("makeVideo.previousSession")}</p>
-                    {draftInfo?.updated && <p className="text-xs text-white/35 mt-1">Last saved {draftInfo.updated}</p>}
+                    {draftInfo?.updated && <p className="text-xs text-white/35 mt-1">{t("makeVideo.lastSaved")} {draftInfo.updated}</p>}
                   </div>
                   <p className="text-sm text-white/50">{t("makeVideo.draftFoundHint")}</p>
                   <div className="space-y-2.5">
@@ -1127,12 +1128,12 @@ export function MakeVideoModule() {
                   onFileUrl={(url) => { setAudioUrl(url); setSongSegment(null); }}
                   onFile={(f) => { setAudioFile(f); setSongSegment(null); }}
                 />
-                {audioUrl && <ReferenceAudioPlayer url={audioUrl} label="Your Song" />}
+                {audioUrl && <ReferenceAudioPlayer url={audioUrl} label={t("makeVideo.yourSong")} />}
                 {audioUrl && (
                   <div className="mt-3">
                     <SongSegmentPicker
                       audioUrl={audioUrl}
-                      label="Pick your section"
+                      label={t("makeVideo.pickYourSection")}
                       initialSegment={songSegment}
                       onLock={setSongSegment}
                     />

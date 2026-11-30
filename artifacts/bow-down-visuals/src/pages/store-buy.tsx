@@ -7,6 +7,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { shareDrop } from "@/lib/share-drop";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { EmbeddedSessionCheckout } from "@/components/checkout/EmbeddedCheckout";
+import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 
 /* ─── /store/buy/:kind/:id — the drop page ─────────────────────────────────
    Sell ANY digital content: a track, a video course, a series pass, a sample
@@ -16,13 +18,13 @@ import { EmbeddedSessionCheckout } from "@/components/checkout/EmbeddedCheckout"
    Money copy rule: this is REAL MONEY via Stripe, never Visual Bucs. */
 
 export const KIND_LABELS: Record<string, string> = {
-  track: "Track",
-  video: "Video / Course",
-  album: "Album / Series",
-  pack: "Pack / Bundle",
-  digital: "Digital product",
-  series: "Series / Season Pass",
-  bundle: "Bundle",
+  track: i18n.t("storeBuy.track"),
+  video: i18n.t("storeBuy.videoCourse"),
+  album: i18n.t("storeBuy.albumSeries"),
+  pack: i18n.t("storeBuy.packBundle"),
+  digital: i18n.t("storeBuy.digitalProduct"),
+  series: i18n.t("storeBuy.seriesSeasonPass"),
+  bundle: i18n.t("storeBuy.bundle"),
 };
 
 /** The live order-bump offer (feature #13): one add-on from the same
@@ -78,8 +80,9 @@ interface ItemData {
 }
 
 export default function StoreBuy() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
-  usePageTitle("Checkout", "Complete your purchase securely on Bow Down Visuals.");
+  usePageTitle(t("storeBuy.checkout"), t("storeBuy.completeYourPurchaseSecurelyOn"));
   const params = useParams<{ kind: string; id: string }>();
   const [, navigate] = useLocation();
   const { user, getAccessToken } = useAuth();
@@ -104,7 +107,7 @@ export default function StoreBuy() {
     if (!data) return;
     const outcome = await shareDrop({
       title: data.item.title,
-      text: `“${data.item.title}” by ${data.item.artistName} — cop it on Bow Down Visuals 👑`,
+      text: i18n.t("storeBuy.titleByArtistNameCopIt", { title: data.item.title, artistName: data.item.artistName }),
       url: `/store/buy/${data.item.kind}/${data.item.id}`,
     });
     if (outcome === "copied") {
@@ -122,7 +125,7 @@ export default function StoreBuy() {
         if (!alive) return;
         if (!res.ok) {
           if (body.error === "SELLING_NOT_AVAILABLE") setNotWired(true);
-          setError(apiErrorMessage(body, "Couldn't load this drop."));
+          setError(apiErrorMessage(body, t("storeBuy.couldnTLoadThisDrop")));
           return;
         }
         setData(body);
@@ -131,7 +134,7 @@ export default function StoreBuy() {
           setPwywDollars((startCents / 100).toFixed(2));
         }
       } catch {
-        if (alive) setError("Couldn't load this drop. Check your connection.");
+        if (alive) setError(t("storeBuy.couldnTLoadThisDrop2"));
       }
     })();
     return () => {
@@ -151,7 +154,7 @@ export default function StoreBuy() {
     if (data?.item.pwyw?.enabled) {
       const cents = Math.round(Number.parseFloat(pwywDollars || "0") * 100);
       if (!Number.isFinite(cents) || cents < data.item.pwyw.minCents) {
-        setPwywError(`Name your price — at least ${data.item.pwyw.minPrice}.`);
+        setPwywError(i18n.t("storeBuy.nameYourPriceAtLeast", { minPrice: data.item.pwyw.minPrice }));
         return;
       }
       setPwywError(null);
@@ -183,18 +186,18 @@ export default function StoreBuy() {
          already own, and the rest of the bundle sells individually. */
       if (body.error === "ALREADY_OWNED" && body.watchUrl) {
         if (params.kind === "bundle") {
-          setError(apiErrorMessage(body, "You already own part of this bundle."));
+          setError(apiErrorMessage(body, i18n.t("storeBuy.youAlreadyOwnPartOf")));
           setBuying(false);
           return;
         }
         navigate(body.watchUrl);
         return;
       }
-      if (!res.ok) throw new Error(apiErrorMessage(body, "Checkout failed."));
+      if (!res.ok) throw new Error(apiErrorMessage(body, i18n.t("storeBuy.checkoutFailed")));
       if (body.paid) {
         // Paid in full by gift card — the server already recorded the
         // sale and delivered; there is no card form to mount.
-        setPaidNote("Paid in full with your gift card — your purchase is in your library.");
+        setPaidNote(i18n.t("storeBuy.paidInFullWithYour"));
         setBuying(false);
         return;
       }
@@ -203,9 +206,9 @@ export default function StoreBuy() {
         setBuying(false);
         return;
       }
-      throw new Error(apiErrorMessage(body, "Checkout failed."));
+      throw new Error(apiErrorMessage(body, i18n.t("storeBuy.checkoutFailed")));
     } catch (err) {
-      setError(plainErrorText(err, "Checkout failed."));
+      setError(plainErrorText(err, i18n.t("storeBuy.checkoutFailed")));
       setBuying(false);
     }
   }
@@ -215,14 +218,13 @@ export default function StoreBuy() {
       <div className="mx-auto max-w-2xl px-4 py-10">
         <div className="flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-2 text-sm text-amber-200/60 hover:text-amber-200">
-            <ArrowLeft className="h-4 w-4" /> Back
-          </Link>
+            <ArrowLeft className="h-4 w-4" /> {t("storeBuy.back")} </Link>
           {data && (
             <button
               onClick={onShare}
               className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 px-4 py-2 text-sm text-amber-200 hover:bg-amber-500/10"
             >
-              <Share2 className="h-4 w-4" /> {shared ? "Link copied!" : "Share"}
+              <Share2 className="h-4 w-4" /> {shared ? t("storeBuy.linkCopied") : t("storeBuy.share")}
             </button>
           )}
         </div>
@@ -230,7 +232,7 @@ export default function StoreBuy() {
         {error ? (
           <div className={`mt-8 rounded-2xl border border-amber-500/30 p-10 text-center ${isLight ? "bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA]" : "bg-gradient-to-b from-[#171204] to-[#0d0a04]"}`}>
             <div className="text-4xl">{notWired ? "🛠️" : "🔒"}</div>
-            <h1 className="mt-4 text-2xl font-bold text-amber-300">Not available right now</h1>
+            <h1 className="mt-4 text-2xl font-bold text-amber-300">{t("storeBuy.notAvailableRightNow")}</h1>
             <p className="mt-2 text-amber-100/70">{error}</p>
           </div>
         ) : !data ? (
@@ -248,11 +250,10 @@ export default function StoreBuy() {
             )}
             <div className="p-8">
               <div className="text-xs uppercase tracking-[0.25em] text-amber-400/80">
-                {KIND_LABELS[data.item.kind] ?? data.item.kind} · {data.item.kind === "series" ? "Series unlock" : data.item.kind === "bundle" ? "Downloads + unlocks, delivered together" : "Digital download"}
+                {KIND_LABELS[data.item.kind] ?? data.item.kind} · {data.item.kind === "series" ? t("storeBuy.seriesUnlock") : data.item.kind === "bundle" ? t("storeBuy.downloadsUnlocksDeliveredTogether") : t("storeBuy.digitalDownload")}
               </div>
               <h1 className="mt-2 text-3xl font-bold text-amber-200">{data.item.title}</h1>
-              <p className="mt-1 text-amber-100/70">
-                by{" "}
+              <p className="mt-1 text-amber-100/70"> {t("storeBuy.by")}{" "}
                 <Link href={`/artist/${data.item.artistSlug}`} className="text-amber-300 underline-offset-2 hover:underline">
                   {data.item.artistName}
                 </Link>
@@ -262,8 +263,8 @@ export default function StoreBuy() {
                 {data.item.pwyw?.enabled ? (
                   <div>
                     <div className="flex items-baseline justify-between">
-                      <span className="text-sm text-amber-100/60">Name your price</span>
-                      <span className="text-xs text-amber-100/50">minimum {data.item.pwyw.minPrice}</span>
+                      <span className="text-sm text-amber-100/60">{t("storeBuy.nameYourPrice")}</span>
+                      <span className="text-xs text-amber-100/50">{t("storeBuy.minimum")} {data.item.pwyw.minPrice}</span>
                     </div>
                     <div className="relative mt-2">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-amber-200/60">$</span>
@@ -271,59 +272,52 @@ export default function StoreBuy() {
                         value={pwywDollars}
                         onChange={(e) => setPwywDollars(e.target.value)}
                         inputMode="decimal"
-                        aria-label="Your price in dollars"
+                        aria-label={t("storeBuy.yourPriceInDollars")}
                         className="w-full rounded-lg border border-amber-500/30 bg-black/60 py-2.5 pl-7 pr-3 text-xl font-bold text-amber-200 outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-amber-400/60"
                       />
                     </div>
                     {pwywError && <p className="mt-2 text-xs font-bold text-red-300">{pwywError}</p>}
-                    <p className="mt-2 text-xs text-amber-100/50">Pay what it's worth to you — the amount you enter is the amount you're charged.</p>
+                    <p className="mt-2 text-xs text-amber-100/50">{t("storeBuy.payWhatItSWorth")}</p>
                   </div>
                 ) : (
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm text-amber-100/60">Your price</span>
+                    <span className="text-sm text-amber-100/60">{t("storeBuy.yourPrice")}</span>
                     <span className="text-3xl font-bold text-amber-300">{data.item.price}</span>
                   </div>
                 )}
                 <div className="mt-3 space-y-1.5 border-t border-amber-500/10 pt-3 text-sm">
                   <div className="flex justify-between text-amber-100/70">
                     <span className="inline-flex items-center gap-1.5">
-                      <BadgeDollarSign className="h-4 w-4 text-amber-400" /> Goes to {data.item.artistName}
+                      <BadgeDollarSign className="h-4 w-4 text-amber-400" /> {t("storeBuy.goesTo")} {data.item.artistName}
                     </span>
                     <span className="font-semibold text-amber-200">{data.feeSplit.creatorAmount}</span>
                   </div>
                   <div className="flex justify-between text-amber-100/50">
-                    <span>Platform fee ({data.feeSplit.platformFeePct}%)</span>
+                    <span>{t("storeBuy.platformFee")}{data.feeSplit.platformFeePct}%)</span>
                     <span>{data.feeSplit.platformFee}</span>
                   </div>
                 </div>
                 <p className="mt-3 flex items-start gap-1.5 text-xs text-amber-100/50">
-                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  Real-money purchase, paid through secure checkout. This is not Visual Bucs (AI credits).
-                </p>
+                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t("storeBuy.realMoneyPurchasePaidThrough")} </p>
                 {data.license?.keysIssued && (
                   <p className="mt-2 flex items-start gap-1.5 text-xs text-amber-100/50">
-                    <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                    Includes your own license key —{" "}
+                    <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t("storeBuy.includesYourOwnLicenseKey")}{" "}
                     {data.license.maxDownloads === null
-                      ? "unlimited downloads"
-                      : `${data.license.maxDownloads} download${data.license.maxDownloads === 1 ? "" : "s"} included`}
-                    , delivered with your receipt and saved in your library.
-                  </p>
+                      ? t("storeBuy.unlimitedDownloads")
+                      : t("storeBuy.maxdownloadsDownloadSIncluded", { maxDownloads: data.license.maxDownloads, s: data.license.maxDownloads === 1 ? "" : "s" })} {t("storeBuy.deliveredWithYourReceiptAnd")} </p>
                 )}
               </div>
 
               {data.bundle && (
                 <div className="mt-6 rounded-xl border border-amber-500/20 bg-black/40 p-5">
-                  <div className="text-sm font-semibold text-amber-200">
-                    Everything in this bundle ({data.bundle.contents.length} items)
-                  </div>
+                  <div className="text-sm font-semibold text-amber-200"> {t("storeBuy.everythingInThisBundle")}{data.bundle.contents.length} {t("storeBuy.items")} </div>
                   <ul className="mt-3 space-y-2">
                     {data.bundle.contents.map((c) => (
                       <li key={`${c.kind}:${c.id}`} className="flex items-baseline justify-between gap-3 text-sm">
                         <span className="text-amber-100/80">
                           {c.title}
                           <span className="ml-2 text-xs uppercase tracking-wider text-amber-100/40">
-                            {c.kind === "series" ? "Series unlock" : KIND_LABELS[c.kind] ?? c.kind}
+                            {c.kind === "series" ? t("storeBuy.seriesUnlock") : KIND_LABELS[c.kind] ?? c.kind}
                           </span>
                         </span>
                         <span className="text-amber-100/60">{c.listPrice}</span>
@@ -332,13 +326,13 @@ export default function StoreBuy() {
                   </ul>
                   <div className="mt-3 space-y-1.5 border-t border-amber-500/10 pt-3 text-sm">
                     <div className="flex justify-between text-amber-100/60">
-                      <span>Bought separately</span>
+                      <span>{t("storeBuy.boughtSeparately")}</span>
                       <span>{data.bundle.sum}</span>
                     </div>
                     {data.bundle.savingsCents > 0 && (
                       <div className="flex justify-between font-semibold text-amber-300">
-                        <span>Bundle saving</span>
-                        <span>You save {data.bundle.savings}</span>
+                        <span>{t("storeBuy.bundleSaving")}</span>
+                        <span>{t("storeBuy.youSave")} {data.bundle.savings}</span>
                       </div>
                     )}
                   </div>
@@ -350,13 +344,12 @@ export default function StoreBuy() {
                     type="checkbox"
                     checked={includeBump}
                     onChange={(e) => setIncludeBump(e.target.checked)}
-                    aria-label={`Add ${data.bump.title} to this order`}
+                    aria-label={t("storeBuy.addTitleToThisOrder", { title: data.bump.title })}
                     className="mt-1 h-5 w-5 shrink-0 accent-amber-500"
                   />
                   <span className="flex-1">
                     <span className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">
-                        Add-on — one more from {data.item.artistName}
+                      <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400"> {t("storeBuy.addOnOneMoreFrom")} {data.item.artistName}
                       </span>
                       <span className="flex items-baseline gap-2">
                         {data.bump.percentOff > 0 && (
@@ -368,13 +361,10 @@ export default function StoreBuy() {
                     <span className="mt-1 block font-semibold text-amber-100">{data.bump.title}</span>
                     <span className="mt-0.5 block text-xs text-amber-100/60">
                       {data.bump.percentOff > 0
-                        ? `${data.bump.percentOff}% off as an add-on — `
-                        : ""}
-                      tick the box and it's added to this same checkout. One charge, both delivered.
-                    </span>
+                        ? t("storeBuy.percentoffOffAsAddOn", { percentOff: data.bump.percentOff })
+                        : ""} {t("storeBuy.tickBoxAndItS")} </span>
                     {includeBump && (
-                      <span className="mt-2 block border-t border-amber-500/15 pt-2 text-sm text-amber-100/80">
-                        Total with add-on:{" "}
+                      <span className="mt-2 block border-t border-amber-500/15 pt-2 text-sm text-amber-100/80"> {t("storeBuy.totalWithAddOn")}{" "}
                         <span className="font-bold text-amber-200">
                           ${(((data.item.pwyw?.enabled
                             ? Math.round(Number.parseFloat(pwywDollars || "0") * 100) || 0
@@ -396,9 +386,7 @@ export default function StoreBuy() {
                   <button
                     onClick={() => setEmbeddedSecret(null)}
                     className="mt-2 w-full text-center text-xs text-amber-100/40 hover:text-amber-100/70"
-                  >
-                    Cancel — no charge
-                  </button>
+                  > {t("storeBuy.cancelNoCharge")} </button>
                 </div>
               ) : (
                 <button
@@ -407,19 +395,19 @@ export default function StoreBuy() {
                   className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-6 py-4 text-lg font-bold text-black transition hover:brightness-110 disabled:opacity-60"
                 >
                   {buying ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
-                  {buying ? "Preparing secure checkout…" : user
-                    ? data.item.kind === "series" ? "Unlock it now — watch instantly" : data.item.kind === "bundle" ? "Get the bundle — everything at once" : "Buy it now — instant delivery"
-                    : "Sign in to buy"}
+                  {buying ? t("storeBuy.preparingSecureCheckout") : user
+                    ? data.item.kind === "series" ? t("storeBuy.unlockItNowWatchInstantly") : data.item.kind === "bundle" ? t("storeBuy.getBundleEverythingAtOnce") : t("storeBuy.buyItNowInstantDelivery")
+                    : t("storeBuy.signInToBuy")}
                 </button>
               )}
 
               <div className="mt-5 flex items-center justify-center gap-2 text-xs text-amber-100/50">
                 <ShieldCheck className="h-4 w-4 text-amber-400" />
                 {data.item.kind === "series"
-                  ? "Unlocks on your account the second you pay · every episode · watch anytime"
+                  ? t("storeBuy.unlocksOnYourAccountSecond")
                   : data.item.kind === "bundle"
-                    ? "Every item lands in your library the second you pay · downloads good for 48 hours at a time · series stay unlocked"
-                    : "Instant download link after payment · 48 hours · yours to keep"}
+                    ? t("storeBuy.everyItemLandsInYour")
+                    : t("storeBuy.instantDownloadLinkAfterPayment")}
               </div>
             </div>
           </div>

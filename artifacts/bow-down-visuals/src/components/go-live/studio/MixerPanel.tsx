@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { Mic, MonitorUp, Volume2, VolumeX } from "lucide-react";
 import type { AudioMixer } from "@/lib/stream-kit/audio-mixer";
 import LevelMeter from "./LevelMeter";
+import { useTranslation } from "react-i18next";
 
 function ChannelRow({
   name,
@@ -26,6 +27,7 @@ function ChannelRow({
   onChange: () => void;
   note?: string;
 }) {
+  const { t } = useTranslation();
   const label = isLight ? "text-[#6B5B36]" : "text-zinc-400";
   const state = mixer?.getInputState(channelId) ?? null;
   const disabled = !mixer || !state;
@@ -43,7 +45,7 @@ function ChannelRow({
             mixer.setMuted(channelId, !state.muted);
             onChange();
           }}
-          title={state?.muted ? "Unmute" : "Mute"}
+          title={state?.muted ? t("mixerPanel.unmute") : t("mixerPanel.mute")}
           aria-label={state?.muted ? `Unmute ${name}` : `Mute ${name}`}
           aria-pressed={!!state?.muted}
           className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C] disabled:opacity-30"
@@ -82,23 +84,24 @@ export default function MixerPanel({
   screenSharing: boolean;
   screenHasAudio: boolean;
 }) {
+  const { t } = useTranslation();
   const label = isLight ? "text-[#6B5B36]" : "text-zinc-400";
   const master = mixer?.masterState ?? null;
   return (
     <div>
-      <p className={`mb-2 text-[11px] font-semibold uppercase tracking-wide ${label}`}>Audio mixer</p>
+      <p className={`mb-2 text-[11px] font-semibold uppercase tracking-wide ${label}`}>{t("mixerPanel.audioMixer")}</p>
       <div className="space-y-2">
         <ChannelRow
-          name="Microphone"
+          name={t("mixerPanel.microphone")}
           icon={<Mic className="h-4 w-4" />}
           mixer={mixer}
           channelId="mic"
           isLight={isLight}
           onChange={onChange}
-          note={!mixer ? "Start the camera to bring the mic into the mix. Noise cancellation and voice effects ride this channel." : undefined}
+          note={!mixer ? t("mixerPanel.startCameraToBringMic") : undefined}
         />
         <ChannelRow
-          name="Screen audio"
+          name={t("mixerPanel.screenAudio")}
           icon={<MonitorUp className="h-4 w-4" />}
           mixer={mixer}
           channelId="screen"
@@ -106,15 +109,15 @@ export default function MixerPanel({
           onChange={onChange}
           note={
             !screenSharing
-              ? "Joins when you share a screen or window with sound."
+              ? t("mixerPanel.joinsWhenYouShareScreen")
               : screenHasAudio
                 ? undefined
-                : "This share came without audio — the browser only grants it for tab/window shares with sound on."
+                : t("mixerPanel.thisShareCameWithoutAudio")
           }
         />
         <div className={`rounded-lg border px-3 py-2 ${isLight ? "border-[#C9A84C]/40 bg-[#C9A84C]/10" : "border-[#C9A84C]/25 bg-[#C9A84C]/5"}`}>
           <div className="flex items-center gap-2">
-            <span className={`flex-1 text-sm font-semibold ${isLight ? "text-[#2A1E07]" : "text-zinc-100"}`}>Master</span>
+            <span className={`flex-1 text-sm font-semibold ${isLight ? "text-[#2A1E07]" : "text-zinc-100"}`}>{t("mixerPanel.master")}</span>
             <LevelMeter getAnalyser={() => mixer?.getAnalyser("master") ?? null} width={96} />
             <button
               type="button"
@@ -124,8 +127,8 @@ export default function MixerPanel({
                 mixer.setMasterMuted(!master.muted);
                 onChange();
               }}
-              title={master?.muted ? "Unmute master" : "Mute everything"}
-              aria-label={master?.muted ? "Unmute master" : "Mute everything"}
+              title={master?.muted ? t("mixerPanel.unmuteMaster") : t("mixerPanel.muteEverything")}
+              aria-label={master?.muted ? t("mixerPanel.unmuteMaster") : t("mixerPanel.muteEverything")}
               aria-pressed={!!master?.muted}
               className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C] disabled:opacity-30"
             >
@@ -143,7 +146,7 @@ export default function MixerPanel({
               onChange();
             }}
             className="mt-1.5 w-full accent-[#C9A84C] disabled:opacity-40"
-            aria-label="Master volume"
+            aria-label={t("mixerPanel.masterVolume")}
           />
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 /* ─── Lightweight canvas waveform (Worker 2) ───
    No heavy deps. Peaks come from a Web Audio offline analysis when the
@@ -90,6 +91,7 @@ export function Waveform({
   onSeek?: (ratio: number) => void;
   interactive?: boolean;
 }) {
+  const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const peaksRef = useRef<number[]>([]);
 
@@ -160,7 +162,7 @@ export function Waveform({
       className={`w-full ${interactive ? "cursor-pointer" : ""}`}
       onClick={handleClick}
       role={interactive ? "slider" : "img"}
-      aria-label="Audio waveform"
+      aria-label={t("waveform.audioWaveform")}
     />
   );
 }

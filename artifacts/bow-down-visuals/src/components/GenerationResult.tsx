@@ -19,6 +19,7 @@ import { OutOfCredits } from "@/components/OutOfCredits";
 import ShareMenu from "@/components/ShareMenu";
 import { PublishToShowcase } from "@/components/PublishToShowcase";
 import { useHubProject } from "@/lib/hub-project";
+import i18n from "@/lib/i18n";
 
 interface Section {
   title: string;
@@ -206,8 +207,8 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
       addAsset({
         kind: "song",
         url: resp.url,
-        label: saveMetadata.songTitle || saveMetadata.artistName || "AI Song",
-        detail: saveMetadata.projectType ? `${saveMetadata.projectType} · AI audio` : "AI audio",
+        label: saveMetadata.songTitle || saveMetadata.artistName || i18n.t("generationResult.aiSong"),
+        detail: saveMetadata.projectType ? i18n.t("generationResult.projecttypeAIAudio", { projectType: saveMetadata.projectType }) : i18n.t("generationResult.aiAudio"),
       });
       refreshProfile();
       toast({ title: t("generationResult.audioGeneratedTitle"), description: t("generationResult.audioGeneratedDesc") });
@@ -302,13 +303,11 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
           <Button variant="outline" size="sm" onClick={handleDownloadTxt}
             className="border-white/10 bg-white/5 text-white hover:bg-white/10 gap-2"
             data-testid="btn-download-txt">
-            <FileText className="h-3.5 w-3.5" /> TXT
-          </Button>
+            <FileText className="h-3.5 w-3.5" /> {t("generationResult.txt")} </Button>
           <Button variant="outline" size="sm" onClick={handleDownloadPdf}
             className="border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 gap-2"
             data-testid="btn-download-pdf">
-            <FileDown className="h-3.5 w-3.5" /> PDF
-          </Button>
+            <FileDown className="h-3.5 w-3.5" /> {t("generationResult.pdf")} </Button>
         </div>
       </div>
 

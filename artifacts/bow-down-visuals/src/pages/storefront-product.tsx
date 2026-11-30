@@ -25,6 +25,7 @@ import GiftThisProductPanel from "@/components/storefront/GiftThisProductPanel";
 import { LocalCurrencyPrice } from "@/components/LocalCurrencyPrice";
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
 import { SectionBoundary } from "@/components/SectionBoundary";
+import i18n from "@/lib/i18n";
 
 /* ─── /storefront/product/:id — the public product page ────────────────────
    The landing page for one store product (downloads, merch, digital
@@ -39,13 +40,13 @@ import { SectionBoundary } from "@/components/SectionBoundary";
    OfficeHoursPanel below, never through checkout or the free claim. */
 
 const PRODUCT_KIND_LABELS: Record<string, string> = {
-  download: "Download",
-  merch: "Merch",
-  digital: "Digital product",
-  service: "Service",
-  ticket: "Ticket",
-  course: "Course",
-  gift_card: "Gift card",
+  download: i18n.t("storefrontProduct.download"),
+  merch: i18n.t("storefrontProduct.merch"),
+  digital: i18n.t("storefrontProduct.digitalProduct"),
+  service: i18n.t("storefrontProduct.service"),
+  ticket: i18n.t("storefrontProduct.ticket"),
+  course: i18n.t("storefrontProduct.course"),
+  gift_card: i18n.t("storefrontProduct.giftCard"),
 };
 
 /** The add-on offer (feature #13): resolved server-side — present only
@@ -160,6 +161,7 @@ function DropSection({ productId, title, creatorName, drop }: {
   creatorName: string;
   drop: ProductDropDTO & { captureCount?: number };
 }) {
+  const { t } = useTranslation();
   const now = useNowMs();
   const countdown = dropCountdown(drop.dropAt, now);
   const [email, setEmail] = useState("");
@@ -174,16 +176,14 @@ function DropSection({ productId, title, creatorName, drop }: {
   if (countdown.isLive) {
     return (
       <div className="mt-6 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-5 text-center" data-testid="drop-live">
-        <div className="text-lg font-bold text-emerald-200">It&apos;s live. 🎉</div>
+        <div className="text-lg font-bold text-emerald-200">{t("storefrontProduct.itSLive")}</div>
         <p className="mt-1 text-sm text-emerald-100/80">
-          “{title}” just dropped — grab it below before it&apos;s gone.
-        </p>
+          “{title}{t("storefrontProduct.justDroppedGrabItBelow")} </p>
         <button
           onClick={() => window.location.reload()}
           className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-6 py-3 font-bold text-black transition hover:brightness-110"
         >
-          <Zap className="h-4 w-4" /> Shop the drop
-        </button>
+          <Zap className="h-4 w-4" /> {t("storefrontProduct.shopDrop")} </button>
       </div>
     );
   }
@@ -192,7 +192,7 @@ function DropSection({ productId, title, creatorName, drop }: {
     const clean = email.trim().toLowerCase();
     if (!EMAIL_RE.test(clean)) {
       setJoinState("error");
-      setJoinMsg("Enter a valid email address.");
+      setJoinMsg(i18n.t("storefrontProduct.enterValidEmailAddress"));
       return;
     }
     setJoinState("joining");
@@ -206,13 +206,13 @@ function DropSection({ productId, title, creatorName, drop }: {
       const body = (await res.json().catch(() => ({}))) as {
         alreadyCaptured?: boolean; captureCount?: number; error?: string; message?: string;
       };
-      if (!res.ok) throw new Error(apiErrorMessage(body, "Couldn't join the drop list."));
+      if (!res.ok) throw new Error(apiErrorMessage(body, i18n.t("storefrontProduct.couldnTJoinDropList")));
       setAlready(body.alreadyCaptured === true);
       if (typeof body.captureCount === "number") setCount(body.captureCount);
       setJoinState("done");
     } catch (err) {
       setJoinState("error");
-      setJoinMsg(plainErrorText(err, "Couldn't join the drop list."));
+      setJoinMsg(plainErrorText(err, i18n.t("storefrontProduct.couldnTJoinDropList")));
     }
   }
 
@@ -226,9 +226,8 @@ function DropSection({ productId, title, creatorName, drop }: {
   return (
     <div className="mt-6 rounded-xl border border-amber-500/30 bg-black/40 p-5" data-testid="drop-upcoming">
       <div className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-amber-400">
-        <Timer className="h-4 w-4" /> Drops in
-      </div>
-      <div className="mt-3 flex items-start justify-center gap-2" role="timer" aria-label="Countdown to the drop">
+        <Timer className="h-4 w-4" /> {t("storefrontProduct.dropsIn")} </div>
+      <div className="mt-3 flex items-start justify-center gap-2" role="timer" aria-label={t("storefrontProduct.countdownToDrop")}>
         {units.map((u, i) => (
           <div key={u.label} className="flex items-start gap-2">
             <div className="text-center">
@@ -242,18 +241,16 @@ function DropSection({ productId, title, creatorName, drop }: {
         ))}
       </div>
       <p className="mt-3 text-center text-sm text-amber-100/70">
-        {formatDropLocal(drop.dropAt) ? <>Live {formatDropLocal(drop.dropAt)} — your time.</> : null}
-        {count > 0 && <> {count} {count === 1 ? "fan is" : "fans are"} on the list.</>}
+        {formatDropLocal(drop.dropAt) ? <>{t("storefrontProduct.live")} {formatDropLocal(drop.dropAt)} {t("storefrontProduct.yourTime")}</> : null}
+        {count > 0 && <> {count} {count === 1 ? t("storefrontProduct.fanIs") : t("storefrontProduct.fansAre")} {t("storefrontProduct.onList")}</>}
       </p>
 
       {joinState === "done" ? (
         <div className="mt-4 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-center">
           <div className="inline-flex items-center gap-2 font-bold text-emerald-200">
-            <CheckCircle2 className="h-5 w-5" /> {already ? "You're already on the list." : "You're on the list. 👑"}
+            <CheckCircle2 className="h-5 w-5" /> {already ? t("storefrontProduct.youReAlreadyOnList") : t("storefrontProduct.youReOnList")}
           </div>
-          <p className="mt-1 text-xs text-emerald-100/70">
-            One email the moment “{title}” drops — that&apos;s the deal. No spam, ever.
-          </p>
+          <p className="mt-1 text-xs text-emerald-100/70"> {t("storefrontProduct.oneEmailMoment")}{title}{t("storefrontProduct.dropsThatSDealNo")} </p>
         </div>
       ) : (
         <div className="mt-4">
@@ -262,15 +259,15 @@ function DropSection({ productId, title, creatorName, drop }: {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               type="email"
-              placeholder="Email for the drop alert"
-              aria-label="Email for the drop alert"
+              placeholder={t("storefrontProduct.emailForDropAlert")}
+              aria-label={t("storefrontProduct.emailForDropAlert")}
               className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/35 focus:border-amber-400"
             />
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your name (optional)"
-              aria-label="Your name"
+              placeholder={t("storefrontProduct.yourNameOptional")}
+              aria-label={t("storefrontProduct.yourName")}
               className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/35 focus:border-amber-400"
             />
           </div>
@@ -281,12 +278,10 @@ function DropSection({ productId, title, creatorName, drop }: {
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-6 py-4 text-lg font-bold text-black transition hover:brightness-110 disabled:opacity-60"
           >
             {joinState === "joining" ? <Loader2 className="h-5 w-5 animate-spin" /> : <BellRing className="h-5 w-5" />}
-            {joinState === "joining" ? "Joining…" : "Notify me at the drop"}
+            {joinState === "joining" ? t("storefrontProduct.joining") : t("storefrontProduct.notifyMeAtDrop")}
           </button>
           <p className="mt-3 flex items-start gap-1.5 text-xs text-amber-100/50">
-            <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            Joining adds your email to {creatorName}&apos;s list — one email when this drops, unsubscribe anytime.
-          </p>
+            <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t("storefrontProduct.joiningAddsYourEmailTo")} {creatorName}{t("storefrontProduct.sListOneEmailWhen")} </p>
         </div>
       )}
     </div>
@@ -305,6 +300,7 @@ function RestockAlert({ productId, title, creatorName, waitingCount }: {
   creatorName: string;
   waitingCount: number;
 }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [location, navigate] = useLocation();
   const search = useSearch();
@@ -366,7 +362,7 @@ function RestockAlert({ productId, title, creatorName, waitingCount }: {
         setCount(r.waitingCount);
       }
     } catch (err) {
-      setError(plainErrorText(err, "Couldn't set that alert — try again."));
+      setError(plainErrorText(err, i18n.t("storefrontProduct.couldnTSetThatAlert")));
     } finally {
       setBusy(false);
     }
@@ -376,23 +372,19 @@ function RestockAlert({ productId, title, creatorName, waitingCount }: {
     <div className="mt-4" data-testid="restock-alert">
       {count > 0 && (
         <p className="text-center text-sm text-amber-100/60">
-          {count} {count === 1 ? "fan is" : "fans are"} waiting for this one to come back.
-        </p>
+          {count} {count === 1 ? t("storefrontProduct.fanIs") : t("storefrontProduct.fansAre")} {t("storefrontProduct.waitingForThisOneTo")} </p>
       )}
       {state === "subscribed" ? (
         <div className="mt-3 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-center">
           <div className="inline-flex items-center gap-2 font-bold text-emerald-200">
-            <CheckCircle2 className="h-5 w-5" /> You&apos;re on the list.
-          </div>
-          <p className="mt-1 text-xs text-emerald-100/70">
-            The moment “{title}” is back, you&apos;ll get a ping here — and an email too if you&apos;re on {creatorName}&apos;s list. One alert, then you&apos;re off the list.
-          </p>
+            <CheckCircle2 className="h-5 w-5" /> {t("storefrontProduct.youReOnList2")} </div>
+          <p className="mt-1 text-xs text-emerald-100/70"> {t("storefrontProduct.moment")}{title}{t("storefrontProduct.isBackYouLlGet")} {creatorName}{t("storefrontProduct.sListOneAlertThen")} </p>
           <button
             onClick={toggle}
             disabled={busy}
             className="mt-2 text-xs font-bold text-emerald-100/60 underline underline-offset-2 transition hover:text-emerald-100 disabled:opacity-60"
           >
-            {busy ? "Cancelling…" : "Cancel the alert"}
+            {busy ? t("storefrontProduct.cancelling") : t("storefrontProduct.cancelAlert")}
           </button>
         </div>
       ) : (
@@ -402,7 +394,7 @@ function RestockAlert({ productId, title, creatorName, waitingCount }: {
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-6 py-4 text-lg font-bold text-black transition hover:brightness-110 disabled:opacity-60"
         >
           {busy || state === "loading" ? <Loader2 className="h-5 w-5 animate-spin" /> : <BellRing className="h-5 w-5" />}
-          {user ? "Tell me when it's back" : "Sign in to be told when it's back"}
+          {user ? t("storefrontProduct.tellMeWhenItS") : t("storefrontProduct.signInToBeTold")}
         </button>
       )}
       {error && <p className="mt-3 text-center text-sm font-bold text-red-300">{error}</p>}
@@ -602,7 +594,8 @@ function OfficeHoursPanel({ productId, priceVb, durationMin }: {
 
 export default function StorefrontProduct() {
   const isLight = useIsLightTheme();
-  usePageTitle("Product", "Buy directly from the creator on Bow Down Visuals.");
+  const { t } = useTranslation();
+  usePageTitle(t("storefrontProduct.product"), t("storefrontProduct.buyDirectlyFromCreatorOn"));
   const params = useParams<{ id: string }>();
   const [location, navigate] = useLocation();
   const search = useSearch();
@@ -650,7 +643,7 @@ export default function StorefrontProduct() {
     if (!data) return;
     const outcome = await shareDrop({
       title: data.product.title,
-      text: `“${data.product.title}” by ${data.product.links.creatorName} — cop it on Bow Down Visuals 👑`,
+      text: i18n.t("storefrontProduct.titleByCreatorNameCopIt", { title: data.product.title, creatorName: data.product.links.creatorName }),
       url: `/storefront/product/${data.product.id}`,
     });
     if (outcome === "copied") {
@@ -667,7 +660,7 @@ export default function StorefrontProduct() {
         const body = (await res.json().catch(() => ({}))) as ProductData & { error?: string; pixels?: CommercePixels };
         if (!alive) return;
         if (!res.ok) {
-          setError(apiErrorMessage(body, "Couldn't load this product."));
+          setError(apiErrorMessage(body, t("storefrontProduct.couldnTLoadThisProduct")));
           return;
         }
         /* Commerce pixels (wave-4 #41): the seller's own IDs from the
@@ -675,7 +668,7 @@ export default function StorefrontProduct() {
         fireCommercePageView(body.pixels);
         setData(body);
       } catch {
-        if (alive) setError("Couldn't load this product. Check your connection.");
+        if (alive) setError(t("storefrontProduct.couldnTLoadThisProduct2"));
       }
     })();
     return () => {
@@ -691,7 +684,6 @@ export default function StorefrontProduct() {
      action chain), or the page would offer a paid VB session as a
      free email claim. The helper mirrors the server rail's validity
      exactly, so a half-configured flag never renders this door. */
-  const { t } = useTranslation();
   const ohPriceVb = data ? officeHoursPriceVb(data.product.serviceDetails) : null;
   const isOfficeHours = ohPriceVb != null;
   /* Timed drop (#25): while upcoming, this page is the drop page —
@@ -711,7 +703,7 @@ export default function StorefrontProduct() {
       return;
     }
     if (!claimConsent) {
-      setClaimError("Tick the box to claim it — your email joining the creator's list is the exchange for the freebie.");
+      setClaimError(i18n.t("storefrontProduct.tickBoxToClaimIt"));
       return;
     }
     setClaiming(true);
@@ -739,15 +731,15 @@ export default function StorefrontProduct() {
         error?: string;
         message?: string;
       };
-      if (!res.ok) throw new Error(apiErrorMessage(body, "Couldn't claim this product."));
+      if (!res.ok) throw new Error(apiErrorMessage(body, i18n.t("storefrontProduct.couldnTClaimThisProduct")));
       setClaimed({
         duplicate: body.duplicate === true,
         delivery: body.delivery ?? null,
         fulfillmentNote: body.order?.fulfillmentNote ?? null,
-        listName: body.subscribed?.listName ?? "the creator's list",
+        listName: body.subscribed?.listName ?? i18n.t("storefrontProduct.creatorSList"),
       });
     } catch (err) {
-      setClaimError(plainErrorText(err, "Couldn't claim this product."));
+      setClaimError(plainErrorText(err, i18n.t("storefrontProduct.couldnTClaimThisProduct")));
     } finally {
       setClaiming(false);
     }
@@ -776,12 +768,12 @@ export default function StorefrontProduct() {
         const body = (await res.json().catch(() => ({}))) as { code?: string | null; codeNote?: string; error?: string; message?: string };
         if (!alive) return;
         if (!res.ok) {
-          setBuyError(apiErrorMessage(body, "Your payment landed but the gift card needs a hand — contact support with your receipt."));
+          setBuyError(apiErrorMessage(body, t("storefrontProduct.yourPaymentLandedButGift")));
           return;
         }
         setGiftIssued({ code: body.code ?? null, note: body.codeNote ?? "" });
       } catch {
-        if (alive) setBuyError("Couldn't confirm the gift card just now — your payment is recorded; reload to try again.");
+        if (alive) setBuyError(t("storefrontProduct.couldnTConfirmGiftCard"));
       }
     })();
     return () => { alive = false; };
@@ -802,8 +794,8 @@ export default function StorefrontProduct() {
         /* A gift card is bought FOR someone: amount from the seller's
            denominations, delivery to the recipient's email. */
         const amount = giftAmount ?? data.product.giftCardDenominationsCents?.[0];
-        if (!amount) throw new Error("Pick an amount first.");
-        if (!recipientEmail.trim()) throw new Error("Add the recipient's email — the gift card is delivered there, not to you.");
+        if (!amount) throw new Error(i18n.t("storefrontProduct.pickAmountFirst"));
+        if (!recipientEmail.trim()) throw new Error(i18n.t("storefrontProduct.addRecipientSEmailGift"));
         const res = await fetch("/api/gift-cards/checkout", {
           method: "POST",
           headers: {
@@ -824,13 +816,13 @@ export default function StorefrontProduct() {
           }),
         });
         const body = (await res.json().catch(() => ({}))) as { url?: string; clientSecret?: string | null; error?: string; message?: string };
-        if (!res.ok) throw new Error(apiErrorMessage(body, "Checkout failed."));
+        if (!res.ok) throw new Error(apiErrorMessage(body, i18n.t("storefrontProduct.checkoutFailed")));
         if (body.clientSecret) {
           setGiftEmbeddedSecret(body.clientSecret);
           setBuying(false);
           return;
         }
-        if (!body.url) throw new Error("Checkout failed.");
+        if (!body.url) throw new Error(i18n.t("storefrontProduct.checkoutFailed"));
         window.location.href = body.url;
         return;
       }
@@ -860,7 +852,7 @@ export default function StorefrontProduct() {
         }),
       });
       const body = (await res.json().catch(() => ({}))) as { url?: string | null; clientSecret?: string | null; paidWithGiftCard?: boolean; error?: string; message?: string };
-      if (!res.ok) throw new Error(apiErrorMessage(body, "Checkout failed."));
+      if (!res.ok) throw new Error(apiErrorMessage(body, i18n.t("storefrontProduct.checkoutFailed")));
       /* The gift card covered the whole bill — no card checkout at all. */
       if (body.paidWithGiftCard) {
         setPaidWithGiftCard(true);
@@ -871,10 +863,10 @@ export default function StorefrontProduct() {
         setBuying(false);
         return;
       }
-      if (!body.url) throw new Error("Checkout failed.");
+      if (!body.url) throw new Error(i18n.t("storefrontProduct.checkoutFailed"));
       window.location.href = body.url;
     } catch (err) {
-      setBuyError(plainErrorText(err, "Checkout failed."));
+      setBuyError(plainErrorText(err, i18n.t("storefrontProduct.checkoutFailed")));
       setBuying(false);
     }
   }
@@ -902,12 +894,12 @@ export default function StorefrontProduct() {
       }),
     });
     const body = (await res.json().catch(() => ({}))) as { url?: string | null; clientSecret?: string | null; error?: string; message?: string };
-    if (!res.ok) throw new Error(apiErrorMessage(body, "Checkout failed."));
+    if (!res.ok) throw new Error(apiErrorMessage(body, i18n.t("storefrontProduct.checkoutFailed")));
     if (body.clientSecret) {
       setEmbeddedSecret(body.clientSecret);
       return;
     }
-    if (!body.url) throw new Error("Checkout failed.");
+    if (!body.url) throw new Error(i18n.t("storefrontProduct.checkoutFailed"));
     window.location.href = body.url;
   }
 
@@ -920,14 +912,13 @@ export default function StorefrontProduct() {
       <div className="mx-auto max-w-2xl px-4 py-10">
         <div className="flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-2 text-sm text-amber-200/60 hover:text-amber-200">
-            <ArrowLeft className="h-4 w-4" /> Back
-          </Link>
+            <ArrowLeft className="h-4 w-4" /> {t("storefrontProduct.back")} </Link>
           {data && (
             <button
               onClick={onShare}
               className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 px-4 py-2 text-sm text-amber-200 hover:bg-amber-500/10"
             >
-              <Share2 className="h-4 w-4" /> {shared ? "Link copied!" : "Share"}
+              <Share2 className="h-4 w-4" /> {shared ? t("storefrontProduct.linkCopied") : t("storefrontProduct.share")}
             </button>
           )}
         </div>
@@ -935,7 +926,7 @@ export default function StorefrontProduct() {
         {error ? (
           <div className={`mt-8 rounded-2xl border border-amber-500/30 p-10 text-center ${panel}`}>
             <div className="text-4xl">🔒</div>
-            <h1 className="mt-4 text-2xl font-bold text-amber-300">Not available right now</h1>
+            <h1 className="mt-4 text-2xl font-bold text-amber-300">{t("storefrontProduct.notAvailableRightNow")}</h1>
             <p className="mt-2 text-amber-100/70">{error}</p>
           </div>
         ) : !data ? (
@@ -961,8 +952,7 @@ export default function StorefrontProduct() {
                     product notifies the fan once per drop. */}
                 <WishlistButton itemKind="store_product" itemId={data.product.id} className="mt-1 shrink-0" />
               </div>
-              <p className="mt-1 text-amber-100/70">
-                by{" "}
+              <p className="mt-1 text-amber-100/70"> {t("storefrontProduct.by")}{" "}
                 <Link href={data.product.links.creatorUrl} className="text-amber-300 underline-offset-2 hover:underline">
                   {data.product.links.creatorName}
                 </Link>
@@ -989,13 +979,9 @@ export default function StorefrontProduct() {
 
               {/* #16: affiliate transparency — who earns what from this sale. */}
               {new URLSearchParams(window.location.search).get("ref") ? (
-                <p className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs text-amber-100/70">
-                  You came through a fan&apos;s link — if you buy, they earn a commission out of the creator&apos;s cut. You pay the same price either way.
-                </p>
+                <p className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs text-amber-100/70"> {t("storefrontProduct.youCameThroughFanS")} </p>
               ) : data.product.affiliatesEnabled && data.product.affiliateCommissionPct ? (
-                <p className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs text-amber-100/70">
-                  Resell this and earn {data.product.affiliateCommissionPct} of the creator&apos;s cut on every sale through your link — grab yours on the Earnings page.
-                </p>
+                <p className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs text-amber-100/70"> {t("storefrontProduct.resellThisAndEarn")} {data.product.affiliateCommissionPct} {t("storefrontProduct.ofCreatorSCutOn")} </p>
               ) : null}
               {dropInfo && (
                 <SectionBoundary name="storefront-product-drop">
@@ -1011,7 +997,7 @@ export default function StorefrontProduct() {
               <SectionBoundary name="storefront-product-price">
               <div className="mt-6 rounded-xl border border-amber-500/20 bg-black/40 p-5">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-sm text-amber-100/60">Your price</span>
+                  <span className="text-sm text-amber-100/60">{t("storefrontProduct.yourPrice")}</span>
                   <span className="flex items-baseline gap-2">
                     {data.product.compareAtCents != null && data.product.compareAtCents > data.product.priceCents && (
                       <span className="text-lg text-amber-100/40 line-through">
@@ -1021,7 +1007,7 @@ export default function StorefrontProduct() {
                     {isOfficeHours ? (
                       <span className="text-3xl font-bold text-amber-300">{t("officeHours.priceLine", { price: ohPriceVb, defaultValue: "{{price}} Visual Bucs" })}</span>
                     ) : isFree ? (
-                      <span className="text-3xl font-bold text-amber-300">FREE</span>
+                      <span className="text-3xl font-bold text-amber-300">{t("storefrontProduct.free")}</span>
                     ) : (
                       <span className="text-3xl font-bold text-amber-300">{isGiftCard ? `from ${data.product.price}` : data.product.price}</span>
                     )}
@@ -1039,32 +1025,26 @@ export default function StorefrontProduct() {
                   </p>
                 ) : isFree ? (
                   <p className="mt-3 flex items-start gap-1.5 border-t border-amber-500/10 pt-3 text-xs text-amber-100/60">
-                    <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-                    Free from {data.product.links.creatorName} — claim it with your email and it's delivered instantly. Claiming adds your email to their list; every email carries an unsubscribe link. No card, no charge.
-                  </p>
+                    <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" /> {t("storefrontProduct.freeFrom")} {data.product.links.creatorName} {t("storefrontProduct.claimItWithYourEmail")} </p>
                 ) : isGiftCard ? (
                   <p className="mt-3 flex items-start gap-1.5 border-t border-amber-500/10 pt-3 text-xs text-amber-100/60">
-                    <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-                    Every cent you buy is a cent they can spend — no platform fee is taken from a gift card. It works on anything in {data.product.links.creatorName}'s store, a little at a time or all at once.
-                  </p>
+                    <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" /> {t("storefrontProduct.everyCentYouBuyIs")} {data.product.links.creatorName}{t("storefrontProduct.sStoreLittleAtTime")} </p>
                 ) : (
                   <>
                     <div className="mt-3 space-y-1.5 border-t border-amber-500/10 pt-3 text-sm">
                       <div className="flex justify-between text-amber-100/70">
                         <span className="inline-flex items-center gap-1.5">
-                          <BadgeDollarSign className="h-4 w-4 text-amber-400" /> Goes to {data.product.links.creatorName}
+                          <BadgeDollarSign className="h-4 w-4 text-amber-400" /> {t("storefrontProduct.goesTo")} {data.product.links.creatorName}
                         </span>
                         <span className="font-semibold text-amber-200">{data.feeSplit.creatorAmount}</span>
                       </div>
                       <div className="flex justify-between text-amber-100/50">
-                        <span>Platform fee ({data.feeSplit.platformFeePct}%)</span>
+                        <span>{t("storefrontProduct.platformFee")}{data.feeSplit.platformFeePct}%)</span>
                         <span>{data.feeSplit.platformFee}</span>
                       </div>
                     </div>
                     <p className="mt-3 flex items-start gap-1.5 text-xs text-amber-100/50">
-                      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                      Real-money purchase through secure checkout. This is not Visual Bucs (AI credits).
-                    </p>
+                      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t("storefrontProduct.realMoneyPurchaseThroughSecure")} </p>
                   </>
                 )}
               </div>
@@ -1099,9 +1079,7 @@ export default function StorefrontProduct() {
                 />
               ) : data.product.soldOut ? (
                 <>
-                  <div className="mt-6 rounded-full border border-amber-500/30 px-6 py-4 text-center text-lg font-bold text-amber-200/70">
-                    Sold out — the creator's restocking
-                  </div>
+                  <div className="mt-6 rounded-full border border-amber-500/30 px-6 py-4 text-center text-lg font-bold text-amber-200/70"> {t("storefrontProduct.soldOutCreatorSRestocking")} </div>
                   <RestockAlert
                     productId={data.product.id}
                     title={data.product.title}
@@ -1114,7 +1092,7 @@ export default function StorefrontProduct() {
                   {claimed ? (
                     <div className="rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-5 text-center">
                       <div className="text-lg font-bold text-emerald-200">
-                        {claimed.duplicate ? "You've already claimed this one — here's your copy again." : "It's yours. 🎉"}
+                        {claimed.duplicate ? t("storefrontProduct.youVeAlreadyClaimedThis") : t("storefrontProduct.itSYours")}
                       </div>
                       {claimed.fulfillmentNote && (
                         <p className="mt-1 text-sm text-emerald-100/80">{claimed.fulfillmentNote}</p>
@@ -1124,12 +1102,9 @@ export default function StorefrontProduct() {
                           href={claimed.delivery.url}
                           className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-6 py-3 font-bold text-black transition hover:brightness-110"
                         >
-                          <Zap className="h-4 w-4" /> Download it now
-                        </a>
+                          <Zap className="h-4 w-4" /> {t("storefrontProduct.downloadItNow")} </a>
                       )}
-                      <p className="mt-3 text-xs text-emerald-100/60">
-                        Your email joined {claimed.listName} — that's the exchange for the freebie. Unsubscribe anytime.
-                      </p>
+                      <p className="mt-3 text-xs text-emerald-100/60"> {t("storefrontProduct.yourEmailJoined")} {claimed.listName} {t("storefrontProduct.thatSExchangeForFreebie")} </p>
                     </div>
                   ) : (
                     <>
@@ -1138,15 +1113,15 @@ export default function StorefrontProduct() {
                           value={claimEmail}
                           onChange={(e) => setClaimEmail(e.target.value)}
                           type="email"
-                          placeholder="Email for delivery (blank = your account email)"
-                          aria-label="Email for delivery"
+                          placeholder={t("storefrontProduct.emailForDeliveryBlankYour")}
+                          aria-label={t("storefrontProduct.emailForDelivery")}
                           className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/50 focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-amber-400/60"
                         />
                         <input
                           value={claimName}
                           onChange={(e) => setClaimName(e.target.value)}
-                          placeholder="Your name (optional)"
-                          aria-label="Your name"
+                          placeholder={t("storefrontProduct.yourNameOptional")}
+                          aria-label={t("storefrontProduct.yourName")}
                           className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/50 focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-amber-400/60"
                         />
                       </div>
@@ -1157,9 +1132,7 @@ export default function StorefrontProduct() {
                           onChange={(e) => setClaimConsent(e.target.checked)}
                           className="mt-0.5 h-4 w-4 shrink-0 accent-amber-500"
                         />
-                        <span>
-                          Add my email to {data.product.links.creatorName}'s list — that's the exchange for this free product. Every email carries an unsubscribe link.
-                        </span>
+                        <span> {t("storefrontProduct.addMyEmailTo")} {data.product.links.creatorName}{t("storefrontProduct.sListThatSExchange")} </span>
                       </label>
                       {claimError && <p className="mt-3 text-sm font-bold text-red-300">{claimError}</p>}
                       <button
@@ -1168,28 +1141,25 @@ export default function StorefrontProduct() {
                         className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-6 py-4 text-lg font-bold text-black transition hover:brightness-110 disabled:opacity-60"
                       >
                         {claiming ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
-                        {claiming ? "Claiming…" : user ? "Claim it free" : "Sign in to claim it free"}
+                        {claiming ? t("storefrontProduct.claiming") : user ? t("storefrontProduct.claimItFree") : t("storefrontProduct.signInToClaimIt")}
                       </button>
                     </>
                   )}
                 </div>
               ) : giftIssued ? (
                 <div className="mt-6 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-5 text-center">
-                  <div className="text-lg font-bold text-emerald-200">Gift card sent! 🎁</div>
-                  <p className="mt-1 text-sm text-emerald-100/80">
-                    It's on its way to the recipient's email — they can spend it on anything in {data.product.links.creatorName}'s store.
-                  </p>
+                  <div className="text-lg font-bold text-emerald-200">{t("storefrontProduct.giftCardSent")}</div>
+                  <p className="mt-1 text-sm text-emerald-100/80"> {t("storefrontProduct.itSOnItsWay")} {data.product.links.creatorName}{t("storefrontProduct.sStore")} </p>
                   {giftIssued.code && (
-                    <p className="mt-3 text-sm text-emerald-100/80">
-                      The code (shown once): <span className="font-mono font-bold text-emerald-100">{giftIssued.code}</span>
+                    <p className="mt-3 text-sm text-emerald-100/80"> {t("storefrontProduct.codeShownOnce")} <span className="font-mono font-bold text-emerald-100">{giftIssued.code}</span>
                     </p>
                   )}
                   {giftIssued.note && <p className="mt-2 text-xs text-emerald-100/60">{giftIssued.note}</p>}
                 </div>
               ) : paidWithGiftCard ? (
                 <div className="mt-6 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-5 text-center">
-                  <div className="text-lg font-bold text-emerald-200">Paid in full with your gift card 🎉</div>
-                  <p className="mt-1 text-sm text-emerald-100/80">No card payment was taken — whatever balance is left stays on your gift card for next time.</p>
+                  <div className="text-lg font-bold text-emerald-200">{t("storefrontProduct.paidInFullWithYour")}</div>
+                  <p className="mt-1 text-sm text-emerald-100/80">{t("storefrontProduct.noCardPaymentWasTaken")}</p>
                 </div>
               ) : isGiftCard ? (
                 <div className="mt-6">
@@ -1214,22 +1184,22 @@ export default function StorefrontProduct() {
                       value={recipientEmail}
                       onChange={(e) => setRecipientEmail(e.target.value)}
                       type="email"
-                      placeholder="Recipient's email — the card is delivered there"
-                      aria-label="Recipient email"
+                      placeholder={t("storefrontProduct.recipientSEmailCardIs")}
+                      aria-label={t("storefrontProduct.recipientEmail")}
                       className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/35 focus:border-amber-400"
                     />
                     <input
                       value={recipientName}
                       onChange={(e) => setRecipientName(e.target.value)}
-                      placeholder="Recipient's name (optional)"
-                      aria-label="Recipient name"
+                      placeholder={t("storefrontProduct.recipientSNameOptional")}
+                      aria-label={t("storefrontProduct.recipientName")}
                       className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/35 focus:border-amber-400"
                     />
                     <input
                       value={giftMessage}
                       onChange={(e) => setGiftMessage(e.target.value)}
-                      placeholder="Add a note (optional)"
-                      aria-label="Gift message"
+                      placeholder={t("storefrontProduct.addNoteOptional")}
+                      aria-label={t("storefrontProduct.giftMessage")}
                       className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/35 focus:border-amber-400"
                     />
                   </div>
@@ -1240,9 +1210,7 @@ export default function StorefrontProduct() {
                       <button
                         onClick={() => setGiftEmbeddedSecret(null)}
                         className="mt-2 w-full text-center text-xs text-amber-100/40 hover:text-amber-100/70"
-                      >
-                        Cancel — no charge
-                      </button>
+                      > {t("storefrontProduct.cancelNoCharge")} </button>
                     </div>
                   ) : (
                     <button
@@ -1251,7 +1219,7 @@ export default function StorefrontProduct() {
                       className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-6 py-4 text-lg font-bold text-black transition hover:brightness-110 disabled:opacity-60"
                     >
                       {buying ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
-                      {buying ? "Opening secure checkout…" : user ? "Send this gift card" : "Sign in to send a gift card"}
+                      {buying ? t("storefrontProduct.openingSecureCheckout") : user ? t("storefrontProduct.sendThisGiftCard") : t("storefrontProduct.signInToSendGift")}
                     </button>
                   )}
                 </div>
@@ -1263,13 +1231,12 @@ export default function StorefrontProduct() {
                         type="checkbox"
                         checked={includeBump}
                         onChange={(e) => setIncludeBump(e.target.checked)}
-                        aria-label={`Add ${data.product.bump.title} to this order`}
+                        aria-label={t("storefrontProduct.addTitleToThisOrder", { title: data.product.bump.title })}
                         className="mt-1 h-5 w-5 shrink-0 accent-amber-500"
                       />
                       <span className="flex-1">
                         <span className="flex flex-wrap items-baseline justify-between gap-2">
-                          <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">
-                            Add-on — one more from {data.product.links.creatorName}
+                          <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400"> {t("storefrontProduct.addOnOneMoreFrom")} {data.product.links.creatorName}
                           </span>
                           <span className="flex items-baseline gap-2">
                             {data.product.bump.percentOff > 0 && (
@@ -1281,20 +1248,16 @@ export default function StorefrontProduct() {
                         <span className="mt-1 block font-semibold text-amber-100">{data.product.bump.title}</span>
                         <span className="mt-0.5 block text-xs text-amber-100/60">
                           {data.product.bump.percentOff > 0
-                            ? `${data.product.bump.percentOff}% off as an add-on — `
-                            : ""}
-                          tick the box and it's added to this same checkout. One charge, both delivered.
-                        </span>
+                            ? t("storefrontProduct.percentoffOffAsAddOn", { percentOff: data.product.bump.percentOff })
+                            : ""} {t("storefrontProduct.tickBoxAndItS")} </span>
                         {includeBump && (
-                          <span className="mt-2 block border-t border-amber-500/15 pt-2 text-sm text-amber-100/80">
-                            Total with add-on:{" "}
+                          <span className="mt-2 block border-t border-amber-500/15 pt-2 text-sm text-amber-100/80"> {t("storefrontProduct.totalWithAddOn")}{" "}
                             <span className="font-bold text-amber-200">
                               ${((data.product.priceCents * quantity + data.product.bump.priceCents) / 100).toFixed(2)}
                             </span>
                             {discountCode.trim() && (
                               <span className="text-xs text-amber-100/50">
-                                {" "}(your code applies to {data.product.title} at checkout)
-                              </span>
+                                {" "}{t("storefrontProduct.yourCodeAppliesTo")} {data.product.title} {t("storefrontProduct.atCheckout")} </span>
                             )}
                           </span>
                         )}
@@ -1307,7 +1270,7 @@ export default function StorefrontProduct() {
                     <div className="inline-flex items-center rounded-full border border-amber-500/30">
                       <button
                         type="button"
-                        aria-label="One less"
+                        aria-label={t("storefrontProduct.oneLess")}
                         onClick={() => setQuantity((q) => clampQuantity(q - 1, data.product.inventory, data.product.unlimited))}
                         className="px-3 py-2 text-amber-200 hover:text-amber-100 disabled:opacity-40"
                         disabled={quantity <= 1}
@@ -1317,7 +1280,7 @@ export default function StorefrontProduct() {
                       <span className="min-w-8 text-center font-bold text-amber-100">{quantity}</span>
                       <button
                         type="button"
-                        aria-label="One more"
+                        aria-label={t("storefrontProduct.oneMore")}
                         onClick={() => setQuantity((q) => clampQuantity(q + 1, data.product.inventory, data.product.unlimited))}
                         className="px-3 py-2 text-amber-200 hover:text-amber-100 disabled:opacity-40"
                         disabled={quantity >= maxQty}
@@ -1329,8 +1292,8 @@ export default function StorefrontProduct() {
                     <input
                       value={discountCode}
                       onChange={(e) => setDiscountCode(e.target.value)}
-                      placeholder="Discount code (optional)"
-                      aria-label="Discount code"
+                      placeholder={t("storefrontProduct.discountCodeOptional")}
+                      aria-label={t("storefrontProduct.discountCode")}
                       className="min-w-44 flex-1 rounded-full border border-amber-500/30 bg-black/60 px-4 py-2 text-sm text-amber-100 outline-none placeholder:text-amber-100/50 focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-amber-400/60"
                     />
                   </div>
@@ -1338,13 +1301,11 @@ export default function StorefrontProduct() {
                     <input
                       value={giftCardCode}
                       onChange={(e) => setGiftCardCode(e.target.value)}
-                      placeholder="Gift card code (optional) — BDV-XXXX-XXXX-XXXX-XXXX"
-                      aria-label="Gift card code"
+                      placeholder={t("storefrontProduct.giftCardCodeOptionalBDV")}
+                      aria-label={t("storefrontProduct.giftCardCode")}
                       className="w-full rounded-full border border-amber-500/30 bg-black/60 px-4 py-2 font-mono text-sm text-amber-100 outline-none placeholder:text-amber-100/35 focus:border-amber-400"
                     />
-                    <p className="mt-1.5 text-xs text-amber-100/45">
-                      Paying with a gift card? It covers what it can and the rest goes on your card — whatever's left stays on the gift card.
-                    </p>
+                    <p className="mt-1.5 text-xs text-amber-100/45"> {t("storefrontProduct.payingWithGiftCardIt")} </p>
                   </div>
                   {buyError && <p className="mt-3 text-sm font-bold text-red-300">{buyError}</p>}
                   {embeddedSecret ? (
@@ -1353,9 +1314,7 @@ export default function StorefrontProduct() {
                       <button
                         onClick={() => setEmbeddedSecret(null)}
                         className="mt-2 w-full text-center text-xs text-amber-100/40 hover:text-amber-100/70"
-                      >
-                        Cancel — no charge
-                      </button>
+                      > {t("storefrontProduct.cancelNoCharge")} </button>
                     </div>
                   ) : (
                     <button
@@ -1364,7 +1323,7 @@ export default function StorefrontProduct() {
                       className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 px-6 py-4 text-lg font-bold text-black transition hover:brightness-110 disabled:opacity-60"
                     >
                       {buying ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
-                      {buying ? "Opening secure checkout…" : user ? "Buy it now" : "Sign in to buy"}
+                      {buying ? t("storefrontProduct.openingSecureCheckout") : user ? t("storefrontProduct.buyItNow") : t("storefrontProduct.signInToBuy")}
                     </button>
                   )}
                 </>
@@ -1387,16 +1346,14 @@ export default function StorefrontProduct() {
               )}
 
               <div className="mt-5 flex items-center justify-center gap-2 text-xs text-amber-100/50">
-                <ShieldCheck className="h-4 w-4 text-amber-400" />
-                Sold by {data.product.links.creatorName} on Bow Down Visuals
-              </div>
+                <ShieldCheck className="h-4 w-4 text-amber-400" /> {t("storefrontProduct.soldBy")} {data.product.links.creatorName} {t("storefrontProduct.onBowDownVisuals")} </div>
 
               {/* #36: a shared product names its co-sellers — the same
                   presented truth the seller sees, shares included. */}
               {data.product.splits && data.product.splits.length > 1 && (
                 <div className="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-amber-100/50">
                   <Users className="h-3.5 w-3.5 text-amber-400" />
-                  <span>Sold with</span>
+                  <span>{t("storefrontProduct.soldWith")}</span>
                   {data.product.splits.map((s, i) => (
                     <span key={s.userId}>
                       {i > 0 && <span>{i === data.product.splits!.length - 1 ? " & " : ", "}</span>}
@@ -1405,7 +1362,7 @@ export default function StorefrontProduct() {
                           {s.name ?? s.slug}
                         </Link>
                       ) : (
-                        <span className="font-semibold text-amber-200/80">{s.name ?? "a co-seller"}</span>
+                        <span className="font-semibold text-amber-200/80">{s.name ?? t("storefrontProduct.coSeller")}</span>
                       )}
                       <span className="text-amber-100/40"> · {Number.isInteger(s.sharePct) ? s.sharePct : s.sharePct.toFixed(2)}%</span>
                     </span>

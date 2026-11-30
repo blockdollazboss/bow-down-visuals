@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import type { SceneData } from "@/lib/scene-parser";
 import type { ArtistVault } from "@/components/ArtistVaultSelector";
+import i18n from "@/lib/i18n";
 
 /* ─── Character Director ─────────────────────────────────────────
    Planning layer over the existing Scene Studio generation pipeline
@@ -253,7 +254,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
           })),
         }),
         overrideCost: PLAN_CREDITS,
-        overrideFeature: "Character Director — Shot Plan",
+        overrideFeature: i18n.t("wave9.characterDirector.characterDirectorShotPlan"),
       });
       if (!res) return; /* user cancelled the credit confirm */
       const data = (await res.json()) as {
@@ -261,7 +262,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
         shots?: PlannedShot[];
         error?: string;
       };
-      if (!res.ok || !data.shots) throw new Error(apiErrorMessage(data, "Planning failed"));
+      if (!res.ok || !data.shots) throw new Error(apiErrorMessage(data, i18n.t("wave9.characterDirector.planningFailed")));
       setResult({ planId: data.planId ?? null, shots: data.shots });
       setSent(false);
       void loadSavedPlans();
@@ -279,7 +280,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
       id: `scene-dir-${Date.now()}-${i}`,
       sceneNumber: base + i + 1,
       timestamp: "",
-      section: planName.trim() ? `Director: ${planName.trim()}` : "Director Plan",
+      section: planName.trim() ? `Director: ${planName.trim()}` : i18n.t("wave9.characterDirector.directorPlan"),
       lyricLine: "",
       location: "",
       action: s.action,
@@ -585,7 +586,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
                       {s.characters.join(", ")}
                     </span>
                   </div>
-                  <textarea aria-label="Generated prompt"
+                  <textarea aria-label={t("wave9.characterDirector.generatedPrompt")}
                     value={s.generatedPrompt}
                     onChange={(e) => {
                       const next = [...result.shots];

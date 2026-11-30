@@ -22,6 +22,7 @@ import {
   loadLocalLaneSession, saveLocalLaneSession, fetchServerLaneSession, saveServerLaneSession,
   type LanePersona, type LaneSession, type LaneVoice,
 } from "@/lib/music-lane";
+import i18n from "@/lib/i18n";
 
 interface GenerateAudioProps {
   settings: EditorSettings;
@@ -39,8 +40,8 @@ interface GenerateAudioProps {
 const LENGTH_OPTIONS = [
   { value: "30", label: "30s" },
   { value: "60", label: "60s" },
-  { value: "120", label: "2min" },
-  { value: "180", label: "3min" },
+  { value: "120", label: i18n.t("generateAudio.n2min") },
+  { value: "180", label: i18n.t("generateAudio.n3min") },
 ];
 
 const VOCAL_OPTIONS = [
@@ -57,17 +58,17 @@ const VARIANT_OPTIONS = [
 /* One-tap style starters for the prompt box. */
 const STYLE_PRESETS = [
   "Dark trap, 140 BPM, heavy 808s",
-  "Lo-fi hip hop, chill, vinyl crackle",
-  "Epic orchestral, cinematic build",
-  "Afrobeats, danceable, log drums",
-  "Pop anthem, uplifting, big chorus",
-  "R&B slow jam, silky, late night",
+  i18n.t("generateAudio.loFiHipHopChill"),
+  i18n.t("generateAudio.epicOrchestralCinematicBuild"),
+  i18n.t("generateAudio.afrobeatsDanceableLogDrums"),
+  i18n.t("generateAudio.popAnthemUpliftingBigChorus"),
+  i18n.t("generateAudio.rBSlowJamSilky"),
 ];
 
-const COMMON_SECTIONS = ["Intro", "Verse 1", "Pre-Chorus", "Chorus", "Verse 2", "Chorus", "Bridge", "Outro"];
+const COMMON_SECTIONS = [i18n.t("generateAudio.intro"), i18n.t("generateAudio.verse1"), i18n.t("generateAudio.preChorus"), i18n.t("generateAudio.chorus"), i18n.t("generateAudio.verse2"), i18n.t("generateAudio.chorus"), i18n.t("generateAudio.bridge"), i18n.t("generateAudio.outro")];
 
 /* Section tags the Custom-mode lyrics editor inserts at the cursor. */
-const SECTION_TAGS = ["Verse", "Chorus", "Pre-Chorus", "Bridge", "Hook", "Intro", "Outro", "Fade Out", "End"];
+const SECTION_TAGS = [i18n.t("generateAudio.verse"), i18n.t("generateAudio.chorus"), i18n.t("generateAudio.preChorus"), i18n.t("generateAudio.bridge"), i18n.t("generateAudio.hook"), i18n.t("generateAudio.intro"), i18n.t("generateAudio.outro"), i18n.t("generateAudio.fadeOut"), i18n.t("generateAudio.end")];
 
 interface ParsedSection {
   name: string;
@@ -261,7 +262,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
   const [error, setError] = useState<string | null>(null);
   const [lastGenerated, setLastGenerated] = useState<AudioStem | null>(null);
   const [lastVariants, setLastVariants] = useState<Array<{ url: string; storagePath: string; label: string }>>([]);
-  const [pickedLabel, setPickedLabel] = useState("A");
+  const [pickedLabel, setPickedLabel] = useState(t("generateAudio.text"));
 
   /* Working-song action row state */
   const [openPanel, setOpenPanel] = useState<ActionPanel>(null);
@@ -339,7 +340,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
     setVoiceId(s.voiceId ?? null);
     setVoiceName(s.voiceName ?? null);
     setLastVariants(Array.isArray(s.variants) ? s.variants : []);
-    setPickedLabel(s.pickedLabel || "A");
+    setPickedLabel(s.pickedLabel || i18n.t("generateAudio.text"));
     if (s.pickedVersion) {
       const existing = ms.stems.find((st) => st.url === s.pickedVersion!.url);
       if (existing) {
@@ -610,7 +611,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       toast({ title: t("generateAudio.nothingToSaveTitle"), description: t("generateAudio.nothingToSaveDesc"), variant: "destructive" });
       return;
     }
-    const name = personaName.trim() || effectiveTitle?.trim() || "My Persona";
+    const name = personaName.trim() || effectiveTitle?.trim() || i18n.t("generateAudio.myPersona");
     setSavingPersona(true);
     try {
       const token = await getAccessToken();
@@ -733,14 +734,14 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       }, confirmedFetch, actualCost);
       if (!resp) return; // user cancelled the credit confirmation
 
-      const variants = resp.variants?.length ? resp.variants : [{ url: resp.url, storagePath: resp.storagePath, label: "A" }];
+      const variants = resp.variants?.length ? resp.variants : [{ url: resp.url, storagePath: resp.storagePath, label: i18n.t("generateAudio.text") }];
       setLastVariants(variants.map((v) => ({ url: v.url, storagePath: v.storagePath, label: v.label })));
       setPickedLabel(variants[0].label);
 
       const stem = buildStem(
         variants[0].url,
         variants[0].storagePath,
-        effectiveTitle ? `${effectiveTitle} (AI Generated)` : "AI Generated Audio",
+        effectiveTitle ? i18n.t("generateAudio.effectivetitleAIGenerated", { effectiveTitle: effectiveTitle }) : i18n.t("generateAudio.aiGeneratedAudio"),
         resp.durationMs / 1000,
       );
 
@@ -771,8 +772,8 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
   /* ── Version picking: the picked take becomes the lane's working song ── */
   function pickVariant(v: { url: string; storagePath: string; label: string }) {
     if (!lastGenerated || v.label === pickedLabel) return;
-    const base = effectiveTitle ? `${effectiveTitle} (AI Generated)` : "AI Generated Audio";
-    const stem = buildStem(v.url, v.storagePath, `${base} — Version ${v.label}`, lastGenerated.durationSec);
+    const base = effectiveTitle ? i18n.t("generateAudio.effectivetitleAIGenerated", { effectiveTitle: effectiveTitle }) : i18n.t("generateAudio.aiGeneratedAudio");
+    const stem = buildStem(v.url, v.storagePath, i18n.t("generateAudio.baseVersionLabel", { base: base, label: v.label }), lastGenerated.durationSec);
     swapWorkingStem(stem);
     setPickedLabel(v.label);
     setExtendStart(null);
@@ -957,7 +958,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         method: "POST",
         body: form,
         overrideCost: 400,
-        overrideFeature: "Finish My Song",
+        overrideFeature: i18n.t("generateAudio.finishMySong"),
       });
       if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as {
@@ -975,7 +976,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       onChange({ ...settings, musicStudio: { ...ms, stems: [stem, ...ms.stems] } });
       setLastGenerated(stem);
       setLastVariants([]);
-      setPickedLabel("A");
+      setPickedLabel(i18n.t("generateAudio.text"));
       setExtendStart(null);
       if (data.lyrics) {
         setLyrics(data.lyrics);
@@ -1088,7 +1089,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       if (!res.ok || !data.song) {
         throw new Error(apiThrowMessage(data, t("generateAudio.couldNotReplace")));
       }
-      const stem = buildStem(data.song.audio_url, "", `${lastGenerated.name} (Section Replaced)`, lastGenerated.durationSec);
+      const stem = buildStem(data.song.audio_url, "", i18n.t("generateAudio.lastgeneratednameSectionReplaced", { lastGeneratedName: lastGenerated.name }), lastGenerated.durationSec);
       swapWorkingStem(stem);
       setLastVariants([]);
       setOpenPanel(null);
@@ -1159,16 +1160,16 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
       if (!doneData) throw new Error(t("generateAudio.splitSlowError"));
 
       const order: Array<{ key: string; label: string; type: string }> = [
-        { key: "vocals", label: "Vocals", type: "Lead Vocals" },
-        { key: "drums", label: "Drums", type: "Drums" },
-        { key: "bass", label: "Bass", type: "808 / Bass" },
-        { key: "other", label: "Other", type: "Other Stem" },
+        { key: "vocals", label: i18n.t("generateAudio.vocalsLabel"), type: i18n.t("generateAudio.leadVocals") },
+        { key: "drums", label: i18n.t("generateAudio.drums"), type: i18n.t("generateAudio.drums") },
+        { key: "bass", label: i18n.t("generateAudio.bass"), type: i18n.t("generateAudio.n808Bass") },
+        { key: "other", label: i18n.t("generateAudio.other"), type: i18n.t("generateAudio.otherStem") },
         /* Pro tier only — the loop below skips keys the response doesn't
            carry, so classic 4-stem results are unaffected. */
-        { key: "guitar", label: "Guitar", type: "Guitar" },
-        { key: "piano", label: "Piano", type: "Piano" },
+        { key: "guitar", label: i18n.t("generateAudio.guitar"), type: i18n.t("generateAudio.guitar") },
+        { key: "piano", label: i18n.t("generateAudio.piano"), type: i18n.t("generateAudio.piano") },
       ];
-      const base = effectiveTitle ? `${effectiveTitle} (AI Generated)` : "AI Generated Audio";
+      const base = effectiveTitle ? i18n.t("generateAudio.effectivetitleAIGenerated", { effectiveTitle: effectiveTitle }) : i18n.t("generateAudio.aiGeneratedAudio");
       const newStems: AudioStem[] = [];
       for (const part of order) {
         const url = doneData.stems?.[part.key];
@@ -1290,7 +1291,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         method: "POST",
         headers: { "Content-Type": "application/json" },
         overrideCost: 50,
-        overrideFeature: "Lyrics-to-Timeline",
+        overrideFeature: i18n.t("generateAudio.lyricsToTimeline"),
         body: JSON.stringify({
           lyrics: text,
           durationSec: Math.round(lastGenerated.durationSec ?? Number(lengthSeconds)),

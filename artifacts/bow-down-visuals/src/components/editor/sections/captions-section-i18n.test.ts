@@ -72,7 +72,7 @@ describe("CaptionsSection is wired to the captionsSection namespace", () => {
 
 describe("captionsSection catalog parity across all 10 catalogs", () => {
   it("en carries the full namespace (282 leaf keys)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(282);
+    expect(Object.keys(CATS.en!).length).toBe(290);
   });
 
   it("every catalog carries the same key set, non-empty, English-verbatim UNREVIEWED", () => {
@@ -92,7 +92,7 @@ describe("captionsSection catalog parity across all 10 catalogs", () => {
     // display-only font-size / font-vibe key maps in CaptionsSection.
     const all = [src, templatesSrc, settingsSrc].join("\n");
     const refs = new Set([...all.matchAll(/captionsSection\.([A-Za-z0-9]+(?:\.[A-Za-z0-9-]+)*)/g)].map((m) => m[1]!));
-    expect(refs.size).toBe(282);
+    expect(refs.size).toBe(290);
     for (const r of refs) expect(CATS.en![r], r).toBeTypeOf("string");
   });
 

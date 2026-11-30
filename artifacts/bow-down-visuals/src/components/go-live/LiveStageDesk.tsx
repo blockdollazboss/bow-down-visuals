@@ -197,8 +197,8 @@ export default function LiveStageDesk() {
         headers: { ...(await authed()), "Content-Type": "application/json" },
         body: JSON.stringify(prefs),
       });
-      if (res.ok) { setPrefs((await res.json()) as LivePrefs); setPrefsDirty(false); setNote("Co-host settings saved."); }
-      else setNote("Those settings didn't save — check the link rules (keyword, label, and a full http(s) link).");
+      if (res.ok) { setPrefs((await res.json()) as LivePrefs); setPrefsDirty(false); setNote(t("liveStageDesk.coHostSettingsSaved")); }
+      else setNote(t("liveStageDesk.thoseSettingsDidnTSave"));
     } finally { setSavingPrefs(false); }
   }
 
@@ -227,14 +227,14 @@ export default function LiveStageDesk() {
       const headers = await authed();
       if (action === "approve") {
         const res = await confirmedFetch(`/api/live-streams/${streamId}/highlights/${p.id}/approve`, {
-          method: "POST", headers, overrideCost: 200, overrideFeature: "Auto-Highlights clip cut",
+          method: "POST", headers, overrideCost: 200, overrideFeature: t("liveStageDesk.autoHighlightsClipCut"),
         });
-        if (!res) { setNote("Cut cancelled — nothing was charged."); return; }
-        if (res.status === 402) { setNote("Not enough Visual Bucs for that cut — the proposal stays right here."); return; }
-        if (!res.ok) { setNote("That cut didn't start. Try again in a moment."); return; }
+        if (!res) { setNote(t("liveStageDesk.cutCancelledNothingWasCharged")); return; }
+        if (res.status === 402) { setNote(t("liveStageDesk.notEnoughVisualBucsFor")); return; }
+        if (!res.ok) { setNote(t("liveStageDesk.thatCutDidnTStart")); return; }
       } else {
         const res = await fetch(`/api/live-streams/${streamId}/highlights/${p.id}/dismiss`, { method: "POST", headers });
-        if (!res.ok) { setNote("That proposal didn't dismiss. Try again."); return; }
+        if (!res.ok) { setNote(t("liveStageDesk.thatProposalDidnTDismiss")); return; }
       }
       const res = await fetch(`/api/live-streams/${streamId}/highlights`, { headers });
       if (res.ok) setProposals(((await res.json()) as { proposals: Proposal[] }).proposals);
@@ -259,25 +259,25 @@ export default function LiveStageDesk() {
       {prefs && (
         <div className="grid gap-6 md:grid-cols-2">
           <div>
-            <p className="mb-1 text-[11px] font-bold uppercase tracking-widest text-primary">Stage Manager</p>
-            <Toggle label="Co-host on duty (Stage Manager)" on={prefs.stage_manager_enabled} onClick={() => patchPrefs({ stage_manager_enabled: !prefs.stage_manager_enabled })} />
-            <Toggle label="Drop my links when chat mentions them" on={prefs.stage_manager_links_enabled} onClick={() => patchPrefs({ stage_manager_links_enabled: !prefs.stage_manager_links_enabled })} />
-            <Toggle label="Pin supporters' tip messages" on={prefs.stage_manager_pin_enabled} onClick={() => patchPrefs({ stage_manager_pin_enabled: !prefs.stage_manager_pin_enabled })} />
-            <Toggle label="Royal Sting at milestones" on={prefs.stage_manager_sting_enabled} onClick={() => patchPrefs({ stage_manager_sting_enabled: !prefs.stage_manager_sting_enabled })} />
-            <Toggle label="Flag trouble for me early" on={prefs.stage_manager_flags_enabled} onClick={() => patchPrefs({ stage_manager_flags_enabled: !prefs.stage_manager_flags_enabled })} />
+            <p className="mb-1 text-[11px] font-bold uppercase tracking-widest text-primary">{t("liveStageDesk.stageManager")}</p>
+            <Toggle label={t("liveStageDesk.coHostOnDutyStage")} on={prefs.stage_manager_enabled} onClick={() => patchPrefs({ stage_manager_enabled: !prefs.stage_manager_enabled })} />
+            <Toggle label={t("liveStageDesk.dropMyLinksWhenChat")} on={prefs.stage_manager_links_enabled} onClick={() => patchPrefs({ stage_manager_links_enabled: !prefs.stage_manager_links_enabled })} />
+            <Toggle label={t("liveStageDesk.pinSupportersTipMessages")} on={prefs.stage_manager_pin_enabled} onClick={() => patchPrefs({ stage_manager_pin_enabled: !prefs.stage_manager_pin_enabled })} />
+            <Toggle label={t("liveStageDesk.royalStingAtMilestones")} on={prefs.stage_manager_sting_enabled} onClick={() => patchPrefs({ stage_manager_sting_enabled: !prefs.stage_manager_sting_enabled })} />
+            <Toggle label={t("liveStageDesk.flagTroubleForMeEarly")} on={prefs.stage_manager_flags_enabled} onClick={() => patchPrefs({ stage_manager_flags_enabled: !prefs.stage_manager_flags_enabled })} />
             <div className="mt-3 border-t border-white/10 pt-3">
-              <Toggle label="Auto-Highlights after each stream" on={prefs.auto_highlights_enabled} onClick={() => patchPrefs({ auto_highlights_enabled: !prefs.auto_highlights_enabled })} />
-              <p className="text-xs text-white/40">Best-3 house picks from the stream's own chat, tips, and crowd — you approve every cut.</p>
+              <Toggle label={t("liveStageDesk.autoHighlightsAfterEachStream")} on={prefs.auto_highlights_enabled} onClick={() => patchPrefs({ auto_highlights_enabled: !prefs.auto_highlights_enabled })} />
+              <p className="text-xs text-white/40">{t("liveStageDesk.best3HousePicksFrom")}</p>
             </div>
           </div>
           <div>
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-primary">My link rules</p>
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-primary">{t("liveStageDesk.myLinkRules")}</p>
             <div className="space-y-2">
               {prefs.stage_manager_link_rules.map((rule, i) => (
                 <div key={i} className="flex items-center gap-2 text-sm">
                   <span className="rounded-md bg-white/[0.06] px-2 py-1 font-bold text-white/80">“{rule.keyword}”</span>
                   <span className="min-w-0 flex-1 truncate text-white/55">{rule.label} — {rule.url}</span>
-                  <button type="button" aria-label={`Remove the ${rule.keyword} rule`} onClick={() => patchPrefs({ stage_manager_link_rules: prefs.stage_manager_link_rules.filter((_, j) => j !== i) })}
+                  <button type="button" aria-label={t("liveStageDesk.removeKeywordRule", { keyword: rule.keyword })} onClick={() => patchPrefs({ stage_manager_link_rules: prefs.stage_manager_link_rules.filter((_, j) => j !== i) })}
                     className="text-white/40 transition hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
                 </div>
               ))}
@@ -291,17 +291,16 @@ export default function LiveStageDesk() {
       {prefsDirty && (
         <button type="button" onClick={savePrefs} disabled={savingPrefs}
           className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] px-5 py-2.5 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-40">
-          {savingPrefs ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Save co-host settings
-        </button>
+          {savingPrefs ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("liveStageDesk.saveCoHostSettings")}</button>
       )}
 
       <div className="mt-8 border-t border-white/10 pt-6">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-primary">Stream desk</p>
-          <select aria-label="Stream" value={streamId} onChange={(e) => setStreamId(e.target.value)} className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-white" data-testid="select-stage-stream">
-            {streams.length === 0 && <option value="">{streamsError ? "Couldn't load your streams" : "No streams yet"}</option>}
+          <p className="text-[11px] font-bold uppercase tracking-widest text-primary">{t("liveStageDesk.streamDesk")}</p>
+          <select aria-label={t("liveStageDesk.stream")} value={streamId} onChange={(e) => setStreamId(e.target.value)} className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-white" data-testid="select-stage-stream">
+            {streams.length === 0 && <option value="">{streamsError ? t("liveStageDesk.couldnTLoadYourStreams") : t("liveStageDesk.noStreamsYet")}</option>}
             {streams.map((s) => (
-              <option key={s.id} value={s.id}>{s.title} · {s.status}{s.is_class ? " · class" : ""}</option>
+              <option key={s.id} value={s.id}>{s.title} · {s.status}{s.is_class ? t("liveStageDesk.class") : ""}</option>
             ))}
           </select>
           {streamsError && streams.length === 0 && (
@@ -310,34 +309,28 @@ export default function LiveStageDesk() {
               onClick={() => void loadStreams()}
               className="text-xs font-semibold text-primary hover:underline"
               data-testid="btn-retry-streams"
-            >
-              Try again
-            </button>
+            >{t("liveStageDesk.tryAgain")}</button>
           )}
-          {stream && <span className="text-xs text-white/40">{stream.has_vod ? "Recording saved" : "No recording yet"}</span>}
+          {stream && <span className="text-xs text-white/40">{stream.has_vod ? t("liveStageDesk.recordingSaved") : t("liveStageDesk.noRecordingYet")}</span>}
         </div>
 
         {deskError && (
-          <p className="mb-4 text-sm text-red-400">
-            Some of this desk didn&rsquo;t load.{" "}
+          <p className="mb-4 text-sm text-red-400">{t("liveStageDesk.someOfThisDeskDidn")}{" "}
             <button
               type="button"
               onClick={() => void loadDesk()}
               className="font-semibold text-primary hover:underline"
               data-testid="btn-retry-desk"
-            >
-              Try again
-            </button>
+            >{t("liveStageDesk.tryAgain")}</button>
           </p>
         )}
 
         {stage && stream && (
           <div className="mb-5 flex flex-wrap items-center gap-4">
-            <Toggle label={stage.muted ? "Co-host is MUTED on this stream" : "Mute the co-host on this stream"} on={stage.muted} onClick={toggleMute} />
+            <Toggle label={stage.muted ? t("liveStageDesk.coHostIsMUTEDOn") : t("liveStageDesk.muteCoHostOnThis")} on={stage.muted} onClick={toggleMute} />
             {stage.stagePinned && (
-              <span className="inline-flex items-center gap-2 text-sm text-white/60">
-                Co-host pin up: “{stage.stagePinned.message.body.slice(0, 60)}”
-                <button type="button" onClick={clearPin} className="font-bold text-amber-300 hover:text-amber-200">Clear it</button>
+              <span className="inline-flex items-center gap-2 text-sm text-white/60">{t("liveStageDesk.coHostPinUp")}{stage.stagePinned.message.body.slice(0, 60)}”
+                <button type="button" onClick={clearPin} className="font-bold text-amber-300 hover:text-amber-200">{t("liveStageDesk.clearIt")}</button>
               </span>
             )}
           </div>
@@ -345,7 +338,7 @@ export default function LiveStageDesk() {
 
         {stage && stage.flags.length > 0 && (
           <div className="mb-5 rounded-2xl border border-red-400/25 bg-red-400/[0.06] p-4">
-            <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-red-300"><ShieldAlert className="h-4 w-4" /> Trouble flags — your call</p>
+            <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-red-300"><ShieldAlert className="h-4 w-4" /> {t("liveStageDesk.troubleFlagsYourCall")}</p>
             <ul className="space-y-1 text-sm text-white/70">
               {stage.flags.map((f, i) => <li key={i}>{new Date(f.at).toLocaleTimeString()} — {f.reason}</li>)}
             </ul>
@@ -354,10 +347,10 @@ export default function LiveStageDesk() {
 
         <div className="mb-2 flex items-center gap-1.5">
           <Clapperboard className="h-4 w-4 text-primary" />
-          <p className="text-[11px] font-bold uppercase tracking-widest text-primary">Highlight proposals</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-primary">{t("liveStageDesk.highlightProposals")}</p>
         </div>
         {proposals.length === 0 && !deskError ? (
-          <p className="text-sm text-white/45">No proposals for this stream yet — they land when the stream's recording does, picked from its own chat spikes, tips, and crowd peaks.</p>
+          <p className="text-sm text-white/45">{t("liveStageDesk.noProposalsForThisStream")}</p>
         ) : (
           <div className="grid gap-3 md:grid-cols-3">
             {proposals.map((p) => (
@@ -370,17 +363,17 @@ export default function LiveStageDesk() {
                     <>
                       <button type="button" disabled={busyId === p.id} onClick={() => decide(p, "approve")}
                         className="rounded-lg bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] px-3 py-1.5 text-xs font-black text-black disabled:opacity-40">
-                        {busyId === p.id ? "Starting…" : "Cut it · 200 VB"}
+                        {busyId === p.id ? t("liveStageDesk.starting") : t("liveStageDesk.cutIt200VB")}
                       </button>
                       <button type="button" disabled={busyId === p.id} onClick={() => decide(p, "dismiss")}
-                        className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/60 hover:text-white">Dismiss</button>
+                        className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/60 hover:text-white">{t("liveStageDesk.dismiss")}</button>
                     </>
                   )}
-                  {p.status === "approved" && <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Cutting…</span>}
-                  {p.status === "dismissed" && <span className="text-xs text-white/40">Dismissed</span>}
+                  {p.status === "approved" && <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("liveStageDesk.cutting")}</span>}
+                  {p.status === "dismissed" && <span className="text-xs text-white/40">{t("liveStageDesk.dismissed")}</span>}
                   {p.status === "posted" && (p.output_url
-                    ? <a href={p.output_url} target="_blank" rel="noreferrer" className="text-xs font-bold text-amber-300 hover:text-amber-200">Watch the clip</a>
-                    : <span className="text-xs text-white/60">Clip ready</span>)}
+                    ? <a href={p.output_url} target="_blank" rel="noreferrer" className="text-xs font-bold text-amber-300 hover:text-amber-200">{t("liveStageDesk.watchClip")}</a>
+                    : <span className="text-xs text-white/60">{t("liveStageDesk.clipReady")}</span>)}
                 </div>
               </div>
             ))}
@@ -391,24 +384,24 @@ export default function LiveStageDesk() {
           <div className="mt-6">
             <div className="mb-2 flex items-center gap-1.5">
               <GraduationCap className="h-4 w-4 text-primary" />
-              <p className="text-[11px] font-bold uppercase tracking-widest text-primary">Class roster — the ticket list</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-primary">{t("liveStageDesk.classRosterTicketList")}</p>
             </div>
             {roster && roster.length > 0 ? (
               <ul className="space-y-1 text-sm text-white/70">
                 {roster.map((r) => (
                   <li key={r.ticket_id} className="flex justify-between gap-3">
                     <span>{r.display_name}</span>
-                    <span className="text-white/40">{r.price_vb} VB · {new Date(r.purchased_at).toLocaleDateString()}</span>
+                    <span className="text-white/40">{r.price_vb} {t("liveStageDesk.vb")} {new Date(r.purchased_at).toLocaleDateString()}</span>
                   </li>
                 ))}
               </ul>
             ) : roster ? (
-              <p className="text-sm text-white/45">No tickets sold yet — every buyer lands on this roster automatically.</p>
+              <p className="text-sm text-white/45">{t("liveStageDesk.noTicketsSoldYetEvery")}</p>
             ) : null}
             <p className="mt-2 text-xs text-white/40">
               {stream.class_course_product_id
-                ? "The replay is listed as a course (draft) in your shop — set its price and publish when you're ready."
-                : "When the session's recording lands, the replay is listed as a course (draft) here automatically."}
+                ? t("liveStageDesk.replayIsListedAsCourse")
+                : t("liveStageDesk.whenSessionSRecordingLands")}
             </p>
           </div>
         )}
@@ -419,19 +412,19 @@ export default function LiveStageDesk() {
 }
 
 function RuleAdder({ onAdd }: { onAdd: (rule: LinkRule) => void }) {
+  const { t } = useTranslation();
   const [keyword, setKeyword] = useState("");
   const [label, setLabel] = useState("");
   const [url, setUrl] = useState("");
   const ready = keyword.trim().length >= 2 && label.trim().length >= 1 && /^https?:\/\//i.test(url.trim());
   return (
     <div className="grid gap-2 pt-1 sm:grid-cols-[1fr_1fr_1.4fr_auto]">
-      <input aria-label="Keyword (e.g. merch)" value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Keyword (e.g. merch)" className={inputClass} maxLength={40} />
-      <input aria-label="Label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label" className={inputClass} maxLength={60} />
-      <input aria-label="Link URL" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" className={inputClass} maxLength={500} />
+      <input aria-label={t("liveStageDesk.keywordEGMerch")} value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder={t("liveStageDesk.keywordEGMerch")} className={inputClass} maxLength={40} />
+      <input aria-label={t("liveStageDesk.label")} value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t("liveStageDesk.label")} className={inputClass} maxLength={60} />
+      <input aria-label={t("liveStageDesk.linkURL")} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" className={inputClass} maxLength={500} />
       <button type="button" disabled={!ready} onClick={() => { onAdd({ keyword: keyword.trim().toLowerCase(), label: label.trim(), url: url.trim() }); setKeyword(""); setLabel(""); setUrl(""); }}
         className="inline-flex items-center gap-1 rounded-xl border border-primary/40 px-3 py-2 text-xs font-black text-primary transition hover:bg-primary/10 disabled:opacity-40">
-        <Plus className="h-3.5 w-3.5" /> Add
-      </button>
+        <Plus className="h-3.5 w-3.5" /> {t("liveStageDesk.add")}</button>
     </div>
   );
 }

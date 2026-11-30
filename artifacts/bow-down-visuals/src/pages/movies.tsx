@@ -16,6 +16,7 @@ import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useHubProject } from "@/lib/hub-project";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { getCreditCost } from "@/lib/credit-costs";
+import i18n from "@/lib/i18n";
 
 /* ─── Movies & Web Series ────────────────────────────────────────────────
    Two AI tools for creators going long-form:
@@ -100,8 +101,8 @@ function viralityColor(s: number): string {
 
 export default function Movies() {
   const isLight = useIsLightTheme();
-  usePageTitle("Movies & Web Series", "Create, publish and promote AI-assisted movies and web series with the Bow Down Visuals creator studio.");
   const { t } = useTranslation();
+  usePageTitle(t("movies.badge"), t("movies.createPublishAndPromoteAI"));
   const { user } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
   const { addAsset } = useHubProject();
@@ -136,7 +137,7 @@ export default function Movies() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         overrideCost: CONCEPT_CREDITS,
-        overrideFeature: "Movie/Series Concept",
+        overrideFeature: i18n.t("movies.movieSeriesConcept"),
         body: JSON.stringify({
           idea: idea.trim(),
           format,
@@ -153,7 +154,7 @@ export default function Movies() {
           addAsset({
             kind: "script",
             url: `data:text/plain;charset=utf-8,${encodeURIComponent(`${c.title}\n\n${c.logline}\n\n${c.synopsis}`)}`,
-            label: c.title || "Movie concept",
+            label: c.title || i18n.t("movies.movieConcept"),
             detail: c.tagline || c.genre || undefined,
             meta: { text: `${c.title}\n\n${c.logline}\n\n${c.synopsis}`, logline: c.logline },
           });
@@ -178,7 +179,7 @@ export default function Movies() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         overrideCost: CLIP_DETECT_CREDITS,
-        overrideFeature: "Stream Clip Detection",
+        overrideFeature: i18n.t("movies.streamClipDetection"),
         body: JSON.stringify({
           streamUrl: streamUrl.trim(),
           description: description.trim(),
@@ -321,8 +322,7 @@ export default function Movies() {
               {/* Logline */}
               <section className={`rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <h3 className="text-lg font-black mb-3 flex items-center gap-2">
-                  <Quote className="h-5 w-5 text-amber-400" /> Logline
-                </h3>
+                  <Quote className="h-5 w-5 text-amber-400" /> {t("movies.logline")} </h3>
                 <p className="text-white/75 leading-relaxed">{concept.logline}</p>
                 <p className="text-white/50 text-sm mt-4 leading-relaxed">{concept.synopsis}</p>
                 <div className="flex flex-wrap gap-2 mt-4">
@@ -357,8 +357,7 @@ export default function Movies() {
               {concept.characters?.length > 0 && (
                 <section className={`rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                   <h3 className="text-lg font-black mb-4 flex items-center gap-2">
-                    <Users className="h-5 w-5 text-amber-400" /> Character Bible
-                  </h3>
+                    <Users className="h-5 w-5 text-amber-400" /> {t("movies.characterBible")} </h3>
                   <div className="grid md:grid-cols-2 gap-3">
                     {concept.characters.map((c, i) => (
                       <div key={i} className="rounded-xl border border-white/10 bg-black/30 p-4">
@@ -380,8 +379,7 @@ export default function Movies() {
               <div className="grid md:grid-cols-2 gap-6">
                 <section className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.03] p-6">
                   <h3 className="text-base font-black mb-2 flex items-center gap-2 text-amber-300">
-                    <Zap className="h-4 w-4" /> Pilot Hook
-                  </h3>
+                    <Zap className="h-4 w-4" /> {t("movies.pilotHook")} </h3>
                   <p className="text-sm text-white/70">{concept.pilotHook}</p>
                 </section>
                 {concept.comparables?.length > 0 && (
@@ -415,7 +413,7 @@ export default function Movies() {
                 category="film"
                 title={concept.title}
                 from="/movies"
-                fromLabel="Movies"
+                fromLabel={t("movies.movies")}
               />
             </div>
           )
@@ -468,8 +466,7 @@ export default function Movies() {
               {/* Summary */}
               <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-6">
                 <h3 className="text-lg font-black mb-2 flex items-center gap-2">
-                  <MessageSquareText className="h-5 w-5 text-amber-400" /> Stream Summary
-                </h3>
+                  <MessageSquareText className="h-5 w-5 text-amber-400" /> {t("movies.streamSummary")} </h3>
                 <p className="text-white/70 text-sm leading-relaxed">{detection.streamSummary}</p>
               </div>
 
@@ -506,8 +503,7 @@ export default function Movies() {
               {detection.postingStrategy && (
                 <section className={`rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                   <h3 className="text-base font-black mb-2 flex items-center gap-2">
-                    <CalendarClock className="h-4 w-4 text-amber-400" /> Posting Strategy
-                  </h3>
+                    <CalendarClock className="h-4 w-4 text-amber-400" /> {t("movies.postingStrategy")} </h3>
                   <p className="text-sm text-white/60 leading-relaxed">{detection.postingStrategy}</p>
                 </section>
               )}

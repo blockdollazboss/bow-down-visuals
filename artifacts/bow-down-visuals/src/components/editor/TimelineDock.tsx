@@ -31,6 +31,7 @@ import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useShareClip } from "@/hooks/use-share-clip";
 import { useIsAdmin, uploadLimitBytes, uploadLimitLabel } from "@/lib/use-is-admin";
 import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 import {
   DndContext, PointerSensor, useSensor, useSensors, closestCenter,
   type DragEndEvent,
@@ -500,7 +501,7 @@ export function TimelineDock({
             ...clipEdits,
             [sceneId]: {
               ...ce,
-              transition: ce.transition && ce.transition !== "Cut" ? ce.transition : "Crossfade",
+              transition: ce.transition && ce.transition !== "Cut" ? ce.transition : i18n.t("timelineDock.crossfade"),
               transitionDuration: dur,
             },
           },
@@ -1044,6 +1045,7 @@ export function TimelineDock({
   /* ── Build the right-click menu items for the clip at index `idx`. Every
      item performs a real action — nothing here is a dead button. ── */
   function buildClipCtxItems(idx: number): ContextMenuItem[] {
+  const { t } = useTranslation();
     const scene = scenes[idx];
     if (!scene) return [];
     const start = offsets[idx] ?? 0;
@@ -1124,7 +1126,7 @@ export function TimelineDock({
       { key: "div-3", divider: true, label: "" },
       {
         key: "transition", label: t("timelineDock.transitionIntoLabel"), icon: <ArrowLeftRight className="h-3.5 w-3.5" />, ...lockOff,
-        children: (idx === 0 ? ["Cut"] : [...TRANSITIONS]).map((tr) => ({
+        children: (idx === 0 ? [t("timelineDock.cut")] : [...TRANSITIONS]).map((tr) => ({
           key: `transition-${tr}`, label: TRANSITION_LABEL_KEYS[tr] ? t(TRANSITION_LABEL_KEYS[tr]) : tr,
           checked: ce.transition === tr,
           onClick: () => {
@@ -1135,7 +1137,7 @@ export function TimelineDock({
       },
       {
         key: "effect", label: t("timelineDock.addEffectLabel"), icon: <Sparkles className="h-3.5 w-3.5" />, ...lockOff,
-        children: ["None", ...EFFECTS].map((fx) => ({
+        children: [t("timelineDock.none"), ...EFFECTS].map((fx) => ({
           key: `effect-${fx}`, label: fx === "None" ? t("captionsSection.none") : EFFECT_LABEL_KEYS[fx] ? t(EFFECT_LABEL_KEYS[fx]) : fx,
           checked: ce.effect === fx,
           onClick: () => {
@@ -1274,7 +1276,7 @@ export function TimelineDock({
         aria-valuemin={TIMELINE_DOCK_MIN_HEIGHT}
         aria-valuemax={TIMELINE_DOCK_MAX_HEIGHT}
         aria-valuenow={settings.timelineDockHeight ?? TIMELINE_DOCK_DEFAULT_HEIGHT}
-        aria-valuetext={`${settings.timelineDockHeight ?? TIMELINE_DOCK_DEFAULT_HEIGHT} pixels tall`}
+        aria-valuetext={t("timelineDock.timelineDOCKDEFAULTHEIGHTPixels", { TIMELINE_DOCK_DEFAULT_HEIGHT: settings.timelineDockHeight ?? TIMELINE_DOCK_DEFAULT_HEIGHT })}
         className="absolute -top-8 left-1/2 -translate-x-1/2 z-50 flex items-center justify-center h-10 w-32 cursor-ns-resize touch-none select-none group"
       >
         <div className="h-1.5 w-12 rounded-full bg-border group-hover:bg-primary/60 group-active:bg-primary transition-colors" />
@@ -1694,7 +1696,7 @@ export function TimelineDock({
             {scenes.length === 0 ? (
               <div className="absolute inset-0 flex items-center justify-center gap-2 text-muted-foreground/40">
                 <Film className="h-4 w-4" />
-                <span className="text-[10px]">Generate clips to see them here</span>
+                <span className="text-[10px]">{t("timelineDock.generateClipsToSeeThem")}</span>
               </div>
             ) : isManual ? (
               <div className="relative h-full w-full">
@@ -1722,7 +1724,7 @@ export function TimelineDock({
                     >
                       {hasGap && (
                         <div className="absolute -left-2 top-0 bottom-0 flex items-center pointer-events-none" title={t("timelineDock.gapTitle", { sec: timing.gapBeforeSec.toFixed(1) })}>
-                          <span className="text-[9px] text-white/70 font-mono -translate-x-full whitespace-nowrap bg-black/70 rounded px-1">{timing.gapBeforeSec.toFixed(1)}s gap</span>
+                          <span className="text-[9px] text-white/70 font-mono -translate-x-full whitespace-nowrap bg-black/70 rounded px-1">{timing.gapBeforeSec.toFixed(1)}{t("timelineDock.sGap")}</span>
                         </div>
                       )}
                       <div
@@ -1751,15 +1753,15 @@ export function TimelineDock({
                           <p className="text-[9px] text-white/60 font-mono">{fmt(clipStart)}–{fmt(clipStart + clipDur)}</p>
                         </div>
                         {!hasClip && <span className="text-[9px] text-amber-400 mr-1 shrink-0 pointer-events-none">⚠</span>}
-                        {useLipSync && <span className="text-[8px] text-violet-300 mr-1 shrink-0 font-bold pointer-events-none">LS</span>}
-                        {hasOverlap && <span className="text-[8px] text-pink-300 mr-1 shrink-0 font-bold pointer-events-none" title={t("timelineDock.overlapTitle", { sec: timing.overlapWithPrevSec.toFixed(1) })}>⇄{timing.overlapWithPrevSec.toFixed(1)}s</span>}
+                        {useLipSync && <span className="text-[8px] text-violet-300 mr-1 shrink-0 font-bold pointer-events-none">{t("timelineDock.ls")}</span>}
+                        {hasOverlap && <span className="text-[8px] text-pink-300 mr-1 shrink-0 font-bold pointer-events-none" title={t("timelineDock.overlapTitle", { sec: timing.overlapWithPrevSec.toFixed(1) })}>⇄{timing.overlapWithPrevSec.toFixed(1)}{t("timelineDock.s2")}</span>}
                         {selected && !timelineLocked && (
                           <>
                             <div className="absolute left-0 top-0 bottom-0 w-3 cursor-ew-resize z-20 flex items-center justify-center hover:bg-white/10 rounded-l transition-colors"
                               title={t("timelineDock.trimStartTitle")}
                               role="slider" tabIndex={0} aria-label={t("timelineDock.trimStartAria", { n: i + 1 })}
                               aria-valuemin={0} aria-valuemax={Math.round(clipDur * 0.45 * 10) / 10}
-                              aria-valuenow={clipEdits[scene.id]?.trimStart ?? 0} aria-valuetext={`${(clipEdits[scene.id]?.trimStart ?? 0).toFixed(1)} seconds trimmed from the start`}
+                              aria-valuenow={clipEdits[scene.id]?.trimStart ?? 0} aria-valuetext={t("timelineDock.tofixedSecondsTrimmedFromStart", { toFixed: (clipEdits[scene.id]?.trimStart ?? 0).toFixed(1) })}
                               onKeyDown={(e) => handleTrimKey(e, "start", scene.id, clipDur, clipStart)}
                               onPointerDown={(e) => startTrimDrag(e, "start", scene.id, clipDur, clipStart)}
                               onClick={(e) => e.stopPropagation()}>
@@ -1769,7 +1771,7 @@ export function TimelineDock({
                               title={t("timelineDock.trimEndTitle")}
                               role="slider" tabIndex={0} aria-label={t("timelineDock.trimEndAria", { n: i + 1 })}
                               aria-valuemin={0} aria-valuemax={Math.round(clipDur * 0.45 * 10) / 10}
-                              aria-valuenow={clipEdits[scene.id]?.trimEnd ?? 0} aria-valuetext={`${(clipEdits[scene.id]?.trimEnd ?? 0).toFixed(1)} seconds trimmed from the end`}
+                              aria-valuenow={clipEdits[scene.id]?.trimEnd ?? 0} aria-valuetext={t("timelineDock.tofixedSecondsTrimmedFromEnd", { toFixed: (clipEdits[scene.id]?.trimEnd ?? 0).toFixed(1) })}
                               onKeyDown={(e) => handleTrimKey(e, "end", scene.id, clipDur, clipStart)}
                               onPointerDown={(e) => startTrimDrag(e, "end", scene.id, clipDur, clipStart)}
                               onClick={(e) => e.stopPropagation()}>
@@ -1840,14 +1842,14 @@ export function TimelineDock({
                                 <p className="text-[9px] text-white/60 font-mono">{fmt(clipStart)}–{fmt(clipStart + clipDur)}</p>
                               </div>
                               {!hasClip && <span className="text-[9px] text-amber-400 mr-1 shrink-0">⚠</span>}
-                              {useLipSync && <span className="text-[8px] text-violet-300 mr-1 shrink-0 font-bold">LS</span>}
+                              {useLipSync && <span className="text-[8px] text-violet-300 mr-1 shrink-0 font-bold">{t("timelineDock.ls")}</span>}
                               {selected && !timelineLocked && (
                                 <>
                                   <div className="absolute left-0 top-0 bottom-0 w-3 cursor-ew-resize z-20 flex items-center justify-center hover:bg-white/10 rounded-l transition-colors"
                                     title={t("timelineDock.trimStartTitle")}
                                     role="slider" tabIndex={0} aria-label={t("timelineDock.trimStartAria", { n: i + 1 })}
                                     aria-valuemin={0} aria-valuemax={Math.round(clipDur * 0.45 * 10) / 10}
-                                    aria-valuenow={clipEdits[scene.id]?.trimStart ?? 0} aria-valuetext={`${(clipEdits[scene.id]?.trimStart ?? 0).toFixed(1)} seconds trimmed from the start`}
+                                    aria-valuenow={clipEdits[scene.id]?.trimStart ?? 0} aria-valuetext={t("timelineDock.tofixedSecondsTrimmedFromStart", { toFixed: (clipEdits[scene.id]?.trimStart ?? 0).toFixed(1) })}
                                     onKeyDown={(e) => handleTrimKey(e, "start", scene.id, clipDur, clipStart)}
                                     onPointerDown={(e) => startTrimDrag(e, "start", scene.id, clipDur, clipStart)}
                                     onClick={(e) => e.stopPropagation()}>
@@ -1857,7 +1859,7 @@ export function TimelineDock({
                                     title={t("timelineDock.trimEndTitle")}
                                     role="slider" tabIndex={0} aria-label={t("timelineDock.trimEndAria", { n: i + 1 })}
                                     aria-valuemin={0} aria-valuemax={Math.round(clipDur * 0.45 * 10) / 10}
-                                    aria-valuenow={clipEdits[scene.id]?.trimEnd ?? 0} aria-valuetext={`${(clipEdits[scene.id]?.trimEnd ?? 0).toFixed(1)} seconds trimmed from the end`}
+                                    aria-valuenow={clipEdits[scene.id]?.trimEnd ?? 0} aria-valuetext={t("timelineDock.tofixedSecondsTrimmedFromEnd", { toFixed: (clipEdits[scene.id]?.trimEnd ?? 0).toFixed(1) })}
                                     onKeyDown={(e) => handleTrimKey(e, "end", scene.id, clipDur, clipStart)}
                                     onPointerDown={(e) => startTrimDrag(e, "end", scene.id, clipDur, clipStart)}
                                     onClick={(e) => e.stopPropagation()}>

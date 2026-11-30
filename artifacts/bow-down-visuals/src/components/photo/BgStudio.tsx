@@ -25,6 +25,7 @@ import {
   createStillMattingEngine, cutoutDataUrl, chromaKeyAlpha, tierLabel,
   type MattingTier, type StillMattingEngine,
 } from "@/lib/photo-matting";
+import i18n from "@/lib/i18n";
 
 /* ─── Background Studio — photo background remover + replacer ───────────────
    Difficulty ladder: one-tap "Remove background" (simple) → preset
@@ -64,15 +65,15 @@ interface GradientPreset {
 }
 
 const GRADIENT_PRESETS: GradientPreset[] = [
-  { id: "studio", name: "Studio grey", css: "linear-gradient(135deg,#3a3a3f,#101013)", stops: ["#3a3a3f", "#101013"] },
-  { id: "gold", name: "Gold luxury", css: "linear-gradient(135deg,#fbbf24,#7c4a03)", stops: ["#fbbf24", "#7c4a03"] },
-  { id: "sunset", name: "Sunset", css: "linear-gradient(135deg,#ff7a18,#af002d 60%,#2b1055)", stops: ["#ff7a18", "#2b1055"] },
-  { id: "ocean", name: "Ocean", css: "linear-gradient(135deg,#1d976c,#0f3443)", stops: ["#1d976c", "#0f3443"] },
-  { id: "neon", name: "Neon night", css: "linear-gradient(135deg,#fc00ff,#00dbde)", stops: ["#fc00ff", "#00dbde"] },
-  { id: "rose", name: "Rose", css: "linear-gradient(135deg,#ff9a9e,#a18cd1)", stops: ["#ff9a9e", "#a18cd1"] },
-  { id: "midnight", name: "Midnight", css: "linear-gradient(135deg,#0f2027,#2c5364)", stops: ["#0f2027", "#2c5364"] },
-  { id: "fire", name: "Fire stage", css: "linear-gradient(135deg,#f83600,#f9d423)", stops: ["#f83600", "#f9d423"] },
-  { id: "violet", name: "Violet haze", css: "linear-gradient(135deg,#8e2de2,#4a00e0)", stops: ["#8e2de2", "#4a00e0"] },
+  { id: "studio", name: i18n.t("bgStudio.studioGrey"), css: "linear-gradient(135deg,#3a3a3f,#101013)", stops: ["#3a3a3f", "#101013"] },
+  { id: "gold", name: i18n.t("bgStudio.goldLuxury"), css: "linear-gradient(135deg,#fbbf24,#7c4a03)", stops: ["#fbbf24", "#7c4a03"] },
+  { id: "sunset", name: i18n.t("bgStudio.sunset"), css: "linear-gradient(135deg,#ff7a18,#af002d 60%,#2b1055)", stops: ["#ff7a18", "#2b1055"] },
+  { id: "ocean", name: i18n.t("bgStudio.ocean"), css: "linear-gradient(135deg,#1d976c,#0f3443)", stops: ["#1d976c", "#0f3443"] },
+  { id: "neon", name: i18n.t("bgStudio.neonNight"), css: "linear-gradient(135deg,#fc00ff,#00dbde)", stops: ["#fc00ff", "#00dbde"] },
+  { id: "rose", name: i18n.t("bgStudio.rose"), css: "linear-gradient(135deg,#ff9a9e,#a18cd1)", stops: ["#ff9a9e", "#a18cd1"] },
+  { id: "midnight", name: i18n.t("bgStudio.midnight"), css: "linear-gradient(135deg,#0f2027,#2c5364)", stops: ["#0f2027", "#2c5364"] },
+  { id: "fire", name: i18n.t("bgStudio.fireStage"), css: "linear-gradient(135deg,#f83600,#f9d423)", stops: ["#f83600", "#f9d423"] },
+  { id: "violet", name: i18n.t("bgStudio.violetHaze"), css: "linear-gradient(135deg,#8e2de2,#4a00e0)", stops: ["#8e2de2", "#4a00e0"] },
 ];
 
 const COLOR_SWATCHES = [
@@ -82,12 +83,12 @@ const COLOR_SWATCHES = [
 ];
 
 const AI_PRESET_PROMPTS: { id: string; label: string; prompt: string }[] = [
-  { id: "stage", label: "Concert stage", prompt: "Concert stage at night, dramatic spotlight beams, crowd bokeh lights, cinematic wide shot, empty stage backdrop" },
-  { id: "studio", label: "Studio", prompt: "Professional photo studio, seamless grey backdrop, soft rim lighting, shallow depth of field" },
-  { id: "gold", label: "Gold luxury", prompt: "Luxurious gold interior, marble and warm light, elegant bokeh, high-end portrait backdrop" },
-  { id: "city", label: "City night", prompt: "City street at night, neon signs glowing, wet asphalt reflections, cinematic urban backdrop" },
-  { id: "beach", label: "Beach", prompt: "Tropical beach at golden hour, palm trees, turquoise water, dreamy soft light" },
-  { id: "records", label: "Record booth", prompt: "Recording studio booth, mixing console, warm tungsten lights, music producer backdrop" },
+  { id: "stage", label: i18n.t("bgStudio.concertStage"), prompt: "Concert stage at night, dramatic spotlight beams, crowd bokeh lights, cinematic wide shot, empty stage backdrop" },
+  { id: "studio", label: i18n.t("bgStudio.studio"), prompt: "Professional photo studio, seamless grey backdrop, soft rim lighting, shallow depth of field" },
+  { id: "gold", label: i18n.t("bgStudio.goldLuxury"), prompt: "Luxurious gold interior, marble and warm light, elegant bokeh, high-end portrait backdrop" },
+  { id: "city", label: i18n.t("bgStudio.cityNight"), prompt: "City street at night, neon signs glowing, wet asphalt reflections, cinematic urban backdrop" },
+  { id: "beach", label: i18n.t("bgStudio.beach"), prompt: "Tropical beach at golden hour, palm trees, turquoise water, dreamy soft light" },
+  { id: "records", label: i18n.t("bgStudio.recordBooth"), prompt: "Recording studio booth, mixing console, warm tungsten lights, music producer backdrop" },
 ];
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -95,7 +96,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Could not load image."));
+    img.onerror = () => reject(new Error(i18n.t("bgStudio.couldNotLoadImage")));
     img.src = src;
   });
 }
@@ -205,7 +206,7 @@ export function BgStudio() {
       });
       if (!res) return;
       const data = await res.json();
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Upload failed."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("bgStudio.uploadFailed2")));
       const url = data.url as string;
       setPhotoUrl(url);
       const img = await loadImage(url);
@@ -231,7 +232,7 @@ export function BgStudio() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ imageUrl: photoUrl, aggressiveness }),
         overrideCost: REMOVE_COST,
-        overrideFeature: "Background Removal",
+        overrideFeature: i18n.t("bgStudio.backgroundRemoval"),
       });
       if (!res) { setRemoving(false); return; } // user cancelled the confirm
       const data = await res.json();
@@ -284,7 +285,7 @@ export function BgStudio() {
       const canvas = document.createElement("canvas");
       canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      if (!ctx) throw new Error("Canvas unavailable.");
+      if (!ctx) throw new Error(i18n.t("bgStudio.canvasUnavailable"));
       ctx.drawImage(img, 0, 0);
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const alpha = chromaKeyAlpha(data.data, canvas.width, canvas.height, aggressiveness);
@@ -321,7 +322,7 @@ export function BgStudio() {
             : {}),
         }),
         overrideCost: BACKDROP_COST,
-        overrideFeature: "Photo Backdrop",
+        overrideFeature: i18n.t("bgStudio.photoBackdrop"),
       });
       if (!res) { setGenerating(false); return; } // user cancelled the confirm
       const data = await res.json();
@@ -351,7 +352,7 @@ export function BgStudio() {
       canvas.width = fg.naturalWidth;
       canvas.height = fg.naturalHeight;
       const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Canvas unavailable.");
+      if (!ctx) throw new Error(t("bgStudio.canvasUnavailable"));
 
       if (replaceKind === "ai" && backdropUrl) {
         const bg = await loadImage(backdropUrl);
@@ -508,7 +509,7 @@ export function BgStudio() {
                 src={cutoutUrl}
                 alt="cutout"
                 className="w-full rounded-xl border border-white/15 object-contain"
-                style={{ backgroundImage: "conic-gradient(#b9b9b9 25%, #dcdcdc 0 50%, #b9b9b9 0 75%, #dcdcdc 0)", backgroundSize: "16px 16px" }}
+                style={{ backgroundImage: t("bgStudio.conicGradientB9b9b925Dcdcdc"), backgroundSize: "16px 16px" }}
               />
             </div>
           </div>
@@ -620,16 +621,12 @@ export function BgStudio() {
                       onClick={() => setProvider("nano-banana-2.1")}
                       disabled={!backdropStatus?.nanoConfigured}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${provider === "nano-banana-2.1" ? "border-amber-300 bg-amber-400/15 text-amber-300" : "border-white/15 text-white/50 hover:text-white"} disabled:opacity-30`}
-                    >
-                      Turbo Render
-                    </button>
+                    > {t("bgStudio.turboRender")} </button>
                     <button
                       onClick={() => setProvider("ideogram-4.0")}
                       disabled={!backdropStatus?.ideogramConfigured}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${provider === "ideogram-4.0" ? "border-amber-300 bg-amber-400/15 text-amber-300" : "border-white/15 text-white/50 hover:text-white"} disabled:opacity-30`}
-                    >
-                      Portrait Render
-                    </button>
+                    > {t("bgStudio.portraitRender")} </button>
                   </div>
                 </div>
                 <Button

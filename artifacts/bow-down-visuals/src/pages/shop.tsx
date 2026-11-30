@@ -35,6 +35,7 @@ import {
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
 import { SectionBoundary } from "@/components/SectionBoundary";
 import { useAuth } from "@/contexts/AuthContext";
+import i18n from "@/lib/i18n";
 
 /* ─── Public storefront — /shop/:handle ───────────────────────────────────
    Anyone can view. No auth required. Cart is local-only (localStorage).
@@ -117,7 +118,7 @@ export default function ShopStorefront() {
   const [shop, setShop] = useState<PublicShop | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
-  usePageTitle(shop?.name ?? "Shop", "A creator storefront on Bow Down Visuals.");
+  usePageTitle(shop?.name ?? t("shop.shop"), t("shop.creatorStorefrontOnBowDown"));
   const [products, setProducts] = useState<PublicProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -187,7 +188,7 @@ export default function ShopStorefront() {
         }
         if (!res.ok) throw new Error(String(res.status));
         const data = (await res.json()) as { shop?: PublicShop; products?: PublicProduct[]; platformFeePct?: number; pixels?: CommercePixels };
-        if (!data.shop) throw new Error("no shop in payload");
+        if (!data.shop) throw new Error(i18n.t("shop.noShopInPayload"));
         if (!cancelled) {
           setShop(data.shop);
           setProducts(data.products ?? []);
@@ -280,13 +281,13 @@ export default function ShopStorefront() {
       const data = await res.json().catch(() => ({}));
       if (data.valid === true) {
         setAppliedCode({ code: String(data.code), percentOff: Number(data.percentOff) });
-        setCodeMsg(`${data.code} — ${data.percentOff}% off applied.`);
+        setCodeMsg(i18n.t("shop.codePercentOffOffApplied", { code: data.code, percentOff: data.percentOff }));
       } else {
         setAppliedCode(null);
-        setCodeMsg(typeof data.reason === "string" ? data.reason : "That code doesn't work at this shop.");
+        setCodeMsg(typeof data.reason === "string" ? data.reason : i18n.t("shop.thatCodeDoesnTWork"));
       }
     } catch {
-      setCodeMsg("Couldn't check that code just now — you can still check out and the code is verified again there.");
+      setCodeMsg(i18n.t("shop.couldnTCheckThatCode"));
     } finally {
       setCheckingCode(false);
     }
@@ -335,11 +336,11 @@ export default function ShopStorefront() {
           setCart([]);
           setCartOpen(true);
         } else {
-          setOrderError("That payment hasn't confirmed yet — if you completed it, give it a moment and reopen your cart.");
+          setOrderError(t("shop.thatPaymentHasnTConfirmed"));
           setCartOpen(true);
         }
       } catch {
-        if (!cancelled) setOrderError("Your payment couldn't be confirmed just now — the order stays pending until it does.");
+        if (!cancelled) setOrderError(t("shop.yourPaymentCouldnTBe"));
       }
     })();
     return () => { cancelled = true; };
@@ -591,7 +592,7 @@ export default function ShopStorefront() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-xs font-bold uppercase tracking-[0.25em]" style={{ color: accent }}>Bow Down Visuals Shop</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.25em]" style={{ color: accent }}>{t("shop.bowDownVisualsShop")}</p>
                     {shop.domain_verified && shop.custom_domain && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
                         <BadgeCheck className="h-3.5 w-3.5" /> {shop.custom_domain}
@@ -646,7 +647,7 @@ export default function ShopStorefront() {
               </div>
             )}
             <p className="mt-10 text-center text-xs text-white/50">
-              {t("shop.poweredBy")} <span className="text-amber-300/80 font-semibold">Bow Down Visuals</span> · {t("shop.sellersKeep")} ·{" "}
+              {t("shop.poweredBy")} <span className="text-amber-300/80 font-semibold">{t("shop.bowDownVisuals")}</span> · {t("shop.sellersKeep")} ·{" "}
               <Link href="/storefronts" className="underline hover:text-white/60">{t("shop.browseAllShops")}</Link>
             </p>
           </div>
@@ -818,12 +819,12 @@ export default function ShopStorefront() {
                             type="checkbox"
                             checked={bumpTicks.has(l.productId)}
                             onChange={(e) => toggleBump(l.productId, e.target.checked)}
-                            aria-label={`Add ${l.product!.bump!.title} to this order`}
+                            aria-label={t("shop.addTitleToThisOrder", { title: l.product!.bump!.title })}
                             className="mt-0.5 h-4 w-4 shrink-0 accent-amber-500"
                           />
                           <span className="min-w-0 flex-1">
                             <span className="flex items-baseline justify-between gap-2">
-                              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-400">Add-on</span>
+                              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-400">{t("shop.addOn")}</span>
                               <span className="flex items-baseline gap-1.5">
                                 {l.product!.bump!.percentOff > 0 && (
                                   <span className="text-[11px] text-white/35 line-through">{l.product!.bump!.listPrice}</span>
@@ -833,9 +834,7 @@ export default function ShopStorefront() {
                             </span>
                             <span className="block truncate text-xs font-semibold text-white/85">{l.product!.bump!.title}</span>
                             <span className="block text-[11px] text-white/40">
-                              {l.product!.bump!.percentOff > 0 ? `${l.product!.bump!.percentOff}% off as an add-on · ` : ""}
-                              added to this same checkout — one charge.
-                            </span>
+                              {l.product!.bump!.percentOff > 0 ? t("shop.percentoffOffAsAddOn", { percentOff: l.product!.bump!.percentOff }) : ""} {t("shop.addedToThisSameCheckout")} </span>
                           </span>
                         </label>
                       )}
@@ -850,7 +849,7 @@ export default function ShopStorefront() {
               <div className="mt-4 border-t border-white/10 pt-4">
                 {bumpTotalCents > 0 && (
                   <div className="mb-1.5 flex justify-between text-sm">
-                    <span className="text-amber-200/70">Add-ons</span>
+                    <span className="text-amber-200/70">{t("shop.addOns")}</span>
                     <span className="font-bold text-amber-200">{centsToDisplay(bumpTotalCents, i18n.language)}</span>
                   </div>
                 )}
@@ -868,14 +867,14 @@ export default function ShopStorefront() {
                   )}
                 </div>
                 {bumpTotalCents > 0 && appliedCode && (
-                  <p className="mt-1 text-[11px] text-white/35">Your code applies to the items — add-ons carry their own seller-set price.</p>
+                  <p className="mt-1 text-[11px] text-white/35">{t("shop.yourCodeAppliesToItems")}</p>
                 )}
                 <div className="mt-3 flex gap-2">
                   <input
                     value={discountInput}
                     onChange={(e) => { setDiscountInput(e.target.value); setAppliedCode(null); setCodeMsg(null); }}
-                    placeholder="Discount code (optional)"
-                    aria-label="Discount code"
+                    placeholder={t("shop.discountCodeOptional")}
+                    aria-label={t("shop.discountCode")}
                     className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-amber-400/60 focus-visible:ring-2 focus-visible:ring-amber-400/60"
                   />
                   <button
@@ -883,7 +882,7 @@ export default function ShopStorefront() {
                     disabled={checkingCode || !discountInput.trim()}
                     className="shrink-0 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-bold text-white/80 transition hover:bg-white/[0.08] disabled:opacity-50"
                   >
-                    {checkingCode ? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}
+                    {checkingCode ? <Loader2 className="h-4 w-4 animate-spin" /> : t("shop.apply")}
                   </button>
                 </div>
                 {codeMsg && (
@@ -892,13 +891,11 @@ export default function ShopStorefront() {
                 <input
                   value={giftCardInput}
                   onChange={(e) => setGiftCardInput(e.target.value)}
-                  placeholder="Gift card code (optional) — BDV-XXXX-XXXX-XXXX-XXXX"
-                  aria-label="Gift card code"
+                  placeholder={t("shop.giftCardCodeOptionalBDV")}
+                  aria-label={t("shop.giftCardCode")}
                   className="mt-3 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 font-mono text-sm text-white placeholder:text-white/50 outline-none focus:border-amber-400/60"
                 />
-                <p className="mt-1.5 text-[11px] leading-relaxed text-white/35">
-                  Paying with a gift card from this creator? It covers what it can, the rest goes on your card, and what's left stays on the gift card.
-                </p>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-white/35"> {t("shop.payingWithGiftCardFrom")} </p>
                 <input
                   value={buyerEmail}
                   onChange={(e) => setBuyerEmail(e.target.value)}
@@ -966,7 +963,7 @@ export default function ShopStorefront() {
                     <ul className="mt-1.5 space-y-1.5">
                       {orderDone.deliveries.map((d, i) => (
                         <li key={i} className="flex items-center justify-between gap-2">
-                          <span className="truncate text-white/70">{d.deliverable_name || d.product_name || "Digital product"}</span>
+                          <span className="truncate text-white/70">{d.deliverable_name || d.product_name || t("shop.digitalProduct")}</span>
                           <a href={d.deliverable_url} target="_blank" rel="noreferrer" className="shrink-0 font-bold text-amber-300 underline hover:text-amber-200">
                             {t("shop.download", { defaultValue: "Download" })}
                           </a>

@@ -73,7 +73,7 @@ describe("ClipGeneratorSection is wired to the clipGeneratorSection namespace", 
 
 describe("clipGeneratorSection catalog parity across all 10 catalogs", () => {
   it("en carries the full namespace (115 keys, flattened)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(115);
+    expect(Object.keys(CATS.en!).length).toBe(117);
   });
 
   it("every catalog carries the same key set, non-empty, English-verbatim UNREVIEWED", () => {
@@ -89,7 +89,7 @@ describe("clipGeneratorSection catalog parity across all 10 catalogs", () => {
 
   it("every literal clipGeneratorSection key in the component resolves in en", () => {
     const refs = new Set([...src.matchAll(/clipGeneratorSection\.([A-Za-z0-9.]+)/g)].map((m) => m[1]!));
-    expect(refs.size).toBe(115);
+    expect(refs.size).toBe(117);
     for (const r of refs) expect(CATS.en![r], r).toBeTypeOf("string");
   });
 

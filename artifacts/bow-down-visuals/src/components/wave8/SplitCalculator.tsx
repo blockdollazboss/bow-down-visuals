@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useTranslation } from "react-i18next";
 import { getCreditCost } from "@/lib/credit-costs";
+import i18n from "@/lib/i18n";
 
 /* jsPDF loads on demand inside buildSplitPdf — a static import
    dragged the ~400 KB library into the first load of /coach (via
@@ -114,7 +115,7 @@ async function buildSplitPdf(data: FinalizedSheet): Promise<void> {
   doc.setTextColor(...GOLD);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(20);
-  doc.text("ROYALTY SPLIT SHEET", 15, y);
+  doc.text(i18n.t("splitCalculator.royaltySPLITSHEET"), 15, y);
   y += 7;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
@@ -134,7 +135,7 @@ async function buildSplitPdf(data: FinalizedSheet): Promise<void> {
   const finDate = new Date(data.finalizedAt).toLocaleDateString("en-US", {
     year: "numeric", month: "long", day: "numeric",
   });
-  doc.text(`Finalized: ${finDate}   |   Sheet code: ${data.sheetCode}`, 15, y);
+  doc.text(i18n.t("splitCalculator.finalizedFinDateSheetCodeSheetCode", { finDate: finDate, sheetCode: data.sheetCode }), 15, y);
   y += 12;
 
   /* table header */
@@ -197,8 +198,8 @@ async function buildSplitPdf(data: FinalizedSheet): Promise<void> {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
     doc.setTextColor(150, 150, 150);
-    doc.text(`Signature - ${c.name.slice(0, 32)}`, 15, y);
-    doc.text("Date", 120, y);
+    doc.text(i18n.t("splitCalculator.signatureSlice", { slice: c.name.slice(0, 32) }), 15, y);
+    doc.text(i18n.t("splitCalculator.date"), 120, y);
     y += 11;
   }
 
@@ -206,7 +207,7 @@ async function buildSplitPdf(data: FinalizedSheet): Promise<void> {
   doc.setFontSize(9);
   doc.setTextColor(130, 130, 130);
   doc.text(
-    "This sheet records the royalty split agreed between the parties named above.",
+    i18n.t("splitCalculator.thisSheetRecordsRoyaltySplit"),
     15, Math.min(y, 285),
   );
 
@@ -398,7 +399,7 @@ export default function SplitCalculator() {
     setLedgerMsg((prev) => ({ ...prev, [sheet.id]: "" }));
     const totalCents = Math.round(dollars * 100);
     const shares = splitCents(totalCents, sheet.collaborators.map((c) => c.pct));
-    const category = `Royalties — ${sheet.songTitle}`.slice(0, 60);
+    const category = i18n.t("splitCalculator.royaltiesSongTitle", { songTitle: sheet.songTitle }).slice(0, 60);
     let ok = 0;
     for (let i = 0; i < sheet.collaborators.length; i++) {
       const c = sheet.collaborators[i]!;
@@ -413,7 +414,7 @@ export default function SplitCalculator() {
             type: "income",
             category,
             amountCents: shares[i],
-            note: `${c.name} ${c.pct}% split`.slice(0, 280),
+            note: i18n.t("splitCalculator.cnamePctSplit", { cName: c.name, pct: c.pct }).slice(0, 280),
             date: todayYmd(),
           }),
         });
@@ -639,7 +640,7 @@ export default function SplitCalculator() {
                           <th className="px-4 py-2 font-bold">{t("wave8.splits.name")}</th>
                           <th className="px-4 py-2 font-bold">{t("wave8.splits.role")}</th>
                           <th className="px-4 py-2 text-right font-bold">{t("wave8.splits.sharePct")}</th>
-                          <th className="px-4 py-2 text-right font-bold" aria-label="ledger status" />
+                          <th className="px-4 py-2 text-right font-bold" aria-label={t("splitCalculator.ledgerStatus")} />
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-white/[0.06]">

@@ -38,6 +38,7 @@ import {
   draftsFromPresented, splitsPayload, validateSplitsDraft,
   type SplitCoSellerDraft,
 } from "@/lib/splits-editor";
+import i18n from "@/lib/i18n";
 
 /* ─── My Shop — the customer storefront builder ──────────────────────────
    Your own shop on the Bow Down Visuals platform. Shop/product CRUD is
@@ -129,9 +130,9 @@ const ghostBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] px-4 py-2.5 text-sm font-semibold text-white/80 transition hover:bg-white/[0.07] hover:text-white disabled:opacity-50 disabled:pointer-events-none";
 
 export default function MyShop() {
-  usePageTitle("My Shop", "Your own storefront on Bow Down Visuals — sell products with AI-written descriptions, images, and your own domain.");
-  const isLight = useIsLightTheme();
   const { t, i18n } = useTranslation();
+  usePageTitle(t("myShop.heading"), t("myShop.yourOwnStorefrontOnBow"));
+  const isLight = useIsLightTheme();
   const { user, getAccessToken, refreshProfile } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
   const [shops, setShops] = useState<Shop[]>([]);
@@ -278,7 +279,7 @@ export default function MyShop() {
          it would blind the seller to their own paused stock. */
       const pub = await authed(`/api/shops/${shop.id}/products`);
       const data = (await pub.json().catch(() => ({}))) as { products?: Product[] };
-      if (!pub.ok) throw new Error("products load failed");
+      if (!pub.ok) throw new Error(i18n.t("myShop.productsLoadFailed"));
       setProducts(data.products ?? []);
     } catch {
       setProductsLoadError(true);
@@ -525,7 +526,7 @@ export default function MyShop() {
     if (!activeShop || !editingProduct || bumpSaving) return;
     const pct = Number.parseInt(bumpPercent, 10);
     if (!Number.isInteger(pct) || pct < 0 || pct > 90) {
-      setBumpMsg("Percent off must be a whole number from 0 to 90.");
+      setBumpMsg(i18n.t("myShop.percentOffMustBeWhole"));
       return;
     }
     setBumpSaving(true);
@@ -544,19 +545,19 @@ export default function MyShop() {
         error?: string;
         message?: string;
       };
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not save the add-on offer."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("myShop.couldNotSaveAddOn")));
       setProducts((ps) =>
         ps.map((x) => (x.id === editingProduct.id ? { ...x, bumpConfig: data.bumpConfig ?? null } : x)),
       );
       setBumpMsg(
         !bumpTargetId
-          ? "Add-on offer removed."
+          ? i18n.t("myShop.addOnOfferRemoved")
           : data.offerLive
-            ? "Add-on is live — buyers can tick it at checkout."
-            : "Saved. The add-on isn't offered until it's active and priced.",
+            ? i18n.t("myShop.addOnIsLiveBuyers")
+            : i18n.t("myShop.savedAddOnIsnT"),
       );
     } catch (err) {
-      setBumpMsg(plainErrorText(err, "Could not save the add-on offer."));
+      setBumpMsg(plainErrorText(err, i18n.t("myShop.couldNotSaveAddOn")));
     } finally {
       setBumpSaving(false);
     }
@@ -603,12 +604,12 @@ export default function MyShop() {
         body: form,
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; name?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, "The file upload failed — nothing was saved. Try again, or paste a hosted URL for the file instead."));
+      if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, i18n.t("myShop.fileUploadFailedNothingWas")));
       setPDeliverableUrl(data.url);
       setPDeliverableName(data.name ?? file.name);
-      setPDeliverableMsg(`Attached: ${data.name ?? file.name} — buyers receive it after paying.`);
+      setPDeliverableMsg(i18n.t("myShop.attachedFileNameBuyersReceiveIt", { fileName: data.name ?? file.name }));
     } catch (err) {
-      setPDeliverableMsg(plainErrorText(err, "The file upload failed — nothing was saved."));
+      setPDeliverableMsg(plainErrorText(err, i18n.t("myShop.fileUploadFailedNothingWas2")));
     } finally {
       setPDeliverableUploading(false);
     }
@@ -625,7 +626,7 @@ export default function MyShop() {
     if (pAffiliates) {
       const pct = Number(pAffiliatePct);
       if (!Number.isFinite(pct) || pct <= 0 || pct > 100) {
-        setError("Set the commission you'll pay affiliates — a % of your cut, between 0 and 100.");
+        setError(i18n.t("myShop.setCommissionYouLlPay"));
         return;
       }
       affiliateBps = Math.round(pct * 100);
@@ -828,7 +829,7 @@ export default function MyShop() {
               <div>
                 <label htmlFor="myshop-create-handle" className="text-xs font-semibold text-white/50">{t("myShop.handleLabel")}</label>
                 <input id="myshop-create-handle" className={`${inputClass} mt-1 font-mono`} value={newHandle} onChange={(e) => setNewHandle(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} placeholder={t("myShop.handlePlaceholder")} maxLength={30} />
-                <p className="mt-1 text-[11px] text-white/35">3–30 characters: lowercase letters, numbers, and hyphens (no hyphen at the start or end).</p>
+                <p className="mt-1 text-[11px] text-white/35">{t("myShop.n330CharactersLowercaseLetters")}</p>
                 {newHandle.trim().length > 0 && shopHandleError(newHandle) && (
                   <p className="mt-1 text-[11px] text-red-300">{shopHandleError(newHandle)}</p>
                 )}
@@ -852,17 +853,14 @@ export default function MyShop() {
         ) : shopsLoadError ? (
           <div className={`mt-16 rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
             <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-            <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load your shops.</p>
-            <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-              Something went wrong on our end — your shops are safe, this page just couldn't load them.
-            </p>
+            <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("myShop.loadShopsFailed")}</p>
+            <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}> {t("myShop.somethingWentWrongOnOur")} </p>
             <button
               type="button"
               onClick={() => setShopsRetryNonce((n) => n + 1)}
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
             >
-              <RotateCcw className="h-4 w-4" /> Try again
-            </button>
+              <RotateCcw className="h-4 w-4" /> {t("myShop.tryAgain")} </button>
           </div>
         ) : shops.length === 0 && !showCreate ? (
           <div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.02] p-12 text-center">
@@ -907,8 +905,8 @@ export default function MyShop() {
                         onClick={async () => {
                           const url = `${window.location.origin}/shop/${activeShop.handle}`;
                           const shareData = {
-                            title: `${activeShop.name} — shop`,
-                            text: `Check out my shop: ${activeShop.name} 🛍️ Powered by Bow Down Visuals`,
+                            title: t("myShop.activeshopnameShop", { activeShopName: activeShop.name }),
+                            text: t("myShop.checkOutMyShopActiveShopName", { activeShopName: activeShop.name }),
                             url,
                           };
                           try {
@@ -919,7 +917,7 @@ export default function MyShop() {
                       >
                         <Share2 className="w-4 h-4" /> {t("myShop.shareShop", { defaultValue: "Share" })}
                       </button>
-                      <button aria-label="Delete shop" className={ghostBtn} onClick={deleteShop}>
+                      <button aria-label={t("myShop.deleteShop")} className={ghostBtn} onClick={deleteShop}>
                         <Trash2 className="w-4 h-4 text-red-400" />
                       </button>
                     </div>
@@ -972,7 +970,7 @@ export default function MyShop() {
                       same Save button, through the same PATCH. */}
                   <div className="mt-4 grid gap-4 md:grid-cols-2">
                     <div>
-                      <label htmlFor="myshop-layout-style" className="text-xs font-semibold text-white/50 flex items-center gap-1.5"><LayoutGrid className="w-3.5 h-3.5" /> Storefront layout</label>
+                      <label htmlFor="myshop-layout-style" className="text-xs font-semibold text-white/50 flex items-center gap-1.5"><LayoutGrid className="w-3.5 h-3.5" /> {t("myShop.storefrontLayout")}</label>
                       <select id="myshop-layout-style" className={`${inputClass} mt-1`} value={editLayout} onChange={(e) => setEditLayout(normalizeShopLayoutId(e.target.value))}>
                         {SHOP_LAYOUT_SPECS.map((s) => (
                           <option key={s.id} value={s.id}>{s.name}</option>
@@ -981,7 +979,7 @@ export default function MyShop() {
                       <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{SHOP_LAYOUT_SPECS.find((s) => s.id === editLayout)?.blurb}</p>
                     </div>
                     <div>
-                      <label htmlFor="myshop-font-style" className="text-xs font-semibold text-white/50 flex items-center gap-1.5"><Type className="w-3.5 h-3.5" /> Storefront type</label>
+                      <label htmlFor="myshop-font-style" className="text-xs font-semibold text-white/50 flex items-center gap-1.5"><Type className="w-3.5 h-3.5" /> {t("myShop.storefrontType")}</label>
                       <select id="myshop-font-style" className={`${inputClass} mt-1`} value={editFont} onChange={(e) => setEditFont(normalizeShopFontId(e.target.value))}>
                         {SHOP_FONT_SPECS.map((s) => (
                           <option key={s.id} value={s.id}>{s.name}</option>
@@ -996,7 +994,7 @@ export default function MyShop() {
                       what the seller sees here is what buyers get. */}
                   <div className="mt-5 overflow-hidden rounded-xl border border-white/10" data-testid="myshop-banner-preview">
                     <div data-dark-lock className="relative px-5 py-6" style={{ background: `linear-gradient(135deg, ${editBannerColor}, #000)` }}>
-                      <p className="text-[11px] font-bold uppercase tracking-[0.25em]" style={{ color: editAccentColor }}>Bow Down Visuals Shop</p>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.25em]" style={{ color: editAccentColor }}>{t("myShop.bowDownVisualsShop")}</p>
                       <p className="mt-1 text-2xl font-black text-white">{editName || activeShop.name}</p>
                       {editTagline && <p className="mt-1 text-sm text-white/70">{editTagline}</p>}
                       <p className="mt-3 text-sm font-black" style={{ color: editAccentColor }}>{centsToDisplay(2999, i18n.language)}</p>
@@ -1008,12 +1006,9 @@ export default function MyShop() {
                       data from lib/shop-starters, never JSX literals. */}
                   <div className="mt-6" data-testid="myshop-design-starters">
                     <h3 className="text-sm font-bold flex items-center gap-1.5">
-                      <Palette className="w-4 h-4 text-amber-300" /> Design starters
-                      <span className="text-[11px] font-semibold text-white/40">free — applies instantly</span>
+                      <Palette className="w-4 h-4 text-amber-300" /> {t("myShop.designStarters")} <span className="text-[11px] font-semibold text-white/40">{t("myShop.freeAppliesInstantly")}</span>
                     </h3>
-                    <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
-                      A starter sets your banner and accent colors — the two design settings your storefront renders. Your name, tagline, and about blurb stay exactly as they are.
-                    </p>
+                    <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}> {t("myShop.starterSetsYourBannerAnd")} </p>
                     <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       {SHOP_DESIGN_STARTERS.map((starter) => {
                         const applied = isStarterApplied(
@@ -1041,10 +1036,10 @@ export default function MyShop() {
                                 className={applied ? ghostBtn : goldBtn}
                                 disabled={applied || applyingStarterId !== null}
                                 onClick={() => applyStarter(starter)}
-                                aria-label={applied ? `${starter.name} applied` : `Apply the ${starter.name} design starter`}
+                                aria-label={applied ? `${starter.name} applied` : t("myShop.applyStarterNameDesignStarter", { starterName: starter.name })}
                               >
                                 {applying ? <Loader2 className="w-4 h-4 animate-spin" /> : applied ? <Check className="w-4 h-4" /> : null}
-                                {applied ? "Applied" : applying ? "Applying…" : "Apply"}
+                                {applied ? t("myShop.applied") : applying ? t("myShop.applying") : t("myShop.apply")}
                               </button>
                             </div>
                           </div>
@@ -1060,12 +1055,9 @@ export default function MyShop() {
                       Cards are data from lib/shop-starters. */}
                   <div className="mt-6" data-testid="myshop-look-starters">
                     <h3 className="text-sm font-bold flex items-center gap-1.5">
-                      <LayoutGrid className="w-4 h-4 text-amber-300" /> Look starters
-                      <span className="text-[11px] font-semibold text-white/40">free — applies instantly</span>
+                      <LayoutGrid className="w-4 h-4 text-amber-300" /> {t("myShop.lookStarters")} <span className="text-[11px] font-semibold text-white/40">{t("myShop.freeAppliesInstantly")}</span>
                     </h3>
-                    <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
-                      A look sets your storefront's layout and type — how products line up and the voice they're set in. Your colors, name, tagline, and about blurb stay exactly as they are.
-                    </p>
+                    <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}> {t("myShop.lookSetsYourStorefrontS")} </p>
                     <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                       {SHOP_LOOK_STARTERS.map((look) => {
                         const applied = isLookStarterApplied(
@@ -1095,10 +1087,10 @@ export default function MyShop() {
                                 className={applied ? ghostBtn : goldBtn}
                                 disabled={applied || applyingLookId !== null}
                                 onClick={() => applyLookStarter(look)}
-                                aria-label={applied ? `${look.name} applied` : `Apply the ${look.name} look starter`}
+                                aria-label={applied ? `${look.name} applied` : t("myShop.applyLookNameLookStarter", { lookName: look.name })}
                               >
                                 {applying ? <Loader2 className="w-4 h-4 animate-spin" /> : applied ? <Check className="w-4 h-4" /> : null}
-                                {applied ? "Applied" : applying ? "Applying…" : "Apply"}
+                                {applied ? t("myShop.applied") : applying ? t("myShop.applying") : t("myShop.apply")}
                               </button>
                             </div>
                           </div>
@@ -1155,7 +1147,7 @@ export default function MyShop() {
                     <div className={`mt-4 rounded-xl border p-5 ${isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/40" : "border-amber-400/25 bg-black/40"}`}>
                       <div className="flex items-center justify-between">
                         <h3 className="font-bold text-sm">{editingProduct ? t("myShop.editProduct") : t("myShop.newProduct")}</h3>
-                        <button aria-label="Close" className="text-white/40 hover:text-white" onClick={() => setShowProductForm(false)}><X className="w-4 h-4" /></button>
+                        <button aria-label={t("myShop.close")} className="text-white/40 hover:text-white" onClick={() => setShowProductForm(false)}><X className="w-4 h-4" /></button>
                       </div>
                       <div className="mt-3 grid gap-4 md:grid-cols-2">
                         <div>
@@ -1181,7 +1173,7 @@ export default function MyShop() {
                         <label htmlFor="myshop-product-image-url" className="text-xs font-semibold text-white/50">{t("myShop.productImageLabel")}</label>
                         {pImageUrl ? (
                           <div className="mt-1 flex items-center gap-3">
-                            <img src={pImageUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={pName || "Product"} className="h-16 w-16 rounded-lg object-cover border border-white/15" />
+                            <img src={pImageUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={pName || t("myShop.productFallback")} className="h-16 w-16 rounded-lg object-cover border border-white/15" />
                             <button className="text-xs text-white/40 underline" onClick={() => setPImageUrl("")}>{t("myShop.removeImage")}</button>
                           </div>
                         ) : (
@@ -1213,34 +1205,34 @@ export default function MyShop() {
                           imageUrl={pImageUrl.trim() || null}
                           value={pImageAlt}
                           onChange={setPImageAlt}
-                          label="Describe the product photo for screen readers"
+                          label={t("myShop.describeProductPhotoForScreen")}
                           context={pName || undefined}
                         />
                       </div>
                       {/* Digital delivery (payfix lane 4): the product kind +
                           the file a digital buyer receives after paying. */}
                       <div className={`mt-4 rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-[#FBF3DC]/70" : "border-white/10 bg-black/30"}`}>
-                        <label htmlFor="myshop-product-type" className="text-xs font-semibold text-white/50">Product type</label>
+                        <label htmlFor="myshop-product-type" className="text-xs font-semibold text-white/50">{t("myShop.productType")}</label>
                         <select
                           id="myshop-product-type"
                           className="mt-1 w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm text-white outline-none"
                           value={pProductType}
                           onChange={(e) => setPProductType(e.target.value === "digital" ? "digital" : "physical")}
                         >
-                          <option value="physical">Physical — shipped / in person</option>
-                          <option value="digital">Digital — buyer downloads after paying</option>
+                          <option value="physical">{t("myShop.physicalShippedInPerson")}</option>
+                          <option value="digital">{t("myShop.digitalBuyerDownloadsAfterPaying")}</option>
                         </select>
                         {pProductType === "digital" && (
                           <div className="mt-3">
-                            <label htmlFor="myshop-deliverable-url" className="text-xs font-semibold text-white/50">Deliverable file — what the buyer receives</label>
+                            <label htmlFor="myshop-deliverable-url" className="text-xs font-semibold text-white/50">{t("myShop.deliverableFileWhatBuyerReceives")}</label>
                             <div className="mt-1 flex flex-wrap items-center gap-2">
                               <label className={`${ghostBtn} cursor-pointer`}>
                                 {pDeliverableUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                                <span className="text-xs">{pDeliverableUrl ? "Replace file" : "Upload file"}</span>
+                                <span className="text-xs">{pDeliverableUrl ? t("myShop.replaceFile") : t("myShop.uploadFile")}</span>
                                 <input
                                   type="file"
                                   className="hidden"
-                                  aria-label="Upload the deliverable file"
+                                  aria-label={t("myShop.uploadDeliverableFile")}
                                   disabled={pDeliverableUploading}
                                   onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadDeliverable(f); e.target.value = ""; }}
                                 />
@@ -1252,11 +1244,9 @@ export default function MyShop() {
                               className="mt-2 w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs text-white placeholder:text-white/50 outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
                               value={pDeliverableUrl}
                               onChange={(e) => setPDeliverableUrl(e.target.value)}
-                              placeholder="…or paste a hosted file URL (https://…)"
+                              placeholder={t("myShop.orPasteHostedFileURL")}
                             />
-                            <p className="mt-1 text-[11px] leading-relaxed text-white/40">
-                              Required for digital products. The file stays hidden — a buyer sees it only in their own library after their payment goes through.
-                            </p>
+                            <p className="mt-1 text-[11px] leading-relaxed text-white/40"> {t("myShop.requiredForDigitalProductsFile")} </p>
                             {pDeliverableMsg && <p className="mt-1.5 text-xs text-amber-200/90">{pDeliverableMsg}</p>}
                             {/* Product pre-orders (Stack 20 item 1): sell it before
                                 release day — charged at order, delivered at release. */}
@@ -1342,23 +1332,20 @@ export default function MyShop() {
                             onChange={(e) => setPAffiliates(e.target.checked)}
                             className="h-4 w-4 accent-amber-400"
                           />
-                          <span className="text-sm font-semibold">Let fans resell this product (affiliates)</span>
+                          <span className="text-sm font-semibold">{t("myShop.letFansResellThisProduct")}</span>
                         </label>
-                        <p className="mt-1 text-xs text-white/45">
-                          Fans get a share link from the Earnings page. When someone buys through it, they earn the commission
-                          you set — paid out of <em>your</em> cut, never added to the buyer&apos;s price. The {STOREFRONT_PLATFORM_FEE_PCT}% platform fee doesn&apos;t change.
-                        </p>
+                        <p className="mt-1 text-xs text-white/45"> {t("myShop.fansGetShareLinkFrom")} <em>{t("myShop.your")}</em> {t("myShop.cutNeverAddedToBuyer")} {STOREFRONT_PLATFORM_FEE_PCT}{t("myShop.platformFeeDoesnTChange")} </p>
                         {pAffiliates && (
                           <div className="mt-3 flex items-center gap-2">
-                            <label className="text-xs font-semibold text-white/50">Commission you pay</label>
-                            <input aria-label="Commission you pay"
+                            <label className="text-xs font-semibold text-white/50">{t("myShop.commissionYouPay")}</label>
+                            <input aria-label={t("myShop.commissionYouPay")}
                               className="w-24 rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm text-white outline-none"
                               value={pAffiliatePct}
                               onChange={(e) => setPAffiliatePct(e.target.value)}
                               placeholder="10"
                               inputMode="decimal"
                             />
-                            <span className="text-sm text-white/60">% of your cut</span>
+                            <span className="text-sm text-white/60">{t("myShop.ofYourCut")}</span>
                           </div>
                         )}
                       </div>
@@ -1376,22 +1363,20 @@ export default function MyShop() {
                       </div>
                       {editingProduct && (
                         <div className="mt-4 rounded-xl border border-amber-400/25 bg-amber-400/[0.04] p-4">
-                          <label className="text-xs font-semibold text-white/50">
-                            Add-on offer — one more thing buyers can tick at checkout
-                          </label>
+                          <label className="text-xs font-semibold text-white/50"> {t("myShop.addOnOfferOneMore")} </label>
                           <div className="mt-2 flex flex-wrap items-center gap-2">
                             <select
                               className="min-w-[200px] flex-1 rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm text-white outline-none"
                               value={bumpTargetId}
                               onChange={(e) => setBumpTargetId(e.target.value)}
-                              aria-label="Add-on product"
+                              aria-label={t("myShop.addOnProduct")}
                             >
-                              <option value="">No add-on</option>
+                              <option value="">{t("myShop.noAddOn")}</option>
                               {products
                                 .filter((x) => x.id !== editingProduct.id && x.price_cents > 0)
                                 .map((x) => (
                                   <option key={x.id} value={x.id}>
-                                    {x.name} — ${(x.price_cents / 100).toFixed(2)}{x.status === "paused" ? " (paused)" : ""}
+                                    {x.name} — ${(x.price_cents / 100).toFixed(2)}{x.status === "paused" ? t("myShop.paused") : ""}
                                   </option>
                                 ))}
                             </select>
@@ -1401,19 +1386,16 @@ export default function MyShop() {
                                 value={bumpPercent}
                                 onChange={(e) => setBumpPercent(e.target.value)}
                                 inputMode="numeric"
-                                aria-label="Percent off the add-on"
+                                aria-label={t("myShop.percentOffAddOn")}
                               />
-                              <span className="text-xs text-white/50">% off</span>
+                              <span className="text-xs text-white/50">{t("myShop.off")}</span>
                             </div>
                             <button className={ghostBtn} onClick={saveBump} disabled={bumpSaving}>
                               {bumpSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                              <span className="text-xs">Save add-on</span>
+                              <span className="text-xs">{t("myShop.saveAddOn")}</span>
                             </button>
                           </div>
-                          <p className="mt-2 text-[11px] leading-relaxed text-white/40">
-                            The add-on sells at its own price (or your % off it) in the same checkout — one charge.
-                            The platform fee stays the flat {STOREFRONT_PLATFORM_FEE_PCT}%. A discount code never discounts the add-on.
-                          </p>
+                          <p className="mt-2 text-[11px] leading-relaxed text-white/40"> {t("myShop.addOnSellsAtIts")} {STOREFRONT_PLATFORM_FEE_PCT}{t("myShop.discountCodeNeverDiscountsAdd")} </p>
                           {bumpMsg && <p className="mt-1.5 text-xs text-amber-200/90">{bumpMsg}</p>}
                         </div>
                       )}
@@ -1433,17 +1415,14 @@ export default function MyShop() {
                   {productsLoadError ? (
                     <div className={`mt-6 rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
                       <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-                      <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load your products.</p>
-                      <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-                        Something went wrong on our end — your products are safe, this shop just couldn't load them.
-                      </p>
+                      <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("myShop.couldnTLoadYourProducts")}</p>
+                      <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}> {t("myShop.somethingWentWrongOnOur2")} </p>
                       <button
                         type="button"
                         onClick={() => { if (activeShop) loadProducts(activeShop); }}
                         className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
                       >
-                        <RotateCcw className="h-4 w-4" /> Try again
-                      </button>
+                        <RotateCcw className="h-4 w-4" /> {t("myShop.tryAgain")} </button>
                     </div>
                   ) : products.length === 0 && !showProductForm ? (
                     <p className="mt-6 text-sm text-white/40 text-center py-8">{t("myShop.noProducts")}</p>
@@ -1495,7 +1474,7 @@ export default function MyShop() {
                 {/* Verified-purchase reviews for this shop's products —
                     respond + flag/hide moderation, docked in the
                     seller's shop dashboard (Stack-100 #3, #14). */}
-                <SectionBoundary name="myshop-reviews"><SellerReviewsPanel productType="shop_product" heading="Shop reviews" /></SectionBoundary>
+                <SectionBoundary name="myshop-reviews"><SellerReviewsPanel productType="shop_product" heading={t("myShop.shopReviews")} /></SectionBoundary>
 
                 <SectionBoundary name="myshop-discounts"><DiscountCodesCard shop={activeShop} authed={authed} /></SectionBoundary>
 
@@ -1811,7 +1790,7 @@ function DomainManager({
           )}
           <p className="text-xs text-white/45">
             {t("myShop.cnamePrefix")} <span className="font-mono text-white/70">@</span> →{" "}
-            <span className="font-mono text-white/70">cname.bowdownvisuals.com</span>
+            <span className="font-mono text-white/70">{t("myShop.cnameBowdownvisualsCom")}</span>
           </p>
           <div className="flex gap-2">
             <button onClick={verify} disabled={verifying} className={goldBtn}>

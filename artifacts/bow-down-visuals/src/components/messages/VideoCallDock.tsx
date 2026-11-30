@@ -9,6 +9,7 @@ import {
   CALL_PING_FRAME, formatCallDuration,
   type CallHistoryEntry, type CallServerEvent, type IceConfig, type SignalData,
 } from "@/lib/video-call";
+import { useTranslation } from "react-i18next";
 
 /* ─── VideoCallDock — 1:1 video calls INSIDE Messages (Phase 1) ───────
    Docked in the Messages page, never a standalone surface: the call
@@ -49,6 +50,7 @@ export function VideoCallDock(props: {
   /** Lets the thread's "Call back" history button reach startCall. */
   registerStarter?: (fn: (() => void) | null) => void;
 }) {
+  const { t } = useTranslation();
   const { api, getAccessToken, currentUserId } = props;
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [notice, setNotice] = useState<string | null>(null);
@@ -130,7 +132,7 @@ export function VideoCallDock(props: {
       }
       pendingIceRef.current.delete(pending.callId);
     } catch {
-      settleToIdle("The call couldn't connect — camera or mic permission is needed for video calls.");
+      settleToIdle(t("videoCallDock.callCouldnTConnectCamera"));
     }
   }, [makePeer, settleToIdle]);
 
@@ -169,23 +171,23 @@ export function VideoCallDock(props: {
       }
       case "call.declined": {
         if (cur.kind !== "idle" && cur.call.id === ev.callId) {
-          settleToIdle("They declined the video call.");
+          settleToIdle(t("videoCallDock.theyDeclinedVideoCall"));
         }
         return;
       }
       case "call.busy": {
         if (cur.kind === "outgoing" && cur.call.id === ev.callId) {
-          settleToIdle("They're on another call right now.");
+          settleToIdle(t("videoCallDock.theyReOnAnotherCall"));
         }
         return;
       }
       case "call.ended": {
         if (cur.kind === "idle" || cur.call.id !== ev.callId) return;
         const note =
-          ev.status === "missed" && cur.kind === "incoming" ? "Missed video call."
-          : ev.status === "missed" ? "No answer — the ring timed out."
-          : ev.status === "blocked" ? "The call ended — this conversation is blocked."
-          : ev.status === "failed" ? "The call couldn't connect."
+          ev.status === "missed" && cur.kind === "incoming" ? t("videoCallDock.missedVideoCall")
+          : ev.status === "missed" ? t("videoCallDock.noAnswerRingTimedOut")
+          : ev.status === "blocked" ? t("videoCallDock.callEndedThisConversationIs")
+          : ev.status === "failed" ? t("videoCallDock.callCouldnTConnect")
           : undefined;
         settleToIdle(note);
         return;
@@ -263,7 +265,7 @@ export function VideoCallDock(props: {
         call: CallHistoryEntry; ice: IceConfig; busy?: boolean;
       };
       if (d.busy) {
-        setNotice("They're on another call right now.");
+        setNotice(t("videoCallDock.theyReOnAnotherCall"));
         propsRef.current.onCallsChanged();
         return;
       }
@@ -272,7 +274,7 @@ export function VideoCallDock(props: {
       const peer = makePeer(d.call.id);
       await peer.startOutgoing(d.ice);
     } catch (e) {
-      setNotice(plainErrorText(e, "Couldn't start the call — try again."));
+      setNotice(plainErrorText(e, t("videoCallDock.couldnTStartCallTry")));
       teardownPeer();
       setPhase({ kind: "idle" });
     }
@@ -293,7 +295,7 @@ export function VideoCallDock(props: {
       setPhase({ kind: "live", call: cur.call, answeredAt: Date.now() });
       await maybeAccept();
     } catch (e) {
-      settleToIdle(plainErrorText(e, "Couldn't answer — try again."));
+      settleToIdle(plainErrorText(e, t("videoCallDock.couldnTAnswerTryAgain")));
     }
   }, [api, maybeAccept, settleToIdle]);
 
@@ -327,7 +329,7 @@ export function VideoCallDock(props: {
 
   const flip = useCallback(() => {
     void peerRef.current?.flipCamera().catch(() => {
-      setNotice("Couldn't switch cameras on this device.");
+      setNotice(t("videoCallDock.couldnTSwitchCamerasOn"));
     });
   }, []);
 
@@ -341,7 +343,7 @@ export function VideoCallDock(props: {
         <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#e8c86a]/10 px-4 py-2 text-sm text-[#e8c86a]"
           data-testid="video-call-notice">
           <span>{notice}</span>
-          <button aria-label="Dismiss" type="button" onClick={() => setNotice(null)} title="Dismiss" className="text-[#e8c86a]/70 hover:text-[#e8c86a]">
+          <button aria-label={t("videoCallDock.dismiss")} type="button" onClick={() => setNotice(null)} title={t("videoCallDock.dismiss")} className="text-[#e8c86a]/70 hover:text-[#e8c86a]">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -349,19 +351,16 @@ export function VideoCallDock(props: {
 
       {phase.kind === "idle" && props.activeConversationId && props.activeStatus === "inbox" && (
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
-          <p className="text-xs text-white/40">Video is peer-to-peer — nothing is recorded or stored.</p>
+          <p className="text-xs text-white/40">{t("videoCallDock.videoIsPeerToPeer")}</p>
           <button type="button" onClick={() => { void startCall(); }}
             data-testid="video-call-button"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#e8c86a] px-4 py-1.5 text-sm font-bold text-black transition hover:bg-[#f2d67c]">
-            <Video className="h-4 w-4" /> Video call
-          </button>
+            <Video className="h-4 w-4" /> {t("videoCallDock.videoCall")}</button>
         </div>
       )}
       {phase.kind === "idle" && props.activeConversationId && props.activeStatus !== "inbox" && (
         <div className="border-b border-white/10 px-4 py-2.5" data-testid="video-call-gated-note">
-          <p className="text-xs text-white/40">
-            Video calls open once you're both in each other's inbox — a message request has to be accepted first.
-          </p>
+          <p className="text-xs text-white/40">{t("videoCallDock.videoCallsOpenOnceYou")}</p>
         </div>
       )}
 
@@ -372,25 +371,20 @@ export function VideoCallDock(props: {
               <PhoneIncoming className="h-5 w-5 animate-pulse" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-bold">{phase.callerName} is calling…</p>
-              <p className="text-xs text-white/50">Incoming video call — answering turns your camera and mic on.</p>
+              <p className="font-bold">{phase.callerName} {t("videoCallDock.isCalling")}</p>
+              <p className="text-xs text-white/50">{t("videoCallDock.incomingVideoCallAnsweringTurns")}</p>
             </div>
             {phase.call.conversationId !== props.activeConversationId && (
               <button type="button" onClick={() => props.onOpenConversation(phase.call.conversationId)}
-                className="rounded-full border border-white/25 px-3 py-1.5 text-sm font-semibold text-white/80 hover:border-[#e8c86a]/60 hover:text-[#e8c86a]">
-                Open thread
-              </button>
+                className="rounded-full border border-white/25 px-3 py-1.5 text-sm font-semibold text-white/80 hover:border-[#e8c86a]/60 hover:text-[#e8c86a]">{t("videoCallDock.openThread")}</button>
             )}
             <button type="button" onClick={() => { void declineCall(); }}
               data-testid="video-call-decline"
-              className="rounded-full border border-red-400/50 px-4 py-1.5 text-sm font-bold text-red-300 hover:bg-red-400/10">
-              Decline
-            </button>
+              className="rounded-full border border-red-400/50 px-4 py-1.5 text-sm font-bold text-red-300 hover:bg-red-400/10">{t("videoCallDock.decline")}</button>
             <button type="button" onClick={() => { void acceptCall(); }}
               data-testid="video-call-accept"
               className="inline-flex items-center gap-1.5 rounded-full bg-[#e8c86a] px-4 py-1.5 text-sm font-bold text-black hover:bg-[#f2d67c]">
-              <Video className="h-4 w-4" /> Answer
-            </button>
+              <Video className="h-4 w-4" /> {t("videoCallDock.answer")}</button>
           </div>
         </div>
       )}
@@ -403,7 +397,7 @@ export function VideoCallDock(props: {
               className="aspect-video w-full bg-black object-cover" />
             {!remoteStream && (
               <div className="absolute inset-0 flex items-center justify-center text-sm text-white/50">
-                {phase.kind === "outgoing" ? `Calling ${props.otherName}… waiting for them to answer.` : "Connecting video…"}
+                {phase.kind === "outgoing" ? t("videoCallDock.callingOtherNameWaitingForThem", { otherName: props.otherName }) : t("videoCallDock.connectingVideo")}
               </div>
             )}
             <video ref={localVideoRef} autoPlay playsInline muted
@@ -416,31 +410,28 @@ export function VideoCallDock(props: {
               </span>
             )}
             {cameraOff && (
-              <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white/80">
-                Your camera is off
-              </span>
+              <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white/80">{t("videoCallDock.yourCameraIsOff")}</span>
             )}
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
             <button type="button" onClick={toggleMute}
               data-testid="video-call-mute"
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${muted ? "bg-red-400/20 text-red-200" : "border border-white/20 text-white/80 hover:border-[#e8c86a]/60 hover:text-[#e8c86a]"}`}>
-              {muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />} {muted ? "Unmute" : "Mute"}
+              {muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />} {muted ? t("videoCallDock.unmute") : t("videoCallDock.mute")}
             </button>
             <button type="button" onClick={toggleCamera}
               data-testid="video-call-camera"
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${cameraOff ? "bg-red-400/20 text-red-200" : "border border-white/20 text-white/80 hover:border-[#e8c86a]/60 hover:text-[#e8c86a]"}`}>
-              {cameraOff ? <VideoOff className="h-4 w-4" /> : <Video className="h-4 w-4" />} {cameraOff ? "Camera on" : "Camera off"}
+              {cameraOff ? <VideoOff className="h-4 w-4" /> : <Video className="h-4 w-4" />} {cameraOff ? t("videoCallDock.cameraOn") : t("videoCallDock.cameraOff")}
             </button>
             <button type="button" onClick={flip}
               data-testid="video-call-flip"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white/80 hover:border-[#e8c86a]/60 hover:text-[#e8c86a]">
-              <SwitchCamera className="h-4 w-4" /> Flip
-            </button>
+              <SwitchCamera className="h-4 w-4" /> {t("videoCallDock.flip")}</button>
             <button type="button" onClick={() => { void endCall(); }}
               data-testid="video-call-end"
               className="inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-2 text-sm font-bold text-white hover:bg-red-400">
-              <PhoneOff className="h-4 w-4" /> {phase.kind === "outgoing" ? "Cancel" : "End call"}
+              <PhoneOff className="h-4 w-4" /> {phase.kind === "outgoing" ? t("videoCallDock.cancel") : t("videoCallDock.endCall")}
             </button>
           </div>
         </div>

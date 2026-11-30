@@ -13,6 +13,8 @@ import {
   FX_CHAIN_MAX_STEPS,
   FX_EQ_MAX_BANDS,
 } from "@/lib/stem-fx-chain";
+import i18n from "../../../lib/i18n";
+import { useTranslation } from "react-i18next";
 
 /* ── Per-stem parametric FX chain editor (Wave 3 #16) ───────────────────
    Docked inside the stem's Effects panel in the Music Studio desk, under
@@ -23,11 +25,11 @@ import {
    Audio parameter — nothing is decorative. */
 
 const FX_STEP_LABELS: Record<FxStepType, string> = {
-  eq: "EQ",
-  compressor: "Compressor",
-  saturation: "Saturation",
-  reverb: "Reverb",
-  delay: "Delay",
+  eq: i18n.t("stemFxChainEditor.eq"),
+  compressor: i18n.t("stemFxChainEditor.compressor"),
+  saturation: i18n.t("stemFxChainEditor.saturation"),
+  reverb: i18n.t("stemFxChainEditor.reverb"),
+  delay: i18n.t("stemFxChainEditor.delay"),
 };
 
 const FX_STEP_TYPES = Object.keys(FX_STEP_LABELS) as FxStepType[];
@@ -41,11 +43,12 @@ export function StemFxChainEditor({
   onChange: (next: FxStep[]) => void;
   stemId: string;
 }) {
+  const { t } = useTranslation();
   const atMax = chain.length >= FX_CHAIN_MAX_STEPS;
   return (
     <div className="space-y-3" data-testid={`stem-fx-chain-${stemId}`}>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] font-bold text-white/50 mr-1">FX chain — add:</span>
+        <span className="text-[11px] font-bold text-white/50 mr-1">{t("stemFxChainEditor.fxChainAdd")}</span>
         {FX_STEP_TYPES.map((type) => (
           <button
             key={type}
@@ -59,19 +62,13 @@ export function StemFxChainEditor({
           </button>
         ))}
         {chain.length === 0 && (
-          <span className="text-[11px] text-white/35">
-            No chain yet — this stem uses the preset effects above. Add a step and the chain takes
-            over: parametric EQ, compression and more, in the order you set.
-          </span>
+          <span className="text-[11px] text-white/35">{t("stemFxChainEditor.noChainYetThisStem")}</span>
         )}
       </div>
 
       {chain.length > 0 && (
-        <p className="text-[11px] leading-relaxed text-amber-200/70">
-          Chain active — exports and the preview render this chain{" "}
-          <span className="font-bold">instead of</span> the preset effects above. Steps run top to
-          bottom.
-        </p>
+        <p className="text-[11px] leading-relaxed text-amber-200/70">{t("stemFxChainEditor.chainActiveExportsAndPreview")}{" "}
+          <span className="font-bold">{t("stemFxChainEditor.insteadOf")}</span> {t("stemFxChainEditor.presetEffectsAboveStepsRun")}</p>
       )}
 
       {chain.map((step, idx) => (
@@ -91,7 +88,7 @@ export function StemFxChainEditor({
             <div className="ml-auto flex items-center gap-1">
               <button
                 type="button"
-                aria-label="Move earlier in the chain" title="Move earlier in the chain"
+                aria-label={t("stemFxChainEditor.moveEarlierInChain")} title={t("stemFxChainEditor.moveEarlierInChain")}
                 onClick={() => onChange(moveStemFxStep(chain, step.id, idx - 1))}
                 className="px-2 py-1 rounded-md text-[11px] font-bold bg-white/[0.04] text-white/60 hover:text-white"
               >
@@ -99,7 +96,7 @@ export function StemFxChainEditor({
               </button>
               <button
                 type="button"
-                aria-label="Move later in the chain" title="Move later in the chain"
+                aria-label={t("stemFxChainEditor.moveLaterInChain")} title={t("stemFxChainEditor.moveLaterInChain")}
                 onClick={() => onChange(moveStemFxStep(chain, step.id, idx + 1))}
                 className="px-2 py-1 rounded-md text-[11px] font-bold bg-white/[0.04] text-white/60 hover:text-white"
               >
@@ -109,11 +106,11 @@ export function StemFxChainEditor({
                 active={step.enabled}
                 onClick={() => onChange(patchFxStep(chain, step.id, { enabled: !step.enabled }))}
               >
-                {step.enabled ? "On" : "Off"}
+                {step.enabled ? t("stemFxChainEditor.on") : t("stemFxChainEditor.off")}
               </Chip>
               <button
                 type="button"
-                aria-label="Remove step" title="Remove step"
+                aria-label={t("stemFxChainEditor.removeStep")} title={t("stemFxChainEditor.removeStep")}
                 onClick={() => onChange(removeFxStep(chain, step.id))}
                 className="px-2 py-1 rounded-md text-[11px] font-bold bg-white/[0.04] text-red-300 hover:text-red-200"
               >
@@ -126,8 +123,8 @@ export function StemFxChainEditor({
             <div className="space-y-2">
               {(step.bands ?? []).map((band, bi) => (
                 <div key={bi} className="grid grid-cols-[52px_1fr_1fr_1fr_auto] items-center gap-2">
-                  <span className="text-[10px] font-bold text-white/45">Band {bi + 1}</span>
-                  <Field label="Freq Hz" hint={String(Math.round(band.freq))}>
+                  <span className="text-[10px] font-bold text-white/45">{t("stemFxChainEditor.band")} {bi + 1}</span>
+                  <Field label={t("stemFxChainEditor.freqHz")} hint={String(Math.round(band.freq))}>
                     <Slider
                       value={[Math.log10(band.freq)]}
                       min={Math.log10(20)}
@@ -142,7 +139,7 @@ export function StemFxChainEditor({
                       }
                     />
                   </Field>
-                  <Field label="Gain dB" hint={`${band.gain.toFixed(1)}`}>
+                  <Field label={t("stemFxChainEditor.gainDB")} hint={`${band.gain.toFixed(1)}`}>
                     <Slider
                       value={[band.gain]}
                       min={-24}
@@ -153,7 +150,7 @@ export function StemFxChainEditor({
                       }
                     />
                   </Field>
-                  <Field label="Q" hint={band.q.toFixed(1)}>
+                  <Field label={t("stemFxChainEditor.q")} hint={band.q.toFixed(1)}>
                     <Slider
                       value={[band.q]}
                       min={0.3}
@@ -166,7 +163,7 @@ export function StemFxChainEditor({
                   </Field>
                   <button
                     type="button"
-                    aria-label="Remove band" title="Remove band"
+                    aria-label={t("stemFxChainEditor.removeBand")} title={t("stemFxChainEditor.removeBand")}
                     onClick={() => onChange(removeEqBand(chain, step.id, bi))}
                     className="text-red-300/70 hover:text-red-200 text-xs font-bold px-1"
                   >
@@ -179,16 +176,14 @@ export function StemFxChainEditor({
                   type="button"
                   onClick={() => onChange(addEqBand(chain, step.id))}
                   className="text-[11px] font-bold text-amber-300/90 hover:text-amber-200"
-                >
-                  + Add band
-                </button>
+                >{t("stemFxChainEditor.addBand")}</button>
               )}
             </div>
           )}
 
           {step.type === "compressor" && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <Field label="Threshold dB" hint={`${step.thresholdDb ?? -18}`}>
+              <Field label={t("stemFxChainEditor.thresholdDB")} hint={`${step.thresholdDb ?? -18}`}>
                 <Slider
                   value={[step.thresholdDb ?? -18]}
                   min={-60}
@@ -199,7 +194,7 @@ export function StemFxChainEditor({
                   }
                 />
               </Field>
-              <Field label="Ratio" hint={`${(step.ratio ?? 3).toFixed(1)}:1`}>
+              <Field label={t("stemFxChainEditor.ratio")} hint={`${(step.ratio ?? 3).toFixed(1)}:1`}>
                 <Slider
                   value={[step.ratio ?? 3]}
                   min={1}
@@ -210,7 +205,7 @@ export function StemFxChainEditor({
                   }
                 />
               </Field>
-              <Field label="Attack ms" hint={`${step.attackMs ?? 10}`}>
+              <Field label={t("stemFxChainEditor.attackMs")} hint={`${step.attackMs ?? 10}`}>
                 <Slider
                   value={[step.attackMs ?? 10]}
                   min={0.1}
@@ -221,7 +216,7 @@ export function StemFxChainEditor({
                   }
                 />
               </Field>
-              <Field label="Release ms" hint={`${step.releaseMs ?? 150}`}>
+              <Field label={t("stemFxChainEditor.releaseMs")} hint={`${step.releaseMs ?? 150}`}>
                 <Slider
                   value={[step.releaseMs ?? 150]}
                   min={10}
@@ -236,7 +231,7 @@ export function StemFxChainEditor({
           )}
 
           {step.type === "saturation" && (
-            <Field label="Drive" hint={(step.drive ?? 1.5).toFixed(1)}>
+            <Field label={t("stemFxChainEditor.drive")} hint={(step.drive ?? 1.5).toFixed(1)}>
               <Slider
                 value={[step.drive ?? 1.5]}
                 min={1}
@@ -250,7 +245,7 @@ export function StemFxChainEditor({
           )}
 
           {step.type === "reverb" && (
-            <Field label="Mix %" hint={`${step.mix ?? 25}`}>
+            <Field label={t("stemFxChainEditor.mix")} hint={`${step.mix ?? 25}`}>
               <Slider
                 value={[step.mix ?? 25]}
                 min={0}
@@ -265,7 +260,7 @@ export function StemFxChainEditor({
 
           {step.type === "delay" && (
             <div className="grid grid-cols-3 gap-3">
-              <Field label="Time ms" hint={`${step.timeMs ?? 250}`}>
+              <Field label={t("stemFxChainEditor.timeMs")} hint={`${step.timeMs ?? 250}`}>
                 <Slider
                   value={[step.timeMs ?? 250]}
                   min={10}
@@ -276,7 +271,7 @@ export function StemFxChainEditor({
                   }
                 />
               </Field>
-              <Field label="Feedback %" hint={`${step.feedback ?? 30}`}>
+              <Field label={t("stemFxChainEditor.feedback")} hint={`${step.feedback ?? 30}`}>
                 <Slider
                   value={[step.feedback ?? 30]}
                   min={0}
@@ -287,7 +282,7 @@ export function StemFxChainEditor({
                   }
                 />
               </Field>
-              <Field label="Mix %" hint={`${step.mix ?? 20}`}>
+              <Field label={t("stemFxChainEditor.mix")} hint={`${step.mix ?? 20}`}>
                 <Slider
                   value={[step.mix ?? 20]}
                   min={0}

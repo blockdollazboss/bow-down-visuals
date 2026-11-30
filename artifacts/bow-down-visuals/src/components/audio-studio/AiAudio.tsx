@@ -192,6 +192,7 @@ import {
   loadSfxLibrary, saveSfxItem, removeSfxItem, createZip, encodeWav, sfxSlug,
   type SfxItem,
 } from "@/lib/sfx";
+import i18n from "../../lib/i18n";
 /* ─── Beat Maker ────────────────────────────────────────────────────────────
    The first module of the One Unified Creation Hub.
    AI Beat (default, dead simple): describe the vibe, get a studio instrumental
@@ -287,7 +288,7 @@ function AiBeatTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => voi
         kind: "beat",
         url: data.url,
         label: generated.title,
-        detail: `${genre} · ${bpm} BPM · ${musicalKey}`,
+        detail: t("aiAudio.genreBpmBPMMusicalKey", { genre: genre, bpm: bpm, musicalKey: musicalKey }),
         meta: { genre, bpm: String(bpm), key: musicalKey },
       });
       onGenerated?.(generated);
@@ -702,9 +703,9 @@ function BeatFxPanel({ fx, onChange, isLight, sliderClass, labelClass, dimClass 
       {section(t("beatMaker.fxEq", { defaultValue: "EQ" }), fx.eq.enabled,
         () => set({ eq: { ...fx.eq, enabled: !fx.eq.enabled } }),
         <>
-          {(["Low", "Mid", "High"] as const).map((name, i) => (
+          {([t("aiAudio.low"), t("aiAudio.mid"), t("aiAudio.high")] as const).map((name, i) => (
             <FxSlider key={name} {...s} label={t(`beatMaker.fxEq${name}`, { defaultValue: `${name}` })}
-              min={-24} max={24} step={0.5} unit=" dB" disabled={!fx.eq.enabled}
+              min={-24} max={24} step={0.5} unit={t("aiAudio.db")} disabled={!fx.eq.enabled}
               value={fx.eq.bands[i]!.gain}
               onChange={(v) => set({ eq: { ...fx.eq, bands: fx.eq.bands.map((b, bi) => (bi === i ? { ...b, gain: v } : b)) } })} />
           ))}
@@ -713,11 +714,11 @@ function BeatFxPanel({ fx, onChange, isLight, sliderClass, labelClass, dimClass 
         () => set({ filter: { ...fx.filter, enabled: !fx.filter.enabled } }),
         <>
           <FxSlider {...s} label={t("beatMaker.fxHighPass", { defaultValue: "High-pass" })}
-            min={20} max={2000} step={10} unit=" Hz" disabled={!fx.filter.enabled}
+            min={20} max={2000} step={10} unit={t("aiAudio.hz")} disabled={!fx.filter.enabled}
             value={fx.filter.highpassFreq}
             onChange={(v) => set({ filter: { ...fx.filter, highpassFreq: v } })} />
           <FxSlider {...s} label={t("beatMaker.fxLowPass", { defaultValue: "Low-pass" })}
-            min={200} max={20000} step={100} unit=" Hz" disabled={!fx.filter.enabled}
+            min={200} max={20000} step={100} unit={t("aiAudio.hz")} disabled={!fx.filter.enabled}
             value={fx.filter.lowpassFreq}
             onChange={(v) => set({ filter: { ...fx.filter, lowpassFreq: v } })} />
         </>)}
@@ -725,7 +726,7 @@ function BeatFxPanel({ fx, onChange, isLight, sliderClass, labelClass, dimClass 
         () => set({ compressor: { ...fx.compressor, enabled: !fx.compressor.enabled } }),
         <>
           <FxSlider {...s} label={t("beatMaker.fxThreshold", { defaultValue: "Threshold" })}
-            min={-60} max={0} step={1} unit=" dB" disabled={!fx.compressor.enabled}
+            min={-60} max={0} step={1} unit={t("aiAudio.db")} disabled={!fx.compressor.enabled}
             value={fx.compressor.thresholdDb}
             onChange={(v) => set({ compressor: { ...fx.compressor, thresholdDb: v } })} />
           <FxSlider {...s} label={t("beatMaker.fxRatio", { defaultValue: "Ratio" })}
@@ -737,7 +738,7 @@ function BeatFxPanel({ fx, onChange, isLight, sliderClass, labelClass, dimClass 
         () => set({ delay: { ...fx.delay, enabled: !fx.delay.enabled } }),
         <>
           <FxSlider {...s} label={t("beatMaker.fxTime", { defaultValue: "Time" })}
-            min={10} max={1000} step={5} unit=" ms" disabled={!fx.delay.enabled}
+            min={10} max={1000} step={5} unit={t("aiAudio.ms")} disabled={!fx.delay.enabled}
             value={fx.delay.timeMs}
             onChange={(v) => set({ delay: { ...fx.delay, timeMs: v } })} />
           <FxSlider {...s} label={t("beatMaker.fxFeedback", { defaultValue: "Feedback" })}
@@ -757,7 +758,7 @@ function BeatFxPanel({ fx, onChange, isLight, sliderClass, labelClass, dimClass 
             value={fx.reverb.mix}
             onChange={(v) => set({ reverb: { ...fx.reverb, mix: v } })} />
           <FxSlider {...s} label={t("beatMaker.fxRoomSize", { defaultValue: "Room size" })}
-            min={0.1} max={5} step={0.1} unit=" s" disabled={!fx.reverb.enabled}
+            min={0.1} max={5} step={0.1} unit={t("aiAudio.s")} disabled={!fx.reverb.enabled}
             value={fx.reverb.durationSec}
             onChange={(v) => set({ reverb: { ...fx.reverb, durationSec: v } })} />
         </>)}
@@ -1453,7 +1454,7 @@ function SequencerTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => 
   const midiTargetLabel = (target: BeatMidiTarget, step?: number): string => {
     if (target.kind === "drum") {
       const tr = TRACKS[target.track];
-      const name = tr ? t(tr.labelKey) : "Drum";
+      const name = tr ? t(tr.labelKey) : t("aiAudio.drum");
       return step != null ? `${name} · ${step + 1}` : name;
     }
     if (target.kind === "bass") return `808 · ${target.pitch}`;
@@ -2377,7 +2378,7 @@ function SequencerTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => 
             <Timer className="w-4 h-4 mr-1.5" /> {t("beatMaker.tapTempo", { defaultValue: "Tap" })}
           </Button>
           <span className={`text-2xl font-black tabular-nums w-14 text-center ${T.heading}`}>{bpm}</span>
-          <span className={`text-xs ${T.dim}`}>BPM</span>
+          <span className={`text-xs ${T.dim}`}>{t("aiAudio.bpm")}</span>
         </div>
         <div className="flex items-center gap-2 flex-1 min-w-[180px]">
           <Label className={`${T.label} text-xs whitespace-nowrap`}>{t("beatMaker.bpmLabel", { defaultValue: "Tempo" })}</Label>
@@ -2394,7 +2395,7 @@ function SequencerTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => 
             type="range" min={0} max={1} step={0.01} value={swing}
             onChange={(e) => setSwing(Number(e.target.value))}
             className={`flex-1 ${T.slider}`}
-            aria-label="Swing"
+            aria-label={t("aiAudio.swing")}
           />
           <span className={`text-xs tabular-nums w-10 ${T.dim}`}>{Math.round(swing * 100)}%</span>
         </div>
@@ -2409,7 +2410,7 @@ function SequencerTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => 
             type="range" min={0} max={1} step={0.01} value={feel.timing}
             onChange={(e) => setFeel((f) => ({ ...f, timing: Number(e.target.value) }))}
             className={`flex-1 ${T.slider}`}
-            aria-label="Humanize timing"
+            aria-label={t("aiAudio.humanizeTiming")}
             data-testid="beat-feel-timing"
             title={t("beatMaker.humanizeTimingHint", { defaultValue: "Steps land a touch early or late — the same feel in playback and in every export" })}
           />
@@ -2423,7 +2424,7 @@ function SequencerTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => 
             type="range" min={0} max={1} step={0.01} value={feel.velocity}
             onChange={(e) => setFeel((f) => ({ ...f, velocity: Number(e.target.value) }))}
             className={`flex-1 ${T.slider}`}
-            aria-label="Humanize velocity"
+            aria-label={t("aiAudio.humanizeVelocity")}
             data-testid="beat-feel-velocity"
             title={t("beatMaker.humanizeVelocityHint", { defaultValue: "Hits play a touch louder or softer — the same feel in playback and in every export" })}
           />
@@ -3237,19 +3238,19 @@ function SequencerTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => 
               <input
                 type="range" min={0} max={1.5} step={0.01} value={bassVol}
                 onChange={(e) => setBassVol(Number(e.target.value))}
-                className={`flex-1 h-1 ${T.slider}`} aria-label="808 bass volume"
+                className={`flex-1 h-1 ${T.slider}`} aria-label={t("aiAudio.n808BassVolume")}
               />
-              <button type="button" aria-pressed={bassMute} aria-label={bassMute ? "Unmute 808 bass" : "Mute 808 bass"} onClick={() => setBassMute((v) => !v)} className={`px-2 py-0.5 rounded text-[10px] font-black border ${bassMute ? "bg-red-500/80 border-red-400 text-white" : T.pill}`}>M</button>
+              <button type="button" aria-pressed={bassMute} aria-label={bassMute ? t("aiAudio.unmute808Bass") : t("aiAudio.mute808Bass")} onClick={() => setBassMute((v) => !v)} className={`px-2 py-0.5 rounded text-[10px] font-black border ${bassMute ? "bg-red-500/80 border-red-400 text-white" : T.pill}`}>M</button>
               <span className={`text-[10px] uppercase tracking-wide ${T.dim}`}>{t("beatMaker.pan", { defaultValue: "Pan" })}</span>
               <input
                 type="range" min={-1} max={1} step={0.01} value={mixerFx.tracks["bass"]!.pan}
                 onChange={(e) => setMixerFx((prev) => ({ ...prev, tracks: { ...prev.tracks, bass: { ...prev.tracks["bass"]!, pan: Number(e.target.value) } } }))}
-                className={`w-20 h-1 ${T.slider}`} aria-label="808 bass pan"
+                className={`w-20 h-1 ${T.slider}`} aria-label={t("aiAudio.n808BassPan")}
               />
               <span className={`text-[11px] tabular-nums w-8 text-right ${T.dim}`}>
                 {mixerFx.tracks["bass"]!.pan === 0 ? "C" : mixerFx.tracks["bass"]!.pan < 0 ? `L${Math.round(-mixerFx.tracks["bass"]!.pan * 100)}` : `R${Math.round(mixerFx.tracks["bass"]!.pan * 100)}`}
               </span>
-              <button type="button" aria-expanded={expandedFx === "bass"} aria-label="808 bass effects"
+              <button type="button" aria-expanded={expandedFx === "bass"} aria-label={t("aiAudio.n808BassEffects")}
                 onClick={() => setExpandedFx(expandedFx === "bass" ? null : "bass")}
                 className={`px-2 py-0.5 rounded text-[10px] font-black border flex items-center gap-1 transition-colors ${expandedFx === "bass" ? "bg-[#C9A84C] border-[#C9A84C] text-black" : T.pill}`}>
                 {t("beatMaker.fx", { defaultValue: "FX" })}
@@ -3269,7 +3270,7 @@ function SequencerTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => 
               <input
                 type="range" min={0} max={1.5} step={0.01} value={mixerFx.master.volume}
                 onChange={(e) => setMixerFx((prev) => ({ ...prev, master: { ...prev.master, volume: Number(e.target.value) } }))}
-                className={`flex-1 h-1 ${T.slider}`} aria-label="Master volume"
+                className={`flex-1 h-1 ${T.slider}`} aria-label={t("aiAudio.masterVolume")}
               />
               <span className={`text-xs tabular-nums w-9 text-right ${T.dim}`}>{Math.round(mixerFx.master.volume * 100)}%</span>
               <button type="button" aria-pressed={mixerFx.master.limiter.enabled}
@@ -3281,7 +3282,7 @@ function SequencerTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => 
             </div>
             {mixerFx.master.limiter.enabled && (
               <FxSlider label={t("beatMaker.fxThreshold", { defaultValue: "Threshold" })}
-                min={-24} max={0} step={0.5} unit=" dB"
+                min={-24} max={0} step={0.5} unit={t("aiAudio.db")}
                 value={mixerFx.master.limiter.thresholdDb}
                 onChange={(v) => setMixerFx((prev) => ({ ...prev, master: { ...prev.master, limiter: { ...prev.master.limiter, thresholdDb: v } } }))}
                 sliderClass={T.slider} labelClass={T.label} dimClass={T.dim} />
@@ -3294,7 +3295,7 @@ function SequencerTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => 
                 {t("beatMaker.sharedBuses", { defaultValue: "Shared echo + space" })}
               </span>
               <FxSlider label={t("beatMaker.busEchoTime", { defaultValue: "Echo time" })}
-                min={10} max={1000} step={5} unit=" ms"
+                min={10} max={1000} step={5} unit={t("aiAudio.ms")}
                 value={mixerFx.buses.delay.timeMs}
                 onChange={(v) => setMixerFx((prev) => ({ ...prev, buses: { ...prev.buses, delay: { ...prev.buses.delay, timeMs: v } } }))}
                 sliderClass={T.slider} labelClass={T.label} dimClass={T.dim} />
@@ -3304,7 +3305,7 @@ function SequencerTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => 
                 onChange={(v) => setMixerFx((prev) => ({ ...prev, buses: { ...prev.buses, delay: { ...prev.buses.delay, feedback: v } } }))}
                 sliderClass={T.slider} labelClass={T.label} dimClass={T.dim} />
               <FxSlider label={t("beatMaker.busSpaceSize", { defaultValue: "Space size" })}
-                min={0.1} max={5} step={0.1} unit=" s"
+                min={0.1} max={5} step={0.1} unit={t("aiAudio.s")}
                 value={mixerFx.buses.reverb.durationSec}
                 onChange={(v) => setMixerFx((prev) => ({ ...prev, buses: { ...prev.buses, reverb: { ...prev.buses.reverb, durationSec: v } } }))}
                 sliderClass={T.slider} labelClass={T.label} dimClass={T.dim} />
@@ -3361,7 +3362,7 @@ function SequencerTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => 
                                     ? isLight ? "bg-[#2A2118]/[0.06] border-[#8a6d2f]/10 hover:bg-violet-400/30" : "bg-white/[0.06] border-white/[0.08] hover:bg-violet-400/30"
                                     : isLight ? "bg-[#8a6d2f]/[0.08] border-[#8a6d2f]/15 hover:bg-violet-400/30" : "bg-white/[0.03] border-white/[0.06] hover:bg-violet-400/30"
                               } ${step === s && playing && playPat === activePat ? "ring-1 ring-white/70" : ""}`}
-                              aria-label={`Bass ${name} step ${s + 1}`}
+                              aria-label={t("aiAudio.bassNameStepS", { name: name, s: s + 1 })}
                             />
                           );
                         })}
@@ -3977,7 +3978,7 @@ function SamplesPanel() {
       for (const s of data.samples ?? []) {
         if (s.url) {
           try {
-            addAsset({ kind: "other", url: s.url, label: s.name || "Sample", detail: `${s.typeLabel || "sample"} · ${s.bpm || "?"} BPM` });
+            addAsset({ kind: "other", url: s.url, label: s.name || t("aiAudio.sample"), detail: t("aiAudio.sampleBpmBPM", { sample: s.typeLabel || "sample", bpm: s.bpm || "?" }) });
           } catch { /* hub unavailable — non-fatal */ }
         }
       }
@@ -4237,8 +4238,7 @@ function SamplesPanel() {
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-semibold text-white/85">{s.name}</div>
                         <div className="text-[10px] text-white/35">
-                          {s.bpm} BPM · {s.musicalKey} · {formatDuration(s.durationSec)} · WAV
-                        </div>
+                          {s.bpm} {t("aiAudio.bpm2")} {s.musicalKey} · {formatDuration(s.durationSec)} {t("aiAudio.wav")}</div>
                       </div>
                       <a
                         href={s.url}
@@ -4315,12 +4315,12 @@ const sfxInputClass =
 /** Decode an MP3 URL to WAV bytes via the Web Audio API. */
 async function mp3UrlToWav(url: string): Promise<Uint8Array> {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Download failed (${res.status})`);
+  if (!res.ok) throw new Error(i18n.t("aiAudio.downloadFailedStatus", { status: res.status }));
   const buf = await res.arrayBuffer();
   const Ctx: typeof AudioContext | undefined =
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctx) throw new Error("This browser can't decode audio for WAV export.");
+  if (!Ctx) throw new Error(i18n.t("aiAudio.thisBrowserCanTDecode"));
   const ctx = new Ctx();
   try {
     const audio = await ctx.decodeAudioData(buf);
@@ -4460,7 +4460,7 @@ function SfxPanel() {
         kind: "sfx",
         url: item.url,
         label: item.prompt.length > 60 ? item.prompt.slice(0, 60) + "…" : item.prompt,
-        detail: `SFX · ${item.category} · ${item.durationSeconds}s`,
+        detail: t("aiAudio.sfxCategoryDurationSecondsS", { category: item.category, durationSeconds: item.durationSeconds }),
       });
       void refreshProfile();
       setTimeout(() => {
@@ -4662,16 +4662,13 @@ function SfxPanel() {
               >
                 {converting === result.id
                   ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  : <Download className="h-3.5 w-3.5" aria-hidden="true" />}
-                WAV
-              </button>
+                  : <Download className="h-3.5 w-3.5" aria-hidden="true" />}{t("aiAudio.wav2")}</button>
               <button
                 type="button"
                 onClick={() => downloadMp3(result)}
                 className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-bold uppercase tracking-widest text-white/70 transition hover:border-white/30 hover:text-white"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" /> MP3
-              </button>
+                <Download className="h-3.5 w-3.5" aria-hidden="true" /> {t("aiAudio.mp3")}</button>
             </div>
           </div>
         )}
@@ -4762,9 +4759,7 @@ function SfxPanel() {
                       >
                         {converting === item.id
                           ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                          : <Download className="h-3 w-3" aria-hidden="true" />}
-                        WAV
-                      </button>
+                          : <Download className="h-3 w-3" aria-hidden="true" />}{t("aiAudio.wav2")}</button>
                       <button
                         type="button"
                         onClick={() => removeItem(item.id)}

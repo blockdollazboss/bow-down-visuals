@@ -29,6 +29,7 @@ import {
   PHOTO_DEVELOP_PRESETS, developMatchesPreset, type PhotoDevelopPreset,
 } from "@/lib/photo-develop-presets";
 import { createZip, type ZipEntry } from "@/lib/sfx";
+import i18n from "@/lib/i18n";
 
 /**
  * PhotoCanvasEditor — the Photo desk as a real editor (Stack 7):
@@ -484,7 +485,7 @@ export function PhotoCanvasEditor() {
               {[...doc.layers].reverse().map((layer) => (
                 <li key={layer.id} onContextMenu={(e) => openLayerMenu(e, layer)} className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm ${selectedId === layer.id ? "bg-amber-400/15 text-white" : "text-white/60"}`}>
                   <button type="button" className="flex-1 text-left" onClick={() => setSelectedId(layer.id)}>
-                    {layer.kind === "text" ? "T" : layer.kind === "shape" ? "▬" : "▣"} {layer.name}
+                    {layer.kind === "text" ? t("photoCanvasEditor.t") : layer.kind === "shape" ? "▬" : "▣"} {layer.name}
                   </button>
                   <button type="button" aria-label={t("photoCanvasEditor.moveUp")} onClick={() => setDoc((d) => reorderLayer(d, layer.id, 1))}><ArrowUp className="h-3.5 w-3.5" /></button>
                   <button type="button" aria-label={t("photoCanvasEditor.moveDown")} onClick={() => setDoc((d) => reorderLayer(d, layer.id, -1))}><ArrowDown className="h-3.5 w-3.5" /></button>

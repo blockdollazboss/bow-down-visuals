@@ -23,6 +23,7 @@ import {
   compareClipPath,
   comparePosFromClientX,
 } from "@/lib/compare-slider";
+import i18n from "@/lib/i18n";
 
 /* ─── Upscale & Clean ─────────────────────────────────────────────────────
    Three creator tools on one page: video upscaling, image upscaling, and
@@ -104,7 +105,7 @@ function VideoUpscaleTool() {
           setOutputUrl(data.outputUrl ?? null);
           /* The upscaled video flows into the hub project for the next step. */
           if (data.outputUrl) {
-            try { addAsset({ kind: "video", url: data.outputUrl, label: `Upscaled video (${target})`, detail: "Video upscaler" }); } catch { /* non-fatal */ }
+            try { addAsset({ kind: "video", url: data.outputUrl, label: t("upscale.upscaledVideoTarget", { target: target }), detail: t("upscale.videoUpscaler") }); } catch { /* non-fatal */ }
           }
         } else if (data.status === "failed") {
           setStatus("failed");
@@ -470,7 +471,7 @@ function VideoUpscaleWithModes() {
           >
             <p className="text-xs font-bold text-white">
               {t(m.titleKey, { defaultValue: m.key === "classic" ? "Classic (ffmpeg)" : "Generative AI" })}
-              <span className="ml-1.5 text-[10px] font-black text-primary/80">{m.cost} VB</span>
+              <span className="ml-1.5 text-[10px] font-black text-primary/80">{m.cost} {t("upscale.vb")}</span>
             </p>
             <p className="text-[10px] text-white/40 mt-0.5">
               {t(m.descKey, { defaultValue: m.key === "classic" ? "Fast pixel resampling" : "AI detail reconstruction (premium)" })}
@@ -869,7 +870,7 @@ function WatermarkRemovalTool({ showBackLink = true }: { showBackLink?: boolean 
           setOutputUrl(data.outputUrl ?? null);
           /* The cleaned video flows into the hub project for the next step. */
           if (data.outputUrl) {
-            try { addAsset({ kind: "video", url: data.outputUrl, label: "Watermark-free video", detail: "Watermark removal" }); } catch { /* non-fatal */ }
+            try { addAsset({ kind: "video", url: data.outputUrl, label: t("upscale.watermarkFreeVideo"), detail: t("upscale.watermarkRemoval") }); } catch { /* non-fatal */ }
           }
         } else if (data.status === "failed") {
           setStatus("failed");

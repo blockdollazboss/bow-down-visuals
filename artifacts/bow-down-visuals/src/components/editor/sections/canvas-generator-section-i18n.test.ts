@@ -40,14 +40,14 @@ describe("CanvasGeneratorSection is wired to the canvasGeneratorSection namespac
 
 });
 describe("canvasGeneratorSection catalog parity", () => {
-  it("en carries the full namespace (40 keys)", () => { expect(Object.keys(CATS.en!).length).toBe(40); });
+  it("en carries the full namespace (42 keys)", () => { expect(Object.keys(CATS.en!).length).toBe(42); });
   it("every catalog same key set, non-empty, English-verbatim UNREVIEWED", () => {
     const enKeys = Object.keys(CATS.en!).sort();
     for (const loc of LOCALES) { expect(Object.keys(CATS[loc]!).sort(), loc).toEqual(enKeys); for (const k of enKeys) expect(CATS[loc]![k], `${loc}: ${k}`).toBe(CATS.en![k]); }
   });
   it("every literal key in the component resolves in en", () => {
     const refs = new Set([...src.matchAll(/canvasGeneratorSection\.([A-Za-z0-9.]+)/g)].map((m) => m[1]!));
-    expect(refs.size).toBe(40);
+    expect(refs.size).toBe(42);
     for (const r of refs) expect(CATS.en![r], r).toBeTypeOf("string");
   });
   it("no plural-suffixed families", () => { for (const k of Object.keys(CATS.en!)) expect(k.endsWith("_one") || k.endsWith("_other"), k).toBe(false); });

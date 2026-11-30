@@ -17,6 +17,7 @@ import {
   type PlainDealItem,
   type PlainDealItemKind,
 } from "@/lib/plain-deals";
+import i18n from "@/lib/i18n";
 
 /* ─── Plain-Words Deals — docked into the Contracts page (#164) ──────────
    The deals home sits with the site's other agreements (CREATE →
@@ -48,10 +49,10 @@ interface ItemOption {
 }
 
 const KIND_OPTIONS: Array<{ key: PlainDealItemKind; label: string }> = [
-  { key: "general", label: "Just the agreement" },
-  { key: "release", label: "One of my releases" },
-  { key: "store_product", label: "One of my store products" },
-  { key: "shop_product", label: "One of my shop products" },
+  { key: "general", label: i18n.t("plainWordsDeals.justAgreement") },
+  { key: "release", label: i18n.t("plainWordsDeals.oneOfMyReleases") },
+  { key: "store_product", label: i18n.t("plainWordsDeals.oneOfMyStoreProducts") },
+  { key: "shop_product", label: i18n.t("plainWordsDeals.oneOfMyShopProducts") },
 ];
 
 export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
@@ -119,11 +120,11 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
         setDeals([]);
         return;
       }
-      if (!res.ok) throw new Error("load failed");
+      if (!res.ok) throw new Error(i18n.t("plainWordsDeals.loadFailed"));
       setSetupPending(false);
       setDeals((data.plain_deals as PlainDealItem[]) ?? []);
     } catch {
-      setLoadError("Couldn't load your deals — try again.");
+      setLoadError(i18n.t("plainWordsDeals.couldnTLoadYourDeals"));
     } finally {
       setLoading(false);
     }
@@ -148,7 +149,7 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
             .map((p) => ({
               id: String(p.id),
               userId: String(p.userId),
-              displayName: String(p.displayName ?? "Creator"),
+              displayName: String(p.displayName ?? t("plainWordsDeals.creator")),
               slug: String(p.slug ?? ""),
             })),
         );
@@ -171,12 +172,12 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
       let next: ItemOption[];
       if (kind === "release") {
         const { res, data } = await authed("/api/distribution/releases");
-        if (!res.ok) throw new Error("items load failed");
+        if (!res.ok) throw new Error(i18n.t("plainWordsDeals.itemsLoadFailed"));
         const rows = (data.releases as Array<{ id: string; title: string }>) ?? [];
         next = rows.map((r) => ({ id: r.id, title: r.title }));
       } else if (kind === "store_product") {
         const me = await authed("/api/creator-profiles/me");
-        if (!me.res.ok) throw new Error("items load failed");
+        if (!me.res.ok) throw new Error(i18n.t("plainWordsDeals.itemsLoadFailed"));
         const profile = (me.data.profile ?? me.data) as { id?: string };
         if (!profile?.id) {
           /* a confirmed ok answer with no creator profile is a genuine
@@ -186,12 +187,12 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
           return;
         }
         const { res, data } = await authed(`/api/storefront/products?profileId=${encodeURIComponent(profile.id)}`);
-        if (!res.ok) throw new Error("items load failed");
+        if (!res.ok) throw new Error(i18n.t("plainWordsDeals.itemsLoadFailed"));
         const rows = (data.products as Array<{ id: string; title: string }>) ?? [];
         next = rows.map((r) => ({ id: r.id, title: r.title }));
       } else {
         const shopsRes = await authed("/api/shops");
-        if (!shopsRes.res.ok) throw new Error("items load failed");
+        if (!shopsRes.res.ok) throw new Error(i18n.t("plainWordsDeals.itemsLoadFailed"));
         const shops = (shopsRes.data.shops as Array<{ id: string; name?: string }>) ?? [];
         const all: ItemOption[] = [];
         for (const shop of shops) {
@@ -249,10 +250,10 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
         },
       });
       if (!res.ok) {
-        setCreateMsg(apiErrorMessage(data, "Couldn't write that deal — check the split and try again."));
+        setCreateMsg(apiErrorMessage(data, i18n.t("plainWordsDeals.couldnTWriteThatDeal")));
         return;
       }
-      setCreateMsg("Deal written and signed by you. Your partner got the invite — nothing counts until they sign the same words.");
+      setCreateMsg(i18n.t("plainWordsDeals.dealWrittenAndSignedBy"));
       setTitle("");
       setMyDoes("");
       setMyGets("");
@@ -260,7 +261,7 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
       setTheirGets("");
       await load();
     } catch {
-      setCreateMsg("Couldn't write that deal — try again.");
+      setCreateMsg(i18n.t("plainWordsDeals.couldnTWriteThatDeal2"));
     } finally {
       setCreating(false);
     }
@@ -275,20 +276,20 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
           ? { signed_name: (signNames[deal.id] ?? deal.viewer_side?.name ?? "").trim() }
           : undefined;
       if (action === "sign" && (!body?.signed_name || body.signed_name.length < 2)) {
-        setActionMsg("Type your name the way you sign it first.");
+        setActionMsg(i18n.t("plainWordsDeals.typeYourNameWayYou"));
         return;
       }
       const { res, data } = await authed(plainDealActionPath(deal.id, action), { method: "POST", body });
       if (!res.ok) {
-        setActionMsg(apiErrorMessage(data, "That didn't go through — refresh and try again."));
+        setActionMsg(apiErrorMessage(data, i18n.t("plainWordsDeals.thatDidnTGoThrough")));
         return;
       }
       if (action === "sign") {
-        setActionMsg("Signed. When both sides have signed, the split is wired in exactly as written.");
+        setActionMsg(i18n.t("plainWordsDeals.signedWhenBothSidesHave"));
       }
       await load();
     } catch {
-      setActionMsg("That didn't go through — try again.");
+      setActionMsg(i18n.t("plainWordsDeals.thatDidnTGoThrough2"));
     } finally {
       setActingId(null);
     }
@@ -330,14 +331,14 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
         },
       });
       if (!res.ok) {
-        setActionMsg(apiErrorMessage(data, "Couldn't change that deal."));
+        setActionMsg(apiErrorMessage(data, i18n.t("plainWordsDeals.couldnTChangeThatDeal")));
         return;
       }
       setAmendingId(null);
-      setActionMsg("Deal rewritten. Your partner has to sign the new words before anything counts.");
+      setActionMsg(i18n.t("plainWordsDeals.dealRewrittenYourPartnerHas"));
       await load();
     } catch {
-      setActionMsg("Couldn't change that deal — try again.");
+      setActionMsg(i18n.t("plainWordsDeals.couldnTChangeThatDeal2"));
     } finally {
       setActingId(null);
     }
@@ -355,29 +356,26 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
       <p className="text-xs text-white/35 max-w-3xl mb-6">{PLAIN_DEAL_COPY.consent}</p>
 
       {!user ? (
-        <p className="text-sm text-white/40">Sign in to write and sign deals.</p>
+        <p className="text-sm text-white/40">{t("plainWordsDeals.signInToWriteAnd")}</p>
       ) : setupPending ? (
-        <p className="text-sm text-white/40">
-          Plain-Words Deals are rolling out — the deal book opens here the moment the rollout lands. Check back shortly.
-        </p>
+        <p className="text-sm text-white/40"> {t("plainWordsDeals.plainWordsDealsAreRolling")} </p>
       ) : (
         <>
           {/* Builder */}
           <div className="rounded-xl border border-white/10 bg-black/30 p-5 mb-8">
             <h3 className="text-sm font-black uppercase tracking-widest text-white/60 mb-4 flex items-center gap-2">
-              <PenLine className="h-4 w-4 text-amber-400" /> Write a deal
-            </h3>
+              <PenLine className="h-4 w-4 text-amber-400" /> {t("plainWordsDeals.writeDeal")} </h3>
             <div className="grid md:grid-cols-2 gap-4 mb-4">
               <div>
-                <label className={labelClass}>Deal title</label>
-                <input aria-label="Deal title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Our song 'Midnight Run'" className={inputClass} />
+                <label className={labelClass}>{t("plainWordsDeals.dealTitle")}</label>
+                <input aria-label={t("plainWordsDeals.dealTitle")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("plainWordsDeals.ourSongMidnightRun")} className={inputClass} />
               </div>
               <div>
-                <label className={labelClass}>Your partner</label>
-                <input aria-label="Your partner"
+                <label className={labelClass}>{t("plainWordsDeals.yourPartner")}</label>
+                <input aria-label={t("plainWordsDeals.yourPartner")}
                   value={partnerQuery}
                   onChange={(e) => setPartnerQuery(e.target.value)}
-                  placeholder="Search creators…"
+                  placeholder={t("plainWordsDeals.searchCreators")}
                   className={inputClass}
                 />
                 <div className="flex flex-wrap gap-2 mt-2">
@@ -395,12 +393,12 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
                       {p.displayName}
                     </button>
                   ))}
-                  {partners.length === 0 && <span className="text-xs text-white/30">Creator directory unavailable right now.</span>}
+                  {partners.length === 0 && <span className="text-xs text-white/30">{t("plainWordsDeals.creatorDirectoryUnavailableRightNow")}</span>}
                 </div>
               </div>
             </div>
 
-            <label className={labelClass}>What is this deal about?</label>
+            <label className={labelClass}>{t("plainWordsDeals.whatIsThisDealAbout")}</label>
             <div className="flex flex-wrap gap-2 mb-4">
               {KIND_OPTIONS.map((k) => (
                 <button
@@ -419,7 +417,7 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
             </div>
             {kind !== "general" && (
               <div className="mb-4">
-                <label className={labelClass}>Pick the item — its money follows this split once you both sign</label>
+                <label className={labelClass}>{t("plainWordsDeals.pickItemItsMoneyFollows")}</label>
                 {itemOptionsFailed ? (
                   <p className="flex flex-wrap items-center gap-2 text-sm text-red-300" data-testid="plain-deals-items-load-error">
                     {t("plainDealsItems.loadError")}
@@ -429,8 +427,8 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
                     </button>
                   </p>
                 ) : (
-                  <select aria-label="Pick the item — its money follows this split once you both sign" value={itemId} onChange={(e) => setItemId(e.target.value)} className={inputClass}>
-                    <option value="">{itemOptions.length === 0 ? "No items found yet" : "Pick one…"}</option>
+                  <select aria-label={t("plainWordsDeals.pickItemItsMoneyFollows")} value={itemId} onChange={(e) => setItemId(e.target.value)} className={inputClass}>
+                    <option value="">{itemOptions.length === 0 ? t("plainWordsDeals.noItemsFoundYet") : t("plainWordsDeals.pickOne")}</option>
                     {itemOptions.map((o) => (
                       <option key={o.id} value={o.id}>{o.title}</option>
                     ))}
@@ -441,22 +439,22 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
 
             <div className="grid md:grid-cols-2 gap-4 mb-4">
               <div className="rounded-xl border border-white/10 p-4">
-                <div className="text-xs font-black uppercase tracking-widest text-amber-300/80 mb-3">You</div>
-                <label className={labelClass}>You do</label>
-                <textarea aria-label="You do" value={myDoes} onChange={(e) => setMyDoes(e.target.value)} rows={2} placeholder="write and record the song" className={inputClass} />
-                <label className={`${labelClass} mt-3`}>You get</label>
-                <textarea aria-label="You get" value={myGets} onChange={(e) => setMyGets(e.target.value)} rows={2} placeholder="lead artist credit" className={inputClass} />
-                <label className={`${labelClass} mt-3`}>Your share %</label>
-                <input aria-label="Your share %" value={myPct} onChange={(e) => setMyPct(e.target.value)} inputMode="decimal" className={inputClass} />
+                <div className="text-xs font-black uppercase tracking-widest text-amber-300/80 mb-3">{t("plainWordsDeals.you")}</div>
+                <label className={labelClass}>{t("plainWordsDeals.youDo")}</label>
+                <textarea aria-label={t("plainWordsDeals.youDo")} value={myDoes} onChange={(e) => setMyDoes(e.target.value)} rows={2} placeholder={t("plainWordsDeals.writeAndRecordSong")} className={inputClass} />
+                <label className={`${labelClass} mt-3`}>{t("plainWordsDeals.youGet")}</label>
+                <textarea aria-label={t("plainWordsDeals.youGet")} value={myGets} onChange={(e) => setMyGets(e.target.value)} rows={2} placeholder={t("plainWordsDeals.leadArtistCredit")} className={inputClass} />
+                <label className={`${labelClass} mt-3`}>{t("plainWordsDeals.yourShare")}</label>
+                <input aria-label={t("plainWordsDeals.yourShare")} value={myPct} onChange={(e) => setMyPct(e.target.value)} inputMode="decimal" className={inputClass} />
               </div>
               <div className="rounded-xl border border-white/10 p-4">
-                <div className="text-xs font-black uppercase tracking-widest text-amber-300/80 mb-3">Your partner</div>
-                <label className={labelClass}>They do</label>
-                <textarea aria-label="They do" value={theirDoes} onChange={(e) => setTheirDoes(e.target.value)} rows={2} placeholder="produce the beat" className={inputClass} />
-                <label className={`${labelClass} mt-3`}>They get</label>
-                <textarea aria-label="They get" value={theirGets} onChange={(e) => setTheirGets(e.target.value)} rows={2} placeholder="producer credit" className={inputClass} />
-                <label className={`${labelClass} mt-3`}>Their share %</label>
-                <input aria-label="Their share %" value={theirPct} onChange={(e) => setTheirPct(e.target.value)} inputMode="decimal" className={inputClass} />
+                <div className="text-xs font-black uppercase tracking-widest text-amber-300/80 mb-3">{t("plainWordsDeals.yourPartner")}</div>
+                <label className={labelClass}>{t("plainWordsDeals.theyDo")}</label>
+                <textarea aria-label={t("plainWordsDeals.theyDo")} value={theirDoes} onChange={(e) => setTheirDoes(e.target.value)} rows={2} placeholder={t("plainWordsDeals.produceBeat")} className={inputClass} />
+                <label className={`${labelClass} mt-3`}>{t("plainWordsDeals.theyGet")}</label>
+                <textarea aria-label={t("plainWordsDeals.theyGet")} value={theirGets} onChange={(e) => setTheirGets(e.target.value)} rows={2} placeholder={t("plainWordsDeals.producerCredit")} className={inputClass} />
+                <label className={`${labelClass} mt-3`}>{t("plainWordsDeals.theirShare")}</label>
+                <input aria-label={t("plainWordsDeals.theirShare")} value={theirPct} onChange={(e) => setTheirPct(e.target.value)} inputMode="decimal" className={inputClass} />
               </div>
             </div>
             {splitErr && (myPct !== "" || theirPct !== "") && (
@@ -464,22 +462,20 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
             )}
             <div className="flex flex-col md:flex-row gap-3 md:items-end">
               <div className="flex-1">
-                <label className={labelClass}>Sign your name — writing the deal signs your side</label>
-                <input aria-label="Sign your name — writing the deal signs your side" value={myName} onChange={(e) => setMyName(e.target.value)} placeholder="Your name, the way you sign it" className={inputClass} />
+                <label className={labelClass}>{t("plainWordsDeals.signYourNameWritingDeal")}</label>
+                <input aria-label={t("plainWordsDeals.signYourNameWritingDeal")} value={myName} onChange={(e) => setMyName(e.target.value)} placeholder={t("plainWordsDeals.yourNameWayYouSign")} className={inputClass} />
               </div>
               <button type="button" onClick={create} disabled={!canCreate} className={goldBtn}>
-                {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSignature className="h-4 w-4" />}
-                Write &amp; sign this deal
-              </button>
+                {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSignature className="h-4 w-4" />} {t("plainWordsDeals.writeSignThisDeal")} </button>
             </div>
             {createMsg && <p className="text-sm text-white/60 mt-3">{createMsg}</p>}
           </div>
 
           {/* My deals */}
-          <h3 className="text-sm font-black uppercase tracking-widest text-white/60 mb-4">Your deals</h3>
+          <h3 className="text-sm font-black uppercase tracking-widest text-white/60 mb-4">{t("plainWordsDeals.yourDeals")}</h3>
           {actionMsg && <p className="text-sm text-amber-200 mb-3">{actionMsg}</p>}
           {loading ? (
-            <p className="text-sm text-white/40 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Loading your deals…</p>
+            <p className="text-sm text-white/40 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> {t("plainWordsDeals.loadingYourDeals")}</p>
           ) : loadError ? (
             <div>
               <p className="text-sm text-red-300">{loadError}</p>
@@ -487,12 +483,10 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
                 type="button"
                 onClick={() => void load()}
                 className="mt-2 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
-              >
-                Retry
-              </button>
+              > {t("plainWordsDeals.retry")} </button>
             </div>
           ) : deals.length === 0 ? (
-            <p className="text-sm text-white/40">No deals yet. Write your first one above — it takes a minute and reads like you talk.</p>
+            <p className="text-sm text-white/40">{t("plainWordsDeals.noDealsYetWriteYour")}</p>
           ) : (
             <div className="space-y-4">
               {deals.map((deal) => {
@@ -511,23 +505,23 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
                       }`}>
                         {plainDealStateLabel(deal.deal_state)}
                       </span>
-                      {deal.item_title && <span className="text-xs text-white/40">about: {deal.item_title}</span>}
+                      {deal.item_title && <span className="text-xs text-white/40">{t("plainWordsDeals.about")} {deal.item_title}</span>}
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-3 mb-3">
                       {deal.sides.map((s) => (
                         <div key={s.id} className="rounded-lg border border-white/[0.07] bg-black/20 p-3">
                           <div className="text-sm font-bold text-white/85">
-                            {s.name ?? "Creator"} <span className="text-amber-300">{s.share_pct}%</span>
-                            {s.is_viewer && <span className="text-white/35 text-xs"> (you)</span>}
+                            {s.name ?? t("plainWordsDeals.creator")} <span className="text-amber-300">{s.share_pct}%</span>
+                            {s.is_viewer && <span className="text-white/35 text-xs"> {t("plainWordsDeals.you2")}</span>}
                           </div>
-                          <p className="text-xs text-white/55 mt-1"><span className="text-white/35">Does:</span> {s.does_text}</p>
-                          <p className="text-xs text-white/55"><span className="text-white/35">Gets:</span> {s.gets_text}</p>
+                          <p className="text-xs text-white/55 mt-1"><span className="text-white/35">{t("plainWordsDeals.does")}</span> {s.does_text}</p>
+                          <p className="text-xs text-white/55"><span className="text-white/35">{t("plainWordsDeals.gets")}</span> {s.gets_text}</p>
                           <p className="text-xs mt-1.5 flex items-center gap-1.5">
                             {s.status === "signed" ? (
-                              <span className="text-emerald-300 flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> Signed{s.signed_name ? ` as ${s.signed_name}` : ""}</span>
+                              <span className="text-emerald-300 flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> {t("plainWordsDeals.signed")}{s.signed_name ? ` as ${s.signed_name}` : ""}</span>
                             ) : s.status === "pending" ? (
-                              <span className="text-amber-300">Not signed yet</span>
+                              <span className="text-amber-300">{t("plainWordsDeals.notSignedYet")}</span>
                             ) : (
                               <span className="text-white/40 flex items-center gap-1"><XCircle className="h-3.5 w-3.5" /> {s.status}</span>
                             )}
@@ -538,7 +532,7 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
 
                     {deal.deal_state === "signed" && deal.signed_text ? (
                       <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.04] p-3 mb-3">
-                        <div className="text-[10px] font-black uppercase tracking-widest text-emerald-300/80 mb-1">The signed words — frozen</div>
+                        <div className="text-[10px] font-black uppercase tracking-widest text-emerald-300/80 mb-1">{t("plainWordsDeals.signedWordsFrozen")}</div>
                         <p className="text-xs text-white/65 whitespace-pre-line">{deal.signed_text}</p>
                         <p className="text-xs text-emerald-200/80 mt-2">
                           {deal.split_attach?.rail === "co_release"
@@ -556,67 +550,58 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
                       <div className="flex flex-wrap items-center gap-2">
                         {actions.includes("sign") && (
                           <>
-                            <input aria-label="Your name, the way you sign it"
+                            <input aria-label={t("plainWordsDeals.yourNameWayYouSign")}
                               value={signNames[deal.id] ?? deal.viewer_side?.name ?? ""}
                               onChange={(e) => setSignNames((m) => ({ ...m, [deal.id]: e.target.value }))}
-                              placeholder="Your name, the way you sign it"
+                              placeholder={t("plainWordsDeals.yourNameWayYouSign")}
                               className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white/85 placeholder:text-white/25 focus:outline-none focus:border-amber-400/50 w-56"
                             />
                             <button type="button" disabled={busy} onClick={() => act(deal, "sign")} className={goldBtn}>
-                              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSignature className="h-4 w-4" />} Sign these words
-                            </button>
+                              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSignature className="h-4 w-4" />} {t("plainWordsDeals.signTheseWords")} </button>
                           </>
                         )}
                         {actions.includes("amend") && (
                           <button type="button" disabled={busy} onClick={() => beginAmend(deal)} className={ghostBtn}>
-                            <PenLine className="h-4 w-4" /> Rewrite the words
-                          </button>
+                            <PenLine className="h-4 w-4" /> {t("plainWordsDeals.rewriteWords")} </button>
                         )}
                         {actions.includes("decline") && (
                           <button type="button" disabled={busy} onClick={() => act(deal, "decline")} className={ghostBtn}>
-                            <XCircle className="h-4 w-4" /> Decline
-                          </button>
+                            <XCircle className="h-4 w-4" /> {t("plainWordsDeals.decline")} </button>
                         )}
                         {actions.includes("withdraw") && (
                           <button type="button" disabled={busy} onClick={() => act(deal, "withdraw")} className={ghostBtn}>
-                            <Undo2 className="h-4 w-4" /> Withdraw
-                          </button>
+                            <Undo2 className="h-4 w-4" /> {t("plainWordsDeals.withdraw")} </button>
                         )}
                       </div>
                     )}
 
                     {amendingId === deal.id && (
                       <div className="rounded-lg border border-amber-400/25 bg-amber-400/[0.03] p-4 mt-1">
-                        <div className="text-xs font-black uppercase tracking-widest text-amber-300/80 mb-3">
-                          Rewrite — your partner signs the new words before anything counts
-                        </div>
-                        <label className={labelClass}>Title</label>
-                        <input aria-label="Title" value={amendTitle} onChange={(e) => setAmendTitle(e.target.value)} className={inputClass} />
+                        <div className="text-xs font-black uppercase tracking-widest text-amber-300/80 mb-3"> {t("plainWordsDeals.rewriteYourPartnerSignsNew")} </div>
+                        <label className={labelClass}>{t("plainWordsDeals.title")}</label>
+                        <input aria-label={t("plainWordsDeals.title")} value={amendTitle} onChange={(e) => setAmendTitle(e.target.value)} className={inputClass} />
                         <div className="grid md:grid-cols-2 gap-4 mt-3">
                           <div>
-                            <label className={labelClass}>You do</label>
-                            <textarea aria-label="You do" value={amendMyDoes} onChange={(e) => setAmendMyDoes(e.target.value)} rows={2} className={inputClass} />
-                            <label className={`${labelClass} mt-3`}>You get</label>
-                            <textarea aria-label="You get" value={amendMyGets} onChange={(e) => setAmendMyGets(e.target.value)} rows={2} className={inputClass} />
-                            <label className={`${labelClass} mt-3`}>Your share %</label>
-                            <input aria-label="Your share %" value={amendMyPct} onChange={(e) => setAmendMyPct(e.target.value)} inputMode="decimal" className={inputClass} />
+                            <label className={labelClass}>{t("plainWordsDeals.youDo")}</label>
+                            <textarea aria-label={t("plainWordsDeals.youDo")} value={amendMyDoes} onChange={(e) => setAmendMyDoes(e.target.value)} rows={2} className={inputClass} />
+                            <label className={`${labelClass} mt-3`}>{t("plainWordsDeals.youGet")}</label>
+                            <textarea aria-label={t("plainWordsDeals.youGet")} value={amendMyGets} onChange={(e) => setAmendMyGets(e.target.value)} rows={2} className={inputClass} />
+                            <label className={`${labelClass} mt-3`}>{t("plainWordsDeals.yourShare")}</label>
+                            <input aria-label={t("plainWordsDeals.yourShare")} value={amendMyPct} onChange={(e) => setAmendMyPct(e.target.value)} inputMode="decimal" className={inputClass} />
                           </div>
                           <div>
-                            <label className={labelClass}>They do</label>
-                            <textarea aria-label="They do" value={amendTheirDoes} onChange={(e) => setAmendTheirDoes(e.target.value)} rows={2} className={inputClass} />
-                            <label className={`${labelClass} mt-3`}>They get</label>
-                            <textarea aria-label="They get" value={amendTheirGets} onChange={(e) => setAmendTheirGets(e.target.value)} rows={2} className={inputClass} />
-                            <label className={`${labelClass} mt-3`}>Their share %</label>
-                            <input aria-label="Their share %" value={amendTheirPct} onChange={(e) => setAmendTheirPct(e.target.value)} inputMode="decimal" className={inputClass} />
+                            <label className={labelClass}>{t("plainWordsDeals.theyDo")}</label>
+                            <textarea aria-label={t("plainWordsDeals.theyDo")} value={amendTheirDoes} onChange={(e) => setAmendTheirDoes(e.target.value)} rows={2} className={inputClass} />
+                            <label className={`${labelClass} mt-3`}>{t("plainWordsDeals.theyGet")}</label>
+                            <textarea aria-label={t("plainWordsDeals.theyGet")} value={amendTheirGets} onChange={(e) => setAmendTheirGets(e.target.value)} rows={2} className={inputClass} />
+                            <label className={`${labelClass} mt-3`}>{t("plainWordsDeals.theirShare")}</label>
+                            <input aria-label={t("plainWordsDeals.theirShare")} value={amendTheirPct} onChange={(e) => setAmendTheirPct(e.target.value)} inputMode="decimal" className={inputClass} />
                           </div>
                         </div>
                         <div className="flex gap-2 mt-4">
                           <button type="button" disabled={busy} onClick={() => submitAmend(deal)} className={goldBtn}>
-                            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <PenLine className="h-4 w-4" />} Save the new words
-                          </button>
-                          <button type="button" disabled={busy} onClick={() => setAmendingId(null)} className={ghostBtn}>
-                            Cancel
-                          </button>
+                            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <PenLine className="h-4 w-4" />} {t("plainWordsDeals.saveNewWords")} </button>
+                          <button type="button" disabled={busy} onClick={() => setAmendingId(null)} className={ghostBtn}> {t("plainWordsDeals.cancel")} </button>
                         </div>
                       </div>
                     )}

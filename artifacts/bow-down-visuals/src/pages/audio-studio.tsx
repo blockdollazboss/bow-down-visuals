@@ -19,6 +19,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { VocalPolishModal } from "@/components/song/VocalPolishModal";
 import { ProjectFlowBar } from "@/components/hub/ProjectFlowBar";
 import { LibrarySongPicker } from "@/components/audio-studio/LibrarySongPicker";
+import i18n from "../lib/i18n";
 
 /* The tab modules ride lazy doors (site-perf, stack1300): the
    studio renders exactly ONE tab at a time, so the other tabs'
@@ -192,7 +193,7 @@ function CleanupPanel() {
           setOutputUrl(data.outputUrl ?? null);
           /* The cleaned audio flows into the project for the next step. */
           if (data.outputUrl) {
-            addAsset({ kind: "song", url: data.outputUrl, label: "Cleaned audio", detail: `Audio cleanup · ${mode}` });
+            addAsset({ kind: "song", url: data.outputUrl, label: t("audioStudio.cleanedAudio"), detail: t("audioStudio.audioCleanupMode", { mode: mode }) });
           }
           setNoiseReductionDb(typeof data.noiseReductionDb === "number" ? data.noiseReductionDb : null);
         } else if (data.status === "failed") {
@@ -693,7 +694,7 @@ function VocalOnlyPreset() {
           setAcapellaUrl(data.acapellaUrl ?? null);
           /* The instrumental flows into the project — mastering, mix and the hub rail can pick it up. */
           if (data.instrumentalUrl) {
-            addAsset({ kind: "song", url: data.instrumentalUrl, label: "Instrumental", detail: "Vocal removal" });
+            addAsset({ kind: "song", url: data.instrumentalUrl, label: t("audioStudio.instrumental"), detail: t("audioStudio.vocalRemoval") });
           }
           if (data.karaokeUrl) {
             try {
@@ -1810,7 +1811,7 @@ function StemsPanel() {
                   onClose={() => setPolishOpen(false)}
                   source={{
                     audioUrl: stems.vocals,
-                    title: `${sourceName || t("stems.hubAssetDefaultName")} — vocals`,
+                    title: t("audioStudio.hubassetdefaultnameVocals", { hubAssetDefaultName: sourceName || t("stems.hubAssetDefaultName") }),
                   }}
                 />
               </>
@@ -2066,15 +2067,15 @@ const MASTER_LOUDNESS: Array<{ key: MasterLoudnessKey; spec: string }> = [
 ];
 
 const MASTER_STEM_TYPE_META: Record<MasterStemType, { label: string; chip: string }> = {
-  vocals: { label: "Vocals", chip: "bg-pink-500/15 text-pink-300 border-pink-500/30" },
-  drums: { label: "Drums", chip: "bg-red-500/15 text-red-300 border-red-500/30" },
-  bass: { label: "Bass", chip: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
-  keys: { label: "Keys", chip: "bg-blue-500/15 text-blue-300 border-blue-500/30" },
-  guitar: { label: "Guitar", chip: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
-  strings: { label: "Strings", chip: "bg-pink-500/15 text-pink-400 border-pink-500/30" },
-  fx: { label: "FX", chip: "bg-green-500/15 text-green-300 border-green-500/30" },
-  beat: { label: "Beat", chip: "bg-green-500/15 text-green-400 border-green-500/30" },
-  other: { label: "Stem", chip: "bg-white/10 text-white/60 border-white/20" },
+  vocals: { label: i18n.t("audioStudio.vocals"), chip: "bg-pink-500/15 text-pink-300 border-pink-500/30" },
+  drums: { label: i18n.t("audioStudio.drums"), chip: "bg-red-500/15 text-red-300 border-red-500/30" },
+  bass: { label: i18n.t("audioStudio.bass"), chip: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+  keys: { label: i18n.t("audioStudio.keys"), chip: "bg-blue-500/15 text-blue-300 border-blue-500/30" },
+  guitar: { label: i18n.t("audioStudio.guitar"), chip: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
+  strings: { label: i18n.t("audioStudio.strings"), chip: "bg-pink-500/15 text-pink-400 border-pink-500/30" },
+  fx: { label: i18n.t("audioStudio.fx"), chip: "bg-green-500/15 text-green-300 border-green-500/30" },
+  beat: { label: i18n.t("audioStudio.beat"), chip: "bg-green-500/15 text-green-400 border-green-500/30" },
+  other: { label: i18n.t("audioStudio.stem"), chip: "bg-white/10 text-white/60 border-white/20" },
 };
 
 /** Client-side mirror of the server's filename → stem-type detection (instant UI feedback). */
@@ -2123,7 +2124,7 @@ interface MasterJobResponse {
 function fmtLufs(v: number | null | undefined): string {
   return typeof v === "number" && Number.isFinite(v) ? `${v.toFixed(1)} LUFS` : "—";
 }
-function fmtDb(v: number | null | undefined, suffix = "dBTP"): string {
+function fmtDb(v: number | null | undefined, suffix = i18n.t("audioStudio.dbtp")): string {
   return typeof v === "number" && Number.isFinite(v) ? `${v.toFixed(1)} ${suffix}` : "—";
 }
 function isAudioFile(f: File): boolean {
@@ -2219,12 +2220,12 @@ function ReferenceUpload({
   return (
     <div data-min-stars="5">
       <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">
-        {t("mixMaster.referenceTrack")} <span className="text-white/25 normal-case font-medium">(optional — match its loudness)</span>
+        {t("mixMaster.referenceTrack")} <span className="text-white/25 normal-case font-medium">{t("audioStudio.optionalMatchItsLoudness")}</span>
       </p>
       {file ? (
         <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-2.5">
           <span className="min-w-0 text-sm text-white/70 truncate">{file.name}</span>
-          <button type="button" aria-label="Remove file" onClick={onClear} className="text-white/40 hover:text-white/80 transition shrink-0 ml-3">
+          <button type="button" aria-label={t("audioStudio.removeFile")} onClick={onClear} className="text-white/40 hover:text-white/80 transition shrink-0 ml-3">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -2276,7 +2277,7 @@ function JobResult({
     const url = mp3Url || wavUrl;
     if (url && reportedRef.current !== url) {
       reportedRef.current = url;
-      addAsset({ kind: "song", url, label: t("mixMaster.hubAssetLabel", { kind: kindLabel, defaultValue: `${kindLabel} — master` }), detail: "MixMaster output" });
+      addAsset({ kind: "song", url, label: t("mixMaster.hubAssetLabel", { kind: kindLabel, defaultValue: `${kindLabel} — master` }), detail: t("audioStudio.mixmasterOutput") });
     }
   }, [mp3Url, wavUrl, kindLabel, addAsset]);
 
@@ -2328,9 +2329,7 @@ function JobResult({
                 checked={loudnessMatch}
                 onChange={(e) => setLoudnessMatch(e.target.checked)}
                 className="accent-[#C9A84C] h-3.5 w-3.5"
-              />
-              Loudness-matched
-            </label>
+              />{t("audioStudio.loudnessMatched")}</label>
             <div className="flex rounded-lg border border-white/10 overflow-hidden">
               <button
                 type="button"
@@ -2378,13 +2377,11 @@ function JobResult({
           />
         </div>
         <p className="text-[11px] text-white/30 mt-2">
-          {t("mixMaster.listeningTo")} <span className="text-white/60 font-semibold">{abSide === "before" ? "your original" : "the processed version"}</span>
+          {t("mixMaster.listeningTo")} <span className="text-white/60 font-semibold">{abSide === "before" ? t("audioStudio.yourOriginal") : t("audioStudio.processedVersion")}</span>
           {loudnessMatch && inputLufs != null && outputLufs != null && (
-            <> — level-matched ({abSide === "before" ? `before at ${(20 * Math.log10(gainBefore)).toFixed(1)} dB` : `after at ${(20 * Math.log10(gainAfter)).toFixed(1)} dB`}) so you're judging tone, not volume</>
+            <> {t("audioStudio.levelMatched")}{abSide === "before" ? t("audioStudio.beforeAtToFixedDB", { toFixed: (20 * Math.log10(gainBefore)).toFixed(1) }) : t("audioStudio.afterAtToFixedDB", { toFixed: (20 * Math.log10(gainAfter)).toFixed(1) })}{t("audioStudio.soYouReJudgingTone")}</>
           )}
-          {!loudnessMatch && <> — raw levels (the master is supposed to be louder)</>}.
-          Position is preserved when you flip.
-        </p>
+          {!loudnessMatch && <> {t("audioStudio.rawLevelsMasterIsSupposed")}</>}{t("audioStudio.positionIsPreservedWhenYou")}</p>
       </div>
 
       {/* Master Report */}
@@ -2410,17 +2407,16 @@ function JobResult({
           <div className="flex flex-wrap gap-x-6 gap-y-1 mt-3">
             {typeof stats.inputLra === "number" && (
               <p className="text-[11px] text-white/30">
-                {t("mixMaster.dynamicRange")}: <span className="text-white/55 font-mono">{stats.inputLra.toFixed(1)} LU</span>
+                {t("mixMaster.dynamicRange")}: <span className="text-white/55 font-mono">{stats.inputLra.toFixed(1)} {t("audioStudio.lu")}</span>
               </p>
             )}
             {typeof stats.referenceLufs === "number" && (
               <p className="text-[11px] text-white/30">
-                {t("mixMaster.referenceLoudness")}: <span className="text-white/55 font-mono">{fmtLufs(stats.referenceLufs)}</span> <span className="text-white/25">(used as target)</span>
+                {t("mixMaster.referenceLoudness")}: <span className="text-white/55 font-mono">{fmtLufs(stats.referenceLufs)}</span> <span className="text-white/25">{t("audioStudio.usedAsTarget")}</span>
               </p>
             )}
             {data.genre && (
-              <p className="text-[11px] text-white/30">
-                Chain: <span className="text-white/55 capitalize">{data.genre.replace("-", " ")}</span>
+              <p className="text-[11px] text-white/30">{t("audioStudio.chain")} <span className="text-white/55 capitalize">{data.genre.replace("-", " ")}</span>
               </p>
             )}
           </div>
@@ -2430,8 +2426,7 @@ function JobResult({
       {/* Stem readout for mixes */}
       {data.stemTypes && data.stemTypes.length > 0 && (
         <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
-          <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">
-            Stems detected — {data.stemTypes.length}
+          <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">{t("audioStudio.stemsDetected")} {data.stemTypes.length}
           </p>
           <div className="flex flex-wrap gap-2">
             {data.stemTypes.map((st, i) => (
@@ -2721,7 +2716,7 @@ function MasterPanel() {
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
-                <p className="text-xs text-white/40 mt-1">{(file.size / 1024 / 1024).toFixed(1)} MB — click to change</p>
+                <p className="text-xs text-white/40 mt-1">{(file.size / 1024 / 1024).toFixed(1)} {t("audioStudio.mbClickToChange")}</p>
               </div>
             ) : (
               <div>
@@ -2772,7 +2767,7 @@ function MasterPanel() {
       )}
 
       {status === "done" && result && (
-        <JobResult data={result} beforeUrl={beforeUrl} kindLabel="Master" onReset={reset} />
+        <JobResult data={result} beforeUrl={beforeUrl} kindLabel={t("audioStudio.master")} onReset={reset} />
       )}
     </div>
   );
@@ -2929,12 +2924,11 @@ function MixPanel() {
                       <FileAudio className="h-4 w-4 text-white/35 shrink-0" />
                       <span className="text-sm text-white/75 truncate flex-1">{s.name}</span>
                       <span className="text-[11px] text-white/30 font-mono shrink-0 hidden sm:block">
-                        {(s.size / 1024 / 1024).toFixed(1)} MB
-                      </span>
+                        {(s.size / 1024 / 1024).toFixed(1)} {t("audioStudio.mb")}</span>
                       <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold shrink-0 ${meta.chip}`}>
                         {t(`mixMaster.stemTypes.${stemType}`)}
                       </span>
-                      <button type="button" aria-label="Remove stem" onClick={() => removeStem(i)} className="text-white/35 hover:text-white/80 transition shrink-0">
+                      <button type="button" aria-label={t("audioStudio.removeStem")} onClick={() => removeStem(i)} className="text-white/35 hover:text-white/80 transition shrink-0">
                         <X className="h-4 w-4" />
                       </button>
                     </div>
@@ -2965,10 +2959,9 @@ function MixPanel() {
             <div className="flex items-center justify-between mb-2">
               <p className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("mixMaster.vocalLevel")}</p>
               <span className="text-xs font-mono text-amber-300">
-                {vocalDb > 0 ? `+${vocalDb.toFixed(1)}` : vocalDb.toFixed(1)} dB
-              </span>
+                {vocalDb > 0 ? `+${vocalDb.toFixed(1)}` : vocalDb.toFixed(1)} {t("audioStudio.db")}</span>
             </div>
-            <input aria-label="Vocal level"
+            <input aria-label={t("audioStudio.vocalLevel")}
               type="range"
               min={-6}
               max={4}
@@ -3019,7 +3012,7 @@ function MixPanel() {
       )}
 
       {status === "done" && result && (
-        <JobResult data={result} beforeUrl={null} kindLabel="Mix & master" onReset={reset} />
+        <JobResult data={result} beforeUrl={null} kindLabel={t("audioStudio.mixMaster")} onReset={reset} />
       )}
     </div>
   );
@@ -3110,7 +3103,7 @@ function QuickMasterPanel() {
           setMp3Url(data.mp3Url ?? null);
           /* The mastered track flows into the project — distribute, video and the hub rail can pick it up. */
           if (data.mp3Url || data.wavUrl) {
-            addAsset({ kind: "song", url: data.mp3Url || data.wavUrl || "", label: t("mastering.hubAssetLabel", { defaultValue: "Mastered track" }), detail: `Express mastering · ${preset}` });
+            addAsset({ kind: "song", url: data.mp3Url || data.wavUrl || "", label: t("mastering.hubAssetLabel", { defaultValue: "Mastered track" }), detail: t("audioStudio.expressMasteringPreset", { preset: preset }) });
           }
         } else if (data.status === "failed") {
           if (pollRef.current) window.clearInterval(pollRef.current);
@@ -3504,8 +3497,7 @@ function MixMasterPanel() {
                 <Icon className="h-4 w-4" />
                 {b.label} {b.sublabel && <span className="hidden sm:inline">{b.sublabel}</span>}
                 <span className={`text-[11px] font-black px-1.5 py-0.5 rounded ${active ? "bg-black/20" : "bg-white/[0.08] text-white/50"}`}>
-                  {b.cost * 100} VB
-                </span>
+                  {b.cost * 100} {t("audioStudio.vb")}</span>
               </button>
             );
           })}

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useRoute, Link } from "wouter";
 import type { DevelopSettings } from "@/lib/photo-canvas";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 
 /**
  * Public preset page (Stack 7 #8) — a shared photo look. Anyone with
@@ -16,18 +18,19 @@ interface PublicPreset {
 }
 
 const ROWS: { key: keyof DevelopSettings; label: string }[] = [
-  { key: "exposure", label: "Exposure" }, { key: "brightness", label: "Brightness" },
-  { key: "contrast", label: "Contrast" }, { key: "temperature", label: "White balance" },
-  { key: "hue", label: "Hue" }, { key: "saturation", label: "Saturation" },
-  { key: "lightness", label: "Lightness" }, { key: "rotateDeg", label: "Rotate" },
+  { key: "exposure", label: i18n.t("photoPreset.exposure") }, { key: "brightness", label: i18n.t("photoPreset.brightness") },
+  { key: "contrast", label: i18n.t("photoPreset.contrast") }, { key: "temperature", label: i18n.t("photoPreset.whiteBalance") },
+  { key: "hue", label: i18n.t("photoPreset.hue") }, { key: "saturation", label: i18n.t("photoPreset.saturation") },
+  { key: "lightness", label: i18n.t("photoPreset.lightness") }, { key: "rotateDeg", label: i18n.t("photoPreset.rotate") },
 ];
 
 export default function PhotoPresetPage() {
+  const { t } = useTranslation();
   const [, params] = useRoute("/photo-preset/:slug");
   const slug = params?.slug ?? "";
   const [preset, setPreset] = useState<PublicPreset | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "missing">("loading");
-  usePageTitle("Photo Preset", "A shared photo look from a Bow Down Visuals creator — preview the preset here, then make it your own in the photo editor.");
+  usePageTitle(t("photoPreset.photoPreset"), t("photoPreset.sharedPhotoLookFromBow"));
 
   useEffect(() => {
     let alive = true;
@@ -45,19 +48,19 @@ export default function PhotoPresetPage() {
   return (
     <div className="min-h-screen bg-black text-white">
       <div className="mx-auto max-w-2xl px-5 py-14">
-        <Link href="/thumbnail-studio?tab=editor" className="text-sm text-white/40 hover:text-white">← Photo desk</Link>
-        {state === "loading" && <p className="mt-10 text-white/50">Loading preset…</p>}
+        <Link href="/thumbnail-studio?tab=editor" className="text-sm text-white/40 hover:text-white">{t("photoPreset.photoDesk")}</Link>
+        {state === "loading" && <p className="mt-10 text-white/50">{t("photoPreset.loadingPreset")}</p>}
         {state === "missing" && (
           <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-            <h1 className="text-xl font-bold">This preset isn't public</h1>
-            <p className="mt-2 text-sm text-white/50">The owner may have made it private, or the link is wrong. Nothing was hidden from you — public presets only are served here.</p>
+            <h1 className="text-xl font-bold">{t("photoPreset.thisPresetIsnTPublic")}</h1>
+            <p className="mt-2 text-sm text-white/50">{t("photoPreset.ownerMayHaveMadeIt")}</p>
           </div>
         )}
         {state === "ok" && preset && (
           <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-            <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Shared photo preset</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-amber-300">{t("photoPreset.sharedPhotoPreset")}</p>
             <h1 className="mt-2 text-3xl font-black">{preset.name}</h1>
-            <p className="mt-2 text-sm text-white/50">A develop look for photos. Open the Photo desk editor, add a photo, and apply looks from the Preset packs panel.</p>
+            <p className="mt-2 text-sm text-white/50">{t("photoPreset.developLookForPhotosOpen")}</p>
             <dl className="mt-6 grid grid-cols-2 gap-3">
               {ROWS.map((r) => (
                 <div key={r.key} className="rounded-xl border border-white/10 bg-black/30 px-3 py-2">
@@ -66,7 +69,7 @@ export default function PhotoPresetPage() {
                 </div>
               ))}
             </dl>
-            <Link href="/thumbnail-studio?tab=editor" className="mt-6 inline-block rounded-xl bg-gradient-to-r from-[#fbbf24] to-[#d4a017] px-4 py-2 text-sm font-bold text-black">Open the Photo desk editor</Link>
+            <Link href="/thumbnail-studio?tab=editor" className="mt-6 inline-block rounded-xl bg-gradient-to-r from-[#fbbf24] to-[#d4a017] px-4 py-2 text-sm font-bold text-black">{t("photoPreset.openPhotoDeskEditor")}</Link>
           </div>
         )}
       </div>

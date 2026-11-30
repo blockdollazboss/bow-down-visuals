@@ -42,6 +42,7 @@ import {
   type BeatLicenseTemplate,
   type BeatLicenseTerms,
 } from "@/lib/beat-license-terms";
+import i18n from "@/lib/i18n";
 
 /* ─── Section resilience (the shared seam, lib/dashboard-sections) ────
    This page loads two independent sections: the browse list
@@ -130,7 +131,7 @@ const LICENSE_TIERS = [
   { key: "exclusive", labelKey: "beats.tierExclusiveLabel", blurbKey: "beats.tierExclusiveBlurb" },
 ] as const;
 
-const GENRES = ["hip-hop", "trap", "drill", "r&b", "afrobeats", "pop", "edm", "lofi", "rock", "latin"];
+const GENRES = ["hip-hop", "trap", "drill", i18n.t("beats.rB"), "afrobeats", "pop", "edm", "lofi", "rock", "latin"];
 
 /** Display mirror of the AI tag suggester's rail cost — the server charges
  *  BEAT_AI_TAGS_CREDIT_COST (api-server beats-pricing.ts, env-overridable)
@@ -176,9 +177,9 @@ export default function Beats() {
      in BEATS_PAYMENT_NOTE_LIVE (fail-safe). */
   const stripeMode = useStripeMode();
   const { confirmedFetch } = useConfirmedApi();
-  usePageTitle("Beat Marketplace", "Buy and sell beats: producers list instrumentals, and artists preview and license them by tier.");
-  const isLight = useIsLightTheme();
   const { t } = useTranslation();
+  usePageTitle(t("beats.beatMarketplace"), t("beats.buyAndSellBeatsProducers"));
+  const isLight = useIsLightTheme();
   const { user } = useAuth();
   const { addAsset } = useHubProject();
   const [beats, setBeats] = useState<Beat[]>([]);
@@ -283,7 +284,7 @@ export default function Beats() {
   const fetchBuyerLicenses = async () => {
     try {
       const res = await fetch("/api/beats/licenses/mine");
-      if (!res.ok) throw new Error("load failed");
+      if (!res.ok) throw new Error(i18n.t("beats.loadFailed"));
       const data = await res.json() as { licenses?: BuyerLicense[] };
       setBuyerLicenses(data.licenses ?? []);
       buyerLicensesLoadedRef.current = true;
@@ -303,7 +304,7 @@ export default function Beats() {
       if (minBpm) q.set("minBpm", minBpm);
       if (maxBpm) q.set("maxBpm", maxBpm);
       const res = await fetch(`/api/beats?${q.toString()}`);
-      if (!res.ok) throw new Error("load failed");
+      if (!res.ok) throw new Error(i18n.t("beats.loadFailed"));
       const data = await res.json() as { beats?: Beat[] };
       setBeats(data.beats ?? []);
       beatsLoadedRef.current = true;
@@ -364,8 +365,8 @@ export default function Beats() {
         const data = (await res.json().catch(() => ({}))) as { success?: boolean; error?: string; downloadUrl?: string; stemsUrl?: string | null };
         setVerifyMsg(
           res.ok && data.success
-            ? "Payment confirmed — your license is active. Find it in your dashboard."
-            : (data.error ?? "We couldn't confirm that payment. If you were charged, contact support."),
+            ? t("beats.paymentConfirmedYourLicenseIs")
+            : (data.error ?? t("beats.weCouldnTConfirmThat")),
         );
         if (res.ok && data.success && data.downloadUrl) {
           setVerifyDelivery({ url: data.downloadUrl, stemsUrl: data.stemsUrl ?? null });
@@ -379,7 +380,7 @@ export default function Beats() {
           fetchBuyerLicenses();
         }
       } catch {
-        setVerifyMsg("We couldn't confirm that payment. If you were charged, contact support.");
+        setVerifyMsg(t("beats.weCouldnTConfirmThat"));
       }
     })();
   }, []);
@@ -392,7 +393,7 @@ export default function Beats() {
     }
     try {
       const res = await fetch("/api/beats/mine/dashboard");
-      if (!res.ok) throw new Error("load failed");
+      if (!res.ok) throw new Error(i18n.t("beats.loadFailed"));
       const data = await res.json() as { beats?: Beat[]; sales?: License[]; stats?: typeof stats };
       setMyBeats(data.beats ?? []);
       /* Dashboard sales are raw license rows: their sold terms ride
@@ -564,7 +565,7 @@ export default function Beats() {
           kind: "beat",
           url: licenseBeat.audio_url || licenseBeat.preview_url || "",
           label: licenseBeat.title,
-          detail: `${licenseBeat.genre || ""} · ${licenseBeat.bpm || "?"} BPM`.trim(),
+          detail: i18n.t("beats.genreBpmBPM", { genre: licenseBeat.genre || "", bpm: licenseBeat.bpm || "?" }).trim(),
           meta: { beatId: licenseBeat.id, tier: licenseTier, ...(licenseTemplateId ? { templateId: licenseTemplateId } : {}) },
         });
       } catch { /* hub unavailable — non-fatal */ }
@@ -648,7 +649,7 @@ export default function Beats() {
                 )}
               </span>
             )}
-            <button onClick={() => { setVerifyMsg(null); setVerifyDelivery(null); }} aria-label="Dismiss" className="ml-auto"><X className="h-4 w-4" /></button>
+            <button onClick={() => { setVerifyMsg(null); setVerifyDelivery(null); }} aria-label={t("beats.dismiss")} className="ml-auto"><X className="h-4 w-4" /></button>
           </div>
         )}
 
@@ -669,7 +670,7 @@ export default function Beats() {
             {/* Filters */}
             <div className={`flex flex-wrap items-center gap-2 mb-6 p-4 rounded-2xl border ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
               <SlidersHorizontal className="w-4 h-4 text-white/40" />
-              <select aria-label="Genre" value={genre} onChange={(e) => setGenre(e.target.value)}
+              <select aria-label={t("beats.genreLabel")} value={genre} onChange={(e) => setGenre(e.target.value)}
                 className="bg-black border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white/80">
                 <option value="">{t("beats.allGenres")}</option>
                 {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
@@ -693,17 +694,14 @@ export default function Beats() {
             ) : sectionStates.browse === "failed" ? (
               <div data-testid="beats-browse-failure" className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
                 <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-                <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load beats.</p>
-                <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-                  Something went wrong on our end — the marketplace is safe, this page just couldn't reach it.
-                </p>
+                <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("beats.couldnTLoadBeats")}</p>
+                <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}> {t("beats.somethingWentWrongOnOur")} </p>
                 <button
                   type="button"
                   onClick={() => fetchBeats()}
                   className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
                 >
-                  <RotateCcw className="h-4 w-4" /> Try again
-                </button>
+                  <RotateCcw className="h-4 w-4" /> {t("beats.tryAgain")} </button>
               </div>
             ) : beats.length === 0 ? (
               <div className="text-center py-16 text-white/40">
@@ -727,7 +725,7 @@ export default function Beats() {
                         <div className="min-w-0 flex-1">
                           <h3 className="font-bold truncate">{beat.title}</h3>
                           <p className="text-xs text-white/40">
-                            {beat.genre}{beat.bpm ? ` · ${beat.bpm} BPM` : ""}{beat.musical_key ? ` · ${beat.musical_key}` : ""}
+                            {beat.genre}{beat.bpm ? t("beats.bpmBPM", { bpm: beat.bpm }) : ""}{beat.musical_key ? ` · ${beat.musical_key}` : ""}
                           </p>
                         </div>
                       </div>
@@ -903,17 +901,14 @@ export default function Beats() {
             ) : sectionStates.dashboard === "failed" ? (
               <div data-testid="beats-dashboard-failure" className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
                 <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-                <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load your dashboard.</p>
-                <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-                  Something went wrong on our end — your beats and sales are safe, this page just couldn't load them.
-                </p>
+                <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("beats.couldnTLoadYourDashboard")}</p>
+                <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}> {t("beats.somethingWentWrongOnOur2")} </p>
                 <button
                   type="button"
                   onClick={() => fetchDashboard()}
                   className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
                 >
-                  <RotateCcw className="h-4 w-4" /> Try again
-                </button>
+                  <RotateCcw className="h-4 w-4" /> {t("beats.tryAgain")} </button>
               </div>
             ) : (
               <>
@@ -1040,7 +1035,7 @@ export default function Beats() {
           <div className={`w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA]" : "border-[#C9A84C]/40 bg-[#171208]"}`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-4">
               <h3 className="font-bold text-lg">{t("beats.licenseModalTitle", { title: licenseBeat.title })}</h3>
-              <button aria-label="Close" onClick={() => setLicenseBeat(null)} className="text-white/40 hover:text-white"><X className="w-5 h-5" /></button>
+              <button aria-label={t("beats.close")} onClick={() => setLicenseBeat(null)} className="text-white/40 hover:text-white"><X className="w-5 h-5" /></button>
             </div>
             {/* Already-licensed state (stack1600 W8): the modal used
                 to present the purchase shelf as if the buyer owned
@@ -1154,8 +1149,7 @@ export default function Beats() {
                 <div className="rounded-xl border border-[#C9A84C]/30 bg-black/20 p-4 mb-4" data-testid="beat-plain-words">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-black uppercase tracking-widest text-yellow-200/90">
-                      {selectedTerms.name} — in plain words
-                    </span>
+                      {selectedTerms.name} {t("beats.inPlainWords")} </span>
                     <span className="text-yellow-200 font-semibold text-sm">{centsToDollars(selectedPrice)}</span>
                   </div>
                   <div className="space-y-2.5 max-h-[38vh] overflow-y-auto pr-1">
@@ -1230,9 +1224,7 @@ export default function Beats() {
                  stays reserved as pending_payment. */
               <div className="mt-4 space-y-2" data-testid="beats-embedded-checkout">
                 <EmbeddedSessionCheckout clientSecret={licenseSecret} />
-                <button onClick={() => setLicenseSecret(null)} className="text-xs text-white/40 hover:text-white">
-                  Close — nothing is charged until you finish paying
-                </button>
+                <button onClick={() => setLicenseSecret(null)} className="text-xs text-white/40 hover:text-white"> {t("beats.closeNothingIsChargedUntil")} </button>
               </div>
             )}
             {licenseBeat && (
@@ -1362,7 +1354,7 @@ const EMPTY_TEMPLATE_FORM: TemplateFormState = {
   radioTvAllowed: false,
   livePerformancesCap: "",
   termYears: "",
-  territory: "Worldwide",
+  territory: i18n.t("beats.worldwide"),
   creditLine: "",
   termsNote: "",
   isExclusive: false,
@@ -1404,7 +1396,7 @@ function formToPayload(form: TemplateFormState) {
     radioTvAllowed: form.radioTvAllowed,
     livePerformancesCap: cap(form.livePerformancesCap),
     termYears: cap(form.termYears),
-    territory: form.territory.trim() || "Worldwide",
+    territory: form.territory.trim() || i18n.t("beats.worldwide"),
     creditLine: form.creditLine.trim() === "" ? null : form.creditLine.trim(),
     termsNote: form.termsNote.trim() === "" ? null : form.termsNote.trim(),
     isExclusive: form.isExclusive,
@@ -1433,7 +1425,7 @@ function LicenseTemplatesSection() {
     setLoadState("loading");
     try {
       const res = await fetch("/api/beats/license-templates/mine");
-      if (!res.ok) throw new Error("load failed");
+      if (!res.ok) throw new Error(i18n.t("beats.loadFailed"));
       const data = (await res.json()) as { templates?: BeatLicenseTemplate[] };
       setTemplates(data.templates ?? []);
       setLoadState("ok");
@@ -1567,7 +1559,7 @@ function LicenseTemplatesSection() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className="block">
               <span className="text-xs text-white/50">{t("beats.templateName", { defaultValue: "License name" })}</span>
-              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} placeholder="Unlimited Lease" />
+              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} placeholder={t("beats.unlimitedLease")} />
             </label>
             <label className="block">
               <span className="text-xs text-white/50">{t("beats.templatePrice", { defaultValue: "Price (USD)" })}</span>
@@ -1592,7 +1584,7 @@ function LicenseTemplatesSection() {
             {numField(t("beats.templateTermYears", { defaultValue: "Term (years)" }), "termYears", t("beats.templatePerpetualHint", { defaultValue: "Blank = perpetual" }))}
             <label className="block">
               <span className="text-xs text-white/50">{t("beats.templateCreditLine", { defaultValue: "Credit line" })}</span>
-              <input value={form.creditLine} onChange={(e) => setForm({ ...form, creditLine: e.target.value })} className={inputCls} placeholder="Prod. by …" />
+              <input value={form.creditLine} onChange={(e) => setForm({ ...form, creditLine: e.target.value })} className={inputCls} placeholder={t("beats.prodBy")} />
             </label>
           </div>
           <label className="flex items-center gap-2 text-sm">

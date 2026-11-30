@@ -27,6 +27,7 @@ import {
 } from "@/lib/merged-live-chat";
 import { savedDestinationsFromPayload } from "@/lib/destination-keys";
 import { playSignatureSound } from "@/lib/signature-sounds";
+import { useTranslation } from "react-i18next";
 
 /* ─── Live chat panel ─────────────────────────────────────────────────────
    ONE panel for the watch page and the studio: same messages, same
@@ -53,6 +54,7 @@ import { playSignatureSound } from "@/lib/signature-sounds";
    never messages. Sending posts to Bow Down chat only. */
 
 export default function LiveChatPanel({ streamId, className = "" }: { streamId: string; className?: string }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [, setTick] = useState(0);
   const [draft, setDraft] = useState("");
@@ -173,7 +175,7 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
   const selfRole = user ? client.selfRole : "viewer";
   const canModerate = selfRole === "owner" || selfRole === "moderator";
   const composer = client.ticketLocked
-    ? { enabled: false, signIn: false, note: "This show is ticketed — your ticket opens the chat." }
+    ? { enabled: false, signIn: false, note: t("liveChatPanel.thisShowIsTicketedYour") }
     : composerState({
         signedIn: !!user,
         streamStatus: client.streamStatus,
@@ -211,7 +213,7 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
     >
       <header className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
         <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">
-          {ended ? "Chat replay" : "Chat"}
+          {ended ? t("liveChatPanel.chatReplay") : t("liveChatPanel.chat")}
         </h3>
         <button
           type="button"
@@ -221,12 +223,10 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
           aria-expanded={!collapsed}
         >
           {collapsed ? (
-            <>
-              Show <ChevronDown className="h-3.5 w-3.5" />
+            <>{t("liveChatPanel.show")} <ChevronDown className="h-3.5 w-3.5" />
             </>
           ) : (
-            <>
-              Hide <ChevronUp className="h-3.5 w-3.5" />
+            <>{t("liveChatPanel.hide")} <ChevronUp className="h-3.5 w-3.5" />
             </>
           )}
         </button>
@@ -249,18 +249,18 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
                 {sourceBadge(s.source).label}
                 <span className="font-semibold text-white/40">
                   {s.kind === "live"
-                    ? "Live"
+                    ? t("liveChatPanel.live")
                     : s.kind === "site_idle"
                       ? ended
-                        ? "Replay"
-                        : "Opens at start"
+                        ? t("liveChatPanel.replay")
+                        : t("liveChatPanel.opensAtStart")
                       : s.kind === "account_connected"
-                        ? "Connected · chat pending approval"
+                        ? t("liveChatPanel.connectedChatPendingApproval")
                         : s.kind === "destination_only"
-                          ? "Stream key only · no chat back"
+                          ? t("liveChatPanel.streamKeyOnlyNoChat")
                           : s.kind === "check_failed"
-                            ? "Couldn't check"
-                            : "Not connected"}
+                            ? t("liveChatPanel.couldnTCheck")
+                            : t("liveChatPanel.notConnected")}
                 </span>
               </span>
             ))}
@@ -279,9 +279,8 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
               ever mixes a measured number with an invented one. */}
           {client.presence && !ended && (
             <p className="mt-1 text-[11px] leading-snug text-white/40" data-testid="chat-presence">
-              {client.presence.totalKnown} watching on Bow Down
-              {client.presence.perSource.some((p) => p.viewers === null)
-                ? " · Twitch/YouTube viewers aren't counted here yet"
+              {client.presence.totalKnown} {t("liveChatPanel.watchingOnBowDown")}{client.presence.perSource.some((p) => p.viewers === null)
+                ? t("liveChatPanel.twitchYouTubeViewersArenT")
                 : ""}
             </p>
           )}
@@ -295,8 +294,7 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
               className="border-b border-[#C9A84C]/40 bg-[#C9A84C]/15 px-4 py-2.5"
               data-testid="chat-pin"
             >
-              <p className="text-[10px] font-black uppercase tracking-widest text-[#e8c86a]">
-                Pinned · {formatBucs(client.pinned.message.tipAmountVb ?? 0)} tip
+              <p className="text-[10px] font-black uppercase tracking-widest text-[#e8c86a]">{t("liveChatPanel.pinned")} {formatBucs(client.pinned.message.tipAmountVb ?? 0)} tip
               </p>
               <p className="mt-0.5 break-words text-sm font-semibold text-white">
                 <span className="text-[#fbbf24]">{client.pinned.message.author.displayName}:</span>{" "}
@@ -313,9 +311,7 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
               className="border-b border-white/10 bg-white/[0.04] px-4 py-2.5"
               data-testid="chat-stage-pin"
             >
-              <p className="text-[10px] font-black uppercase tracking-widest text-white/50">
-                Pinned by Thy Cheat Code · co-host
-              </p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-white/50">{t("liveChatPanel.pinnedByThyCheatCode")}</p>
               <p className="mt-0.5 break-words text-sm font-semibold text-white">
                 <span className="text-[#fbbf24]">{client.stagePinned.message.author.displayName}:</span>{" "}
                 {client.stagePinned.message.body ? (
@@ -333,46 +329,42 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
               stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 90;
             }}
             role="log"
-            aria-label="Chat messages"
+            aria-label={t("liveChatPanel.chatMessages")}
             aria-live="polite"
             className="min-h-[180px] flex-1 space-y-3 overflow-y-auto px-4 py-3"
             data-testid="chat-list"
           >
             {client.loadState === "loading" && (
               <div className="flex items-center gap-2 py-6 text-sm text-white/50">
-                <Loader2 className="h-4 w-4 animate-spin text-amber-400" /> Loading chat…
-              </div>
+                <Loader2 className="h-4 w-4 animate-spin text-amber-400" /> {t("liveChatPanel.loadingChat")}</div>
             )}
             {client.loadState === "error" && (
               <div className="py-6 text-center" data-testid="chat-error">
                 <AlertTriangle className="mx-auto h-6 w-6 text-amber-400" />
-                <p className="mt-2 text-sm font-bold">Chat couldn&rsquo;t load.</p>
-                <p className="mx-auto mt-1 max-w-[240px] text-xs text-white/50">
-                  Something went wrong on our end — the stream itself is fine.
-                </p>
+                <p className="mt-2 text-sm font-bold">{t("liveChatPanel.chatCouldnTLoad")}</p>
+                <p className="mx-auto mt-1 max-w-[240px] text-xs text-white/50">{t("liveChatPanel.somethingWentWrongOnOur")}</p>
                 <button
                   type="button"
                   onClick={() => void client.loadHistory()}
                   className="mt-3 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-1.5 text-xs font-bold text-black transition hover:scale-105"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" /> Try again
-                </button>
+                  <RotateCcw className="h-3.5 w-3.5" /> {t("liveChatPanel.tryAgain")}</button>
               </div>
             )}
             {client.ticketLocked && (
               <div className="py-6 text-center" data-testid="chat-ticket-locked">
                 <Ticket className="mx-auto h-6 w-6 text-amber-400" />
-                <p className="mt-2 text-sm font-bold">This show is ticketed.</p>
+                <p className="mt-2 text-sm font-bold">{t("liveChatPanel.thisShowIsTicketed")}</p>
                 <p className="mx-auto mt-1 max-w-[240px] text-xs text-white/50">
                   {client.ticketPriceVb != null
-                    ? `A ticket is ${client.ticketPriceVb.toLocaleString("en-US")} Visual Bucs — it opens the stream, this chat, and the replay. Get yours on the watch page.`
-                    : "Your ticket opens the stream, this chat, and the replay. Get yours on the watch page."}
+                    ? t("liveChatPanel.ticketIsPriceVisualBucs", { price: client.ticketPriceVb.toLocaleString("en-US") })
+                    : t("liveChatPanel.yourTicketOpensStreamThis")}
                 </p>
               </div>
             )}
             {client.loadState === "ready" && !client.ticketLocked && mergedMessages.length === 0 && (
               <p className="py-6 text-center text-sm text-white/45" data-testid="chat-empty">
-                {ended ? "No chat was saved from this stream." : "Be the first to say something."}
+                {ended ? t("liveChatPanel.noChatWasSavedFrom") : t("liveChatPanel.beFirstToSaySomething")}
               </p>
             )}
             {client.loadState === "ready" &&
@@ -403,20 +395,18 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
             )}
             {composer.signIn ? (
               <div className="flex items-center justify-between gap-3" data-testid="chat-guest">
-                <p className="text-sm text-white/60">Sign in to join the chat.</p>
+                <p className="text-sm text-white/60">{t("liveChatPanel.signInToJoinChat")}</p>
                 <Link
                   href="/login"
                   className="shrink-0 rounded-full bg-amber-400 px-4 py-2 text-xs font-black text-black transition hover:scale-105"
-                >
-                  Sign in
-                </Link>
+                >{t("liveChatPanel.signIn")}</Link>
               </div>
             ) : composer.enabled ? (
               <>
               {!isOwner && (
                 <div className="mb-2.5 rounded-xl border border-[#C9A84C]/25 bg-[#C9A84C]/5 px-3 py-2.5" data-testid="tip-box">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-[#e8c86a]">Tip</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-[#e8c86a]">{t("liveChatPanel.tip2")}</span>
                     {[100, 500, 1000].map((n) => (
                       <button
                         key={n}
@@ -435,10 +425,10 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
                       value={tipAmount}
                       onChange={(e) => setTipAmount(e.target.value.replace(/[^0-9]/g, ""))}
                       inputMode="numeric"
-                      aria-label="Tip amount in Visual Bucs"
+                      aria-label={t("liveChatPanel.tipAmountInVisualBucs")}
                       className="w-20 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-bold text-white focus:border-[#C9A84C]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]/60"
                     />
-                    <span className="text-[10px] text-white/40">Visual Bucs · 500+ pins your message</span>
+                    <span className="text-[10px] text-white/40">{t("liveChatPanel.visualBucs500PinsYour")}</span>
                     <button
                       type="button"
                       disabled={tipping || !Number(tipAmount)}
@@ -455,14 +445,13 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
                         setTipping(false);
                         if (result.ok) {
                           setDraft("");
-                          setTipNote(result.pinned ? "Tipped — your message is pinned to the top of chat." : "Tipped — thank you for backing the stream.");
+                          setTipNote(result.pinned ? t("liveChatPanel.tippedYourMessageIsPinned") : t("liveChatPanel.tippedThankYouForBacking"));
                         }
                       }}
                       className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#fbbf24] to-[#d4a017] px-3.5 py-1.5 text-[11px] font-black text-black transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40"
                       data-testid="tip-send"
                     >
-                      {tipping ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Tip
-                    </button>
+                      {tipping ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} {t("liveChatPanel.tip2")}</button>
                   </div>
                   {tipNote && (
                     <p className="mt-1.5 text-[11px] font-semibold text-amber-200/90" data-testid="tip-note" role="status">
@@ -478,10 +467,10 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   maxLength={500}
-                  placeholder="Say something…"
+                  placeholder={t("liveChatPanel.saySomething")}
                   className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-[#C9A84C]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]/60"
                   data-testid="chat-input"
-                  aria-label="Chat message"
+                  aria-label={t("liveChatPanel.chatMessage")}
                 />
                 <button
                   type="submit"
@@ -489,8 +478,7 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2.5 text-sm font-black text-black transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40"
                   data-testid="chat-send"
                 >
-                  {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send
-                </button>
+                  {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {t("liveChatPanel.send")}</button>
               </form>
               <p className="mt-2 text-[11px] text-white/40" data-testid="chat-send-target">
                 {SEND_TARGET_NOTE}
@@ -538,6 +526,7 @@ function ChatRow({
   onMute: () => void;
   onUnmute: () => void;
 }) {
+  const { t } = useTranslation();
   // Moderation rules mirror the server: the owner moderates anyone;
   // a moderator moderates chatters — never the owner, never a
   // fellow moderator.
@@ -576,9 +565,7 @@ function ChatRow({
             {sourceBadge(source).short}
           </span>
           {authorIsOwner && (
-            <span className="rounded-full bg-[#C9A84C]/20 px-1.5 py-px text-[10px] font-black uppercase tracking-wide text-[#e8c86a]">
-              Host
-            </span>
+            <span className="rounded-full bg-[#C9A84C]/20 px-1.5 py-px text-[10px] font-black uppercase tracking-wide text-[#e8c86a]">{t("liveChatPanel.host")}</span>
           )}
           {isTip && (
             <span className="rounded-full bg-amber-400 px-1.5 py-px text-[10px] font-black uppercase tracking-wide text-black">
@@ -589,9 +576,7 @@ function ChatRow({
             <span
               className="rounded-full bg-sky-400/20 px-1.5 py-px text-[10px] font-black uppercase tracking-wide text-sky-200"
               data-testid="chat-mod-badge"
-            >
-              Mod
-            </span>
+            >{t("liveChatPanel.mod")}</span>
           )}
           <span className="text-white/50">{time}</span>
           {(canDelete || canMute) && (
@@ -604,8 +589,7 @@ function ChatRow({
                     className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2 py-0.5 text-[10px] font-bold text-white/60 hover:border-[#C9A84C]/60 hover:text-white"
                     data-testid="chat-unmute"
                   >
-                    <Volume2 className="h-3 w-3" /> Unmute
-                  </button>
+                    <Volume2 className="h-3 w-3" /> {t("liveChatPanel.unmute")}</button>
                 ) : (
                   <button
                     type="button"
@@ -613,8 +597,7 @@ function ChatRow({
                     className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2 py-0.5 text-[10px] font-bold text-white/60 hover:border-red-400/60 hover:text-red-200"
                     data-testid="chat-mute"
                   >
-                    <VolumeX className="h-3 w-3" /> Mute
-                  </button>
+                    <VolumeX className="h-3 w-3" /> {t("liveChatPanel.mute")}</button>
                 ))}
               {canDelete && (
                 <button
@@ -622,10 +605,9 @@ function ChatRow({
                   onClick={onDelete}
                   className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2 py-0.5 text-[10px] font-bold text-white/60 hover:border-red-400/60 hover:text-red-200"
                   data-testid="chat-delete"
-                  aria-label="Remove message"
+                  aria-label={t("liveChatPanel.removeMessage")}
                 >
-                  <Trash2 className="h-3 w-3" /> Remove
-                </button>
+                  <Trash2 className="h-3 w-3" /> {t("liveChatPanel.remove")}</button>
               )}
             </span>
           )}

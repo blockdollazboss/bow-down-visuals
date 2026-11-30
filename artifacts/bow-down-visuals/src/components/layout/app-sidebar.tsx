@@ -143,6 +143,7 @@ const IS_DEV = import.meta.env.DEV;
  *  It shows the earned stars, the rank name, progress toward the next
  *  star, and what earns it — the next thing, named. */
 function ModeToggle() {
+  const { t } = useTranslation();
   const { stars, rank } = useUserMode();
   const next = rank?.next ?? null;
   const progressPct =
@@ -152,16 +153,14 @@ function ModeToggle() {
         ? 100
         : Math.min(100, Math.round((rank.points / Math.max(1, next.pointsAt)) * 100));
   return (
-    <div className="w-full space-y-1.5" aria-label="Creator rank">
+    <div className="w-full space-y-1.5" aria-label={t("appSidebar.creatorRank")}>
       <div className="flex items-center justify-between px-0.5">
-        <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
-          Creator Rank
-        </span>
+        <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold"> {t("appSidebar.creatorRank2")} </span>
         <span className="text-[10px] font-black text-primary uppercase">
           {STAR_RANKS[stars - 1]}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-1 px-0.5" aria-label={`${stars} of 6 stars earned`}>
+      <div className="flex items-center justify-between gap-1 px-0.5" aria-label={t("appSidebar.starsOf6StarsEarned", { stars: stars })}>
         {([1, 2, 3, 4, 5, 6] as const).map((s) => (
           <Star
             key={s}
@@ -180,12 +179,12 @@ function ModeToggle() {
             role="progressbar"
             aria-valuenow={rank.points}
             aria-valuemax={next.pointsAt}
-            aria-label={`${rank.points} of ${next.pointsAt} points toward ${next.stars} stars`}
+            aria-label={t("appSidebar.pointsOfPointsAtPointsToward", { points: rank.points, pointsAt: next.pointsAt, stars: next.stars })}
           >
             <div className="h-full bg-primary" style={{ width: `${progressPct}%` }} />
           </div>
           <p className="text-[10px] text-white/35 px-0.5">
-            {rank.points} pts · {next.pointsNeeded} to {STAR_RANKS[next.stars - 1]}
+            {rank.points} {t("appSidebar.pts")} {next.pointsNeeded} {t("appSidebar.to")} {STAR_RANKS[next.stars - 1]}
           </p>
           {rank.hints.slice(0, 2).map((hint) => (
             <p key={hint} className="text-[10px] text-white/35 px-0.5">
@@ -196,8 +195,7 @@ function ModeToggle() {
       )}
       {rank != null && next == null && (
         <p className="text-[10px] text-white/35 px-0.5">
-          {rank.points} pts · top rank — every star earned.
-        </p>
+          {rank.points} {t("appSidebar.ptsTopRankEveryStar")} </p>
       )}
       {rank == null && (
         <p className="text-[10px] text-white/35 px-0.5">{STAR_TAGLINES[stars - 1]}</p>
@@ -604,10 +602,8 @@ export function AppSidebar() {
       {isHorizontal && (
         <div
           onPointerDown={onPointerDown}
-          className={`hidden md:block fixed left-0 right-0 z-50 h-16 bg-sidebar border-sidebar-border cursor-grab active:cursor-grabbing select-none ${
-            docked === "top" ? "top-0 border-b" : "bottom-0 border-t"
-          }`}
-          title="Drag to move sidebar to any edge"
+          className={t("appSidebar.hiddenMdBlockFixedLeft", { t: docked === "top" ? "top-0 border-b" : "bottom-0 border-t" })}
+          title={t("appSidebar.dragToMoveSidebarTo")}
         >
           <div className="h-full w-full flex items-center px-4 gap-2 overflow-x-auto">
             <Link href="/" className="flex items-center gap-2 mr-4 shrink-0 pointer-events-none">
@@ -630,13 +626,13 @@ export function AppSidebar() {
         <SidebarHeader 
           className="p-4 space-y-3 cursor-grab active:cursor-grabbing select-none"
           onPointerDown={onPointerDown}
-          title="Drag to move sidebar to any edge"
+          title={t("appSidebar.dragToMoveSidebarTo")}
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 rounded-lg">
               <ThemedLogo className="h-14 w-auto" />
             </div>
-            <button type="button" onClick={() => setOpen(false)} onPointerDown={(e) => e.stopPropagation()} title="Hide sidebar" aria-label="Hide sidebar" data-testid="btn-collapse-sidebar" className="hidden md:flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary/80 transition hover:bg-primary hover:text-black">
+            <button type="button" onClick={() => setOpen(false)} onPointerDown={(e) => e.stopPropagation()} title={t("appSidebar.hideSidebar")} aria-label={t("appSidebar.hideSidebar")} data-testid="btn-collapse-sidebar" className="hidden md:flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary/80 transition hover:bg-primary hover:text-black">
               <ChevronsLeft className={`h-4 w-4 ${docked === "right" ? "rotate-180" : ""}`} />
             </button>
           </div>
@@ -644,8 +640,8 @@ export function AppSidebar() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
             <input
               type="text"
-              aria-label="Search pages"
-              placeholder="Search pages..."
+              aria-label={t("appSidebar.searchPages")}
+              placeholder={t("appSidebar.searchPages2")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className={`w-full rounded-lg border pl-9 pr-3 py-2 text-sm outline-none focus:border-primary/50 ${isLight ? "bg-white border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#6B5B36]/50" : "bg-[#171208]/40 border-white/10 text-white placeholder:text-white/30"}`}
@@ -655,7 +651,7 @@ export function AppSidebar() {
                 type="button"
                 onClick={() => setSearchQuery("")}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-white/40 hover:text-white text-lg leading-none"
-                aria-label="Clear search"
+                aria-label={t("appSidebar.clearSearch")}
               >
                 ×
               </button>
@@ -722,7 +718,7 @@ export function AppSidebar() {
                   >
                     <span className="flex items-center gap-3 w-full py-2">
                       <HelpCircle className="h-5 w-5" />
-                      <span className="font-medium">Need Help?</span>
+                      <span className="font-medium">{t("appSidebar.needHelp")}</span>
                     </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -737,17 +733,16 @@ export function AppSidebar() {
           <>
             <Link
               href="/credit-history"
-              title="View Visual Buc History"
+              title={t("appSidebar.viewVisualBucHistory")}
               data-tour="credits"
               className="flex items-center justify-between rounded-lg px-1 py-0.5 hover:bg-white/[0.03] transition-colors"
             >
               <div className="flex items-center gap-2">
                 <VisualBucsIcon className="h-4 w-4" />
-                <span className="text-sm text-sidebar-foreground/70 font-medium">Visual Bucs</span>
+                <span className="text-sm text-sidebar-foreground/70 font-medium">{t("appSidebar.visualBucs")}</span>
               </div>
               <Badge variant="secondary" className="bg-primary/20 text-primary border-primary/30">
-                {profile.credits.toLocaleString("en-US")} left
-              </Badge>
+                {profile.credits.toLocaleString("en-US")} {t("appSidebar.left")} </Badge>
             </Link>
             {balanceComp && balanceComp.temporaryCredits > 0 && (
               <Link
@@ -766,16 +761,14 @@ export function AppSidebar() {
                 disabled={addingCredits}
                 className="w-full border-yellow-500/30 bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20 text-xs"
               >
-                {addingCredits ? <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" /> : <Plus className="h-3.5 w-3.5 mr-2" />}
-                Add 10 Test Visual Bucs
-              </Button>
+                {addingCredits ? <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" /> : <Plus className="h-3.5 w-3.5 mr-2" />} {t("appSidebar.add10TestVisualBucs")} </Button>
             )}
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-white truncate">{profile.display_name ?? "Creator"}</p>
+                <p className="text-xs font-semibold text-white truncate">{profile.display_name ?? t("appSidebar.creator")}</p>
                 <Link
                   href="/pricing"
-                  title="View ranks"
+                  title={t("appSidebar.viewRanks")}
                   className="flex items-center gap-1.5 mt-0.5 group/rank"
                 >
                   <span className="text-[10px] text-primary font-black tracking-wider group-hover/rank:underline">
@@ -783,13 +776,11 @@ export function AppSidebar() {
                       ? creatorTier.tier !== "free"
                         ? `${creatorTier.tier} plan`
                         : profile.plan === "beta" || !profile.plan
-                          ? "BETA TESTER"
-                          : "free plan"
+                          ? t("appSidebar.betaTESTER")
+                          : t("appSidebar.freePlan")
                       : "…"}
                   </span>
-                  <span className="text-[9px] text-muted-foreground group-hover/rank:text-primary transition-colors">
-                    Rank up →
-                  </span>
+                  <span className="text-[9px] text-muted-foreground group-hover/rank:text-primary transition-colors"> {t("appSidebar.rankUp")} </span>
                 </Link>
               </div>
               <Button
@@ -798,13 +789,13 @@ export function AppSidebar() {
                 className="h-7 w-7 shrink-0 text-muted-foreground hover:text-white hover:bg-sidebar-accent"
                 onClick={signOut}
                 data-testid="btn-logout"
-                title="Sign out"
+                title={t("appSidebar.signOut")}
               >
                 <LogOut className="h-4 w-4" />
               </Button>
               {/* Secret Global Bow Race: signed-in users' bows feed the
                   monthly race. Silent by design — just a shark that bows. */}
-              <div title="Click me — I bow">
+              <div title={t("appSidebar.clickMeIBow")}>
                 <BowTestLogo compact />
               </div>
             </div>
@@ -812,8 +803,7 @@ export function AppSidebar() {
         ) : (
           <Link href="/login">
             <Button variant="outline" size="sm" className="w-full border-border text-muted-foreground hover:text-white" data-testid="btn-login-sidebar">
-              <LogIn className="h-4 w-4 mr-2" /> Sign In
-            </Button>
+              <LogIn className="h-4 w-4 mr-2" /> {t("appSidebar.signIn")} </Button>
           </Link>
         )}
       </SidebarFooter>
@@ -826,14 +816,15 @@ export function AppSidebar() {
 
 /** Visual indicator showing which edge the sidebar will dock to */
 function DockIndicator({ x, y }: { x: number; y: number }) {
+  const { t } = useTranslation();
   const w = typeof window !== "undefined" ? window.innerWidth : 1000;
   const h = typeof window !== "undefined" ? window.innerHeight : 800;
   const min = Math.min(x, w - x, y, h - y);
-  const label = min === x ? "Left" : min === w - x ? "Right" : min === y ? "Top" : "Bottom";
+  const label = min === x ? t("appSidebar.left2") : min === w - x ? t("appSidebar.right") : min === y ? t("appSidebar.top") : t("appSidebar.bottom");
   return (
     <div className="fixed z-[70] pointer-events-none" style={{ left: x - 100, top: y - 20, width: 200, height: 40 }}>
       <div className="w-full h-full rounded-lg border-2 border-dashed border-primary bg-primary/10 flex items-center justify-center">
-        <span className="text-xs font-bold text-primary">Dock to: {label}</span>
+        <span className="text-xs font-bold text-primary">{t("appSidebar.dockTo")} {label}</span>
       </div>
     </div>
   );

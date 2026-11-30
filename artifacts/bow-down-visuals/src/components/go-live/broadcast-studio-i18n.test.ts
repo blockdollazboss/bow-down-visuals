@@ -34,14 +34,14 @@ describe("BroadcastStudio is wired to the broadcastStudio namespace", () => {
   });
 });
 describe("broadcastStudio catalog parity", () => {
-  it("en carries the full namespace (211 keys)", () => { expect(Object.keys(CATS.en!).length).toBe(211); });
+  it("en carries the full namespace (212 keys)", () => { expect(Object.keys(CATS.en!).length).toBe(212); });
   it("every catalog same key set, non-empty, English-verbatim UNREVIEWED", () => {
     const enKeys = Object.keys(CATS.en!).sort();
     for (const loc of LOCALES) { expect(Object.keys(CATS[loc]!).sort(), loc).toEqual(enKeys); for (const k of enKeys) expect(CATS[loc]![k], `${loc}: ${k}`).toBe(CATS.en![k]); }
   });
   it("every literal key in the component resolves in en", () => {
     const refs = new Set([...src.matchAll(/broadcastStudio\.([A-Za-z0-9._]+)/g)].map((m) => m[1]!));
-    expect(refs.size).toBe(211);
+    expect(refs.size).toBe(212);
     for (const r of refs) expect(CATS.en![r], r).toBeTypeOf("string");
   });
   it("no plural-suffixed families", () => { for (const k of Object.keys(CATS.en!)) expect(k.endsWith("_one") || k.endsWith("_other"), k).toBe(false); });

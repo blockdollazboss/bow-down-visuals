@@ -48,6 +48,7 @@ import {
   type DashboardSectionKey,
   type DashboardSectionStates,
 } from "@/lib/dashboard-sections";
+import i18n from "@/lib/i18n";
 
 
 /* ─────────────────────── TYPES ─────────────────────── */
@@ -89,7 +90,7 @@ function formatVB(n: number) {
 function firstName(name: string | null | undefined, email: string | null | undefined) {
   if (name) return name.split(" ")[0];
   if (email) return email.split("@")[0];
-  return "Creator";
+  return i18n.t("dashboard.creator");
 }
 
 function greetingKey(hour: number) {
@@ -101,11 +102,11 @@ function greetingKey(hour: number) {
 
 /* Cinematic card gradients per project type */
 const TYPE_GRADIENT: Record<string, string> = {
-  "Make Song + Video":  "from-amber-500/[0.22] via-yellow-600/[0.08] to-transparent",
-  "Make a Music Video": "from-sky-500/[0.22] via-blue-600/[0.08] to-transparent",
-  "Make a Song":        "from-emerald-500/[0.22] via-green-600/[0.08] to-transparent",
-  "Promo Clip Maker":   "from-pink-500/[0.22] via-fuchsia-600/[0.08] to-transparent",
-  "Thumbnail Maker":    "from-orange-500/[0.22] via-amber-600/[0.08] to-transparent",
+  "Make Song + Video":  i18n.t("dashboard.fromAmber500022"),
+  "Make a Music Video": i18n.t("dashboard.fromSky500022"),
+  "Make a Song":        i18n.t("dashboard.fromEmerald500022"),
+  "Promo Clip Maker":   i18n.t("dashboard.fromPink500022"),
+  "Thumbnail Maker":    i18n.t("dashboard.fromOrange500022"),
 };
 const TYPE_ICON: Record<string, React.ReactNode> = {
   "Make Song + Video":  <Mic2 className="h-8 w-8" />,
@@ -132,29 +133,27 @@ function SectionFailureNote({ label, onRetry, isLight, compact = false, bare = f
   bare?: boolean;
   testId: string;
 }) {
+  const { t } = useTranslation();
   if (compact) {
     return (
-      <div data-testid={testId} className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-red-500/30 bg-red-500/[0.08] text-xs font-bold text-red-300" title={`${label} couldn't load`}>
+      <div data-testid={testId} className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-red-500/30 bg-red-500/[0.08] text-xs font-bold text-red-300" title={t("dashboard.labelCouldnTLoad", { label: label })}>
         <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-        <span className="hidden sm:inline">{label} couldn’t load</span>
-        <button type="button" onClick={onRetry} className="font-black underline underline-offset-2 hover:text-red-100 transition-colors">Retry</button>
+        <span className="hidden sm:inline">{label} {t("dashboard.couldnTLoad")}</span>
+        <button type="button" onClick={onRetry} className="font-black underline underline-offset-2 hover:text-red-100 transition-colors">{t("dashboard.retry")}</button>
       </div>
     );
   }
   const body = (
     <>
       <AlertTriangle className="mx-auto h-7 w-7 text-primary" />
-      <p className={`mt-2 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{label} couldn’t load.</p>
-      <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-        Something went wrong on our end — this section just couldn’t load. The rest of your dashboard is fine.
-      </p>
+      <p className={`mt-2 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{label} {t("dashboard.couldnTLoad2")}</p>
+      <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}> {t("dashboard.somethingWentWrongOnOur")} </p>
       <button
         type="button"
         onClick={onRetry}
         className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 font-bold text-black hover:brightness-110"
       >
-        <RotateCcw className="h-4 w-4" /> Try again
-      </button>
+        <RotateCcw className="h-4 w-4" /> {t("dashboard.tryAgain")} </button>
     </>
   );
   if (bare) return <div data-testid={testId} className="flex-1 text-center py-2">{body}</div>;
@@ -254,13 +253,13 @@ export default function Dashboard() {
     const payment = params.get("payment");
     const sessionId = params.get("session_id");
     if (payment === "cancelled") {
-      setPaymentToast({ type: "cancelled", message: "Payment cancelled. No charges were made." });
+      setPaymentToast({ type: "cancelled", message: t("dashboard.paymentCancelledNoChargesWere") });
       window.history.replaceState({}, "", "/dashboard");
       return;
     }
     if (payment === "success" && sessionId) {
       window.history.replaceState({}, "", "/dashboard");
-      setPaymentToast({ type: "success", message: "Payment successful. Adding Visual Bucs to your account…" });
+      setPaymentToast({ type: "success", message: t("dashboard.paymentSuccessfulAddingVisualBucs") });
       (async () => {
         try {
           const token = await getAccessToken();
@@ -271,14 +270,14 @@ export default function Dashboard() {
           });
           const data = await res.json() as { success?: boolean; error?: string };
           if (res.ok && data.success) {
-            setPaymentToast({ type: "success", message: "Payment successful. Your Visual Bucs were added." });
+            setPaymentToast({ type: "success", message: t("dashboard.paymentSuccessfulYourVisualBucs") });
             refreshProfile();
             setTimeout(() => refreshProfile(), 3000);
           } else {
-            setPaymentToast({ type: "error", message: apiErrorMessage(data, "We couldn't confirm your Visual Bucs yet. Your payment went through — check your balance in a moment, and contact support if they're still missing.") });
+            setPaymentToast({ type: "error", message: apiErrorMessage(data, t("dashboard.weCouldnTConfirmYour")) });
           }
         } catch {
-          setPaymentToast({ type: "error", message: "We couldn't reach the server to confirm your Visual Bucs. Refresh to check your balance — if they're missing, contact support." });
+          setPaymentToast({ type: "error", message: t("dashboard.weCouldnTReachServer") });
         }
       })();
     }
@@ -462,12 +461,12 @@ export default function Dashboard() {
   }, [projects, t]);
 
   const quickTiles = [
-    { icon: Music2, label: t("dashboard.tile_song"), href: "/create?panel=song", grad: "from-emerald-500/[0.16] to-transparent" },
-    { icon: Clapperboard, label: t("dashboard.tile_video"), href: "/create?panel=video", grad: "from-sky-500/[0.16] to-transparent" },
-    { icon: Sparkles, label: t("dashboard.tile_cartoon"), href: "/create?panel=cartoon", grad: "from-fuchsia-500/[0.16] to-transparent" },
-    { icon: ScissorsIcon, label: t("dashboard.tile_vibes"), href: "/video-editor", grad: "from-amber-500/[0.16] to-transparent" },
-    { icon: ImageIcon, label: t("dashboard.tile_thumbnail"), href: "/thumbnail-studio", grad: "from-orange-500/[0.16] to-transparent" },
-    { icon: Lightbulb, label: t("dashboard.tile_hook"), href: "/hooks", grad: "from-yellow-500/[0.16] to-transparent" },
+    { icon: Music2, label: t("dashboard.tile_song"), href: "/create?panel=song", grad: t("dashboard.fromEmerald500016") },
+    { icon: Clapperboard, label: t("dashboard.tile_video"), href: "/create?panel=video", grad: t("dashboard.fromSky500016") },
+    { icon: Sparkles, label: t("dashboard.tile_cartoon"), href: "/create?panel=cartoon", grad: t("dashboard.fromFuchsia500016") },
+    { icon: ScissorsIcon, label: t("dashboard.tile_vibes"), href: "/video-editor", grad: t("dashboard.fromAmber500016") },
+    { icon: ImageIcon, label: t("dashboard.tile_thumbnail"), href: "/thumbnail-studio", grad: t("dashboard.fromOrange500016") },
+    { icon: Lightbulb, label: t("dashboard.tile_hook"), href: "/hooks", grad: t("dashboard.fromYellow500016") },
   ];
 
   const greet = t(greetingKey(new Date().getHours()), { name });
@@ -515,7 +514,7 @@ export default function Dashboard() {
                 <Zap className="h-4 w-4" />{formatVB(balance)}
               </button>
               {sectionStates.streak === "failed" ? (
-                <SectionFailureNote compact isLight={isLight} label="Streak" testId="dashboard-streak-failure" onRetry={() => retrySection("streak")} />
+                <SectionFailureNote compact isLight={isLight} label={t("dashboard.streak")} testId="dashboard-streak-failure" onRetry={() => retrySection("streak")} />
               ) : streak !== null && streak > 0 && (
                 <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-orange-500/30 bg-orange-500/[0.08] text-sm font-black text-orange-300" title={t("dashboard.streak_days")} aria-label={`${t("dashboard.streak_days")}: ${streak}`}>
                   <Flame className="h-4 w-4" />{streak}
@@ -619,17 +618,14 @@ export default function Dashboard() {
         {allDashboardSectionsFailed(sectionStates) ? (
           <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
             <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-            <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load your dashboard.</p>
-            <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-              Something went wrong on our end — your projects and progress are safe, this page just couldn't load them.
-            </p>
+            <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("dashboard.couldnTLoadYourDashboard")}</p>
+            <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}> {t("dashboard.somethingWentWrongOnOur2")} </p>
             <button
               type="button"
               onClick={retryAllSections}
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
             >
-              <RotateCcw className="h-4 w-4" /> Try again
-            </button>
+              <RotateCcw className="h-4 w-4" /> {t("dashboard.tryAgain")} </button>
           </div>
         ) : (
           <>
@@ -640,7 +636,7 @@ export default function Dashboard() {
             <Link href="/my-projects"><span className="text-xs font-bold text-primary/80 hover:text-primary transition-colors flex items-center gap-1">{t("dashboard.view_all")}<ChevronRight className="h-3 w-3" /></span></Link>
           }>{t("dashboard.continue_title")}</SectionLabel>
           {sectionStates.projects === "failed" ? (
-            <SectionFailureNote isLight={isLight} label="Your projects" testId="dashboard-projects-failure" onRetry={() => retrySection("projects")} />
+            <SectionFailureNote isLight={isLight} label={t("dashboard.yourProjects")} testId="dashboard-projects-failure" onRetry={() => retrySection("projects")} />
           ) : sectionStates.projects === "loading" ? (
             <div className="flex gap-3 overflow-hidden">
               {[0,1,2].map(i => <div key={i} className="w-56 h-32 rounded-2xl lux-skeleton shrink-0" />)}
@@ -659,7 +655,7 @@ export default function Dashboard() {
             <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-none" style={{ scrollbarWidth: "none" }}>
               {projects.slice(0, 8).map(p => (
                 <button key={p.id} onClick={() => setLocation(`/video-editor?project=${p.id}`)}
-                  className={`snap-start shrink-0 w-56 text-left rounded-2xl border border-white/[0.08] bg-gradient-to-br ${TYPE_GRADIENT[p.project_type] ?? "from-primary/[0.14] to-transparent"} p-4 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(218,165,32,0.15)] transition-all group relative overflow-hidden`}>
+                  className={`snap-start shrink-0 w-56 text-left rounded-2xl border border-white/[0.08] bg-gradient-to-br ${TYPE_GRADIENT[p.project_type] ?? t("dashboard.fromPrimary014To")} p-4 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(218,165,32,0.15)] transition-all group relative overflow-hidden`}>
                   <div className="text-white/[0.13] group-hover:text-primary/25 transition-colors mb-6">{TYPE_ICON[p.project_type] ?? <FolderOpen className="h-8 w-8" />}</div>
                   <p className="text-sm font-black text-white truncate leading-tight">{projectLabel(p)}</p>
                   <p className="text-[10px] text-white/50 mt-1 truncate">{p.project_type} · {formatDate(p.created_at)}</p>
@@ -683,7 +679,7 @@ export default function Dashboard() {
             {sectionStates.deals === "loading" ? (
               <div className="h-10 flex-1 rounded-xl lux-skeleton" />
             ) : sectionStates.deals === "failed" ? (
-              <SectionFailureNote bare isLight={isLight} label="Your money pipeline" testId="dashboard-deals-failure" onRetry={() => retrySection("deals")} />
+              <SectionFailureNote bare isLight={isLight} label={t("dashboard.yourMoneyPipeline")} testId="dashboard-deals-failure" onRetry={() => retrySection("deals")} />
             ) : money.activeCount > 0 ? (
               <>
                 <div className="h-11 w-11 rounded-xl bg-green-500/[0.12] border border-green-500/25 flex items-center justify-center shrink-0">
@@ -789,7 +785,7 @@ export default function Dashboard() {
             <Link href="/credit-history"><span className="text-xs font-bold text-primary/80 hover:text-primary transition-colors flex items-center gap-1">{t("dashboard.view_all")}<ChevronRight className="h-3 w-3" /></span></Link>
           }>{t("dashboard.activity_title")}</SectionLabel>
           {sectionStates.usage === "failed" ? (
-            <SectionFailureNote isLight={isLight} label="Your recent activity" testId="dashboard-usage-failure" onRetry={() => retrySection("usage")} />
+            <SectionFailureNote isLight={isLight} label={t("dashboard.yourRecentActivity")} testId="dashboard-usage-failure" onRetry={() => retrySection("usage")} />
           ) : sectionStates.usage === "loading" ? (
             <div className="space-y-2">{[0,1,2].map(i => <div key={i} className="h-12 rounded-xl lux-skeleton" />)}</div>
           ) : usage.length === 0 ? (

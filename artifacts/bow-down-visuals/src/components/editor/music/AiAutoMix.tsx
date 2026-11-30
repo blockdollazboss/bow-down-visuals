@@ -16,6 +16,7 @@ import {
 import { requestAudioExport, buildExportRecord, AUDIO_EXPORT_BUTTONS } from "@/lib/audio-export";
 import { EditorCard, Field, Segmented, Collapsible } from "@/components/editor/controls";
 import { OutOfCredits } from "@/components/OutOfCredits";
+import { useTranslation } from "react-i18next";
 
 interface AiAutoMixProps {
   settings: EditorSettings;
@@ -29,6 +30,7 @@ const reverbOpts = REVERB_AMOUNTS.map((r) => ({ value: r as ReverbAmount, label:
 const autotuneOpts = AUTOTUNE_STYLES.map((a) => ({ value: a as AutotuneStyle, label: a }));
 
 export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoMixProps) {
+  const { t } = useTranslation();
   const { getAccessToken, refreshProfile } = useAuth();
   const { toast } = useToast();
   const { confirmedFetch } = useConfirmedApi();
@@ -50,23 +52,23 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
 
   function handleApplyMix() {
     if (ms.stems.length === 0) {
-      toast({ title: "No stems to mix", description: "Upload stems in Manual Studio first, then apply the mix.", variant: "destructive" });
+      toast({ title: t("aiAutoMix.noStemsToMix"), description: t("aiAutoMix.uploadStemsInManualStudio"), variant: "destructive" });
       return;
     }
     const nextStems = applyAiMixToStems(ms.stems, opts);
     onChange({ ...settings, musicStudio: { ...ms, mode: "manual", stems: nextStems } });
     const locked = ms.stems.filter((s) => s.locked).length;
     toast({
-      title: "Mix settings applied",
+      title: t("aiAutoMix.mixSettingsApplied"),
       description: locked > 0
-        ? `Preview volumes & pan set on your stems (${locked} locked stem${locked > 1 ? "s" : ""} kept). Switched to Manual Studio to preview.`
-        : "Preview volumes & pan set on your stems. Switched to Manual Studio so you can preview the mix.",
+        ? t("aiAutoMix.previewVolumesPanSetOn", { locked: locked, s: locked > 1 ? "s" : "" })
+        : t("aiAutoMix.previewVolumesPanSetOn2"),
     });
   }
 
   async function handleRenderMix() {
     if (ms.stems.length === 0) {
-      toast({ title: "No stems to render", description: "Upload stems in Manual Studio first.", variant: "destructive" });
+      toast({ title: t("aiAutoMix.noStemsToRender"), description: t("aiAutoMix.uploadStemsInManualStudio2"), variant: "destructive" });
       return;
     }
     setRendering(true);
@@ -74,7 +76,7 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
     setRenderResult(null);
     try {
       const token = await getAccessToken();
-      if (!token) throw new Error("You need to be signed in to render audio.");
+      if (!token) throw new Error(t("aiAutoMix.youNeedToBeSigned"));
       /* Apply AI mix settings to stems for this render */
       const aiStems = applyAiMixToStems(ms.stems, opts);
       const btn = AUDIO_EXPORT_BUTTONS.find((b) => b.id === "full-mp3")!;
@@ -107,7 +109,7 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
         return;
       }
       const record = buildExportRecord(
-        { ...btn, label: "AI Mix Render — Full MP3" },
+        { ...btn, label: t("aiAutoMix.aiMixRenderFullMP3") },
         resp,
         { masterVolume: ms.master.volume, stems: aiStems.map((s) => ({ name: s.name, volume: s.volume, muted: s.muted })) },
       );
@@ -115,12 +117,12 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
       onChange({ ...settings, musicStudio: { ...ms, exports: [record, ...ms.exports].slice(0, 25) } });
       setRenderResult(record);
       if (resp.warnings && resp.warnings.length > 0) {
-        toast({ title: "Mix Rendered (with a note)", description: resp.warnings[0] });
+        toast({ title: t("aiAutoMix.mixRenderedWithNote"), description: resp.warnings[0] });
       } else {
-        toast({ title: "Mix Rendered", description: "Your AI mix is ready to preview and download." });
+        toast({ title: t("aiAutoMix.mixRendered"), description: t("aiAutoMix.yourAIMixIsReady") });
       }
     } catch (e) {
-      setRenderError(plainErrorText(e, "Render failed. Please try again."));
+      setRenderError(plainErrorText(e, t("aiAutoMix.renderFailedPleaseTryAgain")));
     } finally {
       setRendering(false);
     }
@@ -153,24 +155,24 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
       });
       if (!res) return; /* user cancelled the credit confirmation */
       if (!res.ok) {
-        const err = (await res.json().catch(() => ({ error: "Mix plan failed" }))) as { error?: string };
-        throw new Error(apiThrowMessage(err, "Mix plan failed"));
+        const err = (await res.json().catch(() => ({ error: t("aiAutoMix.mixPlanFailed") }))) as { error?: string };
+        throw new Error(apiThrowMessage(err, t("aiAutoMix.mixPlanFailed")));
       }
       const generatedPlan = (await res.json()) as AiMixPlan;
       onChange({ ...settings, musicStudio: { ...ms, aiMix: opts, aiMixPlan: generatedPlan } });
       toast({
-        title: "Mix Plan ready",
+        title: t("aiAutoMix.mixPlanReady"),
         description: generatedPlan.fallback
-          ? "Generated an offline plan — AI was unavailable."
-          : `Mix & master plan built for ${presetName}.`,
+          ? t("aiAutoMix.generatedOfflinePlanAIWas")
+          : t("aiAutoMix.mixMasterPlanBuiltFor", { presetName: presetName }),
       });
     } catch (err) {
-      const msg = plainErrorText(err, "Could not generate plan.");
+      const msg = plainErrorText(err, t("aiAutoMix.couldNotGeneratePlan"));
       if (msg === "out_of_credits") {
         setOutOfCredits(true);
         refreshProfile();
       } else {
-        toast({ title: "Mix plan failed", description: msg, variant: "destructive" });
+        toast({ title: t("aiAutoMix.mixPlanFailed"), description: msg, variant: "destructive" });
       }
     } finally {
       setGenerating(false);
@@ -179,7 +181,7 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
 
   return (
     <div className="space-y-5">
-      <EditorCard title="Choose a Sound" subtitle="Pick the mix vibe — it sets the whole mix & master chain" icon={<Sparkles className="h-4 w-4" />}>
+      <EditorCard title={t("aiAutoMix.chooseSound")} subtitle={t("aiAutoMix.pickMixVibeItSets")} icon={<Sparkles className="h-4 w-4" />}>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {MIX_PRESETS.map((preset) => {
             const active = opts.preset === preset.id;
@@ -210,19 +212,19 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
         </div>
       </EditorCard>
 
-      <EditorCard title="Mix Controls" subtitle="Fine-tune the balance" icon={<SlidersHorizontal className="h-4 w-4" />}>
+      <EditorCard title={t("aiAutoMix.mixControls")} subtitle={t("aiAutoMix.fineTuneBalance")} icon={<SlidersHorizontal className="h-4 w-4" />}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <Field label="Vocal loudness"><Segmented value={opts.vocalLoudness} options={intensityOpts} onChange={(v) => patch({ vocalLoudness: v })} /></Field>
-          <Field label="Beat loudness"><Segmented value={opts.beatLoudness} options={intensityOpts} onChange={(v) => patch({ beatLoudness: v })} /></Field>
-          <Field label="Bass / 808 strength"><Segmented value={opts.bassStrength} options={intensityOpts} onChange={(v) => patch({ bassStrength: v })} /></Field>
-          <Field label="Vocal clarity"><Segmented value={opts.vocalClarity} options={intensityOpts} onChange={(v) => patch({ vocalClarity: v })} /></Field>
+          <Field label={t("aiAutoMix.vocalLoudness")}><Segmented value={opts.vocalLoudness} options={intensityOpts} onChange={(v) => patch({ vocalLoudness: v })} /></Field>
+          <Field label={t("aiAutoMix.beatLoudness")}><Segmented value={opts.beatLoudness} options={intensityOpts} onChange={(v) => patch({ beatLoudness: v })} /></Field>
+          <Field label={t("aiAutoMix.bass808Strength")}><Segmented value={opts.bassStrength} options={intensityOpts} onChange={(v) => patch({ bassStrength: v })} /></Field>
+          <Field label={t("aiAutoMix.vocalClarity")}><Segmented value={opts.vocalClarity} options={intensityOpts} onChange={(v) => patch({ vocalClarity: v })} /></Field>
         </div>
         <div className="mt-5">
-          <Collapsible title="Advanced — Reverb · Autotune · Master · Clean">
+          <Collapsible title={t("aiAutoMix.advancedReverbAutotuneMasterClean")}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <Field label="Reverb amount"><Segmented value={opts.reverbAmount} options={reverbOpts} onChange={(v) => patch({ reverbAmount: v })} /></Field>
-              <Field label="Autotune style"><Segmented value={opts.autotuneStyle} options={autotuneOpts} onChange={(v) => patch({ autotuneStyle: v })} /></Field>
-              <Field label="Master loudness">
+              <Field label={t("aiAutoMix.reverbAmount")}><Segmented value={opts.reverbAmount} options={reverbOpts} onChange={(v) => patch({ reverbAmount: v })} /></Field>
+              <Field label={t("aiAutoMix.autotuneStyle")}><Segmented value={opts.autotuneStyle} options={autotuneOpts} onChange={(v) => patch({ autotuneStyle: v })} /></Field>
+              <Field label={t("aiAutoMix.masterLoudness")}>
                 <Segmented
                   value={opts.masterLoudness}
                   options={LOUDNESS_TARGETS.map((t) => ({ value: t.id as LoudnessTarget, label: t.label }))}
@@ -231,10 +233,10 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
               </Field>
               <div className="flex items-center justify-between gap-4 pt-1">
                 <div>
-                  <p className="text-sm font-semibold text-white/80">Clean radio mode</p>
-                  <p className="text-[11px] text-white/35">Strip explicit words in the plan</p>
+                  <p className="text-sm font-semibold text-white/80">{t("aiAutoMix.cleanRadioMode")}</p>
+                  <p className="text-[11px] text-white/35">{t("aiAutoMix.stripExplicitWordsInPlan")}</p>
                 </div>
-                <Switch checked={opts.cleanRadioMode} onCheckedChange={(v) => patch({ cleanRadioMode: v })} aria-label="Clean radio mode" data-testid="toggle-clean-radio" />
+                <Switch checked={opts.cleanRadioMode} onCheckedChange={(v) => patch({ cleanRadioMode: v })} aria-label={t("aiAutoMix.cleanRadioMode")} data-testid="toggle-clean-radio" />
               </div>
             </div>
           </Collapsible>
@@ -249,22 +251,22 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
         className="w-full h-12 text-sm font-black bg-primary text-black hover:bg-primary/90"
         data-testid="btn-create-mix-plan"
       >
-        {generating ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Building mix plan…</> : <><Sparkles className="h-4 w-4 mr-2" /> Create Mix Plan</>}
+        {generating ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("aiAutoMix.buildingMixPlan")}</> : <><Sparkles className="h-4 w-4 mr-2" /> {t("aiAutoMix.createMixPlan")}</>}
       </Button>
 
       {plan && (
-        <EditorCard title="Your Mix & Master Plan" subtitle={plan.fallback ? "Offline plan" : "AI-generated"} icon={<ListMusic className="h-4 w-4" />}>
+        <EditorCard title={t("aiAutoMix.yourMixMasterPlan")} subtitle={plan.fallback ? t("aiAutoMix.offlinePlan") : t("aiAutoMix.aiGenerated")} icon={<ListMusic className="h-4 w-4" />}>
           <div className="space-y-5">
             <p className="text-sm text-white/65 leading-relaxed">{plan.summary}</p>
             {plan.stemLevels?.length > 0 && (
-              <ChainBlock title="Stem Levels" items={plan.stemLevels.map((s) => `${s.name} — ${s.level}`)} />
+              <ChainBlock title={t("aiAutoMix.stemLevels")} items={plan.stemLevels.map((s) => `${s.name} — ${s.level}`)} />
             )}
-            <ChainBlock title="Vocal Chain" items={plan.vocalChain} ordered />
-            <ChainBlock title="Beat Chain" items={plan.beatChain} ordered />
-            <ChainBlock title="Master Chain" items={plan.masterChain} ordered />
+            <ChainBlock title={t("aiAutoMix.vocalChain")} items={plan.vocalChain} ordered />
+            <ChainBlock title={t("aiAutoMix.beatChain")} items={plan.beatChain} ordered />
+            <ChainBlock title={t("aiAutoMix.masterChain")} items={plan.masterChain} ordered />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <InfoTile label="Loudness target" value={plan.loudnessTarget} />
-              <InfoTile label="Export" value={plan.exportRecommendation} />
+              <InfoTile label={t("aiAutoMix.loudnessTarget")} value={plan.loudnessTarget} />
+              <InfoTile label={t("aiAutoMix.export")} value={plan.exportRecommendation} />
             </div>
             {plan.notes && <p className="text-[11px] text-white/40 leading-relaxed">{plan.notes}</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -274,8 +276,7 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
                 className="h-11 text-sm font-bold border-white/12 bg-white/[0.03] hover:bg-white/[0.06] text-white/85"
                 data-testid="btn-apply-ai-mix"
               >
-                <Wand2 className="h-4 w-4 mr-2" /> Apply to Stems
-              </Button>
+                <Wand2 className="h-4 w-4 mr-2" /> {t("aiAutoMix.applyToStems")}</Button>
               <Button
                 onClick={handleRenderMix}
                 disabled={rendering || ms.stems.length === 0}
@@ -283,8 +284,8 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
                 data-testid="btn-render-ai-mix"
               >
                 {rendering
-                  ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Rendering…</>
-                  : <><Download className="h-4 w-4 mr-2" /> Render Mix MP3</>}
+                  ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("aiAutoMix.rendering")}</>
+                  : <><Download className="h-4 w-4 mr-2" /> {t("aiAutoMix.renderMixMP3")}</>}
               </Button>
             </div>
             <label className="flex cursor-pointer items-center gap-2 text-[11px] text-white/55">
@@ -294,14 +295,12 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
                 onChange={(e) => setAiDisclosure(e.target.checked)}
                 className="h-3.5 w-3.5 accent-primary"
                 data-testid="ai-mix-disclosure-toggle"
-              />
-              Include AI disclosure in the file's tags — destinations increasingly require it.
-            </label>
+              />{t("aiAutoMix.includeAIDisclosureInFile")}</label>
 
             {rendering && (
               <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/[0.06] border border-primary/20">
                 <Loader2 className="h-4 w-4 text-primary animate-spin" />
-                <p className="text-xs font-bold text-primary">Rendering your mix…</p>
+                <p className="text-xs font-bold text-primary">{t("aiAutoMix.renderingYourMix")}</p>
               </div>
             )}
 
@@ -316,8 +315,8 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
               <div className="space-y-3 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-3">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                  <p className="text-xs font-black text-emerald-300">Mix Rendered</p>
-                  <span className="text-[10px] text-white/40 ml-auto">Full MP3 · {new Date(renderResult.createdAt).toLocaleTimeString()}</span>
+                  <p className="text-xs font-black text-emerald-300">{t("aiAutoMix.mixRendered")}</p>
+                  <span className="text-[10px] text-white/40 ml-auto">{t("aiAutoMix.fullMP3")} {new Date(renderResult.createdAt).toLocaleTimeString()}</span>
                 </div>
                 <audio controls src={renderResult.url} className="w-full" />
                 <a
@@ -327,16 +326,14 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-2 h-10 w-full rounded-lg bg-primary text-black text-sm font-black hover:bg-primary/90 transition-colors"
                 >
-                  <Download className="h-4 w-4" /> Download AI Mix
-                </a>
+                  <Download className="h-4 w-4" /> {t("aiAutoMix.downloadAIMix")}</a>
               </div>
             )}
 
             <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/10">
               <Info className="h-3.5 w-3.5 text-white/40 shrink-0 mt-0.5" />
               <p className="text-[11px] text-white/50 leading-relaxed">
-                <span className="font-semibold text-white/70">Apply to Stems</span> — sets preview volumes &amp; pan so you can hear the balance live. <span className="font-semibold text-white/70">Render Mix MP3</span> — runs the full render with your Mastering settings and produces a downloadable file.
-              </p>
+                <span className="font-semibold text-white/70">{t("aiAutoMix.applyToStems")}</span> {t("aiAutoMix.setsPreviewVolumesPanSo")} <span className="font-semibold text-white/70">{t("aiAutoMix.renderMixMP3")}</span> {t("aiAutoMix.runsFullRenderWithYour")}</p>
             </div>
           </div>
         </EditorCard>
