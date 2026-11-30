@@ -61,9 +61,9 @@ describe("the workspace load: tier is classified, failure is failed, records are
 
   it("list and detail record only from parsed payloads; failure lands failed with its message", () => {
     expect(load).toContain("const parsedList = parseTeamList(raw);");
-    expect(load).toContain('if (!parsedList) throw new Error("teams shape");');
+    expect(load).toContain('if (!parsedList) throw new Error(t("wave9.teamDeskErrors.shapeTeams"));');
     expect(load).toContain("const parsedDetail = parseTeamDetail(await api(teamDetailPath(active.id)));");
-    expect(load).toContain('if (!parsedDetail) throw new Error("team shape");');
+    expect(load).toContain('if (!parsedDetail) throw new Error(t("wave9.teamDeskErrors.shapeTeam"));');
     expect(load).toContain('setFailMessage(plainErrorText(e, t("team.errorLoad")));');
     expect(load).toContain('setPhase("failed");');
   });
@@ -101,7 +101,7 @@ describe("the inside rails: each failure is its own state with a retry", () => {
     expect(vaults).toContain("setVaultsFailed(true);");
     expect(src.indexOf("{vaultsFailed ? (")).toBeLessThan(src.indexOf("vaults === null ? ("));
     expect(src.indexOf("vaults === null ? (")).toBeLessThan(src.indexOf("vaults.length === 0 ? ("));
-    expect(src).toContain("isn&rsquo;t hidden, it just didn&rsquo;t arrive.");
+    expect(src).toContain('t("wave9.teamDesk.vaultsLoadFailed")');
     expect(src).toContain("onClick={() => void loadVaults()}");
   });
 
@@ -133,9 +133,9 @@ describe("the writes: notes land only after the rail's ok", () => {
   it("the vault share takes the row's new state from the parsed answer, never the tap", () => {
     const share = slice(src, "async function handleVaultShare(vault: TeamVaultRow) {", "async function handleCreate() {");
     expect(share).toContain("const result = parseVaultShareResult(data);");
-    expect(share).toContain('if (!result) throw new Error("share shape");');
+    expect(share).toContain('if (!result) throw new Error(t("wave9.teamDeskErrors.shapeShare"));');
     expect(share).toContain("teamId: result.teamId, shared: result.teamId !== null");
-    expect(share.indexOf("setVaults((prev) =>")).toBeGreaterThan(share.indexOf('if (!result) throw new Error("share shape");'));
+    expect(share.indexOf("setVaults((prev) =>")).toBeGreaterThan(share.indexOf('if (!result) throw new Error(t("wave9.teamDeskErrors.shapeShare"));'));
   });
 });
 
@@ -155,10 +155,10 @@ describe("pool funding — the one money move, in confirmed-spend shape", () => 
     expect(fund).toContain("setOutOfCredits(true);");
     expect(fund).toContain("if (!res.ok) {");
     expect(fund).toContain("const result = parseFundResult(data);");
-    expect(fund).toContain('if (!result) throw new Error("fund shape");');
+    expect(fund).toContain('if (!result) throw new Error(t("wave9.teamDeskErrors.shapeFund"));');
     expect(fund.indexOf("if (res === null) return;")).toBeLessThan(fund.indexOf("if (res.status === 402"));
-    expect(fund.indexOf('setNote(\n        result.duplicate')).toBeGreaterThan(fund.indexOf('if (!result) throw new Error("fund shape");'));
+    expect(fund.indexOf('setNote(\n        result.duplicate')).toBeGreaterThan(fund.indexOf('if (!result) throw new Error(t("wave9.teamDeskErrors.shapeFund"));'));
     expect(fund).toContain("overrideCost: amount,");
-    expect(fund).toContain('overrideFeature: "Team Pool Funding",');
+    expect(fund).toContain('overrideFeature: t("wave9.teamDesk.teamPoolFundingFeature"),');
   });
 });
