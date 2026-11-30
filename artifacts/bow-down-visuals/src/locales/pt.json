@@ -12399,9 +12399,11 @@
       "tipGoal": "Tip goal",
       "tipGoalAriaLabel": "Tip goal in Visual Bucs",
       "tipsThisStream": "Tips this stream",
-      "tipsTotal": "{{total}} across {{count}} tip{{plural}}",
+      "tipsTotal": "{{total}} across {{count}} {{tipWord}}",
       "wakeUp": "Widgets wake up when you go live.",
-      "widgetsBlurb": "Add these to a scene from Scenes & sources → Stream Widget. They draw only real stream data — with nothing to show, they stay invisible on your feed."
+      "widgetsBlurb": "Add these to a scene from Scenes & sources → Stream Widget. They draw only real stream data — with nothing to show, they stay invisible on your feed.",
+      "tipSingular": "tip",
+      "tipPlural": "tips"
     },
     "streamDeck": {
       "cameraLabel": "Camera",
@@ -12436,9 +12438,11 @@
       "newFollowers": "New followers",
       "peakViewers": "Peak viewers",
       "tips": "Tips",
-      "tipsValue": "{{total}} · {{count}} tip{{plural}}",
+      "tipsValue": "{{total}} · {{count}} {{tipWord}}",
       "tryAgain": "Try again",
-      "unavailable": "Unavailable"
+      "unavailable": "Unavailable",
+      "tipSingular": "tip",
+      "tipPlural": "tips"
     },
     "channelModerators": {
       "appointButton": "Appoint",
@@ -12516,12 +12520,14 @@
       "startStreamHint": "Start one of your live streams first — the battle rides a battler's own live stream.",
       "startStreamTitle": "Start one of your live streams first — the battle rides it.",
       "tallyAria": "Tally: {{challenger}} to {{opponent}} from {{total}} recorded votes",
-      "tallyTotal": "{{total}} recorded vote{{plural}}",
+      "tallyTotal": "{{total}} recorded {{voteWord}}",
       "voidedBase": "This battle was cut off",
       "voidedBlockedSuffix": " — a block between the two creators ends a battle on the spot.",
       "voteButton": "Vote {{name}}",
       "voteFailed": "That vote didn't land.",
-      "vsLabel": "vs"
+      "vsLabel": "vs",
+      "voteSingular": "vote",
+      "votePlural": "votes"
     },
     "streamPackTray": {
       "addToScene": "Add to scene",

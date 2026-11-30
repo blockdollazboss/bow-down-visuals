@@ -125,7 +125,7 @@ function TallyBar({ battle, isLight }: { battle: LiveBattle; isLight: boolean })
         <div className={`h-full flex-1 ${isLight ? "bg-zinc-700/70" : "bg-white/35"}`} />
       </div>
       <p className={`mt-1.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
-        {t("wave9.liveBattlesPanel.tallyTotal", { total: battle.tally.total, plural: battle.tally.total === 1 ? "" : "s" })}
+        {t("wave9.liveBattlesPanel.tallyTotal", { total: battle.tally.total, voteWord: battle.tally.total === 1 ? t("wave9.liveBattlesPanel.voteSingular") : t("wave9.liveBattlesPanel.votePlural") })}
         {battle.status === "live" && battle.current_round ? t("wave9.liveBattlesPanel.roundSuffix", { round: battle.current_round, count: battle.round_count }) : ""}
       </p>
     </div>

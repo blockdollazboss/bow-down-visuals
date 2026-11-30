@@ -127,7 +127,7 @@ export default function StreamWidgetsPanel({ streamId }: { streamId: string | nu
           <div className="flex items-baseline justify-between gap-3">
             <dt className="text-white/50">{t("wave9.streamWidgetsPanel.tipsThisStream")}</dt>
             <dd className="font-bold" data-testid="widget-tips-total">
-              {data.goal.tipCount > 0 ? t("wave9.streamWidgetsPanel.tipsTotal", { total: formatBucs(data.goal.totalVb), count: data.goal.tipCount, plural: data.goal.tipCount === 1 ? "" : "s" }) : t("wave9.streamWidgetsPanel.noTips")}
+              {data.goal.tipCount > 0 ? t("wave9.streamWidgetsPanel.tipsTotal", { total: formatBucs(data.goal.totalVb), count: data.goal.tipCount, tipWord: data.goal.tipCount === 1 ? t("wave9.streamWidgetsPanel.tipSingular") : t("wave9.streamWidgetsPanel.tipPlural") }) : t("wave9.streamWidgetsPanel.noTips")}
             </dd>
           </div>
           <div className="flex items-baseline justify-between gap-3">

@@ -102,7 +102,7 @@ export default function StreamSummaryCard({ streamId }: { streamId: string }) {
     { label: t("wave9.streamSummaryCard.peakViewers"), value: String(summary.peakViewers) },
     { label: t("wave9.streamSummaryCard.averageViewers"), value: summary.averageViewers === null ? t("wave9.streamSummaryCard.unavailable") : String(summary.averageViewers) },
     { label: t("wave9.streamSummaryCard.chatMessages"), value: String(summary.chatMessageCount) },
-    { label: t("wave9.streamSummaryCard.tips"), value: summary.tipCount > 0 ? t("wave9.streamSummaryCard.tipsValue", { total: formatBucs(summary.tipsTotalVb), count: summary.tipCount, plural: summary.tipCount === 1 ? "" : "s" }) : "0" },
+    { label: t("wave9.streamSummaryCard.tips"), value: summary.tipCount > 0 ? t("wave9.streamSummaryCard.tipsValue", { total: formatBucs(summary.tipsTotalVb), count: summary.tipCount, tipWord: summary.tipCount === 1 ? t("wave9.streamSummaryCard.tipSingular") : t("wave9.streamSummaryCard.tipPlural") }) : "0" },
     { label: t("wave9.streamSummaryCard.newFollowers"), value: String(summary.newFollowers) },
   ];
 

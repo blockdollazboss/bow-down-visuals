@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const LOCALES = ["en", "ar", "de", "es", "fr", "hi", "it", "ja", "ko", "pt"] as const;
 const NS = "wave9.streamSummaryCard";
-const EXPECTED_KEYS = 12;
+const EXPECTED_KEYS = 14;
 
 function flat(o: unknown, p = "", out: Record<string, string> = {}): Record<string, string> {
   if (o && typeof o === "object") for (const [k, v] of Object.entries(o as Record<string, unknown>)) flat(v, p ? `${p}.${k}` : k, out);
