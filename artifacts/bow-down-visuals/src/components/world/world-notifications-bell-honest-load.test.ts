@@ -56,7 +56,7 @@ describe("panel render order: failure, then genuine empty, then rows", () => {
   });
 
   it("the failure copy names the retry and that nothing is lost", () => {
-    expect(bell).toContain('t("wave9.worldNotificationsBell.loadError")');
+    expect(bell).toContain('translate("wave9.worldNotificationsBell.loadError")');
   });
 
   it("opening the panel re-runs the load (the retry is real)", () => {
@@ -64,7 +64,7 @@ describe("panel render order: failure, then genuine empty, then rows", () => {
   });
 
   it("the empty copy speaks only about what will land here", () => {
-    expect(bell).toContain('t("wave9.worldNotificationsBell.empty")');
+    expect(bell).toContain('translate("wave9.worldNotificationsBell.empty")');
   });
 });
 

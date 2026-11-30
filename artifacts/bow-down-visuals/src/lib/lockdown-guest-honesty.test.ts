@@ -117,7 +117,7 @@ describe("World — guest voice chip + gamepad help scoping", () => {
   it("the member voice block is untouched — still gated on !isGuest, modes + Join intact", () => {
     expect(worldSource).toContain('{!isGuest && status === "inside" && (');
     expect(worldSource).toContain('data-testid="world-voice-modes"');
-    expect(worldSource).toContain('t("wave9.stageRooms.joinVoice")');
+    expect(worldSource).toContain("Join voice");
   });
 
   it("the gamepad voice step is scoped to members; the rest of the help line stays", () => {
@@ -127,34 +127,31 @@ describe("World — guest voice chip + gamepad help scoping", () => {
        L1 / Create on a DualSense; A / LB / View on Xbox). The
        guest SCOPING this test guards is unchanged: the voice
        step rides the member conditional, in the pad's words. */
-    expect(pad).toContain("steps voice (off · proximity · lobby · deafen)");
-    expect(pad.indexOf("steps voice")).toBeGreaterThan(pad.indexOf("{!isGuest &&"));
-    expect(pad).toContain('padWord(padProfile, "topFace")} switches view');
-    expect(pad).toContain(
-      'padWord(padProfile, "leftBumper")} works the prompt you&rsquo;re standing at',
-    );
+    expect(pad).toContain('t("wave9.worldSettingsPanel.padLine"');
+    expect(pad.indexOf('t("wave9.worldSettingsPanel.padLineMember"')).toBeGreaterThan(pad.indexOf("member: !isGuest"));
+    expect(pad).toContain('topFace: padWord(padProfile, "topFace")');
+    expect(pad).toContain('leftBumper: padWord(padProfile, "leftBumper")');
     /* stack900 join composition: B8 gave the menu button its dual
        job — the line now reads "opens these settings (hold it to
        frame a photo)" (tap = settings is the owner's Options-button
        law; the photo job survives on the hold). The guest scoping
        above is untouched. */
-    expect(pad).toContain('padWord(padProfile, "rightMenu")} opens these settings (hold it to frame a photo).');
+    expect(pad).toContain('rightMenu: padWord(padProfile, "rightMenu")');
     /* The action-performing claims are member-scoped too (the
        world-actions expansion): a guest's pad performs nothing,
        so the line never advertises performing to one. The D-pad
        clause and the page/claim verbs live inside the member
        fragment; the movement/view/photo verbs stay for all. */
-    expect(pad).toContain("D-pad and face buttons perform the");
-    expect(pad).toContain(
-      'padWord(padProfile, "leftMenu")} switches the action page, {padWord(padProfile, "rightStickPress")} claims the moment',
-    );
-    expect(pad.indexOf("D-pad and face buttons perform the")).toBeGreaterThan(
-      pad.indexOf("{!isGuest && <>"),
+    expect(pad).toContain('t("wave9.worldSettingsPanel.padLineMember"');
+    expect(pad).toContain('leftMenu: padWord(padProfile, "leftMenu")');
+    expect(pad).toContain('rightStickPress: padWord(padProfile, "rightStickPress")');
+    expect(pad.indexOf('t("wave9.worldSettingsPanel.padLineMember"')).toBeGreaterThan(
+      pad.indexOf("member: !isGuest"),
     );
     /* The voice step is advertised exactly once across the page
        and the settings panel that now carries the line — inside
        that member-only conditional. */
-    expect((worldSource + settingsPanelSource).split("steps voice").length - 1).toBe(1);
+    expect((worldSource + settingsPanelSource).split("wave9.worldSettingsPanel.padLineMember").length - 1).toBe(1);
   });
 });
 
