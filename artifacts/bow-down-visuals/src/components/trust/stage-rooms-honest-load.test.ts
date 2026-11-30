@@ -39,6 +39,6 @@ describe("FIX: the rooms load errors honestly instead of asserting no rooms", ()
 describe("create and mic states are claimed only when proven", () => {
   it("the create gate and the denial line are pinned", () => {
     expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(j, "Could not open the room."));');
-    expect(src).toContain('setDenied("Microphone access was denied — check your browser\'s mic permission for this site.");');
+    expect(src).toContain('setDenied(t("wave9.stageRooms.micDenied"));');
   });
 });

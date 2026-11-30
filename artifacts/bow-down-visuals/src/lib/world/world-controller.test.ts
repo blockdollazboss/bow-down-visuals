@@ -62,7 +62,7 @@ describe("world controller survival — fullscreen by pad", () => {
   });
 
   it("the recovery chip names the controller road back in", () => {
-    expect(page).toContain("Full screen dropped — tap or press any controller button to go back in");
+    expect(page).toContain('t("wave9.worldPage.fullScreenDroppedGeneric")');
     /* With a named pad in hand the chip names THAT pad
        (stack900): the words resolve from the controller
        profile, the generic sentence stands for unknown pads. */

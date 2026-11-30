@@ -34,7 +34,7 @@ describe("ChannelModerators — NO_PROFILE is a state, not an error", () => {
 
   it("renders the honest create-a-profile state, in the server's own words, with no futile retry", () => {
     expect(panel).toContain('data-testid="moderators-no-profile"');
-    expect(panel).toContain("Create your creator profile first — moderators belong to your channel.");
+    expect(panel).toContain('t("wave9.channelModerators.noProfile")');
     const blockAt = panel.indexOf('data-testid="moderators-no-profile"');
     const blockEnd = panel.indexOf('{load === "ready"', blockAt);
     expect(blockAt).toBeGreaterThan(-1);
@@ -44,11 +44,11 @@ describe("ChannelModerators — NO_PROFILE is a state, not an error", () => {
 
   it("keeps the real error state for every other failure", () => {
     expect(panel).toContain('data-testid="moderators-error"');
-    expect(panel).toContain("Moderators couldn&rsquo;t load.");
+    expect(panel).toContain('t("wave9.channelModerators.loadError")');
   });
 
   it("keeps the ready state's own empty state for a creator with no mods yet", () => {
     expect(panel).toContain('data-testid="moderators-empty"');
-    expect(panel).toContain("No moderators yet — appoint someone from your community below.");
+    expect(panel).toContain('t("wave9.channelModerators.noneYet")');
   });
 });

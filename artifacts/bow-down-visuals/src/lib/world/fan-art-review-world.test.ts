@@ -70,7 +70,7 @@ describe("fan art review in-World (B6-02) — the 2D desk, mounted whole", () =>
     expect(deskSrc).toContain("status === 404");
     expect(deskSrc).toContain("setError(true)");
     expect(deskSrc).toContain("setRetryNonce((n) => n + 1)");
-    expect(deskSrc).toContain("Your fan art queue couldn't load right now.");
+    expect(deskSrc).toContain('t("wave9.fanArtReviewDesk.loadFailed")');
   });
 
   it("reviewing is a free rail — no charge, no CreditConfirm anywhere in the flow", () => {

@@ -28,7 +28,7 @@ describe("404 is an answer; every other failure is an error", () => {
     const gateIdx = src.indexOf('if (!res.ok) throw new Error("load failed");');
     expect(notFoundIdx).toBeGreaterThan(-1);
     expect(gateIdx).toBeGreaterThan(notFoundIdx);
-    expect(src).toContain('setError("Couldn\'t load your Audience Room — try again.");');
+    expect(src).toContain('setError(t("wave9.audienceRoomPanel.loadFailed"));');
     expect(src).toContain("setLoading(false);");
   });
 });

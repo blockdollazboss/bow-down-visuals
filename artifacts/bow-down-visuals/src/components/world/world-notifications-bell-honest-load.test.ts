@@ -56,7 +56,7 @@ describe("panel render order: failure, then genuine empty, then rows", () => {
   });
 
   it("the failure copy names the retry and that nothing is lost", () => {
-    expect(bell).toContain("Your inbox wouldn't open just now — tap the bell again to retry. Nothing is lost; it lives on the same rail as the website bell.");
+    expect(bell).toContain('t("wave9.worldNotificationsBell.loadError")');
   });
 
   it("opening the panel re-runs the load (the retry is real)", () => {
@@ -64,7 +64,7 @@ describe("panel render order: failure, then genuine empty, then rows", () => {
   });
 
   it("the empty copy speaks only about what will land here", () => {
-    expect(bell).toContain("All quiet in the palace. Follows, tips, group news and message requests will land here.");
+    expect(bell).toContain('t("wave9.worldNotificationsBell.empty")');
   });
 });
 

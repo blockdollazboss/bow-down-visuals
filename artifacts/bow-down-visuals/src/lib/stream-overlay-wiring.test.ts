@@ -103,7 +103,7 @@ describe("the desk in Promote", () => {
   });
 
   it("speaks plain words and carries both links plus test + reset", () => {
-    expect(deskSrc).toContain("Widgets for your stream");
+    expect(deskSrc).toContain('t("wave9.streamOverlaysPanel.heading")');
     expect(deskSrc).toContain(
       "Copy the link, paste it into your streaming app as a browser source, and your tips and",
     );
@@ -123,7 +123,7 @@ describe("the desk in Promote", () => {
   it("warns that the links are private and the reset kills the old ones", () => {
     expect(deskSrc).toContain("Keep these links private");
     expect(deskSrc).toContain("every old link stops working at once");
-    expect(deskSrc).toContain("Tap again to make fresh links");
+    expect(deskSrc).toContain('t("wave9.streamOverlaysPanel.resetArmedLabel")');
   });
 
   it("points goal-setting at the Go Live studio instead of duplicating it", () => {

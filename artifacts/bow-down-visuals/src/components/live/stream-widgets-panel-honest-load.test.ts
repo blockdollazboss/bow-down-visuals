@@ -45,14 +45,14 @@ describe("the LoadState machine", () => {
     expect(body).toContain("setData(null);");
     expect(body).toContain('setLoad("idle");');
     expect(src).toContain('data-testid="widgets-idle"');
-    expect(src).toContain("Widgets wake up when you go live.");
+    expect(src).toContain('t("wave9.streamWidgetsPanel.wakeUp")');
   });
 
   it("the error line names the failure and the consequence; empties live only under ready data", () => {
     expect(src).toContain('data-testid="widgets-error"');
-    expect(src).toContain("Widget data couldn&rsquo;t load — the widgets stay hidden until it&rsquo;s back.");
+    expect(src).toContain('t("wave9.streamWidgetsPanel.loadError")');
     const ready = slice(src, "{streamId && data && (", "</section>");
-    expect(ready).toContain('"No followers yet"');
+    expect(ready).toContain('t("wave9.streamWidgetsPanel.noFollowers")');
     expect(ready).toContain('"No tips yet"');
     expect(ready).toContain('"No goal set"');
     // the error branch renders before the data branch in source order
@@ -63,14 +63,14 @@ describe("the LoadState machine", () => {
 describe("the goal save — success claimed only on 200", () => {
   it("non-200 throws into the note; the success note precedes a checked re-read", () => {
     const body = slice(src, "async function saveGoal() {", "return (");
-    expect(body).toContain('if (res.status !== 200) throw new Error(apiErrorMessage(json, "goal failed"));');
-    expect(body).toContain("setNote(parsed ? `Goal set — the goal bar tracks tips toward ${formatBucs(parsed)}.` : \"Goal cleared.\");");
+    expect(body).toContain('if (res.status !== 200) throw new Error(apiErrorMessage(json, t("wave9.streamWidgetsPanel.goalFailed")));');
+    expect(body).toContain("setNote(parsed ? `Goal set — the goal bar tracks tips toward ${formatBucs(parsed)}.` : t(\"wave9.streamWidgetsPanel.goalCleared\"));");
     expect(body.indexOf('if (res.status !== 200) throw new Error(')).toBeLessThan(
       body.indexOf("setNote(parsed ? `Goal set"),
     );
     expect(body).toContain("if (w.ok) {");
     const catchPart = slice(body, "} catch (err) {", "setSavingGoal(false);");
-    expect(catchPart).toContain('setNote(plainErrorText(err, "That goal couldn\'t be saved. Try again."));');
+    expect(catchPart).toContain('setNote(plainErrorText(err, t("wave9.streamWidgetsPanel.goalSaveFailed")));');
     expect(catchPart).not.toContain("Goal set");
   });
 });

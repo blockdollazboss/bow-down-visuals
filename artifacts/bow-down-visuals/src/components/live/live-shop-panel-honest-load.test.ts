@@ -28,12 +28,12 @@ const watch = read("../../pages/live-watch.tsx");
 describe("loading and error are their own truths", () => {
   it("loading has its own card and copy", () => {
     expect(panel).toContain('data-testid="live-shop-loading"');
-    expect(panel).toContain("Loading this stream's shop…");
+    expect(panel).toContain('t("wave9.liveShopPanel.loading")');
   });
 
   it("a failed read is an error card with a retry — never a silent empty", () => {
     expect(panel).toContain('data-testid="live-shop-error"');
-    expect(panel).toContain("Couldn't load this stream's shop.");
+    expect(panel).toContain('t("wave9.liveShopPanel.loadFailedTitle")');
     expect(panel).toContain("setRetryNonce((n) => n + 1)");
   });
 
@@ -47,7 +47,7 @@ describe("the mode decides the controls — ended and manage have NO buy path", 
   it("the panel derives its mode from the seam's one derivation", () => {
     expect(panel).toContain("liveShopPanelMode(shop, { broadcastLive, signedIn: !!user })");
     expect(seam).toContain('if (shop.viewerIsSeller) return "manage";');
-    expect(seam).toContain('if (!opts.broadcastLive || shop.session.status !== "live") return "ended";');
+    expect(seam).toContain('if (!opts.broadcastLive || shop.session.status !== t("wave9.unlockGatesPanel.gateLiveState")) return "ended";');
   });
 
   it("the buy control exists only in the buy and signin branches", () => {

@@ -57,7 +57,7 @@ describe("FIX: the raid-target list separates failed from proven-empty", () => {
   });
 
   it("the empty-select line splits proven-empty from failed", () => {
-    expect(src).toContain("Nobody else is live right now — a raid needs a live target.");
+    expect(src).toContain('t("wave9.reachWatchPanel.nobodyLive")');
     expect(src).toContain("Couldn&apos;t load who&apos;s live right now");
   });
 });

@@ -159,15 +159,15 @@ describe("FanArtWallSection — component wiring (source pins)", () => {
   });
 
   it("the error state is honest copy plus a retry that actually re-fetches", () => {
-    expect(src).toContain("The fan art wall couldn't load right now.");
+    expect(src).toContain('t("wave9.fanArtWallSection.loadFailed")');
     expect(src).toContain("onClick={() => setRetryNonce((n) => n + 1)}");
     expect(src).toContain("}, [slug, retryNonce]);");
   });
 
   it("the owner-empty state invites the owner to the review queue", () => {
-    expect(src).toContain("Your fan art wall is waiting for its first piece");
+    expect(src).toContain('t("wave9.fanArtWallSection.ownerEmptyTitle")');
     expect(src).toContain('href="/artist-setup"');
-    expect(src).toContain("Review fan art");
+    expect(src).toContain('t("wave9.fanArtWallSection.reviewFanArt")');
   });
 
   it("the submit door is signed-in fans only, never the owner, and never over an error", () => {

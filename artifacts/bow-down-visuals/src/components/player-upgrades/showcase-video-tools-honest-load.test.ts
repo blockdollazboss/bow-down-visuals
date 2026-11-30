@@ -29,7 +29,7 @@ const src = read("./ShowcaseVideoTools.tsx");
 describe("status labels are the proven status, verbatim", () => {
   it("the owner distinction, the labels, and the save gate are pinned", () => {
     expect(src).toContain("if (!cRes || cRes.status === 404) { setIsOwner(false); return; }");
-    expect(src).toContain('chapters.status === "approved" ? "Live on this page" : chapters.status === "off" ? "Off — hidden" : "Draft — only you can see it"');
-    expect(src).toContain('if (!res || !res.ok) throw new Error(apiErrorMessage(data, "Something went wrong."));');
+    expect(src).toContain('chapters.status === "approved" ? "Live on this page" : chapters.status === "off" ? t("wave9.showcaseVideoTools.statusOff") : "Draft — only you can see it"');
+    expect(src).toContain('if (!res || !res.ok) throw new Error(apiErrorMessage(data, t("wave9.showcaseVideoTools.actionFailed")));');
   });
 });

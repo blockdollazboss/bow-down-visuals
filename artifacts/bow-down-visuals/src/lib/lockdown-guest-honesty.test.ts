@@ -117,7 +117,7 @@ describe("World — guest voice chip + gamepad help scoping", () => {
   it("the member voice block is untouched — still gated on !isGuest, modes + Join intact", () => {
     expect(worldSource).toContain('{!isGuest && status === "inside" && (');
     expect(worldSource).toContain('data-testid="world-voice-modes"');
-    expect(worldSource).toContain("Join voice");
+    expect(worldSource).toContain('t("wave9.stageRooms.joinVoice")');
   });
 
   it("the gamepad voice step is scoped to members; the rest of the help line stays", () => {

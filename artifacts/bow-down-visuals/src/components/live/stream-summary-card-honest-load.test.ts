@@ -31,6 +31,6 @@ describe("loading, hidden, and error are three different truths", () => {
     expect(src).toContain('type State = "loading" | "ready" | "hidden" | "error";');
     expect(src).toContain("if (res.status === 403 || res.status === 404) {");
     expect(src).toContain('data-testid="stream-summary-loading"');
-    expect(src).toContain("Loading your stream summary…");
+    expect(src).toContain('t("wave9.streamSummaryCard.loading")');
   });
 });

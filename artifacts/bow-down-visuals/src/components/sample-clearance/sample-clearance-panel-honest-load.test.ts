@@ -28,7 +28,7 @@ const src = read("./SampleClearancePanel.tsx");
 
 describe("a declaration files only on a proven write", () => {
   it("the save throw and the gated read are pinned", () => {
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn\'t save that declaration."));');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.sampleClearance.saveFailed")));');
     expect(src).toContain("if (!res.ok) return;");
     expect(src).toContain("setLoading(false);");
   });

@@ -74,7 +74,7 @@ describe("open verse desk contracts", () => {
 
   it("only the creator picks — the pick button is owner-gated", () => {
     expect(desk).toContain('post.is_owner && post.viewer_actions.includes("pick_winner")');
-    expect(desk).toContain("Pick as winner");
+    expect(desk).toContain('t("wave9.openVerseDesk.pickWinner")');
   });
 });
 

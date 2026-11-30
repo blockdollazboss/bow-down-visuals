@@ -82,8 +82,8 @@ describe("drop day rendered banners — the finished art is reachable from both 
   it("the Distribute kit panel shows rendered banners with Download + Restyle", () => {
     expect(kitPanel).toContain("imageUrl");
     expect(kitPanel).toContain("renderedBanners");
-    expect(kitPanel).toContain("Download");
-    expect(kitPanel).toContain("Restyle");
+    expect(kitPanel).toContain(t("wave9.dropDayKitPanel.download"));
+    expect(kitPanel).toContain(t("wave9.dropDayKitPanel.restyle"));
     /* A banner without a render keeps the Create door — the panel
        never presents a spec as a finished render. */
     expect(kitPanel).toContain("unrenderedBanners");
@@ -91,7 +91,7 @@ describe("drop day rendered banners — the finished art is reachable from both 
 
   it("the Promote checklist links downloads for rendered banners", () => {
     expect(panel).toContain("imageUrl");
-    expect(panel).toContain("Download");
+    expect(panel).toContain(t("wave9.dropDayKitPanel.download"));
     /* …on 'done' steps too, not only 'action' — a fully rendered
        set is the one step state that proves all four renders. */
     expect(panel).toContain('step.state === "done"');

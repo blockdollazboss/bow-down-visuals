@@ -26,6 +26,6 @@ const src = read("./KaraokePanel.tsx");
 describe("null and non-ok take the same honest failure path", () => {
   it("both full-condition gates are pinned", () => {
     expect(src.split("if (!res || !res.ok)").length - 1).toBeGreaterThanOrEqual(2);
-    expect(src).toContain('throw new Error(apiErrorMessage(data, "The take didn\'t save."));');
+    expect(src).toContain('throw new Error(apiErrorMessage(data, t("wave9.karaokePanel.takeFailed")));');
   });
 });

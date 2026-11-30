@@ -57,7 +57,7 @@ describe("FanArtReviewDesk — component wiring (source pins)", () => {
 
   it("a 404 is an honest empty desk (no creator profile yet); any other failure is error + retry", () => {
     expect(src).toContain('(e as { status?: number })?.status === 404');
-    expect(src).toContain("Your fan art queue couldn't load right now.");
+    expect(src).toContain('t("wave9.fanArtReviewDesk.loadFailed")');
     expect(src).toContain("onClick={() => setRetryNonce((n) => n + 1)}");
     expect(src).toContain("}, [retryNonce]);");
   });
@@ -74,11 +74,11 @@ describe("FanArtReviewDesk — component wiring (source pins)", () => {
 
   it("the buttons on a row are exactly the legal decisions for that piece's state", () => {
     expect(src).toContain("fanArtActionsFor(piece.status).map((action) => {");
-    expect(src).toContain('approve: { label: "Approve — hang it on my wall"');
+    expect(src).toContain('approve: { label: t("wave9.fanArtReviewDesk.actionApprove")');
     expect(src).toContain('reject: { label: "Reject"');
-    expect(src).toContain('revoke: { label: "Take down"');
+    expect(src).toContain('revoke: { label: t("wave9.fanArtReviewDesk.actionRevoke")');
     /* approving a taken-down piece is the undo, and says so */
-    expect(src).toContain('"Put it back up"');
+    expect(src).toContain('t("wave9.fanArtReviewDesk.putBackUp")');
   });
 
   it("a decision goes to the review door with the piece id and the action, and the row updates from the answer", () => {
@@ -98,7 +98,7 @@ describe("FanArtReviewDesk — component wiring (source pins)", () => {
   });
 
   it("a failed decision surfaces as an alert and is never swallowed", () => {
-    expect(src).toContain("setActionError(plainErrorText(e, \"That decision didn't save. Please try again.\"));");
+    expect(src).toContain("setActionError(plainErrorText(e, t(\"wave9.fanArtReviewDesk.decisionFailed\")));");
     expect(src).toContain('role="alert"');
   });
 });

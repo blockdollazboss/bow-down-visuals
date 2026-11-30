@@ -58,7 +58,7 @@ describe("the status load separates no-profile, failure, and loaded", () => {
 
   it("until a verdict lands, the card shows its loading surface", () => {
     expect(card).toContain('data-testid="connect-payout-loading"');
-    expect(card).toContain("Loading your payout setup…");
+    expect(card).toContain('t("wave9.connectPayoutCard.loading")');
   });
 });
 
@@ -72,11 +72,11 @@ describe("history is additive — its failure never takes the card down", () => 
 
 describe("the actions surface the server's own reasons", () => {
   it("onboarding refuses when the response carries no URL", () => {
-    expect(card).toContain('if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, "Couldn\'t start payout setup."));');
+    expect(card).toContain('if (!res.ok || !data.url) throw new Error(apiErrorMessage(data, t("wave9.connectPayoutCard.startFailed")));');
   });
 
   it("a payout refusal appends Stripe's first action-needed reason", () => {
     expect(card).toContain("const reason = data.actionNeeded?.[0];");
-    expect(card).toContain('throw new Error(apiErrorMessage(data, "Payout failed.") + (reason ? ` ${reason}` : ""));');
+    expect(card).toContain('throw new Error(apiErrorMessage(data, t("wave9.connectPayoutCard.payoutFailed")) + (reason ? ` ${reason}` : ""));');
   });
 });

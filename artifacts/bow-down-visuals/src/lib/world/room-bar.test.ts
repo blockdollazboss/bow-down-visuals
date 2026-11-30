@@ -62,7 +62,7 @@ describe("the world page's directory bar", () => {
   it("labels each room with its name and the occupant count the pill displays", () => {
     expect(bar).toContain("aria-label={`${r.name}, ${presenceCountText(r.count, r.guestConnections)}");
     expect(bar).toContain("presenceCountText(r.count, r.guestConnections)} inside");
-    expect(bar).toContain('", you\'re here"');
+    expect(bar).toContain('t("wave9.worldPage.youreHereSuffix")');
   });
 
   it("wears a gold focus-visible ring with a theme-matched offset", () => {

@@ -77,13 +77,13 @@ describe("the StationPanel mounts", () => {
 describe("the charges ride the confirmed-spend seam", () => {
   it("each paid bench posts through confirmedFetch with its registry cost + feature name", () => {
     expect(benches).toContain("confirmedFetch(DEAL_MATCH_PATH, {");
-    expect(benches).toContain('overrideFeature: "Sponsor Match"');
+    expect(benches).toContain('overrideFeature: t("wave9.sponsorBenches.sponsorMatchFeature")');
     expect(benches).toContain("dealMatchCost()");
     expect(benches).toContain("confirmedFetch(SPONSOR_READ_PATH, {");
-    expect(benches).toContain('overrideFeature: "Sponsor Read"');
+    expect(benches).toContain('overrideFeature: t("wave9.sponsorBenches.sponsorReadFeature")');
     expect(benches).toContain("sponsorReadCost()");
     expect(benches).toContain("confirmedFetch(INVOICE_GENERATE_PATH, {");
-    expect(benches).toContain('overrideFeature: "Generate Invoice"');
+    expect(benches).toContain('overrideFeature: t("wave9.sponsorBenches.generateInvoiceFeature")');
     expect(benches).toContain("invoiceCost()");
     expect(benches).toContain("confirmedFetch(ONE_SHEET_PATH, {");
     expect(benches).toContain('overrideFeature: "Sync One-Sheet"');
@@ -117,9 +117,9 @@ describe("the charges ride the confirmed-spend seam", () => {
   });
 
   it("out-of-Bucs lines ride the shared worldBenches300 copy per feature", () => {
-    expect(benches).toContain('feature="Sponsor Match"');
-    expect(benches).toContain('feature="Sponsor Read"');
-    expect(benches).toContain('feature="Generate Invoice"');
+    expect(benches).toContain('feature={t("wave9.sponsorBenches.sponsorMatchFeature")}');
+    expect(benches).toContain('feature={t("wave9.sponsorBenches.sponsorReadFeature")}');
+    expect(benches).toContain('feature={t("wave9.sponsorBenches.generateInvoiceFeature")}');
     expect(benches).toContain('feature="Sync One-Sheet"');
     expect(benches).toContain('feature="Content Calendar"');
     expect(benches).toContain('feature="Stock Import"');

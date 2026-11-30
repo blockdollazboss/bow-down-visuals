@@ -27,9 +27,9 @@ const src = read("./ThumbnailDuelDesk.tsx");
 
 describe("duel phases derive from the proven duel status", () => {
   it("the loading line, the derivations, and the action gate are pinned", () => {
-    expect(src).toContain("Loading duel state…");
+    expect(src).toContain('t("wave9.thumbnailDuelDesk.loadingDuel")');
     expect(src).toContain('const running = duel?.status === "running";');
     expect(src).toContain('const resolved = duel?.status === "resolved";');
-    expect(src).toContain('if (!res || !res.ok) throw new Error(apiErrorMessage(data, "Something went wrong."));');
+    expect(src).toContain('if (!res || !res.ok) throw new Error(apiErrorMessage(data, t("wave9.thumbnailDuelDesk.somethingWrong")));');
   });
 });

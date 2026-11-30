@@ -128,7 +128,7 @@ describe("mic readout truth wiring", () => {
 
   it("camera and record readouts stay null-safe to Off (no affirmative defaults)", () => {
     expect(deck).toContain('state?.cameraOn ? "On" : "Off"');
-    expect(deck).toContain('state?.recording ? "Recording" : "Off"');
+    expect(deck).toContain('state?.recording ? t("wave9.streamDeck.recordingLabel") : "Off"');
   });
 
   it("the deck slab keeps its explicit dark lock (owner's call, untouched)", () => {

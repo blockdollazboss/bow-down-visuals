@@ -34,7 +34,7 @@ describe("analyze start — analyzing is entered only with a proven jobId", () =
 
   it("a decline returns before any phase change; a jobId-less answer throws", () => {
     expect(body).toContain("if (!res) return; /* credit confirmation cancelled */");
-    expect(body).toContain('if (!res.ok || !data?.jobId) throw new Error(apiErrorMessage(data, "Could not start the transcription."));');
+    expect(body).toContain('if (!res.ok || !data?.jobId) throw new Error(apiErrorMessage(data, t("wave9.podcastTranscriptEditor.analyzeStartFailed")));');
     expect(body.indexOf('setPhase("analyzing");')).toBeGreaterThan(body.indexOf("if (!res.ok || !data?.jobId) throw"));
     expect(body.indexOf("setAnalyzeJobId(data.jobId);")).toBeLessThan(body.indexOf('setPhase("analyzing");'));
   });
@@ -53,7 +53,7 @@ describe("the analyze poll — done builds the result, failed is terminal", () =
 
   it("failed is terminal: refund wording, back to idle, job cleared", () => {
     expect(body).toContain('} else if (data.status === "failed") {');
-    expect(body).toContain('setError(apiErrorMessage(data, "Transcription failed — the charge was refunded."));');
+    expect(body).toContain('setError(apiErrorMessage(data, t("wave9.podcastTranscriptEditor.analyzeFailedRefund")));');
     expect(body).toContain('setPhase("idle");');
     expect(body).toContain("setAnalyzeJobId(null);");
   });
@@ -69,9 +69,9 @@ describe("render — gated start, and done alone produces the player", () => {
   it("start refuses empty cuts and an expired session before any fetch", () => {
     const body = slice(src, "async function startRender() {", "const lastAnalyzeJobId = useRef");
     expect(body).toContain("if (renderCuts.length === 0) {");
-    expect(body).toContain('setError("The transcription session expired — run the transcription again.");');
+    expect(body).toContain('setError(t("wave9.podcastTranscriptEditor.sessionExpired"));');
     expect(body).toContain("if (!res) return;");
-    expect(body).toContain('if (!res.ok || !data?.jobId) throw new Error(apiErrorMessage(data, "Could not start the render."));');
+    expect(body).toContain('if (!res.ok || !data?.jobId) throw new Error(apiErrorMessage(data, t("wave9.podcastTranscriptEditor.renderStartFailed")));');
     expect(body.indexOf('setPhase("rendering");')).toBeGreaterThan(body.indexOf("if (!res.ok || !data?.jobId) throw"));
   });
 
@@ -79,7 +79,7 @@ describe("render — gated start, and done alone produces the player", () => {
     const body = slice(src, "/* Poll the render job. */", "function toggleWord(index: number) {");
     expect(body.indexOf("setOutputUrl(data.outputUrl ?? null);")).toBeGreaterThan(body.indexOf('if (data.status === "done") {'));
     expect(body).toContain('} else if (data.status === "failed") {');
-    expect(body).toContain('setError(apiErrorMessage(data, "Render failed."));');
+    expect(body).toContain('setError(apiErrorMessage(data, t("wave9.podcastTranscriptEditor.renderFailed2")));');
     expect(body).toContain('setPhase("review");');
     expect(body).toContain("const iv = setInterval(() => void tick(), 2500);");
     expect(body).toContain("clearInterval(iv);");
@@ -95,7 +95,7 @@ describe("upload — the URL is set only after the upload resolves", () => {
     const body = slice(src, "async function handleUpload(file: File) {", "async function startAnalyze() {");
     expect(body).toContain("if (!user) {");
     expect(body.indexOf("setMediaUrl(up.url);")).toBeGreaterThan(body.indexOf("const up = await uploadStemFile(user.id, file);"));
-    expect(body).toContain('toast({ title: "Upload failed", description: plainErrorText(err, "Could not upload."), variant: "destructive" });');
+    expect(body).toContain('toast({ title: t("wave9.podcastTranscriptEditor.uploadFailed"), description: plainErrorText(err, t("wave9.podcastTranscriptEditor.uploadFailedDesc")), variant: "destructive" });');
     expect(body).toContain("setUploading(false);");
   });
 });

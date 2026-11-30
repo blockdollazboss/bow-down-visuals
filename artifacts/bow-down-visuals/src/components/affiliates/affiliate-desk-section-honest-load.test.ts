@@ -51,9 +51,9 @@ describe("the desk load throws on failure — it never paints an empty desk", ()
 
 describe("render order: failure (isolated, retryable), loading, then the desk", () => {
   it("the three branches appear in contract order", () => {
-    const failIdx = desk.indexOf("Couldn&apos;t load your affiliate picture — the rest of your earnings are unaffected.");
-    const loadIdx = desk.indexOf("Loading your affiliate picture…");
-    const deskIdx = desk.indexOf("You owe affiliates");
+    const failIdx = desk.indexOf('t("wave9.affiliateDeskSection.loadFailed")');
+    const loadIdx = desk.indexOf('t("wave9.affiliateDeskSection.loading")');
+    const deskIdx = desk.indexOf('t("wave9.affiliateDeskSection.oweTitle")');
     expect(failIdx).toBeGreaterThan(-1);
     expect(loadIdx).toBeGreaterThan(failIdx);
     expect(deskIdx).toBeGreaterThan(loadIdx);
@@ -67,7 +67,7 @@ describe("render order: failure (isolated, retryable), loading, then the desk", 
   it("the genuine empty copy lives behind the loaded desk", () => {
     expect(desk).toContain("Nobody is reselling your products yet.");
     expect(desk.indexOf("Nobody is reselling your products yet.")).toBeGreaterThan(
-      desk.indexOf("Loading your affiliate picture…"),
+      desk.indexOf('t("wave9.affiliateDeskSection.loading")'),
     );
   });
 });
