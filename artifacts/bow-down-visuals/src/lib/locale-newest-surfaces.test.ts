@@ -555,13 +555,19 @@ describe("wave-3/4 newest surfaces — full parity in all 10 catalogs", () => {
        Minus the Stack-50 Wave 6 C6-06 dead-key removal ×1:
        podcast.guestQuestions.chain.audiogramStyle — the dead
        audiogram-style key retired from all ten catalogs = 5096.
-       Plus the Stack-50 Wave 9 C-World fill ×1510: the World-surface
-       keying (C01–C11, 1,542 en keys added in all ten catalogs,
-       English-verbatim in the nine — UNREVIEWED; 32 of them fall
-       outside this test's derivation — clipMaker ×2, cartoonStudio
-       ×2, worldAudioDesk.stemFilesReady, worldPhotoDesk ×19,
-       monthWrapped ×8) — in all ten catalogs = 6606. */
-    expect(REQUIRED.length).toBe(6606);
+       Plus the Stack-50 Wave 9 C-World fill ×1510 gross: the
+       World-surface keying (C01–C11, 1,542 en keys added in all ten
+       catalogs, English-verbatim in the nine — UNREVIEWED; 32 of them
+       fall outside this test's derivation — clipMaker ×2,
+       cartoonStudio ×2, worldAudioDesk.stemFilesReady, worldPhotoDesk
+       ×19, monthWrapped ×8) — but the C2/CW join dedupe removed 36
+       of them (wave9.coReleasesPanel.*, duplicates of B2's coReleases
+       values), so the joined tree carries ×1474 of the fill.
+       Plus the other Wave 9 lanes' keys in the derived whole
+       namespaces: C1 ×160 (dashboard ×30, videoEditor ×49, myShop
+       ×61, wave9 ×20), C2 ×8 (appPage ×8), B3 ×19 (wave9 ×19) —
+       in all ten catalogs = 6757. */
+    expect(REQUIRED.length).toBe(6757);
   });
 
   it.each(ALL)("%s carries every newest-surface key", (locale) => {
