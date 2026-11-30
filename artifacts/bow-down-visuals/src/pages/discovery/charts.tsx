@@ -35,9 +35,9 @@ type Tab = "charts" | "breaking" | "earners" | "brands";
 type WindowKey = "today" | "week" | "all";
 
 const WINDOWS: Array<{ key: WindowKey; label: string }> = [
-  { key: "today", label: "Today" },
-  { key: "week", label: "This week" },
-  { key: "all", label: "All time" },
+  { key: "today", label: "tour.today" },
+  { key: "week", label: "referrals.rank.thisWeek" },
+  { key: "all", label: "moneyTracker.allTime" },
 ];
 
 interface ChartsPayload {
@@ -63,6 +63,7 @@ function VerticalSwitcher({
   value: VerticalKey | "all";
   onChange: (v: VerticalKey | "all") => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-wrap gap-2">
       <button
@@ -73,7 +74,7 @@ function VerticalSwitcher({
             : "border border-white/15 bg-white/5 text-white/60 hover:border-[#e8c86a]/40 hover:text-white"
         }`}
       >
-        All creators
+        {t("charts.all_creators")}
       </button>
       {VERTICALS.map((v) => (
         <button
@@ -116,6 +117,7 @@ function WindowTabs({ value, onChange }: { value: WindowKey; onChange: (w: Windo
    creator has declared a city yet — the strip exists only when real
    scenes do. */
 function ScenesStrip() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [cities, setCities] = useState<SceneCityEntry[]>([]);
   useEffect(() => {
@@ -136,10 +138,10 @@ function ScenesStrip() {
     <div className="mb-8">
       <div className="mb-3 flex items-center justify-between">
         <h2 className={`flex items-center gap-2 text-sm font-black uppercase tracking-widest ${isLight ? "text-[#8a6d2f]" : "text-[#e8c86a]"}`}>
-          <MapPin className="h-4 w-4" /> Local Scenes
+          <MapPin className="h-4 w-4" /> {t("worldCreateMedia.scenesTitle")}
         </h2>
         <Link href="/scenes" className={`inline-flex items-center gap-0.5 py-3.5 -my-3.5 text-xs font-bold ${isLight ? "text-[#8a6d2f]" : "text-[#e8c86a]"}`}>
-          All scenes <ChevronRight className="h-3.5 w-3.5" />
+          {t("worldCreateMedia.scenesAllScenes")} <ChevronRight className="h-3.5 w-3.5" />
         </Link>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -171,6 +173,7 @@ function ScenesStrip() {
 const DAY_PRESETS = [7, 14, 30, 90];
 
 function AdvancedPanel({ days, setDays }: { days: number | null; setDays: (d: number | null) => void }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [crossTab, setCrossTab] = useState<Array<{ vertical: string; creator: CreatorLite | null }>>([]);
   const [crossLoading, setCrossLoading] = useState(false);
@@ -199,7 +202,7 @@ function AdvancedPanel({ days, setDays }: { days: number | null; setDays: (d: nu
   return (
     <div className={`w-full max-w-3xl rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-white/40">Lookback:</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-white/40">{t("charts.lookback")}</span>
         {[null, ...DAY_PRESETS].map((d) => (
           <button
             key={String(d)}
@@ -210,7 +213,7 @@ function AdvancedPanel({ days, setDays }: { days: number | null; setDays: (d: nu
                 : "border border-white/15 text-white/50 hover:border-[#e8c86a]/40 hover:text-white"
             }`}
           >
-            {d === null ? "Default" : `${d}d`}
+            {d === null ? t("artistVault.defaultBadge") : `${d}d`}
           </button>
         ))}
         <button
@@ -218,7 +221,7 @@ function AdvancedPanel({ days, setDays }: { days: number | null; setDays: (d: nu
           className="ml-auto flex items-center gap-1.5 rounded-full border border-[#c9a84c]/40 px-3 py-1 text-xs font-bold text-[#e8c86a] hover:bg-[#e8c86a]/10 min-h-[40px]"
         >
           {crossOpen ? <X className="h-3.5 w-3.5" /> : null}
-          {crossOpen ? "Hide cross-tab" : "Compare verticals"}
+          {crossOpen ? t("charts.hide_cross_tab") : t("charts.compare_verticals")}
         </button>
       </div>
       {crossOpen && (
@@ -243,7 +246,7 @@ function AdvancedPanel({ days, setDays }: { days: number | null; setDays: (d: nu
                     <Link href={`/artist/${creator.slug}`} className="min-w-0 flex-1 truncate text-sm hover:text-[#e8c86a]">
                       <span className="font-semibold">{creator.display_name}</span>
                       <span className="ml-2 text-xs text-white/40">
-                        {formatCount(creator.total_plays)} plays
+                        {formatCount(creator.total_plays)} {t("command.content_plays")}
                       </span>
                     </Link>
                   ) : (
@@ -260,22 +263,23 @@ function AdvancedPanel({ days, setDays }: { days: number | null; setDays: (d: nu
 }
 
 function LoadErrorBox({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   return (
     <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
       <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-      <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load the charts.</p>
-      <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>Something went wrong on our end — this isn't an empty chart, it's a failed load.</p>
+      <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("charts.couldn_t_load_the_charts")}</p>
+      <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("charts.something_went_wrong_on_our_end_this_isn_t")}</p>
       <button type="button" onClick={onRetry} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110">
-        <RotateCcw className="h-4 w-4" /> Try again
+        <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
       </button>
     </div>
   );
 }
 
 export default function Charts() {
-  usePageTitle("Charts", "The hottest tracks, videos, and creators on Bow Down Visuals right now.");
   const { t } = useTranslation();
+  usePageTitle(t("worldBoards.chAriaCharts"), t("charts.the_hottest_tracks_videos_and_creators_on"));
   const isLightBrands = useIsLightTheme();
   const [tab, setTab] = useState<Tab>("charts");
   const [vertical, setVertical] = useState<VerticalKey | "all">("all");
@@ -360,7 +364,7 @@ export default function Charts() {
 
   const verticalBlurb =
     vertical === "all"
-      ? "Every lane. Every creator. One cheat code."
+      ? t("charts.every_lane_every_creator_one_cheat_code")
       : VERTICAL_META[vertical].tagline;
 
   return (
@@ -368,19 +372,19 @@ export default function Charts() {
       {/* Header */}
       <div className="mb-6 text-center">
         <p className="mb-2 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#e8c86a]">
-          <Trophy className="h-4 w-4" /> Bow Down Charts
+          <Trophy className="h-4 w-4" /> {t("charts.bow_down_charts")}
         </p>
         <h1 className="text-3xl font-black tracking-tight md:text-5xl">
-          Where the next big creator <span className="bg-gradient-to-b from-[#ffe9a8] to-[#c9a84c] bg-clip-text text-transparent">gets found.</span>
+          {t("charts.where_the_next_big_creator")} <span className="bg-gradient-to-b from-[#ffe9a8] to-[#c9a84c] bg-clip-text text-transparent">{t("charts.gets_found")}</span>
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-sm text-white/50 md:text-base">
           {tab === "breaking"
-            ? "Blowing up right now. Get in early — that's the cheat code."
+            ? t("charts.blowing_up_right_now_get_in_early_that_s")
             : tab === "earners"
-              ? "Streaming is vanity, selling is sanity. These creators are getting paid."
+              ? t("charts.streaming_is_vanity_selling_is_sanity_these")
               : tab === "brands"
-                ? "Real audiences, real creators. Find your next partner before everyone else does."
-                : "Top creators, top audio, top videos — ranked by what's actually popping."}
+                ? t("charts.real_audiences_real_creators_find_your_next")
+                : t("charts.top_creators_top_audio_top_videos_ranked_by")}
         </p>
       </div>
 
@@ -404,10 +408,10 @@ export default function Charts() {
       <div className="mb-5 flex flex-wrap justify-center gap-2">
         {(
           [
-            { key: "charts", label: "Charts", icon: <Trophy className="h-4 w-4" /> },
-            { key: "breaking", label: "Breaking", icon: <Flame className="h-4 w-4" /> },
-            { key: "earners", label: "Earners", icon: <Banknote className="h-4 w-4" /> },
-            { key: "brands", label: "For Brands", icon: <Briefcase className="h-4 w-4" /> },
+            { key: "charts", label: t("worldBoards.chAriaCharts"), icon: <Trophy className="h-4 w-4" /> },
+            { key: "breaking", label: t("charts.breaking"), icon: <Flame className="h-4 w-4" /> },
+            { key: "earners", label: t("worldBoards.chTabEarners"), icon: <Banknote className="h-4 w-4" /> },
+            { key: "brands", label: t("worldBoards.chTabBrands"), icon: <Briefcase className="h-4 w-4" /> },
           ] as Array<{ key: Tab; label: string; icon: React.ReactNode }>
         ).map((t) => (
           <button
@@ -445,7 +449,7 @@ export default function Charts() {
               className="flex items-center gap-1.5 text-xs font-bold text-white/40 hover:text-[#e8c86a] min-h-[40px] px-2"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              {showAdvanced ? "Hide advanced filters" : "Advanced filters (4★+)"}
+              {showAdvanced ? t("charts.hide_advanced_filters") : t("charts.advanced_filters_4")}
             </button>
           )}
           {advanced && showAdvanced && (
@@ -476,14 +480,14 @@ export default function Charts() {
                 <SectionHeader
                   icon={<Users className="h-5 w-5" />}
                   title={`Top creators${vertical !== "all" ? ` — ${verticalLabel(vertical)}` : ""}`}
-                  blurb="Ranked by plays + followers — every follower counts as 50 plays. Follow them before they blow."
+                  blurb={t("charts.ranked_by_plays_followers_every_follower")}
                 />
                 {data.creators.length === 0 ? (
                   <EmptyState
-                    title="No chart-toppers here yet"
-                    blurb="This lane is wide open. Publish something and claim the crown — the cheat code favors the bold."
+                    title={t("charts.no_chart_toppers_here_yet")}
+                    blurb={t("charts.this_lane_is_wide_open_publish_something")}
                     ctaHref="/choose-artist"
-                    ctaLabel="Start creating"
+                    ctaLabel={t("command.brief_cta_create")}
                   />
                 ) : (
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -498,11 +502,11 @@ export default function Charts() {
                 <section>
                   <SectionHeader
                     icon={<Disc3 className="h-5 w-5" />}
-                    title="Top audio"
-                    blurb="Tracks and podcast episodes on repeat."
+                    title={t("discoveryVertical.top_audio")}
+                    blurb={t("charts.tracks_and_podcast_episodes_on_repeat")}
                   />
                   {data.tracks.length === 0 ? (
-                    <EmptyState title="Nothing charting yet" blurb="Be the first to drop audio in this lane." />
+                    <EmptyState title={t("charts.nothing_charting_yet")} blurb={t("discoveryVertical.be_the_first_to_drop_audio_in_this_lane")} />
                   ) : (
                     <div className="grid gap-3">
                       {data.tracks.map((t, i) => (
@@ -514,11 +518,11 @@ export default function Charts() {
                 <section>
                   <SectionHeader
                     icon={<Clapperboard className="h-5 w-5" />}
-                    title="Top videos"
-                    blurb="The videos everybody's watching."
+                    title={t("worldSocialDesk.profileTopVideos")}
+                    blurb={t("charts.the_videos_everybody_s_watching")}
                   />
                   {data.videos.length === 0 ? (
-                    <EmptyState title="Nothing charting yet" blurb="Be the first to drop video in this lane." />
+                    <EmptyState title={t("charts.nothing_charting_yet")} blurb={t("discoveryVertical.be_the_first_to_drop_video_in_this_lane")} />
                   ) : (
                     <div className="grid gap-4 sm:grid-cols-2">
                       {data.videos.map((v, i) => (
@@ -538,8 +542,8 @@ export default function Charts() {
         <section>
           <SectionHeader
             icon={<Flame className="h-5 w-5" />}
-            title="Breaking now"
-            blurb="Creators gaining followers fastest this week. Early fans win."
+            title={t("charts.breaking_now")}
+            blurb={t("charts.creators_gaining_followers_fastest_this")}
           />
           {loading ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -551,10 +555,10 @@ export default function Charts() {
             <LoadErrorBox onRetry={() => setRetryNonce((n) => n + 1)} />
           ) : rising.length === 0 ? (
             <EmptyState
-              title="Nothing breaking right this second"
-              blurb="The next wave is loading. Check the charts — or be the wave."
+              title={t("charts.nothing_breaking_right_this_second")}
+              blurb={t("charts.the_next_wave_is_loading_check_the_charts")}
               ctaHref="/choose-artist"
-              ctaLabel="Start creating"
+              ctaLabel={t("command.brief_cta_create")}
             />
           ) : (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -571,8 +575,8 @@ export default function Charts() {
         <section>
           <SectionHeader
             icon={<Banknote className="h-5 w-5" />}
-            title="Rising earners"
-            blurb="Ranked by real fan payments in the last 30 days. Follow the money."
+            title={t("charts.rising_earners")}
+            blurb={t("charts.ranked_by_real_fan_payments_in_the_last_30")}
           />
           {loading ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -584,10 +588,10 @@ export default function Charts() {
             <LoadErrorBox onRetry={() => setRetryNonce((n) => n + 1)} />
           ) : earners.length === 0 ? (
             <EmptyState
-              title="No earners on the board yet"
-              blurb="Nobody's cashed in here yet — which means the lane is wide open. Sell your first download and take the top spot."
+              title={t("charts.no_earners_on_the_board_yet")}
+              blurb={t("charts.nobody_s_cashed_in_here_yet_which_means_the")}
               ctaHref="/choose-artist"
-              ctaLabel="Start creating"
+              ctaLabel={t("command.brief_cta_create")}
             />
           ) : (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -597,7 +601,7 @@ export default function Charts() {
                       creator earned is their private number and is
                       never displayed (public-surface truth, R1). */}
                   <span className="absolute left-2 top-2 z-10 rounded-full bg-emerald-400/90 px-2 py-0.5 text-[11px] font-black text-black">
-                    Top seller
+                    {t("charts.top_seller")}
                   </span>
                   <CreatorCard creator={c} rank={i} followState={followStates[c.id]} />
                 </div>
@@ -612,8 +616,8 @@ export default function Charts() {
         <section>
           <SectionHeader
             icon={<Briefcase className="h-5 w-5" />}
-            title="Work with creators"
-            blurb="Top creators by audience — each card carries the genre and published work behind it. Outreach is docked right under the list."
+            title={t("charts.work_with_creators")}
+            blurb={t("charts.top_creators_by_audience_each_card_carries")}
           />
           {loading ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -625,10 +629,10 @@ export default function Charts() {
             <LoadErrorBox onRetry={() => setRetryNonce((n) => n + 1)} />
           ) : brands.length === 0 ? (
             <EmptyState
-              title="No creators to scout here yet"
-              blurb="This lane is still growing. Check back soon — or list your brand in the marketplace."
+              title={t("charts.no_creators_to_scout_here_yet")}
+              blurb={t("charts.this_lane_is_still_growing_check_back_soon")}
               ctaHref="/brand-deals"
-              ctaLabel="Open Brand Deals"
+              ctaLabel={t("charts.open_brand_deals")}
             />
           ) : (
             <>
@@ -655,7 +659,7 @@ export default function Charts() {
                   endpoint — nothing is priced here). */}
               <div data-testid="brand-outreach-panel" className={`mx-auto mt-10 max-w-3xl rounded-2xl border p-5 ${isLightBrands ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-white/10 bg-white/[0.03]"}`}>
                 <h3 className={`text-center text-base font-black ${isLightBrands ? "text-[#2A1E07]" : "text-white"}`}>
-                  Ways to work with these creators
+                  {t("charts.ways_to_work_with_these_creators")}
                 </h3>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   {BRAND_OUTREACH_DOORS.map((d) => (
@@ -678,12 +682,12 @@ export default function Charts() {
                     className={`rounded-xl border p-4 text-left transition-colors ${isLightBrands ? "border-[#C9A84C]/40 hover:border-[#C9A84C]" : "border-white/10 hover:border-[#e8c86a]/40"}`}
                   >
                     <span className={`flex items-center gap-2 text-sm font-black ${isLightBrands ? "text-[#2A1E07]" : "text-white"}`}>
-                      <Sparkles className="h-4 w-4 text-[#e8c86a]" /> Spotlight Takeover
+                      <Sparkles className="h-4 w-4 text-[#e8c86a]" /> {t("worldLivePromo.takeoverSpotlightTitle")}
                     </span>
                     <span className={`mt-1 block text-xs ${isLightBrands ? "text-[#6B5B36]" : "text-white/50"}`}>
-                      Your video as the background on the sign-in and sign-up screens.
+                      {t("charts.your_video_as_the_background_on_the_sign_in")}
                     </span>
-                    <span className="mt-2 block text-xs font-black text-[#e8c86a]">See price + inquire →</span>
+                    <span className="mt-2 block text-xs font-black text-[#e8c86a]">{t("charts.see_price_inquire")}</span>
                   </button>
                   <button
                     type="button"
@@ -692,12 +696,12 @@ export default function Charts() {
                     className={`rounded-xl border p-4 text-left transition-colors ${isLightBrands ? "border-[#C9A84C]/40 hover:border-[#C9A84C]" : "border-white/10 hover:border-[#e8c86a]/40"}`}
                   >
                     <span className={`flex items-center gap-2 text-sm font-black ${isLightBrands ? "text-[#2A1E07]" : "text-white"}`}>
-                      <Monitor className="h-4 w-4 text-[#e8c86a]" /> Loading Screen Takeover
+                      <Monitor className="h-4 w-4 text-[#e8c86a]" /> {t("worldLivePromo.takeoverLoadingTitle")}
                     </span>
                     <span className={`mt-1 block text-xs ${isLightBrands ? "text-[#6B5B36]" : "text-white/50"}`}>
-                      Your brand on every loading screen site-wide.
+                      {t("charts.your_brand_on_every_loading_screen_site_wide")}
                     </span>
-                    <span className="mt-2 block text-xs font-black text-[#e8c86a]">See price + inquire →</span>
+                    <span className="mt-2 block text-xs font-black text-[#e8c86a]">{t("charts.see_price_inquire")}</span>
                   </button>
                 </div>
                 <p className={`mt-4 text-center text-xs ${isLightBrands ? "text-[#6B5B36]" : "text-white/40"}`}>{t("worldLivePromo.ugcBriefsMoneyNote")}</p>
@@ -711,12 +715,12 @@ export default function Charts() {
 
       {/* Browse more */}
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3 text-sm">
-        <span className="text-white/40">Keep digging:</span>
-        <Link href="/browse" className="py-3 -my-3 font-bold text-[#e8c86a] hover:underline">Browse verticals</Link>
+        <span className="text-white/40">{t("charts.keep_digging")}</span>
+        <Link href="/browse" className="py-3 -my-3 font-bold text-[#e8c86a] hover:underline">{t("charts.browse_verticals")}</Link>
         <span className="text-white/20">·</span>
-        <Link href="/genres" className="py-3 -my-3 font-bold text-[#e8c86a] hover:underline">Browse genres</Link>
+        <Link href="/genres" className="py-3 -my-3 font-bold text-[#e8c86a] hover:underline">{t("charts.browse_genres")}</Link>
         <span className="text-white/20">·</span>
-        <Link href="/search" className="py-3 -my-3 font-bold text-[#e8c86a] hover:underline">Search everything</Link>
+        <Link href="/search" className="py-3 -my-3 font-bold text-[#e8c86a] hover:underline">{t("charts.search_everything")}</Link>
       </div>
 
       <CreateCta />

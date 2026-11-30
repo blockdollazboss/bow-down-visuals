@@ -14,6 +14,7 @@ import { Composer } from "./Composer";
 import { ReactionSticker } from "./KingEmoji";
 import { ReportButton } from "./ReportButton";
 import { REACTION_ART, REACTION_KEYS } from "@/lib/king-emoji";
+import { useTranslation } from "react-i18next";
 
 /* Reactions: the five keys are the server's contract (routes/social.ts
    validates + stores the key) — unchanged. What renders is the King's
@@ -44,6 +45,7 @@ export function PostCard({
   onReposted?: () => void;
   depth?: number;
 }) {
+  const { t } = useTranslation();
   const { getAccessToken, user } = useAuth();
   const isLight = useIsLightTheme();
   const [emoji, setEmoji] = useState<string | null>(post.viewer_emoji);
@@ -80,7 +82,7 @@ export function PostCard({
       const media = await revealPostContent(getAccessToken, post.id);
       setRevealedMedia(media);
     } catch (e) {
-      setRevealError(plainErrorText(e, "Couldn't reveal that media."));
+      setRevealError(plainErrorText(e, t("postCard.couldn_t_reveal_that_media")));
     } finally {
       setRevealing(false);
     }
@@ -198,7 +200,7 @@ export function PostCard({
   }
 
   async function del() {
-    if (!window.confirm("Delete this post?")) return;
+    if (!window.confirm(t("groupDetail.deletePostConfirm"))) return;
     try {
       /* apiFetch does not throw on a rejection — the post only leaves
          the feed when the server actually deleted it. */
@@ -209,7 +211,7 @@ export function PostCard({
       if (!res.ok) throw new Error("delete rejected");
       onDeleted?.(post.id);
     } catch {
-      setShareMsg("Couldn't delete that post — try again.");
+      setShareMsg(t("postCard.couldn_t_delete_that_post_try_again"));
       window.setTimeout(() => setShareMsg(null), 3000);
     }
   }
@@ -224,7 +226,7 @@ export function PostCard({
     const url = `${window.location.origin}/home${ref}#post-${post.id}`;
     try {
       await navigator.clipboard.writeText(url);
-      setShareMsg("Link copied — your ref code rides along 🦈");
+      setShareMsg(t("postCard.link_copied_your_ref_code_rides_along"));
     } catch {
       setShareMsg(url);
     }
@@ -253,9 +255,9 @@ export function PostCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <Link href={profileHref(post.author)} className="truncate min-w-0 text-sm font-bold text-white hover:text-[#d4af37]">
-              {post.author?.display_name ?? "Creator"}
+              {post.author?.display_name ?? t("splits.creatorFallback")}
             </Link>
-            {post.author?.is_verified && <BadgeCheck className="h-4 w-4 shrink-0 text-[#d4af37]" aria-label="Verified" />}
+            {post.author?.is_verified && <BadgeCheck className="h-4 w-4 shrink-0 text-[#d4af37]" aria-label={t("myShop.verified")} />}
             {/* Co-post byline (Stack-100 #3, #24): the OTHER standing
                 creator is named right beside the author — one post on
                 both profiles. A withdrawn side is never bylined: their
@@ -271,36 +273,36 @@ export function PostCard({
                       href={a.slug ? `/artist/${a.slug}` : "#"}
                       className="truncate min-w-0 text-sm font-bold text-white hover:text-[#d4af37]"
                     >
-                      {a.display_name ?? "Creator"}
+                      {a.display_name ?? t("splits.creatorFallback")}
                     </Link>
-                    {a.is_verified && <BadgeCheck className="h-4 w-4 shrink-0 text-[#d4af37]" aria-label="Verified" />}
+                    {a.is_verified && <BadgeCheck className="h-4 w-4 shrink-0 text-[#d4af37]" aria-label={t("myShop.verified")} />}
                   </span>
                 ))}
             {!removed &&
               (post.co_authors ?? []).filter((a) => a.status === "accepted").length >= 2 && (
                 <span
                   className="shrink-0 rounded-full border border-[#d4af37]/50 px-2 py-0.5 text-[10px] font-bold text-[#e8c86a]"
-                  title="One post on both profiles — one shared set of likes and comments, never counted twice. Either creator can withdraw their own side: the post leaves their profile, and the other creator keeps theirs."
+                  title={t("postCard.one_post_on_both_profiles_one_shared_set_of")}
                 >
-                  Co-post
+                  {t("postCard.co_post")}
                 </span>
               )}
             <span className="shrink-0 text-xs text-neutral-500">· {timeAgo(post.created_at)}</span>
             {post.audience === "followers" && (
-              <span className="shrink-0 rounded-full border border-[#2a2a2a] px-2 py-0.5 text-[10px] text-neutral-400">followers</span>
+              <span className="shrink-0 rounded-full border border-[#2a2a2a] px-2 py-0.5 text-[10px] text-neutral-400">{t("artistSetup.statFollowers")}</span>
             )}
             {post.audience === "close_friends" && (
-              <span className="shrink-0 rounded-full border border-[#d4af37]/50 px-2 py-0.5 text-[10px] text-[#e8c86a]">close friends</span>
+              <span className="shrink-0 rounded-full border border-[#d4af37]/50 px-2 py-0.5 text-[10px] text-[#e8c86a]">{t("postCard.close_friends")}</span>
             )}
             {post.audience === "members" && (
               <span className="shrink-0 rounded-full border border-[#d4af37]/50 px-2 py-0.5 text-[10px] text-[#e8c86a]">
-                members{post.min_tier ? ` · ${post.min_tier.name}+` : ""}
+                {t("broadcast.memberOther")}{post.min_tier ? ` · ${post.min_tier.name}+` : ""}
               </span>
             )}
             {!removed && (post.content_warnings?.length ?? 0) > 0 && (
               <span
                 className="flex shrink-0 items-center gap-1 rounded-full border border-amber-400/50 px-2 py-0.5 text-[10px] text-amber-300"
-                title="The creator labelled this post — its media stays covered until you tap to reveal it"
+                title={t("postCard.the_creator_labelled_this_post_its_media")}
                 data-testid="post-content-warning-chip"
               >
                 <AlertTriangle className="h-3 w-3" /> {contentWarningNames(post.content_warnings ?? [])}
@@ -314,19 +316,19 @@ export function PostCard({
           {removed && (
             <div className="mt-2 rounded-xl border border-red-400/40 bg-red-400/10 px-3 py-2" data-testid="post-removed-banner">
               <p className="flex items-center gap-1.5 text-sm font-semibold text-red-300">
-                <ShieldAlert className="h-4 w-4 shrink-0" /> Removed by moderation
+                <ShieldAlert className="h-4 w-4 shrink-0" /> {t("worldSocialDesk.hallRemovedPrefix")}
               </p>
               <p className="mt-0.5 text-xs leading-relaxed text-red-200/80">
-                Reason: {removalReasonLabel(post.removal_reason)} · Only you can see this post now — it no longer appears in feeds, replies, or anywhere else on the site.
+                {t("postCard.reason")} {removalReasonLabel(post.removal_reason)} · Only you can see this post now — it no longer appears in feeds, replies, or anywhere else on the site.
               </p>
             </div>
           )}
           {locked && post.member_lock && (
             <div className="mt-2 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/5 px-3 py-3" data-testid="post-member-lock">
               <p className="flex items-center gap-1.5 text-sm font-semibold text-[#e8c86a]">
-                <Lock className="h-4 w-4 shrink-0" /> Members only
+                <Lock className="h-4 w-4 shrink-0" /> {t("groupDetail.membersOnly")}
                 {post.member_lock.required_tier && (
-                  <span className="font-normal text-neutral-300">· {post.member_lock.required_tier.name} and up</span>
+                  <span className="font-normal text-neutral-300">· {post.member_lock.required_tier.name} {t("postCard.and_up")}</span>
                 )}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-neutral-300">{post.member_lock.message}</p>
@@ -334,7 +336,7 @@ export function PostCard({
                 href={post.member_lock.join_url}
                 className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-4 py-1.5 text-xs font-bold text-black hover:bg-[#e8c86a]"
               >
-                <Crown className="h-3.5 w-3.5" /> Join the fan club
+                <Crown className="h-3.5 w-3.5" /> {t("groupDetail.joinFanClub")}
               </Link>
             </div>
           )}
@@ -350,11 +352,11 @@ export function PostCard({
                 <div aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_140%_at_20%_0%,rgba(217,164,65,0.28),rgba(20,16,8,0.92)_60%)] backdrop-blur-md" />
                 <div className="relative">
                   <p className="flex items-center gap-1.5 text-sm font-semibold text-amber-200">
-                    <AlertTriangle className="h-4 w-4 shrink-0" /> Content warning: {contentWarningNames(cover.labels)}
+                    <AlertTriangle className="h-4 w-4 shrink-0" /> {t("postCard.content_warning")} {contentWarningNames(cover.labels)}
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-neutral-300">{cover.message}</p>
                   <p className="mt-1 text-[11px] text-neutral-400">
-                    {cover.media_count} attachment{cover.media_count === 1 ? "" : "s"} covered
+                    {cover.media_count} attachment{cover.media_count === 1 ? "" : "s"} {t("postCard.covered")}
                   </p>
                   {cover.mode === "covered" ? (
                     <button
@@ -369,7 +371,7 @@ export function PostCard({
                       href="/settings"
                       className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 px-4 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-400/10"
                     >
-                      Review my content warning settings
+                      {t("postCard.review_my_content_warning_settings")}
                     </Link>
                   )}
                   {revealError && <p className="mt-2 text-xs text-red-400">{revealError}</p>}
@@ -425,7 +427,7 @@ export function PostCard({
               <div className="group relative">
                 <button
                   onClick={() => react("like")}
-                  aria-label="Like"
+                  aria-label={t("shorts.like")}
                   className="flex items-center gap-1 rounded-full px-2 py-[10px] -my-1 text-sm text-neutral-400 transition hover:text-[#d4af37]"
                 >
                   <ReactionSticker
@@ -452,29 +454,29 @@ export function PostCard({
                 <span className="text-xs text-neutral-500">+{totalReactions - (counts["like"] ?? 0)}</span>
               )}
 
-              <button aria-expanded={showReply} onClick={() => { setShowReply((v) => !v); }} aria-label="Reply" className="flex items-center gap-1 rounded-full px-2 py-3 -my-1.5 text-sm text-neutral-400 hover:text-[#d4af37]">
+              <button aria-expanded={showReply} onClick={() => { setShowReply((v) => !v); }} aria-label={t("groupDetail.reply")} className="flex items-center gap-1 rounded-full px-2 py-3 -my-1.5 text-sm text-neutral-400 hover:text-[#d4af37]">
                 <MessageCircle className="h-[18px] w-[18px]" />
                 {post.reply_count > 0 && <span className="text-xs">{post.reply_count}</span>}
               </button>
 
-              <button onClick={repost} aria-label="Repost" className={`flex items-center gap-1 rounded-full px-2 py-3 -my-1.5 text-sm ${reposted ? "text-[#d4af37]" : "text-neutral-400 hover:text-[#d4af37]"}`}>
+              <button onClick={repost} aria-label={t("worldBoards.chRepost")} className={`flex items-center gap-1 rounded-full px-2 py-3 -my-1.5 text-sm ${reposted ? "text-[#d4af37]" : "text-neutral-400 hover:text-[#d4af37]"}`}>
                 <Repeat2 className="h-[18px] w-[18px]" />
                 {(post.repost_count + (reposted ? 1 : 0)) > 0 && <span className="text-xs">{post.repost_count + (reposted ? 1 : 0)}</span>}
               </button>
 
-              <button aria-expanded={showQuote} onClick={() => setShowQuote((v) => !v)} aria-label="Quote" className="rounded-full p-[13px] -m-[5px] text-sm text-neutral-400 hover:text-[#d4af37]">
+              <button aria-expanded={showQuote} onClick={() => setShowQuote((v) => !v)} aria-label={t("carouselMaker.tplQuoteName")} className="rounded-full p-[13px] -m-[5px] text-sm text-neutral-400 hover:text-[#d4af37]">
                 <Quote className="h-[18px] w-[18px]" />
               </button>
             </div>
 
             <div className="flex items-center gap-1">
-              <button onClick={loadAnalytics} aria-label="Post analytics" title="How's this post doing?" className="rounded-full p-[13px] -m-[5px] text-neutral-400 hover:text-[#d4af37]">
+              <button onClick={loadAnalytics} aria-label={t("postCard.post_analytics")} title={t("postCard.how_s_this_post_doing")} className="rounded-full p-[13px] -m-[5px] text-neutral-400 hover:text-[#d4af37]">
                 <BarChart3 className="h-[18px] w-[18px]" />
               </button>
-              <button onClick={toggleSave} aria-label="Save" className={`rounded-full p-[13px] -m-[5px] ${saved ? "text-[#d4af37]" : "text-neutral-400 hover:text-[#d4af37]"}`}>
+              <button onClick={toggleSave} aria-label={t("common.save")} className={`rounded-full p-[13px] -m-[5px] ${saved ? "text-[#d4af37]" : "text-neutral-400 hover:text-[#d4af37]"}`}>
                 <Bookmark className={`h-[18px] w-[18px] ${saved ? "fill-[#d4af37]" : ""}`} />
               </button>
-              <button onClick={share} aria-label="Share" className="rounded-full p-[13px] -m-[5px] text-neutral-400 hover:text-[#d4af37]">
+              <button onClick={share} aria-label={t("common.share")} className="rounded-full p-[13px] -m-[5px] text-neutral-400 hover:text-[#d4af37]">
                 <Share2 className="h-[18px] w-[18px]" />
               </button>
               {/* Anyone can report, guests included (owner-approved
@@ -484,7 +486,7 @@ export function PostCard({
                 targetType={post.kind === "thread_reply" ? "comment" : "post"}
                 targetId={post.id}
               />
-              <button onClick={del} aria-label="Delete post" className="rounded-full p-[13px] -m-[5px] text-neutral-500 hover:text-red-400">
+              <button onClick={del} aria-label={t("groupDetail.deletePost")} className="rounded-full p-[13px] -m-[5px] text-neutral-500 hover:text-red-400">
                 <Trash2 className="h-[16px] w-[16px]" />
               </button>
             </div>
@@ -503,7 +505,7 @@ export function PostCard({
             <div className="mt-2">
               <Composer
                 replyTo={post.id}
-                placeholder="Write your reply…"
+                placeholder={t("groupDetail.writeReply")}
                 onPosted={(p) => {
                   setReplies((r) => [...r, p]);
                   setRepliesLoaded(true);
@@ -511,14 +513,14 @@ export function PostCard({
                   setShowReply(false);
                 }}
               />
-              <p className="mt-1 text-[11px] text-neutral-500">Replies post as a thread under this post.</p>
+              <p className="mt-1 text-[11px] text-neutral-500">{t("postCard.replies_post_as_a_thread_under_this_post")}</p>
             </div>
           )}
           {!removed && !locked && showQuote && (
             <div className="mt-2">
               <Composer
-                quoteOf={{ id: post.id, body: post.body, authorName: post.author?.display_name ?? "Creator" }}
-                placeholder="Add your take…"
+                quoteOf={{ id: post.id, body: post.body, authorName: post.author?.display_name ?? t("splits.creatorFallback") }}
+                placeholder={t("postCard.add_your_take")}
                 onPosted={() => setShowQuote(false)}
               />
             </div>
@@ -526,7 +528,7 @@ export function PostCard({
 
           {!removed && !locked && post.reply_count > 0 && depth === 0 && (
             <button onClick={loadReplies} aria-expanded={showReplies} className="py-3.5 -mt-1.5 -mb-3.5 text-xs font-semibold text-[#d4af37] hover:underline">
-              {showReplies ? "Hide replies" : `View ${post.reply_count} ${post.reply_count === 1 ? "reply" : "replies"}`}
+              {showReplies ? t("postCard.hide_replies") : `View ${post.reply_count} ${post.reply_count === 1 ? "reply" : "replies"}`}
             </button>
           )}
           {!removed && !locked && showReplies && (
@@ -541,7 +543,7 @@ export function PostCard({
               own delete — the moderation state itself is the admin's. */}
           {removed && (
             <div className="mt-3 flex justify-end border-t border-[#1f1f1f] pt-2.5">
-              <button onClick={del} aria-label="Delete post" className="rounded-full p-[13px] -m-[5px] text-neutral-500 hover:text-red-400">
+              <button onClick={del} aria-label={t("groupDetail.deletePost")} className="rounded-full p-[13px] -m-[5px] text-neutral-500 hover:text-red-400">
                 <Trash2 className="h-[16px] w-[16px]" />
               </button>
             </div>

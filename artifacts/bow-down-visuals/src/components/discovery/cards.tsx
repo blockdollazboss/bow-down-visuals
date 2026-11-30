@@ -9,6 +9,7 @@ import ShareMenu from "@/components/ShareMenu";
 import { EmbedButton } from "@/components/player/EmbedButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { FollowButton } from "./FollowButton";
+import { useTranslation } from "react-i18next";
 
 /* ─── Discovery shared UI — gold/black luxury, cheat-code voice ─────────── */
 
@@ -93,6 +94,7 @@ export function SectionHeader({
   blurb?: string;
   href?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
@@ -104,7 +106,7 @@ export function SectionHeader({
       </div>
       {href && (
         <Link href={href} className="shrink-0 text-sm font-semibold text-[#e8c86a] hover:underline">
-          View all →
+          {t("discoveryCards.view_all")}
         </Link>
       )}
     </div>
@@ -121,6 +123,7 @@ export function CreatorCard({
   /** Batch-loaded follow state (useFollowStates) — renders the inline button. */
   followState?: boolean;
 }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   return (
     <article className={`group relative flex h-full flex-col items-center rounded-2xl border p-5 text-center transition-colors hover:border-[#e8c86a]/40 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
@@ -159,13 +162,13 @@ export function CreatorCard({
       </div>
       {typeof creator.new_followers === "number" && creator.new_followers > 0 && (
         <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-emerald-300">
-          <Flame className="h-3.5 w-3.5" /> +{formatCount(creator.new_followers)} this week
+          <Flame className="h-3.5 w-3.5" /> +{formatCount(creator.new_followers)} {t("worldBoards.chWindowNounThisWeek")}
         </p>
       )}
       {creator.has_sales && (
         <Link
           href={`/artist/${creator.slug}`}
-          title="Visit their store — they're selling"
+          title={t("discoveryCards.visit_their_store_they_re_selling")}
           className="mt-2 inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-0.5 text-[11px] font-black text-emerald-300 transition-colors hover:bg-emerald-400/20"
         >
           💰 Selling
@@ -188,6 +191,7 @@ export function CreatorCard({
    already-reposted track opens lit instead of re-firing the POST
    rail, whose counter bump doesn't know the row already existed. */
 function RowRepostButton({ trackId, startCount }: { trackId: string; startCount: number }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [reposted, setReposted] = useState(false);
   const [count, setCount] = useState(startCount);
@@ -247,7 +251,7 @@ function RowRepostButton({ trackId, startCount }: { trackId: string; startCount:
       onClick={() => void handleRepost()}
       disabled={busy}
       data-testid="discovery-row-repost"
-      title={user ? (reposted ? "Undo repost" : "Repost to your profile") : "Sign in to repost"}
+      title={user ? (reposted ? t("discoveryCards.undo_repost") : t("discoveryCards.repost_to_your_profile")) : t("discoveryCards.sign_in_to_repost")}
       className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${
         reposted
           ? "border-emerald-400 bg-emerald-400/10 text-emerald-300"
@@ -447,24 +451,26 @@ export function EmptyState({
 }
 
 export function NoSearchResults({ q }: { q: string }) {
+  const { t } = useTranslation();
   return (
     <EmptyState
       icon={<SearchX className="h-6 w-6" />}
-      title={q ? `No hits for "${q}"` : "Search the whole creator universe"}
-      blurb="The next big thing might just not be here yet — or try a different search. The cheat code rewards the curious."
+      title={q ? `No hits for "${q}"` : t("discoveryCards.search_the_whole_creator_universe")}
+      blurb={t("discoveryCards.the_next_big_thing_might_just_not_be_here")}
     />
   );
 }
 
 
 export function FeedEmpty() {
+  const { t } = useTranslation();
   return (
     <EmptyState
       icon={<Radio className="h-6 w-6" />}
-      title="Your feed's quiet… too quiet."
-      blurb="Follow some creators and you'll be the first to know when they drop. That's the cheat code — early fans win."
+      title={t("discoveryCards.your_feed_s_quiet_too_quiet")}
+      blurb={t("discoveryCards.follow_some_creators_and_you_ll_be_the")}
       ctaHref="/charts"
-      ctaLabel="Find creators to follow"
+      ctaLabel={t("discoveryCards.find_creators_to_follow")}
     />
   );
 }

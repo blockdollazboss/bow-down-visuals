@@ -12,6 +12,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { VERTICAL_META, isVerticalKey } from "@/lib/verticals";
 import { formatCount } from "@/lib/streaming";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 
 /* ─── /vertical/:vertical — one lane's home base ──────────────────────────
    Top creators, top audio, top videos, fresh drops, rising — plus a live
@@ -39,10 +40,11 @@ async function getJson<T>(path: string): Promise<T | null> {
 }
 
 export default function VerticalPage() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [, params] = useRoute("/vertical/:vertical");
   const vertical = (params?.vertical ?? "").toLowerCase();
-  usePageTitle(vertical ? `For ${vertical}` : "For Creators", "Made for your kind of creator — see the tools, desks, and workflows Bow Down Visuals shapes around your craft.");
+  usePageTitle(vertical ? `For ${vertical}` : t("footer.forCreators"), t("discoveryVertical.made_for_your_kind_of_creator_see_the_tools"));
   const valid = isVerticalKey(vertical);
   const [data, setData] = useState<VerticalPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -81,10 +83,10 @@ export default function VerticalPage() {
     return (
       <div className="mx-auto w-full max-w-4xl px-4 py-16">
         <EmptyState
-          title="That lane doesn't exist… yet"
-          blurb="The verticals are music, video, gaming, podcast, film, tv, influencer, education and more."
+          title={t("discoveryVertical.that_lane_doesn_t_exist_yet")}
+          blurb={t("discoveryVertical.the_verticals_are_music_video_gaming")}
           ctaHref="/browse"
-          ctaLabel="Browse all lanes"
+          ctaLabel={t("discoveryVertical.browse_all_lanes")}
         />
       </div>
     );
@@ -96,7 +98,7 @@ export default function VerticalPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
       <Link href="/browse" className="mb-4 inline-flex items-center gap-1 text-sm text-white/40 hover:text-[#e8c86a]">
-        <ChevronLeft className="h-4 w-4" /> All lanes
+        <ChevronLeft className="h-4 w-4" /> {t("worldDiscoveryBrowse.allLanes")}
       </Link>
 
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
@@ -118,10 +120,10 @@ export default function VerticalPage() {
       {loadError ? (
         <div className="rounded-2xl border border-primary/25 bg-zinc-950 p-10 text-center">
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-          <p className="mt-3 font-bold text-white">Couldn't load this lane.</p>
-          <p className="mt-1 text-sm text-white/50">Something went wrong on our end — the lane exists, it just couldn't load.</p>
+          <p className="mt-3 font-bold text-white">{t("discoveryVertical.couldn_t_load_this_lane")}</p>
+          <p className="mt-1 text-sm text-white/50">{t("discoveryVertical.something_went_wrong_on_our_end_the_lane")}</p>
           <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110">
-            <RotateCcw className="h-4 w-4" /> Try again
+            <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
           </button>
         </div>
       ) : loading || !data ? (
@@ -137,7 +139,7 @@ export default function VerticalPage() {
             <section className="mb-10">
               <SectionHeader
                 icon={<Sparkles className="h-5 w-5" />}
-                title="Fresh drops"
+                title={t("worldDiscoveryBrowse.freshHeading")}
                 blurb={`New ${meta.label.toLowerCase()} heat from the last 14 days.`}
               />
               <div className="grid gap-3 md:grid-cols-2">
@@ -156,14 +158,14 @@ export default function VerticalPage() {
             <SectionHeader
               icon={<Users className="h-5 w-5" />}
               title={`Top ${meta.plural.toLowerCase()}`}
-              blurb="Ranked by plays + followers — every follower counts as 50 plays. This is where the next big one gets found."
+              blurb={t("discoveryVertical.ranked_by_plays_followers_every_follower")}
             />
             {data.creators.length === 0 ? (
               <EmptyState
                 title={`The ${meta.label.toLowerCase()} lane is wide open`}
-                blurb="No chart-toppers here yet. Publish something and take the crown — the cheat code favors the bold."
+                blurb={t("discoveryVertical.no_chart_toppers_here_yet_publish_something")}
                 ctaHref="/choose-artist"
-                ctaLabel="Claim this lane"
+                ctaLabel={t("discoveryVertical.claim_this_lane")}
               />
             ) : (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -176,9 +178,9 @@ export default function VerticalPage() {
 
           <div className="grid gap-10 lg:grid-cols-2">
             <section>
-              <SectionHeader icon={<Disc3 className="h-5 w-5" />} title="Top audio" />
+              <SectionHeader icon={<Disc3 className="h-5 w-5" />} title={t("discoveryVertical.top_audio")} />
               {data.tracks.length === 0 ? (
-                <EmptyState title="Quiet in here" blurb="Be the first to drop audio in this lane." />
+                <EmptyState title={t("discoveryVertical.quiet_in_here")} blurb={t("discoveryVertical.be_the_first_to_drop_audio_in_this_lane")} />
               ) : (
                 <div className="grid gap-3">
                   {data.tracks.map((t, i) => (
@@ -188,9 +190,9 @@ export default function VerticalPage() {
               )}
             </section>
             <section>
-              <SectionHeader icon={<Clapperboard className="h-5 w-5" />} title="Top videos" />
+              <SectionHeader icon={<Clapperboard className="h-5 w-5" />} title={t("worldSocialDesk.profileTopVideos")} />
               {data.videos.length === 0 ? (
-                <EmptyState title="Quiet in here" blurb="Be the first to drop video in this lane." />
+                <EmptyState title={t("discoveryVertical.quiet_in_here")} blurb={t("discoveryVertical.be_the_first_to_drop_video_in_this_lane")} />
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2">
                   {data.videos.map((v, i) => (
@@ -206,8 +208,8 @@ export default function VerticalPage() {
             <section className="mt-10">
               <SectionHeader
                 icon={<Flame className="h-5 w-5" />}
-                title="Breaking in this lane"
-                blurb="Gaining followers fastest this week."
+                title={t("worldDiscoveryBrowse.risingHeading")}
+                blurb={t("discoveryVertical.gaining_followers_fastest_this_week")}
               />
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 {data.rising.map((c) => (
@@ -224,15 +226,15 @@ export default function VerticalPage() {
                 <Radio className="h-5 w-5 text-red-300" />
               </span>
               <div>
-                <h3 className="font-black">Streaming in the {meta.label.toLowerCase()} lane?</h3>
+                <h3 className="font-black">{t("discoveryVertical.streaming_in_the")} {meta.label.toLowerCase()} lane?</h3>
                 <p className="text-sm text-white/50">
-                  Go live and your {formatCount(data.creators[0]?.follower_count ?? 0)}-strong crowd finds you here.
+                  {t("discoveryVertical.go_live_and_your")} {formatCount(data.creators[0]?.follower_count ?? 0)}-strong crowd finds you here.
                 </p>
               </div>
             </div>
             <Link href="/go-live">
               <span className="inline-block cursor-pointer rounded-full bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] px-6 py-2.5 text-sm font-black text-black hover:brightness-110">
-                Go live now
+                {t("discoveryVertical.go_live_now")}
               </span>
             </Link>
           </div>

@@ -151,8 +151,8 @@ const nextId = () => `q${Date.now()}_${idCounter++}`;
 
 export default function MediaDetector() {
   const isLight = useIsLightTheme();
-  usePageTitle("Media Detector", "Detect AI-generated media — check images, audio and video for synthetic fingerprints.");
   const { t } = useTranslation();
+  usePageTitle(t("nav.mediaDetector"), t("mediaDetector.detect_ai_generated_media_check_images"));
   const { user } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
   const [queue, setQueue] = useState<QueueItem[]>([]);
@@ -212,7 +212,7 @@ export default function MediaDetector() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           overrideCost: CREDIT_COST,
-          overrideFeature: "AI Media Detection",
+          overrideFeature: t("mediaDetector.ai_media_detection"),
           body: JSON.stringify({ frames, fileName: item.file.name }),
         });
       } else if (item.file && item.kind === "audio") {
@@ -223,7 +223,7 @@ export default function MediaDetector() {
         res = await confirmedFetch("/api/detect/media", {
           method: "POST",
           overrideCost: CREDIT_COST,
-          overrideFeature: "AI Media Detection",
+          overrideFeature: t("mediaDetector.ai_media_detection"),
           body: form,
         });
       } else if (item.file) {
@@ -232,7 +232,7 @@ export default function MediaDetector() {
         res = await confirmedFetch("/api/detect/media", {
           method: "POST",
           overrideCost: CREDIT_COST,
-          overrideFeature: "AI Media Detection",
+          overrideFeature: t("mediaDetector.ai_media_detection"),
           body: form,
         });
       } else {
@@ -240,7 +240,7 @@ export default function MediaDetector() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           overrideCost: CREDIT_COST,
-          overrideFeature: "AI Media Detection",
+          overrideFeature: t("mediaDetector.ai_media_detection"),
           body: JSON.stringify({ mediaUrl: item.mediaUrl }),
         });
       }

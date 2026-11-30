@@ -116,15 +116,15 @@ interface FormValues {
 /* ─────────────────────────── OPTIONS ─────────────────────────── */
 
 const GENRES = [
-  "Hip Hop", "Drill", "Trap", "R&B", "Pop",
-  "Afrobeats", "Dancehall", "Gospel", "Kids Music",
-  "Rock", "Country", "Other",
+  "makeSong.genreHipHop", "publish.genreDrill", "publish.genreTrap", "makeSong.genreRB", "publish.genrePop",
+  "publish.genreAfrobeats", "makeSong.genreDancehall", "publish.genreGospel", "makeSong.genreKidsMusic",
+  "publish.genreRock", "shop.addressCountry", "waitlist.wantOther",
 ];
 
 const VISUAL_STYLES = [
-  "Street Cinematic", "Luxury Rap", "Dark Emotional", "Cartoon",
-  "Anime", "Kids Friendly", "Performance", "Club",
-  "Romantic R&B", "Documentary",
+  "makeVideo.videoStyleStreetCinematic", "artistVault.luxury_rap", "artistVault.dark_emotional", "create.modes.cartoon",
+  "thumbnail.artStyleAnime", "artistVault.kids_friendly", "artistVault.performance", "mastering.presets.club.label",
+  "artistVault.romantic_r_b", "artistVault.documentary",
 ];
 
 /* ─────────────────────────── CHARACTER CONSISTENCY ─────────────────────────── */
@@ -264,7 +264,7 @@ function ConsistencyModal({
               <p className="text-xs text-white/40">{vault.artist_name}</p>
             </div>
           </div>
-          <button aria-label="Close" onClick={onClose} className="text-white/40 hover:text-white transition-colors shrink-0 ml-3">
+          <button aria-label={t("common.close")} onClick={onClose} className="text-white/40 hover:text-white transition-colors shrink-0 ml-3">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -311,7 +311,7 @@ function ConsistencyModal({
         </div>
 
         {/* Prompt textarea */}
-        <textarea aria-label="Generated prompt"
+        <textarea aria-label={t("artistVault.generated_prompt")}
           readOnly
           value={prompt}
           rows={12}
@@ -395,7 +395,7 @@ function StyledSelect({
         className={selectClass} style={{ colorScheme: "dark" }}>
         <option value="" disabled style={{ background: isLight ? "#FAF6ED" : "#111" }}>{placeholder}</option>
         {options.map((o) => (
-          <option key={o} value={o} style={{ background: isLight ? "#FAF6ED" : "#111" }}>{o}</option>
+          <option key={o} value={t(o)} style={{ background: isLight ? "#FAF6ED" : "#111" }}>{t(o)}</option>
         ))}
       </select>
       <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30 rotate-90 pointer-events-none" />
@@ -441,7 +441,6 @@ export function LockedVoiceSection({ vault, onChanged }: {
   vault: ArtistVaultMediaTarget;
   onChanged: () => Promise<void>;
 }) {
-  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
   const [busy, setBusy] = useState(false);
@@ -469,8 +468,7 @@ export function LockedVoiceSection({ vault, onChanged }: {
     setBusy(true);
     setError(null);
     if (valid.length < files.length) {
-      setError(t("artistVault.cloneFilesSkipped", { defaultValue: "Recordings over 25 MB were skipped." }));
-    }
+      setError(t("artistVault.cloneFilesSkipped", { defaultValue: "Recordings over 25 MB were skipped." }));    }
     try {
       const form = new FormData();
       valid.slice(0, 3).forEach((f) => form.append("files", f));
@@ -498,8 +496,7 @@ export function LockedVoiceSection({ vault, onChanged }: {
 
   async function handleFromSong(fileOrId: File | string) {
     if (fileOrId instanceof File && fileOrId.size > 25 * 1024 * 1024) {
-      setError(t("artistVault.songTooLarge", { defaultValue: "That song is over 25 MB — pick a smaller file." }));
-      return;
+      setError(t("artistVault.songTooLarge", { defaultValue: "That song is over 25 MB — pick a smaller file." }));      return;
     }
     setBusy(true);
     setError(null);
@@ -787,7 +784,6 @@ export function ReferenceVideoSection({ vault, onChanged }: {
   vault: ArtistVaultMediaTarget;
   onChanged: () => Promise<void>;
 }) {
-  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
   const [busy, setBusy] = useState(false);
@@ -1019,7 +1015,6 @@ function VaultModelSection({ vault, onChanged }: {
   vault: ArtistVaultRecord;
   onChanged: () => Promise<void>;
 }) {
-  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1156,7 +1151,6 @@ function WardrobeSection({ vaultId, hasReferencePhoto, refreshKey, onGenerateOut
   refreshKey: number;
   onGenerateOutfit: () => void;
 }) {
-  const { t } = useTranslation();
   const { getAccessToken, user } = useAuth();
   const [outfits, setOutfits] = useState<WardrobeOutfit[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1512,7 +1506,6 @@ function IdentitySetSection({ vaultId, mainPhotoUrl }: {
   vaultId: string;
   mainPhotoUrl: string | null;
 }) {
-  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { getAccessToken, user } = useAuth();
   const [photos, setPhotos] = useState<IdentityPhoto[]>([]);
@@ -1843,7 +1836,6 @@ function VaultModal({ vault, allVaults, onClose, onEdit, onLock, onSetActive, is
   onSetActive: () => void; isActive: boolean; onVoiceChanged: () => Promise<void>;
   wardrobeRefreshKey: number; onGenerateOutfit: () => void;
 }) {
-  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center px-4 py-8 overflow-y-auto">
@@ -1985,7 +1977,6 @@ function VaultCard({ vault, onOpen, onEdit, onDelete, onLock, onSetActive, onSha
      actions (Open / Set Active / Lock Consistency) stay available. */
   isOwner: boolean;
 }) {
-  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [imgFailed, setImgFailed] = useState(false);
   const photoUrl = vault.reference_image_url && !imgFailed ? vault.reference_image_url : null;
@@ -2191,7 +2182,7 @@ function VaultCard({ vault, onOpen, onEdit, onDelete, onLock, onSetActive, onSha
               }}><Users className="h-3.5 w-3.5" /> {t("artistVault.sharedWithTeam")}</span>
             )}
             {isOwner && (
-              <button aria-label="Delete" onClick={onDelete} style={{
+              <button aria-label={t("common.delete")} onClick={onDelete} style={{
                 display: "flex", alignItems: "center", justifyContent: "center",
                 padding: "6px 10px", borderRadius: 8,
                 border: isLight ? "1px solid rgba(201,168,76,0.2)" : "1px solid rgba(255,255,255,0.06)",
@@ -2212,7 +2203,6 @@ function VaultCard({ vault, onOpen, onEdit, onDelete, onLock, onSetActive, onSha
 
 export default function ArtistVault() {
   const isLight = useIsLightTheme();
-  const { t } = useTranslation();
   usePageTitle(t("artistVault.pageTitle"), t("artistVault.pageDescription"));
   const { getAccessToken, user } = useAuth();
   const [vaults, setVaults] = useState<ArtistVaultRecord[]>([]);
@@ -2676,7 +2666,7 @@ export default function ArtistVault() {
             <p className="text-sm font-bold text-white">
               {t("artistVault.profileSaved", { action: isEditing ? t("artistVault.savedActionUpdated") : t("artistVault.savedActionSaved") })}
             </p>
-            <button aria-label="Dismiss" onClick={() => setSaveSuccess(false)} className="ml-auto text-white/30 hover:text-white transition-colors">
+            <button aria-label={t("makeVideo.dismiss")} onClick={() => setSaveSuccess(false)} className="ml-auto text-white/30 hover:text-white transition-colors">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -2868,7 +2858,7 @@ export default function ArtistVault() {
                     onClick={() => setValue("artistDescription", suggested)}
                     className={`mt-2 text-left text-xs font-semibold underline decoration-dotted underline-offset-2 ${isLight ? "text-[#7A5A12]" : "text-primary"}`}
                   >
-                    Use the suggested description — written from this artist's genre, personality and style
+                    {t("artistVault.use_the_suggested_description_written_from")}
                   </button>
                 ) : null;
               })() : null}

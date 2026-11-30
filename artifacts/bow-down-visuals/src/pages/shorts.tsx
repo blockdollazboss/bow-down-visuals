@@ -481,7 +481,7 @@ function ShortCard({
     const res = await authedFetch(`/api/videos/${item.id}/duet-settings`, "PATCH", { duets_enabled: next }).catch(() => null);
     if (!res || !res.ok) {
       onUpdate({ duets_enabled: !next });
-      toast({ title: t("shorts.switchFailedTitle"), description: "Try again." });
+      toast({ title: t("shorts.switchFailedTitle"), description: t("shorts.tryAgainPeriod") });
     }
   }
 
@@ -543,7 +543,7 @@ function ShortCard({
           <span className="rounded-full bg-black/60 p-3"><MessageCircle className="h-6 w-6 text-white" /></span>
           <span className="text-xs font-semibold text-white">{fmt(item.comment_count)}</span>
         </button>
-        <button onClick={share} className="flex flex-col items-center gap-1" title="Share">
+        <button onClick={share} className="flex flex-col items-center gap-1" title={t("shorts.share")}>
           <span className="rounded-full bg-black/60 p-3"><Share2 className="h-6 w-6 text-white" /></span>
           <span className="text-xs font-semibold text-white">{t("shorts.share")}</span>
         </button>
@@ -829,7 +829,7 @@ function CommentsDrawer({ item, onClose, authHeaders, isAuthed, onCount }: {
         setBody("");
         onCount(comments.length + 1);
       } else {
-        toast({ title: "Comment didn't land", description: data.error ?? t("shorts.tryAgainPeriod") });
+        toast({ title: t("shorts.commentFailedTitle"), description: data.error ?? t("shorts.tryAgainPeriod") });
       }
     } catch {
       toast({ title: t("shorts.commentFailedTitle"), description: t("shorts.tryAgainPeriod") });
@@ -1191,7 +1191,7 @@ function ShortsMenu() {
     <>
       <button onClick={() => setOpen(true)} title={t("shorts.trending")}
         className="flex items-center gap-1.5 rounded-full border border-primary/40 bg-black/50 px-3 py-1.5 text-xs font-bold text-primary">
-        <Trophy className="h-4 w-4" /> Trending
+        <Trophy className="h-4 w-4" /> {t("shorts.trending")}
       </button>
       {open && (
         <div className="fixed inset-0 z-40 flex justify-end bg-black/70" onClick={() => setOpen(false)}>

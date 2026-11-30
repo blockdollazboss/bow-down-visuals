@@ -285,7 +285,7 @@ export default function Translate({ embedded }: { embedded?: boolean } = {}) {
         if (data.status === "done") {
           for (const o of (data as TranslateJobState).outputs ?? []) {
             if (o.videoUrl) {
-              try { addAsset({ kind: "video", url: o.videoUrl, label: `Translated video (${o.label || o.language})`, detail: "Video translator" }); } catch { /* non-fatal */ }
+              try { addAsset({ kind: "video", url: o.videoUrl, label: `Translated video (${o.label || o.language})`, detail: t("translate.video_translator") }); } catch { /* non-fatal */ }
             }
           }
           /* Global Drop return: the version this visit is making gets
@@ -337,7 +337,7 @@ export default function Translate({ embedded }: { embedded?: boolean } = {}) {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: form,
         overrideCost: estimate.credits,
-        overrideFeature: "Video Translator (500 VB per minute per language)",
+        overrideFeature: t("translate.video_translator_500_vb_per_minute_per"),
       });
       if (!res) return; // user cancelled the credit confirmation (finally resets state)
       const data = (await res.json().catch(() => ({}))) as {

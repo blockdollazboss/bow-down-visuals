@@ -12,6 +12,7 @@ import {
   type CommentSettings,
   type HeldComment,
 } from "@/lib/comment-controls";
+import { useTranslation } from "react-i18next";
 
 /* Creator comment controls (#27) — the settings + held queue panel.
    Docks on the creator's OWN surfaces (rendered inside the Shout Wall
@@ -20,12 +21,13 @@ import {
    comments are a delay in this queue, never a silent deletion. */
 
 const HOLD_MODES: Array<{ value: CommentHoldMode; label: string; blurb: string }> = [
-  { value: "off", label: "Off — comments post right away", blurb: "The default. Nothing is held." },
-  { value: "first_time", label: "Hold first-time commenters", blurb: "A fan's first comment on your content waits for your review; after that they post freely." },
-  { value: "all", label: "Hold every comment", blurb: "Every audience comment waits in your queue until you approve it." },
+  { value: "off", label: "commentControlsPanel.off_comments_post_right_away", blurb: "commentControlsPanel.the_default_nothing_is_held" },
+  { value: "first_time", label: "commentControlsPanel.hold_first_time_commenters", blurb: "A fan's first comment on your content waits for your review; after that they post freely." },
+  { value: "all", label: "commentControlsPanel.hold_every_comment", blurb: "commentControlsPanel.every_audience_comment_waits_in_your_queue" },
 ];
 
 export function CommentControlsPanel() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [settings, setSettings] = useState<CommentSettings | null>(null);
   const [wordsDraft, setWordsDraft] = useState("");
@@ -65,9 +67,9 @@ export function CommentControlsPanel() {
       const next = await saveCommentSettings(token, patch);
       setSettings(next);
       setWordsDraft(next.blocked_words.join(", "));
-      setNote("Saved. Your comments, your rules.");
+      setNote(t("commentControlsPanel.saved_your_comments_your_rules"));
     } catch (e) {
-      setNote(plainErrorText(e, "That didn't save — try again."));
+      setNote(plainErrorText(e, t("commentControlsPanel.that_didn_t_save_try_again")));
     } finally {
       setBusy(false);
     }
@@ -80,7 +82,7 @@ export function CommentControlsPanel() {
       await runCommentAction(token, c.surface, c.id, action);
       setHeld((prev) => prev.filter((x) => x.id !== c.id));
     } catch (e) {
-      setNote(plainErrorText(e, "That didn't stick — try again."));
+      setNote(plainErrorText(e, t("commentControlsPanel.that_didn_t_stick_try_again")));
     } finally {
       setBusy(false);
     }
@@ -89,11 +91,10 @@ export function CommentControlsPanel() {
   return (
     <div className="mt-4 rounded-lg border p-4" style={{ backgroundColor: "var(--ap-card)", borderColor: "var(--ap-border)" }}>
       <p className="flex items-center gap-2 text-sm font-bold" style={{ color: "var(--ap-text)" }}>
-        <ShieldCheck className="h-4 w-4" style={{ color: "var(--ap-primary)" }} /> Your comment controls
+        <ShieldCheck className="h-4 w-4" style={{ color: "var(--ap-primary)" }} /> {t("commentControlsPanel.your_comment_controls")}
       </p>
       <p className="mt-1 text-xs" style={{ color: "var(--ap-muted)" }}>
-        These are your controls for comments on your own posts, videos and wall — separate from the platform's
-        moderation. Everything is off until you turn it on, and it's free.
+        {t("commentControlsPanel.these_are_your_controls_for_comments_on")}
       </p>
 
       <div className="mt-3 space-y-2">
@@ -108,8 +109,8 @@ export function CommentControlsPanel() {
               className="mt-1"
             />
             <span>
-              <span className="font-semibold">{m.label}</span>
-              <span className="block text-xs" style={{ color: "var(--ap-muted)" }}>{m.blurb}</span>
+              <span className="font-semibold">{t(m.label)}</span>
+              <span className="block text-xs" style={{ color: "var(--ap-muted)" }}>{t(m.blurb)}</span>
             </span>
           </label>
         ))}
@@ -120,10 +121,10 @@ export function CommentControlsPanel() {
         Keyword blocklist — comments using these words or phrases are held for your review, never deleted (comma separated)
       </label>
       <div className="mt-1 flex gap-2">
-        <input aria-label="Keyword blocklist — comments using these words or phrases are held for your review, never deleted (comma separated)"
+        <input aria-label={t("commentControlsPanel.keyword_blocklist_comments_using_these")}
           value={wordsDraft}
           onChange={(e) => setWordsDraft(e.target.value)}
-          placeholder="e.g. spamword, free money"
+          placeholder={t("commentControlsPanel.e_g_spamword_free_money")}
           className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none"
           style={{ backgroundColor: "var(--ap-surface)", borderColor: "var(--ap-border)", color: "var(--ap-text)" }}
         />
@@ -134,7 +135,7 @@ export function CommentControlsPanel() {
           className="rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-40"
           style={{ backgroundColor: "var(--ap-primary)", color: "#000" }}
         >
-          Save
+          {t("common.save")}
         </button>
       </div>
 
@@ -143,17 +144,17 @@ export function CommentControlsPanel() {
           Held for your review ({held.length})
         </p>
         <p className="mt-0.5 text-xs" style={{ color: "var(--ap-muted)" }}>
-          Held is a delay, not a deletion — {HELD_COPY} Rejecting moves a comment to hidden; it is never deleted,
+          {t("commentControlsPanel.held_is_a_delay_not_a_deletion")} {HELD_COPY} Rejecting moves a comment to hidden; it is never deleted,
           and its author can still see it marked hidden.
         </p>
         {held.length === 0 ? (
-          <p className="mt-2 text-sm" style={{ color: "var(--ap-muted)" }}>Nothing waiting. Your queue is clear.</p>
+          <p className="mt-2 text-sm" style={{ color: "var(--ap-muted)" }}>{t("commentControlsPanel.nothing_waiting_your_queue_is_clear")}</p>
         ) : (
           <div className="mt-2 space-y-2">
             {held.map((c) => (
               <div key={`${c.surface}-${c.id}`} className="rounded-lg border p-3" style={{ borderColor: "var(--ap-border)" }}>
                 <p className="text-xs font-semibold" style={{ color: "var(--ap-muted)" }}>
-                  {c.surface === "media" ? `On your ${c.media_kind ?? "media"}${c.media_title ? ` “${c.media_title}”` : ""}` : "On your wall"}
+                  {c.surface === "media" ? `On your ${c.media_kind ?? "media"}${c.media_title ? ` “${c.media_title}”` : ""}` : t("commentControlsPanel.on_your_wall")}
                   {c.held_reason ? ` · held: ${c.held_reason.replace(/_/g, " ")}` : ""}
                 </p>
                 <p className="mt-1 text-sm" style={{ color: "var(--ap-text)" }}>{c.body}</p>
@@ -161,12 +162,12 @@ export function CommentControlsPanel() {
                   <button type="button" disabled={busy} onClick={() => void act(c, "approve")}
                     className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold disabled:opacity-40"
                     style={{ backgroundColor: "var(--ap-primary)", color: "#000" }}>
-                    <Check className="h-3.5 w-3.5" /> Approve — post it
+                    <Check className="h-3.5 w-3.5" /> {t("commentControlsPanel.approve_post_it")}
                   </button>
                   <button type="button" disabled={busy} onClick={() => void act(c, "reject")}
                     className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold disabled:opacity-40"
                     style={{ borderColor: "var(--ap-border)", color: "var(--ap-text)" }}>
-                    <X className="h-3.5 w-3.5" /> Reject — hide it
+                    <X className="h-3.5 w-3.5" /> {t("commentControlsPanel.reject_hide_it")}
                   </button>
                 </div>
               </div>
@@ -176,8 +177,8 @@ export function CommentControlsPanel() {
       </div>
 
       <p className="mt-3 flex items-center gap-2 text-xs" style={{ color: "var(--ap-muted)" }}>
-        <Pin className="h-3.5 w-3.5" /> Pin one favourite comment per post from the comment itself.
-        <EyeOff className="ml-2 h-3.5 w-3.5" /> Hide is reversible — hidden comments stay visible to you and their author, marked hidden.
+        <Pin className="h-3.5 w-3.5" /> {t("commentControlsPanel.pin_one_favourite_comment_per_post_from_the")}
+        <EyeOff className="ml-2 h-3.5 w-3.5" /> {t("commentControlsPanel.hide_is_reversible_hidden_comments_stay")}
       </p>
       {note && <p className="mt-2 text-xs font-semibold" style={{ color: "var(--ap-primary)" }}>{note}</p>}
     </div>

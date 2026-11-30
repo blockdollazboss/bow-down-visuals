@@ -9,6 +9,7 @@ import {
   type StoreLoadStatus,
 } from "@/lib/profile-website";
 import { fetchMyProfile } from "@/lib/artist-profiles";
+import { useTranslation } from "react-i18next";
 
 /* ─── Store — public profile section ──────────────────────────────────────
    The creator's whole catalog for sale, right on the profile: priced
@@ -19,15 +20,17 @@ import { fetchMyProfile } from "@/lib/artist-profiles";
    load is an honest error + retry, never a fake-empty store. */
 
 const KIND_ICON = { track: Music2, video: Clapperboard, product: Package } as const;
-const KIND_LABEL = { track: "Track", video: "Video", product: "Product" } as const;
+const KIND_LABEL = { track: "coach.tabGroupTrack", video: "tutorials.video", product: "merch.productLabel" } as const;
 
 export default function ProfileStoreSection({
   slug,
-  title = "Store",
+  title,
 }: {
   slug: string;
   title?: string;
 }) {
+  const { t } = useTranslation();
+  const titleText = title ?? t("profileStoreSection.store");
   const [catalog, setCatalog] = useState<StoreCatalogDto | null>(null);
   const [status, setStatus] = useState<StoreLoadStatus>("loading");
   const [isOwner, setIsOwner] = useState(false);
@@ -78,7 +81,7 @@ export default function ProfileStoreSection({
           className="text-xl font-bold tracking-wide sm:text-2xl"
           style={{ fontFamily: "var(--ap-heading-font)", color: "var(--ap-text)" }}
         >
-          {title}
+          {titleText}
         </h2>
       </div>
 
@@ -89,7 +92,7 @@ export default function ProfileStoreSection({
         >
           <AlertTriangle className="h-6 w-6" style={{ color: "var(--ap-primary)" }} />
           <p className="text-sm" style={{ color: "var(--ap-text)" }}>
-            The store couldn't load right now.
+            {t("profileStoreSection.the_store_couldn_t_load_right_now")}
           </p>
           <button
             type="button"
@@ -97,7 +100,7 @@ export default function ProfileStoreSection({
             className="mt-1 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold text-black transition hover:scale-105"
             style={{ backgroundColor: "var(--ap-primary)" }}
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Try again
+            <RotateCcw className="h-3.5 w-3.5" /> {t("shop.retryLoad")}
           </button>
         </div>
       )}
@@ -109,17 +112,17 @@ export default function ProfileStoreSection({
         >
           <Store className="h-6 w-6" style={{ color: "var(--ap-primary)" }} />
           <p className="text-sm font-semibold" style={{ color: "var(--ap-text)" }}>
-            Your store is empty
+            {t("profileStoreSection.your_store_is_empty")}
           </p>
           <p className="max-w-sm text-xs" style={{ color: "var(--ap-muted)" }}>
-            Price a track, a video, or a product and it lands here on your page automatically — your profile is your store.
+            {t("profileStoreSection.price_a_track_a_video_or_a_product_and_it")}
           </p>
           <Link
             href="/storefronts"
             className="mt-1 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold text-black transition hover:scale-105"
             style={{ backgroundColor: "var(--ap-primary)" }}
           >
-            Set up your store
+            {t("profileStoreSection.set_up_your_store")}
           </Link>
         </div>
       )}
@@ -139,14 +142,14 @@ export default function ProfileStoreSection({
                   </span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--ap-muted)" }}>
-                      {KIND_LABEL[item.kind]}
+                      {t(KIND_LABEL[item.kind])}
                     </span>
                     {item.pwyw?.enabled ? (
                       <span
                         className="rounded-full px-1.5 py-0.5 text-[10px] font-black text-black"
                         style={{ backgroundColor: "var(--ap-primary)" }}
                       >
-                        Name your price
+                        {t("profileStoreSection.name_your_price")}
                       </span>
                     ) : (
                       <>

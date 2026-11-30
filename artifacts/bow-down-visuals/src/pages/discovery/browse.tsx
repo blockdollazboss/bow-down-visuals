@@ -10,6 +10,7 @@ import { formatCount } from "@/lib/streaming";
 import { CardSkeleton } from "@/components/discovery/cards";
 import { CreateCta } from "@/components/discovery/FollowButton";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 
 /* ─── /browse — every lane on the platform ────────────────────────────────
    Vertical landing grid. Each card links to /vertical/:key. */
@@ -35,8 +36,9 @@ interface VerticalStat {
 }
 
 export default function Browse() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
-  usePageTitle("Browse", "Browse what creators are making on Bow Down Visuals.");
+  usePageTitle(t("collabs.tabBrowse"), t("discoveryBrowse.browse_what_creators_are_making_on_bow_down"));
   const [stats, setStats] = useState<VerticalStat[] | null>(null);
 
   useEffect(() => {
@@ -62,14 +64,13 @@ export default function Browse() {
     <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
       <div className="mb-8 text-center">
         <p className="mb-2 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#e8c86a]">
-          <Compass className="h-4 w-4" /> Browse
+          <Compass className="h-4 w-4" /> {t("collabs.tabBrowse")}
         </p>
         <h1 className="text-3xl font-black tracking-tight md:text-5xl">
-          Pick your <span className="bg-gradient-to-b from-[#ffe9a8] to-[#c9a84c] bg-clip-text text-transparent">lane.</span>
+          {t("discoveryBrowse.pick_your")} <span className="bg-gradient-to-b from-[#ffe9a8] to-[#c9a84c] bg-clip-text text-transparent">lane.</span>
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-sm text-white/50 md:text-base">
-          Music, gaming, podcasts, film — every kind of creator has a home here.
-          Find your lane, or get nosy in someone else's.
+          {t("discoveryBrowse.music_gaming_podcasts_film_every_kind_of")}
         </p>
       </div>
 
@@ -93,11 +94,11 @@ export default function Browse() {
                   <h2 className="text-xl font-black group-hover:text-[#e8c86a]">{meta.label}</h2>
                   <p className="mt-1 text-sm text-white/45">{meta.tagline}</p>
                   <div className="mt-4 flex items-center gap-4 text-xs text-white/40">
-                    <span><strong className="text-white/70">{formatCount(c?.creators ?? 0)}</strong> creators</span>
-                    <span><strong className="text-white/70">{formatCount(c?.plays ?? 0)}</strong> plays</span>
+                    <span><strong className="text-white/70">{formatCount(c?.creators ?? 0)}</strong> {t("socialProof.headlineCreatorsWord")}</span>
+                    <span><strong className="text-white/70">{formatCount(c?.plays ?? 0)}</strong> {t("command.content_plays")}</span>
                   </div>
                   <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#e8c86a]">
-                    Enter the {meta.label.toLowerCase()} hub
+                    {t("discoveryBrowse.enter_the")} {meta.label.toLowerCase()} {t("discoveryBrowse.hub")}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </article>
@@ -108,14 +109,14 @@ export default function Browse() {
       )}
 
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3 text-sm">
-        <span className="text-white/40">Or go straight to:</span>
-        <Link href="/charts" className="font-bold text-[#e8c86a] hover:underline">The Charts</Link>
+        <span className="text-white/40">{t("discoveryBrowse.or_go_straight_to")}</span>
+        <Link href="/charts" className="font-bold text-[#e8c86a] hover:underline">{t("worldStationPanel.stations.charts-desk.name")}</Link>
         <span className="text-white/20">·</span>
-        <Link href="/genres" className="font-bold text-[#e8c86a] hover:underline">Genres</Link>
+        <Link href="/genres" className="font-bold text-[#e8c86a] hover:underline">{t("worldDiscoveryBrowse.genresHeading")}</Link>
         <span className="text-white/20">·</span>
-        <Link href="/search" className="font-bold text-[#e8c86a] hover:underline">Search</Link>
+        <Link href="/search" className="font-bold text-[#e8c86a] hover:underline">{t("common.search")}</Link>
         <span className="text-white/20">·</span>
-        <Link href="/remix" className="font-bold text-[#e8c86a] hover:underline">Remix Trends</Link>
+        <Link href="/remix" className="font-bold text-[#e8c86a] hover:underline">{t("nav.remix")}</Link>
       </div>
 
       <CreateCta />

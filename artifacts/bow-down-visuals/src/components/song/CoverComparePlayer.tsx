@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Disc3, Play, Square } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 /* ─── CoverComparePlayer ────────────────────────────────────────────────────
    Side-by-side A/B player: original vs cover. "Play both" starts the two
@@ -16,6 +17,7 @@ interface CoverComparePlayerProps {
 }
 
 export function CoverComparePlayer({ original, cover }: CoverComparePlayerProps) {
+  const { t } = useTranslation();
   const originalRef = useRef<HTMLAudioElement>(null);
   const coverRef = useRef<HTMLAudioElement>(null);
   const [playingBoth, setPlayingBoth] = useState(false);
@@ -49,7 +51,7 @@ export function CoverComparePlayer({ original, cover }: CoverComparePlayerProps)
       <div className="flex items-center justify-between gap-3 mb-3">
         <p className="text-sm font-bold text-white flex items-center gap-2">
           <Disc3 className="h-4 w-4 text-primary" />
-          Original vs Cover
+          {t("coverComparePlayer.original_vs_cover")}
         </p>
         {playingBoth ? (
           <button
@@ -57,7 +59,7 @@ export function CoverComparePlayer({ original, cover }: CoverComparePlayerProps)
             onClick={stopBoth}
             className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-black px-3 py-1.5 text-xs font-bold hover:bg-primary/90 transition-colors"
           >
-            <Square className="h-3.5 w-3.5" /> Stop both
+            <Square className="h-3.5 w-3.5" /> {t("coverComparePlayer.stop_both")}
           </button>
         ) : (
           <button
@@ -65,24 +67,24 @@ export function CoverComparePlayer({ original, cover }: CoverComparePlayerProps)
             onClick={() => void playBoth()}
             className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 text-primary px-3 py-1.5 text-xs font-bold hover:bg-primary/10 transition-colors"
           >
-            <Play className="h-3.5 w-3.5" /> Play both
+            <Play className="h-3.5 w-3.5" /> {t("coverComparePlayer.play_both")}
           </button>
         )}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="rounded-lg bg-black/40 border border-white/10 p-3">
-          <p className="text-[11px] uppercase tracking-wider text-white/40 font-semibold mb-1">Original</p>
+          <p className="text-[11px] uppercase tracking-wider text-white/40 font-semibold mb-1">{t("lufs.abOriginal")}</p>
           <p className="text-xs font-semibold text-white truncate mb-2">{original.title}</p>
           <audio ref={originalRef} controls src={original.audioUrl} className="w-full h-8" onEnded={onEnded} />
         </div>
         <div className="rounded-lg bg-black/40 border border-primary/25 p-3">
-          <p className="text-[11px] uppercase tracking-wider text-primary font-semibold mb-1">Cover</p>
+          <p className="text-[11px] uppercase tracking-wider text-primary font-semibold mb-1">{t("songs.sourceCover")}</p>
           <p className="text-xs font-semibold text-white truncate mb-2">{cover.title}</p>
           <audio ref={coverRef} controls src={cover.audioUrl} className="w-full h-8" onEnded={onEnded} />
         </div>
       </div>
       <p className="text-[11px] text-white/30 mt-2">
-        Tip: play each solo first, then hit “Play both” to feel the style change.
+        {t("coverComparePlayer.tip_play_each_solo_first_then_hit_play_both")}
       </p>
     </div>
   );

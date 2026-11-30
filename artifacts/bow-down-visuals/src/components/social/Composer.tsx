@@ -180,21 +180,21 @@ export function Composer({
     if (kind === "product") {
       const m = url.match(/\/store\/buy\/([^/]+)\/([0-9a-f-]{36})/i);
       const shop = url.match(/\/shop\/([a-z0-9-]+)/i);
-      if (m) addAttachment({ kind: "product", id: m[2], kindSlug: m[1], title: "My drop" });
-      else if (shop) addAttachment({ kind: "product", id: `shop-${shop[1]}`, kindSlug: "shop", storeSlug: shop[1], title: "My shop" });
-      else setError("Paste your drop link (/store/buy/…) or shop link (/shop/…) so buyers land somewhere real.");
+      if (m) addAttachment({ kind: "product", id: m[2], kindSlug: m[1], title: t("composer.my_drop") });
+      else if (shop) addAttachment({ kind: "product", id: `shop-${shop[1]}`, kindSlug: "shop", storeSlug: shop[1], title: t("composer.my_shop") });
+      else setError(t("composer.paste_your_drop_link_store_buy_or_shop_link_2"));
       setUrlDraft("");
       return;
     }
     if (kind === "track") {
       const m = url.match(/\/(track|watch)\/([0-9a-f-]{36})/i);
-      if (m && m[1].toLowerCase() === "track") addAttachment({ kind: "track", id: m[2], title: "My track" });
-      else if (m) addAttachment({ kind: "watch", id: m[2], title: "My video" });
-      else setError("Paste your sound link (/track/… or /watch/…) so fans land on the sound page.");
+      if (m && m[1].toLowerCase() === "track") addAttachment({ kind: "track", id: m[2], title: t("composer.my_track") });
+      else if (m) addAttachment({ kind: "watch", id: m[2], title: t("composer.my_video") });
+      else setError(t("composer.paste_your_sound_link_track_or_watch_so"));
       setUrlDraft("");
       return;
     }
-    addAttachment({ kind: "event", id: `event-${Date.now()}`, title: url || "My event" });
+    addAttachment({ kind: "event", id: `event-${Date.now()}`, title: url || t("composer.my_event") });
     setUrlDraft("");
   }
 
@@ -250,12 +250,12 @@ export function Composer({
       const draft = data.draft;
       if (draft) setBody((b) => (b ? `${b}\n\n${draft}` : draft).slice(0, 500));
       if (data.replayed) {
-        setAssistNote("This is the draft you already made for this request — tweak the words for a fresh one.");
+        setAssistNote(t("worldSocialDesk.assistReplayNote"));
       }
       setAssistPrompt("");
       setShowAssist(false);
     } catch (e) {
-      setError(plainErrorText(e, "Couldn't draft that."));
+      setError(plainErrorText(e, t("composer.couldn_t_draft_that")));
     } finally {
       setAssisting(false);
     }
@@ -309,7 +309,7 @@ export function Composer({
       setScheduledFor("");
       onPosted?.(data.post);
     } catch (e) {
-      setError(plainErrorText(e, "Couldn't publish that post."));
+      setError(plainErrorText(e, t("composer.couldn_t_publish_that_post")));
     } finally {
       setPosting(false);
     }
@@ -319,26 +319,26 @@ export function Composer({
     <div className="rounded-2xl border border-[#2a2a2a] bg-[#111] p-4">
       {quoteOf && (
         <div className="mb-3 rounded-xl border border-[#d4af37]/30 bg-[#0d0d0d] p-3">
-          <p className="text-xs font-semibold text-[#d4af37]">Quoting {quoteOf.authorName}</p>
+          <p className="text-xs font-semibold text-[#d4af37]">{t("composer.quoting")} {quoteOf.authorName}</p>
           <p className="mt-1 line-clamp-2 text-sm text-neutral-300">{quoteOf.body}</p>
         </div>
       )}
 
-      <textarea aria-label={placeholder ?? "What's moving in your world? 🦈"}
+      <textarea aria-label={placeholder ?? t("composer.what_s_moving_in_your_world")}
         ref={bodyRef}
         value={body}
         onChange={(e) => setBody(e.target.value.slice(0, 500))}
-        placeholder={placeholder ?? "What's moving in your world? 🦈"}
+        placeholder={placeholder ?? t("composer.what_s_moving_in_your_world")}
         rows={3}
         className="w-full resize-none bg-transparent text-[15px] text-white placeholder:text-neutral-500 focus:outline-none"
       />
 
       {/* thread extras (not in reply mode — a reply is one shot) */}
-      {!replyTo && threadExtras.map((t, i) => (
+      {!replyTo && threadExtras.map((extra, i) => (
         <div key={i} className="mt-2 flex items-start gap-2">
           <span className="mt-2 text-[#d4af37]">↳</span>
           <textarea aria-label={`Thread ${i + 2}…`}
-            value={t}
+            value={extra}
             onChange={(e) => {
               const next = [...threadExtras];
               next[i] = e.target.value.slice(0, 500);
@@ -350,7 +350,7 @@ export function Composer({
           />
           <button
             onClick={() => setThreadExtras(threadExtras.filter((_, j) => j !== i))}
-            aria-label="Remove thread post"
+            aria-label={t("composer.remove_thread_post")}
             className="mt-2 text-neutral-500 hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -368,7 +368,7 @@ export function Composer({
                   <div key={i} className="flex items-center gap-2 rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white">
                     <BarChart3 className="h-4 w-4 text-[#d4af37]" />
                     <span className="flex-1 truncate">{o}</span>
-                    <button onClick={() => setPollOptions(pollOptions.filter((_, j) => j !== i))} aria-label="Remove option" className="text-neutral-500 hover:text-white">
+                    <button onClick={() => setPollOptions(pollOptions.filter((_, j) => j !== i))} aria-label={t("composer.remove_option")} className="text-neutral-500 hover:text-white">
                       <X className="h-4 w-4" />
                     </button>
                   </div>
@@ -377,7 +377,7 @@ export function Composer({
             )}
             {pollOptions.length < 4 && (
               <div className="mt-2 flex gap-2">
-                <input aria-label={pollOptions.length === 0 ? "Poll option 1…" : "Add another option…"}
+                <input aria-label={pollOptions.length === 0 ? t("composer.poll_option_1") : t("composer.add_another_option")}
                   value={pollDraft}
                   onChange={(e) => setPollDraft(e.target.value)}
                   onKeyDown={(e) => {
@@ -386,7 +386,7 @@ export function Composer({
                       setPollDraft("");
                     }
                   }}
-                  placeholder={pollOptions.length === 0 ? "Poll option 1…" : "Add another option…"}
+                  placeholder={pollOptions.length === 0 ? t("composer.poll_option_1") : t("composer.add_another_option")}
                   maxLength={80}
                   className="flex-1 rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-[#d4af37] focus:outline-none"
                 />
@@ -399,7 +399,7 @@ export function Composer({
                   }}
                   className="rounded-lg border border-[#d4af37]/40 px-3 text-sm font-semibold text-[#d4af37]"
                 >
-                  Add
+                  {t("splits.add")}
                 </button>
               </div>
             )}
@@ -414,7 +414,7 @@ export function Composer({
             <span key={i} className="flex items-center gap-1.5 rounded-full border border-[#d4af37]/40 bg-[#1a1408] px-3 py-1 text-xs text-[#d4af37]">
               {a.kind === "product" ? <ShoppingBag className="h-3.5 w-3.5" /> : a.kind === "track" || a.kind === "video" ? <Music2 className="h-3.5 w-3.5" /> : <ImagePlus className="h-3.5 w-3.5" />}
               {a.kind} · {a.kind === "image" || a.kind === "video" ? a.url.slice(0, 24) : a.kind === "poll" ? "poll" : a.title || "attached"}
-              <button onClick={() => setAttachments(attachments.filter((_, j) => j !== i))} aria-label="Remove attachment" className="text-[#d4af37]/70 hover:text-[#d4af37]">
+              <button onClick={() => setAttachments(attachments.filter((_, j) => j !== i))} aria-label={t("messages.remove_attachment")} className="text-[#d4af37]/70 hover:text-[#d4af37]">
                 <X className="h-3.5 w-3.5" />
               </button>
             </span>
@@ -438,7 +438,7 @@ export function Composer({
                 prev.map((p, j) => (j === i && (p.kind === "image" || p.kind === "video") ? { ...p, alt: alt || undefined } : p)),
               )
             }
-            label={a.kind === "video" ? "Describe the video cover for screen readers" : "Describe this image for screen readers"}
+            label={a.kind === "video" ? t("composer.describe_the_video_cover_for_screen_readers") : t("composer.describe_this_image_for_screen_readers")}
           />
         ) : null,
       )}
@@ -447,7 +447,7 @@ export function Composer({
       {showMoneyNudge && (
         <div className={`mt-3 rounded-xl border border-[#d4af37]/50 p-3 ${isLight ? "bg-gradient-to-r from-[#F4E7C3] to-[#FCF7EA]" : "bg-gradient-to-r from-[#1a1408] to-transparent"}`}>
           <p className={`text-sm ${isLight ? "text-[#7A5A12]" : "text-[#f5e08c]"}`}>
-            💰 This post could sell — <button className="font-bold underline" onClick={() => { setUrlMode("product"); setShowUrlBox(true); }}>link your drop</button> and let it earn while you sleep.
+            💰 This post could sell — <button className="font-bold underline" onClick={() => { setUrlMode("product"); setShowUrlBox(true); }}>{t("composer.link_your_drop")}</button> and let it earn while you sleep.
           </p>
         </div>
       )}
@@ -457,12 +457,12 @@ export function Composer({
         <div className="mt-2 flex gap-2">
           <input aria-label={
               urlMode === "product"
-                ? "Paste your drop link (/store/buy/…) or shop link (/shop/…)"
+                ? t("composer.paste_your_drop_link_store_buy_or_shop_link")
                 : urlMode === "track"
-                  ? "Paste your sound link (/track/… or /watch/…)"
+                  ? t("composer.paste_your_sound_link_track_or_watch")
                   : urlMode === "event"
-                    ? "Name this event (links to /shows)"
-                    : "Paste an image or video URL…"
+                    ? t("composer.name_this_event_links_to_shows")
+                    : t("worldStories.mediaUrlLabel")
             }
             value={urlDraft}
             onChange={(e) => setUrlDraft(e.target.value)}
@@ -474,19 +474,19 @@ export function Composer({
             }}
             placeholder={
               urlMode === "product"
-                ? "Paste your drop link (/store/buy/…) or shop link (/shop/…)"
+                ? t("composer.paste_your_drop_link_store_buy_or_shop_link")
                 : urlMode === "track"
-                  ? "Paste your sound link (/track/… or /watch/…)"
+                  ? t("composer.paste_your_sound_link_track_or_watch")
                   : urlMode === "event"
-                    ? "Name this event (links to /shows)"
-                    : "Paste an image or video URL…"
+                    ? t("composer.name_this_event_links_to_shows")
+                    : t("worldStories.mediaUrlLabel")
             }
             className="flex-1 rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-[#d4af37] focus:outline-none"
           />
           <button
             onClick={() => (urlMode === "media" ? attachUrl() : attachMoney(urlMode))}
             className="rounded-lg border border-[#d4af37]/40 px-3 text-sm font-semibold text-[#d4af37]"
-            aria-label="Attach link"
+            aria-label={t("composer.attach_link")}
           >
             <Link2 className="h-4 w-4" />
           </button>
@@ -506,7 +506,7 @@ export function Composer({
               className="flex-1 rounded-lg border border-[#d4af37]/40 bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-[#d4af37] focus:outline-none"
             />
             <button onClick={assist} disabled={assisting || !assistPrompt.trim()} className="rounded-lg bg-[#d4af37] px-4 text-sm font-bold text-black disabled:opacity-40">
-              {assisting ? "…" : "Write"}
+              {assisting ? "…" : t("composer.write")}
             </button>
           </div>
         ) : null}
@@ -526,16 +526,16 @@ export function Composer({
         </label>
         <div className="flex overflow-hidden rounded-lg border border-[#2a2a2a] text-xs">
           <button onClick={() => setAudience("public")} className={`flex items-center gap-1 px-3 py-1.5 ${audience === "public" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`}>
-            <Globe className="h-3.5 w-3.5" /> Everyone
+            <Globe className="h-3.5 w-3.5" /> {t("worldStories.audienceEveryone")}
           </button>
           <button onClick={() => setAudience("followers")} className={`flex items-center gap-1 px-3 py-1.5 ${audience === "followers" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`}>
-            <Users className="h-3.5 w-3.5" /> Followers
+            <Users className="h-3.5 w-3.5" /> {t("command.aud_followers")}
           </button>
-          <button onClick={() => setAudience("close_friends")} className={`flex items-center gap-1 px-3 py-1.5 ${audience === "close_friends" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`} title="Only your close-friends circle can see it — manage the list on your feed page">
-            <Heart className="h-3.5 w-3.5" /> Close friends
+          <button onClick={() => setAudience("close_friends")} className={`flex items-center gap-1 px-3 py-1.5 ${audience === "close_friends" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`} title={t("composer.only_your_close_friends_circle_can_see_it")}>
+            <Heart className="h-3.5 w-3.5" /> {t("worldStories.audienceCloseFriends")}
           </button>
-          <button onClick={() => { setAudience("members"); void loadMyTiers(); }} className={`flex items-center gap-1 px-3 py-1.5 ${audience === "members" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`} title="Only your fan-club members can read it — everyone else sees a locked teaser with the join door">
-            <Crown className="h-3.5 w-3.5" /> Members
+          <button onClick={() => { setAudience("members"); void loadMyTiers(); }} className={`flex items-center gap-1 px-3 py-1.5 ${audience === "members" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`} title={t("composer.only_your_fan_club_members_can_read_it")}>
+            <Crown className="h-3.5 w-3.5" /> {t("team.membersTitle")}
           </button>
         </div>
         {audience === "members" && (
@@ -551,21 +551,21 @@ export function Composer({
                   </button>
                 </span>
               ) : (
-                <span>Loading your tiers…</span>
+                <span>{t("composer.loading_your_tiers")}</span>
               )
             ) : myTiers.length === 0 ? (
-              <span>No fan tiers yet — create one under Memberships. Until then, only you can read members posts.</span>
+              <span>{t("composer.no_fan_tiers_yet_create_one_under")}</span>
             ) : (
               <>
-                <span className="shrink-0">Who can read it:</span>
-                <select aria-label="Who can read it"
+                <span className="shrink-0">{t("composer.who_can_read_it_2")}</span>
+                <select aria-label={t("composer.who_can_read_it")}
                   value={minTierId ?? ""}
                   onChange={(e) => setMinTierId(e.target.value || null)}
                   className="rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-2 py-1.5 text-xs text-white focus:border-[#d4af37] focus:outline-none"
                 >
-                  <option value="">Every member</option>
-                  {myTiers.map((t) => (
-                    <option key={t.id} value={t.id}>{t.name} and up</option>
+                  <option value="">{t("composer.every_member")}</option>
+                  {myTiers.map((tier) => (
+                    <option key={tier.id} value={tier.id}>{tier.name} {t("postCard.and_up")}</option>
                   ))}
                 </select>
               </>
@@ -579,7 +579,7 @@ export function Composer({
       {!replyTo && (
         <div className="mt-3 flex flex-wrap items-center gap-2" data-testid="composer-content-warnings">
           <span className="flex items-center gap-1.5 text-xs text-neutral-400">
-            <AlertTriangle className="h-4 w-4 text-amber-400" /> Content warning
+            <AlertTriangle className="h-4 w-4 text-amber-400" /> {t("composer.content_warning")}
           </span>
           {CONTENT_WARNING_LABELS.map((label) => {
             const on = contentWarnings.includes(label);
@@ -597,7 +597,7 @@ export function Composer({
           })}
           {contentWarnings.length > 0 && (
             <span className="w-full text-[11px] text-neutral-500">
-              Your media will post covered behind this warning — fans tap to reveal it. Only you can label your posts.
+              {t("composer.your_media_will_post_covered_behind_this")}
             </span>
           )}
         </div>
@@ -611,29 +611,29 @@ export function Composer({
           {/* the King's tray — stickers + GIFs, on posts AND replies */}
           <EmojiTray onPickToken={insertBodyToken} onPickGif={pickGif} />
         {!replyTo && <>
-          <button aria-label="Attach image/video link" aria-expanded={showUrlBox} data-min-stars="2" onClick={() => { setUrlMode("media"); setShowUrlBox((v) => !v); }} title="Attach image/video link" className="rounded-full p-2 text-[#d4af37] hover:bg-[#d4af37]/10">
+          <button aria-label={t("composer.attach_image_video_link")} aria-expanded={showUrlBox} data-min-stars="2" onClick={() => { setUrlMode("media"); setShowUrlBox((v) => !v); }} title="Attach image/video link" className="rounded-full p-2 text-[#d4af37] hover:bg-[#d4af37]/10">
             <ImagePlus className="h-5 w-5" />
           </button>
-          <button aria-label="Attach your sound (links to its page)" data-min-stars="2" onClick={() => { setUrlMode("track"); setShowUrlBox(true); }} title="Attach your sound (links to its page)" className="rounded-full p-2 text-[#d4af37] hover:bg-[#d4af37]/10">
+          <button aria-label={t("composer.attach_your_sound_links_to_its_page")} data-min-stars="2" onClick={() => { setUrlMode("track"); setShowUrlBox(true); }} title="Attach your sound (links to its page)" className="rounded-full p-2 text-[#d4af37] hover:bg-[#d4af37]/10">
             <Music2 className="h-5 w-5" />
           </button>
-          <button aria-label="Attach your event (links to /shows)" data-min-stars="2" onClick={() => { setUrlMode("event"); setShowUrlBox(true); }} title="Attach your event (links to /shows)" className="rounded-full p-2 text-[#d4af37] hover:bg-[#d4af37]/10">
+          <button aria-label={t("composer.attach_your_event_links_to_shows")} data-min-stars="2" onClick={() => { setUrlMode("event"); setShowUrlBox(true); }} title="Attach your event (links to /shows)" className="rounded-full p-2 text-[#d4af37] hover:bg-[#d4af37]/10">
             <CalendarDays className="h-5 w-5" />
           </button>
-          <button aria-label="Add another (thread)" data-min-stars="2" onClick={() => setThreadExtras([...threadExtras, ""])} title="Add another (thread)" className="rounded-full p-2 text-[#d4af37] hover:bg-[#d4af37]/10">
+          <button aria-label={t("composer.add_another_thread")} data-min-stars="2" onClick={() => setThreadExtras([...threadExtras, ""])} title="Add another (thread)" className="rounded-full p-2 text-[#d4af37] hover:bg-[#d4af37]/10">
             <Plus className="h-5 w-5" />
           </button>
-          <button aria-label="Add poll" aria-expanded={pollOpen} data-min-stars="2" onClick={() => { setPollOpen((v) => !v); if (pollOpen) setPollOptions([]); }} title="Add poll" className={`rounded-full p-2 hover:bg-[#d4af37]/10 ${pollOpen ? "bg-[#d4af37]/15 text-[#f5e08c]" : "text-[#d4af37]"}`}>
+          <button aria-label={t("composer.add_poll")} aria-expanded={pollOpen} data-min-stars="2" onClick={() => { setPollOpen((v) => !v); if (pollOpen) setPollOptions([]); }} title="Add poll" className={`rounded-full p-2 hover:bg-[#d4af37]/10 ${pollOpen ? "bg-[#d4af37]/15 text-[#f5e08c]" : "text-[#d4af37]"}`}>
             <BarChart3 className="h-5 w-5" />
           </button>
           {/* money buttons — always visible, never gated */}
-          <button onClick={() => { setUrlMode("product"); setShowUrlBox(true); }} title="Attach your product (link your drop)" className="flex items-center gap-1 rounded-full p-2 text-[#d4af37] hover:bg-[#d4af37]/10">
+          <button onClick={() => { setUrlMode("product"); setShowUrlBox(true); }} title={t("composer.attach_your_product_link_your_drop")} className="flex items-center gap-1 rounded-full p-2 text-[#d4af37] hover:bg-[#d4af37]/10">
             <ShoppingBag className="h-5 w-5" />
-            <span className="hidden text-xs font-semibold sm:inline">link your drop</span>
+            <span className="hidden text-xs font-semibold sm:inline">{t("composer.link_your_drop")}</span>
           </button>
           <button aria-expanded={showAssist} data-min-stars="1" onClick={() => setShowAssist((v) => !v)} title={`Write it for you (${assistCostLabel})`} className="flex items-center gap-1 rounded-full p-2 text-[#d4af37] hover:bg-[#d4af37]/10">
             <Sparkles className="h-5 w-5" />
-            <span className="hidden text-xs font-semibold sm:inline">write it for me</span>
+            <span className="hidden text-xs font-semibold sm:inline">{t("composer.write_it_for_me")}</span>
           </button>
         </>}
         </div>
@@ -644,12 +644,12 @@ export function Composer({
             disabled={posting || (!body.trim() && attachments.length === 0 && pollOptions.length < 2)}
             className="rounded-full bg-[#d4af37] px-6 py-2 text-sm font-bold text-black disabled:opacity-40"
           >
-            {posting ? "Posting…" : replyTo ? "Reply" : scheduledFor ? "Schedule" : "Post"}
+            {posting ? "Posting…" : replyTo ? t("groupDetail.reply") : scheduledFor ? t("goLive.scheduleButton") : t("share.x_short")}
           </button>
         </div>
       </div>
       {pollOptions.length === 1 && (
-        <p className="mt-1 text-right text-[11px] text-neutral-500">Polls need at least 2 options — add another above.</p>
+        <p className="mt-1 text-right text-[11px] text-neutral-500">{t("composer.polls_need_at_least_2_options_add_another")}</p>
       )}
     </div>
   );

@@ -26,13 +26,13 @@ const FALLBACK_LINES = [
    Ad spots carry an `inquire` key so the card opens the matching
    inquiry modal when tapped. */
 const FEATURE_PROMOS = [
-  { title: "Spotlight Takeover — $1,000", desc: "Your brand over the drone video for 7 days. Prime placement.", inquire: "spotlight" as const },
-  { title: "Loading Screen Takeover — $2,500", desc: "Your brand on every loading screen for 7 days. Unmissable.", inquire: "loading-screen" as const },
-  { title: "Refer & Earn", desc: "Invite creators, earn 25% of their credit purchases for 90 days." },
-  { title: "AI Music Videos", desc: "Turn your songs into cinematic music videos in minutes." },
-  { title: "Viral Thumbnails", desc: "Scroll-stopping thumbnails with AI A/B testing." },
-  { title: "Thy Hook Vault", desc: "Hooks engineered to stop the scroll." },
-  { title: "4K Masterpiece Exports", desc: "Crystal-clear 4K quality on every export." },
+  { title: "delight.spotlight_takeover_1_000", desc: "delight.your_brand_over_the_drone_video_for_7_days", inquire: "spotlight" as const },
+  { title: "delight.loading_screen_takeover_2_500", desc: "delight.your_brand_on_every_loading_screen_for_7", inquire: "loading-screen" as const },
+  { title: "home.referKicker", desc: "delight.invite_creators_earn_25_of_their_credit" },
+  { title: "delight.ai_music_videos", desc: "delight.turn_your_songs_into_cinematic_music_videos" },
+  { title: "delight.viral_thumbnails", desc: "delight.scroll_stopping_thumbnails_with_ai_a_b" },
+  { title: "delight.thy_hook_vault", desc: "delight.hooks_engineered_to_stop_the_scroll" },
+  { title: "delight.4k_masterpiece_exports", desc: "delight.crystal_clear_4k_quality_on_every_export" },
 ];
 
 
@@ -142,7 +142,7 @@ export default function WittyLoader({ message, onComplete }: { message?: string;
 
       {/* Bottom-center: brand eyebrow — deep bronze-gold on ivory */}
       <p className={`absolute bottom-8 left-1/2 -translate-x-1/2 z-10 text-[11px] font-bold uppercase tracking-[0.35em] whitespace-nowrap ${isLight ? "text-[#7A5A12]" : "text-primary/90"}`}>
-        Bow Down Visuals presents
+        {t("delight.bow_down_visuals_presents")}
       </p>
 
       {/* Top-left: now featuring */}
@@ -150,7 +150,7 @@ export default function WittyLoader({ message, onComplete }: { message?: string;
         key={slideIdx}
         className="absolute top-6 left-6 md:left-14 z-10 max-w-[280px] animate-in fade-in slide-in-from-left duration-700"
       >
-          <p className={`text-[10px] font-bold uppercase tracking-[0.3em] ${isLight ? "text-[#8a6d1f]" : "text-white/40"}`}>Now featuring</p>
+          <p className={`text-[10px] font-bold uppercase tracking-[0.3em] ${isLight ? "text-[#8a6d1f]" : "text-white/40"}`}>{t("delight.now_featuring")}</p>
           {"inquire" in promo && promo.inquire ? (
             <button
               type="button"
@@ -163,16 +163,16 @@ export default function WittyLoader({ message, onComplete }: { message?: string;
                   : "border-primary/25 bg-black/40 hover:border-primary/60 hover:bg-black/60"
               }`}
             >
-              <p className={`font-black text-lg uppercase tracking-wider ${isLight ? "text-[#8a6d1f]" : "text-primary"}`}>{promo.title}</p>
-              <p className={`text-[13px] mt-2 leading-relaxed ${isLight ? "text-stone-700" : "text-white/65"}`}>{promo.desc}</p>
-              <p className={`text-xs font-bold mt-3 uppercase tracking-widest ${isLight ? "text-[#8a6d1f]" : "text-primary/80"}`}>Request this spot →</p>
+              <p className={`font-black text-lg uppercase tracking-wider ${isLight ? "text-[#8a6d1f]" : "text-primary"}`}>{t(promo.title)}</p>
+              <p className={`text-[13px] mt-2 leading-relaxed ${isLight ? "text-stone-700" : "text-white/65"}`}>{t(promo.desc)}</p>
+              <p className={`text-xs font-bold mt-3 uppercase tracking-widest ${isLight ? "text-[#8a6d1f]" : "text-primary/80"}`}>{t("delight.request_this_spot")}</p>
             </button>
           ) : (
             <div className={`mt-2 border rounded-xl backdrop-blur-sm p-5 ${
               isLight ? "border-[#c9a84c]/40 bg-white/85" : "border-primary/25 bg-black/40"
             }`}>
-              <p className={`font-black text-lg uppercase tracking-wider ${isLight ? "text-[#8a6d1f]" : "text-primary"}`}>{promo.title}</p>
-              <p className={`text-[13px] mt-2 leading-relaxed ${isLight ? "text-stone-700" : "text-white/65"}`}>{promo.desc}</p>
+              <p className={`font-black text-lg uppercase tracking-wider ${isLight ? "text-[#8a6d1f]" : "text-primary"}`}>{t(promo.title)}</p>
+              <p className={`text-[13px] mt-2 leading-relaxed ${isLight ? "text-stone-700" : "text-white/65"}`}>{t(promo.desc)}</p>
             </div>
           )}
       </div>
@@ -221,6 +221,7 @@ export default function WittyLoader({ message, onComplete }: { message?: string;
    gold aura and orbiting light ring. The aura brightens and the mark swells
    subtly as your cursor approaches — alive, not gimmicky. */
 function CrownedLogo({ isLight }: { isLight: boolean }) {
+  const { t } = useTranslation();
   const [proximity, setProximity] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -267,7 +268,7 @@ function CrownedLogo({ isLight }: { isLight: boolean }) {
         {/* Bare mark — no box, no container. Light theme gets the ivory-ribbon logo. */}
         <img
           src={mediaUrl(isLight ? "logo-light.webp" : "logo-static.webp")}
-          alt="Bow Down Visuals"
+          alt={t("tutorials.officialBadge")}
           className="relative h-28 w-28 object-contain"
           style={{ filter: `drop-shadow(0 0 ${8 + proximity * 12}px rgba(212,175,55,${0.25 + proximity * 0.25}))` }}
         />

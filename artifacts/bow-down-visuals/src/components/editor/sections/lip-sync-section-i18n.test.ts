@@ -1,10 +1,11 @@
 /**
  * LipSyncSection i18n keying (Stack-50 Wave 6, C6-04 — classify, then key).
+ * Extended in Stack-50 Wave 9, W9-C08 (+39 keys; count 263 → 302).
  *
  * The editor's largest section (4,358 lines) mixed member-facing copy
  * with provider/debug surface text. Phase 1 classification:
  *
- * - KEYED into `lipSyncSection.*` (263 keys; en source; the 9 non-en catalogs
+ * - KEYED into `lipSyncSection.*` (302 keys; en source; the 9 non-en catalogs
  *   carry the English text verbatim, UNREVIEWED, per the house pattern —
  *   no agent translation): the member workflow — enable/starters chrome,
  *   provider-off guidance and Demo Mode flow, audio-source actions,
@@ -108,8 +109,8 @@ describe("LipSyncSection is wired to the lipSyncSection namespace", () => {
 });
 
 describe("lipSyncSection catalog parity across all 10 catalogs", () => {
-  it("en carries the full namespace (263 keys)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(263);
+  it("en carries the full namespace (302 keys)", () => {
+    expect(Object.keys(CATS.en!).length).toBe(302);
   });
 
   it("every catalog carries the same key set, non-empty, English-verbatim UNREVIEWED", () => {
@@ -124,9 +125,12 @@ describe("lipSyncSection catalog parity across all 10 catalogs", () => {
   });
 
   it("every literal lipSyncSection key in the component resolves in en", () => {
-    const refs = new Set([...src.matchAll(/lipSyncSection\.([A-Za-z0-9]+)/g)].map((m) => m[1]!));
-    expect(refs.size).toBe(263);
-    for (const r of refs) expect(CATS.en![r], r).toBeTypeOf("string");
+    // House-form regex: the Wave 6 `[A-Za-z0-9]+` truncated snake_case keys
+    // (W9-C08 added 39 of them) — `sign` from `sign_in_again...` never
+    // resolves. Count is the distinct full keys.
+    const refs = new Set([...src.matchAll(/lipSyncSection\.([A-Za-z0-9_]+(?:\.[A-Za-z0-9_-]+)*)["'`]/g)].map((m) => m[1]!));
+    expect(refs.size).toBe(302);
+    for (const r of refs) expect(typeof CATS.en![r] === "string" || Object.keys(CATS.en!).some((k) => k.startsWith(r + ".")), r).toBe(true);
   });
 
   it("no plural-suffixed (_one/_other) families were introduced — count messages select their full key literally", () => {

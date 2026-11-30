@@ -499,7 +499,7 @@ export default function SyncTab({
           category: "sync_placement",
           amountCents: Math.round(dollars * 100),
           note: `Sync placement: ${p.songTitle}${p.targetName ? ` — ${p.targetName}` : ""}`,
-          source: "Sync Pitch Kit",
+          source: t("syncPitch.tabSync"),
         }),
       });
       if (!res.ok) throw new Error(t("syncPitch.moneyLogFailed"));
@@ -588,7 +588,7 @@ export default function SyncTab({
             </div>
 
             {songSource === "library" ? (
-              <select aria-label="Library song"
+              <select aria-label={t("worldSponsorPress.lpLibrarySongAria")}
                 value={librarySongId}
                 onChange={(e) => setLibrarySongId(e.target.value)}
                 className={`${inputClass} mt-4`}
@@ -880,7 +880,7 @@ export default function SyncTab({
                   placeholder={t("syncPitch.briefTitlePlaceholder")}
                   className={inputClass}
                 />
-                <select aria-label="Project type"
+                <select aria-label={t("syncPitch.project_type")}
                   value={newBrief.projectType}
                   onChange={(e) => setNewBrief({ ...newBrief, projectType: e.target.value })}
                   className={inputClass}
@@ -903,7 +903,7 @@ export default function SyncTab({
                   placeholder={t("syncPitch.budgetPlaceholder")}
                   className={inputClass}
                 />
-                <input aria-label="Deadline"
+                <input aria-label={t("sponsorsPost.deadlineLabel")}
                   type="date"
                   value={newBrief.deadline}
                   onChange={(e) => setNewBrief({ ...newBrief, deadline: e.target.value })}

@@ -163,10 +163,10 @@ const AUTO_TAG_KEYS = ["presave", "member", "buyer", "opened", "clicked", "engag
 const SOURCE_KEYS = ["landing", "embed", "import", "presave"] as const;
 
 const TONES = [
- { key: "hype", label: "Hype", blurb: "Big-news energy" },
- { key: "behind-the-scenes", label: "Behind the Scenes", blurb: "Studio-diary voice" },
- { key: "personal", label: "Personal", blurb: "Letter to a friend" },
- { key: "announcement", label: "Announcement", blurb: "Facts up front" },
+ { key: "hype", label: "sounds.moodHype", blurb: "email-list.big_news_energy" },
+ { key: "behind-the-scenes", label: "hooks.videoType.behind-the-scenes.label", blurb: "email-list.studio_diary_voice" },
+ { key: "personal", label: "email-list.personal", blurb: "email-list.letter_to_a_friend" },
+ { key: "announcement", label: "hooks.videoType.announcement.label", blurb: "email-list.facts_up_front" },
 ] as const;
 
 const inputClass =
@@ -183,9 +183,9 @@ const tabBtn = (active: boolean) =>
  }`;
 
 export default function EmailListBuilder() {
-  usePageTitle("Email List", "Own your audience: hosted signup pages, embeddable forms, AI newsletter drafts, and subscriber tools.");
   const isLight = useIsLightTheme();
  const { t, i18n } = useTranslation();
+  usePageTitle(t("email-list.email_list"), t("email-list.own_your_audience_hosted_signup_pages"));
  const { user, getAccessToken, refreshProfile } = useAuth();
  const { confirmedFetch } = useConfirmedApi();
  const [tab, setTab] = useState<TabKey>("dashboard");
@@ -355,7 +355,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  try {
  const res = await authedFetch("/api/email-list/lists");
  const data = await res.json();
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't load your lists."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_load_your_lists")));
  setLists(data.lists ?? []);
  listsLoadedRef.current = true;
  if (data.lists?.length && !activeListId) setActiveListId(data.lists[0].id);
@@ -375,7 +375,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  try {
  const res = await authedFetch(`/api/email-list/lists/${listId}/subscribers`);
  const data = await res.json();
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't load subscribers."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_load_subscribers")));
  setSubscribers(data.subscribers ?? []);
  setStats(data.stats ?? null);
  subsLoadedForRef.current = listId;
@@ -466,7 +466,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  body: JSON.stringify({ ...patch, locale: i18n.language }),
  });
  const data = await res.json();
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't save that automation."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_save_that_automation")));
  const fresh = data.automation as AutomationRow;
  setAutomations((rows) => rows.map((r) => (r.kind === fresh.kind ? fresh : r)));
  setAutoDrafts((d) => ({
@@ -475,7 +475,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  }));
  setAutoSavedKind(fresh.kind);
  } catch (e) {
- setError(plainErrorText(e, "Couldn't save that automation."));
+ setError(plainErrorText(e, t("email-list.couldn_t_save_that_automation")));
  } finally {
  setAutoSaving(null);
  }
@@ -523,12 +523,12 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  body: JSON.stringify(patch),
  });
  const data = await res.json();
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't save that rule."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_save_that_rule")));
  const fresh = data.rule as KeywordRuleRow;
  /* The PATCH door returns no measured counts — keep the loaded ones. */
  setKwRules((rows) => rows.map((r) => (r.id === fresh.id ? { ...fresh, sent: r.sent, captured: r.captured } : r)));
  } catch (e) {
- setKwError(plainErrorText(e, "Couldn't save that rule."));
+ setKwError(plainErrorText(e, t("email-list.couldn_t_save_that_rule")));
  } finally { setKwSaving(null); }
  }
 
@@ -547,11 +547,11 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  }),
  });
  const data = await res.json();
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't save that rule."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_save_that_rule")));
  setKwRules((rows) => [...rows, data.rule as KeywordRuleRow]);
  setKwKeyword(""); setKwDmBody("");
  } catch (e) {
- setKwError(plainErrorText(e, "Couldn't save that rule."));
+ setKwError(plainErrorText(e, t("email-list.couldn_t_save_that_rule")));
  } finally { setKwSaving(null); }
  }
 
@@ -559,10 +559,10 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  setKwSaving(rule.id); setKwError(null);
  try {
  const res = await authedFetch(`/api/keyword-automations/rules/${rule.id}`, { method: "DELETE" });
- if (!res.ok) throw new Error("Couldn't delete that rule.");
+ if (!res.ok) throw new Error(t("email-list.couldn_t_delete_that_rule"));
  setKwRules((rows) => rows.filter((r) => r.id !== rule.id));
  } catch (e) {
- setKwError(plainErrorText(e, "Couldn't delete that rule."));
+ setKwError(plainErrorText(e, t("email-list.couldn_t_delete_that_rule")));
  } finally { setKwSaving(null); }
  }
 
@@ -574,11 +574,11 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  body: JSON.stringify({ name: newTagName.trim() }),
  });
  const data = await res.json();
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't create the tag."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_create_the_tag")));
  setNewTagName("");
  loadEngagement(activeListId);
  } catch (e) {
- setError(plainErrorText(e, "Couldn't create the tag."));
+ setError(plainErrorText(e, t("email-list.couldn_t_create_the_tag")));
  }
  }
 
@@ -586,11 +586,11 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  if (!activeListId) return;
  try {
  const res = await authedFetch(`/api/email-list/lists/${activeListId}/tags/${tagId}`, { method: "DELETE" });
- if (!res.ok) throw new Error("Couldn't delete the tag.");
+ if (!res.ok) throw new Error(t("email-list.couldn_t_delete_the_tag"));
  loadEngagement(activeListId);
  loadSubscribers(activeListId);
  } catch (e) {
- setError(plainErrorText(e, "Couldn't delete the tag."));
+ setError(plainErrorText(e, t("email-list.couldn_t_delete_the_tag")));
  }
  }
 
@@ -602,12 +602,12 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  body: JSON.stringify({ tagIds: draftTagIds }),
  });
  const data = await res.json();
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't save tags."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_save_tags")));
  setEditingTagsFor(null);
  loadSubscribers(activeListId);
  loadEngagement(activeListId);
  } catch (e) {
- setError(plainErrorText(e, "Couldn't save tags."));
+ setError(plainErrorText(e, t("email-list.couldn_t_save_tags")));
  }
  }
 
@@ -624,11 +624,11 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  }),
  });
  const data = await res.json();
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't create the segment."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_create_the_segment")));
  setSegName(""); setSegTags([]); setSegAutoTags([]); setSegSources([]); setSegEngagement("any");
  loadEngagement(activeListId);
  } catch (e) {
- setError(plainErrorText(e, "Couldn't create the segment."));
+ setError(plainErrorText(e, t("email-list.couldn_t_create_the_segment")));
  } finally {
  setSegCreating(false);
  }
@@ -638,10 +638,10 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  if (!activeListId) return;
  try {
  const res = await authedFetch(`/api/email-list/lists/${activeListId}/segments/${segId}`, { method: "DELETE" });
- if (!res.ok) throw new Error("Couldn't delete the segment.");
+ if (!res.ok) throw new Error(t("email-list.couldn_t_delete_the_segment"));
  loadEngagement(activeListId);
  } catch (e) {
- setError(plainErrorText(e, "Couldn't delete the segment."));
+ setError(plainErrorText(e, t("email-list.couldn_t_delete_the_segment")));
  }
  }
 
@@ -661,7 +661,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  }),
  });
  const data = await res.json();
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't send the campaign."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_send_the_campaign")));
  const c = data.campaign;
  if (c?.status === "sent") {
  setCampResult(`${t("email-list.campaign_sent_msg")}: ${c.deliveredCount}/${c.recipientCount} ${t("email-list.delivered_word")}`);
@@ -671,7 +671,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  loadEngagement(activeListId);
  loadSubscribers(activeListId);
  } catch (e) {
- setError(plainErrorText(e, "Couldn't send the campaign."));
+ setError(plainErrorText(e, t("email-list.couldn_t_send_the_campaign")));
  } finally {
  setCampSending(false);
  }
@@ -696,13 +696,13 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  }),
  });
  const data = await res.json();
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't create the list."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_create_the_list")));
  setLists((prev) => [data.list, ...prev]);
  setActiveListId(data.list.id);
  setNewName(""); setNewHandle(""); setNewDesc("");
  setShowNewList(false);
  } catch (e) {
- setError(plainErrorText(e, "Couldn't create the list."));
+ setError(plainErrorText(e, t("email-list.couldn_t_create_the_list")));
  } finally {
  setCreating(false);
  }
@@ -714,12 +714,12 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  try {
  const res = await authedFetch(`/api/email-list/lists/${id}`, { method: "DELETE" });
  const data = await res.json().catch(() => ({}));
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't delete the list."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_delete_the_list")));
  setLists((prev) => prev.filter((l) => l.id !== id));
  if (activeListId === id) setActiveListId("");
  setConfirmDeleteId(null);
  } catch (e) {
- setError(plainErrorText(e, "Couldn't delete the list."));
+ setError(plainErrorText(e, t("email-list.couldn_t_delete_the_list")));
  } finally {
  setDeletingId(null);
  }
@@ -728,7 +728,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  async function saveListDetails() {
  if (!activeListId) return;
  if (!editName.trim()) {
- setError("Give your list a name first.");
+ setError(t("email-list.give_your_list_a_name_first"));
  return;
  }
  setSavingDetails(true);
@@ -743,12 +743,12 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  }),
  });
  const data = await res.json();
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't save the list details."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_save_the_list_details")));
  setLists((prev) => prev.map((l) => (l.id === activeListId ? { ...l, ...data.list } : l)));
  setDetailsSaved(true);
  setTimeout(() => setDetailsSaved(false), 3000);
  } catch (e) {
- setError(plainErrorText(e, "Couldn't save the list details."));
+ setError(plainErrorText(e, t("email-list.couldn_t_save_the_list_details")));
  } finally {
  setSavingDetails(false);
  }
@@ -772,12 +772,12 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  }),
  });
  const data = await res.json();
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't save the welcome emails."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_save_the_welcome_emails")));
  setLists((prev) => prev.map((l) => (l.id === activeListId ? { ...l, ...data.list } : l)));
  setWelcomeSaved(true);
  setTimeout(() => setWelcomeSaved(false), 3000);
  } catch (e) {
- setError(plainErrorText(e, "Couldn't save the welcome emails."));
+ setError(plainErrorText(e, t("email-list.couldn_t_save_the_welcome_emails")));
  } finally {
  setSavingWelcome(false);
  }
@@ -813,12 +813,12 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  refreshProfile();
  return;
  }
- if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't write the newsletter."));
+ if (!res.ok) throw new Error(apiErrorMessage(data, t("email-list.couldn_t_write_the_newsletter")));
  setNlDraft({ subject: data.subject, body: data.body });
  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ subject: data.subject, body: data.body, at: Date.now() })); } catch { /* ignore */ }
  refreshProfile();
  } catch (e) {
- setError(plainErrorText(e, "Couldn't write the newsletter."));
+ setError(plainErrorText(e, t("email-list.couldn_t_write_the_newsletter")));
  } finally {
  setNlLoading(false);
  }
@@ -832,22 +832,22 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  }
 
  const embedSnippet = activeList
- ? `<!-- ${activeList.name} — email signup (Bow Down Visuals) -->\n<form action="https://bowdownvisuals.com/api/email-list/subscribe" method="POST" style="display:flex;gap:8px;max-width:420px">\n <input type="hidden" name="handle" value="${activeList.handle}" />\n <input type="email" name="email" required placeholder="you@example.com" style="flex:1;padding:10px 14px;border-radius:10px;border:1px solid #3a2f12;background:#0a0a0a;color:#fff" />\n <button type="submit" style="padding:10px 18px;border-radius:10px;border:none;background:linear-gradient(135deg,#d4af37,#8a6d1b);color:#000;font-weight:700;cursor:pointer">Join</button>\n</form>`
+ ? `<!-- ${activeList.name} — email signup (Bow Down Visuals) -->\n<form action="https://bowdownvisuals.com/api/email-list/subscribe" method="POST" style="display:flex;gap:8px;max-width:420px">\n <input type="hidden" name="handle" value="${activeList.handle}" />\n <input type="email" name="email" required placeholder="you@example.com" style="flex:1;padding:10px 14px;border-radius:10px;border:1px solid #3a2f12;background:#0a0a0a;color:#fff" />\n <button type="submit" style="padding:10px 18px;border-radius:10px;border:none;background:linear-gradient(135deg,#d4af37,#8a6d1b);color:#000;font-weight:700;cursor:pointer">{t("broadcast.join")}</button>\n</form>`
  : "";
 
  const loadErrorBox = (
  <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
  <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
- <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load your lists.</p>
+ <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("email-list.couldn_t_load_your_lists")}</p>
  <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
- Something went wrong on our end — your lists and subscribers are safe, this page just couldn't load them.
+ {t("email-list.something_went_wrong_on_our_end_your_lists")}
  </p>
  <button
  type="button"
  onClick={() => setRetryNonce((n) => n + 1)}
  className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
  >
- <RotateCcw className="h-4 w-4" /> Try again
+ <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
  </button>
  </div>
  );
@@ -855,16 +855,16 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  const subsErrorBox = (
  <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
  <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
- <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load your subscribers.</p>
+ <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("email-list.couldn_t_load_your_subscribers")}</p>
  <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
- Something went wrong on our end — your subscribers are safe, this page just couldn't load them.
+ {t("email-list.something_went_wrong_on_our_end_your")}
  </p>
  <button
  type="button"
  onClick={() => setSubsRetryNonce((n) => n + 1)}
  className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
  >
- <RotateCcw className="h-4 w-4" /> Try again
+ <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
  </button>
  </div>
  );
@@ -963,12 +963,12 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <div className={cardClass}>
  <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/40"><Users className="h-3.5 w-3.5" />{t("email-list.active_subscribers")}</p>
  <p className="mt-2 font-display text-3xl font-black text-primary">{stats?.active ?? 0}</p>
- <p className="mt-1 text-xs text-white/40">of {stats?.freeLimit ?? 1000} free</p>
+ <p className="mt-1 text-xs text-white/40">of {stats?.freeLimit ?? 1000} {t("myShop.free")}</p>
  </div>
  <div className={cardClass}>
  <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/40"><TrendingUp className="h-3.5 w-3.5" />{t("email-list.total_signups")}</p>
  <p className="mt-2 font-display text-3xl font-black">{stats?.total ?? 0}</p>
- <p className="mt-1 text-xs text-white/40">{stats?.unsubscribed ?? 0} unsubscribed</p>
+ <p className="mt-1 text-xs text-white/40">{stats?.unsubscribed ?? 0} {t("email-list.unsubscribed")}</p>
  </div>
  <div className={cardClass}>
  <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/40"><Mail className="h-3.5 w-3.5" />{t("email-list.avg_opens_subscriber")}</p>
@@ -1065,8 +1065,8 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <h3 className="font-semibold">{t("email-list.tags")} & {t("email-list.segments")}</h3>
  {(panelFailed.tags || panelFailed.segments) && (
  <p className="mt-2 text-sm text-red-300" data-testid="email-tags-segments-error">
- {panelFailed.tags ? "Tags" : "Segments"} couldn&apos;t load — the rest of this page is unaffected.{" "}
- <button type="button" className="font-bold underline" onClick={() => setEngagementNonce((n) => n + 1)}>Try again</button>
+ {panelFailed.tags ? t("email-list.tags") : t("email-list.segments")} couldn&apos;t load — the rest of this page is unaffected.{" "}
+ <button type="button" className="font-bold underline" onClick={() => setEngagementNonce((n) => n + 1)}>{t("shop.retryLoad")}</button>
  </p>
  )}
  <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -1212,10 +1212,10 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </div>
  </div>
  <textarea aria-label={t("email-list.what_do_subscribers_get_optional")} className={inputClass + " mt-3"} rows={4} maxLength={2000} placeholder={t("email-list.what_do_subscribers_get_optional")} value={newDesc} onChange={(e) => setNewDesc(e.target.value)} />
- <p className="mt-1 text-xs text-white/35">This is the offer copy on your join page — up to 2,000 characters, line breaks kept.</p>
+ <p className="mt-1 text-xs text-white/35">{t("email-list.this_is_the_offer_copy_on_your_join_page_up")}</p>
  <button className={tabBtn(true) + " mt-3"} onClick={createList} disabled={creating}>
  {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
- Create list — free
+ {t("email-list.create_list_free")}
  </button>
  </div>
  )}
@@ -1229,7 +1229,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <div>
  <p className="font-semibold">{l.name}</p>
  <a href={`/join/${l.handle}`} target="_blank" rel="noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-sm text-primary hover:underline">
- bowdownvisuals.com/join/{l.handle} <ExternalLink className="h-3 w-3" />
+ {t("email-list.bowdownvisuals_com_join")}{l.handle} <ExternalLink className="h-3 w-3" />
  </a>
  {l.description && <p className="mt-2 whitespace-pre-wrap text-sm text-white/50">{l.description}</p>}
  </div>
@@ -1245,7 +1245,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </div>
  {confirmDeleteId === l.id && (
  <div className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3">
- <p className="text-sm text-red-200">Delete this list and all its subscribers? This can't be undone.</p>
+ <p className="text-sm text-red-200">{t("email-list.delete_this_list_and_all_its_subscribers")}</p>
  <div className="mt-2 flex gap-2">
  <button
  onClick={() => deleteList(l.id)}
@@ -1253,13 +1253,13 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  className="inline-flex items-center gap-2 rounded-lg bg-red-500/80 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-60"
  >
  {deletingId === l.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
- Delete it
+ {t("worldCommerceStands.shopDiscountsDeleteIt")}
  </button>
  <button
  onClick={() => setConfirmDeleteId(null)}
  className="rounded-lg border border-white/15 px-3 py-1.5 text-sm text-white/70 hover:text-white"
  >
- Cancel
+ {t("common.cancel")}
  </button>
  </div>
  </div>
@@ -1278,8 +1278,8 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  {activeList && (
  <div className={`${cardClass} mt-6`}>
  <div className="flex flex-wrap items-center justify-between gap-3">
- <h3 className="flex items-center gap-2 font-semibold"><PenLine className="h-4 w-4 text-primary" />List details — {activeList.name}</h3>
- <select aria-label="Choose a list"
+ <h3 className="flex items-center gap-2 font-semibold"><PenLine className="h-4 w-4 text-primary" />{t("email-list.list_details")} {activeList.name}</h3>
+ <select aria-label={t("email-list.choose_a_list")}
  value={activeListId}
  onChange={(e) => setActiveListId(e.target.value)}
  className="rounded-xl border border-white/10 bg-black/60 px-4 py-2 text-sm text-white outline-none focus:border-primary/60"
@@ -1290,17 +1290,17 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </select>
  </div>
  <p className="mt-1 text-sm text-white/50">
- The name and offer copy for this list. The description is what visitors read on the join page — line breaks are kept.
+ {t("email-list.the_name_and_offer_copy_for_this_list_the")}
  </p>
- <p className="mt-2 text-xs text-white/35">Join page: bowdownvisuals.com/join/{activeList.handle} — the handle is the list's address and can't be changed.</p>
- <input aria-label="List name" className={inputClass + " mt-3"} placeholder="List name" value={editName} maxLength={120} onChange={(e) => setEditName(e.target.value)} />
- <textarea aria-label="What do subscribers get?" className={inputClass + " mt-3"} rows={4} maxLength={2000} placeholder="What do subscribers get?" value={editDesc} onChange={(e) => setEditDesc(e.target.value)} />
- <p className="mt-1 text-xs text-white/35">Up to 2,000 characters. Leave empty to show no offer copy on the join page.</p>
+ <p className="mt-2 text-xs text-white/35">{t("email-list.join_page_bowdownvisuals_com_join")}{activeList.handle} — the handle is the list's address and can't be changed.</p>
+ <input aria-label={t("worldRemainder.mvhListName")} className={inputClass + " mt-3"} placeholder="List name" value={editName} maxLength={120} onChange={(e) => setEditName(e.target.value)} />
+ <textarea aria-label={t("email-list.what_do_subscribers_get")} className={inputClass + " mt-3"} rows={4} maxLength={2000} placeholder="What do subscribers get?" value={editDesc} onChange={(e) => setEditDesc(e.target.value)} />
+ <p className="mt-1 text-xs text-white/35">{t("email-list.up_to_2_000_characters_leave_empty_to_show")}</p>
  <button className={tabBtn(true) + " mt-4"} onClick={saveListDetails} disabled={savingDetails}>
  {savingDetails ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
- Save list details
+ {t("email-list.save_list_details")}
  </button>
- {detailsSaved && <span className="ml-3 text-sm font-semibold text-emerald-400">Saved ✓</span>}
+ {detailsSaved && <span className="ml-3 text-sm font-semibold text-emerald-400">{t("discord-bot.saved")}</span>}
  </div>
  )}
 
@@ -1308,8 +1308,8 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  {activeList && (
  <div className={`${cardClass} mt-6`}>
  <div className="flex flex-wrap items-center justify-between gap-3">
- <h3 className="flex items-center gap-2 font-semibold"><Mail className="h-4 w-4 text-primary" />Welcome emails — {activeList.name}</h3>
- <select aria-label="Choose a list"
+ <h3 className="flex items-center gap-2 font-semibold"><Mail className="h-4 w-4 text-primary" />{t("email-list.welcome_emails")} {activeList.name}</h3>
+ <select aria-label={t("email-list.choose_a_list")}
  value={activeListId}
  onChange={(e) => setActiveListId(e.target.value)}
  className="rounded-xl border border-white/10 bg-black/60 px-4 py-2 text-sm text-white outline-none focus:border-primary/60"
@@ -1330,7 +1330,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  { n: 3, subject: w3Subject, setSubject: setW3Subject, body: w3Body, setBody: setW3Body },
  ] as const).map((s) => (
  <div key={s.n} className="mt-4 rounded-xl border border-white/10 bg-black/40 p-4">
- <p className="text-xs font-semibold uppercase tracking-widest text-white/40">Step {s.n}{s.n === 1 ? " — on signup" : s.n === 2 ? " — +24 hours" : " — +72 hours after step 2"}</p>
+ <p className="text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.step")} {s.n}{s.n === 1 ? " — on signup" : s.n === 2 ? " — +24 hours" : " — +72 hours after step 2"}</p>
  <input aria-label={`Step ${s.n} subject`} className={inputClass + " mt-2"} placeholder={`Step ${s.n} subject`} value={s.subject} maxLength={200} onChange={(e) => s.setSubject(e.target.value)} />
  <textarea aria-label={`Step ${s.n} body — write it like you'd text a friend. Line breaks are kept.`} className={inputClass + " mt-2"} rows={5} placeholder={`Step ${s.n} body — write it like you'd text a friend. Line breaks are kept.`} value={s.body} maxLength={20000} onChange={(e) => s.setBody(e.target.value)} />
  </div>
@@ -1338,9 +1338,9 @@ const [engagementNonce, setEngagementNonce] = useState(0);
 
  <button className={tabBtn(true) + " mt-4"} onClick={saveWelcome} disabled={savingWelcome}>
  {savingWelcome ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
- Save welcome emails
+ {t("email-list.save_welcome_emails")}
  </button>
- {welcomeSaved && <span className="ml-3 text-sm font-semibold text-emerald-400">Saved ✓</span>}
+ {welcomeSaved && <span className="ml-3 text-sm font-semibold text-emerald-400">{t("discord-bot.saved")}</span>}
  </div>
  )}
  </div>
@@ -1356,14 +1356,14 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <textarea aria-label={t("email-list.what_s_the_newsletter_about_e_g")} className={inputClass + " mt-4"} rows={3} placeholder={t("email-list.what_s_the_newsletter_about_e_g")} value={nlTopic} onChange={(e) => setNlTopic(e.target.value)} />
 
  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
- {TONES.map((t) => (
+ {TONES.map((tone) => (
  <button
- key={t.key}
- onClick={() => setNlTone(t.key)}
- className={`rounded-xl border p-3 text-left transition ${nlTone === t.key ? "border-primary/60 bg-primary/10" : "border-white/10 bg-white/[0.02] hover:border-white/25"}`}
+ key={tone.key}
+ onClick={() => setNlTone(tone.key)}
+ className={`rounded-xl border p-3 text-left transition ${nlTone === tone.key ? "border-primary/60 bg-primary/10" : "border-white/10 bg-white/[0.02] hover:border-white/25"}`}
  >
- <p className="text-sm font-semibold">{t.label}</p>
- <p className="text-xs text-white/40">{t.blurb}</p>
+ <p className="text-sm font-semibold">{t(tone.label)}</p>
+ <p className="text-xs text-white/40">{t(tone.blurb)}</p>
  </button>
  ))}
  </div>
@@ -1372,7 +1372,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
 
  <button className={tabBtn(true) + " mt-4"} onClick={generateNewsletter} disabled={nlLoading}>
  {nlLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <PenLine className="h-4 w-4" />}
- Write my newsletter · 100 Visual Bucs
+ {t("email-list.write_my_newsletter_100_visual_bucs")}
  </button>
  </div>
 
@@ -1462,8 +1462,8 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <h3 className="font-semibold">{t("email-list.campaign_history")}</h3>
  {panelFailed.campaigns ? (
  <p className="mt-2 text-sm text-red-300" data-testid="email-campaigns-error">
- Campaign history couldn&apos;t load.{" "}
- <button type="button" className="font-bold underline" onClick={() => setEngagementNonce((n) => n + 1)}>Try again</button>
+ {t("email-list.campaign_history_couldn_t_load")}{" "}
+ <button type="button" className="font-bold underline" onClick={() => setEngagementNonce((n) => n + 1)}>{t("shop.retryLoad")}</button>
  </p>
  ) : campaigns.length === 0 ? (
  <p className="mt-2 text-sm text-white/45">{t("email-list.no_campaigns_yet")}</p>
@@ -1493,8 +1493,8 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <p className="mt-1 text-sm text-white/50">{t("email-list.automations_intro")}</p>
  {panelFailed.automations ? (
  <p className="mt-2 text-sm text-red-300" data-testid="email-automations-error">
- Automations couldn&apos;t load.{" "}
- <button type="button" className="font-bold underline" onClick={() => setEngagementNonce((n) => n + 1)}>Try again</button>
+ {t("email-list.automations_couldn_t_load")}{" "}
+ <button type="button" className="font-bold underline" onClick={() => setEngagementNonce((n) => n + 1)}>{t("shop.retryLoad")}</button>
  </p>
  ) : automations.length === 0 ? (
  <p className="mt-2 text-sm text-white/45">{t("email-list.automations_loading")}</p>
@@ -1574,7 +1574,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  {kwFailed ? (
  <p className="mt-2 text-sm text-red-300" data-testid="keyword-automations-error">
  {t("email-list.kw_error_load")}{" "}
- <button type="button" className="font-bold underline" onClick={() => setKwNonce((n) => n + 1)}>Try again</button>
+ <button type="button" className="font-bold underline" onClick={() => setKwNonce((n) => n + 1)}>{t("shop.retryLoad")}</button>
  </p>
  ) : (
  <>
@@ -1658,7 +1658,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  {t("email-list.kw_capture_label")}
  </label>
  {kwCapture && (
- <select aria-label="Keyword signup list"
+ <select aria-label={t("email-list.keyword_signup_list")}
  value={kwListId || activeListId}
  onChange={(e) => setKwListId(e.target.value)}
  className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm text-white outline-none focus:border-primary/60"
@@ -1734,7 +1734,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <h3 className="flex items-center gap-2 font-semibold"><ExternalLink className="h-4 w-4 text-primary" />{t("email-list.hosted_landing_page")}</h3>
  <p className="mt-1 text-sm text-white/50">{t("email-list.send_fans_here_no_website_needed")}</p>
  <div className="mt-3 flex items-center gap-2">
- <code className={`flex-1 min-w-0 truncate rounded-xl px-4 py-3 text-sm ${isLight ? "bg-[#F7ECD2]/80 text-[#7A5A12]" : "bg-black/60 text-primary"}`}>bowdownvisuals.com/join/{activeList.handle}</code>
+ <code className={`flex-1 min-w-0 truncate rounded-xl px-4 py-3 text-sm ${isLight ? "bg-[#F7ECD2]/80 text-[#7A5A12]" : "bg-black/60 text-primary"}`}>{t("email-list.bowdownvisuals_com_join")}{activeList.handle}</code>
  <button onClick={() => copyText("landing", `https://bowdownvisuals.com/join/${activeList.handle}`)} className="rounded-xl border border-white/10 p-3 text-white/60 hover:text-white" title={t("email-list.copy_link")}>
  {copied === "landing" ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
  </button>

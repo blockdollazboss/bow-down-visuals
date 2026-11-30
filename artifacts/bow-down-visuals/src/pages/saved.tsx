@@ -6,6 +6,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { apiJson, type FeedPost, type SocialAuthor } from "@/lib/social-api";
 import { PostCard } from "@/components/social/PostCard";
 import { Avatar } from "@/components/social/Avatar";
+import { useTranslation } from "react-i18next";
 
 interface SaveItem {
   kind: string;
@@ -19,6 +20,7 @@ interface SaveItem {
 
 /* ─── /saved — bookmarks: posts, profiles, sounds, videos ───────────────── */
 export default function SavedPage() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [saves, setSaves] = useState<SaveItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,7 +28,7 @@ export default function SavedPage() {
   const [retryNonce, setRetryNonce] = useState(0);
   const [tab, setTab] = useState<"all" | "post" | "profile" | "track" | "video">("all");
 
-  usePageTitle("Saved", "Your bookmarks — posts, creators, sounds, and videos.");
+  usePageTitle(t("nav.saved"), t("saved.your_bookmarks_posts_creators_sounds_and"));
 
   useEffect(() => {
     setLoading(true);
@@ -44,9 +46,9 @@ export default function SavedPage() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-4 pb-24 pt-6">
       <h1 className="mb-1 flex items-center gap-2 text-2xl font-black text-white">
-        <Bookmark className="h-6 w-6 text-[#d4af37]" /> Saved
+        <Bookmark className="h-6 w-6 text-[#d4af37]" /> {t("nav.saved")}
       </h1>
-      <p className="mb-4 text-xs text-neutral-500">Everything you bookmarked, one tap away.</p>
+      <p className="mb-4 text-xs text-neutral-500">{t("saved.everything_you_bookmarked_one_tap_away")}</p>
 
       <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
         {(["all", "post", "profile", "track", "video"] as const).map((t) => (
@@ -73,18 +75,18 @@ export default function SavedPage() {
       {!loading && loadError && (
         <div className="rounded-2xl border border-[#d4af37]/40 bg-[#111] p-10 text-center">
           <AlertTriangle className="mx-auto h-10 w-10 text-[#d4af37]" />
-          <p className="mt-3 font-bold text-white">Couldn't load your saved items.</p>
-          <p className="mt-1 text-sm text-neutral-400">Something went wrong on our end — your bookmarks are safe, this page just couldn't reach them.</p>
+          <p className="mt-3 font-bold text-white">{t("saved.couldn_t_load_your_saved_items")}</p>
+          <p className="mt-1 text-sm text-neutral-400">{t("saved.something_went_wrong_on_our_end_your")}</p>
           <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-6 py-2.5 font-bold text-black hover:brightness-110">
-            <RotateCcw className="h-4 w-4" /> Try again
+            <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
           </button>
         </div>
       )}
 
       {!loading && !loadError && filtered.length === 0 && (
         <div className="rounded-2xl border border-[#2a2a2a] bg-[#111] p-10 text-center">
-          <p className="text-lg font-bold text-white">Nothing saved here yet 🦈</p>
-          <p className="mt-2 text-sm text-neutral-400">Tap the bookmark on any post, sound, video, or creator to stash it here.</p>
+          <p className="text-lg font-bold text-white">{t("saved.nothing_saved_here_yet")}</p>
+          <p className="mt-2 text-sm text-neutral-400">{t("saved.tap_the_bookmark_on_any_post_sound_video_or")}</p>
           {/* The copy names the filler (posts, sounds, videos,
               creators) but none of it lives on this page — without a
               door the empty state is a dead end. */}
@@ -93,7 +95,7 @@ export default function SavedPage() {
             data-testid="saved-explore-door"
             className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-6 py-2.5 font-bold text-black hover:brightness-110"
           >
-            <Compass className="h-4 w-4" /> Explore what's out there
+            <Compass className="h-4 w-4" /> {t("saved.explore_what_s_out_there")}
           </Link>
         </div>
       )}
@@ -134,7 +136,7 @@ export default function SavedPage() {
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold text-white">{s.track.title}</span>
-                  <span className="block text-xs text-neutral-500">Sound · tap to listen</span>
+                  <span className="block text-xs text-neutral-500">{t("saved.sound_tap_to_listen")}</span>
                 </span>
               </Link>
             );
@@ -155,7 +157,7 @@ export default function SavedPage() {
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold text-white">{s.video.title}</span>
-                  <span className="block text-xs text-neutral-500">Video · tap to watch</span>
+                  <span className="block text-xs text-neutral-500">{t("saved.video_tap_to_watch")}</span>
                 </span>
               </Link>
             );

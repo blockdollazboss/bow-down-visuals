@@ -15,6 +15,7 @@ import {
   type ExploreData as ExploreDataShape,
   type ExploreSectionName,
 } from "@/lib/explore-data";
+import { useTranslation } from "react-i18next";
 
 /* ─── /explore — the best of everything ───────────────────────────────────
    Blended grid: trending shorts, rising creators, hot posts, upcoming
@@ -47,12 +48,13 @@ function Section({ icon: Icon, title, blurb, children, link, linkLabel }: {
 }
 
 export default function Explore() {
+  const { t } = useTranslation();
   const api = useCommunityApi();
   const [data, setData] = useState<ExploreData | null>(null);
   const [failedSections, setFailedSections] = useState<ExploreSectionName[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  usePageTitle("Explore", "The hottest shorts, rising creators, loudest posts, next events, and liveliest groups — all in one place.");
+  usePageTitle(t("nav.explore"), t("explore.the_hottest_shorts_rising_creators_loudest"));
 
   async function load() {
     setLoading(true); setError(null);
@@ -66,7 +68,7 @@ export default function Explore() {
       if (isExploreTotalFailure(raw)) {
         setData(null);
         setFailedSections([]);
-        setError("Couldn't load Explore — try again.");
+        setError(t("explore.couldn_t_load_explore_try_again"));
         return;
       }
       setFailedSections(exploreFailedSections(raw));
@@ -77,7 +79,7 @@ export default function Explore() {
   }
   useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
-  if (loading) return <div className="min-h-screen bg-black text-white"><Loading label="Scouting the scene" /></div>;
+  if (loading) return <div className="min-h-screen bg-black text-white"><Loading label={t("explore.scouting_the_scene")} /></div>;
   if (error || !data) return <div className="min-h-screen bg-black px-6 py-16 text-white"><ErrorBox message={error ?? "Explore failed."} onRetry={load} /></div>;
 
   const shorts = exploreSectionOrEmpty(data.shorts);
@@ -92,22 +94,22 @@ export default function Explore() {
     <div className="min-h-screen bg-black text-white">
       <div className="mx-auto max-w-6xl px-6 py-12">
         <div className="mb-10 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#e8c86a]">One page. Everything popping.</p>
-          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Explore</h1>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#e8c86a]">{t("explore.one_page_everything_popping")}</p>
+          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">{t("nav.explore")}</h1>
           <p className="mx-auto mt-3 max-w-xl text-white/60">
             The hottest shorts, rising creators, loudest posts, next events, and liveliest groups — all in one place. Share anything; your referral code rides along.
           </p>
-          <Link href="/home?view=drops" className="mt-3 inline-block text-xs font-semibold text-primary hover:underline">New drops →</Link>
+          <Link href="/home?view=drops" className="mt-3 inline-block text-xs font-semibold text-primary hover:underline">{t("explore.new_drops")}</Link>
           <div className="mt-5 flex items-center justify-center gap-5 text-xs font-semibold">
-            <Link href="/charts" className="text-white/60 transition hover:text-[#e8c86a]">Charts</Link>
-            <Link href="/browse" className="text-white/60 transition hover:text-[#e8c86a]">Browse</Link>
-            <Link href="/search" className="text-white/60 transition hover:text-[#e8c86a]">Search</Link>
+            <Link href="/charts" className="text-white/60 transition hover:text-[#e8c86a]">{t("worldBoards.chAriaCharts")}</Link>
+            <Link href="/browse" className="text-white/60 transition hover:text-[#e8c86a]">{t("collabs.tabBrowse")}</Link>
+            <Link href="/search" className="text-white/60 transition hover:text-[#e8c86a]">{t("common.search")}</Link>
           </div>
         </div>
 
         <LiveNowRail />
 
-        <Section icon={Flame} title="Trending shorts" blurb="Short clips pulling the most views right now." link="/shorts" linkLabel="All shorts">
+        <Section icon={Flame} title={t("worldSocialDesk.exploreTrendingShorts")} blurb={t("explore.short_clips_pulling_the_most_views_right_now")} link="/shorts" linkLabel={t("explore.all_shorts")}>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {shorts.slice(0, 6).map((s) => (
               <div key={s.id} className={card}>
@@ -117,14 +119,14 @@ export default function Explore() {
                   {s.view_count.toLocaleString()} views · {s.duration_sec}s · by{" "}
                   <Link href={profileLink(s.creator.slug)} className="text-[#e8c86a] hover:underline">{s.creator.display_name}</Link>
                 </p>
-                <div className="mt-3"><ShareButton path={profileLink(s.creator.slug)} label="Share" /></div>
+                <div className="mt-3"><ShareButton path={profileLink(s.creator.slug)} label={t("common.share")} /></div>
               </div>
             ))}
             {shorts.length === 0 && <p className="text-white/40">{failedSections.includes("shorts") ? "Couldn't load shorts right now — try again." : "No shorts trending yet."}</p>}
           </div>
         </Section>
 
-        <Section icon={TrendingUp} title="Rising creators" blurb="Creators climbing the fastest — follow before they blow." link="/charts" linkLabel="Creator charts">
+        <Section icon={TrendingUp} title={t("worldSocialDesk.exploreRisingCreators")} blurb={t("explore.creators_climbing_the_fastest_follow_before")} link="/charts" linkLabel={t("explore.creator_charts")}>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {creators.slice(0, 8).map((c) => (
               <div key={c.id} className={`${card} text-center`}>
@@ -132,10 +134,10 @@ export default function Explore() {
                   ? <img src={c.avatar_url} alt="" className="mx-auto h-16 w-16 rounded-full object-cover" />
                   : <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e8c86a]/20 text-2xl font-bold text-[#e8c86a]">{c.display_name[0]}</div>}
                 <Link href={profileLink(c.slug)} className="mt-2 block font-bold hover:text-[#e8c86a]">{c.display_name}</Link>
-                <p className="text-xs text-white/50">{c.vertical} · {c.follower_count.toLocaleString()} followers</p>
+                <p className="text-xs text-white/50">{c.vertical} · {c.follower_count.toLocaleString()} {t("artistSetup.statFollowers")}</p>
                 <div className="mt-3 flex items-center justify-center gap-2">
-                  <Link href={profileLink(c.slug)} className="rounded-full bg-[#e8c86a] px-3 py-1 text-xs font-bold text-black hover:bg-[#f5d67e]">View</Link>
-                  <ShareButton path={profileLink(c.slug)} label="Share" />
+                  <Link href={profileLink(c.slug)} className="rounded-full bg-[#e8c86a] px-3 py-1 text-xs font-bold text-black hover:bg-[#f5d67e]">{t("syncPitch.view")}</Link>
+                  <ShareButton path={profileLink(c.slug)} label={t("common.share")} />
                 </div>
               </div>
             ))}
@@ -143,7 +145,7 @@ export default function Explore() {
           </div>
         </Section>
 
-        <Section icon={MessageSquare} title="Hot posts" blurb="The loudest takes from group feeds." link="/groups" linkLabel="All groups">
+        <Section icon={MessageSquare} title={t("worldSocialDesk.exploreHotPosts")} blurb={t("explore.the_loudest_takes_from_group_feeds")} link="/groups" linkLabel={t("worldSocialDesk.groupsAllGroups")}>
           <div className="grid gap-4 sm:grid-cols-2">
             {posts.slice(0, 4).map((p) => (
               <div key={p.id} className={card}>
@@ -152,14 +154,14 @@ export default function Explore() {
                   {p.like_count} likes · {p.author?.displayName ?? "a member"} ·{" "}
                   <Link href={`/groups/${p.group.slug}`} className="text-[#e8c86a] hover:underline">{p.group.name}</Link> · {timeAgo(p.created_at)}
                 </p>
-                <div className="mt-3"><ShareButton path={`/groups/${p.group.slug}`} label="Share" /></div>
+                <div className="mt-3"><ShareButton path={`/groups/${p.group.slug}`} label={t("common.share")} /></div>
               </div>
             ))}
             {posts.length === 0 && <p className="text-white/40">{failedSections.includes("posts") ? "Couldn't load posts right now — try again." : "No posts heating up yet."}</p>}
           </div>
         </Section>
 
-        <Section icon={CalendarPlus} title="Upcoming events" blurb="Streams, drops, premieres — RSVP free." link="/events" linkLabel="All events">
+        <Section icon={CalendarPlus} title={t("worldSocialDesk.exploreUpcomingEvents")} blurb={t("explore.streams_drops_premieres_rsvp_free")} link="/events" linkLabel={t("explore.all_events")}>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {events.slice(0, 6).map((e) => (
               <div key={e.id} className={card}>
@@ -171,8 +173,8 @@ export default function Explore() {
                   <Link href={profileLink(e.host.slug)} className="text-[#e8c86a] hover:underline">{e.host.display_name}</Link>
                 </p>
                 <div className="mt-3 flex items-center gap-2">
-                  <Link href={`/events/${e.id}`} className="rounded-full bg-[#e8c86a] px-3 py-1 text-xs font-bold text-black hover:bg-[#f5d67e]">RSVP</Link>
-                  <ShareButton path={`/events/${e.id}`} label="Share" />
+                  <Link href={`/events/${e.id}`} className="rounded-full bg-[#e8c86a] px-3 py-1 text-xs font-bold text-black hover:bg-[#f5d67e]">{t("explore.rsvp")}</Link>
+                  <ShareButton path={`/events/${e.id}`} label={t("common.share")} />
                 </div>
               </div>
             ))}
@@ -180,17 +182,17 @@ export default function Explore() {
           </div>
         </Section>
 
-        <Section icon={Users} title="Active groups" blurb="The liveliest crews on the platform." link="/groups" linkLabel="All groups">
+        <Section icon={Users} title={t("worldSocialDesk.exploreActiveGroups")} blurb={t("explore.the_liveliest_crews_on_the_platform")} link="/groups" linkLabel={t("worldSocialDesk.groupsAllGroups")}>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {groups.slice(0, 6).map((g) => (
               <div key={g.id} className={card}>
                 {g.cover_url && <img src={g.cover_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="mb-3 h-28 w-full rounded-lg object-cover" />}
                 <Link href={`/groups/${g.slug}`} className="font-bold hover:text-[#e8c86a]">{g.name}</Link>
                 <p className="mt-1 line-clamp-2 text-xs text-white/50">{g.description}</p>
-                <p className="mt-1 text-xs text-white/50">{g.member_count.toLocaleString()} members</p>
+                <p className="mt-1 text-xs text-white/50">{g.member_count.toLocaleString()} {t("broadcast.memberOther")}</p>
                 <div className="mt-3 flex items-center gap-2">
-                  <Link href={`/groups/${g.slug}`} className="rounded-full bg-[#e8c86a] px-3 py-1 text-xs font-bold text-black hover:bg-[#f5d67e]">Join</Link>
-                  <ShareButton path={`/groups/${g.slug}`} label="Share" />
+                  <Link href={`/groups/${g.slug}`} className="rounded-full bg-[#e8c86a] px-3 py-1 text-xs font-bold text-black hover:bg-[#f5d67e]">{t("broadcast.join")}</Link>
+                  <ShareButton path={`/groups/${g.slug}`} label={t("common.share")} />
                 </div>
               </div>
             ))}
@@ -200,7 +202,7 @@ export default function Explore() {
 
         <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#e8c86a]/25 bg-[#0d0a02] p-5 text-sm text-white/60">
           <Clapperboard className="h-5 w-5 shrink-0 text-[#e8c86a]" />
-          <p>Want your work on this page? Post in a group, drop a short, host an event — the algorithm is just "what's popping." 🦈</p>
+          <p>{t("explore.want_your_work_on_this_page_post_in_a_group")}</p>
         </div>
       </div>
     </div>

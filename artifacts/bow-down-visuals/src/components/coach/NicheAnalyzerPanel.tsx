@@ -246,7 +246,7 @@ export default function NicheAnalyzerPanel() {
           targetAudience: "",
         }),
         overrideCost: IDEA_VALIDATOR_COST,
-        overrideFeature: "Idea Validator",
+        overrideFeature: t("nicheAnalyzerPanel.idea_validator"),
       });
       if (!res) return;
       const data = (await res.json().catch(() => ({}))) as ValidateResponse;

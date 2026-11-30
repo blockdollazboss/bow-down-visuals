@@ -109,9 +109,9 @@ const ghostBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-bold text-white/80 transition hover:border-primary/50 hover:text-white disabled:opacity-50";
 
 export default function CollabFinder() {
-  usePageTitle("Collabs", "Find collaboration partners — browse creator profiles and get AI-matched collab suggestions.");
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
+  usePageTitle(t("nav.collabs"), t("collabs.find_collaboration_partners_browse_creator"));
   const { user, getAccessToken } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
   /* Co-post notifications link here with ?tab=coposts (the approval
@@ -402,7 +402,7 @@ export default function CollabFinder() {
       if (r.status === "accepted" && r.fromUserId) {
         byUser.set(r.fromUserId, {
           userId: r.fromUserId,
-          displayName: r.fromDisplayName ?? "Creator",
+          displayName: r.fromDisplayName ?? t("splits.creatorFallback"),
           collabRequestId: r.id,
         });
       }
@@ -411,7 +411,7 @@ export default function CollabFinder() {
       if (r.status === "accepted" && r.toUserId) {
         byUser.set(r.toUserId, {
           userId: r.toUserId,
-          displayName: r.toDisplayName ?? "Creator",
+          displayName: r.toDisplayName ?? t("splits.creatorFallback"),
           collabRequestId: r.id,
         });
       }
@@ -439,11 +439,11 @@ export default function CollabFinder() {
     { key: "browse", label: t("collabs.tabBrowse"), icon: Search },
     { key: "profile", label: t("collabs.tabProfile"), icon: UserRound },
     { key: "match", label: t("collabs.tabMatch"), icon: Sparkles },
-    { key: "matches", label: "Collab Match", icon: HeartHandshake },
+    { key: "matches", label: t("collabs.collab_match"), icon: HeartHandshake },
     { key: "inbox", label: pendingCount > 0 ? t("collabs.tabInboxWithCount", { count: pendingCount }) : t("collabs.tabInbox"), icon: Inbox },
-    { key: "coposts", label: "Co-posts", icon: Megaphone },
-    { key: "coreleases", label: "Co-releases", icon: Disc3 },
-    { key: "featureverse", label: "Feature Verse", icon: Mic2 },
+    { key: "coposts", label: t("collabs.co_posts"), icon: Megaphone },
+    { key: "coreleases", label: t("collabs.co_releases"), icon: Disc3 },
+    { key: "featureverse", label: t("features.registry.feature-verse.name"), icon: Mic2 },
   ];
 
   return (
@@ -494,7 +494,7 @@ export default function CollabFinder() {
         {user && tab === "browse" && (
           <section>
             <div className="mb-5 flex flex-wrap items-center gap-3">
-              <select aria-label="Filter by niche" value={nicheFilter} onChange={(e) => setNicheFilter(e.target.value)} className="rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white outline-none focus:border-amber-400/60">
+              <select aria-label={t("collabs.filter_by_niche")} value={nicheFilter} onChange={(e) => setNicheFilter(e.target.value)} className="rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white outline-none focus:border-amber-400/60">
                 <option value="">{t("collabs.allNiches")}</option>
                 {NICHES.map((n) => (
                   <option key={n} value={n}>{NicheLabel(n)}</option>
@@ -507,16 +507,16 @@ export default function CollabFinder() {
             ) : browseLoadError ? (
               <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
                 <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-                <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load creators.</p>
+                <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("collabs.couldn_t_load_creators")}</p>
                 <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-                  Something went wrong on our end — the creators are out there, this page just couldn't reach them.
+                  {t("collabs.something_went_wrong_on_our_end_the")}
                 </p>
                 <button
                   type="button"
                   onClick={() => loadBrowse()}
                   className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
                 >
-                  <RotateCcw className="h-4 w-4" /> Try again
+                  <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
                 </button>
               </div>
             ) : profiles.length === 0 ? (
@@ -600,7 +600,7 @@ export default function CollabFinder() {
                         </select>
                         <input aria-label={t("collabs.followersPlaceholder")} value={row.followers} onChange={(e) => setPlatformRows(platformRows.map((r, j) => j === i ? { ...r, followers: e.target.value.replace(/[^0-9]/g, "") } : r))} placeholder={t("collabs.followersPlaceholder")} inputMode="numeric" className={inputClass} />
                         {platformRows.length > 1 && (
-                          <button aria-label="Remove platform" onClick={() => setPlatformRows(platformRows.filter((_, j) => j !== i))} className="rounded-xl border border-white/10 px-3 text-white/50 hover:text-red-400">✕</button>
+                          <button aria-label={t("collabs.remove_platform")} onClick={() => setPlatformRows(platformRows.filter((_, j) => j !== i))} className="rounded-xl border border-white/10 px-3 text-white/50 hover:text-red-400">✕</button>
                         )}
                       </div>
                     ))}
@@ -701,16 +701,16 @@ export default function CollabFinder() {
             ) : inboxLoadError ? (
               <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
                 <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-                <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load your inbox.</p>
+                <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("collabs.couldn_t_load_your_inbox")}</p>
                 <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-                  Something went wrong on our end — your collab requests are safe, this page just couldn't reach them.
+                  {t("collabs.something_went_wrong_on_our_end_your_collab")}
                 </p>
                 <button
                   type="button"
                   onClick={() => loadInbox()}
                   className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
                 >
-                  <RotateCcw className="h-4 w-4" /> Try again
+                  <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
                 </button>
               </div>
             ) : (
@@ -741,10 +741,10 @@ export default function CollabFinder() {
                           {r.status === "accepted" && r.fromUserId && (
                             <div className="flex flex-wrap gap-2">
                               <button onClick={() => startCoPost(r.fromUserId!)} className={ghostBtn}>
-                                <Megaphone className="h-4 w-4" /> Start a co-post
+                                <Megaphone className="h-4 w-4" /> {t("coPostsPanel.start_a_co_post")}
                               </button>
                               <button onClick={() => startCoRelease(r.fromUserId!)} className={ghostBtn}>
-                                <Disc3 className="h-4 w-4" /> Start a co-release
+                                <Disc3 className="h-4 w-4" /> {t("collabs.start_a_co_release")}
                               </button>
                             </div>
                           )}
@@ -769,10 +769,10 @@ export default function CollabFinder() {
                           {r.status === "accepted" && r.toUserId && (
                             <div className="mt-3 flex flex-wrap gap-2">
                               <button onClick={() => startCoPost(r.toUserId!)} className={ghostBtn}>
-                                <Megaphone className="h-4 w-4" /> Start a co-post
+                                <Megaphone className="h-4 w-4" /> {t("coPostsPanel.start_a_co_post")}
                               </button>
                               <button onClick={() => startCoRelease(r.toUserId!)} className={ghostBtn}>
-                                <Disc3 className="h-4 w-4" /> Start a co-release
+                                <Disc3 className="h-4 w-4" /> {t("collabs.start_a_co_release")}
                               </button>
                             </div>
                           )}
@@ -823,7 +823,7 @@ export default function CollabFinder() {
                   </button>
                 ))}
               </div>
-              <textarea aria-label="Collab proposal" value={proposalText} onChange={(e) => setProposalText(e.target.value)} rows={6} maxLength={1000} className={inputClass} />
+              <textarea aria-label={t("collabs.collab_proposal")} value={proposalText} onChange={(e) => setProposalText(e.target.value)} rows={6} maxLength={1000} className={inputClass} />
               <div className="mt-4 flex items-center justify-between">
                 <button onClick={copyProposal} className={ghostBtn}>
                   {copied ? <CheckCircle2 className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}

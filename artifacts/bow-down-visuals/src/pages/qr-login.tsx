@@ -5,11 +5,13 @@ import { CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useTranslation } from "react-i18next";
 
 /* Mobile page opened by scanning a QR login code.
    Logged-in user confirms to sign in the desktop session. */
 export default function QRLoginApprove() {
-  usePageTitle("QR Sign-In", "Sign in to Bow Down Visuals by scanning a QR code from a signed-in device.");
+  const { t } = useTranslation();
+  usePageTitle(t("qrLogin.qr_sign_in"), t("qrLogin.sign_in_to_bow_down_visuals_by_scanning_a"));
   const [, setLocation] = useLocation();
   const { user, getAccessToken } = useAuth();
   const [token, setToken] = useState<string | null>(null);
@@ -18,13 +20,13 @@ export default function QRLoginApprove() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const t = params.get("token");
-    if (!t) {
-      setError("No token in QR code");
+    const tokenParam = params.get("token");
+    if (!tokenParam) {
+      setError(t("qrLogin.no_token_in_qr_code"));
       setStatus("error");
       return;
     }
-    setToken(t);
+    setToken(tokenParam);
     setStatus("confirm");
   }, []);
 
@@ -37,7 +39,7 @@ export default function QRLoginApprove() {
       // from the client.
       const jwt = await getAccessToken();
       if (!jwt) {
-        setError("Session expired — please log in again");
+        setError(t("qrLogin.session_expired_please_log_in_again"));
         setStatus("error");
         return;
       }
@@ -53,11 +55,11 @@ export default function QRLoginApprove() {
       if (res.ok && data.success) {
         setStatus("done");
       } else {
-        setError(apiErrorMessage(data, "Approval failed"));
+        setError(apiErrorMessage(data, t("qrLogin.approval_failed")));
         setStatus("error");
       }
     } catch {
-      setError("Network error");
+      setError(t("qrLogin.network_error"));
       setStatus("error");
     }
   };
@@ -68,28 +70,28 @@ export default function QRLoginApprove() {
         {!user ? (
           <>
             <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
-            <h1 className="text-xl font-bold mb-2">Please Sign In First</h1>
+            <h1 className="text-xl font-bold mb-2">{t("qrLogin.please_sign_in_first")}</h1>
             <p className="text-muted-foreground mb-6 text-sm">
-              You need to be logged in on this device to approve the QR sign-in.
+              {t("qrLogin.you_need_to_be_logged_in_on_this_device_to")}
             </p>
             <Button onClick={() => setLocation("/login")} className="w-full">
-              Go to Sign In
+              {t("signup.goToSignIn")}
             </Button>
           </>
         ) : status === "loading" ? (
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
         ) : status === "confirm" ? (
           <>
-            <h1 className="text-xl font-bold mb-2">Approve Sign-In?</h1>
+            <h1 className="text-xl font-bold mb-2">{t("qrLogin.approve_sign_in")}</h1>
             <p className="text-muted-foreground mb-6 text-sm">
-              A device is requesting to sign in to your Bow Down Visuals account. Approve only if this was you.
+              {t("qrLogin.a_device_is_requesting_to_sign_in_to_your")}
             </p>
             <div className="flex gap-3">
               <Button variant="outline" onClick={() => setLocation("/")} className="flex-1">
-                Deny
+                {t("qrLogin.deny")}
               </Button>
               <Button onClick={approve} className="flex-1">
-                Approve
+                {t("community.approve")}
               </Button>
             </div>
           </>
@@ -98,27 +100,27 @@ export default function QRLoginApprove() {
         ) : status === "done" ? (
           <>
             <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
-            <h1 className="text-xl font-bold mb-2">Approved!</h1>
-            <p className="text-muted-foreground mb-6 text-sm">Your other device is now signing in.</p>
+            <h1 className="text-xl font-bold mb-2">{t("qrLogin.approved_2")}</h1>
+            <p className="text-muted-foreground mb-6 text-sm">{t("qrLogin.your_other_device_is_now_signing_in")}</p>
             {/* Without a door this success state is a dead end — the
                 phone that scanned the code has nowhere to go next. */}
             <Button onClick={() => setLocation("/dashboard")} className="w-full" data-testid="qr-login-continue-door">
-              Continue to Bow Down Visuals
+              {t("qrLogin.continue_to_bow_down_visuals")}
             </Button>
           </>
         ) : (
           <>
             <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
-            <h1 className="text-xl font-bold mb-2">Something Went Wrong</h1>
+            <h1 className="text-xl font-bold mb-2">{t("qrLogin.something_went_wrong")}</h1>
             <p className="text-muted-foreground mb-6 text-sm">{error}</p>
             {/* Mirror the signed-out state above: a retry plus the
                 sign-in door, so a failed scan never strands the user. */}
             <div className="flex gap-3">
               <Button variant="outline" onClick={() => window.location.reload()} className="flex-1" data-testid="qr-login-retry-door">
-                Try Again
+                {t("common.tryAgain")}
               </Button>
               <Button onClick={() => setLocation("/login")} className="flex-1" data-testid="qr-login-signin-door">
-                Back to Sign In
+                {t("auth.backToSignIn")}
               </Button>
             </div>
           </>

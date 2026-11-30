@@ -31,6 +31,7 @@ interface MemberInfo {
 }
 
 export default function RoyalCourtPicker() {
+  const { t } = useTranslation();
   const [courtIds, setCourtIds] = useState<string[]>([]);
   const [info, setInfo] = useState<Map<string, MemberInfo>>(new Map());
   const [candidates, setCandidates] = useState<CourtCandidate[]>([]);
@@ -41,7 +42,6 @@ export default function RoyalCourtPicker() {
   const [retryNonce, setRetryNonce] = useState(0);
   const [saving, setSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
-  const { t } = useTranslation();
   const [saveError, setSaveError] = useState<string | null>(null);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -81,16 +81,14 @@ export default function RoyalCourtPicker() {
           setLoadError(
             status === 404
               ? t("royalCourtPicker.profileFirst")
-              : t("royalCourtPicker.loadFailed"),
-          );
+              : t("royalCourtPicker.loadFailed"),          );
         }
         if (sources.candidates) {
           remember(sources.candidates);
           setCandidates(sources.candidates);
           setCandidatesError(null);
         } else if (sources.court) {
-          setCandidatesError(t("royalCourtPicker.candidatesFailed"));
-        }
+          setCandidatesError(t("royalCourtPicker.candidatesFailed"));        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -149,8 +147,7 @@ export default function RoyalCourtPicker() {
       setCourtIds(saved.map((m) => m.profileId));
       setSavedMessage(courtSaveSummary(saved));
     } catch (err) {
-      setSaveError(plainErrorText(err, t("royalCourtPicker.saveFailed")));
-    } finally {
+      setSaveError(plainErrorText(err, t("royalCourtPicker.saveFailed")));    } finally {
       setSaving(false);
     }
   };
@@ -165,7 +162,6 @@ export default function RoyalCourtPicker() {
       </p>
 
       {loading && <p className="py-4 text-center text-sm text-white/40">{t("royalCourtPicker.loading")}</p>}
-
       {!loading && loadError && (
         <div className="flex flex-col items-center gap-2 py-4 text-center">
           <AlertTriangle className="h-6 w-6 text-amber-400" />
@@ -175,8 +171,7 @@ export default function RoyalCourtPicker() {
             onClick={() => setRetryNonce((n) => n + 1)}
             className="mt-1 inline-flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2 text-xs font-bold text-black transition hover:scale-105"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> {t("royalCourtPicker.retry")}
-          </button>
+            <RotateCcw className="h-3.5 w-3.5" /> {t("royalCourtPicker.retry")}          </button>
         </div>
       )}
 
@@ -185,8 +180,7 @@ export default function RoyalCourtPicker() {
           {/* ── Current Court, in rank order ── */}
           {courtIds.length === 0 ? (
             <p className="mb-3 rounded-lg border border-dashed border-white/15 px-3 py-3 text-center text-xs text-white/40">
-              {t("royalCourtPicker.empty")}
-            </p>
+              {t("royalCourtPicker.empty")}            </p>
           ) : (
             <ol className="mb-3 space-y-1.5">
               {courtIds.map((id, i) => {
@@ -205,8 +199,7 @@ export default function RoyalCourtPicker() {
                       <span className="block truncate text-sm font-semibold text-white">{m?.displayName ?? t("royalCourtPicker.creatorFallback")}</span>
                       {m && !m.isPublic && (
                         <span className="block text-[11px] text-amber-300/80">
-                          {t("royalCourtPicker.privateNote")}
-                        </span>
+                          {t("royalCourtPicker.privateNote")}                        </span>
                       )}
                     </span>
                     <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("royalCourtPicker.moveUpAria", { name: m?.displayName ?? t("royalCourtPicker.memberFallback") })} className="rounded p-1 text-white/60 transition hover:text-amber-300 disabled:opacity-25">
@@ -230,13 +223,11 @@ export default function RoyalCourtPicker() {
             <input aria-label={t("royalCourtPicker.searchLabel")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("royalCourtPicker.searchLabel")}
-              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/30"
+              placeholder={t("royalCourtPicker.searchLabel")}              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/30"
             />
           </div>
           <p className="mb-2 text-[11px] uppercase tracking-widest text-white/35">
-            {query.trim() ? t("royalCourtPicker.searchResults") : t("royalCourtPicker.followingLabel")}
-          </p>
+            {query.trim() ? t("royalCourtPicker.searchResults") : t("royalCourtPicker.followingLabel")}          </p>
           {candidatesError ? (
             <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5">
               <p className="text-xs text-red-200">{candidatesError}</p>
@@ -245,15 +236,13 @@ export default function RoyalCourtPicker() {
                 onClick={() => setRetryNonce((n) => n + 1)}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-red-100 underline underline-offset-2 hover:text-white"
               >
-                <RotateCcw className="h-3.5 w-3.5" /> {t("royalCourtPicker.retry")}
-              </button>
+                <RotateCcw className="h-3.5 w-3.5" /> {t("royalCourtPicker.retry")}              </button>
             </div>
           ) : candidates.length === 0 ? (
             <p className="mb-3 text-xs text-white/40">
               {query.trim()
                 ? t("royalCourtPicker.noSearchMatch")
-                : t("royalCourtPicker.notFollowing")}
-            </p>
+                : t("royalCourtPicker.notFollowing")}            </p>
           ) : (
             <div className="mb-3 flex flex-wrap gap-2">
               {candidates.map((c) => {
@@ -279,16 +268,14 @@ export default function RoyalCourtPicker() {
                           : "rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-black transition hover:scale-105 disabled:opacity-30 disabled:hover:scale-100"
                       }
                     >
-                      {crowned ? t("royalCourtPicker.seatedButton") : t("royalCourtPicker.seatButton")}
-                    </button>
+                      {crowned ? t("royalCourtPicker.seatedButton") : t("royalCourtPicker.seatButton")}                    </button>
                   </span>
                 );
               })}
             </div>
           )}
           {courtIds.length >= MAX_COURT_MEMBERS && (
-            <p className="mb-3 text-xs text-amber-300/80">{t("royalCourtPicker.fullNote", { max: MAX_COURT_MEMBERS })}</p>
-          )}
+            <p className="mb-3 text-xs text-amber-300/80">{t("royalCourtPicker.fullNote", { max: MAX_COURT_MEMBERS })}</p>          )}
 
           {/* ── Save + confirmation ── */}
           <div className="flex flex-wrap items-center gap-3">
@@ -298,8 +285,7 @@ export default function RoyalCourtPicker() {
               disabled={saving}
               className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-50"
             >
-              {saving ? t("royalCourtPicker.savingButton") : t("royalCourtPicker.saveButton")}
-            </button>
+              {saving ? t("royalCourtPicker.savingButton") : t("royalCourtPicker.saveButton")}            </button>
             {savedMessage && (
               <span className="inline-flex items-start gap-1.5 text-xs font-semibold text-emerald-300">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {savedMessage}
@@ -309,13 +295,11 @@ export default function RoyalCourtPicker() {
               <span className="inline-flex items-center gap-2 text-xs font-semibold text-red-300">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> {saveError}
                 <button type="button" onClick={save} className="underline underline-offset-2 hover:text-red-200">
-                  {t("royalCourtPicker.retryLink")}
-                </button>
+                  {t("royalCourtPicker.retryLink")}                </button>
               </span>
             )}
             {!savedMessage && !saveError && (
-              <span className="text-xs text-white/35">{t("royalCourtPicker.hint")}</span>
-            )}
+              <span className="text-xs text-white/35">{t("royalCourtPicker.hint")}</span>            )}
           </div>
         </>
       )}

@@ -23,18 +23,18 @@ import { SocialProofBand } from "@/components/SocialProofBand";
    lists from there so the two can never drift apart. */
 
 const FAQS = [
-  { q: "Is the Android app free?", a: "Yes — the app itself is free. AI features inside use your site's Visual Bucs at the same rates as the website." },
-  { q: "Is sideloading safe?", a: "The APK is built by us from the same code as the website and signed with our key. You can verify the signature matches future updates." },
-  { q: "Do I need an account?", a: "Yes — both the app and the extension sign in with your Bow Down Visuals account, so everything carries over." },
-  { q: "Will it be on the Play Store?", a: "Eventually. Sideloading gets it in your hands today without waiting on store review." },
-  { q: "What about iPhone?", a: "No App Store download needed — open bowdownvisuals.com in Safari, tap Share → Add to Home Screen, and the full studio installs as a web app on your home screen." },
-  { q: "Can I install it from Chrome?", a: "Yes — open bowdownvisuals.com in Chrome on Android, tap the three-dot menu → Install app, and it installs to your home screen with no download. It stays updated automatically." },
+  { q: "download.is_the_android_app_free", a: "download.yes_the_app_itself_is_free_ai_features" },
+  { q: "download.is_sideloading_safe", a: "download.the_apk_is_built_by_us_from_the_same_code" },
+  { q: "download.do_i_need_an_account", a: "download.yes_both_the_app_and_the_extension_sign_in" },
+  { q: "download.will_it_be_on_the_play_store", a: "download.eventually_sideloading_gets_it_in_your" },
+  { q: "download.what_about_iphone", a: "download.no_app_store_download_needed_open" },
+  { q: "download.can_i_install_it_from_chrome", a: "download.yes_open_bowdownvisuals_com_in_chrome_on" },
 ];
 
 export default function Download() {
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
-  usePageTitle(t("download.metaTitle"), "Download Bow Down Visuals for Android and the Thy Cheat Code Chrome extension.");
+  usePageTitle(t("download.metaTitle"), t("download.download_bow_down_visuals_for_android_and"));
   const onAndroid = typeof navigator !== "undefined" && isAndroidDevice();
   const onIOS = typeof navigator !== "undefined" && isIOSDevice();
   const onChromeMobile = typeof navigator !== "undefined" && isChromeMobile();
@@ -44,7 +44,7 @@ export default function Download() {
       <JsonLd data={{
         "@context": "https://schema.org",
         "@type": "WebPage",
-        name: "Download — Android App & Chrome Extension",
+        name: t("download.metaTitle"),
         url: "https://bowdownvisuals.com/download",
       }} />
       <div className="mx-auto max-w-4xl px-6 py-16">
@@ -111,12 +111,12 @@ export default function Download() {
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#c9a84c]/40 bg-[#c9a84c]/10 mb-6">
                 <Share className={`h-7 w-7 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />
               </div>
-              <h2 className="text-2xl font-bold mb-2">iPhone & iPad</h2>
-              <p className={`text-sm mb-6 ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>Install the full studio as a web app — no App Store needed.</p>
+              <h2 className="text-2xl font-bold mb-2">{t("appPage.iosTitle")}</h2>
+              <p className={`text-sm mb-6 ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("appPage.iosBody")}</p>
               <ul className={`space-y-2 mb-8 text-sm ${isLight ? "text-[#4A3B1E]" : "text-white/70"}`}>
-                <li className="flex items-center gap-2"><Check className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />Full studio, full-screen from your home screen</li>
-                <li className="flex items-center gap-2"><Check className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />Daily bonus & hourly crate on the go</li>
-                <li className="flex items-center gap-2"><Check className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />Same account, same credits</li>
+                <li className="flex items-center gap-2"><Check className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />{t("appPage.iosPoint1")}</li>
+                <li className="flex items-center gap-2"><Check className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />{t("appPage.androidPoint2")}</li>
+                <li className="flex items-center gap-2"><Check className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />{t("download.same_account_same_credits_2")}</li>
               </ul>
               <Button
                 className="w-full bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110 text-base py-6"
@@ -125,10 +125,10 @@ export default function Download() {
                   document.getElementById("ios-install-steps")?.scrollIntoView({ behavior: "smooth" });
                 }}
               >
-                <Share className="h-5 w-5 mr-2" />Show me how
+                <Share className="h-5 w-5 mr-2" />{t("appPage.showMeHow")}
               </Button>
               {onIOS && (
-                <p className={`mt-3 text-center text-xs ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>You're on iOS — this one's for you.</p>
+                <p className={`mt-3 text-center text-xs ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{t("download.you_re_on_ios_this_one_s_for_you")}</p>
               )}
             </div>
           </LuxReveal>
@@ -139,12 +139,12 @@ export default function Download() {
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#c9a84c]/40 bg-[#c9a84c]/10 mb-6">
                 <Globe className={`h-7 w-7 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />
               </div>
-              <h2 className="text-2xl font-bold mb-2">Chrome Web App</h2>
-              <p className={`text-sm mb-6 ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>Install the studio straight from Chrome — no download, no sideloading.</p>
+              <h2 className="text-2xl font-bold mb-2">{t("download.chrome_web_app")}</h2>
+              <p className={`text-sm mb-6 ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("download.install_the_studio_straight_from_chrome_no")}</p>
               <ul className={`space-y-2 mb-8 text-sm ${isLight ? "text-[#4A3B1E]" : "text-white/70"}`}>
-                <li className="flex items-center gap-2"><Check className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />Full studio, full-screen from your home screen</li>
-                <li className="flex items-center gap-2"><Check className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />Always up to date — no manual updates</li>
-                <li className="flex items-center gap-2"><Check className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />Same account, same credits</li>
+                <li className="flex items-center gap-2"><Check className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />{t("appPage.iosPoint1")}</li>
+                <li className="flex items-center gap-2"><Check className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />{t("download.always_up_to_date_no_manual_updates")}</li>
+                <li className="flex items-center gap-2"><Check className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />{t("download.same_account_same_credits_2")}</li>
               </ul>
               <Button
                 className="w-full bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110 text-base py-6"
@@ -153,10 +153,10 @@ export default function Download() {
                   document.getElementById("chrome-install-steps")?.scrollIntoView({ behavior: "smooth" });
                 }}
               >
-                <Globe className="h-5 w-5 mr-2" />Show me how
+                <Globe className="h-5 w-5 mr-2" />{t("appPage.showMeHow")}
               </Button>
               {onChromeMobile && (
-                <p className={`mt-3 text-center text-xs ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>You're on Chrome — this one's for you.</p>
+                <p className={`mt-3 text-center text-xs ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{t("download.you_re_on_chrome_this_one_s_for_you")}</p>
               )}
             </div>
           </LuxReveal>
@@ -196,7 +196,7 @@ export default function Download() {
           </div>
           <div>
             <h3 className="flex items-center gap-2 text-lg font-bold mb-4">
-              <Share className={`h-5 w-5 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />Installing on iPhone / iPad</h3>
+              <Share className={`h-5 w-5 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />{t("appPage.iosStepsTitle")}</h3>
             <ol className="space-y-4">
               {IOS_STEPS.map((s, i) => (
                 <li key={i} className="flex gap-3">
@@ -211,7 +211,7 @@ export default function Download() {
           </div>
           <div id="chrome-install-steps">
             <h3 className="flex items-center gap-2 text-lg font-bold mb-4">
-              <Globe className={`h-5 w-5 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />Installing from Chrome</h3>
+              <Globe className={`h-5 w-5 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />{t("download.installing_from_chrome")}</h3>
             <ol className="space-y-4">
               {CHROME_STEPS.map((s, i) => (
                 <li key={i} className="flex gap-3">
@@ -232,8 +232,8 @@ export default function Download() {
           <div className="space-y-3 max-w-2xl mx-auto">
             {FAQS.map((f, i) => (
               <div key={i} className={`rounded-xl border p-5 ${isLight ? "border-[#C9A84C]/35 bg-[#FBF6E9] text-[#2A1E07]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <p className="text-sm font-semibold mb-1">{f.q}</p>
-                <p className="text-xs text-white/45">{f.a}</p>
+                <p className="text-sm font-semibold mb-1">{t(f.q)}</p>
+                <p className="text-xs text-white/45">{t(f.a)}</p>
               </div>
             ))}
           </div>

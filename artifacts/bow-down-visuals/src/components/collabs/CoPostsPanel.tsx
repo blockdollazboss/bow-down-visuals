@@ -54,9 +54,9 @@ export function CoPostsPanel({
   partners: CoPostPartner[];
   preselectUserId: string | null;
 }) {
+  const { t } = useTranslation();
   const [items, setItems] = useState<CoPostItem[]>([]);
   const [loading, setLoading] = useState(false);
-  const { t } = useTranslation();
   const [loadError, setLoadError] = useState<string | null>(null);
   const [setupPending, setSetupPending] = useState(false);
 
@@ -76,8 +76,7 @@ export function CoPostsPanel({
       setItems((data.posts as CoPostItem[]) ?? []);
       setSetupPending(data.pending_setup === true);
     } catch {
-      setLoadError(t("coPosts.loadFailed"));
-    } finally {
+      setLoadError(t("coPosts.loadFailed"));    } finally {
       setLoading(false);
     }
   }
@@ -109,38 +108,33 @@ export function CoPostsPanel({
         },
       });
       if (res.status === 503) {
-        setCreateMsg(t("coPosts.createNotReady"));
-        return;
+        setCreateMsg(t("coPosts.createNotReady"));        return;
       }
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't create that co-post."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("coPosts.createFailed")));
       setBody("");
       setMediaUrl("");
       setCreateMsg(t("coPosts.createdMsg"));
       load();
     } catch (err) {
-      setCreateMsg(plainErrorText(err, t("coPosts.createFailed")));
-    } finally {
+      setCreateMsg(plainErrorText(err, t("coPosts.createFailed")));    } finally {
       setCreating(false);
     }
   }
 
   async function act(item: CoPostItem, action: "accept" | "decline" | "withdraw") {
     if (actingId) return;
-    if (action === "withdraw" && !window.confirm(t("coPosts.withdrawConfirm"))) {
-      return;
+    if (action === "withdraw" && !window.confirm(t("coPosts.withdrawConfirm"))) {      return;
     }
     setActingId(item.id);
     try {
       const { res, data } = await authed(coPostActionPath(item.id, action), { method: "POST", body: {} });
       if (res.status === 503) {
-        setLoadError(t("coPosts.actNotReady"));
-        return;
+        setLoadError(t("coPosts.actNotReady"));        return;
       }
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't update that co-post."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("coPosts.updateFailed")));
       load();
     } catch (err) {
-      setLoadError(plainErrorText(err, t("coPosts.updateFailed")));
-    } finally {
+      setLoadError(plainErrorText(err, t("coPosts.updateFailed")));    } finally {
       setActingId(null);
     }
   }
@@ -158,8 +152,7 @@ export function CoPostsPanel({
           <li>🤝 {t("coPosts.consentBothApprove", { defaultValue: CO_POST_CONSENT_COPY.bothApprove })}</li>
           <li>📊 {t("coPosts.consentSharedCounts", { defaultValue: CO_POST_CONSENT_COPY.sharedCounts })}</li>
           <li>↩️ {t("coPosts.consentWithdraw", { defaultValue: CO_POST_CONSENT_COPY.withdraw })}</li>
-          <li className="text-white/45">{t("coPosts.publicNote")}</li>
-        </ul>
+          <li className="text-white/45">{t("coPosts.publicNote")}</li>        </ul>
       </div>
 
       {/* create */}
@@ -172,8 +165,7 @@ export function CoPostsPanel({
             <div>
               <label className={labelClass}>{t("coPosts.coAuthorLabel")}</label>
               <select aria-label={t("coPosts.coAuthorLabel")} value={partnerUserId} onChange={(e) => setPartnerUserId(e.target.value)} className={inputClass}>
-                <option value="">{t("coPosts.chooseCollaborator")}</option>
-                {partners.map((p) => (
+                <option value="">{t("coPosts.chooseCollaborator")}</option>                {partners.map((p) => (
                   <option key={p.userId} value={p.userId}>
                     {p.displayName}
                     {p.collabRequestId ? t("coPosts.acceptedCollabSuffix") : ""}
@@ -183,19 +175,16 @@ export function CoPostsPanel({
             </div>
             <div>
               <label className={labelClass}>{t("coPosts.postLabel")}</label>
-              <textarea aria-label={t("coPosts.postLabel")}
-                value={body}
+              <textarea aria-label={t("coPosts.postLabel")}                value={body}
                 onChange={(e) => setBody(e.target.value)}
                 rows={4}
                 maxLength={500}
-                placeholder={t("coPosts.postPlaceholder")}
-                className={inputClass}
+                placeholder={t("coPosts.postPlaceholder")}                className={inputClass}
               />
             </div>
             <div>
               <label className={labelClass}>{t("coPosts.imageLabel")}</label>
-              <input aria-label={t("coPosts.imageLabel")}
-                value={mediaUrl}
+              <input aria-label={t("coPosts.imageLabel")}                value={mediaUrl}
                 onChange={(e) => setMediaUrl(e.target.value)}
                 placeholder="https://…"
                 className={inputClass}
@@ -203,8 +192,7 @@ export function CoPostsPanel({
             </div>
             <button onClick={create} disabled={creating || !partnerUserId || !body.trim()} className={goldBtn}>
               {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              {creating ? t("coPosts.creatingButton") : t("coPosts.sendButton")}
-            </button>
+              {creating ? t("coPosts.creatingButton") : t("coPosts.sendButton")}            </button>
             <p className="text-xs text-white/40">{t("coPosts.approvedNote")}</p>
           </div>
         )}
@@ -214,8 +202,7 @@ export function CoPostsPanel({
       {/* mine */}
       <h3 className="mb-3 text-base font-extrabold text-white">
         {t("coPosts.yourCoPosts")}
-        {awaitingMe.length > 0 ? t("coPosts.waitingOnYou", { count: awaitingMe.length }) : ""}
-      </h3>
+        {awaitingMe.length > 0 ? t("coPosts.waitingOnYou", { count: awaitingMe.length }) : ""}      </h3>
       {loading ? (
         <div className="flex justify-center py-10">
           <Loader2 className="h-7 w-7 animate-spin text-amber-400" />
@@ -231,13 +218,11 @@ export function CoPostsPanel({
         </p>
       ) : items.length === 0 ? (
         <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/40">
-          {t("coPosts.empty")}
-        </p>
+          {t("coPosts.empty")}        </p>
       ) : (
         <div className="space-y-3">
           {items.map((item) => {
-            const names = standingAuthors(item.authors).map((a) => a.display_name ?? t("coPosts.creatorFallback"));
-            const actions = coPostViewerActions(item);
+            const names = standingAuthors(item.authors).map((a) => a.display_name ?? t("coPosts.creatorFallback"));            const actions = coPostViewerActions(item);
             return (
               <div key={item.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                 <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
@@ -271,18 +256,15 @@ export function CoPostsPanel({
                   <div className="flex flex-wrap gap-2">
                     {actions.includes("accept") && (
                       <button onClick={() => act(item, "accept")} disabled={actingId === item.id} className={ghostBtn}>
-                        <CheckCircle2 className="h-4 w-4" /> {t("coPosts.approveButton")}
-                      </button>
+                        <CheckCircle2 className="h-4 w-4" /> {t("coPosts.approveButton")}                      </button>
                     )}
                     {actions.includes("decline") && (
                       <button onClick={() => act(item, "decline")} disabled={actingId === item.id} className={ghostBtn}>
-                        <XCircle className="h-4 w-4" /> {t("coPosts.declineButton")}
-                      </button>
+                        <XCircle className="h-4 w-4" /> {t("coPosts.declineButton")}                      </button>
                     )}
                     {actions.includes("withdraw") && (
                       <button onClick={() => act(item, "withdraw")} disabled={actingId === item.id} className={ghostBtn}>
-                        <Undo2 className="h-4 w-4" /> {t("coPosts.withdrawButton")}
-                      </button>
+                        <Undo2 className="h-4 w-4" /> {t("coPosts.withdrawButton")}                      </button>
                     )}
                   </div>
                 )}

@@ -29,20 +29,20 @@ const LIBRARY_KEY = "bdv-producer-tags-v1";
 const LIBRARY_CAP = 20;
 
 const VOICES = [
-  { id: "alloy", label: "Alloy", blurb: "Neutral and balanced" },
-  { id: "echo", label: "Echo", blurb: "Warm and resonant" },
-  { id: "fable", label: "Fable", blurb: "Expressive storyteller" },
-  { id: "onyx", label: "Onyx", blurb: "Deep and commanding" },
-  { id: "nova", label: "Nova", blurb: "Bright and energetic" },
-  { id: "shimmer", label: "Shimmer", blurb: "Soft and clear" },
+  { id: "alloy", label: "producerTag.alloy", blurb: "producerTag.neutral_and_balanced" },
+  { id: "echo", label: "producerTag.echo", blurb: "producerTag.warm_and_resonant" },
+  { id: "fable", label: "producerTag.fable", blurb: "producerTag.expressive_storyteller" },
+  { id: "onyx", label: "producerTag.onyx", blurb: "producerTag.deep_and_commanding" },
+  { id: "nova", label: "producerTag.nova", blurb: "producerTag.bright_and_energetic" },
+  { id: "shimmer", label: "producerTag.shimmer", blurb: "producerTag.soft_and_clear" },
 ] as const;
 
 const PRESETS = [
-  { id: "dark", icon: "🌑", blurb: "Dropped, menacing, low" },
-  { id: "hype", icon: "🔥", blurb: "Loud hype-man energy" },
-  { id: "chipmunk", icon: "🐿️", blurb: "Squeaky viral tag" },
-  { id: "radio", icon: "📻", blurb: "Megaphone radio voice" },
-  { id: "epic", icon: "⚡", blurb: "Reverse-reverb swell" },
+  { id: "dark", icon: "🌑", blurb: "producerTag.dropped_menacing_low" },
+  { id: "hype", icon: "🔥", blurb: "producerTag.loud_hype_man_energy" },
+  { id: "chipmunk", icon: "🐿️", blurb: "producerTag.squeaky_viral_tag" },
+  { id: "radio", icon: "📻", blurb: "producerTag.megaphone_radio_voice" },
+  { id: "epic", icon: "⚡", blurb: "producerTag.reverse_reverb_swell" },
 ] as const;
 
 type PresetId = typeof PRESETS[number]["id"];
@@ -268,14 +268,14 @@ export function ProducerTagMaker() {
                 key={v.id}
                 type="button"
                 onClick={() => setVoice(v.id)}
-                title={v.blurb}
+                title={t(v.blurb)}
                 className={`px-3.5 py-2 rounded-full text-sm border transition-colors ${
                   voice === v.id
                     ? "bg-primary text-black border-primary font-semibold"
                     : "border-white/15 text-white/60 hover:border-white/30 hover:text-white"
                 }`}
               >
-                {v.label}
+                {t(v.label)}
               </button>
             ))}
             {vaultVoice?.available && (
@@ -314,7 +314,7 @@ export function ProducerTagMaker() {
                 <div className={`text-xs font-bold mt-1.5 ${preset === p.id ? "text-primary" : "text-white/80"}`}>
                   {t(`producerTag.presets.${p.id}` as never)}
                 </div>
-                <div className="text-[10px] text-white/40 mt-0.5 leading-tight">{p.blurb}</div>
+                <div className="text-[10px] text-white/40 mt-0.5 leading-tight">{t(p.blurb)}</div>
               </button>
             ))}
           </div>

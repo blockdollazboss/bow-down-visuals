@@ -320,7 +320,7 @@ export function LinkInBioBuilder() {
       const res = await confirmedFetch(`/api/bio-publish/${id}`, {
         method: "POST",
         overrideCost: PUBLISH_COST,
-        overrideFeature: "Publish Link-in-Bio Page",
+        overrideFeature: t("linkInBio.publish_link_in_bio_page"),
       });
       if (!res) { setPublishing(false); return; } // user cancelled the credit confirmation
       const d = await res.json().catch(() => ({}));
@@ -379,7 +379,7 @@ export function LinkInBioBuilder() {
     if (!shareUrl) return;
     try {
       if (navigator.share) {
-        await navigator.share({ title: displayName || "Link in Bio", url: shareUrl });
+        await navigator.share({ title: displayName || t("linkInBio.tab"), url: shareUrl });
       } else {
         await copyShare();
       }
@@ -404,7 +404,7 @@ export function LinkInBioBuilder() {
 
   const previewData: BioPageData = {
     slug: slug || "preview",
-    displayName: displayName || "Your Name",
+    displayName: displayName || t("linkInBio.your_name"),
     headline,
     bio,
     avatarUrl: avatarUrl || null,
@@ -466,7 +466,7 @@ export function LinkInBioBuilder() {
             onClick={() => { setPageId(null); setDisplayName(""); setHeadline(""); setBio(""); setAvatarUrl(""); setSlug(""); setTheme("gold-royal"); setLinks([]); setSocials({}); setFeatured([]); setTipJarUrl(""); setPrefilled(false); }}
             className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-white/20 px-4 py-2 text-sm font-semibold text-white/55 transition hover:border-primary/50 hover:text-white"
           >
-            <Plus className="h-4 w-4" /> New
+            <Plus className="h-4 w-4" /> {t("common.new")}
           </button>
         </div>
       )}
@@ -487,7 +487,7 @@ export function LinkInBioBuilder() {
             </button>
           {vaults.length > 0 && (
             <div className="flex items-center gap-2">
-              <select aria-label="Brand vault"
+              <select aria-label={t("linkInBio.brand_vault")}
                 value={vaultId}
                 onChange={(e) => {
                   setVaultId(e.target.value);

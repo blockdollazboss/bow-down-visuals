@@ -166,9 +166,9 @@ interface SharedSchedule {
 }
 
 const BT_PLATFORM_META: { key: BestTimePlatformKey; icon: LucideIcon; label: string }[] = [
-  { key: "tiktok", icon: Music2, label: "TikTok" },
-  { key: "instagram", icon: Camera, label: "Instagram" },
-  { key: "youtube", icon: Clapperboard, label: "YouTube" },
+  { key: "tiktok", icon: Music2, label: "scheduler.platforms.tiktok.label" },
+  { key: "instagram", icon: Camera, label: "scheduler.platforms.instagram.label" },
+  { key: "youtube", icon: Clapperboard, label: "audit.platformYouTube" },
   { key: "x", icon: AtSign, label: "X" },
 ];
 
@@ -218,8 +218,8 @@ function decodeSharedSchedule(raw: string): SharedSchedule | null {
 }
 
 export default function Scheduler() {
-  usePageTitle("Scheduler", "Schedule posts and releases across your platforms with the Bow Down Visuals content calendar.");
   const { t } = useTranslation();
+  usePageTitle(t("nav.scheduler"), t("scheduler.schedule_posts_and_releases_across_your"));
   const { user, getAccessToken, refreshProfile } = useAuth();
   const { toast } = useToast();
   /* ?tab= deep link (?tab=plan is legacy — folded into the Calendar tab's
@@ -601,16 +601,16 @@ export default function Scheduler() {
         ) : loadError ? (
           <div className={`relative mt-8 rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
             <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
-            <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Couldn't load your scheduled posts.</p>
+            <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("scheduler.couldn_t_load_your_scheduled_posts")}</p>
             <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-              Something went wrong on our end — your posts are safe, this page just couldn't reach them.
+              {t("scheduler.something_went_wrong_on_our_end_your_posts")}
             </p>
             <button
               type="button"
               onClick={() => setRetryNonce((n) => n + 1)}
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-bold text-black hover:brightness-110"
             >
-              <RotateCcw className="h-4 w-4" /> Try again
+              <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
             </button>
           </div>
         ) : (
@@ -1275,10 +1275,10 @@ interface CommunityPlatformMeta {
 }
 
 const COMMUNITY_PLATFORMS_FALLBACK: CommunityPlatformMeta[] = [
-  { id: "youtube-community", label: "YouTube Community", charLimit: 5000 },
+  { id: "youtube-community", label: "scheduler.communityPosts.platformLabels.youtube-community", charLimit: 5000 },
   { id: "x", label: "X", charLimit: 280 },
-  { id: "instagram", label: "Instagram", charLimit: 2200 },
-  { id: "threads", label: "Threads", charLimit: 500 },
+  { id: "instagram", label: "scheduler.platforms.instagram.label", charLimit: 2200 },
+  { id: "threads", label: "scheduler.communityPosts.platformLabels.threads", charLimit: 500 },
 ];
 
 const COMMUNITY_TONES_FALLBACK = [
@@ -1407,7 +1407,7 @@ function CommunityPostsTab(props: {
                     : "border border-white/10 bg-white/[0.03] text-white/60 hover:border-primary/40 hover:text-white"
                 }`}
               >
-                {p.label}
+                {t(p.label)}
                 <span className="ml-1.5 opacity-60">{p.charLimit}</span>
               </button>
             ))}
@@ -1736,7 +1736,7 @@ function BestTimeOptimizer(props: {
                       : "border border-white/10 bg-white/[0.03] text-white/60 hover:border-primary/40 hover:text-white"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" /> {label}
+                  <Icon className="h-3.5 w-3.5" /> {t(label)}
                 </button>
               );
             })}
@@ -1786,7 +1786,7 @@ function BestTimeOptimizer(props: {
           <div className="mt-4 rounded-2xl border border-primary/30 bg-primary/[0.06] p-4">
             <p className="text-[11px] font-bold uppercase tracking-widest text-primary">{t("scheduler.bestTime.shareLinkLabel")}</p>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-              <input aria-label="Share link" readOnly value={shareLink} onFocus={(e) => e.target.select()} className={`${inputClass} font-mono text-[12px]`} />
+              <input aria-label={t("videoEditor.screenRecorder.shareLink")} readOnly value={shareLink} onFocus={(e) => e.target.select()} className={`${inputClass} font-mono text-[12px]`} />
               <Button size="sm" onClick={copyShareLink} className="shrink-0 bg-primary font-bold text-black hover:bg-primary/90">
                 <Link2 className="mr-2 h-4 w-4" /> {copied ? t("scheduler.bestTime.copied") : t("scheduler.bestTime.copyLink")}
               </Button>
@@ -1808,7 +1808,7 @@ function BestTimeOptimizer(props: {
                     {prettyDay(best.date)} <span className="text-primary">{prettyTime(best.time)}</span>
                   </span>
                   <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-primary">
-                    {btPlatformLabel(best.platform)}
+                    {t(btPlatformLabel(best.platform))}
                   </span>
                   <span className="rounded-full border border-primary/30 px-2.5 py-0.5 text-[11px] font-bold text-white/60">
                     {t("scheduler.bestTime.score", { num: best.score })}
@@ -1855,7 +1855,7 @@ function BestTimeOptimizer(props: {
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-white">{prettyDay(s.date)}</span>
                     <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-primary">
-                      {btPlatformLabel(s.platform)}
+                      {t(btPlatformLabel(s.platform))}
                     </span>
                   </div>
                   <div className="mt-1 flex items-baseline gap-2">
@@ -1898,7 +1898,7 @@ function BestTimeOptimizer(props: {
                         const Icon = BT_PLATFORM_META.find((m) => m.key === p)?.icon ?? Camera;
                         return <Icon className="h-4 w-4 text-primary" />;
                       })()}
-                      <span className="text-sm font-bold text-white">{btPlatformLabel(p)}</span>
+                      <span className="text-sm font-bold text-white">{t(btPlatformLabel(p))}</span>
                     </div>
                     <div className="overflow-x-auto pb-1">
                       <div className="min-w-[680px]">
@@ -1987,7 +1987,7 @@ function SharedScheduleView(props: { shared: SharedSchedule; ctaHref: string; ct
           <p className="mt-1 font-display text-2xl font-black text-white">
             {prettyDay(best.d)} <span className="text-primary">{prettyTime(best.t)}</span>
             <span className="ml-3 align-middle text-sm font-bold uppercase tracking-wide text-white/50">
-              {btPlatformLabel(best.p)}
+              {t(btPlatformLabel(best.p))}
             </span>
           </p>
           <p className="mt-1 text-sm text-white/55">{best.r}</p>
@@ -2000,7 +2000,7 @@ function SharedScheduleView(props: { shared: SharedSchedule; ctaHref: string; ct
                 <p className="text-sm font-bold text-white">
                   {prettyDay(s.d)} · <span className="text-primary">{prettyTime(s.t)}</span>
                 </p>
-                <p className="text-[12px] text-white/45">{btPlatformLabel(s.p)}</p>
+                <p className="text-[12px] text-white/45">{t(btPlatformLabel(s.p))}</p>
               </div>
               <span className="font-display text-lg font-black text-primary/90">{s.s}</span>
             </div>
@@ -2188,7 +2188,7 @@ function ComposerModal(props: {
          creator's referral link (earning loop). Drafts stay clean; the line
          is added once — never duplicated on re-edits. */
       let finalCaption = caption.trim();
-      if (forSchedule && hubProject.attribution && !finalCaption.includes("Made with Bow Down Visuals")) {
+      if (forSchedule && hubProject.attribution && !finalCaption.includes(t("scheduler.shared.powered"))) {
         finalCaption = `${finalCaption}\n\nMade with Bow Down Visuals\n${getShareLink()}`.trim();
       }
       const payload = {
@@ -2268,7 +2268,7 @@ function ComposerModal(props: {
         {!isEdit && (
           <ProjectFlowBar
             kinds={["clip", "video"]}
-            actionLabel="Schedule it"
+            actionLabel={t("worldCreateDesk.chipSchedule")}
             onPick={(asset) => {
               if (!/^https:\/\//.test(asset.url)) {
                 toast({ title: t("scheduler.toast.needsHosted"), description: t("scheduler.toast.hostedDesc") });

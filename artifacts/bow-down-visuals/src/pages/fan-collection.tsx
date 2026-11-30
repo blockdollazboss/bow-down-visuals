@@ -13,6 +13,7 @@ import {
   type CollectionLoadStatus,
 } from "@/lib/profile-website";
 import { fetchMyProfile } from "@/lib/artist-profiles";
+import { useTranslation } from "react-i18next";
 
 /* ─── Fan collection — /collection/:slug (Stack 3, item 6) ──────────────
    The fan side of the loop: a public page showing what a fan has
@@ -27,6 +28,7 @@ import { fetchMyProfile } from "@/lib/artist-profiles";
 const KIND_ICON = { track: Music2, video: Clapperboard, product: Package } as const;
 
 export default function FanCollectionPage() {
+  const { t } = useTranslation();
   const [, params] = useRoute("/collection/:slug");
   const slug = params?.slug ?? "";
   const [collection, setCollection] = useState<FanCollection | null>(null);
@@ -85,8 +87,8 @@ export default function FanCollectionPage() {
   }, [slug]);
 
   usePageTitle(
-    collection ? `${collection.fan.displayName}'s collection` : "Fan Collection",
-    "Music and merch a fan collected on Bow Down Visuals.",
+    collection ? `${collection.fan.displayName}'s collection` : t("fanCollection.fan_collection"),
+    t("fanCollection.music_and_merch_a_fan_collected_on_bow_down"),
   );
 
   /* The owner always sees their own shelf — the private state is only
@@ -140,16 +142,16 @@ export default function FanCollectionPage() {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-black px-4 text-center">
         <AlertTriangle className="h-10 w-10 text-amber-400" />
-        <h1 className="text-xl font-bold text-white">Couldn't load this collection.</h1>
+        <h1 className="text-xl font-bold text-white">{t("fanCollection.couldn_t_load_this_collection")}</h1>
         <p className="max-w-sm text-sm text-white/50">
-          Something went wrong on our end — the collection may well exist, it just couldn't load right now.
+          {t("fanCollection.something_went_wrong_on_our_end_the")}
         </p>
         <button
           type="button"
           onClick={() => setRetryNonce((n) => n + 1)}
           className="mt-2 inline-flex items-center gap-2 rounded-full bg-amber-400 px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105"
         >
-          <RotateCcw className="h-4 w-4" /> Try again
+          <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}
         </button>
       </div>
     );
@@ -159,12 +161,12 @@ export default function FanCollectionPage() {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-black px-4 text-center">
         <ShoppingBag className="h-10 w-10 text-white/30" />
-        <h1 className="text-xl font-bold text-white">No collection at this address.</h1>
+        <h1 className="text-xl font-bold text-white">{t("fanCollection.no_collection_at_this_address")}</h1>
         <p className="max-w-sm text-sm text-white/50">
-          This fan doesn't have a public profile yet — collections live on the fan's page address.
+          {t("fanCollection.this_fan_doesn_t_have_a_public_profile_yet")}
         </p>
         <Link href="/browse" className="mt-2 rounded-full bg-amber-400 px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105">
-          Find creators to support
+          {t("fanCollection.find_creators_to_support")}
         </Link>
       </div>
     );
@@ -175,7 +177,7 @@ export default function FanCollectionPage() {
       <div className="mx-auto max-w-3xl px-4 py-10">
         <div className="mb-2 flex items-center gap-2 text-[#d4af37]">
           <ShoppingBag className="h-5 w-5" />
-          <span className="text-[11px] font-bold uppercase tracking-[0.25em]">The Collection</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.25em]">{t("fanCollection.the_collection")}</span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {collection.fan.avatarUrl && (
@@ -187,23 +189,23 @@ export default function FanCollectionPage() {
             />
           )}
           <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
-            {collection.fan.displayName}'s collection
+            {collection.fan.displayName}{t("fanCollection.s_collection")}
           </h1>
         </div>
         <p className="mt-2 text-sm text-white/50">
-          Real purchases from real creators — proof the fans here put money behind the music.{" "}
+          {t("fanCollection.real_purchases_from_real_creators_proof_the")}{" "}
           <Link href={collection.fan.profileUrl} className="font-semibold text-[#d4af37] underline">
-            Visit their page
+            {t("fanCollection.visit_their_page")}
           </Link>
         </p>
 
         {isOwner && (
           <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/5 px-4 py-3">
             <p className="text-xs text-white/70">
-              Your collection is <strong className="text-white">{collection.visibility}</strong>.
+              {t("fanCollection.your_collection_is")} <strong className="text-white">{collection.visibility}</strong>.
               {collection.visibility === "private"
-                ? " Only you can see it."
-                : " Anyone with the link can see what you've collected."}
+                ? ` ${t("fanCollection.only_you_can_see_it")}`
+                : ` ${t("fanCollection.anyone_with_the_link_can_see_what_you_ve")}`}
             </p>
             <button
               type="button"
@@ -221,11 +223,11 @@ export default function FanCollectionPage() {
               className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/60 px-4 py-1.5 text-xs font-bold text-[#d4af37] transition hover:scale-105"
             >
               {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
-              {copiedLink ? "Copied" : "Copy share link"}
+              {copiedLink ? t("home.copied") : t("harmony.share")}
             </button>
             {collection.visibility === "private" && (
               <p className="w-full text-[11px] text-white/40">
-                The link opens nothing while your collection is private — make it public to share it.
+                {t("worldCollection.sharePrivateNote")}
               </p>
             )}
           </div>
@@ -234,9 +236,9 @@ export default function FanCollectionPage() {
         {view === "private" && (
           <div className="mt-8 flex flex-col items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-10 text-center" data-testid="collection-private">
             <Lock className="h-8 w-8 text-[#d4af37]" />
-            <p className="text-base font-bold">This collection is private.</p>
+            <p className="text-base font-bold">{t("fanCollection.this_collection_is_private")}</p>
             <p className="max-w-sm text-sm text-white/50">
-              {collection.fan.displayName} keeps their collection to themselves. The creators they support still got paid — that's the part that counts.
+              {collection.fan.displayName} {t("fanCollection.keeps_their_collection_to_themselves_the")}
             </p>
           </div>
         )}
@@ -244,9 +246,9 @@ export default function FanCollectionPage() {
         {view === "empty" && (
           <div className="mt-8 flex flex-col items-center gap-2 rounded-xl border border-dashed border-[#d4af37]/40 bg-white/5 px-4 py-10 text-center" data-testid="collection-empty">
             <ShoppingBag className="h-8 w-8 text-[#d4af37]" />
-            <p className="text-base font-bold">Nothing collected yet.</p>
+            <p className="text-base font-bold">{t("worldCollection.empty")}</p>
             <p className="max-w-sm text-sm text-white/50">
-              When {collection.fan.displayName} buys music, videos, or merch here, it lands on this shelf.
+              {t("fanCollection.when")} {collection.fan.displayName} {t("fanCollection.buys_music_videos_or_merch_here_it_lands_on")}
             </p>
           </div>
         )}

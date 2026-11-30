@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { shortSoundEditorHref } from "@/lib/short-publish";
+import { useTranslation } from "react-i18next";
 
 /* ─── Sound page — /sound/:id ──────────────────────────────────────────────
    The sound's home turf: play it, see every video running it, grab it for
@@ -30,6 +31,7 @@ function fmt(n: number): string {
 }
 
 export default function SoundPage() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [, params] = useRoute("/sound/:id");
   const soundId = params?.id ? decodeURIComponent(params.id) : "";
@@ -39,7 +41,7 @@ export default function SoundPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
   const [playing, setPlaying] = useState(false);
-  usePageTitle(data?.sound.title ? `${data.sound.title} — Sound` : "Sound", "Listen and use this sound in your next video.");
+  usePageTitle(data?.sound.title ? `${data.sound.title} — Sound` : t("sound.sound"), t("sound.listen_and_use_this_sound_in_your_next_video"));
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export default function SoundPage() {
           if (!cancelled) {
             setData(null);
             setLoadFailed(false);
-            toast({ title: "Never heard of that sound", description: "It might have gone quiet." });
+            toast({ title: t("sound.never_heard_of_that_sound"), description: t("sound.it_might_have_gone_quiet") });
           }
           return;
         }
@@ -89,7 +91,7 @@ export default function SoundPage() {
     return (
       <div className={`flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-4 px-6 text-center`}>
         <Music2 className={`h-12 w-12 ${isLight ? "text-[#C9A84C]" : "text-white/20"}`} />
-        <p className={isLight ? "text-[#6B5B36]" : "text-white/60"}>We couldn&apos;t load that sound — it may still be there, this page just couldn&apos;t reach it.</p>
+        <p className={isLight ? "text-[#6B5B36]" : "text-white/60"}>{t("sound.we_couldn_t_load_that_sound_it_may_still_be")}</p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
@@ -97,9 +99,9 @@ export default function SoundPage() {
             className="rounded-full bg-primary px-6 py-2.5 font-bold text-black"
             data-testid="btn-retry-sound"
           >
-            Try again
+            {t("shop.retryLoad")}
           </button>
-          <Link href="/shorts" className="rounded-full border border-white/15 px-6 py-2.5 font-bold text-white/70">Back to Shorts</Link>
+          <Link href="/shorts" className="rounded-full border border-white/15 px-6 py-2.5 font-bold text-white/70">{t("hashtag.back_to_shorts")}</Link>
         </div>
       </div>
     );
@@ -108,8 +110,8 @@ export default function SoundPage() {
     return (
       <div className={`flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-4 px-6 text-center`}>
         <Music2 className={`h-12 w-12 ${isLight ? "text-[#C9A84C]" : "text-white/20"}`} />
-        <p className={isLight ? "text-[#6B5B36]" : "text-white/60"}>That sound's not on the map.</p>
-        <Link href="/shorts" className="rounded-full bg-primary px-6 py-2.5 font-bold text-black">Back to Shorts</Link>
+        <p className={isLight ? "text-[#6B5B36]" : "text-white/60"}>{t("sound.that_sound_s_not_on_the_map")}</p>
+        <Link href="/shorts" className="rounded-full bg-primary px-6 py-2.5 font-bold text-black">{t("hashtag.back_to_shorts")}</Link>
       </div>
     );
   }
@@ -117,30 +119,30 @@ export default function SoundPage() {
   return (
     <div className={`min-h-[calc(100dvh-4rem)] px-4 py-6 md:px-8`}>
       <Link href="/shorts" className={`mb-6 inline-flex items-center gap-2 text-sm hover:text-primary ${isLight ? "text-[#8A7A56]" : "text-white/60"}`}>
-        <ArrowLeft className="h-4 w-4" /> Back to Shorts
+        <ArrowLeft className="h-4 w-4" /> {t("hashtag.back_to_shorts")}
       </Link>
 
       {/* hero */}
       <div className={`mb-8 flex flex-col items-start gap-5 rounded-2xl border p-6 md:flex-row md:items-center ${isLight ? "border-[#C9A84C]/50 bg-[linear-gradient(135deg,#FCF7EA,#F4E7C3_55%,#EDDCAC)]" : "border-primary/25 bg-gradient-to-br from-zinc-950 to-zinc-900"}`}>
-        <button onClick={togglePlay} disabled={!data.sound.url} title="Play sound"
+        <button onClick={togglePlay} disabled={!data.sound.url} title={t("sound.play_sound")}
           className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-primary text-black shadow-[0_0_30px_rgba(212,175,55,0.4)] transition hover:scale-105 disabled:opacity-40">
           {playing ? <Pause className="h-9 w-9" /> : <Play className="ml-1 h-9 w-9" />}
         </button>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">Sound</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">{t("sound.sound")}</p>
           <h1 className={`truncate text-2xl font-black md:text-3xl ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{data.sound.title ?? "Untitled sound"}</h1>
-          <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{fmt(data.sound.use_count)} videos running this sound</p>
+          <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{fmt(data.sound.use_count)} {t("sound.videos_running_this_sound")}</p>
           {data.sound.is_earning && (
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-primary/50 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
               <BadgeDollarSign className="h-4 w-4" />
-              This sound is earning — {data.sound.earning_count} priced {data.sound.earning_count === 1 ? "video" : "videos"} ride it
+              {t("sound.this_sound_is_earning")} {data.sound.earning_count} priced {data.sound.earning_count === 1 ? "video" : "videos"} {t("sound.ride_it")}
             </p>
           )}
         </div>
         {/* creation loop: straight into the editor with the sound loaded */}
         <Link href={shortSoundEditorHref(data.sound.id)}
           className="flex shrink-0 items-center gap-2 rounded-full bg-primary px-6 py-3 font-bold text-black hover:brightness-110">
-          <Wand2 className="h-5 w-5" /> Use this sound
+          <Wand2 className="h-5 w-5" /> {t("sounds.useThisSound")}
         </Link>
       </div>
       {data.sound.url && <audio ref={audioRef} src={data.sound.url} onEnded={() => setPlaying(false)} />}
@@ -149,9 +151,9 @@ export default function SoundPage() {
       {data.earning_items.length > 0 && (
         <section className="mb-8">
           <h2 className={`mb-3 flex items-center gap-2 text-lg font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
-            <Trophy className="h-5 w-5 text-primary" /> Cash in on this sound
+            <Trophy className="h-5 w-5 text-primary" /> {t("sound.cash_in_on_this_sound")}
           </h2>
-          <p className={`mb-3 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>These videos sell while their creators sleep. Yours could be next.</p>
+          <p className={`mb-3 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("sound.these_videos_sell_while_their_creators")}</p>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {data.earning_items.map((v) => (
               <Link key={v.id} href={`/store/buy/video/${v.id}`}
@@ -177,7 +179,7 @@ export default function SoundPage() {
       <section>
         <h2 className={`mb-3 text-lg font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Running this sound ({fmt(data.videos.length)})</h2>
         {data.videos.length === 0 ? (
-          <p className={isLight ? "text-[#8A7A56]" : "text-white/40"}>Nobody's run with it yet — be the first and set the price.</p>
+          <p className={isLight ? "text-[#8A7A56]" : "text-white/40"}>{t("sound.nobody_s_run_with_it_yet_be_the_first_and")}</p>
         ) : (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
             {data.videos.map((v) => (
@@ -190,7 +192,7 @@ export default function SoundPage() {
                     <p className="truncate text-xs font-bold text-white">{v.title}</p>
                     <Link href={`/artist/${v.creator.slug}`} onClick={(e) => e.stopPropagation()}
                       className="text-[11px] text-primary hover:underline">@{v.creator.display_name}</Link>
-                    <p className="text-[11px] text-white/50">{fmt(v.view_count)} views</p>
+                    <p className="text-[11px] text-white/50">{fmt(v.view_count)} {t("analyticsHub.views")}</p>
                   </div>
                 </div>
               </Link>

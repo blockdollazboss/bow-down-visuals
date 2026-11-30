@@ -11,6 +11,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { formatBucs, formatBucsShort } from "@/lib/visual-bucs";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 /* ─── Challenge page — /challenge/:slug ────────────────────────────────────
    Hero, entry grid, join flow. The prize/earning angle leads — guide them to
@@ -72,6 +73,7 @@ function useCountdown(target: string | null): string | null {
 }
 
 export default function ChallengePage() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [, params] = useRoute("/challenge/:slug");
   const slug = params?.slug ?? "";
@@ -128,8 +130,8 @@ export default function ChallengePage() {
   }, [slug, retryNonce]);
 
   usePageTitle(
-    challenge ? `${challenge.title} — Challenge` : "Challenge",
-    challenge ? `Join the "${challenge.title}" challenge (#${challenge.hashtag}) on Bow Down Visuals — vote for entries, win Visual Bucs prizes.` : "A creator challenge on Bow Down Visuals.",
+    challenge ? `${challenge.title} — Challenge` : t("publish.challengeAria"),
+    challenge ? `Join the "${challenge.title}" challenge (#${challenge.hashtag}) on Bow Down Visuals — vote for entries, win Visual Bucs prizes.` : t("challenge.a_creator_challenge_on_bow_down_visuals"),
   );
 
   const entries = useMemo(() => {
@@ -151,7 +153,7 @@ export default function ChallengePage() {
       });
       const j = await res.json();
       if (!res.ok) {
-        toast({ title: "Vote didn't land", description: j.error ?? "Try again." });
+        toast({ title: t("challenge.vote_didn_t_land"), description: j.error ?? t("goLive.tryAgain") });
         return;
       }
       setData((prev) => prev && {
@@ -160,9 +162,9 @@ export default function ChallengePage() {
           ? { ...e, vote_count: j.vote_count ?? e.vote_count, viewer_voted: !!j.voted }
           : e),
       });
-      if (j.voted) toast({ title: "Vote counted 🦈", description: "Share the entry to rally more votes." });
+      if (j.voted) toast({ title: t("challenge.vote_counted"), description: t("challenge.share_the_entry_to_rally_more_votes") });
     } catch {
-      toast({ title: "Vote didn't land", description: "Check your connection and try again." });
+      toast({ title: t("challenge.vote_didn_t_land"), description: t("challenge.check_your_connection_and_try_again") });
     } finally {
       setVotingId(null);
     }
@@ -175,9 +177,9 @@ export default function ChallengePage() {
     return (
       <div className={`flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-4 px-6 text-center`} data-testid="challenge-load-error">
         <Trophy className={`h-12 w-12 ${isLight ? "text-[#C9A84C]" : "text-white/20"}`} />
-        <h1 className={`text-xl font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>This challenge couldn't load.</h1>
-        <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>Something went wrong on our end — it may still be live.</p>
-        <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="rounded-full bg-primary px-6 py-2.5 font-bold text-black">Try again</button>
+        <h1 className={`text-xl font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("challenge.this_challenge_couldn_t_load")}</h1>
+        <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>{t("challenge.something_went_wrong_on_our_end_it_may")}</p>
+        <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="rounded-full bg-primary px-6 py-2.5 font-bold text-black">{t("shop.retryLoad")}</button>
       </div>
     );
   }
@@ -185,9 +187,9 @@ export default function ChallengePage() {
     return (
       <div className={`flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-4 px-6 text-center`}>
         <Trophy className={`h-12 w-12 ${isLight ? "text-[#C9A84C]" : "text-white/20"}`} />
-        <h1 className={`text-xl font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>No challenge by that name.</h1>
-        <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>Start it yourself — the crown's empty.</p>
-        <Link href="/shorts" className="rounded-full bg-primary px-6 py-2.5 font-bold text-black">Back to Shorts</Link>
+        <h1 className={`text-xl font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("challenge.no_challenge_by_that_name")}</h1>
+        <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>{t("challenge.start_it_yourself_the_crown_s_empty")}</p>
+        <Link href="/shorts" className="rounded-full bg-primary px-6 py-2.5 font-bold text-black">{t("hashtag.back_to_shorts")}</Link>
       </div>
     );
   }
@@ -200,7 +202,7 @@ export default function ChallengePage() {
   return (
     <div className={`min-h-[calc(100dvh-4rem)] px-4 py-6 md:px-8`}>
       <Link href="/shorts" className={`py-3 -mt-3 mb-3 inline-flex items-center gap-2 text-sm hover:text-primary ${isLight ? "text-[#8A7A56]" : "text-white/60"}`}>
-        <ArrowLeft className="h-4 w-4" /> Back to Shorts
+        <ArrowLeft className="h-4 w-4" /> {t("hashtag.back_to_shorts")}
       </Link>
 
       {/* lifecycle banner */}
@@ -217,28 +219,28 @@ export default function ChallengePage() {
             <h1 className={`mt-1 text-3xl font-black md:text-4xl ${!challenge.cover_url && isLight ? "text-[#2A1E07]" : "text-white"}`}>{challenge.title}</h1>
             {challenge.description && <p className={`mt-2 max-w-2xl text-sm ${!challenge.cover_url && isLight ? "text-[#6B5B36]" : "text-white/70"}`}>{challenge.description}</p>}
             <div className={`mt-3 flex flex-wrap items-center gap-4 text-sm ${!challenge.cover_url && isLight ? "text-[#6B5B36]" : "text-white/60"}`}>
-              <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4 text-primary" /> {fmt(challenge.entry_count)} entries</span>
-              <span className="inline-flex items-center gap-1.5"><Eye className="h-4 w-4 text-primary" /> {fmt(challenge.total_views)} views</span>
+              <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4 text-primary" /> {fmt(challenge.entry_count)} {t("contests.entries")}</span>
+              <span className="inline-flex items-center gap-1.5"><Eye className="h-4 w-4 text-primary" /> {fmt(challenge.total_views)} {t("analyticsHub.views")}</span>
             </div>
             {/* prize pool — shown upfront, in Visual Bucs */}
             {challenge.prizes.length > 0 ? (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/50 bg-primary/10 px-4 py-1.5 text-sm font-black text-primary">
-                  <Trophy className="h-4 w-4" /> {formatBucs(challenge.prize_pool_credits)} prize pool
+                  <Trophy className="h-4 w-4" /> {formatBucs(challenge.prize_pool_credits)} {t("challenge.prize_pool")}
                 </span>
                 {challenge.prizes.slice(0, 3).map((p) => (
                   <span key={p.place} className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${!challenge.cover_url && isLight ? "bg-[#C9A84C]/15 text-[#7A5A12]" : "bg-white/5 text-white/80"}`}>
-                    {p.place === 1 ? "🥇" : p.place === 2 ? "🥈" : "🥉"} {formatBucsShort(p.prize_credits)} VB
+                    {p.place === 1 ? "🥇" : p.place === 2 ? "🥈" : "🥉"} {formatBucsShort(p.prize_credits)} {t("logoMaker.vb")}
                   </span>
                 ))}
               </div>
             ) : challenge.prize_text ? (
               <p className="mt-3 inline-flex w-fit items-center gap-2 rounded-full border border-primary/50 bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary">
-                <Trophy className="h-4 w-4" /> Prize: {challenge.prize_text}
+                <Trophy className="h-4 w-4" /> {t("challenge.prize")} {challenge.prize_text}
               </p>
             ) : (
               <p className={`mt-3 inline-flex w-fit items-center gap-2 rounded-full border px-4 py-1.5 text-sm ${!challenge.cover_url && isLight ? "border-[#C9A84C]/40 bg-[#C9A84C]/10 text-[#6B5B36]" : "border-white/15 bg-white/5 text-white/60"}`}>
-                <BadgeDollarSign className="h-4 w-4 text-primary" /> No prize posted — win the clout, keep the crown
+                <BadgeDollarSign className="h-4 w-4 text-primary" /> {t("challenge.no_prize_posted_win_the_clout_keep_the_crown")}
               </p>
             )}
           </div>
@@ -248,33 +250,33 @@ export default function ChallengePage() {
       {/* join flow — the creation loop */}
       <div className={`mb-8 flex flex-col items-start gap-3 rounded-2xl border p-5 md:flex-row md:items-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
         <div className="flex-1">
-          <h2 className={`text-lg font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Run the challenge. Keep the bag.</h2>
+          <h2 className={`text-lg font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("challenge.run_the_challenge_keep_the_bag")}</h2>
           <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-            Post your entry with <span className="font-bold text-primary">#{challenge.hashtag}</span> and it lands here automatically.
-            {canVote && " Rally votes — the community crown decides the winners."}
+            {t("challenge.post_your_entry_with")} <span className="font-bold text-primary">#{challenge.hashtag}</span> {t("challenge.and_it_lands_here_automatically")}
+            {canVote && ` ${t("challenge.rally_votes_the_community_crown_decides_the")}`}
             {challenge.prize_pool_credits > 0 && ` ${formatBucs(challenge.prize_pool_credits)} on the line, paid straight to winners.`}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Link href="/winners"
             className={`flex items-center gap-2 rounded-full border px-6 py-3 font-bold ${isLight ? "border-[#C9A84C]/50 text-[#7A5A12] hover:bg-[#C9A84C]/10" : "border-white/15 text-white/70 hover:border-primary/40 hover:text-white"}`}>
-            <Trophy className="h-5 w-5" /> Winners' Circle
+            <Trophy className="h-5 w-5" /> {t("nav.winnersCircle")}
           </Link>
           {challenge.winners_announced && (
             <Link href={`/challenge/${challenge.slug}/winners`}
               className="flex items-center gap-2 rounded-full border border-primary/50 px-6 py-3 font-bold text-primary hover:bg-primary/10">
-              <Crown className="h-5 w-5" /> Winners
+              <Crown className="h-5 w-5" /> {t("challenge.winners")}
             </Link>
           )}
           {challenge.status !== "winners" ? (
             <Link href={joinHref}
               className="flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-bold text-black hover:brightness-110">
-              <Plus className="h-5 w-5" /> Join challenge
+              <Plus className="h-5 w-5" /> {t("challenge.join_challenge")}
             </Link>
           ) : (
             <Link href="/shorts"
               className="flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-bold text-black hover:brightness-110">
-              <Flame className="h-5 w-5" /> Find the next one
+              <Flame className="h-5 w-5" /> {t("challenge.find_the_next_one_text")}
             </Link>
           )}
         </div>
@@ -287,19 +289,19 @@ export default function ChallengePage() {
           <div className="ml-auto flex rounded-full bg-white/5 p-1 text-xs font-bold">
             <button onClick={() => setSort("votes")}
               className={cn("rounded-full px-3 py-1.5", sort === "votes" ? "bg-primary text-black" : "text-white/60 hover:text-white")}>
-              Top voted
+              {t("challenge.top_voted")}
             </button>
             <button onClick={() => setSort("views")}
               className={cn("rounded-full px-3 py-1.5", sort === "views" ? "bg-primary text-black" : "text-white/60 hover:text-white")}>
-              Most viewed
+              {t("challenge.most_viewed")}
             </button>
           </div>
         </div>
         {entries.length === 0 ? (
           <div className={`rounded-2xl border border-dashed p-10 text-center ${isLight ? "border-[#C9A84C]/40" : "border-white/15"}`}>
-            <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>No entries yet. First one in sets the bar — and the price.</p>
+            <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>{t("challenge.no_entries_yet_first_one_in_sets_the_bar")}</p>
             <Link href={joinHref} className="mt-4 inline-block rounded-full bg-primary px-6 py-2.5 font-bold text-black">
-              Be the first entry
+              {t("challenge.be_the_first_entry")}
             </Link>
           </div>
         ) : (
@@ -320,7 +322,7 @@ export default function ChallengePage() {
                       <p className="truncate text-xs font-bold text-white">{e.title}</p>
                       <Link href={`/artist/${e.creator.slug}`} onClick={(ev) => ev.stopPropagation()}
                         className="text-[11px] text-primary hover:underline">@{e.creator.display_name}</Link>
-                      <p className="text-[11px] text-white/50">{fmt(e.view_count)} views · {fmt(e.vote_count)} votes</p>
+                      <p className="text-[11px] text-white/50">{fmt(e.view_count)} views · {fmt(e.vote_count)} {t("communityGrants.votesLabel")}</p>
                     </div>
                   </div>
                 </Link>
@@ -328,7 +330,7 @@ export default function ChallengePage() {
                 <button
                   onClick={() => vote(e.id)}
                   disabled={!canVote || votingId === e.id}
-                  title={canVote ? (e.viewer_voted ? "Remove your vote" : "Vote for this entry") : "Voting is closed"}
+                  title={canVote ? (e.viewer_voted ? t("challenge.remove_your_vote") : t("challenge.vote_for_this_entry")) : t("challenge.voting_is_closed")}
                   className={cn(
                     "absolute bottom-2 right-2 z-10 flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-black backdrop-blur transition",
                     e.viewer_voted
@@ -347,22 +349,22 @@ export default function ChallengePage() {
           </div>
         )}
         {canVote && (
-          <p className={`mt-3 text-xs ${isLight ? "text-[#8A7A56]" : "text-white/40"}`}>One vote per entry. No voting your own — your fans have to do that. 🦈</p>
+          <p className={`mt-3 text-xs ${isLight ? "text-[#8A7A56]" : "text-white/40"}`}>{t("challenge.one_vote_per_entry_no_voting_your_own_your")}</p>
         )}
       </section>
 
       {/* more challenges — the loop never dead-ends */}
       {more.length > 0 && (
         <section>
-          <h2 className={`mb-3 text-lg font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>More challenges running</h2>
+          <h2 className={`mb-3 text-lg font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("challenge.more_challenges_running")}</h2>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {more.map((c) => (
               <Link key={c.slug} href={`/challenge/${c.slug}`}
                 className={`rounded-xl border p-4 hover:border-primary/40 ${isLight ? "border-[#C9A84C]/30 bg-[#FBF6E9]" : "border-white/10 bg-zinc-950"}`}>
                 <p className={`font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{c.title}</p>
-                <p className="text-xs text-primary">#{c.hashtag} · {fmt(c.entry_count)} entries</p>
+                <p className="text-xs text-primary">#{c.hashtag} · {fmt(c.entry_count)} {t("contests.entries")}</p>
                 {(c.prize_pool_credits ?? 0) > 0 ? (
-                  <p className="mt-1 text-xs font-bold text-primary">🏆 {formatBucs(c.prize_pool_credits!)} prize pool</p>
+                  <p className="mt-1 text-xs font-bold text-primary">🏆 {formatBucs(c.prize_pool_credits!)} {t("challenge.prize_pool")}</p>
                 ) : c.prize_text ? (
                   <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/60"}`}>🏆 {c.prize_text}</p>
                 ) : null}
@@ -377,8 +379,8 @@ export default function ChallengePage() {
         <Link href="/contests"
           className={`flex items-center justify-between gap-3 rounded-xl border border-dashed p-4 transition hover:border-primary/50 ${isLight ? "border-[#C9A84C]/40 bg-[#FBF6E9]" : "border-white/15 bg-zinc-950"}`}>
           <div>
-            <p className={`font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Run a giveaway for your own fans</p>
-            <p className={`mt-0.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>Creator contests — your fans, your prizes, your rules.</p>
+            <p className={`font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("challenge.run_a_giveaway_for_your_own_fans")}</p>
+            <p className={`mt-0.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("challenge.creator_contests_your_fans_your_prizes_your")}</p>
           </div>
           <ChevronRight className="h-5 w-5 shrink-0 text-primary" />
         </Link>
@@ -389,21 +391,22 @@ export default function ChallengePage() {
 
 /* ─── Lifecycle banner: upcoming → live (countdown) → judging → winners ─── */
 function LifecycleBanner({ status, countdown, slug }: { status: Lifecycle; countdown: string | null; slug: string }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   if (status === "winners") {
     return (
       <Link href={`/challenge/${slug}/winners`}
         className="mb-6 flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 px-5 py-3.5 hover:bg-primary/15">
         <Crown className="h-5 w-5 shrink-0 text-primary" />
-        <p className={`text-sm font-bold ${isLight ? "text-[#7A5A12]" : "text-white"}`}>The crowns have been handed out — see the winners' circle.</p>
+        <p className={`text-sm font-bold ${isLight ? "text-[#7A5A12]" : "text-white"}`}>{t("challenge.the_crowns_have_been_handed_out_see_the")}</p>
         <ChevronRight className="ml-auto h-4 w-4 text-primary" />
       </Link>
     );
   }
   const copy: Record<Exclude<Lifecycle, "winners">, { label: string; sub: string }> = {
-    upcoming: { label: "Drops soon", sub: "Get your entry ready — early birds set the bar." },
-    live: { label: "LIVE now", sub: "Entries open, votes counting. Rally your people." },
-    judging: { label: "Judging", sub: "Entries are closed — every vote still moves the crown." },
+    upcoming: { label: t("challenge.drops_soon"), sub: t("challenge.get_your_entry_ready_early_birds_set_the_bar") },
+    live: { label: t("worldBoards.kbLiveNow"), sub: t("challenge.entries_open_votes_counting_rally_your") },
+    judging: { label: t("admin.remixKing.status.judging"), sub: t("challenge.entries_are_closed_every_vote_still_moves") },
   };
   const c = copy[status];
   return (

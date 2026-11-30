@@ -8,6 +8,7 @@ import {
 } from "@/components/discovery/cards";
 import { useFollowStates } from "@/components/discovery/FollowButton";
 import { fetchScene, formatShowDate, type ScenePage } from "@/lib/scenes";
+import { useTranslation } from "react-i18next";
 
 /* ─── /scenes/:slug — one city's scene page ───────────────────────────────
    The house's map of a city's music, from real rows only:
@@ -21,12 +22,13 @@ import { fetchScene, formatShowDate, type ScenePage } from "@/lib/scenes";
 
 type WindowKey = "today" | "week" | "all";
 const WINDOWS: Array<{ key: WindowKey; label: string }> = [
-  { key: "today", label: "Today" },
-  { key: "week", label: "This week" },
-  { key: "all", label: "All time" },
+  { key: "today", label: "tour.today" },
+  { key: "week", label: "referrals.rank.thisWeek" },
+  { key: "all", label: "moneyTracker.allTime" },
 ];
 
 export default function SceneCityPage() {
+  const { t } = useTranslation();
   const [, params] = useRoute("/scenes/:slug");
   const slug = params?.slug ?? "";
   const isLight = useIsLightTheme();
@@ -34,7 +36,7 @@ export default function SceneCityPage() {
   const [scene, setScene] = useState<ScenePage | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "noscene">("loading");
 
-  usePageTitle("Local Scenes", "One city's scene page: the creators who declared the city, its real upcoming shows, and the city's own chart.");
+  usePageTitle(t("worldCreateMedia.scenesTitle"), t("discoveryScene.one_city_s_scene_page_the_creators_who"));
 
   useEffect(() => {
     let cancelled = false;
@@ -68,14 +70,14 @@ export default function SceneCityPage() {
     return (
       <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
         <Link href="/scenes" className={`mb-6 inline-flex items-center gap-1.5 text-sm font-bold ${isLight ? "text-[#8a6d2f]" : "text-[#e8c86a]"}`}>
-          <ArrowLeft className="h-4 w-4" /> All scenes
+          <ArrowLeft className="h-4 w-4" /> {t("worldCreateMedia.scenesAllScenes")}
         </Link>
         <EmptyState
           icon={<MapPin className="h-6 w-6" />}
-          title="No scene here yet."
-          blurb="No creator has declared this city, so there's no scene page for it. A city gets a page the moment a real creator claims it in their profile — never before."
+          title={t("discoveryScene.no_scene_here_yet")}
+          blurb={t("discoveryScene.no_creator_has_declared_this_city_so_there")}
           ctaHref="/scenes"
-          ctaLabel="See the real scenes"
+          ctaLabel={t("discoveryScene.see_the_real_scenes")}
         />
       </div>
     );
@@ -86,28 +88,28 @@ export default function SceneCityPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
       <Link href="/scenes" className={`mb-6 inline-flex items-center gap-1.5 text-sm font-bold ${isLight ? "text-[#8a6d2f]" : "text-[#e8c86a]"}`}>
-        <ArrowLeft className="h-4 w-4" /> All scenes
+        <ArrowLeft className="h-4 w-4" /> {t("worldCreateMedia.scenesAllScenes")}
       </Link>
 
       {/* Header — the real counts, nothing padded. */}
       <div className="mb-8 text-center">
         <p className="mb-2 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#e8c86a]">
-          <MapPin className="h-4 w-4" /> Local Scene
+          <MapPin className="h-4 w-4" /> {t("discoveryScene.local_scene")}
         </p>
         <h1 className="text-3xl font-black tracking-tight md:text-5xl">
           {city.name}
         </h1>
         <p className={`mx-auto mt-3 max-w-xl text-sm md:text-base ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {counts.creators} {counts.creators === 1 ? "creator" : "creators"} declared {city.name} as home.
-          {" "}{counts.shows} {counts.shows === 1 ? "show" : "shows"} coming up.
+          {" "}{counts.shows} {counts.shows === 1 ? "show" : "shows"} {t("discoveryScene.coming_up")}
         </p>
       </div>
 
       {/* The city's creators */}
       <section className="mb-10">
-        <SectionHeader icon={<Users className="h-5 w-5" />} title={`${city.name} creators`} blurb="They declared this city on their own profiles." />
+        <SectionHeader icon={<Users className="h-5 w-5" />} title={`${city.name} creators`} blurb={t("discoveryScene.they_declared_this_city_on_their_own")} />
         {creators.length === 0 ? (
-          <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>No creators have declared {city.name} yet.</p>
+          <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("discoveryScene.no_creators_have_declared")} {city.name} yet.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {creators.map((c, i) => (
@@ -124,9 +126,9 @@ export default function SceneCityPage() {
 
       {/* The city's shows — real tour dates only */}
       <section className="mb-10">
-        <SectionHeader icon={<CalendarDays className="h-5 w-5" />} title={`Shows in ${city.name}`} blurb="Real dates from creators' own tour calendars." />
+        <SectionHeader icon={<CalendarDays className="h-5 w-5" />} title={`Shows in ${city.name}`} blurb={t("discoveryScene.real_dates_from_creators_own_tour_calendars")} />
         {shows.length === 0 ? (
-          <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>No shows listed for {city.name} yet.</p>
+          <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("discoveryScene.no_shows_listed_for")} {city.name} yet.</p>
         ) : (
           <div className="space-y-3">
             {shows.map((s) => (
@@ -141,7 +143,7 @@ export default function SceneCityPage() {
                 <div>
                   <p className={`font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{s.venue}</p>
                   <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-                    {formatShowDate(s.show_date)} · {s.status === "confirmed" ? "Confirmed" : "Upcoming"}
+                    {formatShowDate(s.show_date)} · {s.status === "confirmed" ? t("tour.statusConfirmed") : t("goLive.upcoming")}
                   </p>
                 </div>
                 <Link
@@ -159,7 +161,7 @@ export default function SceneCityPage() {
       {/* The Scene Chart — the city's own plays, main-chart counting */}
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
-          <SectionHeader icon={<Trophy className="h-5 w-5" />} title={`The ${city.name} Chart`} blurb="This city's creators, ranked by their real plays — the same counting as the main charts." />
+          <SectionHeader icon={<Trophy className="h-5 w-5" />} title={`The ${city.name} Chart`} blurb={t("discoveryScene.this_city_s_creators_ranked_by_their_real")} />
           <div className="flex gap-1 rounded-full border border-white/10 bg-black/40 p-1">
             {WINDOWS.map((w) => (
               <button
@@ -177,16 +179,16 @@ export default function SceneCityPage() {
 
         {chart.tracks.length === 0 && chart.videos.length === 0 ? (
           <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
-            No plays charted for {city.name} in this window yet — the chart fills in as the city's creators get heard.
+            {t("discoveryScene.no_plays_charted_for")} {city.name} {t("discoveryScene.in_this_window_yet_the_chart_fills_in_as")}
           </p>
         ) : (
           <div className="grid gap-8 lg:grid-cols-2">
             <div>
               <h3 className={`mb-3 flex items-center gap-2 text-sm font-black uppercase tracking-widest ${isLight ? "text-[#8a6d2f]" : "text-[#e8c86a]"}`}>
-                <Disc3 className="h-4 w-4" /> Top tracks
+                <Disc3 className="h-4 w-4" /> {t("press-kit.sections.topTracks")}
               </h3>
               {chart.tracks.length === 0 ? (
-                <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>No charted tracks in this window yet.</p>
+                <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("discoveryScene.no_charted_tracks_in_this_window_yet")}</p>
               ) : (
                 <div className="space-y-2">
                   {chart.tracks.map((t, i) => (
@@ -197,10 +199,10 @@ export default function SceneCityPage() {
             </div>
             <div>
               <h3 className={`mb-3 flex items-center gap-2 text-sm font-black uppercase tracking-widest ${isLight ? "text-[#8a6d2f]" : "text-[#e8c86a]"}`}>
-                <Clapperboard className="h-4 w-4" /> Top videos
+                <Clapperboard className="h-4 w-4" /> {t("worldSocialDesk.profileTopVideos")}
               </h3>
               {chart.videos.length === 0 ? (
-                <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>No charted videos in this window yet.</p>
+                <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("discoveryScene.no_charted_videos_in_this_window_yet")}</p>
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2">
                   {chart.videos.map((v, i) => (

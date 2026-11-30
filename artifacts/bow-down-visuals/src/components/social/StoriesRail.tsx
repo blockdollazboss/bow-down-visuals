@@ -5,10 +5,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { apiJson, getSeenStories, type Story } from "@/lib/social-api";
 import { Avatar } from "./Avatar";
 import { StoryViewer } from "./StoryViewer";
+import { useTranslation } from "react-i18next";
 
 /* Horizontal stories rail: one avatar per creator, GOLD ring = unviewed.
    "+ Your story" opens the story composer (URL + caption, 24h expiry). */
 export function StoriesRail() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [stories, setStories] = useState<Story[]>([]);
   const [seen, setSeen] = useState<Set<string>>(new Set());
@@ -65,7 +67,7 @@ export function StoriesRail() {
       setComposerOpen(false);
       load();
     } catch (e) {
-      setError(plainErrorText(e, "Couldn't post that story."));
+      setError(plainErrorText(e, t("worldStories.postFailed")));
     } finally {
       setPosting(false);
     }
@@ -78,12 +80,12 @@ export function StoriesRail() {
         <button aria-expanded={composerOpen}
           onClick={() => setComposerOpen((v) => !v)}
           className="flex w-[72px] shrink-0 flex-col items-center gap-1.5"
-          aria-label="Post a story"
+          aria-label={t("worldStories.postAStory")}
         >
           <span className="relative flex h-[68px] w-[68px] items-center justify-center rounded-full border-2 border-dashed border-[#d4af37]/50 bg-[#141414]">
             <Plus className="h-6 w-6 text-[#d4af37]" />
           </span>
-          <span className="w-full truncate text-center text-[11px] text-neutral-300">Your story</span>
+          <span className="w-full truncate text-center text-[11px] text-neutral-300">{t("worldStories.yourStory")}</span>
         </button>
 
         {groups.map(([profileId, arr]) => {
@@ -106,7 +108,7 @@ export function StoriesRail() {
                 <Avatar author={author} size={62} showBadge={false} />
               </span>
               <span className="w-full truncate text-center text-[11px] text-neutral-300">
-                {author?.display_name ?? "Creator"}
+                {author?.display_name ?? t("splits.creatorFallback")}
               </span>
             </button>
           );
@@ -115,23 +117,23 @@ export function StoriesRail() {
 
       {composerOpen && (
         <div className="mt-3 rounded-xl border border-[#d4af37]/30 bg-[#111] p-4">
-          <p className="mb-2 text-sm font-semibold text-[#d4af37]">New story — live for 24 hours 🦈</p>
-          <input aria-label="Paste an image or video URL…"
+          <p className="mb-2 text-sm font-semibold text-[#d4af37]">{t("worldStories.newStoryTitle")}</p>
+          <input aria-label={t("worldStories.mediaUrlLabel")}
             value={mediaUrl}
             onChange={(e) => setMediaUrl(e.target.value)}
-            placeholder="Paste an image or video URL…"
+            placeholder={t("worldStories.mediaUrlLabel")}
             className="mb-2 w-full rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-[#d4af37] focus:outline-none"
           />
-          <input aria-label="Caption (optional)…"
+          <input aria-label={t("worldStories.captionLabel")}
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
-            placeholder="Caption (optional)…"
+            placeholder={t("worldStories.captionLabel")}
             maxLength={280}
             className="mb-3 w-full rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-[#d4af37] focus:outline-none"
           />
           <div className="mb-3 flex overflow-hidden rounded-lg border border-[#2a2a2a] text-xs w-fit">
-            <button type="button" onClick={() => setStoryAudience("public")} className={`px-3 py-1.5 ${storyAudience === "public" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`}>Everyone</button>
-            <button type="button" onClick={() => setStoryAudience("close_friends")} className={`px-3 py-1.5 ${storyAudience === "close_friends" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`}>Close friends</button>
+            <button type="button" onClick={() => setStoryAudience("public")} className={`px-3 py-1.5 ${storyAudience === "public" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`}>{t("worldStories.audienceEveryone")}</button>
+            <button type="button" onClick={() => setStoryAudience("close_friends")} className={`px-3 py-1.5 ${storyAudience === "close_friends" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`}>{t("worldStories.audienceCloseFriends")}</button>
           </div>
           {error && <p className="mb-2 text-xs text-red-400">{error}</p>}
           <button
@@ -139,7 +141,7 @@ export function StoriesRail() {
             disabled={!mediaUrl.trim() || posting}
             className="rounded-full bg-[#d4af37] px-5 py-2 text-sm font-bold text-black disabled:opacity-40"
           >
-            {posting ? "Posting…" : "Post story"}
+            {posting ? "Posting…" : t("worldStories.postStory")}
           </button>
         </div>
       )}

@@ -3,8 +3,19 @@ import { Link } from "wouter";
 import { Flame, Sparkles, ArrowRight } from "lucide-react";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { TRENDING_PRESETS, type TrendingPreset } from "@/data/trending-presets";
+import { useTranslation } from "react-i18next";
 
 const CATEGORIES = ["All", "Motion", "Style", "Transition", "Effect"] as const;
+
+// Display only: English category -> locale key (state, filter and
+// CATEGORY_ACCENT all key on the English names in TRENDING_PRESETS).
+const CATEGORY_KEY: Record<(typeof CATEGORIES)[number], string> = {
+  All: "fillerRemover.selectAll",
+  Motion: "videoEditor.railMotion",
+  Style: "jewelry.style",
+  Transition: "broadcastStudio.transition",
+  Effect: "remix.effect",
+};
 
 const CATEGORY_ACCENT: Record<string, string> = {
   /* -600 text shades read on both dark cards and the ivory light theme
@@ -19,7 +30,8 @@ const CATEGORY_ACCENT: Record<string, string> = {
    Viral motion/style presets. One tap remixes the trend with your character
    via deep-link into Visual Vibes (/video-editor). */
 export default function RemixPage() {
-  usePageTitle("Remix Trends", "Remix trending motions and styles with your character.");
+  const { t } = useTranslation();
+  usePageTitle(t("nav.remix"), t("remix.remix_trending_motions_and_styles_with_your"));
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
 
   const presets = useMemo(() => {
@@ -32,11 +44,10 @@ export default function RemixPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6">
       <h1 className="mb-1 flex items-center gap-2 text-2xl font-black text-white">
-        <Flame className="h-6 w-6 text-[#C9A84C]" /> Remix Trends
+        <Flame className="h-6 w-6 text-[#C9A84C]" /> {t("nav.remix")}
       </h1>
       <p className="mb-6 text-sm text-white/50">
-        Trending motions and styles. Tap <span className="font-bold text-[#C9A84C]">Remix</span> to
-        apply one to your project in Visual Vibes.
+        {t("remix.trending_motions_and_styles_tap")} <span className="font-bold text-[#C9A84C]">{t("songs.sourceRemix")}</span> {t("remix.to_apply_one_to_your_project_in_visual_vibes")}
       </p>
 
       {/* Category filter */}
@@ -52,7 +63,7 @@ export default function RemixPage() {
                 : "border border-white/10 bg-white/[0.03] text-white/60 hover:text-white hover:border-[#C9A84C]/40"
             }`}
           >
-            {c}
+            {t(CATEGORY_KEY[c])}
           </button>
         ))}
       </div>
@@ -86,7 +97,7 @@ export default function RemixPage() {
                 </div>
                 <Link href={remixUrl}>
                   <span className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] px-4 py-2 text-xs font-black text-black hover:brightness-110 transition-all">
-                    <Sparkles className="h-3.5 w-3.5" /> Remix <ArrowRight className="h-3 w-3" />
+                    <Sparkles className="h-3.5 w-3.5" /> {t("songs.sourceRemix")} <ArrowRight className="h-3 w-3" />
                   </span>
                 </Link>
               </div>
@@ -96,7 +107,7 @@ export default function RemixPage() {
       </div>
 
       {presets.length === 0 && (
-        <p className="py-12 text-center text-sm text-white/40">No presets in this category yet.</p>
+        <p className="py-12 text-center text-sm text-white/40">{t("worldRemixDesk.empty")}</p>
       )}
     </div>
   );

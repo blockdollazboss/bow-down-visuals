@@ -512,7 +512,7 @@ export default function ContentIdMonitor() {
                 <input aria-label={t("contentIdMonitor.trackTitleLabel")}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Midnight in Gold"
+                  placeholder={t("contentIdMonitor.midnight_in_gold")}
                   maxLength={200}
                   className={inputClass}
                 />
@@ -522,7 +522,7 @@ export default function ContentIdMonitor() {
                 <input aria-label={t("contentIdMonitor.artistNameAria")}
                   value={artist}
                   onChange={(e) => setArtist(e.target.value)}
-                  placeholder="Your artist name"
+                  placeholder={t("shows.artistNameLabel")}
                   maxLength={200}
                   className={inputClass}
                 />
@@ -637,7 +637,7 @@ export default function ContentIdMonitor() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className={labelClass}>{t("contentIdMonitor.channelNameLabel")}</label>
-                    <input aria-label={t("contentIdMonitor.channelNameLabel")} value={detChannel} onChange={(e) => setDetChannel(e.target.value)} placeholder="Channel that used your music" maxLength={200} className={inputClass} />
+                    <input aria-label={t("contentIdMonitor.channelNameLabel")} value={detChannel} onChange={(e) => setDetChannel(e.target.value)} placeholder={t("contentIdMonitor.channel_that_used_your_music")} maxLength={200} className={inputClass} />
                   </div>
                   <div>
                     <label className={labelClass}>{t("contentIdMonitor.videoUrlLabel")} <span className="font-normal normal-case text-white/30">{t("contentIdMonitor.optionalSuffix")}</span></label>
@@ -658,7 +658,7 @@ export default function ContentIdMonitor() {
                   </div>
                   <div className="sm:col-span-2">
                     <label className={labelClass}>{t("contentIdMonitor.notesLabel")} <span className="font-normal normal-case text-white/30">{t("contentIdMonitor.optionalSuffix")}</span></label>
-                    <textarea aria-label={t("contentIdMonitor.noteAria")} value={detNotes} onChange={(e) => setDetNotes(e.target.value)} placeholder="Timestamp, how much of the song, contact attempts…" rows={2} maxLength={1000} className={inputClass} />
+                    <textarea aria-label={t("contentIdMonitor.noteAria")} value={detNotes} onChange={(e) => setDetNotes(e.target.value)} placeholder={t("contentIdMonitor.timestamp_how_much_of_the_song_contact")} rows={2} maxLength={1000} className={inputClass} />
                   </div>
                 </div>
                 {detError && (
@@ -766,7 +766,7 @@ export default function ContentIdMonitor() {
                     <label className={labelClass}>{t("contentIdMonitor.noteLabel")} <span className="font-normal normal-case text-white/30">{t("contentIdMonitor.optionalSuffix")}</span></label>
                     <input aria-label={t("contentIdMonitor.noteAria")}
                       value={revNote} onChange={(e) => setRevNote(e.target.value)}
-                      placeholder="YouTube claim payout — March" maxLength={280} className={inputClass}
+                      placeholder={t("contentIdMonitor.youtube_claim_payout_march")} maxLength={280} className={inputClass}
                     />
                   </div>
                 </div>

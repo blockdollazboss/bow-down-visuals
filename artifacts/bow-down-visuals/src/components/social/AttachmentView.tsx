@@ -2,11 +2,13 @@ import { Link } from "wouter";
 import { Music2, Play, ShoppingBag, CalendarDays, ExternalLink } from "lucide-react";
 import type { LooseAttachment } from "@/lib/social-api";
 import { asAttachment, attachmentLink } from "@/lib/social-api";
+import { useTranslation } from "react-i18next";
 
 /* Attachments render with their link target — images/video inline, everything
    else as a tappable card that goes somewhere real. Unlinked attachments
    (link === null) never render: a product mention with no link is a bug. */
 export function AttachmentView({ attachments }: { attachments: LooseAttachment[] }) {
+  const { t } = useTranslation();
   const items = (attachments ?? [])
     .map((a) => asAttachment(a))
     .filter((a): a is NonNullable<typeof a> => a !== null)
@@ -61,9 +63,9 @@ export function AttachmentView({ attachments }: { attachments: LooseAttachment[]
               )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-white">{a.title || "Product"}</span>
-                <span className="block text-xs text-[#d4af37]">Tap to buy — straight from this post 🦈</span>
+                <span className="block text-xs text-[#d4af37]">{t("attachmentView.tap_to_buy_straight_from_this_post")}</span>
               </span>
-              <span className="shrink-0 rounded-full bg-[#d4af37] px-4 py-2 text-sm font-bold text-black">BUY</span>
+              <span className="shrink-0 rounded-full bg-[#d4af37] px-4 py-2 text-sm font-bold text-black">{t("attachmentView.buy")}</span>
             </Link>
           );
         }
@@ -104,7 +106,7 @@ export function AttachmentView({ attachments }: { attachments: LooseAttachment[]
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-white">{a.title || "Event"}</span>
                 <span className="block truncate text-xs text-neutral-400">
-                  {[a.date, a.venue].filter(Boolean).join(" · ") || "See events"}
+                  {[a.date, a.venue].filter(Boolean).join(" · ") || t("attachmentView.see_events")}
                 </span>
               </span>
               <ExternalLink className="h-4 w-4 shrink-0 text-[#d4af37]" />

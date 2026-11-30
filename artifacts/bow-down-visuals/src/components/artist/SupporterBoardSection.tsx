@@ -13,6 +13,7 @@ import {
   type SupporterPeriod,
 } from "@/lib/supporter-board";
 import { fetchMyProfile } from "@/lib/artist-profiles";
+import { useTranslation } from "react-i18next";
 
 /* ─── Top Supporters — public profile section (Wave-4 #49 + N6) ─────────
    The creator's top supporters for the period, ranked from real
@@ -29,6 +30,7 @@ import { fetchMyProfile } from "@/lib/artist-profiles";
    light AND dark palettes (themeVars) — both themes by design. */
 
 export default function SupporterBoardSection({ slug }: { slug: string }) {
+  const { t } = useTranslation();
   const [board, setBoard] = useState<SupporterBoardDto | null>(null);
   const [status, setStatus] = useState<SupporterBoardLoadStatus>("loading");
   const [period, setPeriod] = useState<SupporterPeriod>("month");
@@ -81,7 +83,7 @@ export default function SupporterBoardSection({ slug }: { slug: string }) {
       await setSupporterOptOut(slug, optedOut);
       setRetryNonce((n) => n + 1);
     } catch {
-      setOptError("Couldn't update your board preference — try again.");
+      setOptError(t("supporterBoardSection.couldn_t_update_your_board_preference_try"));
     } finally {
       setOptBusy(false);
     }
@@ -97,7 +99,7 @@ export default function SupporterBoardSection({ slug }: { slug: string }) {
           className="text-xl font-bold tracking-wide sm:text-2xl"
           style={{ fontFamily: "var(--ap-heading-font)", color: "var(--ap-text)" }}
         >
-          Top Supporters
+          {t("supporterBoardSection.top_supporters")}
         </h2>
         <div className="ml-auto flex overflow-hidden rounded-full" style={{ border: "1px solid var(--ap-border)" }}>
           {(["month", "all"] as SupporterPeriod[]).map((p) => (
@@ -113,7 +115,7 @@ export default function SupporterBoardSection({ slug }: { slug: string }) {
               }
               data-testid={`supporter-period-${p}`}
             >
-              {p === "month" ? "This month" : "All time"}
+              {p === "month" ? t("referrals.rank.thisMonth") : t("moneyTracker.allTime")}
             </button>
           ))}
         </div>
@@ -126,7 +128,7 @@ export default function SupporterBoardSection({ slug }: { slug: string }) {
         >
           <AlertTriangle className="h-6 w-6" style={{ color: "var(--ap-primary)" }} />
           <p className="text-sm" style={{ color: "var(--ap-text)" }}>
-            The supporter board couldn't load right now.
+            {t("supporterBoardSection.the_supporter_board_couldn_t_load_right_now")}
           </p>
           <button
             type="button"
@@ -134,7 +136,7 @@ export default function SupporterBoardSection({ slug }: { slug: string }) {
             className="mt-1 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold text-black transition hover:scale-105"
             style={{ backgroundColor: "var(--ap-primary)" }}
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Try again
+            <RotateCcw className="h-3.5 w-3.5" /> {t("shop.retryLoad")}
           </button>
         </div>
       )}
@@ -145,18 +147,17 @@ export default function SupporterBoardSection({ slug }: { slug: string }) {
           style={{ border: "1px dashed var(--ap-primary)", backgroundColor: "var(--ap-card)" }}
         >
           <p className="text-sm font-semibold" style={{ color: "var(--ap-text)" }}>
-            Your supporter board is off.
+            {t("supporterBoardSection.your_supporter_board_is_off")}
           </p>
           <p className="mx-auto mt-1 max-w-sm text-xs" style={{ color: "var(--ap-muted)" }}>
-            {SUPPORTER_BOARD_COPY.boardOff} Turn it on in your profile setup to recognize the fans who
-            support you most.
+            {SUPPORTER_BOARD_COPY.boardOff} {t("supporterBoardSection.turn_it_on_in_your_profile_setup_to")}
           </p>
           <Link
             href="/artist-setup"
             className="mt-3 inline-block rounded-full px-5 py-2 text-xs font-bold text-black transition hover:scale-105"
             style={{ backgroundColor: "var(--ap-primary)" }}
           >
-            Open board settings
+            {t("supporterBoardSection.open_board_settings")}
           </Link>
         </div>
       )}
@@ -223,7 +224,7 @@ export default function SupporterBoardSection({ slug }: { slug: string }) {
                       </span>
                     )}
                     <span className="block truncate text-xs" style={{ color: "var(--ap-muted)" }}>
-                      {supportBreakdown(e).join(" · ") || "Recognized supporter"}
+                      {supportBreakdown(e).join(" · ") || t("supporterBoardSection.recognized_supporter")}
                     </span>
                   </div>
                   {e.badge && (
@@ -267,7 +268,7 @@ export default function SupporterBoardSection({ slug }: { slug: string }) {
               {viewer.optedOut ? (
                 <>
                   <p className="flex-1 text-xs" style={{ color: "var(--ap-muted)" }}>
-                    You've left this board — your name and badge stay off it. {SUPPORTER_BOARD_COPY.optOut}
+                    {t("supporterBoardSection.you_ve_left_this_board_your_name_and_badge")} {SUPPORTER_BOARD_COPY.optOut}
                   </p>
                   <button
                     type="button"
@@ -276,13 +277,13 @@ export default function SupporterBoardSection({ slug }: { slug: string }) {
                     className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold text-black transition hover:scale-105 disabled:opacity-50"
                     style={{ backgroundColor: "var(--ap-primary)" }}
                   >
-                    <Eye className="h-3.5 w-3.5" /> Rejoin the board
+                    <Eye className="h-3.5 w-3.5" /> {t("supporterBoardSection.rejoin_the_board")}
                   </button>
                 </>
               ) : viewer.standing ? (
                 <>
                   <p className="flex-1 text-xs font-semibold" style={{ color: "var(--ap-text)" }}>
-                    You're #{viewer.standing.rank} on this board {board.period === "month" ? "this month" : "all time"}
+                    {t("supporterBoardSection.you_re")}{viewer.standing.rank} on this board {board.period === "month" ? "this month" : "all time"}
                     {viewer.standing.badge ? ` — ${viewer.standing.badge.label}` : ""}.
                   </p>
                   <button
@@ -292,12 +293,12 @@ export default function SupporterBoardSection({ slug }: { slug: string }) {
                     className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition hover:scale-105 disabled:opacity-50"
                     style={{ border: "1px solid var(--ap-border)", color: "var(--ap-muted)" }}
                   >
-                    <EyeOff className="h-3.5 w-3.5" /> Leave this board
+                    <EyeOff className="h-3.5 w-3.5" /> {t("supporterBoardSection.leave_this_board")}
                   </button>
                 </>
               ) : (
                 <p className="flex-1 text-xs" style={{ color: "var(--ap-muted)" }}>
-                  You're not on this board {board.period === "month" ? "this month" : "yet"} — support this
+                  {t("supporterBoardSection.you_re_not_on_this_board")} {board.period === "month" ? "this month" : "yet"} — support this
                   creator with a tip, a purchase, a membership, or a show ticket and you'll rank here.
                 </p>
               )}

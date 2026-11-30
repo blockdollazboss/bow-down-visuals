@@ -18,6 +18,7 @@ import {
   TOOL_PAGE_MAP,
   type GenreSeo,
 } from "@/data/seo-pages";
+import { useTranslation } from "react-i18next";
 
 /* ─── /genres/:genre — genre hub (hip-hop, pop, edm, …) ───────────────────
    Curated genre knowledge (real facts: BPM, origins, subgenres), the AI
@@ -27,6 +28,7 @@ import {
 const SITE = "https://bowdownvisuals.com";
 
 export function GenreHubSeo({ genre }: { genre: GenreSeo }) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const tools = genre.toolSlugs
     .map((s) => TOOL_PAGE_MAP[s])
@@ -60,8 +62,8 @@ export function GenreHubSeo({ genre }: { genre: GenreSeo }) {
       title={genre.title}
       metaDescription={genre.metaDescription}
       breadcrumb={[
-        { label: "Home", href: "/" },
-        { label: "Genres", href: "/genres" },
+        { label: t("nav.home"), href: "/" },
+        { label: t("worldDiscoveryBrowse.genresHeading"), href: "/genres" },
         { label: genre.name },
       ]}
       jsonLdBlocks={[webPageJsonLd, faqJsonLd(genre.faqs)]}
@@ -72,7 +74,7 @@ export function GenreHubSeo({ genre }: { genre: GenreSeo }) {
         h1Gold={genre.h1Gold}
         intro={genre.intro}
         primaryCta={{
-          label: tools[0] ? `Open the ${tools[0].label}` : "Explore AI tools",
+          label: tools[0] ? `Open the ${tools[0].label}` : t("seoGenreHub.explore_ai_tools"),
           href: tools[0]?.href ?? "/tools",
         }}
         secondaryCta={{
@@ -84,7 +86,7 @@ export function GenreHubSeo({ genre }: { genre: GenreSeo }) {
       {/* Genre facts — real, curated knowledge */}
       <section className="mb-14">
         <h2 className="text-2xl font-bold sm:text-3xl mb-8 text-center">
-          {genre.name} at a glance
+          {genre.name} {t("seoGenreHub.at_a_glance")}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {genre.facts.map((f) => (
@@ -114,27 +116,27 @@ export function GenreHubSeo({ genre }: { genre: GenreSeo }) {
       {/* AI pipeline for the genre */}
       <section className="mb-14">
         <h2 className="text-2xl font-bold sm:text-3xl mb-3 text-center">
-          The AI pipeline for {genre.name.toLowerCase()}
+          {t("seoGenreHub.the_ai_pipeline_for")} {genre.name.toLowerCase()}
         </h2>
         <p className="text-white/50 text-center max-w-2xl mx-auto mb-8">
-          From the first idea to release day — every step tuned for this sound.
+          {t("seoGenreHub.from_the_first_idea_to_release_day_every")}
         </p>
         <div className="grid gap-5 sm:grid-cols-3">
-          {tools.map((t, i) => (
+          {tools.map((tool, i) => (
             <Link
-              key={t.href}
-              href={t.href}
+              key={tool.href}
+              href={tool.href}
               className={`group rounded-2xl border p-6 transition-colors hover:border-[#e8c86a]/40 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e8c86a]/15 text-sm font-bold text-[#e8c86a] mb-4">
                 {i + 1}
               </span>
               <h3 className="font-bold mb-2 group-hover:text-[#e8c86a] transition-colors">
-                {t.label}
+                {tool.label}
               </h3>
-              <p className="text-sm text-white/50">{t.blurb}</p>
+              <p className="text-sm text-white/50">{tool.blurb}</p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#e8c86a]">
-                Open <ArrowRight className="h-4 w-4" />
+                {t("home.bizOpen")} <ArrowRight className="h-4 w-4" />
               </span>
             </Link>
           ))}
@@ -153,28 +155,27 @@ export function GenreHubSeo({ genre }: { genre: GenreSeo }) {
           }}
         />
         <h2 className="text-2xl font-bold sm:text-3xl mb-3">
-          Hear what's hot in {genre.name.toLowerCase()}
+          {t("seoGenreHub.hear_what_s_hot_in")} {genre.name.toLowerCase()}
         </h2>
         <p className="text-white/50 max-w-xl mx-auto mb-6">
-          Live charts of top {genre.name.toLowerCase()} tracks and the creators
-          behind them — real music, updated continuously.
+          {t("seoGenreHub.live_charts_of_top")} {genre.name.toLowerCase()} {t("seoGenreHub.tracks_and_the_creators_behind_them_real")}
         </p>
         <Link
           href={genre.discoveryHref}
           className="inline-flex items-center gap-2 rounded-full border border-[#e8c86a]/40 px-7 py-3 font-semibold text-[#e8c86a] transition hover:bg-[#e8c86a]/10"
         >
-          Browse the {genre.name} hub <ArrowRight className="h-4 w-4" />
+          {t("seoGenreHub.browse_the")} {genre.name} {t("discoveryBrowse.hub")} <ArrowRight className="h-4 w-4" />
         </Link>
       </section>
 
       <SeoFaq faqs={genre.faqs} />
 
-      <SeoSiblingNav heading="More genres" links={siblings} />
+      <SeoSiblingNav heading={t("seoGenreHub.more_genres")} links={siblings} />
 
       <SeoCtaBanner
         heading={`Make your first ${genre.name.toLowerCase()} track`}
-        blurb="Describe the vibe and the AI writes and produces the full song. Then cut the video, write the hooks, and ship the release — all in one pipeline."
-        cta={{ label: "Open the AI Song Maker", href: "/make-song" }}
+        blurb={t("seoGenreHub.describe_the_vibe_and_the_ai_writes_and")}
+        cta={{ label: t("seoGenreHub.open_the_ai_song_maker"), href: "/make-song" }}
       />
     </SeoPageShell>
   );

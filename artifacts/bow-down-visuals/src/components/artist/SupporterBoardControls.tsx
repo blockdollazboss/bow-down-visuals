@@ -20,6 +20,7 @@ import {
 const PERKS_MAX = 600;
 
 export default function SupporterBoardControls() {
+  const { t } = useTranslation();
   const [enabled, setEnabled] = useState(true);
   const [perksText, setPerksText] = useState("");
   const [ready, setReady] = useState(true);
@@ -28,7 +29,6 @@ export default function SupporterBoardControls() {
   const [retryNonce, setRetryNonce] = useState(0);
   const [saving, setSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
-  const { t } = useTranslation();
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,8 +46,7 @@ export default function SupporterBoardControls() {
         }
       } catch {
         if (!cancelled) {
-          setLoadError(t("supporterBoardControls.loadFailed"));
-          setLoading(false);
+          setLoadError(t("supporterBoardControls.loadFailed"));          setLoading(false);
         }
       }
     })();
@@ -64,14 +63,12 @@ export default function SupporterBoardControls() {
       const saved = await saveMySupporterSettings({ enabled, perksText });
       setEnabled(saved.enabled);
       setPerksText(saved.perksText);
-      setSavedMessage(saved.enabled ? t("supporterBoardControls.savedOn") : t("supporterBoardControls.savedOff"));
-    } catch (err) {
+      setSavedMessage(saved.enabled ? t("supporterBoardControls.savedOn") : t("supporterBoardControls.savedOff"));    } catch (err) {
       const status = (err as { status?: number })?.status;
       setSaveError(
         status === 503
           ? t("supporterBoardControls.saveNotReady")
-          : t("supporterBoardControls.saveFailed"),
-      );
+          : t("supporterBoardControls.saveFailed"),      );
     } finally {
       setSaving(false);
     }
@@ -88,7 +85,6 @@ export default function SupporterBoardControls() {
       </p>
 
       {loading && <p className="text-sm text-white/40">{t("supporterBoardControls.loading")}</p>}
-
       {loadError && (
         <div className="flex flex-col items-start gap-2">
           <p className="inline-flex items-center gap-2 text-sm text-amber-300">
@@ -99,8 +95,7 @@ export default function SupporterBoardControls() {
             onClick={() => setRetryNonce((n) => n + 1)}
             className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-1.5 text-xs font-bold text-black transition hover:scale-105"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> {t("supporterBoardControls.retry")}
-          </button>
+            <RotateCcw className="h-3.5 w-3.5" /> {t("supporterBoardControls.retry")}          </button>
         </div>
       )}
 
@@ -115,8 +110,7 @@ export default function SupporterBoardControls() {
             <span className="text-sm text-white">
               {t("supporterBoardControls.showLabel")}
               <span className="block text-xs text-white/40">
-                {t("supporterBoardControls.showSub")}
-              </span>
+                {t("supporterBoardControls.showSub")}              </span>
             </span>
             <input
               type="checkbox"
@@ -136,8 +130,7 @@ export default function SupporterBoardControls() {
             onChange={(e) => setPerksText(e.target.value.slice(0, PERKS_MAX))}
             rows={3}
             maxLength={PERKS_MAX}
-            placeholder={t("supporterBoardControls.perksPlaceholder")}
-            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+            placeholder={t("supporterBoardControls.perksPlaceholder")}            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
             data-testid="supporter-board-perks"
           />
           <p className="mb-3 text-right text-[11px] text-white/30">
@@ -152,8 +145,7 @@ export default function SupporterBoardControls() {
               className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-black transition hover:scale-105 disabled:opacity-50"
               data-testid="supporter-board-save"
             >
-              {saving ? t("supporterBoardControls.savingButton") : t("supporterBoardControls.saveButton")}
-            </button>
+              {saving ? t("supporterBoardControls.savingButton") : t("supporterBoardControls.saveButton")}            </button>
             {savedMessage && (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300">
                 <Check className="h-3.5 w-3.5" /> {savedMessage}

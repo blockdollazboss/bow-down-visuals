@@ -181,13 +181,13 @@ export default function RetentionDoctor() {
       `Grade: ${result.reportCard.grade} (${result.reportCard.score}/100)`,
       result.reportCard.headline,
       "",
-      "Biggest leaks:",
+      t("retentionDoctor.biggest_leaks"),
       ...result.diagnoses.slice(0, 4).map(
         (d) => `• ${d.dropPct}% leave at ${d.at} — ${d.causeLabel}: ${d.prescription.slice(0, 140)}`
       ),
       "",
-      "Diagnosed by Bow Down Visuals' AI Retention Doctor 🦈",
-      "Made with Bow Down Visuals — bowdownvisuals.com",
+      t("retentionDoctor.diagnosed_by_bow_down_visuals_ai_retention"),
+      t("retentionDoctor.made_with_bow_down_visuals_bowdownvisuals"),
     ];
     return lines.join("\n");
   }

@@ -13,12 +13,13 @@
 import type { SceneData } from "@/lib/scene-parser";
 import type { EditorSettings } from "@/lib/editor-settings";
 import { deriveMovieStages, type MovieStageTruth } from "@/lib/movie-stage-truth";
+import { useTranslation } from "react-i18next";
 
 const STATE_WORD: Record<MovieStageTruth["state"], string> = {
-  "not-started": "Not started",
-  "in-progress": "In progress",
-  done: "Done",
-  manual: "Manual — no count",
+  "not-started": "movieStageTruthCard.not_started",
+  "in-progress": "tutorials.inProgress",
+  done: "harmony.done",
+  manual: "movieStageTruthCard.manual_no_count",
 };
 
 const STATE_CHIP: Record<MovieStageTruth["state"], string> = {
@@ -28,9 +29,9 @@ const STATE_CHIP: Record<MovieStageTruth["state"], string> = {
   manual: "bg-white/[0.06] text-white/40 border-white/10",
 };
 
-function stageCount(stage: MovieStageTruth): string {
-  if (stage.done === null) return "Per clip — no automatic pass";
-  if (stage.total === 0) return "No clips yet";
+function stageCount(stage: MovieStageTruth, t: (key: string, opts?: Record<string, unknown>) => string): string {
+  if (stage.done === null) return t("movieStageTruthCard.per_clip_no_automatic_pass");
+  if (stage.total === 0) return t("myClips.noClips");
   return `${stage.done} of ${stage.total} clips`;
 }
 
@@ -43,6 +44,7 @@ export function MovieStageTruthCard({
   settings: EditorSettings;
   audioDuration: number | null;
 }) {
+  const { t } = useTranslation();
   const stages = deriveMovieStages({
     scenes,
     clips: settings.clips,
@@ -57,10 +59,10 @@ export function MovieStageTruthCard({
     >
       <div className="flex items-center justify-between mb-2">
         <p className="text-[9px] font-black text-white/35 uppercase tracking-widest">
-          Movie stages — the real state
+          {t("movieStageTruthCard.movie_stages_the_real_state")}
         </p>
         <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border bg-white/[0.06] text-white/40 border-white/10">
-          Every stage is a manual step
+          {t("movieStageTruthCard.every_stage_is_a_manual_step")}
         </span>
       </div>
       <div className="space-y-2">
@@ -68,12 +70,12 @@ export function MovieStageTruthCard({
           <div key={stage.key} data-testid={`movie-stage-${stage.key}`} data-state={stage.state}>
             <div className="flex items-center gap-2 text-[10px]">
               <span className="flex-1 font-bold text-white/60">{stage.label}</span>
-              <span className="text-white/30">Manual step</span>
-              <span className="font-mono text-white/50">{stageCount(stage)}</span>
+              <span className="text-white/30">{t("movieStageTruthCard.manual_step")}</span>
+              <span className="font-mono text-white/50">{stageCount(stage, t)}</span>
               <span
                 className={`text-[8px] px-1.5 py-0.5 rounded-full font-bold border ${STATE_CHIP[stage.state]}`}
               >
-                {STATE_WORD[stage.state]}
+                {t(STATE_WORD[stage.state])}
               </span>
             </div>
             <p className="text-[9px] text-white/30 mt-0.5 leading-relaxed">{stage.note}</p>

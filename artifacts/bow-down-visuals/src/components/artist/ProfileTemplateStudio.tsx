@@ -40,6 +40,7 @@ import { THEME_PRESETS } from "@/lib/artist-profiles";
    exactly what approving will change. */
 
 export default function ProfileTemplateStudio() {
+  const { t } = useTranslation();
   const [state, setState] = useState<ProfileTemplateStateDto | null>(null);
   const [blockTypes, setBlockTypes] = useState<ProfileBlockTypeDef[]>([]);
   const [colorways, setColorways] = useState<Array<{ id: string; name: string }>>([]);
@@ -51,7 +52,6 @@ export default function ProfileTemplateStudio() {
   const [notice, setNotice] = useState<string | null>(null);
   const [draftDirty, setDraftDirty] = useState(false);
   const [addType, setAddType] = useState("");
-  const { t } = useTranslation();
 
   useEffect(() => {
     let cancelled = false;
@@ -71,8 +71,7 @@ export default function ProfileTemplateStudio() {
         setDraftDirty(false);
       } catch (err) {
         if (!cancelled) {
-          setLoadError(plainErrorText(err, t("profileTemplateStudio.loadFailed")));
-        }
+          setLoadError(plainErrorText(err, t("profileTemplateStudio.loadFailed")));        }
       }
     })();
     return () => {
@@ -90,8 +89,7 @@ export default function ProfileTemplateStudio() {
       setDraftDirty(false);
       if (ok) setNotice(ok);
     } catch (err) {
-      setActionError(plainErrorText(err, t("profileTemplateStudio.actionFailed")));
-    } finally {
+      setActionError(plainErrorText(err, t("profileTemplateStudio.actionFailed")));    } finally {
       setBusy(null);
     }
   };
@@ -130,7 +128,6 @@ export default function ProfileTemplateStudio() {
         <LayoutTemplate className="h-4 w-4 text-amber-400" /> {t("profileTemplateStudio.title")}
       </div>
       <p className="mb-3 text-xs text-white/40">{t("profileTemplateStudio.intro")}</p>
-
       {loadError && (
         <div className="flex flex-col items-center gap-2 py-4 text-center">
           <AlertTriangle className="h-5 w-5 text-amber-400" />
@@ -140,22 +137,19 @@ export default function ProfileTemplateStudio() {
             onClick={() => setRetryNonce((n) => n + 1)}
             className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-1.5 text-xs font-bold text-black transition hover:scale-105"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> {t("profileTemplateStudio.retry")}
-          </button>
+            <RotateCcw className="h-3.5 w-3.5" /> {t("profileTemplateStudio.retry")}          </button>
         </div>
       )}
 
       {!loadError && state === null && (
-        <p className="py-4 text-center text-sm text-white/40">{t("profileTemplateStudio.loading")}</p>
-      )}
+        <p className="py-4 text-center text-sm text-white/40">{t("profileTemplateStudio.loading")}</p>      )}
 
       {state !== null && (
         <>
           <p className="mb-3 text-xs text-white/50" data-testid="template-live-line">
             {t("profileTemplateStudio.liveNow")}{" "}
             <span className="font-bold text-amber-200">
-              {liveName ?? (state.isDefault ? t("profileTemplateStudio.liveDefaultStage") : t("profileTemplateStudio.liveOwnArrangement"))}
-            </span>
+              {liveName ?? (state.isDefault ? t("profileTemplateStudio.liveDefaultStage") : t("profileTemplateStudio.liveOwnArrangement"))}            </span>
             {draft && <span className="text-white/40">{t("profileTemplateStudio.draftWaiting")}</span>}
           </p>
 
@@ -182,13 +176,11 @@ export default function ProfileTemplateStudio() {
                     )}
                     {state.recommendedTemplateId === tpl.id && (
                       <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/60">
-                        {t("profileTemplateStudio.fitsLane")}
-                      </span>
+                        {t("profileTemplateStudio.fitsLane")}                      </span>
                     )}
                     {isLive && (
                       <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                        {t("profileTemplateStudio.liveBadge")}
-                      </span>
+                        {t("profileTemplateStudio.liveBadge")}                      </span>
                     )}
                   </div>
                   <p className="mt-1 flex-1 text-xs leading-relaxed text-white/45">{tpl.tagline}</p>
@@ -212,8 +204,7 @@ export default function ProfileTemplateStudio() {
                       onClick={() => void act("pick", () => pickTemplateDraft(tpl.id), t("profileTemplateStudio.pickNotice", { name: tpl.name }))}
                       className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/15 disabled:opacity-40"
                     >
-                      {isDraft ? t("profileTemplateStudio.restartDraft") : t("profileTemplateStudio.useAsDraft")}
-                    </button>
+                      {isDraft ? t("profileTemplateStudio.restartDraft") : t("profileTemplateStudio.useAsDraft")}                    </button>
                   </div>
                 </div>
               );
@@ -225,13 +216,11 @@ export default function ProfileTemplateStudio() {
             <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
             <p className="min-w-0 flex-1 text-xs text-white/55">
               <span className="font-bold text-white/80">{t("profileTemplateStudio.designerTitle")}</span>{" "}
-              {t("profileTemplateStudio.designerBody")}
-            </p>
+              {t("profileTemplateStudio.designerBody")}            </p>
             <button
               type="button"
               disabled={busy !== null}
-              onClick={() => void act("ai", () => runAiDesigner(), t("profileTemplateStudio.aiNotice"))}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-black transition hover:scale-[1.02] disabled:opacity-40"
+              onClick={() => void act("ai", () => runAiDesigner(), t("profileTemplateStudio.aiNotice"))}              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-black transition hover:scale-[1.02] disabled:opacity-40"
               data-testid="template-ai-design"
             >
               <Wand2 className="h-3.5 w-3.5" /> {busy === "ai" ? t("profileTemplateStudio.designingButton") : t("profileTemplateStudio.designButton")}
@@ -249,8 +238,7 @@ export default function ProfileTemplateStudio() {
           {draft && (
             <div className="mt-4 border-t border-white/10 pt-4" data-testid="template-draft-panel">
               <div className="mb-1 flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold uppercase tracking-widest text-white/70">{t("profileTemplateStudio.draftTitle")}</span>
-                <span className="text-xs font-semibold text-amber-200">
+                <span className="text-sm font-bold uppercase tracking-widest text-white/70">{t("profileTemplateStudio.draftTitle")}</span>                <span className="text-xs font-semibold text-amber-200">
                   {draftSummary(draft, state.templates, colorwayName)}
                 </span>
                 <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/50">
@@ -258,7 +246,6 @@ export default function ProfileTemplateStudio() {
                 </span>
               </div>
               <p className="mb-3 text-xs text-white/40">{t("profileTemplateStudio.draftExplainer")}</p>
-
               {draft.ops.length > 0 && (
                 <ul className="mb-3 space-y-1 rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2">
                   {draft.ops.map((op, i) => (
@@ -309,8 +296,7 @@ export default function ProfileTemplateStudio() {
                     aria-label={t("profileTemplateStudio.addCategoryAria")}
                     className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white outline-none"
                   >
-                    <option value="">{t("profileTemplateStudio.addCategoryPlaceholder")}</option>
-                    {addable.map((d) => (
+                    <option value="">{t("profileTemplateStudio.addCategoryPlaceholder")}</option>                    {addable.map((d) => (
                       <option key={d.type} value={d.type}>{d.label}</option>
                     ))}
                   </select>
@@ -324,16 +310,14 @@ export default function ProfileTemplateStudio() {
                     }}
                     className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/15 disabled:opacity-40"
                   >
-                    <Plus className="h-4 w-4" /> {t("profileTemplateStudio.addButton")}
-                  </button>
+                    <Plus className="h-4 w-4" /> {t("profileTemplateStudio.addButton")}                  </button>
                 </div>
               )}
 
               {/* Restyle — inside the template's language: registry keys only. */}
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                 <label className="block">
-                  <span className="mb-1 block text-xs text-white/50">{t("profileTemplateStudio.colorwayLabel")}</span>
-                  <select
+                  <span className="mb-1 block text-xs text-white/50">{t("profileTemplateStudio.colorwayLabel")}</span>                  <select
                     value={draft.colorway}
                     onChange={(e) => editDraft(draft.layout, { colorway: e.target.value })}
                     className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white outline-none"
@@ -344,8 +328,7 @@ export default function ProfileTemplateStudio() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs text-white/50">{t("profileTemplateStudio.headingFontLabel")}</span>
-                  <select
+                  <span className="mb-1 block text-xs text-white/50">{t("profileTemplateStudio.headingFontLabel")}</span>                  <select
                     value={draft.headingFont}
                     onChange={(e) => editDraft(draft.layout, { headingFont: e.target.value })}
                     className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white outline-none"
@@ -356,8 +339,7 @@ export default function ProfileTemplateStudio() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs text-white/50">{t("profileTemplateStudio.bodyFontLabel")}</span>
-                  <select
+                  <span className="mb-1 block text-xs text-white/50">{t("profileTemplateStudio.bodyFontLabel")}</span>                  <select
                     value={draft.bodyFont}
                     onChange={(e) => editDraft(draft.layout, { bodyFont: e.target.value })}
                     className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white outline-none"
@@ -371,8 +353,7 @@ export default function ProfileTemplateStudio() {
 
               {changes && (changes.added.length > 0 || changes.removed.length > 0 || changes.reordered) && (
                 <p className="mt-3 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-xs text-white/60" data-testid="template-draft-changes">
-                  {t("profileTemplateStudio.approvingWill")}{" "}
-                  {[
+                  {t("profileTemplateStudio.approvingWill")}{" "}                  {[
                     changes.added.length ? t("profileTemplateStudio.addChanges", { items: changes.added.join(", ") }) : null,
                     changes.removed.length ? t("profileTemplateStudio.removeChanges", { items: changes.removed.join(", ") }) : null,
                     changes.reordered ? t("profileTemplateStudio.reorderChanges") : null,
@@ -388,13 +369,11 @@ export default function ProfileTemplateStudio() {
                   onClick={() => void saveDraftEdits()}
                   className="rounded-lg bg-white/10 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/15 disabled:opacity-40"
                 >
-                  {busy === "save-draft" ? t("profileTemplateStudio.savingDraft") : t("profileTemplateStudio.saveDraft")}
-                </button>
+                  {busy === "save-draft" ? t("profileTemplateStudio.savingDraft") : t("profileTemplateStudio.saveDraft")}                </button>
                 <button
                   type="button"
                   disabled={busy !== null || draftDirty}
-                  onClick={() => void act("approve", () => approveTemplateDraft(), t("profileTemplateStudio.approveNotice"))}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-5 py-2 text-sm font-bold text-black transition hover:scale-[1.02] disabled:opacity-40"
+                  onClick={() => void act("approve", () => approveTemplateDraft(), t("profileTemplateStudio.approveNotice"))}                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-5 py-2 text-sm font-bold text-black transition hover:scale-[1.02] disabled:opacity-40"
                   data-testid="template-approve"
                 >
                   <Rocket className="h-4 w-4" /> {busy === "approve" ? t("profileTemplateStudio.publishing") : t("profileTemplateStudio.approvePublish")}
@@ -407,8 +386,7 @@ export default function ProfileTemplateStudio() {
                 >
                   <Trash2 className="h-4 w-4" /> {t("profileTemplateStudio.discardDraft")}
                 </button>
-                {draftDirty && <span className="text-xs text-white/35">{t("profileTemplateStudio.unsavedNote")}</span>}
-              </div>
+                {draftDirty && <span className="text-xs text-white/35">{t("profileTemplateStudio.unsavedNote")}</span>}              </div>
             </div>
           )}
         </>

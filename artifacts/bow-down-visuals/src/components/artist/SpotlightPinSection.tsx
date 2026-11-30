@@ -10,6 +10,7 @@ import {
   type SpotlightLoadStatus,
 } from "@/lib/profile-website";
 import { fetchMyProfile } from "@/lib/artist-profiles";
+import { useTranslation } from "react-i18next";
 
 /* ─── The Stage — public profile section (Stack 3, item 5) ───────────────
    The creator's ONE featured track or video, pinned to the Stage at the
@@ -24,11 +25,13 @@ import { fetchMyProfile } from "@/lib/artist-profiles";
 
 export default function SpotlightPinSection({
   slug,
-  title = "The Stage",
+  title,
 }: {
   slug: string;
   title?: string;
 }) {
+  const { t } = useTranslation();
+  const titleText = title ?? t("spotlightPinSection.the_stage");
   const [pin, setPin] = useState<SpotlightPin | null>(null);
   const [status, setStatus] = useState<SpotlightLoadStatus>("loading");
   const [isOwner, setIsOwner] = useState(false);
@@ -135,14 +138,14 @@ export default function SpotlightPinSection({
   const picker = pickerOpen && (
     <div className="mt-3 w-full rounded-xl border border-[#d4af37]/40 p-3 text-left" style={{ backgroundColor: "var(--ap-surface)" }}>
       {pickerError && (
-        <p className="px-1 py-2 text-xs" style={{ color: "#d63c2a" }}>That didn't save — try again.</p>
+        <p className="px-1 py-2 text-xs" style={{ color: "#d63c2a" }}>{t("commentControlsPanel.that_didn_t_save_try_again")}</p>
       )}
       {pickerItems === null && !pickerError && (
-        <p className="px-1 py-2 text-xs" style={{ color: "var(--ap-muted)" }}>Loading your catalog…</p>
+        <p className="px-1 py-2 text-xs" style={{ color: "var(--ap-muted)" }}>{t("spotlightPinSection.loading_your_catalog")}</p>
       )}
       {pickerItems !== null && pickerItems.length === 0 && (
         <p className="px-1 py-2 text-xs" style={{ color: "var(--ap-muted)" }}>
-          Nothing published yet — publish a track or video first, then pin it here.
+          {t("spotlightPinSection.nothing_published_yet_publish_a_track_or")}
         </p>
       )}
       {pickerItems !== null && pickerItems.length > 0 && (
@@ -184,7 +187,7 @@ export default function SpotlightPinSection({
           className="text-xl font-bold tracking-wide sm:text-2xl"
           style={{ fontFamily: "var(--ap-heading-font)", color: "var(--ap-text)" }}
         >
-          {title}
+          {titleText}
         </h2>
       </div>
 
@@ -192,14 +195,14 @@ export default function SpotlightPinSection({
         <div className="flex flex-col items-center gap-2 rounded-xl border border-[#d4af37]/40 px-4 py-6 text-center" style={{ backgroundColor: "var(--ap-surface)" }}>
           <AlertTriangle className="h-6 w-6 text-[#d4af37]" />
           <p className="text-sm" style={{ color: "var(--ap-text)" }}>
-            {title} couldn't load right now.
+            {titleText} {t("spotlightPinSection.couldn_t_load_right_now")}
           </p>
           <button
             type="button"
             onClick={() => setRetryNonce((n) => n + 1)}
             className="mt-1 inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-5 py-2 text-xs font-bold text-black transition hover:scale-105"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Try again
+            <RotateCcw className="h-3.5 w-3.5" /> {t("shop.retryLoad")}
           </button>
         </div>
       )}
@@ -208,10 +211,10 @@ export default function SpotlightPinSection({
         <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[#d4af37]/50 px-4 py-6 text-center" style={{ backgroundColor: "var(--ap-surface)" }}>
           <Pin className="h-6 w-6 text-[#d4af37]" />
           <p className="text-sm font-semibold" style={{ color: "var(--ap-text)" }}>
-            Pin a track or video
+            {t("spotlightPinSection.pin_a_track_or_video")}
           </p>
           <p className="max-w-sm text-xs" style={{ color: "var(--ap-muted)" }}>
-            One featured drop on your stage — the first thing every visitor hears.
+            {t("spotlightPinSection.one_featured_drop_on_your_stage_the_first")}
           </p>
           {!pickerOpen && (
             <button
@@ -219,7 +222,7 @@ export default function SpotlightPinSection({
               onClick={() => void openPicker()}
               className="mt-1 inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-5 py-2 text-xs font-bold text-black transition hover:scale-105"
             >
-              <Pin className="h-3.5 w-3.5" /> Pin a track or video
+              <Pin className="h-3.5 w-3.5" /> {t("spotlightPinSection.pin_a_track_or_video")}
             </button>
           )}
           {picker}
@@ -260,13 +263,13 @@ export default function SpotlightPinSection({
             )}
             <div className="min-w-0 flex-1">
               <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#d4af37]">
-                Pinned {pin.kind}
+                {t("artistProfileSections.pinned")} {pin.kind}
               </div>
               <div className="truncate font-semibold" style={{ color: "var(--ap-text)" }}>
                 {pin.title}
               </div>
               <div className="text-xs" style={{ color: "var(--ap-muted)" }}>
-                {playing ? "Now playing" : `Tap to play the pinned ${pin.kind}`}
+                {playing ? t("artistProfileSections.nowPlaying") : `Tap to play the pinned ${pin.kind}`}
               </div>
               {isOwner && (
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -275,7 +278,7 @@ export default function SpotlightPinSection({
                     onClick={() => void openPicker()}
                     className="inline-flex items-center gap-1 rounded-full border border-[#d4af37]/50 px-3 py-1 text-[11px] font-bold text-[#d4af37] transition hover:bg-[#d4af37]/10"
                   >
-                    <Pin className="h-3 w-3" /> Change pin
+                    <Pin className="h-3 w-3" /> {t("spotlightPinSection.change_pin")}
                   </button>
                   <button
                     type="button"
@@ -284,7 +287,7 @@ export default function SpotlightPinSection({
                     className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-bold transition hover:bg-[#d4af37]/10 disabled:opacity-50"
                     style={{ borderColor: "var(--ap-border)", color: "var(--ap-muted)" }}
                   >
-                    <X className="h-3 w-3" /> Unpin
+                    <X className="h-3 w-3" /> {t("groupDetail.unpin")}
                   </button>
                 </div>
               )}
@@ -292,7 +295,7 @@ export default function SpotlightPinSection({
             <button
               type="button"
               onClick={toggle}
-              aria-label={playing ? "Pause" : "Play pinned media"}
+              aria-label={playing ? t("lufs.pause") : t("spotlightPinSection.play_pinned_media")}
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#d4af37] font-bold text-black transition hover:scale-105"
             >
               {playing ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}

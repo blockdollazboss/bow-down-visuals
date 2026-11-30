@@ -4,6 +4,7 @@ import { Bell, CheckCheck, Flame, Music2, UserPlus, Megaphone, Sparkles, AlertTr
 import { useAuth } from "@/contexts/AuthContext";
 import { markItemRead, decrementUnread, markAllItemsRead } from "./notifications-read-state";
 import { createArrivalTracker, playSignatureSound } from "@/lib/signature-sounds";
+import { useTranslation } from "react-i18next";
 
 /* ─── NotificationsBell — header dropdown (Worker 6, discovery) ───────────
    Self-contained: drop <NotificationsBell /> into the header and it handles
@@ -46,6 +47,7 @@ function timeAgo(iso: string): string {
 }
 
 export function NotificationsBell() {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
@@ -149,7 +151,7 @@ export function NotificationsBell() {
     <div ref={wrapRef} className="relative">
       <button aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        aria-label="Notifications"
+        aria-label={t("settings.sounds.notifications.title")}
         className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white/70 backdrop-blur transition-colors hover:border-[#e8c86a]/50 hover:text-[#e8c86a]"
       >
         <Bell className="h-5 w-5" />
@@ -163,13 +165,13 @@ export function NotificationsBell() {
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#c9a84c]/30 bg-[#14100a] shadow-2xl">
           <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-            <h3 className="font-black">Notifications</h3>
+            <h3 className="font-black">{t("settings.sounds.notifications.title")}</h3>
             {unread > 0 && (
               <button
                 onClick={markAllRead}
                 className="flex items-center gap-1 text-xs font-semibold text-[#e8c86a] hover:underline"
               >
-                <CheckCheck className="h-3.5 w-3.5" /> Mark all read
+                <CheckCheck className="h-3.5 w-3.5" /> {t("notificationsBell.mark_all_read")}
               </button>
             )}
           </div>
@@ -177,18 +179,18 @@ export function NotificationsBell() {
             {loadError && items.length === 0 ? (
               <div className="px-4 py-10 text-center">
                 <AlertTriangle className="mx-auto mb-3 h-8 w-8 text-[#e8c86a]" />
-                <p className="text-sm font-semibold text-white/60">Couldn't load notifications.</p>
-                <p className="mt-1 text-xs text-white/35">Something went wrong on our end — that's not the same as all quiet.</p>
+                <p className="text-sm font-semibold text-white/60">{t("notificationsBell.couldn_t_load_notifications")}</p>
+                <p className="mt-1 text-xs text-white/35">{t("notificationsBell.something_went_wrong_on_our_end_that_s_not")}</p>
                 <button type="button" onClick={() => void load()} className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#e8c86a] px-5 py-2 text-xs font-bold text-black hover:brightness-110">
-                  <RotateCcw className="h-3.5 w-3.5" /> Try again
+                  <RotateCcw className="h-3.5 w-3.5" /> {t("shop.retryLoad")}
                 </button>
               </div>
             ) : items.length === 0 ? (
               <div className="px-4 py-10 text-center">
                 <Bell className="mx-auto mb-3 h-8 w-8 text-white/20" />
-                <p className="text-sm font-semibold text-white/60">All quiet on the cheat-code front.</p>
+                <p className="text-sm font-semibold text-white/60">{t("notificationsBell.all_quiet_on_the_cheat_code_front")}</p>
                 <p className="mt-1 text-xs text-white/35">
-                  Follow creators and you'll hear about every drop first.
+                  {t("notificationsBell.follow_creators_and_you_ll_hear_about_every")}
                 </p>
               </div>
             ) : (
@@ -203,7 +205,7 @@ export function NotificationsBell() {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold leading-snug">{n.title}</p>
                       {n.body && <p className="mt-0.5 truncate text-xs text-white/45">{n.body}</p>}
-                      <p className="mt-1 text-[11px] text-white/30">{timeAgo(n.created_at)} ago</p>
+                      <p className="mt-1 text-[11px] text-white/30">{timeAgo(n.created_at)} {t("notificationsBell.ago")}</p>
                     </div>
                     {!n.is_read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#e8c86a]" />}
                   </div>

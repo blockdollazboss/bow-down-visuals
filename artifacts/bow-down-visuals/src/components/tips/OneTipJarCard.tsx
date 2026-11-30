@@ -8,6 +8,7 @@ import {
   jarAbsoluteUrl,
   type JarView,
 } from "@/lib/one-tip-jar";
+import { useTranslation } from "react-i18next";
 
 /* ─── One Tip Jar card — docked into the tips dashboard (N4) ─────────────
    The owner's view of the ONE jar: per-rail totals (dollars and
@@ -18,6 +19,7 @@ import {
    nothing else). Data: GET /api/tips/jar/:handle. */
 
 export function OneTipJarCard({ handle, isLight }: { handle: string; isLight: boolean }) {
+  const { t } = useTranslation();
   const [view, setView] = useState<JarView | null>(null);
   const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -59,31 +61,31 @@ export function OneTipJarCard({ handle, isLight }: { handle: string; isLight: bo
       <p className="text-xs text-white/45 max-w-2xl mb-5">{ONE_TIP_JAR_COPY.sub}</p>
 
       {failed ? (
-        <p className="text-sm text-white/40">Couldn't load your jar right now — your tip page itself is unaffected.</p>
+        <p className="text-sm text-white/40">{t("oneTipJarCard.couldn_t_load_your_jar_right_now_your_tip")}</p>
       ) : !view ? (
-        <p className="text-sm text-white/40 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Loading your jar…</p>
+        <p className="text-sm text-white/40 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> {t("oneTipJarCard.loading_your_jar")}</p>
       ) : (
         <>
           {/* Totals — separate lanes, never summed */}
           <div className="grid grid-cols-3 gap-3 mb-5">
             <div className="rounded-xl border border-white/10 bg-black/30 p-3 text-center">
               <div className="text-xl font-black text-emerald-300">${(view.totals.usdCentsPaid / 100).toFixed(2)}</div>
-              <div className="text-[10px] uppercase tracking-widest text-white/40 mt-0.5">Tip page · {view.totals.usdTipsCount} paid</div>
+              <div className="text-[10px] uppercase tracking-widest text-white/40 mt-0.5">{t("oneTipJarCard.tip_page")} {view.totals.usdTipsCount} {t("sponsors.pageTitleAccent")}</div>
             </div>
             <div className="rounded-xl border border-white/10 bg-black/30 p-3 text-center">
-              <div className="text-xl font-black text-amber-300">{view.totals.vbLive.toLocaleString()} VB</div>
-              <div className="text-[10px] uppercase tracking-widest text-white/40 mt-0.5">Live streams</div>
+              <div className="text-xl font-black text-amber-300">{view.totals.vbLive.toLocaleString()} {t("logoMaker.vb")}</div>
+              <div className="text-[10px] uppercase tracking-widest text-white/40 mt-0.5">{t("oneTipJarCard.live_streams")}</div>
             </div>
             <div className="rounded-xl border border-white/10 bg-black/30 p-3 text-center">
-              <div className="text-xl font-black text-amber-300">{view.totals.vbStage.toLocaleString()} VB</div>
-              <div className="text-[10px] uppercase tracking-widest text-white/40 mt-0.5">World stage</div>
+              <div className="text-xl font-black text-amber-300">{view.totals.vbStage.toLocaleString()} {t("logoMaker.vb")}</div>
+              <div className="text-[10px] uppercase tracking-widest text-white/40 mt-0.5">{t("oneTipJarCard.world_stage")}</div>
             </div>
           </div>
 
           {view.goal && view.goal.progress !== null && (
             <div className="mb-5">
               <div className="flex justify-between text-xs text-white/50 mb-1">
-                <span>{view.goal.label || "Funding goal"}</span>
+                <span>{view.goal.label || t("oneTipJarCard.funding_goal")}</span>
                 <span>${(view.goal.raised ?? 0).toFixed(2)} of ${view.goal.targetAmount.toFixed(2)}</span>
               </div>
               <div className="h-2 rounded-full bg-white/10 overflow-hidden">
@@ -109,7 +111,7 @@ export function OneTipJarCard({ handle, isLight }: { handle: string; isLight: bo
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-white/40 mb-6">No tips yet — share your jar link and the first one lands here, whichever door it comes through.</p>
+            <p className="text-sm text-white/40 mb-6">{t("oneTipJarCard.no_tips_yet_share_your_jar_link_and_the")}</p>
           )}
 
           {/* The printable QR card */}
@@ -136,7 +138,7 @@ export function OneTipJarCard({ handle, isLight }: { handle: string; isLight: bo
                 onClick={() => window.print()}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-500 px-4 py-2 text-sm font-black text-black transition hover:from-amber-200 hover:to-yellow-400"
               >
-                <Printer className="h-4 w-4" /> Print QR card
+                <Printer className="h-4 w-4" /> {t("oneTipJarCard.print_qr_card")}
               </button>
             </div>
           </div>

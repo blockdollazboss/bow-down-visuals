@@ -7,6 +7,7 @@ import { apiJson, markStorySeen, profileHref, type Story } from "@/lib/social-ap
 import { fetchMyProfile } from "@/lib/artist-profiles";
 import { Avatar } from "./Avatar";
 import { ReportButton } from "./ReportButton";
+import { useTranslation } from "react-i18next";
 
 const STORY_MS = 5000;
 
@@ -24,6 +25,7 @@ export function StoryViewer({
   startIndex: number;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   /* The viewer's own creator profile id (the same /me read the
@@ -130,7 +132,7 @@ export function StoryViewer({
   }
 
   return (
-    <div ref={dialogRef} tabIndex={-1} data-dark-lock className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95" role="dialog" aria-modal="true" aria-label="Story viewer">
+    <div ref={dialogRef} tabIndex={-1} data-dark-lock className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95" role="dialog" aria-modal="true" aria-label={t("storyViewer.story_viewer")}>
       <div className="relative h-full w-full max-w-[480px] overflow-hidden bg-black sm:h-[92vh] sm:rounded-2xl">
         {/* media */}
         {story.media_kind === "video" ? (
@@ -166,15 +168,15 @@ export function StoryViewer({
               </span>
             </span>
           </Link>
-          <button onClick={onClose} aria-label="Close stories" className="rounded-full bg-black/50 p-2 text-white">
+          <button onClick={onClose} aria-label={t("worldStories.close")} className="rounded-full bg-black/50 p-2 text-white">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* tap zones */}
-        <button aria-label="Previous story" className="absolute inset-y-0 left-0 w-1/3" onClick={() => idx > 0 && setIdx(idx - 1)} />
+        <button aria-label={t("worldStories.previous")} className="absolute inset-y-0 left-0 w-1/3" onClick={() => idx > 0 && setIdx(idx - 1)} />
         <button
-          aria-label="Next story"
+          aria-label={t("worldStories.next")}
           className="absolute inset-y-0 right-0 w-1/3"
           onClick={() => (idx < stories.length - 1 ? setIdx(idx + 1) : onClose())}
         />
@@ -200,7 +202,7 @@ export function StoryViewer({
           <button
             onClick={sendReply}
             disabled={!reply.trim() || sending}
-            aria-label="Send reply"
+            aria-label={t("worldStories.sendReply")}
             className="rounded-full bg-[#d4af37] p-2.5 text-black disabled:opacity-40"
           >
             <Send className="h-4 w-4" />
@@ -215,10 +217,10 @@ export function StoryViewer({
         </div>
 
         {/* desktop arrows */}
-        <button aria-label="Previous" onClick={() => idx > 0 && setIdx(idx - 1)} className="absolute left-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/50 p-2 text-white sm:block">
+        <button aria-label={t("email-list.fan_graph_prev")} onClick={() => idx > 0 && setIdx(idx - 1)} className="absolute left-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/50 p-2 text-white sm:block">
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <button aria-label="Next" onClick={() => (idx < stories.length - 1 ? setIdx(idx + 1) : onClose())} className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/50 p-2 text-white sm:block">
+        <button aria-label={t("common.next")} onClick={() => (idx < stories.length - 1 ? setIdx(idx + 1) : onClose())} className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/50 p-2 text-white sm:block">
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>

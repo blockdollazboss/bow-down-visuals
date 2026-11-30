@@ -1,6 +1,7 @@
 import { ChevronsRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { useTranslation } from "react-i18next";
 
 interface ExpandSidebarButtonProps {
   /** Whether the sidebar is currently collapsed (controls visibility). */
@@ -19,13 +20,14 @@ export function ExpandSidebarButton({
   collapsed,
   onExpand,
 }: ExpandSidebarButtonProps) {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   return (
     <button
       type="button"
       onClick={onExpand}
-      title="Show sidebar"
-      aria-label="Show sidebar"
+      title={t("expandSidebarButton.show_sidebar")}
+      aria-label={t("expandSidebarButton.show_sidebar")}
       data-testid="btn-expand-sidebar"
       className={cn(
         "fixed left-3 top-24 z-[9999] hidden h-9 w-9 items-center justify-center rounded-full",
