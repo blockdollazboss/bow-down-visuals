@@ -161,7 +161,7 @@ describe.each(DRAFT_PAGES)("draft recovery prompt — $rel", ({ rel, dismissKey,
 const SURVIVORS: [string, string][] = [
   ["components/FeedbackPromptHost.tsx", 'aria-label={t("pitchFix.popup.dismiss")}'],
   ["components/ThyCheatCodeChat.tsx", 'aria-label="Close chat"'],
-  ["components/player/StreamingPlayerBar.tsx", 'aria-label="Close queue"'],
+  ["components/player/StreamingPlayerBar.tsx", 'aria-label={t("wave9.streamingPlayerBar.closeQueue")}'],
   ["components/social/KingEmoji.tsx", 'if (e.key === "Escape") setOpen(false);'],
   ["components/theme-packs/ThemePackQuickPicker.tsx", "setOpen((v) => !v)"],
   ["components/PWAInstallPrompt.tsx", 'aria-label="Dismiss"'],

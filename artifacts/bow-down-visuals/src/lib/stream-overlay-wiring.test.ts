@@ -82,7 +82,7 @@ describe("alert card honesty", () => {
   });
 
   it("names all four alert kinds", () => {
-    for (const eyebrow of ["New tip", "New follower", "New member", "Test alert"]) {
+    for (const eyebrow of ["wave9.overlayAlertCard.tipEyebrow", "wave9.overlayAlertCard.followEyebrow", "wave9.overlayAlertCard.memberEyebrow", "wave9.overlayAlertCard.testEyebrow"]) {
       expect(cardSrc).toContain(eyebrow);
     }
   });
@@ -105,9 +105,8 @@ describe("the desk in Promote", () => {
   it("speaks plain words and carries both links plus test + reset", () => {
     expect(deskSrc).toContain('t("wave9.streamOverlaysPanel.heading")');
     expect(deskSrc).toContain(
-      "Copy the link, paste it into your streaming app as a browser source, and your tips and",
+      't("wave9.streamOverlaysPanel.intro")',
     );
-    expect(deskSrc).toContain("fans show up live on screen.");
     expect(deskSrc).toContain('testId="overlay-link-alerts"');
     expect(deskSrc).toContain('testId="overlay-link-goal"');
     expect(deskSrc).toContain('copyTestId="overlay-copy-alerts"');
@@ -121,12 +120,11 @@ describe("the desk in Promote", () => {
   });
 
   it("warns that the links are private and the reset kills the old ones", () => {
-    expect(deskSrc).toContain("Keep these links private");
-    expect(deskSrc).toContain("every old link stops working at once");
+    expect(deskSrc).toContain('t("wave9.streamOverlaysPanel.keepPrivate")');
     expect(deskSrc).toContain('t("wave9.streamOverlaysPanel.resetArmedLabel")');
   });
 
   it("points goal-setting at the Go Live studio instead of duplicating it", () => {
-    expect(deskSrc).toContain("Set the goal itself in the Go Live studio");
+    expect(deskSrc).toContain('t("wave9.streamOverlaysPanel.goalHint")');
   });
 });
