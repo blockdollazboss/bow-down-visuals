@@ -83,6 +83,22 @@ vi.mock("../generate/pre-production", () => ({
   },
 }));
 
+/* W9 join interaction (cert): W9-D01 routed the Veo frame fetches
+   through fetchPublicUrl (SSRF guard — resolves DNS first). This
+   suite's REF/END frames live on the fake cdn.test host, which can
+   never resolve, so the guard throws before the global-fetch stub in
+   beforeAll is ever reached and the end frame silently never lands
+   (the route's catch falls back to text-to-video). Route the guard's
+   fetch through the global fetch this suite stubs, exactly as
+   auto-reframe.test.ts does — the guard itself stays live in
+   production. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 import runwayClipRouter from "../generate/runway-clip";
 import { CLIP_END_FRAME_SUPPORT, modelSupportsEndFrame } from "../generate/clip-pricing";
 

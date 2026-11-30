@@ -140,6 +140,22 @@ vi.mock("../../lib/objectStorage", () => ({
   refreshSupabaseStorageUrl: async (ref: string) => `https://cdn.test/${ref}`,
 }));
 
+/* W9 join interaction (cert): W9-D01 routed vocal-polish's source
+   download through fetchPublicUrl (SSRF guard — resolves DNS first).
+   This suite's audio host is the fake `cdn.test`, which can never
+   resolve, so the guard throws before the stubbed global fetch is
+   ever reached: the download fails fast instead of hanging, the job
+   never stays in flight for the replay pin, and the unreplayed twin's
+   refund leaks into the next test. Route the guard's fetch through
+   the global fetch this suite stubs, exactly as auto-reframe.test.ts
+   does — the guard itself stays live in production. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 vi.mock("child_process", async (importOriginal) => {
   const actual = await importOriginal<any>();
   return {

@@ -150,6 +150,22 @@ vi.mock("../../lib/objectStorage", () => ({
   refreshSupabaseStorageUrl: async (ref: string) => `https://cdn.example/${ref}`,
 }));
 
+/* W9 join interaction (cert): W9-D01 routed the clip download through
+   fetchPublicUrl (SSRF guard — resolves DNS first). This suite's clip
+   host is the fake `media.example`, which can never resolve, so the
+   guard refuses before the stubbed global fetch is ever reached and
+   the job fails with the guard's refusal copy instead of the stubbed
+   404's "Could not download" the refund/void pins assert on. Route
+   the guard's fetch through the global fetch this suite stubs,
+   exactly as auto-reframe.test.ts does — the guard itself stays live
+   in production. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 /* The durable seam: @workspace/db is replaced with a row-aware fake
    over state.jobRows / state.resultRows. The libs' chains are
    insert (persist — conflict-do-nothing; sync — conflict-do-update),

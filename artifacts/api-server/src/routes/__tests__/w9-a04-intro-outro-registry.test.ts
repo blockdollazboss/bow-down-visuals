@@ -47,6 +47,10 @@ function walkFeSrcForEndpoint(dir: string, hits: string[]): void {
     // A caller can only live in source text — skip assets and binaries
     // so the walk stays well inside the suite's 15 s default timeout.
     if (!/\.(ts|tsx|js|jsx|mjs|cjs|json)$/.test(entry)) continue;
+    // Test files are not shipped surfaces: a test may MENTION the
+    // endpoint (Lane A's own A04 comment in composer-boost-fresh-read
+    // documents the 332 -> 333 row) without any FE surface calling it.
+    if (/\.test\.(ts|tsx|js|jsx|mjs|cjs)$/.test(entry)) continue;
     if (!st.isFile() || st.size > 2_000_000) continue;
     let text: string;
     try {
