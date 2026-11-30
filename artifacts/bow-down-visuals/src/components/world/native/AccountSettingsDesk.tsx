@@ -10,6 +10,7 @@ import {
   CheckCircle2, ShieldCheck, Unlink, Save, Eraser,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { PasskeyManager } from "@/components/Passkey";
 import { getSupabase } from "@/lib/supabase";
 import { apiFetch } from "@/lib/social-api";
 import {
@@ -1335,13 +1336,13 @@ function DiscordRoleSyncSection({ isLight }: { isLight: boolean }) {
         setNoteFailed(true);
         return;
       }
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't start the link."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("discordRoles.startLinkFailed")));
       setDmFailed(data.dm_sent === false);
       setNote(t("discordRoles.linkStartedToast"));
       setNoteFailed(false);
       await load();
     } catch (e) {
-      setNote(plainErrorText(e, "Couldn't start the link."));
+      setNote(plainErrorText(e, t("discordRoles.startLinkFailed")));
       setNoteFailed(true);
     } finally {
       setBusy(false);
@@ -1359,14 +1360,14 @@ function DiscordRoleSyncSection({ isLight }: { isLight: boolean }) {
         body: JSON.stringify(buildDiscordLinkConfirmPayload(code)),
       });
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-      if (!res.ok) throw new Error(apiErrorMessage(data, "That code didn't work."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("discordRoles.confirmCodeFailed")));
       setCode("");
       setDmFailed(false);
       setNote(t("discordRoles.linkedToast"));
       setNoteFailed(false);
       await load();
     } catch (e) {
-      setNote(plainErrorText(e, "That code didn't work."));
+      setNote(plainErrorText(e, t("discordRoles.confirmCodeFailed")));
       setNoteFailed(true);
     } finally {
       setBusy(false);
@@ -1386,7 +1387,7 @@ function DiscordRoleSyncSection({ isLight }: { isLight: boolean }) {
       setNoteFailed(false);
       await load();
     } catch {
-      setNote("Couldn't unlink — your Discord is still linked — try again.");
+      setNote(t("discordRoles.unlinkFailed"));
       setNoteFailed(true);
     } finally {
       setBusy(false);
@@ -1404,12 +1405,12 @@ function DiscordRoleSyncSection({ isLight }: { isLight: boolean }) {
         body: JSON.stringify(payload),
       });
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't save the role."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("discordRoles.saveRoleFailed")));
       setNote(payload.discord_role_id ? t("discordRoles.savedToast") : t("discordRoles.clearedToast"));
       setNoteFailed(false);
       await load();
     } catch (e) {
-      setNote(plainErrorText(e, "Couldn't save the role."));
+      setNote(plainErrorText(e, t("discordRoles.saveRoleFailed")));
       setNoteFailed(true);
     } finally {
       setSavingTier(null);
@@ -1585,6 +1586,7 @@ function DiscordRoleSyncSection({ isLight }: { isLight: boolean }) {
 /* ═══ Discord webhook — the URL is a secret, never shown back ═══════ */
 
 function DiscordSection({ isLight }: { isLight: boolean }) {
+  const { t } = useTranslation();
   const authHeaders = useAuthHeaders();
   const [status, setStatus] = useState<DiscordStatus | null>(null);
   const [url, setUrl] = useState("");
@@ -1631,7 +1633,7 @@ function DiscordSection({ isLight }: { isLight: boolean }) {
 
   async function handleSave() {
     if (!url.trim() && !status?.configured) {
-      setNote("Paste your webhook URL — Discord → channel settings → Integrations → Webhooks → Copy Webhook URL.");
+      setNote(t("discordLive.pasteUrlHint"));
       setNoteFailed(true);
       return;
     }
@@ -1647,13 +1649,13 @@ function DiscordSection({ isLight }: { isLight: boolean }) {
         body: JSON.stringify(body),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't save."));
-      setNote("Discord connected 🎉 — your server will get the hype when you go live.");
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("discordLive.saveFailedShort")));
+      setNote(t("discordLive.connectedNote"));
       setNoteFailed(false);
       setUrl("");
       await load();
     } catch (e) {
-      setNote(plainErrorText(e, "Couldn't save — try again."));
+      setNote(plainErrorText(e, t("discordLive.saveFailed")));
       setNoteFailed(true);
     } finally {
       setSaving(false);
@@ -1667,13 +1669,13 @@ function DiscordSection({ isLight }: { isLight: boolean }) {
       headers: await authHeaders(),
     }).catch(() => null);
     if (res?.ok) {
-      setNote("Disconnected — Discord announcements are off.");
+      setNote(t("discordLive.disconnectedNote"));
       setNoteFailed(false);
       await load();
     } else {
       /* A failed disconnect must not vanish silently — the
          still-connected state is not a choice. (The card's rule.) */
-      setNote("Couldn't disconnect — Discord announcements are still on — try again.");
+      setNote(t("discordLive.disconnectFailed"));
       setNoteFailed(true);
     }
   }
@@ -1682,46 +1684,45 @@ function DiscordSection({ isLight }: { isLight: boolean }) {
     <SectionShell
       isLight={isLight}
       icon={<MessageCircle className="h-4 w-4" />}
-      title="Discord Live"
+      title={t("discordLive.title")}
       testid="world-settings-discord"
     >
       {status?.configured && (
         <p className={`mb-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${
           isLight ? "border-emerald-600/40 bg-emerald-500/10 text-emerald-700" : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
         }`} data-testid="world-settings-discord-connected">
-          <CheckCircle2 className="h-3.5 w-3.5" /> Connected
+          <CheckCircle2 className="h-3.5 w-3.5" /> {t("discordLive.connectedBadge")}
         </p>
       )}
       <p className={`text-xs leading-relaxed ${muted}`}>
-        Post <span className={`font-semibold ${strong}`}>LIVE NOW</span> announcements straight to your Discord server
-        when you go live. Your webhook URL is encrypted on our servers and never shown again after saving.
+        {t("discordLive.descBefore")} <span className={`font-semibold ${strong}`}>{t("discordLive.liveNow")}</span> {t("discordLive.descAfter")}
       </p>
 
       {unavailable ? (
         <p className={`mt-3 rounded-xl border px-3 py-2.5 text-sm ${isLight ? "border-amber-500/40 bg-amber-400/10 text-[#6b5320]" : "border-amber-400/25 bg-amber-400/[0.05] text-amber-100/80"}`} data-testid="world-settings-discord-unavailable">
-          Discord announcements aren't switched on for this site yet — this card will open once they're ready.
+          {t("discordLive.unavailable")}
         </p>
       ) : loadError ? (
         <div className="mt-3" data-testid="world-settings-discord-error">
-          <p className={`text-sm font-bold ${strong}`}>Couldn't load your Discord settings.</p>
+          <p className={`text-sm font-bold ${strong}`}>{t("discordLive.loadErrorTitle")}</p>
           <p className={`mt-1 text-xs ${muted}`}>
-            Something went wrong on our end — your webhook may already be connected, this card just couldn't check.
+            {t("discordLive.loadErrorBody")}
           </p>
           <button type="button" onClick={() => void load()} className={`${goldBtn} mt-2`}>
-            <RotateCcw className="h-3.5 w-3.5" /> Try again
+            <RotateCcw className="h-3.5 w-3.5" /> {t("discordRoles.retry")}
           </button>
         </div>
       ) : (
         <>
           {status && !status.crypto_ready && (
             <p className={`mt-3 rounded-lg border px-3 py-2 text-xs ${isLight ? "border-amber-500/40 bg-amber-400/10 text-[#6b5320]" : "border-amber-400/20 bg-amber-400/10 text-amber-300/90"}`}>
-              Secure storage isn't ready on the server yet — saving is temporarily disabled.
+              {t("discordLive.cryptoNotReady")}
             </p>
           )}
           <div className="mt-3 space-y-3">
             <label className="block">
               <span className={`text-[10px] font-black uppercase tracking-[0.14em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
-                {status?.configured ? "Replace webhook URL" : "Webhook URL"}
+                {status?.configured ? t("discordLive.webhookLabelReplace") : t("discordLive.webhookLabel")}
               </span>
               <div className="relative mt-1.5">
                 <input
@@ -1738,7 +1739,7 @@ function DiscordSection({ isLight }: { isLight: boolean }) {
                   type="button"
                   onClick={() => setShowUrl((v) => !v)}
                   className={`absolute right-3 top-1/2 -translate-y-1/2 ${muted}`}
-                  aria-label={showUrl ? "Hide webhook URL" : "Show webhook URL"}
+                  aria-label={showUrl ? t("discordLive.hideUrlAria") : t("discordLive.showUrlAria")}
                   aria-pressed={showUrl}
                 >
                   {showUrl ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -1748,12 +1749,12 @@ function DiscordSection({ isLight }: { isLight: boolean }) {
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
                 <span className={`text-[10px] font-black uppercase tracking-[0.14em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
-                  Channel label (optional)
+                  {t("discordLive.channelLabel")}
                 </span>
                 <input
                   value={channelName}
                   onChange={(e) => setChannelName(e.target.value)}
-                  placeholder="#announcements"
+                  placeholder={t("discordLive.channelPlaceholder")}
                   className={`${inputCls(isLight)} mt-1.5`}
                   data-testid="world-settings-discord-channel"
                 />
@@ -1762,13 +1763,13 @@ function DiscordSection({ isLight }: { isLight: boolean }) {
                 <DeskSwitch
                   isLight={isLight}
                   on={mentionEveryone}
-                  label="Default @everyone ping"
+                  label={t("discordLive.everyoneLabel")}
                   onToggle={(v) => setMentionEveryone(v)}
                   testid="world-settings-discord-everyone"
                 />
                 {mentionEveryone ? <Bell className="h-4 w-4 text-amber-300" /> : <BellOff className={`h-4 w-4 ${muted}`} />}
                 <span className={`text-sm ${strong}`}>
-                  Default <span className="font-mono font-bold">@everyone</span> ping
+                  {t("discordLive.everyoneBefore")} <span className="font-mono font-bold">@everyone</span> {t("discordLive.everyoneAfter")}
                 </span>
               </div>
             </div>
@@ -1781,7 +1782,7 @@ function DiscordSection({ isLight }: { isLight: boolean }) {
                 data-testid="world-settings-discord-save"
               >
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                {status?.configured ? "Save changes" : "Connect Discord"}
+                {status?.configured ? t("discordLive.saveChanges") : t("discordLive.connect")}
               </button>
               {status?.configured && (
                 <button
@@ -1790,7 +1791,7 @@ function DiscordSection({ isLight }: { isLight: boolean }) {
                   className={`${chipBtn(isLight)} border-red-400/50 font-black text-red-400`}
                   data-testid="world-settings-discord-remove"
                 >
-                  <Trash2 className="h-3.5 w-3.5" /> Disconnect
+                  <Trash2 className="h-3.5 w-3.5" /> {t("discordLive.disconnect")}
                 </button>
               )}
             </div>
@@ -2525,6 +2526,12 @@ export function AccountSettingsDesk({ isLight }: { isLight: boolean }) {
   return (
     <div className="space-y-3" data-testid="world-account-settings-desk">
       <EmailSection isLight={isLight} />
+      {/* W9-B10 — the Passkey Manager, mounted whole beside the
+          change-email door (its 2D docking is the Settings page):
+          list, register, delete. */}
+      <div data-testid="world-settings-passkeys">
+        <PasskeyManager />
+      </div>
       <SoundSection isLight={isLight} />
       <PushSection isLight={isLight} />
       <EnabledToggleSection

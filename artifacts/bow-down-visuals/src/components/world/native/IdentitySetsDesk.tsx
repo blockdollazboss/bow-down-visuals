@@ -1,8 +1,9 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Camera, Check, Loader2, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import type { ArtistVaultMediaTarget } from "@/pages/artist-vault";
 import { NativeEmptyState, NativeErrorState, NativeLoadingState } from "@/components/world/native/NativeStates";
 import { normalizeVaultCharacters, type VaultCharacter } from "@/lib/world/characters";
 import {
@@ -48,6 +49,53 @@ import {
      and the rail refuses an override that isn't in the set.
    The whole desk is free (the registry's cost-0 pattern row).
    Members only — every rail is requireAuth. */
+
+/* W9-B09 — the vault media half, lazy: importing the vault page
+   pulls its whole module (modals, cartoon studio), so the two
+   sections load only when a character is picked. */
+const LockedVoiceSection = lazy(() =>
+  import("@/pages/artist-vault").then((m) => ({ default: m.LockedVoiceSection })),
+);
+const ReferenceVideoSection = lazy(() =>
+  import("@/pages/artist-vault").then((m) => ({ default: m.ReferenceVideoSection })),
+);
+
+/* W9-B09 — the media half needs the full row, not the picker's slim
+   VaultCharacter: build the media target from the same list payload
+   (snake_case or camelCase rows, like normalizeVaultCharacters). */
+const mediaTargetOfRow = (row: unknown): ArtistVaultMediaTarget | null => {
+  if (!row || typeof row !== "object") return null;
+  const r = row as Record<string, unknown>;
+  const id = typeof r["id"] === "string" ? r["id"] : "";
+  if (!id) return null;
+  const str = (snake: string, camel: string): string | null => {
+    const v = r[snake] ?? r[camel];
+    return typeof v === "string" && v.trim() ? v.trim() : null;
+  };
+  return {
+    id,
+    artist_name: str("artist_name", "artistName") ?? "Untitled character",
+    reference_image_url: str("reference_image_url", "referenceImageUrl"),
+    reference_video_url: str("reference_video_url", "referenceVideoUrl"),
+    voice_id: str("voice_id", "voiceId"),
+    voice_name: str("voice_name", "voiceName"),
+    voice_preview_url: str("voice_preview_url", "voicePreviewUrl"),
+  };
+};
+
+const mediaTargetsOfPayload = (payload: unknown): Record<string, ArtistVaultMediaTarget> => {
+  const rows: unknown[] = Array.isArray(payload)
+    ? payload
+    : payload && typeof payload === "object" && Array.isArray((payload as { vaults?: unknown }).vaults)
+      ? ((payload as { vaults: unknown[] }).vaults)
+      : [];
+  const out: Record<string, ArtistVaultMediaTarget> = {};
+  for (const row of rows) {
+    const target = mediaTargetOfRow(row);
+    if (target) out[target.id] = target;
+  }
+  return out;
+};
 
 function useAuthHeaders() {
   const { getAccessToken } = useAuth();
@@ -126,6 +174,7 @@ export function IdentitySetsDesk({ isLight, isGuest }: { isLight: boolean; isGue
   const { user } = useAuth();
   const authHeaders = useAuthHeaders();
   const [vaults, setVaults] = useState<VaultCharacter[] | null>(null);
+  const [mediaTargets, setMediaTargets] = useState<Record<string, ArtistVaultMediaTarget>>({});
   const [vaultsFailed, setVaultsFailed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [set, setSet] = useState<IdentitySetView | null>(null);
@@ -145,6 +194,7 @@ export function IdentitySetsDesk({ isLight, isGuest }: { isLight: boolean; isGue
   const cardCls = `rounded-2xl border px-4 py-3 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`;
 
   const selected = vaults?.find((v) => v.id === selectedId) ?? null;
+  const mediaTarget = selected ? mediaTargets[selected.id] ?? null : null;
 
   const loadVaults = useCallback(async () => {
     if (isGuest) return;
@@ -154,6 +204,7 @@ export function IdentitySetsDesk({ isLight, isGuest }: { isLight: boolean; isGue
       if (!res.ok) throw new Error("vaults");
       const data = await res.json().catch(() => ({}));
       setVaults(normalizeVaultCharacters(data, user?.id));
+      setMediaTargets(mediaTargetsOfPayload(data));
     } catch {
       setVaultsFailed(true);
     }
@@ -555,6 +606,36 @@ export function IdentitySetsDesk({ isLight, isGuest }: { isLight: boolean; isGue
                     </div>
                   ) : null}
                 </div>
+
+                {/* W9-B09 — the vault media half, mounted whole on the
+                    member's OWN character (the rails are owner-scoped;
+                    a team-shared character never offers them): the
+                    locked voice (clone 200 VB + voice-from-song
+                    200 VB) and the reference video (1,500 VB) with
+                    its living loop (200 VB). Every charge rides the
+                    sections' own confirmedFetch at the registry price,
+                    exactly as on the vault page. */}
+                {selected.isOwn && mediaTarget ? (
+                  <div
+                    className="space-y-3 rounded-2xl bg-[#0d0a04] p-3 text-white"
+                    data-testid="world-identity-sets-media"
+                  >
+                    <Suspense fallback={<NativeLoadingState isLight={isLight} />}>
+                      <div data-testid="world-identity-sets-voice">
+                        <LockedVoiceSection
+                          vault={mediaTarget}
+                          onChanged={async () => { await loadVaults(); }}
+                        />
+                      </div>
+                      <div data-testid="world-identity-sets-reference-video">
+                        <ReferenceVideoSection
+                          vault={mediaTarget}
+                          onChanged={async () => { await loadVaults(); }}
+                        />
+                      </div>
+                    </Suspense>
+                  </div>
+                ) : null}
 
                 {note ? <p className={noteCls} data-testid="world-identity-sets-note">{note}</p> : null}
               </>

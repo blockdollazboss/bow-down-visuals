@@ -4,6 +4,8 @@ import { Link } from "wouter";
 import { Check, HeartHandshake, Loader2, Plus, Send, Sparkles, Trash2, X } from "lucide-react";
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
+import { CoPostsPanel, type CoPostPartner } from "@/components/collabs/CoPostsPanel";
+import { CoReleasesPanel } from "@/components/collabs/CoReleasesPanel";
 import { NativeCard } from "@/components/world/native/NativeCard";
 import {
   NativeEmptyState,
@@ -305,6 +307,54 @@ export function CollabsDesk({ isLight, isGuest }: { isLight: boolean; isGuest: b
   }
 
   const myCardReady = meRead?.state === "ready";
+
+  /* ── co-post / co-release partners (W9-B12) — the payoff tabs' own
+     partner list, built exactly as pages/collabs.tsx builds it:
+     accepted collabs first (they carry the accepted request id as
+     provenance), then every other browsable creator as a direct
+     invite partner. */
+  const coPostPartners: CoPostPartner[] = (() => {
+    const byUser = new Map<string, CoPostPartner>();
+    for (const r of requests?.received ?? []) {
+      if (r.status === "accepted" && r.fromUserId) {
+        byUser.set(r.fromUserId, {
+          userId: r.fromUserId,
+          displayName: r.fromDisplayName ?? t("worldSocialDesk.collabsCreatorFallback"),
+          collabRequestId: r.id,
+        });
+      }
+    }
+    for (const r of requests?.sent ?? []) {
+      if (r.status === "accepted" && r.toUserId) {
+        byUser.set(r.toUserId, {
+          userId: r.toUserId,
+          displayName: r.toDisplayName ?? t("worldSocialDesk.collabsCreatorFallback"),
+          collabRequestId: r.id,
+        });
+      }
+    }
+    for (const p of profiles ?? []) {
+      if (!p.isOwn && !byUser.has(p.userId)) {
+        byUser.set(p.userId, { userId: p.userId, displayName: p.displayName });
+      }
+    }
+    return [...byUser.values()];
+  })();
+
+  /* The panels' own authed fetch — the same shape pages/collabs.tsx
+     passes them: bearer token, JSON in and out. */
+  const coAuthed = async (path: string, opts: { method?: string; body?: unknown } = {}) => {
+    const res = await fetch(path, {
+      method: opts.method ?? "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...(await authHeaders()),
+      },
+      ...(opts.body ? { body: JSON.stringify(opts.body) } : {}),
+    });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    return { res, data };
+  };
 
   return (
     <NativeCard isLight={isLight} title={t("worldSocialDesk.collabsTitle")}>
@@ -695,6 +745,26 @@ export function CollabsDesk({ isLight, isGuest }: { isLight: boolean; isGuest: b
                   ))}
                 </>
               )}
+            </div>
+
+            {/* ── Co-posts + co-releases (W9-B12) — the collab payoff
+                tabs, mounted whole (their 2D docking is the Collabs
+                page's PROMOTE tabs): an accepted collab — or a direct
+                co-author invite — becomes one Feed post or one release
+                on BOTH creators' profiles. Both approve before it
+                goes live; the split locks at publish. The panels are
+                dark-ground surfaces, so the block gives them that
+                ground in both themes. */}
+            <div
+              className="space-y-3 rounded-2xl bg-[#0d0a04] p-3 text-white"
+              data-testid="world-collabs-payoff"
+            >
+              <div data-testid="world-collabs-co-posts">
+                <CoPostsPanel authed={coAuthed} partners={coPostPartners} preselectUserId={null} />
+              </div>
+              <div data-testid="world-collabs-co-releases">
+                <CoReleasesPanel authed={coAuthed} partners={coPostPartners} preselectUserId={null} />
+              </div>
             </div>
           </>
         )}

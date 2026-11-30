@@ -1,5 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../../lib/api-error";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CheckCircle2, Disc3, Loader2, Package, Send, Undo2, XCircle } from "lucide-react";
 import {
   CO_RELEASE_CONSENT_COPY,
@@ -59,6 +60,7 @@ export function CoReleasesPanel({
   preselectUserId: string | null;
 }) {
   const [items, setItems] = useState<CoReleaseItem[]>([]);
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [setupPending, setSetupPending] = useState(false);
@@ -83,7 +85,7 @@ export function CoReleasesPanel({
       setItems((data.co_releases as CoReleaseItem[]) ?? []);
       setSetupPending(data.pending_setup === true);
     } catch {
-      setLoadError("Couldn't load your co-releases — try again.");
+      setLoadError(t("coReleases.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -143,14 +145,14 @@ export function CoReleasesPanel({
         },
       });
       if (res.status === 503) {
-        setCreateMsg("Co-releases are almost ready — the final setup step hasn't landed yet, so nothing was published, no split was agreed, and your collaborator hasn't been notified.");
+        setCreateMsg(t("coReleases.createNotReady"));
         return;
       }
       if (!res.ok) throw new Error(apiErrorMessage(data, "Couldn't create that co-release."));
-      setCreateMsg("Co-release drafted — it's waiting on your collaborator to approve the split and the release. It goes live on both profiles only when they approve.");
+      setCreateMsg(t("coReleases.createdMsg"));
       load();
     } catch (err) {
-      setCreateMsg(plainErrorText(err, "Couldn't create that co-release."));
+      setCreateMsg(plainErrorText(err, t("coReleases.createFailed")));
     } finally {
       setCreating(false);
     }
@@ -158,18 +160,18 @@ export function CoReleasesPanel({
 
   async function act(item: CoReleaseItem, action: "accept" | "decline" | "withdraw") {
     if (actingId) return;
-    if (action === "withdraw" && !window.confirm(CO_RELEASE_CONSENT_COPY.withdraw)) return;
+    if (action === "withdraw" && !window.confirm(t("coReleases.consentWithdraw", { defaultValue: CO_RELEASE_CONSENT_COPY.withdraw }))) return;
     setActingId(item.id);
     try {
       const { res, data } = await authed(coReleaseActionPath(item.id, action), { method: "POST", body: {} });
       if (res.status === 503) {
-        setCreateMsg("Co-releases are almost ready — the final setup step hasn't landed yet, so nothing changed.");
+        setCreateMsg(t("coReleases.actNotReady"));
         return;
       }
-      if (!res.ok) throw new Error(apiErrorMessage(data, "That action isn't available."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("coReleases.actionUnavailable")));
       load();
     } catch (err) {
-      setCreateMsg(plainErrorText(err, "Couldn't do that."));
+      setCreateMsg(plainErrorText(err, t("coReleases.actionFailed")));
     } finally {
       setActingId(null);
     }
@@ -178,18 +180,18 @@ export function CoReleasesPanel({
   async function showAttribution(item: CoReleaseItem) {
     try {
       const { res, data } = await authed(coReleaseAttributionPath(item.id));
-      if (!res.ok) throw new Error(apiErrorMessage(data, "No attribution yet."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("coReleases.attributionNone")));
       const totals = (data.totals as Array<{ display_name: string | null; sharePct: number; amountCents: number }>) ?? [];
       const total = (data.total_creator_cents as number) ?? 0;
       setAttribution((prev) => ({
         ...prev,
         [item.id]:
           total === 0
-            ? "No earnings recorded for this item since it went live yet."
-            : totals.map((t) => `${t.display_name ?? "Creator"} — ${t.sharePct}% · $${(t.amountCents / 100).toFixed(2)}`).join("  ·  "),
+            ? t("coReleases.attributionEmpty")
+            : totals.map((tt) => `${tt.display_name ?? t("coReleases.creatorFallback")} — ${tt.sharePct}% · $${(tt.amountCents / 100).toFixed(2)}`).join("  ·  "),
       }));
     } catch (err) {
-      setAttribution((prev) => ({ ...prev, [item.id]: plainErrorText(err, "Couldn't load attribution.") }));
+      setAttribution((prev) => ({ ...prev, [item.id]: plainErrorText(err, t("coReleases.attributionFailed")) }));
     }
   }
 
@@ -197,66 +199,66 @@ export function CoReleasesPanel({
     <section className="space-y-6">
       <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
         <h3 className="flex items-center gap-2 text-lg font-extrabold">
-          <Disc3 className="h-5 w-5 text-primary" aria-hidden="true" /> Co-release a song or product
+          <Disc3 className="h-5 w-5 text-primary" aria-hidden="true" /> {t("coReleases.title")}
         </h3>
         <ul className="mt-3 space-y-1.5 text-sm text-white/60">
-          <li>{CO_RELEASE_CONSENT_COPY.bothApproveSplit}</li>
-          <li>{CO_RELEASE_CONSENT_COPY.feeOutsideSplit}</li>
-          <li>{CO_RELEASE_CONSENT_COPY.lockedAtPublish}</li>
-          <li>{CO_RELEASE_CONSENT_COPY.withdraw}</li>
+          <li>{t("coReleases.consentBothApproveSplit", { defaultValue: CO_RELEASE_CONSENT_COPY.bothApproveSplit })}</li>
+          <li>{t("coReleases.consentFeeOutsideSplit", { defaultValue: CO_RELEASE_CONSENT_COPY.feeOutsideSplit })}</li>
+          <li>{t("coReleases.consentLockedAtPublish", { defaultValue: CO_RELEASE_CONSENT_COPY.lockedAtPublish })}</li>
+          <li>{t("coReleases.consentWithdraw", { defaultValue: CO_RELEASE_CONSENT_COPY.withdraw })}</li>
         </ul>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelClass} htmlFor="corel-partner">Co-release with</label>
+            <label className={labelClass} htmlFor="corel-partner">{t("coReleases.partnerLabel")}</label>
             <select id="corel-partner" className={inputClass} value={partnerUserId} onChange={(e) => setPartnerUserId(e.target.value)}>
-              <option value="">Pick a collaborator…</option>
+              <option value="">{t("coReleases.chooseCollaborator")}</option>
               {partners.map((p) => (
                 <option key={p.userId} value={p.userId}>{p.displayName}</option>
               ))}
             </select>
           </div>
           <div>
-            <label className={labelClass} htmlFor="corel-kind">Item</label>
+            <label className={labelClass} htmlFor="corel-kind">{t("coReleases.itemLabel")}</label>
             <select id="corel-kind" className={inputClass} value={itemKind} onChange={(e) => setItemKind(e.target.value as "release" | "product")}>
-              <option value="release">A release (song)</option>
-              <option value="product">A store product</option>
+              <option value="release">{t("coReleases.kindReleaseOption")}</option>
+              <option value="product">{t("coReleases.kindProductOption")}</option>
             </select>
           </div>
           <div className="sm:col-span-2">
-            <label className={labelClass} htmlFor="corel-item">{itemKind === "release" ? "Your release" : "Your product"}</label>
+            <label className={labelClass} htmlFor="corel-item">{itemKind === "release" ? t("coReleases.itemReleaseLabel") : t("coReleases.itemProductLabel")}</label>
             <select id="corel-item" className={inputClass} value={itemId} onChange={(e) => setItemId(e.target.value)}>
-              <option value="">{itemOptions.length === 0 ? "No items found yet" : "Pick one…"}</option>
+              <option value="">{itemOptions.length === 0 ? t("coReleases.noItems") : t("coReleases.pickItem")}</option>
               {itemOptions.map((o) => (
                 <option key={o.id} value={o.id}>{o.title}</option>
               ))}
             </select>
           </div>
           <div>
-            <label className={labelClass} htmlFor="corel-mine">Your share %</label>
+            <label className={labelClass} htmlFor="corel-mine">{t("coReleases.mineLabel")}</label>
             <input id="corel-mine" className={inputClass} type="number" min="0" max="100" step="0.01" value={authorPct} onChange={(e) => setAuthorPct(e.target.value)} />
           </div>
           <div>
-            <label className={labelClass} htmlFor="corel-theirs">Their share %</label>
+            <label className={labelClass} htmlFor="corel-theirs">{t("coReleases.theirsLabel")}</label>
             <input id="corel-theirs" className={inputClass} type="number" min="0" max="100" step="0.01" value={coAuthorPct} onChange={(e) => setCoAuthorPct(e.target.value)} />
           </div>
         </div>
         {splitError && (authorPct !== "" || coAuthorPct !== "") && <p className="mt-2 text-sm text-red-300">{splitError}</p>}
         <button type="button" className={`${goldBtn} mt-4`} disabled={creating || !partnerUserId || !itemId || !!splitError} onClick={create}>
           {creating ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
-          Propose co-release
+          {t("coReleases.proposeButton")}
         </button>
         {createMsg && <p className="mt-3 text-sm text-white/70">{createMsg}</p>}
-        {setupPending && <p className="mt-3 text-sm text-white/50">Co-releases are almost ready — the final setup step hasn't landed yet.</p>}
+        {setupPending && <p className="mt-3 text-sm text-white/50">{t("coReleases.setupPendingNote")}</p>}
       </div>
 
       <div>
         <h4 className="mb-3 flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-white/60">
-          <Package className="h-4 w-4 text-primary" aria-hidden="true" /> Your co-releases
+          <Package className="h-4 w-4 text-primary" aria-hidden="true" /> {t("coReleases.yourTitle")}
         </h4>
-        {loading && <p className="flex items-center gap-2 text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading…</p>}
+        {loading && <p className="flex items-center gap-2 text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t("coReleases.loading")}</p>}
         {loadError && <p className="text-sm text-red-300">{loadError}</p>}
-        {!loading && !loadError && items.length === 0 && <p className="text-sm text-white/50">No co-releases yet — propose one above.</p>}
+        {!loading && !loadError && items.length === 0 && <p className="text-sm text-white/50">{t("coReleases.empty")}</p>}
         <div className="space-y-3">
           {items.map((item) => {
             const actions = coReleaseViewerActions(item);
@@ -265,37 +267,37 @@ export function CoReleasesPanel({
               <article key={item.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-bold">
-                    {item.item_title || "Co-release"}{" "}
+                    {item.item_title || t("coReleases.titleFallback")}{" "}
                     <span className="ml-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary">
-                      {item.item_kind === "release" ? "Release" : "Product"} · Co-release
+                      {item.item_kind === "release" ? t("coReleases.kindRelease") : t("coReleases.kindProduct")} · {t("coReleases.coReleaseBadge")}
                     </span>
                   </p>
                   <span className="text-xs font-bold text-white/50">{coReleaseStateLabel(item.co_release_state)}</span>
                 </div>
                 <p className="mt-1 text-sm text-white/60">
                   {standing.length > 0
-                    ? standing.map((s) => `${s.display_name ?? "Creator"} — ${displaySharePct(item, s)}%`).join("  ×  ")
-                    : item.sides.map((s) => `${s.display_name ?? "Creator"} — ${s.share_pct}% (${s.status})`).join("  ×  ")}
+                    ? standing.map((s) => `${s.display_name ?? t("coReleases.creatorFallback")} — ${displaySharePct(item, s)}%`).join("  ×  ")
+                    : item.sides.map((s) => `${s.display_name ?? t("coReleases.creatorFallback")} — ${s.share_pct}% (${s.status})`).join("  ×  ")}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {actions.includes("accept") && (
                     <button type="button" className={goldBtn} disabled={actingId === item.id} onClick={() => act(item, "accept")}>
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Approve split + release
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t("coReleases.approveButton")}
                     </button>
                   )}
                   {actions.includes("decline") && (
                     <button type="button" className={ghostBtn} disabled={actingId === item.id} onClick={() => act(item, "decline")}>
-                      <XCircle className="h-4 w-4" aria-hidden="true" /> Decline
+                      <XCircle className="h-4 w-4" aria-hidden="true" /> {t("coReleases.declineButton")}
                     </button>
                   )}
                   {actions.includes("withdraw") && (
                     <button type="button" className={ghostBtn} disabled={actingId === item.id} onClick={() => act(item, "withdraw")}>
-                      <Undo2 className="h-4 w-4" aria-hidden="true" /> Withdraw my side
+                      <Undo2 className="h-4 w-4" aria-hidden="true" /> {t("coReleases.withdrawButton")}
                     </button>
                   )}
                   {(item.co_release_state === "live" || item.co_release_state === "live_one_side") && (
                     <button type="button" className={ghostBtn} onClick={() => showAttribution(item)}>
-                      Split of earnings so far
+                      {t("coReleases.attributionButton")}
                     </button>
                   )}
                 </div>

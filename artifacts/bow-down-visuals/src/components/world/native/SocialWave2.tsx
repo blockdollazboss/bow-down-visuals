@@ -6,6 +6,9 @@ import {
   EyeOff, Trash2, Plus, Compass, Users, Flame, CalendarPlus, MessageSquare, Clapperboard,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import RoyalCourtPicker from "@/components/artist/RoyalCourtPicker";
+import ProfileTemplateStudio from "@/components/artist/ProfileTemplateStudio";
+import SupporterBoardControls from "@/components/artist/SupporterBoardControls";
 import {
   NativeCard, NativeLoadingState, NativeEmptyState, NativeErrorState,
 } from "@/components/world/native";
@@ -1077,6 +1080,27 @@ function ProfileEditor({
         {basicsNote && (
           <span className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{basicsNote}</span>
         )}
+      </div>
+
+      {/* ── Profile setup trio (W9-B17 + W9-B18) — the 2D profile-setup
+          stack in its 2D relative order (artist-setup.tsx): the Front
+          Row picker, the template studio (six-template shelf + draft/
+          approve gate), and the supporter board controls, beside the
+          layout editor. All three are dark-ground surfaces, so the
+          block gives them that ground in both themes. */}
+      <div
+        className="space-y-3 rounded-2xl bg-[#0d0a04] p-3 text-white"
+        data-testid="world-my-profile-setup"
+      >
+        <div data-testid="world-my-profile-royal-court">
+          <RoyalCourtPicker />
+        </div>
+        <div data-testid="world-my-profile-template-studio">
+          <ProfileTemplateStudio />
+        </div>
+        <div data-testid="world-my-profile-supporter-board">
+          <SupporterBoardControls />
+        </div>
       </div>
 
       <LayoutEditor isLight={isLight} authHeaders={authHeaders} />
