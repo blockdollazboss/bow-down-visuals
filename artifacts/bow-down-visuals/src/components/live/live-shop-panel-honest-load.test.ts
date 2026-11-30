@@ -47,7 +47,7 @@ describe("the mode decides the controls — ended and manage have NO buy path", 
   it("the panel derives its mode from the seam's one derivation", () => {
     expect(panel).toContain("liveShopPanelMode(shop, { broadcastLive, signedIn: !!user })");
     expect(seam).toContain('if (shop.viewerIsSeller) return "manage";');
-    expect(seam).toContain('if (!opts.broadcastLive || shop.session.status !== t("wave9.unlockGatesPanel.gateLiveState")) return "ended";');
+    expect(seam).toContain('if (!opts.broadcastLive || shop.session.status !== "live") return "ended";');
   });
 
   it("the buy control exists only in the buy and signin branches", () => {
