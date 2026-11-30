@@ -36,6 +36,20 @@ vi.mock("@workspace/db", async (importOriginal) => {
   return { ...actual, get db() { return testState.db; } };
 });
 
+/* W9 join interaction (cert): W9-D01 routed the song download
+   through fetchPublicUrl (SSRF guard — refuses loopback). This suite
+   serves the owned songs from its own audio server on 127.0.0.1, so
+   the guard refuses before the download is ever made and the
+   analysis fails. Route the guard's fetch through the global fetch,
+   exactly as auto-reframe.test.ts does — the guard itself stays live
+   in production. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 import djRouter from "../dj";
 import { createTestDb } from "../../lib/__tests__/test-db";
 import { getTableColumns } from "drizzle-orm";

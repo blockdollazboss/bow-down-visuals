@@ -102,6 +102,21 @@ vi.mock("../../lib/objectStorage", () => ({
   }),
 }));
 
+/* W9 join interaction (cert): W9-D01 routed the logo re-host download
+   through fetchPublicUrl (SSRF guard — refuses loopback). This suite
+   serves the "external" logo from its own express server on
+   127.0.0.1, so the guard refuses before the download is ever made
+   and the re-host silently stores the temp URL instead. Route the
+   guard's fetch through the global fetch, exactly as
+   auto-reframe.test.ts does — the guard itself stays live in
+   production. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 vi.mock("@workspace/db", () => {
   const table = { __table: "creator_profiles", id: "id", userId: "userId", themeConfig: "themeConfig" };
   const selectChain: any = {};

@@ -62,6 +62,21 @@ vi.mock("../../lib/export-jobs", () => ({
   },
 }));
 
+/* W9 join interaction (cert): W9-D01 routed the source download
+   through fetchPublicUrl (SSRF guard — resolves DNS first). This
+   suite's source lives on the fake `source.example`, which can never
+   resolve, so the guard throws before the stubbed global fetch is
+   ever reached and the job fails instead of rendering. Route the
+   guard's fetch through the global fetch this suite stubs, exactly
+   as auto-reframe.test.ts does — the guard itself stays live in
+   production. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 vi.mock("../../lib/disclosure-metadata", async (importOriginal) => {
   const actual = await importOriginal<any>();
   return {

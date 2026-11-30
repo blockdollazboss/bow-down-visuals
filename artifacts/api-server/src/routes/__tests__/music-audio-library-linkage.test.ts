@@ -106,6 +106,21 @@ vi.mock("../../lib/objectStorage", async (importOriginal) => {
   };
 });
 
+/* W9 join interaction (cert): W9-D01 routed the extend download
+   through fetchPublicUrl (SSRF guard — resolves DNS first). This
+   suite's original audio lives on the fake `media.example.com`, which
+   can never resolve, so the guard throws before the stubbed global
+   fetch is ever reached and the extend route 500s. Route the guard's
+   fetch through the global fetch this suite stubs, exactly as
+   auto-reframe.test.ts does — the guard itself stays live in
+   production. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 vi.mock("@workspace/db", async (importOriginal) => {
   const actual = await importOriginal<any>();
   const state = h.state;

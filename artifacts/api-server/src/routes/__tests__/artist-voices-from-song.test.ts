@@ -72,6 +72,21 @@ vi.mock("../../lib/objectStorage", () => ({
   parseSupabaseStorageRefBucketed: vi.fn(),
 }));
 
+/* W9 join interaction (cert): W9-D01 routed the from-song download
+   through fetchPublicUrl (SSRF guard — resolves DNS first). This
+   suite's song URL lives on the fake `example.com`, which can never
+   resolve, so the guard throws before the stubbed global fetch is
+   ever reached and the flow dies before Demucs runs. Route the
+   guard's fetch through the global fetch this suite stubs, exactly
+   as auto-reframe.test.ts does — the guard itself stays live in
+   production. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 vi.mock("../../lib/payment-record", () => ({
   recordCreditUsage: vi.fn(() => Promise.resolve()),
   recordCreditUsageStrict: vi.fn(() => Promise.resolve()),

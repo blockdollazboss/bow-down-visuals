@@ -201,6 +201,22 @@ vi.mock("../../lib/objectStorage", () => ({
   normalizeToStorageRef: (u: string) => u,
 }));
 
+/* W9 join interaction (cert): W9-D01 routed media downloads through
+   fetchPublicUrl (SSRF guard — resolves DNS first). This suite's media
+   lives on the fake `media.example`, which can never resolve, so the
+   guard refuses before the stubbed global fetch is ever reached and
+   the filler-removal / freeze-mask jobs fail instead of rendering.
+   Route the guard's fetch through the global fetch this suite stubs,
+   exactly as auto-reframe.test.ts does — the guard itself stays live
+   in production. (The deverb block in this file uploads its audio and
+   downloads nothing; it is unaffected by this mock.) */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 vi.mock("child_process", () => ({
   execFile: (cmd: string, args: unknown, opts: unknown, cb?: unknown) => {
     const callback = (typeof opts === "function" ? opts : cb) as (
@@ -275,7 +291,12 @@ const realFetch = globalThis.fetch;
 
 beforeAll(async () => {
   process.env["DEVERB_API_KEY"] = "test-key-not-real";
-  delete process.env["SUPABASE_URL"];
+  /* W9 join interaction (cert): W9-D02 made filler-removal's storage
+     host check fail CLOSED — an unset SUPABASE_URL now refuses every
+     media URL instead of skipping the check. This suite's media lives
+     on the fake `media.example`, so point the env at that host (the
+     value stays deterministic; nothing leaks in from the machine). */
+  process.env["SUPABASE_URL"] = "https://media.example";
   const app = express();
   app.use(express.json());
   app.use(communityRouter);
@@ -289,6 +310,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   delete process.env["DEVERB_API_KEY"];
+  delete process.env["SUPABASE_URL"];
   vi.unstubAllGlobals();
   await new Promise((r) => server.close(r));
 });
