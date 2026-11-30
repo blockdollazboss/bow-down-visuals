@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Crown, Music2, Play, Sparkles, Upload } from "lucide-react";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import {
   formatCount,
   normalizeCoverFridaysPayload,
@@ -27,6 +28,7 @@ import {
 
 export function CoverFridaysCard() {
   const isLight = useIsLightTheme();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [data, setData] = useState<CoverFridaysData | null>(null);
 
@@ -55,7 +57,7 @@ export function CoverFridaysCard() {
   const live = data.challenge && data.challenge.status === "live";
   const enterHref = data.challenge
     ? user
-      ? `/publish?type=video&category=video&challenge=${encodeURIComponent(data.challenge.slug)}&description=${encodeURIComponent(`#${data.theme.hashtag} ${data.theme.title} — my Cover Fridays entry`)}`
+      ? `/publish?type=video&category=video&challenge=${encodeURIComponent(data.challenge.slug)}&description=${encodeURIComponent(t("wave9.coverFridaysCard.entryDescription", { hashtag: data.theme.hashtag, title: data.theme.title }))}`
       : "/login"
     : null;
 
@@ -74,10 +76,10 @@ export function CoverFridaysCard() {
             isLight ? "bg-[#7A5A12] text-[#FFF6DE]" : "bg-amber-400 text-zinc-950"
           }`}
         >
-          <Music2 className="h-3 w-3" /> Cover Fridays
+          <Music2 className="h-3 w-3" /> {t("wave9.coverFridaysCard.badge")}
         </span>
         <span className={`text-[11px] font-semibold uppercase tracking-wider ${sub}`}>
-          The house cover ritual · {data.weekKey}
+          {t("wave9.coverFridaysCard.ritualLine", { weekKey: data.weekKey })}
         </span>
       </div>
 
@@ -96,15 +98,13 @@ export function CoverFridaysCard() {
         </span>
         {data.challenge && (
           <span className={`text-xs font-semibold ${sub}`}>
-            {formatCount(data.challenge.entryCount)}{" "}
-            {data.challenge.entryCount === 1 ? "cover" : "covers"} in this week
+            {t("wave9.coverFridaysCard.entriesLine", { display: formatCount(data.challenge.entryCount), entryWord: data.challenge.entryCount === 1 ? t("wave9.coverFridaysCard.entrySingular") : t("wave9.coverFridaysCard.entryPlural") })}
           </span>
         )}
       </div>
 
       <p className={`mt-3 text-xs leading-relaxed ${sub}`}>
-        Post your cover by Sunday night — by Monday the King crowns the most-played cover and it
-        is featured right here, credited. No entry fee: the feature is the prize.
+        {t("wave9.coverFridaysCard.rulesBlurb")}
       </p>
 
       {enterHref && live && (
@@ -116,7 +116,7 @@ export function CoverFridaysCard() {
             }`}
           >
             {user ? <Upload className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
-            {user ? "Enter your cover" : "Sign in to enter"}
+            {user ? t("wave9.coverFridaysCard.enterCover") : t("wave9.coverFridaysCard.signInToEnter")}
           </Link>
         </div>
       )}
@@ -130,7 +130,7 @@ export function CoverFridaysCard() {
               isLight ? "text-[#7A5A12]" : "text-amber-300"
             }`}
           >
-            <Crown className="h-3.5 w-3.5" /> The crowned cover — {featured.themeTitle}
+            <Crown className="h-3.5 w-3.5" /> {t("wave9.coverFridaysCard.crownedCover", { themeTitle: featured.themeTitle })}
           </div>
           <div className="mt-2.5 flex items-center gap-3">
             {featured.thumbnailUrl ? (
@@ -152,7 +152,7 @@ export function CoverFridaysCard() {
             <div className="min-w-0">
               <div className={`truncate text-sm font-bold ${ink}`}>{featured.videoTitle}</div>
               <div className={`text-xs ${sub}`}>
-                by{" "}
+                {t("wave9.coverFridaysCard.byWord")}{" "}
                 {featured.slug ? (
                   <Link
                     href={`/artist/${featured.slug}`}
@@ -165,7 +165,7 @@ export function CoverFridaysCard() {
                 ) : (
                   featured.displayName
                 )}{" "}
-                · {formatCount(featured.viewCount)} plays
+                · {t("wave9.coverFridaysCard.playsLine", { count: formatCount(featured.viewCount) })}
               </div>
             </div>
           </div>

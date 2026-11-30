@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { FEATURE_VERSE_FUND_FEATURE } from "@/lib/world/feature-verse-desk";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { useTranslation } from "react-i18next";
 import {
   FEATURE_VERSE_LISTINGS_PATH,
   FEATURE_VERSE_MY_LISTING_PATH,
@@ -34,14 +35,14 @@ import {
 
 type Authed = (path: string, opts?: { method?: string; body?: unknown }) => Promise<{ res: Response; data: Record<string, unknown> }>;
 
-const ACTION_LABELS: Record<FeatureVerseAction, string> = {
-  sign: "Sign the written terms",
-  decline: "Decline",
-  fund: "Fund escrow (hold my fee)",
-  deliver: "Deliver the feature",
-  confirm: "Confirm delivery — release escrow",
-  dispute: "Dispute delivery",
-  refund: "Refund the held fee in full",
+const ACTION_LABEL_KEYS: Record<FeatureVerseAction, string> = {
+  sign: "wave9.featureVersePanel.actionSign",
+  decline: "wave9.featureVersePanel.actionDecline",
+  fund: "wave9.featureVersePanel.actionFund",
+  deliver: "wave9.featureVersePanel.actionDeliver",
+  confirm: "wave9.featureVersePanel.actionConfirm",
+  dispute: "wave9.featureVersePanel.actionDispute",
+  refund: "wave9.featureVersePanel.actionRefund",
 };
 
 export function FeatureVersePanel({
@@ -54,6 +55,7 @@ export function FeatureVersePanel({
   onOrdersLoaded?: (count: number) => void;
 }) {
   const isLight = useIsLightTheme();
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
   const [fallbackAuthed] = useState<Authed>(() => async (path: string, opts: { method?: string; body?: unknown } = {}) => {
@@ -147,7 +149,7 @@ export function FeatureVersePanel({
   async function saveListing() {
     const priceVb = Number(price);
     if (!Number.isInteger(priceVb) || priceVb <= 0) {
-      setMsg("Set your own feature price in Visual Bucs — a whole number above zero. There is no platform default price.");
+      setMsg(t("wave9.featureVersePanel.priceValidation"));
       return;
     }
     setBusy("listing");
@@ -163,11 +165,11 @@ export function FeatureVersePanel({
           creatorName: (user as { user_metadata?: { full_name?: string } } | null)?.user_metadata?.full_name,
         },
       });
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not save your listing."));
-      setMsg("Your feature listing is saved at your price.");
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.featureVersePanel.saveFailed")));
+      setMsg(t("wave9.featureVersePanel.savedNote"));
       await load();
     } catch (e) {
-      setMsg(plainErrorText(e, "Could not save your listing."));
+      setMsg(plainErrorText(e, t("wave9.featureVersePanel.saveFailed")));
     } finally { setBusy(null); }
   }
 
@@ -188,13 +190,13 @@ export function FeatureVersePanel({
           idempotencyKey: orderKey,
         },
       });
-      if (!res.ok) throw new Error(apiErrorMessage(data, "Could not place that order."));
-      setMsg("Terms proposed. Nothing is charged and no recording starts until BOTH of you sign — then you fund the escrow hold.");
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.featureVersePanel.orderFailed")));
+      setMsg(t("wave9.featureVersePanel.termsProposed"));
       setSelected(null);
       setOrderKey(newFeatureOrderKey());
       await load();
     } catch (e) {
-      setMsg(plainErrorText(e, "Could not place that order."));
+      setMsg(plainErrorText(e, t("wave9.featureVersePanel.orderFailed")));
     } finally { setBusy(null); }
   }
 
@@ -205,8 +207,8 @@ export function FeatureVersePanel({
         action === "deliver" ? { deliveryNote: (deliveryNote[order.id] ?? "").trim() }
         : action === "dispute" ? { reason: (disputeReason[order.id] ?? "").trim() }
         : undefined;
-      if (action === "deliver" && !body?.deliveryNote) { setMsg("Add a delivery note (or say where the delivered feature is) first."); return; }
-      if (action === "dispute" && !body?.reason) { setMsg("Say what went wrong with the delivery first."); return; }
+      if (action === "deliver" && !body?.deliveryNote) { setMsg(t("wave9.featureVersePanel.deliveryNoteNeeded")); return; }
+      if (action === "dispute" && !body?.reason) { setMsg(t("wave9.featureVersePanel.disputeReasonNeeded")); return; }
       /* The fund is the one charge: it holds the buyer's fee at the
          order's own price, behind the standing CreditConfirm —
          mirroring the World desk (FeatureVerseDesk) exactly. A cancel
@@ -228,28 +230,28 @@ export function FeatureVersePanel({
       } else {
         ({ res, data } = await authed(featureVerseActionPath(order.id, action), { method: "POST", body }));
       }
-      if (!res.ok) throw new Error(apiErrorMessage(data, "That action didn't go through."));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.featureVersePanel.actionFailed")));
       await load();
     } catch (e) {
-      setMsg(plainErrorText(e, "That action didn't go through."));
+      setMsg(plainErrorText(e, t("wave9.featureVersePanel.actionFailed")));
     } finally { setBusy(null); }
   }
 
   if (!user) {
     return (
       <div className={card}>
-        <p className={sub}>Sign in to buy a feature verse, list your own feature price, and see your feature orders.</p>
+        <p className={sub}>{t("wave9.featureVersePanel.signInNote")}</p>
       </div>
     );
   }
   if (loading) {
-    return <div className={`${card} flex items-center gap-2`}><Loader2 className="h-4 w-4 animate-spin" /> Loading the Feature Verse Market…</div>;
+    return <div className={`${card} flex items-center gap-2`}><Loader2 className="h-4 w-4 animate-spin" /> {t("wave9.featureVersePanel.loading")}</div>;
   }
   if (loadError) {
     return (
       <div className={card}>
-        <p className="flex items-center gap-2 font-bold"><AlertTriangle className="h-4 w-4" /> The market didn't load.</p>
-        <button onClick={() => void load()} className={`${ghostBtn} mt-3`}><RotateCcw className="h-3.5 w-3.5" /> Try again</button>
+        <p className="flex items-center gap-2 font-bold"><AlertTriangle className="h-4 w-4" /> {t("wave9.featureVersePanel.marketFailed")}</p>
+        <button onClick={() => void load()} className={`${ghostBtn} mt-3`}><RotateCcw className="h-3.5 w-3.5" /> {t("wave9.featureVersePanel.tryAgain")}</button>
       </div>
     );
   }
@@ -257,9 +259,9 @@ export function FeatureVersePanel({
   return (
     <div className="space-y-6" data-testid="feature-verse-panel">
       <div className={card}>
-        <h3 className="flex items-center gap-2 text-lg font-extrabold"><ShieldCheck className="h-5 w-5 text-amber-400" /> Feature Verse Market</h3>
+        <h3 className="flex items-center gap-2 text-lg font-extrabold"><ShieldCheck className="h-5 w-5 text-amber-400" /> {t("wave9.featureVersePanel.marketTitle")}</h3>
         <p className={`mt-2 text-sm ${sub}`}>{FEATURE_VERSE_NOTICE}</p>
-        <p className={`mt-1 text-xs ${sub}`}>Prices are set by each creator in Visual Bucs. Bow Down Visuals sets no price and no fee for a feature.</p>
+        <p className={`mt-1 text-xs ${sub}`}>{t("wave9.featureVersePanel.pricesNote")}</p>
         {msg && <p className="mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm">{msg}</p>}
       </div>
 
@@ -267,9 +269,9 @@ export function FeatureVersePanel({
         <>
           {/* ── Market ── */}
           <section className={card}>
-            <h4 className="mb-3 flex items-center gap-2 font-extrabold"><Mic2 className="h-4 w-4 text-amber-400" /> Creators open for features</h4>
+            <h4 className="mb-3 flex items-center gap-2 font-extrabold"><Mic2 className="h-4 w-4 text-amber-400" /> {t("wave9.featureVersePanel.creatorsHeading")}</h4>
             {listings.length === 0 ? (
-              <p className={sub}>No creator has listed a feature price yet. A creator with no listing isn't buyable — when one lists their price, they show up here.</p>
+              <p className={sub}>{t("wave9.featureVersePanel.noListings")}</p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 {listings.map((l) => (
@@ -277,12 +279,12 @@ export function FeatureVersePanel({
                     <p className="font-bold">{l.creatorName}</p>
                     <p className={`text-sm ${sub}`}>{l.title}{l.description ? ` — ${l.description}` : ""}</p>
                     <p className="mt-2 text-sm font-extrabold text-amber-400">{l.priceVb.toLocaleString("en-US")} VB</p>
-                    {l.turnaroundDays ? <p className={`text-xs ${sub}`}>Turnaround: {l.turnaroundDays} days (creator-stated)</p> : null}
+                    {l.turnaroundDays ? <p className={`text-xs ${sub}`}>{t("wave9.featureVersePanel.turnaroundLine", { days: l.turnaroundDays })}</p> : null}
                     {l.isMine ? (
-                      <p className={`mt-2 text-xs ${sub}`}>This is your listing.</p>
+                      <p className={`mt-2 text-xs ${sub}`}>{t("wave9.featureVersePanel.yourListing")}</p>
                     ) : (
                       <button className={`${goldBtn} mt-3`} onClick={() => { setSelected(l); setSplits([{ name: "", sharePct: 50 }, { name: l.creatorName, sharePct: 50 }]); }}>
-                        <PenLine className="h-4 w-4" /> Propose terms
+                        <PenLine className="h-4 w-4" /> {t("wave9.featureVersePanel.proposeTerms")}
                       </button>
                     )}
                   </div>
@@ -294,28 +296,28 @@ export function FeatureVersePanel({
           {/* ── Order form: the WRITTEN terms ── */}
           {selected && (
             <section className={card}>
-              <h4 className="font-extrabold">Propose terms — feature from {selected.creatorName} · {selected.priceVb.toLocaleString("en-US")} VB</h4>
-              <p className={`mt-1 text-sm ${sub}`}>These written terms — including the track splits — are what both of you will sign. Once either of you signs, they freeze.</p>
+              <h4 className="font-extrabold">{t("wave9.featureVersePanel.proposeTermsTitle", { creator: selected.creatorName, price: selected.priceVb.toLocaleString("en-US") })}</h4>
+              <p className={`mt-1 text-sm ${sub}`}>{t("wave9.featureVersePanel.termsBlurb")}</p>
               <div className="mt-4 space-y-3">
-                <input aria-label="The track: title, where this feature goes" className={input} value={trackContext} onChange={(e) => setTrackContext(e.target.value)} placeholder="The track: title, where this feature goes" />
-                <textarea aria-label="Usage terms both sides are signing (where the feature may be used, credits, limits)" className={input} value={usageTerms} onChange={(e) => setUsageTerms(e.target.value)} placeholder="Usage terms both sides are signing (where the feature may be used, credits, limits)" rows={3} />
-                <input aria-label="Deadline ask (optional)" className={input} value={deadlineAsk} onChange={(e) => setDeadlineAsk(e.target.value)} placeholder="Deadline ask (optional)" />
+                <input aria-label={t("wave9.featureVersePanel.trackContext")} className={input} value={trackContext} onChange={(e) => setTrackContext(e.target.value)} placeholder={t("wave9.featureVersePanel.trackContext")} />
+                <textarea aria-label={t("wave9.featureVersePanel.usageTerms")} className={input} value={usageTerms} onChange={(e) => setUsageTerms(e.target.value)} placeholder={t("wave9.featureVersePanel.usageTerms")} rows={3} />
+                <input aria-label={t("wave9.featureVersePanel.deadlineAsk")} className={input} value={deadlineAsk} onChange={(e) => setDeadlineAsk(e.target.value)} placeholder={t("wave9.featureVersePanel.deadlineAsk")} />
                 <div>
-                  <p className={`mb-2 text-xs font-bold uppercase tracking-widest ${sub}`}>Track splits — must total 100%</p>
+                  <p className={`mb-2 text-xs font-bold uppercase tracking-widest ${sub}`}>{t("wave9.featureVersePanel.splitsHeading")}</p>
                   {splits.map((s, i) => (
                     <div key={i} className="mb-2 flex gap-2">
-                      <input aria-label="Writer name" className={input} value={s.name} onChange={(e) => setSplits(splits.map((r, j) => j === i ? { ...r, name: e.target.value } : r))} placeholder="Writer name" />
-                      <input className={`${input} max-w-[110px]`} type="number" min="0" max="100" step="0.01" value={s.sharePct} onChange={(e) => setSplits(splits.map((r, j) => j === i ? { ...r, sharePct: Number(e.target.value) } : r))} aria-label="Share percent" />
+                      <input aria-label={t("wave9.featureVersePanel.writerName")} className={input} value={s.name} onChange={(e) => setSplits(splits.map((r, j) => j === i ? { ...r, name: e.target.value } : r))} placeholder={t("wave9.featureVersePanel.writerName")} />
+                      <input className={`${input} max-w-[110px]`} type="number" min="0" max="100" step="0.01" value={s.sharePct} onChange={(e) => setSplits(splits.map((r, j) => j === i ? { ...r, sharePct: Number(e.target.value) } : r))} aria-label={t("wave9.featureVersePanel.sharePct")} />
                     </div>
                   ))}
-                  <button className={ghostBtn} onClick={() => setSplits([...splits, { name: "", sharePct: 0 }])}>Add a writer</button>
+                  <button className={ghostBtn} onClick={() => setSplits([...splits, { name: "", sharePct: 0 }])}>{t("wave9.featureVersePanel.addWriter")}</button>
                   {splitError && <p className="mt-2 text-sm text-red-400">{splitError}</p>}
                 </div>
                 <div className="flex gap-2">
                   <button className={goldBtn} disabled={!!splitError || !trackContext.trim() || !usageTerms.trim() || busy === "order"} onClick={() => void placeOrder()}>
-                    {busy === "order" ? <Loader2 className="h-4 w-4 animate-spin" /> : <PenLine className="h-4 w-4" />} Propose these terms
+                    {busy === "order" ? <Loader2 className="h-4 w-4 animate-spin" /> : <PenLine className="h-4 w-4" />} {t("wave9.featureVersePanel.proposeButton")}
                   </button>
-                  <button className={ghostBtn} onClick={() => setSelected(null)}>Cancel</button>
+                  <button className={ghostBtn} onClick={() => setSelected(null)}>{t("wave9.featureVersePanel.cancel")}</button>
                 </div>
               </div>
             </section>
@@ -323,19 +325,19 @@ export function FeatureVersePanel({
 
           {/* ── My listing ── */}
           <section className={card}>
-            <h4 className="mb-1 flex items-center gap-2 font-extrabold"><BadgeDollarSign className="h-4 w-4 text-amber-400" /> Sell your feature</h4>
-            <p className={`mb-3 text-sm ${sub}`}>{myListing ? "Your listing is live at YOUR price — edit it any time; orders already proposed keep the price they were proposed at." : "Set your own feature price to become buyable. No listing, no orders — the platform never sets a price for you."}</p>
+            <h4 className="mb-1 flex items-center gap-2 font-extrabold"><BadgeDollarSign className="h-4 w-4 text-amber-400" /> {t("wave9.featureVersePanel.sellHeading")}</h4>
+            <p className={`mb-3 text-sm ${sub}`}>{myListing ? t("wave9.featureVersePanel.listingLive") : t("wave9.featureVersePanel.listingEmpty")}</p>
             <div className="grid gap-3 sm:grid-cols-2">
-              <input className={input} type="number" min="1" step="1" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Your price in Visual Bucs" aria-label="Your feature price in Visual Bucs" />
-              <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Listing title" aria-label="Listing title" />
-              <input className={input} value={turnaround} onChange={(e) => setTurnaround(e.target.value)} type="number" min="1" placeholder="Turnaround days (optional)" aria-label="Turnaround days" />
+              <input className={input} type="number" min="1" step="1" value={price} onChange={(e) => setPrice(e.target.value)} placeholder={t("wave9.featureVersePanel.pricePlaceholder")} aria-label={t("wave9.featureVersePanel.priceAria")} />
+              <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("wave9.featureVersePanel.listingTitle")} aria-label={t("wave9.featureVersePanel.listingTitle")} />
+              <input className={input} value={turnaround} onChange={(e) => setTurnaround(e.target.value)} type="number" min="1" placeholder={t("wave9.featureVersePanel.turnaroundPlaceholder")} aria-label={t("wave9.featureVersePanel.turnaroundAria")} />
               <label className={`flex items-center gap-2 text-sm ${sub}`}>
-                <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Open for features
+                <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> {t("wave9.featureVersePanel.openForFeatures")}
               </label>
             </div>
-            <textarea aria-label="What the buyer gets (a 16-bar verse, a hook, an appearance…)" className={`${input} mt-3`} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What the buyer gets (a 16-bar verse, a hook, an appearance…)" rows={2} />
+            <textarea aria-label={t("wave9.featureVersePanel.buyerGets")} className={`${input} mt-3`} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("wave9.featureVersePanel.buyerGets")} rows={2} />
             <button className={`${goldBtn} mt-3`} disabled={busy === "listing"} onClick={() => void saveListing()}>
-              {busy === "listing" ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {myListing ? "Update my listing" : "List my feature"}
+              {busy === "listing" ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {myListing ? t("wave9.featureVersePanel.updateListing") : t("wave9.featureVersePanel.listFeature")}
             </button>
           </section>
         </>
@@ -343,12 +345,12 @@ export function FeatureVersePanel({
 
       {/* ── Orders (both sides) ── */}
       <section className={card}>
-        <h4 className="mb-3 flex items-center gap-2 font-extrabold"><PackageCheck className="h-4 w-4 text-amber-400" /> {variant === "orders" ? "My feature orders" : "Feature orders — bought and sold"}</h4>
+        <h4 className="mb-3 flex items-center gap-2 font-extrabold"><PackageCheck className="h-4 w-4 text-amber-400" /> {variant === "orders" ? t("wave9.featureVersePanel.myOrders") : t("wave9.featureVersePanel.ordersHeading")}</h4>
         {variant === "orders" && (
-          <p className={`mb-3 text-sm ${sub}`}>Buying or selling a feature? The market and your listing live on the <Link href="/collabs?tab=featureverse" className="font-bold text-amber-400 underline">Collabs page</Link>.</p>
+          <p className={`mb-3 text-sm ${sub}`}>{t("wave9.featureVersePanel.ordersBlurbBefore")} <Link href="/collabs?tab=featureverse" className="font-bold text-amber-400 underline">{t("wave9.featureVersePanel.collabsPageLink")}</Link>.</p>
         )}
         {orders.length === 0 ? (
-          <p className={sub}>No feature orders yet. When you propose terms or someone proposes them to you, the whole lifecycle shows here — signatures, escrow, delivery, release or full refund.</p>
+          <p className={sub}>{t("wave9.featureVersePanel.noOrders")}</p>
         ) : (
           <div className="space-y-3">
             {orders.map((o) => {
@@ -356,28 +358,27 @@ export function FeatureVersePanel({
               return (
                 <div key={o.id} className={`rounded-xl border p-4 ${isLight ? "border-[#7A5A12]/25" : "border-white/10"}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-bold">{o.isBuyer ? "You are buying" : "You are the feature"} · {o.priceVb.toLocaleString("en-US")} VB</p>
+                    <p className="font-bold">{o.isBuyer ? t("wave9.featureVersePanel.buying") : t("wave9.featureVersePanel.selling")} · {o.priceVb.toLocaleString("en-US")} VB</p>
                     <span className="rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">{featureVerseStatusLabel(o.status)}</span>
                   </div>
                   <p className={`mt-1 text-sm ${sub}`}>{o.trackContext}</p>
-                  <p className={`text-sm ${sub}`}>Terms: {o.usageTerms}</p>
+                  <p className={`text-sm ${sub}`}>{t("wave9.featureVersePanel.termsLine", { terms: o.usageTerms })}</p>
                   <p className={`text-sm ${sub}`}>
-                    Splits: {o.splits.map((s) => `${s.name} ${s.sharePct}%`).join(" · ")} — {o.escrowLabel}.
-                    Buyer signed: {o.buyerSignedAt ? "yes" : "not yet"} · Creator signed: {o.creatorSignedAt ? "yes" : "not yet"}.
+                    {t("wave9.featureVersePanel.splitsLine", { splits: o.splits.map((s) => `${s.name} ${s.sharePct}%`).join(" · "), escrow: o.escrowLabel, buyer: o.buyerSignedAt ? t("wave9.featureVersePanel.yes") : t("wave9.featureVersePanel.notYet"), creator: o.creatorSignedAt ? t("wave9.featureVersePanel.yes") : t("wave9.featureVersePanel.notYet") })}
                   </p>
-                  {o.deliveryNote && <p className={`text-sm ${sub}`}>Delivery: {o.deliveryNote}{o.deliveryUrl ? <> · <a className="text-amber-400 underline" href={o.deliveryUrl} target="_blank" rel="noreferrer">open</a></> : null}</p>}
-                  {o.disputeReason && <p className="text-sm text-red-400">Dispute: {o.disputeReason}</p>}
+                  {o.deliveryNote && <p className={`text-sm ${sub}`}>{t("wave9.featureVersePanel.deliveryLine", { note: o.deliveryNote })}{o.deliveryUrl ? <> · <a className="text-amber-400 underline" href={o.deliveryUrl} target="_blank" rel="noreferrer">{t("wave9.featureVersePanel.openLink")}</a></> : null}</p>}
+                  {o.disputeReason && <p className="text-sm text-red-400">{t("wave9.featureVersePanel.disputeLine", { reason: o.disputeReason })}</p>}
                   {actions.includes("deliver") && (
-                    <input aria-label="Delivery note — where the finished feature is" className={`${input} mt-3`} value={deliveryNote[o.id] ?? ""} onChange={(e) => setDeliveryNote({ ...deliveryNote, [o.id]: e.target.value })} placeholder="Delivery note — where the finished feature is" />
+                    <input aria-label={t("wave9.featureVersePanel.deliveryNoteField")} className={`${input} mt-3`} value={deliveryNote[o.id] ?? ""} onChange={(e) => setDeliveryNote({ ...deliveryNote, [o.id]: e.target.value })} placeholder={t("wave9.featureVersePanel.deliveryNoteField")} />
                   )}
                   {actions.includes("dispute") && (
-                    <input aria-label="If disputing: what went wrong" className={`${input} mt-3`} value={disputeReason[o.id] ?? ""} onChange={(e) => setDisputeReason({ ...disputeReason, [o.id]: e.target.value })} placeholder="If disputing: what went wrong" />
+                    <input aria-label={t("wave9.featureVersePanel.disputeField")} className={`${input} mt-3`} value={disputeReason[o.id] ?? ""} onChange={(e) => setDisputeReason({ ...disputeReason, [o.id]: e.target.value })} placeholder={t("wave9.featureVersePanel.disputeField")} />
                   )}
                   {actions.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {actions.map((a) => (
                         <button key={a} className={a === "sign" || a === "fund" || a === "confirm" ? goldBtn : ghostBtn} disabled={busy === `${o.id}:${a}`} onClick={() => void act(o, a)}>
-                          {busy === `${o.id}:${a}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} {ACTION_LABELS[a]}
+                          {busy === `${o.id}:${a}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} {t(ACTION_LABEL_KEYS[a])}
                         </button>
                       ))}
                     </div>

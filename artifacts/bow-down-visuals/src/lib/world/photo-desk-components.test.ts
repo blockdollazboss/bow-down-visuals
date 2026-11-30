@@ -74,7 +74,7 @@ describe("B-04 — every bench rides the confirmed-spend seam at the registry pr
   it("remove-background: confirmedFetch at removeBackgroundCost() with the page's feature name", () => {
     expect(benches).toContain("confirmedFetch(REMOVE_BACKGROUND_PATH, {");
     expect(benches).toContain("buildRemoveBackgroundPayload(photo.url, aggressiveness)");
-    expect(benches).toContain('overrideFeature: "Background Removal"');
+    expect(benches).toContain('overrideFeature: t("wave9.photoBenches.backgroundRemovalFeature")');
     expect(benches).toContain("const cost = removeBackgroundCost();");
     expect(benches).toContain('data-testid="world-photo-remove-bg-run"');
   });
@@ -83,7 +83,7 @@ describe("B-04 — every bench rides the confirmed-spend seam at the registry pr
     expect(benches).toContain("confirmedFetch(PHOTO_BACKDROP_STATUS_PATH, { skipConfirm: true })");
     expect(benches).toContain("confirmedFetch(PHOTO_BACKDROP_PATH, {");
     expect(benches).toContain("buildPhotoBackdropPayload(prompt.trim(), provider, ratio)");
-    expect(benches).toContain('overrideFeature: "Photo Backdrop"');
+    expect(benches).toContain('overrideFeature: t("wave9.photoBenches.photoBackdropFeature")');
     expect(benches).toContain("backdropStatusOf(data)");
     expect(benches).toContain("defaultBackdropProvider(status)");
   });
@@ -123,7 +123,7 @@ describe("B-04 — every bench rides the confirmed-spend seam at the registry pr
     expect(benches).toContain("confirmedFetch(AI_UPSCALE_STATUS_PATH, { skipConfirm: true })");
     expect(benches).toContain("confirmedFetch(AI_UPSCALE_PATH, {");
     expect(benches).toContain("buildAiUpscalePayload(sourceUrl, target)");
-    expect(benches).toContain('overrideFeature: "Generative AI Upscale"');
+    expect(benches).toContain('overrideFeature: t("wave9.photoBenches.aiUpscaleFeature")');
     expect(benches).toContain("const cost = aiUpscaleCost();");
     expect(benches).toContain("AI_UPSCALE_NOT_CONFIGURED_CODE");
     expect(benches).toContain("aiUpscaleJobOf(data)");
@@ -133,7 +133,7 @@ describe("B-04 — every bench rides the confirmed-spend seam at the registry pr
   it("watermark removal (stack-50 item 15): the confirmed multipart post + the page's poll", () => {
     expect(benches).toContain("confirmedFetch(WATERMARK_REMOVAL_PATH, {");
     expect(benches).toContain("buildWatermarkFormFields(preset, custom)");
-    expect(benches).toContain('overrideFeature: "Remove Watermark"');
+    expect(benches).toContain('overrideFeature: t("wave9.photoBenches.removeWatermarkFeature")');
     expect(benches).toContain("const cost = watermarkRemovalCost();");
     expect(benches).toContain("watermarkFileVerdict(f)");
     expect(benches).toContain("watermarkJobOf(data)");

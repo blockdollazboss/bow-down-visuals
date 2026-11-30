@@ -47,13 +47,13 @@ describe("the walked-into line speaks only for an actual change of room", () => 
     const guardAt = handler.indexOf("if (feedRoomRef.current !== room.id) {");
     expect(guardAt).toBeGreaterThan(-1);
     const advanceAt = handler.indexOf("feedRoomRef.current = room.id;", guardAt);
-    const appendAt = handler.indexOf("You walked into ${room.name}.", guardAt);
+    const appendAt = handler.indexOf('t("wave9.worldPage.walkedInto", { room: room.name })', guardAt);
     expect(advanceAt).toBeGreaterThan(guardAt);
     expect(appendAt).toBeGreaterThan(advanceAt);
   });
 
   it("there is exactly one walked-into append site in the page", () => {
-    expect(page.split("You walked into ${room.name}").length - 1).toBe(1);
+    expect(page.split('t("wave9.worldPage.walkedInto"').length - 1).toBe(1);
   });
 
   it("the voice teardown is NOT behind the guard — a reconnect landing still tears the mesh down", () => {

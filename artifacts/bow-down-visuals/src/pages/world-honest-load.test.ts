@@ -34,10 +34,10 @@ describe("stage catalog — failure, loading, and genuine-empty stay distinct", 
   });
 
   it("the failure is worded as a failure, with a retry wired to the real loader", () => {
-    expect(page).toContain("Couldn&apos;t load the catalog — your videos are safe, this just couldn&apos;t reach them.");
+    expect(page).toContain('t("wave9.worldPage.catalogLoadFailed")');
     expect(page).toContain('data-testid="btn-retry-world-catalog"');
     expect(page).toContain("onClick={() => void loadStageTools()}");
-    expect(page).toContain("Nothing playable yet — publish a video on your profile or finish a stream with a replay, and it can play here.");
+    expect(page).toContain('t("wave9.worldPage.nothingPlayable")');
   });
 });
 

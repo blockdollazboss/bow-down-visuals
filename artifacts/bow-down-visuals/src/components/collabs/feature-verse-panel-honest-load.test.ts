@@ -28,6 +28,6 @@ describe("both legs must prove before either renders; saves gate on ok", () => {
   it("the dual gate and the save throw are pinned", () => {
     expect(src).toContain('if (!l.res.ok || !o.res.ok) throw new Error("load failed");');
     expect(src).toContain("setLoadError(true);");
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Could not save your listing."));');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.featureVersePanel.saveFailed")));');
   });
 });

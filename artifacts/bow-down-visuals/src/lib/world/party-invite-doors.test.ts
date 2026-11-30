@@ -129,7 +129,7 @@ describe("the landing consumes the link — offer, full, closed, guest", () => {
     expect(worldPage).toContain("every seat is");
     expect(
       worldPage.indexOf('partyTableSeatState(inviteRoom) === "full"'),
-    ).toBeLessThan(worldPage.indexOf("Join your party?"));
+    ).toBeLessThan(worldPage.indexOf('t("wave9.worldPage.summonsJoin")'));
     expect(gamesPanels).toContain('partyTableSeatState(summonsRoom) === "full"');
     /* Locale unit 51: the full-table copy lives in worldPrimitives.gmSummonsFull. */
     expect(gamesPanels).toContain('t("worldPrimitives.gmSummonsFull"');

@@ -2,6 +2,7 @@ import { apiErrorMessage } from "../../lib/api-error";
 import { plainErrorText } from "../../lib/api-error";
 import { useEffect, useState } from "react";
 import { Package, Loader2, Check, AlertTriangle, Clapperboard, LayoutTemplate, Timer, MailCheck, ExternalLink } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 /* ── Drop Day Kit panel (UPGRADE #169) ─────────────────────────────────
    Docked in the release editor on /distribute, under the presave
@@ -45,14 +46,21 @@ interface KitView {
 
 type AuthFetch = (path: string, init?: RequestInit) => Promise<Response>;
 
-const MISSING_LABELS: Record<string, string> = {
-  audio: "No track audio on the release yet — the teaser needs it",
-  artwork: "No cover art on the release yet — the banner set needs it",
-  release_date: "No release date set — the countdown needs it",
-  presave_page: "No presave page yet — tap “Send to Presave” above first",
+const MISSING_LABEL_KEYS: Record<string, string> = {
+  audio: "wave9.dropDayKitPanel.missingAudio",
+  artwork: "wave9.dropDayKitPanel.missingArtwork",
+  release_date: "wave9.dropDayKitPanel.missingReleaseDate",
+  presave_page: "wave9.dropDayKitPanel.missingPresavePage",
+};
+
+const STATUS_LABEL_KEYS: Record<string, string> = {
+  draft: "wave9.dropDayPanel.statusDraft",
+  active: "wave9.dropDayPanel.statusLive",
+  landed: "wave9.dropDayPanel.statusLanded",
 };
 
 export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch }) {
+  const { t } = useTranslation();
   const { releaseId, authFetch } = props;
   const [view, setView] = useState<KitView | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -94,11 +102,11 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
         body: JSON.stringify({ releaseId }),
       });
       const d = (await res.json().catch(() => null)) as KitView | { error?: string } | null;
-      if (!res.ok) throw new Error(apiErrorMessage(d, "Assembly failed"));
+      if (!res.ok) throw new Error(apiErrorMessage(d, t("wave9.dropDayKitPanel.assemblyFailed")));
       setView(d as KitView);
-      setNotice("Kit assembled as a draft — review it below, then activate.");
+      setNotice(t("wave9.dropDayKitPanel.assembleNotice"));
     } catch (e) {
-      setError(plainErrorText(e, "Assembly failed"));
+      setError(plainErrorText(e, t("wave9.dropDayKitPanel.assemblyFailed")));
     } finally {
       setWorking(null);
     }
@@ -115,11 +123,11 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
         body: JSON.stringify({ status: "active" }),
       });
       const d = (await res.json().catch(() => null)) as KitView | { error?: string } | null;
-      if (!res.ok) throw new Error(apiErrorMessage(d, "Activation failed"));
+      if (!res.ok) throw new Error(apiErrorMessage(d, t("wave9.dropDayKitPanel.activationFailed")));
       setView(d as KitView);
-      setNotice("Kit is live. On release day, every fan on the presave list gets the heads-up — exactly once.");
+      setNotice(t("wave9.dropDayPanel.kitLive"));
     } catch (e) {
-      setError(plainErrorText(e, "Activation failed"));
+      setError(plainErrorText(e, t("wave9.dropDayKitPanel.activationFailed")));
     } finally {
       setWorking(null);
     }
@@ -141,15 +149,14 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
           <Package className="h-4.5 w-4.5 text-primary" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-black text-white">Drop Day Kit</p>
+          <p className="text-sm font-black text-white">{t("wave9.dropDayPanel.title")}</p>
           <p className="mt-0.5 text-[11px] leading-relaxed text-white/40">
-            One tap assembles the teaser, the banner set, the countdown, and the release-day fan heads-up — from this
-            release's own art and track.
+            {t("wave9.dropDayKitPanel.blurb")}
           </p>
         </div>
         {view && (
           <span className="shrink-0 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-primary">
-            {view.status}
+            {STATUS_LABEL_KEYS[view.status] ? t(STATUS_LABEL_KEYS[view.status]) : view.status}
           </span>
         )}
       </div>
@@ -166,15 +173,15 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
       )}
 
       {!loaded ? (
-        <p className="mt-3 text-xs text-white/35">Checking for an assembled kit…</p>
+        <p className="mt-3 text-xs text-white/35">{t("wave9.dropDayKitPanel.checking")}</p>
       ) : !view ? (
         <div className="mt-4">
           <button type="button" onClick={() => void assemble()} disabled={working !== null} className={goldBtn}>
             {working === "assemble" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Package className="h-4 w-4" />}
-            Assemble the Drop Day Kit
+            {t("wave9.dropDayPanel.assembleButton")}
           </button>
           <p className="mt-2 text-[11px] text-white/35">
-            It lands as a draft for your review — nothing goes live until you activate it.
+            {t("wave9.dropDayPanel.draftNote")}
           </p>
         </div>
       ) : (
@@ -184,14 +191,13 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
             <Clapperboard className="h-4 w-4 shrink-0 text-primary" />
             {view.kit.teaser ? (
               <p className="flex-1 text-xs text-white/70">
-                <span className="font-bold text-white">Teaser short</span> — {view.kit.teaser.durationSec}s spec from
-                your track + cover art.{" "}
+                <span className="font-bold text-white">{t("wave9.dropDayKitPanel.teaserShort")}</span> — {t("wave9.dropDayKitPanel.teaserSpec", { seconds: view.kit.teaser.durationSec })}{" "}
                 <a href={view.kit.teaser.createLink} className="font-bold text-primary hover:brightness-110">
-                  Open in Create <ExternalLink className="inline h-3 w-3" />
+                  {t("wave9.dropDayPanel.openInCreate")} <ExternalLink className="inline h-3 w-3" />
                 </a>
               </p>
             ) : (
-              <p className="flex-1 text-xs text-white/40">Teaser short — not assembled (no track audio yet).</p>
+              <p className="flex-1 text-xs text-white/40">{t("wave9.dropDayKitPanel.teaserNotAssembled")}</p>
             )}
           </div>
           {/* Banners — rendered at assembly from the release's own
@@ -203,10 +209,10 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
               <div className="flex-1">
                 {renderedBanners.length > 0 && (
                   <p className="text-xs text-white/70">
-                    <span className="font-bold text-white">Banner set</span> —{" "}
+                    <span className="font-bold text-white">{t("wave9.dropDayKitPanel.bannerSet")}</span> —{" "}
                     {renderedBanners.length === banners.length
-                      ? "rendered from your cover art, ready to download."
-                      : `${renderedBanners.length} of ${banners.length} rendered from your cover art — the rest open in Create.`}
+                      ? t("wave9.dropDayKitPanel.bannersRendered")
+                      : t("wave9.dropDayKitPanel.bannersPartial", { rendered: renderedBanners.length, total: banners.length })}
                   </p>
                 )}
                 {renderedBanners.length > 0 && (
@@ -215,7 +221,7 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
                       <figure key={b.size}>
                         <img
                           src={b.imageUrl!}
-                          alt={`${b.size} drop-day banner, ${b.width} by ${b.height}`}
+                          alt={t("wave9.dropDayKitPanel.bannerAlt", { size: b.size, width: b.width, height: b.height })}
                           loading="lazy"
                           className="w-full rounded-lg border border-white/10 object-cover"
                           style={{ aspectRatio: `${b.width} / ${b.height}` }}
@@ -226,10 +232,10 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
                           </span>
                           <span className="flex shrink-0 gap-2">
                             <a href={b.imageUrl!} download className="font-bold text-primary hover:brightness-110">
-                              Download
+                              {t("wave9.dropDayKitPanel.download")}
                             </a>
                             <a href={b.createLink} className="font-bold text-primary hover:brightness-110">
-                              Restyle
+                              {t("wave9.dropDayKitPanel.restyle")}
                             </a>
                           </span>
                         </figcaption>
@@ -241,7 +247,7 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
                   <p className="mt-1.5 text-xs text-white/70">
                     {renderedBanners.length === 0 && (
                       <>
-                        <span className="font-bold text-white">Banner set</span> —{" "}
+                        <span className="font-bold text-white">{t("wave9.dropDayKitPanel.bannerSet")}</span> —{" "}
                       </>
                     )}
                     {unrenderedBanners.map((b, i) => (
@@ -252,12 +258,12 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
                         </a>
                       </span>
                     ))}
-                    {renderedBanners.length === 0 && " — each pre-loaded with your cover art."}
+                    {renderedBanners.length === 0 && t("wave9.dropDayKitPanel.unrenderedSuffix")}
                   </p>
                 )}
               </div>
             ) : (
-              <p className="flex-1 text-xs text-white/40">Banner set — not assembled (no cover art yet).</p>
+              <p className="flex-1 text-xs text-white/40">{t("wave9.dropDayKitPanel.bannerNotAssembled")}</p>
             )}
           </div>
           {/* Countdown + heads-up */}
@@ -265,32 +271,30 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
             <Timer className="h-4 w-4 shrink-0 text-primary" />
             {view.kit.countdown.presaveUrl ? (
               <p className="flex-1 text-xs text-white/70">
-                <span className="font-bold text-white">Countdown</span> — live on your{" "}
+                <span className="font-bold text-white">{t("wave9.dropDayKitPanel.countdownTitle")}</span> {t("wave9.dropDayKitPanel.countdownLivePrefix")}{" "}
                 <a href={view.kit.countdown.presaveUrl} className="font-bold text-primary hover:brightness-110">
-                  presave page
+                  {t("wave9.dropDayKitPanel.presavePage")}
                 </a>
-                {view.kit.countdown.releaseDate ? `, counting down to ${view.kit.countdown.releaseDate}.` : "."}
+                {view.kit.countdown.releaseDate ? t("wave9.dropDayKitPanel.countdownTo", { date: view.kit.countdown.releaseDate }) : "."}
               </p>
             ) : (
-              <p className="flex-1 text-xs text-white/40">Countdown — waiting on a presave page.</p>
+              <p className="flex-1 text-xs text-white/40">{t("wave9.dropDayKitPanel.countdownWaiting")}</p>
             )}
           </div>
           <div className="flex items-center gap-3">
             <MailCheck className="h-4 w-4 shrink-0 text-primary" />
             <p className="flex-1 text-xs text-white/70">
-              <span className="font-bold text-white">Fan heads-up</span> — {view.captures}{" "}
-              {view.captures === 1 ? "fan" : "fans"} on the presave list get one email the moment the release lands.
-              Never twice, never early.
+              <span className="font-bold text-white">{t("wave9.dropDayKitPanel.fanHeadsUp")}</span> {view.captures === 1 ? t("wave9.dropDayKitPanel.headsUpOne") : t("wave9.dropDayKitPanel.headsUpMany", { count: view.captures })}
             </p>
           </div>
 
           {view.kit.missing.length > 0 && (
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">Still missing</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("wave9.dropDayKitPanel.stillMissing")}</p>
               <ul className="mt-1.5 space-y-1">
                 {view.kit.missing.map((m) => (
                   <li key={m} className="text-xs text-white/55">
-                    {MISSING_LABELS[m] ?? m}
+                    {MISSING_LABEL_KEYS[m] ? t(MISSING_LABEL_KEYS[m]) : m}
                   </li>
                 ))}
               </ul>
@@ -301,12 +305,12 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
             {view.status === "draft" && (
               <button type="button" onClick={() => void activate()} disabled={working !== null} className={goldBtn}>
                 {working === "activate" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                Activate the kit
+                {t("wave9.dropDayPanel.activateButton")}
               </button>
             )}
             <button type="button" onClick={() => void assemble()} disabled={working !== null} className={ghostBtn}>
               {working === "assemble" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Package className="h-4 w-4" />}
-              Re-assemble
+              {t("wave9.dropDayPanel.reassemble")}
             </button>
           </div>
         </div>

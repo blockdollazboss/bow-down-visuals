@@ -221,19 +221,13 @@ describe("clean fullscreen — the furniture fades, the World speaking never doe
 
 describe("the Help section names both halves of the directive", () => {
   it("the pad line leads with the menu button's new primary job", () => {
-    expect(panel).toContain(
-      '{padWord(padProfile, "rightMenu")} opens these settings (hold it to frame a photo)',
-    );
+    expect(panel).toContain('t("wave9.worldSettingsPanel.padLine"');
   });
 
   it("one line names the menu button and the fading furniture, in the pad's own word", () => {
     const line = segment(panel, 'data-testid="world-menu-line"', "</Section>");
-    expect(line).toContain("opens these settings from");
-    expect(line).toContain("anywhere in the World — press it again to put them away.");
-    expect(line).toContain("the bars");
-    expect(line).toContain("around the screen fade away while you play");
-    expect(line).toContain('{padWord(padProfile, "rightMenu")}');
+    expect(line).toContain('t("wave9.worldSettingsPanel.menuLinePad", { button: padWord(padProfile, "rightMenu") })');
     /* Without a pad, the honest road is the door chip. */
-    expect(line).toContain("The Settings &amp; help chip below opens this panel from");
+    expect(line).toContain('t("wave9.worldSettingsPanel.menuLineKeys")');
   });
 });

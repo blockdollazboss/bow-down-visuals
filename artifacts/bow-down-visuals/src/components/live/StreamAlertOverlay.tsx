@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { BellRing, Sparkles } from "lucide-react";
 import { AlertQueue, alertFromEventDetail, previewAlert, type StreamAlert } from "@/lib/live-alerts-client";
 import { formatBucs } from "@/lib/visual-bucs";
+import { useTranslation } from "react-i18next";
 
 /* ─── Stream alert overlay ────────────────────────────────────────────────
    Sits on the studio's Program monitor: when a tip lands or a new
@@ -13,6 +14,7 @@ import { formatBucs } from "@/lib/visual-bucs";
    this browser — it is never broadcast or recorded as an event. */
 
 export default function StreamAlertOverlay({ streamId }: { streamId: string }) {
+  const { t } = useTranslation();
   const [, setTick] = useState(0);
   const queueRef = useRef<AlertQueue | null>(null);
   if (!queueRef.current) {
@@ -45,7 +47,7 @@ export default function StreamAlertOverlay({ streamId }: { streamId: string }) {
           <div className="rounded-2xl border border-[#C9A84C]/70 bg-[#14100a]/95 px-5 py-4 text-center shadow-[0_0_40px_rgba(201,168,76,0.35)]">
             <p className="flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[#e8c86a]">
               <Sparkles className="h-3.5 w-3.5" />
-              {current.preview ? "Preview" : current.kind === "tip" ? "Tip" : "New follower"}
+              {current.preview ? t("wave9.streamAlertOverlay.previewLabel") : current.kind === "tip" ? t("wave9.streamAlertOverlay.tipLabel") : t("wave9.streamAlertOverlay.newFollowerLabel")}
               {current.amountVb ? <span>· {formatBucs(current.amountVb)}</span> : null}
             </p>
             <p className="mt-1.5 text-lg font-black leading-tight text-white">{current.title}</p>
@@ -58,9 +60,9 @@ export default function StreamAlertOverlay({ streamId }: { streamId: string }) {
         onClick={() => queue.push(previewAlert())}
         className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-[11px] font-bold text-[#e8c86a] transition hover:bg-black/90"
         data-testid="stream-alert-test"
-        title="Preview how alerts pop up on your Program feed — only you see this"
+        title={t("wave9.streamAlertOverlay.testAlertTitle")}
       >
-        <BellRing className="h-3.5 w-3.5" /> Test alert
+        <BellRing className="h-3.5 w-3.5" /> {t("wave9.streamAlertOverlay.testAlertButton")}
       </button>
     </>
   );

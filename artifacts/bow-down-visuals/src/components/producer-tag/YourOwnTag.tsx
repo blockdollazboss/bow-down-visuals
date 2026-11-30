@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { VisualBucsIcon } from "@/components/VisualBucsIcon";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
+import { useTranslation } from "react-i18next";
 
 /* ─── Your Own Tag (#159 delta) ─────────────────────────────────────────
    The lifecycle that turns a one-off tag download into THE creator's
@@ -62,6 +63,7 @@ export function YourOwnTag(props: {
   format: "mp3" | "wav";
 }) {
   const { refreshProfile, getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const { confirmedFetch } = useConfirmedApi();
 
   const [mine, setMine] = useState<MineResponse | null>(null);
@@ -100,7 +102,7 @@ export function YourOwnTag(props: {
   async function makeDraft() {
     if (drafting) return;
     if (kind === "spoken" && !props.text.trim()) {
-      setError("Write your tag text in the studio above first — the draft speaks those words.");
+      setError(t("wave9.yourOwnTag.writeTagFirst"));
       return;
     }
     setDrafting(true);
@@ -124,13 +126,13 @@ export function YourOwnTag(props: {
       });
       const data = (await res.json().catch(() => ({}))) as DraftResponse;
       if (!res.ok || !data.tag) {
-        setError(apiErrorMessage(data, "The draft couldn't be made. Nothing was charged — drafts are free."));
+        setError(apiErrorMessage(data, t("wave9.yourOwnTag.draftFailed")));
         return;
       }
-      setNotice("Draft ready — give it a listen below, then approve it by ear.");
+      setNotice(t("wave9.yourOwnTag.draftReady"));
       await loadMine();
     } catch {
-      setError("Network hiccup — the draft wasn't made.");
+      setError(t("wave9.yourOwnTag.draftNetwork"));
     } finally {
       setDrafting(false);
     }
@@ -158,18 +160,18 @@ export function YourOwnTag(props: {
       if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as ApproveResponse;
       if (!res.ok || !data.tag) {
-        setError(apiErrorMessage(data, "Approval didn't go through."));
+        setError(apiErrorMessage(data, t("wave9.yourOwnTag.approveFailed")));
         return;
       }
       setNotice(
         data.giftApplied
-          ? "That's your tag now — on the house. 🎁 It sounds on your profile and stamps your exports."
-          : "That's your tag now. It sounds on your profile and stamps your exports.",
+          ? t("wave9.yourOwnTag.approvedGift")
+          : t("wave9.yourOwnTag.approved"),
       );
       refreshProfile();
       await loadMine();
     } catch {
-      setError("Network hiccup — approval didn't go through.");
+      setError(t("wave9.yourOwnTag.approveNetwork"));
     } finally {
       setApprovingId(null);
     }
@@ -191,12 +193,12 @@ export function YourOwnTag(props: {
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(apiErrorMessage(data, "The toggle didn't save."));
+        setError(apiErrorMessage(data, t("wave9.yourOwnTag.toggleFailed")));
         return;
       }
       await loadMine();
     } catch {
-      setError("Network hiccup — the toggle didn't save.");
+      setError(t("wave9.yourOwnTag.toggleNetwork"));
     } finally {
       setToggling(false);
     }
@@ -212,9 +214,9 @@ export function YourOwnTag(props: {
           <BadgeCheck className="w-5 h-5 text-primary" />
         </div>
         <div>
-          <h3 className="text-white font-bold text-lg leading-tight">Your Own Tag</h3>
+          <h3 className="text-white font-bold text-lg leading-tight">{t("wave9.yourOwnTag.title")}</h3>
           <p className="text-white/50 text-sm">
-            One signature tag that sounds on your profile and stamps every export.
+            {t("wave9.yourOwnTag.blurb")}
           </p>
         </div>
       </div>
@@ -222,8 +224,7 @@ export function YourOwnTag(props: {
       {mine?.giftAvailable && (
         <p className="text-sm text-primary bg-primary/10 border border-primary/25 rounded-xl px-4 py-3 flex items-start gap-2">
           <Gift className="w-4 h-4 mt-0.5 shrink-0" />
-          Your first tag is the house gift — approve it free. Replacements later cost{" "}
-          {(mine?.price ?? 100).toLocaleString("en-US")} Visual Bucs.
+          {t("wave9.yourOwnTag.giftLine", { price: (mine?.price ?? 100).toLocaleString("en-US") })}
         </p>
       )}
 
@@ -232,23 +233,23 @@ export function YourOwnTag(props: {
         <div className="rounded-xl bg-black/40 border border-primary/30 p-4 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <p className="text-white font-bold truncate">
-              {mine.active.kind === "sonic" ? "Your sonic logo" : `“${mine.active.text ?? "Your tag"}”`}
+              {mine.active.kind === "sonic" ? t("wave9.yourOwnTag.sonicLogo") : t("wave9.yourOwnTag.tagTitle", { text: mine.active.text ?? t("wave9.yourOwnTag.tagFallback") })}
             </p>
             <span className="text-[11px] font-bold uppercase tracking-wider text-primary shrink-0">
-              {mine.active.kind === "sonic" ? "Sonic · 2s" : "Spoken tag"}
+              {mine.active.kind === "sonic" ? t("wave9.yourOwnTag.sonicBadge") : t("wave9.yourOwnTag.spokenBadge")}
             </span>
           </div>
           {mine.active.audioUrl && <audio src={mine.active.audioUrl} controls className="w-full" />}
           <label className="flex items-center justify-between gap-3 rounded-lg border border-white/10 px-3 py-2.5 cursor-pointer">
             <span className="flex items-center gap-2 text-sm text-white/80">
               <Stamp className="w-4 h-4 text-primary" />
-              Stamp my tag onto video exports
+              {t("wave9.yourOwnTag.stampLabel")}
             </span>
             <button
               type="button"
               role="switch"
               aria-checked={mine.stampEnabled}
-              aria-label="Stamp my tag onto video exports"
+              aria-label={t("wave9.yourOwnTag.stampLabel")}
               disabled={toggling}
               onClick={() => void toggleStamp(!mine.stampEnabled)}
               className={`relative h-6 w-11 rounded-full transition-colors shrink-0 bdv-touch-switch ${
@@ -263,16 +264,15 @@ export function YourOwnTag(props: {
             </button>
           </label>
           <p className="text-xs text-white/40">
-            It plays on your public profile, right under your name — and when stamping is on,
-            exports open with it.
+            {t("wave9.yourOwnTag.playsOnProfile")}
           </p>
         </div>
       ) : loadState === "loading" ? (
-        <p className="text-sm text-white/50">Loading your tag…</p>
+        <p className="text-sm text-white/50">{t("wave9.yourOwnTag.loadingTag")}</p>
       ) : loadState === "failed" ? (
         <div className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 flex items-center justify-between gap-3">
           <p className="text-sm text-red-200">
-            Your tag couldn't load — it may still be there. Check your connection and try again.
+            {t("wave9.yourOwnTag.loadFailed")}
           </p>
           <button
             type="button"
@@ -282,12 +282,12 @@ export function YourOwnTag(props: {
             }}
             className="shrink-0 rounded-lg bg-white/10 hover:bg-white/20 px-3 py-1.5 text-xs font-bold text-white transition-colors"
           >
-            Retry
+            {t("wave9.yourOwnTag.retry")}
           </button>
         </div>
       ) : (
         <p className="text-sm text-white/50">
-          No tag yet. Make a draft, listen to it, and approve the one that sounds like you.
+          {t("wave9.yourOwnTag.noTagYet")}
         </p>
       )}
 
@@ -301,7 +301,7 @@ export function YourOwnTag(props: {
               kind === "spoken" ? "bg-primary text-black" : "text-white/60 hover:text-white"
             }`}
           >
-            <Play className="w-3.5 h-3.5" /> Spoken tag
+            <Play className="w-3.5 h-3.5" /> {t("wave9.yourOwnTag.spokenBadge")}
           </button>
           <button
             type="button"
@@ -310,7 +310,7 @@ export function YourOwnTag(props: {
               kind === "sonic" ? "bg-primary text-black" : "text-white/60 hover:text-white"
             }`}
           >
-            <Music4 className="w-3.5 h-3.5" /> Sonic logo · 2s
+            <Music4 className="w-3.5 h-3.5" /> {t("wave9.yourOwnTag.sonicToggle")}
           </button>
         </div>
         <Button
@@ -319,27 +319,27 @@ export function YourOwnTag(props: {
           className="h-10 rounded-xl bg-primary text-black font-bold hover:bg-primary/90 disabled:opacity-50"
         >
           {drafting ? (
-            <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Making draft…</>
+            <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {t("wave9.yourOwnTag.makingDraft")}</>
           ) : (
-            <>Audition a draft — free</>
+            <>{t("wave9.yourOwnTag.auditionDraft")}</>
           )}
         </Button>
         <span className="text-xs text-white/40">
           {kind === "sonic"
-            ? "A two-second musical logo in the house sound — no words."
-            : "Uses the words, voice and flavor set in the studio above."}
+            ? t("wave9.yourOwnTag.sonicHint")
+            : t("wave9.yourOwnTag.spokenHint")}
         </span>
       </div>
 
       {/* ── Drafts awaiting the ear ── */}
       {mine && mine.drafts.length > 0 && (
         <div className="space-y-2">
-          <p className="text-white/70 text-sm font-semibold">Drafts — approve by ear</p>
+          <p className="text-white/70 text-sm font-semibold">{t("wave9.yourOwnTag.draftsHeading")}</p>
           {mine.drafts.map((tag) => (
             <div key={tag.id} className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2.5">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-white text-sm font-semibold truncate">
-                  {tag.kind === "sonic" ? "Sonic logo draft" : `“${tag.text ?? "Tag draft"}”`}
+                  {tag.kind === "sonic" ? t("wave9.yourOwnTag.sonicDraft") : t("wave9.yourOwnTag.tagTitle", { text: tag.text ?? t("wave9.yourOwnTag.tagDraftFallback") })}
                 </p>
                 <span className="text-[11px] text-white/40 shrink-0">
                   {new Date(tag.createdAt).toLocaleDateString()}
@@ -352,13 +352,12 @@ export function YourOwnTag(props: {
                 className="w-full h-10 rounded-xl bg-primary text-black font-bold hover:bg-primary/90 disabled:opacity-50"
               >
                 {approvingId === tag.id ? (
-                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Approving…</>
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {t("wave9.yourOwnTag.approving")}</>
                 ) : approveCost(tag) === 0 ? (
-                  <><Gift className="w-4 h-4 mr-2" /> Make it my tag — free (house gift)</>
+                  <><Gift className="w-4 h-4 mr-2" /> {t("wave9.yourOwnTag.makeItFree")}</>
                 ) : (
                   <>
-                    <Check className="w-4 h-4 mr-2" /> Make it my tag —{" "}
-                    {approveCost(tag).toLocaleString("en-US")} <VisualBucsIcon className="w-4 h-4 ml-1" />
+                    <Check className="w-4 h-4 mr-2" /> {t("wave9.yourOwnTag.makeItMyTag", { price: approveCost(tag).toLocaleString("en-US") })} <VisualBucsIcon className="w-4 h-4 ml-1" />
                   </>
                 )}
               </Button>

@@ -1226,7 +1226,7 @@ function AudioFullBench(props: {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(buildTranscribeUrlPayload({ audioUrl: mediaUrlInput })),
           overrideCost: transcribeUrlCostForDuration(durationSec),
-          overrideFeature: "Transcribe",
+          overrideFeature: t("wave9.audioDeskRemainder.transcribeFeature"),
         });
         if (!res) {
           setBusy(false); // the member cancelled the credit confirmation

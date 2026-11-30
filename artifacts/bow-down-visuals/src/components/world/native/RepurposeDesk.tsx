@@ -111,10 +111,10 @@ import {
 } from "@/lib/world/repurpose-desk";
 
 const PLATFORM_LABELS: Record<string, string> = {
-  tiktok: "TikTok",
-  reels: "Instagram Reels",
-  shorts: "YouTube Shorts",
-  x: "X",
+  tiktok: "wave9.repurposeDesk.platformTikTok",
+  reels: "wave9.repurposeDesk.platformReels",
+  shorts: "wave9.repurposeDesk.platformShorts",
+  x: "wave9.repurposeDesk.platformX",
 };
 const PLATFORM_ORDER = ["tiktok", "reels", "shorts", "x"];
 const POLL_MS = 5000;
@@ -353,7 +353,7 @@ export function RepurposeDesk({ isLight }: { isLight: boolean }) {
           method: "POST",
           body: fd,
           overrideCost: REPURPOSE_PACK_COST_VB,
-          overrideFeature: "Repurpose pack",
+          overrideFeature: t("wave9.repurposeDesk.featurePack"),
         });
       } else {
         res = await confirmedFetch(REPURPOSE_ANALYZE_PATH, {
@@ -361,7 +361,7 @@ export function RepurposeDesk({ isLight }: { isLight: boolean }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ videoUrl: source.url }),
           overrideCost: REPURPOSE_PACK_COST_VB,
-          overrideFeature: "Repurpose pack",
+          overrideFeature: t("wave9.repurposeDesk.featurePack"),
         });
       }
       if (res === null) return; // member declined — nothing ran
@@ -400,7 +400,7 @@ export function RepurposeDesk({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildRerollBody(kind, pack.transcript, pack.durationSec)),
         overrideCost: REPURPOSE_REROLL_COST_VB,
-        overrideFeature: "Repurpose re-roll",
+        overrideFeature: t("wave9.repurposeDesk.featureReroll"),
       });
       if (res === null) return;
       const data = await res.clone().json().catch(() => null);
@@ -441,7 +441,7 @@ export function RepurposeDesk({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt }),
         overrideCost: REPURPOSE_REROLL_COST_VB,
-        overrideFeature: "Repurpose thumbnail re-roll",
+        overrideFeature: t("wave9.repurposeDesk.featureThumbReroll"),
       });
       if (res === null) return;
       const data = await res.clone().json().catch(() => null);
@@ -804,7 +804,7 @@ export function RepurposeDesk({ isLight }: { isLight: boolean }) {
               const desc = analysis.descriptions[key];
               return (
                 <article key={key} className={`rounded-xl border p-3 ${cardCls}`}>
-                  <p className={`text-xs font-black ${strong}`}>{PLATFORM_LABELS[key]}</p>
+                  <p className={`text-xs font-black ${strong}`}>{t(PLATFORM_LABELS[key])}</p>
                   {desc ? (
                     <>
                       <p className={`mt-1 whitespace-pre-wrap text-xs leading-relaxed ${muted}`}>{desc}</p>

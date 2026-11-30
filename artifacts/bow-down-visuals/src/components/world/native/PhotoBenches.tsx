@@ -242,7 +242,7 @@ export function PhotoIntake({
       return;
     }
     if (verdict === "too-large") {
-      setError(t("worldPhotoDesk.uploadTooLarge", { defaultValue: "That photo is over 5 MB — pick a smaller one." }));
+      setError(t("worldPhotoDesk.uploadTooLarge"));
       return;
     }
     setUploading(true);
@@ -275,10 +275,10 @@ export function PhotoIntake({
       <div className="flex items-center gap-2">
         <ImagePlus className={`h-4 w-4 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />
         <p className={`text-base font-black ${strong}`}>
-          {t("worldPhotoDesk.yourPhoto", { defaultValue: "Your photo" })}
+          {t("worldPhotoDesk.yourPhoto")}
         </p>
         <span className={`ml-auto text-[11px] font-bold ${muted}`}>
-          {t("worldPhotoDesk.uploadFree", { defaultValue: "Uploads are free" })}
+          {t("worldPhotoDesk.uploadFree")}
         </span>
       </div>
 
@@ -302,7 +302,7 @@ export function PhotoIntake({
               onClick={() => onPhoto(null)}
               className={`text-xs font-bold underline-offset-2 hover:underline ${muted}`}
             >
-              {t("worldPhotoDesk.clearPhoto", { defaultValue: "Clear" })}
+              {t("worldPhotoDesk.clearPhoto")}
             </button>
           </div>
         </div>
@@ -312,9 +312,7 @@ export function PhotoIntake({
         <>
           <NativeEmptyState
             isLight={isLight}
-            message={t("worldPhotoDesk.noPhoto", {
-              defaultValue: "No photo loaded yet — upload one or paste a photo URL, then pick a bench below.",
-            })}
+            message={t("worldPhotoDesk.noPhoto")}
           />
           <button
             type="button"
@@ -397,7 +395,7 @@ export function RemoveBackgroundBench({ isLight, photo }: { isLight: boolean; ph
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildRemoveBackgroundPayload(photo.url, aggressiveness)),
         overrideCost: cost,
-        overrideFeature: "Background Removal",
+        overrideFeature: t("wave9.photoBenches.backgroundRemovalFeature"),
       });
       if (!res) {
         setState("idle");
@@ -420,7 +418,7 @@ export function RemoveBackgroundBench({ isLight, photo }: { isLight: boolean; ph
       setResultUrl(url);
       setState("done");
       try {
-        addAsset({ kind: "image", url, label: "Background removed", detail: "Photo Desk · Remove background" });
+        addAsset({ kind: "image", url, label: t("wave9.photoBenches.backgroundRemovedLabel"), detail: t("wave9.photoBenches.removeBackgroundDetail") });
       } catch { /* non-fatal — the Caption Styler bench's own guard */ }
     } catch (err) {
       setError(plainErrorText(err, t("bgStudio.removeFailed")));
@@ -434,7 +432,7 @@ export function RemoveBackgroundBench({ isLight, photo }: { isLight: boolean; ph
       {!photo ? (
         <NativeEmptyState
           isLight={isLight}
-          message={t("worldPhotoDesk.needsPhoto", { defaultValue: "Load a photo at the top of the desk first." })}
+          message={t("worldPhotoDesk.needsPhoto")}
         />
       ) : (
         <>
@@ -462,7 +460,7 @@ export function RemoveBackgroundBench({ isLight, photo }: { isLight: boolean; ph
         </>
       )}
       {state === "running" ? <NativeLoadingState isLight={isLight} message={t("bgStudio.removing")} /> : null}
-      {outOfCredits ? <OutOfBucsLine isLight={isLight} feature="Background Removal" /> : null}
+      {outOfCredits ? <OutOfBucsLine isLight={isLight} feature={t("wave9.photoBenches.backgroundRemovalFeature")} /> : null}
       {state === "failed" && error ? <NativeErrorState isLight={isLight} message={error} onRetry={() => void run()} /> : null}
       {state === "done" && resultUrl ? (
         <div className="space-y-2">
@@ -550,7 +548,7 @@ export function PhotoBackdropBench({ isLight, photo }: { isLight: boolean; photo
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildPhotoBackdropPayload(prompt.trim(), provider, ratio)),
         overrideCost: cost,
-        overrideFeature: "Photo Backdrop",
+        overrideFeature: t("wave9.photoBenches.photoBackdropFeature"),
       });
       if (!res) {
         setState("idle");
@@ -576,7 +574,7 @@ export function PhotoBackdropBench({ isLight, photo }: { isLight: boolean; photo
       setResultUrl(url);
       setState("done");
       try {
-        addAsset({ kind: "image", url, label: "AI backdrop", detail: "Photo Desk · Photo backdrop" });
+        addAsset({ kind: "image", url, label: t("wave9.photoBenches.aiBackdropLabel"), detail: t("wave9.photoBenches.photoBackdropDetail") });
       } catch { /* non-fatal */ }
     } catch (err) {
       setError(plainErrorText(err, t("bgStudio.backdropFailed")));
@@ -591,7 +589,7 @@ export function PhotoBackdropBench({ isLight, photo }: { isLight: boolean; photo
       {gate === "error" ? (
         <NativeErrorState
           isLight={isLight}
-          message={t("worldPhotoDesk.gateCheckFailed", { defaultValue: "Couldn't check AI availability — try again." })}
+          message={t("worldPhotoDesk.gateCheckFailed")}
           onRetry={() => void loadGate()}
         />
       ) : null}
@@ -621,7 +619,7 @@ export function PhotoBackdropBench({ isLight, photo }: { isLight: boolean; photo
             />
             <DeskSelectField
               isLight={isLight}
-              label={t("worldPhotoDesk.ratioLabel", { defaultValue: "Shape" })}
+              label={t("worldPhotoDesk.ratioLabel")}
               value={ratio}
               onChange={(v) => {
                 ratioTouched.current = true;
@@ -634,7 +632,7 @@ export function PhotoBackdropBench({ isLight, photo }: { isLight: boolean; photo
                     ? t("productPhotoStudio.ratioSquare")
                     : r === "1080:1920"
                       ? t("productPhotoStudio.ratioStory")
-                      : t("worldPhotoDesk.ratioWide", { defaultValue: "Wide 16:9" }),
+                      : t("worldPhotoDesk.ratioWide"),
               }))}
             />
           </div>
@@ -647,7 +645,7 @@ export function PhotoBackdropBench({ isLight, photo }: { isLight: boolean; photo
         </>
       ) : null}
       {state === "running" ? <NativeLoadingState isLight={isLight} message={t("bgStudio.generating")} /> : null}
-      {outOfCredits ? <OutOfBucsLine isLight={isLight} feature="Photo Backdrop" /> : null}
+      {outOfCredits ? <OutOfBucsLine isLight={isLight} feature={t("wave9.photoBenches.photoBackdropFeature")} /> : null}
       {state === "failed" && error ? <NativeErrorState isLight={isLight} message={error} onRetry={() => void run()} /> : null}
       {state === "done" && resultUrl ? <ImageResult url={resultUrl} title={t("bgStudio.result")} /> : null}
     </div>
@@ -678,10 +676,7 @@ export function BgPlateBench({ isLight }: { isLight: boolean }) {
      provider fails, so a kept key would suppress the retry). */
   const attemptKey = useRef<string | null>(null);
 
-  const gateMessage = t("wave9.bgReplace.ai.notConfigured", {
-    defaultValue:
-      "AI background generation isn't available yet. Presets and uploads keep working.",
-  });
+  const gateMessage = t("wave9.bgReplace.ai.notConfigured");
 
   async function loadGate() {
     setGate("loading");
@@ -724,7 +719,7 @@ export function BgPlateBench({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildBgGeneratePayload(prompt.trim(), style, attemptKey.current)),
         overrideCost: cost,
-        overrideFeature: t("wave9.bgReplace.ai.confirmFeature", { defaultValue: "AI background plate" }),
+        overrideFeature: t("wave9.bgReplace.ai.confirmFeature"),
       });
       if (!res) {
         setState("idle");
@@ -752,7 +747,7 @@ export function BgPlateBench({ isLight }: { isLight: boolean }) {
       const url = bgGenerateUrlOf(data);
       if (!res.ok || !url) {
         attemptKey.current = null;
-        setError(apiErrorMessage(data, t("wave9.bgReplace.ai.generateError", { defaultValue: "Couldn't generate that background — try again." })));
+        setError(apiErrorMessage(data, t("wave9.bgReplace.ai.generateError")));
         setState("failed");
         return;
       }
@@ -761,20 +756,20 @@ export function BgPlateBench({ isLight }: { isLight: boolean }) {
       setReplayNote(bgGenerateReplayNoteOf(data));
       setState("done");
       try {
-        addAsset({ kind: "image", url, label: "Background plate", detail: "Photo Desk · Background plate" });
+        addAsset({ kind: "image", url, label: t("wave9.photoBenches.backgroundPlateLabel"), detail: t("wave9.photoBenches.backgroundPlateDetail") });
       } catch { /* non-fatal */ }
     } catch (err) {
       attemptKey.current = null;
-      setError(plainErrorText(err, t("wave9.bgReplace.ai.generateError", { defaultValue: "Couldn't generate that background — try again." })));
+      setError(plainErrorText(err, t("wave9.bgReplace.ai.generateError")));
       setState("failed");
     }
   }
 
   return (
     <div className="space-y-3" data-testid="world-photo-plate-bench">
-      <BenchHead isLight={isLight} icon={Wand2} title={t("worldPhotoDesk.plateTitle", { defaultValue: "Background plates" })} cost={cost} />
+      <BenchHead isLight={isLight} icon={Wand2} title={t("worldPhotoDesk.plateTitle")} cost={cost} />
       {gate === "loading" ? (
-        <NativeLoadingState isLight={isLight} message={t("worldPhotoDesk.checkingPlate", { defaultValue: "Checking AI availability…" })} />
+        <NativeLoadingState isLight={isLight} message={t("worldPhotoDesk.checkingPlate")} />
       ) : null}
       {gate === "error" ? <NativeErrorState isLight={isLight} message={gateMessage} onRetry={() => void loadGate()} /> : null}
       {gate === "closed" ? <NativeEmptyState isLight={isLight} message={gateMessage} /> : null}
@@ -782,7 +777,7 @@ export function BgPlateBench({ isLight }: { isLight: boolean }) {
         <>
           <DeskTextField
             isLight={isLight}
-            label={t("worldPhotoDesk.platePromptLabel", { defaultValue: "Describe the background" })}
+            label={t("worldPhotoDesk.platePromptLabel")}
             value={prompt}
             onChange={setPrompt}
             placeholder={t("bgStudio.promptPlaceholder")}
@@ -798,19 +793,19 @@ export function BgPlateBench({ isLight }: { isLight: boolean }) {
             <button type="button" data-testid="world-photo-plate-run" onClick={() => void run()} disabled={state === "running" || !prompt.trim()} className={`${goldBtn} ml-auto`}>
               {state === "running" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
               {state === "running"
-                ? t("wave9.bgReplace.working", { defaultValue: "Working…" })
-                : t("worldPhotoDesk.plateRun", { defaultValue: "Generate plate" })}
+                ? t("wave9.bgReplace.working")
+                : t("worldPhotoDesk.plateRun")}
             </button>
           </div>
         </>
       ) : null}
       {state === "running" ? (
-        <NativeLoadingState isLight={isLight} message={t("wave9.bgReplace.working", { defaultValue: "Working…" })} />
+        <NativeLoadingState isLight={isLight} message={t("wave9.bgReplace.working")} />
       ) : null}
       {outOfCredits ? <OutOfBucsLine isLight={isLight} feature="AI background plate" /> : null}
       {state === "failed" && error ? <NativeErrorState isLight={isLight} message={error} onRetry={() => void run()} /> : null}
       {state === "done" && resultUrl ? (
-        <ImageResult url={resultUrl} title={t("wave9.bgReplace.ai.generatedTitle", { defaultValue: "Background generated" })} />
+        <ImageResult url={resultUrl} title={t("wave9.bgReplace.ai.generatedTitle")} />
       ) : null}
       {state === "done" && replayNote ? (
         <p data-testid="world-photo-plate-replay-note" className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{replayNote}</p>
@@ -863,7 +858,7 @@ export function PhotoEnhanceBench({ isLight, photo }: { isLight: boolean; photo:
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildPhotoEnhancePayload(photo.url, ops, withStrengths ? strengths : null)),
         overrideCost: cost,
-        overrideFeature: t("photoEnhance.featureName", { defaultValue: "Photo Enhance" }),
+        overrideFeature: t("photoEnhance.featureName"),
       });
       if (!res) {
         setState("idle");
@@ -888,7 +883,7 @@ export function PhotoEnhanceBench({ isLight, photo }: { isLight: boolean; photo:
       setResult(parsed);
       setState("done");
       try {
-        addAsset({ kind: "image", url: parsed.url, label: "Enhanced photo", detail: "Photo Desk · Photo enhance" });
+        addAsset({ kind: "image", url: parsed.url, label: t("wave9.photoBenches.enhancedPhotoLabel"), detail: t("wave9.photoBenches.photoEnhanceDetail") });
       } catch { /* non-fatal */ }
     } catch (err) {
       setError(plainErrorText(err, t("photoEnhance.errorFailed")));
@@ -1033,7 +1028,7 @@ export function HeadshotBench({ isLight, photo }: { isLight: boolean; photo: Des
           buildHeadshotPayload({ flow, preset, promptText: prompt, model, referenceImageUrl: referenceUrl }),
         ),
         overrideCost: cost,
-        overrideFeature: t("headshotStudio.featureName", { defaultValue: "Headshot" }),
+        overrideFeature: t("headshotStudio.featureName"),
       });
       if (!res) {
         setState("idle");
@@ -1061,7 +1056,7 @@ export function HeadshotBench({ isLight, photo }: { isLight: boolean; photo: Des
       setResultUrl(url);
       setState("done");
       try {
-        addAsset({ kind: "image", url, label: "Headshot", detail: "Photo Desk · Headshot" });
+        addAsset({ kind: "image", url, label: t("wave9.photoBenches.headshotLabel"), detail: t("wave9.photoBenches.headshotDetail") });
       } catch { /* non-fatal */ }
     } catch (err) {
       setError(plainErrorText(err, t("headshotStudio.errors.failed")));
@@ -1112,7 +1107,7 @@ export function HeadshotBench({ isLight, photo }: { isLight: boolean; photo: Des
           onClick={() => setReferenceUrl(photo.url)}
           className={`text-xs font-bold underline-offset-2 hover:underline ${muted}`}
         >
-          {t("worldPhotoDesk.useDeskPhotoRef", { defaultValue: "Use the desk photo as the face reference" })}
+          {t("worldPhotoDesk.useDeskPhotoRef")}
         </button>
       ) : null}
       <DeskSelectField
@@ -1261,7 +1256,7 @@ export function ProductPhotoBench({
       setResult(parsed);
       setState("done");
       try {
-        addAsset({ kind: "image", url: parsed.url, label: "Product photo", detail: "Photo Desk · Product photo" });
+        addAsset({ kind: "image", url: parsed.url, label: t("wave9.photoBenches.productPhotoLabel"), detail: t("wave9.photoBenches.productPhotoDetail") });
       } catch { /* non-fatal */ }
     } catch (err) {
       setError(plainErrorText(err, t("productPhotoStudio.errorFailed")));
@@ -1285,7 +1280,7 @@ export function ProductPhotoBench({
           onClick={() => setProductUrl(photo.url)}
           className={`text-xs font-bold underline-offset-2 hover:underline ${muted}`}
         >
-          {t("worldPhotoDesk.useDeskPhotoProduct", { defaultValue: "Use the desk photo as the product" })}
+          {t("worldPhotoDesk.useDeskPhotoProduct")}
         </button>
       ) : null}
       <input
@@ -1358,7 +1353,7 @@ export function ProductPhotoBench({
         />
         <DeskSelectField
           isLight={isLight}
-          label={t("worldPhotoDesk.ratioLabel", { defaultValue: "Shape" })}
+          label={t("worldPhotoDesk.ratioLabel")}
           value={ratio}
           onChange={(v) => setRatio(v as ProductRatio)}
           options={PRODUCT_RATIOS.map((r) => ({
@@ -1471,7 +1466,7 @@ export function AiUpscaleBench({ isLight }: { isLight: boolean }) {
           setOutputUrl(job.outputUrl);
           if (job.outputUrl) {
             try {
-              addAsset({ kind: "video", url: job.outputUrl, label: `AI-upscaled video (${target})`, detail: "Photo Desk · AI Upscale" });
+              addAsset({ kind: "video", url: job.outputUrl, label: t("wave9.photoBenches.aiUpscaledVideoLabel", { target }), detail: t("wave9.photoBenches.aiUpscaleDetail") });
             } catch { /* non-fatal */ }
           }
         } else if (job.status === "failed") {
@@ -1501,7 +1496,7 @@ export function AiUpscaleBench({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildAiUpscalePayload(sourceUrl, target)),
         overrideCost: cost,
-        overrideFeature: "Generative AI Upscale",
+        overrideFeature: t("wave9.photoBenches.aiUpscaleFeature"),
       });
       if (!res) {
         setStatus("idle");
@@ -1551,7 +1546,7 @@ export function AiUpscaleBench({ isLight }: { isLight: boolean }) {
 
   return (
     <div className="space-y-3" data-testid="world-photo-ai-upscale-bench">
-      <BenchHead isLight={isLight} icon={MonitorUp} title={t("worldPhotoDesk.aiUpscaleTitle", { defaultValue: "Generative AI Upscale" })} cost={cost} />
+      <BenchHead isLight={isLight} icon={MonitorUp} title={t("worldPhotoDesk.aiUpscaleTitle")} cost={cost} />
       <p className={`text-[11px] leading-relaxed ${muted}`}>{t("upscale.genFraming")}</p>
       {gate === "loading" ? <NativeLoadingState isLight={isLight} message={t("upscale.genChecking")} /> : null}
       {gate === "error" ? (
@@ -1570,10 +1565,10 @@ export function AiUpscaleBench({ isLight }: { isLight: boolean }) {
         <>
           <DeskTextField
             isLight={isLight}
-            label={t("worldPhotoDesk.aiUpscaleSourceLabel", { defaultValue: "Your video's link" })}
+            label={t("worldPhotoDesk.aiUpscaleSourceLabel")}
             value={sourceUrl}
             onChange={setSourceUrl}
-            placeholder={t("worldPhotoDesk.aiUpscaleSourcePlaceholder", { defaultValue: "Paste a link to your video" })}
+            placeholder={t("worldPhotoDesk.aiUpscaleSourcePlaceholder")}
           />
           <div>
             <p className={`mb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
@@ -1693,7 +1688,7 @@ export function WatermarkBench({ isLight }: { isLight: boolean }) {
           setOutputUrl(job.outputUrl);
           if (job.outputUrl) {
             try {
-              addAsset({ kind: "video", url: job.outputUrl, label: "Watermark-free video", detail: "Watermark removal" });
+              addAsset({ kind: "video", url: job.outputUrl, label: t("wave9.photoBenches.watermarkFreeVideoLabel"), detail: t("wave9.photoBenches.watermarkRemovalDetail") });
             } catch { /* non-fatal */ }
           }
         } else if (job.status === "failed") {
@@ -1747,7 +1742,7 @@ export function WatermarkBench({ isLight }: { isLight: boolean }) {
         method: "POST",
         body: form,
         overrideCost: cost,
-        overrideFeature: "Remove Watermark",
+        overrideFeature: t("wave9.photoBenches.removeWatermarkFeature"),
       });
       if (!res) {
         setStatus("idle");
@@ -1908,7 +1903,7 @@ export function WatermarkBench({ isLight }: { isLight: boolean }) {
         />
       ) : null}
       {busy ? <p className={`text-[11px] ${muted}`}>{t("watermarkRemoval.progressNote")}</p> : null}
-      {outOfCredits ? <OutOfBucsLine isLight={isLight} feature="Remove Watermark" /> : null}
+      {outOfCredits ? <OutOfBucsLine isLight={isLight} feature={t("wave9.photoBenches.removeWatermarkFeature")} /> : null}
       {status === "failed" && error ? <NativeErrorState isLight={isLight} message={error} onRetry={() => void run()} /> : null}
       {error && status !== "failed" ? (
         <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>

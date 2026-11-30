@@ -34,14 +34,14 @@ describe("the kits load: in-flight, error, proven-empty — never a fake list", 
   });
 
   it("the empty state renders only from a proven array", () => {
-    expect(src).toContain("Loading your releases…");
+    expect(src).toContain('t("wave9.dropDayPanel.loading")');
     expect(src).toContain("{entries && entries.length === 0 && (");
   });
 });
 
 describe("the kit actions narrate per release from their checked responses", () => {
   it("non-ok throws the server's message into that release's error slot", () => {
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(d, "That didn\'t work"));');
-    expect(src).toContain("setError({ releaseId, text: e instanceof Error ? e.message : \"That didn't work\" });");
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(d, t("wave9.dropDayPanel.thatDidntWork")));');
+    expect(src).toContain("setError({ releaseId, text: e instanceof Error ? e.message : t(\"wave9.dropDayPanel.thatDidntWork\") });");
   });
 });

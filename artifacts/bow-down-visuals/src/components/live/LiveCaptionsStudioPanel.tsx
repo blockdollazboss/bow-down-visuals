@@ -4,6 +4,7 @@ import { Captions, Loader2, Mic, MicOff, Send } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/social-api";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { useTranslation } from "react-i18next";
 import {
   SpeechCaptionSource,
   getCaptionLanguages,
@@ -29,6 +30,7 @@ import {
 
 export default function LiveCaptionsStudioPanel({ streamId }: { streamId: string | null }) {
   const { getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [, setTick] = useState(0);
   const [enabled, setEnabled] = useState(false);
@@ -112,11 +114,10 @@ export default function LiveCaptionsStudioPanel({ streamId }: { streamId: string
     return (
       <div className={`rounded-2xl border p-5 md:p-6 ${panel}`} data-testid="live-captions-studio">
         <h3 className={`flex items-center gap-2 text-sm font-black uppercase tracking-widest ${heading}`}>
-          <Captions className="h-4 w-4" /> Live captions
+          <Captions className="h-4 w-4" /> {t("wave9.liveCaptionsStudioPanel.heading")}
         </h3>
         <p className={`mt-1 text-xs ${sub}`}>
-          Captions open with your stream — go live and you can caption your speech here, translated live into every
-          viewer's own language. Free: captions are part of going live, not an add-on.
+          {t("wave9.liveCaptionsStudioPanel.noStreamBlurb")}
         </p>
       </div>
     );
@@ -135,7 +136,7 @@ export default function LiveCaptionsStudioPanel({ streamId }: { streamId: string
       setSourceLanguage(r.settings.sourceLanguage);
       setNote(null);
     } else {
-      setNote(apiErrorMessage(r, "Caption settings couldn't save."));
+      setNote(apiErrorMessage(r, t("wave9.liveCaptionsStudioPanel.saveFailed")));
     }
   }
 
@@ -149,7 +150,7 @@ export default function LiveCaptionsStudioPanel({ streamId }: { streamId: string
       setTypedLine("");
       setNote(null);
     } else {
-      setNote(apiErrorMessage(r, "That caption line didn't go through."));
+      setNote(apiErrorMessage(r, t("wave9.liveCaptionsStudioPanel.sendFailed")));
     }
   }
 
@@ -158,11 +159,10 @@ export default function LiveCaptionsStudioPanel({ streamId }: { streamId: string
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className={`flex items-center gap-2 text-sm font-black uppercase tracking-widest ${heading}`}>
-            <Captions className="h-4 w-4" /> Live captions — every language
+            <Captions className="h-4 w-4" /> {t("wave9.liveCaptionsStudioPanel.headingEveryLanguage")}
           </h3>
           <p className={`mt-1 max-w-lg text-xs ${sub}`}>
-            Turn captions on and your speech runs as live captions under the stream. Every viewer picks their own
-            language and reads you in it. Free — captions are part of going live, not an add-on.
+            {t("wave9.liveCaptionsStudioPanel.freeBlurb")}
           </p>
         </div>
         <button
@@ -176,21 +176,21 @@ export default function LiveCaptionsStudioPanel({ streamId }: { streamId: string
           aria-pressed={enabled}
         >
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-          Captions {enabled ? "on" : "off"}
+          {enabled ? t("wave9.liveCaptionsStudioPanel.captionsOn") : t("wave9.liveCaptionsStudioPanel.captionsOff")}
         </button>
       </div>
 
       {enabled && (
         <div className="mt-4 flex flex-col gap-4">
           <label className={`flex flex-wrap items-center gap-2 text-xs font-bold ${sub}`}>
-            I'm speaking
+            {t("wave9.liveCaptionsStudioPanel.speakingLabel")}
             <select
               value={sourceLanguage}
               onChange={(e) => void applyTrack({ sourceLanguage: e.target.value })}
               className={inputCls}
               data-testid="select-caption-source-language"
             >
-              {(sourceLanguages.length ? sourceLanguages : [{ code: "en", label: "English" }]).map((l) => (
+              {(sourceLanguages.length ? sourceLanguages : [{ code: "en", label: t("wave9.liveCaptionsStudioPanel.englishLabel") }]).map((l) => (
                 <option key={l.code} value={l.code}>
                   {l.label}
                 </option>
@@ -209,38 +209,38 @@ export default function LiveCaptionsStudioPanel({ streamId }: { streamId: string
                 data-testid="btn-caption-mic"
               >
                 {speechState === "listening" ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                {speechState === "listening" ? "Stop listening" : "Caption my mic"}
+                {speechState === "listening" ? t("wave9.liveCaptionsStudioPanel.stopListening") : t("wave9.liveCaptionsStudioPanel.startListening")}
               </button>
               <span className={`text-xs font-semibold ${sub}`} data-testid="caption-source-state">
-                {speechState === "listening" && "Listening — your speech becomes captions as you talk."}
-                {speechState === "idle" && "Mic captions are off. Start listening and speak — final lines post as captions."}
+                {speechState === "listening" && t("wave9.liveCaptionsStudioPanel.listeningState")}
+                {speechState === "idle" && t("wave9.liveCaptionsStudioPanel.idleState")}
                 {speechState === "unsupported" &&
-                  "This browser can't transcribe speech, so mic captions aren't available here — type your lines below instead; they post as captions exactly as written."}
+                  t("wave9.liveCaptionsStudioPanel.micUnsupportedState")}
                 {speechState === "blocked" &&
-                  "The mic was refused — allow microphone access for this site, or type your lines below."}
-                {speechState === "error" && "Speech transcription hit a problem in this browser — type your lines below instead."}
+                  t("wave9.liveCaptionsStudioPanel.micBlockedState")}
+                {speechState === "error" && t("wave9.liveCaptionsStudioPanel.micErrorState")}
               </span>
             </div>
             {speechState === "listening" && source?.interim && (
               <p className={`mt-2 text-sm italic ${sub}`} data-testid="caption-interim">
-                Hearing: {source.interim}…
+                {t("wave9.liveCaptionsStudioPanel.hearing", { text: source.interim })}
               </p>
             )}
             {lastPosted && (
               <p className={`mt-2 text-sm ${sub}`} data-testid="caption-last-posted">
-                Last caption sent: <span className={isLight ? "text-[#2A1E07]" : "text-white/85"}>{lastPosted}</span>
+                {t("wave9.liveCaptionsStudioPanel.lastCaptionSent")} <span className={isLight ? "text-[#2A1E07]" : "text-white/85"}>{lastPosted}</span>
               </p>
             )}
           </div>
 
           <div className="flex items-center gap-2">
-            <input aria-label="Type a caption line — posts exactly as written"
+            <input aria-label={t("wave9.liveCaptionsStudioPanel.typeLine")}
               value={typedLine}
               onChange={(e) => setTypedLine(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") void sendTypedLine();
               }}
-              placeholder="Type a caption line — posts exactly as written"
+              placeholder={t("wave9.liveCaptionsStudioPanel.typeLine")}
               maxLength={300}
               className={`min-w-0 flex-1 ${inputCls}`}
               data-testid="input-caption-typed-line"
@@ -253,7 +253,7 @@ export default function LiveCaptionsStudioPanel({ streamId }: { streamId: string
               data-testid="btn-caption-send-line"
             >
               {posting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-              Send line
+              {t("wave9.liveCaptionsStudioPanel.sendLine")}
             </button>
           </div>
         </div>

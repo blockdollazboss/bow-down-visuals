@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { useTranslation } from "react-i18next";
 import {
   fetchCreatedCourses,
   createCourse,
@@ -47,6 +48,7 @@ const emptyLesson = (): DraftLesson => ({
 export default function CourseBuilderPanel() {
   const isLight = useIsLightTheme();
   const { getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const [courses, setCourses] = useState<CourseProduct[] | null>(null);
   const [notLive, setNotLive] = useState(false);
   const [err, setErr] = useState("");
@@ -74,7 +76,7 @@ export default function CourseBuilderPanel() {
     } catch (e) {
       if ((e as { code?: string }).code === "COURSES_NOT_LIVE") setNotLive(true);
       else if ((e as { code?: string }).code === "NO_PROFILE" || /profile/i.test(plainErrorText(e, ""))) setCourses([]);
-      else setErr(plainErrorText(e, "Couldn't load your courses."));
+      else setErr(plainErrorText(e, t("wave9.courseBuilderPanel.loadFailed")));
     }
   }, [getAccessToken]);
 
@@ -83,20 +85,20 @@ export default function CourseBuilderPanel() {
   async function onCreate() {
     setErr(""); setNotice("");
     const cents = Math.round(Number(priceDollars) * 100);
-    if (!title.trim()) { setErr("Give the course a title."); return; }
+    if (!title.trim()) { setErr(t("wave9.courseBuilderPanel.titleRequired")); return; }
     if (priceDollars.trim() === "" || !Number.isFinite(cents) || cents < 0) {
-      setErr("Set your price — it's your call, in dollars. $0 makes a free course fans claim with their email.");
+      setErr(t("wave9.courseBuilderPanel.priceHelp"));
       return;
     }
     setBusy("create");
     try {
       const product = await createCourse(getAccessToken, { title: title.trim(), description: description.trim(), priceCents: cents });
       setTitle(""); setDescription(""); setPriceDollars("");
-      setNotice(`“${product.title}” created as a draft at ${usd(product.priceCents)} — add the curriculum, then publish.`);
+      setNotice(t("wave9.courseBuilderPanel.createdDraft", { title: product.title, price: usd(product.priceCents) }));
       await load();
       await openEditor(product.id);
     } catch (e) {
-      setErr(plainErrorText(e, "Couldn't create the course."));
+      setErr(plainErrorText(e, t("wave9.courseBuilderPanel.createFailed")));
     } finally { setBusy(null); }
   }
 
@@ -119,7 +121,7 @@ export default function CourseBuilderPanel() {
         })),
       })));
     } catch (e) {
-      setErr(plainErrorText(e, "Couldn't load the curriculum."));
+      setErr(plainErrorText(e, t("wave9.courseBuilderPanel.curriculumLoadFailed")));
     }
   }
 
@@ -142,10 +144,10 @@ export default function CourseBuilderPanel() {
         })),
       }));
       await replaceCurriculum(getAccessToken, editingId, sections);
-      setNotice("Curriculum saved — the order you see is the order buyers learn in.");
+      setNotice(t("wave9.courseBuilderPanel.curriculumSaved"));
       await openEditor(editingId);
     } catch (e) {
-      setErr(plainErrorText(e, "Couldn't save the curriculum."));
+      setErr(plainErrorText(e, t("wave9.courseBuilderPanel.curriculumSaveFailed")));
     } finally { setBusy(null); }
   }
 
@@ -154,10 +156,10 @@ export default function CourseBuilderPanel() {
     setBusy(`publish-${c.id}`);
     try {
       const updated = await updateCourse(getAccessToken, c.id, { isActive: !c.isActive });
-      setNotice(updated.isActive ? `“${updated.title}” is live in your store.` : `“${updated.title}” is back to draft — buyers can't see it.`);
+      setNotice(updated.isActive ? t("wave9.courseBuilderPanel.liveInStore", { title: updated.title }) : t("wave9.courseBuilderPanel.backToDraft", { title: updated.title }));
       await load();
     } catch (e) {
-      setErr(plainErrorText(e, "Couldn't update the course."));
+      setErr(plainErrorText(e, t("wave9.courseBuilderPanel.updateFailed")));
     } finally { setBusy(null); }
   }
 
@@ -165,14 +167,14 @@ export default function CourseBuilderPanel() {
     const raw = editPrice[c.id];
     if (raw === undefined) return;
     const cents = Math.round(Number(raw) * 100);
-    if (!Number.isFinite(cents) || cents < 0) { setErr("A price is whole dollars-and-cents, $0 or more."); return; }
+    if (!Number.isFinite(cents) || cents < 0) { setErr(t("wave9.courseBuilderPanel.priceInvalid")); return; }
     setBusy(`price-${c.id}`);
     try {
       const updated = await updateCourse(getAccessToken, c.id, { priceCents: cents });
-      setNotice(`“${updated.title}” now sells at ${usd(updated.priceCents)} — you set it, it stays.`);
+      setNotice(t("wave9.courseBuilderPanel.nowSellsAt", { title: updated.title, price: usd(updated.priceCents) }));
       await load();
     } catch (e) {
-      setErr(plainErrorText(e, "Couldn't set the price."));
+      setErr(plainErrorText(e, t("wave9.courseBuilderPanel.priceSaveFailed")));
     } finally { setBusy(null); }
   }
 
@@ -188,10 +190,10 @@ export default function CourseBuilderPanel() {
     return (
       <div className={`mt-5 rounded-2xl border p-5 ${cardCls}`}>
         <h3 className={`flex items-center gap-2 text-sm font-black uppercase tracking-wider ${head}`}>
-          <GraduationCap className="h-4 w-4 text-primary" /> Courses
+          <GraduationCap className="h-4 w-4 text-primary" /> {t("wave9.courseBuilderPanel.coursesTitle")}
         </h3>
         <p className={`mt-1 text-xs leading-relaxed ${sub}`}>
-          Creator courses land with the next database update — the builder opens right here when they do.
+          {t("wave9.courseBuilderPanel.notLiveBlurb")}
         </p>
       </div>
     );
@@ -200,12 +202,10 @@ export default function CourseBuilderPanel() {
   return (
     <div className={`mt-5 rounded-2xl border p-5 ${cardCls}`}>
       <h3 className={`flex items-center gap-2 text-sm font-black uppercase tracking-wider ${head}`}>
-        <GraduationCap className="h-4 w-4 text-primary" /> Sell a course
+        <GraduationCap className="h-4 w-4 text-primary" /> {t("wave9.courseBuilderPanel.sellCourse")}
       </h3>
       <p className={`mt-1 text-xs leading-relaxed ${sub}`}>
-        Lessons, not just videos: sections of ordered lessons with a schedule (drip days after purchase),
-        a free preview lesson, and buyer progress saved as they learn. It sells through this same store —
-        same checkout, same flat platform fee — and buyers find it under My Courses in the Academy.
+        {t("wave9.courseBuilderPanel.sellBlurb")}
       </p>
 
       {err && <p className="mt-3 flex items-start gap-1.5 text-xs font-bold text-red-500"><AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {err}</p>}
@@ -213,20 +213,20 @@ export default function CourseBuilderPanel() {
 
       {/* create */}
       <div className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr_140px_auto]">
-        <input aria-label="Course title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Course title" className={inputCls} maxLength={160} />
-        <input aria-label="What will they learn? (one line sells it)" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What will they learn? (one line sells it)" className={inputCls} maxLength={5000} />
-        <input value={priceDollars} onChange={(e) => setPriceDollars(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="Your price $" inputMode="decimal" className={inputCls} aria-label="Course price in dollars — you set it" />
+        <input aria-label={t("wave9.courseBuilderPanel.courseTitle")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("wave9.courseBuilderPanel.courseTitle")} className={inputCls} maxLength={160} />
+        <input aria-label={t("wave9.courseBuilderPanel.learnLine")} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("wave9.courseBuilderPanel.learnLine")} className={inputCls} maxLength={5000} />
+        <input value={priceDollars} onChange={(e) => setPriceDollars(e.target.value.replace(/[^0-9.]/g, ""))} placeholder={t("wave9.courseBuilderPanel.pricePlaceholder")} inputMode="decimal" className={inputCls} aria-label={t("wave9.courseBuilderPanel.priceAria")} />
         <button type="button" onClick={() => void onCreate()} disabled={busy === "create"} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-black disabled:opacity-50">
-          {busy === "create" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Create course
+          {busy === "create" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} {t("wave9.courseBuilderPanel.createCourse")}
         </button>
       </div>
-      <p className={`mt-1.5 text-[11px] ${sub}`}>The price is yours — type what the transformation is worth. $0 = a free course fans claim with their email.</p>
+      <p className={`mt-1.5 text-[11px] ${sub}`}>{t("wave9.courseBuilderPanel.priceNote")}</p>
 
       {/* course list */}
       {!courses ? (
         <div className="mt-5 flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
       ) : courses.length === 0 ? (
-        <p className={`mt-5 text-sm ${sub}`}>No courses yet — your first one starts with the form above.</p>
+        <p className={`mt-5 text-sm ${sub}`}>{t("wave9.courseBuilderPanel.noCourses")}</p>
       ) : (
         <div className="mt-5 space-y-3">
           {courses.map((c) => (
@@ -235,8 +235,8 @@ export default function CourseBuilderPanel() {
                 <div className="min-w-0 flex-1">
                   <p className={`truncate text-sm font-bold ${head}`}>{c.title}</p>
                   <p className={`text-xs ${sub}`}>
-                    {c.isActive ? "Live in your store" : "Draft — buyers can't see it"} ·{" "}
-                    <Link href={c.productUrl} className="font-semibold text-primary hover:underline">Sales page</Link>
+                    {c.isActive ? t("wave9.courseBuilderPanel.statusLive") : t("wave9.courseBuilderPanel.statusDraft")} ·{" "}
+                    <Link href={c.productUrl} className="font-semibold text-primary hover:underline">{t("wave9.courseBuilderPanel.salesPage")}</Link>
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1.5">
@@ -245,15 +245,15 @@ export default function CourseBuilderPanel() {
                     value={editPrice[c.id] ?? (c.priceCents / 100).toFixed(2)}
                     onChange={(e) => setEditPrice((m) => ({ ...m, [c.id]: e.target.value.replace(/[^0-9.]/g, "") }))}
                     className={`w-24 rounded-lg border px-2 py-1.5 text-sm ${isLight ? "border-[#C9A84C]/40 bg-white/70 text-zinc-900" : "border-white/10 bg-black/40 text-white"}`}
-                    aria-label={`Price for ${c.title} in dollars`}
+                    aria-label={t("wave9.courseBuilderPanel.priceFor", { title: c.title })}
                   />
-                  <button type="button" onClick={() => void onSavePrice(c)} disabled={busy === `price-${c.id}`} className="rounded-lg border border-primary/50 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-black disabled:opacity-50">Set price</button>
+                  <button type="button" onClick={() => void onSavePrice(c)} disabled={busy === `price-${c.id}`} className="rounded-lg border border-primary/50 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-black disabled:opacity-50">{t("wave9.courseBuilderPanel.setPrice")}</button>
                 </span>
                 <button type="button" onClick={() => void onTogglePublish(c)} disabled={busy === `publish-${c.id}`} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/80 hover:border-primary/50 hover:text-primary disabled:opacity-50">
-                  {c.isActive ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} {c.isActive ? "Unpublish" : "Publish"}
+                  {c.isActive ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} {c.isActive ? t("wave9.courseBuilderPanel.unpublish") : t("wave9.courseBuilderPanel.publish")}
                 </button>
                 <button type="button" onClick={() => (editingId === c.id ? setEditingId(null) : void openEditor(c.id))} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-black">
-                  {editingId === c.id ? "Close builder" : "Build curriculum"}
+                  {editingId === c.id ? t("wave9.courseBuilderPanel.closeBuilder") : t("wave9.courseBuilderPanel.buildCurriculum")}
                 </button>
               </div>
 
@@ -262,60 +262,60 @@ export default function CourseBuilderPanel() {
                   {draft.map((section, si) => (
                     <div key={si} className={`rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/30 bg-white/40" : "border-white/[0.07] bg-black/30"}`}>
                       <div className="flex items-center gap-2">
-                        <input aria-label={`Section ${si + 1} title`} value={section.title} onChange={(e) => setDraft((d) => d.map((s, i) => (i === si ? { ...s, title: e.target.value } : s)))} placeholder={`Section ${si + 1} title`} className={inputCls} maxLength={200} />
-                        <button type="button" aria-label="Move section up" onClick={() => setDraft((d) => move(d, si, -1))} className="shrink-0 text-white/50 hover:text-primary"><ArrowUp className="h-4 w-4" /></button>
-                        <button type="button" aria-label="Move section down" onClick={() => setDraft((d) => move(d, si, 1))} className="shrink-0 text-white/50 hover:text-primary"><ArrowDown className="h-4 w-4" /></button>
-                        <button type="button" aria-label="Remove section" onClick={() => setDraft((d) => d.filter((_, i) => i !== si))} className="shrink-0 text-white/50 hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
+                        <input aria-label={t("wave9.courseBuilderPanel.sectionTitle", { n: si + 1 })} value={section.title} onChange={(e) => setDraft((d) => d.map((s, i) => (i === si ? { ...s, title: e.target.value } : s)))} placeholder={t("wave9.courseBuilderPanel.sectionTitle", { n: si + 1 })} className={inputCls} maxLength={200} />
+                        <button type="button" aria-label={t("wave9.courseBuilderPanel.moveSectionUp")} onClick={() => setDraft((d) => move(d, si, -1))} className="shrink-0 text-white/50 hover:text-primary"><ArrowUp className="h-4 w-4" /></button>
+                        <button type="button" aria-label={t("wave9.courseBuilderPanel.moveSectionDown")} onClick={() => setDraft((d) => move(d, si, 1))} className="shrink-0 text-white/50 hover:text-primary"><ArrowDown className="h-4 w-4" /></button>
+                        <button type="button" aria-label={t("wave9.courseBuilderPanel.removeSection")} onClick={() => setDraft((d) => d.filter((_, i) => i !== si))} className="shrink-0 text-white/50 hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
                       </div>
                       <div className="mt-3 space-y-3">
                         {section.lessons.map((lesson, li) => (
                           <div key={li} className={`rounded-lg border p-3 ${isLight ? "border-[#C9A84C]/20" : "border-white/[0.06]"}`}>
                             <div className="flex items-center gap-2">
-                              <input aria-label={`Lesson ${li + 1} title`} value={lesson.title} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, title: e.target.value } : l)) } : s))} placeholder={`Lesson ${li + 1} title`} className={inputCls} maxLength={200} />
-                              <select value={lesson.kind} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, kind: e.target.value as "video" | "text" } : l)) } : s))} className={`shrink-0 rounded-lg border px-2 py-2 text-sm ${isLight ? "border-[#C9A84C]/40 bg-white/70 text-zinc-900" : "border-white/10 bg-black/40 text-white"}`} aria-label="Lesson kind">
-                                <option value="video">Video</option>
-                                <option value="text">Text</option>
+                              <input aria-label={t("wave9.courseBuilderPanel.lessonTitle", { n: li + 1 })} value={lesson.title} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, title: e.target.value } : l)) } : s))} placeholder={t("wave9.courseBuilderPanel.lessonTitle", { n: li + 1 })} className={inputCls} maxLength={200} />
+                              <select value={lesson.kind} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, kind: e.target.value as "video" | "text" } : l)) } : s))} className={`shrink-0 rounded-lg border px-2 py-2 text-sm ${isLight ? "border-[#C9A84C]/40 bg-white/70 text-zinc-900" : "border-white/10 bg-black/40 text-white"}`} aria-label={t("wave9.courseBuilderPanel.lessonKind")}>
+                                <option value="video">{t("wave9.courseBuilderPanel.kindVideo")}</option>
+                                <option value="text">{t("wave9.courseBuilderPanel.kindText")}</option>
                               </select>
-                              <button type="button" aria-label="Move lesson up" onClick={() => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: move(s.lessons, li, -1) } : s))} className="shrink-0 text-white/50 hover:text-primary"><ArrowUp className="h-4 w-4" /></button>
-                              <button type="button" aria-label="Move lesson down" onClick={() => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: move(s.lessons, li, 1) } : s))} className="shrink-0 text-white/50 hover:text-primary"><ArrowDown className="h-4 w-4" /></button>
-                              <button type="button" aria-label="Remove lesson" onClick={() => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.filter((_, j) => j !== li) } : s))} className="shrink-0 text-white/50 hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
+                              <button type="button" aria-label={t("wave9.courseBuilderPanel.moveLessonUp")} onClick={() => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: move(s.lessons, li, -1) } : s))} className="shrink-0 text-white/50 hover:text-primary"><ArrowUp className="h-4 w-4" /></button>
+                              <button type="button" aria-label={t("wave9.courseBuilderPanel.moveLessonDown")} onClick={() => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: move(s.lessons, li, 1) } : s))} className="shrink-0 text-white/50 hover:text-primary"><ArrowDown className="h-4 w-4" /></button>
+                              <button type="button" aria-label={t("wave9.courseBuilderPanel.removeLesson")} onClick={() => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.filter((_, j) => j !== li) } : s))} className="shrink-0 text-white/50 hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
                             </div>
                             {lesson.kind === "video" && (
-                              <input aria-label="Your published video's ID (from its creator-tools page)" value={lesson.videoId} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, videoId: e.target.value } : l)) } : s))} placeholder="Your published video's ID (from its creator-tools page)" className={`${inputCls} mt-2`} />
+                              <input aria-label={t("wave9.courseBuilderPanel.videoIdLabel")} value={lesson.videoId} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, videoId: e.target.value } : l)) } : s))} placeholder={t("wave9.courseBuilderPanel.videoIdLabel")} className={`${inputCls} mt-2`} />
                             )}
-                            <textarea aria-label={lesson.kind === "text" ? "The lesson itself — write it out in full." : "Lesson notes (optional for video lessons)"} value={lesson.body} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, body: e.target.value } : l)) } : s))} placeholder={lesson.kind === "text" ? "The lesson itself — write it out in full." : "Lesson notes (optional for video lessons)"} className={`${inputCls} mt-2 min-h-[64px]`} maxLength={50000} />
+                            <textarea aria-label={lesson.kind === "text" ? t("wave9.courseBuilderPanel.lessonTextLabel") : t("wave9.courseBuilderPanel.lessonNotesLabel")} value={lesson.body} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, body: e.target.value } : l)) } : s))} placeholder={lesson.kind === "text" ? t("wave9.courseBuilderPanel.lessonTextLabel") : t("wave9.courseBuilderPanel.lessonNotesLabel")} className={`${inputCls} mt-2 min-h-[64px]`} maxLength={50000} />
                             <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                              <input aria-label="Attachment title (optional)" value={lesson.attachmentTitle} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, attachmentTitle: e.target.value } : l)) } : s))} placeholder="Attachment title (optional)" className={inputCls} maxLength={200} />
-                              <input aria-label="Attachment link (optional)" value={lesson.attachmentUrl} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, attachmentUrl: e.target.value } : l)) } : s))} placeholder="Attachment link (optional)" className={inputCls} maxLength={2048} />
+                              <input aria-label={t("wave9.courseBuilderPanel.attachTitle")} value={lesson.attachmentTitle} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, attachmentTitle: e.target.value } : l)) } : s))} placeholder={t("wave9.courseBuilderPanel.attachTitle")} className={inputCls} maxLength={200} />
+                              <input aria-label={t("wave9.courseBuilderPanel.attachLink")} value={lesson.attachmentUrl} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, attachmentUrl: e.target.value } : l)) } : s))} placeholder={t("wave9.courseBuilderPanel.attachLink")} className={inputCls} maxLength={2048} />
                             </div>
                             <div className="mt-2 flex flex-wrap items-center gap-4 text-xs">
                               <label className={`inline-flex items-center gap-1.5 ${sub}`}>
-                                Unlocks on day
+                                {t("wave9.courseBuilderPanel.unlocksOnDay")}
                                 <input type="number" min={0} max={3650} value={lesson.dripDayOffset} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, dripDayOffset: Number(e.target.value) } : l)) } : s))} className={`w-20 rounded-lg border px-2 py-1.5 ${isLight ? "border-[#C9A84C]/40 bg-white/70 text-zinc-900" : "border-white/10 bg-black/40 text-white"}`} />
-                                after purchase (0 = day one)
+                                {t("wave9.courseBuilderPanel.afterPurchase")}
                               </label>
                               <label className={`inline-flex items-center gap-1.5 font-semibold ${sub}`}>
                                 <input type="checkbox" checked={lesson.isPreview} onChange={(e) => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: s.lessons.map((l, j) => (j === li ? { ...l, isPreview: e.target.checked } : l)) } : s))} />
-                                Free preview (anyone can watch — your sample)
+                                {t("wave9.courseBuilderPanel.freePreview")}
                               </label>
                             </div>
                           </div>
                         ))}
                         <button type="button" onClick={() => setDraft((d) => d.map((s, i) => i === si ? { ...s, lessons: [...s.lessons, emptyLesson()] } : s))} className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-black">
-                          <Plus className="h-3.5 w-3.5" /> Add lesson
+                          <Plus className="h-3.5 w-3.5" /> {t("wave9.courseBuilderPanel.addLesson")}
                         </button>
                       </div>
                     </div>
                   ))}
                   <div className="flex flex-wrap gap-2">
                     <button type="button" onClick={() => setDraft((d) => [...d, { title: "", lessons: [] }])} className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 px-3 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-black">
-                      <Plus className="h-3.5 w-3.5" /> Add section
+                      <Plus className="h-3.5 w-3.5" /> {t("wave9.courseBuilderPanel.addSection")}
                     </button>
                     <button type="button" onClick={() => void onSaveCurriculum()} disabled={busy === "curriculum"} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-black disabled:opacity-50">
-                      {busy === "curriculum" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Save curriculum
+                      {busy === "curriculum" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} {t("wave9.courseBuilderPanel.saveCurriculum")}
                     </button>
                   </div>
-                  <p className={`text-[11px] ${sub}`}>Saving replaces the curriculum — lessons keep the order shown here. Removing a lesson removes its progress too.</p>
+                  <p className={`text-[11px] ${sub}`}>{t("wave9.courseBuilderPanel.savingReplaces")}</p>
                 </div>
               )}
             </div>

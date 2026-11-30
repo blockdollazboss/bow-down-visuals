@@ -14,6 +14,7 @@ import {
   type FanArtLoadStatus,
 } from "@/lib/profile-website";
 import { ReportButton } from "@/components/social/ReportButton";
+import { useTranslation } from "react-i18next";
 
 /* ─── Fan Art Wall — public profile Gallery block (Stack-200 #157) ──────
    Fan-submitted art, CREATOR-APPROVED per piece, displayed in the
@@ -31,6 +32,7 @@ import { ReportButton } from "@/components/social/ReportButton";
    Submitting and displaying are free: no price exists on this surface. */
 
 function PieceCard({ piece }: { piece: FanArtPieceDto }) {
+  const { t } = useTranslation();
   return (
     <figure
       className="overflow-hidden rounded-xl"
@@ -39,7 +41,7 @@ function PieceCard({ piece }: { piece: FanArtPieceDto }) {
     >
       <img
         src={piece.imageUrl}
-        alt={`${piece.title} — fan art by ${piece.artistName}`}
+        alt={t("wave9.fanArtWallSection.pieceAlt", { title: piece.title, artist: piece.artistName })}
         className="aspect-square w-full object-cover"
         loading="lazy"
       />
@@ -48,7 +50,7 @@ function PieceCard({ piece }: { piece: FanArtPieceDto }) {
           {piece.title}
         </p>
         <p className="mt-0.5 flex items-center gap-1.5 text-xs" style={{ color: "var(--ap-muted)" }}>
-          <span>by</span>
+          <span>{t("wave9.fanArtWallSection.by")}</span>
           {piece.artistSlug ? (
             <Link
               href={`/artist/${piece.artistSlug}`}
@@ -89,6 +91,7 @@ export default function FanArtWallSection({
   creatorName: string;
 }) {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [pieces, setPieces] = useState<FanArtPieceDto[]>([]);
   const [status, setStatus] = useState<FanArtLoadStatus>("loading");
   const [isOwner, setIsOwner] = useState(false);
@@ -177,7 +180,7 @@ export default function FanArtWallSection({
       setFormOpen(false);
       setJustSent(true);
     } catch (e) {
-      setFormError(plainErrorText(e, "Couldn't send your piece. Please try again."));
+      setFormError(plainErrorText(e, t("wave9.fanArtWallSection.sendFailed")));
     } finally {
       setSending(false);
     }
@@ -202,7 +205,7 @@ export default function FanArtWallSection({
           {title}
         </h2>
         <span className="text-xs font-semibold" style={{ color: "var(--ap-muted)" }}>
-          Fan art — approved by {creatorName}
+          {t("wave9.fanArtWallSection.wallSubtitle", { creator: creatorName })}
         </span>
       </div>
 
@@ -213,7 +216,7 @@ export default function FanArtWallSection({
         >
           <AlertTriangle className="h-6 w-6" style={{ color: "var(--ap-primary)" }} />
           <p className="text-sm" style={{ color: "var(--ap-text)" }}>
-            The fan art wall couldn't load right now.
+            {t("wave9.fanArtWallSection.loadFailed")}
           </p>
           <button
             type="button"
@@ -221,7 +224,7 @@ export default function FanArtWallSection({
             className="mt-1 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold text-black transition hover:scale-105"
             style={{ backgroundColor: "var(--ap-primary)" }}
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Try again
+            <RotateCcw className="h-3.5 w-3.5" /> {t("wave9.fanArtWallSection.tryAgain")}
           </button>
         </div>
       )}
@@ -233,18 +236,17 @@ export default function FanArtWallSection({
         >
           <ImageIcon className="h-6 w-6" style={{ color: "var(--ap-primary)" }} />
           <p className="text-sm font-semibold" style={{ color: "var(--ap-text)" }}>
-            Your fan art wall is waiting for its first piece
+            {t("wave9.fanArtWallSection.ownerEmptyTitle")}
           </p>
           <p className="max-w-sm text-xs" style={{ color: "var(--ap-muted)" }}>
-            When a fan submits art for you, it lands in your review queue in your page setup — nothing
-            shows here until you approve that exact piece, and you can take any piece down at any time.
+            {t("wave9.fanArtWallSection.ownerEmptyBlurb")}
           </p>
           <Link
             href="/artist-setup"
             className="mt-1 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold text-black transition hover:scale-105"
             style={{ backgroundColor: "var(--ap-primary)" }}
           >
-            Review fan art
+            {t("wave9.fanArtWallSection.reviewFanArt")}
           </Link>
         </div>
       )}
@@ -280,7 +282,7 @@ export default function FanArtWallSection({
       {justSent && (
         <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-emerald-500" role="status">
           <CheckCircle2 className="h-4 w-4" />
-          Sent! Your piece is with {creatorName} now — it joins the wall only if they approve it.
+          {t("wave9.fanArtWallSection.justSent", { creator: creatorName })}
         </p>
       )}
 
@@ -296,7 +298,7 @@ export default function FanArtWallSection({
               style={{ backgroundColor: "var(--ap-primary)" }}
               data-testid="fan-art-submit-open"
             >
-              <Send className="h-3.5 w-3.5" /> Submit fan art for {creatorName}
+              <Send className="h-3.5 w-3.5" /> {t("wave9.fanArtWallSection.submitButton", { creator: creatorName })}
             </button>
           ) : (
             <form
@@ -308,12 +310,11 @@ export default function FanArtWallSection({
               }}
             >
               <p className="text-xs" style={{ color: "var(--ap-muted)" }}>
-                Your piece goes to {creatorName} for review first — it appears on this wall only if
-                they approve it. Your name rides on the piece as its artist, always. Submitting is free.
+                {t("wave9.fanArtWallSection.formBlurb", { creator: creatorName })}
               </p>
               <div>
                 <label className="mb-1 block text-xs font-semibold" style={{ color: "var(--ap-text)" }} htmlFor="fan-art-title">
-                  Title
+                  {t("wave9.fanArtWallSection.titleLabel")}
                 </label>
                 <input
                   id="fan-art-title"
@@ -321,14 +322,14 @@ export default function FanArtWallSection({
                   onChange={(e) => setArtTitle(e.target.value)}
                   maxLength={120}
                   required
-                  placeholder="Name your piece"
+                  placeholder={t("wave9.fanArtWallSection.titlePlaceholder")}
                   className={inputCls}
                   style={inputStyle}
                 />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold" style={{ color: "var(--ap-text)" }} htmlFor="fan-art-url">
-                  Artwork link
+                  {t("wave9.fanArtWallSection.artworkLink")}
                 </label>
                 <input
                   id="fan-art-url"
@@ -343,7 +344,7 @@ export default function FanArtWallSection({
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold" style={{ color: "var(--ap-text)" }} htmlFor="fan-art-note">
-                  Note for {creatorName} (optional)
+                  {t("wave9.fanArtWallSection.noteLabel", { creator: creatorName })}
                 </label>
                 <textarea
                   id="fan-art-note"
@@ -351,7 +352,7 @@ export default function FanArtWallSection({
                   onChange={(e) => setNote(e.target.value)}
                   maxLength={500}
                   rows={2}
-                  placeholder="What inspired it?"
+                  placeholder={t("wave9.fanArtWallSection.notePlaceholder")}
                   className={inputCls}
                   style={inputStyle}
                 />
@@ -368,7 +369,7 @@ export default function FanArtWallSection({
                   className="inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold text-black transition hover:scale-105 disabled:opacity-60"
                   style={{ backgroundColor: "var(--ap-primary)" }}
                 >
-                  <Send className="h-3.5 w-3.5" /> {sending ? "Sending…" : "Send for approval"}
+                  <Send className="h-3.5 w-3.5" /> {sending ? t("wave9.fanArtWallSection.sending") : t("wave9.fanArtWallSection.sendButton")}
                 </button>
                 <button
                   type="button"
@@ -376,7 +377,7 @@ export default function FanArtWallSection({
                   className="rounded-full px-4 py-2 text-xs font-semibold"
                   style={{ border: "1px solid var(--ap-border)", color: "var(--ap-text)" }}
                 >
-                  Cancel
+                  {t("wave9.fanArtWallSection.cancel")}
                 </button>
               </div>
             </form>
@@ -387,9 +388,9 @@ export default function FanArtWallSection({
       {!user && view !== "error" && (
         <p className="mt-3 text-xs" style={{ color: "var(--ap-muted)" }}>
           <Link href="/login" className="font-semibold hover:underline" style={{ color: "var(--ap-text)" }}>
-            Sign in
+            {t("wave9.fanArtWallSection.signIn")}
           </Link>{" "}
-          to submit your own fan art for {creatorName}.
+          {t("wave9.fanArtWallSection.signInSuffix", { creator: creatorName })}
         </p>
       )}
     </section>

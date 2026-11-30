@@ -39,9 +39,9 @@ describe("the optional section renders only from a proven event", () => {
 
 describe("the member's own writes narrate from their checked responses", () => {
   it("enter and vote throw the server's message on non-ok", () => {
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Could not enter your remix"));');
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Vote failed"));');
-    expect(src).toContain('setMsg("Your remix is in. Good luck — the winner becomes an official release.");');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.remixKingSection.enterFailed")));');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("wave9.remixKingSection.voteFailed")));');
+    expect(src).toContain('setMsg(t("wave9.remixKingSection.enteredNote"));');
     expect(src).toContain("if (data.voted) next.add(entryId); else next.delete(entryId);");
   });
 });

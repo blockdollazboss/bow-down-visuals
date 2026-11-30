@@ -88,6 +88,31 @@ const TYPE_ICON: Record<string, LucideIcon> = {
   "Podcast Guest": Podcast,
 };
 
+/* Display-only key maps (W9-CW): the server returns these English
+   values; only the render maps through the keys. Stored values,
+   payloads and the icon maps stay English forever. */
+const TYPE_LABEL_KEYS: Record<string, string> = {
+  "Open Mic": "wave9.liveBenches.showTypeOpenMic",
+  Showcase: "wave9.liveBenches.showTypeShowcase",
+  Festival: "wave9.liveBenches.showTypeFestival",
+  "Venue Gig": "wave9.liveBenches.showTypeVenueGig",
+  "Radio Spot": "wave9.liveBenches.showTypeRadioSpot",
+  "Podcast Guest": "wave9.liveBenches.showTypePodcastGuest",
+};
+
+const GENRE_LABEL_KEYS: Record<string, string> = {
+  "Hip-Hop": "wave9.liveBenches.genreHipHop",
+  "R&B": "wave9.liveBenches.genreRnB",
+  Pop: "wave9.liveBenches.genrePop",
+  Afrobeats: "wave9.liveBenches.genreAfrobeats",
+  Latin: "wave9.liveBenches.genreLatin",
+  EDM: "wave9.liveBenches.genreEdm",
+  Rock: "wave9.liveBenches.genreRock",
+  Country: "wave9.liveBenches.genreCountry",
+  Jazz: "wave9.liveBenches.genreJazz",
+  Gospel: "wave9.liveBenches.genreGospel",
+};
+
 const TYPE_KEY_ICON: Record<ShowOpportunityType, LucideIcon> = {
   "open-mic": Mic2,
   showcase: Trophy,
@@ -170,7 +195,7 @@ export function ShowFinderBench({ isLight }: { isLight: boolean }) {
           buildShowFinderPayload({ location, genre, customGenre, opportunityTypes: types, dateWindow, artistBio }),
         ),
         overrideCost: cost,
-        overrideFeature: "Show Finder",
+        overrideFeature: t("wave9.liveBenches.showFinderFeature"),
       });
       if (!res) return; // spend confirmation declined — nothing ran
       const data: unknown = await res.json().catch(() => null);
@@ -221,7 +246,7 @@ export function ShowFinderBench({ isLight }: { isLight: boolean }) {
           }),
         ),
         overrideCost: pitchCost,
-        overrideFeature: "Show Pitch Draft",
+        overrideFeature: t("wave9.liveBenches.showPitchDraftFeature"),
       });
       if (!res) {
         setPitchFor(null);
@@ -313,7 +338,7 @@ export function ShowFinderBench({ isLight }: { isLight: boolean }) {
                       : "border border-white/10 text-white/50 hover:border-white/30"
                 }`}
               >
-                {g}
+                {GENRE_LABEL_KEYS[g] ? t(GENRE_LABEL_KEYS[g]) : g}
               </button>
             ))}
           </div>
@@ -413,7 +438,7 @@ export function ShowFinderBench({ isLight }: { isLight: boolean }) {
 
       {outOfCredits && (
         <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>
-          {t("worldBenches300.outOfBucs", { feature: "Show Finder" })}
+          {t("worldBenches300.outOfBucs", { feature: t("wave9.liveBenches.showFinderFeature") })}
         </p>
       )}
       {loading && <NativeLoadingState isLight={isLight} message={t("shows.huntingLoading")} />}
@@ -447,7 +472,7 @@ export function ShowFinderBench({ isLight }: { isLight: boolean }) {
                   <div>
                     <p className={`text-sm font-black ${strong}`}>{opp.title}</p>
                     <p className={`mt-0.5 text-[11px] font-semibold uppercase tracking-widest ${muted}`}>
-                      {opp.type}
+                      {TYPE_LABEL_KEYS[opp.type] ? t(TYPE_LABEL_KEYS[opp.type]) : opp.type}
                       {opp.organizer && <span> · {opp.organizer}</span>}
                     </p>
                   </div>
@@ -636,12 +661,12 @@ function GuestQuestionsChain({
     introStyles.length > 0
       ? introStyles
       : [
-          { id: "upbeat", label: "Upbeat Pop" },
-          { id: "chill", label: "Chill Lo-Fi" },
-          { id: "epic", label: "Epic Cinematic" },
-          { id: "corporate", label: "Corporate Clean" },
-          { id: "jazz", label: "Smooth Jazz" },
-          { id: "electronic", label: "Electronic Drive" },
+          { id: "upbeat", label: t("wave9.liveBenches.introStyleUpbeat") },
+          { id: "chill", label: t("wave9.liveBenches.introStyleChill") },
+          { id: "epic", label: t("wave9.liveBenches.introStyleEpic") },
+          { id: "corporate", label: t("wave9.liveBenches.introStyleCorporate") },
+          { id: "jazz", label: t("wave9.liveBenches.introStyleJazz") },
+          { id: "electronic", label: t("wave9.liveBenches.introStyleElectronic") },
         ];
 
   async function generateIntro() {

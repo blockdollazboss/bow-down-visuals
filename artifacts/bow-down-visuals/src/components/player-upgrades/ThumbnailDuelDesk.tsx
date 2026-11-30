@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { AlertTriangle, Loader2, RotateCcw, Swords } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
   buildDuelStartPayload,
   duelProgress,
@@ -73,6 +74,7 @@ function CoverSlot({
   placeholder: string;
   isLight: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div>
       <p className={`text-xs font-bold uppercase tracking-wider mb-1.5 ${isLight ? "text-black/50" : "text-white/50"}`}>
@@ -98,7 +100,7 @@ function CoverSlot({
               type="button"
               onClick={() => onChange(c.url)}
               title={c.label}
-              aria-label={`Use ${c.label} as ${label}`}
+              aria-label={t("wave9.thumbnailDuelDesk.useAsLabel", { candidate: c.label, slot: label })}
               className={`relative h-12 w-20 overflow-hidden rounded-md border transition ${
                 value === c.url
                   ? "border-[#e8c86a] ring-2 ring-[#e8c86a]/50"
@@ -127,6 +129,7 @@ function DuelVideoCard({
 }) {
   const authFetch = useDuelAuthFetch();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [duel, setDuel] = useState<DuelRecord | null>(null);
   const [results, setResults] = useState<DuelResults | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -159,7 +162,7 @@ function DuelVideoCard({
     try {
       const res = await authFetch(path, init);
       const data = await res?.json().catch(() => ({}));
-      if (!res || !res.ok) throw new Error(apiErrorMessage(data, "Something went wrong."));
+      if (!res || !res.ok) throw new Error(apiErrorMessage(data, t("wave9.thumbnailDuelDesk.somethingWrong")));
       if (data?.duel) {
         setDuel(data.duel);
         if (data.results) setResults(data.results);
@@ -168,7 +171,7 @@ function DuelVideoCard({
       if (!data?.duel) await load();
     } catch (err) {
       toast({
-        title: "That didn't work",
+        title: t("wave9.thumbnailDuelDesk.didntWork"),
         description: err instanceof Error ? err.message : undefined,
         variant: "destructive",
       });
@@ -196,23 +199,23 @@ function DuelVideoCard({
         <div className="min-w-0">
           <p className={`font-bold truncate ${isLight ? "text-black/80" : "text-white"}`}>{video.title}</p>
           <Link href={`/showcase/${video.slug}`} className={`text-xs underline ${muted}`}>
-            View on the showcase
+            {t("wave9.thumbnailDuelDesk.viewShowcase")}
           </Link>
         </div>
         {running && (
           <span className={`ml-auto shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${isLight ? "bg-[#7A5A12]/10 text-[#7A5A12]" : "bg-[#e8c86a]/10 text-[#e8c86a]"}`}>
-            Duel running
+            {t("wave9.thumbnailDuelDesk.duelRunning")}
           </span>
         )}
         {resolved && (
           <span className={`ml-auto shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${isLight ? "bg-emerald-700/10 text-emerald-800" : "bg-emerald-400/10 text-emerald-300"}`}>
-            Duel decided
+            {t("wave9.thumbnailDuelDesk.duelDecided")}
           </span>
         )}
       </div>
 
       {!loaded ? (
-        <p className={`text-sm ${muted}`}>Loading duel state…</p>
+        <p className={`text-sm ${muted}`}>{t("wave9.thumbnailDuelDesk.loadingDuel")}</p>
       ) : running || resolved ? (
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
@@ -221,18 +224,18 @@ function DuelVideoCard({
                 <div className="relative aspect-video">
                   <img
                     src={cover === "a" ? duel!.cover_a_url : duel!.cover_b_url}
-                    alt={`Cover ${cover.toUpperCase()}`}
+                    alt={t("wave9.thumbnailDuelDesk.coverAlt", { letter: cover.toUpperCase() })}
                     className="h-full w-full object-cover"
                     loading="lazy"
                   />
                   {duel!.winner === cover && (
                     <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-bold text-[#e8c86a]">
-                      👑 Winner
+                      {t("wave9.thumbnailDuelDesk.winnerBadge")}
                     </span>
                   )}
                 </div>
                 <p className={`px-3 py-2 text-xs ${isLight ? "text-black/60" : "text-white/60"}`}>
-                  {results ? duelScoreLine(cover, results) : `Cover ${cover.toUpperCase()}`}
+                  {results ? duelScoreLine(cover, results) : t("wave9.thumbnailDuelDesk.coverAlt", { letter: cover.toUpperCase() })}
                 </p>
               </div>
             ))}
@@ -246,8 +249,7 @@ function DuelVideoCard({
                 />
               </div>
               <p className={`mt-1.5 text-xs ${muted}`}>
-                {progress.counted} of {progress.target} views counted so far — the winner takes
-                over automatically when the count lands and one cover leads on clicks.
+                {t("wave9.thumbnailDuelDesk.progressNote", { counted: progress.counted, target: progress.target })}
               </p>
             </div>
           )}
@@ -259,10 +261,10 @@ function DuelVideoCard({
               size="sm"
               variant="outline"
               disabled={busy === "cancel"}
-              onClick={() => void act("cancel", `/api/showcase-items/${video.id}/duel/cancel`, { method: "POST" }, "Duel cancelled")}
+              onClick={() => void act("cancel", `/api/showcase-items/${video.id}/duel/cancel`, { method: "POST" }, t("wave9.thumbnailDuelDesk.duelCancelled"))}
               className={isLight ? "border-black/15 text-black/60 text-xs" : "border-white/15 text-white/70 text-xs"}
             >
-              {busy === "cancel" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Cancel duel"}
+              {busy === "cancel" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("wave9.thumbnailDuelDesk.cancelDuel")}
             </Button>
           )}
           {resolved && (
@@ -277,37 +279,36 @@ function DuelVideoCard({
               }}
               className={`${muted} text-xs`}
             >
-              Start a new duel for this video
+              {t("wave9.thumbnailDuelDesk.startNewDuel")}
             </Button>
           )}
         </div>
       ) : (
         <div className="space-y-3">
           <p className={`text-sm ${muted}`}>
-            Pit this video's cover against a challenger. The showcase serves both in rotation and
-            counts real views and clicks — the winner takes over as the thumbnail automatically.
+            {t("wave9.thumbnailDuelDesk.blurb")}
           </p>
           <div className="grid gap-3 md:grid-cols-2">
             <CoverSlot
-              label="Cover A — defending"
+              label={t("wave9.thumbnailDuelDesk.coverALabel")}
               value={coverA}
               onChange={setCoverA}
               candidates={candidates}
-              placeholder={video.thumbnail_url ? "Blank = the video's current thumbnail" : "Cover A image URL"}
+              placeholder={video.thumbnail_url ? t("wave9.thumbnailDuelDesk.coverABlankPlaceholder") : t("wave9.thumbnailDuelDesk.coverAUrlPlaceholder")}
               isLight={isLight}
             />
             <CoverSlot
-              label="Cover B — challenger"
+              label={t("wave9.thumbnailDuelDesk.coverBLabel")}
               value={coverB}
               onChange={setCoverB}
               candidates={candidates}
-              placeholder="Challenger cover image URL"
+              placeholder={t("wave9.thumbnailDuelDesk.coverBPlaceholder")}
               isLight={isLight}
             />
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <label className={`text-xs ${muted}`}>
-              Views before a winner can be called{" "}
+              {t("wave9.thumbnailDuelDesk.viewsLabel")}{" "}
               <input
                 type="number"
                 min={20}
@@ -330,13 +331,13 @@ function DuelVideoCard({
                   "start",
                   `/api/showcase-items/${video.id}/duel`,
                   { method: "POST", body: JSON.stringify(payload) },
-                  "Duel started — your audience decides",
+                  t("wave9.thumbnailDuelDesk.duelStarted"),
                 )
               }
               className="bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110 text-xs"
             >
               {busy === "start" ? <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" /> : null}
-              Start duel — free
+              {t("wave9.thumbnailDuelDesk.startDuelFree")}
             </Button>
           </div>
         </div>
@@ -348,6 +349,7 @@ function DuelVideoCard({
 export function ThumbnailDuelDesk({ candidateCovers }: { candidateCovers: CandidateCover[] }) {
   const isLight = useIsLightTheme();
   const authFetch = useDuelAuthFetch();
+  const { t } = useTranslation();
   const [videos, setVideos] = useState<MyVideo[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
@@ -382,44 +384,41 @@ export function ThumbnailDuelDesk({ candidateCovers }: { candidateCovers: Candid
       <div className="flex items-center gap-2 mb-1">
         <Swords className={`h-5 w-5 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />
         <h3 className={isLight ? "text-lg font-bold text-black/80" : "text-lg font-bold text-white"}>
-          Thumbnail Duels — let your audience decide
+          {t("wave9.thumbnailDuelDesk.heading")}
         </h3>
       </div>
       <p className={`text-sm mt-1 mb-5 ${isLight ? "text-black/50" : "text-white/50"}`}>
-        The AI test above is a prediction. A duel is the real thing: two covers on your published
-        video, served in rotation, judged by real audience clicks — and the winner becomes your
-        thumbnail on its own. Every result below is the platform's own counts.
+        {t("wave9.thumbnailDuelDesk.intro")}
       </p>
 
       {loadError ? (
         <div className={`rounded-xl border p-6 text-center ${isLight ? "border-black/10" : "border-white/10"}`}>
           <AlertTriangle className="mx-auto h-8 w-8 text-primary" />
-          <p className={`mt-2 font-bold ${isLight ? "text-black/80" : "text-white"}`}>Couldn't load your videos.</p>
+          <p className={`mt-2 font-bold ${isLight ? "text-black/80" : "text-white"}`}>{t("wave9.thumbnailDuelDesk.loadFailed")}</p>
           <p className={`mt-1 text-sm ${isLight ? "text-black/50" : "text-white/50"}`}>
-            Your videos and duels are safe — this desk just couldn't reach them.
+            {t("wave9.thumbnailDuelDesk.videosSafe")}
           </p>
           <button
             type="button"
             onClick={() => setRetryNonce((n) => n + 1)}
             className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-bold text-black hover:brightness-110"
           >
-            <RotateCcw className="h-4 w-4" /> Try again
+            <RotateCcw className="h-4 w-4" /> {t("wave9.thumbnailDuelDesk.tryAgain")}
           </button>
         </div>
       ) : videos === null ? (
-        <p className={`text-sm ${isLight ? "text-black/40" : "text-white/40"}`}>Loading your published videos…</p>
+        <p className={`text-sm ${isLight ? "text-black/40" : "text-white/40"}`}>{t("wave9.thumbnailDuelDesk.loadingVideos")}</p>
       ) : videos.length === 0 ? (
         <div className={`rounded-xl border p-6 text-center ${isLight ? "border-black/10" : "border-white/10"}`}>
           <p className={isLight ? "text-black/60" : "text-white/60"}>
-            No published videos yet — duels run on videos you've published to the showcase.
+            {t("wave9.thumbnailDuelDesk.noVideos")}
           </p>
           <p className={`mt-1 text-sm ${isLight ? "text-black/40" : "text-white/40"}`}>
-            Publish a video from its page or your creations, then come back and pit its covers
-            against each other.
+            {t("wave9.thumbnailDuelDesk.publishHint")}
           </p>
           <Link href="/showcase">
             <Button variant="outline" size="sm" className={`mt-3 ${isLight ? "border-black/15 text-black/70" : "border-white/15 text-white/70"}`}>
-              Open the showcase
+              {t("wave9.thumbnailDuelDesk.openShowcase")}
             </Button>
           </Link>
         </div>

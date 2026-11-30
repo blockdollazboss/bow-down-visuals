@@ -27,8 +27,8 @@ const src = read("./UnlockGatesPanel.tsx");
 
 describe("the helper throws on non-ok; writes report per action", () => {
   it("the gate and both action fallbacks are pinned", () => {
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(json, "Something went wrong."));');
-    expect(src).toContain('setErr(plainErrorText(e, "Couldn\'t create the gate."));');
-    expect(src).toContain('setErr(plainErrorText(e, "Couldn\'t deactivate the gate."));');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(json, fallback ?? "Something went wrong."));');
+    expect(src).toContain('setErr(plainErrorText(e, translate("wave9.unlockGatesPanel.createFailed")));');
+    expect(src).toContain('setErr(plainErrorText(e, translate("wave9.unlockGatesPanel.deactivateFailed")));');
   });
 });

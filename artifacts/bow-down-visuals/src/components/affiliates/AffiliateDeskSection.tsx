@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import {
   normalizeAffiliateCodes,
   normalizeAffiliateDesk,
@@ -34,6 +35,7 @@ type MyCode = AffiliateCode;
 type Offer = AffiliateOffer;
 
 export default function AffiliateDeskSection() {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const [desk, setDesk] = useState<Desk | null>(null);
   const [codes, setCodes] = useState<MyCode[] | null>(null);
@@ -105,35 +107,35 @@ export default function AffiliateDeskSection() {
   return (
     <div className="mt-4 rounded-xl border border-border bg-card p-5" data-testid="affiliate-desk">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-base font-bold">Affiliate program</h2>
-        <span className="text-xs text-muted-foreground">Fans resell your products · you set the %</span>
+        <h2 className="text-base font-bold">{t("wave9.affiliateDeskSection.title")}</h2>
+        <span className="text-xs text-muted-foreground">{t("wave9.affiliateDeskSection.subtitle")}</span>
       </div>
 
       {failed ? (
         <div className="mt-3">
-          <p className="text-sm text-destructive">Couldn&apos;t load your affiliate picture — the rest of your earnings are unaffected.</p>
+          <p className="text-sm text-destructive">{t("wave9.affiliateDeskSection.loadFailed")}</p>
           <button
             type="button"
             className="mt-2 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium"
             onClick={() => setReloadKey((k) => k + 1)}
           >
-            Try again
+            {t("wave9.affiliateDeskSection.tryAgain")}
           </button>
         </div>
       ) : !desk ? (
-        <p className="mt-3 text-sm text-muted-foreground">Loading your affiliate picture…</p>
+        <p className="mt-3 text-sm text-muted-foreground">{t("wave9.affiliateDeskSection.loading")}</p>
       ) : (
         <>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="rounded-lg border border-border/60 p-4">
-              <div className="text-sm font-semibold">You owe affiliates</div>
+              <div className="text-sm font-semibold">{t("wave9.affiliateDeskSection.oweTitle")}</div>
               <div className="mt-1 text-2xl font-bold">{usd(desk.asSeller.totals.owedCents)}</div>
               <div className="mt-1 text-xs text-muted-foreground">
-                {desk.asSeller.totals.salesCount} attributed {desk.asSeller.totals.salesCount === 1 ? "sale" : "sales"} · {usd(desk.asSeller.totals.paidCents)} already paid
+                {t("wave9.affiliateDeskSection.attributedLine", { count: desk.asSeller.totals.salesCount, saleWord: desk.asSeller.totals.salesCount === 1 ? t("wave9.affiliateDeskSection.saleSingular") : t("wave9.affiliateDeskSection.salePlural"), paid: usd(desk.asSeller.totals.paidCents) })}
               </div>
               {desk.asSeller.affiliates.length === 0 ? (
                 <p className="mt-3 text-xs text-muted-foreground">
-                  Nobody is reselling your products yet. Turn affiliates on for a product in your store or shop settings, set the commission you&apos;ll pay, and fans can grab a link here.
+                  {t("wave9.affiliateDeskSection.nobodyReselling")}
                 </p>
               ) : (
                 <ul className="mt-3 space-y-2">
@@ -141,11 +143,11 @@ export default function AffiliateDeskSection() {
                     <li key={a.code} className="flex items-center justify-between gap-2 text-sm">
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{a.code}</span>
-                        <span className="block text-xs text-muted-foreground">{a.salesCount} sales · {usd(a.grossCents)} sold</span>
+                        <span className="block text-xs text-muted-foreground">{t("wave9.affiliateDeskSection.affiliateSalesLine", { count: a.salesCount, gross: usd(a.grossCents) })}</span>
                       </span>
                       <span className="shrink-0 text-right">
-                        <span className="block font-semibold">{usd(a.owedCents)} owed</span>
-                        <span className="block text-xs text-muted-foreground">{usd(a.paidCents)} paid</span>
+                        <span className="block font-semibold">{t("wave9.affiliateDeskSection.owedLine", { amount: usd(a.owedCents) })}</span>
+                        <span className="block text-xs text-muted-foreground">{t("wave9.affiliateDeskSection.paidLine", { amount: usd(a.paidCents) })}</span>
                       </span>
                     </li>
                   ))}
@@ -154,15 +156,15 @@ export default function AffiliateDeskSection() {
             </div>
 
             <div className="rounded-lg border border-border/60 p-4">
-              <div className="text-sm font-semibold">You&apos;ve earned reselling</div>
+              <div className="text-sm font-semibold">{t("wave9.affiliateDeskSection.earnedTitle")}</div>
               <div className="mt-1 text-2xl font-bold">{usd(desk.asAffiliate.totals.owedCents + desk.asAffiliate.totals.paidCents)}</div>
               <div className="mt-1 text-xs text-muted-foreground">
-                {usd(desk.asAffiliate.totals.owedCents)} owed to you · {usd(desk.asAffiliate.totals.paidCents)} paid · {desk.asAffiliate.totals.salesCount} sales through your links
+                {t("wave9.affiliateDeskSection.earnedLine", { owed: usd(desk.asAffiliate.totals.owedCents), paid: usd(desk.asAffiliate.totals.paidCents), count: desk.asAffiliate.totals.salesCount })}
               </div>
               {codesFailed ? (
                 <div className="mt-3" data-testid="affiliate-codes-error">
                   <p className="text-xs font-semibold text-destructive">
-                    Your share links couldn&apos;t load — links you already have may be earning right now.
+                    {t("wave9.affiliateDeskSection.codesError")}
                   </p>
                   <button
                     type="button"
@@ -170,7 +172,7 @@ export default function AffiliateDeskSection() {
                     onClick={() => setReloadKey((k) => k + 1)}
                     data-testid="affiliate-codes-retry"
                   >
-                    Try again
+                    {t("wave9.affiliateDeskSection.tryAgain")}
                   </button>
                 </div>
               ) : codes && codes.length > 0 ? (
@@ -179,29 +181,29 @@ export default function AffiliateDeskSection() {
                     <li key={c.id} className="flex items-center justify-between gap-2 text-sm">
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{c.productTitle || c.code}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{c.shareLink} · {c.salesCount} sales · {usd(c.owedCents)} owed</span>
+                        <span className="block truncate text-xs text-muted-foreground">{t("wave9.affiliateDeskSection.codeLine", { link: c.shareLink, count: c.salesCount, owed: usd(c.owedCents) })}</span>
                       </span>
                       <button
                         type="button"
                         className="shrink-0 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold"
                         onClick={() => copyLink(c)}
                       >
-                        {copied === c.id ? "Copied!" : "Copy link"}
+                        {copied === c.id ? t("wave9.affiliateDeskSection.copied") : t("wave9.affiliateDeskSection.copyLink")}
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-xs text-muted-foreground">No share links yet — grab one from the offers below and earn the commission the creator set on every sale through it.</p>
+                <p className="mt-3 text-xs text-muted-foreground">{t("wave9.affiliateDeskSection.noCodes")}</p>
               )}
             </div>
           </div>
 
           {offersFailed && (
             <div className="mt-4" data-testid="affiliate-offers-error">
-              <div className="text-sm font-semibold">Open to affiliates</div>
+              <div className="text-sm font-semibold">{t("wave9.affiliateDeskSection.openToAffiliates")}</div>
               <p className="mt-2 text-xs font-semibold text-destructive">
-                The offers couldn&apos;t load — offers may be waiting for you.
+                {t("wave9.affiliateDeskSection.offersError")}
               </p>
               <button
                 type="button"
@@ -209,20 +211,20 @@ export default function AffiliateDeskSection() {
                 onClick={() => setReloadKey((k) => k + 1)}
                 data-testid="affiliate-offers-retry"
               >
-                Try again
+                {t("wave9.affiliateDeskSection.tryAgain")}
               </button>
             </div>
           )}
 
           {offers && offers.length > 0 && (
             <div className="mt-4">
-              <div className="text-sm font-semibold">Open to affiliates</div>
+              <div className="text-sm font-semibold">{t("wave9.affiliateDeskSection.openToAffiliates")}</div>
               <ul className="mt-2 divide-y divide-border/60">
                 {offers.map((o) => (
                     <li key={`${o.surface}:${o.productId}`} className="flex items-center justify-between gap-3 py-2 text-sm">
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{o.title}</span>
-                        <span className="block text-xs text-muted-foreground">by {o.sellerName} · {o.price} · you earn {o.commissionPct} of the creator&apos;s cut</span>
+                        <span className="block text-xs text-muted-foreground">{t("wave9.affiliateDeskSection.offerLine", { seller: o.sellerName, price: o.price, pct: o.commissionPct })}</span>
                       </span>
                       <button
                         type="button"
@@ -230,7 +232,7 @@ export default function AffiliateDeskSection() {
                         className="shrink-0 rounded-full bg-amber-400 px-4 py-1.5 text-xs font-bold text-black transition hover:scale-105 disabled:opacity-50"
                         onClick={() => claim(o)}
                       >
-                        {claiming === o.productId ? "Getting link…" : "Get my link"}
+                        {claiming === o.productId ? t("wave9.affiliateDeskSection.gettingLink") : t("wave9.affiliateDeskSection.getMyLink")}
                       </button>
                     </li>
                 ))}

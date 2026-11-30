@@ -47,16 +47,16 @@ describe("unlock gates in-World (B6-04) — the Promote page's panel, mounted wh
   it("the mounted panel is the same component the Promote page docks", () => {
     expect(promotePageSrc).toContain('import { UnlockGatesPanel } from "@/components/promote/UnlockGatesPanel";');
     expect(promotePageSrc).toContain("<UnlockGatesPanel />");
-    expect(gatesSrc).toContain("Unlock gates — follow or share to unlock");
+    expect(gatesSrc).toContain('translate("wave9.unlockGatesPanel.title")');
   });
 
   it("the panel rides the exact free rails — list, create, delete, profile read", () => {
-    expect(gatesSrc).toContain('api(t, "GET", "/api/promote/unlock-gates")');
+    expect(gatesSrc).toContain('api(t, "GET", "/api/promote/unlock-gates", undefined, translate("wave9.unlockGatesPanel.somethingWentWrong"))');
     expect(gatesSrc).toContain('api(t, "POST", "/api/promote/unlock-gates"');
-    expect(gatesSrc).toContain('api(t, "DELETE", `/api/promote/unlock-gates/${id}`)');
+    expect(gatesSrc).toContain('api(t, "DELETE", `/api/promote/unlock-gates/${id}`, undefined, translate("wave9.unlockGatesPanel.somethingWentWrong"))');
     expect(gatesSrc).toContain('fetch("/api/creator-profiles/me"');
     /* Creating is free — the panel says so and charges nothing. */
-    expect(gatesSrc).toContain("Create gate · free");
+    expect(gatesSrc).toContain('translate("wave9.unlockGatesPanel.createGate")');
     expect(gatesSrc).not.toContain("confirmedFetch");
     expect(gatesSrc).not.toContain("useConfirmedApi");
     expect(gatesSrc).not.toContain("CreditConfirm");
@@ -66,7 +66,7 @@ describe("unlock gates in-World (B6-04) — the Promote page's panel, mounted wh
     expect(gatesSrc).toContain("setLoadFailed(true)");
     expect(gatesSrc).toContain("setGates(null)");
     expect(gatesSrc).toContain('data-testid="btn-retry-gates"');
-    expect(gatesSrc).toContain("Couldn't load your unlock gates.");
+    expect(gatesSrc).toContain('translate("wave9.unlockGatesPanel.loadFailed")');
     /* The genuine empty line renders only behind a loaded list. */
     expect(gatesSrc).toContain("gates && gates.length === 0");
     expect(gatesSrc).toContain("No gates yet");

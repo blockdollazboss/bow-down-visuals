@@ -24,10 +24,10 @@ describe("the desk rides the family's rails end to end", () => {
   it("both kits ride the confirmed rail at the seam's prices", () => {
     expect(desk).toContain("confirmedFetch(LABEL_PITCH_KIT_PATH");
     expect(desk).toContain("overrideCost: LABEL_PITCH_KIT_COST_VISUAL_BUCS");
-    expect(desk).toContain('overrideFeature: "Label Pitch Demo Kit"');
+    expect(desk).toContain('overrideFeature: t("wave9.labelPitchDesk.labelPitchKitFeature")');
     expect(desk).toContain("confirmedFetch(PLAYLIST_PITCH_KIT_PATH");
     expect(desk).toContain("overrideCost: PLAYLIST_PITCH_KIT_COST_VISUAL_BUCS");
-    expect(desk).toContain('overrideFeature: "Playlist Pitch Kit"');
+    expect(desk).toContain('overrideFeature: t("wave9.labelPitchDesk.playlistPitchKitFeature")');
     expect(desk).toContain('data-testid="world-label-pitch-generate"');
     expect(desk).toContain('data-testid="world-playlist-pitch-generate"');
     expect(desk).toContain("buildLabelKitPayload");

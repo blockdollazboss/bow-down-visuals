@@ -191,7 +191,7 @@ describe("B-21 — the four media-utility benches mount inside the Audio Desk", 
     const body = slice(desk, 'if (benchId === "transcribe-url")', 'if (benchId === "translate-captions")');
     expect(body).toContain("await probeMediaDurationSec(mediaUrlInput.trim())");
     expect(body).toContain("overrideCost: transcribeUrlCostForDuration(durationSec)");
-    expect(body).toContain('overrideFeature: "Transcribe"');
+    expect(body).toContain('overrideFeature: t("wave9.audioDeskRemainder.transcribeFeature")');
     expect(body.indexOf("probeMediaDurationSec")).toBeLessThan(body.indexOf("confirmedFetch(def.endpoint"));
     expectConfirmBeforeData(body, "confirmedFetch(def.endpoint");
   });

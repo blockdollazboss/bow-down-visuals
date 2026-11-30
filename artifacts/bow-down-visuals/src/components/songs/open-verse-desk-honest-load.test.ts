@@ -39,7 +39,7 @@ describe("the desk load — a failed read is a failed load, never an empty desk"
   });
 
   it("the throw lands in the desk's error state", () => {
-    expect(load).toContain('setError("Couldn\'t load open verses — try again.");');
+    expect(load).toContain('setError(t("wave9.openVerseDesk.loadFailed"));');
   });
 
   it("a fresh load clears a stale error first, so recovery stops showing the old failure", () => {
@@ -55,17 +55,17 @@ describe("the desk load — a failed read is a failed load, never an empty desk"
 describe("render: loading, then error-gated empty, then the posts", () => {
   it("the empty copy can never render alongside a load error", () => {
     expect(desk).toContain(") : posts.length === 0 && !error ? (");
-    expect(desk).toContain("No open verses yet — post yours above, or check back when a creator opens a slot.");
+    expect(desk).toContain('t("wave9.openVerseDesk.noPosts")');
   });
 
   it("the error line renders above the list region", () => {
     expect(desk).toContain('{error && <p className="mt-4 text-sm text-red-400">{error}</p>}');
-    expect(desk.indexOf("{error &&")).toBeLessThan(desk.indexOf("No open verses yet"));
+    expect(desk.indexOf("{error &&")).toBeLessThan(desk.indexOf('t("wave9.openVerseDesk.noPosts")'));
   });
 });
 
 describe("the action rail already threw honestly — unchanged", () => {
   it("call() throws the server's message on a non-ok response", () => {
-    expect(desk).toContain('throw new Error(apiErrorMessage(data, "That didn\'t go through — try again."));');
+    expect(desk).toContain('throw new Error(apiErrorMessage(data, t("wave9.openVerseDesk.callFailed")));');
   });
 });

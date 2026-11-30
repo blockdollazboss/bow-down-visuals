@@ -28,12 +28,12 @@ const watch = read("../../pages/live-watch.tsx");
 describe("loading and error are their own truths", () => {
   it("loading has its own card and copy", () => {
     expect(panel).toContain('data-testid="live-shop-loading"');
-    expect(panel).toContain("Loading this stream's shop…");
+    expect(panel).toContain('t("wave9.liveShopPanel.loading")');
   });
 
   it("a failed read is an error card with a retry — never a silent empty", () => {
     expect(panel).toContain('data-testid="live-shop-error"');
-    expect(panel).toContain("Couldn't load this stream's shop.");
+    expect(panel).toContain('t("wave9.liveShopPanel.loadFailedTitle")');
     expect(panel).toContain("setRetryNonce((n) => n + 1)");
   });
 

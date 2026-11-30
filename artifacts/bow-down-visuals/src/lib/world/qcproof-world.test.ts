@@ -515,8 +515,8 @@ describe("Q175 flap + grammar — an oscillating crossing stays silent; the entr
     expect(line).toBe("You walked into The King's Hall.");
     expect(line).not.toContain("the The");
     // The page's one append site uses exactly this composition.
-    expect(worldPageSrc).toContain("body: `You walked into ${room.name}.`");
-    expect(worldPageSrc.split("You walked into ${room.name}").length - 1).toBe(1);
+    expect(worldPageSrc).toContain('body: t("wave9.worldPage.walkedInto", { room: room.name })');
+    expect(worldPageSrc.split('t("wave9.worldPage.walkedInto"').length - 1).toBe(1);
   });
 });
 

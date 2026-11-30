@@ -26,6 +26,6 @@ const src = read("./LiveCaptionsStudioPanel.tsx");
 describe("a speech failure names itself and offers the manual path", () => {
   it("the error state and its copy are pinned", () => {
     expect(src).toContain('speechState === "error"');
-    expect(src).toContain("Speech transcription hit a problem in this browser — type your lines below instead.");
+    expect(src).toContain('t("wave9.liveCaptionsStudioPanel.micErrorState")');
   });
 });

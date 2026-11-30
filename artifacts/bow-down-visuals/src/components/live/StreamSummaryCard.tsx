@@ -3,6 +3,7 @@ import { AlertTriangle, Loader2, RotateCcw } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/social-api";
 import { formatBucs } from "@/lib/visual-bucs";
+import { useTranslation } from "react-i18next";
 
 /* ─── Post-stream summary ─────────────────────────────────────────────────
    Shown on the ended stream's watch page — to its owner (the API
@@ -37,6 +38,7 @@ function formatDuration(sec: number): string {
 
 export default function StreamSummaryCard({ streamId }: { streamId: string }) {
   const { user, getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const [state, setState] = useState<State>("loading");
   const [summary, setSummary] = useState<SummaryDto | null>(null);
   const [nonce, setNonce] = useState(0);
@@ -74,7 +76,7 @@ export default function StreamSummaryCard({ streamId }: { streamId: string }) {
   if (state === "loading") {
     return (
       <div className="mt-4 flex items-center gap-2 rounded-2xl border border-[#C9A84C]/25 bg-[#0d0a04] p-4 text-sm text-white/60" data-testid="stream-summary-loading">
-        <Loader2 className="h-4 w-4 animate-spin text-amber-400" /> Loading your stream summary…
+        <Loader2 className="h-4 w-4 animate-spin text-amber-400" /> {t("wave9.streamSummaryCard.loading")}
       </div>
     );
   }
@@ -82,26 +84,26 @@ export default function StreamSummaryCard({ streamId }: { streamId: string }) {
     return (
       <div className="mt-4 rounded-2xl border border-[#C9A84C]/25 bg-[#0d0a04] p-4" data-testid="stream-summary-error">
         <p className="flex items-center gap-2 text-sm font-bold text-white">
-          <AlertTriangle className="h-4 w-4 text-amber-400" /> Your stream summary couldn&rsquo;t load.
+          <AlertTriangle className="h-4 w-4 text-amber-400" /> {t("wave9.streamSummaryCard.loadError")}
         </p>
         <button
           type="button"
           onClick={() => setNonce((n) => n + 1)}
           className="mt-2 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-1.5 text-xs font-bold text-black transition hover:scale-105"
         >
-          <RotateCcw className="h-3.5 w-3.5" /> Try again
+          <RotateCcw className="h-3.5 w-3.5" /> {t("wave9.streamSummaryCard.tryAgain")}
         </button>
       </div>
     );
   }
 
   const stats: Array<{ label: string; value: string }> = [
-    { label: "Duration", value: formatDuration(summary.durationSec) },
-    { label: "Peak viewers", value: String(summary.peakViewers) },
-    { label: "Average viewers", value: summary.averageViewers === null ? "Unavailable" : String(summary.averageViewers) },
-    { label: "Chat messages", value: String(summary.chatMessageCount) },
-    { label: "Tips", value: summary.tipCount > 0 ? `${formatBucs(summary.tipsTotalVb)} · ${summary.tipCount} tip${summary.tipCount === 1 ? "" : "s"}` : "0" },
-    { label: "New followers", value: String(summary.newFollowers) },
+    { label: t("wave9.streamSummaryCard.duration"), value: formatDuration(summary.durationSec) },
+    { label: t("wave9.streamSummaryCard.peakViewers"), value: String(summary.peakViewers) },
+    { label: t("wave9.streamSummaryCard.averageViewers"), value: summary.averageViewers === null ? t("wave9.streamSummaryCard.unavailable") : String(summary.averageViewers) },
+    { label: t("wave9.streamSummaryCard.chatMessages"), value: String(summary.chatMessageCount) },
+    { label: t("wave9.streamSummaryCard.tips"), value: summary.tipCount > 0 ? t("wave9.streamSummaryCard.tipsValue", { total: formatBucs(summary.tipsTotalVb), count: summary.tipCount, tipWord: summary.tipCount === 1 ? t("wave9.streamSummaryCard.tipSingular") : t("wave9.streamSummaryCard.tipPlural") }) : "0" },
+    { label: t("wave9.streamSummaryCard.newFollowers"), value: String(summary.newFollowers) },
   ];
 
   return (
@@ -109,7 +111,7 @@ export default function StreamSummaryCard({ streamId }: { streamId: string }) {
       className="mt-4 rounded-2xl border border-[#C9A84C]/25 bg-[#0d0a04] p-4 text-white"
       data-testid="stream-summary"
     >
-      <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">Stream summary</h3>
+      <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">{t("wave9.streamSummaryCard.heading")}</h3>
       <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">

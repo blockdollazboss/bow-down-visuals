@@ -1,6 +1,7 @@
 import { Coins, Crown, FlaskConical, UserPlus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ALERT_DISPLAY_MS, type OverlayAlertData } from "@/lib/stream-overlay-client";
+import { useTranslation } from "react-i18next";
 
 /* ─── Overlay alert card (stack900 lane C2) ───────────────────────────────
    The pop a viewer sees on the creator's program output when a tip
@@ -19,10 +20,10 @@ const KIND_PRESENTATION: Record<
   OverlayAlertData["kind"],
   { icon: LucideIcon; eyebrow: string }
 > = {
-  tip: { icon: Coins, eyebrow: "New tip" },
-  follow: { icon: UserPlus, eyebrow: "New follower" },
-  member: { icon: Crown, eyebrow: "New member" },
-  test: { icon: FlaskConical, eyebrow: "Test alert" },
+  tip: { icon: Coins, eyebrow: "wave9.overlayAlertCard.tipEyebrow" },
+  follow: { icon: UserPlus, eyebrow: "wave9.overlayAlertCard.followEyebrow" },
+  member: { icon: Crown, eyebrow: "wave9.overlayAlertCard.memberEyebrow" },
+  test: { icon: FlaskConical, eyebrow: "wave9.overlayAlertCard.testEyebrow" },
 };
 
 const OVERLAY_ALERT_CSS = `
@@ -42,6 +43,7 @@ export function OverlayAlertCard({
   style: "dark" | "light";
 }) {
   const { icon: Icon, eyebrow } = KIND_PRESENTATION[alert.kind];
+  const { t } = useTranslation();
   const light = style === "light";
   return (
     <div
@@ -66,7 +68,7 @@ export function OverlayAlertCard({
           className="text-[11px] font-black uppercase tracking-[0.18em]"
           style={{ color: light ? "#7A5A12" : "#E8C86A" }}
         >
-          {eyebrow}
+          {t(eyebrow)}
         </span>
         {alert.test && (
           <span
@@ -77,7 +79,7 @@ export function OverlayAlertCard({
               color: light ? "#FBF6E9" : "#12100C",
             }}
           >
-            Test
+            {t("wave9.overlayAlertCard.testBadge")}
           </span>
         )}
       </div>

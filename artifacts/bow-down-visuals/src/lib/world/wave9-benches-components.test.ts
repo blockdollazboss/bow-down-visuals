@@ -26,6 +26,10 @@ const BENCHES: Array<{
   feature?: string;
   /** The feature named in the out-of-Bucs line (defaults to feature). */
   noticesFeature?: string;
+  /** The t() call when the feature name is keyed (else the literal is pinned). */
+  featureCall?: string;
+  /** The t() call for the out-of-Bucs line when it differs from featureCall. */
+  noticesCall?: string;
   /** The run control's testid when it isn't the shared run button
    *  (the recipes bench runs from its recipe chips). */
   runTestId?: string;
@@ -35,9 +39,9 @@ const BENCHES: Array<{
   { name: "Wave9BeatsBench", source: videoBenches, testId: "world-wave9-beats-bench", path: "/api/wave9b/beats/detect", costFn: "wave9BeatsCost()" },
   { name: "Wave9TemplatesBench", source: videoBenches, testId: "world-wave9-templates-bench", path: "/api/wave9b/templates/apply", costFn: "wave9TemplatesCost()", runTestId: "world-wave9-templates-run-jumpcut-vlog" },
   { name: "Wave9BgChargeBench", source: videoBenches, testId: "world-wave9-bg-bench", path: "/api/wave9b/bg/charge", costFn: "wave9BgChargeCost()" },
-  { name: "Wave9DirectBench", source: videoBenches, testId: "world-wave9-direct-bench", path: "/api/wave9c/direct/edit", costFn: "wave9DirectCost()", feature: "Voice-Directed Edits" },
-  { name: "Wave9CameraBench", source: videoBenches, testId: "world-wave9-camera-bench", path: "/api/wave9d/camera/prompt", costFn: "wave9CameraCost()", feature: "Camera Move Planner" },
-  { name: "Wave9DirectorBench", source: videoBenches, testId: "world-wave9-director-bench", path: "/api/wave9d/director/plan", costFn: "wave9DirectorCost()", feature: "Character Director — Shot Plan", noticesFeature: "Character Director" },
+  { name: "Wave9DirectBench", source: videoBenches, testId: "world-wave9-direct-bench", path: "/api/wave9c/direct/edit", costFn: "wave9DirectCost()", feature: "Voice-Directed Edits", featureCall: 't("wave9.videoBenches.voiceDirectedEditsFeature")' },
+  { name: "Wave9CameraBench", source: videoBenches, testId: "world-wave9-camera-bench", path: "/api/wave9d/camera/prompt", costFn: "wave9CameraCost()", feature: "Camera Move Planner", featureCall: 't("wave9.videoBenches.cameraMovePlannerFeature")' },
+  { name: "Wave9DirectorBench", source: videoBenches, testId: "world-wave9-director-bench", path: "/api/wave9d/director/plan", costFn: "wave9DirectorCost()", feature: "Character Director — Shot Plan", noticesFeature: "Character Director", featureCall: 't("wave9.videoBenches.characterDirectorShotPlanFeature")', noticesCall: 't("wave9.videoBenches.characterDirectorFeature")' },
 ];
 
 describe("the bench shapes", () => {
@@ -72,8 +76,8 @@ describe("every run rides the confirmed-spend seam at the registry price", () =>
       expect(b.source, b.name).toContain("overrideCost: cost");
       expect(b.source, b.name).toContain("res.status === 402");
       if (b.feature) {
-        expect(b.source, b.name).toContain(`overrideFeature: "${b.feature}"`);
-        expect(b.source, b.name).toContain(`feature="${b.noticesFeature ?? b.feature}"`);
+        expect(b.source, b.name).toContain(b.featureCall ? `overrideFeature: ${b.featureCall}` : `overrideFeature: "${b.feature}"`);
+        expect(b.source, b.name).toContain(b.noticesCall ? `feature={${b.noticesCall}}` : b.featureCall ? `feature={${b.featureCall}}` : `feature="${b.noticesFeature ?? b.feature}"`);
       }
     }
   });

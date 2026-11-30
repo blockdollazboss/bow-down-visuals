@@ -6,6 +6,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { loginPathWithNext } from "@/lib/auth-next";
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
+import { useTranslation } from "react-i18next";
 import {
   LIVE_STREAM_SHOP_PATH,
   LIVE_SHOP_CHECKOUT_PATH,
@@ -57,6 +58,7 @@ export default function LiveShopPanel({
   streamId: string;
   broadcastLive: boolean;
 }) {
+  const { t } = useTranslation();
   const { user, getAccessToken } = useAuth();
   const tokenFnRef = useRef(getAccessToken);
   tokenFnRef.current = getAccessToken;
@@ -160,7 +162,7 @@ export default function LiveShopPanel({
       }
       if (outcome.kind === "confirmed") {
         setBuySecret(null);
-        say("Payment confirmed — your purchase is complete.", "ok");
+        say(t("wave9.liveShopPanel.paymentConfirmed"), "ok");
         const s = await fetchShop().catch(() => null);
         if (s) setShop(s);
       } else if (outcome.kind === "refunded" || outcome.kind === "refused") {
@@ -206,7 +208,7 @@ export default function LiveShopPanel({
         }),
       });
       const data = await res.json().catch(() => ({}));
-      const outcome = liveShopCheckoutOutcome(res.ok, res.status, data, "Checkout failed. Try again in a moment.");
+      const outcome = liveShopCheckoutOutcome(res.ok, res.status, data, t("wave9.liveShopPanel.checkoutFailed"));
       if (outcome.kind === "embedded") {
         if (outcome.sessionId) {
           try {
@@ -216,7 +218,7 @@ export default function LiveShopPanel({
           }
         }
         setBuySecret(outcome.clientSecret);
-        say("Finish paying right here — your purchase confirms the moment the payment lands.", "ok");
+        say(t("wave9.liveShopPanel.finishPaying"), "ok");
       } else if (outcome.kind === "hosted") {
         if (outcome.sessionId) {
           try {
@@ -226,7 +228,7 @@ export default function LiveShopPanel({
           }
         }
         window.open(outcome.url, "_blank", "noopener,noreferrer");
-        say("Checkout opened in a new tab — come back here and we'll confirm your purchase.", "ok");
+        say(t("wave9.liveShopPanel.checkoutOpened"), "ok");
       } else if (outcome.kind === "stream-ended") {
         say(outcome.message, "warn");
         const s = await fetchShop().catch(() => null);
@@ -235,7 +237,7 @@ export default function LiveShopPanel({
         say(outcome.message, "warn");
       }
     } catch {
-      say("Checkout failed. Try again in a moment.", "warn");
+      say(t("wave9.liveShopPanel.checkoutFailed"), "warn");
     } finally {
       setBusyId(null);
     }
@@ -248,7 +250,7 @@ export default function LiveShopPanel({
         data-testid="live-shop-loading"
       >
         <Loader2 className="h-4 w-4 animate-spin text-amber-400" />
-        Loading this stream's shop…
+        {t("wave9.liveShopPanel.loading")}
       </div>
     );
   }
@@ -261,15 +263,15 @@ export default function LiveShopPanel({
       >
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-red-100">Couldn't load this stream's shop.</p>
-          <p className="mt-0.5 text-xs text-red-100/60">The stream itself is fine — its shop just couldn't load right now.</p>
+          <p className="text-sm font-bold text-red-100">{t("wave9.liveShopPanel.loadFailedTitle")}</p>
+          <p className="mt-0.5 text-xs text-red-100/60">{t("wave9.liveShopPanel.loadFailedBlurb")}</p>
         </div>
         <button
           type="button"
           onClick={() => setRetryNonce((n) => n + 1)}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-red-300/30 px-3 py-1.5 text-xs font-bold text-red-100 transition hover:bg-red-400/10"
         >
-          <RotateCcw className="h-3.5 w-3.5" /> Try again
+          <RotateCcw className="h-3.5 w-3.5" /> {t("wave9.liveShopPanel.tryAgain")}
         </button>
       </div>
     );
@@ -296,14 +298,14 @@ export default function LiveShopPanel({
           data-testid="live-shop-buy"
         >
           {busyId === p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShoppingBag className="h-3.5 w-3.5" />}
-          Buy {p.price}
+          {t("wave9.liveShopPanel.buyButton", { price: p.price })}
         </button>
       );
     }
     if (mode === "signin") {
       return (
         <Link href={signInHref} className={goldBtn} data-testid="live-shop-signin">
-          Sign in to buy
+          {t("wave9.liveShopPanel.signInToBuy")}
         </Link>
       );
     }
@@ -330,7 +332,7 @@ export default function LiveShopPanel({
           <span className="truncate">{p.name}</span>
           {pinned && (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#C9A84C]/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#e8c86a]">
-              <Pin className="h-3 w-3" /> Pinned
+              <Pin className="h-3 w-3" /> {t("wave9.liveShopPanel.pinned")}
             </span>
           )}
         </p>
@@ -348,16 +350,16 @@ export default function LiveShopPanel({
     >
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="inline-flex items-center gap-2 text-base font-black">
-          <ShoppingBag className="h-4 w-4 text-[#e8c86a]" /> Live Shopping
+          <ShoppingBag className="h-4 w-4 text-[#e8c86a]" /> {t("wave9.liveShopPanel.title")}
         </h2>
         {mode !== "ended" && (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> Live
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> {t("wave9.liveShopPanel.liveBadge")}
           </span>
         )}
         {shop.testMode && (
           <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/40">
-            Test mode
+            {t("wave9.liveShopPanel.testMode")}
           </span>
         )}
         {mode === "manage" && (
@@ -366,7 +368,7 @@ export default function LiveShopPanel({
             className="ml-auto text-xs font-bold text-[#e8c86a] hover:underline"
             data-testid="live-shop-manage-link"
           >
-            Manage in Live Shopping
+            {t("wave9.liveShopPanel.manageLink")}
           </Link>
         )}
       </div>
@@ -378,7 +380,7 @@ export default function LiveShopPanel({
       )}
       {mode === "manage" && (
         <p className="mt-3 text-xs leading-relaxed text-white/50" data-testid="live-shop-manage-copy">
-          This is your shop on this stream — viewers see these items with a Buy button. Pin or unpin from Live Shopping.
+          {t("wave9.liveShopPanel.manageCopy")}
         </p>
       )}
 
@@ -403,7 +405,7 @@ export default function LiveShopPanel({
           <p className={`text-xs leading-relaxed ${noteTone === "ok" ? "text-green-100/85" : "text-amber-100/85"}`}>
             {note}
           </p>
-          <button type="button" onClick={() => setNote(null)} className="ml-auto shrink-0 text-white/40 hover:text-white" aria-label="Dismiss">
+          <button type="button" onClick={() => setNote(null)} className="ml-auto shrink-0 text-white/40 hover:text-white" aria-label={t("wave9.liveShopPanel.dismiss")}>
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -413,7 +415,7 @@ export default function LiveShopPanel({
         <div className="mt-4 space-y-2" data-testid="live-shop-embedded-checkout">
           <EmbeddedSessionCheckout clientSecret={buySecret} />
           <button type="button" onClick={() => setBuySecret(null)} className="text-xs text-white/40 hover:text-white">
-            Close — nothing is charged until you finish paying
+            {t("wave9.liveShopPanel.closeCheckout")}
           </button>
         </div>
       )}

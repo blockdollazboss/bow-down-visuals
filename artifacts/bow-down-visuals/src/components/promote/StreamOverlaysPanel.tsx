@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { useTranslation } from "react-i18next";
 
 /* ─── Stream overlays desk (stack900 lane C2) ─────────────────────────────
    The Promote-side home for the widgets that live OUTSIDE the
@@ -45,6 +46,7 @@ function OverlayLinkRow({
   copyTestId: string;
   isLight: boolean;
 }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -74,7 +76,7 @@ function OverlayLinkRow({
           }`}
         >
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? "Copied" : "Copy link"}
+          {copied ? t("wave9.streamOverlaysPanel.copiedLabel") : t("wave9.streamOverlaysPanel.copyLinkLabel")}
         </button>
       </div>
       <p className={`mt-0.5 text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
@@ -93,6 +95,7 @@ function OverlayLinkRow({
 }
 
 export function StreamOverlaysPanel() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { user, getAccessToken } = useAuth();
   const [loadState, setLoadState] = useState<LoadState>("loading");
@@ -137,11 +140,11 @@ export function StreamOverlaysPanel() {
       const body = (await res.json()) as { delivered: number };
       setNote(
         body.delivered > 0
-          ? "Test alert sent — look at your stream overlay, it's popping right now."
-          : "Test alert sent. Open one of your overlay links in a browser tab to see it pop.",
+          ? t("wave9.streamOverlaysPanel.testDelivered")
+          : t("wave9.streamOverlaysPanel.testNotDelivered"),
       );
     } catch {
-      setNote("The test alert couldn't be sent. Try again in a moment.");
+      setNote(t("wave9.streamOverlaysPanel.testFailed"));
     } finally {
       setBusy(null);
     }
@@ -162,9 +165,9 @@ export function StreamOverlaysPanel() {
       if (!res.ok) throw new Error("reset failed");
       setDesk((await res.json()) as OverlayDesk);
       setResetArmed(false);
-      setNote("Fresh links made. Your old overlay links have stopped working — paste the new ones into your streaming app.");
+      setNote(t("wave9.streamOverlaysPanel.resetDone"));
     } catch {
-      setNote("The new links couldn't be made. Try again in a moment.");
+      setNote(t("wave9.streamOverlaysPanel.resetFailed"));
     } finally {
       setBusy(null);
     }
@@ -189,51 +192,50 @@ export function StreamOverlaysPanel() {
       <div className="flex items-center gap-2">
         <MonitorPlay className="h-5 w-5 text-[#d4af37]" />
         <h3 className={`text-base font-black ${isLight ? "text-[#2a1e07]" : "text-white"}`}>
-          Widgets for your stream
+          {t("wave9.streamOverlaysPanel.heading")}
         </h3>
       </div>
       <p className={`mt-1 text-sm font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>
-        Copy the link, paste it into your streaming app as a browser source, and your tips and
-        fans show up live on screen. The song you&rsquo;re playing shows there too.
+        {t("wave9.streamOverlaysPanel.intro")}
       </p>
 
       {!user ? (
-        <p className={`mt-4 ${noteCls}`}>Sign in and your personal overlay links appear here.</p>
+        <p className={`mt-4 ${noteCls}`}>{t("wave9.streamOverlaysPanel.signInNote")}</p>
       ) : loadState === "loading" ? (
         <p data-testid="overlays-loading" className={`mt-4 inline-flex items-center gap-2 ${noteCls}`}>
-          <Loader2 className="h-4 w-4 animate-spin" /> Getting your overlay links…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("wave9.streamOverlaysPanel.loadingLinks")}
         </p>
       ) : loadState === "error" || !desk ? (
         <div className="mt-4">
           <p data-testid="overlays-error" className={`font-bold ${isLight ? "text-[#8a3324]" : "text-red-300"}`}>
-            Your overlay links couldn&rsquo;t load.
+            {t("wave9.streamOverlaysPanel.loadFailed")}
           </p>
           <button type="button" onClick={() => void load()} className={`mt-2 ${actionCls}`}>
-            Try again
+            {t("wave9.streamOverlaysPanel.tryAgain")}
           </button>
         </div>
       ) : (
         <>
           <div className="mt-4 flex flex-col gap-3">
             <OverlayLinkRow
-              label="Tip & fan alerts"
-              hint="Pops on your stream when a tip lands, a fan follows, or a member joins."
+              label={t("wave9.streamOverlaysPanel.alertsLabel")}
+              hint={t("wave9.streamOverlaysPanel.alertsHint")}
               url={`${origin}${desk.paths.alerts}`}
               testId="overlay-link-alerts"
               copyTestId="overlay-copy-alerts"
               isLight={isLight}
             />
             <OverlayLinkRow
-              label="Tip goal bar"
-              hint="Your tip goal, filling up live. Set the goal itself in the Go Live studio — the bar follows it on its own."
+              label={t("wave9.streamOverlaysPanel.goalLabel")}
+              hint={t("wave9.streamOverlaysPanel.goalHint")}
               url={`${origin}${desk.paths.goal}`}
               testId="overlay-link-goal"
               copyTestId="overlay-copy-goal"
               isLight={isLight}
             />
             <OverlayLinkRow
-              label="Now playing"
-              hint="The track on your program right now, named as it plays. Play a song from your library in the Go Live studio and this card follows it."
+              label={t("wave9.streamOverlaysPanel.nowPlayingLabel")}
+              hint={t("wave9.streamOverlaysPanel.nowPlayingHint")}
               url={`${origin}${desk.paths.nowPlaying}`}
               testId="overlay-link-now-playing"
               copyTestId="overlay-copy-now-playing"
@@ -254,7 +256,7 @@ export function StreamOverlaysPanel() {
               ) : (
                 <FlaskConical className="h-4 w-4" />
               )}
-              Send a test alert
+              {t("wave9.streamOverlaysPanel.sendTestAlert")}
             </button>
             <button
               type="button"
@@ -268,22 +270,20 @@ export function StreamOverlaysPanel() {
               ) : (
                 <RefreshCcw className="h-4 w-4" />
               )}
-              {resetArmed ? "Tap again to make fresh links" : "Reset my links"}
+              {resetArmed ? t("wave9.streamOverlaysPanel.resetArmedLabel") : t("wave9.streamOverlaysPanel.resetLabel")}
             </button>
           </div>
 
           <p className={`mt-3 inline-flex items-start gap-1.5 ${noteCls}`}>
             <BellRing className="mt-px h-3.5 w-3.5 shrink-0 text-[#d4af37]" />
             <span>
-              Keep these links private — anyone holding one can see your alerts pop. If a link
-              ever leaks, reset it here and every old link stops working at once.
+              {t("wave9.streamOverlaysPanel.keepPrivate")}
             </span>
           </p>
           <p className={`mt-2 inline-flex items-start gap-1.5 ${noteCls}`}>
             <Target className="mt-px h-3.5 w-3.5 shrink-0 text-[#d4af37]" />
             <span>
-              Streaming from inside Bow Down instead? The same widgets are built into the Go Live
-              studio — nothing to paste.
+              {t("wave9.streamOverlaysPanel.studioBuiltIn")}
             </span>
           </p>
           {note && (

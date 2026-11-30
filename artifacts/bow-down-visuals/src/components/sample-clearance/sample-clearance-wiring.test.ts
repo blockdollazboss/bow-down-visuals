@@ -55,7 +55,7 @@ describe("sample clearance panel contract", () => {
   });
 
   it("offers alternatives as offers, linked to the Beats Marketplace", () => {
-    expect(panel).toMatch(/Cleared-loop alternatives/);
+    expect(panel).toMatch(/wave9\.sampleClearance\.alternativesHeading/);
     expect(panel).toMatch(/Beats Marketplace/);
     expect(panel).not.toMatch(/auto-?swap|automatically replace/i);
   });
@@ -63,7 +63,7 @@ describe("sample clearance panel contract", () => {
   it("moves no money: no price or charge copy", () => {
     const lower = panel.toLowerCase();
     expect(lower).not.toMatch(/\$\d|price:|credits to|charge of/);
-    expect(panel).toMatch(/Declaring is free/);
+    expect(panel).toMatch(/wave9\.sampleClearance\.introAfter/);
   });
 
   it("designs both themes", () => {
@@ -72,6 +72,6 @@ describe("sample clearance panel contract", () => {
   });
 
   it("has an honest empty state", () => {
-    expect(panel).toMatch(/No samples declared on this track yet/);
+    expect(panel).toMatch(/wave9\.sampleClearance\.noSamples/);
   });
 });

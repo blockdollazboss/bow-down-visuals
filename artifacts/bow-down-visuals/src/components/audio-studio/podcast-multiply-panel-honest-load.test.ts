@@ -30,7 +30,7 @@ const src = read("./PodcastMultiplyPanel.tsx");
 describe("the kit applies only from an ok response carrying its id", () => {
   it("the gate and both honest failure lines are pinned", () => {
     expect(src).toContain("if (!res.ok || !data.kitId) {");
-    expect(src).toContain('setError(apiErrorMessage(data, "The publish kit couldn\'t be built — nothing was charged for a kit you didn\'t get."));');
-    expect(src).toContain('setError("Network hiccup — the kit wasn\'t built.");');
+    expect(src).toContain('setError(apiErrorMessage(data, t("wave9.podcastMultiplyPanel.kitBuildFailed")));');
+    expect(src).toContain('setError(t("wave9.podcastMultiplyPanel.networkHiccup"));');
   });
 });

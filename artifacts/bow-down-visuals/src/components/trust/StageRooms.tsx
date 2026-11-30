@@ -1,6 +1,7 @@
 import { apiErrorMessage, plainErrorText } from "../../lib/api-error";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 
 /* #6 Stage audio rooms. Presence is the socket's truth: the peer list
    is whatever the room says it is. Voice is a small WebRTC mesh
@@ -12,6 +13,7 @@ interface Peer { peerId: string; displayName: string; role: string; guest: boole
 
 export function StageRooms() {
   const { getAccessToken, user } = useAuth();
+  const { t } = useTranslation();
   const [rooms, setRooms] = useState<any[]>([]);
   const [title, setTitle] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -35,18 +37,18 @@ export function StageRooms() {
       if (!res.ok) throw new Error("rooms load failed");
       const j = await res.json();
       setRooms(j.rooms ?? []);
-    } catch { setErr("Could not load rooms."); }
+    } catch { setErr(t("wave9.stageRooms.loadFailed")); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
   async function create() {
     try {
-      const t = await getAccessToken();
-      const res = await fetch("/api/stage-rooms", { method: "POST", headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify({ title: title.trim() }) });
+      const token = await getAccessToken();
+      const res = await fetch("/api/stage-rooms", { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ title: title.trim() }) });
       const j = await res.json();
-      if (!res.ok) throw new Error(apiErrorMessage(j, "Could not open the room."));
+      if (!res.ok) throw new Error(apiErrorMessage(j, t("wave9.stageRooms.openFailed")));
       setTitle(""); void load(); join(j.room);
-    } catch (e) { setErr(plainErrorText(e, "Could not open the room.")); }
+    } catch (e) { setErr(plainErrorText(e, t("wave9.stageRooms.openFailed"))); }
   }
 
   function peerPc(peerId: string, stream: MediaStream | null): RTCPeerConnection {
@@ -69,9 +71,9 @@ export function StageRooms() {
   async function join(room: any) {
     leave();
     setActive(room); setPeers([]); setChat([]); setDenied(null);
-    const t = await getAccessToken().catch(() => null);
+    const token = await getAccessToken().catch(() => null);
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const ws = new WebSocket(`${proto}//${window.location.host}/api/stage-rooms/${room.id}/ws${t ? `?token=${encodeURIComponent(t)}` : ""}`);
+    const ws = new WebSocket(`${proto}//${window.location.host}/api/stage-rooms/${room.id}/ws${token ? `?token=${encodeURIComponent(token)}` : ""}`);
     wsRef.current = ws;
     ws.onmessage = async (ev) => {
       const m = JSON.parse(String(ev.data));
@@ -81,7 +83,7 @@ export function StageRooms() {
       else if (m.type === "peer.role") setPeers((p) => p.map((x) => (x.peerId === m.peerId ? { ...x, role: m.role, voice: m.voice } : x)));
       else if (m.type === "peer.say") setChat((c) => [...c.slice(-49), { from: m.displayName, body: m.body }]);
       else if (m.type === "denied" || m.type === "voice.denied") setDenied(m.reason);
-      else if (m.type === "room_full") setErr(`That room is full — ${m.cap} people is the room limit.`);
+      else if (m.type === "room_full") setErr(t("wave9.stageRooms.roomFull", { cap: m.cap }));
       else if (m.type === "voice.signal" && m.from) {
         const pc = peerPc(m.from, streamRef.current);
         const d = m.data ?? {};
@@ -101,7 +103,7 @@ export function StageRooms() {
     setDenied(null);
     try {
       streamRef.current = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch { setDenied("Microphone access was denied — check your browser's mic permission for this site."); return; }
+    } catch { setDenied(t("wave9.stageRooms.micDenied")); return; }
     wsRef.current?.send(JSON.stringify({ type: "voice.join" }));
     // Offer to everyone already in the mesh on the next tick; answers flow back through voice.signal.
     setTimeout(() => {
@@ -133,27 +135,25 @@ export function StageRooms() {
 
   return (
     <section className={card}>
-      <h2 className="text-lg font-black tracking-tight">Stage — live audio rooms</h2>
+      <h2 className="text-lg font-black tracking-tight">{t("wave9.stageRooms.heading")}</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Open a room, talk live, bring listeners up to speak. Rooms hold 25 people with up to 8 speakers at once —
-        voice runs peer-to-peer (STUN only, no relay), so a strict network can still block a voice connection.
-        Guests can listen; speaking and chatting need a sign-in and a promotion from the host.
+        {t("wave9.stageRooms.blurb")}
       </p>
       {err && <p className="mt-2 text-sm text-destructive">{err}</p>}
       {!active && (
         <>
           {user && (
             <div className="mt-4 flex gap-2">
-              <input aria-label="Room title — e.g. New song listening party" className={input} placeholder="Room title — e.g. New song listening party" value={title} onChange={(e) => setTitle(e.target.value)} />
-              <button type="button" className={btn} onClick={create} disabled={!title.trim()}>Open room</button>
+              <input aria-label={t("wave9.stageRooms.roomTitle")} className={input} placeholder={t("wave9.stageRooms.roomTitle")} value={title} onChange={(e) => setTitle(e.target.value)} />
+              <button type="button" className={btn} onClick={create} disabled={!title.trim()}>{t("wave9.stageRooms.openRoom")}</button>
             </div>
           )}
           <div className="mt-4 grid gap-2">
-            {rooms.length === 0 && <p className="text-sm text-muted-foreground">No rooms are open right now.</p>}
+            {rooms.length === 0 && <p className="text-sm text-muted-foreground">{t("wave9.stageRooms.noRooms")}</p>}
             {rooms.map((r) => (
               <div key={r.id} className="flex items-center justify-between rounded-xl border border-border px-4 py-3 text-sm">
-                <span><strong>{r.title}</strong> · {(r.livePeers ?? []).length} in the room</span>
-                <button type="button" className={ghost} onClick={() => join(r)}>Join</button>
+                <span><strong>{r.title}</strong> · {t("wave9.stageRooms.inRoom", { count: (r.livePeers ?? []).length })}</span>
+                <button type="button" className={ghost} onClick={() => join(r)}>{t("wave9.stageRooms.join")}</button>
               </div>
             ))}
           </div>
@@ -163,29 +163,29 @@ export function StageRooms() {
         <div className="mt-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold">{active.title}</h3>
-            <button type="button" className={ghost} onClick={leave}>Leave room</button>
+            <button type="button" className={ghost} onClick={leave}>{t("wave9.stageRooms.leaveRoom")}</button>
           </div>
           {denied && <p className="mt-2 text-sm text-amber-500">{denied}</p>}
           <ul className="mt-3 grid gap-1 text-sm">
-            {me && <li>You — {me.role}{me.guest ? " (guest, listen only)" : ""}</li>}
+            {me && <li>{t("wave9.stageRooms.youLine", { role: me.role, guestSuffix: me.guest ? t("wave9.stageRooms.guestSuffix") : "" })}</li>}
             {peers.map((p) => (
               <li key={p.peerId} className="flex items-center gap-2">
-                <span>{p.displayName} — {p.role}{p.voice ? " · on mic" : ""}{p.guest ? " · guest" : ""}</span>
-                {iAmHost && p.role === "listener" && <button type="button" className={ghost} onClick={() => wsRef.current?.send(JSON.stringify({ type: "role.set", peerId: p.peerId, role: "speaker" }))}>Bring to stage</button>}
-                {iAmHost && p.role === "speaker" && <button type="button" className={ghost} onClick={() => wsRef.current?.send(JSON.stringify({ type: "role.set", peerId: p.peerId, role: "listener" }))}>Back to audience</button>}
+                <span>{p.displayName} — {p.role}{p.voice ? t("wave9.stageRooms.onMicSuffix") : ""}{p.guest ? t("wave9.stageRooms.guestTagSuffix") : ""}</span>
+                {iAmHost && p.role === "listener" && <button type="button" className={ghost} onClick={() => wsRef.current?.send(JSON.stringify({ type: "role.set", peerId: p.peerId, role: "speaker" }))}>{t("wave9.stageRooms.bringToStage")}</button>}
+                {iAmHost && p.role === "speaker" && <button type="button" className={ghost} onClick={() => wsRef.current?.send(JSON.stringify({ type: "role.set", peerId: p.peerId, role: "listener" }))}>{t("wave9.stageRooms.backToAudience")}</button>}
               </li>
             ))}
           </ul>
-          {me && me.role !== "listener" && !me.guest && <button type="button" className={`${btn} mt-3`} onClick={joinVoice}>Join voice</button>}
-          {me?.guest && <p className="mt-2 text-xs text-muted-foreground">You&apos;re listening as a guest — sign in and ask the host to bring you to the stage to speak.</p>}
+          {me && me.role !== "listener" && !me.guest && <button type="button" className={`${btn} mt-3`} onClick={joinVoice}>{t("wave9.stageRooms.joinVoice")}</button>}
+          {me?.guest && <p className="mt-2 text-xs text-muted-foreground">{t("wave9.stageRooms.guestNote")}</p>}
           <div className="mt-4 max-h-40 overflow-y-auto rounded-xl border border-border p-3 text-sm">
             {chat.map((c, i) => <p key={i}><strong>{c.from}:</strong> {c.body}</p>)}
-            {chat.length === 0 && <p className="text-muted-foreground">Room chat — say something.</p>}
+            {chat.length === 0 && <p className="text-muted-foreground">{t("wave9.stageRooms.chatEmpty")}</p>}
           </div>
           {user && (
             <div className="mt-2 flex gap-2">
-              <input aria-label="Message the room" className={input} value={say} onChange={(e) => setSay(e.target.value)} placeholder="Message the room" />
-              <button type="button" className={ghost} onClick={() => { if (say.trim()) { wsRef.current?.send(JSON.stringify({ type: "say", body: say.trim() })); setSay(""); } }}>Send</button>
+              <input aria-label={t("wave9.stageRooms.messageRoom")} className={input} value={say} onChange={(e) => setSay(e.target.value)} placeholder={t("wave9.stageRooms.messageRoom")} />
+              <button type="button" className={ghost} onClick={() => { if (say.trim()) { wsRef.current?.send(JSON.stringify({ type: "say", body: say.trim() })); setSay(""); } }}>{t("wave9.stageRooms.send")}</button>
             </div>
           )}
         </div>

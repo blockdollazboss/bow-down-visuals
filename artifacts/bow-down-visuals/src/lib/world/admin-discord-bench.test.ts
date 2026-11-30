@@ -77,7 +77,7 @@ describe("registration — the 17th bench", () => {
 
   it("the bench lives in the ops file and opens a Discord Bot section", () => {
     expect(ops).toContain("export function DiscordBench");
-    expect(ops).toContain('title="Discord Bot"');
+    expect(ops).toContain('title={t("wave9.adminOpsDesk.discordTitle")}');
   });
 });
 

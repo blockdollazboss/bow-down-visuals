@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { GraduationCap, Lock, Play, FileText, Eye, Loader2, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import {
   fetchCourseOutline,
   fetchCourseLearn,
@@ -19,6 +20,7 @@ import {
 
 export default function CourseOutline({ productId }: { productId: string }) {
   const { user, getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const [outline, setOutline] = useState<CourseOutlineDto | null>(null);
   const [notLive, setNotLive] = useState(false);
   const [previewLesson, setPreviewLesson] = useState<CourseLesson | null>(null);
@@ -55,13 +57,13 @@ export default function CourseOutline({ productId }: { productId: string }) {
   return (
     <section className="mt-8 rounded-2xl border border-primary/25 bg-white/[0.03] p-5">
       <h2 className="flex items-center gap-2 text-base font-black text-white">
-        <GraduationCap className="h-5 w-5 text-primary" /> Course curriculum
+        <GraduationCap className="h-5 w-5 text-primary" /> {t("wave9.courseOutline.curriculum")}
       </h2>
       <p className="mt-1 text-sm text-white/50">
         {curriculumSummary(outline.sections)}
         {outline.access === "purchased" || outline.access === "owner"
-          ? " · You own this course — it's waiting in My Courses."
-          : " · Buy once, learn forever. Lessons unlock on the schedule shown."}
+          ? ` · ${t("wave9.courseOutline.ownNote")}`
+          : ` · ${t("wave9.courseOutline.buyOnce")}`}
       </p>
 
       <div className="mt-4 space-y-5">
@@ -82,11 +84,11 @@ export default function CourseOutline({ productId }: { productId: string }) {
                         onClick={() => void openPreview(lesson.id)}
                         className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-bold text-primary hover:bg-primary/25"
                       >
-                        {previewLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Eye className="h-3 w-3" />} Free preview
+                        {previewLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Eye className="h-3 w-3" />} {t("wave9.courseOutline.freePreview")}
                       </button>
                     ) : (
                       <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-bold text-primary">
-                        <Eye className="h-3 w-3" /> Free preview
+                        <Eye className="h-3 w-3" /> {t("wave9.courseOutline.freePreview")}
                       </span>
                     )
                   ) : (
@@ -94,7 +96,7 @@ export default function CourseOutline({ productId }: { productId: string }) {
                   )}
                   {lesson.dripDayOffset > 0 && (
                     <span className="shrink-0 rounded-full border border-white/15 px-2 py-0.5 text-[11px] font-semibold text-white/50">
-                      Day {lesson.dripDayOffset}
+                      {t("wave9.courseOutline.dripDay", { day: lesson.dripDayOffset })}
                     </span>
                   )}
                 </li>
@@ -107,8 +109,8 @@ export default function CourseOutline({ productId }: { productId: string }) {
       {previewLesson && (
         <div className="mt-5 rounded-xl border border-primary/30 p-4">
           <p className="flex items-center gap-2 text-sm font-bold text-white">
-            <CheckCircle2 className="h-4 w-4 text-primary" /> Preview: {previewLesson.title}
-            <button type="button" onClick={() => setPreviewLesson(null)} className="ml-auto text-xs font-semibold text-white/40 hover:text-white">Close</button>
+            <CheckCircle2 className="h-4 w-4 text-primary" /> {t("wave9.courseOutline.previewTitle", { title: previewLesson.title })}
+            <button type="button" onClick={() => setPreviewLesson(null)} className="ml-auto text-xs font-semibold text-white/40 hover:text-white">{t("wave9.courseOutline.close")}</button>
           </p>
           {previewLesson.video && (
             <video controls preload="metadata" poster={previewLesson.video.thumbnailUrl ?? undefined} src={previewLesson.video.url} className="mt-3 w-full rounded-xl bg-black" />
@@ -119,12 +121,12 @@ export default function CourseOutline({ productId }: { productId: string }) {
 
       {(outline.access === "purchased" || outline.access === "owner") && (
         <Link href="/academy?tab=courses" className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-black">
-          <GraduationCap className="h-4 w-4" /> Go to My Courses
+          <GraduationCap className="h-4 w-4" /> {t("wave9.courseOutline.goToMyCourses")}
         </Link>
       )}
       {!user && (
         <p className="mt-3 text-xs text-white/40">
-          <Link href="/login" className="font-semibold text-primary hover:underline">Sign in</Link> to watch the free preview lesson.
+          <Link href="/login" className="font-semibold text-primary hover:underline">{t("wave9.courseOutline.signIn")}</Link> {t("wave9.courseOutline.watchPreview")}
         </p>
       )}
     </section>

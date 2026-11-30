@@ -47,7 +47,7 @@ describe("the toggle itself", () => {
     expect(desk).toContain('data-testid="world-team-vaults"');
     expect(desk).toContain('data-testid="world-team-vault-share-toggle"');
     expect(desk).toContain("aria-pressed={vault.shared}");
-    expect(desk).toContain('vault.shared ? "Unshare" : "Share"');
+    expect(desk).toContain('vault.shared ? t("wave9.teamDesk.unshare") : t("wave9.teamDesk.share")');
   });
 
   it("flips on the row's current sharing state, exactly like the page", () => {
@@ -66,8 +66,8 @@ describe("the toggle itself", () => {
     expect(handler).toContain("teamId: result.teamId");
     expect(handler).toContain("shared: result.teamId !== null");
     // A broken answer throws before any paint: state stays as it was.
-    expect(handler).toContain('if (!result) throw new Error("share shape")');
-    expect(handler.indexOf('throw new Error("share shape")')).toBeLessThan(paintAt);
+    expect(handler).toContain('if (!result) throw new Error(t("wave9.teamDeskErrors.shapeShare"))');
+    expect(handler.indexOf('throw new Error(t("wave9.teamDeskErrors.shapeShare"))')).toBeLessThan(paintAt);
   });
 
   it("the share never rides the charged rail — it is free", () => {
@@ -80,12 +80,12 @@ describe("the toggle itself", () => {
 describe("honest states", () => {
   it("a failed vault read is its own card with a retry, never a dressed-up empty list", () => {
     expect(desk).toContain('data-testid="world-team-vaults-error"');
-    expect(desk).toContain("Your vaults couldn&rsquo;t load");
+    expect(desk).toContain('t("wave9.teamDesk.vaultsLoadFailed")');
     expect(desk).toContain("onClick={() => void loadVaults()}");
   });
 
   it("the empty state is honest about owning no vaults", () => {
-    expect(desk).toContain("You don&rsquo;t own any artist vaults yet");
+    expect(desk).toContain('t("wave9.teamDesk.noVaults")');
   });
 });
 

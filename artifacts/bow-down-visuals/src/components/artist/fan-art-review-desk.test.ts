@@ -57,13 +57,13 @@ describe("FanArtReviewDesk — component wiring (source pins)", () => {
 
   it("a 404 is an honest empty desk (no creator profile yet); any other failure is error + retry", () => {
     expect(src).toContain('(e as { status?: number })?.status === 404');
-    expect(src).toContain("Your fan art queue couldn't load right now.");
+    expect(src).toContain('t("wave9.fanArtReviewDesk.loadFailed")');
     expect(src).toContain("onClick={() => setRetryNonce((n) => n + 1)}");
     expect(src).toContain("}, [retryNonce]);");
   });
 
   it("an empty queue says so plainly — no fake rows, no spinner", () => {
-    expect(src).toContain("No fan art yet. When a fan submits a piece from your profile's Gallery, it waits here for");
+    expect(src).toContain('t("wave9.fanArtReviewDesk.noFanArt")');
   });
 
   it("every row carries the artist's credit and the piece's live status", () => {
@@ -74,11 +74,11 @@ describe("FanArtReviewDesk — component wiring (source pins)", () => {
 
   it("the buttons on a row are exactly the legal decisions for that piece's state", () => {
     expect(src).toContain("fanArtActionsFor(piece.status).map((action) => {");
-    expect(src).toContain('approve: { label: "Approve — hang it on my wall"');
-    expect(src).toContain('reject: { label: "Reject"');
-    expect(src).toContain('revoke: { label: "Take down"');
+    expect(src).toContain('approve: { label: "wave9.fanArtReviewDesk.actionApprove"');
+    expect(src).toContain('reject: { label: "wave9.fanArtReviewDesk.actionReject"');
+    expect(src).toContain('revoke: { label: "wave9.fanArtReviewDesk.actionRevoke"');
     /* approving a taken-down piece is the undo, and says so */
-    expect(src).toContain('"Put it back up"');
+    expect(src).toContain('t("wave9.fanArtReviewDesk.putBackUp")');
   });
 
   it("a decision goes to the review door with the piece id and the action, and the row updates from the answer", () => {
@@ -87,7 +87,7 @@ describe("FanArtReviewDesk — component wiring (source pins)", () => {
   });
 
   it("the waiting badge and the post-decision recount both count pending pieces only", () => {
-    expect(src).toContain("{pendingCount} waiting");
+    expect(src).toContain('t("wave9.fanArtReviewDesk.waiting", { count: pendingCount })');
     expect(src).toContain("setPendingCount(next.filter((p) => p.status === \"pending\").length);");
   });
 
@@ -98,7 +98,7 @@ describe("FanArtReviewDesk — component wiring (source pins)", () => {
   });
 
   it("a failed decision surfaces as an alert and is never swallowed", () => {
-    expect(src).toContain("setActionError(plainErrorText(e, \"That decision didn't save. Please try again.\"));");
+    expect(src).toContain("setActionError(plainErrorText(e, t(\"wave9.fanArtReviewDesk.decisionFailed\")));");
     expect(src).toContain('role="alert"');
   });
 });

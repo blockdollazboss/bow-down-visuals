@@ -285,7 +285,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
         throw new Error(message);
       }
       const parsedList = parseTeamList(raw);
-      if (!parsedList) throw new Error("teams shape");
+      if (!parsedList) throw new Error(t("wave9.teamDeskErrors.shapeTeams"));
       setList(parsedList);
 
       const active = activeTeamFromList(parsedList.teams);
@@ -297,7 +297,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
         return;
       }
       const parsedDetail = parseTeamDetail(await api(teamDetailPath(active.id)));
-      if (!parsedDetail) throw new Error("team shape");
+      if (!parsedDetail) throw new Error(t("wave9.teamDeskErrors.shapeTeam"));
       setDetail(parsedDetail);
       setRenameName(parsedDetail.team.name);
       if (isTeamAdmin(parsedDetail.myRole)) {
@@ -362,7 +362,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
         body: JSON.stringify(buildVaultSharePayload(sharing)),
       });
       const result = parseVaultShareResult(data);
-      if (!result) throw new Error("share shape");
+      if (!result) throw new Error(t("wave9.teamDeskErrors.shapeShare"));
       setVaults((prev) =>
         prev
           ? prev.map((v) =>
@@ -372,7 +372,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
             )
           : prev,
       );
-      setNote(sharing ? "Vault shared with the team." : "Vault unshared.");
+      setNote(sharing ? t("wave9.teamDesk.vaultShared") : t("wave9.teamDesk.vaultUnshared"));
     });
   }
 
@@ -497,7 +497,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildFundPayload(amount, fundIdempotencyKey())),
         overrideCost: amount,
-        overrideFeature: "Team Pool Funding",
+        overrideFeature: t("wave9.teamDesk.teamPoolFundingFeature"),
       });
       if (res === null) return;
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
@@ -509,7 +509,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
         throw new Error(apiErrorMessage(data, t("worldTeamLegal.teamRequestFailed", { status: res.status })));
       }
       const result = parseFundResult(data);
-      if (!result) throw new Error("fund shape");
+      if (!result) throw new Error(t("wave9.teamDeskErrors.shapeFund"));
       setFundAmount("");
       await loadAll();
       setNote(
@@ -646,7 +646,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
      a signed-in member with no team whose canCreate is false — with
      their invites rendered above it, reachable at any rank. */
   const renderGateCard = (withInviteNote: boolean) => (
-    <NativeCard isLight={isLight} title="Team Workspace">
+    <NativeCard isLight={isLight} title={t("wave9.teamDesk.teamWorkspaceTitle")}>
       <div data-testid="world-team-tier-gate">
         <p className={`text-sm font-semibold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>
           {TEAM_TIER_GATE_MESSAGE}
@@ -1346,28 +1346,26 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
                   (stack100 wave 5, item 28), riding the vault's own
                   share rail; the retired note that sent members back
                   to the 2D vault page is gone. */}
-              <NativeCard isLight={isLight} title="Shared vaults">
+              <NativeCard isLight={isLight} title={t("wave9.teamDesk.sharedVaultsTitle")}>
                 <div data-testid="world-team-vaults">
                   {vaultsFailed ? (
                     <div data-testid="world-team-vaults-error">
                       <p className="text-sm text-red-300">
-                        Your vaults couldn&rsquo;t load — their sharing state
-                        isn&rsquo;t hidden, it just didn&rsquo;t arrive.
+                        {t("wave9.teamDesk.vaultsLoadFailed")}
                       </p>
                       <button
                         type="button"
                         className={`${goldBtn} mt-3`}
                         onClick={() => void loadVaults()}
                       >
-                        Try again
+                        {t("wave9.teamDesk.tryAgain")}
                       </button>
                     </div>
                   ) : vaults === null ? (
-                    <p className={`text-sm ${subCls}`}>Loading your vaults…</p>
+                    <p className={`text-sm ${subCls}`}>{t("wave9.teamDesk.vaultsLoading")}</p>
                   ) : vaults.length === 0 ? (
                     <p className={`text-sm ${subCls}`}>
-                      You don&rsquo;t own any artist vaults yet — the vaults you
-                      create are yours to share from here.
+                      {t("wave9.teamDesk.noVaults")}
                     </p>
                   ) : (
                     <div className="flex flex-col gap-1.5">
@@ -1377,8 +1375,8 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
                             <p className="text-sm font-semibold">{vault.name}</p>
                             <p className={`text-xs ${subCls}`}>
                               {vault.shared
-                                ? "Shared with the team — every active member can use it."
-                                : "Only you can use this vault."}
+                                ? t("wave9.teamDesk.sharedWithTeam")
+                                : t("wave9.teamDesk.onlyYou")}
                             </p>
                           </div>
                           <button
@@ -1395,7 +1393,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
                               ) : (
                                 <Users className="h-4 w-4" />
                               )}
-                              {vault.shared ? "Unshare" : "Share"}
+                              {vault.shared ? t("wave9.teamDesk.unshare") : t("wave9.teamDesk.share")}
                             </span>
                           </button>
                         </div>

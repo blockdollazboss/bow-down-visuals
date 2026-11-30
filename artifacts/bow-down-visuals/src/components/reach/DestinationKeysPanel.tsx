@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { reachApi, type SavedDestination } from "@/lib/reach-api";
 import { apiJson } from "@/lib/social-api";
+import { useTranslation } from "react-i18next";
 import {
   liveStreamDestinations,
   savedDestinationsFromPayload,
@@ -28,6 +29,7 @@ interface StreamDtoLite {
 
 export default function DestinationKeysPanel() {
   const { getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const [saved, setSaved] = useState<SavedDestination[]>([]);
   const [liveStream, setLiveStream] = useState<StreamDtoLite | null>(null);
@@ -50,13 +52,13 @@ export default function DestinationKeysPanel() {
       );
       if (!parsedDestinations) {
         setSaved([]);
-        setLoadError("Your destinations couldn't load. Try again in a moment.");
+        setLoadError(t("wave9.destinationKeysPanel.loadError"));
         return;
       }
       setSaved(parsedDestinations);
       setLoadError(null);
     } catch {
-      setLoadError("Your destinations couldn't load. Try again in a moment.");
+      setLoadError(t("wave9.destinationKeysPanel.loadError"));
     }
   }, [getAccessToken]);
 
@@ -73,11 +75,10 @@ export default function DestinationKeysPanel() {
     <section className="mx-auto w-full max-w-5xl px-4 pb-10" data-testid="destination-keys-panel">
       <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 text-white">
         <h2 className="flex items-center gap-2 text-lg font-black">
-          <Radio className="h-5 w-5 text-[#e8c86a]" /> Multistream destinations
+          <Radio className="h-5 w-5 text-[#e8c86a]" /> {t("wave9.destinationKeysPanel.heading")}
         </h2>
         <p className="mt-1 text-sm text-white/50">
-          Save a destination's RTMP ingest URL + stream key and your broadcast relays there while you're live on your profile.
-          Keys are stored on the server only — they're never shown again after you save, not even to you.
+          {t("wave9.destinationKeysPanel.blurb")}
         </p>
         {loadError && <p className="mt-3 text-sm text-red-300">{loadError}</p>}
 
@@ -109,14 +110,14 @@ export default function DestinationKeysPanel() {
                           {live.status}
                         </span>
                       ) : (
-                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/60">not in this stream's destinations</span>
+                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/60">{t("wave9.destinationKeysPanel.notInStream")}</span>
                       )
                     ) : (
-                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/60">key saved</span>
+                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/60">{t("wave9.destinationKeysPanel.keySaved")}</span>
                     )}
-                    <button aria-label="Remove this destination's key"
+                    <button aria-label={t("wave9.destinationKeysPanel.removeKey")}
                       type="button"
-                      title="Remove this destination's key"
+                      title={t("wave9.destinationKeysPanel.removeKey")}
                       onClick={async () => {
                         await reachApi.deleteDestination(getAccessToken, d.platform).catch(() => undefined);
                         void load();
@@ -141,9 +142,9 @@ export default function DestinationKeysPanel() {
               setBusy(true);
               try {
                 const v = await reachApi.runFanOut(getAccessToken, liveStream.id);
-                setNote(v.verdicts.map((x) => `${x.platform}: ${x.status}${x.reason ? ` — ${x.reason}` : ""}`).join(" · ") || "No destinations to relay to.");
+                setNote(v.verdicts.map((x) => `${x.platform}: ${x.status}${x.reason ? ` — ${x.reason}` : ""}`).join(" · ") || t("wave9.destinationKeysPanel.noDestinations"));
               } catch (e) {
-                setNote(plainErrorText(e, "Fan-out couldn't run."));
+                setNote(plainErrorText(e, t("wave9.destinationKeysPanel.fanOutFailed")));
               } finally {
                 setBusy(false);
                 void load();
@@ -151,7 +152,7 @@ export default function DestinationKeysPanel() {
             }}
             className="mt-3 rounded-full bg-[#e8c86a] px-4 py-2 text-sm font-bold text-black transition hover:scale-[1.02] disabled:opacity-50"
           >
-            Retry fan-out
+            {t("wave9.destinationKeysPanel.retryFanOut")}
           </button>
         )}
 
@@ -165,20 +166,20 @@ export default function DestinationKeysPanel() {
               await reachApi.saveDestination(getAccessToken, platform.trim().toLowerCase(), ingestUrl.trim(), streamKey.trim());
               setStreamKey("");
               setIngestUrl("");
-              setNote(`Saved. ${platform} will pick up your next broadcast (add it to the stream's destinations when you go live).`);
+              setNote(t("wave9.destinationKeysPanel.savedNote", { platform }));
               void load();
             } catch (err) {
-              setNote(plainErrorText(err, "That destination couldn't be saved."));
+              setNote(plainErrorText(err, t("wave9.destinationKeysPanel.saveFailed")));
             } finally {
               setBusy(false);
             }
           }}
         >
-          <input aria-label="Platform"
+          <input aria-label={t("wave9.destinationKeysPanel.platform")}
             list="bdv-destination-platforms"
             value={platform}
             onChange={(e) => setPlatform(e.target.value)}
-            placeholder="Platform"
+            placeholder={t("wave9.destinationKeysPanel.platform")}
             className="rounded-lg border border-white/15 bg-black px-3 py-2 text-sm focus:border-[#e8c86a] focus:outline-none"
           />
           <datalist id="bdv-destination-platforms">
@@ -186,28 +187,27 @@ export default function DestinationKeysPanel() {
               <option key={p} value={p} />
             ))}
           </datalist>
-          <input aria-label="RTMP ingest URL (rtmp://…)"
+          <input aria-label={t("wave9.destinationKeysPanel.rtmpUrl")}
             value={ingestUrl}
             onChange={(e) => setIngestUrl(e.target.value)}
-            placeholder="RTMP ingest URL (rtmp://…)"
+            placeholder={t("wave9.destinationKeysPanel.rtmpUrl")}
             className="rounded-lg border border-white/15 bg-black px-3 py-2 text-sm focus:border-[#e8c86a] focus:outline-none"
           />
-          <input aria-label="Stream key (never shown again)"
+          <input aria-label={t("wave9.destinationKeysPanel.streamKey")}
             type="password"
             autoComplete="off"
             value={streamKey}
             onChange={(e) => setStreamKey(e.target.value)}
-            placeholder="Stream key (never shown again)"
+            placeholder={t("wave9.destinationKeysPanel.streamKey")}
             className="rounded-lg border border-white/15 bg-black px-3 py-2 text-sm focus:border-[#e8c86a] focus:outline-none"
           />
           <button type="submit" disabled={busy || !platform.trim() || !ingestUrl.trim() || !streamKey.trim()} className="inline-flex items-center gap-2 rounded-full bg-[#e8c86a] px-4 py-2 text-sm font-bold text-black transition enabled:hover:scale-[1.02] disabled:opacity-50">
-            <KeyRound className="h-4 w-4" /> Save key
+            <KeyRound className="h-4 w-4" /> {t("wave9.destinationKeysPanel.saveKey")}
           </button>
         </form>
         {note && <p className="mt-3 text-sm text-white/60">{note}</p>}
         <p className="mt-3 text-xs text-white/40">
-          Honest limits: fan-out relays the feed exactly as recorded (no re-encoding). A browser recording in WebM can't be relayed to RTMP —
-          the destination will show the reason instead of pretending to be live. Streams on the hosted transport can't be relayed from here at all.
+          {t("wave9.destinationKeysPanel.honestLimits")}
         </p>
       </div>
     </section>

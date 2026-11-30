@@ -77,11 +77,10 @@ describe("ConnectPayoutCard covers the server state machine", () => {
 describe("ConnectPayoutCard copy + theming honesty", () => {
   const src = read("./ConnectPayoutCard.tsx");
   it("says bank setup runs on secure hosted pages and is not a checkout", () => {
-    expect(src).toContain("secure pages, because your bank and ID details never touch this site");
-    expect(src).toContain("not a checkout");
+    expect(src).toContain('t("wave9.connectPayoutCard.notStartedBlurb")');
   });
   it("says payouts move only when the seller asks", () => {
-    expect(src).toContain("nothing moves on its own");
+    expect(src).toContain('t("wave9.connectPayoutCard.verifiedBlurb", { minimum: usd(status.minPayoutCents) })');
   });
   it("uses theme-aware classes, never hardcoded white-on-dark", () => {
     expect(src).toContain("bg-card");

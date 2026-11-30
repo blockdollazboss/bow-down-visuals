@@ -20,6 +20,7 @@ import {
 } from "@/lib/stream-kit/scene-presets";
 import { ClipContextMenu } from "@/components/editor/ClipContextMenu";
 import { buildSceneContextItems } from "@/lib/studio-context-menu";
+import { useTranslation } from "react-i18next";
 
 export default function ScenesPanel({
   stage,
@@ -33,6 +34,7 @@ export default function ScenesPanel({
   onPresetApplied?: (scene: Scene, preset: ScenePreset) => void;
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
+  const { t } = useTranslation();
   const [draft, setDraft] = useState("");
   const [menu, setMenu] = useState<{ x: number; y: number; sceneId: string } | null>(null);
   const label = isLight ? "text-[#6B5B36]" : "text-zinc-400";
@@ -40,13 +42,13 @@ export default function ScenesPanel({
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <p className={`text-[11px] font-semibold uppercase tracking-wide ${label}`}>Scenes</p>
+        <p className={`text-[11px] font-semibold uppercase tracking-wide ${label}`}>{t("wave9.scenesPanel.heading")}</p>
         <button
           type="button"
           onClick={() => stage.addScene()}
           className="inline-flex items-center gap-1 rounded-md border border-[#C9A84C]/50 px-2 py-1 text-[11px] font-semibold text-[#8a6d1f] transition hover:bg-[#C9A84C]/10 dark:text-[#e8cf8a]"
         >
-          <Plus className="h-3 w-3" /> Scene
+          <Plus className="h-3 w-3" /> {t("wave9.scenesPanel.addScene")}
         </button>
       </div>
       <div className="space-y-1.5">
@@ -71,7 +73,7 @@ export default function ScenesPanel({
             >
               <span className={`w-4 text-center text-[11px] font-bold ${label}`}>{i + 1}</span>
               {editingId === scene.id ? (
-                <input aria-label="Scene name"
+                <input aria-label={t("wave9.scenesPanel.sceneNameAria")}
                   autoFocus
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
@@ -94,35 +96,35 @@ export default function ScenesPanel({
                     setDraft(scene.name);
                     setEditingId(scene.id);
                   }}
-                  title="Preview this scene — double-click to rename"
+                  title={t("wave9.scenesPanel.previewTitle")}
                 >
                   {scene.name}
                 </button>
               )}
               {isProgram ? (
-                <span className="rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">Live</span>
+                <span className="rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">{t("wave9.scenesPanel.liveBadge")}</span>
               ) : isPreview ? (
-                <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">Pvw</span>
+                <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">{t("wave9.scenesPanel.previewBadge")}</span>
               ) : null}
-              <button aria-label="Take to Program (cut)"
+              <button aria-label={t("wave9.scenesPanel.takeAria")}
                 type="button"
-                title="Take to Program (cut)"
+                title={t("wave9.scenesPanel.takeAria")}
                 onClick={() => onTake(scene.id)}
                 className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C]"
               >
                 <MonitorPlay className="h-3.5 w-3.5" />
               </button>
-              <button aria-label="Duplicate scene"
+              <button aria-label={t("wave9.scenesPanel.duplicateAria")}
                 type="button"
-                title="Duplicate scene"
+                title={t("wave9.scenesPanel.duplicateAria")}
                 onClick={() => stage.duplicateSceneById(scene.id)}
                 className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C]"
               >
                 <Copy className="h-3.5 w-3.5" />
               </button>
-              <button aria-label={stage.scenes.length <= 1 ? "You need at least one scene" : "Delete scene"}
+              <button aria-label={stage.scenes.length <= 1 ? t("wave9.scenesPanel.needOneScene") : t("wave9.scenesPanel.deleteScene")}
                 type="button"
-                title={stage.scenes.length <= 1 ? "You need at least one scene" : "Delete scene"}
+                title={stage.scenes.length <= 1 ? t("wave9.scenesPanel.needOneScene") : t("wave9.scenesPanel.deleteScene")}
                 disabled={stage.scenes.length <= 1}
                 onClick={() => stage.deleteScene(scene.id)}
                 className="rounded p-1 text-zinc-400 transition hover:text-red-400 disabled:opacity-30"
@@ -134,11 +136,11 @@ export default function ScenesPanel({
         })}
       </div>
       <p className={`mt-2 text-[11px] leading-snug ${label}`}>
-        Click a scene to frame it in Preview. Number keys 1–9 take a scene straight to Program.
+        {t("wave9.scenesPanel.helpLine")}
       </p>
       <div className="mt-4" data-testid="scene-presets">
         <p className={`mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide ${label}`}>
-          <LayoutTemplate className="h-3.5 w-3.5" /> Scene presets
+          <LayoutTemplate className="h-3.5 w-3.5" /> {t("wave9.scenesPanel.presetsHeading")}
         </p>
         <div className="space-y-1.5">
           {SCENE_PRESETS.map((preset) => (
@@ -162,8 +164,7 @@ export default function ScenesPanel({
           ))}
         </div>
         <p className={`mt-2 text-[11px] leading-snug ${label}`}>
-          A preset adds a new scene and frames it in Preview — take it to Program when you&rsquo;re ready.
-          Screen scenes still need you to start the share from the Screen source.
+          {t("wave9.scenesPanel.presetsNote")}
         </p>
       </div>
       {menu && (() => {

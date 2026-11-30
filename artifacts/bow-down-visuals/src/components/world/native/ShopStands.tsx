@@ -2174,9 +2174,9 @@ function StandManager({
         body: JSON.stringify(buildPosItemsPayload(posLines)),
       });
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-      if (!res.ok) throw new Error(apiErrorMessage(data, t("myShop.pos.chargeFailed", { defaultValue: "Could not start the payment. Nothing was charged." })));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("myShop.pos.chargeFailed")));
       const parsed = parsePosCheckoutResult(data, posTotals);
-      if (!parsed) throw new Error(t("myShop.pos.chargeFailed", { defaultValue: "Could not start the payment. Nothing was charged." }));
+      if (!parsed) throw new Error(t("myShop.pos.chargeFailed"));
       if (parsed.kind === "paid") {
         /* Free cart: the server recorded it as paid with no payment. */
         setPosPhase("paid");
@@ -2186,7 +2186,7 @@ function StandManager({
       setPosPhase("awaiting");
       startPosPolling(parsed.session.sessionId);
     } catch (e) {
-      setPosError(plainErrorText(e, t("myShop.pos.chargeFailed", { defaultValue: "Could not start the payment. Nothing was charged." })));
+      setPosError(plainErrorText(e, t("myShop.pos.chargeFailed")));
     } finally {
       setPosBusy(null);
     }
@@ -2202,13 +2202,13 @@ function StandManager({
         body: JSON.stringify(buildPosItemsPayload(posLines)),
       });
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-      if (!res.ok) throw new Error(apiErrorMessage(data, t("myShop.pos.cashFailed", { defaultValue: "Could not record the cash sale." })));
+      if (!res.ok) throw new Error(apiErrorMessage(data, t("myShop.pos.cashFailed")));
       const gross = parsePosCashResult(data, posTotals.totalCents);
-      if (gross === null) throw new Error(t("myShop.pos.cashFailed", { defaultValue: "Could not record the cash sale." }));
+      if (gross === null) throw new Error(t("myShop.pos.cashFailed"));
       setPosCashTotal(gross);
       setPosPhase("cashDone");
     } catch (e) {
-      setPosError(plainErrorText(e, t("myShop.pos.cashFailed", { defaultValue: "Could not record the cash sale." })));
+      setPosError(plainErrorText(e, t("myShop.pos.cashFailed")));
     } finally {
       setPosBusy(null);
     }
@@ -3491,17 +3491,11 @@ function StandManager({
         {section === "pos" && (
         <div className="space-y-2" data-testid="world-shop-pos">
           <p className={`text-xs ${muted(isLight)}`}>
-            {t("myShop.pos.intro", {
-              defaultValue:
-                "Selling face to face — at a show, a pop-up, or on the street? Ring up your products here and let the customer pay by QR code or payment link, or record a cash sale.",
-            })}
+            {t("myShop.pos.intro")}
           </p>
           {/* Scope honesty — what this is, and what it is not (PosMode's note, verbatim). */}
           <p className={`rounded-xl border px-3 py-2 text-[11px] leading-relaxed ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}>
-            {t("myShop.pos.scopeNote", {
-              defaultValue:
-                "In-person selling here works by QR code or payment link: your customer pays on their own phone with their card, through the same secure checkout as your online shop. There is no card reader and no tap-to-pay — card readers need separate reader hardware, which this version doesn't include.",
-            })}
+            {t("myShop.pos.scopeNote")}
           </p>
           {posError && <p className="text-xs font-semibold text-red-400">{posError}</p>}
 
@@ -3509,19 +3503,19 @@ function StandManager({
             <div className="space-y-2 py-3 text-center" data-testid="world-shop-pos-paid">
               <BadgeCheck className="mx-auto h-8 w-8 text-emerald-400" />
               <p className={`text-sm font-black ${isLight ? "text-[#2a1e07]" : "text-white"}`}>
-                {t("myShop.pos.paidTitle", { defaultValue: "Payment confirmed — sale recorded" })}
+                {t("myShop.pos.paidTitle")}
               </p>
               <p className={`text-xs ${muted(isLight)}`}>
                 {posPay
                   ? t("myShop.pos.paidDetail", {
-                      defaultValue: `The customer paid ${centsToDisplay(posPay.grossCents, i18n.language)}. The 5% platform fee (${centsToDisplay(posPay.feeCents, i18n.language)}) came out of your cut, same as an online sale — you receive ${centsToDisplay(posPay.netCents, i18n.language)}. It shows in your shop sales like any other order.`,
+                      gross: centsToDisplay(posPay.grossCents, i18n.language),
+                      fee: centsToDisplay(posPay.feeCents, i18n.language),
+                      net: centsToDisplay(posPay.netCents, i18n.language),
                     })
-                  : t("myShop.pos.paidFreeDetail", {
-                      defaultValue: "No payment was needed for these items, and none was taken. The sale is recorded in your shop sales.",
-                    })}
+                  : t("myShop.pos.paidFreeDetail")}
               </p>
               <button type="button" onClick={resetPosSale} className={goldBtn()}>
-                {t("myShop.pos.newSale", { defaultValue: "New sale" })}
+                {t("myShop.pos.newSale")}
               </button>
             </div>
           )}
@@ -3530,15 +3524,15 @@ function StandManager({
             <div className="space-y-2 py-3 text-center" data-testid="world-shop-pos-cash-done">
               <Banknote className="mx-auto h-8 w-8 text-emerald-400" />
               <p className={`text-sm font-black ${isLight ? "text-[#2a1e07]" : "text-white"}`}>
-                {t("myShop.pos.cashTitle", { defaultValue: "Cash sale recorded" })}
+                {t("myShop.pos.cashTitle")}
               </p>
               <p className={`text-xs ${muted(isLight)}`}>
                 {t("myShop.pos.cashDetail", {
-                  defaultValue: `${centsToDisplay(posCashTotal, i18n.language)} is logged in your Money Tracker as in-person cash. No platform fee on cash — the money is already in your hand. You can edit or remove the entry any time in the Money Tracker.`,
+                  total: centsToDisplay(posCashTotal, i18n.language),
                 })}
               </p>
               <button type="button" onClick={resetPosSale} className={goldBtn()}>
-                {t("myShop.pos.newSale", { defaultValue: "New sale" })}
+                {t("myShop.pos.newSale")}
               </button>
             </div>
           )}
@@ -3549,23 +3543,27 @@ function StandManager({
                 <QRCodeImage data={posPay.url} size={200} />
               </div>
               <p className={`text-center text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>
-                {t("myShop.pos.awaitingTitle", { defaultValue: "Customer scans & pays on their phone" })}
+                {t("myShop.pos.awaitingTitle")}
               </p>
               <p className={`text-center text-xs ${muted(isLight)}`}>
                 {t("myShop.pos.awaitingDetail", {
-                  defaultValue: `${posPay.itemCount} item${posPay.itemCount === 1 ? "" : "s"} — ${centsToDisplay(posPay.grossCents, i18n.language)} total. The 5% platform fee (${centsToDisplay(posPay.feeCents, i18n.language)}) comes out of your cut; you receive ${centsToDisplay(posPay.netCents, i18n.language)}. This screen updates on its own when the payment lands.`,
+                  count: posPay.itemCount,
+                  itemWord: posPay.itemCount === 1 ? t("myShop.pos.itemSingular") : t("myShop.pos.itemPlural"),
+                  gross: centsToDisplay(posPay.grossCents, i18n.language),
+                  fee: centsToDisplay(posPay.feeCents, i18n.language),
+                  net: centsToDisplay(posPay.netCents, i18n.language),
                 })}
               </p>
               <p className={`flex items-center justify-center gap-2 text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                {t("myShop.pos.waiting", { defaultValue: "Waiting for payment…" })}
+                {t("myShop.pos.waiting")}
               </p>
               <label className={`block text-[11px] font-semibold ${muted(isLight)}`}>
-                {t("myShop.pos.linkLabel", { defaultValue: "Or send them the payment link" })}
+                {t("myShop.pos.linkLabel")}
               </label>
               <div className="flex items-center gap-2">
                 <input
-                  aria-label={t("myShop.pos.linkLabel", { defaultValue: "Or send them the payment link" })}
+                  aria-label={t("myShop.pos.linkLabel")}
                   readOnly
                   value={posPay.url}
                   onFocus={(e) => e.target.select()}
@@ -3574,18 +3572,15 @@ function StandManager({
                 <button type="button" onClick={() => void copyPosLink()} className={chipBtn(isLight)}>
                   {posCopied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
                   {posCopied
-                    ? t("myShop.pos.copied", { defaultValue: "Copied" })
-                    : t("myShop.pos.copy", { defaultValue: "Copy" })}
+                    ? t("myShop.pos.copied")
+                    : t("myShop.pos.copy")}
                 </button>
               </div>
               <p className={`text-[11px] ${muted(isLight)}`}>
-                {t("myShop.pos.laterNote", {
-                  defaultValue:
-                    "If the customer pays later using this link, the sale still records automatically. Starting a new sale doesn't cancel their link.",
-                })}
+                {t("myShop.pos.laterNote")}
               </p>
               <button type="button" onClick={resetPosSale} className={chipBtn(isLight)}>
-                {t("myShop.pos.newSale", { defaultValue: "New sale" })}
+                {t("myShop.pos.newSale")}
               </button>
             </div>
           )}
@@ -3595,9 +3590,7 @@ function StandManager({
               {posSellable.length === 0 ? (
                 <p className={`flex items-center gap-2 text-xs ${muted(isLight)}`}>
                   <ShoppingBag className="h-3.5 w-3.5" />
-                  {t("myShop.pos.noProducts", {
-                    defaultValue: "No live products yet — add a product below first, then you can sell it in person.",
-                  })}
+                  {t("myShop.pos.noProducts")}
                 </p>
               ) : (
                 <>
@@ -3644,7 +3637,7 @@ function StandManager({
                   <div className={`rounded-xl border px-3 py-2.5 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}>
                     {posLines.length === 0 ? (
                       <p className={`text-xs ${muted(isLight)}`}>
-                        {t("myShop.pos.emptyCart", { defaultValue: "Tap products to build the sale." })}
+                        {t("myShop.pos.emptyCart")}
                       </p>
                     ) : (
                       <>
@@ -3657,28 +3650,25 @@ function StandManager({
                           ))}
                         </ul>
                         <div className={`mt-2 flex items-center justify-between border-t pt-2 ${isLight ? "border-[#C9A84C]/30" : "border-white/10"}`}>
-                          <span className={`text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{t("myShop.pos.total", { defaultValue: "Total" })}</span>
+                          <span className={`text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{t("myShop.pos.total")}</span>
                           <span className="text-base font-black text-[#d4af37]">{centsToDisplay(posTotals.totalCents, i18n.language)}</span>
                         </div>
                         <p className={`mt-1.5 text-[11px] ${muted(isLight)}`}>
-                          {t("myShop.pos.feeNote", {
-                            defaultValue:
-                              "The customer pays the total above — your listed prices, nothing added. For card payments the standard 5% platform fee comes out of your cut, exactly like an online sale; the exact split is shown on the payment screen. Cash has no fee.",
-                          })}
+                          {t("myShop.pos.feeNote")}
                         </p>
                         <div className="mt-2.5 flex flex-wrap gap-2">
                           <button type="button" onClick={() => void chargeByQr()} disabled={posBusy !== null} className={`${goldBtn(posBusy !== null)} text-xs`} data-testid="world-shop-pos-charge">
                             {posBusy === "qr" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <QrCode className="h-3.5 w-3.5" />}
-                            {t("myShop.pos.chargeQr", { defaultValue: "Charge by QR / payment link" })}
+                            {t("myShop.pos.chargeQr")}
                           </button>
                           <button type="button" onClick={() => void recordCashSale()} disabled={posBusy !== null} className={chipBtn(isLight)} data-testid="world-shop-pos-cash">
                             {posBusy === "cash" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Banknote className="h-3 w-3" />}
                             {t("myShop.pos.recordCash", {
-                              defaultValue: `Record ${centsToDisplay(posTotals.totalCents, i18n.language)} cash sale`,
+                              total: centsToDisplay(posTotals.totalCents, i18n.language),
                             })}
                           </button>
                           <button type="button" onClick={() => setPosCart({})} disabled={posBusy !== null} className={chipBtn(isLight)}>
-                            {t("myShop.pos.clear", { defaultValue: "Clear" })}
+                            {t("myShop.pos.clear")}
                           </button>
                         </div>
                       </>

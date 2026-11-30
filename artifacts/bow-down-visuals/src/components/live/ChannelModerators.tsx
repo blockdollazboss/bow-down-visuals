@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Loader2, Shield, ShieldPlus, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/social-api";
+import { useTranslation } from "react-i18next";
 
 /* ─── Channel moderators — appointment settings ───────────────────────────
    Lives with the creator's stream/chat settings in the studio. The
@@ -29,6 +30,7 @@ type LoadState = "loading" | "ready" | "error" | "noprofile";
 
 export default function ChannelModerators({ className = "" }: { className?: string }) {
   const { getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const [moderators, setModerators] = useState<ModeratorDto[]>([]);
   const [load, setLoad] = useState<LoadState>("loading");
   const [slug, setSlug] = useState("");
@@ -76,12 +78,12 @@ export default function ChannelModerators({ className = "" }: { className?: stri
       if (status === 201) {
         setModerators((json.moderators ?? []) as ModeratorDto[]);
         setSlug("");
-        setNote("Moderator appointed — they can help run chat on every stream you host.");
+        setNote(t("wave9.channelModerators.appointSuccess"));
       } else {
-        setNote(apiErrorMessage(json, "That moderator couldn't be appointed."));
+        setNote(apiErrorMessage(json, t("wave9.channelModerators.appointFailed")));
       }
     } catch {
-      setNote("That moderator couldn't be appointed. Try again.");
+      setNote(t("wave9.channelModerators.appointFailedRetry"));
     }
     setWorking(false);
   }
@@ -92,9 +94,9 @@ export default function ChannelModerators({ className = "" }: { className?: stri
     try {
       const { status, json } = await call(`/api/live/moderators/${userId}`, { method: "DELETE" });
       if (status === 200) setModerators((json.moderators ?? []) as ModeratorDto[]);
-      else setNote(apiErrorMessage(json, "That moderator couldn't be removed."));
+      else setNote(apiErrorMessage(json, t("wave9.channelModerators.removeFailed")));
     } catch {
-      setNote("That moderator couldn't be removed. Try again.");
+      setNote(t("wave9.channelModerators.removeFailedRetry"));
     }
     setWorking(false);
   }
@@ -105,40 +107,39 @@ export default function ChannelModerators({ className = "" }: { className?: stri
       data-testid="channel-moderators"
     >
       <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-[#fbbf24]">
-        <Shield className="h-4 w-4" /> Moderators
+        <Shield className="h-4 w-4" /> {t("wave9.channelModerators.heading")}
       </h3>
       <p className="mt-1 text-xs text-white/50">
-        Your moderators can remove messages and mute chatters in any of your streams. They can never mute you or
-        another moderator.
+        {t("wave9.channelModerators.blurb")}
       </p>
 
       {load === "loading" && (
         <p className="mt-3 flex items-center gap-2 text-sm text-white/50">
-          <Loader2 className="h-4 w-4 animate-spin text-amber-400" /> Loading moderators…
+          <Loader2 className="h-4 w-4 animate-spin text-amber-400" /> {t("wave9.channelModerators.loading")}
         </p>
       )}
       {load === "error" && (
         <div className="mt-3" data-testid="moderators-error">
-          <p className="text-sm font-bold">Moderators couldn&rsquo;t load.</p>
+          <p className="text-sm font-bold">{t("wave9.channelModerators.loadError")}</p>
           <button
             type="button"
             onClick={() => void refresh()}
             className="mt-2 rounded-full bg-amber-400 px-4 py-1.5 text-xs font-bold text-black transition hover:scale-105"
           >
-            Try again
+            {t("wave9.channelModerators.tryAgain")}
           </button>
         </div>
       )}
       {load === "noprofile" && (
         <p className="mt-3 text-sm text-white/45" data-testid="moderators-no-profile">
-          Create your creator profile first — moderators belong to your channel.
+          {t("wave9.channelModerators.noProfile")}
         </p>
       )}
       {load === "ready" && (
         <>
           {moderators.length === 0 ? (
             <p className="mt-3 text-sm text-white/45" data-testid="moderators-empty">
-              No moderators yet — appoint someone from your community below.
+              {t("wave9.channelModerators.noneYet")}
             </p>
           ) : (
             <ul className="mt-3 space-y-2">
@@ -156,7 +157,7 @@ export default function ChannelModerators({ className = "" }: { className?: stri
                     {m.slug && <span className="block text-xs text-white/40">@{m.slug}</span>}
                   </span>
                   <span className="rounded-full bg-sky-400/20 px-1.5 py-px text-[10px] font-black uppercase tracking-wide text-sky-200">
-                    Mod
+                    {t("wave9.channelModerators.modBadge")}
                   </span>
                   <button
                     type="button"
@@ -165,7 +166,7 @@ export default function ChannelModerators({ className = "" }: { className?: stri
                     className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2 py-0.5 text-[10px] font-bold text-white/60 hover:border-red-400/60 hover:text-red-200 disabled:opacity-40"
                     data-testid="moderator-remove"
                   >
-                    <X className="h-3 w-3" /> Remove
+                    <X className="h-3 w-3" /> {t("wave9.channelModerators.removeButton")}
                   </button>
                 </li>
               ))}
@@ -176,8 +177,8 @@ export default function ChannelModerators({ className = "" }: { className?: stri
             <input
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              placeholder="Creator profile name (e.g. mod-friend)"
-              aria-label="Moderator's creator profile name"
+              placeholder={t("wave9.channelModerators.profilePlaceholder")}
+              aria-label={t("wave9.channelModerators.profileAriaLabel")}
               className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#C9A84C]/70 focus:outline-none"
               data-testid="moderator-slug"
             />
@@ -188,7 +189,7 @@ export default function ChannelModerators({ className = "" }: { className?: stri
               className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2 text-sm font-black text-black transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40"
               data-testid="moderator-appoint"
             >
-              {working ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldPlus className="h-4 w-4" />} Appoint
+              {working ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldPlus className="h-4 w-4" />} {t("wave9.channelModerators.appointButton")}
             </button>
           </div>
           {note && (

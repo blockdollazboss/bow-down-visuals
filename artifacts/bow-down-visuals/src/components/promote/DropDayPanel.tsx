@@ -7,6 +7,7 @@ import { apiErrorMessage } from "@/lib/api-error";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { buildSchedulerHref, releaseAnnounceCaption } from "@/lib/scheduler-handoff";
+import { useTranslation } from "react-i18next";
 
 /* ── Drop Day Kit — the Promote home (#169, H3 delta) ────────────────
    The kit itself lives in the Distribute release editor (one tap
@@ -65,13 +66,14 @@ interface ReleaseSummaryWire {
 }
 interface MineEntry { release: ReleaseSummaryWire; kit: KitViewWire }
 
-const STATUS_LABELS: Record<string, string> = {
-  draft: "Draft",
-  active: "Live",
-  landed: "Landed",
+const STATUS_LABEL_KEYS: Record<string, string> = {
+  draft: "wave9.dropDayPanel.statusDraft",
+  active: "wave9.dropDayPanel.statusLive",
+  landed: "wave9.dropDayPanel.statusLanded",
 };
 
 export function DropDayPanel() {
+  const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const { user, getAccessToken } = useAuth();
   const [entries, setEntries] = useState<MineEntry[] | null>(null);
@@ -124,17 +126,17 @@ export function DropDayPanel() {
             body: JSON.stringify({ status: "active" }),
           });
       const d = (await res.json().catch(() => null)) as KitViewWire | { error?: string } | null;
-      if (!res.ok) throw new Error(apiErrorMessage(d, "That didn't work"));
+      if (!res.ok) throw new Error(apiErrorMessage(d, t("wave9.dropDayPanel.thatDidntWork")));
       const view = d as KitViewWire;
       setEntries((prev) => (prev ?? []).map((e) => (e.release.id === releaseId ? { ...e, kit: view } : e)));
       setNotice({
         releaseId,
         text: kind === "assemble"
-          ? "Kit assembled as a draft — work the checklist, then activate."
-          : "Kit is live. On release day, every fan on the presave list gets the heads-up — exactly once.",
+          ? t("wave9.dropDayPanel.assembleNotice")
+          : t("wave9.dropDayPanel.kitLive"),
       });
     } catch (e) {
-      setError({ releaseId, text: e instanceof Error ? e.message : "That didn't work" });
+      setError({ releaseId, text: e instanceof Error ? e.message : t("wave9.dropDayPanel.thatDidntWork") });
     } finally {
       setWorking(null);
     }
@@ -176,14 +178,14 @@ export function DropDayPanel() {
     if (step.state === "todo" && ["audio", "artwork", "release_date", "presave_page"].includes(step.id)) {
       return (
         <Link href="/distribute" className={linkClass}>
-          Fix in Distribute <ArrowRight className="inline h-3 w-3" />
+          {t("wave9.dropDayPanel.fixInDistribute")} <ArrowRight className="inline h-3 w-3" />
         </Link>
       );
     }
     if (step.id === "teaser" && step.state === "action" && kit.kit?.teaser) {
       return (
         <a href={kit.kit.teaser.createLink} className={linkClass}>
-          Open in Create <ArrowRight className="inline h-3 w-3" />
+          {t("wave9.dropDayPanel.openInCreate")} <ArrowRight className="inline h-3 w-3" />
         </a>
       );
     }
@@ -214,14 +216,14 @@ export function DropDayPanel() {
     if (step.id === "announce" && step.state === "action") {
       return (
         <a href={announceHref(entry)} className={linkClass}>
-          Open in the Scheduler <ArrowRight className="inline h-3 w-3" />
+          {t("wave9.dropDayPanel.openInScheduler")} <ArrowRight className="inline h-3 w-3" />
         </a>
       );
     }
     if (step.id === "presave_page" && step.state === "done" && release.presaveUrl) {
       return (
         <a href={release.presaveUrl} className={linkClass}>
-          View the page <ArrowRight className="inline h-3 w-3" />
+          {t("wave9.dropDayPanel.viewPage")} <ArrowRight className="inline h-3 w-3" />
         </a>
       );
     }
@@ -235,34 +237,33 @@ export function DropDayPanel() {
           <Package className="h-4 w-4 text-primary" />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className={headingClass}>Drop Day Kit</h2>
+          <h2 className={headingClass}>{t("wave9.dropDayPanel.title")}</h2>
           <p className={subClass}>
-            The release-day run-through for every drop — teaser, banners, announcement, and the fan heads-up,
-            assembled from each release's own art and track.
+            {t("wave9.dropDayPanel.blurb")}
           </p>
         </div>
       </div>
 
       {!entries && !loadError && (
-        <p className={`mt-4 ${bodyClass}`}>Loading your releases…</p>
+        <p className={`mt-4 ${bodyClass}`}>{t("wave9.dropDayPanel.loading")}</p>
       )}
       {loadError && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <p className={`flex items-center gap-2 ${bodyClass}`}>
-            <AlertTriangle className="h-4 w-4 shrink-0" /> Your Drop Day Kits couldn't load.
+            <AlertTriangle className="h-4 w-4 shrink-0" /> {t("wave9.dropDayPanel.loadFailed")}
           </p>
           <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className={ghostBtn}>
-            Try again
+            {t("wave9.dropDayPanel.tryAgain")}
           </button>
         </div>
       )}
       {entries && entries.length === 0 && (
         <div className="mt-4">
           <p className={bodyClass}>
-            No releases yet — a Drop Day Kit is assembled per release, from the release's own track and cover art.
+            {t("wave9.dropDayPanel.noReleases")}
           </p>
           <Link href="/distribute" className={`${goldBtn} mt-3`}>
-            Start a release in Distribute <ArrowRight className="h-4 w-4" />
+            {t("wave9.dropDayPanel.startRelease")} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       )}
@@ -289,13 +290,13 @@ export function DropDayPanel() {
                       </span>
                     </p>
                     <p className={bodyClass}>
-                      {release.releaseDate ? `Drops ${release.releaseDate}` : "No release date set"} ·{" "}
-                      {kit.captures} {kit.captures === 1 ? "fan" : "fans"} on the presave list ·{" "}
-                      {doneCount} of {kit.checklist.length} checklist steps done
+                      {release.releaseDate ? t("wave9.dropDayPanel.dropsOn", { date: release.releaseDate }) : t("wave9.dropDayPanel.noDate")} ·{" "}
+                      {kit.captures === 1 ? t("wave9.dropDayPanel.presaveFansOne") : t("wave9.dropDayPanel.presaveFansMany", { count: kit.captures })} ·{" "}
+                      {t("wave9.dropDayPanel.checklistDone", { done: doneCount, total: kit.checklist.length })}
                     </p>
                   </div>
                   <span className="shrink-0 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-primary">
-                    {kit.status ? (STATUS_LABELS[kit.status] ?? kit.status) : "No kit yet"}
+                    {kit.status ? (STATUS_LABEL_KEYS[kit.status] ? t(STATUS_LABEL_KEYS[kit.status]) : kit.status) : t("wave9.dropDayPanel.noKitYet")}
                   </span>
                   <ChevronDown className={`h-4 w-4 shrink-0 transition ${open ? "rotate-180" : ""} ${isLight ? "text-[#5c5138]" : "text-white/40"}`} />
                 </button>
@@ -342,7 +343,7 @@ export function DropDayPanel() {
                           {working?.releaseId === release.id && working.kind === "assemble"
                             ? <Loader2 className="h-4 w-4 animate-spin" />
                             : <Package className="h-4 w-4" />}
-                          Assemble the Drop Day Kit
+                          {t("wave9.dropDayPanel.assembleButton")}
                         </button>
                       )}
                       {kit.kit && kit.status === "draft" && (
@@ -355,7 +356,7 @@ export function DropDayPanel() {
                           {working?.releaseId === release.id && working.kind === "activate"
                             ? <Loader2 className="h-4 w-4 animate-spin" />
                             : <Check className="h-4 w-4" />}
-                          Activate the kit
+                          {t("wave9.dropDayPanel.activateButton")}
                         </button>
                       )}
                       {kit.kit && (
@@ -368,16 +369,16 @@ export function DropDayPanel() {
                           {working?.releaseId === release.id && working.kind === "assemble"
                             ? <Loader2 className="h-4 w-4 animate-spin" />
                             : <Package className="h-4 w-4" />}
-                          Re-assemble
+                          {t("wave9.dropDayPanel.reassemble")}
                         </button>
                       )}
                       <Link href="/distribute" className={ghostBtn}>
-                        Open the release in Distribute
+                        {t("wave9.dropDayPanel.openRelease")}
                       </Link>
                     </div>
                     {!kit.kit && (
                       <p className={`mt-2 ${bodyClass}`}>
-                        It lands as a draft for your review — nothing goes live until you activate it.
+                        {t("wave9.dropDayPanel.draftNote")}
                       </p>
                     )}
                   </div>

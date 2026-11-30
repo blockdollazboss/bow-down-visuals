@@ -30,13 +30,15 @@ const BENCHES: Array<{
   path: string;
   costFn: string;
   feature: string;
+  /** The t() call when the feature name is keyed (else the literal is pinned). */
+  featureCall?: string;
 }> = [
   { name: "HookRewriterBench", source: hookBenches, testId: "world-wave8-hook-rewriter-bench", path: "/api/wave8/hook-rewriter/rewrite", costFn: "hookRewriterCost()", feature: "Hook Rewriter" },
   { name: "CaptionBurnBench", source: hookBenches, testId: "world-wave8-caption-burn-bench", path: "/api/wave8/caption-styler/burn", costFn: "wave8CaptionBurnCost()", feature: "Styled Caption Burn-in" },
   { name: "HighlightsBench", source: repurposeBenches, testId: "world-wave8-highlights-bench", path: "/api/wave8/highlights/cut", costFn: "wave8HighlightsCost()", feature: "Stream Highlight Auto-Editor" },
   { name: "AdLibBench", source: musicBenches, testId: "world-wave8-adlib-bench", path: "/api/wave8/adlib/generate", costFn: "wave8AdlibCost()", feature: "Ad-Lib Generator" },
-  { name: "MediaKitBench", source: businessBenches, testId: "world-wave8-media-kit-bench", path: "/api/wave8/media-kit/generate", costFn: "wave8MediaKitCost()", feature: "Media Kit Builder" },
-  { name: "CalendarAutofillBench", source: businessBenches, testId: "world-wave8-calendar-bench", path: "/api/wave8/calendar/autofill", costFn: "calendarAutofillCost()", feature: "Content Calendar Auto-Fill" },
+  { name: "MediaKitBench", source: businessBenches, testId: "world-wave8-media-kit-bench", path: "/api/wave8/media-kit/generate", costFn: "wave8MediaKitCost()", feature: "Media Kit Builder", featureCall: 't("wave9.businessBenches.mediaKitBuilderFeature")' },
+  { name: "CalendarAutofillBench", source: businessBenches, testId: "world-wave8-calendar-bench", path: "/api/wave8/calendar/autofill", costFn: "calendarAutofillCost()", feature: "Content Calendar Auto-Fill", featureCall: 't("wave9.businessBenches.calendarAutofillFeature")' },
 ];
 
 describe("the bench shapes", () => {
@@ -64,8 +66,8 @@ describe("every run rides the confirmed-spend seam at the registry price", () =>
     for (const b of BENCHES) {
       expect(b.source, b.name).toContain(b.costFn);
       expect(b.source, b.name).toContain("overrideCost: cost");
-      expect(b.source, b.name).toContain(`overrideFeature: "${b.feature}"`);
-      expect(b.source, b.name).toContain(`feature="${b.feature}"`);
+      expect(b.source, b.name).toContain(b.featureCall ? `overrideFeature: ${b.featureCall}` : `overrideFeature: "${b.feature}"`);
+      expect(b.source, b.name).toContain(b.featureCall ? `feature={${b.featureCall}}` : `feature="${b.feature}"`);
       expect(b.source, b.name).toContain("res.status === 402");
     }
     // The seam-constant rails are fetched through their constants.

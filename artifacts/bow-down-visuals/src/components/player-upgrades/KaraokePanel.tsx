@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, Mic, Square, Upload } from "lucide-react";
 import { activeLyricIndex, formatLyricTime, type TimedLyricLine } from "@/lib/karaoke";
 import { r2UploadFile } from "@/lib/r2-storage";
+import { useTranslation } from "react-i18next";
 
 /* ─── Karaoke Mode (N9) ───
    Interactive in-player sing-along on the song's own track: synced lit
@@ -35,6 +36,7 @@ export function KaraokePanel({ songId, audioUrl, title, isLight }: {
   title: string;
   isLight: boolean;
 }) {
+  const { t } = useTranslation();
   const { getAccessToken } = useAuth();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
@@ -94,13 +96,13 @@ export function KaraokePanel({ songId, audioUrl, title, isLight }: {
       const data = await res?.json().catch(() => ({}));
       if (!res || !res.ok) {
         const detail = Array.isArray(data?.errors) ? data.errors.join(" ") : data?.error;
-        throw new Error(detail || "Settings didn't save.");
+        throw new Error(detail || t("wave9.karaokePanel.settingsFailed"));
       }
-      toast({ title: "Karaoke settings saved" });
+      toast({ title: t("wave9.karaokePanel.settingsSaved") });
       setState(null);
       await load();
     } catch (err) {
-      toast({ title: "That didn't save", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
+      toast({ title: t("wave9.karaokePanel.saveFailedTitle"), description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     } finally {
       setSettingsBusy(false);
     }
@@ -125,7 +127,7 @@ export function KaraokePanel({ songId, audioUrl, title, isLight }: {
         void audioRef.current.play().catch(() => {});
       }
     } catch {
-      toast({ title: "Microphone unavailable", description: "Karaoke needs mic access to record your sing-along.", variant: "destructive" });
+      toast({ title: t("wave9.karaokePanel.micUnavailable"), description: t("wave9.karaokePanel.micNeeded"), variant: "destructive" });
     }
   }
 
@@ -152,11 +154,11 @@ export function KaraokePanel({ songId, audioUrl, title, isLight }: {
         body: JSON.stringify({ audioUrl: publicUrl, share }),
       });
       const data = await res?.json().catch(() => ({}));
-      if (!res || !res.ok) throw new Error(apiErrorMessage(data, "The take didn't save."));
-      toast({ title: share ? "Sing-along shared to the showcase" : "Sing-along saved to your recordings" });
+      if (!res || !res.ok) throw new Error(apiErrorMessage(data, t("wave9.karaokePanel.takeFailed")));
+      toast({ title: share ? t("wave9.karaokePanel.sharedToast") : t("wave9.karaokePanel.savedToast") });
       await load();
     } catch (err) {
-      toast({ title: "Take not saved", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
+      toast({ title: t("wave9.karaokePanel.takeNotSaved"), description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -174,20 +176,20 @@ export function KaraokePanel({ songId, audioUrl, title, isLight }: {
         onClick={() => setOpen((o) => !o)}
         className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors ${isLight ? "text-[#7A5A12] hover:text-[#2A1E07]" : "text-[#e8c86a]/80 hover:text-[#e8c86a]"}`}
       >
-        <Mic className="h-3.5 w-3.5" /> Karaoke Mode
+        <Mic className="h-3.5 w-3.5" /> {t("wave9.karaokePanel.toggleButton")}
       </button>
 
       {open && (
         <div className={`mt-2 rounded-xl border p-4 space-y-4 ${cardCls}`}>
           {!state ? (
             <p className={`flex items-center gap-2 text-sm ${textDim}`}>
-              <Loader2 className="h-4 w-4 animate-spin" /> Loading karaoke…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("wave9.karaokePanel.loading")}
             </p>
           ) : (
             <>
               {state.isOwner && (
                 <div className="space-y-3">
-                  <p className={`text-xs font-bold uppercase tracking-wider ${textDim}`}>Your karaoke settings</p>
+                  <p className={`text-xs font-bold uppercase tracking-wider ${textDim}`}>{t("wave9.karaokePanel.settingsHeading")}</p>
                   <div className="flex flex-wrap gap-2">
                     <Button
                       size="sm"
@@ -196,7 +198,7 @@ export function KaraokePanel({ songId, audioUrl, title, isLight }: {
                       onClick={() => void saveSettings({ enabled: !state.enabled })}
                       className="text-xs"
                     >
-                      {state.enabled ? "Karaoke: ON" : "Karaoke: OFF"}
+                      {state.enabled ? t("wave9.karaokePanel.karaokeOn") : t("wave9.karaokePanel.karaokeOff")}
                     </Button>
                     <Button
                       size="sm"
@@ -205,17 +207,17 @@ export function KaraokePanel({ songId, audioUrl, title, isLight }: {
                       onClick={() => void saveSettings({ shareEnabled: !state.shareEnabled })}
                       className="text-xs"
                     >
-                      {state.shareEnabled ? "Fan shares: allowed" : "Fan shares: off"}
+                      {state.shareEnabled ? t("wave9.karaokePanel.fanSharesOn") : t("wave9.karaokePanel.fanSharesOff")}
                     </Button>
                   </div>
                   <div>
                     <label className={`text-[11px] font-bold uppercase tracking-wider ${textDim}`}>
-                      Timed lyrics (LRC — one [m:ss] line at a time, your song's own words)
+                      {t("wave9.karaokePanel.timedLyricsLabel")}
                     </label>
-                    <textarea aria-label="Timed lyrics (LRC — one [m:ss] line at a time, your song's own words)"
+                    <textarea aria-label={t("wave9.karaokePanel.timedLyricsLabel")}
                       value={lyricsDraft}
                       onChange={(e) => setLyricsDraft(e.target.value)}
-                      placeholder={"[0:05] First line of your song\n[0:12] Second line"}
+                      placeholder={t("wave9.karaokePanel.timedLyricsPlaceholder")}
                       rows={4}
                       maxLength={20000}
                       className="mt-1 w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm placeholder:text-white/25 focus:border-[#e8c86a]/50 focus:outline-none resize-y"
@@ -227,10 +229,10 @@ export function KaraokePanel({ songId, audioUrl, title, isLight }: {
                       onClick={() => void saveSettings({ timedLyrics: lyricsDraft })}
                       className="mt-2 text-xs gap-2"
                     >
-                      <Upload className="h-3.5 w-3.5" /> Save timed lyrics
+                      <Upload className="h-3.5 w-3.5" /> {t("wave9.karaokePanel.saveLyrics")}
                     </Button>
                     {!state.hasTimedLyrics && (
-                      <p className={`mt-2 text-xs ${textDim}`}>Karaoke needs timed lyrics on file before it can turn on.</p>
+                      <p className={`mt-2 text-xs ${textDim}`}>{t("wave9.karaokePanel.needsLyrics")}</p>
                     )}
                   </div>
                 </div>
@@ -239,8 +241,8 @@ export function KaraokePanel({ songId, audioUrl, title, isLight }: {
               {!state.enabled ? (
                 <p className={`text-sm ${textDim}`}>
                   {state.isOwner
-                    ? "Karaoke Mode is off for this song. Add timed lyrics above, then turn it on."
-                    : "Karaoke Mode isn't on for this song."}
+                    ? t("wave9.karaokePanel.modeOffOwner")
+                    : t("wave9.karaokePanel.modeOffFan")}
                 </p>
               ) : (
                 <>
@@ -278,30 +280,30 @@ export function KaraokePanel({ songId, audioUrl, title, isLight }: {
                         className="bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110 text-xs gap-2"
                       >
                         {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mic className="h-3.5 w-3.5" />}
-                        Sing along — record my take
+                        {t("wave9.karaokePanel.singAlong")}
                       </Button>
                     ) : (
                       <Button size="sm" variant="destructive" onClick={stopRecording} className="text-xs gap-2">
-                        <Square className="h-3.5 w-3.5" /> Stop & save my take
+                        <Square className="h-3.5 w-3.5" /> {t("wave9.karaokePanel.stopSave")}
                       </Button>
                     )}
                     {state.shareEnabled && !recording && (
                       <label className={`flex items-center gap-2 text-xs ${textDim}`}>
                         <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />
-                        Share my take to the showcase (the creator allows it)
+                        {t("wave9.karaokePanel.shareTake")}
                       </label>
                     )}
                   </div>
                   <p className={`text-[11px] ${textDim}`}>
-                    Your take for “{title}” is your own voice from your mic — recorded as you sing over the track.
+                    {t("wave9.karaokePanel.takeNote", { title })}
                   </p>
                   {recordings.length > 0 && (
                     <div className="space-y-2">
-                      <p className={`text-xs font-bold uppercase tracking-wider ${textDim}`}>My takes on this song</p>
+                      <p className={`text-xs font-bold uppercase tracking-wider ${textDim}`}>{t("wave9.karaokePanel.myTakes")}</p>
                       {recordings.map((r) => (
                         <div key={r.id} className="flex items-center gap-3">
                           <audio controls src={r.audio_url} className="h-7 flex-1" />
-                          <span className={`text-[11px] ${textDim}`}>{r.status === "shared" ? "Shared" : "Private"}</span>
+                          <span className={`text-[11px] ${textDim}`}>{r.status === "shared" ? t("wave9.karaokePanel.sharedLabel") : t("wave9.karaokePanel.privateLabel")}</span>
                         </div>
                       ))}
                     </div>

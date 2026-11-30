@@ -95,7 +95,7 @@ describe("78 — the chrome bell rides the discovery notifications rail", () => 
        tab — never a new browser tab out of the World. */
     expect(bell).toContain("setLocation(target.href)");
     expect(bell).not.toContain("window.open");
-    expect(bell).toContain("Opens on the website, right here in the app");
+    expect(bell).toContain('{target.kind === "website" && translate("wave9.worldNotificationsBell.opensWebsite")}');
     expect(bell).not.toContain("Opens on the website ↗");
   });
 });

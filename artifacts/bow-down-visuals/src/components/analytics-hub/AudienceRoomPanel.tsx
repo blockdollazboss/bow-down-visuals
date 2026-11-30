@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Clock3, Loader2, MapPinOff, MousePointerClick } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import {
   AUDIENCE_ROOM_PATH,
   hourAxisLabel,
@@ -21,6 +22,7 @@ import {
 
 export function AudienceRoomPanel() {
   const { user, getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const [room, setRoom] = useState<AudienceRoomResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +49,7 @@ export function AudienceRoomPanel() {
       if (!res.ok) throw new Error("load failed");
       setRoom(data as unknown as AudienceRoomResponse);
     } catch {
-      setError("Couldn't load your Audience Room — try again.");
+      setError(t("wave9.audienceRoomPanel.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -60,7 +62,7 @@ export function AudienceRoomPanel() {
   if (loading) {
     return (
       <div className="flex items-center justify-center gap-2 py-16 text-white/50">
-        <Loader2 className="h-5 w-5 animate-spin" /> Opening your Audience Room…
+        <Loader2 className="h-5 w-5 animate-spin" /> {t("wave9.audienceRoomPanel.loading")}
       </div>
     );
   }
@@ -73,7 +75,7 @@ export function AudienceRoomPanel() {
           onClick={load}
           className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-bold text-white/80 transition hover:border-primary/50 hover:text-white"
         >
-          Try again
+          {t("wave9.audienceRoomPanel.tryAgain")}
         </button>
       </div>
     );
@@ -83,8 +85,7 @@ export function AudienceRoomPanel() {
     return (
       <div className="mx-auto max-w-xl rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
         <p className="text-sm text-white/70">
-          Set up your creator profile to open your Audience Room — it reads the plays on your
-          own tracks and videos.
+          {t("wave9.audienceRoomPanel.needsProfile")}
         </p>
       </div>
     );
@@ -97,47 +98,47 @@ export function AudienceRoomPanel() {
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
           <p className="text-xs font-bold uppercase tracking-widest text-white/40">
-            Plays · last {room.windowDays} days
+            {t("wave9.audienceRoomPanel.playsWindow", { days: room.windowDays })}
           </p>
           <p className="mt-1 text-3xl font-black text-white">{room.totalPlays.toLocaleString("en-US")}</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/40">
-            <Clock3 className="h-3.5 w-3.5" /> Peak hour
+            <Clock3 className="h-3.5 w-3.5" /> {t("wave9.audienceRoomPanel.peakHour")}
           </p>
           <p className="mt-1 text-3xl font-black text-white">
             {room.peak ? room.peak.label.split("–")[0]?.trim() : "—"}
           </p>
           <p className="text-xs text-white/40">
-            {room.peak ? `${room.peak.plays.toLocaleString("en-US")} plays in that hour (UTC)` : "No plays yet in this window"}
+            {room.peak ? t("wave9.audienceRoomPanel.peakPlays", { plays: room.peak.plays.toLocaleString("en-US") }) : t("wave9.audienceRoomPanel.noPlaysWindow")}
           </p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/40">
-            <MousePointerClick className="h-3.5 w-3.5" /> With a known source
+            <MousePointerClick className="h-3.5 w-3.5" /> {t("wave9.audienceRoomPanel.withKnownSource")}
           </p>
           <p className="mt-1 text-3xl font-black text-white">{room.trackedPlays.toLocaleString("en-US")}</p>
           <p className="text-xs text-white/40">
-            {room.untrackedPlays.toLocaleString("en-US")} older plays carry no source — counted, never guessed.
+            {t("wave9.audienceRoomPanel.untrackedNote", { count: room.untrackedPlays.toLocaleString("en-US") })}
           </p>
         </div>
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
         <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/40">
-          When your audience listens (UTC)
+          {t("wave9.audienceRoomPanel.whenListens")}
         </p>
         {room.totalPlays === 0 ? (
-          <p className="text-sm text-white/60">No plays in the last {room.windowDays} days yet — share a track and this room fills in.</p>
+          <p className="text-sm text-white/60">{t("wave9.audienceRoomPanel.noPlaysYet", { days: room.windowDays })}</p>
         ) : (
           <>
-            <div className="flex h-32 items-end gap-1" role="img" aria-label="Plays by hour of day, UTC">
+            <div className="flex h-32 items-end gap-1" role="img" aria-label={t("wave9.audienceRoomPanel.playsByHourAria")}>
               {room.hourly.map((plays, hour) => (
                 <div
                   key={hour}
                   className="flex-1 rounded-t bg-gradient-to-t from-amber-500/50 to-amber-300"
                   style={{ height: `${Math.max(hourBarPct(plays, room.hourly), plays > 0 ? 4 : 0)}%` }}
-                  title={`${hourAxisLabel(hour)} UTC — ${plays} plays`}
+                  title={t("wave9.audienceRoomPanel.hourTitle", { hour: hourAxisLabel(hour), plays })}
                 />
               ))}
             </div>
@@ -154,12 +155,11 @@ export function AudienceRoomPanel() {
 
       <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
         <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/40">
-          Where plays come from
+          {t("wave9.audienceRoomPanel.whereFrom")}
         </p>
         {room.sources.length === 0 ? (
           <p className="text-sm text-white/60">
-            No source-tracked plays yet. New plays declare where they started; older ones stay
-            untracked rather than being guessed into a source.
+            {t("wave9.audienceRoomPanel.noSources")}
           </p>
         ) : (
           <ul className="space-y-2">
@@ -180,7 +180,7 @@ export function AudienceRoomPanel() {
 
       <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
         <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/40">
-          <MapPinOff className="h-3.5 w-3.5" /> Fan cities
+          <MapPinOff className="h-3.5 w-3.5" /> {t("wave9.audienceRoomPanel.fanCities")}
         </p>
         <p className="mt-2 text-sm text-white/60">{room.fanCity.reason}</p>
       </div>

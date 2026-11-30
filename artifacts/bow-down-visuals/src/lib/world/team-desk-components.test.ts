@@ -65,7 +65,7 @@ describe("the funding spend", () => {
   it("rides the confirmed rail with the member's own amount as the override", () => {
     expect(desk).toContain("confirmedFetch");
     expect(desk).toContain("overrideCost: amount");
-    expect(desk).toContain('overrideFeature: "Team Pool Funding"');
+    expect(desk).toContain('overrideFeature: t("wave9.teamDesk.teamPoolFundingFeature")');
   });
 
   it("out-of-Bucs is its own state naming the Visual Buc Packs desk", () => {

@@ -25,7 +25,7 @@ const src = read("./EvergreenPanel.tsx");
 
 describe("failures name their status; the load errors honestly", () => {
   it("the helper throw and the load machine are pinned", () => {
-    expect(src).toContain("if (!res.ok) throw new Error(apiErrorMessage(data, `Request failed (${res.status})`));");
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t ? t("wave9.evergreenPanel.requestFailed", { status: res.status }) : `Request failed (${res.status})`));');
     expect(src).toContain("setLoadError(true);");
     expect(src).toContain("setLoading(false);");
   });

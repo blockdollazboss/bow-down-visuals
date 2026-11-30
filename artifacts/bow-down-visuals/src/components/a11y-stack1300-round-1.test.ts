@@ -116,10 +116,10 @@ describe("F4 — the World say input has an accessible name", () => {
   it("the room-chat input is labelled, not placeholder-only", () => {
     const at = world.indexOf('data-testid="world-say-input"');
     const input = world.slice(Math.max(0, at - 700), at);
-    expect(input).toContain('aria-label="Say something to the room"');
+    expect(input).toContain('aria-label={t("wave9.worldPage.sayAria")}');
   });
   it("its submit neighbour stays named (pairing intact)", () => {
-    expect(world).toContain('aria-label="Send to the room"');
+    expect(world).toContain('aria-label={t("wave9.worldPage.sendToRoom")}');
   });
 });
 

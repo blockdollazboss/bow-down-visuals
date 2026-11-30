@@ -27,10 +27,10 @@ describe("live benches — confirmed-spend rails (World law)", () => {
     expect(benches).toContain("useConfirmedApi");
     expect(benches).toContain('confirmedFetch(SHOW_FINDER_PATH');
     expect(benches).toContain("overrideCost: cost");
-    expect(benches).toContain('overrideFeature: "Show Finder"');
+    expect(benches).toContain('overrideFeature: t("wave9.liveBenches.showFinderFeature")');
     expect(benches).toContain('confirmedFetch(SHOW_FINDER_PITCH_PATH');
     expect(benches).toContain("overrideCost: pitchCost");
-    expect(benches).toContain('overrideFeature: "Show Pitch Draft"');
+    expect(benches).toContain('overrideFeature: t("wave9.liveBenches.showPitchDraftFeature")');
     expect(benches).toContain('confirmedFetch(GUEST_QUESTIONS_PATH');
     expect(benches).toContain('overrideFeature: t("podcast.guestQuestions.form.title")');
     // A spend confirmation declined runs nothing on any rail.
@@ -40,7 +40,7 @@ describe("live benches — confirmed-spend rails (World law)", () => {
   it("402 / out_of_credits shows the Treasury line on both benches", () => {
     expect(benches).toContain('res.status === 402');
     expect(benches).toContain('"out_of_credits"');
-    expect(benches).toContain('t("worldBenches300.outOfBucs", { feature: "Show Finder" })');
+    expect(benches).toContain('t("worldBenches300.outOfBucs", { feature: t("wave9.liveBenches.showFinderFeature") })');
     expect(benches).toContain('t("worldBenches300.outOfBucs", { feature: "Guest Questions" })');
   });
 

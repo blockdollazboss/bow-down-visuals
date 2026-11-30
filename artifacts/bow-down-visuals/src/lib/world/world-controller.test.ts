@@ -62,11 +62,11 @@ describe("world controller survival — fullscreen by pad", () => {
   });
 
   it("the recovery chip names the controller road back in", () => {
-    expect(page).toContain("Full screen dropped — tap or press any controller button to go back in");
+    expect(page).toContain('t("wave9.worldPage.fullScreenDroppedGeneric")');
     /* With a named pad in hand the chip names THAT pad
        (stack900): the words resolve from the controller
        profile, the generic sentence stands for unknown pads. */
-    expect(page).toContain("press any button on your ${padProfile.displayName}, to go back in");
+    expect(page).toContain('t("wave9.worldPage.fullScreenDroppedPad", { pad: padProfile.displayName })');
     expect(page).toContain('padProfile.family !== "generic"');
   });
 
@@ -79,11 +79,9 @@ describe("world controller survival — fullscreen by pad", () => {
        The sentence itself moved with the help strip into the
        World Settings panel (stack900, world settings); the
        profile hook still lives on the page and is passed in. */
-    expect(settingsPanel).toContain(
-      'In a panel, the D-pad moves, {padWord(padProfile, "confirm")} chooses and {padWord(padProfile, "back")} goes back; hold {padWord(padProfile, "leftMenu")} for full screen.',
-    );
+    expect(settingsPanel).toContain('t("wave9.worldSettingsPanel.padLine"');
     expect(page).toContain("useControllerProfile()");
-    expect(settingsPanel).toContain("{padProfile.displayName} connected —");
+    expect(settingsPanel).toContain('display: padProfile.displayName');
   });
 });
 

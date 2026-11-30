@@ -127,7 +127,7 @@ const SURFACES: SurfacePin[] = [
     extra: [
       ["offers leg has its own failure flag", /setOffersLoadFailed\(true\)/],
       ["offers retry is wired", /data-testid="btn-retry-offers"/],
-      ["offers error renders before the marketplace-empty copy", /offersLoadFailed \?[\s\S]{0,900}?No licensable beats/],
+      ["offers error renders before the marketplace-empty copy", /offersLoadFailed \?[\s\S]{0,900}?wave9\.sampleClearance\.noOffers/],
     ],
   },
   {
@@ -201,7 +201,7 @@ const SURFACES: SurfacePin[] = [
     file: "pages/world.tsx",
     failureSet: /setCatalogFailed\(true\)/,
     errorRender: /data-testid="btn-retry-world-catalog"/,
-    order: [/catalog === null && catalogFailed/, /Nothing playable yet/],
+    order: [/catalog === null && catalogFailed/, /t\("wave9\.worldPage\.nothingPlayable"\)/],
     forbidden: [/the panel keeps its honest empty states/],
   },
   {

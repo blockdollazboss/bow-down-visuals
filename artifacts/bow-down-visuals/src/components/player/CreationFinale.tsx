@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { BadgeDollarSign, Rocket, Tag, Megaphone, HandCoins, ArrowRight } from "lucide-react";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { useTranslation } from "react-i18next";
 import {
   creationFinaleSteps,
   creationSurface,
@@ -31,13 +32,14 @@ export function CreationFinale({
   surfaceId?: CreationSurfaceId;
 }) {
   const isLight = useIsLightTheme();
+  const { t } = useTranslation();
   const resolved = surface ?? (surfaceId ? creationSurface(surfaceId) : null);
   if (!resolved) return null;
   const steps = creationFinaleSteps(resolved);
 
   return (
     <section
-      aria-label="Get paid — next steps"
+      aria-label={t("wave9.creationFinale.ariaLabel")}
       data-testid="creation-finale"
       className={`mt-12 rounded-2xl border p-6 md:p-8 ${
         isLight
@@ -51,10 +53,10 @@ export function CreationFinale({
         </span>
         <div>
           <h2 className={`text-lg font-black ${isLight ? "text-[#3d2f05]" : "text-white"}`}>
-            Made it — now get paid from it
+            {t("wave9.creationFinale.title")}
           </h2>
           <p className={`text-xs ${isLight ? "text-[#3d2f05]/60" : "text-white/45"}`}>
-            The cheat-code chain never stops at the desk: publish it, price it, promote it, watch it earn.
+            {t("wave9.creationFinale.blurb")}
           </p>
         </div>
       </div>

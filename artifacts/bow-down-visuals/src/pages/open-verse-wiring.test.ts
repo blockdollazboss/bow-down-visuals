@@ -58,15 +58,13 @@ describe("open verse desk contracts", () => {
     expect(desk).toContain('data-testid="open-verse-split-terms"');
     expect(desk).toContain("<SplitTermsBlock terms={previewTerms} />");
     expect(desk).toContain("<SplitTermsBlock terms={post.split_terms} />");
-    expect(desk).toContain("before any verse is submitted");
+    expect(desk).toContain('translate("wave9.openVerseDesk.termsNote")');
     // The submit form sits under the terms block in the post card.
-    expect(desk.indexOf("<SplitTermsBlock terms={post.split_terms} />")).toBeLessThan(desk.indexOf("Submit your verse"));
+    expect(desk.indexOf("<SplitTermsBlock terms={post.split_terms} />")).toBeLessThan(desk.indexOf('t("wave9.openVerseDesk.submitButton")'));
   });
 
   it("carries the money law and both themes, and invents no price", () => {
-    expect(desk).toContain("Visual Bucs only, never cash");
-    expect(desk).toContain("Test mode");
-    expect(desk).toContain("submitting a verse is free");
+    expect(desk).toContain('t("wave9.openVerseDesk.moneyNote")');
     expect(desk).toContain("useIsLightTheme");
     expect(desk).toContain("isLight");
     expect(desk).not.toMatch(/\$\d/);
@@ -74,7 +72,7 @@ describe("open verse desk contracts", () => {
 
   it("only the creator picks — the pick button is owner-gated", () => {
     expect(desk).toContain('post.is_owner && post.viewer_actions.includes("pick_winner")');
-    expect(desk).toContain("Pick as winner");
+    expect(desk).toContain('t("wave9.openVerseDesk.pickWinner")');
   });
 });
 
