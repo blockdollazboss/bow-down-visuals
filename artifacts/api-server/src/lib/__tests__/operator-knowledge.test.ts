@@ -1185,10 +1185,21 @@ describe("operator knowledge — Stack-26 open-world corrections", () => {
 
   /* The description is the page's designated meta (deepening source:
      usePageTitle's second argument), re-derived from world.tsx itself
-     so the base and the page can never drift apart silently again. */
+     so the base and the page can never drift apart silently again.
+     Wave 9 keyed the call — usePageTitle(t("wave9.worldPage.pageTitle"),
+     t("wave9.worldPage.pageDescription")) — so resolve the description
+     key through en.json, exactly as the generator's
+     descriptionFromPageTitle does. A plain literal still matches the
+     old shape. */
   it("the World description is the page's own plaza meta — arrival is the plaza, not the hall", () => {
     const page = read(path.join(FE_SRC, "pages", "world.tsx"));
-    const meta = page.match(/usePageTitle\(\s*"[^"]*",\s*"([^"]+)"\)/)?.[1];
+    const literal = page.match(/usePageTitle\(\s*"[^"]*",\s*"([^"]+)"\)/)?.[1];
+    const keyed = page.match(/usePageTitle\(\s*t\("[^"]+"\)\s*,\s*t\("([^"]+)"\)\s*\)/)?.[1];
+    let meta: string | undefined = literal;
+    if (!meta && keyed) {
+      const en = JSON.parse(read(path.join(FE_SRC, "locales", "en.json")));
+      meta = keyed.split(".").reduce((o: any, k: string) => o?.[k], en);
+    }
     expect(meta).toBeTruthy();
     const f = worldEntry();
     expect(f.descriptionSource).toContain("world.tsx usePageTitle meta description");

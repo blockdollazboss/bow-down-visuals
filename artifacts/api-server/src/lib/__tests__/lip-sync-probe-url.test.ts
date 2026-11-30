@@ -7,6 +7,21 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { probeUrl } from "../lip-sync-core";
 
+/* W9 join interaction (cert): W9-D01 routed probeUrl's fetch through
+   fetchPublicUrl (SSRF guard — resolves DNS first). This suite's
+   hosts are the fake cdn.test / cdn.invalid, which can never resolve,
+   so the guard throws before the stubbed global fetch is ever reached
+   and the completed-response pins (503 / 200) see a thrown fetch
+   instead. Route the guard's fetch through the global fetch this
+   suite stubs, exactly as auto-reframe.test.ts does — the guard
+   itself stays live in production. */
+vi.mock("../safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("probeUrl (W7-D06)", () => {
