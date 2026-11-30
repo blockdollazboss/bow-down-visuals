@@ -741,7 +741,7 @@ export default function CollabFinder() {
                           {r.status === "accepted" && r.fromUserId && (
                             <div className="flex flex-wrap gap-2">
                               <button onClick={() => startCoPost(r.fromUserId!)} className={ghostBtn}>
-                                <Megaphone className="h-4 w-4" /> {t("coPostsPanel.start_a_co_post")}
+                                <Megaphone className="h-4 w-4" /> {t("coPosts.createTitle")}
                               </button>
                               <button onClick={() => startCoRelease(r.fromUserId!)} className={ghostBtn}>
                                 <Disc3 className="h-4 w-4" /> {t("collabs.start_a_co_release")}
@@ -769,7 +769,7 @@ export default function CollabFinder() {
                           {r.status === "accepted" && r.toUserId && (
                             <div className="mt-3 flex flex-wrap gap-2">
                               <button onClick={() => startCoPost(r.toUserId!)} className={ghostBtn}>
-                                <Megaphone className="h-4 w-4" /> {t("coPostsPanel.start_a_co_post")}
+                                <Megaphone className="h-4 w-4" /> {t("coPosts.createTitle")}
                               </button>
                               <button onClick={() => startCoRelease(r.toUserId!)} className={ghostBtn}>
                                 <Disc3 className="h-4 w-4" /> {t("collabs.start_a_co_release")}
