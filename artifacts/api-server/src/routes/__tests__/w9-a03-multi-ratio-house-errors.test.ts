@@ -77,6 +77,20 @@ vi.mock("../../lib/export-jobs", () => ({
   },
 }));
 
+/* W9 join interaction (cert): W9-D01 swapped the route's source download
+   to fetchPublicUrl (SSRF guard — resolves DNS first). This suite's
+   source host is the fake `source.example`, which can never resolve,
+   so the guard throws before the stubbed global fetch is ever reached
+   and the ffmpeg pin never renders. Route the guard's fetch through
+   the global fetch this suite stubs, exactly as auto-reframe.test.ts
+   does — the guard itself stays live in production. */
+vi.mock("../../lib/safe-fetch", () => ({
+  fetchPublicUrl: (url: string, init?: RequestInit) => globalThis.fetch(url, init),
+  assertPublicHttpUrl: async (url: string) => new URL(url),
+  isPublicIp: () => true,
+  UnsafeUrlError: class UnsafeUrlError extends Error {},
+}));
+
 vi.mock("../../lib/disclosure-metadata", async (importOriginal) => {
   const actual = await importOriginal<any>();
   return { ...actual, stampVideoFileWithDisclosure: async () => true };
