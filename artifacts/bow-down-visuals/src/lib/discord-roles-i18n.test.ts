@@ -24,7 +24,11 @@ const EN_KEYS = Object.keys(CATS.en.discordRoles ?? {}).sort();
 
 describe("discordRoles exists in all 10 catalogs with the en key set", () => {
   it("en carries the full namespace", () => {
-    expect(EN_KEYS.length).toBe(36);
+    /* Stack-50 Wave 9 (W9-B10, commit 42122f9ba) keyed the DiscordSection
+       role-sync fallbacks into discordRoles.* (+4: startLinkFailed,
+       confirmCodeFailed, saveRoleFailed, unlinkFailed — all four are
+       referenced by components and mirrored in all 10 catalogs). */
+    expect(EN_KEYS.length).toBe(40);
   });
   for (const loc of LOCALES.filter((l) => l !== "en")) {
     it(`${loc} mirrors every en key, non-empty`, () => {

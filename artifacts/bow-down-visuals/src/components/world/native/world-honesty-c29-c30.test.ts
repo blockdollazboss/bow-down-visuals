@@ -24,6 +24,12 @@ import { readFileSync, readdirSync } from "node:fs";
 const readNative = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
 const readSrc = (p: string) => readFileSync(new URL(`../../../${p}`, import.meta.url), "utf8");
 const LOCALE_FILES = readdirSync(new URL("../../../locales", import.meta.url));
+/* Stack-50 Wave 9 keyed the 2D queue-failure copy into songRequests.*;
+   pin both halves (keyed usage + catalog sentence) per the Wave 7 C01 /
+   Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../../../locales/en.json", import.meta.url), "utf8"),
+) as { songRequests: Record<string, string> };
 
 describe("C-29 — already-wired desks stay wired (census premise was stale)", () => {
   it("charts board (boards/) carries the full trio with a real failed state", () => {
@@ -115,9 +121,11 @@ describe("C-30 (1) — the queue loads: failure counts, outage says so, success 
 
   it("2D fan panel: sustained failure renders a failure shell, never null-forever", () => {
     expect(twoD).toContain("if (!data && queueLoadFailures >= QUEUE_LOAD_FAILURE_LIMIT)");
-    expect(twoD).toContain("The request queue couldn't load");
+    expect(twoD).toContain('t("songRequests.requestQueueCouldnTLoad")');
+    expect(enCatalog.songRequests.requestQueueCouldnTLoad).toContain("The request queue couldn't load");
     expect(twoD).toContain("stale queue on screen");
-    expect(twoD).toContain("The request queue stopped updating");
+    expect(twoD).toContain('t("songRequests.requestQueueStoppedUpdatingWhat")');
+    expect(enCatalog.songRequests.requestQueueStoppedUpdatingWhat).toContain("The request queue stopped updating");
   });
 
   it("World faces: the shared failure limit and the resetting counter exist per face", () => {

@@ -31,6 +31,12 @@ const loader = readFileSync(
   new URL("../components/delight/witty-loader.tsx", import.meta.url),
   "utf8",
 );
+/* Stack-50 Wave 9 keyed the rotation titles into delight.* (rendered via
+   t(promo.title)); pin both halves (keyed usage + catalog sentence) per
+   the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as { delight: Record<string, string> };
 const host = readFileSync(
   new URL("../components/InquiryModalHost.tsx", import.meta.url),
   "utf8",
@@ -94,11 +100,13 @@ describe("witty-loader CTA — clickable in the rendered loading state", () => {
 
   it("both takeover cards are in the rotation with their ruled prices", () => {
     expect(loader).toContain(
-      'title: "Spotlight Takeover — $1,000"',
+      'title: "delight.spotlight_takeover_1_000"',
     );
+    expect(enCatalog.delight.spotlight_takeover_1_000).toBe("Spotlight Takeover — $1,000");
     expect(loader).toContain(
-      'title: "Loading Screen Takeover — $2,500"',
+      'title: "delight.loading_screen_takeover_2_500"',
     );
+    expect(enCatalog.delight.loading_screen_takeover_2_500).toBe("Loading Screen Takeover — $2,500");
     expect(loader).toContain('inquire: "spotlight" as const');
     expect(loader).toContain('inquire: "loading-screen" as const');
   });

@@ -27,6 +27,15 @@ import { join } from "node:path";
 
 const SRC = join(__dirname, "..");
 const read = (rel: string) => readFileSync(join(SRC, rel), "utf8");
+/* Stack-50 Wave 9 keyed the error/empty copy into songs.*, liveStageDesk.*,
+   sound.* and books.*; pin both halves (keyed usage above + catalog
+   sentences here) per the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(read("locales/en.json")) as {
+  songs: Record<string, string>;
+  liveStageDesk: Record<string, string>;
+  sound: Record<string, string>;
+  books: Record<string, string>;
+};
 
 interface SurfacePin {
   name: string;
@@ -139,7 +148,7 @@ const SURFACES: SurfacePin[] = [
     extra: [
       ["mashups panel has its own failure state", /setMashupsError\(songId\)/],
       ["mashups retry is wired", /btn-retry-mashups-/],
-      ["covers error renders before the no-covers copy", /coversError === s\.id \?[\s\S]{0,1200}?No covers yet/],
+      ["covers error renders before the no-covers copy", /coversError === s\.id \?[\s\S]{0,1200}?songs\.no_covers_yet_hit_make_a_cover_to_create/],
       ["mashups error renders before the empty copy", /mashupsError === s\.id \?[\s\S]{0,1200}?mashupsUsingThisEmpty/],
     ],
   },
@@ -164,17 +173,17 @@ const SURFACES: SurfacePin[] = [
     file: "components/go-live/LiveStageDesk.tsx",
     failureSet: /setStreamsError\(true\)/,
     errorRender: /data-testid="btn-retry-streams"/,
-    extra: [["the picker option itself tells the truth", /streamsError \? "Couldn't load your streams" : "No streams yet"/]],
+    extra: [["the picker option itself tells the truth", /streamsError \? t\("liveStageDesk\.couldnTLoadYourStreams"\) : t\("liveStageDesk\.noStreamsYet"\)/]],
   },
   {
     name: "sound detail page (failure is not a missing sound)",
     file: "pages/sound.tsx",
     failureSet: /setLoadFailed\(true\)/,
     errorRender: /data-testid="btn-retry-sound"/,
-    order: [/!data && loadFailed/, /That sound's not on the map\./],
+    order: [/!data && loadFailed/, /sound\.that_sound_s_not_on_the_map/],
     extra: [
       ["a real 404 is recognised separately", /res\.status === 404/],
-      ["the not-heard toast only fires after the 404 check", /res\.status === 404[\s\S]{0,700}?Never heard of that sound/],
+      ["the not-heard toast only fires after the 404 check", /res\.status === 404[\s\S]{0,700}?sound\.never_heard_of_that_sound/],
     ],
   },
   {
@@ -291,7 +300,7 @@ describe("error-truth-2 guard — a failed load never renders as an empty accoun
     // claims a failure, and error copy that never claims emptiness.
     const pairs: Array<[string, RegExp, RegExp]> = [
       ["pages/choose-artist.tsx", /chooseArtist\.loadErrorTitle/, /chooseArtist\.emptyTitle/],
-      ["pages/books.tsx", /We couldn(?:'|&apos;)t load your books/, /No books yet/],
+      ["pages/books.tsx", /books\.weCouldnTLoadYour/, /No books yet/],
       ["pages/tour.tsx", /tour\.datesLoadError/, /tour\.noDates/],
       ["pages/shop.tsx", /shop\.loadErrorTitle/, /shop\.notFoundTitle/],
       ["components/go-live/ShowFinder.tsx", /shows\.noMatches/, /shows\.errorSearchFailed/],
@@ -303,5 +312,15 @@ describe("error-truth-2 guard — a failed load never renders as an empty accoun
       expect(src, `${file} error copy`).toMatch(errRe);
       expect(src, `${file} empty copy`).toMatch(emptyRe);
     }
+  });
+
+  it("the re-aimed keys still resolve to the pinned copy", () => {
+    expect(enCatalog.songs.no_covers_yet_hit_make_a_cover_to_create).toContain("No covers yet");
+    expect(enCatalog.liveStageDesk.couldnTLoadYourStreams).toBe("Couldn't load your streams");
+    expect(enCatalog.liveStageDesk.noStreamsYet).toBe("No streams yet");
+    expect(enCatalog.sound.that_sound_s_not_on_the_map).toBe("That sound's not on the map.");
+    expect(enCatalog.sound.never_heard_of_that_sound).toBe("Never heard of that sound");
+    expect(enCatalog.books.weCouldnTLoadYour).toBe("We couldn't load your books");
+    expect(enCatalog.books.noBooksYet).toBe("No books yet");
   });
 });

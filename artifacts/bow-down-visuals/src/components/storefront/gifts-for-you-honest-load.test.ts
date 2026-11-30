@@ -27,11 +27,18 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./GiftsForYou.tsx");
+/* Stack-50 Wave 9 keyed the action-failure copy into
+   worldProductGifts.*; pin both halves (keyed usage + catalog sentence)
+   per the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+) as { worldProductGifts: Record<string, string> };
 
 describe("the lists build only from proven payloads; actions gate on ok", () => {
   it("the load gate and the action throw are pinned", () => {
     expect(src).toContain("if (!res.ok) return;");
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(body, "That didn\'t work — try again."));');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(body, t("worldProductGifts.actionFailed")));');
+    expect(enCatalog.worldProductGifts.actionFailed).toBe("That didn't work — try again.");
     expect(src).toContain("held as your claimable credit until you claim");
   });
 });

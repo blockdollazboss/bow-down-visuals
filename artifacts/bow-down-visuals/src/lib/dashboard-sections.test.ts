@@ -123,6 +123,11 @@ describe("dashboard section retries", () => {
    page; these pins keep the seam actually wired the way the law
    requires, in the style of the other honesty pin suites. */
 const pageSource = readFileSync(new URL("../pages/dashboard.tsx", import.meta.url), "utf8");
+/* Stack-50 Wave 9 keyed the full-page-card copy into dashboard.*; pin both
+   halves (keyed usage + catalog sentence) per the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as { dashboard: Record<string, string> };
 
 describe("dashboard.tsx wiring (source pins)", () => {
   it("drives the page off the per-section seam", () => {
@@ -140,7 +145,8 @@ describe("dashboard.tsx wiring (source pins)", () => {
 
   it("(b) the full-page card renders ONLY on the all-four-failed verdict, and its retry refetches all", () => {
     expect(pageSource).toContain("allDashboardSectionsFailed(sectionStates) ? (");
-    expect(pageSource).toContain("Couldn't load your dashboard.");
+    expect(pageSource).toContain('t("dashboard.couldnTLoadYourDashboard")');
+    expect(enCatalog.dashboard.couldnTLoadYourDashboard).toBe("Couldn't load your dashboard.");
     expect(pageSource).toContain("onClick={retryAllSections}");
   });
 

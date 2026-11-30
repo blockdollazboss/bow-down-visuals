@@ -11,11 +11,18 @@ import { describe, expect, it } from "vitest";
  */
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const pageSource = read("../pages/email-list.tsx");
+/* Stack-50 Wave 9 keyed the list-details copy into email-list.*; pin both
+   halves (keyed usage + catalog sentence) per the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as { "email-list": Record<string, string> };
 
 describe("email-list list-details editing", () => {
   it("renders a List details settings section for the selected list", () => {
-    expect(pageSource).toContain("List details —");
-    expect(pageSource).toContain("Save list details");
+    expect(pageSource).toContain('t("email-list.list_details")');
+    expect(enCatalog["email-list"].list_details).toBe("List details —");
+    expect(pageSource).toContain('t("email-list.save_list_details")');
+    expect(enCatalog["email-list"].save_list_details).toBe("Save list details");
   });
 
   it("saves name + description through the owner-scoped PATCH endpoint", () => {

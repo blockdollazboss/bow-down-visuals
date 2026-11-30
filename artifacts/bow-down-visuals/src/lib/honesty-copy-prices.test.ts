@@ -187,7 +187,16 @@ describe("Stack-28 #10 Distribute sandbox qualifier at the sell + confirm moment
 
   it("the submit window.confirm appends the sandbox note in mock mode", () => {
     const src = readFileSync(new URL("../pages/distribute.tsx", import.meta.url), "utf8");
-    expect(src).toContain('Sandbox simulation — the aggregator is in sandbox mode');
+    /* Stack-50 Wave 9 keyed the sandbox note into
+       distribute.sandboxSimulationAggregatorIsIn; pin both halves (keyed
+       usage + catalog sentence) per the Wave 7 C01 / Wave 8 pattern. */
+    const enCatalog = JSON.parse(
+      readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+    ) as { distribute: Record<string, string> };
+    expect(src).toContain('i18n.t("distribute.sandboxSimulationAggregatorIsIn")');
+    expect(enCatalog.distribute.sandboxSimulationAggregatorIsIn).toContain(
+      "Sandbox simulation — the aggregator is in sandbox mode",
+    );
     expect(src).toContain("(release.aggregator ?? pricing?.aggregator) === \"mock\"");
   });
 });

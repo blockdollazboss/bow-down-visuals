@@ -33,6 +33,11 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
 const src = read("./AccountSettingsDesk.tsx");
 const panel = read("../StationPanel.tsx");
 const seam = read("../../../lib/world/account-settings.ts");
+/* Stack-50 Wave 9 keyed the Discord copy into discordLive.*; pin both halves
+   (keyed usage + catalog sentence) per the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../../../locales/en.json", import.meta.url), "utf8"),
+) as { discordLive: Record<string, string> };
 
 const slice = (s: string, startMarker: string, endMarker: string) => {
   const a = s.indexOf(startMarker);
@@ -194,8 +199,10 @@ describe("DiscordSection — 503 is honest, a loaded board never blanks", () => 
   it("save posts the card's body shape; a failed disconnect speaks up", () => {
     expect(discord).toContain("body.webhook_url = url.trim();");
     expect(discord).toContain("mention_everyone: mentionEveryone");
-    expect(discord).toContain("Couldn't disconnect — Discord announcements are still on — try again.");
-    expect(discord).toContain("if (!res.ok) throw new Error(apiErrorMessage(data, \"Couldn't save.\"));");
+    expect(discord).toContain('t("discordLive.disconnectFailed")');
+    expect(enCatalog.discordLive.disconnectFailed).toBe("Couldn't disconnect — Discord announcements are still on — try again.");
+    expect(discord).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, t("discordLive.saveFailedShort")));');
+    expect(enCatalog.discordLive.saveFailedShort).toBe("Couldn't save.");
   });
 });
 

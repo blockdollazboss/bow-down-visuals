@@ -48,6 +48,11 @@ import {
 } from "./beat-project";
 
 const read = (rel: string) => readFileSync(path.resolve(import.meta.dirname, rel), "utf8");
+/* Stack-50 Wave 9 keyed the roll copy into beatMelodyRoll.*; pin both halves
+   (keyed usage + catalog sentence) per the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(read("../locales/en.json")) as {
+  beatMelodyRoll: Record<string, string>;
+};
 
 const note = (over: Partial<BeatMelodyNote> = {}): BeatMelodyNote => ({
   id: "n1",
@@ -289,7 +294,8 @@ describe("live playback and the offline render agree", () => {
     expect(roll).toContain('data-testid="beat-melody-quantize"');
     expect(roll).toContain('data-testid="btn-beat-quantize-apply"');
     expect(roll).toContain("quantizeBeatNotes(notes, {");
-    expect(roll).toContain("Applies to the selected note");
+    expect(roll).toContain('t("beatMelodyRoll.appliesToSelectedNoteStarts")');
+    expect(enCatalog.beatMelodyRoll.appliesToSelectedNoteStarts).toContain("Applies to the selected note");
   });
 });
 

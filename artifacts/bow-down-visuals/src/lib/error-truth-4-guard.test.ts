@@ -22,6 +22,12 @@ import { join } from "node:path";
 
 const SRC = join(__dirname, "..");
 const read = (rel: string) => readFileSync(join(SRC, rel), "utf8");
+/* Stack-50 Wave 9 keyed the poll-failure copy into lipSyncSection.*; pin
+   both halves (keyed usage + catalog sentence) per the Wave 7 C01 /
+   Wave 8 pattern. */
+const enCatalog = JSON.parse(read("locales/en.json")) as {
+  lipSyncSection: Record<string, string>;
+};
 
 /** Slice of a source file between two markers (start inclusive). */
 function between(src: string, start: string, end: string): string {
@@ -137,7 +143,12 @@ describe("LipSyncSection — no raw provider bodies, statuses, or String(err) re
 
   it("the scene-test poll failure is a plain house sentence, rethrown by its own words", () => {
     expect(src).not.toMatch(/Poll failed: HTTP/);
-    expect(src).toMatch(/startsWith\("Poll failed"\)/);
+    expect(src).toMatch(/startsWith\(t\("lipSyncSection\.poll_failed"\)\)/);
+    expect(src).toMatch(/throw new Error\(t\("lipSyncSection\.errSceneTestPoll"\)\)/);
+    expect(enCatalog.lipSyncSection.poll_failed).toBe("Poll failed");
+    expect(enCatalog.lipSyncSection.errSceneTestPoll).toBe(
+      "Poll failed — the scene test status couldn't be checked. Please try again.",
+    );
   });
 
   it("the check-existing-job catch never falls back to String(err)", () => {

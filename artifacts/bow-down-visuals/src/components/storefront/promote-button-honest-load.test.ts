@@ -24,10 +24,16 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./PromoteButton.tsx");
+/* Stack-50 Wave 9 keyed the copy into promoteButton.*; pin both halves
+   (keyed usage + catalog sentence) per the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+) as { promoteButton: Record<string, string> };
 
 describe("sent is a state the send must earn", () => {
   it("the machine and the non-ok throw are pinned", () => {
     expect(src).toContain('useState<"idle" | "loading" | "done" | "error">("idle")');
-    expect(src).toContain('if (!res.ok) throw new Error("The email list API said no.");');
+    expect(src).toContain('if (!res.ok) throw new Error(t("promoteButton.the_email_list_api_said_no"));');
+    expect(enCatalog.promoteButton.the_email_list_api_said_no).toBe("The email list API said no.");
   });
 });

@@ -41,6 +41,11 @@ describe("catalog export builder panel options", () => {
 
 describe("catalog export builder wiring (source pins)", () => {
   const src = readFileSync(fileURLToPath(new URL("./TrustPanels.tsx", import.meta.url)), "utf8");
+  /* Stack-50 Wave 9 keyed the cap copy into trustPanels.*; pin both halves
+     (keyed usage + catalog sentence) per the Wave 7 C01 / Wave 8 pattern. */
+  const enCatalog = JSON.parse(
+    readFileSync(fileURLToPath(new URL("../../locales/en.json", import.meta.url)), "utf8"),
+  ) as { trustPanels: Record<string, string> };
 
   it("posts kind + picked fields + format to the builder endpoint", () => {
     expect(src).toContain('"/api/catalog-export/build"');
@@ -53,10 +58,12 @@ describe("catalog export builder wiring (source pins)", () => {
 
   it("surfaces the server truncation flag honestly instead of hiding the cap", () => {
     expect(src).toContain('res.headers.get("X-Export-Truncated")');
-    expect(src).toContain("2,000-row cap");
+    expect(src).toContain('i18n.t("trustPanels.downloadedHeadsUpThisFile")');
+    expect(enCatalog.trustPanels.downloadedHeadsUpThisFile).toContain("2,000-row cap");
   });
 
   it("the panel copy states the cap up front", () => {
-    expect(src).toContain("up to 2,000 rows per file");
+    expect(src).toContain('t("trustPanels.onePartOfYourCatalog")');
+    expect(enCatalog.trustPanels.onePartOfYourCatalog).toContain("up to 2,000 rows per file");
   });
 });

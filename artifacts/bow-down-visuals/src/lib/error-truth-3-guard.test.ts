@@ -54,9 +54,13 @@ describe("GroupOnboarding — a failed join-questions load is not 'direct joins'
 
   it("orders the failure branch before the 'direct joins' empty claim", () => {
     const errAt = src.search(/loadError && \(/);
-    const emptyAt = src.indexOf("This group takes direct joins");
+    const emptyAt = src.indexOf('t("groupOnboarding.this_group_takes_direct_joins_use_the_join")');
     expect(errAt).toBeGreaterThan(-1);
     expect(emptyAt).toBeGreaterThan(errAt);
+    expect(
+      (en as { groupOnboarding: Record<string, string> }).groupOnboarding
+        .this_group_takes_direct_joins_use_the_join,
+    ).toContain("This group takes direct joins");
   });
 
   it("gates the 'direct joins' claim on a completed load", () => {

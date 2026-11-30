@@ -10,6 +10,12 @@ import {
 } from "./earnings-statement";
 
 const trustPanelsSrc = readFileSync(new URL("../components/trust/TrustPanels.tsx", import.meta.url), "utf8");
+/* Stack-50 Wave 9 keyed the empty-statement copy into trustPanels.*; pin
+   both halves (keyed usage + catalog sentence) per the Wave 7 C01 /
+   Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"),
+) as { trustPanels: Record<string, string> };
 
 /* DTO guard batch #2 — a partial statement payload must reach the
    panel's honest error / "couldn't load" states, never a render throw
@@ -179,6 +185,7 @@ describe("the Earnings page documents panel (source pins)", () => {
   });
   it("an empty year says so on the page", () => {
     expect(trustPanelsSrc).toContain("statementIsEmpty(stmt)");
-    expect(trustPanelsSrc).toContain("this statement is empty");
+    expect(trustPanelsSrc).toContain('i18n.t("trustPanels.thisStatementIsEmpty")');
+    expect(enCatalog.trustPanels.thisStatementIsEmpty).toContain("this statement is empty");
   });
 });

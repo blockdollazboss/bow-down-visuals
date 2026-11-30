@@ -46,7 +46,8 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
 describe("S300 · item 71 — Books AI assist failure copy", () => {
   it("the toast title routes through apiErrorMessage, never the raw error field", () => {
     const src = read("../pages/books.tsx");
-    expect(src).toContain('apiErrorMessage(data, "AI assist failed")');
+    expect(src).toContain('apiErrorMessage(data, i18n.t("books.aiAssistFailed"))');
+    expect(EN["books.aiAssistFailed"]).toBe("AI assist failed");
     expect(src).not.toContain('data.error ?? "AI assist failed"');
   });
 });

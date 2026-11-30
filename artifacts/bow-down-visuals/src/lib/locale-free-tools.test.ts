@@ -29,7 +29,13 @@ const placeholders = (v: string) => (v.match(/\{\{\w+\}\}/g) ?? []).sort();
 
 const pageSrc = read("../pages/free-tools.tsx");
 const referenced = new Set<string>();
-for (const m of pageSrc.matchAll(/tt\("([A-Za-z]+)"/g)) referenced.add(m[1]!);
+for (const m of pageSrc.matchAll(/tt\("([A-Za-z_]+)"/g)) referenced.add(m[1]!);
+/* Stack-50 Wave 9: four keys are referenced outside the tt() helper —
+   TITLE / DESCRIPTION resolve through t(TITLE) / t(DESCRIPTION) for the
+   SEO title + meta + JSON-LD, and the SeoCtaBanner heading/blurb call
+   t("freeTools.<key>") directly. Collect those forms too, or the
+   no-orphan pin goes blind to live references. */
+for (const m of pageSrc.matchAll(/freeTools\.([A-Za-z_]+)/g)) referenced.add(m[1]!);
 
 describe("locale parity — freeTools (UNREVIEWED English-verbatim in the other nine)", () => {
   it("en carries the full namespace", () => {

@@ -21,6 +21,11 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
 
 const panelsSrc = read("./TrustPanels.tsx");
 const hubSrc = read("../../pages/analytics-hub.tsx");
+/* Stack-50 Wave 9 keyed the ClaimsPanel copy into trustPanels.*; pin both
+   halves (keyed usage + catalog sentence) per the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+) as { trustPanels: Record<string, string> };
 
 // Slice out just the ClaimsPanel component so pins can't be satisfied
 // by a sibling panel's strings.
@@ -31,7 +36,8 @@ const claimsPanel = panelsSrc.slice(start, end === -1 ? undefined : end);
 describe("ClaimsPanel — the claim management surface", () => {
   it("is the Matches & claims panel, mounted in the Content ID tab beside the monitor", () => {
     expect(start).toBeGreaterThan(-1);
-    expect(claimsPanel).toContain("Matches &amp; claims");
+    expect(claimsPanel).toContain('t("trustPanels.matchesClaims")');
+    expect(enCatalog.trustPanels.matchesClaims).toBe("Matches & claims");
     expect(hubSrc).toContain('hubTab === "contentid"');
     expect(hubSrc).toContain("<ContentIdMonitor />");
     expect(hubSrc).toContain("<ClaimsPanel />");
@@ -47,37 +53,51 @@ describe("ClaimsPanel — the claim management surface", () => {
   });
 
   it("shows the symmetric record: role, status, and the evidence both sides see", () => {
-    expect(claimsPanel).toContain("you are the {c.youAre}");
+    expect(claimsPanel).toContain('t("trustPanels.youAre")');
+    expect(enCatalog.trustPanels.youAre).toContain("you are the");
     expect(claimsPanel).toContain("{c.status}");
-    expect(claimsPanel).toContain("Matched at {c.offsetSeconds}s");
-    expect(claimsPanel).toContain("confidence {c.confidence}");
-    expect(claimsPanel).toContain("{c.matchedLandmarks} of {c.totalLandmarks} landmarks");
-    expect(claimsPanel).toContain("Dispute: {c.disputeNote}");
-    expect(claimsPanel).toContain("Resolution: {c.resolutionNote}");
+    expect(claimsPanel).toContain('t("trustPanels.matchedAt")');
+    expect(claimsPanel).toContain('t("trustPanels.sConfidence")');
+    expect(enCatalog.trustPanels.matchedAt).toBe("Matched at");
+    expect(enCatalog.trustPanels.sConfidence).toBe("s · confidence");
+    expect(claimsPanel).toContain('t("trustPanels.of")');
+    expect(claimsPanel).toContain('t("trustPanels.landmarks")');
+    expect(enCatalog.trustPanels.of).toBe("of");
+    expect(enCatalog.trustPanels.landmarks).toBe("landmarks");
+    expect(claimsPanel).toContain('t("trustPanels.dispute")');
+    expect(enCatalog.trustPanels.dispute).toBe("Dispute:");
+    expect(claimsPanel).toContain('t("trustPanels.resolution")');
+    expect(enCatalog.trustPanels.resolution).toBe("Resolution:");
   });
 
   it("offers exactly the moves the server state machine allows, per role and state", () => {
     // Uploader, pending → dispute.
     expect(claimsPanel).toContain('c.youAre === "uploader" && c.status === "pending"');
     expect(claimsPanel).toContain('act(c.id, "dispute")');
-    expect(claimsPanel).toContain(">Dispute</button>");
+    expect(claimsPanel).toContain('>{t("trustPanels.dispute2")}</button>');
+    expect(enCatalog.trustPanels.dispute2).toBe("Dispute");
     // Owner, pending → accept.
     expect(claimsPanel).toContain('c.youAre === "owner" && c.status === "pending"');
     expect(claimsPanel).toContain('act(c.id, "accept")');
-    expect(claimsPanel).toContain("Accept match");
+    expect(claimsPanel).toContain('t("trustPanels.acceptMatch")');
+    expect(enCatalog.trustPanels.acceptMatch).toBe("Accept match");
     // Owner, disputed or accepted → resolve (note required server-side).
     expect(claimsPanel).toContain('c.youAre === "owner" && (c.status === "disputed" || c.status === "accepted")');
     expect(claimsPanel).toContain('act(c.id, "resolve")');
-    expect(claimsPanel).toContain("Resolve with note");
-    expect(claimsPanel).toContain("Note (required to resolve; recorded for review)");
+    expect(claimsPanel).toContain('t("trustPanels.resolveWithNote")');
+    expect(enCatalog.trustPanels.resolveWithNote).toBe("Resolve with note");
+    expect(claimsPanel).toContain('t("trustPanels.noteRequiredToResolveRecorded")');
+    expect(enCatalog.trustPanels.noteRequiredToResolveRecorded).toBe("Note (required to resolve; recorded for review)");
     // Resolved is terminal: the whole action row is gated off.
     expect(claimsPanel).toContain('c.status !== "resolved"');
   });
 
   it("states the money honesty up front and never fakes an empty state as data", () => {
-    expect(claimsPanel).toContain("moves no money until it");
-    expect(claimsPanel).toContain("every resolution records its reason");
-    expect(claimsPanel).toContain("No matches recorded yet.");
+    expect(claimsPanel).toContain('t("trustPanels.fingerprintMatchesFoundWhenAudio")');
+    expect(enCatalog.trustPanels.fingerprintMatchesFoundWhenAudio).toContain("moves no money until it");
+    expect(enCatalog.trustPanels.fingerprintMatchesFoundWhenAudio).toContain("every resolution records its reason");
+    expect(claimsPanel).toContain('t("trustPanels.noMatchesRecordedYetMatches")');
+    expect(enCatalog.trustPanels.noMatchesRecordedYetMatches).toContain("No matches recorded yet.");
   });
 
   it("a failed load says so with a retry — it never renders as an empty list", () => {
@@ -86,8 +106,10 @@ describe("ClaimsPanel — the claim management surface", () => {
     // yet." for a load that never happened).
     expect(claimsPanel).toContain("catch { setLoadFailed(true); }");
     expect(claimsPanel).not.toContain("catch { setClaims([]); }");
-    expect(claimsPanel).toContain("Couldn&apos;t load your matches");
-    expect(claimsPanel).toContain("onClick={() => void load()}>Retry</button>");
+    expect(claimsPanel).toContain('t("trustPanels.couldnTLoadYourMatches")');
+    expect(enCatalog.trustPanels.couldnTLoadYourMatches).toContain("Couldn't load your matches");
+    expect(claimsPanel).toContain('onClick={() => void load()}>{t("trustPanels.retry")}</button>');
+    expect(enCatalog.trustPanels.retry).toBe("Retry");
     // The empty state only renders when the load did not fail.
     expect(claimsPanel).toContain("loadFailed ? (");
   });

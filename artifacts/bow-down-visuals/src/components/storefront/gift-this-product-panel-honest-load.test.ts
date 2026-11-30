@@ -20,10 +20,16 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./GiftThisProductPanel.tsx");
+/* Stack-50 Wave 9 keyed the copy into giftThisProductPanel.*; pin both
+   halves (keyed usage + catalog sentence) per the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+) as { giftThisProductPanel: Record<string, string> };
 
 describe("a gift is sent only on a proven purchase", () => {
   it("the throw is pinned", () => {
-    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(body, "Could not send this gift."));');
-    expect(src).toContain('setError(plainErrorText(err, "Could not send this gift."));');
+    expect(src).toContain('if (!res.ok) throw new Error(apiErrorMessage(body, i18n.t("giftThisProductPanel.couldNotSendThisGift")));');
+    expect(src).toContain('setError(plainErrorText(err, i18n.t("giftThisProductPanel.couldNotSendThisGift")));');
+    expect(enCatalog.giftThisProductPanel.couldNotSendThisGift).toBe("Could not send this gift.");
   });
 });

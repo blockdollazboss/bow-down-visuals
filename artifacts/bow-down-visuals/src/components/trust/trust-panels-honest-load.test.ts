@@ -26,19 +26,31 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const panels = read("./TrustPanels.tsx");
+/* Stack-50 Wave 9 keyed the panel copy into trustPanels.*; pin both halves
+   (keyed usage + catalog sentence) per the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+) as { trustPanels: Record<string, string> };
 
 describe("the shared loader throws, and every panel says so on failure", () => {
   it("the api helper throws on a non-ok response", () => {
-    expect(panels).toContain('if (!res.ok) throw new Error(apiErrorMessage(json, "Something went wrong."));');
+    expect(panels).toContain('if (!res.ok) throw new Error(apiErrorMessage(json, i18n.t("trustPanels.somethingWentWrong")));');
+    expect(enCatalog.trustPanels.somethingWentWrong).toBe("Something went wrong.");
   });
 
   it("each settings panel records its own named load failure", () => {
-    expect(panels).toContain('setErr("Could not load your legacy settings.");');
-    expect(panels).toContain('setErr("Could not load your legacy contact.");');
-    expect(panels).toContain('setErr("Could not load your permanence settings.");');
-    expect(panels).toContain('setErr("Could not load your exports.");');
-    expect(panels).toContain('setErr(plainErrorText(e, "Could not load that statement."));');
-    expect(panels).toContain('setErr(plainErrorText(e, "Could not load retention."));');
+    expect(panels).toContain('setErr(t("trustPanels.couldNotLoadYourLegacy"))');
+    expect(enCatalog.trustPanels.couldNotLoadYourLegacy).toBe("Could not load your legacy settings.");
+    expect(panels).toContain('setErr(t("trustPanels.couldNotLoadYourLegacy2"))');
+    expect(enCatalog.trustPanels.couldNotLoadYourLegacy2).toBe("Could not load your legacy contact.");
+    expect(panels).toContain('setErr(t("trustPanels.couldNotLoadYourPermanence"))');
+    expect(enCatalog.trustPanels.couldNotLoadYourPermanence).toBe("Could not load your permanence settings.");
+    expect(panels).toContain('setErr(t("trustPanels.couldNotLoadYourExports"))');
+    expect(enCatalog.trustPanels.couldNotLoadYourExports).toBe("Could not load your exports.");
+    expect(panels).toContain('setErr(plainErrorText(e, i18n.t("trustPanels.couldNotLoadThatStatement")))');
+    expect(enCatalog.trustPanels.couldNotLoadThatStatement).toBe("Could not load that statement.");
+    expect(panels).toContain('setErr(plainErrorText(e, i18n.t("trustPanels.couldNotLoadRetention")))');
+    expect(enCatalog.trustPanels.couldNotLoadRetention).toBe("Could not load retention.");
   });
 
   it("the error lines render above the panel bodies", () => {
@@ -72,10 +84,13 @@ describe("the claims panel carries the full machine", () => {
   });
 
   it("the failure branch — copy plus a retry wired to the real load — precedes the empty line", () => {
-    expect(panels).toContain("Couldn&apos;t load your matches &amp; claims.");
-    expect(panels).toContain('onClick={() => void load()}>Retry</button>');
+    expect(panels).toContain('t("trustPanels.couldnTLoadYourMatches")');
+    expect(enCatalog.trustPanels.couldnTLoadYourMatches).toContain("Couldn't load your matches");
+    expect(panels).toContain('onClick={() => void load()}>{t("trustPanels.retry")}</button>');
+    expect(enCatalog.trustPanels.retry).toBe("Retry");
     const failAt = panels.indexOf("{loadFailed ? (");
-    const emptyAt = panels.indexOf("No matches recorded yet.");
+    const emptyAt = panels.indexOf('t("trustPanels.noMatchesRecordedYetMatches")');
+    expect(enCatalog.trustPanels.noMatchesRecordedYetMatches).toContain("No matches recorded yet.");
     expect(failAt).toBeGreaterThan(-1);
     expect(emptyAt).toBeGreaterThan(failAt);
   });

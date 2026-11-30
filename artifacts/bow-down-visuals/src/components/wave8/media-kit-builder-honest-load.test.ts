@@ -21,6 +21,11 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./MediaKitBuilder.tsx");
+/* Stack-50 Wave 9 keyed the 503 copy into mediaKitBuilder.*; pin both halves
+   (keyed usage + catalog sentence) per the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+) as { mediaKitBuilder: Record<string, string> };
 
 const slice = (s: string, startMarker: string, endMarker: string) => {
   const a = s.indexOf(startMarker);
@@ -41,7 +46,8 @@ describe("the build — decline / 402 / 503 / non-ok are four endings before the
       body.indexOf("if (res.status === 503) {"),
     );
     expect(body.indexOf("if (res.status === 503) {")).toBeLessThan(body.indexOf("if (!res.ok) {"));
-    expect(body).toContain("setError(apiErrorMessage(data, \"That isn't set up yet — try again later.\"));");
+    expect(body).toContain('setError(apiErrorMessage(data, i18n.t("mediaKitBuilder.thatIsnTSetUp")));');
+    expect(enCatalog.mediaKitBuilder.thatIsnTSetUp).toBe("That isn't set up yet — try again later.");
     expect(body).toContain("setError(apiErrorMessage(data, t(\"wave8.mediaKit.errors.buildFailed\")));");
     expect(body.indexOf("setKit(data.kit as MediaKit);")).toBeGreaterThan(body.indexOf("if (!res.ok) {"));
     expect(body).toContain("setError(t(\"wave8.mediaKit.errors.network\"));");

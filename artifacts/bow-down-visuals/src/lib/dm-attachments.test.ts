@@ -18,6 +18,12 @@ import {
 } from "./dm-attachments";
 
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+/* Stack-50 Wave 9 keyed the search copy into messages.* / worldSocialDesk.*;
+   pin both halves (keyed usage + catalog sentence) per the Wave 7 C01 /
+   Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../locales/en.json", import.meta.url)), "utf8"),
+) as { messages: Record<string, string>; worldSocialDesk: Record<string, string> };
 
 describe("dmAttachmentOf — the DTO triple becomes one tidy attachment", () => {
   it("a full triple parses, keeping the fresh URL the read minted", () => {
@@ -208,10 +214,13 @@ describe("source pins — the website page wiring", () => {
     expect(page).toContain('data-testid="dm-conv-search"');
     expect(page).toContain('data-testid="dm-thread-search"');
     expect(page).toContain('data-testid="dm-thread-search-scope"');
-    expect(page).toContain("latest 50 messages");
+    expect(page).toContain('t("messages.loaded_messages_match_search_covers_the")');
+    expect(enCatalog.messages.loaded_messages_match_search_covers_the).toContain("latest 50 messages");
     expect(DM_THREAD_LOADED_COUNT).toBe(50);
-    expect(page).toContain("Nothing in this thread matches that search.");
-    expect(page).toContain("No conversation matches that search.");
+    expect(page).toContain('t("worldSocialDesk.dmThreadSearchEmpty")');
+    expect(enCatalog.worldSocialDesk.dmThreadSearchEmpty).toBe("Nothing in this thread matches that search.");
+    expect(page).toContain('t("worldSocialDesk.dmEmptySearch")');
+    expect(enCatalog.worldSocialDesk.dmEmptySearch).toBe("No conversation matches that search.");
   });
 
   it("matches highlight in place through the seam, and previews name the work", () => {

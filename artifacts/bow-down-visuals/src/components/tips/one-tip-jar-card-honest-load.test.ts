@@ -21,10 +21,16 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./OneTipJarCard.tsx");
+/* Stack-50 Wave 9 keyed the loading copy into oneTipJarCard.*; pin both
+   halves (keyed usage + catalog sentence) per the Wave 7 C01 / Wave 8 pattern. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+) as { oneTipJarCard: Record<string, string> };
 
 describe("the jar renders only from a proven read, loading first", () => {
   it("the throw and the loading line are pinned", () => {
     expect(src).toContain('if (!res.ok) throw new Error("jar load failed");');
-    expect(src).toContain("Loading your jar…");
+    expect(src).toContain('t("oneTipJarCard.loading_your_jar")');
+    expect(enCatalog.oneTipJarCard.loading_your_jar).toBe("Loading your jar…");
   });
 });
