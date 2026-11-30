@@ -52,6 +52,23 @@ function allSources(): { rel: string; src: string }[] {
   return out;
 }
 const read = (rel: string) => fs.readFileSync(path.join(SRC, rel), "utf8");
+/* Wave 9 keyed two htmlFor values (store-dashboard preorder-release
+   labels): htmlFor={t("storeDashboard.storePreorderRelease")} resolves
+   in every catalog to the input's literal id, so the label association
+   still holds at runtime — but the scanner below only reads literal
+   htmlFor forms. Resolve keyed htmlFor through the en catalog so the
+   sweep keeps proving the association instead of going blind to it. */
+function flatCatalog(o: unknown, p = "", out: Record<string, string> = {}): Record<string, string> {
+  if (o && typeof o === "object" && !Array.isArray(o)) {
+    for (const [k, v] of Object.entries(o as Record<string, unknown>)) {
+      const key = p ? `${p}.${k}` : k;
+      if (v && typeof v === "object" && !Array.isArray(v)) flatCatalog(v, key, out);
+      else out[key] = v as string;
+    }
+  }
+  return out;
+}
+const EN_FLAT = flatCatalog(JSON.parse(read("locales/en.json")));
 
 function stripBlockComments(src: string): string {
   // String-aware: a naive regex stripper eats `accept="audio/*…"`
@@ -140,6 +157,13 @@ function unlabelledControls(rawSrc: string): string[] {
       normId(m[1] ?? m[2] ?? m[3] ?? ""),
     ),
   );
+  /* Keyed htmlFor (Wave 9): htmlFor={t("ns.key")} / htmlFor={i18n.t("ns.key")}
+     — the resolved catalog value IS the id (verbatim in all 10 catalogs
+     for the two keyed sites). Resolve it so the association still counts. */
+  for (const m of s.matchAll(/htmlFor=\{(?:i18n\.)?t\("([^"]+)"[^)]*\)/g)) {
+    const resolved = EN_FLAT[m[1] ?? ""];
+    if (typeof resolved === "string" && resolved.trim() !== "") htmlFors.add(normId(resolved));
+  }
   // Field-lending counts only for the editor's real Field component.
   const importsEditorField = /import\s*\{[^}]*\bField\b[^}]*\}\s*from\s*"[^"]*controls"/.test(s);
   const fieldSpans: [number, number][] = [];
@@ -398,7 +422,16 @@ const CLASS5_ACQUITTALS: { rel: string; via: string; reason: string }[] = [
   { rel: "components/social/PostCard.tsx", via: "handler:toggleSave", reason: "Social action — save/unsave against the server; the bookmark icon fills when saved. Not a disclosure." },
   { rel: "pages/artist-vault.tsx", via: "handler:loadSongs", reason: "Load action — fetches the song list; its flips are loading flags only." },
   { rel: "pages/audio-studio.tsx", via: "handler:exportStemMidi", reason: "Export action — generates a MIDI download; its flips are busy flags only." },
-  { rel: "pages/memberships.tsx", via: "handler:load", reason: "Retry/load action — refetches the page data; its flips are loading flags only." },
+  /* REMOVED (Wave 9 cert): pages/memberships.tsx handler:load was a
+     scanner artifact, not a disclosure — load()'s body slice bled to
+     end-of-file under the scanner's quote tracking and swallowed the
+     setPausePickId(pausePickId === m.id ? …) flip 518 lines down, so the
+     two retry buttons flagged as handler:load. W9-C05 keying changed the
+     quote-desync pattern, load()'s body now slices true (1,312 chars,
+     no flip in it), the buttons flag nothing, and the acquittal went
+     stale by the test's own no-stale-acquittals guard. The buttons are
+     still plain retry/load actions (onClick={() => void load()}); if a
+     real toggle-shaped button ever appears here the sweep flags it. */
   { rel: "pages/shorts.tsx", via: "handler:doLike", reason: "Social action — like/unlike against the server. Not a disclosure." },
   { rel: "pages/shorts.tsx", via: "handler:toggleFollow", reason: "Social action — follow/unfollow against the server; its label swaps Follow/Following. Not a disclosure." },
   { rel: "pages/songs.tsx", via: "handler:exportMidi", reason: "Export action — generates a MIDI download; its flips are busy flags only." },

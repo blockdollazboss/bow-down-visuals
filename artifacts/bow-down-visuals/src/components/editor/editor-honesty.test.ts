@@ -49,7 +49,8 @@ describe("editor honesty fixes (N-series)", () => {
     expect(lipSection).not.toContain("No clear face found");
     expect(lipSection).toContain("video clip attached");
     expect(lipSection).toContain('value={faceCheckNote}');
-    expect(lipSection).toContain('"not available"');
+    expect(lipSection).toContain('t("lipSyncSection.not_available")');
+    expect((enCatalog.lipSyncSection as Record<string, string>).not_available).toBe("not available");
   });
 
   it("N-05: AutoAiEdit no longer claims transitions are preview-only", () => {
@@ -60,7 +61,10 @@ describe("editor honesty fixes (N-series)", () => {
 
   it("N-06: PreviewTransport no longer promises export 'in the next phase'", () => {
     expect(transport).not.toContain("comes in the next phase");
-    expect(transport).toContain("use the Export tab in this studio");
+    expect(transport).toContain('t("previewTransport.thisIsBrowserPreviewFor")');
+    expect((enCatalog.previewTransport as Record<string, string>).thisIsBrowserPreviewFor).toContain(
+      "use the Export tab in this studio",
+    );
   });
 
   it("N-06b: Keyframes scale to the scene's real duration, labelled at start", () => {

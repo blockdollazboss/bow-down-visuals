@@ -15,10 +15,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { withRefCode } from "@/lib/referral-link";
 
 const src = readFileSync(new URL("./get-paid-checklist.tsx", import.meta.url), "utf8");
+/* Wave 9 keyed the share-step promise: pin the keyed usage + the
+   resolved en value (W7-C01 pattern) — the promise itself is unchanged. */
+const enCatalog = JSON.parse(
+  readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8"),
+) as { getPaidChecklist: Record<string, string> };
 
 describe("GetPaidChecklist — the ?ref= promise is kept", () => {
   it("still makes the promise the fix has to keep", () => {
-    expect(src).toContain("Shares carry your ?ref= code");
+    expect(src).toContain('t("getPaidChecklist.nobodyCanPayYouIf")');
+    expect(enCatalog.getPaidChecklist.nobodyCanPayYouIf).toContain("Shares carry your ?ref= code");
   });
 
   it("resolves the creator's own referral code from the referrals rail", () => {

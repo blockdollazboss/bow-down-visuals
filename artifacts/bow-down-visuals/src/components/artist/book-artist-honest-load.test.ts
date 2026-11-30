@@ -23,6 +23,11 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const section = read("./BookArtistSection.tsx");
+/* Wave 9 keyed the pending/empty copy: pin the keyed usage + the resolved
+   en value (W7-C01 pattern) — the copy itself is unchanged. */
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  bookArtist: Record<string, string>;
+};
 
 const LOCALES = ["en", "es", "fr", "de", "it", "pt", "ar", "hi", "ja", "ko"] as const;
 function flat(o: unknown, p = "", out: Record<string, string> = {}): Record<string, string> {
@@ -58,12 +63,16 @@ describe("failure path — bookings never read as empty on a failed load", () =>
 describe("loading and genuine-empty paths stay distinct from failure", () => {
   it("the pending state renders only while loading without a failure", () => {
     expect(section).toContain("user && bookings === null && !loadFailed");
-    expect(section).toContain("Loading bookings…");
+    expect(section).toContain('t("bookArtist.loading_bookings")');
+    expect(enCatalog.bookArtist.loading_bookings).toBe("Loading bookings…");
   });
 
   it("the empty copy renders only on a successful empty load with no failure outstanding", () => {
     expect(section).toContain("bookings !== null && bookings.length === 0 && !loadFailed");
-    expect(section).toContain("No show bookings yet.");
+    expect(section).toContain('t("bookArtist.no_show_bookings_yet_when_a_promoter_books")');
+    expect(enCatalog.bookArtist.no_show_bookings_yet_when_a_promoter_books).toContain(
+      "No show bookings yet.",
+    );
   });
 
   it("a failed refresh cannot wipe the list: the list branch never checks the failed flag", () => {
@@ -74,7 +83,7 @@ describe("loading and genuine-empty paths stay distinct from failure", () => {
 describe("copy keys exist in all 10 catalogs", () => {
   it.each(LOCALES)("%s carries the bookArtist honest-load keys", (loc) => {
     const cat = flat(JSON.parse(read(`../../locales/${loc}.json`)));
-    for (const k of ["bookArtist.loadError", "bookArtist.retry"]) {
+    for (const k of ["bookArtist.loadError", "bookArtist.retry", "bookArtist.loading_bookings", "bookArtist.no_show_bookings_yet_when_a_promoter_books"]) {
       expect(typeof cat[k] === "string" && cat[k]!.trim() !== "", `${loc}: ${k}`).toBe(true);
     }
   });

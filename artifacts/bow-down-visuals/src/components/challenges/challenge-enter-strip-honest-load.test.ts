@@ -24,6 +24,14 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const strip = read("./ChallengeEnterStrip.tsx");
+/* Wave 9 keyed the failure-strip copy (the file's own note said its copy
+   was hard-coded literals — the keying has now wired it): pin the keyed
+   usage + the resolved en value (W7-C01 pattern). The words are the
+   same; the source's old &rsquo; entity is the same ’ the catalog
+   carries as a real character. */
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  challengeEnterStrip: Record<string, string>;
+};
 
 describe("failure path — a failed read is a strip, not a silent absence", () => {
   it("the load catch raises the failed flag and never writes the empty array", () => {
@@ -37,7 +45,10 @@ describe("failure path — a failed read is a strip, not a silent absence", () =
 
   it("failure with nothing loaded renders the one-line strip with a retry", () => {
     expect(strip).toContain('data-testid="challenge-enter-load-error"');
-    expect(strip).toContain("Live challenges couldn&rsquo;t load");
+    expect(strip).toContain('t("challengeEnterStrip.live_challenges_couldn_t_load_there_may_be")');
+    expect(enCatalog.challengeEnterStrip.live_challenges_couldn_t_load_there_may_be).toContain(
+      "Live challenges couldn’t load",
+    );
     expect(strip).toContain("onClick={() => setAttempt((n) => n + 1)}");
   });
 

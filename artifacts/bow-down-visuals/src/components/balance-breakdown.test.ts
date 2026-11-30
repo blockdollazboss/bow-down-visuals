@@ -146,8 +146,10 @@ describe("surface wiring", () => {
     expect(sidebar).toContain('mode="label"');
     expect(sidebar).toContain("balanceComp.temporaryCredits > 0");
     expect(sidebar).toContain('t("balance.breakdown_summary"');
-    /* The single total still renders in both sidebar spots. */
-    expect(sidebar).toContain("{profile.credits.toLocaleString(\"en-US\")} left");
+    /* The single total still renders in both sidebar spots — the number
+       is the same toLocaleString call; only the word "left" is keyed now. */
+    expect(sidebar).toContain('{profile.credits.toLocaleString("en-US")} {t("appSidebar.left")}');
+    expect(i18n.t("appSidebar.left")).toBe("left");
   });
 
   it("the World's Studio board names the temporary part under its balance strip", () => {

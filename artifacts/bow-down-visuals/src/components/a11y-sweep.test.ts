@@ -24,6 +24,12 @@ const broadcast = read("./go-live/BroadcastStudio.tsx");
 const chat = read("./live/LiveChatPanel.tsx");
 const modalHook = read("../hooks/use-modal-a11y.ts");
 const css = read("../index.css");
+/* Wave 9 keyed the aria-label copy: pin the keyed usage + the resolved
+   en value (W7-C01 pattern) — the labels themselves are unchanged. */
+const enCatalog = JSON.parse(read("../locales/en.json")) as {
+  liveChatPanel: Record<string, string>;
+  storeDashboard: Record<string, string>;
+};
 
 describe("global — light placeholders pass AA", () => {
   it("light placeholder token is the deepened #7A7266 rung, not #A39A89", () => {
@@ -91,7 +97,8 @@ describe("go-live", () => {
 describe("live chat panel", () => {
   it("message list is a polite log live region", () => {
     expect(chat).toContain('role="log"');
-    expect(chat).toContain('aria-label="Chat messages"');
+    expect(chat).toContain('aria-label={t("liveChatPanel.chatMessages")}');
+    expect(enCatalog.liveChatPanel.chatMessages).toBe("Chat messages");
   });
   it("moderation actions reveal on focus, not hover only", () => {
     expect(chat).toContain("group-focus-within:opacity-100");
@@ -182,10 +189,14 @@ describe("seller forms — labels are programmatically associated", () => {
     expect(builder).toContain("storefrontBuilder.removeProduct");
   });
   it("store-dashboard placeholder-only fields carry aria-labels", () => {
-    expect(storeDashboard).toContain('aria-label="Product title"');
-    expect(storeDashboard).toContain('aria-label="Cover image URL"');
-    expect(storeDashboard).toContain('aria-label="Discount expiry date and time"');
-    expect(storeDashboard).toContain('aria-label="Custom price in dollars"');
+    expect(storeDashboard).toContain('aria-label={t("storeDashboard.productTitle")}');
+    expect(enCatalog.storeDashboard.productTitle).toBe("Product title");
+    expect(storeDashboard).toContain('aria-label={t("storeDashboard.coverImageURL")}');
+    expect(enCatalog.storeDashboard.coverImageURL).toBe("Cover image URL");
+    expect(storeDashboard).toContain('aria-label={t("storeDashboard.discountExpiryDateAndTime")}');
+    expect(enCatalog.storeDashboard.discountExpiryDateAndTime).toBe("Discount expiry date and time");
+    expect(storeDashboard).toContain('aria-label={t("storeDashboard.customPriceInDollars")}');
+    expect(enCatalog.storeDashboard.customPriceInDollars).toBe("Custom price in dollars");
   });
   it("storefronts search is labelled", () => {
     expect(storefronts).toContain('aria-label={t("storefronts.searchPlaceholder")}');

@@ -23,6 +23,12 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const deals = read("./PlainWordsDeals.tsx");
+/* Wave 9 keyed the loader throws + the empty placeholder: pin the keyed
+   usage + the resolved en value (W7-C01 pattern) — the copy and the
+   four-throw shape are unchanged. */
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  plainWordsDeals: Record<string, string>;
+};
 const loadAt = deals.indexOf("async function loadItemOptions()");
 const loader = deals.slice(loadAt, deals.indexOf("useEffect(() => {", loadAt));
 
@@ -41,7 +47,8 @@ function flat(o: unknown, p = "", out: Record<string, string> = {}): Record<stri
 describe("failure path — the item picker never reads as empty on a failed load", () => {
   it("every branch throws on a non-ok response instead of bailing silently", () => {
     expect(loader).not.toContain("if (!res.ok) return;");
-    expect(loader.match(/throw new Error\("items load failed"\)/g)).toHaveLength(4);
+    expect(loader.match(/throw new Error\(i18n\.t\("plainWordsDeals\.itemsLoadFailed"\)\)/g)).toHaveLength(4);
+    expect(enCatalog.plainWordsDeals.itemsLoadFailed).toBe("items load failed");
   });
 
   it("the load catch raises the failed flag and never writes the options state", () => {
@@ -74,7 +81,8 @@ describe("genuine-empty path stays distinct from failure", () => {
 
   it("the 'No items found yet' placeholder survives only inside the non-failed select", () => {
     const errAt = deals.indexOf('data-testid="plain-deals-items-load-error"');
-    const emptyAt = deals.indexOf("No items found yet");
+    const emptyAt = deals.indexOf('t("plainWordsDeals.noItemsFoundYet")');
+    expect(enCatalog.plainWordsDeals.noItemsFoundYet).toBe("No items found yet");
     expect(errAt).toBeGreaterThan(-1);
     expect(emptyAt).toBeGreaterThan(errAt);
   });
@@ -83,7 +91,7 @@ describe("genuine-empty path stays distinct from failure", () => {
 describe("copy keys exist in all 10 catalogs", () => {
   it.each(LOCALES)("%s carries the plainDealsItems honest-load keys", (loc) => {
     const cat = flat(JSON.parse(read(`../../locales/${loc}.json`)));
-    for (const k of ["plainDealsItems.loadError", "plainDealsItems.retry"]) {
+    for (const k of ["plainDealsItems.loadError", "plainDealsItems.retry", "plainWordsDeals.itemsLoadFailed", "plainWordsDeals.noItemsFoundYet"]) {
       expect(typeof cat[k] === "string" && cat[k]!.trim() !== "", `${loc}: ${k}`).toBe(true);
     }
   });

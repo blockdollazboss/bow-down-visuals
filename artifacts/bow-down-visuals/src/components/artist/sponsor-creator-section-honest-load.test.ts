@@ -29,6 +29,11 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const sec = read("./SponsorCreatorSection.tsx");
+/* Wave 9 keyed the quote/payment copy: pin the keyed usage + the
+   resolved en value (W7-C01 pattern) — the copy itself is unchanged. */
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  sponsorCreatorSection: Record<string, string>;
+};
 
 describe("the quote load — fee terms exist only behind a loaded quote", () => {
   it("quote starts null with the error flag down", () => {
@@ -37,14 +42,24 @@ describe("the quote load — fee terms exist only behind a loaded quote", () => 
   });
 
   it("a non-ok quote response throws; the catch raises the error flag", () => {
-    expect(sec).toContain('if (!res.ok) throw new Error("quote failed");');
+    expect(sec).toContain('if (!res.ok) throw new Error(t("sponsorCreatorSection.quoteFailed"));');
+    expect(enCatalog.sponsorCreatorSection.quoteFailed).toBe("quote failed");
     expect(sec).toContain("if (!cancelled) setQuoteError(true);");
   });
 
   it("render order: error with retry, then loading, then quote surfaces", () => {
-    const errIdx = sec.indexOf("Sponsorship couldn't load right now.");
-    const loadIdx = sec.indexOf("Loading sponsorship…");
-    const formIdx = sec.indexOf("You set the amount. It sits in escrow until");
+    /* Keyed anchors: the order proof is the same, only the anchor form
+       changed from literal copy to the keyed call in source. */
+    const errIdx = sec.indexOf('t("sponsorCreatorSection.sponsorshipCouldnTLoadRight")');
+    const loadIdx = sec.indexOf('t("sponsorCreatorSection.loadingSponsorship")');
+    const formIdx = sec.indexOf('t("sponsorCreatorSection.youSetAmountItSits")');
+    expect(enCatalog.sponsorCreatorSection.sponsorshipCouldnTLoadRight).toBe(
+      "Sponsorship couldn't load right now.",
+    );
+    expect(enCatalog.sponsorCreatorSection.loadingSponsorship).toBe("Loading sponsorship…");
+    expect(enCatalog.sponsorCreatorSection.youSetAmountItSits).toBe(
+      "You set the amount. It sits in escrow until",
+    );
     expect(errIdx).toBeGreaterThan(-1);
     expect(loadIdx).toBeGreaterThan(errIdx);
     expect(formIdx).toBeGreaterThan(loadIdx);
@@ -62,15 +77,24 @@ describe("the quote load — fee terms exist only behind a loaded quote", () => 
 
 describe("the escrow payment narrates each stage truthfully", () => {
   it("an incomplete payment says no charge was settled", () => {
-    expect(sec).toContain('onError("Payment didn\'t complete — no charge was settled. Try again.");');
+    expect(sec).toContain('onError(i18n.t("sponsorCreatorSection.paymentDidnTCompleteNo"));');
+    expect(enCatalog.sponsorCreatorSection.paymentDidnTCompleteNo).toBe(
+      "Payment didn't complete — no charge was settled. Try again.",
+    );
   });
 
   it("a settled payment with a failed escrow verify says exactly that", () => {
-    expect(sec).toContain('onError(data.error || "Your payment went through but settling the escrow failed — it reconciles automatically; check your sponsor dashboard.");');
+    expect(sec).toContain('onError(data.error || i18n.t("sponsorCreatorSection.yourPaymentWentThroughBut"));');
+    expect(enCatalog.sponsorCreatorSection.yourPaymentWentThroughBut).toBe(
+      "Your payment went through but settling the escrow failed — it reconciles automatically; check your sponsor dashboard.",
+    );
   });
 
   it("the catch-all sends the sponsor to check before any retry", () => {
-    expect(sec).toContain('onError("Something went wrong confirming that payment — check your sponsor dashboard before trying again.");');
+    expect(sec).toContain('onError(i18n.t("sponsorCreatorSection.somethingWentWrongConfirmingThat"));');
+    expect(enCatalog.sponsorCreatorSection.somethingWentWrongConfirmingThat).toBe(
+      "Something went wrong confirming that payment — check your sponsor dashboard before trying again.",
+    );
   });
 
   it("the funded surface shows only after the verify succeeded", () => {

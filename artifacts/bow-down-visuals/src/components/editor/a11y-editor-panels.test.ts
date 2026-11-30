@@ -319,7 +319,14 @@ describe("B-1 round 2 — Radix sliders/switches and icon buttons carry names", 
     expect(read("./sections/CaptionsSection.tsx")).toContain('aria-label={t("captionsSection.deleteLineAria")}');
     expect(read("./sections/AiCaptionSuite.tsx")).toContain('aria-label={t("captionSuite.emojiLabel")}');
     expect(read("./sections/AiCaptionSuite.tsx")).toContain('aria-label={t("captionSuite.endCardLabel")}');
-    expect(read("./music/AiAutoMix.tsx")).toContain('aria-label="Clean radio mode"');
+    /* Wave 9 keyed this aria-label (was the literal
+       aria-label="Clean radio mode"). The pin now proves the name still
+       resolves to the same copy: the keyed call in source AND the en
+       catalog value it resolves to. */
+    expect(read("./music/AiAutoMix.tsx")).toContain('aria-label={t("aiAutoMix.cleanRadioMode")}');
+    const enAiAutoMix = (JSON.parse(read("../../locales/en.json")) as Record<string, any>)
+      .aiAutoMix as Record<string, string>;
+    expect(enAiAutoMix.cleanRadioMode).toBe("Clean radio mode");
     expect(read("./sections/BeatSyncSection.tsx")).toContain("aria-label={t(`${ns}.markerSeek`");
     expect(read("./sections/KeyframesSection.tsx")).toContain("aria-label={t(\"keyframesSection.kfAria\"");
     expect(read("./sections/MotionGraphicsSection.tsx")).toContain("aria-label={c}");

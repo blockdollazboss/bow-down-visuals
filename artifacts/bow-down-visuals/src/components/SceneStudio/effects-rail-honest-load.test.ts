@@ -28,6 +28,11 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./EffectsRail.tsx");
+/* Wave 9 keyed the unavailable-card copy: pin the keyed usage + the
+   resolved en value (W7-C01 pattern) — the copy itself is unchanged. */
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  effectsRail: Record<string, string>;
+};
 
 describe("the recipes load can never poison the cache or dress as empty", () => {
   it("the shared fetch promise resets on failure", () => {
@@ -39,7 +44,10 @@ describe("the recipes load can never poison the cache or dress as empty", () => 
   it("the failure renders an honest unavailable card, not an empty rail", () => {
     expect(src).toContain("if (loadFailed) {");
     expect(src).toContain('data-testid="effects-rail-unavailable"');
-    expect(src).toContain("The effects library couldn't load — generation works normally without effects.");
+    expect(src).toContain('t("effectsRail.effectsLibraryCouldnTLoad")');
+    expect(enCatalog.effectsRail.effectsLibraryCouldnTLoad).toBe(
+      "The effects library couldn't load — generation works normally without effects.",
+    );
     expect(src).toContain('data-testid="effects-rail-loading"');
   });
 });

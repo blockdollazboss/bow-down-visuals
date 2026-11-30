@@ -25,6 +25,11 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
+/* Wave 9 keyed the panels' close copy: pin the keyed usage + the
+   resolved en value (W7-C01 pattern) — the copy itself is unchanged. */
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  brandingShop: Record<string, string>;
+};
 
 const count = (src: string, needle: string) => src.split(needle).length - 1;
 
@@ -87,7 +92,10 @@ describe("branding shop — checkout embedded on-site", () => {
     expect(placeOrder).toContain("setPaySecretOrderId(null);");
     expect(addToCart).toContain("setPaySecret(null);");
     /* Both panels carry the beats close copy: closing charges nothing. */
-    expect(count(src, "Close — nothing is charged until you finish paying")).toBe(2);
+    expect(count(src, 't("brandingShop.closeNothingIsChargedUntil")')).toBe(2);
+    expect(enCatalog.brandingShop.closeNothingIsChargedUntil).toBe(
+      "Close — nothing is charged until you finish paying",
+    );
   });
 
   it("the checkout posts never send a total — the server recomputes it", () => {

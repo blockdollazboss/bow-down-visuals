@@ -532,7 +532,12 @@ describe("C1 — the embedded checkout's payment error is announced", () => {
     );
   });
   it("the honest failure copy is unchanged — nothing was charged, try again", () => {
-    expect(checkout).toContain(
+    /* Wave 9 keyed the failure copy: pin the keyed call in source AND
+       the en catalog value it resolves to — the copy itself is unchanged. */
+    expect(checkout).toContain('t("embeddedCheckout.payment_wasn_t_completed_nothing_was")');
+    const enNs = (JSON.parse(read("locales/en.json")) as Record<string, any>)
+      .embeddedCheckout as Record<string, string>;
+    expect(enNs.payment_wasn_t_completed_nothing_was).toBe(
       "Payment wasn't completed — nothing was charged. Try again.",
     );
   });

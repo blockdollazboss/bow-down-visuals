@@ -22,6 +22,7 @@ const musicStudio = readFileSync(new URL("./music/MusicStudio.tsx", import.meta.
 const exportSection = readFileSync(new URL("./sections/ExportSection.tsx", import.meta.url), "utf8");
 const enCatalog = JSON.parse(readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8")) as {
   exportSection: Record<string, string>;
+  musicStudio: Record<string, string>;
 };
 
 const SIMPLE_VISIBLE = ["music", "clips", "templates", "pre-production", "lip-sync", "timeline", "captions", "promo-clips", "export"];
@@ -79,13 +80,19 @@ describe("music mode gate — presentation only, stored mode preserved", () => {
     expect(musicStudio).not.toContain("{!isSimple && (\n        <div className=\"flex p-1 rounded-xl bg-black");
     expect(musicStudio).toContain('data-mode-gate={locked ? "advanced" : undefined}');
     expect(musicStudio).toContain('data-testid="music-mode-gate-note"');
-    expect(musicStudio).toContain("Advanced-mode tools — switch the editor to Advanced in the top bar");
+    expect(musicStudio).toContain('t("musicStudio.libraryManualDAWAndLip")');
+    expect(enCatalog.musicStudio.libraryManualDAWAndLip).toContain(
+      "Advanced-mode tools — switch the editor to Advanced in the top bar",
+    );
     expect(musicStudio).toContain("musicModeLocked(isSimple, m.id)");
   });
 
   it("MusicStudio Upload button is locked in Simple instead of pointing at a hidden DAW", () => {
     expect(musicStudio).toContain("disabled={isSimple}");
-    expect(musicStudio).toContain("Upload & stem mixing live in the Manual DAW — an Advanced-mode tool");
+    expect(musicStudio).toContain('t("musicStudio.uploadStemMixingLiveIn")');
+    expect(enCatalog.musicStudio.uploadStemMixingLiveIn).toContain(
+      "Upload & stem mixing live in the Manual DAW — an Advanced-mode tool",
+    );
   });
 });
 

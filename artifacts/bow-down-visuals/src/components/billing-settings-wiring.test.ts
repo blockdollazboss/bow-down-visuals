@@ -17,6 +17,12 @@ const card = readFileSync(join(__dirname, "BillingSettings.tsx"), "utf8");
 const loader = readFileSync(join(__dirname, "..", "lib", "billing-load.ts"), "utf8");
 const settings = readFileSync(join(__dirname, "..", "pages", "settings.tsx"), "utf8");
 const pricing = readFileSync(join(__dirname, "..", "pages", "creator-pricing.tsx"), "utf8");
+/* Wave 9 keyed the cancel FAQ (creatorPricing.youKeepYourTierUntil):
+   pin the keyed usage + the resolved en value (W7-C01 pattern) — the
+   copy is unchanged, verbatim from the pre-keying source. */
+const enCatalog = JSON.parse(
+  readFileSync(join(__dirname, "..", "locales", "en.json"), "utf8"),
+) as { creatorPricing: Record<string, string> };
 
 describe("Settings page carries the Billing section", () => {
   it("imports and renders BillingSettings", () => {
@@ -94,11 +100,19 @@ describe("change-plan wiring (stack600 plan-tier-change)", () => {
 
 describe("FAQ wording matches the implemented behavior exactly", () => {
   it("the cancel FAQ points at Settings → Billing, not the portal", () => {
-    expect(pricing).toContain("manage it yourself right here in Settings → Billing");
-    expect(pricing).not.toContain("manage it yourself from the billing portal");
+    expect(pricing).toContain('t("creatorPricing.youKeepYourTierUntil")');
+    expect(enCatalog.creatorPricing.youKeepYourTierUntil).toContain(
+      "manage it yourself right here in Settings → Billing",
+    );
+    expect(enCatalog.creatorPricing.youKeepYourTierUntil).not.toContain(
+      "manage it yourself from the billing portal",
+    );
   });
   it("the FAQ still promises the period-end hold the API implements", () => {
-    expect(pricing).toContain("You keep your tier until the end of the billing period, then glide back to Free.");
+    expect(pricing).toContain('t("creatorPricing.youKeepYourTierUntil")');
+    expect(enCatalog.creatorPricing.youKeepYourTierUntil).toContain(
+      "You keep your tier until the end of the billing period, then glide back to Free.",
+    );
   });
 });
 

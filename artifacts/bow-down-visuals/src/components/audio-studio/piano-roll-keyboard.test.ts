@@ -98,10 +98,20 @@ describe("noteKeyAction — delete / audition / ignore", () => {
 
 describe("PianoRoll wiring pins", () => {
   const src = readFileSync(new URL("./PianoRoll.tsx", import.meta.url), "utf8");
+  /* Wave 9 keyed the note label + the keyboard hint: pin the keyed usage
+     + the resolved en value (W7-C01 pattern) — the words are unchanged. */
+  const enCatalog = JSON.parse(readFileSync(new URL("../../locales/en.json", import.meta.url), "utf8")) as {
+    pianoRoll: Record<string, string>;
+  };
   it("notes are focusable buttons with a position label", () => {
     expect(src).toContain("tabIndex={0}");
     expect(src).toContain('role="button"');
-    expect(src).toContain("aria-label={`${pitchLabel(note.pitch)} note, beat");
+    expect(src).toContain('aria-label={t("pianoRoll.pitchNoteBeatToFixedLength", { pitch: pitchLabel(note.pitch), toFixed: (note.duration / beatSec).toFixed(1) })}');
+    /* The template keeps the old shape: pitch + " note, beat " + beats +
+       ", length " + beats — only the interpolation moved into {{}}. */
+    expect(enCatalog.pianoRoll.pitchNoteBeatToFixedLength).toBe(
+      "{{pitch}} note, beat {{toFixed}}, length {{toFixed}} beats",
+    );
     expect(src).toContain("onFocus={() => setSelectedId(note.id)}");
   });
   it("the key handler routes through noteKeyAction into the pointer's state functions", () => {
@@ -115,6 +125,9 @@ describe("PianoRoll wiring pins", () => {
   });
   it("moves are announced on a polite live region and the hint teaches the keys", () => {
     expect(src).toContain('aria-live="polite"');
-    expect(src).toContain("Shift+arrows resize it, Delete removes it, Enter plays it");
+    expect(src).toContain('t("pianoRoll.clickGridToPlaceNote")');
+    expect(enCatalog.pianoRoll.clickGridToPlaceNote).toContain(
+      "Shift+arrows resize it, Delete removes it, Enter plays it",
+    );
   });
 });

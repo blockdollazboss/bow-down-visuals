@@ -26,12 +26,18 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./DropsWire.tsx");
+/* Wave 9 keyed the load-error copy: pin the keyed usage + the resolved
+   en value (W7-C01 pattern) — the copy itself is unchanged. */
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  dropsWire: Record<string, string>;
+};
 
 describe("the feed load: skeleton, error, empty, rows — in that order", () => {
   it("non-ok and thrown loads both land on the load-error state", () => {
     expect(src).toContain("if (!r.ok) { if (!cancelled) setLoadError(true); return; }");
     expect(src).toContain("setItems(Array.isArray(d.items) ? d.items : []);");
-    expect(src).toContain("Couldn't load the drops wire.");
+    expect(src).toContain('t("dropsWire.couldn_t_load_the_drops_wire")');
+    expect(enCatalog.dropsWire.couldn_t_load_the_drops_wire).toBe("Couldn't load the drops wire.");
   });
 
   it("the render chain is error → skeleton (items null) → genuine empty → rows", () => {

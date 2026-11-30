@@ -26,6 +26,11 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const radio = read("./ChartsRadio.tsx");
+/* Wave 9 keyed the error/off-air copy: pin the keyed usage + the
+   resolved en value (W7-C01 pattern) — the copy itself is unchanged. */
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  chartsRadio: Record<string, string>;
+};
 
 describe("the station load — failure never wears the off-air copy", () => {
   it("station starts null with the error flag down", () => {
@@ -43,14 +48,18 @@ describe("the station load — failure never wears the off-air copy", () => {
   });
 
   it("the error branch renders with a working retry", () => {
-    expect(radio).toContain("The station didn't load.");
+    expect(radio).toContain('t("chartsRadio.the_station_didn_t_load")');
+    expect(enCatalog.chartsRadio.the_station_didn_t_load).toBe("The station didn't load.");
     expect(radio).toContain("onClick={() => setRetryNonce((n) => n + 1)}");
     expect(radio).toContain("}, [retryNonce]);");
   });
 
   it("the off-air line is gated on a loaded station AND no error", () => {
     expect(radio).toContain("{station && !station.onAir && !loadError && (");
-    expect(radio).toContain("Nothing playable is charting yet — the station signs on with the first charting tracks.");
+    expect(radio).toContain('t("chartsRadio.nothing_playable_is_charting_yet_the")');
+    expect(enCatalog.chartsRadio.nothing_playable_is_charting_yet_the).toBe(
+      "Nothing playable is charting yet — the station signs on with the first charting tracks.",
+    );
   });
 
   it("the rotation renders only behind a loaded on-air station", () => {

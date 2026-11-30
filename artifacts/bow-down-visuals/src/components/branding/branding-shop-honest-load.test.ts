@@ -35,6 +35,11 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const shop = read("./BrandingShop.tsx");
+/* Wave 9 keyed the rug-upload throw copy: pin the keyed usage + the
+   resolved en value (W7-C01 pattern) — the copy itself is unchanged. */
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  brandingShop: Record<string, string>;
+};
 
 const loadOrders = shop.slice(shop.indexOf("async function loadOrders()"), shop.indexOf("const [refreshing, setRefreshing]"));
 const loadStore = shop.slice(shop.indexOf("async function loadStore()"), shop.indexOf('if (innerTab === "store" && user)'));
@@ -90,7 +95,8 @@ describe("merch designs: the same machine in the store tab", () => {
 describe("the writes check their answers — unchanged", () => {
   it("the rug logo upload throws on a non-ok or URL-less answer", () => {
     expect(shop).toContain("if (!res.ok || !data.url) {");
-    expect(shop).toContain('throw new Error(apiErrorMessage(data, "Upload failed"));');
+    expect(shop).toContain('throw new Error(apiErrorMessage(data, i18n.t("brandingShop.uploadFailed")));');
+    expect(enCatalog.brandingShop.uploadFailed).toBe("Upload failed");
   });
 
   it("the order refresh throws the server's message before touching the list", () => {

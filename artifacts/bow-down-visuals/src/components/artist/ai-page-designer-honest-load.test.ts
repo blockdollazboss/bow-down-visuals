@@ -21,6 +21,11 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./ai-page-designer.tsx");
+/* Wave 9 keyed the throw/toast copy (i18n.t calls): pin the keyed usage
+   + the resolved en value (W7-C01 pattern) — the copy itself is unchanged. */
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  aiPageDesigner: Record<string, string>;
+};
 
 const slice = (s: string, startMarker: string, endMarker: string) => {
   const a = s.indexOf(startMarker);
@@ -37,12 +42,14 @@ describe("generate — the design is set only from an ok answer, and apply is se
   });
 
   it("non-ok throws before setDesign; the reveal step follows the set", () => {
-    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Design failed"));');
+    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("aiPageDesigner.designFailed")));');
+    expect(enCatalog.aiPageDesigner.designFailed).toBe("Design failed");
     expect(body.indexOf("setDesign({ themeConfig: data.themeConfig, sections: data.sections, rationale: data.rationale });")).toBeGreaterThan(
       body.indexOf("if (!res.ok) throw"),
     );
     expect(body.indexOf("setStep(3);")).toBeGreaterThan(body.indexOf("setDesign({"));
-    expect(body).toContain('toast({ title: "The designer stumbled"');
+    expect(body).toContain('toast({ title: i18n.t("aiPageDesigner.designerStumbled")');
+    expect(enCatalog.aiPageDesigner.designerStumbled).toBe("The designer stumbled");
   });
 
   it("applyDesign refuses without a design and is the only design-to-profile door", () => {
@@ -57,16 +64,19 @@ describe("bio + banner — same checked shape", () => {
   it("the bio draft is set only after the ok check", () => {
     const body = slice(src, "async function writeBio() {", "async function generateBanner() {");
     expect(body).toContain("if (!res) return; /* credit confirmation dismissed */");
-    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Bio failed"));');
+    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("aiPageDesigner.bioFailed")));');
+    expect(enCatalog.aiPageDesigner.bioFailed).toBe("Bio failed");
     expect(body.indexOf("setBioDraft(data.bio);")).toBeGreaterThan(body.indexOf("if (!res.ok) throw"));
   });
 
   it("the banner is applied only after the ok check; the landed toast follows the apply", () => {
     const body = slice(src, "async function generateBanner() {", "const previewProfile");
     expect(body).toContain("if (!res) return; /* credit confirmation dismissed */");
-    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, "Banner failed"));');
+    expect(body).toContain('if (!res.ok) throw new Error(apiErrorMessage(data, i18n.t("aiPageDesigner.bannerFailed")));');
+    expect(enCatalog.aiPageDesigner.bannerFailed).toBe("Banner failed");
     expect(body.indexOf("onApply({ banner_url: data.url });")).toBeGreaterThan(body.indexOf("if (!res.ok) throw"));
-    expect(body.indexOf('toast({ title: "Banner landed"')).toBeGreaterThan(body.indexOf("onApply({ banner_url: data.url });"));
+    expect(body.indexOf('toast({ title: i18n.t("aiPageDesigner.bannerLanded")')).toBeGreaterThan(body.indexOf("onApply({ banner_url: data.url });"));
+    expect(enCatalog.aiPageDesigner.bannerLanded).toBe("Banner landed");
   });
 });
 
@@ -80,9 +90,11 @@ describe("the free reads — enhancements that claim nothing on failure", () => 
 
   it("the palette is set only from a successful extraction; failure is a toast", () => {
     const body = slice(src, "async function samplePalette() {", "function applyStarterTemplate() {");
-    expect(body).toContain('toast({ title: "No art to sample yet"');
+    expect(body).toContain('toast({ title: i18n.t("aiPageDesigner.noArtToSampleYet")');
+    expect(enCatalog.aiPageDesigner.noArtToSampleYet).toBe("No art to sample yet");
     expect(body.indexOf("setPalette(colors);")).toBeGreaterThan(body.indexOf("const colors = await extractPalette(art, 5);"));
-    expect(body).toContain('toast({ title: "Couldn\'t sample that image"');
+    expect(body).toContain('toast({ title: i18n.t("aiPageDesigner.couldnTSampleThatImage")');
+    expect(enCatalog.aiPageDesigner.couldnTSampleThatImage).toBe("Couldn't sample that image");
     expect(body).toContain("setPaletteLoading(false);");
   });
 });

@@ -21,6 +21,12 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const shop = read("./StudioGearShop.tsx");
+/* Wave 9 keyed the loader-throw + empty copy (studioGearShop namespace):
+   pin the keyed usage + the resolved en value (W7-C01 pattern) — the
+   copy itself is unchanged. */
+const enCatalog = JSON.parse(read("../../locales/en.json")) as {
+  studioGearShop: Record<string, string>;
+};
 
 const LOCALES = ["en", "es", "fr", "de", "it", "pt", "ar", "hi", "ja", "ko"] as const;
 function flat(o: unknown, p = "", out: Record<string, string> = {}): Record<string, string> {
@@ -36,7 +42,8 @@ function flat(o: unknown, p = "", out: Record<string, string> = {}): Record<stri
 
 describe("failure path — gear orders never read as empty on a failed load", () => {
   it("the loader throws on a non-ok response instead of parsing an error body as an empty list", () => {
-    expect(shop).toContain('if (!res.ok) throw new Error("gear orders load failed");');
+    expect(shop).toContain('if (!res.ok) throw new Error(i18n.t("studioGearShop.gearOrdersLoadFailed"));');
+    expect(enCatalog.studioGearShop.gearOrdersLoadFailed).toBe("gear orders load failed");
   });
 
   it("the load catch raises the failed flag and never writes the orders state", () => {
@@ -74,9 +81,11 @@ describe("loading and genuine-empty paths stay distinct from failure", () => {
 
   it("the empty copy renders only on a confirmed-empty successful load", () => {
     expect(shop).toContain("orders.length === 0 ? (");
-    /* the empty branch sits AFTER the failure and loading branches */
+    /* the empty branch sits AFTER the failure and loading branches —
+       keyed anchor: the empty copy now renders through its key. */
     const errAt = shop.indexOf('data-testid="studio-gear-orders-load-error"');
-    const emptyAt = shop.indexOf("No gear orders yet");
+    const emptyAt = shop.indexOf('t("studioGearShop.noGearOrdersYetYour")');
+    expect(enCatalog.studioGearShop.noGearOrdersYetYour).toContain("No gear orders yet");
     expect(errAt).toBeGreaterThan(-1);
     expect(emptyAt).toBeGreaterThan(errAt);
   });
@@ -85,7 +94,7 @@ describe("loading and genuine-empty paths stay distinct from failure", () => {
 describe("copy keys exist in all 10 catalogs", () => {
   it.each(LOCALES)("%s carries the studioGearOrders honest-load keys", (loc) => {
     const cat = flat(JSON.parse(read(`../../locales/${loc}.json`)));
-    for (const k of ["studioGearOrders.loadError", "studioGearOrders.retry"]) {
+    for (const k of ["studioGearOrders.loadError", "studioGearOrders.retry", "studioGearShop.gearOrdersLoadFailed", "studioGearShop.noGearOrdersYetYour"]) {
       expect(typeof cat[k] === "string" && cat[k]!.trim() !== "", `${loc}: ${k}`).toBe(true);
     }
   });

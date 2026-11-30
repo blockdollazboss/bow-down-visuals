@@ -29,21 +29,34 @@ import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const src = read("./ManualDAW.tsx");
+/* Wave 9 keyed the export narration copy: pin the keyed usage + the
+   resolved en value (W7-C01 pattern) — the copy itself is unchanged. */
+const enCatalog = JSON.parse(read("../../../locales/en.json")) as {
+  manualDaw: Record<string, string>;
+};
 
 describe("the export narrates only from a proven response", () => {
   it("a declined confirmation reports a cancellation, never a completion", () => {
     expect(src).toContain("/* User cancelled the credit confirmation — abort quietly. */");
-    expect(src).toContain('message: "Export cancelled before spending Visual Bucs.",');
+    expect(src).toContain('message: t("manualDaw.exportCancelledBeforeSpendingVisual"),');
+    expect(enCatalog.manualDaw.exportCancelledBeforeSpendingVisual).toBe(
+      "Export cancelled before spending Visual Bucs.",
+    );
   });
 
   it("the record and completion status are built from the returned resp only", () => {
     expect(src).toContain("const record = buildExportRecord(btn, resp, {");
     expect(src).toContain('status: "complete",');
-    expect(src).toContain('toast({ title: "Export Complete", description: `${btn.label} is ready to download.` });');
+    expect(src).toContain('toast({ title: t("manualDaw.exportComplete"), description: t("manualDaw.labelIsReadyToDownload2", { label: btn.label }) });');
+    expect(enCatalog.manualDaw.exportComplete).toBe("Export Complete");
+    /* The description template carries the same words with the label as
+       an interpolation, matching the old `${btn.label} is ready…` form. */
+    expect(enCatalog.manualDaw.labelIsReadyToDownload2).toBe("{{label}} is ready to download.");
   });
 
   it("a failure lands on both the error line and the direct-request status", () => {
-    expect(src).toContain('const message = plainErrorText(e, "Export failed. Please try again.");');
+    expect(src).toContain('const message = plainErrorText(e, t("manualDaw.exportFailedPleaseTryAgain"));');
+    expect(enCatalog.manualDaw.exportFailedPleaseTryAgain).toBe("Export failed. Please try again.");
     expect(src).toContain("setExportError(message);");
   });
 });
