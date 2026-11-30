@@ -446,7 +446,7 @@ describe("Q174 drop claim (FE) — the book transitions honestly; a second claim
 
   it("sent → witnessed-mine → claimed view; another member's witness never claims it for me", () => {
     let book: DropClaimBook = dropBookClaimSent(EMPTY_DROP_BOOK, drop);
-    expect(dropClaimView(drop, false, book)).toBe(t("wave9.featureVersePanel.openLink"));
+    expect(dropClaimView(drop, false, book)).toBe("open");
     book = dropBookClaimed(book, drop, false); // someone else's claim
     expect(book.claimedId).toBeNull();
     book = dropBookClaimed(book, drop, true); // mine
@@ -515,8 +515,8 @@ describe("Q175 flap + grammar — an oscillating crossing stays silent; the entr
     expect(line).toBe("You walked into The King's Hall.");
     expect(line).not.toContain("the The");
     // The page's one append site uses exactly this composition.
-    expect(worldPageSrc).toContain("body: `You walked into ${room.name}.`");
-    expect(worldPageSrc.split("You walked into ${room.name}").length - 1).toBe(1);
+    expect(worldPageSrc).toContain('body: t("wave9.worldPage.walkedInto", { room: room.name })');
+    expect(worldPageSrc.split('t("wave9.worldPage.walkedInto"').length - 1).toBe(1);
   });
 });
 

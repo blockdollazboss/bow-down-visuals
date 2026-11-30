@@ -53,8 +53,8 @@ describe("the LoadState machine", () => {
     expect(src).toContain('t("wave9.streamWidgetsPanel.loadError")');
     const ready = slice(src, "{streamId && data && (", "</section>");
     expect(ready).toContain('t("wave9.streamWidgetsPanel.noFollowers")');
-    expect(ready).toContain('"No tips yet"');
-    expect(ready).toContain('"No goal set"');
+    expect(ready).toContain('t("wave9.streamWidgetsPanel.noTips")');
+    expect(ready).toContain('t("wave9.streamWidgetsPanel.noGoalSet")');
     // the error branch renders before the data branch in source order
     expect(src.indexOf('data-testid="widgets-error"')).toBeLessThan(src.indexOf("{streamId && data && ("));
   });
@@ -64,9 +64,9 @@ describe("the goal save — success claimed only on 200", () => {
   it("non-200 throws into the note; the success note precedes a checked re-read", () => {
     const body = slice(src, "async function saveGoal() {", "return (");
     expect(body).toContain('if (res.status !== 200) throw new Error(apiErrorMessage(json, t("wave9.streamWidgetsPanel.goalFailed")));');
-    expect(body).toContain("setNote(parsed ? `Goal set — the goal bar tracks tips toward ${formatBucs(parsed)}.` : t(\"wave9.streamWidgetsPanel.goalCleared\"));");
+    expect(body).toContain('setNote(parsed ? t("wave9.streamWidgetsPanel.goalSet", { amount: formatBucs(parsed) }) : t("wave9.streamWidgetsPanel.goalCleared"));');
     expect(body.indexOf('if (res.status !== 200) throw new Error(')).toBeLessThan(
-      body.indexOf("setNote(parsed ? `Goal set"),
+      body.indexOf('setNote(parsed ? t("wave9.streamWidgetsPanel.goalSet"'),
     );
     expect(body).toContain("if (w.ok) {");
     const catchPart = slice(body, "} catch (err) {", "setSavingGoal(false);");
