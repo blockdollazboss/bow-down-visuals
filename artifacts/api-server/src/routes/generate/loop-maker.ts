@@ -297,8 +297,11 @@ async function runLoopVideo(
       creditsRemaining: creditsAfter,
     };
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Loop video failed.";
-    log.error({ err: message }, "[loop-video] failed");
+    /* W9-A02 (W8-A04 pattern): the raw seam error is ffmpeg/ffprobe
+       exec text (command line + /tmp paths) and storage prose — it
+       goes to the server log only. The member answer is the house
+       sentence. */
+    log.error({ err }, "[loop-video] failed");
     /* Refund + VOID so a genuine retry charges fresh instead of
        being suppressed as a replay and running free. */
     let refunded = true;
@@ -312,7 +315,7 @@ async function runLoopVideo(
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey);
     }
-    return { __status: 500, error: message };
+    return { __status: 500, error: "Loop video failed." };
   } finally {
     const { rm } = await import("fs/promises");
     await rm(workDir, { recursive: true, force: true }).catch(() => {});

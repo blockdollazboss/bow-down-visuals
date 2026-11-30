@@ -20,6 +20,7 @@ import { sql } from "drizzle-orm";
 import { stampVideoFileWithDisclosure } from "../../lib/disclosure-metadata";
 import { aiDisclosureMetadataText, PROVENANCE_PLATFORM } from "../../lib/provenance";
 import { fetchPublicUrl } from "../../lib/safe-fetch";
+import { memberJobError } from "../../lib/job-error";
 
 const router = Router();
 const execFileAsync = promisify(execFile);
@@ -833,8 +834,11 @@ async function runMultiRatioJob(jobId: string): Promise<void> {
         ratio.url = url;
         ratio.storageRef = storageRef;
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Render failed.";
-        logger.error({ err: message, jobId, ratio: ratio.ratio }, "[export-multi-ratio] ratio failed");
+        /* W9-A03: the raw seam error is ffmpeg stderr (command line +
+           /tmp paths) — it goes to the server log only. The stored
+           ratio.error carries house copy only. */
+        const message = memberJobError(err, "Render failed.");
+        logger.error({ err, jobId, ratio: ratio.ratio }, "[export-multi-ratio] ratio failed");
         ratio.state = "failed";
         ratio.progress = 0;
         ratio.error = message;
@@ -850,8 +854,11 @@ async function runMultiRatioJob(jobId: string): Promise<void> {
     settled = true;
     await settleMultiRatioJob(job);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Multi-ratio export failed.";
-    logger.error({ err: message, jobId }, "[export-multi-ratio] job failed");
+    /* W9-A03: the raw seam error is Node fetch prose (or ffmpeg
+       stderr) — it goes to the server log only. The stored job.error
+       carries house copy only. */
+    const message = memberJobError(err, "Multi-ratio export failed.");
+    logger.error({ err, jobId }, "[export-multi-ratio] job failed");
     if (!settled) {
       /* Never settled (e.g. the source download failed before any
          ratio rendered): settle refunds everything not done — which

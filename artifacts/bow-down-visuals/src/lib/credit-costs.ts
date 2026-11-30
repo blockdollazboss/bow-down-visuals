@@ -208,6 +208,10 @@ export const CREDIT_COSTS: Record<string, { cost: number; feature: string }> = {
   "/api/thumbnail-test/improve": { cost: 200, feature: "Thumbnail A/B Apply Suggestions" },
   "/api/generate-logo": { cost: 100, feature: "Logo Generator" },
   "/api/generate-intro-outro": { cost: 750, feature: "Intro/Outro Generator" },
+  // W9-A04: the ffmpeg intro/outro rail (routes/generate/intro-outro-ffmpeg.ts,
+  // INTRO_OUTRO_COST 350) — distinct from the Seedance /generate-intro-outro
+  // rail above. No FE caller yet; the row is the price record meanwhile.
+  "/api/intro-outro": { cost: 350, feature: "Intro/Outro Generator" },
   "/api/cover-art": { cost: 200, feature: "Cover Art" },
   "/api/merch/design": { cost: 300, feature: "Merch Design" },
   "/api/stream-pack/generate": { cost: 100, feature: "Stream Pack Generator" },

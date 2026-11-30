@@ -359,8 +359,10 @@ async function runIntroOutro(
       creditsRemaining: creditsAfter,
     };
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Intro/outro generation failed.";
-    log.error({ err: message }, "[intro-outro] failed");
+    /* W9-A02 (W8-A04 pattern): the raw seam error is ffmpeg exec text
+       (command line + /tmp paths) and storage prose — it goes to the
+       server log only. The member answer is the house sentence. */
+    log.error({ err }, "[intro-outro] failed");
     /* Refund + VOID so a genuine retry charges fresh instead of
        being suppressed as a replay and running free. */
     let refunded = true;
@@ -374,7 +376,7 @@ async function runIntroOutro(
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey);
     }
-    return { __status: 500, error: message };
+    return { __status: 500, error: "Intro/outro generation failed." };
   } finally {
     const { rm } = await import("fs/promises");
     await rm(workDir, { recursive: true, force: true }).catch(() => {});

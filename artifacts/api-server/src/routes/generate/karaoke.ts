@@ -396,8 +396,11 @@ async function runKaraokeVideo(
       creditsRemaining: creditsAfter,
     };
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Karaoke video generation failed.";
-    log.error({ err: message }, "[karaoke] failed");
+    /* W9-A02 (W8-A04 pattern): the raw seam error is ffmpeg/ffprobe
+       exec text (command line + /tmp paths) and storage prose — it
+       goes to the server log only. The member answer is the house
+       sentence. */
+    log.error({ err }, "[karaoke] failed");
     /* Refund + VOID so a genuine retry charges fresh instead of
        being suppressed as a replay and running free. */
     let refunded = true;
@@ -411,7 +414,7 @@ async function runKaraokeVideo(
     if (refunded) {
       await voidChargeIdempotencyKey(idempotencyKey);
     }
-    return { __status: 500, error: message };
+    return { __status: 500, error: "Karaoke video generation failed." };
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }
