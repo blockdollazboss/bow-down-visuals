@@ -58,3 +58,5 @@ export function buildFaqJsonLd(faqs: { q: string; a: string }[]) {
     })),
   };
 }
+
+export { breadcrumbJsonLd } from "./json-ld-builders";

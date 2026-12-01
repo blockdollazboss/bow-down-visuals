@@ -47,10 +47,12 @@ import {
   postsTable,
   eventsTable,
   generatedClipsTable,
+  beatsTable,
   type Attachment,
 } from "@workspace/db";
 import { eq, and, desc, sql } from "drizzle-orm";
 import { logger } from "./logger";
+import { cityKey, cityNamePart, slugToCityKey } from "./scenes";
 
 /* ── Site origin ─────────────────────────────────────────────────────────── */
 
@@ -124,6 +126,7 @@ type ShareKind =
   | "beats"
   | "scenes"
   | "scene"
+  | "free-tools"
   | "shoutouts"
   | "memberships"
   | "contests"
@@ -196,6 +199,9 @@ const ROUTE_PATTERNS: Array<{ kind: ShareKind; re: RegExp }> = [
   { kind: "beats", re: /^\/beats\/?$/ },
   { kind: "scenes", re: /^\/scenes\/?$/ },
   { kind: "scene", re: new RegExp(`^/scenes/(${SLUG_RE})$`) },
+  /* Stack 1000 C02: /free-tools is public and sitemap-listed but had
+     no bot card — shares fell through to the generic homepage card. */
+  { kind: "free-tools", re: /^\/free-tools\/?$/ },
   { kind: "shoutouts", re: /^\/shoutouts\/?$/ },
   { kind: "memberships", re: /^\/memberships\/?$/ },
   { kind: "contests", re: /^\/contests\/?$/ },
@@ -317,6 +323,7 @@ export function genericCard(match: ShareMatch, origin: string): ShareCard {
     beats: "/beats",
     scenes: "/scenes",
     scene: `/scenes/${match.param}`,
+    "free-tools": "/free-tools",
     shoutouts: "/shoutouts",
     memberships: "/memberships",
     contests: "/contests",
@@ -368,6 +375,9 @@ export function genericCard(match: ShareMatch, origin: string): ShareCard {
     beats: { title: "Beat Marketplace | Bow Down Visuals", description: "Buy and sell beats: producers list instrumentals, and artists preview and license them by tier." },
     scenes: { title: "Local Scenes | Bow Down Visuals", description: "Every city with a real scene — the creators who declared it, their real shows, and the city's own chart." },
     scene: { title: "Local Scenes | Bow Down Visuals", description: "One city's scene page: the creators who declared the city, its real upcoming shows, and the city's own chart." },
+    /* Stack 1000 C02: copy is the page's own words (its usePageTitle
+       call in free-tools.tsx, en.json verbatim). */
+    "free-tools": { title: "Free Hook & Title Check — Score Your Video Opening Instantly | Bow Down Visuals", description: "Score your video's opening hook or title free — 3 instant checks a day, no account needed. See what's leaking views, then sign up for the full AI analysis and rewrites." },
     shoutouts: { title: "Shoutouts | Bow Down Visuals", description: "Sell personalized video shoutouts to fans — set your price and manage requests in one place." },
     memberships: { title: "Memberships | Bow Down Visuals", description: "Launch your fan club with paid membership tiers, member perks, and tracking." },
     contests: { title: "Contests | Bow Down Visuals", description: "Run fan contests and giveaways with entry tracking and a provably fair winner draw." },
@@ -1142,6 +1152,75 @@ async function resolveShop(handle: string, origin: string): Promise<ShareCard | 
 
 /* ── W3 lane 16 (D-6) resolvers: public landings that had no card ──────── */
 
+export interface PremiereCardSource {
+  id: string;
+  title: string;
+  status: string;
+  scheduledAt: Date | string;
+  durationSeconds: number;
+  videoUrl: string | null;
+  clipThumb: string | null;
+}
+
+/** Pure card builder for a premiere; the cancelled/visibility gates live
+    in resolvePremiere. Stack 1000 C04: carries BroadcastEvent JSON-LD
+    (startDate from the real scheduled_at, endDate from start +
+    duration) with the video itself as workPerformed VideoObject once a
+    video URL exists — the shape mirrors buildEventCard's Event block. */
+export function buildPremiereCard(premiere: PremiereCardSource, host: CardAuthor, origin: string): ShareCard {
+  const image = firstCardImage(origin, premiere.clipThumb, host.avatarUrl);
+  const startIso =
+    premiere.scheduledAt instanceof Date ? premiere.scheduledAt.toISOString() : String(premiere.scheduledAt);
+  const when =
+    premiere.status === "live"
+      ? "live now"
+      : premiere.status === "ended"
+        ? "premiered"
+        : `premieres ${startIso.slice(0, 10)}`.trim();
+  const videoUrl = absoluteMediaUrl(premiere.videoUrl, origin);
+  const startMs = Date.parse(startIso);
+  const endIso =
+    Number.isFinite(startMs) && premiere.durationSeconds > 0
+      ? new Date(startMs + premiere.durationSeconds * 1000).toISOString()
+      : undefined;
+  return {
+    title: `${premiere.title} — premiere by ${host.displayName}`,
+    description: truncate(`"${premiere.title}" by ${host.displayName} ${when} on Bow Down Visuals.`, 200),
+    image,
+    imageAlt: `${premiere.title} — premiere`,
+    url: `${origin}/premiere/${premiere.id}`,
+    ogType: "video.other",
+    twitterCard: "summary_large_image",
+    robots: "index, follow",
+    ...(videoUrl && /^https?:/i.test(videoUrl) ? { videoUrl, videoType: "video/mp4" } : {}),
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "BroadcastEvent",
+      name: premiere.title,
+      startDate: startIso,
+      ...(endIso ? { endDate: endIso } : {}),
+      url: `${origin}/premiere/${premiere.id}`,
+      image,
+      ...(premiere.status === "live" ? { isLiveBroadcast: true } : {}),
+      organizer: {
+        "@type": "Person",
+        name: host.displayName,
+        url: `${origin}/artist/${host.slug}`,
+      },
+      ...(videoUrl && /^https?:/i.test(videoUrl)
+        ? {
+            workPerformed: {
+              "@type": "VideoObject",
+              name: premiere.title,
+              contentUrl: videoUrl,
+              thumbnailUrl: image,
+            },
+          }
+        : {}),
+    },
+  };
+}
+
 async function resolvePremiere(id: string, origin: string): Promise<ShareCard | null> {
   const [row] = await db.select().from(premieresTable).where(eq(premieresTable.id, id)).limit(1);
   if (!row || row.status === "cancelled") return null;
@@ -1159,25 +1238,19 @@ async function resolvePremiere(id: string, origin: string): Promise<ShareCard | 
       .limit(1);
     clipThumb = clip?.thumb ?? null;
   }
-  const image = firstCardImage(origin, clipThumb, p.avatarUrl);
-  const when =
-    row.status === "live"
-      ? "live now"
-      : row.status === "ended"
-        ? "premiered"
-        : `premieres ${row.scheduled_at instanceof Date ? row.scheduled_at.toISOString().slice(0, 10) : ""}`.trim();
-  const videoUrl = absoluteMediaUrl(row.video_url, origin);
-  return {
-    title: `${row.title} — premiere by ${p.displayName}`,
-    description: truncate(`"${row.title}" by ${p.displayName} ${when} on Bow Down Visuals.`, 200),
-    image,
-    imageAlt: `${row.title} — premiere`,
-    url: `${origin}/premiere/${row.id}`,
-    ogType: "video.other",
-    twitterCard: "summary_large_image",
-    robots: "index, follow",
-    ...(videoUrl && /^https?:/i.test(videoUrl) ? { videoUrl, videoType: "video/mp4" } : {}),
-  };
+  return buildPremiereCard(
+    {
+      id: row.id,
+      title: row.title,
+      status: row.status,
+      scheduledAt: row.scheduled_at,
+      durationSeconds: row.duration_seconds,
+      videoUrl: row.video_url,
+      clipThumb,
+    },
+    p,
+    origin,
+  );
 }
 
 async function resolveLive(id: string, origin: string): Promise<ShareCard | null> {
@@ -1415,9 +1488,179 @@ async function resolvePressKit(handle: string, origin: string): Promise<ShareCar
   };
 }
 
+/* ── Stack 1000 C01/C05/C06 — listing cards built from real rows ─────────
+   The static kinds below used to share one generic card each. The scene
+   card now names its city, and the beats/storefronts cards now carry
+   the listing's own JSON-LD — all from the same public rows the pages
+   themselves render (declared-city creators, the beats table, the
+   shops table). Every resolver degrades to the static card on any DB
+   failure, so a database hiccup never turns a share into a 500 or a
+   generic homepage card. */
+
+export function buildSceneCard(cityName: string | null, slug: string, origin: string): ShareCard {
+  const base = genericCard({ kind: "scene", param: slug }, origin);
+  if (!cityName) return base;
+  return {
+    ...base,
+    title: `${cityName} — Local Scenes | Bow Down Visuals`,
+    description: `The ${cityName} scene on Bow Down Visuals: the creators who declared ${cityName} home, its real upcoming shows, and the city's own chart.`,
+  };
+}
+
+/** One city's display name from the declared-city rows — the form the
+    most creators actually wrote, the same rule routes/scenes.ts uses
+    for the page itself. Null when no public creator declared the city
+    (no scene), so the caller can answer the honest 404. */
+async function resolveScene(slug: string, origin: string): Promise<ShareCard | null> {
+  try {
+    const key = slugToCityKey(slug);
+    if (!key) return staticCard({ kind: "scene", param: slug }, origin);
+    const rows = await db.execute(sql`
+      SELECT declared_city FROM creator_profiles
+      WHERE is_public
+        AND declared_city IS NOT NULL
+        AND TRIM(declared_city) <> ''`);
+    const forms = new Map<string, number>();
+    for (const row of rows.rows as Array<{ declared_city: string | null }>) {
+      if (cityKey(row.declared_city) !== key) continue;
+      const name = cityNamePart(row.declared_city);
+      if (name) forms.set(name, (forms.get(name) ?? 0) + 1);
+    }
+    let displayName: string | null = null;
+    let best = -1;
+    for (const [form, n] of forms) {
+      if (n > best) { best = n; displayName = form; }
+    }
+    if (!displayName) return null;
+    return buildSceneCard(displayName, slug, origin);
+  } catch {
+    return staticCard({ kind: "scene", param: slug }, origin);
+  }
+}
+
+export interface BeatCardSource {
+  title: string;
+  description: string | null;
+  basicPriceCents: number;
+}
+
+/** Pure card builder for the beats listing: the static card's own
+    title/description plus an ItemList of Product — each beat with its
+    from-price (basic tier) Offer, the shape resolveProduct uses for a
+    single product. At most the 10 newest beats ride the block;
+    numberOfItems is the honest count the resolver saw. */
+export function buildBeatsCard(beats: BeatCardSource[], origin: string): ShareCard {
+  const base =
+    staticCard({ kind: "beats", param: "" }, origin) ??
+    genericCard({ kind: "beats", param: "" }, origin);
+  const items = beats.slice(0, 10);
+  return {
+    ...base,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "Beat Marketplace",
+      url: `${origin}/beats`,
+      numberOfItems: beats.length,
+      itemListElement: items.map((b, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "Product",
+          name: b.title,
+          ...(b.description ? { description: truncate(b.description, 200) } : {}),
+          offers: {
+            "@type": "Offer",
+            price: (b.basicPriceCents / 100).toFixed(2),
+            priceCurrency: "USD",
+            availability: "https://schema.org/InStock",
+          },
+        },
+      })),
+    },
+  };
+}
+
+async function resolveBeats(origin: string): Promise<ShareCard | null> {
+  try {
+    const rows = await db
+      .select({
+        title: beatsTable.title,
+        description: beatsTable.description,
+        basicPriceCents: beatsTable.basic_price_cents,
+      })
+      .from(beatsTable)
+      .orderBy(desc(beatsTable.created_at))
+      .limit(10);
+    if (rows.length === 0) return staticCard({ kind: "beats", param: "" }, origin);
+    return buildBeatsCard(rows, origin);
+  } catch {
+    return staticCard({ kind: "beats", param: "" }, origin);
+  }
+}
+
+export interface ShopCardSource {
+  name: string;
+  handle: string;
+  tagline: string | null;
+  description: string | null;
+}
+
+/** Pure card builder for the storefront directory: the static card's
+    own title/description plus a CollectionPage whose ItemList names
+    the shops — the same shape seo-shell's collectionJsonLd builds for
+    the SPA. At most the 20 newest shops ride the block. */
+export function buildStorefrontsCard(shops: ShopCardSource[], origin: string): ShareCard {
+  const base =
+    staticCard({ kind: "storefronts", param: "" }, origin) ??
+    genericCard({ kind: "storefronts", param: "" }, origin);
+  return {
+    ...base,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "Creator Storefronts",
+      description: base.description,
+      url: `${origin}/storefronts`,
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: shops.length,
+        itemListElement: shops.slice(0, 20).map((s, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: s.name,
+          url: `${origin}/shop/${s.handle}`,
+          ...(s.tagline || s.description
+            ? { description: truncate(s.tagline ?? s.description ?? "", 200) }
+            : {}),
+        })),
+      },
+    },
+  };
+}
+
+async function resolveStorefronts(origin: string): Promise<ShareCard | null> {
+  try {
+    const rows = await db
+      .select({
+        name: shopsTable.name,
+        handle: shopsTable.handle,
+        tagline: shopsTable.tagline,
+        description: shopsTable.description,
+      })
+      .from(shopsTable)
+      .orderBy(desc(shopsTable.created_at))
+      .limit(20);
+    if (rows.length === 0) return staticCard({ kind: "storefronts", param: "" }, origin);
+    return buildStorefrontsCard(rows, origin);
+  } catch {
+    return staticCard({ kind: "storefronts", param: "" }, origin);
+  }
+}
+
 function staticCard(match: ShareMatch, origin: string): ShareCard | null {
   const base = genericCard(match, origin);
-  const overrides: Partial<Record<ShareKind, { title: string; description: string; image?: string }>> = {
+  const overrides: Partial<Record<ShareKind, { title: string; description: string; image?: string; jsonLd?: Record<string, unknown> }>> = {
     templates: {
       title: "Creator Templates — Bow Down Visuals",
       description: "Free, remixable creator templates: thumbnails, hooks, captions, and video templates. Pick one, make it yours — Bow Down Visuals.",
@@ -1500,6 +1743,45 @@ function staticCard(match: ShareMatch, origin: string): ShareCard | null {
       title: "Local Scenes | Bow Down Visuals",
       description: "One city's scene page: the creators who declared the city, its real upcoming shows, and the city's own chart.",
     },
+    /* Stack 1000 C02 + C07: the free-tools card in the page's own
+       words (free-tools.tsx, en.json verbatim). The JSON-LD carries
+       BOTH blocks crawlers need and can never get from the SPA —
+       the SoftwareApplication (mirroring seo-shell's toolJsonLd,
+       offers copy verbatim) and the BreadcrumbList for the trail the
+       page renders — as a @graph, the only shape that holds two
+       top-level types in one card. */
+    "free-tools": {
+      title: "Free Hook & Title Check — Score Your Video Opening Instantly | Bow Down Visuals",
+      description: "Score your video's opening hook or title free — 3 instant checks a day, no account needed. See what's leaking views, then sign up for the full AI analysis and rewrites.",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            name: "Free Hook & Title Check — Score Your Video Opening Instantly",
+            description: "Score your video's opening hook or title free — 3 instant checks a day, no account needed. See what's leaking views, then sign up for the full AI analysis and rewrites.",
+            url: `${origin}/free-tools`,
+            applicationCategory: "MultimediaApplication",
+            operatingSystem: "Web browser",
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+              description:
+                "Free to browse; Visual Bucs apply when generating. New accounts start with free trial Visual Bucs.",
+            },
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+              { "@type": "ListItem", position: 2, name: "AI Tools", item: `${origin}/tools` },
+              { "@type": "ListItem", position: 3, name: "Free Hook & Title Check", item: `${origin}/free-tools` },
+            ],
+          },
+        ],
+      },
+    },
     shoutouts: {
       title: "Shoutouts | Bow Down Visuals",
       description: "Sell personalized video shoutouts to fans — set your price and manage requests in one place.",
@@ -1523,7 +1805,7 @@ function staticCard(match: ShareMatch, origin: string): ShareCard | null {
   };
   const o = overrides[match.kind];
   if (!o) return null;
-  return { ...base, title: o.title, description: o.description, ...(o.image ? { image: o.image } : {}) };
+  return { ...base, title: o.title, description: o.description, ...(o.image ? { image: o.image } : {}), ...(o.jsonLd ? { jsonLd: o.jsonLd } : {}) };
 }
 
 /** Resolve a shareable route to its rich card. Returns null when the entity
@@ -1540,6 +1822,9 @@ export async function resolveShareCard(
     case "post": return resolvePost(match.param, origin);
     case "event": return resolveEvent(match.param, origin);
     case "shorts": return resolveShorts(match, origin);
+    case "beats": return resolveBeats(origin);
+    case "storefronts": return resolveStorefronts(origin);
+    case "scene": return resolveScene(match.param, origin);
     case "group": return resolveGroup(match.param, origin);
     case "artist": return resolveArtist(match.param, origin);
     case "showcase": return resolveShowcase(match.param, origin);

@@ -14,12 +14,19 @@ import {
   postAttachmentImage,
   buildEventCard,
   buildShortCard,
+  buildPremiereCard,
+  buildSceneCard,
+  buildBeatsCard,
+  buildStorefrontsCard,
   resolveShareCard,
   firstCardImage,
   type ShareCard,
   type PostCardSource,
   type EventCardSource,
   type ShortCardSource,
+  type PremiereCardSource,
+  type BeatCardSource,
+  type ShopCardSource,
 } from "../og-preview";
 
 const ORIGIN = "https://bowdownvisuals.com";
@@ -105,6 +112,8 @@ describe("matchShareableRoute", () => {
     ["/beats", { kind: "beats", param: "" }],
     ["/scenes", { kind: "scenes", param: "" }],
     ["/scenes/atlanta", { kind: "scene", param: "atlanta" }],
+    /* Stack 1000 C02: /free-tools is a shareable public page. */
+    ["/free-tools", { kind: "free-tools", param: "" }],
     ["/shoutouts", { kind: "shoutouts", param: "" }],
     ["/memberships", { kind: "memberships", param: "" }],
     ["/contests", { kind: "contests", param: "" }],
@@ -434,7 +443,7 @@ describe("Stack-300 SEO #83 — the public surfaces that had no card", () => {
     expect(card?.robots).toBe("index, follow");
   });
 
-  it("a scene page resolves to the scene card on its own URL", async () => {
+  it("a scene page resolves to the scene card on its own URL (DB-unreachable fallback: the static title — the city-specific title is pinned on the pure buildSceneCard below)", async () => {
     const card = await resolveShareCard({ kind: "scene", param: "atlanta" }, ORIGIN);
     expect(card?.title).toBe("Local Scenes | Bow Down Visuals");
     expect(card?.url).toBe(`${ORIGIN}/scenes/atlanta`);
@@ -539,5 +548,170 @@ describe("buildOgHtml", () => {
       `<meta http-equiv="refresh" content="0;url=${ORIGIN}/track/abc" />`,
     );
     expect(html).toContain(`<a href="${ORIGIN}/track/abc">`);
+  });
+});
+
+describe("Stack 1000 lane C — SEO & structured data (bot rail)", () => {
+  const host = { displayName: "Shark King", slug: "shark-king", avatarUrl: "https://cdn.example.com/avatar.png" };
+
+  it("C02: /free-tools resolves to its own card in the page's own words, with the fallback image", async () => {
+    const card = await resolveShareCard({ kind: "free-tools", param: "" }, ORIGIN);
+    expect(card?.title).toBe(
+      "Free Hook & Title Check — Score Your Video Opening Instantly | Bow Down Visuals",
+    );
+    expect(card?.description).toContain("3 instant checks a day, no account needed");
+    expect(card?.url).toBe(`${ORIGIN}/free-tools`);
+    expect(card?.image).toBe(`${ORIGIN}/og-fallback.png`);
+    expect(card?.robots).toBe("index, follow");
+  });
+
+  it("C02+C07: the free-tools card carries a @graph with the SoftwareApplication and the BreadcrumbList", async () => {
+    const card = await resolveShareCard({ kind: "free-tools", param: "" }, ORIGIN);
+    const graph = (card?.jsonLd as Record<string, unknown> | undefined)?.["@graph"] as
+      | Array<Record<string, unknown>>
+      | undefined;
+    expect(graph).toBeDefined();
+    const app = graph?.find((g) => g["@type"] === "SoftwareApplication");
+    expect(app?.["name"]).toBe("Free Hook & Title Check — Score Your Video Opening Instantly");
+    expect(app?.["applicationCategory"]).toBe("MultimediaApplication");
+    expect((app?.["offers"] as Record<string, unknown> | undefined)?.["price"]).toBe("0");
+    const crumbs = graph?.find((g) => g["@type"] === "BreadcrumbList");
+    const items = crumbs?.["itemListElement"] as Array<Record<string, unknown>> | undefined;
+    expect(items?.map((i) => i["name"])).toEqual(["Home", "AI Tools", "Free Hook & Title Check"]);
+    expect(items?.map((i) => i["item"])).toEqual([
+      `${ORIGIN}/`,
+      `${ORIGIN}/tools`,
+      `${ORIGIN}/free-tools`,
+    ]);
+  });
+
+  it("C01: buildSceneCard names the city in the title; null city keeps the directory title", () => {
+    const city = buildSceneCard("Atlanta", "atlanta", ORIGIN);
+    expect(city.title).toBe("Atlanta — Local Scenes | Bow Down Visuals");
+    expect(city.description).toContain("Atlanta");
+    expect(city.url).toBe(`${ORIGIN}/scenes/atlanta`);
+    const fallback = buildSceneCard(null, "atlanta", ORIGIN);
+    expect(fallback.title).toBe("Local Scenes | Bow Down Visuals");
+    expect(fallback.url).toBe(`${ORIGIN}/scenes/atlanta`);
+  });
+
+  it("C04: buildPremiereCard carries BroadcastEvent JSON-LD with the real start/end and the video as workPerformed", () => {
+    const source: PremiereCardSource = {
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      title: "Midnight Tape First Listen",
+      status: "scheduled",
+      scheduledAt: new Date("2026-12-08T20:00:00.000Z"),
+      durationSeconds: 180,
+      videoUrl: "https://cdn.example.com/premiere.mp4",
+      clipThumb: "https://cdn.example.com/clip-thumb.jpg",
+    };
+    const card = buildPremiereCard(source, host, ORIGIN);
+    expect(card.title).toBe("Midnight Tape First Listen — premiere by Shark King");
+    expect(card.videoUrl).toBe("https://cdn.example.com/premiere.mp4");
+    const ld = card.jsonLd as Record<string, unknown>;
+    expect(ld["@type"]).toBe("BroadcastEvent");
+    expect(ld["startDate"]).toBe("2026-12-08T20:00:00.000Z");
+    expect(ld["endDate"]).toBe("2026-12-08T20:03:00.000Z");
+    expect(ld["url"]).toBe(`${ORIGIN}/premiere/550e8400-e29b-41d4-a716-446655440000`);
+    expect(ld["isLiveBroadcast"]).toBeUndefined();
+    expect(ld["organizer"]).toEqual({
+      "@type": "Person",
+      name: "Shark King",
+      url: `${ORIGIN}/artist/shark-king`,
+    });
+    expect(ld["workPerformed"]).toEqual({
+      "@type": "VideoObject",
+      name: "Midnight Tape First Listen",
+      contentUrl: "https://cdn.example.com/premiere.mp4",
+      thumbnailUrl: "https://cdn.example.com/clip-thumb.jpg",
+    });
+  });
+
+  it("C04: a live premiere marks isLiveBroadcast, and no video URL means no workPerformed", () => {
+    const card = buildPremiereCard(
+      {
+        id: "550e8400-e29b-41d4-a716-446655440001",
+        title: "Live First Listen",
+        status: "live",
+        scheduledAt: "2026-12-08T20:00:00.000Z",
+        durationSeconds: 0,
+        videoUrl: null,
+        clipThumb: null,
+      },
+      host,
+      ORIGIN,
+    );
+    const ld = card.jsonLd as Record<string, unknown>;
+    expect(ld["isLiveBroadcast"]).toBe(true);
+    expect(ld["endDate"]).toBeUndefined();
+    expect(ld["workPerformed"]).toBeUndefined();
+    expect(card.videoUrl).toBeUndefined();
+  });
+
+  it("C05: buildBeatsCard carries an ItemList of Products with from-price Offers", () => {
+    const beats: BeatCardSource[] = [
+      { title: "Midnight Bounce", description: "Dark trap bounce.", basicPriceCents: 2999 },
+      { title: "Golden Hour", description: null, basicPriceCents: 4999 },
+    ];
+    const card = buildBeatsCard(beats, ORIGIN);
+    expect(card.title).toBe("Beat Marketplace | Bow Down Visuals");
+    expect(card.url).toBe(`${ORIGIN}/beats`);
+    const ld = card.jsonLd as Record<string, unknown>;
+    expect(ld["@type"]).toBe("ItemList");
+    expect(ld["numberOfItems"]).toBe(2);
+    const items = ld["itemListElement"] as Array<Record<string, unknown>>;
+    expect(items).toHaveLength(2);
+    expect(items[0]?.["position"]).toBe(1);
+    const product = items[0]?.["item"] as Record<string, unknown>;
+    expect(product["@type"]).toBe("Product");
+    expect(product["name"]).toBe("Midnight Bounce");
+    expect(product["description"]).toBe("Dark trap bounce.");
+    expect(product["offers"]).toEqual({
+      "@type": "Offer",
+      price: "29.99",
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+    });
+    const product2 = items[1]?.["item"] as Record<string, unknown>;
+    expect(product2["description"]).toBeUndefined();
+    expect((product2["offers"] as Record<string, unknown>)["price"]).toBe("49.99");
+  });
+
+  it("C05: buildBeatsCard caps the block at 10 but reports the honest total", () => {
+    const beats: BeatCardSource[] = Array.from({ length: 12 }, (_, i) => ({
+      title: `Beat ${i + 1}`,
+      description: null,
+      basicPriceCents: 1000,
+    }));
+    const card = buildBeatsCard(beats, ORIGIN);
+    const ld = card.jsonLd as Record<string, unknown>;
+    expect(ld["numberOfItems"]).toBe(12);
+    expect((ld["itemListElement"] as unknown[])).toHaveLength(10);
+  });
+
+  it("C06: buildStorefrontsCard carries a CollectionPage whose ItemList names the shops with their URLs", () => {
+    const shops: ShopCardSource[] = [
+      { name: "Shark Merch", handle: "shark-merch", tagline: "Gold-standard merch.", description: null },
+      { name: "Neon Tapes", handle: "neon-tapes", tagline: null, description: "Limited tapes." },
+    ];
+    const card = buildStorefrontsCard(shops, ORIGIN);
+    expect(card.title).toBe("Creator Storefronts — Bow Down Visuals");
+    expect(card.url).toBe(`${ORIGIN}/storefronts`);
+    const ld = card.jsonLd as Record<string, unknown>;
+    expect(ld["@type"]).toBe("CollectionPage");
+    expect(ld["url"]).toBe(`${ORIGIN}/storefronts`);
+    const list = ld["mainEntity"] as Record<string, unknown>;
+    expect(list["@type"]).toBe("ItemList");
+    expect(list["numberOfItems"]).toBe(2);
+    const items = list["itemListElement"] as Array<Record<string, unknown>>;
+    expect(items[0]).toEqual({
+      "@type": "ListItem",
+      position: 1,
+      name: "Shark Merch",
+      url: `${ORIGIN}/shop/shark-merch`,
+      description: "Gold-standard merch.",
+    });
+    expect(items[1]?.["url"]).toBe(`${ORIGIN}/shop/neon-tapes`);
+    expect(items[1]?.["description"]).toBe("Limited tapes.");
   });
 });
