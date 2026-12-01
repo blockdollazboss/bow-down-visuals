@@ -74,7 +74,10 @@ describe("store-buy page — checkout reachability (stack600 audit)", () => {
        an unconstrained <main>. If either gains a height cap or an
        overflow lock, every in-flow page mount inherits the trap. */
     expect(appSrc).toContain('className="flex min-h-svh w-full"');
-    expect(appSrc).toContain('<main className="min-w-0 flex-1 relative">');
+    /* S1000-A01: the skip link targets this <main> by id, so the
+       tag now carries id="main-content" — same unconstrained
+       scroll region, same classes. */
+    expect(appSrc).toContain('<main id="main-content" className="min-w-0 flex-1 relative">');
     /* Global CSS locks only the horizontal axis (clip, so sticky
        keeps working); the vertical axis must stay free. */
     expect(cssSrc).toContain("overflow-x: clip");

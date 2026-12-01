@@ -566,8 +566,13 @@ describe("wave-3/4 newest surfaces — full parity in all 10 catalogs", () => {
        Plus the other Wave 9 lanes' keys in the derived whole
        namespaces: C1 ×160 (dashboard ×30, videoEditor ×49, myShop
        ×61, wave9 ×20), C2 ×8 (appPage ×8), B3 ×19 (wave9 ×19) —
-       in all ten catalogs = 6757. */
-    expect(REQUIRED.length).toBe(6757);
+       in all ten catalogs = 6757.
+       Plus the Stack 1000 A18–A21 accessibility fill ×1:
+       wave9.duelCover.coverAlt — the cover-duel thumbnail alt —
+       in all ten catalogs = 6758. English source verbatim in
+       every catalog — UNREVIEWED as a translation. (The fill's
+       other nine keys sit outside this test's derivation.) */
+    expect(REQUIRED.length).toBe(6758);
   });
 
   it.each(ALL)("%s carries every newest-surface key", (locale) => {
