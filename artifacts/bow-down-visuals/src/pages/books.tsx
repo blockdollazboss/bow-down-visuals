@@ -168,6 +168,10 @@ export default function Books() {
                 key={book.id}
                 className={`rounded-2xl p-5 hover:border-[#C9A84C]/40 transition-colors cursor-pointer group border ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}
                 onClick={() => loadBook(book)}
+                role="button"
+                tabIndex={0}
+                aria-label={book.title}
+                onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); loadBook(book); } }}
               >
                 <div className="flex items-start justify-between">
                   <BookOpen className="h-8 w-8 text-[#C9A84C]" />
@@ -621,6 +625,10 @@ function BookEditor({
               <div
                 key={c.id}
                 onClick={() => selectChapter(c)}
+                role="button"
+                tabIndex={0}
+                aria-label={`${i + 1}. ${c.title}`}
+                onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectChapter(c); } }}
                 className={`group flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer text-sm ${
                   c.id === activeChapterId ? "bg-[#C9A84C]/15 text-[#C9A84C] font-semibold" : "text-white/60 hover:bg-white/5"
                 }`}
