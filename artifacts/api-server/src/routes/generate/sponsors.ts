@@ -109,7 +109,7 @@ export async function notifySponsorEscrowReversed(dealId: string): Promise<void>
  *  - AI pitch writer / AI deal matcher: 100 credits each, charged BEFORE the
  *    model call, auto-refunded on provider failure.
  *
- * GPT-6 note: use `max_completion_tokens` — gpt-6.1-sol rejects `max_tokens`.
+ * GPT-6 note: use `max_completion_tokens` — GPT-6 models reject `max_tokens`.
  *
  * Queries use raw SQL via db.execute(sql``) rather than the drizzle query
  * builder (same pattern as the locations route — pg-mem and the node-postgres

@@ -43,7 +43,7 @@ export { ACADEMY_CREDIT_COST };
 const LEVELS = ["beginner", "intermediate", "advanced"] as const;
 const PLATFORMS = ["youtube", "tiktok", "instagram", "twitch", "x"] as const;
 
-/* Text model: centralized in getTextModel() (default gpt-6.1-sol,
+/* Text model: centralized in getTextModel() (default gpt-6.2-sol,
    env-overridable via OPENAI_TEXT_MODEL). GPT-6 rejects `max_tokens` —
    always use `max_completion_tokens`. */
 

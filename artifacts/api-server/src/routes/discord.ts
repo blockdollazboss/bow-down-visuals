@@ -340,7 +340,7 @@ const AI_ANNOUNCEMENT_DIRECTION: Record<(typeof AI_ANNOUNCEMENT_TYPES)[number], 
   schedule: "scheduled an upcoming stream — get people to mark their calendars",
 };
 
-/* Text model: centralized in getTextModel() (default gpt-6.1-sol, env-overridable
+/* Text model: centralized in getTextModel() (default gpt-6.2-sol, env-overridable
    via OPENAI_TEXT_MODEL). Called per-request like every other route —
    do not hardcode model IDs. */
 

@@ -33,7 +33,7 @@ import { logger } from "../../lib/logger";
  * How it works:
  *  1. The frontend captures the current clip frame as a JPEG data URL and
  *     optionally a text description of the desired look ("warm cinematic").
- *  2. The vision-capable text model (getTextModel(), default gpt-6.1-sol)
+ *  2. The vision-capable text model (getTextModel(), default gpt-6.2-sol)
  *     analyzes the frame and returns optimal -100..100 slider values.
  *  3. If the model rejects the image input (no vision support), we retry
  *     text-only from the `look` description so the feature still works.

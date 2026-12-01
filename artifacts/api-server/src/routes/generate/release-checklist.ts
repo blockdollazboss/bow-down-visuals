@@ -48,7 +48,7 @@ const releaseChecklistSchema = z.object({
     }, "Release date must be in the future."),
 });
 
-/* Text model: centralized in getTextModel() (default gpt-6.1-sol, env-overridable
+/* Text model: centralized in getTextModel() (default gpt-6.2-sol, env-overridable
    via OPENAI_TEXT_MODEL). Called per-request like every other route —
    do not hardcode model IDs. */
 

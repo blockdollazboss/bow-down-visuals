@@ -20,27 +20,27 @@ export function getOpenAI(): OpenAI {
 }
 
 /* Default OpenAI text model for every prompt-generation route — env-overridable.
-   gpt-6.1-sol is the current price/performance pick ($2 input / $10 output per 1M
-   tokens, cached input $0.10; released 2026-09-29 as the successor to gpt-6-sol
-   at the same price). Override with OPENAI_TEXT_MODEL (e.g. gpt-6-astra for
-   flagship, gpt-6-luna for the cheapest tier).
-   PARAM RULES for the GPT-6.1 Sol family (OpenAI migration guide): sampling
+   gpt-6.2-sol is the current price/performance pick ($2 input / $10 output per 1M
+   tokens, cached input $0.10; released 2026-11-17 as the successor to gpt-6.1-sol
+   at the same price). Override with OPENAI_TEXT_MODEL (e.g. gpt-6.2-astra for
+   flagship, gpt-6.2-luna for the cheapest tier).
+   PARAM RULES for the GPT-6.2 Sol family (OpenAI migration guide): sampling
    params are NOT supported — never send temperature, top_p, top_logprobs or
    logprobs; reasoning_effort "none"/"minimal" are invalid (low..max only);
    tool calling requires the Responses API (Chat Completions works only for
    tool-free requests). Call sites must follow these rules or the API 400s. */
 export function getTextModel(): string {
-  return process.env["OPENAI_TEXT_MODEL"] || "gpt-6.1-sol";
+  return process.env["OPENAI_TEXT_MODEL"] || "gpt-6.2-sol";
 }
 
 /* C-48 SAFETY PIN (owner ruling, Nov 6 2026 — "Merge it, with the safety
-   pin"): GPT-6.1 Sol defaults to MEDIUM reasoning, and reasoning tokens bill
+   pin"): GPT-6.2 Sol defaults to MEDIUM reasoning, and reasoning tokens bill
    as output (1¢ per 1,000), so an unpinned half-cent call can quietly become
    a two-cent call. Trivial routes — short-form, low-stakes generation where
    deep reasoning adds nothing (titles, bios, captions, tags, alt text,
    one-line helpers and their siblings) — spread this into their Chat
-   Completions params to pin reasoning to "low", the weakest effort 6.1
-   accepts ("none"/"minimal" are invalid on 6.1). Substantive routes — site
+   Completions params to pin reasoning to "low", the weakest effort 6.2
+   accepts ("none"/"minimal" are invalid on 6.2). Substantive routes — site
    chat, Coach, script writer, sponsor matching, translator, audits, plans,
    and anything where output quality IS the product — must NOT use this:
    they keep the model default. The pinned set is enumerated in the two

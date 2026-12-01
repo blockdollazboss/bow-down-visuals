@@ -69,6 +69,8 @@ interface TrendingTopic {
   suggestedAngle: string;
 }
 
+/* GPT-6.2 Sol rejects `temperature` in Chat Completions — dropped 2026-12-01
+   (model upgrade gpt-6-sol → gpt-6.2-sol); sampling now runs at the default. */
 async function callJsonModel(prompt: string): Promise<string> {
   const model = getTextModel();
   const response = await fetch("https://api.openai.com/v1/chat/completions", {

@@ -1,5 +1,5 @@
 /**
- * C-48 safety pin — guard suite for the GPT-6.1 Sol merge.
+ * C-48 safety pin — guard suite for the GPT-6.2 Sol merge.
  *
  * Two invariants, both enforced by source census (the same ruler the
  * classification was made with), because the failure mode is silent: a
@@ -7,7 +7,7 @@
  * and a route that sends a rejected sampling param only 400s at runtime
  * against the paid provider.
  *
- *  1. REASONING PIN — GPT-6.1 Sol defaults to medium reasoning and
+ *  1. REASONING PIN — GPT-6.2 Sol defaults to medium reasoning and
  *     reasoning tokens bill as output. Trivial routes (enumerated in
  *     TRIVIAL_TEXT_CALL_FILES / TRIVIAL_TEXT_CALL_SITES in lib/ai-clients)
  *     must spread LOW_REASONING_PARAMS at every pinned create call, and
@@ -16,9 +16,9 @@
  *     a registered file (or a pin anywhere new) fails here until the
  *     classification in ai-clients.ts is updated on purpose.
  *
- *  2. REJECTED PARAMS — 6.1 Sol rejects temperature / top_p / logprobs /
+ *  2. REJECTED PARAMS — 6.2 Sol rejects temperature / top_p / logprobs /
  *     top_logprobs on Chat Completions. Those keys may survive ONLY in
- *     the acquitted allowlist below, where they are provably not 6.1
+ *     the acquitted allowlist below, where they are provably not 6.2
  *     call params (photo color-grading fields/schemas, prompt text
  *     describing those fields, and the Groq free-chat raw fetch, which
  *     is a different provider and model). Anywhere else, the key fails
@@ -78,13 +78,13 @@ describe("C-48 safety pin", () => {
     expect(Object.keys(LOW_REASONING_PARAMS)).toEqual(["reasoning_effort"]);
   });
 
-  it("the centralized text model defaults to gpt-6.1-sol and stays env-overridable", () => {
+  it("the centralized text model defaults to gpt-6.2-sol and stays env-overridable", () => {
     const saved = process.env["OPENAI_TEXT_MODEL"];
     delete process.env["OPENAI_TEXT_MODEL"];
     try {
-      expect(getTextModel()).toBe("gpt-6.1-sol");
-      process.env["OPENAI_TEXT_MODEL"] = "gpt-6-astra";
-      expect(getTextModel()).toBe("gpt-6-astra");
+      expect(getTextModel()).toBe("gpt-6.2-sol");
+      process.env["OPENAI_TEXT_MODEL"] = "gpt-6.2-astra";
+      expect(getTextModel()).toBe("gpt-6.2-astra");
     } finally {
       if (saved === undefined) delete process.env["OPENAI_TEXT_MODEL"];
       else process.env["OPENAI_TEXT_MODEL"] = saved;
