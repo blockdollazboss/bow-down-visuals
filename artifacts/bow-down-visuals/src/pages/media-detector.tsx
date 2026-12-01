@@ -309,6 +309,10 @@ export default function MediaDetector() {
           onDragLeave={() => setDragOver(false)}
           onDrop={(e) => { e.preventDefault(); setDragOver(false); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); }}
           onClick={() => fileRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          aria-label={t("mediaDetector.dropHint")}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileRef.current?.click(); } }}
           className={`rounded-2xl border-2 border-dashed p-10 text-center cursor-pointer transition-colors mb-4 ${
             dragOver ? "border-amber-400/70 bg-amber-400/10" : isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/70 hover:border-[#C9A84C]/80" : "border-white/15 bg-gradient-to-b from-[#14100a] to-[#0d0a04] hover:border-amber-400/40"
           }`}
