@@ -485,6 +485,15 @@ function AuthedLayout({ children }: { children: ReactNode }) {
       onOpenChange={handleOpenChange}
     >
       <div className="flex min-h-svh w-full">
+        {/* S1000-A01: skip link — keyboard users jump straight to the
+            content instead of tabbing through the header + sidebar on
+            every page. Visually hidden until focused. */}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[#d4af37] focus:px-4 focus:py-2 focus:font-bold focus:text-black"
+        >
+          {appT("appShell.skipToContent", "Skip to main content")}
+        </a>
         {!isHome && <AppSidebar />}
         <div className="min-w-0 flex-1 flex flex-col">
           <div className="sticky top-0 z-40 relative">
@@ -493,7 +502,7 @@ function AuthedLayout({ children }: { children: ReactNode }) {
               <NotificationsBell />
             </div>
           </div>
-          <main className="min-w-0 flex-1 relative">
+          <main id="main-content" className="min-w-0 flex-1 relative">
             <ThyCheatCodeHost />
             {isHome ? (
               children
