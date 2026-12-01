@@ -1,5 +1,6 @@
 /* Branding shop catalog — keep in sync with the backend route's PRODUCTS.
    Pure data + helpers, safe to import in tests. */
+import { formatMoney as formatMoneyCanonical } from "./currency-display";
 
 export type ProductKey = "tshirt" | "hoodie" | "mug" | "snapback" | "poster" | "phonecase" | "tote" | "rug" | "rug-premium";
 export type BrandStyle = "luxury-gold" | "streetwear" | "minimal" | "bold";
@@ -44,8 +45,11 @@ export const BRANDING_STYLES: Array<{ key: BrandStyle; label: string; blurb: str
 export const BRANDING_DESIGN_COST = 200;
 export const MAX_DESIGN_PRODUCTS = 3;
 
+/** Format a cent price the canonical way (currency-display): whole
+ *  dollars show as "$25", cents as "$25.50" — the same amount shows
+ *  one way everywhere on the site. */
 export function formatMoney(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
+  return formatMoneyCanonical(cents / 100, "USD");
 }
 
 export function productByKey(key: ProductKey): CatalogProduct {

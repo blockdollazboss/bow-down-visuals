@@ -179,8 +179,8 @@ export function ChatSpeakButton({
         : urlRef.current
           ? "Listen again"
           : state === "error"
-            ? `Try again · ${creditCost} VB`
-            : `Speak · ${creditCost} VB`;
+            ? `Try again · ${creditCost} Visual Bucs`
+            : `Speak · ${creditCost} Visual Bucs`;
 
   return (
     <button
