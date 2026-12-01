@@ -1206,7 +1206,7 @@ export default function MyProjects() {
                   <p className="mt-2 text-xs text-white/40">
                     {t("myProjects.websiteVersionMeta", { version: site.latestVersion, count: site.fileCount })}
                     {" · "}
-                    {new Date(site.updatedAt).toLocaleDateString()}
+                    {new Date(site.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                   </p>
                   <div className="mt-4 flex gap-2">
                     <Link href={`/website-builder?project=${site.id}`}>
