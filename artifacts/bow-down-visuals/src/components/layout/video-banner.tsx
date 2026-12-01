@@ -52,6 +52,12 @@ export function VideoBanner({ onHeightChange, className }: VideoBannerProps) {
     let currentX = 0;
     let raf = 0;
     let cancelled = false;
+    // S1000-B02: the prowl-pan loop pauses when the banner is off-screen or
+    // the tab is hidden — it used to write style.transform every frame
+    // forever, even scrolled away. Resumes (continuing the same ease) the
+    // moment the banner is visible again.
+    let tabVisible = !document.hidden;
+    let onScreen = true;
 
     const onPointerMove = (e: PointerEvent) => {
       const r = wrap.getBoundingClientRect();
@@ -70,6 +76,8 @@ export function VideoBanner({ onHeightChange, className }: VideoBannerProps) {
 
     const loop = () => {
       if (cancelled) return;
+      raf = 0;
+      if (!tabVisible || !onScreen) return; // paused — start() below restarts
       const k = reduce ? 1 : 0.12;
       currentX += (targetX - currentX) * k;
       if (Math.abs(targetX - currentX) < 0.002) currentX = targetX;
@@ -77,11 +85,39 @@ export function VideoBanner({ onHeightChange, className }: VideoBannerProps) {
       media.style.transform = `translate3d(${(currentX * 28).toFixed(2)}px, 0, 0) scale(1.14)`;
       raf = requestAnimationFrame(loop);
     };
+    const start = () => {
+      if (!cancelled && !raf && tabVisible && onScreen) {
+        raf = requestAnimationFrame(loop);
+      }
+    };
+    const stop = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    const onVisibilityChange = () => {
+      tabVisible = !document.hidden;
+      if (tabVisible) start();
+      else stop();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (onScreen) start();
+        else stop();
+      },
+      { threshold: 0 },
+    );
+    io.observe(wrap);
     raf = requestAnimationFrame(loop);
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("pointermove", onPointerMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
