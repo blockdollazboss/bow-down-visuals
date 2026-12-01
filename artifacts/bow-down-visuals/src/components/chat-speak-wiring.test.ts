@@ -61,8 +61,8 @@ describe("chat speak wiring — the per-reply control", () => {
     /* drawer passes the status payload's price down */
     expect(chat).toContain("creditCost={speakStatus?.creditCost ?? 0}");
     /* the button labels itself with that figure */
-    expect(button).toContain("Speak · ${creditCost} VB");
-    expect(button).toContain("Try again · ${creditCost} VB");
+    expect(button).toContain("Speak · ${creditCost} Visual Bucs");
+    expect(button).toContain("Try again · ${creditCost} Visual Bucs");
     /* and the spend confirmation is fed the same server figure */
     expect(button).toContain("overrideCost: creditCost");
     /* no price is hardcoded anywhere in the speak component */
