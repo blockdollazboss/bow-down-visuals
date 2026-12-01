@@ -1019,6 +1019,10 @@ export default function Publish() {
           ) : (
             <div
               onClick={() => fileInputRef.current?.click()}
+              role="button"
+              tabIndex={0}
+              aria-label={t("publish.dropYourLatest", { kind: contentType === "audio" ? t("publish.audioWord") : t("publish.videoWord") })}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInputRef.current?.click(); } }}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); handleFile(e.dataTransfer.files?.[0]); }}
               className={cn(
