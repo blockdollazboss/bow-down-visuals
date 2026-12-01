@@ -167,7 +167,7 @@ const GUIDES: Record<HelpPage, { title: string; steps: HelpStep[]; tips?: string
       { n: 4, title: "Check your balance",       desc: "Your Visual Bucs balance is always visible in the top bar. Click it to view your full Visual Buc history." },
     ],
     tips: [
-      "Visual Bucs never expire — they stay in your account until you use them.",
+      "Visual Bucs you buy never expire — they stay in your account until you use them. Bonus Bucs expire 48 hours after you get them.",
       "If a clip generation fails, your Visual Bucs are automatically refunded.",
     ],
   },
