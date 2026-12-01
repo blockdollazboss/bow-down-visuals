@@ -152,7 +152,7 @@ export function NotificationsBell() {
       <button aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         aria-label={t("settings.sounds.notifications.title")}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white/70 backdrop-blur transition-colors hover:border-[#e8c86a]/50 hover:text-[#e8c86a]"
+        className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white/70 backdrop-blur transition-colors hover:border-[#e8c86a]/50 hover:text-[#e8c86a]"
       >
         <Bell className="h-5 w-5" />
         {unread > 0 && (

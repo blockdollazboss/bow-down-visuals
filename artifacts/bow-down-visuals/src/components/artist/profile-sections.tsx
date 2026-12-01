@@ -533,7 +533,7 @@ export function MerchSection({ title, profile }: { title: string; profile: Creat
               className="group overflow-hidden rounded-lg border transition hover:-translate-y-0.5"
               style={{ backgroundColor: "var(--ap-card)", borderColor: "var(--ap-border)" }}
             >
-              {m.imageUrl && <img src={m.imageUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={m.title} className="aspect-square w-full object-cover" />}
+              {m.imageUrl && <img src={m.imageUrl} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} alt={m.title} className="aspect-square w-full object-cover" />}
               <div className="p-2.5">
                 <div className="truncate text-sm font-semibold" style={{ color: "var(--ap-text)" }}>{m.title}</div>
                 {m.price && <div className="text-sm font-bold" style={{ color: "var(--ap-primary)" }}>{m.price}</div>}
@@ -622,7 +622,7 @@ function PostsSection({ title, posts }: { title: string; posts: SocialPostItem[]
         {posts.slice(0, 6).map((p) => {
           const inner = (
             <>
-              {p.imageUrl && <img src={p.imageUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="aspect-video w-full rounded-t-lg object-cover" />}
+              {p.imageUrl && <img src={p.imageUrl} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="aspect-video w-full rounded-t-lg object-cover" />}
               <div className="p-3">
                 <p className="line-clamp-3 text-sm" style={{ color: "var(--ap-text)" }}>{p.text}</p>
                 {p.created_at && (

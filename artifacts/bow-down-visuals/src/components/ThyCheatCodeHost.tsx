@@ -91,9 +91,14 @@ export function ThyCheatCodeHost() {
           style={{ imageRendering: "pixelated" }}
         >
           <span className="flex h-7 w-7 items-center justify-center overflow-hidden border-2 border-[#C9A84C]/60">
+            {/* S1000-B01: minimized chip shows a 5 KB poster still, never the
+                5.1–7.5 MB idle video. preload="none" + no autoPlay means the
+                video does not download until the user expands the card —
+                the full-card video below still autoplays on expand. */}
             <video
               src={mediaUrl(isLight ? "thy-cheat-code-idle-8bit-light.mp4" : "thy-cheat-code-idle-8bit.mp4")}
-              autoPlay
+              preload="none"
+              poster={mediaUrl(isLight ? "images/thy-cheat-code-idle-poster-light.webp" : "images/thy-cheat-code-idle-poster-dark.webp")}
               muted
               loop
               playsInline

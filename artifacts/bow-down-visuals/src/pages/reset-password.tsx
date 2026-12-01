@@ -78,7 +78,7 @@ export default function ResetPassword() {
         src={mediaUrl("videos/signin-drone-bg.mp4")}
         muted
         playsInline
-        preload="auto"
+        preload="metadata"
         disablePictureInPicture
         className="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
