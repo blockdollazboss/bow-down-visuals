@@ -1,6 +1,7 @@
 import { apiErrorMessage } from "../lib/api-error";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { JsonLd } from "@/components/seo/json-ld";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
@@ -146,6 +147,36 @@ const AI_TAGS_CREDIT_COST = getCreditCost("/api/beats/:id/ai-tags")?.cost ?? 100
 
 function centsToDollars(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
+}
+
+/* Stack 1000 C05: ItemList of Product for the beats on screen — the
+   same shape the bot rail's buildBeatsCard emits, with the from-price
+   (basic tier) Offer resolveProduct uses for a single product. At
+   most the first 10 ride the block; numberOfItems is the honest
+   shown count. */
+function beatsJsonLd(list: Beat[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Beat Marketplace",
+    url: "https://bowdownvisuals.com/beats",
+    numberOfItems: list.length,
+    itemListElement: list.slice(0, 10).map((b, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "Product",
+        name: b.title,
+        ...(b.description ? { description: b.description.slice(0, 200) } : {}),
+        offers: {
+          "@type": "Offer",
+          price: (b.basic_price_cents / 100).toFixed(2),
+          priceCurrency: "USD",
+          availability: "https://schema.org/InStock",
+        },
+      },
+    })),
+  };
 }
 
 function priceFor(beat: Beat, tier: string): number {
@@ -655,6 +686,7 @@ export default function Beats() {
 
         {tab === "browse" && (
           <>
+            {beats.length > 0 && <JsonLd data={beatsJsonLd(beats)} />}
             {/* Sound-fit discovery, docked in the catalog: find beats
                 that fit your song by key + tempo + tags. */}
             <div className="mb-6">

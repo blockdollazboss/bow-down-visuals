@@ -36,7 +36,10 @@ export default function SceneCityPage() {
   const [scene, setScene] = useState<ScenePage | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "noscene">("loading");
 
-  usePageTitle(t("worldCreateMedia.scenesTitle"), t("discoveryScene.one_city_s_scene_page_the_creators_who"));
+  /* Stack 1000 C01: the directory keeps "Local Scenes"; a loaded city
+     page carries its own city in the title, so search results for one
+     city's page no longer read identically to the directory. */
+  usePageTitle(scene ? `${scene.city.name} — Local Scenes` : t("worldCreateMedia.scenesTitle"), t("discoveryScene.one_city_s_scene_page_the_creators_who"));
 
   useEffect(() => {
     let cancelled = false;

@@ -2,6 +2,12 @@ import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { ArrowRight, ChevronRight, Check } from "lucide-react";
 import { JsonLd, buildFaqJsonLd } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd } from "@/components/seo/json-ld-builders";
+
+/* Re-exported beside the shell's own builders (toolJsonLd /
+   collectionJsonLd / faqJsonLd below) so pages import all JSON-LD
+   builders from one place. */
+export { breadcrumbJsonLd };
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { MarketingBadge } from "@/components/MarketingBadge";
@@ -375,21 +381,25 @@ export function SeoPageShell({
   title,
   metaDescription,
   breadcrumb,
+  canonicalPath,
   jsonLdBlocks,
   children,
 }: {
   title: string;
   metaDescription: string;
   breadcrumb: { label: string; href?: string }[];
+  canonicalPath?: string;
   jsonLdBlocks: Record<string, unknown>[];
   children: ReactNode;
 }) {
   usePageTitle(title, metaDescription);
+  const crumbs = breadcrumbJsonLd(breadcrumb, canonicalPath);
   return (
     <div className="min-h-screen bg-black text-white">
       {jsonLdBlocks.map((data, i) => (
         <JsonLd key={i} data={data} />
       ))}
+      {crumbs.itemListElement.length > 0 && <JsonLd data={crumbs} />}
       <div className="mx-auto max-w-6xl px-5 sm:px-6 py-12 sm:py-16">
         <SeoBreadcrumb trail={breadcrumb} />
         {children}

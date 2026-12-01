@@ -157,6 +157,7 @@ export default function FreeTools() {
       title={t(TITLE)}
       metaDescription={t(DESCRIPTION)}
       breadcrumb={[{ label: t("nav.home"), href: "/" }, { label: t("seoToolsIndex.ai_tools"), href: "/tools" }, { label: t("features.registry.free-tools.name") }]}
+      canonicalPath="/free-tools"
       jsonLdBlocks={[toolJsonLd(t(TITLE), t(DESCRIPTION), "/free-tools", "MultimediaApplication")]}
     >
       <SeoHero

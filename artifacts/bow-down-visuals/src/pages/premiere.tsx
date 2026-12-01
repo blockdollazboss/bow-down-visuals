@@ -4,6 +4,7 @@ import { useRoute, Link } from "wouter";
 import { CalendarClock, Clapperboard, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { JsonLd } from "@/components/seo/json-ld";
 import LiveChatPanel from "@/components/live/LiveChatPanel";
 import { reachApi, type PremiereDto } from "@/lib/reach-api";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,45 @@ import { useTranslation } from "react-i18next";
    the live chat machinery. After it ends, this page is the normal
    watch page for the video. It is always labelled "Premiere" —
    never dressed up as a live camera broadcast. */
+
+/* ── Stack 1000 C04: BroadcastEvent (+ the video as workPerformed
+   VideoObject once a URL exists) — the same shape the bot rail's
+   buildPremiereCard emits, so crawlers and JS readers agree. startDate
+   is the real scheduledAt; endDate is start + the real duration. */
+function premiereJsonLd(p: PremiereDto) {
+  const startMs = p.scheduledAt ? Date.parse(p.scheduledAt) : NaN;
+  const end =
+    Number.isFinite(startMs) && p.durationSeconds > 0
+      ? new Date(startMs + p.durationSeconds * 1000).toISOString()
+      : undefined;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BroadcastEvent",
+    name: p.title,
+    ...(p.scheduledAt ? { startDate: p.scheduledAt } : {}),
+    ...(end ? { endDate: end } : {}),
+    url: `https://bowdownvisuals.com/premiere/${p.id}`,
+    ...(p.phase === "live" ? { isLiveBroadcast: true } : {}),
+    ...(p.creator
+      ? {
+          organizer: {
+            "@type": "Person",
+            name: p.creator.displayName,
+            url: `https://bowdownvisuals.com/artist/${p.creator.slug}`,
+          },
+        }
+      : {}),
+    ...(p.videoUrl
+      ? {
+          workPerformed: {
+            "@type": "VideoObject",
+            name: p.title,
+            contentUrl: p.videoUrl,
+          },
+        }
+      : {}),
+  };
+}
 
 export default function PremierePage() {
   const { t } = useTranslation();
@@ -129,6 +169,7 @@ export default function PremierePage() {
 
   return (
     <div className="min-h-screen bg-black text-white">
+      {premiere && <JsonLd data={premiereJsonLd(premiere)} />}
       <div className="mx-auto max-w-7xl px-4 py-8 md:px-8">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9A84C] px-3 py-1 text-xs font-black uppercase tracking-wider text-black">
           <Clapperboard className="h-3.5 w-3.5" /> {t("worldSocialDesk.eventsKindPremiere")}
