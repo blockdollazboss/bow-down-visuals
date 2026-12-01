@@ -50,7 +50,6 @@ import { BrandOutreachPanel } from "./BrandOutreachPanel";
 import { jukeboxDeniedCopy } from "@/lib/world/jukebox-sync";
 import { shelfEmbedCode } from "@/lib/world/shelf";
 import { copyText, formatCount, toggleLike, toggleRepost, type MediaKind } from "@/lib/streaming";
-import { formatMoney } from "@/components/discovery/cards";
 import type { ShelfPlayerController } from "@/components/world/native/ShelfPlayer";
 
 /* ─── ChartsBoard — The Charts as a palace board (NATIVE-PLAN §3.1) ──

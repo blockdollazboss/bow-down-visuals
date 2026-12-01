@@ -30,12 +30,6 @@ export interface CreatorLite {
   has_sales?: boolean;
 }
 
-export function formatMoney(cents: number | null | undefined): string {
-  const v = Math.max(0, Math.round(cents ?? 0));
-  if (v >= 100_000) return `$${(v / 100_000).toFixed(1).replace(/\.0$/, "")}k`;
-  return `$${(v / 100).toFixed(v % 100 === 0 ? 0 : 2)}`;
-}
-
 export interface TrackLite {
   id: string;
   profile_id: string;
