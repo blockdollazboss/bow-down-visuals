@@ -228,7 +228,7 @@ function StoriesViewer({
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
-        <img src={story.media_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={story.media_url} alt={story.caption || t("worldStories.storyPhotoAlt")} className="absolute inset-0 h-full w-full object-cover" />
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/80" />
 

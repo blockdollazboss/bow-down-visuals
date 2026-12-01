@@ -149,7 +149,7 @@ export default function Events() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((e) => (
               <div key={e.id} className="rounded-xl border border-white/10 bg-[#0d0a02] p-5 transition hover:border-[#e8c86a]/40">
-                {e.cover_url && <img src={e.cover_url} alt="" className="mb-4 h-32 w-full rounded-lg object-cover" />}
+                {e.cover_url && <img src={e.cover_url} alt={`Cover art for ${e.title}`} className="mb-4 h-32 w-full rounded-lg object-cover" />}
                 <span className="inline-block rounded-full bg-[#e8c86a]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#e8c86a]">
                   {e.kind}
                 </span>
