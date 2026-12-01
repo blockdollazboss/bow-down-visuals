@@ -2017,6 +2017,10 @@ function VaultCard({ vault, onOpen, onEdit, onDelete, onLock, onSetActive, onSha
       {/* Full-photo top section — click to enlarge */}
       <div
         onClick={() => photoUrl && setLightboxOpen(true)}
+        role={photoUrl ? "button" : undefined}
+        tabIndex={photoUrl ? 0 : -1}
+        aria-label={photoUrl ? t("artistVault.openPhoto") : undefined}
+        onKeyDown={(e) => { if (!photoUrl || e.target !== e.currentTarget) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setLightboxOpen(true); } }}
         style={{
         height: 300,
         background: isLight
