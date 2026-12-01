@@ -767,7 +767,7 @@ function LinkageList({ videoId, kind }: { videoId: string; kind: "duet" | "stitc
       {kids.map((k) => (
         <Link key={k.id} href={`/shorts?start=${k.id}`} className="w-24 shrink-0">
           <div className="aspect-[9/16] overflow-hidden rounded-lg bg-zinc-900">
-            {k.thumbnail_url ? <img src={k.thumbnail_url} alt={k.title} className="h-full w-full object-cover" /> : null}
+            {k.thumbnail_url ? <img src={k.thumbnail_url} loading="lazy" alt={k.title} className="h-full w-full object-cover" /> : null}
           </div>
           <p className="mt-1 truncate text-[11px] text-white/70">{k.title}</p>
           {k.king_featured_at && (
@@ -1035,7 +1035,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                       <div key={c.id} className="mb-2 rounded-xl border border-white/10 bg-white/5 p-3">
                         <div className="flex gap-3">
                           <Link href={`/shorts?start=${c.id}`} className="h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-zinc-900">
-                            {c.thumbnail_url ? <img src={c.thumbnail_url} alt={c.title} className="h-full w-full object-cover" /> : null}
+                            {c.thumbnail_url ? <img src={c.thumbnail_url} loading="lazy" alt={c.title} className="h-full w-full object-cover" /> : null}
                           </Link>
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-bold text-white">{c.title}</p>
@@ -1073,7 +1073,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                             {!candidatesLoading && !candidatesFailed && candidates.map((d) => (
                               <div key={d.id} className="flex items-center gap-2 rounded-lg bg-black/30 p-2">
                                 <Link href={`/shorts?start=${d.id}`} className="h-14 w-10 shrink-0 overflow-hidden rounded bg-zinc-900">
-                                  {d.thumbnail_url ? <img src={d.thumbnail_url} alt={d.title} className="h-full w-full object-cover" /> : null}
+                                  {d.thumbnail_url ? <img src={d.thumbnail_url} loading="lazy" alt={d.title} className="h-full w-full object-cover" /> : null}
                                 </Link>
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate text-xs font-bold text-white">{d.title}</p>
@@ -1117,7 +1117,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                       <div key={f.id} className="mb-2 rounded-xl border border-primary/40 bg-primary/10 p-3">
                         <div className="flex gap-3">
                           <Link href={`/shorts?start=${f.id}`} className="h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-zinc-900">
-                            {f.thumbnail_url ? <img src={f.thumbnail_url} alt={f.title} className="h-full w-full object-cover" /> : null}
+                            {f.thumbnail_url ? <img src={f.thumbnail_url} loading="lazy" alt={f.title} className="h-full w-full object-cover" /> : null}
                           </Link>
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-bold text-white">{f.title}</p>

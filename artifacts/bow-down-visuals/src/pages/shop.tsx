@@ -482,7 +482,7 @@ export default function ShopStorefront() {
         </span>
       )}
       {p.image_url ? (
-        <img src={p.image_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={p.image_alt_text ?? p.name} className={layoutSpec.imageClass} />
+        <img src={p.image_url} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} alt={p.image_alt_text ?? p.name} className={layoutSpec.imageClass} />
       ) : (
         <div className={layoutSpec.placeholderClass}>
           <ShoppingBag className="w-10 h-10 text-white/20" />
@@ -524,7 +524,7 @@ export default function ShopStorefront() {
         </span>
       )}
       {p.image_url ? (
-        <img src={p.image_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={p.image_alt_text ?? p.name} className="h-80 md:h-[26rem] w-full shrink-0 object-cover group-hover:scale-[1.02] transition" />
+        <img src={p.image_url} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} alt={p.image_alt_text ?? p.name} className="h-80 md:h-[26rem] w-full shrink-0 object-cover group-hover:scale-[1.02] transition" />
       ) : (
         <div className="h-80 md:h-[26rem] w-full shrink-0 bg-gradient-to-br from-white/[0.06] to-transparent flex items-center justify-center">
           <ShoppingBag className="w-12 h-12 text-white/20" />
