@@ -20,11 +20,14 @@ export function getOpenAI(): OpenAI {
 }
 
 /* Default OpenAI text model for every prompt-generation route — env-overridable.
-   gpt-6-sol is the current price/performance pick ($2 input / $10 output per 1M
-   tokens). Override with OPENAI_TEXT_MODEL (e.g. gpt-6-astra for flagship,
-   gpt-6-luna for the cheapest tier). */
+   gpt-6.2-sol is the current price/performance pick ($2 input / $10 output per 1M
+   tokens; released 2026-11-17, successor to gpt-6-sol at the same price).
+   Override with OPENAI_TEXT_MODEL (e.g. gpt-6.2-astra for flagship).
+   GPT-6.2 note: Chat Completions rejects `temperature`, `top_p`, `logprobs`
+   and `top_logprobs` (HTTP 400) — do NOT pass them in chat calls; the
+   model has no reasoning-effort "none" to re-enable them. */
 export function getTextModel(): string {
-  return process.env["OPENAI_TEXT_MODEL"] || "gpt-6-sol";
+  return process.env["OPENAI_TEXT_MODEL"] || "gpt-6.2-sol";
 }
 
 /* Plain-transcription model — for call sites that consume ONLY the

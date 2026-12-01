@@ -172,7 +172,9 @@ describe("POST /prompt — legacy byte-stability", () => {
     const args = testState.lastCompletionArgs;
     expect(args.messages[0].content).toBe(LEGACY_SYSTEM);
     expect(args.messages[1].content).toBe(LEGACY_USER);
-    expect(args.temperature).toBe(0.6);
+    // GPT-6.2 Sol rejects `temperature` in Chat Completions (HTTP 400) —
+    // the 2026-12-01 model upgrade removed it from every text-model call.
+    expect(args.temperature).toBeUndefined();
     expect(args.max_completion_tokens).toBe(400);
   });
 
