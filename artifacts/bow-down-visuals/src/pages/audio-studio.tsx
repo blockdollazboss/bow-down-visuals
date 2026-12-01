@@ -1847,6 +1847,13 @@ function StemsPanel() {
                 <div className="flex-1">
                   <div
                     className="relative h-2.5 cursor-pointer rounded-full border border-white/10 bg-white/[0.08]"
+                    role="slider"
+                    tabIndex={0}
+                    aria-label={t("stems.seekLabel")}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(progress * 100)}
+                    onKeyDown={(e) => { if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); seekAll(Math.min(1, progress + (e.shiftKey ? 0.1 : 0.05))); } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); seekAll(Math.max(0, progress - (e.shiftKey ? 0.1 : 0.05))); } else if (e.key === "Home") { e.preventDefault(); seekAll(0); } else if (e.key === "End") { e.preventDefault(); seekAll(1); } }}
                     onClick={(e) => {
                       const r = e.currentTarget.getBoundingClientRect();
                       seekAll((e.clientX - r.left) / r.width);
