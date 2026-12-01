@@ -70,6 +70,10 @@ export default function Books() {
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [showNewBook, setShowNewBook] = useState(false);
+  /* Two-tap delete arm (house pattern: ActionTrackerPanel) — the
+     first tap on the trash icon arms Remove/Keep inline; the
+     browser's grey window.confirm never appears. */
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const loadBooks = useCallback(async () => {
     setLoading(true);
@@ -104,9 +108,9 @@ export default function Books() {
   }, [confirmedFetch, toast]);
 
   const handleDeleteBook = async (id: string) => {
-    if (!window.confirm(i18n.t("books.deleteThisBookAndAll"))) return;
     const res = await confirmedFetch(`/api/books/${id}`, { method: "DELETE", skipConfirm: true });
     if (!res) return;
+    setConfirmDeleteId(null);
     setBooks((bs) => bs.filter((b) => b.id !== id));
     if (selectedBook?.id === id) {
       setSelectedBook(null);
@@ -171,13 +175,32 @@ export default function Books() {
               >
                 <div className="flex items-start justify-between">
                   <BookOpen className="h-8 w-8 text-[#C9A84C]" />
-                  <button aria-label={t("books.deleteBook")}
-                    onClick={(e) => { e.stopPropagation(); handleDeleteBook(book.id); }}
-                    className="opacity-0 group-hover:opacity-100 text-white/40 hover:text-red-400 transition-all"
-                    title={t("books.deleteBook")}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  {confirmDeleteId === book.id ? (
+                    <span className="flex shrink-0 items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        onClick={() => handleDeleteBook(book.id)}
+                        aria-label={t("books.deleteBook")}
+                        title={i18n.t("books.deleteThisBookAndAll")}
+                        className="rounded-lg bg-red-500 px-2.5 py-1.5 text-xs font-bold text-black transition hover:brightness-110"
+                      >
+                        {t("coachTracker.confirmDelete", { defaultValue: "Remove" })}
+                      </button>
+                      <button
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white/60 transition hover:text-white"
+                      >
+                        {t("coachTracker.cancelDelete", { defaultValue: "Keep" })}
+                      </button>
+                    </span>
+                  ) : (
+                    <button aria-label={t("books.deleteBook")}
+                      onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(book.id); }}
+                      className="opacity-0 group-hover:opacity-100 text-white/40 hover:text-red-400 transition-all"
+                      title={t("books.deleteBook")}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
                 <h3 className="font-bold text-lg mt-3 truncate">{book.title}</h3>
                 {book.genre && <p className="text-[#C9A84C]/80 text-xs font-semibold uppercase tracking-wider mt-1">{book.genre}</p>}
