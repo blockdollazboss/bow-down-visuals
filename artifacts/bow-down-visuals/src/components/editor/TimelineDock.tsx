@@ -225,6 +225,17 @@ export function TimelineDock({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [totalDur, onSeek, snapEnabled, beatGrid]);
 
+  /* ── Keyboard seeking (S1000-A15): arrows move the playhead 1s (Shift: 10s),
+        Home/End jump to the ends — the same onSeek path as click-to-seek. */
+  const handleSeekKeys = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (totalDur <= 0) return;
+    const step = e.shiftKey ? 10 : 1;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); onSeek(Math.min(totalDur, currentTime + step)); }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); onSeek(Math.max(0, currentTime - step)); }
+    else if (e.key === "Home") { e.preventDefault(); onSeek(0); }
+    else if (e.key === "End") { e.preventDefault(); onSeek(totalDur); }
+  }, [totalDur, currentTime, onSeek]);
+
   /* ── Trim drag ── */
   /* ── Keyboard editing for the drag handles (stack1000 M5) ──────────────
    * Every handle is a slider: arrows move it, Shift moves ×10, Home/End
@@ -804,6 +815,16 @@ export function TimelineDock({
     const scene = scenes[i];
     if (!scene) return;
     const next = clickSelection({ anchorIdx: selectedIdx, multiIds: multiSelected }, i, scene.id, e.shiftKey);
+    setSelectedIdx(next.anchorIdx);
+    setMultiSelected(next.multiIds);
+  }, [scenes, selectedIdx, multiSelected, setSelectedIdx]);
+
+  /* ── Keyboard clip selection (S1000-A15): Enter/Space on a focused clip
+        runs the same clickSelection math as a mouse click (no Shift batch). */
+  const selectClipKeyboard = useCallback((i: number) => {
+    const scene = scenes[i];
+    if (!scene) return;
+    const next = clickSelection({ anchorIdx: selectedIdx, multiIds: multiSelected }, i, scene.id, false);
     setSelectedIdx(next.anchorIdx);
     setMultiSelected(next.multiIds);
   }, [scenes, selectedIdx, multiSelected, setSelectedIdx]);
@@ -1557,6 +1578,13 @@ export function TimelineDock({
           {/* Waveform + fade handles + export range overlay — grows/shrinks with the dock height */}
           <div ref={timelineRef} className="relative cursor-crosshair rounded bg-black overflow-hidden border border-white/5"
             style={{ flexGrow: 36, flexShrink: 1, flexBasis: 0, minHeight: 24 }}
+            role="slider"
+            tabIndex={0}
+            aria-label={t("timelineDock.timelineSeekTitle")}
+            aria-valuemin={0}
+            aria-valuemax={Math.round(totalDur)}
+            aria-valuenow={Math.round(currentTime)}
+            onKeyDown={handleSeekKeys}
             onClick={handleTimelineClick} onPointerDown={startRangeCreate} onContextMenu={openAudioCtxMenu} title={t("timelineDock.timelineSeekTitle")}>
             {audioUrl ? (
               <RealWaveform audioUrl={audioUrl} progress={totalDur > 0 ? currentTime / totalDur : 0} />
@@ -1692,6 +1720,13 @@ export function TimelineDock({
 
           {/* Clip track — flex layout keeps clips structurally back-to-back; grows/shrinks with the dock height */}
           <div className="relative bg-black cursor-crosshair rounded mt-1 border border-white/5"
+            role="slider"
+            tabIndex={0}
+            aria-label={t("timelineDock.timelineSeekTitle")}
+            aria-valuemin={0}
+            aria-valuemax={Math.round(totalDur)}
+            aria-valuenow={Math.round(currentTime)}
+            onKeyDown={handleSeekKeys}
             style={{ flexGrow: 56, flexShrink: 1, flexBasis: 0, minHeight: 40 }} onClick={handleTimelineClick}>
             {scenes.length === 0 ? (
               <div className="absolute inset-0 flex items-center justify-center gap-2 text-muted-foreground/40">
@@ -1737,6 +1772,11 @@ export function TimelineDock({
                           cursor: "grab",
                         }}
                         onClick={(e) => handleClipClick(e, i)}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={t("timelineDock.clipLabel", { n: i + 1, section: scene.section || `Scene ${i + 1}` })}
+                        aria-pressed={inBatch}
+                        onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectClipKeyboard(i); } }}
                         onContextMenu={(e) => openClipCtxMenu(e, i)}
                         data-testid={`timeline-dock-clip-${i}`}
                       >
@@ -1815,6 +1855,11 @@ export function TimelineDock({
                                 cursor: "grab",
                               }}
                               onClick={(e) => handleClipClick(e, i)}
+                              role="button"
+                              tabIndex={0}
+                              aria-label={t("timelineDock.clipLabel", { n: i + 1, section: scene.section || `Scene ${i + 1}` })}
+                              aria-pressed={inBatch}
+                              onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectClipKeyboard(i); } }}
                               onContextMenu={(e) => openClipCtxMenu(e, i)}
                               data-testid={`timeline-dock-clip-${i}`}
                             >
