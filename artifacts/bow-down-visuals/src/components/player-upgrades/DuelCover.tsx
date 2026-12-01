@@ -58,7 +58,7 @@ export function DuelCover({ slug, children }: { slug: string; children: ReactNod
     >
       {served ? (
         <>
-          <img src={served.coverUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
+          <img src={served.coverUrl} alt={t("wave9.duelCover.coverAlt", { cover: served.cover.toUpperCase() })} className="w-full h-full object-cover" loading="lazy" />
           <span className="absolute inset-0 flex items-center justify-center">
             <span className="rounded-full bg-black/60 p-3 border border-white/20">
               <Play className="h-5 w-5 text-white" />

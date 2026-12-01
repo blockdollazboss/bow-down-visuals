@@ -1985,7 +1985,8 @@
     "luxury_rap": "Luxury Rap",
     "dark_emotional": "Dark Emotional",
     "tabVault": "Vault",
-    "tabCharacters": "Characters"
+    "tabCharacters": "Characters",
+    "openPhoto": "Open photo in full size"
   },
   "audioCleanup": {
     "pageTitle": "オーディオクリーンアップ",
@@ -7156,7 +7157,8 @@
     "instrumentalProgressHint": "エンジンが当社のサーバーであなたの曲を分解し、ドラム、ベース、メロディをバッキングトラックにミックスしています。このタブを閉じても安全です。インストゥルメンタルはここで待っています。",
     "instrumentalSplitButton": "インストゥルメンタルを作る · {{cost}} Visual Bucs",
     "instrumentalSplitComplete": "インストゥルメンタル完成 — ボーカル除去済み",
-    "modeInstrumental": "インストゥルメンタル"
+    "modeInstrumental": "インストゥルメンタル",
+    "seekLabel": "Seek through all stems"
   },
   "splits": {
     "title": "この販売を共同販売者と分け合う",
@@ -11956,7 +11958,8 @@
       "dayTitle": "クリックしてスケジュール · 投稿をここにドロップして移動",
       "postTitle": "{{datetime}} — ドラッグして移動、クリックして編集",
       "more": "+{{num}}件",
-      "hint": "未来の日をクリックしてスケジュール · 投稿を別の日にドラッグして移動 · 投稿をクリックして編集またはキャンセル。"
+      "hint": "未来の日をクリックしてスケジュール · 投稿を別の日にドラッグして移動 · 投稿をクリックして編集またはキャンセル。",
+      "dayAria": "Schedule a post on {{date}}"
     },
     "queue": {
       "emptyTitle": "キューは空です",
@@ -15058,7 +15061,8 @@
     },
     "duelCover": {
       "countClick": "Count my click for this cover in the duel",
-      "coverDuel": "Cover duel"
+      "coverDuel": "Cover duel",
+      "coverAlt": "Cover {{cover}} — thumbnail in the cover duel"
     },
     "audienceAutoSegment": {
       "ariaLabel": "Audience segment",
@@ -29665,7 +29669,8 @@
     "timeLeftMinutes": "{{minutes}}m left",
     "replyPlaceholder": "Reply to {{name}}…",
     "replySentPlaceholder": "Sent! 🦈",
-    "sendReply": "Send reply"
+    "sendReply": "Send reply",
+    "storyPhotoAlt": "Story photo"
   },
   "worldCollection": {
     "title": "My Collection",
@@ -33453,7 +33458,8 @@
     "exportCardSubtitle": "Renders exactly what you arranged — placement, FX order, automation, comp and ducking included",
     "exportComplete": "Export complete",
     "downloadAudio": "Download audio",
-    "exportNote": "The preview is a close approximation of the render. Two things only the render adds: ducking (the preview plays unducked) and the 15 ms fades at comp joins. MIDI tracks are bounced through the same synth voices you hear in the preview, then mixed in like any other track."
+    "exportNote": "The preview is a close approximation of the render. Two things only the render adds: ducking (the preview plays unducked) and the 15 ms fades at comp joins. MIDI tracks are bounced through the same synth voices you hear in the preview, then mixed in like any other track.",
+    "selectTrack": "Select track {{name}}"
   },
   "shorts": {
     "pageTitle": "Shorts",
@@ -35459,7 +35465,8 @@
     "s2": "s",
     "timelineDOCKDEFAULTHEIGHTPixels": "{{TIMELINE_DOCK_DEFAULT_HEIGHT}} pixels tall",
     "tofixedSecondsTrimmedFromStart": "{{toFixed}} seconds trimmed from the start",
-    "tofixedSecondsTrimmedFromEnd": "{{toFixed}} seconds trimmed from the end"
+    "tofixedSecondsTrimmedFromEnd": "{{toFixed}} seconds trimmed from the end",
+    "clipLabel": "Clip {{n}}: {{section}}"
   },
   "videoEditorPage": {
     "advancedGateDesc": "Switch the editor to Advanced in the top bar to use it — nothing about your project changes.",
@@ -38284,7 +38291,8 @@
     "dockTo": "Dock to:",
     "starsOf6StarsEarned": "{{stars}} of 6 stars earned",
     "pointsOfPointsAtPointsToward": "{{points}} of {{pointsAt}} points toward {{stars}} stars",
-    "hiddenMdBlockFixedLeft": "hidden md:block fixed left-0 right-0 z-50 h-16 bg-sidebar border-sidebar-border cursor-grab active:cursor-grabbing select-none {{t}}"
+    "hiddenMdBlockFixedLeft": "hidden md:block fixed left-0 right-0 z-50 h-16 bg-sidebar border-sidebar-border cursor-grab active:cursor-grabbing select-none {{t}}",
+    "mainNav": "Main navigation"
   },
   "creditConfirm": {
     "confirm": "Confirm —",
@@ -38307,7 +38315,8 @@
   },
   "appShell": {
     "thy_cheat_code_the_king_shark": "Thy Cheat Code, the King Shark",
-    "something_glitched_on_our_side_nothing": "Something glitched on our side — nothing you made was lost. Give it a second and try again, your highness."
+    "something_glitched_on_our_side_nothing": "Something glitched on our side — nothing you made was lost. Give it a second and try again, your highness.",
+    "skipToContent": "Skip to main content"
   },
   "vaultDrip": {
     "could_not_create_drafts": "Could not create drafts.",
@@ -38897,7 +38906,8 @@
     "tap_to_buy_straight_from_this_post": "Tap to buy — straight from this post 🦈"
   },
   "storyViewer": {
-    "story_viewer": "Story viewer"
+    "story_viewer": "Story viewer",
+    "storyPhotoAlt": "Story photo"
   },
   "feed": {
     "you_re_all_caught_up": "You're all caught up 🦈",

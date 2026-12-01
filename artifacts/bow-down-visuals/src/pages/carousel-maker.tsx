@@ -378,6 +378,11 @@ export default function CarouselMaker() {
                       i === activeIdx ? "border-primary bg-primary/10 text-primary" : "border-white/10 bg-white/[0.03] text-white/40 hover:border-white/25"
                     }`}
                     onClick={() => setActiveIdx(i)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={t("carouselMaker.goSlide", { n: i + 1 })}
+                    aria-pressed={i === activeIdx}
+                    onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveIdx(i); } }}
                   >
                     <GripVertical className="h-3 w-3 mb-0.5 opacity-50" />
                     {i + 1}

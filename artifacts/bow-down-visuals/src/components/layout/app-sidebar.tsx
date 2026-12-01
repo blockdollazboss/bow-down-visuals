@@ -609,7 +609,12 @@ export function AppSidebar() {
             <Link href="/" className="flex items-center gap-2 mr-4 shrink-0 pointer-events-none">
               <ThemedLogo className="h-8 w-auto" />
             </Link>
-            <HorizontalSidebarNav />
+            {/* S1000-A24: the top/bottom dock is the primary nav —
+                give it a landmark. display:contents keeps the
+                links as flex items of the bar. */}
+            <nav aria-label={t("appSidebar.mainNav")} className="contents">
+              <HorizontalSidebarNav />
+            </nav>
           </div>
         </div>
       )}
@@ -664,6 +669,10 @@ export function AppSidebar() {
         </SidebarHeader>
 
       <SidebarContent className="gap-1 px-2">
+        {/* S1000-A24: the sidebar is the primary nav — give it a
+            landmark. display:contents keeps the flex layout identical;
+            desktop rail and mobile drawer share this tree, so both get it. */}
+        <nav aria-label={t("appSidebar.mainNav")} className="contents">
         {(searchQuery.trim()
           ? SECTIONS.map((section) => ({
               ...section,
@@ -726,6 +735,7 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        </nav>
       </SidebarContent>
 
       <SidebarFooter className="p-4 border-t border-sidebar-border space-y-3">

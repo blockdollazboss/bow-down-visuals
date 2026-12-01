@@ -379,6 +379,10 @@ function CleanupPanel() {
           <div className="mt-6 space-y-5">
             <div
               onClick={() => fileInputRef.current?.click()}
+              role="button"
+              tabIndex={0}
+              aria-label={t("audioCleanup.dropPrompt")}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInputRef.current?.click(); } }}
               onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
               onDragLeave={() => setDragOver(false)}
               onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files[0]); }}
@@ -879,6 +883,10 @@ function VocalOnlyPreset() {
         <div className="mt-6 space-y-5">
           <div
             onClick={() => fileInputRef.current?.click()}
+            role="button"
+            tabIndex={0}
+            aria-label={t("vocalRemoval.dropPrompt")}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInputRef.current?.click(); } }}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
             onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files[0]); }}
@@ -1199,6 +1207,10 @@ function InstrumentalPreset() {
         <div className="mt-6 space-y-5">
           <div
             onClick={() => fileInputRef.current?.click()}
+            role="button"
+            tabIndex={0}
+            aria-label={t("stems.dropHint")}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInputRef.current?.click(); } }}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
             onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files[0]); }}
@@ -1701,6 +1713,10 @@ function StemsPanel() {
           <div className="mt-6 space-y-5">
             <div
               onClick={() => fileInputRef.current?.click()}
+              role="button"
+              tabIndex={0}
+              aria-label={t("stems.dropHint")}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInputRef.current?.click(); } }}
               onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
               onDragLeave={() => setDragOver(false)}
               onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files[0]); }}
@@ -1831,6 +1847,13 @@ function StemsPanel() {
                 <div className="flex-1">
                   <div
                     className="relative h-2.5 cursor-pointer rounded-full border border-white/10 bg-white/[0.08]"
+                    role="slider"
+                    tabIndex={0}
+                    aria-label={t("stems.seekLabel")}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(progress * 100)}
+                    onKeyDown={(e) => { if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); seekAll(Math.min(1, progress + (e.shiftKey ? 0.1 : 0.05))); } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); seekAll(Math.max(0, progress - (e.shiftKey ? 0.1 : 0.05))); } else if (e.key === "Home") { e.preventDefault(); seekAll(0); } else if (e.key === "End") { e.preventDefault(); seekAll(1); } }}
                     onClick={(e) => {
                       const r = e.currentTarget.getBoundingClientRect();
                       seekAll((e.clientX - r.left) / r.width);
@@ -2705,6 +2728,10 @@ function MasterPanel() {
         <div className="mt-6 space-y-5">
           <div
             onClick={() => fileInputRef.current?.click()}
+            role="button"
+            tabIndex={0}
+            aria-label={t("mixMaster.dropMixHint")}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInputRef.current?.click(); } }}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
             onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files?.[0]); }}
@@ -2894,6 +2921,10 @@ function MixPanel() {
             </p>
             <div
               onClick={() => fileInputRef.current?.click()}
+              role="button"
+              tabIndex={0}
+              aria-label={t("mixMaster.dropStemsHint")}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInputRef.current?.click(); } }}
               onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
               onDragLeave={() => setDragOver(false)}
               onDrop={(e) => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files); }}
@@ -3230,6 +3261,10 @@ function QuickMasterPanel() {
         <div className="mt-6 space-y-5">
           <div
             onClick={() => fileInputRef.current?.click()}
+            role="button"
+            tabIndex={0}
+            aria-label={t("mastering.dropHint")}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInputRef.current?.click(); } }}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
             onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files[0]); }}

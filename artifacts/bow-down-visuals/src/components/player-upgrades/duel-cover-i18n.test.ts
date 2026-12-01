@@ -27,7 +27,7 @@ describe("W9-C11 duelCover i18n", () => {
     for (const loc of LOCALES) cats[loc] = flat(getNs(JSON.parse(read(`../../locales/${loc}.json`)) as Record<string, unknown>), NS_WAVE9_DUELCOVER);
 
     it("has exactly the expected key count in en", () => {
-      expect(Object.keys(cats.en!).length).toBe(2);
+      expect(Object.keys(cats.en!).length).toBe(3);
     });
 
     it("all 10 catalogs carry the namespace with exact key parity", () => {

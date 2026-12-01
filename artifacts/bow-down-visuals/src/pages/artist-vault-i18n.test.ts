@@ -45,8 +45,8 @@ describe("artistVault is wired to the artistVault namespace", () => {
 });
 
 describe("artistVault catalog parity across all 10 catalogs", () => {
-  it("en carries the full namespace (293 keys, flattened)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(293);
+  it("en carries the full namespace (294 keys, flattened)", () => {
+    expect(Object.keys(CATS.en!).length).toBe(294);
   });
 
   it("every catalog carries the same key set", () => {

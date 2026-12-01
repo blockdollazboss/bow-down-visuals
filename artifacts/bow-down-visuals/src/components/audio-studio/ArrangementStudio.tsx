@@ -982,6 +982,10 @@ export default function ArrangementStudio() {
                     className={`sticky left-0 z-20 shrink-0 bg-[#171208] border-r border-white/[0.08] p-2.5 space-y-2 cursor-pointer ${isSel ? "shadow-[inset_0_0_0_1px_rgba(251,191,36,0.35)]" : ""}`}
                     style={{ width: HEADER_W }}
                     onClick={() => setSelectedTrackId(track.id)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={t("arrangementStudio.selectTrack", { name: track.name })}
+                    onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedTrackId(track.id); } }}
                   >
                     <div className="flex items-center gap-1.5">
                       <input

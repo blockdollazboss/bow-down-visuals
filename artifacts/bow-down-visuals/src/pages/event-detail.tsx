@@ -108,7 +108,7 @@ export default function EventDetailPage() {
 
   return (
     <div className="min-h-screen bg-black text-white">
-      {event.cover_url && <img src={event.cover_url} alt="" className="h-64 w-full object-cover" />}
+      {event.cover_url && <img src={event.cover_url} alt={`Cover art for ${event.title}`} className="h-64 w-full object-cover" />}
       <div className="mx-auto max-w-3xl px-6 py-10">
         <span className="inline-block rounded-full bg-[#e8c86a]/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#e8c86a]">
           {event.kind}

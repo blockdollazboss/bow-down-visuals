@@ -1414,6 +1414,10 @@ function ThumbnailAbTester() {
           onDragLeave={() => setDragOver(false)}
           onDrop={(e) => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files); }}
           onClick={() => fileInputRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          aria-label={t("thumbnailTest.uploadCta")}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInputRef.current?.click(); } }}
           className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-colors mb-6 ${
             dragOver ? "border-primary bg-primary/5" : isLight ? "border-black/10 hover:border-primary/40 bg-[#F7F1E3]" : "border-white/10 hover:border-primary/40 bg-[#0a0a0a]"
           }`}

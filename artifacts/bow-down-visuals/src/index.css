@@ -4677,3 +4677,46 @@ html[data-theme-pack]:not(.light) select { caret-color: hsl(var(--accent)); }
 html[data-theme-pack].light input,
 html[data-theme-pack].light textarea,
 html[data-theme-pack].light select { caret-color: hsl(var(--pk-deep-accent)); }
+
+/* ── S1000-A22/A23: dim-text + placeholder contrast (dark theme) ──
+   Small text at white 25–40% over near-black is ~2–4.1:1 — below the
+   4.5:1 WCAG AA bar for normal text. These unlayered rules beat the
+   Tailwind utilities (unlayered author CSS beats @layer utilities) but
+   lose to the .light remaps above (two classes beat one class + one
+   element), so the light theme's own warm-gray rungs are untouched.
+   Scoped to TEXT elements only — p, span, headings, li, label, small,
+   a, td/th, figcaption, legend, em, strong. SVG icons carrying the
+   same classes are not selected, and neither are divs/buttons (which
+   often wrap icons). Placeholders are text by definition, so the
+   input/textarea rule covers them; opacity:1 also lifts the
+   placeholder:opacity-40 variants. White at 62% over near-black is
+   ~7.8:1; placeholder white at 65% is ~8.5:1.
+   Remainder: text-white/45 (~4.4–4.8:1, borderline — passes on the
+   usual #0a0a0a ground) and dim text inside <div>/<button> elements
+   are left as-is. */
+p.text-white\/25, span.text-white\/25, h1.text-white\/25, h2.text-white\/25,
+h3.text-white\/25, h4.text-white\/25, h5.text-white\/25, h6.text-white\/25,
+li.text-white\/25, label.text-white\/25, small.text-white\/25, a.text-white\/25,
+td.text-white\/25, th.text-white\/25, figcaption.text-white\/25,
+legend.text-white\/25, em.text-white\/25, strong.text-white\/25,
+p.text-white\/30, span.text-white\/30, h1.text-white\/30, h2.text-white\/30,
+h3.text-white\/30, h4.text-white\/30, h5.text-white\/30, h6.text-white\/30,
+li.text-white\/30, label.text-white\/30, small.text-white\/30, a.text-white\/30,
+td.text-white\/30, th.text-white\/30, figcaption.text-white\/30,
+legend.text-white\/30, em.text-white\/30, strong.text-white\/30,
+p.text-white\/35, span.text-white\/35, h1.text-white\/35, h2.text-white\/35,
+h3.text-white\/35, h4.text-white\/35, h5.text-white\/35, h6.text-white\/35,
+li.text-white\/35, label.text-white\/35, small.text-white\/35, a.text-white\/35,
+td.text-white\/35, th.text-white\/35, figcaption.text-white\/35,
+legend.text-white\/35, em.text-white\/35, strong.text-white\/35,
+p.text-white\/40, span.text-white\/40, h1.text-white\/40, h2.text-white\/40,
+h3.text-white\/40, h4.text-white\/40, h5.text-white\/40, h6.text-white\/40,
+li.text-white\/40, label.text-white\/40, small.text-white\/40, a.text-white\/40,
+td.text-white\/40, th.text-white\/40, figcaption.text-white\/40,
+legend.text-white\/40, em.text-white\/40, strong.text-white\/40 {
+  color: rgb(255 255 255 / 0.62);
+}
+input::placeholder, textarea::placeholder {
+  color: rgb(255 255 255 / 0.65);
+  opacity: 1;
+}

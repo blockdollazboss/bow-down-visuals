@@ -8,6 +8,7 @@ import { useStreamingPlayer, type QueueItem } from "@/contexts/StreamingPlayerCo
 import { StemPlayerControls } from "@/components/player/StemPlayerControls";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import {
   copyText, formatCount, formatDuration, getMyReferralCode, shareUrl,
   toggleLike, type MediaKind,
@@ -105,9 +106,12 @@ function VolumeControl({ volume, muted, setVolume, toggleMute }: {
 function QueueDrawer() {
   const p = useStreamingPlayer();
   const { t } = useTranslation();
+  /* S1000-A17: the queue drawer is a true modal (backdrop + close) — trap
+     focus inside it with the shared dialog hook while it is open. */
+  const dialogRef = useModalA11y<HTMLDivElement>(p.queueOpen, () => p.setQueueOpen(false));
   if (!p.queueOpen) return null;
   return (
-    <div className="fixed inset-0 z-[70]" role="dialog" aria-label={t("wave9.streamingPlayerBar.queue")}>
+    <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label={t("wave9.streamingPlayerBar.queue")}>
       <div className="absolute inset-0 bg-black/60" onClick={() => p.setQueueOpen(false)} />
       <aside className="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-[#0d0b08]/95 border-l border-[#e8c86a]/25 flex flex-col shadow-[0_0_60px_rgba(0,0,0,.8)]">
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
