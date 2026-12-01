@@ -1,5 +1,6 @@
 /* Pure helpers for the Tour Planner (/tour).
    Kept in a lib module so they are unit-testable without React. */
+import { formatMoney as formatMoneyCanonical, type CurrencyCode } from "./currency-display";
 
 export const TOUR_PLAN_KEY = "bdv-tour-plan";
 
@@ -92,17 +93,12 @@ export function daysUntil(iso: string, now: number = Date.now()): number {
   return Math.floor(ms / 86_400_000);
 }
 
-/** Format a money value with 0 decimals. */
+/** Format a money value the canonical way (currency-display):
+ *  whole dollars show as "$25", cents as "$25.50" — the same
+ *  amount shows one way everywhere on the site. Unknown currency
+ *  codes fall back to the canonical "XXX 100" shape. */
 export function formatMoney(amount: number, currency: string = "USD", locale: string = "en-US"): string {
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  } catch {
-    return `${currency} ${Math.round(amount).toLocaleString(locale)}`;
-  }
+  return formatMoneyCanonical(amount, currency as CurrencyCode, locale);
 }
 
 /** Sum of estimated travel miles across optimized stops. */

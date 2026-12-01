@@ -9,6 +9,8 @@ import {
   productByKey,
   cartTotal,
 } from "./branding-shop";
+import { formatMoney as formatMoneyTour } from "./tour";
+import { formatMoney as formatMoneyCanonical } from "./currency-display";
 
 describe("branding shop catalog", () => {
   it("has nine products with positive cent prices and sizes", () => {
@@ -47,10 +49,21 @@ describe("branding shop catalog", () => {
 });
 
 describe("formatMoney", () => {
-  it("formats cents as dollars", () => {
+  it("formats cents as dollars, canonically (whole dollars carry no cents)", () => {
     expect(formatMoney(2499)).toBe("$24.99");
-    expect(formatMoney(100)).toBe("$1.00");
-    expect(formatMoney(0)).toBe("$0.00");
+    expect(formatMoney(100)).toBe("$1");
+    expect(formatMoney(0)).toBe("$0");
+  });
+
+  it("the same amount shows one way everywhere (S1000-E08)", () => {
+    // $25.50: shop (cents) vs tour (dollars) vs canonical — one string.
+    expect(formatMoney(2550)).toBe("$25.50");
+    expect(formatMoneyTour(25.5, "USD")).toBe("$25.50");
+    expect(formatMoneyCanonical(25.5, "USD")).toBe("$25.50");
+    // Whole dollars: no trailing .00 anywhere.
+    expect(formatMoney(2500)).toBe("$25");
+    expect(formatMoneyTour(25, "USD")).toBe("$25");
+    expect(formatMoneyCanonical(25, "USD")).toBe("$25");
   });
 });
 
