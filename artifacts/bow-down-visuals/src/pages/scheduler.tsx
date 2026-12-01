@@ -919,6 +919,10 @@ function CalendarTab(props: {
             <div
               key={cell.date}
               onClick={() => { if (!isPast) props.onDayClick(cell.date!); }}
+              role={isPast ? undefined : "button"}
+              tabIndex={isPast ? undefined : 0}
+              aria-label={isPast ? undefined : t("scheduler.calendar.dayAria", { date: new Date(`${cell.date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) })}
+              onKeyDown={(e) => { if (isPast || e.target !== e.currentTarget) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); props.onDayClick(cell.date!); } }}
               onDragOver={(e) => { e.preventDefault(); props.setDragOverDay(cell.date); }}
               onDragLeave={() => props.setDragOverDay(null)}
               onDrop={(e) => {
