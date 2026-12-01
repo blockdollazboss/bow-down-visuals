@@ -187,19 +187,23 @@ function BucsCoin() {
     <div ref={ref} className="fixed top-0 left-0 z-[2147483647] pointer-events-none" style={{ translate: "-50% -50%" }}>
       {/* Gentle float + slow shine, no frantic spin */}
       <div className="animate-[float_3s_ease-in-out_infinite]">
-        <img
-          src={mediaUrl("images/visual-bucs-coin-transparent.png")}
-          alt=""
-          className="object-contain transition-all duration-200"
-          style={{
-            width: hovering ? 48 : 40,
-            height: hovering ? 48 : 40,
-            filter: hovering
-              ? `drop-shadow(0 0 16px ${p.glowStrong}) brightness(0.94)`
-              : `drop-shadow(0 0 8px ${p.glow}) brightness(0.96)`,
-          }}
-          draggable={false}
-        />
+        {/* S1000-B07: transparent WebP (54 KB) first, 1.4 MB PNG fallback. */}
+        <picture className="contents">
+          <source srcSet={mediaUrl("images/visual-bucs-coin-transparent.webp")} type="image/webp" />
+          <img
+            src={mediaUrl("images/visual-bucs-coin-transparent.png")}
+            alt=""
+            className="object-contain transition-all duration-200"
+            style={{
+              width: hovering ? 48 : 40,
+              height: hovering ? 48 : 40,
+              filter: hovering
+                ? `drop-shadow(0 0 16px ${p.glowStrong}) brightness(0.94)`
+                : `drop-shadow(0 0 8px ${p.glow}) brightness(0.96)`,
+            }}
+            draggable={false}
+          />
+        </picture>
       </div>
       {burst > 0 && (
         <span key={burst} className="absolute -top-3 left-1/2 -translate-x-1/2 text-base font-black animate-ping" style={{ color: p.text }}>+$</span>
@@ -310,20 +314,24 @@ function PixelShark() {
         />
       ))}
       {/* Shark with swim animation */}
-      <img
-        src={mediaUrl("images/thy-cheat-code-8bit-transparent.png")}
-        alt=""
-        className="object-contain"
-        style={{
-          width: hovering ? 56 : 48,
-          height: hovering ? 56 : 48,
-          imageRendering: "pixelated",
-          filter: `drop-shadow(0 0 10px ${p.glow}) brightness(0.96)`,
-          animation: "shark-swim 2s ease-in-out infinite",
-          transition: "width 0.15s, height 0.15s",
-        }}
-        draggable={false}
-      />
+      {/* S1000-B06: transparent WebP (96 KB) first, 2.0 MB PNG fallback. */}
+      <picture className="contents">
+        <source srcSet={mediaUrl("images/thy-cheat-code-8bit-transparent.webp")} type="image/webp" />
+        <img
+          src={mediaUrl("images/thy-cheat-code-8bit-transparent.png")}
+          alt=""
+          className="object-contain"
+          style={{
+            width: hovering ? 56 : 48,
+            height: hovering ? 56 : 48,
+            imageRendering: "pixelated",
+            filter: `drop-shadow(0 0 10px ${p.glow}) brightness(0.96)`,
+            animation: "shark-swim 2s ease-in-out infinite",
+            transition: "width 0.15s, height 0.15s",
+          }}
+          draggable={false}
+        />
+      </picture>
       {/* CHOMP! effect on click */}
       {chomp > 0 && (
         <span
