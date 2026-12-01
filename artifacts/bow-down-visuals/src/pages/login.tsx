@@ -294,7 +294,7 @@ export default function Login() {
         src={mediaUrl(isLight ? "videos/signin-light-action.mp4" : "videos/signin-drone-bg.mp4")}
         muted
         playsInline
-        preload="auto"
+        preload="metadata"
         disablePictureInPicture
         className="auth-video pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
