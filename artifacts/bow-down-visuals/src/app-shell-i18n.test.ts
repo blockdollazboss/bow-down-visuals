@@ -1,7 +1,7 @@
 /**
  * appShell i18n keying (Stack-50 Wave 9, W9-C13).
  *
- * Keyed into `appShell.*` (2 keys) across all 10 catalogs (en
+ * Keyed into `appShell.*` (3 keys) across all 10 catalogs (en
  * source; the 9 non-en catalogs carry the English text verbatim,
  * UNREVIEWED, per the house pattern — no agent translation;
  * no agent translation).
@@ -43,8 +43,8 @@ describe("appShell is wired to the appShell namespace", () => {
 });
 
 describe("appShell catalog parity across all 10 catalogs", () => {
-  it("en carries the full namespace (2 keys, flattened)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(2);
+  it("en carries the full namespace (3 keys, flattened)", () => {
+    expect(Object.keys(CATS.en!).length).toBe(3);
   });
 
   it("every catalog carries the same key set", () => {

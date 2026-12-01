@@ -45,8 +45,8 @@ describe("storyViewer is wired to the storyViewer namespace", () => {
 });
 
 describe("storyViewer catalog parity across all 10 catalogs", () => {
-  it("en carries the full namespace (1 keys, flattened)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(1);
+  it("en carries the full namespace (2 keys, flattened)", () => {
+    expect(Object.keys(CATS.en!).length).toBe(2);
   });
 
   it("every catalog carries the same key set", () => {

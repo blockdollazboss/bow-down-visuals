@@ -42,8 +42,8 @@ describe("scheduler is wired to the scheduler namespace", () => {
 });
 
 describe("scheduler catalog parity across all 10 catalogs", () => {
-  it("en carries the full namespace (228 keys, flattened)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(228);
+  it("en carries the full namespace (229 keys, flattened)", () => {
+    expect(Object.keys(CATS.en!).length).toBe(229);
   });
 
   it("every catalog carries the same key set", () => {
